@@ -119,3 +119,7 @@
 - [راهنمای سرمایه‌گذاری تجهیزات و CAPEX](knowledge/capital-expenditure-and-equipment-investment-playbook.md) — ارزیابی گزینه‌ها، هزینه کل مالکیت، تصویب، پذیرش و ارزیابی پس از نصب.
 - [کنترل تغییر مشتری و تأیید محصول](knowledge/customer-change-control-and-product-approval-workflow.md) — ثبت تغییر، ارزیابی اثر، نمونه‌سازی، تأیید مشتری و آزادسازی نسخه.
 - [مدیریت قیف فروش B2B](knowledge/b2b-sales-pipeline-and-opportunity-management.md) — مراحل فرصت، نیازسنجی محصولات، پیش‌بینی و انتقال کامل سفارش به عملیات.
+
+- [دفتر ریسک بازار و تجاری](knowledge/market-and-commercial-risk-register.md) — ثبت ریسک‌های مشتری، بازار، ارز، مواد، وصول، تأمین و صادرات.
+- [پرونده احراز توانمندی چاپ و لمینت](knowledge/packaging-printing-and-lamination-capability-qualification.md) — تبدیل اشاره کلی به قابلیت چاپ/لمینت به ماتریس قابل اثبات فنی و تولیدی.
+- [پرونده ورود به بازار صادراتی](knowledge/export-market-entry-and-country-dossier-template.md) — ارزیابی تقاضا، تعرفه، مقررات، لجستیک، طرف تجاری و اقتصاد معامله به تفکیک کشور.
