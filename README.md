@@ -144,3 +144,16 @@
 - [دروازه‌های معرفی محصول و تجاری‌سازی](knowledge/product-launch-and-commercialization-gate.md) — فرصت، تعریف، امکان‌سنجی، نمونه، آمادگی عرضه و بازبینی.
 - [گردش کار محتوا، سرنخ و تحویل به فروش](knowledge/marketing-content-and-lead-handoff-workflow.md) — کنترل ادعا، ثبت سرنخ، تحویل و سنجش تبدیل.
 - [قالب جلسه کسب‌وکار و دفتر تصمیم](knowledge/business-meeting-and-decision-log.md) — دستور جلسه، ثبت تصمیم، مالک اقدام و پیگیری.
+
+## بسته تکمیلی کنترل سفارش، تولید، انبار و گزارش — 2026-11-07
+
+- [کنترل اصلاح و لغو سفارش مشتری](knowledge/customer-order-amendment-and-cancellation-control.md) — ارزیابی اثر بر تولید، مواد، مالی، قرارداد و نسخه سفارش.
+- [حاکمیت اطلاعات پایه مشتری و حساب](knowledge/customer-master-data-and-account-governance.md) — ایجاد/تغییر حساب، کنترل داده حساس، دسترسی و کیفیت داده.
+- [کنترل طرح چاپ، فایل گرافیکی و تأیید نمونه چاپ](knowledge/packaging-artwork-and-print-approval-control.md) — نسخه فایل، پیش‌ازچاپ، تأیید مشتری و جلوگیری از مصرف طرح منسوخ.
+- [کنترل آماده‌سازی ارسال، بارگیری و اثبات تحویل](knowledge/dispatch-loading-and-proof-of-delivery-control.md) — تطبیق سفارش، آزادسازی، بارگیری، اسناد و مدرک تحویل.
+- [شمارش ادواری انبار و تطبیق موجودی](knowledge/warehouse-cycle-count-and-stock-reconciliation.md) — شمارش مستقل، تحلیل اختلاف و تصویب تعدیل موجودی.
+- [مدیریت موجودی کم‌گردش، راکد و منسوخ](knowledge/slow-moving-and-obsolete-inventory-management.md) — شناسایی، تعیین تکلیف و کنترل اقلام مشتری‌محور.
+- [کنترل دستور تولید، مسیر ساخت و برگه همراه بچ](knowledge/production-order-traveler-and-routing-control.md) — نسخه مشخصات، مسیر، مواد، ثبت اجرا و آزادسازی.
+- [تثبیت برنامه تولید و کنترل تغییرات برنامه](knowledge/production-schedule-freeze-and-change-control.md) — نسخه برنامه، افق تثبیت و ارزیابی اثر تغییرات.
+- [آزادسازی محصول نهایی و کنترل برچسب مشتری](knowledge/finished-goods-release-and-customer-specific-label-control.md) — وضعیت کیفیت، برچسب نسخه‌دار و انتقال به ارسال.
+- [فرهنگ‌نامه KPI و حاکمیت گزارش مدیریتی](knowledge/business-kpi-dictionary-and-reporting-governance.md) — تعریف، منبع، مالک، کنترل کیفیت داده و نسخه شاخص‌ها.
