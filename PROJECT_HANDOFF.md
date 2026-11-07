@@ -874,3 +874,16 @@
 - [اعتبارسنجی ظرفیت تولید و تحلیل گلوگاه](knowledge/production-capacity-validation-and-bottleneck-study.md) — تفکیک ظرفیت اسمی، عملیاتی و قابل تعهد بر پایه داده.
 
 این اسناد چارچوب‌های پیشنهادی‌اند؛ حدود پذیرش، پارامترهای فرایند، دوره نگهداری، ظرفیت واقعی و اختیارات باید از سوابق و مسئولان شرکت تأیید شوند. هیچ گواهی، نتیجه آزمون یا ظرفیت جدیدی ادعا نشده است.
+
+## Additional operational governance documents
+
+- `knowledge/safety-incident-and-near-miss-management.md` — incident and near-miss reporting, investigation, and corrective action.
+- `knowledge/contractor-management-and-site-access.md` — contractor qualification, induction, supervision, and closeout.
+- `knowledge/permit-to-work-and-energy-isolation-loto.md` — hazardous-work permits and lockout/tagout framework.
+- `knowledge/machinery-risk-assessment-and-guarding-register.md` — machinery hazard assessment and safeguarding register.
+- `knowledge/emergency-response-fire-and-evacuation-plan.md` — emergency preparedness, fire response, and evacuation framework.
+- `knowledge/waste-segregation-and-authorized-disposal-control.md` — waste classification, segregation, traceability, and disposal.
+- `knowledge/water-use-and-wastewater-control-register.md` — water balance, discharge controls, and monitoring register.
+- `knowledge/chemical-inventory-sds-and-storage-control.md` — chemical inventory, SDS, compatibility, and storage controls.
+- `knowledge/management-of-change-risk-assessment.md` — cross-functional review and authorization of operational changes.
+- `knowledge/management-review-and-action-tracking.md` — management review inputs, decisions, and action effectiveness.
