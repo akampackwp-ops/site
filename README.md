@@ -100,3 +100,8 @@
 - [الگوی پیش‌بینی فروش و برنامه‌ریزی تقاضا](knowledge/sales-forecast-and-demand-planning-template.md) — تفکیک سفارش قطعی از فرصت و forecast و تبدیل تقاضا به نیاز مواد و ظرفیت.
 - [الگوی تحویل به‌موقع و تحلیل تأخیر سفارش](knowledge/on-time-delivery-and-order-delay-analysis-template.md) — تعریف OTD، ثبت موعد مبنا، طبقه‌بندی علل تأخیر و پیگیری اقدامات.
 - [الگوی ممیزی داخلی فرایندها](knowledge/internal-process-audit-and-action-tracking-template.md) — برنامه ممیزی مبتنی بر ریسک، ثبت شواهد عینی، عدم انطباق و اثربخشی اقدام.
+
+- [پیش‌بینی جریان نقد و سرمایه در گردش](knowledge/working-capital-and-cash-flow-forecast-template.md) — زمان‌بندی دریافت/پرداخت، سناریوهای نقدینگی و کنترل مطالبات/موجودی/بدهی؛ بدون داده مالی محرمانه.
+- [تحلیل بازده تولید و بهره‌وری مواد](knowledge/production-yield-and-material-efficiency-analysis-template.md) — تراز جرمی، بازده محصول سالم، مصرف ویژه و تحلیل علل ضایعات.
+- [کنترل اعتبار مشتری و وصول مطالبات](knowledge/customer-credit-and-collections-control-template.md) — ارزیابی ریسک اعتباری، دفتر سررسید و گردش پیگیری با رعایت محرمانگی و اختیارات مصوب.
+- [پایش مصرف انرژی و هزینه تأسیسات](knowledge/energy-consumption-and-utility-cost-monitoring-template.md) — قرائت کنتورها، مصرف ویژه، تخصیص شفاف و تحلیل انحراف انرژی.
