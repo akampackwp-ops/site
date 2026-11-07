@@ -299,3 +299,16 @@
 - [قالب برنامه‌ریزی و گزارش بازدید مشتری و جلسه فنی](knowledge/customer-visit-and-technical-meeting-report-template.md) — ابزار پیشنهادی ثبت بازدید و مشاهده فنی مشتری، شرایط کاربرد، شواهد، نمونه/آزمون و اقدامات؛ رعایت مجوز بازدید، ایمنی و محرمانگی الزامی است.
 
 - [راهنمای ارتباط با مشتری در شکایت و بازیابی خدمت](knowledge/customer-complaint-communication-and-service-recovery-playbook.md) — چارچوب پیشنهادی ارتباط شفاف و مبتنی بر شواهد در شکایت، ارجاع ریسک، مهار محصول، به‌روزرسانی مشتری و بازیابی خدمت؛ اختیارات و زمان‌های پاسخ باید تصویب شوند.
+
+## بسته تکمیلی فروش، مشتری و عملیات — 2026-11-07
+
+- [سیاست نمونه محصول و گردش تأیید مشتری](knowledge/sample-policy-and-approval-workflow.md) — ثبت، هزینه، آماده‌سازی، ارزیابی و تأیید نمونه؛ چارچوب پیشنهادی.
+- [راهنمای بازبینی قرارداد B2B و ثبت تعهدات](knowledge/b2b-contract-review-and-obligation-register.md) — کنترل بندها، تعهدات، تصویب، تمدید و انقضا؛ نیازمند تطبیق حقوقی.
+- [کنترل قیمت‌گذاری، تخفیف و استثناهای تجاری](knowledge/commercial-discount-and-pricing-exception-control.md) — مبانی هزینه، اختیار تخفیف، استثنا و پایش حاشیه؛ بدون فرض نرخ یا اختیار جاری.
+- [چارچوب هماهنگی فروش، عملیات و برنامه‌ریزی تولید (S&OP)](knowledge/sales-production-operations-planning-sop.md) — چرخه پیشنهادی تقاضا، ظرفیت، مواد، مالی و تصمیم‌های برنامه‌ریزی.
+- [چارچوب SLA خدمات مشتری و ارجاع](knowledge/customer-service-sla-and-escalation-framework.md) — طبقه‌بندی درخواست، مالکیت، زمان پاسخ و ارجاع؛ زمان‌ها نیازمند تصویب.
+- [برنامه حفظ مشتری و مدیریت ریسک ریزش](knowledge/customer-retention-and-churn-risk-plan.md) — نشانه‌های ریسک، برنامه حفظ و شاخص‌های پیشنهادی.
+- [چارچوب هوشمندی بازار و پایش رقبا](knowledge/market-intelligence-and-competitor-monitoring.md) — منابع عمومی، دفتر شواهد، قواعد مقایسه و گزارش بازار.
+- [دروازه‌های معرفی محصول و تجاری‌سازی](knowledge/product-launch-and-commercialization-gate.md) — فرصت، تعریف، امکان‌سنجی، نمونه، آمادگی عرضه و بازبینی.
+- [گردش کار محتوا، سرنخ و تحویل به فروش](knowledge/marketing-content-and-lead-handoff-workflow.md) — کنترل ادعا، ثبت سرنخ، تحویل و سنجش تبدیل.
+- [قالب جلسه کسب‌وکار و دفتر تصمیم](knowledge/business-meeting-and-decision-log.md) — دستور جلسه، ثبت تصمیم، مالک اقدام و پیگیری.
