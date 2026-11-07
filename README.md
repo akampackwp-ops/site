@@ -93,3 +93,5 @@
 
 - [بازنگری الزامات اختصاصی مشتری و سفارش](knowledge/customer-specific-requirements-and-order-review-register.md) — ثبت نیاز مشتری، امکان‌سنجی سفارش، تأیید نمونه و انتقال کنترل‌شده مشخصات به تولید.
 - [چارچوب کنترل مستندات و نگهداری سوابق](knowledge/document-control-and-record-retention-framework.md) — چرخه نسخه‌بندی، تصویب، دسترسی، بازیابی و نگهداری سوابق؛ چارچوب پیشنهادی تا زمان تصویب داخلی.
+
+- [قالب بهای سفارش و بازنگری پیشنهاد قیمت](knowledge/quotation-costing-and-margin-review-template.md) — تفکیک مواد، زمان ماشین، خدمات، سربار، حمل، حساسیت هزینه و تأیید مالی؛ بدون نرخ یا حاشیه سود ساختگی.
