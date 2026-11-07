@@ -110,3 +110,8 @@
 - [چارچوب ایمنی و گزارش حادثه/شبه‌حادثه](knowledge/workplace-safety-and-incident-reporting-template.md) — ثبت خطر، مهار فوری، تحلیل علل و پیگیری کنترل‌ها؛ جایگزین ارزیابی تخصصی یا رویه قانونی نیست.
 - [دفتر رضایت مشتری و صدای مشتری](knowledge/customer-satisfaction-and-voice-of-customer-register.md) — ثبت بازخورد، سنجش شفاف، تحلیل موضوعات و پیگیری بهبود با رعایت محرمانگی.
 - [راهنمای آمادگی فراخوان و اقدام در بازار](knowledge/product-recall-and-field-action-playbook.md) — ردیابی دامنه، مهار، ارزیابی تصمیم، اطلاع‌رسانی و اثربخشی؛ چارچوب پیشنهادی.
+
+- [کنترل ضایعات، پسماند و بازیافت](knowledge/waste-environmental-and-recycling-control-template.md) — شناسایی جریان‌ها، ثبت مقدار و مقصد، تفکیک و کنترل تحویل؛ بدون ادعای مجوز یا عملکرد واقعی.
+- [چارچوب امنیت اطلاعات و کنترل دسترسی](knowledge/information-security-and-access-control-framework.md) — طبقه‌بندی داده، حداقل دسترسی، حفاظت اسرار، پشتیبان و مدیریت رخداد.
+- [دفتر الزامات قانونی، مقرراتی و قراردادی](knowledge/legal-regulatory-and-contractual-obligations-register.md) — ثبت منبع رسمی، دامنه کاربرد، مالک پایش، مدرک انطباق و شکاف‌ها.
+- [الگوی مرجوعی و لجستیک معکوس](knowledge/returns-reverse-logistics-and-disposition-template.md) — دریافت و قرنطینه برگشتی، بررسی فنی، تعیین تکلیف و اتصال به شکایت/بچ.
