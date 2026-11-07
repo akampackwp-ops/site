@@ -30,6 +30,7 @@
 | [ممیزی دیتابیس وردپرس](knowledge/wordpress-database-audit.md) | یافته‌های غیرحساس از SQL، ساختار وردپرس، قالب/افزونه‌ها، محتوا، زبان‌ها، سئو و ریسک امنیتی |
 
 - [بررسی تکمیلی ساختار دیتابیس](knowledge/database-structure-deep-dive.md) | خانواده جدول‌های Elementor، Slider Revolution، WooCommerce، Action Scheduler، Woodmart و ملاحظات امنیتی ساختار dump.
+- [بررسی تکمیلی تنظیمات دیتابیس](knowledge/database-options-review.md) | نام امن گزینه‌های وردپرس، تنظیمات Woodmart، Elementor و WooCommerce بدون افشای مقادیر محرمانه.
 
 ## وضعیت کلی گردآوری
 
