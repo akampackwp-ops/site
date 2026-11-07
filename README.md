@@ -105,3 +105,8 @@
 - [تحلیل بازده تولید و بهره‌وری مواد](knowledge/production-yield-and-material-efficiency-analysis-template.md) — تراز جرمی، بازده محصول سالم، مصرف ویژه و تحلیل علل ضایعات.
 - [کنترل اعتبار مشتری و وصول مطالبات](knowledge/customer-credit-and-collections-control-template.md) — ارزیابی ریسک اعتباری، دفتر سررسید و گردش پیگیری با رعایت محرمانگی و اختیارات مصوب.
 - [پایش مصرف انرژی و هزینه تأسیسات](knowledge/energy-consumption-and-utility-cost-monitoring-template.md) — قرائت کنتورها، مصرف ویژه، تخصیص شفاف و تحلیل انحراف انرژی.
+
+- [ماتریس آموزش، شایستگی و مجوز انجام کار](knowledge/training-competency-and-authorization-matrix.md) — ثبت آموزش، ارزیابی عملی و محدوده مجاز فعالیت؛ بدون ادعای صلاحیت واقعی کارکنان.
+- [چارچوب ایمنی و گزارش حادثه/شبه‌حادثه](knowledge/workplace-safety-and-incident-reporting-template.md) — ثبت خطر، مهار فوری، تحلیل علل و پیگیری کنترل‌ها؛ جایگزین ارزیابی تخصصی یا رویه قانونی نیست.
+- [دفتر رضایت مشتری و صدای مشتری](knowledge/customer-satisfaction-and-voice-of-customer-register.md) — ثبت بازخورد، سنجش شفاف، تحلیل موضوعات و پیگیری بهبود با رعایت محرمانگی.
+- [راهنمای آمادگی فراخوان و اقدام در بازار](knowledge/product-recall-and-field-action-playbook.md) — ردیابی دامنه، مهار، ارزیابی تصمیم، اطلاع‌رسانی و اثربخشی؛ چارچوب پیشنهادی.
