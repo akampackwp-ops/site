@@ -123,3 +123,5 @@
 - [دفتر ریسک بازار و تجاری](knowledge/market-and-commercial-risk-register.md) — ثبت ریسک‌های مشتری، بازار، ارز، مواد، وصول، تأمین و صادرات.
 - [پرونده احراز توانمندی چاپ و لمینت](knowledge/packaging-printing-and-lamination-capability-qualification.md) — تبدیل اشاره کلی به قابلیت چاپ/لمینت به ماتریس قابل اثبات فنی و تولیدی.
 - [پرونده ورود به بازار صادراتی](knowledge/export-market-entry-and-country-dossier-template.md) — ارزیابی تقاضا، تعرفه، مقررات، لجستیک، طرف تجاری و اقتصاد معامله به تفکیک کشور.
+
+- [برنامه توسعه حساب مشتریان کلیدی و مدیریت رابطه B2B](knowledge/key-account-and-customer-development-plan.md) — شناسنامه حساب، نقشه ذی‌نفعان، کشف نیاز چهار خانواده محصول، بازنگری رابطه و شاخص‌های پیشنهادی؛ چارچوب پیشنهادی و نه توصیف فرایند جاری.
