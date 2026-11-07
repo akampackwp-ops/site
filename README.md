@@ -95,3 +95,8 @@
 - [چارچوب کنترل مستندات و نگهداری سوابق](knowledge/document-control-and-record-retention-framework.md) — چرخه نسخه‌بندی، تصویب، دسترسی، بازیابی و نگهداری سوابق؛ چارچوب پیشنهادی تا زمان تصویب داخلی.
 
 - [قالب بهای سفارش و بازنگری پیشنهاد قیمت](knowledge/quotation-costing-and-margin-review-template.md) — تفکیک مواد، زمان ماشین، خدمات، سربار، حمل، حساسیت هزینه و تأیید مالی؛ بدون نرخ یا حاشیه سود ساختگی.
+
+- [الگوی بودجه عملیاتی و پایش انحراف](knowledge/operational-budget-and-variance-monitoring-template.md) — بودجه/واقعی، انحراف قیمت و مصرف، هزینه واحد و اقدام اصلاحی؛ بدون نرخ یا هدف ساختگی.
+- [الگوی پیش‌بینی فروش و برنامه‌ریزی تقاضا](knowledge/sales-forecast-and-demand-planning-template.md) — تفکیک سفارش قطعی از فرصت و forecast و تبدیل تقاضا به نیاز مواد و ظرفیت.
+- [الگوی تحویل به‌موقع و تحلیل تأخیر سفارش](knowledge/on-time-delivery-and-order-delay-analysis-template.md) — تعریف OTD، ثبت موعد مبنا، طبقه‌بندی علل تأخیر و پیگیری اقدامات.
+- [الگوی ممیزی داخلی فرایندها](knowledge/internal-process-audit-and-action-tracking-template.md) — برنامه ممیزی مبتنی بر ریسک، ثبت شواهد عینی، عدم انطباق و اثربخشی اقدام.
