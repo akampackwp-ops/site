@@ -40,9 +40,9 @@
 
 ## اسناد پایه پروژه
 
-- [استانداردهای توسعه رابط کاربری](../DEVELOPMENT_STANDARDS.md)
-- [معماری چندزبانه](../MULTILINGUAL.md)
-- [README پروژه](../README.md)
+- [استانداردهای توسعه رابط کاربری](DEVELOPMENT_STANDARDS.md)
+- [معماری چندزبانه](MULTILINGUAL.md)
+- [README پروژه](README.md)
 
 ## یادداشت انتقال
 
