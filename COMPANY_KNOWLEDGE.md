@@ -283,3 +283,7 @@
 - [چارچوب امنیت اطلاعات و کنترل دسترسی](knowledge/information-security-and-access-control-framework.md) — طبقه‌بندی داده‌های عمومی تا بسیار حساس، دسترسی نقش‌محور، حفاظت اسرار و مدیریت رخداد؛ چارچوب پیشنهادی و نه گواهی امنیتی.
 - [دفتر الزامات قانونی، مقرراتی و قراردادی](knowledge/legal-regulatory-and-contractual-obligations-register.md) — ثبت الزام بر اساس مرجع رسمی، دامنه، مسئول و مدرک؛ جایگزین نظر حقوقی یا استعلام مرجع ذی‌صلاح نیست.
 - [الگوی مرجوعی و لجستیک معکوس](knowledge/returns-reverse-logistics-and-disposition-template.md) — ثبت مرجوعی، قرنطینه، بررسی منشأ عیب و تصمیم مستند درباره بازکاری/جایگزینی/اعتبار/دفع؛ بدون فرض نرخ مرجوعی واقعی.
+
+- [راهنمای سرمایه‌گذاری تجهیزات و CAPEX](knowledge/capital-expenditure-and-equipment-investment-playbook.md) — چارچوب پیشنهادی ارزیابی مالی/فنی، هزینه کل مالکیت، تصویب، خرید و پذیرش تجهیز؛ بودجه یا اختیار واقعی شرکت را اثبات نمی‌کند.
+- [کنترل تغییر مشتری و تأیید محصول](knowledge/customer-change-control-and-product-approval-workflow.md) — گردش‌کار پیشنهادی برای کنترل تغییر مشخصات، نمونه، آزمون، تأیید مشتری و نسخه مرجع تولید.
+- [مدیریت قیف فروش B2B](knowledge/b2b-sales-pipeline-and-opportunity-management.md) — چارچوب پیشنهادی ثبت فرصت، نیازسنجی استرچ/شرینک/PE، پیش‌بینی و handoff؛ نرخ تبدیل یا CRM جاری شرکت را ادعا نمی‌کند.
