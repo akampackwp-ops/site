@@ -814,3 +814,31 @@
 - `knowledge/customer-complaint-communication-and-service-recovery-playbook.md` راهنمای ارتباط مرحله‌ای در شکایت را اضافه می‌کند: تأیید دریافت بدون پذیرش مسئولیت اثبات‌نشده، جمع‌آوری اطلاعات، سطح‌بندی و ارجاع، حفاظت شواهد، اعلام وضعیت، گزینه‌های بازیابی و معیار بستن پرونده.
 - این سند مکمل قالب تحلیل علت ریشه‌ای، کنترل عدم انطباق، ردیابی بچ، مرجوعی و آمادگی فراخوان است. موارد ایمنی/قانونی باید فوراً به نقش صلاحیت‌دار ارجاع شوند.
 - زمان پاسخ، سطح‌بندی، اختیارات توقف/تعویض/اعتبار/فراخوان و KPIها در این سند صرفاً پیشنهادند و برای اجرا نیازمند تصویب‌اند. اطلاعات قابل انتساب مشتری در نسخه عمومی مخزن ثبت نشود.
+
+## ۵۴ تا ۶۳. بسته تکمیلی فروش، مشتری و عملیات — 2026-11-07
+
+این ده سند پیشنهادی در مخزن اضافه شدند:
+- knowledge/sample-policy-and-approval-workflow.md) — ثبت، هزینه، آماده‌سازی، ارزیابی و تأیید نمونه؛ چارچوب پیشنهادی.
+- knowledge/b2b-contract-review-and-obligation-register.md) — کنترل بندها، تعهدات، تصویب، تمدید و انقضا؛ نیازمند تطبیق حقوقی.
+- knowledge/commercial-discount-and-pricing-exception-control.md) — مبانی هزینه، اختیار تخفیف، استثنا و پایش حاشیه؛ بدون فرض نرخ یا اختیار جاری.
+- knowledge/sales-production-operations-planning-sop.md) — چرخه پیشنهادی تقاضا، ظرفیت، مواد، مالی و تصمیم‌های برنامه‌ریزی.
+- knowledge/customer-service-sla-and-escalation-framework.md) — طبقه‌بندی درخواست، مالکیت، زمان پاسخ و ارجاع؛ زمان‌ها نیازمند تصویب.
+- knowledge/customer-retention-and-churn-risk-plan.md) — نشانه‌های ریسک، برنامه حفظ و شاخص‌های پیشنهادی.
+- knowledge/market-intelligence-and-competitor-monitoring.md) — منابع عمومی، دفتر شواهد، قواعد مقایسه و گزارش بازار.
+- knowledge/product-launch-and-commercialization-gate.md) — فرصت، تعریف، امکان‌سنجی، نمونه، آمادگی عرضه و بازبینی.
+- knowledge/marketing-content-and-lead-handoff-workflow.md) — کنترل ادعا، ثبت سرنخ، تحویل و سنجش تبدیل.
+- knowledge/business-meeting-and-decision-log.md) — دستور جلسه، ثبت تصمیم، مالک اقدام و پیگیری.
+
+فهرست فایل‌ها:
+- [سیاست نمونه محصول و گردش تأیید مشتری](knowledge/sample-policy-and-approval-workflow.md) — ثبت، هزینه، آماده‌سازی، ارزیابی و تأیید نمونه؛ چارچوب پیشنهادی.
+- [راهنمای بازبینی قرارداد B2B و ثبت تعهدات](knowledge/b2b-contract-review-and-obligation-register.md) — کنترل بندها، تعهدات، تصویب، تمدید و انقضا؛ نیازمند تطبیق حقوقی.
+- [کنترل قیمت‌گذاری، تخفیف و استثناهای تجاری](knowledge/commercial-discount-and-pricing-exception-control.md) — مبانی هزینه، اختیار تخفیف، استثنا و پایش حاشیه؛ بدون فرض نرخ یا اختیار جاری.
+- [چارچوب هماهنگی فروش، عملیات و برنامه‌ریزی تولید (S&OP)](knowledge/sales-production-operations-planning-sop.md) — چرخه پیشنهادی تقاضا، ظرفیت، مواد، مالی و تصمیم‌های برنامه‌ریزی.
+- [چارچوب SLA خدمات مشتری و ارجاع](knowledge/customer-service-sla-and-escalation-framework.md) — طبقه‌بندی درخواست، مالکیت، زمان پاسخ و ارجاع؛ زمان‌ها نیازمند تصویب.
+- [برنامه حفظ مشتری و مدیریت ریسک ریزش](knowledge/customer-retention-and-churn-risk-plan.md) — نشانه‌های ریسک، برنامه حفظ و شاخص‌های پیشنهادی.
+- [چارچوب هوشمندی بازار و پایش رقبا](knowledge/market-intelligence-and-competitor-monitoring.md) — منابع عمومی، دفتر شواهد، قواعد مقایسه و گزارش بازار.
+- [دروازه‌های معرفی محصول و تجاری‌سازی](knowledge/product-launch-and-commercialization-gate.md) — فرصت، تعریف، امکان‌سنجی، نمونه، آمادگی عرضه و بازبینی.
+- [گردش کار محتوا، سرنخ و تحویل به فروش](knowledge/marketing-content-and-lead-handoff-workflow.md) — کنترل ادعا، ثبت سرنخ، تحویل و سنجش تبدیل.
+- [قالب جلسه کسب‌وکار و دفتر تصمیم](knowledge/business-meeting-and-decision-log.md) — دستور جلسه، ثبت تصمیم، مالک اقدام و پیگیری.
+
+تمام موارد، قالب/چارچوب پیشنهادی‌اند و وجود سیاست، SLA، اختیار، سامانه یا جلسه مصوب را اثبات نمی‌کنند. اعداد و حدود اختیار عمداً بدون داده داخلی ساخته نشده‌اند؛ پرسش‌های تطبیق در هر سند آمده است.
