@@ -157,3 +157,16 @@
 - [تثبیت برنامه تولید و کنترل تغییرات برنامه](knowledge/production-schedule-freeze-and-change-control.md) — نسخه برنامه، افق تثبیت و ارزیابی اثر تغییرات.
 - [آزادسازی محصول نهایی و کنترل برچسب مشتری](knowledge/finished-goods-release-and-customer-specific-label-control.md) — وضعیت کیفیت، برچسب نسخه‌دار و انتقال به ارسال.
 - [فرهنگ‌نامه KPI و حاکمیت گزارش مدیریتی](knowledge/business-kpi-dictionary-and-reporting-governance.md) — تعریف، منبع، مالک، کنترل کیفیت داده و نسخه شاخص‌ها.
+
+## بسته تکمیلی مواد، فرایند، کیفیت و ظرفیت — 2026-11-07
+
+- [بازرسی ورودی مواد اولیه و قرنطینه](knowledge/raw-material-incoming-inspection-and-quarantine.md) — کنترل رسید، نمونه‌برداری، وضعیت‌گذاری و تعیین تکلیف مواد.
+- [کنترل جایگزینی مواد اولیه و تأیید مواد جایگزین](knowledge/material-substitution-and-alternative-approval.md) — ارزیابی فنی، تولیدی، کیفیتی و تجاری پیش از تغییر ماده.
+- [کنترل پنجره پارامتر فرایند و دستور ساخت](knowledge/process-parameter-window-and-recipe-control.md) — دستور نسخه‌دار، ثبت مقدار واقعی و واکنش به انحراف.
+- [ثبت تجهیزات اندازه‌گیری، کالیبراسیون و صحه‌گذاری](knowledge/measurement-equipment-calibration-and-verification-register.md) — شناسنامه ابزار، برنامه کالیبراسیون و ارزیابی اثر نتایج نامعتبر.
+- [نظافت، تعویض محصول و پاک‌سازی خط پیش از شروع](knowledge/production-cleaning-changeover-and-line-clearance.md) — جلوگیری از اختلاط مواد، رنگ، طرح و سفارش.
+- [تفکیک ضایعات تولید و تطبیق مصرف مواد](knowledge/production-scrap-segregation-and-material-reconciliation.md) — طبقه‌بندی، تراز مواد و ضوابط بازگشت به فرایند.
+- [نگهداری نمونه شاهد و کتابخانه نمونه مرجع](knowledge/production-sample-retention-and-reference-library.md) — شناسه‌گذاری، نگهداری، برداشت و پایان دوره نمونه.
+- [انتقال الزامات کیفیت به سفارش خرید تأمین‌کننده](knowledge/supplier-purchase-order-quality-flowdown.md) — مشخصات نسخه‌دار، مدارک، قابلیت ردیابی و اعلام تغییر.
+- [آمادگی برای ممیزی و ارزیابی تأمین‌کننده توسط مشتری](knowledge/customer-audit-and-qualification-visit-readiness.md) — آماده‌سازی شواهد، پاسخ‌گویی و پیگیری یافته‌ها.
+- [اعتبارسنجی ظرفیت تولید و تحلیل گلوگاه](knowledge/production-capacity-validation-and-bottleneck-study.md) — تفکیک ظرفیت اسمی، عملیاتی و قابل تعهد بر پایه داده.
