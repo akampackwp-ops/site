@@ -19,6 +19,8 @@
 
 - دامنه: https://akampack.com/
 - Sitemap index: https://akampack.com/sitemap_index.xml
+- نسخه انگلیسی: https://akampack.com/en/
+- نسخه عربی: https://akampack.com/ar/
 - نقشه مقالات: https://akampack.com/post-sitemap.xml
 - نقشه صفحات: https://akampack.com/page-sitemap.xml
 - نقشه دسته‌بندی‌ها: https://akampack.com/category-sitemap.xml
@@ -60,4 +62,5 @@
 مستندات تکمیلی در فایل‌های جداگانه نگهداری می‌شوند:
 
 - [استانداردهای توسعه رابط کاربری](DEVELOPMENT_STANDARDS.md) — قوانین ثابت CSS، استفاده مجدد از کلاس‌ها، سرعت، طراحی مدرن و تجربه موبایل.
+- [معماری چندزبانه](MULTILINGUAL.md) — مسیرهای فارسی/انگلیسی/عربی، ترجمه‌ها، تغییر زبان بدون بارگذاری کامل و سئوی چندزبانه.
 - فایل‌های `REQUIREMENTS.md`، `SEO.md`، `DATABASE.md`، `API.md` و `CHANGELOG.md` در مراحل بعدی تکمیل خواهند شد.
