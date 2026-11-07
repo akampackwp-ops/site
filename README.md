@@ -115,3 +115,7 @@
 - [چارچوب امنیت اطلاعات و کنترل دسترسی](knowledge/information-security-and-access-control-framework.md) — طبقه‌بندی داده، حداقل دسترسی، حفاظت اسرار، پشتیبان و مدیریت رخداد.
 - [دفتر الزامات قانونی، مقرراتی و قراردادی](knowledge/legal-regulatory-and-contractual-obligations-register.md) — ثبت منبع رسمی، دامنه کاربرد، مالک پایش، مدرک انطباق و شکاف‌ها.
 - [الگوی مرجوعی و لجستیک معکوس](knowledge/returns-reverse-logistics-and-disposition-template.md) — دریافت و قرنطینه برگشتی، بررسی فنی، تعیین تکلیف و اتصال به شکایت/بچ.
+
+- [راهنمای سرمایه‌گذاری تجهیزات و CAPEX](knowledge/capital-expenditure-and-equipment-investment-playbook.md) — ارزیابی گزینه‌ها، هزینه کل مالکیت، تصویب، پذیرش و ارزیابی پس از نصب.
+- [کنترل تغییر مشتری و تأیید محصول](knowledge/customer-change-control-and-product-approval-workflow.md) — ثبت تغییر، ارزیابی اثر، نمونه‌سازی، تأیید مشتری و آزادسازی نسخه.
+- [مدیریت قیف فروش B2B](knowledge/b2b-sales-pipeline-and-opportunity-management.md) — مراحل فرصت، نیازسنجی محصولات، پیش‌بینی و انتقال کامل سفارش به عملیات.
