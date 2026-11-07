@@ -31,6 +31,7 @@
 
 - [بررسی تکمیلی ساختار دیتابیس](knowledge/database-structure-deep-dive.md) | خانواده جدول‌های Elementor، Slider Revolution، WooCommerce، Action Scheduler، Woodmart و ملاحظات امنیتی ساختار dump.
 - [بررسی تکمیلی تنظیمات دیتابیس](knowledge/database-options-review.md) | نام امن گزینه‌های وردپرس، تنظیمات Woodmart، Elementor و WooCommerce بدون افشای مقادیر محرمانه.
+- [ممیزی موتور ذخیره‌سازی و ایندکس‌ها](knowledge/database-storage-and-index-audit.md) | موتورهای MyISAM/InnoDB، کلیدهای اصلی، ایندکس‌ها، قیود رابطه‌ای و collation در dump تاریخی.
 
 ## وضعیت کلی گردآوری
 
