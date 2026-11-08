@@ -91,3 +91,56 @@
 | URL فعلی | زبان | نوع | HTTP | canonical | sitemap | hreflang | URL مقصد | تصمیم/دلیل | تأیید |
 |---|---|---|---|---|---|---|---|---|---|
 | نمونه را فقط پس از استخراج واقعی وارد کنید | — | — | — | — | — | — | — | — | — |
+
+## ۹. URLهای مشاهده‌شده در بازبینی زنده 2026-11-08
+
+**روش:** بازکردن صفحه اصلی و دنبال‌کردن پیوندهای داخلی سایت؛ این فهرست فقط URLهای واقعاً مشاهده‌شده در خروجی مرور است و crawl کامل نیست.
+
+### فارسی
+| نوع | URL |
+|---|---|
+| صفحه اصلی | `https://akampack.com/` |
+| درباره ما | `https://akampack.com/about-us/` |
+| تماس با ما | `https://akampack.com/contact-us/` |
+| نمایشگاه | `https://akampack.com/exhibition/` |
+| وبلاگ | `https://akampack.com/blog/` |
+| صفحه دوم وبلاگ | `https://akampack.com/blog/page/2/` |
+| صفحه سوم وبلاگ | `https://akampack.com/blog/page/3/` |
+| فیلم شرینک | `https://akampack.com/فیلم-شرینک/` |
+| فیلم استرچ | `https://akampack.com/stretch-film2/` |
+| فیلم پلی‌اتیلن | `https://akampack.com/فیلم-پلی-اتیلن-pe/` |
+| فیلم استرچ سیلاژ | `https://akampack.com/stretch-sillage-film/` |
+
+### انگلیسی
+| نوع | URL |
+|---|---|
+| صفحه اصلی | `https://akampack.com/en/` |
+| درباره ما | `https://akampack.com/en/about-us/` |
+| تماس با ما | `https://akampack.com/en/contact-us/` |
+| Stretch Film | `https://akampack.com/en/stretch-film/` |
+| Industrial Stretch Film | `https://akampack.com/en/industrial-stretch-film/` |
+| Stretch Sillage Film | `https://akampack.com/en/stretch-sillage-film/` |
+| Stretch Film Packaging | `https://akampack.com/en/stretch-film-packaging/` |
+
+### عربی
+| نوع | URL |
+|---|---|
+| صفحه اصلی | `https://akampack.com/ar/` |
+
+دو مسیر `/ar/about-us/` و `/ar/contact-us/` در زمان آزمون از ابزار قابل دریافت نبودند؛ وجود یا عدم وجود واقعی آن‌ها از این خطا نتیجه‌گیری نمی‌شود.
+
+### مقصد لینک و مسیر غیرمنتظره
+- دکمه تماس صفحه اصلی انگلیسی به `new.akampack.com` لینک شده است؛ این مقصد با دامنه اصلی متفاوت است و در snapshot SQL نیز به‌عنوان `home/siteurl` دیده می‌شود. وضعیت مقصد و اصلاح لینک نیازمند تأیید مالک/مدیر سایت است.
+- مسیر `https://akampack.com/en/category/festival-en/` که از یک پیوند نسخه انگلیسی دنبال شد، به صفحه اصلی فارسی `https://akampack.com/` هدایت شد؛ رفتار مسیر و هدف آن باید بررسی شود.
+
+## ۱۰. وضعیت Sitemap و robots در این بازبینی
+مسیرهای `/sitemap_index.xml`، `/robots.txt`، `/wp-sitemap.xml`، `/page-sitemap.xml` و `/post-sitemap.xml` از ابزار مرور قابل دریافت نبودند. این خطا اثبات نمی‌کند فایل‌ها روی سرور وجود ندارند؛ بنابراین inventory فعلی فقط فهرست URLهای مشاهده‌شده است، نه فهرست کامل سایت.
+
+## ۱۱. مواردی که هنوز برای inventory نهایی لازم‌اند
+- خروجی XML واقعی sitemapها یا crawl مجاز از مدیر سایت/هاست
+- بررسی status code، canonical، robots meta و hreflang هر URL
+- تطبیق ترجمه‌های فارسی/انگلیسی/عربی و شناسایی صفحات بدون معادل
+- بررسی مقصد CTA انگلیسی و مسیر festival-en
+- خروجی Search Console برای URLهای ایندکس‌شده و حذف‌شده، در صورت دسترسی مالک
+
+هیچ URLی در این بازبینی حذف، تغییر یا redirect نشده است.
