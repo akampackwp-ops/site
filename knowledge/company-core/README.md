@@ -176,3 +176,18 @@
 - [multilingual-contact-and-legacy-link-risk](./multilingual-contact-and-legacy-link-risk.md)
 
 **یافته مهم:** هر سه صفحه ریشه فارسی/انگلیسی/عربی قابل مشاهده‌اند؛ دو زیرصفحه عربی About/Contact از ابزار قابل دریافت نبودند. CTA اصلی صفحه انگلیسی به `new.akampack.com` اشاره دارد. منوها و کارت‌های محصولات بین سه زبان یکسان نیستند و گونه‌های ترجمه نام شرکت نیز نیازمند تأییدند.
+
+## تکمیل ممیزی زیرصفحه‌های عربی و نسخه قدیمی About انگلیسی — 2026-11-08
+ده پرونده تکمیلی:
+- [arabic-about-page-current-claims](./arabic-about-page-current-claims.md)
+- [arabic-contact-faq-current-claims](./arabic-contact-faq-current-claims.md)
+- [english-about-legacy-content-variant](./english-about-legacy-content-variant.md)
+- [multilingual-company-history-conflict-register](./multilingual-company-history-conflict-register.md)
+- [multilingual-contact-phone-page-footer-variance](./multilingual-contact-phone-page-footer-variance.md)
+- [multilingual-contact-faq-parity](./multilingual-contact-faq-parity.md)
+- [arabic-language-route-discovery](./arabic-language-route-discovery.md)
+- [multilingual-english-about-stale-vs-current-versions](./multilingual-english-about-stale-vs-current-versions.md)
+- [multilingual-contact-data-source-of-truth-needed](./multilingual-contact-data-source-of-truth-needed.md)
+- [arabic-contact-capacity-and-warranty-parity](./arabic-contact-capacity-and-warranty-parity.md)
+
+**اصلاح مهم:** مسیرهای `/ar/about-us/` و `/ar/contact-us/` با دنبال‌کردن پیوندهای منوی صفحه اصلی عربی باز شدند؛ خطای تلاش مستقیم اولیه به معنی نبودن صفحات نبود. همچنین یک خروجی قدیمی/کش‌شده از صفحه انگلیسی About تاریخچه ۱۳۸۰/۱۳۸۸ را نشان داد که با نسخه جدید دارای سال ۱۴۰۰ متفاوت است؛ روایت قدیمی تا تأیید رسمی فقط تاریخی/کش‌شده تلقی می‌شود.
