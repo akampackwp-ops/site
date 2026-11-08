@@ -191,3 +191,18 @@
 - [arabic-contact-capacity-and-warranty-parity](./arabic-contact-capacity-and-warranty-parity.md)
 
 **اصلاح مهم:** مسیرهای `/ar/about-us/` و `/ar/contact-us/` با دنبال‌کردن پیوندهای منوی صفحه اصلی عربی باز شدند؛ خطای تلاش مستقیم اولیه به معنی نبودن صفحات نبود. همچنین یک خروجی قدیمی/کش‌شده از صفحه انگلیسی About تاریخچه ۱۳۸۰/۱۳۸۸ را نشان داد که با نسخه جدید دارای سال ۱۴۰۰ متفاوت است؛ روایت قدیمی تا تأیید رسمی فقط تاریخی/کش‌شده تلقی می‌شود.
+
+## ممیزی صفحات محصول عربی — 2026-11-08
+ده پرونده زیر محتوای صفحات محصول عربی و تفاوت آن با نسخه فارسی را ثبت می‌کنند:
+- [arabic-stretch-page-current-claims](./arabic-stretch-page-current-claims.md)
+- [arabic-stretch-page-biodegradable-claims](./arabic-stretch-page-biodegradable-claims.md)
+- [arabic-stretch-page-cellophane-claims](./arabic-stretch-page-cellophane-claims.md)
+- [arabic-stretch-page-content-quality-review](./arabic-stretch-page-content-quality-review.md)
+- [arabic-silage-page-content-review](./arabic-silage-page-content-review.md)
+- [arabic-product-url-inventory](./arabic-product-url-inventory.md)
+- [arabic-industrial-stretch-route-access-status](./arabic-industrial-stretch-route-access-status.md)
+- [arabic-persian-product-claims-parity](./arabic-persian-product-claims-parity.md)
+- [food-pharma-application-compliance-boundary](./food-pharma-application-compliance-boundary.md)
+- [arabic-product-page-contact-footer-claims](./arabic-product-page-contact-footer-claims.md)
+
+**نکات باز:** صفحه عربی استرچ ادعاهای زیست‌تخریب‌پذیری و سلفون صنعتی دارد که در سبد فارسی به‌عنوان محصول مستقل/دارای مدرک مشخص نشده‌اند؛ این موارد نیازمند تأیید فنی‌اند. نسخه عربی سیلاژ جدول مشخصات عددی صفحه فارسی را نشان نمی‌دهد. صفحه استرچ صنعتی عربی از ابزار timeout گرفت.
