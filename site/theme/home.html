@@ -71,6 +71,28 @@
   .topbar{color:#425b70}
   @media(max-width:900px){header{top:16px}.nav{width:calc(100% - 36px);padding:0 16px}}
   @media(max-width:650px){header{top:10px}.nav{width:calc(100% - 28px);height:62px;padding:0 12px;border-radius:12px}.menu.show{background:#fff;color:#173b5b;border:1px solid #dce6ef;box-shadow:0 12px 30px rgba(10,40,70,.18)}.menu.show a{color:#173b5b}.nav-cta{background:#0756a5;color:#fff}}
+
+  /* Bright hero: let the photograph lead, keep the message below it */
+  body{background:#fff;color:#173b5b}
+  .hero{padding:22px 0 48px;background:#fff}
+  .hero-grid{display:flex;flex-direction:column;gap:26px;width:calc(100% - 70px);max-width:1320px}
+  .hero-visual{order:0;width:100%;height:clamp(380px,48vw,610px);min-height:0;position:relative}
+  .hero-photo{inset:0;border-radius:28px;overflow:hidden;box-shadow:0 14px 38px rgba(22,64,96,.12)}
+  .hero-photo img{width:100%;height:100%;object-fit:cover;object-position:center}
+  .hero-photo:after{display:none!important}
+  .hero-stamp,.hero-chip{display:none}
+  .hero-copy-wrap{order:1;position:static;inset:auto;transform:none;text-align:center;color:#173b5b;max-width:900px;margin:0 auto;padding:0 20px}
+  .hero-copy-wrap .eyebrow{display:inline-block;color:#1765a5;background:#edf6fc;border-radius:30px;padding:7px 16px;margin:0 auto 10px}
+  .hero-copy-wrap h1{color:#123d60;font-size:clamp(30px,3.5vw,46px);line-height:1.5;margin:0 0 8px;text-shadow:none}
+  .hero-copy-wrap h1 span{color:#1475b9}
+  .hero-copy{color:#50677c;text-shadow:none;max-width:760px;margin:0 auto 18px;line-height:2}
+  .hero-actions{justify-content:center}
+  .hero-actions .btn{background:#0756a5;color:#fff;border-radius:8px}
+  .hero-actions .btn-outline{color:#17517e;border-color:#a9c5dc;border-radius:8px}
+  .hero-note{justify-content:center;color:#647b8e;text-shadow:none}
+  .hero-note b{color:#1765a5}
+  @media(max-width:900px){.hero-grid{width:calc(100% - 36px)}.hero-visual{height:420px}}
+  @media(max-width:650px){.hero{padding:12px 0 35px}.hero-grid{width:calc(100% - 24px);gap:18px}.hero-visual{height:280px}.hero-photo{border-radius:18px}.hero-copy-wrap{padding:0 8px}.hero-copy-wrap h1{font-size:29px}.hero-copy{font-size:13px}.hero-note{font-size:10px;flex-wrap:wrap}}
   </style>
 </head>
 <body>
@@ -82,8 +104,8 @@
   </div></header>
   <main>
     <section class="hero" id="home"><div class="container hero-grid">
-      <div class="hero-copy-wrap reveal"><div class="eyebrow">همراه مطمئن زنجیره تأمین</div><h1>بسته‌بندی مطمئن،<br><span>برای حرکت رو به جلو</span></h1><p class="hero-copy">آکام‌پک با ارائه راهکارهای فیلم بسته‌بندی صنعتی و کشاورزی، به کسب‌وکارها کمک می‌کند محصولات خود را در فرآیند نگهداری، جابه‌جایی و حمل‌ونقل بهتر محافظت کنند.</p><div class="hero-actions"><a class="btn" href="#products">مشاهده محصولات <span>←</span></a><a class="btn-outline" href="#about">آشنایی با آکام‌پک</a></div><div class="hero-note"><b>راهکار متناسب با نیاز شما</b><span>•</span><span>پاسخ‌گویی و مشاوره تخصصی</span></div></div>
       <div class="hero-visual reveal"><div class="hero-photo"><img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=85" alt="محیط تولید صنعتی" fetchpriority="high"></div><div class="hero-stamp">راهکارهای بسته‌بندی</div><div class="hero-chip"><span class="chip-icon">✳</span><span><strong>کیفیت در جزئیات</strong><small>از انتخاب مواد تا محصول نهایی</small></span></div></div>
+      <div class="hero-copy-wrap reveal"><div class="eyebrow">همراه مطمئن زنجیره تأمین</div><h1>بسته‌بندی مطمئن،<br><span>برای حرکت رو به جلو</span></h1><p class="hero-copy">آکام‌پک با ارائه راهکارهای فیلم بسته‌بندی صنعتی و کشاورزی، به کسب‌وکارها کمک می‌کند محصولات خود را در فرآیند نگهداری، جابه‌جایی و حمل‌ونقل بهتر محافظت کنند.</p><div class="hero-actions"><a class="btn" href="#products">مشاهده محصولات <span>←</span></a><a class="btn-outline" href="#about">آشنایی با آکام‌پک</a></div><div class="hero-note"><b>راهکار متناسب با نیاز شما</b><span>•</span><span>پاسخ‌گویی و مشاوره تخصصی</span></div></div>
     </div></section>
     <div class="container stats reveal"><div class="stats-grid"><div class="stat"><strong>۴+</strong><span>گروه محصول</span></div><div class="stat"><strong>صنعتی</strong><span>راهکارهای بسته‌بندی</span></div><div class="stat"><strong>داخلی و صادراتی</strong><span>بازارهای هدف</span></div><div class="stat"><strong>همراه شما</strong><span>از انتخاب تا تأمین</span></div></div></div>
     <section class="products" id="products"><div class="container"><div class="section-head reveal"><div><div class="section-kicker">محصولات آکام‌پک</div><h2>راهکار مناسب برای هر نوع بسته‌بندی</h2></div><p>از بسته‌بندی پالت و محصولات صنعتی تا حفاظت از محصولات کشاورزی؛ آکام‌پک راهکارهایی متناسب با کاربردهای متنوع ارائه می‌کند.</p></div>
