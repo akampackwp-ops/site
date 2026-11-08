@@ -1,6 +1,6 @@
 # بررسی تکمیلی تنظیمات وردپرس و گزینه‌های دیتابیس
 
-**منبع:** بازخوانی نام کلیدهای جدول `won_options` در dump `sql/h280103_new.sql` با blob SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`.
+**منبع:** بازخوانی نام کلیدهای جدول `won_options` در dump `website-development/sql/h280103_new.sql` با blob SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`.
 **حفاظت داده:** فقط نام گزینه‌ها و نوع قابلیت‌های قابل استنباط ثبت شده است؛ هیچ مقدار تنظیمات، کلید لایسنس، credential، ایمیل، URL محرمانه یا داده کاربر کپی نشده است.
 
 ## ۱. تنظیمات پایه وردپرس
@@ -42,4 +42,4 @@
 - تنظیمات قالب، صفحه‌ساز، ویجت‌ها و فروشگاه در dump تاریخی وجود داشته‌اند و در صورت نیاز به بازسازی تاریخی باید به‌صورت مجزا بررسی شوند.
 - این گزینه‌ها را به‌عنوان نیازمندی قطعی CMS جدید تلقی نکنید؛ ابتدا باید نیاز کسب‌وکار و خواسته مالک روشن شود.
 - هیچ مقدار خام از `won_options` را به مستندات عمومی یا مخزن GitHub منتقل نکنید؛ این جدول ممکن است شامل داده اتصال، تنظیمات ایمیل، لایسنس و credential باشد.
-- این سند مکمل `knowledge/wordpress-database-audit.md` و `knowledge/database-structure-deep-dive.md` است و فقط درباره همان snapshot اعتبار دارد.
+- این سند مکمل `website-development/knowledge/wordpress-database-audit.md` و `knowledge/database-structure-deep-dive.md` است و فقط درباره همان snapshot اعتبار دارد.
