@@ -1,5 +1,25 @@
 # Company information
 
-This directory contains Akam Pack company knowledge, product information, commercial guidance, operations, quality, manufacturing, and approved public company facts.
+این پوشه مرجع تمام اطلاعات مربوط به خود آکام‌پک است: هویت و تاریخچه، محصولات، فروش، تولید، کیفیت، مواد اولیه، بازارها، صادرات، مشتریان، عملیات و چارچوب‌های سازمانی.
 
-The former `knowledge/` library is organized under `knowledge/`. Technical website implementation, WordPress, database, security, routing, and SQL snapshot audit materials are maintained in `../website-development/`.
+## نقطه شروع
+
+- [بانک دانش مرکزی شرکت](../COMPANY_KNOWLEDGE.md)
+- [پرونده ۷۰گانه اطلاعات اصلی شرکت](knowledge/company-core/README.md) — اطلاعات رسمی شرکت، صفحات و وبلاگ تأییدشده، سبد محصولات، اظهارات مدیر فروش و موارد نیازمند تأیید.
+- [سبد محصولات](knowledge/products/README.md) — چهار خانواده محصول و وضعیت داده‌های هرکدام.
+- [معرفی و هویت شرکت](knowledge/company-profile.md)
+- [زیرساخت و تولید](knowledge/production.md)
+- [بازارها و صنایع](knowledge/markets-and-industries.md)
+- [راهنمای نیازسنجی و فروش](knowledge/sales-guidance.md)
+- [پرسش‌های باز و موارد نیازمند تأیید](knowledge/open-questions.md)
+- [دفتر شواهد و ادعاهای شرکت](knowledge/claim-evidence-register.md)
+
+## سازمان‌دهی داخلی
+
+- `knowledge/company-core/`: پرونده‌های مرجع و شواهد اصلی آکام‌پک.
+- `knowledge/products/`: پرونده مستقل هر خانواده محصول.
+- سایر فایل‌های `knowledge/`: فروش، مشتریان، تولید، کیفیت، مواد اولیه، ایمنی، منابع انسانی، مالی، زنجیره تأمین و حاکمیت سازمانی.
+
+## مرز پوشه
+
+هر سندی که واقعیت، ادعای تجاری یا اطلاعات عملیاتی خود شرکت را ثبت می‌کند در این پوشه قرار می‌گیرد. مستندات فنی پیاده‌سازی وب‌سایت، WordPress، کدنویسی، SQL و قوانین توسعه در پوشه جداگانه [website-development](../website-development/README.md) نگهداری می‌شوند.
