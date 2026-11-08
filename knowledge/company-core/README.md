@@ -100,3 +100,19 @@
 - [official-customer-logo-display-and-reference-boundary](./official-customer-logo-display-and-reference-boundary.md)
 - [official-pe-product-specification-current-page](./official-pe-product-specification-current-page.md)
 - [official-shrink-product-specification-current-page](./official-shrink-product-specification-current-page.md)
+
+## تکمیل بر پایه بازبینی تازه سایت اصلی — 2026-11-08
+ده پرونده زیر از صفحات جاری رسمی «درباره ما» و «تماس با ما» و صفحه اصلی تهیه شده‌اند. این موارد ادعاهای منتشرشده شرکت را ثبت می‌کنند و در موارد لازم، نیاز به تأیید داخلی را جدا نگه می‌دارند.
+
+- [official-site-about-page-current-claims](./official-site-about-page-current-claims.md)
+- [official-site-contact-faq-warranty](./official-site-contact-faq-warranty.md)
+- [official-site-domestic-customer-references](./official-site-domestic-customer-references.md)
+- [official-site-target-industries](./official-site-target-industries.md)
+- [official-site-custom-order-options](./official-site-custom-order-options.md)
+- [official-site-payment-terms](./official-site-payment-terms.md)
+- [official-site-capacity-claims-crosscheck](./official-site-capacity-claims-crosscheck.md)
+- [official-site-contact-number-variation](./official-site-contact-number-variation.md)
+- [official-site-export-claims-crosscheck](./official-site-export-claims-crosscheck.md)
+- [official-site-sales-and-service-commitments](./official-site-sales-and-service-commitments.md)
+
+**یادداشت:** FAQ رسمی گارانتی کیفیت ۶ماهه و شرایط پرداخت مرحله‌ای/توافقی را اعلام می‌کند. ظرفیت ۱۵ تن روزانه در صفحه تماس به شرینک و PE با عبارت مشترک نسبت داده شده، درحالی‌که صفحه درباره ما ظرفیت خط شرینک را ۱۵ تن اعلام می‌کند؛ ظرفیت مستقل PE احراز نشده است. شماره تلفن صفحه اصلی نیز با صفحات درباره ما/تماس یکسان نیست.
