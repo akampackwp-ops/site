@@ -1,6 +1,6 @@
 # محدودیت شواهد رسانه‌ای در snapshot SQL
 
-**منبع:** `sql/h280103_new.sql` و گزارش ممیزی ساختاری.
+**منبع:** `website-development/sql/h280103_new.sql` و گزارش ممیزی ساختاری.
 
 ## یافته
 در جدول `won_posts` تعداد ۱۳۳ رکورد attachment با وضعیت `inherit` ثبت شده است.
