@@ -161,3 +161,18 @@
 - [english-site-address-and-contact-parity](./english-site-address-and-contact-parity.md)
 
 **یافته مهم:** نسخه انگلیسی منوی متفاوتی از فارسی دارد؛ صفحات Industrial Stretch و Stretch Film Packaging در انگلیسی دیده شدند، درحالی‌که PE و Shrink در منوی بررسی‌شده انگلیسی ظاهر نشدند. دو مسیر عربی آزموده‌شده قابل بازیابی نبودند؛ این موضوع اثبات حذف نسخه عربی نیست. شماره تلفن‌های انگلیسی نیز بین صفحات اختلاف دارند.
+
+## تکمیل ممیزی صفحه‌های اصلی انگلیسی و عربی — 2026-11-08
+ده پرونده زیر جزئیات محتوای دو صفحه اصلی زبان‌ها، مقصد CTA تماس، اطلاعات تماس، گونه‌های نام شرکت و تطبیق سبد محصولات را ثبت می‌کنند:
+- [english-homepage-current-content](./english-homepage-current-content.md)
+- [english-homepage-contact-cta-target](./english-homepage-contact-cta-target.md)
+- [arabic-homepage-current-content](./arabic-homepage-current-content.md)
+- [arabic-homepage-product-navigation](./arabic-homepage-product-navigation.md)
+- [arabic-homepage-contact-information](./arabic-homepage-contact-information.md)
+- [english-homepage-contact-information](./english-homepage-contact-information.md)
+- [company-name-translation-variants](./company-name-translation-variants.md)
+- [multilingual-product-portfolio-parity-matrix](./multilingual-product-portfolio-parity-matrix.md)
+- [language-root-and-subpage-access-status](./language-root-and-subpage-access-status.md)
+- [multilingual-contact-and-legacy-link-risk](./multilingual-contact-and-legacy-link-risk.md)
+
+**یافته مهم:** هر سه صفحه ریشه فارسی/انگلیسی/عربی قابل مشاهده‌اند؛ دو زیرصفحه عربی About/Contact از ابزار قابل دریافت نبودند. CTA اصلی صفحه انگلیسی به `new.akampack.com` اشاره دارد. منوها و کارت‌های محصولات بین سه زبان یکسان نیستند و گونه‌های ترجمه نام شرکت نیز نیازمند تأییدند.
