@@ -64,6 +64,9 @@
 - [silage-film-product-color-and-market-presentation](./silage-film-product-color-and-market-presentation.md)
 - [silage-film-specification-approval-status](./silage-film-specification-approval-status.md)
 
+## چشم‌انداز و جایگاه‌یابی برند
+- [company-vision-and-growth-direction](./company-vision-and-growth-direction.md)
+
 ## تولید و کیفیت
 - [company-quality-control-public-approach](./company-quality-control-public-approach.md)
 - [company-quality-test-method-references](./company-quality-test-method-references.md)
