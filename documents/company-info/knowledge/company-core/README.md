@@ -28,6 +28,7 @@
 - [stretch-film-pallet-wrapping-guidance](./stretch-film-pallet-wrapping-guidance.md)
 - [stretch-film-commercial-value-message](./stretch-film-commercial-value-message.md)
 - [stretch-film-specialized-product-variants](./stretch-film-specialized-product-variants.md)
+- [stretch-film-colored-and-technical-table-claims](./stretch-film-colored-and-technical-table-claims.md)
 
 ## فیلم شرینک
 - [shrink-film-official-product-definition](./shrink-film-official-product-definition.md)
