@@ -80,11 +80,11 @@
 ## بانک دانش و ممیزی وضع موجود
 
 - [مرجع شناخت شرکت آکام‌پک](documents/company-info/COMPANY_KNOWLEDGE.md) — اطلاعات کسب‌وکار، محصولات، شواهد و اسناد تخصصی.
-- [گزارش ممیزی ساختاری دیتابیس وردپرس](documents/documents/company-info/sql-audit/wordpress-database-audit.md) — یافته‌های snapshot تاریخی؛ نه وضعیت قطعی سایت زنده.
-- [چک‌لیست تکمیل ممیزی دیتابیس](documents/documents/company-info/sql-audit/database-review-completion-checklist.md) — مرز بررسی انجام‌شده و دروازه‌های باز.
-- [درخواست امن اطلاعات از مدیر فنی](documents/documents/company-info/sql-audit/database-safe-evidence-request.md) — قالب حداقل ورودی مجاز برای تطبیق با محیط زنده؛ بدون dump کامل یا داده حساس.
+- [گزارش ممیزی ساختاری دیتابیس وردپرس](documents/company-info/sql-audit/wordpress-database-audit.md) — یافته‌های snapshot تاریخی؛ نه وضعیت قطعی سایت زنده.
+- [چک‌لیست تکمیل ممیزی دیتابیس](documents/company-info/sql-audit/database-review-completion-checklist.md) — مرز بررسی انجام‌شده و دروازه‌های باز.
+- [درخواست امن اطلاعات از مدیر فنی](documents/company-info/sql-audit/database-safe-evidence-request.md) — قالب حداقل ورودی مجاز برای تطبیق با محیط زنده؛ بدون dump کامل یا داده حساس.
 
-**وضعیت مهم:** ممیزی ساختاری و محتوایی غیرحساس فایل SQL تاریخی در 2026-11-08 تکمیل و در `documents/documents/company-info/sql-audit/` مستند شده است. این نتیجه فقط درباره snapshot تاریخی است؛ ممیزی دیتابیس زنده، تطبیق فایل‌های فیزیکی uploads و تعیین تکلیف امنیت تاریخچه Git جداگانه باقی مانده‌اند.
+**وضعیت مهم:** ممیزی ساختاری و محتوایی غیرحساس فایل SQL تاریخی در 2026-11-08 تکمیل و در `documents/company-info/sql-audit/` مستند شده است. این نتیجه فقط درباره snapshot تاریخی است؛ ممیزی دیتابیس زنده، تطبیق فایل‌های فیزیکی uploads و تعیین تکلیف امنیت تاریخچه Git جداگانه باقی مانده‌اند.
 
 - [راهنمای نیازسنجی و فروش](documents/company-info/knowledge/sales-guidance.md) — چارچوب عملی پیشنهادی برای نیازسنجی و انتخاب چهار خانواده محصول؛ هنوز دستورالعمل مصوب نیست.
 - [پرونده‌های محصولات](documents/company-info/knowledge/products/README.md) — سبد محصولات و وضعیت اطلاعات هر محصول.
@@ -237,7 +237,7 @@
 - [حاکمیت خدمات ابری و SaaS](documents/website-development/knowledge/cloud-saas-and-third-party-service-governance.md)
 - [ارزیابی امنیتی تأمین‌کنندگان IT](documents/website-development/knowledge/vendor-it-security-assessment.md)
 - [مخزن کد و مدیریت اسرار](documents/website-development/knowledge/source-code-repository-and-secret-management.md)
-- [امنیت پایگاه داده](documents/documents/company-info/sql-audit/database-security-and-access-governance.md)
+- [امنیت پایگاه داده](documents/company-info/sql-audit/database-security-and-access-governance.md)
 - [درخواست‌های حریم خصوصی](documents/company-info/knowledge/privacy-data-subject-request-handling.md)
 - [کیفیت داده و داده مرجع](documents/company-info/knowledge/data-quality-and-master-data-governance.md)
 - [ثبت رویداد و پایش](documents/website-development/knowledge/system-logging-monitoring-and-alerting.md)
@@ -448,7 +448,7 @@
 نسخه انگلیسی و دو مسیر عربی بررسی شدند؛ ده پرونده درباره تفاوت منو، صفحات محصول و تماس در [بانک دانش شرکت](documents/company-info/knowledge/company-core/README.md) ثبت شد. ساختار انگلیسی و فارسی یکسان نیست و وضعیت مسیرهای عربی هنوز نیازمند بررسی فنی است.
 
 ## تکمیل ممیزی SQL تاریخی — 2026-11-08
-محتوای blob فایل SQL بازیابی و شمارش‌های جدول `won_posts` دوباره کنترل شد. ده سند تکمیلی درباره فهرست صفحات منتشرشده، نوع/وضعیت محتوا، تنظیم صفحه خانه/وبلاگ، metadata صفحه‌ساز، وضعیت امنیت مخزن و محدودیت رسانه‌ها در پوشه `knowledge/` اضافه شد. مرجع اصلی: [گزارش ممیزی دیتابیس](documents/documents/company-info/sql-audit/wordpress-database-audit.md) و [چک‌لیست تکمیل ممیزی](documents/documents/company-info/sql-audit/database-review-completion-checklist.md).
+محتوای blob فایل SQL بازیابی و شمارش‌های جدول `won_posts` دوباره کنترل شد. ده سند تکمیلی درباره فهرست صفحات منتشرشده، نوع/وضعیت محتوا، تنظیم صفحه خانه/وبلاگ، metadata صفحه‌ساز، وضعیت امنیت مخزن و محدودیت رسانه‌ها در پوشه `knowledge/` اضافه شد. مرجع اصلی: [گزارش ممیزی دیتابیس](documents/company-info/sql-audit/wordpress-database-audit.md) و [چک‌لیست تکمیل ممیزی](documents/company-info/sql-audit/database-review-completion-checklist.md).
 
 ## تکمیل ممیزی صفحات اصلی چندزبانه — 2026-11-08
 صفحه‌های ریشه فارسی، انگلیسی و عربی بازبینی شدند؛ ده پرونده درباره تفاوت سبد محصول، نام شرکت، اطلاعات تماس و لینک قدیمی CTA انگلیسی در [بانک دانش شرکت](documents/company-info/knowledge/company-core/README.md) ثبت شد.
@@ -460,12 +460,12 @@
 زیرصفحه‌های عربی درباره ما و تماس از منوی سایت باز شدند؛ ده پرونده درباره ادعاهای عربی، اختلاف شماره‌های سربرگ/footer و روایت قدیمی تاریخچه انگلیسی در [بانک دانش شرکت](documents/company-info/knowledge/company-core/README.md) ثبت شد.
 
 ## شواهد placeholder در SQL تاریخی — 2026-11-08
-دو سند تکمیلی درباره اطلاعات تماس نمونه، متن‌های دمو و دو رکورد «صفحه اصلی» در [گزارش‌های دیتابیس](documents/documents/company-info/sql-audit/database-review-completion-checklist.md) ثبت شد؛ محتوای این صفحات نباید بدون تطبیق با سایت زنده مهاجرت شود.
+دو سند تکمیلی درباره اطلاعات تماس نمونه، متن‌های دمو و دو رکورد «صفحه اصلی» در [گزارش‌های دیتابیس](documents/company-info/sql-audit/database-review-completion-checklist.md) ثبت شد؛ محتوای این صفحات نباید بدون تطبیق با سایت زنده مهاجرت شود.
 
 ## تکمیل ممیزی صفحات محصول عربی — 2026-11-08
 ده پرونده درباره صفحات استرچ و سیلاژ عربی، ادعاهای زیست‌تخریب‌پذیری/سلفون صنعتی و مرز انطباق غذایی/دارویی در [بانک دانش شرکت](documents/company-info/knowledge/company-core/README.md) ثبت شد.
 
-- [بازبینی محتوای صفحات منتشرشده در SQL تاریخی](documents/documents/company-info/sql-audit/database-published-page-content-audit.md) — تشخیص متن‌های demo و placeholder در صفحات قدیمی و تفکیک آن‌ها از محتوای جاری آکام‌پک.
+- [بازبینی محتوای صفحات منتشرشده در SQL تاریخی](documents/company-info/sql-audit/database-published-page-content-audit.md) — تشخیص متن‌های demo و placeholder در صفحات قدیمی و تفکیک آن‌ها از محتوای جاری آکام‌پک.
 ## مستندات دسته‌بندی‌شده
 
 نقطه ورود رسمی مستندات پروژه از دو پوشه [company-info](documents/company-info/README.md) و [website-development](documents/website-development/README.md) است؛ اطلاعات شرکت در اولی و تمام مستندات فنی سایت در دومی نگهداری می‌شوند.
@@ -475,4 +475,4 @@
 
 - `documents/company-info/`: تمام اسناد اطلاعات شرکت، محصولات، فروش، تولید، کیفیت، بازار و عملیات.
 - `documents/website-development/`: تمام اسناد فنی سایت، WordPress، توسعه، چندزبانگی، امنیت، دیتابیس و ممیزی SQL.
-- فایل SQL خام در `documents/documents/company-info/sql/h280103_new.sql` در مخزن خصوصی باقی است؛ گزارش ممیزی غیرحساس در `documents/documents/company-info/sql-audit/` قرار دارد.
+- فایل SQL خام در `documents/company-info/sql/h280103_new.sql` در مخزن خصوصی باقی است؛ گزارش ممیزی غیرحساس در `documents/company-info/sql-audit/` قرار دارد.
