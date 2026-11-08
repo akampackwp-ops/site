@@ -64,6 +64,9 @@
 - [silage-film-product-color-and-market-presentation](./silage-film-product-color-and-market-presentation.md)
 - [silage-film-specification-approval-status](./silage-film-specification-approval-status.md)
 
+## FAQ و ادعاهای تجاری تکمیلی
+- [user-submitted-stretch-shrink-faq-claims](./user-submitted-stretch-shrink-faq-claims.md)
+
 ## چشم‌انداز و جایگاه‌یابی برند
 - [company-vision-and-growth-direction](./company-vision-and-growth-direction.md)
 
