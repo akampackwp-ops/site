@@ -1,6 +1,6 @@
 # ممیزی نام گزینه‌ها و جدول‌های بدون INSERT
 
-منبع: blob فایل `sql/h280103_new.sql` با SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`. این بررسی فقط نام optionها و ساختار جدول‌ها را ثبت می‌کند؛ مقدارها عمداً استخراج یا نمایش داده نمی‌شوند.
+منبع: blob فایل `website-development/sql/h280103_new.sql` با SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`. این بررسی فقط نام optionها و ساختار جدول‌ها را ثبت می‌کند؛ مقدارها عمداً استخراج یا نمایش داده نمی‌شوند.
 
 ## جدول options
 - تعداد ردیف‌های INSERT در `won_options`: 665.
@@ -54,3 +54,10 @@
 
 ## نتیجه
 این یافته‌ها تکمیل‌کننده inventory ساختار دیتابیس هستند. برای بازسازی CMS جدید نباید صرف وجود option یا جدول را نیازمندی قطعی فرض کرد. لازم است نیاز جاری مالک، سایت زنده و export امن دیتابیس جاری مبنای تصمیم باشد.
+
+
+## افزونه‌ها و قالب ثبت‌شده
+
+بررسی نام گزینه‌های ساختاری `active_plugins` و گزینه‌های قالب نشان می‌دهد قالب ثبت‌شده `woodmart` است و فهرست افزونه‌های snapshot شامل AbzarWP Woodmart، Akismet، Prime Slider Lite، Contact Form 7، Duplicator، Elementor Pro، Elementor، Mailchimp for WordPress، WooCommerce و Woodmart Core است. مسیر Duplicator در آرایه دوبار تکرار شده است؛ این تکرار به‌تنهایی نصب دو نسخه مستقل را اثبات نمی‌کند.
+
+این فهرست فقط snapshot تاریخی را توصیف می‌کند و فعال بودن فعلی افزونه‌ها در سایت زنده را ثابت نمی‌کند. مقادیر حساس optionها، license keyها، mail settings و secretها استخراج نشده‌اند.
