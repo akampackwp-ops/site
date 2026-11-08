@@ -35,3 +35,5 @@
 
 - [ممیزی نام گزینه‌ها و جدول‌های بدون INSERT](./15-options-and-empty-table-audit.md)
 - [نوع محتوا و بقایای دموی قالب](./16-legacy-content-types-and-demo-remnants.md)
+
+- [ممیزی ساختار منوی قدیمی](./17-legacy-navigation-audit.md)
