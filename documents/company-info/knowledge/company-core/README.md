@@ -238,3 +238,8 @@
 - [sql-snapshot-company-content-authenticity-boundary](./sql-snapshot-company-content-authenticity-boundary.md)
 
 این اسناد فقط یافته‌های snapshot تاریخی را نگه می‌دارند؛ وضعیت زنده سایت یا حقیقت فعلی شرکت را اثبات نمی‌کنند. فایل خام پس از پایان ممیزی از شاخه فعلی حذف شده و گزارش‌های غیرحساس در `documents/company-info/sql-audit/` باقی‌اند.
+
+
+## رقبای نام‌برده‌شده
+
+- [competitor-pooshan-plastic](./competitor-pooshan-plastic.md) — پوشان پلاستیک؛ رقیب نام‌برده‌شده در ویس مدیر فروش و دامنه پیشنهادی برای بررسی محتوایی.
