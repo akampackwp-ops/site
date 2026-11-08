@@ -196,3 +196,13 @@
 - `knowledge/product-regulatory-and-customer-compliance-matrix.md` — product/customer requirements mapped to documentary evidence.
 - `knowledge/customer-technical-document-and-certificate-issuance-control.md` — controlled issuance of specifications, COAs, and declarations.
 - `knowledge/operational-risk-register-and-escalation-framework.md` — common risk statements, treatment, ownership, and escalation.
+- `knowledge/safety-incident-and-near-miss-management.md` — مدیریت حادثه و شبه‌حادثه
+- `knowledge/contractor-management-and-site-access.md` — مدیریت پیمانکاران و دسترسی
+- `knowledge/permit-to-work-and-lockout-tagout.md` — مجوز کار و LOTO
+- `knowledge/machinery-risk-assessment-and-guarding.md` — ارزیابی ریسک ماشین‌آلات
+- `knowledge/emergency-response-fire-and-evacuation.md` — واکنش اضطراری و تخلیه
+- `knowledge/waste-management-and-authorized-disposal.md` — مدیریت پسماند
+- `knowledge/water-use-and-wastewater-control.md` — پایش آب و پساب
+- `knowledge/chemical-management-and-safety-data-sheets.md` — مواد شیمیایی و SDS
+- `knowledge/management-of-change-risk-assessment.md` — مدیریت تغییر
+- `knowledge/management-review-and-action-tracking.md` — بازنگری مدیریت
