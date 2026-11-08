@@ -330,3 +330,91 @@
 - [management-decision-rights-and-delegation-framework](knowledge/management-decision-rights-and-delegation-framework.md)
 
 این ۳۰ سند چارچوب‌های پیشنهادی‌اند؛ وجود فرایند، ساختار، مزایا یا سامانه متناظر در شرکت را اثبات نمی‌کنند و باید متناسب با قوانین و اختیارات مصوب بررسی شوند.
+
+## بسته ۷۰ سندی تکمیل اطلاعات واقعی کارخانه، تولید، کیفیت و کسب‌وکار
+
+این بسته عمدتاً **قالب جمع‌آوری و راستی‌آزمایی داده‌های داخلی** است، نه ادعای اینکه داده‌ها یا فرایندهای مندرج هم‌اکنون در شرکت وجود دارند. مقادیر باید از مدارک واقعی، اندازه‌گیری معتبر و صاحبان داده دریافت شوند.
+
+### ثبت اطلاعات کارخانه و تجهیزات
+- [plant-site-and-facility-master-register](knowledge/plant-site-and-facility-master-register.md)
+- [production-line-technical-configuration-record](knowledge/production-line-technical-configuration-record.md)
+- [production-machinery-and-equipment-asset-register](knowledge/production-machinery-and-equipment-asset-register.md)
+- [equipment-nameplate-and-manual-evidence-index](knowledge/equipment-nameplate-and-manual-evidence-index.md)
+- [plant-layout-and-material-flow-validation](knowledge/plant-layout-and-material-flow-validation.md)
+- [utilities-capacity-and-consumption-baseline](knowledge/utilities-capacity-and-consumption-baseline.md)
+- [equipment-criticality-and-spare-parts-classification](knowledge/equipment-criticality-and-spare-parts-classification.md)
+- [equipment-commissioning-and-acceptance-dossier](knowledge/equipment-commissioning-and-acceptance-dossier.md)
+- [facility-maintenance-and-inspection-calendar](knowledge/facility-maintenance-and-inspection-calendar.md)
+- [plant-permits-and-statutory-inspection-register](knowledge/plant-permits-and-statutory-inspection-register.md)
+
+### فرایند و سوابق تولید
+- [extrusion-process-flow-and-operation-map](knowledge/extrusion-process-flow-and-operation-map.md)
+- [product-family-process-routing-master](knowledge/product-family-process-routing-master.md)
+- [production-recipe-and-machine-setting-capture](knowledge/production-recipe-and-machine-setting-capture.md)
+- [production-startup-and-stabilization-record](knowledge/production-startup-and-stabilization-record.md)
+- [production-changeover-time-and-loss-study](knowledge/production-changeover-time-and-loss-study.md)
+- [production-order-consumption-and-output-reconciliation](knowledge/production-order-consumption-and-output-reconciliation.md)
+- [film-roll-winding-and-roll-build-acceptance](knowledge/film-roll-winding-and-roll-build-acceptance.md)
+- [production-line-speed-and-throughput-study](knowledge/production-line-speed-and-throughput-study.md)
+- [production-downtime-event-coding-dictionary](knowledge/production-downtime-event-coding-dictionary.md)
+- [production-order-traveler-and-batch-record-content](knowledge/production-order-traveler-and-batch-record-content.md)
+
+### مواد اولیه و زنجیره تأمین فنی
+- [polymer-resin-approved-grade-master](knowledge/polymer-resin-approved-grade-master.md)
+- [raw-material-supplier-and-manufacturer-identity-map](knowledge/raw-material-supplier-and-manufacturer-identity-map.md)
+- [raw-material-technical-data-sheet-library](knowledge/raw-material-technical-data-sheet-library.md)
+- [raw-material-certificate-of-analysis-register](knowledge/raw-material-certificate-of-analysis-register.md)
+- [raw-material-lot-traceability-and-consumption-link](knowledge/raw-material-lot-traceability-and-consumption-link.md)
+- [polymer-additive-and-masterbatch-function-register](knowledge/polymer-additive-and-masterbatch-function-register.md)
+- [recycled-material-source-and-content-verification](knowledge/recycled-material-source-and-content-verification.md)
+- [raw-material-storage-condition-and-shelf-life-record](knowledge/raw-material-storage-condition-and-shelf-life-record.md)
+- [incoming-material-sampling-and-test-plan](knowledge/incoming-material-sampling-and-test-plan.md)
+- [raw-material-nonconformity-and-supplier-claim-dossier](knowledge/raw-material-nonconformity-and-supplier-claim-dossier.md)
+
+### آزمون، کیفیت و مشخصات محصول
+- [product-specification-parameter-and-tolerance-master](knowledge/product-specification-parameter-and-tolerance-master.md)
+- [stretch-film-performance-test-data-register](knowledge/stretch-film-performance-test-data-register.md)
+- [shrink-film-shrinkage-and-seal-test-register](knowledge/shrink-film-shrinkage-and-seal-test-register.md)
+- [silage-film-wrap-and-field-performance-record](knowledge/silage-film-wrap-and-field-performance-record.md)
+- [polyethylene-film-dimensional-and-optical-test-register](knowledge/polyethylene-film-dimensional-and-optical-test-register.md)
+- [laboratory-equipment-and-method-capability-matrix](knowledge/laboratory-equipment-and-method-capability-matrix.md)
+- [product-sample-retention-and-reference-library-index](knowledge/product-sample-retention-and-reference-library-index.md)
+- [quality-control-plan-by-product-and-process-stage](knowledge/quality-control-plan-by-product-and-process-stage.md)
+- [customer-product-approval-and-specification-signoff](knowledge/customer-product-approval-and-specification-signoff.md)
+- [quality-test-result-review-and-release-decision](knowledge/quality-test-result-review-and-release-decision.md)
+
+### ظرفیت و برنامه‌ریزی تولید
+- [production-capacity-by-product-and-line-study](knowledge/production-capacity-by-product-and-line-study.md)
+- [production-capacity-loss-tree-and-oee-baseline](knowledge/production-capacity-loss-tree-and-oee-baseline.md)
+- [production-demand-and-capacity-scenario-model](knowledge/production-demand-and-capacity-scenario-model.md)
+- [production-schedule-adherence-and-attainment-analysis](knowledge/production-schedule-adherence-and-attainment-analysis.md)
+- [production-bottleneck-identification-and-validation](knowledge/production-bottleneck-identification-and-validation.md)
+- [production-labor-and-machine-hour-cost-allocation](knowledge/production-labor-and-machine-hour-cost-allocation.md)
+- [production-waste-yield-by-product-and-process-stage](knowledge/production-waste-yield-by-product-and-process-stage.md)
+- [production-maintenance-window-and-capacity-impact-plan](knowledge/production-maintenance-window-and-capacity-impact-plan.md)
+- [production-order-priority-and-finite-scheduling-inputs](knowledge/production-order-priority-and-finite-scheduling-inputs.md)
+- [production-plan-variance-and-recovery-action-register](knowledge/production-plan-variance-and-recovery-action-register.md)
+
+### مشتری، فروش و صادرات
+- [customer-account-and-contact-master-data-audit](knowledge/customer-account-and-contact-master-data-audit.md)
+- [customer-segmentation-and-industry-application-profile](knowledge/customer-segmentation-and-industry-application-profile.md)
+- [customer-demand-forecast-and-confidence-register](knowledge/customer-demand-forecast-and-confidence-register.md)
+- [customer-complaint-cost-and-commercial-impact-analysis](knowledge/customer-complaint-cost-and-commercial-impact-analysis.md)
+- [customer-trial-to-contract-conversion-tracking](knowledge/customer-trial-to-contract-conversion-tracking.md)
+- [quotation-win-loss-and-price-realization-analysis](knowledge/quotation-win-loss-and-price-realization-analysis.md)
+- [customer-contract-volume-and-service-obligation-register](knowledge/customer-contract-volume-and-service-obligation-register.md)
+- [export-shipment-document-and-customs-data-pack](knowledge/export-shipment-document-and-customs-data-pack.md)
+- [export-country-market-access-and-customer-requirements](knowledge/export-country-market-access-and-customer-requirements.md)
+- [sales-margin-and-customer-profitability-by-account](knowledge/sales-margin-and-customer-profitability-by-account.md)
+
+### مالی، خرید و راستی‌آزمایی
+- [product-standard-cost-and-bill-of-materials-validation](knowledge/product-standard-cost-and-bill-of-materials-validation.md)
+- [actual-product-cost-variance-and-bridge-analysis](knowledge/actual-product-cost-variance-and-bridge-analysis.md)
+- [procurement-spend-category-and-contract-register](knowledge/procurement-spend-category-and-contract-register.md)
+- [supplier-lead-time-and-delivery-performance-scorecard](knowledge/supplier-lead-time-and-delivery-performance-scorecard.md)
+- [supplier-price-index-and-material-cost-driver-monitor](knowledge/supplier-price-index-and-material-cost-driver-monitor.md)
+- [cash-conversion-cycle-and-working-capital-data-pack](knowledge/cash-conversion-cycle-and-working-capital-data-pack.md)
+- [customer-credit-limit-and-overdue-exposure-review](knowledge/customer-credit-limit-and-overdue-exposure-review.md)
+- [insurance-coverage-and-asset-risk-schedule](knowledge/insurance-coverage-and-asset-risk-schedule.md)
+- [management-data-source-and-reporting-reconciliation](knowledge/management-data-source-and-reporting-reconciliation.md)
+- [company-fact-evidence-and-claim-verification-register](knowledge/company-fact-evidence-and-claim-verification-register.md)
