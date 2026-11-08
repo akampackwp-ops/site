@@ -1113,3 +1113,11 @@ URLهای فارسی، انگلیسی و عربیِ واقعاً مشاهده‌
 
 ### بازبینی صفحات محصول عربی — 2026-11-08
 صفحه‌های `/ar/stretch-film/` و `/ar/stretch-sillage-film/` باز شدند؛ صفحه `/ar/industrial-stretch-film/` از ابزار timeout گرفت. ده پرونده در `knowledge/company-core/` ثبت شد. ادعاهای زیست‌تخریب‌پذیری و سلفون صنعتی در صفحه عربی استرچ تا زمان تأیید فنی/مدرک، محصول قطعی سبد تلقی نشوند. کاربرد غذایی/دارویی نیز به معنی گواهی تماس مستقیم نیست.
+
+## بازبینی تکمیلی SQL — 2026-11-08
+
+- blob فایل `sql/h280103_new.sql` با SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f` دوباره دریافت و تمام tupleهای INSERT با parser مقاوم به semicolon داخل رشته‌ها شمارش شد.
+- شمارش بازبینی‌شده: `won_posts` = 385، `won_postmeta` = 4,333، `won_options` = 665، attachment = 110، page publish = 7، page trash = 4، revision = 146 و `shop_order|wc-processing` = 33. اعداد قدیمی 418/4,453/133/11/6/34 با این بازخوانی بازتولید نشدند؛ علت اختلاف باز است.
+- گزارش‌های به‌روز: `knowledge/database-content-inventory.md`، `knowledge/wordpress-database-audit.md` و `knowledge/database-published-page-content-audit.md`.
+- محتوای صفحات About/Contact/Home در SQL قدیمی شامل Lorem Ipsum و placeholderهای demo است؛ برای شناخت شرکت به سایت جاری تکیه شود، نه این متن‌ها.
+- این کار فقط ممیزی snapshot تاریخی بوده؛ سایت اصلی و دیتابیس زنده تغییر نکرده‌اند. داده‌های خصوصی، سفارش‌ها، فرم‌ها و credentialها استخراج نشده‌اند.
