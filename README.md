@@ -292,3 +292,41 @@
 - [recycled content and circularity claim substantiation](knowledge/recycled-content-and-circularity-claim-substantiation.md)
 - [environmental product claims review and evidence](knowledge/environmental-product-claims-review-and-evidence.md)
 - [product performance claim evidence dossier](knowledge/product-performance-claim-evidence-dossier.md)
+
+## بسته دانش توسعه سازمانی، منابع انسانی و راهبرد
+
+### منابع انسانی و روابط کار
+- [workforce-planning-and-headcount-governance](knowledge/workforce-planning-and-headcount-governance.md)
+- [job-analysis-and-role-description-standard](knowledge/job-analysis-and-role-description-standard.md)
+- [competency-framework-and-skills-matrix](knowledge/competency-framework-and-skills-matrix.md)
+- [training-needs-analysis-and-annual-plan](knowledge/training-needs-analysis-and-annual-plan.md)
+- [employee-onboarding-and-probation-review](knowledge/employee-onboarding-and-probation-review.md)
+- [employee-performance-management-cycle](knowledge/employee-performance-management-cycle.md)
+- [employee-feedback-and-engagement-listening](knowledge/employee-feedback-and-engagement-listening.md)
+- [internal-communication-and-management-cascade](knowledge/internal-communication-and-management-cascade.md)
+- [employee-recognition-and-reward-governance](knowledge/employee-recognition-and-reward-governance.md)
+- [employee-grievance-and-workplace-conflict-resolution](knowledge/employee-grievance-and-workplace-conflict-resolution.md)
+- [labor-relations-and-employment-compliance-register](knowledge/labor-relations-and-employment-compliance-register.md)
+- [contractor-workforce-qualification-and-control](knowledge/contractor-workforce-qualification-and-control.md)
+- [succession-planning-and-critical-role-coverage](knowledge/succession-planning-and-critical-role-coverage.md)
+- [knowledge-transfer-and-expert-dependency-reduction](knowledge/knowledge-transfer-and-expert-dependency-reduction.md)
+- [organizational-change-and-restructuring-governance](knowledge/organizational-change-and-restructuring-governance.md)
+- [labor-productivity-and-workload-analysis](knowledge/labor-productivity-and-workload-analysis.md)
+- [shift-pattern-and-fatigue-risk-management](knowledge/shift-pattern-and-fatigue-risk-management.md)
+- [workplace-conduct-and-respectful-workplace-standard](knowledge/workplace-conduct-and-respectful-workplace-standard.md)
+- [employee-wellbeing-and-workplace-support-framework](knowledge/employee-wellbeing-and-workplace-support-framework.md)
+- [employee-exit-clearance-and-knowledge-recovery](knowledge/employee-exit-clearance-and-knowledge-recovery.md)
+
+### مدیریت دانش، بهبود مستمر و راهبرد
+- [organizational-knowledge-management-system](knowledge/organizational-knowledge-management-system.md)
+- [documented-lessons-learned-and-after-action-review](knowledge/documented-lessons-learned-and-after-action-review.md)
+- [continuous-improvement-idea-and-kaizen-governance](knowledge/continuous-improvement-idea-and-kaizen-governance.md)
+- [strategic-planning-and-objective-cascade](knowledge/strategic-planning-and-objective-cascade.md)
+- [management-objectives-and-key-results-review](knowledge/management-objectives-and-key-results-review.md)
+- [portfolio-and-project-prioritization-framework](knowledge/portfolio-and-project-prioritization-framework.md)
+- [project-charter-and-stage-gate-control](knowledge/project-charter-and-stage-gate-control.md)
+- [capital-investment-post-completion-review](knowledge/capital-investment-post-completion-review.md)
+- [business-model-and-value-proposition-review](knowledge/business-model-and-value-proposition-review.md)
+- [management-decision-rights-and-delegation-framework](knowledge/management-decision-rights-and-delegation-framework.md)
+
+این ۳۰ سند چارچوب‌های پیشنهادی‌اند؛ وجود فرایند، ساختار، مزایا یا سامانه متناظر در شرکت را اثبات نمی‌کنند و باید متناسب با قوانین و اختیارات مصوب بررسی شوند.
