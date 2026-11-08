@@ -37,3 +37,5 @@
 - [نوع محتوا و بقایای دموی قالب](./16-legacy-content-types-and-demo-remnants.md)
 
 - [ممیزی ساختار منوی قدیمی](./17-legacy-navigation-audit.md)
+
+- [ممیزی Slider Revolution](./18-slider-revolution-audit.md)
