@@ -475,4 +475,4 @@
 
 - `documents/company-info/`: تمام اسناد اطلاعات شرکت، محصولات، فروش، تولید، کیفیت، بازار و عملیات.
 - `documents/website-development/`: تمام اسناد فنی سایت، WordPress، توسعه، چندزبانگی، امنیت، دیتابیس و ممیزی SQL.
-- فایل SQL خام در `documents/company-info/sql/h280103_new.sql` در مخزن خصوصی باقی است؛ گزارش ممیزی غیرحساس در `documents/company-info/sql-audit/` قرار دارد.
+- فایل SQL خام پس از تکمیل ممیزی از نسخه فعلی شاخه main حذف شد؛ گزارش‌های غیرحساس و یافته‌های مستند در `documents/company-info/sql-audit/` باقی مانده‌اند. نسخه‌های تاریخی ممکن است هنوز در Git history باشند.
