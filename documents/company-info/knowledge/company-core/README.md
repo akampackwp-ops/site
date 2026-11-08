@@ -70,6 +70,8 @@
 - [silage-film-product-color-and-market-presentation](./silage-film-product-color-and-market-presentation.md)
 - [silage-film-specification-approval-status](./silage-film-specification-approval-status.md)
 
+- [sales-manager-voice-transcription-product-and-industry-details](./sales-manager-voice-transcription-product-and-industry-details.md)
+
 ## FAQ و ادعاهای تجاری تکمیلی
 - [user-submitted-stretch-shrink-faq-claims](./user-submitted-stretch-shrink-faq-claims.md)
 
