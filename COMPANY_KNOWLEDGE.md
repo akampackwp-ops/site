@@ -524,3 +524,10 @@
 - [insurance-coverage-and-asset-risk-schedule](knowledge/insurance-coverage-and-asset-risk-schedule.md)
 - [management-data-source-and-reporting-reconciliation](knowledge/management-data-source-and-reporting-reconciliation.md)
 - [company-fact-evidence-and-claim-verification-register](knowledge/company-fact-evidence-and-claim-verification-register.md)
+
+## پرونده ۷۰گانه اطلاعات اصلی شرکت آکام‌پک
+
+- [فهرست کامل ۷۰ پرونده اطلاعات اصلی شرکت](knowledge/company-core/README.md)
+- این بسته بر هویت، سبد محصولات، مشخصات منتشرشده محصولات، اطلاعات عمومی تولید و کیفیت، صادرات، نمایشگاه‌ها و محتوای رسمی آکام‌پک متمرکز است.
+- منابع این بسته محدود به وب‌سایت/وبلاگ رسمی آکام‌پک و اظهارات مدیر فروش مورد تأیید مالک است؛ منابع شرکت‌های دیگر وارد نشده‌اند.
+- تعارض‌ها و ادعاهای نیازمند مدرک، از جمله تاریخچه شرکت، ظرفیت خطوط، ضخامت استرچ، رنگ سیلاژ و ارقام صادرات، به‌عنوان موارد نیازمند تأیید حفظ شده‌اند.
