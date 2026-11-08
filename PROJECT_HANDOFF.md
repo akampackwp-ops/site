@@ -912,3 +912,41 @@
 
 ## بسته تکمیلی ۳۰ سندی: مهندسی محصول و تضمین فنی
 ۳۰ پرونده جدید در مسیر knowledge/ درباره طراحی و بازبینی نیازمندی، تأیید و اعتبارسنجی طراحی، کنترل مشخصات، صلاحیت رزین و افزودنی، محرمانگی فرمول، سازگاری محصول/بسته‌بندی، رنگ و طرح چاپ، لمینت و دوخت، تلرانس، روش آزمون، نمونه و زنجیره تحویل، آزمایشگاه بیرونی، MSA، SPC، قابلیت فرایند، اولین محصول، آزمون خط، پایلوت، انتقال فناوری، انحراف محصول، اسناد فنی و ایمنی، انطباق بازار، مواد محدودشده، ادعاهای بازیافتی/زیست‌محیطی و پرونده شواهد عملکرد ایجاد شد. این‌ها الگوهای پیشنهادی هستند، نه مدرک اجرای فعلی. گام بعدی: تعیین مالک فنی و کیفیت، انتخاب دامنه کاربرد برای هر SKU، تصویب روش‌ها و معیارهای پذیرش، و اتصال پرونده‌های محصول به داده آزمون واقعی.
+
+## بسته دانش توسعه سازمانی، منابع انسانی و راهبرد
+
+### منابع انسانی و روابط کار
+- [workforce-planning-and-headcount-governance](knowledge/workforce-planning-and-headcount-governance.md)
+- [job-analysis-and-role-description-standard](knowledge/job-analysis-and-role-description-standard.md)
+- [competency-framework-and-skills-matrix](knowledge/competency-framework-and-skills-matrix.md)
+- [training-needs-analysis-and-annual-plan](knowledge/training-needs-analysis-and-annual-plan.md)
+- [employee-onboarding-and-probation-review](knowledge/employee-onboarding-and-probation-review.md)
+- [employee-performance-management-cycle](knowledge/employee-performance-management-cycle.md)
+- [employee-feedback-and-engagement-listening](knowledge/employee-feedback-and-engagement-listening.md)
+- [internal-communication-and-management-cascade](knowledge/internal-communication-and-management-cascade.md)
+- [employee-recognition-and-reward-governance](knowledge/employee-recognition-and-reward-governance.md)
+- [employee-grievance-and-workplace-conflict-resolution](knowledge/employee-grievance-and-workplace-conflict-resolution.md)
+- [labor-relations-and-employment-compliance-register](knowledge/labor-relations-and-employment-compliance-register.md)
+- [contractor-workforce-qualification-and-control](knowledge/contractor-workforce-qualification-and-control.md)
+- [succession-planning-and-critical-role-coverage](knowledge/succession-planning-and-critical-role-coverage.md)
+- [knowledge-transfer-and-expert-dependency-reduction](knowledge/knowledge-transfer-and-expert-dependency-reduction.md)
+- [organizational-change-and-restructuring-governance](knowledge/organizational-change-and-restructuring-governance.md)
+- [labor-productivity-and-workload-analysis](knowledge/labor-productivity-and-workload-analysis.md)
+- [shift-pattern-and-fatigue-risk-management](knowledge/shift-pattern-and-fatigue-risk-management.md)
+- [workplace-conduct-and-respectful-workplace-standard](knowledge/workplace-conduct-and-respectful-workplace-standard.md)
+- [employee-wellbeing-and-workplace-support-framework](knowledge/employee-wellbeing-and-workplace-support-framework.md)
+- [employee-exit-clearance-and-knowledge-recovery](knowledge/employee-exit-clearance-and-knowledge-recovery.md)
+
+### مدیریت دانش، بهبود مستمر و راهبرد
+- [organizational-knowledge-management-system](knowledge/organizational-knowledge-management-system.md)
+- [documented-lessons-learned-and-after-action-review](knowledge/documented-lessons-learned-and-after-action-review.md)
+- [continuous-improvement-idea-and-kaizen-governance](knowledge/continuous-improvement-idea-and-kaizen-governance.md)
+- [strategic-planning-and-objective-cascade](knowledge/strategic-planning-and-objective-cascade.md)
+- [management-objectives-and-key-results-review](knowledge/management-objectives-and-key-results-review.md)
+- [portfolio-and-project-prioritization-framework](knowledge/portfolio-and-project-prioritization-framework.md)
+- [project-charter-and-stage-gate-control](knowledge/project-charter-and-stage-gate-control.md)
+- [capital-investment-post-completion-review](knowledge/capital-investment-post-completion-review.md)
+- [business-model-and-value-proposition-review](knowledge/business-model-and-value-proposition-review.md)
+- [management-decision-rights-and-delegation-framework](knowledge/management-decision-rights-and-delegation-framework.md)
+
+این ۳۰ سند چارچوب‌های پیشنهادی‌اند؛ وجود فرایند، ساختار، مزایا یا سامانه متناظر در شرکت را اثبات نمی‌کنند و باید متناسب با قوانین و اختیارات مصوب بررسی شوند.
