@@ -74,12 +74,12 @@
 
 - [استانداردهای توسعه رابط کاربری](website-development/DEVELOPMENT_STANDARDS.md) — قوانین ثابت CSS، استفاده مجدد از کلاس‌ها، سرعت، طراحی مدرن و تجربه موبایل.
 - [معماری چندزبانه](website-development/MULTILINGUAL.md) — مسیرهای فارسی/انگلیسی/عربی، ترجمه‌ها، تغییر زبان بدون بارگذاری کامل و سئوی چندزبانه.
-- [شناخت کسب‌وکار و هویت محتوایی آکام‌پک](COMPANY_KNOWLEDGE.md) — مرجع گردآوری و تحلیل ویس‌ها، اطلاعات شرکت، محصولات، مخاطبان، مزیت‌ها و محتوای فعلی پیش از طراحی.
+- [شناخت کسب‌وکار و هویت محتوایی آکام‌پک](company-info/COMPANY_KNOWLEDGE.md) — مرجع گردآوری و تحلیل ویس‌ها، اطلاعات شرکت، محصولات، مخاطبان، مزیت‌ها و محتوای فعلی پیش از طراحی.
 - فایل‌های `REQUIREMENTS.md`، `SEO.md`، `DATABASE.md`، `API.md` و `CHANGELOG.md` در مراحل بعدی تکمیل خواهند شد.
 
 ## بانک دانش و ممیزی وضع موجود
 
-- [مرجع شناخت شرکت آکام‌پک](COMPANY_KNOWLEDGE.md) — اطلاعات کسب‌وکار، محصولات، شواهد و اسناد تخصصی.
+- [مرجع شناخت شرکت آکام‌پک](company-info/COMPANY_KNOWLEDGE.md) — اطلاعات کسب‌وکار، محصولات، شواهد و اسناد تخصصی.
 - [گزارش ممیزی ساختاری دیتابیس وردپرس](website-development/knowledge/wordpress-database-audit.md) — یافته‌های snapshot تاریخی؛ نه وضعیت قطعی سایت زنده.
 - [چک‌لیست تکمیل ممیزی دیتابیس](website-development/knowledge/database-review-completion-checklist.md) — مرز بررسی انجام‌شده و دروازه‌های باز.
 - [درخواست امن اطلاعات از مدیر فنی](website-development/knowledge/database-safe-evidence-request.md) — قالب حداقل ورودی مجاز برای تطبیق با محیط زنده؛ بدون dump کامل یا داده حساس.
