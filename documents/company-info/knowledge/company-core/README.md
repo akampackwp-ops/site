@@ -52,6 +52,8 @@
 - [polyethylene-film-purchasing-criteria](./polyethylene-film-purchasing-criteria.md)
 - [polyethylene-film-commercial-positioning](./polyethylene-film-commercial-positioning.md)
 
+- [polyethylene-film-clear-colored-laminated-and-agricultural-claims](./polyethylene-film-clear-colored-laminated-and-agricultural-claims.md)
+
 ## فیلم استرچ سیلاژ
 - [silage-stretch-film-official-product-definition](./silage-stretch-film-official-product-definition.md)
 - [silage-film-thickness-and-width](./silage-film-thickness-and-width.md)
