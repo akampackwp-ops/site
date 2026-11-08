@@ -116,3 +116,18 @@
 - [official-site-sales-and-service-commitments](./official-site-sales-and-service-commitments.md)
 
 **یادداشت:** FAQ رسمی گارانتی کیفیت ۶ماهه و شرایط پرداخت مرحله‌ای/توافقی را اعلام می‌کند. ظرفیت ۱۵ تن روزانه در صفحه تماس به شرینک و PE با عبارت مشترک نسبت داده شده، درحالی‌که صفحه درباره ما ظرفیت خط شرینک را ۱۵ تن اعلام می‌کند؛ ظرفیت مستقل PE احراز نشده است. شماره تلفن صفحه اصلی نیز با صفحات درباره ما/تماس یکسان نیست.
+
+## بازبینی جاری صفحات چهار محصول — 2026-11-08
+ده پرونده تکمیلی زیر مشخصات و مرز ادعاهای صفحات محصول را ثبت می‌کنند:
+- [current-stretch-product-page-evidence](./current-stretch-product-page-evidence.md)
+- [current-stretch-page-thickness-context](./current-stretch-page-thickness-context.md)
+- [current-pe-product-page-specifications](./current-pe-product-page-specifications.md)
+- [current-pe-page-material-role-claims](./current-pe-page-material-role-claims.md)
+- [current-silage-product-page-specifications](./current-silage-product-page-specifications.md)
+- [current-silage-page-color-inconsistency](./current-silage-page-color-inconsistency.md)
+- [current-silage-page-capacity-claim-crosscheck](./current-silage-page-capacity-claim-crosscheck.md)
+- [current-shrink-product-page-specifications](./current-shrink-product-page-specifications.md)
+- [current-shrink-page-polymer-boundary](./current-shrink-page-polymer-boundary.md)
+- [current-product-pages-comparative-audit](./current-product-pages-comparative-audit.md)
+
+**تعارض‌های برجسته:** ضخامت رایج ۱۷–۲۵ میکرون استرچ در بخش آموزشی در کنار ضخامت سفارشی در جدول؛ رنگ‌های سیلاژ در دو بخش صفحه یکسان نیستند؛ ظرفیت ۲۰ تن سیلاژ ممکن است همان ظرفیت دو خط استرچ باشد و ظرفیت مستقل محسوب نشود. PVC و POF در صفحه شرینک صرفاً برای مقایسه عمومی بازار آمده‌اند و در مشخصات محصول آکام‌پک، PE از LDPE/LLDPE ذکر شده است.
