@@ -179,7 +179,8 @@
       button.classList.add('active');
       document.getElementById('country-name').textContent=button.dataset.country;
     }));
-\n    const observer = new IntersectionObserver(entries => entries.forEach(entry => { if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)} }), {threshold:.12});
+
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => { if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)} }), {threshold:.12});
     document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
     const menu=document.querySelector('.menu');document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('show')));
   </script>
