@@ -146,3 +146,18 @@
 - [official-exhibition-archive-structure](./official-exhibition-archive-structure.md)
 
 آرشیو سه‌صفحه‌ای در زمان بازبینی ۱۸ عنوان با تاریخ ۶ ژوئن تا ۳ سپتامبر ۲۰۲۶ نشان می‌داد. صفحه نمایشگاه دو رویداد ۱۴۰۳ و پنج ویدیوی با عنوان یکسان برای ایران‌پلاست ۱۴۰۴ دارد؛ پنج ویدیو لزوماً پنج رویداد مستقل نیستند.
+
+## ممیزی نسخه‌های انگلیسی و عربی سایت — 2026-11-08
+ده پرونده زیر تطبیق محتوای عمومی زبان‌ها را ثبت می‌کنند:
+- [english-about-page-public-claims](./english-about-page-public-claims.md)
+- [english-contact-faq-claims](./english-contact-faq-claims.md)
+- [english-contact-phone-inventory](./english-contact-phone-inventory.md)
+- [english-product-navigation-inventory](./english-product-navigation-inventory.md)
+- [english-stretch-film-page-legacy-record](./english-stretch-film-page-legacy-record.md)
+- [english-industrial-stretch-page-claims](./english-industrial-stretch-page-claims.md)
+- [english-silage-page-claims](./english-silage-page-claims.md)
+- [arabic-pages-access-status](./arabic-pages-access-status.md)
+- [multilingual-public-content-parity-audit](./multilingual-public-content-parity-audit.md)
+- [english-site-address-and-contact-parity](./english-site-address-and-contact-parity.md)
+
+**یافته مهم:** نسخه انگلیسی منوی متفاوتی از فارسی دارد؛ صفحات Industrial Stretch و Stretch Film Packaging در انگلیسی دیده شدند، درحالی‌که PE و Shrink در منوی بررسی‌شده انگلیسی ظاهر نشدند. دو مسیر عربی آزموده‌شده قابل بازیابی نبودند؛ این موضوع اثبات حذف نسخه عربی نیست. شماره تلفن‌های انگلیسی نیز بین صفحات اختلاف دارند.
