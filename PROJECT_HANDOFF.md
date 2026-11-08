@@ -887,3 +887,16 @@
 - `knowledge/chemical-inventory-sds-and-storage-control.md` — chemical inventory, SDS, compatibility, and storage controls.
 - `knowledge/management-of-change-risk-assessment.md` — cross-functional review and authorization of operational changes.
 - `knowledge/management-review-and-action-tracking.md` — management review inputs, decisions, and action effectiveness.
+
+## Additional resilience, compliance, and information-governance documents
+
+- `knowledge/it-backup-and-disaster-recovery-plan.md` — backup governance, recovery objectives, restore testing, and evidence.
+- `knowledge/cybersecurity-incident-response-playbook.md` — cyber incident triage, containment, recovery, and lessons learned.
+- `knowledge/privacy-and-personal-data-handling-standard.md` — personal-data minimization, access, retention, and incident handling.
+- `knowledge/user-access-review-and-privileged-account-control.md` — account lifecycle, least privilege, privileged access, and revocation.
+- `knowledge/website-content-and-domain-change-control.md` — controlled public-site changes with explicit live-site authorization boundary.
+- `knowledge/customer-data-retention-and-record-disposal-schedule.md` — retention schedule design, legal holds, and secure disposal.
+- `knowledge/supplier-business-continuity-and-disruption-response.md` — critical supplier dependencies and disruption playbook.
+- `knowledge/product-regulatory-and-customer-compliance-matrix.md` — product/customer requirements mapped to documentary evidence.
+- `knowledge/customer-technical-document-and-certificate-issuance-control.md` — controlled issuance of specifications, COAs, and declarations.
+- `knowledge/operational-risk-register-and-escalation-framework.md` — common risk statements, treatment, ownership, and escalation.
