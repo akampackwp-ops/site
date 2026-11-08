@@ -208,3 +208,19 @@
 **نکات باز:** صفحه عربی استرچ ادعاهای زیست‌تخریب‌پذیری و سلفون صنعتی دارد که در سبد فارسی به‌عنوان محصول مستقل/دارای مدرک مشخص نشده‌اند؛ این موارد نیازمند تأیید فنی‌اند. نسخه عربی سیلاژ جدول مشخصات عددی صفحه فارسی را نشان نمی‌دهد. صفحه استرچ صنعتی عربی از ابزار timeout گرفت.
 
 - [database-published-page-content-audit](../database-published-page-content-audit.md) — بازخوانی دقیق صفحات منتشرشده در SQL تاریخی؛ شناسایی محتوای demo و placeholder و مرزبندی با سایت جاری.
+
+## پرونده‌های تکمیلی SQL تاریخی — 2026-11-08
+
+ده پرونده زیر یافته‌های باقیمانده و غیرحساس snapshot را به پایگاه دانش شرکت اضافه می‌کنند:
+- [sql-snapshot-table-families-and-scope](./sql-snapshot-table-families-and-scope.md)
+- [sql-snapshot-wordpress-settings-and-site-identity](./sql-snapshot-wordpress-settings-and-site-identity.md)
+- [sql-snapshot-theme-plugin-inventory](./sql-snapshot-theme-plugin-inventory.md)
+- [sql-snapshot-seo-and-multilingual-evidence-boundary](./sql-snapshot-seo-and-multilingual-evidence-boundary.md)
+- [sql-snapshot-elementor-and-page-layout-evidence](./sql-snapshot-elementor-and-page-layout-evidence.md)
+- [sql-snapshot-taxonomy-and-relationship-integrity](./sql-snapshot-taxonomy-and-relationship-integrity.md)
+- [sql-snapshot-legacy-navigation-and-menu-evidence](./sql-snapshot-legacy-navigation-and-menu-evidence.md)
+- [sql-snapshot-slider-revolution-legacy-evidence](./sql-snapshot-slider-revolution-legacy-evidence.md)
+- [sql-snapshot-media-library-and-file-integrity](./sql-snapshot-media-library-and-file-integrity.md)
+- [sql-snapshot-company-content-authenticity-boundary](./sql-snapshot-company-content-authenticity-boundary.md)
+
+این اسناد فقط یافته‌های snapshot تاریخی را نگه می‌دارند؛ وضعیت زنده سایت یا حقیقت فعلی شرکت را اثبات نمی‌کنند. فایل خام پس از پایان ممیزی از شاخه فعلی حذف شده و گزارش‌های غیرحساس در `documents/company-info/sql-audit/` باقی‌اند.
