@@ -95,3 +95,34 @@
 **قاعده اعلام پایان:** بررسی snapshot تاریخی مستند شده است؛ اما ممیزی کامل دیتابیس پروژه فقط پس از تعیین تکلیف دروازه امنیت و انجام تطبیق زنده، و در صورت نیاز پروژه پس از تعیین تکلیف محتوا/رسانه، قابل اعلام است. بررسی performance عملیاتی یک دامنه جداگانه و اختیاری است.
 
 **محدودیت فعلی:** تا دریافت ورودی امن و مجوزدار از مالک/مدیر فنی، این دروازه‌ها باز می‌مانند. dump کامل، جدول کاربران، سفارش‌ها، submissionها، options خام و credentialها برای ادامه کار درخواست یا منتشر نشوند.
+
+## ۷. بازخوانی مستقیم blob و تکمیل شمارش‌ها — 2026-11-08
+
+در بازبینی جدید، محتوای blob فایل SQL با SHA ثبت‌شده بازیابی شد؛ دریافت معمول فایل خالی بود، اما fetch مستقیم blob موفق شد. بنابراین تجزیه و شمارش مجدد `won_posts` انجام شد.
+
+### یافته‌های تکمیلی
+- مجموع رکوردهای `won_posts`: ۴۱۸.
+- صفحات: ۱۱ publish و ۶ trash.
+- نوشته‌ها: ۹ trash و ۱ auto-draft؛ نوشته منتشرشده عادی در snapshot ثبت نشده است.
+- attachment: ۱۳۳ رکورد.
+- product: ۳۰ trash؛ product_variation: سه trash.
+- shop_order: ۳۴ رکورد wc-processing؛ فقط شمارش حفظ شده است.
+- گزینه‌های عمومی صفحه خانه/وبلاگ: `show_on_front=page`، `page_on_front=2897)، `page_for_posts=378)، پیوند یکتا `/%postname%/`.
+- `home` و `siteurl` هر دو به `http://new.akampack.com` اشاره می‌کنند.
+- ۵ صفحه از ۱۱ صفحه منتشرشده دارای کلیدهای Elementor در metadata هستند؛ کلیدهای Woodmart نیز در چندین صفحه وجود دارند.
+- مخزن در زمان بررسی private گزارش شد؛ اما اقدام امنیتی برای نگهداری/خارج‌کردن dump خام و بررسی credentialهای احتمالی انجام‌شده فرض نمی‌شود.
+
+### اسناد تکمیلی
+- `database-published-page-inventory.md`
+- `database-post-type-status-reconciliation.md`
+- `database-published-page-content-review.md`
+- `database-homepage-blog-routing-options.md`
+- `database-page-builder-metadata-inventory.md`
+- `database-private-repository-security-status.md`
+- `database-sql-blob-retrieval-and-integrity.md`
+- `database-product-and-order-status-boundary.md`
+- `database-attachment-and-media-evidence-gap.md`
+- `database-live-sitemap-access-status.md`
+
+### وضعیت دروازه‌های پایان
+تکمیل این مرحله، ممیزی ساختاری snapshot تاریخی را دقیق‌تر می‌کند؛ اما چهار دروازه پیشین همچنان باز هستند: (۱) تعیین تکلیف نگهداری امن SQL و credentialهای احتمالی، (۲) تطبیق با دیتابیس/هاست زنده، (۳) آرشیو انتخابی محتوا و رسانه در صورت نیاز، و (۴) سلامت و کارایی عملیاتی در صورت مجوز جداگانه. مخزن private بودن را در زمان بررسی نشان داد، اما مالک/مدیر فنی باید سیاست نگهداری dump خام و اقدامات لازم را تعیین کند.
