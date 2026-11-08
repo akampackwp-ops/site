@@ -1,7 +1,7 @@
 # نقشه دامنه‌های داده در دیتابیس وردپرس آکام‌پک
 
 **تاریخ ثبت:** 2026-11-07  
-**منبع:** گزارش ممیزی `knowledge/wordpress-database-audit.md` و بررسی ساختار در `knowledge/database-structure-deep-dive.md`.  
+**منبع:** گزارش ممیزی `website-development/knowledge/wordpress-database-audit.md` و بررسی ساختار در `knowledge/database-structure-deep-dive.md`.  
 **اعتبار:** این نقشه فقط خانواده‌های جدول و قابلیت‌هایی را توصیف می‌کند که در dump تاریخی مشاهده شده‌اند؛ وضعیت زنده سایت را اثبات نمی‌کند.
 
 ## ۱. هدف این نقشه
