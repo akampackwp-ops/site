@@ -1,6 +1,6 @@
 # ارزیابی محتوای صفحات منتشرشده در snapshot SQL
 
-**منبع:** `sql/h280103_new.sql`، blob SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`  
+**منبع:** `website-development/sql/h280103_new.sql`، blob SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`  
 **دامنه:** فقط طول محتوا و نشانه‌های عمومی/قالبی صفحات منتشرشده؛ هیچ داده شخصی استخراج نشده است.
 
 ## طول تقریبی محتوای ثبت‌شده در ستون post_content
