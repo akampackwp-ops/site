@@ -28,6 +28,7 @@
 - [stretch-film-pallet-wrapping-guidance](./stretch-film-pallet-wrapping-guidance.md)
 - [stretch-film-commercial-value-message](./stretch-film-commercial-value-message.md)
 - [stretch-film-specialized-product-variants](./stretch-film-specialized-product-variants.md)
+- [stretch-film-colored-and-technical-table-claims](./stretch-film-colored-and-technical-table-claims.md)
 
 ## فیلم شرینک
 - [shrink-film-official-product-definition](./shrink-film-official-product-definition.md)
@@ -68,6 +69,8 @@
 - [silage-film-application-and-wrapping](./silage-film-application-and-wrapping.md)
 - [silage-film-product-color-and-market-presentation](./silage-film-product-color-and-market-presentation.md)
 - [silage-film-specification-approval-status](./silage-film-specification-approval-status.md)
+
+- [sales-manager-voice-transcription-product-and-industry-details](./sales-manager-voice-transcription-product-and-industry-details.md)
 
 ## FAQ و ادعاهای تجاری تکمیلی
 - [user-submitted-stretch-shrink-faq-claims](./user-submitted-stretch-shrink-faq-claims.md)
@@ -235,3 +238,8 @@
 - [sql-snapshot-company-content-authenticity-boundary](./sql-snapshot-company-content-authenticity-boundary.md)
 
 این اسناد فقط یافته‌های snapshot تاریخی را نگه می‌دارند؛ وضعیت زنده سایت یا حقیقت فعلی شرکت را اثبات نمی‌کنند. فایل خام پس از پایان ممیزی از شاخه فعلی حذف شده و گزارش‌های غیرحساس در `documents/company-info/sql-audit/` باقی‌اند.
+
+
+## رقبای نام‌برده‌شده
+
+- [competitor-pooshan-plastic](./competitor-pooshan-plastic.md) — پوشان پلاستیک؛ رقیب نام‌برده‌شده در ویس مدیر فروش و دامنه پیشنهادی برای بررسی محتوایی.
