@@ -2,7 +2,7 @@
 
 **تاریخ بازبینی:** 2026-11-08  
 **مخزن:** `akampackwp-ops/site`  
-**فایل:** `sql/h280103_new.sql`
+**فایل:** `website-development/sql/h280103_new.sql`
 
 ## مشاهده
 اطلاعات مخزن از GitHub در زمان بازبینی، visibility را `private` و شاخه پیش‌فرض را `main` نشان داد. فایل SQL با blob SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f` از طریق دسترسی blob قابل خواندن بود.
