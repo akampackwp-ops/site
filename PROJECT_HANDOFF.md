@@ -4,7 +4,7 @@
 > چت جدید باید ابتدا این فایل، سپس `README.md`، `documents/company-info/COMPANY_KNOWLEDGE.md` و اسناد مرتبط را از شاخه اصلی GitHub بخواند. اطلاعات این فایل خلاصه وضعیت در زمان آخرین به‌روزرسانی است؛ اگر با وضعیت واقعی مخزن تعارض داشت، فایل‌ها و commitهای جدیدتر GitHub مرجع هستند.
 
 
-> **به‌روزرسانی قطعی وضعیت در 2026-11-08:** ساختار اسناد اکنون دو پوشه لاتین `documents/company-info/` و `documents/website-development/` است؛ پوشه فارسی واسط حذف شده و بانک قبلی `knowledge/` بر اساس موضوع تفکیک شده است. ممیزی محتوای غیرحساس SQL تاریخی با blob SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f` کامل شده و گزارش‌های تکمیلی در `documents/documents/company-info/sql-audit/` قرار دارند. شمارش‌های قطعی این snapshot: 418 posts، 4,453 postmeta، 665 options، 33 terms، 33 term_taxonomy، 103 relationship و 133 attachment. این نتیجه به معنی ممیزی دیتابیس زنده یا تطبیق فایل‌های فیزیکی uploads نیست. فایل خام در مخزن خصوصی نگهداری می‌شود؛ پاک‌سازی Git history و تعیین تکلیف credentialهای احتمالی همچنان اقدام امنیتی جداگانه است. یادداشت‌های قدیمی‌تر این فایل که از عدم دریافت مجدد SQL یا شمارش‌های 385/4,333/110/7 می‌گویند، با بازخوانی مستقیم جدید superseded شده‌اند.
+> **به‌روزرسانی قطعی وضعیت در 2026-11-08:** ساختار اسناد اکنون دو پوشه لاتین `documents/company-info/` و `documents/website-development/` است؛ پوشه فارسی واسط حذف شده و بانک قبلی `knowledge/` بر اساس موضوع تفکیک شده است. ممیزی محتوای غیرحساس SQL تاریخی با blob SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f` کامل شده و گزارش‌های تکمیلی در `documents/company-info/sql-audit/` قرار دارند. شمارش‌های قطعی این snapshot: 418 posts، 4,453 postmeta، 665 options، 33 terms، 33 term_taxonomy، 103 relationship و 133 attachment. این نتیجه به معنی ممیزی دیتابیس زنده یا تطبیق فایل‌های فیزیکی uploads نیست. فایل خام در مخزن خصوصی نگهداری می‌شود؛ پاک‌سازی Git history و تعیین تکلیف credentialهای احتمالی همچنان اقدام امنیتی جداگانه است. یادداشت‌های قدیمی‌تر این فایل که از عدم دریافت مجدد SQL یا شمارش‌های 385/4,333/110/7 می‌گویند، با بازخوانی مستقیم جدید superseded شده‌اند.
 
 ## ۱. دستورالعمل شروع برای دستیار در چت جدید
 
@@ -55,7 +55,7 @@
 - طبق اعلام مالک، مسیر صفحات در هر سه زبان متناظر است و فقط پیشوند زبان تفاوت دارد؛ این قاعده باید با استخراج URLهای واقعی تأیید شود.
 - مالک قبلاً گفته بود URLهای انگلیسی و عربی در sitemapهای شناخته‌شده دیده نمی‌شوند. این موضوع هنوز ممیزی کامل نشده و نبودن URL در sitemap به‌تنهایی به معنی ایندکس‌نشدن نیست.
 - در مستند `MULTILINGUAL.md` معماری ترجمه UI و محتوا، RTL/LTR، تغییر زبان، canonical، hreflang و sitemap توضیح داده شده است.
-- فایل SQL در 2026-11-07 مستقیماً بررسی شده و گزارش غیرحساس آن در `documents/documents/company-info/sql-audit/wordpress-database-audit.md` ثبت است؛ این گزارش فقط همان dump تاریخی را توصیف می‌کند، نه وضعیت زنده سایت.
+- فایل SQL در 2026-11-07 مستقیماً بررسی شده و گزارش غیرحساس آن در `documents/company-info/sql-audit/wordpress-database-audit.md` ثبت است؛ این گزارش فقط همان dump تاریخی را توصیف می‌کند، نه وضعیت زنده سایت.
 - نسخه زنده `/en/` و `/ar/` باید مستقل از SQL بررسی شود.
 
 ## ۵. وضعیت بانک دانش شرکت
@@ -71,9 +71,9 @@
 - `documents/company-info/knowledge/products/silage-stretch-film.md` — فیلم استرچ سیلاژ
 - `documents/company-info/knowledge/production.md` — خطوط تولید و ظرفیت‌ها
 - `documents/company-info/knowledge/markets-and-industries.md` — صنایع، بازارها و صادرات
-- `documents/documents/company-info/knowledge/website-content.md` — منو، صفحات و URLهای فعلی
+- `documents/company-info/knowledge/website-content.md` — منو، صفحات و URLهای فعلی
 - `documents/company-info/knowledge/open-questions.md` — ابهام‌ها و موارد نیازمند تأیید
-- `documents/documents/company-info/sql-audit/wordpress-database-audit.md` — گزارش ممیزی مستقیم SQL وردپرس
+- `documents/company-info/sql-audit/wordpress-database-audit.md` — گزارش ممیزی مستقیم SQL وردپرس
 
 ### ورودی‌های محتوایی ثبت‌شده تا این مرحله
 
@@ -114,7 +114,7 @@
 ## ۷. دیتابیس وردپرس و فایل SQL — وضعیت و احتیاط امنیتی
 
 - مالک فایل `h280103_new.sql` را در پوشه `sql/` مخزن قرار داده است.
-- در 2026-11-07 محتوای blob فایل با موفقیت دریافت و بررسی شد؛ گزارش غیرحساس و تفصیلی در `documents/documents/company-info/sql-audit/wordpress-database-audit.md` ثبت شده است.
+- در 2026-11-07 محتوای blob فایل با موفقیت دریافت و بررسی شد؛ گزارش غیرحساس و تفصیلی در `documents/company-info/sql-audit/wordpress-database-audit.md` ثبت شده است.
 - Blob SHA فایل در زمان بررسی: `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`.
 - یافته مهم: `siteurl` و `home` داخل dump هر دو `http://new.akampack.com` هستند؛ بنابراین باید مشخص شود dump متعلق به staging/نسخه انتقال است یا منبع مرجع.
 - این dump 69 جدول، 418 رکورد `won_posts` و 4,453 رکورد `won_postmeta` دارد. 30 محصول و 3 variation در زباله‌دان‌اند؛ محصولات مشاهده‌شده نمونه/نامرتبط‌اند و نباید به‌عنوان محصولات آکام‌پک مهاجرت داده شوند.
@@ -164,7 +164,7 @@
 ### هنوز انجام‌نشده یا نیازمند راستی‌آزمایی
 - دریافت محتوای اختصاصی سه محصول باقیمانده و تکمیل پرونده‌ها.
 - دریافت ویس‌ها، کاتالوگ‌ها، دیتاشیت‌ها و اسناد واقعی شرکت.
-- ممیزی ساختار و داده‌های غیرحساس SQL انجام شده و در `documents/documents/company-info/sql-audit/wordpress-database-audit.md` ثبت شده است؛ تعیین تکلیف امنیت فایل خام و تطبیق dump با نسخه زنده همچنان باز است.
+- ممیزی ساختار و داده‌های غیرحساس SQL انجام شده و در `documents/company-info/sql-audit/wordpress-database-audit.md` ثبت شده است؛ تعیین تکلیف امنیت فایل خام و تطبیق dump با نسخه زنده همچنان باز است.
 - ایمن‌سازی/حذف dump حساس از GitHub و چرخش credentialهای احتمالی.
 - ممیزی URLهای کامل فارسی/انگلیسی/عربی و sitemap.
 - بررسی canonical، hreflang، robots/noindex و وضعیت Search Console.
@@ -229,7 +229,7 @@
 
 ## ۱۵. تکمیل ممیزی dump دیتابیس (2026-11-07)
 
-- چک‌لیست دامنه ممیزی و موارد باقیمانده در `documents/documents/company-info/sql-audit/database-review-completion-checklist.md` ثبت شده است.
+- چک‌لیست دامنه ممیزی و موارد باقیمانده در `documents/company-info/sql-audit/database-review-completion-checklist.md` ثبت شده است.
 - چهار گزارش فنی موجود، ساختار و گزینه‌های غیرحساس snapshot را پوشش می‌دهند؛ این موضوع به معنی ممیزی کامل سایت زنده یا دیتابیس عملیاتی نیست.
 - محتوای کاربران، سفارش‌ها، فرم‌ها، آدرس‌ها، ایمیل‌ها، IPها، tokenها، API keyها، webhook secretها و مقادیر حساس options عمداً استخراج یا مستند نشده‌اند.
 - بررسی محتوای انتخابی، فایل‌های رسانه‌ای، وضعیت زنده هاست، performance و سلامت عملیاتی دیتابیس فقط با منبع امن و در صورت درخواست جداگانه انجام می‌شود.
@@ -238,14 +238,14 @@
 
 ## ۱۶. نقشه حوزه‌های داده دیتابیس (2026-11-07)
 
-- سند `documents/documents/company-info/sql-audit/database-data-domain-map.md` خانواده‌های جدول مشاهده‌شده را بر اساس حوزه داده دسته‌بندی می‌کند و برخورد پیشنهادی با محتوای قابل بررسی، داده عملیاتی، فرم‌ها، رسانه‌ها و فروشگاه را مشخص می‌کند.
+- سند `documents/company-info/sql-audit/database-data-domain-map.md` خانواده‌های جدول مشاهده‌شده را بر اساس حوزه داده دسته‌بندی می‌کند و برخورد پیشنهادی با محتوای قابل بررسی، داده عملیاتی، فرم‌ها، رسانه‌ها و فروشگاه را مشخص می‌کند.
 - این نقشه بر پایه گزارش‌های ممیزی موجود است و ادعای استخراج کامل ردیف‌به‌ردیف همه جدول‌ها یا بررسی فایل‌های رسانه‌ای ندارد.
 - داده‌های کاربران، سفارش‌ها، فرم‌ها و credentialها نباید وارد بانک دانش عمومی شوند.
 - برای شناخت شرکت، SQL فقط منبع کمکی تاریخچه سایت است؛ مرجع دانش محصولات و کسب‌وکار، منابع خود شرکت و تأیید کارشناسان است.
 
 ## ۱۷. ماتریس برخورد با داده‌های دیتابیس (2026-11-07)
 
-- سند `documents/documents/company-info/sql-audit/database-data-disposition-matrix.md` تعیین می‌کند هر گروه داده snapshot تاریخی در صورت آرشیو یا انتقال احتمالی چگونه ارزیابی شود.
+- سند `documents/company-info/sql-audit/database-data-disposition-matrix.md` تعیین می‌کند هر گروه داده snapshot تاریخی در صورت آرشیو یا انتقال احتمالی چگونه ارزیابی شود.
 - انتقال محتوای عمومی فقط پس از تطبیق با سایت زنده و منابع معتبر انجام‌پذیر است؛ داده کاربران، سفارش‌ها، پرداخت‌ها، submissions، tokenها و secretها خارج از بانک دانش عمومی هستند.
 - این سند صرفاً راهنمای تصمیم‌گیری است؛ هیچ انتقال، حذف یا تغییری روی سایت یا دیتابیس انجام نشده است.
 
@@ -369,14 +369,14 @@
 ## ۳۳. وضعیت ممیزی دیتابیس و معیار پایان کار (2026-11-07)
 
 - گزارش‌های snapshot تاریخی از نظر شمارش داخلی با هم تطبیق داده شدند: ۶۹ جدول، شامل ۶۴ MyISAM و ۵ InnoDB؛ همچنین ۵۷ جدول دارای PRIMARY KEY و ۱۲ جدول Slider Revolution بدون آن گزارش شده‌اند. این کنترل، بازخوانی مجدد SQL یا ممیزی دیتابیس زنده نیست.
-- وضعیت ممیزی تاریخی و مرز کارهای باز در `documents/documents/company-info/sql-audit/database-review-completion-checklist.md` تکمیل شد.
+- وضعیت ممیزی تاریخی و مرز کارهای باز در `documents/company-info/sql-audit/database-review-completion-checklist.md` تکمیل شد.
 - برای بستن کار دیتابیس چهار دروازه تعریف شده است: تعیین تکلیف امنیت dump و credentialهای احتمالی؛ تطبیق با سایت/دیتابیس زنده؛ تعیین دامنه آرشیو محتوا و رسانه در صورت نیاز؛ و بررسی سلامت/کارایی عملیاتی به‌عنوان دامنه اختیاری و جداگانه.
 - بدون ورودی امن و مجوزدار از مالک/مدیر فنی، مراحل زنده قابل انجام یا تأیید نیستند. dump کامل یا داده کاربران، سفارش‌ها، فرم‌ها و credentialها درخواست یا در مخزن منتشر نشوند.
 - بنابراین snapshot تاریخی مستند شده، اما ممیزی کامل دیتابیس هنوز پایان‌یافته محسوب نمی‌شود. برای ادامه واقعی، ورودی امن از مدیر فنی و تأیید وضعیت امنیت مخزن لازم است.
 
 ## ۳۴. بسته درخواست امن برای ممیزی دیتابیس زنده (2026-11-07)
 
-- سند `documents/documents/company-info/sql-audit/database-safe-evidence-request.md` آماده شد تا مدیر فنی بتواند اطلاعات محیط جاری، نسخه‌ها، گزارش ساختاری تجمیعی و در صورت نیاز فهرست محتوای عمومی/رسانه را با حداقل افشای داده ارائه کند.
+- سند `documents/company-info/sql-audit/database-safe-evidence-request.md` آماده شد تا مدیر فنی بتواند اطلاعات محیط جاری، نسخه‌ها، گزارش ساختاری تجمیعی و در صورت نیاز فهرست محتوای عمومی/رسانه را با حداقل افشای داده ارائه کند.
 - این بسته صریحاً دریافت dump کامل، فایل پشتیبان، wp-config، .env، مقادیر options، اطلاعات کاربران/سفارش‌ها/فرم‌ها و هرگونه credential را ممنوع می‌کند.
 - هنوز هیچ گزارش زنده‌ای دریافت یا بررسی نشده و وضعیت امنیت مخزن/تاریخچه Git نیز از سوی مالک تأیید نشده است.
 - قدم بعدی واقعی: مدیر فنی پاسخ قالب سند را تکمیل کند و فقط خروجی ساختاری پاک‌سازی‌شده و مجاز را از مسیر امن تحویل دهد؛ سپس دروازه‌های چک‌لیست بر اساس شواهد بسته شوند.
@@ -396,7 +396,7 @@
 
 ## ۳۷. تکمیل فهرست مرکزی اسناد دیتابیس (2026-11-07)
 
-- در بازبینی فهرست فایل‌های پوشه `knowledge/` مشخص شد سند `documents/documents/company-info/sql-audit/database-content-inventory.md` در `documents/company-info/COMPANY_KNOWLEDGE.md` به‌عنوان مدخل مستقل معرفی نشده بود.
+- در بازبینی فهرست فایل‌های پوشه `knowledge/` مشخص شد سند `documents/company-info/sql-audit/database-content-inventory.md` در `documents/company-info/COMPANY_KNOWLEDGE.md` به‌عنوان مدخل مستقل معرفی نشده بود.
 - پیوند و توضیح این سند به نقشه اسناد مرکزی افزوده شد؛ سند شامل شمارش‌ها و انواع محتوای غیرحساس snapshot تاریخی و محدودیت‌های تفسیر آن است.
 - این اصلاح صرفاً تکمیل نمایه است و به معنی استخراج تازه از SQL، تأیید وضعیت سایت زنده یا تغییر یافته‌های ممیزی نیست.
 - قدم بعدی: پس از هر سند جدید، وجود فایل و ثبت آن در نمایه مرکزی کنترل شود؛ در اولویت فعلی همچنان دریافت شواهد واقعی شرکت بر تولید قالب‌های جدید مقدم است.
@@ -417,7 +417,7 @@
 
 ## ۳۹. تکمیل برداشت اطلاعات عمومی سایت و تطبیق با بانک دانش (2026-11-07)
 
-- صفحات عمومی صفحه اصلی، درباره ما و تماس با ما بازبینی شدند؛ داده‌های تازه و ادعاهای منتشرشده در documents/documents/company-info/knowledge/website-content.md ثبت شده‌اند.
+- صفحات عمومی صفحه اصلی، درباره ما و تماس با ما بازبینی شدند؛ داده‌های تازه و ادعاهای منتشرشده در documents/company-info/knowledge/website-content.md ثبت شده‌اند.
 - ظرفیت‌های درج‌شده در سایت در documents/company-info/knowledge/production.md تکمیل شد؛ اختلاف درباره شمول ظرفیت ۱۵ تن برای شرینک و PE باز مانده است.
 - ارقام صادرات ماهانه درج‌شده در صفحه اصلی (عراق ۱۰۰، ارمنستان ۱۰، ترکیه ۲۵، گرجستان ۳۰، افغانستان ۳۰، روسیه ۵۰ و ترکمنستان ۸۰ تن) فقط به‌عنوان ادعای منتشرشده ثبت شده‌اند و هنوز با اسناد حمل/فروش تأیید نشده‌اند.
 - شرایط سفارشی‌سازی، پرداخت و ادعای ۶ ماه گارانتی در documents/company-info/knowledge/markets-and-industries.md ثبت شد؛ جزئیات اجرایی و حقوقی نیازمند تأیید است.
@@ -465,7 +465,7 @@
 - مسیرهای ثبت‌شده در نقشه سایت برای نمایشگاه (/exhibition/) و وبلاگ (/blog/) بررسی شدند.
 - ابزار مرور وب نتوانست این URLها را باز کند؛ درخواست مستقیم نیز با خطای DNS مواجه شد. جست‌وجوی وب نتیجه قابل اتکایی از محتوای خود دامنه برنگرداند.
 - هیچ نام نمایشگاه، تاریخ، غرفه، عنوان مقاله یا محتوای تازه‌ای حدس زده یا از سایت‌های دیگر به آکام‌پک منتسب نشد.
-- مانع و نیاز به دریافت HTML/PDF یا فهرست URLها از مدیر سایت در documents/documents/company-info/knowledge/website-content.md و documents/company-info/knowledge/open-questions.md ثبت شد.
+- مانع و نیاز به دریافت HTML/PDF یا فهرست URLها از مدیر سایت در documents/company-info/knowledge/website-content.md و documents/company-info/knowledge/open-questions.md ثبت شد.
 - سایت اصلی بدون تغییر باقی مانده است.
 
 
@@ -1061,16 +1061,16 @@
 
 ## آخرین تکمیل بانک دانش شرکت — 2026-11-08
 در ادامه درخواست مالک برای اولویت‌دادن به SQL شرکت و سپس سایت اصلی، snapshot تاریخی SQL قبلاً از نظر ساختار و داده‌های غیرحساس مستند شده است؛ گزارش‌های مرجع:
-- `documents/documents/company-info/sql-audit/wordpress-database-audit.md`
-- `documents/documents/company-info/sql-audit/database-structure-deep-dive.md`
-- `documents/documents/company-info/sql-audit/database-options-review.md`
-- `documents/documents/company-info/sql-audit/database-storage-and-index-audit.md`
-- `documents/documents/company-info/sql-audit/database-content-inventory.md`
-- `documents/documents/company-info/sql-audit/database-review-completion-checklist.md`
-- `documents/documents/company-info/sql-audit/database-data-domain-map.md`
-- `documents/documents/company-info/sql-audit/database-data-disposition-matrix.md`
+- `documents/company-info/sql-audit/wordpress-database-audit.md`
+- `documents/company-info/sql-audit/database-structure-deep-dive.md`
+- `documents/company-info/sql-audit/database-options-review.md`
+- `documents/company-info/sql-audit/database-storage-and-index-audit.md`
+- `documents/company-info/sql-audit/database-content-inventory.md`
+- `documents/company-info/sql-audit/database-review-completion-checklist.md`
+- `documents/company-info/sql-audit/database-data-domain-map.md`
+- `documents/company-info/sql-audit/database-data-disposition-matrix.md`
 
-فایل خام `documents/documents/company-info/sql/h280103_new.sql` دارای blob SHA ثبت‌شده `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f) است؛ دریافت فعلی آن از ابزار محتوا، متن/بایت قابل پردازش برنگرداند. بنابراین نباید ادعای parser یا استخراج تازه از SQL در این نوبت مطرح شود. گزارش‌های قبلی مبنای یافته‌های snapshot تاریخی‌اند. این SQL به دامنه `new.akampack.com` اشاره می‌کند و مالک آن را احتمالاً باقی‌مانده تلاش لغوشده قدیمی دانسته است؛ پس وضعیت زنده سایت را اثبات نمی‌کند. اطلاعات کاربران، سفارش‌ها، فرم‌ها، credentialها و tokenها همچنان خارج از محدوده‌اند.
+فایل خام `documents/company-info/sql/h280103_new.sql` دارای blob SHA ثبت‌شده `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f) است؛ دریافت فعلی آن از ابزار محتوا، متن/بایت قابل پردازش برنگرداند. بنابراین نباید ادعای parser یا استخراج تازه از SQL در این نوبت مطرح شود. گزارش‌های قبلی مبنای یافته‌های snapshot تاریخی‌اند. این SQL به دامنه `new.akampack.com` اشاره می‌کند و مالک آن را احتمالاً باقی‌مانده تلاش لغوشده قدیمی دانسته است؛ پس وضعیت زنده سایت را اثبات نمی‌کند. اطلاعات کاربران، سفارش‌ها، فرم‌ها، credentialها و tokenها همچنان خارج از محدوده‌اند.
 
 در بازبینی تازه سایت اصلی در 2026-11-08، ده پرونده جدید زیر `knowledge/company-core/` ایجاد و در indexها ثبت شد؛ شامل گارانتی ۶ماهه اعلامی، شرایط پرداخت، سفارش سفارشی، صنایع هدف، نشان‌های مشتریان، تطبیق ظرفیت، اختلاف شماره تلفن و بازارهای صادراتی. مرجع فهرست: `documents/company-info/knowledge/company-core/README.md`.
 
@@ -1096,7 +1096,7 @@
 نسخه انگلیسی About/Contact و صفحات Stretch، Industrial Stretch، Stretch Film Packaging و Silage بررسی شد. ده پرونده جدید در `knowledge/company-core/` ثبت شدند. ساختار منوی انگلیسی با فارسی متفاوت است؛ دو مسیر عربی آزموده‌شده از ابزار قابل بازیابی نبودند (این به معنی نبود نسخه عربی نیست). شماره‌های انگلیسی بین صفحات متفاوت‌اند. برای مهاجرت، URLهای زبان‌ها، صفحات متناظر، canonical/hreflang و وضعیت ترجمه باید از sitemap/HTML و مدیر سایت تطبیق داده شوند.
 
 ### بازخوانی عمیق‌تر SQL — 2026-11-08
-محتوای blob فایل `documents/documents/company-info/sql/h280103_new.sql` با SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f` مستقیماً بازیابی شد (۹٬۴۶۶٬۶۶۰ نویسه)؛ روش معمول `fetch_file` در این نوبت خالی برگشت داده بود. شمارش مجدد تأیید کرد: ۴۱۸ رکورد در `won_posts`؛ ۱۱ صفحه publish و ۶ page trash؛ ۹ post trash و ۱ auto-draft؛ ۱۳۳ attachment؛ ۳۰ product trash و ۳ variation trash؛ ۳۴ سفارش فقط به‌صورت شمارش تجمیعی. فهرست ۱۱ صفحه منتشرشده و وضعیت محتوا/metadata در اسناد جدید `knowledge/database-*.md` ثبت شده‌اند.
+محتوای blob فایل `documents/company-info/sql/h280103_new.sql` با SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f` مستقیماً بازیابی شد (۹٬۴۶۶٬۶۶۰ نویسه)؛ روش معمول `fetch_file` در این نوبت خالی برگشت داده بود. شمارش مجدد تأیید کرد: ۴۱۸ رکورد در `won_posts`؛ ۱۱ صفحه publish و ۶ page trash؛ ۹ post trash و ۱ auto-draft؛ ۱۳۳ attachment؛ ۳۰ product trash و ۳ variation trash؛ ۳۴ سفارش فقط به‌صورت شمارش تجمیعی. فهرست ۱۱ صفحه منتشرشده و وضعیت محتوا/metadata در اسناد جدید `knowledge/database-*.md` ثبت شده‌اند.
 
 مقادیر عمومی منتخب options نیز تأیید شدند: `show_on_front=page`، `page_on_front=2897` (صفحه اصلی)، `page_for_posts=378` (وبلاگ)، `permalink_structure=/%postname%/` و هر دو `home/siteurl` برابر `http://new.akampack.com`. این‌ها فقط snapshot تاریخی‌اند.
 
@@ -1119,9 +1119,9 @@ URLهای فارسی، انگلیسی و عربیِ واقعاً مشاهده‌
 
 ## بازبینی تکمیلی SQL — 2026-11-08
 
-- blob فایل `documents/documents/company-info/sql/h280103_new.sql` با SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f` دوباره دریافت و تمام tupleهای INSERT با parser مقاوم به semicolon داخل رشته‌ها شمارش شد.
+- blob فایل `documents/company-info/sql/h280103_new.sql` با SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f` دوباره دریافت و تمام tupleهای INSERT با parser مقاوم به semicolon داخل رشته‌ها شمارش شد.
 - این شمارش اولیه در بازخوانی مستقل بعدی اصلاح شد. شمارش قطعی blob: `won_posts` = 418، `won_postmeta` = 4,453، `won_options` = 665، attachment = 133، page publish = 11، page trash = 6، revision = 146 و `shop_order|wc-processing` = 34. اعداد 385/4,333/110/7 superseded هستند.
-- گزارش‌های به‌روز: `documents/documents/company-info/sql-audit/database-content-inventory.md`، `documents/documents/company-info/sql-audit/wordpress-database-audit.md` و `documents/documents/company-info/sql-audit/database-published-page-content-audit.md`.
+- گزارش‌های به‌روز: `documents/company-info/sql-audit/database-content-inventory.md`، `documents/company-info/sql-audit/wordpress-database-audit.md` و `documents/company-info/sql-audit/database-published-page-content-audit.md`.
 - محتوای صفحات About/Contact/Home در SQL قدیمی شامل Lorem Ipsum و placeholderهای demo است؛ برای شناخت شرکت به سایت جاری تکیه شود، نه این متن‌ها.
 - این کار فقط ممیزی snapshot تاریخی بوده؛ سایت اصلی و دیتابیس زنده تغییر نکرده‌اند. داده‌های خصوصی، سفارش‌ها، فرم‌ها و credentialها استخراج نشده‌اند.
 ## ساختار نهایی مستندات — 2026-11-08
@@ -1135,7 +1135,7 @@ URLهای فارسی، انگلیسی و عربیِ واقعاً مشاهده‌
 ## وضعیت نهایی ممیزی SQL تاریخی — 2026-11-08
 
 **ممیزی ساختاری و محتوایی غیرحساس فایل SQL ۹ مگی تکمیل شده است.** فایل منبع:
-`documents/documents/company-info/sql/h280103_new.sql`  
+`documents/company-info/sql/h280103_new.sql`  
 Blob SHA: `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`
 
 شمارش‌های تأییدشده از بازخوانی مستقیم blob:
@@ -1147,7 +1147,7 @@ Blob SHA: `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`
 - 30 محصول و 3 variation در trash؛ 146 revision؛ 34 سفارش فقط به‌صورت شمارش تجمیعی.
 - تحلیل postmeta/Elementor، taxonomy، media references، منو، Slider Revolution، نوع محتوا و نام افزونه‌ها ثبت شده است.
 
-گزارش‌های تفصیلی در `documents/documents/company-info/sql-audit/` و چک‌لیست نهایی در `documents/documents/company-info/sql-audit/database-review-completion-checklist.md` قرار دارند. اعداد قدیمی 385/4,333/110/7 superseded هستند.
+گزارش‌های تفصیلی در `documents/company-info/sql-audit/` و چک‌لیست نهایی در `documents/company-info/sql-audit/database-review-completion-checklist.md` قرار دارند. اعداد قدیمی 385/4,333/110/7 superseded هستند.
 
 ### مرزهای باقی‌مانده که خارج از تحلیل همین فایل‌اند
 
