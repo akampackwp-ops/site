@@ -377,3 +377,16 @@
 - `knowledge/management-review-and-action-tracking.md`
 
 این اسناد قالب‌های پیشنهادی‌اند و اثبات اجرای رویه جاری شرکت نیستند.
+## سلامت شغلی، تضمین محصول و حاکمیت
+- `knowledge/occupational-health-surveillance-and-fitness.md`
+- `knowledge/personal-protective-equipment-selection-and-control.md`
+- `knowledge/workplace-noise-and-hearing-conservation.md`
+- `knowledge/ergonomics-and-manual-handling-risk-control.md`
+- `knowledge/food-contact-and-regulatory-claims-approval.md`
+- `knowledge/product-shelf-life-and-storage-validation.md`
+- `knowledge/product-packaging-labeling-and-traceability.md`
+- `knowledge/complaint-response-and-customer-communication-sop.md`
+- `knowledge/product-liability-insurance-and-contract-risk.md`
+- `knowledge/business-ethics-conflict-of-interest-and-gifts.md`
+
+این اسناد الگوهای پیشنهادی‌اند؛ وضعیت اجرا، مجوزها، اندازه‌گیری‌ها و مسئولیت‌های واقعی باید مستند و تأیید شوند.
