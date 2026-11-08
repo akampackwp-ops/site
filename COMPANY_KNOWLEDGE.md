@@ -557,3 +557,18 @@
 
 ## ممیزی محتوای چندزبانه سایت — 2026-11-08
 نسخه انگلیسی صفحات درباره ما، تماس و محصولات بازبینی شد و ده پرونده در [فهرست company-core](knowledge/company-core/README.md) ثبت شد. ساختار منوی انگلیسی با فارسی یکسان نیست؛ در انگلیسی صفحه Industrial Stretch و Stretch Film Packaging دیده می‌شوند و در منوی بررسی‌شده، PE و Shrink ظاهر نشدند. دو مسیر عربی آزموده‌شده قابل بازیابی نبودند و نبودن نسخه عربی احراز نشده است. شماره تلفن‌های نسخه انگلیسی نیز اختلاف دارند.
+
+## تکمیل ممیزی SQL تاریخی با خواندن مستقیم blob — 2026-11-08
+در این مرحله محتوای blob فایل SQL با SHA ثبت‌شده مستقیماً بازیابی و شمارش‌ها دوباره کنترل شدند. ده سند تکمیلی در پوشه `knowledge/` اضافه شده‌اند:
+- `database-published-page-inventory.md`
+- `database-post-type-status-reconciliation.md`
+- `database-published-page-content-review.md`
+- `database-homepage-blog-routing-options.md`
+- `database-page-builder-metadata-inventory.md`
+- `database-private-repository-security-status.md`
+- `database-sql-blob-retrieval-and-integrity.md`
+- `database-product-and-order-status-boundary.md`
+- `database-attachment-and-media-evidence-gap.md`
+- `database-live-sitemap-access-status.md`
+
+بازخوانی مجدد، ۴۱۸ رکورد `won_posts`، ۱۱ صفحه منتشرشده، ۶ صفحه زباله‌دان، ۹ نوشته زباله‌دان، ۱ نوشته auto-draft، ۱۳۳ attachment، ۳۰ محصول زباله‌دان و ۳ variation زباله‌دان را تأیید کرد. مخزن در زمان بازبینی private بود؛ این موضوع جایگزین پاک‌سازی/نگهداری امن SQL خام نیست.
