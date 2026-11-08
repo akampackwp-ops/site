@@ -54,6 +54,8 @@
 
 - [polyethylene-film-clear-colored-laminated-and-agricultural-claims](./polyethylene-film-clear-colored-laminated-and-agricultural-claims.md)
 
+- [polyethylene-mulch-shrink-and-tubular-film-claims](./polyethylene-mulch-shrink-and-tubular-film-claims.md)
+
 ## فیلم استرچ سیلاژ
 - [silage-stretch-film-official-product-definition](./silage-stretch-film-official-product-definition.md)
 - [silage-film-thickness-and-width](./silage-film-thickness-and-width.md)
