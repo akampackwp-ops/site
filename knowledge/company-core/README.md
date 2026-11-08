@@ -131,3 +131,18 @@
 - [current-product-pages-comparative-audit](./current-product-pages-comparative-audit.md)
 
 **تعارض‌های برجسته:** ضخامت رایج ۱۷–۲۵ میکرون استرچ در بخش آموزشی در کنار ضخامت سفارشی در جدول؛ رنگ‌های سیلاژ در دو بخش صفحه یکسان نیستند؛ ظرفیت ۲۰ تن سیلاژ ممکن است همان ظرفیت دو خط استرچ باشد و ظرفیت مستقل محسوب نشود. PVC و POF در صفحه شرینک صرفاً برای مقایسه عمومی بازار آمده‌اند و در مشخصات محصول آکام‌پک، PE از LDPE/LLDPE ذکر شده است.
+
+## آرشیو وبلاگ و نمایشگاه‌های رسمی — 2026-11-08
+ده پرونده زیر آرشیو سه صفحه وبلاگ و صفحه نمایشگاه را ثبت می‌کنند:
+- [official-blog-archive-page-one](./official-blog-archive-page-one.md)
+- [official-blog-archive-page-two](./official-blog-archive-page-two.md)
+- [official-blog-archive-page-three](./official-blog-archive-page-three.md)
+- [official-blog-content-clusters](./official-blog-content-clusters.md)
+- [official-blog-publication-window](./official-blog-publication-window.md)
+- [official-blog-export-article-scope](./official-blog-export-article-scope.md)
+- [official-blog-quality-article-scope](./official-blog-quality-article-scope.md)
+- [official-exhibition-page-1403-record](./official-exhibition-page-1403-record.md)
+- [official-exhibition-page-1404-record](./official-exhibition-page-1404-record.md)
+- [official-exhibition-archive-structure](./official-exhibition-archive-structure.md)
+
+آرشیو سه‌صفحه‌ای در زمان بازبینی ۱۸ عنوان با تاریخ ۶ ژوئن تا ۳ سپتامبر ۲۰۲۶ نشان می‌داد. صفحه نمایشگاه دو رویداد ۱۴۰۳ و پنج ویدیوی با عنوان یکسان برای ایران‌پلاست ۱۴۰۴ دارد؛ پنج ویدیو لزوماً پنج رویداد مستقل نیستند.
