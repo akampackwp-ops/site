@@ -156,3 +156,8 @@
 - درباره ما: `https://akampack.com/ar/about-us/`
 - تماس با ما: `https://akampack.com/ar/contact-us/`
 هر دو صفحه با دنبال‌کردن پیوندهای منوی `/ar/` باز شدند. بنابراین ریشه و دو زیرصفحه عربی آزموده‌شده قابل مشاهده‌اند.
+
+### URLهای محصول عربی مشاهده‌شده — 2026-11-08
+- فیلم استرچ: `https://akampack.com/ar/stretch-film/`
+- فیلم استرچ سیلاژ: `https://akampack.com/ar/stretch-sillage-film/`
+- فیلم استرچ صنعتی: `https://akampack.com/ar/industrial-stretch-film/` (از منو کشف شد؛ درخواست ابزار timeout شد)
