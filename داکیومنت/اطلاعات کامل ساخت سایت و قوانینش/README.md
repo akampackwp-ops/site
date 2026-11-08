@@ -32,3 +32,6 @@
 - [دفتر حل اختلاف شمارش SQL](./14-sql-count-reconciliation.md)
 
 **وضعیت:** تحلیل مفهومی postmeta، taxonomy و رسانه‌ها پیش رفته است، اما اختلاف شمارش ردیف‌ها هنوز حل نشده؛ بنابراین SQL هنوز برای حذف فایل آماده اعلام نشده است.
+
+- [ممیزی نام گزینه‌ها و جدول‌های بدون INSERT](./15-options-and-empty-table-audit.md)
+- [نوع محتوا و بقایای دموی قالب](./16-legacy-content-types-and-demo-remnants.md)
