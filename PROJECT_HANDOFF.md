@@ -1091,3 +1091,10 @@
 
 ### ممیزی زبان‌های سایت — 2026-11-08
 نسخه انگلیسی About/Contact و صفحات Stretch، Industrial Stretch، Stretch Film Packaging و Silage بررسی شد. ده پرونده جدید در `knowledge/company-core/` ثبت شدند. ساختار منوی انگلیسی با فارسی متفاوت است؛ دو مسیر عربی آزموده‌شده از ابزار قابل بازیابی نبودند (این به معنی نبود نسخه عربی نیست). شماره‌های انگلیسی بین صفحات متفاوت‌اند. برای مهاجرت، URLهای زبان‌ها، صفحات متناظر، canonical/hreflang و وضعیت ترجمه باید از sitemap/HTML و مدیر سایت تطبیق داده شوند.
+
+### بازخوانی عمیق‌تر SQL — 2026-11-08
+محتوای blob فایل `sql/h280103_new.sql` با SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f` مستقیماً بازیابی شد (۹٬۴۶۶٬۶۶۰ نویسه)؛ روش معمول `fetch_file` در این نوبت خالی برگشت داده بود. شمارش مجدد تأیید کرد: ۴۱۸ رکورد در `won_posts`؛ ۱۱ صفحه publish و ۶ page trash؛ ۹ post trash و ۱ auto-draft؛ ۱۳۳ attachment؛ ۳۰ product trash و ۳ variation trash؛ ۳۴ سفارش فقط به‌صورت شمارش تجمیعی. فهرست ۱۱ صفحه منتشرشده و وضعیت محتوا/metadata در اسناد جدید `knowledge/database-*.md` ثبت شده‌اند.
+
+مقادیر عمومی منتخب options نیز تأیید شدند: `show_on_front=page`، `page_on_front=2897` (صفحه اصلی)، `page_for_posts=378` (وبلاگ)، `permalink_structure=/%postname%/` و هر دو `home/siteurl` برابر `http://new.akampack.com`. این‌ها فقط snapshot تاریخی‌اند.
+
+مخزن در زمان بازبینی private گزارش شد؛ بااین‌حال SQL خام حاوی ساختارهای بالقوه حساس است و private بودن مخزن به‌تنهایی محل نگهداری مناسب برای dump کامل نیست. هیچ حذف فایل، بازنویسی history یا rotate credential انجام نشده است.
