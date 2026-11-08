@@ -206,3 +206,5 @@
 - [arabic-product-page-contact-footer-claims](./arabic-product-page-contact-footer-claims.md)
 
 **نکات باز:** صفحه عربی استرچ ادعاهای زیست‌تخریب‌پذیری و سلفون صنعتی دارد که در سبد فارسی به‌عنوان محصول مستقل/دارای مدرک مشخص نشده‌اند؛ این موارد نیازمند تأیید فنی‌اند. نسخه عربی سیلاژ جدول مشخصات عددی صفحه فارسی را نشان نمی‌دهد. صفحه استرچ صنعتی عربی از ابزار timeout گرفت.
+
+- [database-published-page-content-audit](../database-published-page-content-audit.md) — بازخوانی دقیق صفحات منتشرشده در SQL تاریخی؛ شناسایی محتوای demo و placeholder و مرزبندی با سایت جاری.
