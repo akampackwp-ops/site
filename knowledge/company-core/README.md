@@ -87,3 +87,16 @@
 - [company-official-blog-knowledge-role](./company-official-blog-knowledge-role.md)
 - [company-blog-author-display-name](./company-blog-author-display-name.md)
 - [company-commercial-positioning-from-sales-manager](./company-commercial-positioning-from-sales-manager.md)
+
+## تکمیل SQL و صفحات اصلی رسمی
+- [sql-dump-provenance-and-retrieval-status](./sql-dump-provenance-and-retrieval-status.md)
+- [sql-wordpress-content-model-inventory](./sql-wordpress-content-model-inventory.md)
+- [sql-legacy-woocommerce-records-not-current-catalog](./sql-legacy-woocommerce-records-not-current-catalog.md)
+- [sql-media-attachment-recovery-boundary](./sql-media-attachment-recovery-boundary.md)
+- [official-homepage-product-portfolio-and-brand-message](./official-homepage-product-portfolio-and-brand-message.md)
+- [official-contact-page-commercial-terms-and-warranty](./official-contact-page-commercial-terms-and-warranty.md)
+- [official-capacity-claims-and-product-scope-ambiguity](./official-capacity-claims-and-product-scope-ambiguity.md)
+- [official-export-monthly-volume-claims-homepage](./official-export-monthly-volume-claims-homepage.md)
+- [official-customer-logo-display-and-reference-boundary](./official-customer-logo-display-and-reference-boundary.md)
+- [official-pe-product-specification-current-page](./official-pe-product-specification-current-page.md)
+- [official-shrink-product-specification-current-page](./official-shrink-product-specification-current-page.md)
