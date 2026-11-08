@@ -206,3 +206,13 @@
 - `knowledge/chemical-management-and-safety-data-sheets.md` — مواد شیمیایی و SDS
 - `knowledge/management-of-change-risk-assessment.md` — مدیریت تغییر
 - `knowledge/management-review-and-action-tracking.md` — بازنگری مدیریت
+- `knowledge/occupational-health-surveillance-and-fitness.md` — پایش سلامت شغلی و تناسب با کار
+- `knowledge/personal-protective-equipment-selection-and-control.md` — انتخاب و کنترل PPE
+- `knowledge/workplace-noise-and-hearing-conservation.md` — ارزیابی صدا و حفاظت شنوایی
+- `knowledge/ergonomics-and-manual-handling-risk-control.md` — ارگونومی و جابه‌جایی دستی بار
+- `knowledge/food-contact-and-regulatory-claims-approval.md` — تأیید ادعاهای تماس غذایی و مقرراتی
+- `knowledge/product-shelf-life-and-storage-validation.md` — اعتبارسنجی عمر نگهداری محصول
+- `knowledge/product-packaging-labeling-and-traceability.md` — بسته‌بندی، برچسب و ردیابی
+- `knowledge/complaint-response-and-customer-communication-sop.md` — پاسخ‌گویی به شکایت مشتری
+- `knowledge/product-liability-insurance-and-contract-risk.md` — مسئولیت محصول و ریسک بیمه‌ای
+- `knowledge/business-ethics-conflict-of-interest-and-gifts.md` — اخلاق کسب‌وکار و تعارض منافع
