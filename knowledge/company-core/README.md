@@ -1,0 +1,89 @@
+# پرونده اطلاعات اصلی شرکت آکام‌پک
+
+این مجموعه شامل ۷۰ پرونده موضوعی درباره اطلاعات خود آکام‌پک است. منابع این بسته به وب‌سایت و وبلاگ رسمی آکام‌پک و اظهارات مدیر فروش که مالک تأیید کرده محدود شده‌اند؛ سایت‌های شرکت‌های دیگر و منابع عمومی نامرتبط استفاده نشده‌اند.
+
+**قاعده اعتبار:** «اطلاعات منتشرشده» با «واقعیت داخلی راستی‌آزمایی‌شده» یکسان نیست. موارد متعارض، ادعاهای فاقد مدرک عددی و خلأهای اطلاعاتی صریحاً علامت‌گذاری شده‌اند. مقاله عمومی بازار، اثبات تولید یا عرضه آن محصول توسط آکام‌پک نیست.
+
+## هویت و شناسنامه شرکت
+- [company-identity-and-name-forms](./company-identity-and-name-forms.md)
+- [company-history-and-start-date](./company-history-and-start-date.md)
+- [company-head-office-and-factory-address](./company-head-office-and-factory-address.md)
+- [company-official-contact-channels](./company-official-contact-channels.md)
+- [company-website-and-publication-channel](./company-website-and-publication-channel.md)
+- [company-product-portfolio-overview](./company-product-portfolio-overview.md)
+- [company-business-model-public-description](./company-business-model-public-description.md)
+- [company-management-sales-spokesperson](./company-management-sales-spokesperson.md)
+- [company-public-authority-and-claim-boundaries](./company-public-authority-and-claim-boundaries.md)
+- [company-fact-profile-summary](./company-fact-profile-summary.md)
+
+## فیلم استرچ
+- [stretch-film-official-product-definition](./stretch-film-official-product-definition.md)
+- [stretch-film-product-types](./stretch-film-product-types.md)
+- [stretch-film-layer-structure](./stretch-film-layer-structure.md)
+- [stretch-film-elongation-claim](./stretch-film-elongation-claim.md)
+- [stretch-film-thickness-information](./stretch-film-thickness-information.md)
+- [stretch-film-width-and-roll-customization](./stretch-film-width-and-roll-customization.md)
+- [stretch-film-hand-machine-selection](./stretch-film-hand-machine-selection.md)
+- [stretch-film-uv-variant](./stretch-film-uv-variant.md)
+- [stretch-film-pallet-wrapping-guidance](./stretch-film-pallet-wrapping-guidance.md)
+- [stretch-film-commercial-value-message](./stretch-film-commercial-value-message.md)
+
+## فیلم شرینک
+- [shrink-film-official-product-definition](./shrink-film-official-product-definition.md)
+- [shrink-film-polymer-types](./shrink-film-polymer-types.md)
+- [shrink-film-thickness-range](./shrink-film-thickness-range.md)
+- [shrink-film-product-formats](./shrink-film-product-formats.md)
+- [shrink-film-shrinkage-adjustment](./shrink-film-shrinkage-adjustment.md)
+- [shrink-film-tunnel-temperature-guidance](./shrink-film-tunnel-temperature-guidance.md)
+- [shrink-film-color-and-transparency](./shrink-film-color-and-transparency.md)
+- [shrink-film-printing-capability-claim](./shrink-film-printing-capability-claim.md)
+- [shrink-film-application-and-selection](./shrink-film-application-and-selection.md)
+- [shrink-film-commercial-positioning](./shrink-film-commercial-positioning.md)
+
+## فیلم پلی‌اتیلن
+- [polyethylene-film-official-product-definition](./polyethylene-film-official-product-definition.md)
+- [polyethylene-film-resin-family](./polyethylene-film-resin-family.md)
+- [polyethylene-film-thickness-range](./polyethylene-film-thickness-range.md)
+- [polyethylene-film-layer-options](./polyethylene-film-layer-options.md)
+- [polyethylene-film-color-options](./polyethylene-film-color-options.md)
+- [polyethylene-film-printing-and-lamination](./polyethylene-film-printing-and-lamination.md)
+- [polyethylene-film-transparent-versus-colored](./polyethylene-film-transparent-versus-colored.md)
+- [polyethylene-film-application-areas](./polyethylene-film-application-areas.md)
+- [polyethylene-film-purchasing-criteria](./polyethylene-film-purchasing-criteria.md)
+- [polyethylene-film-commercial-positioning](./polyethylene-film-commercial-positioning.md)
+
+## فیلم استرچ سیلاژ
+- [silage-stretch-film-official-product-definition](./silage-stretch-film-official-product-definition.md)
+- [silage-film-thickness-and-width](./silage-film-thickness-and-width.md)
+- [silage-film-elongation-claim](./silage-film-elongation-claim.md)
+- [silage-film-color-information](./silage-film-color-information.md)
+- [silage-film-uv-and-adhesion-claims](./silage-film-uv-and-adhesion-claims.md)
+- [silage-film-forage-preservation-claim](./silage-film-forage-preservation-claim.md)
+- [silage-film-production-capacity-claim](./silage-film-production-capacity-claim.md)
+- [silage-film-application-and-wrapping](./silage-film-application-and-wrapping.md)
+- [silage-film-product-color-and-market-presentation](./silage-film-product-color-and-market-presentation.md)
+- [silage-film-specification-approval-status](./silage-film-specification-approval-status.md)
+
+## تولید و کیفیت
+- [company-quality-control-public-approach](./company-quality-control-public-approach.md)
+- [company-quality-test-method-references](./company-quality-test-method-references.md)
+- [company-quality-comparability-principle](./company-quality-comparability-principle.md)
+- [company-quality-certificate-and-coa-evidence-gap](./company-quality-certificate-and-coa-evidence-gap.md)
+- [company-quality-product-claim-boundary](./company-quality-product-claim-boundary.md)
+- [company-production-capacity-stretch-lines](./company-production-capacity-stretch-lines.md)
+- [company-production-capacity-shrink-line](./company-production-capacity-shrink-line.md)
+- [company-production-capacity-pe-ambiguity](./company-production-capacity-pe-ambiguity.md)
+- [company-production-process-public-evidence](./company-production-process-public-evidence.md)
+- [company-production-facility-knowledge-boundary](./company-production-facility-knowledge-boundary.md)
+
+## صادرات، نمایشگاه و محتوای رسمی
+- [company-export-markets-publicly-mentioned](./company-export-markets-publicly-mentioned.md)
+- [company-export-volume-claims](./company-export-volume-claims.md)
+- [company-export-readiness-public-guidance](./company-export-readiness-public-guidance.md)
+- [company-export-stretch-elongation-context](./company-export-stretch-elongation-context.md)
+- [company-exhibition-print-packaging-1403](./company-exhibition-print-packaging-1403.md)
+- [company-exhibition-iranplast-1403](./company-exhibition-iranplast-1403.md)
+- [company-exhibition-iranplast-1404](./company-exhibition-iranplast-1404.md)
+- [company-official-blog-knowledge-role](./company-official-blog-knowledge-role.md)
+- [company-blog-author-display-name](./company-blog-author-display-name.md)
+- [company-commercial-positioning-from-sales-manager](./company-commercial-positioning-from-sales-manager.md)
