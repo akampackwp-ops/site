@@ -591,4 +591,4 @@
 - [بازبینی محتوای صفحات منتشرشده در SQL تاریخی](../website-development/knowledge/database-published-page-content-audit.md) — نشان می‌دهد صفحات قدیمی About/Contact/Home در dump شامل متن نمونه و placeholder بوده‌اند و مرجع محتوای جاری شرکت نیستند.
 ## ساختار جدید پوشه مستندات
 
-برای دسترسی دسته‌بندی‌شده، از [company-info](company-info/README.md) برای اطلاعات شرکت و [website-development](../website-development/README.md) برای مستندات فنی سایت استفاده کنید.
+برای دسترسی دسته‌بندی‌شده، از [company-info](README.md) برای اطلاعات شرکت و [website-development](../website-development/README.md) برای مستندات فنی سایت استفاده کنید.
