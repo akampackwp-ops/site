@@ -900,3 +900,5 @@
 - `knowledge/product-regulatory-and-customer-compliance-matrix.md` — product/customer requirements mapped to documentary evidence.
 - `knowledge/customer-technical-document-and-certificate-issuance-control.md` — controlled issuance of specifications, COAs, and declarations.
 - `knowledge/operational-risk-register-and-escalation-framework.md` — common risk statements, treatment, ownership, and escalation.
+## بسته تکمیلی دانش عملیاتی
+۱۰ سند در حوزه ایمنی، پیمانکاران، مجوز کار و LOTO، حفاظ ماشین‌آلات، واکنش اضطراری، پسماند، آب و پساب، مواد شیمیایی، مدیریت تغییر و بازنگری مدیریت تکمیل شد. همه موارد الگو/چارچوب پیشنهادی‌اند؛ اجرا، مسئولیت‌ها، سوابق و انطباق قانونی باید توسط شرکت تأیید شوند.
