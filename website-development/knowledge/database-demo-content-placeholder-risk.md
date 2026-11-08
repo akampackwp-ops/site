@@ -1,6 +1,6 @@
 # شواهد محتوای نمونه و placeholder در صفحات منتشرشده SQL
 
-**منبع:** `sql/h280103_new.sql`، blob SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`  
+**منبع:** `website-development/sql/h280103_new.sql`، blob SHA `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`  
 **دامنه:** بازبینی محتوای عمومی چند صفحه publish؛ مقادیر تماس آزمایشی عمداً بازنشر نشده‌اند.
 
 ## صفحه تماس — ID 2461
