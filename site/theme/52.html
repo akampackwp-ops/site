@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AkamPack manufactures stretch film, shrink film and polyethylene packaging solutions for industrial supply chains.">
+<title>AkamPack — Packaging, engineered to perform</title>
+<style>
+:root{--ink:#172c3b;--blue:#0879b9;--ice:#edf5f8;--paper:#fff;--muted:#607481;--line:#d9e4e9;--lime:#c5dc58}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}.wrap{width:min(1440px,92%);margin:auto}
+.topline{height:5px;background:linear-gradient(90deg,var(--blue) 0 72%,var(--lime) 72% 100%)}
+header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:20;padding:0 4%}
+.brand img{width:145px;max-height:58px;object-fit:contain}.nav{display:flex;align-items:center;gap:30px;font-size:13px;font-weight:700;color:#314957}.nav a{padding:12px 0}.nav a:hover{color:var(--blue)}.nav .contact{background:var(--blue);color:#fff;padding:14px 22px;border-radius:2px}.nav .contact:hover{background:#075f91;color:#fff}
+.hero{height:min(760px,78vw);min-height:560px;position:relative;overflow:hidden;background:#aebdc4}.hero>img{width:100%;height:100%;object-fit:cover;object-position:center 47%}.hero:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(0deg,rgba(9,32,47,.82),transparent)}.hero-copy{position:absolute;z-index:1;left:7%;bottom:9%;color:#fff;max-width:760px}.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:var(--lime)}h1{font-size:clamp(42px,6.2vw,88px);line-height:.98;letter-spacing:-.055em;margin:18px 0 20px;font-weight:750}.hero-copy p{font-size:17px;line-height:1.7;max-width:590px;color:#edf5f8;margin:0 0 27px}.action{display:inline-flex;align-items:center;gap:22px;background:var(--lime);color:#1d3540;padding:15px 20px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.intro{display:grid;grid-template-columns:1fr 1.15fr;gap:8%;padding:105px 0 112px;align-items:start}.section-kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);font-weight:800}.intro h2,.section-head h2{font-size:clamp(32px,4vw,54px);line-height:1.08;letter-spacing:-.045em;margin:17px 0 0}.intro-copy{font-size:17px;line-height:1.9;color:var(--muted);max-width:680px}.intro-copy strong{color:var(--ink)}
+.product-stage{background:var(--ice);padding:88px 0 100px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:46px}.section-head p{max-width:400px;color:var(--muted);font-size:14px;line-height:1.8;margin:0}.product-grid{display:grid;grid-template-columns:1.12fr .88fr .88fr;grid-template-rows:310px 260px;gap:16px}.product{position:relative;overflow:hidden;background:#d4e0e4}.product img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.product:hover img{transform:scale(1.035)}.product:first-child{grid-row:span 2}.product:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(0deg,rgba(8,32,48,.82),transparent)}.product-label{position:absolute;z-index:1;left:25px;right:20px;bottom:22px;color:#fff}.product-label small{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}.product-label h3{font-size:25px;letter-spacing:-.03em;margin:8px 0 0}
+.engineering{padding:110px 0}.engineering-layout{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center}.engineering-photo{height:640px;position:relative}.engineering-photo img{width:100%;height:100%;object-fit:cover}.photo-note{position:absolute;bottom:22px;left:22px;background:#fff;padding:17px 20px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}.engineering-copy h2{font-size:clamp(36px,4.4vw,62px);letter-spacing:-.05em;line-height:1.02;margin:17px 0 24px}.engineering-copy>p{color:var(--muted);line-height:1.9;font-size:15px}.spec-list{margin:35px 0 0;border-top:1px solid var(--line)}.spec{display:grid;grid-template-columns:100px 1fr;gap:18px;padding:19px 0;border-bottom:1px solid var(--line)}.spec b{font-size:27px;color:var(--blue);letter-spacing:-.04em}.spec span{align-self:center;font-size:13px;line-height:1.5;color:var(--muted)}
+.gallery-band{background:#15384d;color:#fff;padding:85px 0 92px}.gallery-band .section-kicker{color:var(--lime)}.gallery-band .section-head p{color:#c5d4dc}.gallery{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;align-items:stretch}.gallery figure{margin:0;min-height:350px;overflow:hidden}.gallery figure:nth-child(2){min-height:440px}.gallery img{width:100%;height:100%;object-fit:cover}.gallery figcaption{font-size:11px;color:#c5d4dc;padding-top:12px;letter-spacing:.08em;text-transform:uppercase}
+.clients{padding:88px 0 92px}.client-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:38px}.client-title h2{font-size:34px;letter-spacing:-.04em;margin:0}.client-title p{font-size:12px;color:var(--muted)}.logo-wall{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}.logo-cell{height:112px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:17px;background:#fff}.logo-cell img{max-width:100%;max-height:70px;object-fit:contain}
+.export{background:#f2f6f7;padding:90px 0}.export-top{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:end;margin-bottom:44px}.export-top h2{font-size:clamp(34px,4vw,55px);line-height:1.05;letter-spacing:-.05em;margin:15px 0 0}.export-top p{color:var(--muted);font-size:14px;line-height:1.8}.markets{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #cddbe0;border-left:1px solid #cddbe0}.market{padding:25px 22px;min-height:130px;border-right:1px solid #cddbe0;border-bottom:1px solid #cddbe0}.market b{display:block;font-size:22px;margin-bottom:9px}.market span{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.cta{padding:90px 0;background:#fff}.cta-panel{background:var(--blue);color:#fff;padding:55px 6%;display:flex;align-items:center;justify-content:space-between;gap:30px}.cta-panel h2{font-size:clamp(30px,4vw,50px);letter-spacing:-.05em;max-width:700px;margin:0}.cta-panel a{white-space:nowrap;background:#fff;color:var(--ink);padding:17px 24px;font-size:12px;font-weight:800;text-transform:uppercase}
+footer{background:#102c3d;color:#dce8ed;padding:64px 0 25px}.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:45px}.footer-brand img{width:135px;max-height:60px;object-fit:contain;background:#fff;padding:5px}.footer-grid h4{color:#fff;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 20px}.footer-grid p,.footer-grid a{font-size:12px;line-height:2;color:#b8cbd4}.footer-grid a{display:block}.footer-bottom{border-top:1px solid #315064;margin-top:45px;padding-top:20px;font-size:10px;color:#91aab6;display:flex;justify-content:space-between}
+@media(max-width:900px){.nav{gap:14px}.nav a:not(.contact){display:none}.intro,.engineering-layout,.export-top{grid-template-columns:1fr;gap:25px}.product-grid{grid-template-columns:1fr 1fr;grid-template-rows:320px 240px 240px}.product:first-child{grid-row:span 2}.gallery{grid-template-columns:1fr 1fr}.gallery figure:nth-child(2){min-height:350px}.logo-wall{grid-template-columns:repeat(4,1fr)}.markets{grid-template-columns:repeat(2,1fr)}.footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){header{height:68px}.brand img{width:118px}.nav .contact{padding:12px 14px;font-size:10px}.hero{min-height:570px;height:78vh}.hero-copy{left:6%;right:6%;bottom:8%}.hero-copy p{font-size:14px}.intro,.engineering{padding:70px 0}.product-stage,.clients,.export{padding:65px 0}.section-head,.client-title{display:block}.section-head p,.client-title p{margin-top:15px}.product-grid{display:flex;flex-direction:column}.product{height:270px}.product:first-child{height:350px}.engineering-photo{height:410px}.spec{grid-template-columns:80px 1fr}.gallery{grid-template-columns:1fr}.gallery figure,.gallery figure:nth-child(2){min-height:280px}.logo-wall{grid-template-columns:repeat(2,1fr)}.markets{grid-template-columns:1fr 1fr}.market{padding:18px 14px}.cta{padding:60px 0}.cta-panel{padding:35px 25px;display:block}.cta-panel a{display:inline-block;margin-top:25px}.footer-grid{grid-template-columns:1fr;gap:28px}.footer-bottom{display:block;line-height:2}}
+</style>
+</head>
+<body>
+<div class="topline"></div>
+<header>
+<a class="brand" href="#"><img src="https://akampack.com/wp-content/uploads/2026/02/logo-akamp-e1769947297603.png" alt="AkamPack"></a>
+<nav class="nav" aria-label="Main navigation">
+<a href="#products">Products</a><a href="#company">About us</a><a href="#markets">Markets</a><a href="#clients">Customers</a><a href="#gallery">Gallery</a><a class="contact" href="#contact">Contact us ↗</a>
+</nav>
+</header>
+<main>
+<section class="hero" aria-label="AkamPack industrial packaging">
+<img src="https://triomada.com/wp-content/uploads/Home-banner_1.jpg" alt="Industrial packaging film production">
+<div class="hero-copy"><div class="eyebrow">Industrial packaging materials · AkamPack</div><h1>Packaging that<br>moves industry.</h1><p>Stretch film, shrink film and polyethylene solutions developed for demanding production, storage and transport environments.</p><a class="action" href="#products">Explore our products <span>↘</span></a></div>
+</section>
+<section class="intro wrap" id="company">
+<div><div class="section-kicker">01 / Who we are</div><h2>Built around the needs of modern production.</h2></div>
+<div class="intro-copy"><p><strong>AkamPack</strong> brings together manufacturing capability, material knowledge and application-focused development to serve businesses that depend on reliable packaging.</p><p>From water and food producers to pharmaceutical, automotive and petrochemical operations, our focus is consistent film performance, practical supply and packaging efficiency.</p></div>
+</section>
+<section class="product-stage" id="products">
+<div class="wrap">
+<div class="section-head"><div><div class="section-kicker">02 / Product range</div><h2>Find the right film<br>for your operation.</h2></div><p>Packaging formats for pallet stabilisation, product bundling and a wide range of industrial applications.</p></div>
+<div class="product-grid">
+<article class="product"><img src="https://arasplastic.com/wp-content/uploads/2024/01/ARAS-PLAST-0042-2-scaled.jpg" alt="Stretch film application"><div class="product-label"><small>01 · Load stability</small><h3>Transparent Stretch Film</h3></div></article>
+<article class="product"><img src="https://arasplastic.com/wp-content/uploads/2024/01/ARAS-PLAST-0024-1024x1536.jpg" alt="Packaging film roll detail"><div class="product-label"><small>02 · Custom colour</small><h3>Colored Stretch Film</h3></div></article>
+<article class="product"><img src="https://arasplastic.com/wp-content/uploads/2024/01/doner-stretch-film-960x750.jpg" alt="Stretch film packaging"><div class="product-label"><small>03 · Protective wrap</small><h3>Polyethylene Film</h3></div></article>
+<article class="product"><img src="https://arasplastic.com/wp-content/uploads/2024/01/ARAS-PLAST-0037-960x750.jpg" alt="Film packaging product"><div class="product-label"><small>04 · Secure packaging</small><h3>Shrink Film</h3></div></article>
+<article class="product"><img src="https://arasplastic.com/wp-content/uploads/2024/01/PAR6173-1-copy-scaled.jpg" alt="Industrial film application"><div class="product-label"><small>05 · Agricultural use</small><h3>Silage Stretch Film</h3></div></article>
+</div>
+</div>
+</section>
+<section class="engineering wrap">
+<div class="engineering-layout">
+<div class="engineering-photo"><img src="https://arasplastic.com/wp-content/uploads/2024/01/ARAS-PLAST-0037-960x750.jpg" alt="Close view of packaging film"><div class="photo-note">Material performance · multilayer technology</div></div>
+<div class="engineering-copy"><div class="section-kicker">03 / Manufacturing & development</div><h2>Performance is engineered into every layer.</h2><p>Company-published specifications describe a five-layer stretch-film structure and ongoing formulation work to improve stretch, clarity, durability and resistance to puncture. Final performance depends on grade, application and operating conditions.</p>
+<div class="spec-list">
+<div class="spec"><b>5-layer</b><span>Stretch-film machine structure, as published by AkamPack</span></div>
+<div class="spec"><b>250%+</b><span>Published stretch elongation figure for selected stretch film</span></div>
+<div class="spec"><b>5.5 m</b><span>Published pallet coverage claim from one metre of film, depending on use conditions</span></div>
+</div></div>
+</div>
+</section>
+<section class="gallery-band" id="gallery">
+<div class="wrap"><div class="section-head"><div><div class="section-kicker">04 / In application</div><h2>Film solutions at work.</h2></div><p>Explore product details and packaging applications across different industrial settings.</p></div>
+<div class="gallery">
+<figure><img src="https://arasplastic.com/wp-content/uploads/2024/01/ARAS-PLAST-0024-1024x1536.jpg" alt="Film product detail"><figcaption>Film material detail</figcaption></figure>
+<figure><img src="https://arasplastic.com/wp-content/uploads/2024/01/PAR6173-1-copy-scaled.jpg" alt="Industrial packaging film"><figcaption>Packaging application</figcaption></figure>
+<figure><img src="https://arasplastic.com/wp-content/uploads/2024/01/doner-stretch-film-960x750.jpg" alt="Stretch film in use"><figcaption>Stretch film use</figcaption></figure>
+</div></div>
+</section>
+<section class="clients wrap" id="clients">
+<div class="client-title"><div><div class="section-kicker">05 / Customer relationships</div><h2>Trusted across industries.</h2></div><p>Selected customer and partner logos</p></div>
+<div class="logo-wall">
+<div class="logo-cell"><img src="https://akampack.com/wp-content/uploads/2026/02/kaleh-1.png" alt="Kaleh"></div>
+<div class="logo-cell"><img src="https://akampack.com/wp-content/uploads/2026/02/alis-1.png" alt="Alis"></div>
+<div class="logo-cell"><img src="https://akampack.com/wp-content/uploads/2026/02/zamzam1-1.png" alt="Zamzam"></div>
+<div class="logo-cell"><img src="https://akampack.com/wp-content/uploads/2026/02/damavand-logo-2.webp" alt="Damavand"></div>
+<div class="logo-cell"><img src="https://akampack.com/wp-content/uploads/2026/02/nestle-waters-1-1.png" alt="Nestle Waters"></div>
+<div class="logo-cell"><img src="https://akampack.com/wp-content/uploads/2026/02/Behnoushiran-1-1.png" alt="Behnoush Iran"></div>
+<div class="logo-cell"><img src="https://akampack.com/wp-content/uploads/2026/05/nody-%D9%84%D9%88%DA%AF%D9%88%DB%8C-%D8%B3%D8%A7%DB%8C%D9%BE%D8%A7-%D8%A7%D8%AB%D8%B1-%DA%A9%DB%8C%D8%B3%D8%AA-1734430327-1000x905.png" alt="Saipa"></div>
+</div>
+</section>
+<section class="export" id="markets">
+<div class="wrap"><div class="export-top"><div><div class="section-kicker">06 / Export footprint</div><h2>Connecting packaging supply to regional markets.</h2></div><p>AkamPack materials have been supplied to customers across neighbouring and regional markets. The figures below are historical company-published monthly volumes and should be reconfirmed before external use.</p></div>
+<div class="markets">
+<div class="market"><b>Iraq</b><span>Published volume · 100 t / month</span></div>
+<div class="market"><b>Turkmenistan</b><span>Published volume · 80 t / month</span></div>
+<div class="market"><b>Russia</b><span>Published volume · 50 t / month</span></div>
+<div class="market"><b>Afghanistan</b><span>Published volume · 30 t / month</span></div>
+<div class="market"><b>Georgia</b><span>Published volume · 30 t / month</span></div>
+<div class="market"><b>Turkey</b><span>Published volume · 25 t / month</span></div>
+<div class="market"><b>Armenia</b><span>Published volume · 10 t / month</span></div>
+<div class="market"><b>Arab markets</b><span>Additional regional destinations</span></div>
+</div></div>
+</section>
+<section class="cta" id="contact"><div class="wrap"><div class="cta-panel"><h2>Let's find the right packaging solution for your production line.</h2><a href="mailto:info@akampack.com">Talk to AkamPack ↗</a></div></div></section>
+</main>
+<footer><div class="wrap">
+<div class="footer-grid">
+<div class="footer-brand"><img src="https://akampack.com/wp-content/uploads/2026/02/logo-akamp-e1769947297603.png" alt="AkamPack"><p>Industrial film manufacturing and packaging solutions for businesses that move products every day.</p></div>
+<div><h4>Explore</h4><a href="#company">About AkamPack</a><a href="#products">Products</a><a href="#gallery">Applications</a><a href="#markets">Export markets</a></div>
+<div><h4>Products</h4><a href="#products">Stretch Film</a><a href="#products">Shrink Film</a><a href="#products">Polyethylene Film</a><a href="#products">Silage Stretch Film</a></div>
+<div><h4>Contact</h4><p>021-56869626<br>021-56860065<br>021-56860047</p><p>info@akampack.com<br>support@akampack.com</p><p>Unit 122, Shahid Shahriari St.<br>Ghaleh Mir Industrial Town, Baharestan, Tehran</p></div>
+</div>
+<div class="footer-bottom"><span>© AkamPack · Industrial Packaging</span><span>Quality · Manufacturing · Development</span></div>
+</div></footer>
+</body>
+</html>
