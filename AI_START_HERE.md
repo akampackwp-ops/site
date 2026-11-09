@@ -259,3 +259,8 @@
 - `documents/company-info/market-research/film-products-technical-reference-and-qc-checklist-2026-11-09.md`
 
 این سند ده محور فرآیند تولید، آزمون و QC را پوشش می‌دهد. اعداد و مشخصات خارجی فقط benchmark هستند و نباید به آکام‌پک نسبت داده شوند.
+
+
+## آخرین بسته پژوهش شرکت — 2026-11-09
+
+پیش از ساخت هر محتوای محصولی یا فنی، گزارش `documents/company-info/market-research/official-site-and-film-industry-research-round-02-2026-11-09.md` را نیز بخوان. این گزارش تعارض‌های صفحات چندزبانه، مرز ادعاهای محصول، استانداردهای جاری و مدارک لازم برای TDS را ثبت می‌کند. مقادیر دیتاشیت‌های خارجی و روش‌های استاندارد، مشخصات تأییدشده آکام‌پک نیستند. برای تصویر/ویدئو نیز `documents/company-info/visual-production/AI_VISUAL_PROMPT_BIBLE.md` مرجع اجباری است؛ کارخانه یا تجهیزات واقعی را بدون تصویر/مدرک تأییدشده بازسازی مستند نکن.
