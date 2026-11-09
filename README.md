@@ -466,6 +466,10 @@
 ده پرونده درباره صفحات استرچ و سیلاژ عربی، ادعاهای زیست‌تخریب‌پذیری/سلفون صنعتی و مرز انطباق غذایی/دارویی در [بانک دانش شرکت](documents/company-info/knowledge/company-core/README.md) ثبت شد.
 
 - [بازبینی محتوای صفحات منتشرشده در SQL تاریخی](documents/company-info/sql-audit/database-published-page-content-audit.md) — تشخیص متن‌های demo و placeholder در صفحات قدیمی و تفکیک آن‌ها از محتوای جاری آکام‌پک.
+## پروفایل سلیقه و ترجیحات خلاقانه
+
+- [پروفایل سلیقه و ترجیحات خلاقانه کاربر](documents/user-preferences/CREATIVE_PROFILE.md) — مرجع زنده برای ترجیحات طراحی سایت، ویدئو، متن تبلیغاتی، گرافیک و شیوه همکاری؛ با بازخوردهای جدید اصلاح می‌شود.
+
 ## مستندات دسته‌بندی‌شده
 
 نقطه ورود رسمی مستندات پروژه از دو پوشه [company-info](documents/company-info/README.md) و [website-development](documents/website-development/README.md) است؛ اطلاعات شرکت در اولی و تمام مستندات فنی سایت در دومی نگهداری می‌شوند.
