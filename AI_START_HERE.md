@@ -19,7 +19,8 @@
 3. `documents/company-info/COMPANY_KNOWLEDGE.md` — فهرست مرکزی بانک دانش شرکت.
 4. `documents/company-info/README.md` و `documents/company-info/knowledge/company-core/README.md` — نقشه منابع اطلاعات اصلی شرکت.
 5. `documents/website-development/README.md`، `DEVELOPMENT_STANDARDS.md` و `MULTILINGUAL.md` — قواعد توسعه و چندزبانگی.
-6. فقط اسناد موضوعی مرتبط با کاری که قرار است انجام دهی؛ از جمله گزارش‌های SQL، URL inventory، پرونده محصول، رسانه‌ها، طراحی یا امنیت.
+6. `img/README.md` و تمام زیرپوشه‌های `img/` — فهرست و مشاهده تصاویر واقعی کارخانه، کارکنان، محصولات و اسکرین‌شات‌های سایت؛ دستور کامل در بخش ۱۴ همین فایل.
+7. فقط اسناد موضوعی مرتبط با کاری که قرار است انجام دهی؛ از جمله گزارش‌های SQL، URL inventory، پرونده محصول، رسانه‌ها، طراحی یا امنیت.
 
 پس از مطالعه:
 - وضعیت واقعی شاخه `main`، فایل‌ها، پوشه‌ها و آخرین commitها را بررسی کن؛ به متن قدیمی این راهنما یا خلاصه چت اکتفا نکن.
