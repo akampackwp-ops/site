@@ -4,15 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AkamPack Image Review</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#090d13;color:#fff;font-family:Arial,sans-serif}
-body{padding:18px 18px 82px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -20%,#1a2b40 0%,#0a1019 48%,#070b11 100%);color:#fff;font-family:Arial,sans-serif}body:before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,#000,transparent 70%)}
+body{padding:22px 22px 92px}
 #gallery{columns:4 220px;column-gap:12px;max-width:1900px;margin:auto}
-.tile{position:relative;display:inline-block;width:100%;break-inside:avoid;margin:0 0 12px;background:#111923;overflow:hidden;border-radius:5px;box-shadow:0 5px 22px #0008}
-.photo{position:relative;cursor:zoom-in;background:#111923;min-height:80px}
-.photo img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain}
+.tile{position:relative;display:inline-block;width:100%;break-inside:avoid;margin:0 0 14px;background:#111923;overflow:hidden;border-radius:12px;box-shadow:0 8px 28px #0007;transform:translateY(18px) scale(.985);opacity:0;animation:tileIn .65s cubic-bezier(.2,.75,.25,1) forwards;transition:box-shadow .3s,transform .3s}.tile:hover{box-shadow:0 16px 42px #000b;transform:translateY(-3px)}@keyframes tileIn{to{opacity:1;transform:translateY(0) scale(1)}}
+.photo{position:relative;cursor:pointer;background:#111923;min-height:80px;overflow:hidden}.photo:after{content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#050a11b8);opacity:0;pointer-events:none;transition:opacity .35s}.tile:hover .photo:after{opacity:1}
+.photo img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .35s}.tile:hover .photo img{transform:scale(1.035)}
 .tile.deleted .photo img{opacity:.22;filter:grayscale(1)}
 .tile.deleted .photo:after{content:"";position:absolute;inset:0;border:3px solid #e34b55;pointer-events:none}
-.controls{position:absolute;top:9px;left:9px;right:auto;display:flex;direction:ltr;justify-content:flex-start;align-items:flex-start;gap:7px;z-index:2;pointer-events:none;opacity:0;transition:opacity .18s}.tile:hover .controls,.tile:focus-within .controls{opacity:1}
+.controls{position:absolute;top:9px;left:9px;right:auto;display:flex;direction:ltr;justify-content:flex-start;align-items:flex-start;gap:7px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s,transform .3s;transform:translateY(-5px)}.tile:hover .controls,.tile:focus-within .controls{opacity:1;transform:translateY(0)}
 .group{display:flex;gap:5px;pointer-events:auto}
 .ibtn{width:27px;height:27px;border:0;border-radius:0;display:grid;place-items:center;background:transparent;color:#fff;cursor:pointer;padding:0;opacity:.82;transition:opacity .18s,transform .18s;text-shadow:0 1px 5px #000}
 .ibtn:hover{background:transparent;opacity:1;transform:scale(1.12)}
@@ -31,12 +31,12 @@ body{padding:18px 18px 82px}
 .dockbtn.primary{background:#1769c2}
 .dockbtn:hover{filter:brightness(1.2)}
 .dockbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#modal{display:none;position:fixed;inset:0;background:#03060bf5;z-index:30;align-items:center;justify-content:center;padding:20px}
-#modal.open{display:flex}#big{max-width:96vw;max-height:94vh;object-fit:contain}
-.modal-tools{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between}
+#modal{display:none;position:fixed;inset:0;background:radial-gradient(ellipse at center,#152235eF,#03060bf7 72%);backdrop-filter:blur(22px);z-index:30;align-items:center;justify-content:center;padding:64px 5vw 40px;opacity:0}#modal.open{opacity:1;animation:modalIn .28s ease forwards}@keyframes modalIn{to{opacity:1}}
+#modal.open{display:flex}#big{max-width:90vw;max-height:84vh;object-fit:contain;border-radius:8px;box-shadow:0 24px 90px #000b;animation:bigIn .35s cubic-bezier(.2,.75,.25,1)}@keyframes bigIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.modal-tools{position:absolute;top:18px;left:22px;right:22px;display:flex;justify-content:space-between}.modal-tools .ibtn{width:42px;height:42px;border-radius:50%;background:#ffffff12;border:1px solid #ffffff22;backdrop-filter:blur(12px);opacity:1}.modal-tools .ibtn:hover{background:#ffffff25;transform:scale(1.06)}
 .modal-tools>div{display:flex;gap:8px}
 @media(max-width:900px){#gallery{columns:3 180px}}
-@media(max-width:560px){body{padding:8px 8px 78px}#gallery{columns:2 130px;column-gap:7px}.tile{margin-bottom:7px}.ibtn{width:25px;height:25px}.ibtn svg{width:15px;height:15px}.controls{top:6px;left:6px;right:auto;opacity:1}.note-toggle{position:static}}@media(hover:none){.controls{opacity:1}}
+@media(max-width:560px){body{padding:8px 8px 78px}#gallery{columns:2 130px;column-gap:7px}.tile{margin-bottom:7px;border-radius:8px}.ibtn{width:25px;height:25px}.ibtn svg{width:15px;height:15px}.controls{top:6px;left:6px;right:auto;opacity:1}.note-toggle{position:static}.note-box{left:6px;right:6px;bottom:6px;padding:6px}.note-box textarea{min-height:52px}#modal{padding:58px 10px 25px}#big{max-width:96vw;max-height:82vh}.modal-tools{top:8px;left:8px;right:8px}}@media(hover:none){.controls{opacity:1}}
 </style></head>
 <body>
 <section id="gallery"></section><div id="empty"></div>
@@ -57,11 +57,11 @@ zoom:'<svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16
 function probe(src){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(true);im.onerror=()=>resolve(false);im.src=src})}
 async function scan(){let misses=0;for(let n=1;n<=3000&&misses<18;n++){let match=null;for(const ext of exts){const src='img/'+n+'.'+ext;if(await probe(src)){match={number:n,name:n+'.'+ext,src,deleted:false,star:false,approved:false,note:''};break}}if(match){items.push(match);misses=0}else misses++}render()}
 function iconButton(kind,label,handler,active=false){const b=document.createElement('button');b.className='ibtn'+(active?' active '+kind:'');b.innerHTML=icons[kind]||icons.zoom;b.setAttribute('aria-label',label);b.title=label;b.onclick=e=>{e.stopPropagation();handler()};return b}
-function render(){const g=$('gallery');g.innerHTML='';$('empty').style.display=items.length?'none':'block';items.forEach(x=>{const tile=document.createElement('article');tile.className='tile'+(x.deleted?' deleted':'');const photo=document.createElement('div');photo.className='photo';photo.onclick=()=>open(items.indexOf(x));const im=document.createElement('img');im.src=x.src;im.loading='lazy';im.alt='';photo.append(im);
+function render(){const g=$('gallery');g.innerHTML='';$('empty').style.display=items.length?'none':'block';items.forEach((x,index)=>{const tile=document.createElement('article');tile.className='tile'+(x.deleted?' deleted':'');tile.style.animationDelay=Math.min(index*.035,.7)+'s';const photo=document.createElement('div');photo.className='photo';photo.onclick=()=>open(items.indexOf(x));const im=document.createElement('img');im.src=x.src;im.loading='lazy';im.alt='';photo.append(im);
 const controls=document.createElement('div');controls.className='controls';const right=document.createElement('div');right.className='group';right.append(iconButton('trash','Remove',()=>{x.deleted=!x.deleted;render()},x.deleted));right.append(iconButton('star','Favorite',()=>{x.star=!x.star;render()},x.star));const left=document.createElement('div');left.className='group';left.append(iconButton('check','Approve',()=>{x.approved=!x.approved;if(x.approved)x.deleted=false;render()},x.approved));left.append(iconButton('zoom','Zoom',()=>open(items.indexOf(x))));controls.append(right,left);photo.append(controls);
 const noteBtn=iconButton('note','Note',()=>note.classList.toggle('open'));noteBtn.classList.add('note-toggle');left.append(noteBtn);
-const note=document.createElement('div');note.className='note-box';const ta=document.createElement('textarea');ta.value=x.note;ta.setAttribute('aria-label','Image note');ta.oninput=()=>x.note=ta.value;note.append(ta);tile.append(photo,note);g.append(tile)})}
-function open(i){current=i;show()}function show(){if(!items.length)return;$('big').src=items[current].src;$('modal').classList.add('open')}function step(d){current=(current+d+items.length)%items.length;show()}
+const note=document.createElement('div');note.className='note-box';const ta=document.createElement('textarea');ta.value=x.note;ta.placeholder='یادداشت این تصویر…';ta.setAttribute('aria-label','Image note');ta.onclick=e=>e.stopPropagation();ta.oninput=()=>x.note=ta.value;note.append(ta);photo.append(note);tile.append(photo);g.append(tile)})}
+function open(i){current=i;show()}function show(){if(!items.length)return;const big=$('big');big.style.animation='none';void big.offsetWidth;big.style.animation='';big.src=items[current].src;$('modal').classList.add('open')}function step(d){current=(current+d+items.length)%items.length;show()}
 $('close').onclick=()=>$('modal').classList.remove('open');$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('open')};document.addEventListener('keydown',e=>{if(!$('modal').classList.contains('open'))return;if(e.key==='Escape')$('modal').classList.remove('open');if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
 function report(){const del=items.filter(x=>x.deleted),keep=items.filter(x=>!x.deleted),stars=items.filter(x=>x.star&&!x.deleted),approved=items.filter(x=>x.approved&&!x.deleted),notes=items.filter(x=>x.note.trim()),nums=a=>a.length?a.map(x=>x.number).join(', '):'—';return 'AkamPack Image Review\n\nTotal: '+items.length+'\nRemoved: '+nums(del)+'\nApproved: '+nums(approved)+'\nRemaining: '+nums(keep)+'\nFavorites: '+nums(stars)+'\n\nNotes:\n'+(notes.map(x=>'Image '+x.number+': '+x.note).join('\n')||'No notes')+'\n'}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
