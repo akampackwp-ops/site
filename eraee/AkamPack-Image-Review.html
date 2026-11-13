@@ -21,9 +21,9 @@ body{padding:22px 22px 92px}
 .ibtn.active.approve{color:#62e6a0;background:transparent}
 .ibtn.active.delete{color:#ff737b;background:transparent}
 .note-toggle{position:static;z-index:3}
-.note-box{display:none;padding:8px;background:#111923}
+.note-box{display:none;position:absolute;left:8px;right:8px;bottom:8px;z-index:4;padding:8px;border:1px solid #ffffff24;border-radius:9px;background:#07111bdc;backdrop-filter:blur(14px);box-shadow:0 8px 28px #0008}
 .note-box.open{display:block}
-.note-box textarea{display:block;width:100%;min-height:58px;resize:vertical;border:1px solid #344253;border-radius:4px;background:#0a1018;color:#fff;padding:8px;font:13px/1.7 Arial;outline:none}
+.note-box textarea{display:block;width:100%;min-height:58px;max-height:140px;resize:vertical;border:1px solid #ffffff20;border-radius:6px;background:#07111b99;color:#fff;padding:8px;font:13px/1.7 Arial;outline:none}
 .note-box textarea:focus{border-color:#438bd2}
 #empty{display:none;text-align:center;padding:70px 10px;color:#687789}
 #dock{position:fixed;z-index:10;bottom:17px;left:50%;transform:translateX(-50%);display:flex;gap:9px;padding:8px 10px;background:#121b27eF;border:1px solid #ffffff20;border-radius:40px;box-shadow:0 8px 35px #000a;backdrop-filter:blur(14px)}
