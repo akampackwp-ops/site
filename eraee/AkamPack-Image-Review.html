@@ -1,156 +1,29 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>گالری بررسی و تأیید تصاویر</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>گالری بررسی و تأیید تصاویر آکام‌پک</title>
 <style>
-:root{--bg:#f3f6fa;--panel:#fff;--ink:#172338;--muted:#6d7a8d;--line:#e4eaf1;--blue:#1769d2;--blue2:#eaf3ff;--red:#d64545;--redbg:#fff0f0;--gold:#e5a000;--green:#16845b;--shadow:0 8px 28px rgba(22,43,73,.08)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
-header{background:linear-gradient(115deg,#102e53,#1769b7);color:white;padding:24px clamp(16px,4vw,52px)}
-.head{max-width:1600px;margin:auto;display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
-h1{font-size:clamp(20px,3vw,30px);margin:0 0 8px}.sub{color:#d9e9fb;font-size:13px;line-height:1.9}
-main{max-width:1600px;margin:22px auto;padding:0 clamp(12px,3vw,36px)}
-.toolbar{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-button,.pick{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:.18s}
-button:hover,.pick:hover{transform:translateY(-1px);filter:brightness(.98)}
-.primary,.pick{background:var(--blue);color:#fff}.soft{background:var(--blue2);color:#1456a0}.danger{background:var(--redbg);color:var(--red)}.neutral{background:#eef2f6;color:#35445a}
-input[type=file]{display:none}
-.stats{display:flex;gap:8px;flex-wrap:wrap;margin-right:auto}
-.stat{padding:8px 12px;background:#f5f7fa;border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--muted)}
-.stat b{color:var(--ink);font-size:15px;margin-right:5px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.filters button{background:white;color:#516078;border:1px solid var(--line);padding:9px 13px}.filters button.active{background:var(--blue2);color:#1456a0;border-color:#b8d5fa}
-.notice{font-size:12px;color:var(--muted);line-height:1.9;margin:8px 2px 16px}
-.grid{columns:4 240px;column-gap:15px}
-.tile{display:inline-block;width:100%;break-inside:avoid;margin:0 0 15px;background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 3px 14px rgba(24,43,68,.055);vertical-align:top}
-.photo{position:relative;background:#e9eef4;cursor:zoom-in;min-height:130px}
-.photo img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}
-.num{position:absolute;top:9px;right:9px;background:rgba(12,28,49,.82);color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;font-weight:bold;direction:ltr}
-.state{position:absolute;left:9px;top:9px;padding:5px 8px;border-radius:7px;font-size:11px;font-weight:bold;background:#fff}
-.state.deleted{background:#ffe3e3;color:#b42323}.state.approved{background:#dcf8e9;color:#087443}
-.tile.deleted img{opacity:.35;filter:grayscale(.75)}.tile.deleted .photo:after{content:"حذف‌شده";position:absolute;inset:0;display:grid;place-items:center;color:#b42323;font-size:24px;font-weight:bold;background:rgba(255,240,240,.23);pointer-events:none}
-.info{padding:11px}
-.filename{font-size:11px;color:var(--muted);direction:ltr;text-align:left;margin-bottom:9px;overflow-wrap:anywhere}
-.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:11px;flex:1}
-.star{color:#a0a8b4;background:#f2f4f7}.star.on{color:#805600;background:#fff4d3}
-.note{width:100%;margin-top:9px;min-height:62px;resize:vertical;border:1px solid var(--line);border-radius:9px;padding:9px;font:12px/1.8 Tahoma,Arial,sans-serif;outline:none}.note:focus{border-color:#7eb2f0;box-shadow:0 0 0 3px #eaf3ff}
-.empty{padding:55px 20px;text-align:center;background:white;border:1px dashed #b9c8d9;border-radius:16px;color:var(--muted);line-height:2}
-footer{position:sticky;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 18px;z-index:5}
-.foot{max-width:1500px;margin:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.foot small{color:var(--muted);margin-right:auto;line-height:1.7}
-.modal{position:fixed;inset:0;background:rgba(5,13,25,.94);z-index:20;display:none;align-items:center;justify-content:center;padding:60px 20px 25px}
-.modal.open{display:flex}.modal img{max-width:96vw;max-height:88vh;object-fit:contain}.modal button{position:absolute;top:14px;background:#fff;color:#172338}.close{right:15px}.prev{right:70px}.next{left:70px}.zoomlabel{position:absolute;bottom:15px;left:0;right:0;text-align:center;color:#fff;font-size:12px}
-@media(max-width:650px){.grid{columns:2 145px;column-gap:9px}.tile{margin-bottom:9px}.toolbar{padding:12px}.stats{width:100%;margin:0}.photo img{max-height:340px}.actions button{font-size:10px;padding:7px 5px}}
-</style>
-</head>
-<body>
-<header><div class="head"><div><h1>گالری بررسی و تأیید تصاویر</h1><div class="sub">تصاویر را انتخاب کنید، موارد نامناسب را حذف علامت بزنید، تصاویر برتر را ستاره‌دار کنید و برای هر عکس یادداشت بنویسید.</div></div><div style="font-size:12px;color:#d9e9fb">AKAMPACK · IMAGE REVIEW</div></div></header>
-<main>
- <section class="toolbar">
-  <label class="pick" for="folderInput">＋ انتخاب پوشه تصاویر</label><input id="folderInput" type="file" webkitdirectory multiple accept="image/*">
-  <label class="pick" for="filesInput" style="background:#eaf3ff;color:#1456a0">انتخاب چند تصویر</label><input id="filesInput" type="file" multiple accept="image/*">
-  <button class="neutral" id="resetBtn">پاک‌کردن فهرست</button>
-  <div class="stats"><span class="stat">کل تصاویر <b id="total">۰</b></span><span class="stat">باقی‌مانده <b id="remaining">۰</b></span><span class="stat">حذف‌شده <b id="deleted">۰</b></span><span class="stat">ستاره‌دار <b id="starred">۰</b></span></div>
- </section>
- <div class="notice">مرتب‌سازی بر اساس شماره نام فایل انجام می‌شود (۱، ۲، ۳، ...، ۱۰). حذف در این صفحه فقط به معنی علامت‌گذاری برای حذف از خروجی است و فایل اصلی شما را پاک نمی‌کند. برای ذخیره خروجی کنار فایل HTML، پوشه‌ای را انتخاب کنید که فایل HTML داخل آن قرار دارد.</div>
- <div class="filters">
-  <button class="active" data-filter="all">همه تصاویر</button><button data-filter="keep">باقی‌مانده‌ها</button><button data-filter="deleted">حذف‌شده‌ها</button><button data-filter="starred">ستاره‌دارها</button><button data-filter="noted">دارای یادداشت</button>
- </div>
- <section id="gallery" class="grid"></section>
- <section id="empty" class="empty">هنوز تصویری انتخاب نشده است.<br>روی «انتخاب پوشه تصاویر» بزنید و پوشه عکس‌ها را انتخاب کنید.</section>
-</main>
-<footer><div class="foot"><button class="primary" id="saveBtn">ذخیره نتیجه بررسی</button><button class="soft" id="textBtn">دانلود گزارش متنی</button><small id="saveHint">گزارش شامل شماره حذف‌شده‌ها، تأییدشده‌ها، ستاره‌دارها و یادداشت هر تصویر خواهد بود.</small></div></footer>
-<div class="modal" id="modal"><button class="close" id="closeModal">بستن ✕</button><button class="prev" id="prevBtn">قبلی ←</button><button class="next" id="nextBtn">→ بعدی</button><img id="modalImg" alt=""><div class="zoomlabel" id="modalLabel"></div></div>
+:root{--blue:#1769c2;--ink:#17263a;--muted:#718096;--line:#e4eaf1;--bg:#f3f6fa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}header{background:linear-gradient(110deg,#12345b,#1974c9);color:white;padding:24px clamp(16px,4vw,48px)}header>div,main,.bottom>div{max-width:1600px;margin:auto}h1{font-size:24px;margin:0 0 8px}.sub{font-size:13px;color:#dcecff;line-height:1.9}main{padding:20px clamp(12px,3vw,35px) 100px}.top{display:flex;gap:10px;flex-wrap:wrap;background:white;border:1px solid var(--line);padding:13px;border-radius:14px}.stat{background:#f4f7fb;border:1px solid var(--line);border-radius:9px;padding:8px 11px;color:var(--muted);font-size:12px}.stat b{color:var(--ink);font-size:15px}button{border:0;border-radius:9px;padding:9px 12px;font:700 12px Tahoma;cursor:pointer}.primary{background:var(--blue);color:white}.soft{background:#eaf3ff;color:#14569d}.danger{background:#fff0f0;color:#bd3333}.plain{background:#f0f3f7;color:#41516a}.filters{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.filters button{background:white;border:1px solid var(--line);color:#536278}.filters button.active{background:#e8f2ff;border-color:#a9cef8;color:#14569d}.hint{font-size:12px;color:var(--muted);line-height:1.9;margin:10px 2px 15px}.grid{columns:4 230px;column-gap:14px}.tile{display:inline-block;width:100%;break-inside:avoid;background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden;margin:0 0 14px;box-shadow:0 4px 16px #1b35500b}.photo{position:relative;background:#e9eef4;cursor:zoom-in}.photo img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}.num{position:absolute;top:8px;right:8px;background:#102943dc;color:white;padding:5px 8px;border-radius:7px;font-size:12px;direction:ltr}.flag{position:absolute;top:8px;left:8px;background:white;padding:5px 8px;border-radius:7px;font-size:11px;font-weight:bold}.flag.del{background:#ffe3e3;color:#b32626}.flag.ok{background:#dcf8e9;color:#087443}.tile.deleted .photo img{opacity:.34;filter:grayscale(.8)}.tile.deleted .photo:after{content:"حذف از خروجی";position:absolute;inset:0;display:grid;place-items:center;color:#b32626;font-size:21px;font-weight:bold;pointer-events:none}.info{padding:10px}.filename{font-size:11px;color:var(--muted);direction:ltr;text-align:left;margin-bottom:8px}.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button{flex:1;padding:7px 5px;font-size:11px}.star{background:#f1f3f6;color:#8993a1}.star.on{background:#fff2ce;color:#8a5d00}textarea{width:100%;min-height:58px;resize:vertical;margin-top:9px;padding:8px;border:1px solid var(--line);border-radius:8px;font:12px/1.8 Tahoma}.empty{text-align:center;background:white;border:1px dashed #b8c8d9;border-radius:14px;padding:42px 15px;color:var(--muted);line-height:2}.bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:11px 16px;z-index:5}.bottom>div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.bottom small{color:var(--muted);margin-right:auto;line-height:1.7}.modal{display:none;position:fixed;inset:0;background:#050d19f2;z-index:20;align-items:center;justify-content:center;padding:55px 18px 25px}.modal.open{display:flex}.modal img{max-width:96vw;max-height:88vh;object-fit:contain}.modal button{position:absolute;top:13px;background:white;color:#17263a}.close{right:15px}.prev{right:76px}.next{left:76px}.mlabel{position:absolute;bottom:13px;color:white;font-size:12px}@media(max-width:650px){.grid{columns:2 140px;column-gap:8px}.tile{margin-bottom:8px}.photo img{max-height:330px}h1{font-size:20px}}
+</style></head><body>
+<header><div><h1>گالری بررسی و تأیید تصاویر آکام‌پک</h1><div class="sub">تصاویر پوشه img به‌صورت خودکار نمایش داده می‌شوند. عکس‌ها را بررسی کنید، حذف یا تأیید کنید، ستاره بزنید و یادداشت بنویسید.</div></div></header>
+<main><div class="top"><span class="stat">کل تصاویر <b id="total">۰</b></span><span class="stat">باقی‌مانده <b id="kept">۰</b></span><span class="stat">حذف‌شده <b id="deleted">۰</b></span><span class="stat">ستاره‌دار <b id="starred">۰</b></span><span class="stat" id="loadStatus">در حال خواندن پوشه img...</span></div>
+<div class="filters"><button class="active" data-filter="all">همه</button><button data-filter="keep">باقی‌مانده‌ها</button><button data-filter="deleted">حذف‌شده‌ها</button><button data-filter="starred">ستاره‌دارها</button><button data-filter="noted">دارای یادداشت</button></div>
+<p class="hint">نام فایل‌ها باید عددی باشد؛ مانند 1.jpg، 2.jpg، 3.png و ... . فایل HTML و پوشه img باید کنار هم باشند. حذف فقط از خروجی نهایی است و فایل اصلی را پاک نمی‌کند.</p>
+<section id="gallery" class="grid"></section><section id="empty" class="empty" style="display:none">تصویری در پوشه img پیدا نشد. پوشه img را کنار همین فایل قرار دهید و نام عکس‌ها را مانند 1.jpg و 2.jpg بگذارید.</section></main>
+<div class="bottom"><div><button class="primary" id="save">ذخیره نتیجه بررسی</button><button class="soft" id="report">دانلود گزارش متنی</button><small id="saveHint">برای ذخیره تصاویر باقی‌مانده، در Chrome یا Edge پوشه مقصد را انتخاب کنید.</small></div></div>
+<div class="modal" id="modal"><button class="close" id="close">بستن ✕</button><button class="prev" id="prev">قبلی ←</button><button class="next" id="next">→ بعدی</button><img id="big"><div class="mlabel" id="mlabel"></div></div>
 <script>
-(()=>{
-const $=id=>document.getElementById(id);
-let items=[],filter='all',activeIndex=0;
-const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
-function natural(a,b){
- const ax=a.name.match(/\d+/g),bx=b.name.match(/\d+/g);
- if(ax&&bx){const aa=ax.map(Number),bb=bx.map(Number);for(let i=0;i<Math.min(aa.length,bb.length);i++)if(aa[i]!==bb[i])return aa[i]-bb[i];}
- else if(ax)return -1;else if(bx)return 1;
- return a.name.localeCompare(b.name,'en',{numeric:true,sensitivity:'base'});
-}
-function addFiles(files){
- const imgs=[...files].filter(f=>f.type.startsWith('image/')).sort(natural);
- if(!imgs.length)return;
- const start=items.length;
- imgs.forEach((file,i)=>items.push({file,name:file.name,number:extractNumber(file.name,start+i+1),url:URL.createObjectURL(file),deleted:false,star:false,note:''}));
- items.sort((a,b)=>natural(a.file,b.file));
- // شماره نمایشی از ترتیب نهایی ساخته می‌شود، مگر نام فایل شماره‌دار باشد.
- render();
-}
-function extractNumber(name,fallback){const m=name.match(/\d+/);return m?Number(m[0]):fallback}
-function render(){
- $('total').textContent=fa(items.length);$('remaining').textContent=fa(items.filter(x=>!x.deleted).length);
- $('deleted').textContent=fa(items.filter(x=>x.deleted).length);$('starred').textContent=fa(items.filter(x=>x.star&&!x.deleted).length);
- const visible=items.filter(x=>filter==='all'||(filter==='keep'&&!x.deleted)||(filter==='deleted'&&x.deleted)||(filter==='starred'&&x.star&&!x.deleted)||(filter==='noted'&&x.note.trim()));
- $('gallery').innerHTML='';$('empty').style.display=items.length?'none':'block';
- visible.forEach((x)=>{
-  const index=items.indexOf(x),tile=document.createElement('article');tile.className='tile'+(x.deleted?' deleted':'');
-  const photo=document.createElement('div');photo.className='photo';photo.onclick=()=>openModal(index);
-  const img=document.createElement('img');img.src=x.url;img.loading='lazy';img.alt=x.name;photo.append(img);
-  const num=document.createElement('span');num.className='num';num.textContent='#'+x.number;photo.append(num);
-  if(x.deleted||x.approved){const st=document.createElement('span');st.className='state '+(x.deleted?'deleted':'approved');st.textContent=x.deleted?'حذف از خروجی':'تأییدشده';photo.append(st)}
-  const info=document.createElement('div');info.className='info';
-  const fn=document.createElement('div');fn.className='filename';fn.textContent=x.name;info.append(fn);
-  const actions=document.createElement('div');actions.className='actions';
-  const del=button(x.deleted?'بازگردانی':'حذف از خروجی',x.deleted?'soft':'danger',()=>{x.deleted=!x.deleted;render()});actions.append(del);
-  const star=button(x.star?'★ ستاره‌دار':'☆ ستاره',x.star?'star on':'star',()=>{x.star=!x.star;render()});actions.append(star);
-  const approve=button(x.approved?'لغو تأیید':'✓ تأیید',x.approved?'soft':'neutral',()=>{x.approved=!x.approved;if(x.approved)x.deleted=false;render()});actions.append(approve);
-  const zoom=button('بزرگ‌نمایی','neutral',()=>openModal(index));actions.append(zoom);
-  info.append(actions);
-  const note=document.createElement('textarea');note.className='note';note.placeholder='یادداشت این تصویر را بنویسید...';note.value=x.note;note.setAttribute('aria-label','یادداشت '+x.name);note.addEventListener('input',()=>{x.note=note.value;updateCountsOnly()});info.append(note);
-  tile.append(photo,info);$('gallery').append(tile);
- });
-}
-function button(label,cls,fn){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b}
-function updateCountsOnly(){$('starred').textContent=fa(items.filter(x=>x.star&&!x.deleted).length)}
-function openModal(i){activeIndex=i;showModal()}
-function showModal(){const x=items[activeIndex];if(!x)return;$('modalImg').src=x.url;$('modalLabel').textContent=`${x.name}  ·  شماره ${x.number}  ·  ${activeIndex+1} از ${items.length}`;$('modal').classList.add('open')}
-function step(d){activeIndex=(activeIndex+d+items.length)%items.length;showModal()}
-$('closeModal').onclick=()=>$('modal').classList.remove('open');$('prevBtn').onclick=()=>step(-1);$('nextBtn').onclick=()=>step(1);
-$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('open')};
-document.addEventListener('keydown',e=>{if(!$('modal').classList.contains('open'))return;if(e.key==='Escape')$('modal').classList.remove('open');if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
-$('folderInput').onchange=e=>addFiles(e.target.files);$('filesInput').onchange=e=>addFiles(e.target.files);
-$('resetBtn').onclick=()=>{if(!confirm('فهرست تصاویر و یادداشت‌های این صفحه پاک شود؟ فایل‌های اصلی حذف نمی‌شوند.'))return;items.forEach(x=>URL.revokeObjectURL(x.url));items=[];render()};
-document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.filters button').forEach(x=>x.classList.toggle('active',x===b));render()});
-function report(){
- const keep=items.filter(x=>!x.deleted),gone=items.filter(x=>x.deleted),stars=items.filter(x=>x.star&&!x.deleted),approved=items.filter(x=>x.approved&&!x.deleted),notes=items.filter(x=>x.note.trim());
- const line=(arr)=>arr.length?arr.map(x=>x.number).join('، '):'—';
- let s='گزارش بررسی تصاویر آکام‌پک\n'+'='.repeat(35)+'\n\n';
- s+=`تعداد کل: ${items.length}\nباقی‌مانده‌ها: ${keep.length}\nحذف‌شده‌ها: ${gone.length}\nستاره‌دارها: ${stars.length}\n\n`;
- s+=`حذف‌شده‌ها: ${line(gone)}\n`;
- s+=`تأییدشده‌ها: ${line(approved.length?approved:keep)}\n`;
- s+=`ستاره‌دارها: ${line(stars)}\n\nیادداشت‌ها:\n`;
- notes.forEach(x=>s+=`عکس ${x.number} (${x.name}): ${x.note}\n`);
- return s;
-}
-function download(name,content,type='text/plain;charset=utf-8'){const blob=new Blob([content],{type}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-$('textBtn').onclick=()=>download('AkamPack-Image-Review.txt','\ufeff'+report());
-$('saveBtn').onclick=async()=>{
- const summary=report(),json={createdAt:new Date().toISOString(),total:items.length,deleted:items.filter(x=>x.deleted).map(x=>({number:x.number,file:x.name})),approved:items.filter(x=>x.approved&&!x.deleted).map(x=>({number:x.number,file:x.name})),remaining:items.filter(x=>!x.deleted).map(x=>({number:x.number,file:x.name,note:x.note,starred:x.star,approved:!!x.approved})),starred:items.filter(x=>x.star&&!x.deleted).map(x=>({number:x.number,file:x.name})),notes:items.filter(x=>x.note.trim()).map(x=>({number:x.number,file:x.name,note:x.note}))};
- try{
-  if(!window.showDirectoryPicker)throw new Error('no-fs');
-  const dir=await window.showDirectoryPicker({mode:'readwrite'});
-  const out=await dir.getDirectoryHandle('AkamPack-Review-Results',{create:true});
-  async function write(name,blob){const h=await out.getFileHandle(name,{create:true});const w=await h.createWritable();await w.write(blob);await w.close()}
-  await write('Review-Report.txt',new Blob(['\ufeff'+summary],{type:'text/plain;charset=utf-8'}));
-  await write('Review-Data.json',new Blob([JSON.stringify(json,null,2)],{type:'application/json'}));
-  const pics=await out.getDirectoryHandle('Approved-Images',{create:true});
-  for(const x of items.filter(x=>!x.deleted)){
-   const h=await pics.getFileHandle(x.name,{create:true});const w=await h.createWritable();await w.write(x.file);await w.close();
-  }
-  $('saveHint').textContent='ذخیره شد: پوشه AkamPack-Review-Results شامل گزارش، اطلاعات و تصاویر باقی‌مانده است.';
- }catch(err){
-  if(err.name==='AbortError')return;
-  download('AkamPack-Review-Report.txt','\ufeff'+summary);
-  download('AkamPack-Review-Data.json',JSON.stringify(json,null,2),'application/json');
-  $('saveHint').textContent='مرورگر اجازه ذخیره مستقیم در پوشه را نداد؛ گزارش‌ها دانلود شدند. برای ذخیره مستقیم، فایل را در Chrome یا Edge باز کنید و پوشه مقصد را انتخاب کنید.';
- }
-};
-render();
-})();
-</script>
-</body></html>
+(()=>{const $=id=>document.getElementById(id),exts=['jpg','jpeg','png','webp','gif','avif'];let items=[],filter='all',current=0;const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
+function probe(src){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(true);im.onerror=()=>resolve(false);im.src=src})}
+async function scan(){let misses=0,found=0;for(let n=1;n<=3000&&misses<18;n++){let match=null;for(const ext of exts){const file='img/'+n+'.'+ext;if(await probe(file)){match={number:n,name:n+'.'+ext,src:file};break}}if(match){items.push({...match,deleted:false,star:false,approved:false,note:''});misses=0;found++}else misses++;if(n%50===0)$('loadStatus').textContent='بررسی فایل‌ها... '+n}$('loadStatus').textContent=found?fa(found)+' تصویر پیدا شد':'تصویری پیدا نشد';render()}
+function btn(t,c,fn){const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=fn;return b}
+function render(){$('total').textContent=fa(items.length);$('kept').textContent=fa(items.filter(x=>!x.deleted).length);$('deleted').textContent=fa(items.filter(x=>x.deleted).length);$('starred').textContent=fa(items.filter(x=>x.star&&!x.deleted).length);const list=items.filter(x=>filter==='all'||(filter==='keep'&&!x.deleted)||(filter==='deleted'&&x.deleted)||(filter==='starred'&&x.star&&!x.deleted)||(filter==='noted'&&x.note.trim()));$('gallery').innerHTML='';$('empty').style.display=items.length?'none':'block';list.forEach(x=>{const tile=document.createElement('article');tile.className='tile'+(x.deleted?' deleted':'');const ph=document.createElement('div');ph.className='photo';ph.onclick=()=>open(items.indexOf(x));const im=document.createElement('img');im.src=x.src;im.loading='lazy';im.alt=x.name;ph.append(im);const no=document.createElement('span');no.className='num';no.textContent='#'+x.number;ph.append(no);if(x.deleted||x.approved){const f=document.createElement('span');f.className='flag '+(x.deleted?'del':'ok');f.textContent=x.deleted?'حذف‌شده':'تأییدشده';ph.append(f)}const info=document.createElement('div');info.className='info';const fn=document.createElement('div');fn.className='filename';fn.textContent=x.name;info.append(fn);const acts=document.createElement('div');acts.className='actions';acts.append(btn(x.deleted?'بازگردانی':'حذف از خروجی',x.deleted?'soft':'danger',()=>{x.deleted=!x.deleted;render()}));acts.append(btn(x.star?'★ ستاره‌دار':'☆ ستاره',x.star?'star on':'star',()=>{x.star=!x.star;render()}));acts.append(btn(x.approved?'لغو تأیید':'✓ تأیید',x.approved?'soft':'plain',()=>{x.approved=!x.approved;if(x.approved)x.deleted=false;render()}));acts.append(btn('بزرگ‌نمایی','plain',()=>open(items.indexOf(x))));info.append(acts);const note=document.createElement('textarea');note.placeholder='یادداشت این تصویر...';note.value=x.note;note.oninput=()=>x.note=note.value;info.append(note);tile.append(ph,info);$('gallery').append(tile)})}
+function open(i){current=i;show()}function show(){const x=items[current];if(!x)return;$('big').src=x.src;$('mlabel').textContent='تصویر '+x.number+' — '+(current+1)+' از '+items.length;$('modal').classList.add('open')}function step(d){current=(current+d+items.length)%items.length;show()}
+$('close').onclick=()=>$('modal').classList.remove('open');$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('open')};document.addEventListener('keydown',e=>{if(!$('modal').classList.contains('open'))return;if(e.key==='Escape')$('modal').classList.remove('open');if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
+document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.filters button').forEach(z=>z.classList.toggle('active',z===b));render()});
+function report(){const del=items.filter(x=>x.deleted),keep=items.filter(x=>!x.deleted),stars=items.filter(x=>x.star&&!x.deleted),approved=items.filter(x=>x.approved&&!x.deleted),notes=items.filter(x=>x.note.trim()),nums=a=>a.length?a.map(x=>x.number).join('، '):'—';return 'گزارش بررسی تصاویر آکام‌پک\n\nکل تصاویر: '+items.length+'\nحذف‌شده‌ها: '+nums(del)+'\nتأییدشده‌ها: '+nums(approved)+'\nباقی‌مانده‌ها: '+nums(keep)+'\nستاره‌دارها: '+nums(stars)+'\n\nیادداشت‌ها:\n'+(notes.map(x=>'عکس '+x.number+': '+x.note).join('\n')||'یادداشتی ثبت نشده است.')+'\n'}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('report').onclick=()=>download('AkamPack-Review-Report.txt',new Blob(['\ufeff'+report()],{type:'text/plain;charset=utf-8'}));
+$('save').onclick=async()=>{try{if(!window.showDirectoryPicker)throw new Error('unsupported');const root=await window.showDirectoryPicker({mode:'readwrite'}),out=await root.getDirectoryHandle('AkamPack-Review-Results',{create:true});async function write(dir,name,blob){const h=await dir.getFileHandle(name,{create:true}),w=await h.createWritable();await w.write(blob);await w.close()}const data={deleted:items.filter(x=>x.deleted).map(x=>x.number),approved:items.filter(x=>x.approved&&!x.deleted).map(x=>x.number),starred:items.filter(x=>x.star&&!x.deleted).map(x=>x.number),notes:items.filter(x=>x.note.trim()).map(x=>({number:x.number,note:x.note}))};await write(out,'Review-Report.txt',new Blob(['\ufeff'+report()],{type:'text/plain;charset=utf-8'}));await write(out,'Review-Data.json',new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const pics=await out.getDirectoryHandle('Approved-Images',{create:true});const source=await window.showDirectoryPicker({mode:'read'});const imgDir=await source.getDirectoryHandle('img');for(const x of items.filter(x=>!x.deleted)){const fileHandle=await imgDir.getFileHandle(x.name),file=await fileHandle.getFile();await write(pics,x.name,file)}$('saveHint').textContent='گزارش و تصاویر باقی‌مانده ذخیره شدند.'}catch(e){if(e.name==='AbortError')return;$('report').click();$('saveHint').textContent='ذخیره مستقیم تصاویر انجام نشد؛ گزارش متنی دانلود شد. از Chrome یا Edge استفاده کنید.'}};scan()})();
+</script></body></html>
