@@ -1,21 +1,21 @@
 /* Vazirmatn Persian font - SIL Open Font License 1.1 */
 @font-face{
   font-family:"Vazirmatn";
-  src:url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-Regular.woff2") format("woff2");
+  src:url("fonts/webfonts/Vazirmatn-Regular.woff2") format("woff2");
   font-style:normal;
   font-weight:400;
   font-display:swap;
 }
 @font-face{
   font-family:"Vazirmatn";
-  src:url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-Medium.woff2") format("woff2");
+  src:url("fonts/webfonts/Vazirmatn-Medium.woff2") format("woff2");
   font-style:normal;
   font-weight:500;
   font-display:swap;
 }
 @font-face{
   font-family:"Vazirmatn";
-  src:url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-Bold.woff2") format("woff2");
+  src:url("fonts/webfonts/Vazirmatn-Bold.woff2") format("woff2");
   font-style:normal;
   font-weight:700;
   font-display:swap;
