@@ -6,21 +6,21 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#090d13;color:#fff;font-family:Arial,sans-serif}
 body{padding:18px 18px 82px}
-#gallery{columns:5 220px;column-gap:12px;max-width:1900px;margin:auto}
+#gallery{columns:4 220px;column-gap:12px;max-width:1900px;margin:auto}
 .tile{position:relative;display:inline-block;width:100%;break-inside:avoid;margin:0 0 12px;background:#111923;overflow:hidden;border-radius:5px;box-shadow:0 5px 22px #0008}
 .photo{position:relative;cursor:zoom-in;background:#111923;min-height:80px}
 .photo img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain}
 .tile.deleted .photo img{opacity:.22;filter:grayscale(1)}
 .tile.deleted .photo:after{content:"";position:absolute;inset:0;border:3px solid #e34b55;pointer-events:none}
-.controls{position:absolute;top:9px;right:9px;left:9px;display:flex;justify-content:space-between;align-items:flex-start;z-index:2;pointer-events:none}
-.group{display:flex;gap:6px;pointer-events:auto}
-.ibtn{width:35px;height:35px;border:1px solid #ffffff35;border-radius:50%;display:grid;place-items:center;background:#08111dcc;color:#fff;cursor:pointer;padding:0;backdrop-filter:blur(8px);transition:.18s}
-.ibtn:hover{background:#1769c2;transform:scale(1.08)}
+.controls{position:absolute;top:9px;left:9px;right:auto;display:flex;direction:ltr;justify-content:flex-start;align-items:flex-start;gap:7px;z-index:2;pointer-events:none;opacity:0;transition:opacity .18s}.tile:hover .controls,.tile:focus-within .controls{opacity:1}
+.group{display:flex;gap:5px;pointer-events:auto}
+.ibtn{width:27px;height:27px;border:0;border-radius:0;display:grid;place-items:center;background:transparent;color:#fff;cursor:pointer;padding:0;opacity:.82;transition:opacity .18s,transform .18s;text-shadow:0 1px 5px #000}
+.ibtn:hover{background:transparent;opacity:1;transform:scale(1.12)}
 .ibtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ibtn.active.star{color:#ffd45b;background:#17202c}
-.ibtn.active.approve{color:#62e6a0;background:#10261e}
-.ibtn.active.delete{color:#ff737b;background:#32171b}
-.note-toggle{position:absolute;bottom:9px;right:9px;z-index:3}
+.ibtn.active.star{color:#ffd45b;background:transparent}
+.ibtn.active.approve{color:#62e6a0;background:transparent}
+.ibtn.active.delete{color:#ff737b;background:transparent}
+.note-toggle{position:static;z-index:3}
 .note-box{display:none;padding:8px;background:#111923}
 .note-box.open{display:block}
 .note-box textarea{display:block;width:100%;min-height:58px;resize:vertical;border:1px solid #344253;border-radius:4px;background:#0a1018;color:#fff;padding:8px;font:13px/1.7 Arial;outline:none}
@@ -36,7 +36,7 @@ body{padding:18px 18px 82px}
 .modal-tools{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between}
 .modal-tools>div{display:flex;gap:8px}
 @media(max-width:900px){#gallery{columns:3 180px}}
-@media(max-width:560px){body{padding:8px 8px 78px}#gallery{columns:2 130px;column-gap:7px}.tile{margin-bottom:7px}.ibtn{width:31px;height:31px}.ibtn svg{width:15px;height:15px}.controls{top:6px;left:6px;right:6px}.note-toggle{bottom:6px;right:6px}}
+@media(max-width:560px){body{padding:8px 8px 78px}#gallery{columns:2 130px;column-gap:7px}.tile{margin-bottom:7px}.ibtn{width:25px;height:25px}.ibtn svg{width:15px;height:15px}.controls{top:6px;left:6px;right:auto;opacity:1}.note-toggle{position:static}}@media(hover:none){.controls{opacity:1}}
 </style></head>
 <body>
 <section id="gallery"></section><div id="empty"></div>
@@ -59,7 +59,7 @@ async function scan(){let misses=0;for(let n=1;n<=3000&&misses<18;n++){let match
 function iconButton(kind,label,handler,active=false){const b=document.createElement('button');b.className='ibtn'+(active?' active '+kind:'');b.innerHTML=icons[kind]||icons.zoom;b.setAttribute('aria-label',label);b.title=label;b.onclick=e=>{e.stopPropagation();handler()};return b}
 function render(){const g=$('gallery');g.innerHTML='';$('empty').style.display=items.length?'none':'block';items.forEach(x=>{const tile=document.createElement('article');tile.className='tile'+(x.deleted?' deleted':'');const photo=document.createElement('div');photo.className='photo';photo.onclick=()=>open(items.indexOf(x));const im=document.createElement('img');im.src=x.src;im.loading='lazy';im.alt='';photo.append(im);
 const controls=document.createElement('div');controls.className='controls';const right=document.createElement('div');right.className='group';right.append(iconButton('trash','Remove',()=>{x.deleted=!x.deleted;render()},x.deleted));right.append(iconButton('star','Favorite',()=>{x.star=!x.star;render()},x.star));const left=document.createElement('div');left.className='group';left.append(iconButton('check','Approve',()=>{x.approved=!x.approved;if(x.approved)x.deleted=false;render()},x.approved));left.append(iconButton('zoom','Zoom',()=>open(items.indexOf(x))));controls.append(right,left);photo.append(controls);
-const noteBtn=iconButton('note','Note',()=>note.classList.toggle('open'));noteBtn.classList.add('note-toggle');photo.append(noteBtn);
+const noteBtn=iconButton('note','Note',()=>note.classList.toggle('open'));noteBtn.classList.add('note-toggle');left.append(noteBtn);
 const note=document.createElement('div');note.className='note-box';const ta=document.createElement('textarea');ta.value=x.note;ta.setAttribute('aria-label','Image note');ta.oninput=()=>x.note=ta.value;note.append(ta);tile.append(photo,note);g.append(tile)})}
 function open(i){current=i;show()}function show(){if(!items.length)return;$('big').src=items[current].src;$('modal').classList.add('open')}function step(d){current=(current+d+items.length)%items.length;show()}
 $('close').onclick=()=>$('modal').classList.remove('open');$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('open')};document.addEventListener('keydown',e=>{if(!$('modal').classList.contains('open'))return;if(e.key==='Escape')$('modal').classList.remove('open');if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
