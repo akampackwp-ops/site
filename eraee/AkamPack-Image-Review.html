@@ -10,9 +10,9 @@ body{padding:22px 22px 28px}
 .tile{position:relative;display:inline-block;width:100%;break-inside:avoid;margin:0 0 14px;background:#111923;overflow:hidden;border-radius:12px;box-shadow:0 8px 28px #0007;transform:translateY(18px) scale(.985);opacity:0;animation:tileIn .65s cubic-bezier(.2,.75,.25,1) forwards;transition:box-shadow .3s,transform .3s}.tile:hover{box-shadow:0 16px 42px #000b;transform:translateY(-3px)}@keyframes tileIn{to{opacity:1;transform:translateY(0) scale(1)}}
 .photo{position:relative;cursor:pointer;background:#111923;min-height:80px;overflow:hidden}.photo:after{content:none!important}.tile:hover .photo:after{opacity:0!important}
 .photo img,.photo video{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .35s}.tile:hover .photo img,.tile:hover .photo video{transform:scale(1.035)}
-.tile.deleted .photo img,.tile.deleted .photo video{opacity:1;filter:brightness(0)}
-.tile.deleted .photo{background:#000}
-#modal.deleted #big,#modal.deleted #big-video{filter:brightness(0)!important}
+.tile.deleted .photo img,.tile.deleted .photo video{opacity:.22;filter:grayscale(1)}
+.tile.deleted .photo{background:#080d14}
+#modal.deleted #big,#modal.deleted #big-video{opacity:.22;filter:grayscale(1)!important}
 .controls{position:absolute;top:9px;left:9px;right:auto;display:flex;direction:ltr;justify-content:flex-start;align-items:flex-start;gap:7px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s,transform .3s;transform:translateY(-5px)}.tile:hover .controls,.tile:focus-within .controls{opacity:1;transform:translateY(0)}
 .group{display:flex;gap:5px;pointer-events:auto}
 .ibtn{width:27px;height:27px;border:0;border-radius:0;display:grid;place-items:center;background:transparent;color:#fff;cursor:pointer;padding:0;opacity:.82;transition:opacity .18s,transform .18s;text-shadow:0 1px 5px #000}
