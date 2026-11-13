@@ -76,6 +76,31 @@ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('modal').onclick=
 function report(){const del=items.filter(x=>x.deleted),keep=items.filter(x=>!x.deleted),stars=items.filter(x=>x.star&&!x.deleted),approved=keep,imageNotes=items.filter(x=>x.type!=='video'&&x.note.trim()),videoNotes=items.filter(x=>x.type==='video'&&x.note.trim()),nums=a=>a.length?a.map(x=>x.name).join(', '):'—',formatNotes=a=>a.length?a.map(x=>x.name+': '+x.note).join('\n'):'No notes';return 'AkamPack Image Review\n\nTotal files: '+items.length+'\n\nREMOVED FILES ('+del.length+')\n'+nums(del)+'\n\nAPPROVED FILES ('+approved.length+')\n'+nums(approved)+'\n\nNOT REMOVED / PENDING ('+keep.length+')\n'+nums(keep)+'\n\nFAVORITES ('+stars.length+')\n'+nums(stars)+'\n\nIMAGE NOTES\n'+formatNotes(imageNotes)+'\n\nVIDEO NOTES\n'+formatNotes(videoNotes)+'\n'}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 $('report').onclick=()=>download('AkamPack-Review-Report.txt',new Blob([report()],{type:'text/plain;charset=utf-8'}));
-$('save').onclick=async()=>{try{if(!window.showDirectoryPicker)throw new Error('unsupported');const root=await window.showDirectoryPicker({mode:'readwrite'}),out=await root.getDirectoryHandle('AkamPack-Review-Results',{create:true});async function write(dir,name,blob){const h=await dir.getFileHandle(name,{create:true}),w=await h.createWritable();await w.write(blob);await w.close()}const data={total:items.length,deleted:items.filter(x=>x.deleted).map(x=>({name:x.name,number:x.number,type:x.type})),approved:items.filter(x=>!x.deleted).map(x=>({name:x.name,number:x.number,type:x.type})),starred:items.filter(x=>x.star&&!x.deleted).map(x=>({name:x.name,number:x.number,type:x.type})),notes:items.filter(x=>x.note.trim()).map(x=>({name:x.name,number:x.number,type:x.type,note:x.note}))};await write(out,'Review-Report.txt',new Blob([report()],{type:'text/plain;charset=utf-8'}));await write(out,'Review-Data.json',new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const removedPics=await out.getDirectoryHandle('Removed-Images',{create:true}),pics=await out.getDirectoryHandle('Approved-Images',{create:true}),source=await window.showDirectoryPicker({mode:'read'}),imgDir=await source.getDirectoryHandle('img');for(const x of items.filter(x=>x.deleted)){const fh=await imgDir.getFileHandle(x.name),file=await fh.getFile();await write(removedPics,x.name,file)}for(const x of items.filter(x=>!x.deleted)){const fh=await imgDir.getFileHandle(x.name),file=await fh.getFile();await write(pics,x.name,file)}}catch(e){if(e.name==='AbortError')return;$('report').click()}};
+$('save').onclick=async()=>{try{
+if(!window.showDirectoryPicker)throw new Error('مرورگر شما انتخاب پوشه را پشتیبانی نمی‌کند. لطفاً از Chrome یا Edge استفاده کنید.');
+const root=await window.showDirectoryPicker({mode:'readwrite'});
+let imgDir=null;
+async function findImg(dir){
+ if(dir.name==='img')return dir;
+ try{return await dir.getDirectoryHandle('img')}catch(e){}
+ try{const eraee=await dir.getDirectoryHandle('eraee');return await eraee.getDirectoryHandle('img')}catch(e){}
+ return null;
+}
+imgDir=await findImg(root);
+if(!imgDir){
+ const source=await window.showDirectoryPicker({mode:'read'});
+ imgDir=await findImg(source);
+}
+if(!imgDir)throw new Error('پوشه img پیدا نشد. پوشه اصلی پروژه یا خود پوشه img را انتخاب کنید.');
+const out=await root.getDirectoryHandle('AkamPack-Review-Results',{create:true});
+async function write(dir,name,blob){const h=await dir.getFileHandle(name,{create:true}),w=await h.createWritable();await w.write(blob);await w.close()}
+const data={total:items.length,deleted:items.filter(x=>x.deleted).map(x=>({name:x.name,number:x.number,type:x.type})),approved:items.filter(x=>!x.deleted).map(x=>({name:x.name,number:x.number,type:x.type})),starred:items.filter(x=>x.star&&!x.deleted).map(x=>({name:x.name,number:x.number,type:x.type})),notes:items.filter(x=>x.note.trim()).map(x=>({name:x.name,number:x.number,type:x.type,note:x.note}))};
+await write(out,'Review-Report.txt',new Blob([report()],{type:'text/plain;charset=utf-8'}));
+await write(out,'Review-Data.json',new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+const removedPics=await out.getDirectoryHandle('Removed-Images',{create:true}),pics=await out.getDirectoryHandle('Approved-Images',{create:true});
+for(const x of items){const fh=await imgDir.getFileHandle(x.name),file=await fh.getFile();await write(x.deleted?removedPics:pics,x.name,file)}
+alert('خروجی با موفقیت در پوشه AkamPack-Review-Results ذخیره شد.');
+}catch(e){if(e.name==='AbortError')return;alert('ذخیره انجام نشد:\n'+(e.message||e.name));}};
+
 scan()})();
 </script></body></html>
