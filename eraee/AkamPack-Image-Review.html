@@ -43,7 +43,6 @@ body{padding:22px 22px 28px}
 <body>
 <section id="gallery"></section><div id="empty"></div>
 <div id="dock">
-<button class="dockbtn primary" id="save" aria-label="Save" title="Save"><svg viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3h2z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg></button>
 <button class="dockbtn" id="report" aria-label="Report" title="Report"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></button>
 </div>
 <div id="modal"><div class="modal-tools"><div class="modal-actions"><button class="ibtn" id="m-delete" aria-label="Remove" title="Remove"></button><button class="ibtn" id="m-star" aria-label="Favorite" title="Favorite"></button><button class="ibtn" id="m-note" aria-label="Note" title="Note"></button></div><div><button class="ibtn" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button class="ibtn" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div></div><div class="light-note" id="light-note"><textarea id="light-note-text" placeholder="یادداشت این تصویر…"></textarea></div><img id="big"><video id="big-video" controls playsinline preload="metadata" style="display:none;max-width:90vw;max-height:84vh;border-radius:8px;box-shadow:0 24px 90px #000b"></video></div>
@@ -77,31 +76,6 @@ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('modal').onclick=
 function report(){const del=items.filter(x=>x.deleted),pending=items.filter(x=>!x.deleted),stars=items.filter(x=>x.star&&!x.deleted),notes=items.filter(x=>x.note.trim());const names=a=>a.length?a.map(x=>x.name).join(', '):'—';const noteText=notes.length?notes.map(x=>x.name+': '+x.note).join('\n'):'—';return 'AkamPack '+items.length+' Files\n\nRemoved '+del.length+' Files\n'+names(del)+'\n\nPending '+pending.length+' Files\n'+names(pending)+'\n\nFavorites '+stars.length+' Files\n'+names(stars)+'\n\nNotes\n'+noteText+'\n'}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 $('report').onclick=()=>download('AkamPack-Review-Report.txt',new Blob([report()],{type:'text/plain;charset=utf-8'}));
-$('save').onclick=async()=>{try{
-if(!window.showDirectoryPicker)throw new Error('مرورگر شما انتخاب پوشه را پشتیبانی نمی‌کند. لطفاً از Chrome یا Edge استفاده کنید.');
-const root=await window.showDirectoryPicker({mode:'readwrite'});
-let imgDir=null;
-async function findImg(dir){
- if(dir.name==='img')return dir;
- try{return await dir.getDirectoryHandle('img')}catch(e){}
- try{const eraee=await dir.getDirectoryHandle('eraee');return await eraee.getDirectoryHandle('img')}catch(e){}
- return null;
-}
-imgDir=await findImg(root);
-if(!imgDir){
- const source=await window.showDirectoryPicker({mode:'read'});
- imgDir=await findImg(source);
-}
-if(!imgDir)throw new Error('پوشه img پیدا نشد. پوشه اصلی پروژه یا خود پوشه img را انتخاب کنید.');
-const out=await root.getDirectoryHandle('AkamPack-Review-Results',{create:true});
-async function write(dir,name,blob){const h=await dir.getFileHandle(name,{create:true}),w=await h.createWritable();await w.write(blob);await w.close()}
-const data={total:items.length,deleted:items.filter(x=>x.deleted).map(x=>({name:x.name,number:x.number,type:x.type})),approved:items.filter(x=>!x.deleted).map(x=>({name:x.name,number:x.number,type:x.type})),starred:items.filter(x=>x.star&&!x.deleted).map(x=>({name:x.name,number:x.number,type:x.type})),notes:items.filter(x=>x.note.trim()).map(x=>({name:x.name,number:x.number,type:x.type,note:x.note}))};
-await write(out,'Review-Report.txt',new Blob([report()],{type:'text/plain;charset=utf-8'}));
-await write(out,'Review-Data.json',new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-const removedPics=await out.getDirectoryHandle('Removed-Images',{create:true}),pics=await out.getDirectoryHandle('Approved-Images',{create:true});
-for(const x of items){const fh=await imgDir.getFileHandle(x.name),file=await fh.getFile();await write(x.deleted?removedPics:pics,x.name,file)}
-alert('خروجی با موفقیت در پوشه AkamPack-Review-Results ذخیره شد.');
-}catch(e){if(e.name==='AbortError')return;alert('ذخیره انجام نشد:\n'+(e.message||e.name));}};
 
 scan()})();
 </script></body></html>
