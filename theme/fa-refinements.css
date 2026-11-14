@@ -1,10 +1,40 @@
-@font-face{font-family:"AkamVazirmatn";src:url("../eraee/fonts/webfonts/Vazirmatn-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:"AkamVazirmatn";src:url("../eraee/fonts/webfonts/Vazirmatn-Medium.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
-@font-face{font-family:"AkamVazirmatn";src:url("../eraee/fonts/webfonts/Vazirmatn-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
-:root{font-family:"AkamVazirmatn",Tahoma,sans-serif}
+/* AkamPack Persian typography and refinements */
+
+/* Dana */
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Medium.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-DemiBold.woff2") format("woff2");font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-ExtraBold.woff2") format("woff2");font-style:normal;font-weight:800;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Black.woff2") format("woff2");font-style:normal;font-weight:900;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Light.woff2") format("woff2");font-style:normal;font-weight:300;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Thin.woff2") format("woff2");font-style:normal;font-weight:200;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Hairline.woff2") format("woff2");font-style:normal;font-weight:100;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-UltraLight.woff2") format("woff2");font-style:normal;font-weight:250;font-display:swap}
+
+/* Estedad */
+@font-face{font-family:"Estedad";src:url("fonts/Estedad-FD-Thin.woff2") format("woff2");font-weight:100;font-style:normal;font-display:swap}
+@font-face{font-family:"Estedad";src:url("fonts/Estedad-FD-ExtraLight.woff2") format("woff2");font-weight:200;font-style:normal;font-display:swap}
+@font-face{font-family:"Estedad";src:url("fonts/Estedad-FD-Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Estedad";src:url("fonts/Estedad-FD-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Estedad";src:url("fonts/Estedad-FD-SemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Estedad";src:url("fonts/Estedad-FD-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Estedad";src:url("fonts/Estedad-FD-ExtraBold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"Estedad";src:url("fonts/Estedad-FD-Black.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap}
+
+/* IRANSans FaNum */
+@font-face{font-family:"IRANSans";src:url("fonts/IRANSansWeb(FaNum).woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:url("fonts/IRANSansWeb(FaNum)_Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:url("fonts/IRANSansWeb(FaNum)_Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+
+/* Yekan Bakh variable */
+@font-face{font-family:"YekanBakh";src:url("fonts/YekanBakhFaNum-VF.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+
+/* Default family for the Persian demo pages */
+:root{font-family:"Dana",Tahoma,sans-serif}
 html{direction:rtl;scroll-behavior:smooth}
-body{direction:rtl;text-align:right;font-family:"AkamVazirmatn",Tahoma,sans-serif}
-body,button,input,select,textarea{font-family:"AkamVazirmatn",Tahoma,sans-serif}
+body{direction:rtl;text-align:right;font-family:"Dana",Tahoma,sans-serif}
+body,button,input,select,textarea{font-family:"Dana",Tahoma,sans-serif}
 .product-grid .product img,.product-grid article.product>img,.product-grid .product picture,.product-grid .product picture img{width:100%!important;aspect-ratio:1/1!important;height:auto!important;object-fit:cover!important;display:block}
 .product-grid .product{direction:rtl;text-align:right}
 .product-grid .product>div{direction:rtl;text-align:right}
@@ -15,6 +45,5 @@ h1{max-width:22ch;text-wrap:balance}
 p,li,a,small,label{font-family:inherit}
 input,textarea,select{direction:rtl;text-align:right}
 [dir="ltr"],.ltr,.en,.email,.latin,.number,.phone{unicode-bidi:plaintext}
-
 .fa-heading-subtitle{max-width:58ch;margin:.65rem 0 1.5rem;font-size:clamp(1rem,1.25vw,1.2rem);font-weight:400;line-height:1.9;opacity:.82;text-wrap:pretty}
 h1{max-width:18ch;font-size:clamp(2rem,4.2vw,4.4rem);line-height:1.38;text-wrap:balance}
