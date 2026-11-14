@@ -1,10 +1,21 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-14T12:10:48.694Z",
+  "updatedAt": "2026-11-14T12:25:10.021Z",
   "pages": {
     "/D:/site/theme/43.html": {
       "removed": [],
       "notes": {}
+    },
+    "/D:/site/theme/4.html": {
+      "removed": [
+        "section-2",
+        "section-4",
+        "footer-1"
+      ],
+      "notes": {
+        "section-1": "باکس متن کلا حذف شه",
+        "header-1": "لوگو مثل html1 بیاد"
+      }
     }
   }
 }
