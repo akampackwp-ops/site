@@ -1,0 +1,15 @@
+@font-face{font-family:"AkamVazirmatn";src:url("../eraee/fonts/webfonts/Vazirmatn[wght].woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+:root{font-family:"AkamVazirmatn",Tahoma,sans-serif}
+html{direction:rtl;scroll-behavior:smooth}
+body{direction:rtl;text-align:right;font-family:"AkamVazirmatn",Tahoma,sans-serif}
+body,button,input,select,textarea{font-family:"AkamVazirmatn",Tahoma,sans-serif}
+.product-grid .product img,.product-grid article.product>img,.product-grid .product picture,.product-grid .product picture img{width:100%!important;aspect-ratio:1/1!important;height:auto!important;object-fit:cover!important;display:block}
+.product-grid .product{direction:rtl;text-align:right}
+.product-grid .product>div{direction:rtl;text-align:right}
+.product-grid .product h3{font-family:inherit;line-height:1.45}
+.product-grid .product p{line-height:1.9}
+h1,h2,h3,h4{font-family:inherit;text-align:inherit;line-height:1.55}
+h1{max-width:22ch;text-wrap:balance}
+p,li,a,small,label{font-family:inherit}
+input,textarea,select{direction:rtl;text-align:right}
+[dir="ltr"],.ltr,.en,.email,.latin,.number,.phone{unicode-bidi:plaintext}
