@@ -18,6 +18,13 @@ footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.f
 footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"]) :is(span,i,small,b,strong){color:#fff!important}
 footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"])::before{content:"";position:absolute;z-index:-1;inset:-8px -12px;background:url("img/logo.png") center/contain no-repeat;opacity:.16;pointer-events:none}
 </style>
+<style id="akam-logo-image-style">/* Logo watermark behind the existing AkamPack wordmark; footer version in white */
+:is(header,nav,aside,.navbar,.nav,.topbar,.sitebar) :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo){position:relative!important;isolation:isolate}
+:is(header,nav,aside,.navbar,.nav,.topbar,.sitebar) :is(.brand,.logo,.logo-type,.rail-logo)::before{content:"";position:absolute;z-index:-1;inset:-12px -16px;background:url("img/logo.png") center/contain no-repeat;opacity:.24;pointer-events:none}
+footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"]){position:relative!important;isolation:isolate;color:#fff!important}
+footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"])::before{content:"";position:absolute;z-index:-1;inset:-10px -14px;background:url("img/logo.png") center/contain no-repeat;filter:brightness(0) invert(1);opacity:.9;pointer-events:none}
+footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"]) :is(span,i,small,b,strong){color:#fff!important}
+</style>
 </head><body>
 <div class="utility"><div class="wrap"><span>آکام پک / سامانه‌های بسته‌بندی پلی‌اتیلنی</span><span>مواد مهندسی برای صنعت</span></div></div>
 
