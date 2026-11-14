@@ -1,5 +1,20 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-14T10:42:01.146Z",
-  "pages": {}
+  "updatedAt": "2026-11-14T10:49:10.268Z",
+  "pages": {
+    "/D:/site/theme/2.html": {
+      "removed": [
+        "section-2"
+      ],
+      "notes": {
+        "section-1": "left باید عوض شه\n\n    right: 7%;"
+      }
+    },
+    "/D:/site/theme/1.html": {
+      "removed": [],
+      "notes": {
+        "section-2": "تیتر وسط چین بشه"
+      }
+    }
+  }
 }
