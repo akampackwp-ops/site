@@ -1,5 +1,188 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-14T10:16:13.000Z",
-  "pages": {}
+  "updatedAt": "2026-11-14T10:37:29.297Z",
+  "pages": {
+    "/D:/site/theme/27.html": {
+      "removed": [
+        "section-3",
+        "section-1",
+        "section-7",
+        "section-8",
+        "section-9",
+        "section-6",
+        "footer-1"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/28.html": {
+      "removed": [
+        "section-2",
+        "section-5",
+        "section-6",
+        "section-7",
+        "section-8",
+        "footer-1",
+        "header-1",
+        "section-1"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/32.html": {
+      "removed": [
+        "section-1",
+        "header-1",
+        "footer-1"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/33.html": {
+      "removed": [
+        "header-1",
+        "section-6",
+        "footer-1",
+        "section-7"
+      ],
+      "notes": {
+        "section-1": "تایپو گرافی و درست کن خوب نیست",
+        "section-2": "عکس های این بخش رو عوض کن"
+      }
+    },
+    "/D:/site/theme/36.html": {
+      "removed": [
+        "header-1",
+        "section-2",
+        "section-3",
+        "section-4",
+        "section-5",
+        "section-6",
+        "section-7",
+        "section-8",
+        "footer-1"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/41.html": {
+      "removed": [
+        "footer-1",
+        "section-8",
+        "section-1"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/52.html": {
+      "removed": [
+        "section-1",
+        "section-2",
+        "section-3",
+        "section-7",
+        "section-8",
+        "section-9",
+        "section-10"
+      ],
+      "notes": {
+        "section-6": "تایپوگرافی خیلی بده تیتر بیاد تو یک خط"
+      }
+    },
+    "/D:/site/theme/60.html": {
+      "removed": [
+        "section-1",
+        "section-3",
+        "section-5",
+        "section-6",
+        "section-8",
+        "section-10",
+        "section-11"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/59.html": {
+      "removed": [
+        "header-1",
+        "section-1",
+        "section-3",
+        "section-2",
+        "section-6",
+        "section-5",
+        "section-8"
+      ],
+      "notes": {
+        "section-2": "انگلیسیه",
+        "section-4": "فارسی شه",
+        "section-5": "فارسی شه و راست چین خط ها خرابه",
+        "section-6": "فارسی شه",
+        "section-8": "عکس ها کشور هست یعنی k1و k2"
+      }
+    },
+    "/D:/site/theme/55.html": {
+      "removed": [
+        "header-1",
+        "section-1",
+        "section-2",
+        "section-5",
+        "section-8"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/53.html": {
+      "removed": [
+        "header-1",
+        "section-1",
+        "section-2",
+        "section-5",
+        "section-6",
+        "section-7",
+        "section-8"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/65.html": {
+      "removed": [
+        "section-2",
+        "section-6",
+        "section-10",
+        "footer-1",
+        "header-1",
+        "section-4",
+        "section-5",
+        "section-8",
+        "section-9"
+      ],
+      "notes": {
+        "section-1": "فارسی شه"
+      }
+    },
+    "/D:/site/theme/64.html": {
+      "removed": [
+        "header-1",
+        "section-1",
+        "section-2",
+        "section-3",
+        "section-4",
+        "section-5",
+        "section-7",
+        "section-8",
+        "section-9",
+        "section-10",
+        "section-11",
+        "section-12"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/61.html": {
+      "removed": [
+        "section-1",
+        "section-2",
+        "section-3",
+        "section-6",
+        "section-8",
+        "section-9",
+        "section-10",
+        "section-11",
+        "section-12",
+        "section-13",
+        "footer-1"
+      ],
+      "notes": {}
+    }
+  }
 }
