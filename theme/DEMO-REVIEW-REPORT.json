@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-14T08:40:37.577Z",
+  "updatedAt": "2026-11-14T09:28:16.867Z",
   "pages": {
     "/D:/site/theme/16.html": {
       "removed": [
@@ -33,6 +33,19 @@
       "notes": {
         "section-1": "فارسی شه"
       }
+    },
+    "/D:/site/theme/34.html": {
+      "removed": [
+        "section-1",
+        "header-1"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/33.html": {
+      "removed": [
+        "header-1"
+      ],
+      "notes": {}
     }
   }
 }
