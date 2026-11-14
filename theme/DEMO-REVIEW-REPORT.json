@@ -1,5 +1,12 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-14T11:03:32Z",
-  "pages": {}
+  "updatedAt": "2026-11-14T11:14:35.645Z",
+  "pages": {
+    "/D:/site/theme/36.html": {
+      "removed": [],
+      "notes": {
+        "section-3": "پرچم کشور هارو بیار"
+      }
+    }
+  }
 }
