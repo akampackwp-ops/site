@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const KEY="akam-demo-section-review-v2";
-const page=location.pathname.replace(/\\/g,"/");
+const page=decodeURIComponent(location.pathname.replace(/\\/g,"/").split("/").filter(Boolean).pop()||"index.html");
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}};
 const write=d=>localStorage.setItem(KEY,JSON.stringify(d));
 let data=read(),targets=[];
@@ -56,7 +56,10 @@ async function report(){
   const file=await dir.getFileHandle("DEMO-REVIEW-REPORT.json",{create:true});
   let pages={};
   try{const old=JSON.parse(await (await file.getFile()).text());pages=old.pages&&typeof old.pages==="object"?old.pages:{}}catch(e){}
-  pages[page]=current;
+  const normalized={};
+  Object.entries(pages).forEach(([key,value])=>{const name=decodeURIComponent(String(key).replace(/\\/g,"/").split("/").filter(Boolean).pop()||key);normalized[name]=value});
+  normalized[page]=current;
+  pages=normalized;
   const payload={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages};
   const writable=await file.createWritable();
   await writable.write(JSON.stringify(payload,null,2));
@@ -69,12 +72,14 @@ function restore(){const d=read();delete d[page];write(d);data=d;targets.forEach
 function init(){
  const launch=document.createElement("button");launch.id="akam-review-launch";launch.type="button";launch.textContent="بررسی دمو";launch.setAttribute("aria-expanded","false");
  const panel=document.createElement("div");panel.id="akam-review-panel";panel.setAttribute("role","toolbar");panel.setAttribute("aria-label","ابزار بررسی دمو");
- panel.innerHTML='<strong>حالت بررسی</strong><span id="akam-review-count"></span><button type="button" id="akam-review-save" class="primary">ذخیره گزارش همین دمو</button><button type="button" id="akam-review-restore">بازگردانی حذف‌ها و یادداشت‌ها در این دمو</button><button type="button" id="akam-review-close">بستن</button>';
+ panel.innerHTML='<strong>حالت بررسی</strong><span id="akam-review-count"></span><button type="button" id="akam-review-save" class="primary">ذخیره گزارش همین دمو</button><button type="button" id="akam-review-rules">نمایش دستورهای بررسی</button><button type="button" id="akam-review-restore">بازگردانی حذف‌ها و یادداشت‌ها در این دمو</button><button type="button" id="akam-review-close">بستن</button><pre id="akam-review-rules-content" hidden style="white-space:pre-wrap;max-height:220px;overflow:auto;flex-basis:100%;direction:rtl;text-align:right;background:#f5f8fa;padding:10px;border-radius:8px;font:12px/1.9 Tahoma,sans-serif"></pre>';
  document.body.append(launch,panel);
  launch.onclick=()=>{const open=!panel.classList.contains("is-open");if(open&&!data[page]){data[page]={removed:[],notes:{}};write(data)}panel.classList.toggle("is-open",open);document.documentElement.classList.toggle("akam-review-mode",open);launch.setAttribute("aria-expanded",String(open));launch.textContent=open?"پایان بررسی":"بررسی دمو";updateCount()};
  document.getElementById("akam-review-close").onclick=()=>launch.click();
  const saveButton=document.getElementById("akam-review-save");saveButton.disabled=true;saveButton.onclick=()=>report();
  document.getElementById("akam-review-restore").onclick=restore;
+ const rulesButton=document.getElementById("akam-review-rules"),rulesBox=document.getElementById("akam-review-rules-content");
+ rulesButton.onclick=async()=>{if(!rulesBox.hidden){rulesBox.hidden=true;return}rulesBox.hidden=false;rulesBox.textContent="در حال خواندن دستورها...";try{const response=await fetch(new URL("DEMO-REVIEW-RULES.md",document.currentScript?.src||location.href),{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();rulesBox.textContent=text.trim()||"فایل دستورها خالی است. متن دستورهای بررسی را در DEMO-REVIEW-RULES.md قرار بده."}catch(e){rulesBox.textContent="خواندن خودکار فایل ممکن نشد. مطمئن شو صفحه از طریق وب‌سرور یا GitHub Pages باز شده و فایل DEMO-REVIEW-RULES.md کنار فایل‌های ابزار بررسی قرار دارد."}};
  apply();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
