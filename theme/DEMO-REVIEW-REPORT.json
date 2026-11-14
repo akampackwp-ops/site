@@ -1,5 +1,37 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-14T10:52:14.168Z",
-  "pages": {}
+  "updatedAt": "2026-11-14T11:03:02.597Z",
+  "pages": {
+    "/D:/site/theme/17.html": {
+      "removed": [
+        "section-5",
+        "section-4",
+        "section-3",
+        "section-1",
+        "header-1"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/18.html": {
+      "removed": [
+        "section-2",
+        "section-1",
+        "header-1",
+        "section-4",
+        "section-5",
+        "section-6"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/16.html": {
+      "removed": [
+        "section-1",
+        "header-1",
+        "section-2"
+      ],
+      "notes": {
+        "section-3": "عکس برند بیار"
+      }
+    }
+  }
 }
