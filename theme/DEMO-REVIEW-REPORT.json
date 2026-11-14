@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-14T12:27:18.813Z",
+  "updatedAt": "2026-11-14T12:34:01.571Z",
   "pages": {
     "43.html": {
       "removed": [],
@@ -8,12 +8,9 @@
     },
     "4.html": {
       "removed": [
-        "section-2",
-        "section-4",
         "footer-1"
       ],
       "notes": {
-        "section-1": "باکس متن کلا حذف شه",
         "header-1": "لوگو مثل html1 بیاد"
       }
     }
