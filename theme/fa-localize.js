@@ -115,7 +115,7 @@ dict.push(
 );
 
 const map=new Map(dict);
-const rx=new RegExp([...map.keys()].sort((a,b)=>b.length-a.length).map(s=>{const e=s.replace(/[.*+?^${}()|[\]\\]/g,"\\.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g")");return /^[A-Za-z0-9]+$/.test(s)?"\\b"+e+"\\b":e}).join("|"),"g");
+const rx=new RegExp([...map.keys()].sort((a,b)=>b.length-a.length).map(s=>{const e=s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return /^[A-Za-z0-9]+$/.test(s)?"\\b"+e+"\\b":e}).join("|"),"g");
 function translate(s){return s.replace(rx,m=>map.get(m)||m)}
 function walk(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(w.nextNode())nodes.push(w.currentNode);for(const n of nodes){if(n.parentElement&&/^(SCRIPT|STYLE|NOSCRIPT|CODE|PRE|TEXTAREA)$/i.test(n.parentElement.tagName))continue;const t=translate(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}}
 function attrs(){document.querySelectorAll("[alt],[title],[placeholder],[aria-label],meta[name=\"description\"],meta[property=\"og:description\"]").forEach(el=>["alt","title","placeholder","aria-label","content"].forEach(a=>{const v=el.getAttribute(a);if(v)el.setAttribute(a,translate(v))}));}
