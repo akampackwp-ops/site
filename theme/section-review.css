@@ -1,14 +1,23 @@
-/* AkamPack demo section review mode */
+/* AkamPack demo review tools */
 #akam-review-launch{position:fixed;z-index:2147483000;left:18px;bottom:18px;border:0;border-radius:999px;padding:12px 18px;background:#173f5b;color:#fff;font:600 13px Tahoma,sans-serif;box-shadow:0 5px 22px #102b4033;cursor:pointer}
-#akam-review-panel{position:fixed;z-index:2147483001;left:18px;bottom:72px;display:none;align-items:center;gap:8px;flex-wrap:wrap;max-width:min(560px,calc(100vw - 36px));padding:11px 13px;background:#fff;color:#17364f;border:1px solid #dce5eb;border-radius:14px;box-shadow:0 8px 30px #102b4030;font:12px Tahoma,sans-serif;direction:rtl}
+#akam-review-panel{position:fixed;z-index:2147483001;left:18px;bottom:72px;display:none;align-items:center;gap:8px;flex-wrap:wrap;max-width:min(620px,calc(100vw - 36px));padding:11px 13px;background:#fff;color:#17364f;border:1px solid #dce5eb;border-radius:14px;box-shadow:0 8px 30px #102b4030;font:12px Tahoma,sans-serif;direction:rtl}
 #akam-review-panel.is-open{display:flex}
 #akam-review-panel button{border:0;border-radius:8px;padding:9px 12px;background:#edf3f6;color:#17364f;font:600 12px Tahoma,sans-serif;cursor:pointer}
 #akam-review-panel button.primary{background:#0756a5;color:#fff}
-#akam-review-panel button:focus-visible,#akam-review-launch:focus-visible,.akam-section-delete:focus-visible{outline:3px solid #e3ad39;outline-offset:2px}
-.akam-section-delete{display:none;position:absolute!important;z-index:9999;top:12px;left:12px;border:0!important;border-radius:999px!important;padding:9px 12px!important;background:#b83232!important;color:#fff!important;font:600 12px Tahoma,sans-serif!important;box-shadow:0 3px 12px #0002;cursor:pointer}
-html.akam-review-mode section .akam-section-delete{display:block}
-html.akam-review-mode section{position:relative}
-html.akam-review-mode section:hover{outline:2px dashed #e0a52b;outline-offset:-3px}
-html.akam-review-mode section.akam-review-hidden{display:none!important}
+#akam-review-panel button:focus-visible,#akam-review-launch:focus-visible,.akam-review-controls button:focus-visible{outline:3px solid #e3ad39;outline-offset:2px}
+.akam-review-target{position:relative!important}
+.akam-review-controls{display:none;position:absolute;z-index:2147482000;top:10px;left:10px;gap:5px;align-items:flex-start;direction:ltr;font:12px Tahoma,sans-serif}
+html.akam-review-mode .akam-review-target>.akam-review-controls{display:flex}
+.akam-review-controls>button{width:28px;height:28px;padding:0!important;border:0!important;border-radius:50%!important;background:#173f5b!important;color:#fff!important;font:700 17px/28px Tahoma,sans-serif!important;cursor:pointer;box-shadow:0 2px 8px #0003}
+.akam-review-controls>.akam-review-delete{background:#b83232!important}
+.akam-review-controls>.akam-review-note{font-size:15px!important}
+.akam-review-controls>.akam-review-note.has-note{background:#d99b22!important;color:#172f3e!important}
+.akam-review-note-box{position:absolute;top:34px;left:0;width:min(290px,calc(100vw - 55px));padding:9px;background:#fff;color:#17364f;border:1px solid #dce5eb;border-radius:10px;box-shadow:0 6px 22px #0003;direction:rtl}
+.akam-review-note-box[hidden]{display:none}
+.akam-review-note-box textarea{width:100%;min-height:68px;resize:vertical;box-sizing:border-box;border:1px solid #ccd8e1;border-radius:7px;padding:8px;font:12px/1.8 Tahoma,sans-serif;color:#17364f;background:#fff;direction:rtl}
+.akam-review-note-box>div{display:flex;gap:6px;margin-top:6px}
+.akam-review-note-box>div button{padding:7px 9px!important;font-size:11px!important}
+html.akam-review-mode .akam-review-target:hover{outline:2px dashed #e0a52b;outline-offset:-3px}
+html.akam-review-mode .akam-review-hidden{display:none!important}
 #akam-review-count{font-weight:700;color:#b83232;white-space:nowrap}
-@media(max-width:600px){#akam-review-launch{left:10px;bottom:10px}#akam-review-panel{left:10px;bottom:62px;right:10px;max-width:none}}
+@media(max-width:600px){#akam-review-launch{left:10px;bottom:10px}#akam-review-panel{left:10px;bottom:62px;right:10px;max-width:none}.akam-review-controls{top:6px;left:6px}}
