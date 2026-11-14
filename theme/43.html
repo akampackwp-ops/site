@@ -39,6 +39,14 @@
 
 <link rel="stylesheet" href="section-review.css">
 <script src="section-review.js" defer></script>
+<style id="akam-logo-image-style">
+/* AkamPack logo treatment: preserve the wordmark and place the image behind it */
+:is(header,nav,aside,.navbar,.nav,.topbar) :is(.brand,.logo,.logo-type,.rail-logo),header:is(.brand,.logo,.logo-type,.rail-logo),.navbar:is(.brand,.logo),.nav>:is(.brand,.logo,.logo-type),.topbar>:is(.brand,.logo){position:relative!important;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;color:inherit!important;text-decoration:none}
+:is(header,nav,aside,.navbar,.nav,.topbar) :is(.brand,.logo,.logo-type,.rail-logo)::before,header:is(.brand,.logo,.logo-type,.rail-logo)::before,.navbar:is(.brand,.logo)::before,.nav>:is(.brand,.logo,.logo-type)::before,.topbar>:is(.brand,.logo)::before{content:"";position:absolute;z-index:-1;inset:-8px -12px;background:url("img/logo.png") center/contain no-repeat;opacity:.20;pointer-events:none}
+footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"]){position:relative!important;isolation:isolate;color:#fff!important}
+footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"]) :is(span,i,small,b,strong){color:#fff!important}
+footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"])::before{content:"";position:absolute;z-index:-1;inset:-8px -12px;background:url("img/logo.png") center/contain no-repeat;opacity:.16;pointer-events:none}
+</style>
 </head>
 <body>
   <div class="topbar"><div class="container"><span>تولید و تأمین راهکارهای فیلم بسته‌بندی</span><div class="topbar-links"><span>۰۲۱-•••••••</span><span>info@akampack.com</span></div></div></div>
