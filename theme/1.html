@@ -11,4 +11,13 @@
 
 
 </main><script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.animate').forEach(x=>io.observe(x));document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>document.querySelector('.menu').classList.remove('open')));document.querySelector('.toggle')?.addEventListener('click',()=>document.querySelector('.menu').classList.toggle('open'));</script><script src="fa-localize.js" defer></script>
-</body></html>
+<style id="akam-logo-image-style">
+.akam-site-logo{display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:0!important;max-width:100%}
+.akam-site-logo>img{display:block!important;width:auto!important;height:auto!important;max-width:min(180px,100%)!important;max-height:58px!important;object-fit:contain!important}
+footer .akam-site-logo>img{max-width:min(150px,100%)!important;max-height:48px!important}
+.akam-site-logo.akam-footer-logo{margin-bottom:12px}
+@media(max-width:600px){.akam-site-logo>img{max-width:145px!important;max-height:48px!important}footer .akam-site-logo>img{max-width:125px!important;max-height:42px!important}}
+</style><script id="akam-logo-image-script">
+(()=>{const src="img/logo.png";const topSel='header .brand,header .logo,header .logo-type,header .rail-logo,nav .brand,nav .logo,nav .logo-type,nav .rail-logo,aside .brand,aside .logo,.navbar .brand,.navbar .logo,.nav>.brand,.nav>.logo,.nav>.logo-type,.topbar .brand,.topbar .logo';const footSel='footer .brand,footer .logo,footer .logo-type,footer .rail-logo,footer .footbrand,footer .foot-logo,footer .footlogo,footer .footLogo,footer [class*="footbrand"],footer [class*="footlogo"],footer [class*="foot-logo"]';function put(el,isFooter){if(el.dataset.akamLogoDone==="1")return;el.dataset.akamLogoDone="1";el.classList.add("akam-site-logo");if(isFooter)el.classList.add("akam-footer-logo");const img=document.createElement("img");img.src=src;img.alt="لوگوی آکام‌پک";img.decoding="async";img.loading="eager";if(isFooter){[...el.childNodes].forEach(n=>{if(n.nodeType===1&&n.tagName==="P")return;n.remove()});el.insertBefore(img,el.firstChild)}else{el.replaceChildren(img)}}
+document.querySelectorAll(topSel).forEach(el=>{if(!el.closest("footer"))put(el,false)});document.querySelectorAll(footSel).forEach(el=>put(el,true));})();
+</script></body></html>
