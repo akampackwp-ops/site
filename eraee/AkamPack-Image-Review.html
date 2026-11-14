@@ -80,11 +80,22 @@ $('light-note-text').oninput=()=>{items[current].note=$('light-note-text').value
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('modal').onclick=e=>{const note=$('light-note');if(!e.target.closest('#m-note')&&!note.contains(e.target))note.classList.remove('open');if(e.target===$('modal')){$('modal').classList.remove('open');$('big-video').pause()}};document.addEventListener('keydown',e=>{if(!$('modal').classList.contains('open'))return;if(e.key==='Escape'){$('modal').classList.remove('open');$('big-video').pause()}if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
 function report(){const del=items.filter(x=>x.deleted),pending=items.filter(x=>!x.deleted),stars=items.filter(x=>x.star&&!x.deleted),notes=items.filter(x=>x.note.trim());const names=a=>a.length?a.map(x=>x.name).join(', '):'—';const noteText=notes.length?notes.map(x=>x.name+': '+x.note).join('\n'):'—';return 'AkamPack '+items.length+' Files\n\nRemoved '+del.length+' Files\n'+names(del)+'\n\nPending '+pending.length+' Files\n'+names(pending)+'\n\nFavorites '+stars.length+' Files\n'+names(stars)+'\n\nNotes\n'+noteText+'\n'}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const FOLDER_DB='akampack-review-folder-db',FOLDER_STORE='settings',FOLDER_KEY='report-folder';
+function openFolderDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(FOLDER_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(FOLDER_STORE))req.result.createObjectStore(FOLDER_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function getSavedFolder(){const db=await openFolderDB();return new Promise((resolve,reject)=>{const req=db.transaction(FOLDER_STORE,'readonly').objectStore(FOLDER_STORE).get(FOLDER_KEY);req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})}
+async function saveFolder(folder){const db=await openFolderDB();return new Promise((resolve,reject)=>{const tx=db.transaction(FOLDER_STORE,'readwrite');tx.objectStore(FOLDER_STORE).put(folder,FOLDER_KEY);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
+async function saveReportToFolder(){const blob=new Blob([report()],{type:'text/plain;charset=utf-8'});if(!('showDirectoryPicker'in window)){download('AkamPack-Review-Report.txt',blob);alert('مرورگر شما ذخیره مستقیم در پوشه را پشتیبانی نمی‌کند؛ گزارش دانلود شد.');return}
+let folder=await getSavedFolder();
+if(!folder){folder=await window.showDirectoryPicker({id:'akampack-review-folder',mode:'readwrite'});await saveFolder(folder)}
+let permission=await folder.queryPermission({mode:'readwrite'});if(permission!=='granted')permission=await folder.requestPermission({mode:'readwrite'});
+if(permission!=='granted'){alert('اجازه نوشتن در پوشه داده نشد. مسیر انتخاب‌شده ذخیره است؛ برای ادامه دوباره روی گزارش بزنید و اجازه دسترسی بدهید.');return}
+const file=await folder.getFileHandle('AkamPack-Review-Report.txt',{create:true});const writable=await file.createWritable();await writable.write(blob);await writable.close();
+}
  $('refresh').onclick=()=>{$('reset-confirm').classList.add('open')};
 $('reset-cancel').onclick=()=>{$('reset-confirm').classList.remove('open')};
 $('reset-confirm').onclick=e=>{if(e.target===$('reset-confirm'))$('reset-confirm').classList.remove('open')};
 $('reset-accept').onclick=()=>{localStorage.removeItem(STATE_KEY);items.forEach(x=>{x.deleted=false;x.star=false;x.note=''});document.querySelectorAll('#gallery .tile').forEach(tile=>{tile.classList.remove('deleted');const buttons=tile.querySelectorAll('.controls .ibtn');if(buttons[0])buttons[0].classList.remove('active','delete');if(buttons[1])buttons[1].classList.remove('active','star');const note=tile.querySelector('.note-box');if(note){note.classList.remove('open');const ta=note.querySelector('textarea');if(ta)ta.value=''}});$('light-note').classList.remove('open');if($('modal').classList.contains('open'))syncModalActions();$('reset-confirm').classList.remove('open')}
-$('report').onclick=()=>download('AkamPack-Review-Report.txt',new Blob([report()],{type:'text/plain;charset=utf-8'}));
+$('report').onclick=()=>saveReportToFolder().catch(err=>{if(err&&err.name==='AbortError')return;console.error(err);alert('گزارش ذخیره نشد. پوشه را بررسی کنید و دوباره تلاش کنید.')});
 
 scan()})();
 </script></body></html>
