@@ -30,11 +30,29 @@ function apply(){
  updateCount();
 }
 function updateCount(){const el=document.getElementById("akam-review-count");if(!el)return;const r=read()[page]||{};el.textContent="حذف: "+(r.removed||[]).length+" · یادداشت: "+Object.keys(r.notes||{}).length}
+const FOLDER_DB="akam-demo-review-folder-db",FOLDER_STORE="settings",FOLDER_KEY="theme-report-folder";
+let rememberedDirectory=null,folderReady=false;
+function openFolderDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(FOLDER_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(FOLDER_STORE))req.result.createObjectStore(FOLDER_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function loadRememberedDirectory(){try{const db=await openFolderDB();rememberedDirectory=await new Promise((resolve,reject)=>{const req=db.transaction(FOLDER_STORE,"readonly").objectStore(FOLDER_STORE).get(FOLDER_KEY);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});db.close()}catch(e){rememberedDirectory=null}finally{folderReady=true;const btn=document.getElementById("akam-review-save");if(btn)btn.disabled=false}}
+async function rememberDirectory(dir){const db=await openFolderDB();await new Promise((resolve,reject)=>{const tx=db.transaction(FOLDER_STORE,"readwrite");tx.objectStore(FOLDER_STORE).put(dir,FOLDER_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();rememberedDirectory=dir}
+loadRememberedDirectory();
 async function report(){
  const d=read(),current=d[page]||{removed:[],notes:{}};
  if(!("showDirectoryPicker" in window)){alert("مرورگر شما امکان ذخیره مستقیم در پوشه را ندارد. لطفاً از Chrome یا Edge استفاده کنید.");return}
+ if(!folderReady){alert("یک لحظه صبر کن و دوباره روی ذخیره گزارش بزن.");return}
  try{
-  const dir=await window.showDirectoryPicker({id:"akam-theme-report-v2",mode:"readwrite"});
+  let dir=rememberedDirectory;
+  if(!dir){
+   dir=await window.showDirectoryPicker({id:"akam-theme-report-v2",mode:"readwrite"});
+   rememberedDirectory=dir;
+   const permissionPromise=dir.requestPermission({mode:"readwrite"});
+   await rememberDirectory(dir);
+   const permission=await permissionPromise;
+   if(permission!=="granted"){alert("اجازه نوشتن در پوشه داده نشد.");return}
+  }else{
+   const permission=await dir.requestPermission({mode:"readwrite"});
+   if(permission!=="granted"){alert("اجازه نوشتن در پوشه داده نشد. دوباره روی ذخیره گزارش بزن و دسترسی را تأیید کن.");return}
+  }
   const file=await dir.getFileHandle("DEMO-REVIEW-REPORT.json",{create:true});
   let pages={};
   try{const old=JSON.parse(await (await file.getFile()).text());pages=old.pages&&typeof old.pages==="object"?old.pages:{}}catch(e){}
@@ -45,7 +63,7 @@ async function report(){
   await writable.close();
   const status=document.getElementById("akam-review-save");
   if(status){status.textContent="گزارش همین دمو ذخیره شد ✓";setTimeout(()=>status.textContent="ذخیره گزارش همین دمو",2500)}
- }catch(err){if(err&&err.name==="AbortError")return;alert("ذخیره انجام نشد. پوشه theme را انتخاب کن و اجازه دسترسی بده.\n"+(err?.message||""))}
+ }catch(err){if(err&&err.name==="AbortError")return;alert("ذخیره انجام نشد. پوشه theme را انتخاب کن و اجازه دسترسی بده.\\n"+(err?.message||""))}
 }
 function restore(){const d=read();delete d[page];write(d);data=d;targets.forEach(t=>t.el.classList.remove("akam-review-hidden"));apply()}
 function init(){
@@ -55,7 +73,7 @@ function init(){
  document.body.append(launch,panel);
  launch.onclick=()=>{const open=!panel.classList.contains("is-open");if(open&&!data[page]){data[page]={removed:[],notes:{}};write(data)}panel.classList.toggle("is-open",open);document.documentElement.classList.toggle("akam-review-mode",open);launch.setAttribute("aria-expanded",String(open));launch.textContent=open?"پایان بررسی":"بررسی دمو";updateCount()};
  document.getElementById("akam-review-close").onclick=()=>launch.click();
- document.getElementById("akam-review-save").onclick=()=>report();
+ const saveButton=document.getElementById("akam-review-save");saveButton.disabled=true;saveButton.onclick=()=>report();
  document.getElementById("akam-review-restore").onclick=restore;
  apply();
 }
