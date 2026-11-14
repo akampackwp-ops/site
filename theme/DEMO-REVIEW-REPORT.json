@@ -1,0 +1,80 @@
+{
+  "project": "AkamPack demo review",
+  "updatedAt": "2026-11-14T08:01:07.327Z",
+  "pages": {
+    "/D:/site/theme/3.html": {
+      "removed": [
+        "header-1",
+        "footer-1"
+      ],
+      "notes": {
+        "section-1": "نوشته داخلش خیلی بده",
+        "section-2": "نوشته لاتین قشنگ بود فارسی بد کردی",
+        "section-4": "نوشته لاتین توش هست و تایپوگرافی بده"
+      }
+    },
+    "/D:/site/theme/2.html": {
+      "removed": [
+        "section-2",
+        "section-3",
+        "footer-1",
+        "section-6",
+        "section-1",
+        "header-1"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/4.html": {
+      "removed": [
+        "footer-1",
+        "section-2"
+      ],
+      "notes": {
+        "section-1": "سیاه گردینت توش نباشه و تیتر کوتاه شه",
+        "section-3": "متن لاتین داره و کلا تایپوگرافی رو بهتر کن",
+        "menu-1": "منو لاتین قشنگ بود فونت فارسی که گذاشتی بد شده فونت فارسی و بهتر کن یکم بلد تر"
+      }
+    },
+    "/D:/site/theme/10.html": {
+      "removed": [
+        "section-1"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/6.html": {
+      "removed": [
+        "section-1",
+        "section-2"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/60.html": {
+      "removed": [
+        "footer-1"
+      ],
+      "notes": {
+        "section-11": "بخش تندیس ها قرار شد t1.jpg و t2.jpg و... بشه برای هر جا تندیس هست درست کن"
+      }
+    },
+    "/D:/site/theme/12.html": {
+      "removed": [
+        "section-1",
+        "header-1",
+        "section-5",
+        "section-8",
+        "footer-1",
+        "section-6",
+        "section-7",
+        "section-2",
+        "section-4"
+      ],
+      "notes": {}
+    },
+    "/D:/site/theme/13.html": {
+      "removed": [],
+      "notes": {
+        "section-1": "تایپوگرافی خیلی بده"
+      }
+    }
+  }
+}
