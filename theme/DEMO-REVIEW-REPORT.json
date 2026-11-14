@@ -2,11 +2,11 @@
   "project": "AkamPack demo review",
   "updatedAt": "2026-11-14T12:27:18.813Z",
   "pages": {
-    "/D:/site/theme/43.html": {
+    "43.html": {
       "removed": [],
       "notes": {}
     },
-    "/D:/site/theme/4.html": {
+    "4.html": {
       "removed": [
         "section-2",
         "section-4",
