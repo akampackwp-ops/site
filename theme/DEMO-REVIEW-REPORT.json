@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-14T08:21:58.435Z",
+  "updatedAt": "2026-11-14T08:40:37.577Z",
   "pages": {
     "/D:/site/theme/16.html": {
       "removed": [
@@ -8,6 +8,31 @@
         "header-1"
       ],
       "notes": {}
+    },
+    "/D:/site/theme/59.html": {
+      "removed": [
+        "header-1",
+        "section-1",
+        "section-3"
+      ],
+      "notes": {
+        "section-2": "انگلیسیه",
+        "section-4": "فارسی شه",
+        "section-5": "فارسی شه و راست چین خط ها خرابه",
+        "section-6": "فارسی شه",
+        "section-8": "عکس ها کشور هست یعنی k1و k2"
+      }
+    },
+    "/D:/site/theme/65.html": {
+      "removed": [
+        "section-2",
+        "section-6",
+        "section-10",
+        "footer-1"
+      ],
+      "notes": {
+        "section-1": "فارسی شه"
+      }
     }
   }
 }
