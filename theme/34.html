@@ -20,6 +20,14 @@ footer{padding:38px 6vw;background:#102e3a;color:#d5e2e2}.footrow{display:flex;j
 
 <link rel="stylesheet" href="section-review.css">
 <script src="section-review.js" defer></script>
+<style id="akam-logo-image-style">
+/* AkamPack logo treatment: preserve the wordmark and place the image behind it */
+:is(header,nav,aside,.navbar,.nav,.topbar) :is(.brand,.logo,.logo-type,.rail-logo),header:is(.brand,.logo,.logo-type,.rail-logo),.navbar:is(.brand,.logo),.nav>:is(.brand,.logo,.logo-type),.topbar>:is(.brand,.logo){position:relative!important;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;color:inherit!important;text-decoration:none}
+:is(header,nav,aside,.navbar,.nav,.topbar) :is(.brand,.logo,.logo-type,.rail-logo)::before,header:is(.brand,.logo,.logo-type,.rail-logo)::before,.navbar:is(.brand,.logo)::before,.nav>:is(.brand,.logo,.logo-type)::before,.topbar>:is(.brand,.logo)::before{content:"";position:absolute;z-index:-1;inset:-8px -12px;background:url("img/logo.png") center/contain no-repeat;opacity:.20;pointer-events:none}
+footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"]){position:relative!important;isolation:isolate;color:#fff!important}
+footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"]) :is(span,i,small,b,strong){color:#fff!important}
+footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"])::before{content:"";position:absolute;z-index:-1;inset:-8px -12px;background:url("img/logo.png") center/contain no-repeat;opacity:.16;pointer-events:none}
+</style>
 </head><body><div class="shell">
 <aside class="rail"><a class="brand" href="#"><img src="img/1.jpg" alt="آکام‌پک"></a><div class="rail-caption">راهنمای بخش‌ها / ۱۴۰۵</div><nav><a href="#products">01 محصولات</a><a href="#technology">02 فناوری</a><a href="#markets">03 بازارهای صادراتی</a><a href="#clients">04 مشتریان</a><a href="#awards">۰۵ دستاوردها</a><a href="#contact">06 تماس با ما</a></nav><div class="rail-bottom"><strong>آکام‌پک</strong>فیلم‌های بسته‌بندی انعطاف‌پذیر<br>تهران، ایران<br>info@akampack.com</div></aside>
 <div class="main">
