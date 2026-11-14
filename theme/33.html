@@ -29,17 +29,12 @@ footer{background:#102632;color:#d8e4e7;padding:65px 7vw 25px}.foot-cols{display
 <script src="section-review.js" defer></script>
 
 
-<style id="akam-logo-image-style">/* Logo watermark behind the existing AkamPack wordmark; footer version in white */
-:is(header,nav,aside,.navbar,.nav,.topbar,.sitebar) :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo){position:relative!important;isolation:isolate}
-:is(header,nav,aside,.navbar,.nav,.topbar,.sitebar) :is(.brand,.logo,.logo-type,.rail-logo)::before{content:"";position:absolute;z-index:-1;inset:-12px -16px;background:url("img/logo.png") center/contain no-repeat;opacity:.24;pointer-events:none}
-footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"]){position:relative!important;isolation:isolate;color:#fff!important}
-footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"])::before{content:"";position:absolute;z-index:-1;inset:-10px -14px;background:url("img/logo.png") center/contain no-repeat;filter:brightness(0) invert(1);opacity:.9;pointer-events:none}
-footer :is(.brand,.logo,.logo-type,.rail-logo,.footbrand,.foot-logo,.footlogo,.footLogo,[class*="footbrand"],[class*="footlogo"],[class*="foot-logo"]) :is(span,i,small,b,strong){color:#fff!important}
-</style>
+
+<style id="akam-wordmark-text-style">.logo{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-decoration:none;white-space:nowrap;font-weight:900}.logo span{display:block;font-size:10px;font-weight:500;letter-spacing:0;color:inherit;opacity:.78}footer .logo,footer .brand{color:#fff!important}footer .logo span,footer .brand span,footer .brand small{color:#fff!important;opacity:.9}</style>
 </head>
 <body>
 <header class="site-head">
- <a class="brand" href="#"><img src="img/1.jpg" alt="نشان تجاری آکام‌پک"><span>سامانه‌های فیلم صنعتی</span></a>
+ <a class="logo" href="#">آکام پک<span>راهکارهای بسته‌بندی</span></a>
  <nav class="main-nav"><a href="#products">محصولات</a><a href="#engineering">فناوری</a><a href="#partners">مشتریان</a><a href="#global">بازارها</a><a href="#contact">تماس با ما</a></nav>
  <a class="head-contact" href="mailto:info@akampack.com">با ما در ارتباط باشید ↗</a>
 </header>
