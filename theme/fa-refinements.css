@@ -1,4 +1,6 @@
-@font-face{font-family:"AkamVazirmatn";src:url("../eraee/fonts/webfonts/Vazirmatn[wght].woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:"AkamVazirmatn";src:url("../eraee/fonts/webfonts/Vazirmatn-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"AkamVazirmatn";src:url("../eraee/fonts/webfonts/Vazirmatn-Medium.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:"AkamVazirmatn";src:url("../eraee/fonts/webfonts/Vazirmatn-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
 :root{font-family:"AkamVazirmatn",Tahoma,sans-serif}
 html{direction:rtl;scroll-behavior:smooth}
 body{direction:rtl;text-align:right;font-family:"AkamVazirmatn",Tahoma,sans-serif}
