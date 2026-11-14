@@ -4,8 +4,6 @@ const page=location.pathname.replace(/\\/g,"/");
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}};
 const write=data=>localStorage.setItem(KEY,JSON.stringify(data));
 let data=read(),sections=[];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function label(s,i){const h=s.querySelector("h1,h2,h3,h4");return h?(h.textContent||"").replace(/\\s+/g," ").trim().slice(0,100):"بخش "+(i+1)}
 function apply(){
  sections=[...document.querySelectorAll("section")];
  const removed=new Set((data[page]&&data[page].removed)||[]);
@@ -24,7 +22,7 @@ function report(){
  const lines=["گزارش بررسی دموهای آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),""];
  paths.forEach(p=>{const ids=(d[p].removed||[]);lines.push(p,ids.length?"بخش‌های حذف‌شده: "+ids.join("، "):"بخشی حذف نشده است","")});
  lines.push("صفحات بررسی‌شده: "+paths.length);
- const blob=new Blob(["\\uFEFF"+lines.join("\\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ const blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="AkamPack-Demo-Review.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 function restore(){const d=read();delete d[page];write(d);data=d;sections.forEach(s=>s.classList.remove("akam-review-hidden"));updateCount()}
