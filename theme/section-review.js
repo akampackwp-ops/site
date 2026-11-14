@@ -33,7 +33,7 @@ function init(){
  const panel=document.createElement("div");panel.id="akam-review-panel";panel.setAttribute("role","toolbar");panel.setAttribute("aria-label","ابزار بررسی دمو");
  panel.innerHTML='<strong>حالت بررسی</strong><span id="akam-review-count"></span><button type="button" id="akam-review-save" class="primary">ذخیره گزارش</button><button type="button" id="akam-review-restore">بازگردانی حذف‌ها در این دمو</button><button type="button" id="akam-review-close">بستن</button>';
  document.body.append(launch,panel);
- launch.onclick=()=>{const open=!panel.classList.contains("is-open");panel.classList.toggle("is-open",open);document.documentElement.classList.toggle("akam-review-mode",open);launch.setAttribute("aria-expanded",String(open));launch.textContent=open?"پایان بررسی":"بررسی بخش‌های دمو"};
+ launch.onclick=()=>{const open=!panel.classList.contains("is-open");if(open&&!data[page]){data[page]={removed:[]};write(data)}panel.classList.toggle("is-open",open);document.documentElement.classList.toggle("akam-review-mode",open);launch.setAttribute("aria-expanded",String(open));launch.textContent=open?"پایان بررسی":"بررسی بخش‌های دمو";updateCount()};
  document.getElementById("akam-review-close").onclick=()=>launch.click();
  document.getElementById("akam-review-save").onclick=report;
  document.getElementById("akam-review-restore").onclick=restore;
