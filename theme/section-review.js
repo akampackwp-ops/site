@@ -34,22 +34,31 @@ function apply(){
  updateCount();
 }
 function updateCount(){const el=document.getElementById("akam-review-count");if(!el)return;const r=read()[page]||{};el.textContent="حذف: "+(r.removed||[]).length+" · یادداشت: "+Object.keys(r.notes||{}).length}
-function report(){
- const d=read(),paths=Object.keys(d).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
- const lines=["گزارش بررسی دموهای آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),""];
- paths.forEach(p=>{const r=d[p]||{},ids=r.removed||[],notes=r.notes||{};lines.push(p,ids.length?"بخش‌های حذف‌شده: "+ids.join("، "):"بخشی حذف نشده است");lines.push("یادداشت‌ها:");const keys=Object.keys(notes);if(keys.length)keys.forEach(k=>lines.push(k+": "+notes[k]));else lines.push("—");lines.push("")});
- lines.push("صفحات بررسی‌شده: "+paths.length);
- const blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="AkamPack-Demo-Review.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+async function report(){
+ const d=read(),payload={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages:d};
+ if(!("showDirectoryPicker" in window)){alert("مرورگر شما امکان ذخیره مستقیم در پوشه را ندارد. لطفاً از Chrome یا Edge استفاده کنید.");return}
+ try{
+  const dir=await window.showDirectoryPicker({id:"akam-theme-report",mode:"readwrite"});
+  const file=await dir.getFileHandle("DEMO-REVIEW-REPORT.json",{create:true});
+  const writable=await file.createWritable();
+  await writable.write(JSON.stringify(payload,null,2));
+  await writable.close();
+  const status=document.getElementById("akam-review-save");
+  if(status){status.textContent="ذخیره شد ✓";setTimeout(()=>status.textContent="ذخیره در پوشه theme",2200)}
+ }catch(err){
+  if(err&&err.name==="AbortError")return;
+  alert("ذخیره انجام نشد. هنگام انتخاب پوشه، پوشه theme را انتخاب کن و اجازه دسترسی بده.\n"+(err?.message||""));
+ }
 }
 function restore(){const d=read();delete d[page];write(d);data=d;targets.forEach(t=>t.el.classList.remove("akam-review-hidden"));apply()}
 function init(){
  const launch=document.createElement("button");launch.id="akam-review-launch";launch.type="button";launch.textContent="بررسی دمو";launch.setAttribute("aria-expanded","false");
  const panel=document.createElement("div");panel.id="akam-review-panel";panel.setAttribute("role","toolbar");panel.setAttribute("aria-label","ابزار بررسی دمو");
- panel.innerHTML='<strong>حالت بررسی</strong><span id="akam-review-count"></span><button type="button" id="akam-review-save" class="primary">ذخیره گزارش</button><button type="button" id="akam-review-restore">بازگردانی حذف‌ها و یادداشت‌ها در این دمو</button><button type="button" id="akam-review-close">بستن</button>';
+ panel.innerHTML='<strong>حالت بررسی</strong><span id="akam-review-count"></span><button type="button" id="akam-review-save" class="primary">ذخیره در پوشه theme</button><button type="button" id="akam-review-restore">بازگردانی حذف‌ها و یادداشت‌ها در این دمو</button><button type="button" id="akam-review-close">بستن</button>';
  document.body.append(launch,panel);
  launch.onclick=()=>{const open=!panel.classList.contains("is-open");if(open&&!data[page]){data[page]={removed:[],notes:{}};write(data)}panel.classList.toggle("is-open",open);document.documentElement.classList.toggle("akam-review-mode",open);launch.setAttribute("aria-expanded",String(open));launch.textContent=open?"پایان بررسی":"بررسی دمو";updateCount()};
  document.getElementById("akam-review-close").onclick=()=>launch.click();
- document.getElementById("akam-review-save").onclick=report;
+ document.getElementById("akam-review-save").onclick=()=>report();
  document.getElementById("akam-review-restore").onclick=restore;
  apply();
 }
