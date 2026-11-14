@@ -5,7 +5,7 @@
 - In review mode, every `section`, navigation menu (`nav`), and footer has a temporary delete control and a small note icon.
 - Deleting hides the target only; it does not alter the original HTML. No delete action means the target is approved.
 - Notes are saved per demo and per target in browser local storage.
-- Use the shared report export to collect removed targets and written notes from all reviewed demos.
+- Use the review panel's save button to choose the local `theme/` folder and write the cumulative report as `DEMO-REVIEW-REPORT.json` directly there (no download). The browser asks for folder access; after saving, commit and push that JSON file in GitHub Desktop so it becomes available in the repository.
 - When interpreting a report, treat repeated deletions as negative layout/section preferences and notes as explicit corrections or design guidance. Preserve all non-deleted targets as approved unless a note says otherwise.
 - Apply the accumulated preferences and corrections to every newly created demo or final website page.
 
@@ -30,7 +30,7 @@ All image paths below are relative to each demo HTML file and point into `theme/
   - `k5.png` — Armenia
   - `k6.png` — Turkmenistan
   - `k7.png` — Turkey
-- Award/trophy/plaque images use `t1.jpg`, `t2.jpg`, `t3.jpg` ... in their visual order.
+- Award/trophy/plaque images use `t1.jpg`, `t2.jpg`, `t3.jpg` ... in their visual order. Any HTML section that displays an actual trophy/plaque must reference these `img/tN.jpg` names, never the general sequential photo names.
 - Never reuse the sequential general-photo filenames for brand logos, country flags, or trophies.
 - Reuse the same semantic filename for the same brand/country across every demo; do not renumber based on the order in which logos or countries happen to appear.
 
