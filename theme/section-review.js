@@ -1,6 +1,5 @@
 (()=>{"use strict";
 const KEY="akam-demo-section-review-v2";
-const legacyKey="akam-demo-section-review-v1";
 const page=location.pathname.replace(/\\/g,"/");
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}};
 const write=d=>localStorage.setItem(KEY,JSON.stringify(d));
@@ -33,11 +32,14 @@ function apply(){
 function updateCount(){const el=document.getElementById("akam-review-count");if(!el)return;const r=read()[page]||{};el.textContent="حذف: "+(r.removed||[]).length+" · یادداشت: "+Object.keys(r.notes||{}).length}
 async function report(){
  const d=read(),current=d[page]||{removed:[],notes:{}};
- const payload={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages:{[page]:current}};
  if(!("showDirectoryPicker" in window)){alert("مرورگر شما امکان ذخیره مستقیم در پوشه را ندارد. لطفاً از Chrome یا Edge استفاده کنید.");return}
  try{
   const dir=await window.showDirectoryPicker({id:"akam-theme-report-v2",mode:"readwrite"});
   const file=await dir.getFileHandle("DEMO-REVIEW-REPORT.json",{create:true});
+  let pages={};
+  try{const old=JSON.parse(await (await file.getFile()).text());pages=old.pages&&typeof old.pages==="object"?old.pages:{}}catch(e){}
+  pages[page]=current;
+  const payload={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages};
   const writable=await file.createWritable();
   await writable.write(JSON.stringify(payload,null,2));
   await writable.close();
