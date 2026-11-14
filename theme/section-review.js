@@ -7,9 +7,10 @@ let data=read(),targets=[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function getTargets(){
  const list=[...document.querySelectorAll("section")].map((el,i)=>({el,id:"section-"+(i+1),label:(el.querySelector("h1,h2,h3,h4")?.textContent||"بخش "+(i+1)).replace(/\\s+/g," ").trim().slice(0,90)}));
- const navs=[...document.querySelectorAll("header nav, nav")].filter((el,i,a)=>a.indexOf(el)===i);
- if(navs.length)navs.forEach((el,i)=>list.push({el,id:"menu-"+(i+1),label:"منو "+(i+1)}));
- else {const h=document.querySelector("header");if(h)list.push({el:h,id:"menu-1",label:"سربرگ و منو"})}
+ const headers=[...document.querySelectorAll("header")];
+ headers.forEach((el,i)=>list.push({el,id:"header-"+(i+1),label:"هدر کامل "+(i+1)}));
+ const navs=[...document.querySelectorAll("nav")].filter(el=>!el.closest("header"));
+ navs.forEach((el,i)=>list.push({el,id:"menu-"+(i+1),label:"منوی مستقل "+(i+1)}));
  [...document.querySelectorAll("footer")].forEach((el,i)=>list.push({el,id:"footer-"+(i+1),label:"فوتر "+(i+1)}));
  return list;
 }
