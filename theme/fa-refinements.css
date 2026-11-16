@@ -1317,3 +1317,153 @@ body.p64 .p64-footer .p64-wrap{display:flex;justify-content:space-between;gap:14
  body.p64 .p64-archive-docs{grid-column:auto;grid-template-columns:repeat(2,1fr)}
  body.p64 .p64-footer .p64-wrap{display:block}
 }
+
+/* Page 65 — practical pallet-wrapping field guide */
+body.p65{margin:0;background:#f5f7f4;color:#263b34;font-family:"Dana",sans-serif;font-size:14px;line-height:2.15}
+body.p65 *{box-sizing:border-box}
+body.p65 a{color:inherit;text-decoration:none}
+body.p65 img{display:block;max-width:100%}
+body.p65 h1,body.p65 h2,body.p65 h3{font-family:"YekanBakh","Dana",sans-serif;line-height:1.65;margin:0;font-weight:700}
+body.p65 p{margin:10px 0;color:#68766f;font-size:12px;line-height:2.45}
+body.p65 .p65-wrap{width:min(1160px,calc(100% - 64px));margin:auto}
+body.p65 .p65-header{background:#fff;border-bottom:1px solid #e7ece7}
+body.p65 .p65-nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+body.p65 .p65-brand{display:flex;align-items:center;gap:10px;font:700 16px YekanBakh;color:#315b50}
+body.p65 .p65-brand img{width:42px;height:42px;object-fit:contain}
+body.p65 .p65-nav nav{display:flex;gap:26px;color:#66756d;font-size:10px}
+body.p65 .p65-nav-cta{padding:10px 17px;background:#315b50;color:#fff;font-size:10px}
+body.p65 .p65-kicker{display:block;color:#a18760;font:700 9px Estedad;letter-spacing:.13em}
+body.p65 .p65-hero{padding:55px 0 64px;background:#edf2ec}
+body.p65 .p65-hero-grid{display:grid;grid-template-columns:1.03fr .97fr;gap:55px;align-items:center}
+body.p65 .p65-hero h1{font-size:39px;color:#294d43;max-width:590px;margin:14px 0}
+body.p65 .p65-hero h1 em{display:block;color:#9a8059;font-style:normal}
+body.p65 .p65-hero-copy>p{max-width:570px;font-size:13px}
+body.p65 .p65-hero-actions{display:flex;align-items:center;gap:18px;margin-top:23px;flex-wrap:wrap}
+body.p65 .p65-hero-actions>a{background:#315b50;color:#fff;padding:12px 17px;font-size:10px}
+body.p65 .p65-hero-actions small{font-size:9px;color:#87938b}
+body.p65 .p65-hero-note{display:flex;gap:14px;align-items:center;border-right:3px solid #b59a70;padding:9px 14px;margin-top:34px;color:#6c7b71;font-size:10px}
+body.p65 .p65-hero-note b{color:#34594e;white-space:nowrap}
+body.p65 .p65-hero-visual{height:430px;position:relative;background:#e0e7df;overflow:hidden}
+body.p65 .p65-hero-visual>img{width:100%;height:100%;object-fit:contain;padding:25px}
+body.p65 .p65-hero-tag{position:absolute;top:20px;left:20px;background:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+body.p65 .p65-hero-tag b{font:800 19px YekanBakh;color:#315b50}
+body.p65 .p65-hero-tag span{font:700 7px Estedad;line-height:1.5;color:#89968d}
+body.p65 .p65-hero-caption{position:absolute;bottom:0;right:0;left:0;background:#294d43;color:#fff;padding:12px 17px;font-size:10px}
+body.p65 .p65-intro{padding:65px 0;background:#fff}
+body.p65 .p65-intro-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:65px;align-items:start}
+body.p65 .p65-intro h2,body.p65 .p65-section-head h2,body.p65 .p65-check-copy h2,body.p65 .p65-factory h2,body.p65 .p65-trust h2{font-size:26px;color:#31584d;margin-top:8px}
+body.p65 .p65-facts{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+body.p65 .p65-facts span{background:#f1f4ef;padding:9px 13px;color:#7a877e;font-size:9px}
+body.p65 .p65-facts b{color:#345c50;margin-left:7px}
+body.p65 .p65-symptoms{padding:75px 0;background:#f5f7f4}
+body.p65 .p65-section-head{display:flex;justify-content:space-between;align-items:end;gap:35px;margin-bottom:27px}
+body.p65 .p65-section-head>p{max-width:440px;margin:0}
+body.p65 .p65-symptom-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+body.p65 .p65-symptom{background:#fff;padding:22px;min-height:255px;position:relative;border-top:2px solid #dfe7df}
+body.p65 .p65-symptom-feature{grid-column:span 2;display:grid;grid-template-columns:75px 1fr;gap:15px;background:#e7eee6;border-color:#9cb1a0}
+body.p65 .p65-number{display:block;color:#b19a75;font:800 30px YekanBakh}
+body.p65 .p65-symptom small{display:block;color:#9a896d;font:700 8px Estedad;letter-spacing:.1em}
+body.p65 .p65-symptom h3{font-size:17px;color:#34584d;margin:7px 0}
+body.p65 .p65-symptom p{font-size:10px;margin:6px 0 12px}
+body.p65 .p65-symptom b{display:block;font-size:9px;color:#34584d}
+body.p65 .p65-symptom em{display:block;color:#8a7658;font-size:9px;font-style:normal;line-height:2}
+body.p65 .p65-checks{padding:78px 0;background:#fff}
+body.p65 .p65-check-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:65px;align-items:center}
+body.p65 .p65-check-copy>p{max-width:600px}
+body.p65 .p65-check-list{margin-top:25px;border-top:1px solid #e5ebe5}
+body.p65 .p65-check-list article{padding:13px 0;border-bottom:1px solid #e5ebe5;display:grid;grid-template-columns:155px 1fr;gap:15px}
+body.p65 .p65-check-list b{font-size:11px;color:#355b50}
+body.p65 .p65-check-list span{font-size:10px;color:#7d8981}
+body.p65 .p65-check-visual{padding:25px;background:#edf2ec}
+body.p65 .p65-check-visual-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+body.p65 .p65-check-visual-top span{font:700 8px Estedad;color:#9b8664;letter-spacing:.12em}
+body.p65 .p65-check-visual-top b{font:700 15px YekanBakh;color:#355a4f}
+body.p65 .p65-trial{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:35px 0 20px}
+body.p65 .p65-trial>div{padding:18px 12px;background:#fff;min-height:130px;display:flex;flex-direction:column;justify-content:center}
+body.p65 .p65-trial small{color:#a28b68;font-size:9px}
+body.p65 .p65-trial b{color:#355b50;font:700 16px YekanBakh}
+body.p65 .p65-trial span{font-size:9px;color:#849087}
+body.p65 .p65-trial i{font-style:normal;color:#a58a62;font-size:9px}
+body.p65 .p65-check-visual>p{font-size:9px}
+body.p65 .p65-products{padding:76px 0;background:#edf2ec}
+body.p65 .p65-product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+body.p65 .p65-product-grid>a{background:#fff;padding:12px;min-width:0}
+body.p65 .p65-product-grid img{width:100%;height:185px;object-fit:contain;background:#f2f4f1}
+body.p65 .p65-product-grid span{display:block;margin-top:14px;color:#a18b68;font:700 8px Estedad;letter-spacing:.1em}
+body.p65 .p65-product-grid b{display:block;color:#345b50;font:700 17px YekanBakh;margin:3px 0}
+body.p65 .p65-product-grid small{font-size:9px;color:#7d8980}
+body.p65 .p65-factory{padding:78px 0;background:#fff}
+body.p65 .p65-factory-grid{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center}
+body.p65 .p65-factory-photo{height:360px;position:relative;background:#e7ece6}
+body.p65 .p65-factory-photo img{width:100%;height:100%;object-fit:cover}
+body.p65 .p65-factory-photo span{position:absolute;bottom:14px;right:14px;padding:7px 10px;background:#fff;color:#75857a;font:700 8px Estedad}
+body.p65 .p65-factory-grid a{display:inline-block;margin-top:10px;color:#947b54;font-size:10px}
+body.p65 .p65-trust{padding:70px 0;background:#f5f7f4}
+body.p65 .p65-trust-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:35px}
+body.p65 .p65-trust-logos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0 9px}
+body.p65 .p65-trust-logos img{width:100%;height:58px;object-fit:contain;background:#fff;padding:7px}
+body.p65 .p65-trust small{font-size:8px;color:#89948d}
+body.p65 .p65-market{padding:24px;background:#e8eee7}
+body.p65 .p65-market h3,body.p65 .p65-docs h3{font:700 17px YekanBakh;color:#34594e;margin-bottom:15px}
+body.p65 .p65-market>div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+body.p65 .p65-market img{width:100%;height:42px;object-fit:contain;padding:5px;background:#fff}
+body.p65 .p65-market p{font-size:10px}
+body.p65 .p65-archive{padding:75px 0;background:#fff}
+body.p65 .p65-gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+body.p65 .p65-gallery figure{margin:0;padding:7px;background:#f3f5f2}
+body.p65 .p65-gallery img{width:100%;height:130px;object-fit:cover}
+body.p65 .p65-gallery figcaption{font-size:8px;color:#89948d;padding:6px 2px}
+body.p65 .p65-docs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:17px;padding:17px;background:#f3f5f2}
+body.p65 .p65-docs h3{grid-column:1/-1;margin:0}
+body.p65 .p65-docs img{width:100%;height:125px;object-fit:contain;background:#fff;padding:7px}
+body.p65 .p65-cta{padding:44px 0;background:#31584f;color:#fff}
+body.p65 .p65-cta .p65-wrap{display:flex;align-items:center;justify-content:space-between;gap:25px}
+body.p65 .p65-cta span{font:700 8px Estedad;color:#d5e1d6;letter-spacing:.12em}
+body.p65 .p65-cta h2{font-size:24px;margin:7px 0}
+body.p65 .p65-cta p{color:#d4dfd5;font-size:10px}
+body.p65 .p65-cta a{background:#e8eee6;color:#31584f;padding:12px 18px;font-size:10px;white-space:nowrap}
+body.p65 .p65-footer{padding:18px 0;background:#1f3d38;color:#d8e2d9;font-size:8px}
+body.p65 .p65-footer .p65-wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:950px){
+ body.p65 .p65-hero-grid,body.p65 .p65-check-grid{gap:30px}
+ body.p65 .p65-symptom-grid{grid-template-columns:repeat(2,1fr)}
+ body.p65 .p65-product-grid{grid-template-columns:repeat(2,1fr)}
+ body.p65 .p65-gallery{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:700px){
+ body.p65 .p65-wrap{width:calc(100% - 32px)}
+ body.p65 .p65-nav{min-height:66px;flex-wrap:wrap;padding:8px 0;gap:9px}
+ body.p65 .p65-brand img{width:35px;height:35px}
+ body.p65 .p65-nav nav{order:3;width:100%;overflow:auto;padding:6px 0;gap:19px}
+ body.p65 .p65-nav nav a{white-space:nowrap;font-size:9px}
+ body.p65 .p65-nav-cta{padding:9px 11px;font-size:8px}
+ body.p65 .p65-hero{padding:32px 0 38px}
+ body.p65 .p65-hero-grid,body.p65 .p65-intro-grid,body.p65 .p65-check-grid,body.p65 .p65-factory-grid,body.p65 .p65-trust-grid{grid-template-columns:1fr;gap:24px}
+ body.p65 .p65-hero h1{font-size:31px}
+ body.p65 .p65-hero-visual{height:310px}
+ body.p65 .p65-intro,body.p65 .p65-symptoms,body.p65 .p65-checks,body.p65 .p65-products,body.p65 .p65-factory,body.p65 .p65-trust,body.p65 .p65-archive{padding:52px 0}
+ body.p65 .p65-section-head{display:block}
+ body.p65 .p65-section-head>p{margin-top:8px}
+ body.p65 .p65-intro h2,body.p65 .p65-section-head h2,body.p65 .p65-check-copy h2,body.p65 .p65-factory h2,body.p65 .p65-trust h2{font-size:22px}
+ body.p65 .p65-symptom-grid{grid-template-columns:1fr}
+ body.p65 .p65-symptom-feature{grid-column:auto;grid-template-columns:45px 1fr}
+ body.p65 .p65-check-list article{grid-template-columns:1fr;gap:2px}
+ body.p65 .p65-product-grid{grid-template-columns:1fr 1fr}
+ body.p65 .p65-product-grid img{height:135px}
+ body.p65 .p65-gallery{grid-template-columns:repeat(3,1fr)}
+ body.p65 .p65-gallery img{height:95px}
+ body.p65 .p65-docs{grid-template-columns:repeat(2,1fr)}
+ body.p65 .p65-cta .p65-wrap{display:block}
+ body.p65 .p65-cta h2{font-size:21px}
+ body.p65 .p65-cta a{display:inline-block;margin-top:10px}
+}
+@media(max-width:390px){
+ body.p65 .p65-hero h1{font-size:28px}
+ body.p65 .p65-facts{display:grid;grid-template-columns:1fr}
+ body.p65 .p65-product-grid{grid-template-columns:1fr}
+ body.p65 .p65-product-grid img{height:190px}
+ body.p65 .p65-gallery{grid-template-columns:repeat(2,1fr)}
+ body.p65 .p65-market>div{grid-template-columns:repeat(3,1fr)}
+ body.p65 .p65-hero-note{align-items:flex-start;flex-direction:column;gap:2px}
+ body.p65 .p65-footer .p65-wrap{display:block}
+}
