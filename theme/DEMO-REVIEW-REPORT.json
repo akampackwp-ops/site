@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-16T09:27:39.470Z",
+  "updatedAt": "2026-11-16T09:27:53.694Z",
   "pages": {
     "1.html": {
       "removed": [],
@@ -11,13 +11,8 @@
       "notes": {}
     },
     "3.html": {
-      "removed": [
-        "section-1",
-        "section-4"
-      ],
-      "notes": {
-        "section-3": "تایپ و گرافی خرابه"
-      }
+      "removed": [],
+      "notes": {}
     },
     "4.html": {
       "removed": [],
@@ -29,15 +24,11 @@
     },
     "8.html": {
       "removed": [],
-      "notes": {
-        "section-1": "تایپ و گرافی خرابه"
-      }
+      "notes": {}
     },
     "9.html": {
       "removed": [],
-      "notes": {
-        "section-1": "تایپوگرافی خرابه قشنگ کن"
-      }
+      "notes": {}
     },
     "10.html": {
       "removed": [],
