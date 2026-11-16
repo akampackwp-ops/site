@@ -1,40 +1,49 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-16T08:06:34Z",
+  "updatedAt": "2026-11-16T08:35:40.571Z",
   "pages": {
-    "31.html": {
+    "1.html": {
       "removed": [],
       "notes": {}
     },
-    "9.html": {
-      "removed": [],
+    "2.html": {
+      "removed": [
+        "section-2"
+      ],
+      "notes": {
+        "section-1": "تایپوگرافی رو قشنگ کن"
+      }
+    },
+    "3.html": {
+      "removed": [
+        "section-1"
+      ],
+      "notes": {}
+    },
+    "4.html": {
+      "removed": [
+        "section-3",
+        "section-2"
+      ],
       "notes": {}
     },
     "5.html": {
       "removed": [],
       "notes": {}
     },
-    "1.html": {
+    "6.html": {
       "removed": [],
       "notes": {}
     },
-    "13.html": {
+    "7.html": {
       "removed": [],
       "notes": {}
     },
-    "12.html": {
+    "8.html": {
       "removed": [],
       "notes": {}
     },
-    "32.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "28.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "14.html": {
+    "9.html": {
       "removed": [],
       "notes": {}
     },
@@ -46,23 +55,43 @@
       "removed": [],
       "notes": {}
     },
-    "8.html": {
+    "12.html": {
       "removed": [],
       "notes": {}
     },
-    "7.html": {
+    "13.html": {
+      "removed": [
+        "section-4",
+        "section-1"
+      ],
+      "notes": {
+        "section-2": "بک نوشته هارو سفید کن و نوشته ها تیره"
+      }
+    },
+    "14.html": {
       "removed": [],
       "notes": {}
     },
-    "19.html": {
-      "removed": [],
+    "15.html": {
+      "removed": [
+        "section-1",
+        "header-1",
+        "section-5",
+        "section-7",
+        "footer-1",
+        "section-6",
+        "section-4"
+      ],
+      "notes": {}
+    },
+    "16.html": {
+      "removed": [
+        "footer-1",
+        "section-3"
+      ],
       "notes": {}
     },
     "17.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "27.html": {
       "removed": [],
       "notes": {}
     },
@@ -70,7 +99,7 @@
       "removed": [],
       "notes": {}
     },
-    "34.html": {
+    "19.html": {
       "removed": [],
       "notes": {}
     },
@@ -78,19 +107,69 @@
       "removed": [],
       "notes": {}
     },
-    "30.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "35.html": {
-      "removed": [],
-      "notes": {}
-    },
     "21.html": {
       "removed": [],
       "notes": {}
     },
+    "22.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "23.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "24.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "25.html": {
+      "removed": [],
+      "notes": {}
+    },
     "26.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "27.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "28.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "29.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "30.html": {
+      "removed": [],
+      "notes": {
+        "section-2": "ترجمه بشه"
+      }
+    },
+    "31.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "32.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "33.html": {
+      "removed": [
+        "footer-1"
+      ],
+      "notes": {}
+    },
+    "34.html": {
+      "removed": [],
+      "notes": {
+        "section-1": "لوگو برند ها بالای نوشته ها بیاد"
+      }
+    },
+    "35.html": {
       "removed": [],
       "notes": {}
     }
