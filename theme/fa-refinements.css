@@ -16,20 +16,18 @@
 @font-face{font-family:"YekanBakh";src:url("fonts/YekanBakhFaNum-VF.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 
 /* Default family for the Persian demo pages */
-:root{font-family:"Dana",Tahoma,sans-serif}
 html{direction:rtl;scroll-behavior:smooth}
 body{direction:rtl;text-align:right;font-family:"Dana",Tahoma,sans-serif}
-body,button,input,select,textarea{font-family:"Dana",Tahoma,sans-serif}
+button,input,select,textarea{font-family:"Dana",Tahoma,sans-serif}
 .product-grid .product img,.product-grid article.product>img,.product-grid .product picture,.product-grid .product picture img{width:100%!important;aspect-ratio:1/1!important;height:auto!important;object-fit:cover!important;display:block}
 .product-grid .product{direction:rtl;text-align:right}
 .product-grid .product>div{direction:rtl;text-align:right}
 .product-grid .product h3{font-family:inherit;line-height:1.45}
 .product-grid .product p{line-height:1.9}
 h1,h2,h3,h4{font-family:inherit;text-align:inherit;line-height:1.55}
-p,li,a,small,label{font-family:inherit}
 input,textarea,select{direction:rtl;text-align:right}
 [dir="ltr"],.ltr,.en,.email,.latin,.number,.phone{unicode-bidi:plaintext}
-h1{max-width:18ch;font-size:clamp(2rem,4.2vw,4.4rem);line-height:1.38;text-wrap:balance}
+h1{max-width:18ch;line-height:1.38;text-wrap:balance}
 
 /* Unified large-heading typography */
 h1,h2,.section-head h2,.about-copy h2,.quality-copy h2,.cta-panel h2,.customers h2{
