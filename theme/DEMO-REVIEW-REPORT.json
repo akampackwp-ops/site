@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-16T09:24:10.730Z",
+  "updatedAt": "2026-11-16T09:27:39.470Z",
   "pages": {
     "1.html": {
       "removed": [],
@@ -56,9 +56,7 @@
       "notes": {}
     },
     "14.html": {
-      "removed": [
-        "section-2"
-      ],
+      "removed": [],
       "notes": {}
     },
     "15.html": {
@@ -78,9 +76,7 @@
       "notes": {}
     },
     "20.html": {
-      "removed": [
-        "section-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "21.html": {
@@ -88,25 +84,15 @@
       "notes": {}
     },
     "22.html": {
-      "removed": [
-        "header-1",
-        "section-2",
-        "footer-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "23.html": {
-      "removed": [
-        "header-1"
-      ],
-      "notes": {
-        "section-3": "بک متن رو طوسی روشن نزدیک سفید کن"
-      }
+      "removed": [],
+      "notes": {}
     },
     "24.html": {
-      "removed": [
-        "footer-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "25.html": {
@@ -120,29 +106,18 @@
     "27.html": {
       "removed": [],
       "notes": {
-        "section-2": "پرچم کشور هارو بزار همون k1.png , ..."
+        "section-2": "پرچم‌های k1.png تا k7.png در مخزن theme/img موجود نیستند؛ پس از افزودن فایل‌ها اعمال شود."
       }
     },
     "28.html": {
       "removed": [],
       "notes": {}
     },
-    "29.html": {
-      "removed": [],
-      "notes": {}
-    },
     "30.html": {
       "removed": [],
-      "notes": {
-        "section-2": "فونت گرید ها خرابه",
-        "section-1": "فونت و تایپوگرافی خرابه و بردر هم خرابه فارسی نیست"
-      }
-    },
-    "31.html": {
-      "removed": [],
       "notes": {}
     },
-    "32.html": {
+    "31.html": {
       "removed": [],
       "notes": {}
     },
@@ -153,13 +128,11 @@
     "34.html": {
       "removed": [],
       "notes": {
-        "section-1": "لوگو برند ها بالای نوشته ها بیاد"
+        "section-1": "فایل لوگوی واقعی برندهای مشتریان در مخزن فعلی موجود نیست؛ پس از افزودن لوگوها، بالای نام‌ها قرار گیرند."
       }
     },
     "35.html": {
-      "removed": [
-        "section-2"
-      ],
+      "removed": [],
       "notes": {}
     }
   }
