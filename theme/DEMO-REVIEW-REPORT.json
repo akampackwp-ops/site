@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-16T06:52:56.455Z",
+  "updatedAt": "2026-11-16T07:01:30.278Z",
   "pages": {
     "43.html": {
       "removed": [],
@@ -8,7 +8,8 @@
     },
     "4.html": {
       "removed": [
-        "footer-1"
+        "footer-1",
+        "section-6"
       ],
       "notes": {
         "header-1": "لوگو مثل html1 بیاد"
@@ -16,7 +17,8 @@
     },
     "1.html": {
       "removed": [
-        "section-5"
+        "section-5",
+        "section-3"
       ],
       "notes": {}
     },
@@ -25,15 +27,45 @@
       "notes": {}
     },
     "10.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "8.html": {
       "removed": [
-        "section-1",
+        "footer-1",
+        "section-8",
+        "section-7",
+        "section-5",
+        "section-4",
+        "section-6",
+        "section-2",
+        "header-1",
+        "section-3"
+      ],
+      "notes": {}
+    },
+    "9.html": {
+      "removed": [
         "header-1",
         "section-4",
-        "section-5",
-        "section-6",
-        "section-8",
         "footer-1",
-        "section-3"
+        "section-8",
+        "section-5"
+      ],
+      "notes": {}
+    },
+    "7.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "6.html": {
+      "removed": [
+        "section-2",
+        "section-5",
+        "footer-1",
+        "section-8",
+        "section-7",
+        "section-4"
       ],
       "notes": {}
     }
