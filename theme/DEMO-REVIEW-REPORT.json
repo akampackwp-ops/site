@@ -1,10 +1,16 @@
 {
   "project": "AkamPack demo review",
+<<<<<<< Updated upstream
   "updatedAt": "2026-11-16T07:03:19.574Z",
+=======
+  "updatedAt": "2026-11-16T07:06:48.167Z",
+>>>>>>> Stashed changes
   "pages": {
     "43.html": {
       "removed": [],
-      "notes": {}
+      "notes": {
+        "section-4": "آیکون ها ریز و خرابه"
+      }
     },
     "4.html": {
       "removed": [],
@@ -29,6 +35,22 @@
     "6.html": {
       "removed": [],
       "notes": {}
+    },
+    "41.html": {
+      "removed": [
+        "footer-1"
+      ],
+      "notes": {}
+    },
+    "40.html": {
+      "removed": [
+        "header-1"
+      ],
+      "notes": {
+        "section-1": "تایپوگرافی خرابه مثلا تایتل 2 خط شده و کوتاه",
+        "section-2": "تابتل 2 خط شده بشه 1 خط",
+        "section-4": "نوشته روی تصویر راست بره"
+      }
     }
   }
 }
