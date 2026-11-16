@@ -223,3 +223,5 @@ body.p49 .p49-footer .p49-wrap{display:flex;justify-content:space-between;gap:16
  body.p49 .p49-certs{grid-template-columns:1fr}
  body.p49 .p49-contact-details{grid-template-columns:1fr}
 }
+
+body.p49 .p49-address{grid-column:1/-1}
