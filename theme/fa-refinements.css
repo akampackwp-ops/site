@@ -74,13 +74,13 @@ body.p49 .p49-hero:after{content:"";position:absolute;inset:0;z-index:-1;backgro
 body.p49 .p49-hero-copy{width:min(1360px,calc(100% - 64px));margin:0 auto;padding:90px 0 76px}
 body.p49 .p49-kicker{display:inline-flex;align-items:center;gap:10px;color:#9ed4d0;font:600 11px "Estedad",sans-serif;letter-spacing:.08em}
 body.p49 .p49-kicker:before{content:"";width:26px;height:1px;background:currentColor}
-body.p49 .p49-hero h1{font:800 clamp(44px,6.4vw,84px)/1.24 "YekanBakh",sans-serif!important;max-width:800px;margin:18px 0 14px;color:#fff}
+body.p49 .p49-hero h1{font:800 clamp(38px,4.6vw,58px)/1.32 "YekanBakh",sans-serif!important;max-width:800px;margin:18px 0 14px;color:#fff}
 body.p49 .p49-hero p{max-width:600px;color:#e3edef;font-size:14px;line-height:2.25;margin:0}
 body.p49 .p49-hero-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 body.p49 .p49-hero-meta span{border:1px solid #ffffff65;background:#ffffff12;padding:10px 14px;font-size:10px;backdrop-filter:blur(6px)}
 body.p49 .p49-intro{background:#fff;padding:66px 0}
 body.p49 .p49-intro-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:70px;align-items:center}
-body.p49 .p49-intro h2,body.p49 .p49-section-title h2,body.p49 .p49-story-copy h2,body.p49 .p49-contact h2{font:800 clamp(30px,4vw,48px)/1.35 "YekanBakh",sans-serif!important;margin:12px 0 16px;color:var(--p49-ink)}
+body.p49 .p49-intro h2,body.p49 .p49-section-title h2,body.p49 .p49-story-copy h2,body.p49 .p49-contact h2{font:800 clamp(27px,3vw,38px)/1.45 "YekanBakh",sans-serif!important;margin:12px 0 16px;color:var(--p49-ink)}
 body.p49 .p49-intro p,body.p49 .p49-section-lead,body.p49 .p49-story-copy p{font-size:12px;line-height:2.35;color:var(--p49-muted);margin:0}
 body.p49 .p49-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 body.p49 .p49-fact{padding:20px 17px;background:#f0f5f2;border-top:3px solid #83b7b0;min-height:125px}
@@ -183,7 +183,7 @@ body.p49 .p49-footer .p49-wrap{display:flex;justify-content:space-between;gap:16
  body.p49 .p49-toplink{padding:10px 12px;font-size:10px}
  body.p49 .p49-hero{min-height:590px}
  body.p49 .p49-hero-copy{width:calc(100% - 30px);padding:65px 0 48px}
- body.p49 .p49-hero h1{font-size:44px!important}
+ body.p49 .p49-hero h1{font-size:36px!important}
  body.p49 .p49-hero p{font-size:12px}
  body.p49 .p49-intro,body.p49 .p49-section,body.p49 .p49-story,body.p49 .p49-market,body.p49 .p49-certificates{padding:56px 0}
  body.p49 .p49-intro-grid{grid-template-columns:1fr;gap:28px}
