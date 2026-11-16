@@ -44,8 +44,9 @@ function renderDemo(item){
  parsed.head.querySelectorAll('link[rel="stylesheet"]').forEach(l=>{const h=l.getAttribute("href")||"";if(h==="fa-refinements.css"||h==="section-review.css")return;const x=document.createElement("link");x.rel="stylesheet";x.href=new URL(h,location.href).href;head.append(x);});
  parsed.body.querySelectorAll("style").forEach(s=>{const x=document.createElement("style");x.textContent=rewritePageCss(s.textContent);head.append(x);});
  [...parsed.body.childNodes].forEach(n=>body.append(document.importNode(n,true)));
- const doc=scopedDocument(shadow,head,body,host);runScoped(LOCALIZER,doc,host,shadow);
+ const doc=scopedDocument(shadow,head,body,host);
  parsed.querySelectorAll("script:not([src])").forEach(s=>runScoped(s.textContent,doc,host,shadow));
+ runScoped(LOCALIZER,doc,host,shadow);
  return host;
 }
 const mount=document.getElementById("all-demos");DEMO_DATA.forEach((item,i)=>{if(i){const d=document.createElement("div");d.className="demo-divider";d.dataset.label="دموی "+item.id;mount.append(d);}mount.append(renderDemo(item));});
