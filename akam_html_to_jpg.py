@@ -34,7 +34,8 @@ async def main():
     OUTPUT_DIR.mkdir(exist_ok=True)
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch()
+        # Use the already-installed Google Chrome; avoids downloading Playwright's bundled Chromium.
+        browser = await p.chromium.launch(channel="chrome")
         page = await browser.new_page(
             viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT},
             device_scale_factor=1,
