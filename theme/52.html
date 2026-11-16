@@ -140,6 +140,23 @@ h2{font:800 clamp(27px,3vw,37px)/1.48 YekanBakh;margin:10px 0 14px;color:var(--i
 }
 @media(max-width:380px){.product-wall{grid-template-columns:1fr}.product-visual{height:245px}.industry-grid{grid-template-columns:1fr}.intro-facts{grid-template-columns:1fr}.intro-fact:last-child{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+ 
+.operations{padding:82px 0;background:#fff}
+.operations-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:28px}
+.operations-head .section-lead{max-width:490px}
+.operations-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.operation{margin:0;min-width:0;background:#f0f4f1;overflow:hidden;position:relative}
+.operation img{width:100%;height:220px;object-fit:cover;transition:transform .4s ease}
+.operation:hover img{transform:scale(1.035)}
+.operation figcaption{padding:12px 14px 14px;background:#f3f6f3}
+.operation figcaption b{display:block;font:700 14px YekanBakh;color:var(--ink);margin-bottom:3px}
+.operation figcaption span{display:block;font-size:9px;line-height:1.8;color:var(--muted)}
+.operation-wide{grid-column:span 2;grid-row:span 2}
+.operation-wide img{height:calc(440px + 11px + 58px);min-height:498px}
+@media(max-width:1000px){.operations-grid{grid-template-columns:repeat(3,1fr)}.operation-wide{grid-column:span 2;grid-row:span 1}.operation-wide img{height:220px;min-height:0}}
+@media(max-width:650px){.operations{padding:58px 0}.operations-head{display:block}.operations-head .section-lead{margin-top:12px}.operations-grid{grid-template-columns:repeat(2,1fr);gap:8px}.operation img{height:155px}.operation-wide{grid-column:span 2}.operation-wide img{height:230px}.operation figcaption{padding:10px}.operation figcaption b{font-size:12px}}
+@media(max-width:380px){.operations-grid{grid-template-columns:1fr}.operation-wide{grid-column:auto}.operation img,.operation-wide img{height:210px}}
+
 </style>
 </head>
 <body>
@@ -219,6 +236,27 @@ h2{font:800 clamp(27px,3vw,37px)/1.48 YekanBakh;margin:10px 0 14px;color:var(--i
     <div class="capacity"><strong>۱۵ تن</strong><div><b>فیلم شرینک</b><span>ظرفیت روزانه اعلام‌شده برای خطی که در سال ۱۴۰۴ به بهره‌برداری رسیده است</span></div></div>
    </div>
    <p class="capacity-note">اعداد فوق ظرفیت اعلام‌شده در محتوای رسمی شرکت‌اند؛ مبنای اسمی یا واقعی، ساعات کار و دامنه دقیق محاسبه در اسناد موجود مشخص نشده است. این اعداد به‌معنای تولید تضمین‌شده روزانه نیستند.</p>
+  </div>
+ </div>
+</section>
+<section class="operations" id="operations">
+ <div class="wrap">
+  <div class="operations-head"><div><span class="eyebrow">INSIDE AKAMPACK</span><h2>از فضای تولید تا آماده‌سازی سفارش</h2></div><p class="section-lead">روایت تصویری از محیط مجموعه، کار با رول‌های فیلم، تجهیزات و مراحل آماده‌سازی و جابه‌جایی محصولات؛ عکس‌ها از آرشیو تصویری آکام‌پک انتخاب شده‌اند.</p></div>
+  <div class="operations-grid">
+   <figure class="operation operation-wide"><img src="img/1.webp" alt="کارشناس آکام‌پک در فضای انبار و کنار رول‌های فیلم"><figcaption><b>محیط کار و نیروی انسانی</b><span>حضور نیروی اجرایی در فضای نگهداری محصولات</span></figcaption></figure>
+   <figure class="operation"><img src="img/7.webp" alt="کار با رول فیلم بسته‌بندی در محیط کارخانه"><figcaption><b>کار با رول فیلم</b><span>آماده‌سازی و جابه‌جایی رول</span></figcaption></figure>
+   <figure class="operation"><img src="img/8.webp" alt="رسیدگی به رول فیلم در انبار"><figcaption><b>رسیدگی به محصول</b><span>کار با رول‌های تولیدشده</span></figcaption></figure>
+   <figure class="operation"><img src="img/9.webp" alt="کارشناس در فضای صنعتی آکام‌پک"><figcaption><b>تیم اجرایی</b><span>فعالیت در محیط تولید و انبار</span></figcaption></figure>
+   <figure class="operation"><img src="img/10.webp" alt="خط بسته‌بندی و انتقال محموله"><figcaption><b>بسته‌بندی محموله</b><span>انتقال محصولات در مسیر آماده‌سازی</span></figcaption></figure>
+   <figure class="operation"><img src="img/11.webp" alt="پرچم نشان آکام‌پک در محوطه مجموعه"><figcaption><b>هویت مجموعه</b><span>نشان آکام‌پک در فضای بیرونی</span></figcaption></figure>
+   <figure class="operation"><img src="img/12.webp" alt="همکاری کارکنان در آماده‌سازی رول فیلم"><figcaption><b>آماده‌سازی محصول</b><span>همکاری در مراحل جابه‌جایی و رسیدگی</span></figcaption></figure>
+   <figure class="operation"><img src="img/13.webp" alt="کارشناس در کنار تجهیزات تولید فیلم"><figcaption><b>تجهیزات تولید</b><span>حضور اپراتور در کنار دستگاه</span></figcaption></figure>
+   <figure class="operation"><img src="img/14.webp" alt="انتقال رول فیلم در فضای انبار"><figcaption><b>انتقال رول‌ها</b><span>جابجایی محصول در فضای انبار</span></figcaption></figure>
+   <figure class="operation"><img src="img/15.webp" alt="آماده‌سازی و جابه‌جایی محصولات بسته‌بندی‌شده"><figcaption><b>آماده‌سازی سفارش</b><span>رسیدگی به محصولات برای انتقال</span></figcaption></figure>
+   <figure class="operation"><img src="img/16.webp" alt="کارشناس در حال بررسی رول فیلم"><figcaption><b>بررسی محصول</b><span>کار با رول فیلم در محیط مجموعه</span></figcaption></figure>
+   <figure class="operation"><img src="img/17.webp" alt="آماده‌سازی فیلم برای بسته‌بندی"><figcaption><b>آماده‌سازی فیلم</b><span>رسیدگی به رول پیش از مصرف</span></figcaption></figure>
+   <figure class="operation"><img src="img/18.webp" alt="گفت‌وگو و هماهنگی در کنار خط تولید"><figcaption><b>هماهنگی عملیاتی</b><span>تعامل نیروها در فضای تولید</span></figcaption></figure>
+   <figure class="operation"><img src="img/19.webp" alt="اپراتور در کنار ماشین‌آلات خط تولید"><figcaption><b>ماشین‌آلات و اپراتوری</b><span>فعالیت در کنار تجهیزات خط تولید</span></figcaption></figure>
   </div>
  </div>
 </section>
