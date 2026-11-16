@@ -1,56 +1,29 @@
 {
   "project": "AkamPack demo review",
+<<<<<<< HEAD
   "updatedAt": "2026-11-16T07:19:23.444Z",
+=======
+  "updatedAt": "2026-11-16T07:09:16.758Z",
+>>>>>>> b8c9d242c23746135c4c18fced01e52933963ad9
   "pages": {
     "40.html": {
-      "removed": [
-        "header-1"
-      ],
-      "notes": {
-        "section-1": "تایپوگرافی خرابه مثلا تایتل 2 خط شده و کوتاه",
-        "section-2": "تابتل 2 خط شده بشه 1 خط",
-        "section-4": "نوشته روی تصویر راست بره"
-      }
+      "removed": [],
+      "notes": {}
     },
     "43.html": {
       "removed": [],
-      "notes": {
-        "section-4": "آیکون ها ریز و خرابه"
-      }
+      "notes": {}
     },
     "9.html": {
-      "removed": [
-        "header-1",
-        "section-4",
-        "footer-1",
-        "section-8",
-        "section-5"
-      ],
+      "removed": [],
       "notes": {}
     },
     "8.html": {
-      "removed": [
-        "footer-1",
-        "section-8",
-        "section-7",
-        "section-5",
-        "section-4",
-        "section-6",
-        "section-2",
-        "header-1",
-        "section-3"
-      ],
+      "removed": [],
       "notes": {}
     },
     "6.html": {
-      "removed": [
-        "section-2",
-        "section-5",
-        "footer-1",
-        "section-8",
-        "section-7",
-        "section-4"
-      ],
+      "removed": [],
       "notes": {}
     },
     "33.html": {
