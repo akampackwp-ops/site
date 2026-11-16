@@ -1255,7 +1255,7 @@ body.p64 .p64-gallery figcaption{padding:7px 2px;font-size:8px;color:#89948b}
 body.p64 .p64-archive-bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 body.p64 .p64-archive-bottom>div{padding:17px;background:#fff}
 body.p64 .p64-archive-bottom h3{font:700 14px YekanBakh;color:#3b6256;margin:0 0 12px}
-body.p64 .p64-archive-logos,.p64-archive-flags{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+body.p64 .p64-archive-logos,body.p64 .p64-archive-flags{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 body.p64 .p64-archive-logos h3,body.p64 .p64-archive-flags h3,body.p64 .p64-archive-docs h3{grid-column:1/-1}
 body.p64 .p64-archive-logos img{width:100%;height:55px;object-fit:contain;padding:5px;background:#f5f7f3}
 body.p64 .p64-archive-flags img{width:100%;height:45px;object-fit:contain;padding:4px;background:#f5f7f3}
