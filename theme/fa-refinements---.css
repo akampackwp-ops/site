@@ -1,0 +1,42 @@
+/* AkamPack Persian typography and refinements */
+
+/* Dana */
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Medium.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-DemiBold.woff2") format("woff2");font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-ExtraBold.woff2") format("woff2");font-style:normal;font-weight:800;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Black.woff2") format("woff2");font-style:normal;font-weight:900;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Light.woff2") format("woff2");font-style:normal;font-weight:300;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Thin.woff2") format("woff2");font-style:normal;font-weight:200;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-Hairline.woff2") format("woff2");font-style:normal;font-weight:100;font-display:swap}
+@font-face{font-family:"Dana";src:url("fonts/DanaFaNum-UltraLight.woff2") format("woff2");font-style:normal;font-weight:250;font-display:swap}
+
+/* Yekan Bakh variable */
+@font-face{font-family:"YekanBakh";src:url("fonts/YekanBakhFaNum-VF.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+
+/* Default family for the Persian demo pages */
+html{direction:rtl;scroll-behavior:smooth}
+body{direction:rtl;text-align:right;font-family:"Dana",Tahoma,sans-serif}
+button,input,select,textarea{font-family:"Dana",Tahoma,sans-serif}
+/* Enforce the Persian body font without overriding icon glyphs or heading display font */
+body :not(i):not(svg):not(path):not(code):not(pre):not(h1):not(h2):not([class*="icon"]):not([class*="Icon"]):not([class*="fa-"]):not(.material-icons):not([class*="material-symbols"]){font-family:"Dana",Tahoma,sans-serif!important}
+body{font-synthesis:none}
+button,input,select,textarea{font-family:"Dana",Tahoma,sans-serif!important}
+.product-grid .product img,.product-grid article.product>img,.product-grid .product picture,.product-grid .product picture img{width:100%!important;aspect-ratio:1/1!important;height:auto!important;object-fit:cover!important;display:block}
+.product-grid .product{direction:rtl;text-align:right}
+.product-grid .product>div{direction:rtl;text-align:right}
+.product-grid .product h3{font-family:inherit;line-height:1.45}
+.product-grid .product p{line-height:1.9}
+h1,h2,h3,h4{font-family:inherit;text-align:inherit;line-height:1.55}
+input,textarea,select{direction:rtl;text-align:right}
+[dir="ltr"],.ltr,.en,.email,.latin,.number,.phone{unicode-bidi:plaintext}
+h1{max-width:18ch;line-height:1.38;text-wrap:balance}
+
+/* Unified large-heading typography */
+h1,h2,.section-head h2,.about-copy h2,.quality-copy h2,.cta-panel h2,.customers h2{
+  font-family:"YekanBakh",Tahoma,sans-serif!important;
+  font-size:28px!important;
+  font-weight:700!important;
+}
+.logo img{width:50px}
