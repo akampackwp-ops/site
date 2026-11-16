@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-16T07:07:59.194Z",
+  "updatedAt": "2026-11-16T07:19:23.444Z",
   "pages": {
     "40.html": {
       "removed": [
@@ -52,6 +52,51 @@
         "section-4"
       ],
       "notes": {}
+    },
+    "33.html": {
+      "removed": [
+        "section-5"
+      ],
+      "notes": {
+        "section-6": "پرچم کشور هارو بزار خودت"
+      }
+    },
+    "29.html": {
+      "removed": [],
+      "notes": {
+        "section-5": "پرچم کشور بزار خودت"
+      }
+    },
+    "18.html": {
+      "removed": [
+        "footer-1"
+      ],
+      "notes": {}
+    },
+    "16.html": {
+      "removed": [
+        "section-3",
+        "footer-1",
+        "section-1"
+      ],
+      "notes": {}
+    },
+    "15.html": {
+      "removed": [
+        "section-5",
+        "footer-1"
+      ],
+      "notes": {}
+    },
+    "31.html": {
+      "removed": [
+        "section-4",
+        "footer-1",
+        "section-6"
+      ],
+      "notes": {
+        "section-5": "زمینه سفید شه پرچم کشور هارم خودت بزار"
+      }
     }
   }
 }
