@@ -1,41 +1,24 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-16T08:35:40.571Z",
+  "updatedAt": "2026-11-16T08:41:56.799Z",
   "pages": {
     "1.html": {
       "removed": [],
       "notes": {}
     },
     "2.html": {
-      "removed": [
-        "section-2"
-      ],
-      "notes": {
-        "section-1": "تایپوگرافی رو قشنگ کن"
-      }
+      "removed": [],
+      "notes": {}
     },
     "3.html": {
-      "removed": [
-        "section-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "4.html": {
-      "removed": [
-        "section-3",
-        "section-2"
-      ],
+      "removed": [],
       "notes": {}
     },
     "5.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "6.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "7.html": {
       "removed": [],
       "notes": {}
     },
@@ -60,35 +43,19 @@
       "notes": {}
     },
     "13.html": {
-      "removed": [
-        "section-4",
-        "section-1"
-      ],
-      "notes": {
-        "section-2": "بک نوشته هارو سفید کن و نوشته ها تیره"
-      }
+      "removed": [],
+      "notes": {}
     },
     "14.html": {
       "removed": [],
       "notes": {}
     },
     "15.html": {
-      "removed": [
-        "section-1",
-        "header-1",
-        "section-5",
-        "section-7",
-        "footer-1",
-        "section-6",
-        "section-4"
-      ],
+      "removed": [],
       "notes": {}
     },
     "16.html": {
-      "removed": [
-        "footer-1",
-        "section-3"
-      ],
+      "removed": [],
       "notes": {}
     },
     "17.html": {
@@ -96,10 +63,6 @@
       "notes": {}
     },
     "18.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "19.html": {
       "removed": [],
       "notes": {}
     },
@@ -145,9 +108,7 @@
     },
     "30.html": {
       "removed": [],
-      "notes": {
-        "section-2": "ترجمه بشه"
-      }
+      "notes": {}
     },
     "31.html": {
       "removed": [],
@@ -158,9 +119,7 @@
       "notes": {}
     },
     "33.html": {
-      "removed": [
-        "footer-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "34.html": {
