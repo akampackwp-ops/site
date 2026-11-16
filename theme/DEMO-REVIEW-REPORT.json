@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-16T08:41:56.799Z",
+  "updatedAt": "2026-11-16T09:24:10.730Z",
   "pages": {
     "1.html": {
       "removed": [],
@@ -11,8 +11,13 @@
       "notes": {}
     },
     "3.html": {
-      "removed": [],
-      "notes": {}
+      "removed": [
+        "section-1",
+        "section-4"
+      ],
+      "notes": {
+        "section-3": "تایپ و گرافی خرابه"
+      }
     },
     "4.html": {
       "removed": [],
@@ -24,11 +29,15 @@
     },
     "8.html": {
       "removed": [],
-      "notes": {}
+      "notes": {
+        "section-1": "تایپ و گرافی خرابه"
+      }
     },
     "9.html": {
       "removed": [],
-      "notes": {}
+      "notes": {
+        "section-1": "تایپوگرافی خرابه قشنگ کن"
+      }
     },
     "10.html": {
       "removed": [],
@@ -47,7 +56,9 @@
       "notes": {}
     },
     "14.html": {
-      "removed": [],
+      "removed": [
+        "section-2"
+      ],
       "notes": {}
     },
     "15.html": {
@@ -67,7 +78,9 @@
       "notes": {}
     },
     "20.html": {
-      "removed": [],
+      "removed": [
+        "section-1"
+      ],
       "notes": {}
     },
     "21.html": {
@@ -75,15 +88,25 @@
       "notes": {}
     },
     "22.html": {
-      "removed": [],
+      "removed": [
+        "header-1",
+        "section-2",
+        "footer-1"
+      ],
       "notes": {}
     },
     "23.html": {
-      "removed": [],
-      "notes": {}
+      "removed": [
+        "header-1"
+      ],
+      "notes": {
+        "section-3": "بک متن رو طوسی روشن نزدیک سفید کن"
+      }
     },
     "24.html": {
-      "removed": [],
+      "removed": [
+        "footer-1"
+      ],
       "notes": {}
     },
     "25.html": {
@@ -96,7 +119,9 @@
     },
     "27.html": {
       "removed": [],
-      "notes": {}
+      "notes": {
+        "section-2": "پرچم کشور هارو بزار همون k1.png , ..."
+      }
     },
     "28.html": {
       "removed": [],
@@ -108,7 +133,10 @@
     },
     "30.html": {
       "removed": [],
-      "notes": {}
+      "notes": {
+        "section-2": "فونت گرید ها خرابه",
+        "section-1": "فونت و تایپوگرافی خرابه و بردر هم خرابه فارسی نیست"
+      }
     },
     "31.html": {
       "removed": [],
@@ -129,7 +157,9 @@
       }
     },
     "35.html": {
-      "removed": [],
+      "removed": [
+        "section-2"
+      ],
       "notes": {}
     }
   }
