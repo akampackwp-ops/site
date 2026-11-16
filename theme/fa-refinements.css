@@ -19,6 +19,10 @@
 html{direction:rtl;scroll-behavior:smooth}
 body{direction:rtl;text-align:right;font-family:"Dana",Tahoma,sans-serif}
 button,input,select,textarea{font-family:"Dana",Tahoma,sans-serif}
+/* Enforce the Persian body font without overriding icon glyphs or heading display font */
+body :not(i):not(svg):not(path):not(code):not(pre):not(h1):not(h2):not([class*="icon"]):not([class*="Icon"]):not([class*="fa-"]):not(.material-icons):not([class*="material-symbols"]){font-family:"Dana",Tahoma,sans-serif!important}
+body{font-synthesis:none}
+button,input,select,textarea{font-family:"Dana",Tahoma,sans-serif!important}
 .product-grid .product img,.product-grid article.product>img,.product-grid .product picture,.product-grid .product picture img{width:100%!important;aspect-ratio:1/1!important;height:auto!important;object-fit:cover!important;display:block}
 .product-grid .product{direction:rtl;text-align:right}
 .product-grid .product>div{direction:rtl;text-align:right}
