@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-16T07:58:31.435Z",
+  "updatedAt": "2026-11-16T08:04:22.938Z",
   "pages": {
     "21.html": {
       "removed": [],
@@ -19,9 +19,7 @@
       "notes": {}
     },
     "22.html": {
-      "removed": [
-        "section-5"
-      ],
+      "removed": [],
       "notes": {}
     },
     "19.html": {
@@ -41,133 +39,59 @@
       "notes": {}
     },
     "1.html": {
-      "removed": [
-        "section-5",
-        "section-3",
-        "section-2"
-      ],
-      "notes": {}
-    },
-    "2.html": {
-      "removed": [
-        "section-2",
-        "header-1",
-        "section-5"
-      ],
-      "notes": {}
-    },
-    "10.html": {
-      "removed": [
-        "section-2",
-        "header-1"
-      ],
-      "notes": {}
-    },
-    "4.html": {
-      "removed": [
-        "footer-1",
-        "section-6",
-        "header-1",
-        "section-4",
-        "section-5",
-        "section-8",
-        "section-7",
-        "section-2",
-        "section-3"
-      ],
-      "notes": {
-        "header-1": "لوگو مثل html1 بیاد"
-      }
-    },
-    "5.html": {
-      "removed": [
-        "section-6",
-        "header-1",
-        "section-1",
-        "section-4",
-        "footer-1",
-        "section-3",
-        "section-5",
-        "section-7"
-      ],
-      "notes": {}
-    },
-    "24.html": {
-      "removed": [
-        "section-3",
-        "footer-1"
-      ],
-      "notes": {}
-    },
-    "25.html": {
-      "removed": [
-        "section-4",
-        "section-1"
-      ],
-      "notes": {}
-    },
-    "23.html": {
-      "removed": [
-        "footer-1"
-      ],
-      "notes": {}
-    },
-    "17.html": {
-      "removed": [
-        "section-3",
-        "footer-1",
-        "header-1",
-        "section-1"
-      ],
-      "notes": {}
-    },
-    "16.html": {
-      "removed": [
-        "section-1",
-        "section-2"
-      ],
-      "notes": {}
-    },
-    "15.html": {
-      "removed": [
-        "section-5",
-        "footer-1",
-        "section-3",
-        "header-1"
-      ],
-      "notes": {}
-    },
-    "6.html": {
       "removed": [],
       "notes": {}
     },
-    "13.html": {
+    "2.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "10.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "4.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "5.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "24.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "25.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "23.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "17.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "16.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "15.html": {
       "removed": [],
       "notes": {}
     },
     "14.html": {
-      "removed": [
-        "section-1",
-        "header-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "12.html": {
-      "removed": [
-        "header-1",
-        "footer-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "3.html": {
-      "removed": [
-        "header-1",
-        "section-1",
-        "section-2",
-        "section-4",
-        "footer-1",
-        "section-8"
-      ],
+      "removed": [],
       "notes": {}
     }
   }
