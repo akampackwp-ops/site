@@ -55,3 +55,171 @@ h1,h2,.section-head h2,.about-copy h2,.quality-copy h2,.cta-panel h2,.customers 
   font-weight:700!important;
 }
 .logo img{width:50px}
+
+/* Page 49 — production story, product library and evidence gallery */
+body.p49{--p49-ink:#183746;--p49-muted:#667d86;--p49-blue:#087b9d;--p49-mint:#d9e9e4;--p49-paper:#f4f7f5;--p49-line:#dfe8e5;background:var(--p49-paper);color:var(--p49-ink);overflow-x:hidden}
+body.p49 *{box-sizing:border-box}
+body.p49 a{color:inherit;text-decoration:none}
+body.p49 img{display:block;max-width:100%}
+body.p49 .p49-wrap{width:min(1360px,calc(100% - 64px));margin-inline:auto}
+body.p49 .p49-top{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff;border-bottom:1px solid var(--p49-line);position:relative;z-index:5;padding-inline:max(32px,calc((100vw - 1360px)/2))}
+body.p49 .p49-brand{display:flex;align-items:center;gap:12px;font:800 22px "YekanBakh",sans-serif;color:#16445a;white-space:nowrap}
+body.p49 .p49-brand img{width:44px;height:44px;object-fit:contain}
+body.p49 .p49-nav{display:flex;align-items:center;gap:clamp(12px,2vw,28px);font-size:11px;color:#536b74;white-space:nowrap}
+body.p49 .p49-nav a:hover{color:var(--p49-blue)}
+body.p49 .p49-toplink{background:#0b7897;color:#fff;padding:12px 18px;font-size:11px;white-space:nowrap}
+body.p49 .p49-hero{min-height:690px;position:relative;display:flex;align-items:flex-end;color:#fff;background:#183c4d;isolation:isolate}
+body.p49 .p49-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+body.p49 .p49-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,33,46,.16),rgba(8,33,46,.15) 38%,rgba(8,33,46,.86)),linear-gradient(0deg,rgba(7,31,43,.82),transparent 72%)}
+body.p49 .p49-hero-copy{width:min(1360px,calc(100% - 64px));margin:0 auto;padding:90px 0 76px}
+body.p49 .p49-kicker{display:inline-flex;align-items:center;gap:10px;color:#9ed4d0;font:600 11px "Estedad",sans-serif;letter-spacing:.08em}
+body.p49 .p49-kicker:before{content:"";width:26px;height:1px;background:currentColor}
+body.p49 .p49-hero h1{font:800 clamp(44px,6.4vw,84px)/1.24 "YekanBakh",sans-serif!important;max-width:800px;margin:18px 0 14px;color:#fff}
+body.p49 .p49-hero p{max-width:600px;color:#e3edef;font-size:14px;line-height:2.25;margin:0}
+body.p49 .p49-hero-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+body.p49 .p49-hero-meta span{border:1px solid #ffffff65;background:#ffffff12;padding:10px 14px;font-size:10px;backdrop-filter:blur(6px)}
+body.p49 .p49-intro{background:#fff;padding:66px 0}
+body.p49 .p49-intro-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:70px;align-items:center}
+body.p49 .p49-intro h2,body.p49 .p49-section-title h2,body.p49 .p49-story-copy h2,body.p49 .p49-contact h2{font:800 clamp(30px,4vw,48px)/1.35 "YekanBakh",sans-serif!important;margin:12px 0 16px;color:var(--p49-ink)}
+body.p49 .p49-intro p,body.p49 .p49-section-lead,body.p49 .p49-story-copy p{font-size:12px;line-height:2.35;color:var(--p49-muted);margin:0}
+body.p49 .p49-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+body.p49 .p49-fact{padding:20px 17px;background:#f0f5f2;border-top:3px solid #83b7b0;min-height:125px}
+body.p49 .p49-fact strong{display:block;font:800 25px "YekanBakh",sans-serif;color:#0b7897;margin-bottom:7px}
+body.p49 .p49-fact span{font-size:10px;line-height:1.9;color:#657a80}
+body.p49 .p49-section{padding:86px 0}
+body.p49 .p49-section-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:34px}
+body.p49 .p49-section-title h2{margin-bottom:0}
+body.p49 .p49-section-lead{max-width:430px}
+body.p49 .p49-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+body.p49 .p49-product{background:#fff;border:1px solid var(--p49-line);min-width:0}
+body.p49 .p49-product-main{height:250px;background:#edf0ee;overflow:hidden}
+body.p49 .p49-product-main img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+body.p49 .p49-product-info{padding:20px 20px 22px}
+body.p49 .p49-product-info small{font:600 10px "Estedad",sans-serif;color:var(--p49-blue)}
+body.p49 .p49-product-info h3{font:700 22px "YekanBakh",sans-serif;margin:8px 0}
+body.p49 .p49-product-info p{font-size:10px;line-height:2.05;color:var(--p49-muted);min-height:60px;margin:0}
+body.p49 .p49-product-variants{display:flex;gap:8px;margin-top:16px}
+body.p49 .p49-product-variants img{width:58px;height:58px;object-fit:contain;background:#e8ebea;border:1px solid #e0e6e3}
+body.p49 .p49-product-variants span{align-self:center;font-size:9px;color:#87969a}
+body.p49 .p49-note{margin-top:18px;padding:14px 17px;border-right:3px solid #83b7b0;background:#f0f5f2;color:#61777e;font-size:10px;line-height:2}
+body.p49 .p49-dark{background:#163b4e;color:#fff}
+body.p49 .p49-dark .p49-section-title h2{color:#fff}
+body.p49 .p49-dark .p49-section-lead{color:#c4d5d8}
+body.p49 .p49-process-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+body.p49 .p49-process-feature{display:grid;grid-template-columns:1.05fr .95fr;background:#20495a;min-height:320px}
+body.p49 .p49-process-feature img{width:100%;height:100%;min-height:320px;object-fit:cover}
+body.p49 .p49-process-feature div{padding:28px;align-self:center}
+body.p49 .p49-process-feature b{font:700 11px "Estedad",sans-serif;color:#a9d3cc}
+body.p49 .p49-process-feature h3{font:700 24px "YekanBakh",sans-serif;margin:10px 0}
+body.p49 .p49-process-feature p{font-size:11px;line-height:2.2;color:#d0dfe1;margin:0}
+body.p49 .p49-process-side{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body.p49 .p49-process-side figure{position:relative;min-height:155px;margin:0;overflow:hidden;background:#294e5d}
+body.p49 .p49-process-side img{width:100%;height:100%;min-height:155px;object-fit:cover;transition:transform .4s}
+body.p49 .p49-process-side figure:hover img{transform:scale(1.04)}
+body.p49 .p49-process-side figcaption{position:absolute;right:10px;bottom:10px;background:#fff;color:#173c4e;padding:7px 10px;font-size:9px}
+body.p49 .p49-workflow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+body.p49 .p49-workflow figure{margin:0;position:relative;height:185px;overflow:hidden;background:#315362}
+body.p49 .p49-workflow img{width:100%;height:100%;object-fit:cover}
+body.p49 .p49-workflow figcaption{position:absolute;right:10px;bottom:10px;background:#fff;color:#173c4e;padding:7px 10px;font-size:9px}
+body.p49 .p49-story{padding:88px 0;background:#fff}
+body.p49 .p49-story-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:55px;align-items:start}
+body.p49 .p49-story-copy{position:sticky;top:28px}
+body.p49 .p49-story-copy h2{margin-top:12px}
+body.p49 .p49-story-copy .p49-statement{font:600 18px/2 "YekanBakh",sans-serif;color:#1b7188;margin:22px 0}
+body.p49 .p49-story-gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body.p49 .p49-story-gallery figure{margin:0;background:#e8eeeb;overflow:hidden}
+body.p49 .p49-story-gallery figure:first-child{grid-column:span 2}
+body.p49 .p49-story-gallery img{width:100%;height:225px;object-fit:cover}
+body.p49 .p49-story-gallery figure:first-child img{height:330px}
+body.p49 .p49-story-gallery figcaption{padding:10px 13px;font-size:9px;color:#637981}
+body.p49 .p49-brand-flag{display:grid;grid-template-columns:1fr .7fr;gap:18px;margin-top:18px;background:#edf3f0;padding:18px}
+body.p49 .p49-brand-flag img{width:100%;height:150px;object-fit:cover}
+body.p49 .p49-brand-flag div{align-self:center}
+body.p49 .p49-brand-flag b{font:700 18px "YekanBakh",sans-serif}
+body.p49 .p49-brand-flag p{font-size:10px;line-height:2;color:var(--p49-muted)}
+body.p49 .p49-customer-band{padding:72px 0;background:#eaf0ed}
+body.p49 .p49-logos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+body.p49 .p49-logo-card{height:120px;background:#fff;border:1px solid #dce5e1;display:flex;align-items:center;justify-content:center;padding:18px}
+body.p49 .p49-logo-card img{max-width:100%;max-height:82px;width:auto;height:auto;object-fit:contain}
+body.p49 .p49-market{background:#fff;padding:82px 0}
+body.p49 .p49-market-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+body.p49 .p49-market-item{background:#f2f6f4;border:1px solid #e1e9e5;padding:17px 10px;text-align:center}
+body.p49 .p49-market-item img{width:100%;height:48px;object-fit:contain;margin:0 auto 12px}
+body.p49 .p49-market-item b{font:600 12px "YekanBakh",sans-serif;display:block}
+body.p49 .p49-market-item small{font-size:9px;color:#87979a}
+body.p49 .p49-certificates{padding:82px 0;background:#edf2ef}
+body.p49 .p49-certs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+body.p49 .p49-cert{background:#fff;padding:10px;border:1px solid #dce5e1}
+body.p49 .p49-cert a{display:block;background:#f8f9f8}
+body.p49 .p49-cert img{width:100%;height:360px;object-fit:contain}
+body.p49 .p49-cert div{padding:12px 8px 6px}
+body.p49 .p49-cert b{font:700 15px "YekanBakh",sans-serif}
+body.p49 .p49-cert small{display:block;color:#71848a;font-size:9px;line-height:1.8;margin-top:5px}
+body.p49 .p49-contact{padding:70px 0;background:#163b4e;color:#fff}
+body.p49 .p49-contact h2{color:#fff!important}
+body.p49 .p49-contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+body.p49 .p49-contact p{font-size:11px;line-height:2.2;color:#c5d7d9}
+body.p49 .p49-contact-details{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body.p49 .p49-contact-details a,body.p49 .p49-contact-details div{border:1px solid #ffffff35;padding:14px;font-size:11px;line-height:1.9}
+body.p49 .p49-contact-details small{display:block;color:#9ec9c8;font-size:9px;margin-bottom:4px}
+body.p49 .p49-footer{background:#0b2938;color:#c5d4d6;padding:22px 0;font-size:9px}
+body.p49 .p49-footer .p49-wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:1000px){
+ body.p49 .p49-nav{gap:12px}
+ body.p49 .p49-products{grid-template-columns:repeat(2,1fr)}
+ body.p49 .p49-market-grid{grid-template-columns:repeat(4,1fr)}
+ body.p49 .p49-certs{grid-template-columns:repeat(2,1fr)}
+ body.p49 .p49-process-grid{grid-template-columns:1fr}
+ body.p49 .p49-story-grid{grid-template-columns:1fr}
+ body.p49 .p49-story-copy{position:static}
+}
+@media(max-width:680px){
+ body.p49 .p49-wrap{width:calc(100% - 30px)}
+ body.p49 .p49-top{height:auto;min-height:68px;padding:10px 15px;flex-wrap:wrap}
+ body.p49 .p49-brand{font-size:19px}
+ body.p49 .p49-brand img{width:36px;height:36px}
+ body.p49 .p49-nav{order:3;width:100%;overflow-x:auto;padding:8px 0 3px;gap:20px}
+ body.p49 .p49-nav a{flex:0 0 auto}
+ body.p49 .p49-toplink{padding:10px 12px;font-size:10px}
+ body.p49 .p49-hero{min-height:590px}
+ body.p49 .p49-hero-copy{width:calc(100% - 30px);padding:65px 0 48px}
+ body.p49 .p49-hero h1{font-size:44px!important}
+ body.p49 .p49-hero p{font-size:12px}
+ body.p49 .p49-intro,body.p49 .p49-section,body.p49 .p49-story,body.p49 .p49-market,body.p49 .p49-certificates{padding:56px 0}
+ body.p49 .p49-intro-grid{grid-template-columns:1fr;gap:28px}
+ body.p49 .p49-facts{grid-template-columns:1fr 1fr}
+ body.p49 .p49-section-head{display:block}
+ body.p49 .p49-section-lead{margin-top:15px}
+ body.p49 .p49-products{grid-template-columns:1fr 1fr;gap:9px}
+ body.p49 .p49-product-main{height:175px}
+ body.p49 .p49-product-info{padding:14px}
+ body.p49 .p49-product-info h3{font-size:18px}
+ body.p49 .p49-product-info p{font-size:9px;min-height:76px}
+ body.p49 .p49-product-variants img{width:45px;height:45px}
+ body.p49 .p49-process-feature{grid-template-columns:1fr}
+ body.p49 .p49-process-feature img{height:230px;min-height:0}
+ body.p49 .p49-process-feature div{padding:20px}
+ body.p49 .p49-process-side{grid-template-columns:1fr 1fr}
+ body.p49 .p49-process-side figure,body.p49 .p49-process-side img{min-height:135px}
+ body.p49 .p49-workflow{grid-template-columns:1fr 1fr}
+ body.p49 .p49-workflow figure{height:150px}
+ body.p49 .p49-story-gallery img{height:170px}
+ body.p49 .p49-story-gallery figure:first-child img{height:220px}
+ body.p49 .p49-brand-flag{grid-template-columns:1fr}
+ body.p49 .p49-brand-flag img{height:170px}
+ body.p49 .p49-logos{grid-template-columns:repeat(2,1fr)}
+ body.p49 .p49-logo-card{height:95px;padding:12px}
+ body.p49 .p49-market-grid{grid-template-columns:repeat(2,1fr)}
+ body.p49 .p49-certs{grid-template-columns:1fr 1fr;gap:8px}
+ body.p49 .p49-cert img{height:230px}
+ body.p49 .p49-cert b{font-size:12px}
+ body.p49 .p49-contact-grid{grid-template-columns:1fr;gap:24px}
+ body.p49 .p49-contact-details{grid-template-columns:1fr 1fr}
+ body.p49 .p49-contact h2{font-size:32px!important}
+}
+@media(max-width:380px){
+ body.p49 .p49-products{grid-template-columns:1fr}
+ body.p49 .p49-product-main{height:220px}
+ body.p49 .p49-certs{grid-template-columns:1fr}
+ body.p49 .p49-contact-details{grid-template-columns:1fr}
+}
