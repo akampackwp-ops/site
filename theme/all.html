@@ -8,6 +8,7 @@
 .demo-divider{height:1px;background:#dce5eb;position:relative;margin:0;z-index:1}.demo-divider:after{content:attr(data-label);position:absolute;top:0;right:22px;transform:translateY(-50%);padding:4px 12px;background:#fff;color:#607487;font:600 11px Tahoma,sans-serif;border:1px solid #dce5eb;border-radius:20px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="fonts/DanaFaNum-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/YekanBakhFaNum-VF.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head><body><main id="all-demos"></main>
 <script>
@@ -43,6 +44,12 @@ function renderDemo(item){
  parsed.head.querySelectorAll("style").forEach(s=>{const x=document.createElement("style");x.textContent=rewritePageCss(s.textContent);head.append(x);});
  parsed.head.querySelectorAll('link[rel="stylesheet"]').forEach(l=>{const h=l.getAttribute("href")||"";if(h==="fa-refinements.css"||h==="section-review.css")return;const x=document.createElement("link");x.rel="stylesheet";x.href=new URL(h,location.href).href;head.append(x);});
  parsed.body.querySelectorAll("style").forEach(s=>{const x=document.createElement("style");x.textContent=rewritePageCss(s.textContent);head.append(x);});
+ const typography=document.createElement("style");
+ typography.textContent=`:host,.demo-body{font-family:"Dana",Tahoma,sans-serif!important;font-synthesis:none}
+ :host .demo-body :not(i):not(svg):not(path):not(code):not(pre):not([class*="icon"]):not([class*="Icon"]):not([class*="fa-"]):not(.material-icons):not(.material-symbols){font-family:"Dana",Tahoma,sans-serif!important}
+ :host .demo-body :is(h1,h2,.section-head h2,.about-copy h2,.quality-copy h2,.cta-panel h2,.customers h2){font-family:"YekanBakh","Dana",Tahoma,sans-serif!important;font-weight:700}
+ :host .demo-body :is(button,input,select,textarea){font-family:"Dana",Tahoma,sans-serif!important}`;
+ head.append(typography);
  [...parsed.body.childNodes].forEach(n=>body.append(document.importNode(n,true)));
  const doc=scopedDocument(shadow,head,body,host);
  parsed.querySelectorAll("script:not([src])").forEach(s=>runScoped(s.textContent,doc,host,shadow));
