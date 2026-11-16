@@ -1,28 +1,12 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-16T07:24:35.256Z",
+  "updatedAt": "2026-11-16T07:32:28.277Z",
   "pages": {
-    "31.html": {
+    "21.html": {
       "removed": [],
       "notes": {}
     },
-    "8.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "9.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "43.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "33.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "29.html": {
+    "11.html": {
       "removed": [],
       "notes": {}
     },
@@ -30,11 +14,27 @@
       "removed": [],
       "notes": {}
     },
-    "16.html": {
+    "36.html": {
       "removed": [],
       "notes": {}
     },
-    "15.html": {
+    "22.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "19.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "30.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "28.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "27.html": {
       "removed": [],
       "notes": {}
     },
@@ -42,11 +42,11 @@
       "removed": [],
       "notes": {}
     },
-    "4.html": {
+    "2.html": {
       "removed": [],
       "notes": {}
     },
-    "6.html": {
+    "10.html": {
       "removed": [],
       "notes": {}
     }
