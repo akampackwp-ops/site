@@ -1,56 +1,12 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-16T08:04:22.938Z",
+  "updatedAt": "2026-11-16T08:06:34Z",
   "pages": {
-    "21.html": {
+    "31.html": {
       "removed": [],
       "notes": {}
     },
-    "11.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "18.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "36.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "22.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "19.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "30.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "28.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "27.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "1.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "2.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "10.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "4.html": {
+    "9.html": {
       "removed": [],
       "notes": {}
     },
@@ -58,31 +14,11 @@
       "removed": [],
       "notes": {}
     },
-    "24.html": {
+    "1.html": {
       "removed": [],
       "notes": {}
     },
-    "25.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "23.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "17.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "16.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "15.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "14.html": {
+    "13.html": {
       "removed": [],
       "notes": {}
     },
@@ -90,7 +26,71 @@
       "removed": [],
       "notes": {}
     },
-    "3.html": {
+    "32.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "28.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "14.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "10.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "11.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "8.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "7.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "19.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "17.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "27.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "18.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "34.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "20.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "30.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "35.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "21.html": {
+      "removed": [],
+      "notes": {}
+    },
+    "26.html": {
       "removed": [],
       "notes": {}
     }
