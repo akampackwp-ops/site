@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>همه طرح‌های دمو آکام‌پک</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#fff}
+body{overflow-x:hidden}
+iframe{display:block;width:100%;height:100vh;border:0;margin:0;padding:0;background:#fff;overflow:hidden}
+</style>
+</head>
+<body>
+  <iframe src="1.html" title="دموی شماره 1" loading="lazy" scrolling="no"></iframe>
+  <iframe src="2.html" title="دموی شماره 2" loading="lazy" scrolling="no"></iframe>
+  <iframe src="3.html" title="دموی شماره 3" loading="lazy" scrolling="no"></iframe>
+  <iframe src="4.html" title="دموی شماره 4" loading="lazy" scrolling="no"></iframe>
+  <iframe src="5.html" title="دموی شماره 5" loading="lazy" scrolling="no"></iframe>
+  <iframe src="6.html" title="دموی شماره 6" loading="lazy" scrolling="no"></iframe>
+  <iframe src="7.html" title="دموی شماره 7" loading="lazy" scrolling="no"></iframe>
+  <iframe src="8.html" title="دموی شماره 8" loading="lazy" scrolling="no"></iframe>
+  <iframe src="9.html" title="دموی شماره 9" loading="lazy" scrolling="no"></iframe>
+  <iframe src="10.html" title="دموی شماره 10" loading="lazy" scrolling="no"></iframe>
+  <iframe src="11.html" title="دموی شماره 11" loading="lazy" scrolling="no"></iframe>
+  <iframe src="12.html" title="دموی شماره 12" loading="lazy" scrolling="no"></iframe>
+  <iframe src="13.html" title="دموی شماره 13" loading="lazy" scrolling="no"></iframe>
+  <iframe src="14.html" title="دموی شماره 14" loading="lazy" scrolling="no"></iframe>
+  <iframe src="15.html" title="دموی شماره 15" loading="lazy" scrolling="no"></iframe>
+  <iframe src="16.html" title="دموی شماره 16" loading="lazy" scrolling="no"></iframe>
+  <iframe src="18.html" title="دموی شماره 18" loading="lazy" scrolling="no"></iframe>
+  <iframe src="19.html" title="دموی شماره 19" loading="lazy" scrolling="no"></iframe>
+  <iframe src="20.html" title="دموی شماره 20" loading="lazy" scrolling="no"></iframe>
+  <iframe src="21.html" title="دموی شماره 21" loading="lazy" scrolling="no"></iframe>
+  <iframe src="22.html" title="دموی شماره 22" loading="lazy" scrolling="no"></iframe>
+  <iframe src="23.html" title="دموی شماره 23" loading="lazy" scrolling="no"></iframe>
+  <iframe src="24.html" title="دموی شماره 24" loading="lazy" scrolling="no"></iframe>
+  <iframe src="25.html" title="دموی شماره 25" loading="lazy" scrolling="no"></iframe>
+  <iframe src="26.html" title="دموی شماره 26" loading="lazy" scrolling="no"></iframe>
+  <iframe src="28.html" title="دموی شماره 28" loading="lazy" scrolling="no"></iframe>
+  <iframe src="29.html" title="دموی شماره 29" loading="lazy" scrolling="no"></iframe>
+  <iframe src="30.html" title="دموی شماره 30" loading="lazy" scrolling="no"></iframe>
+<script>
+(function(){
+  const frames=document.querySelectorAll("iframe");
+  function fit(frame){
+    try{
+      const doc=frame.contentDocument;
+      if(!doc)return;
+      const resize=()=>{
+        const body=doc.body,root=doc.documentElement;
+        if(!body||!root)return;
+        const height=Math.max(
+          body.scrollHeight,body.offsetHeight,body.getBoundingClientRect().height,
+          root.scrollHeight,root.offsetHeight,root.getBoundingClientRect().height
+        );
+        if(height>0)frame.style.height=Math.ceil(height)+"px";
+      };
+      resize();
+      frame.contentWindow.addEventListener("load",resize);
+      frame.contentWindow.addEventListener("resize",resize);
+      doc.querySelectorAll("img").forEach(img=>{
+        if(!img.complete)img.addEventListener("load",resize,{once:true});
+        img.addEventListener("error",resize,{once:true});
+      });
+      if(frame._resizeObserver)frame._resizeObserver.disconnect();
+      if(frame.contentWindow.ResizeObserver){
+        frame._resizeObserver=new frame.contentWindow.ResizeObserver(resize);
+        frame._resizeObserver.observe(doc.documentElement);
+        if(doc.body)frame._resizeObserver.observe(doc.body);
+      }
+      if(frame._mutationObserver)frame._mutationObserver.disconnect();
+      if(frame.contentWindow.MutationObserver){
+        frame._mutationObserver=new frame.contentWindow.MutationObserver(resize);
+        frame._mutationObserver.observe(doc.documentElement,{childList:true,subtree:true,attributes:true});
+      }
+      frame.contentWindow.requestAnimationFrame(resize);
+      setTimeout(resize,500);
+      setTimeout(resize,1500);
+    }catch(e){console.warn("Could not resize demo frame:",e);}
+  }
+  frames.forEach(frame=>{
+    frame.addEventListener("load",()=>fit(frame));
+    if(frame.contentDocument&&frame.contentDocument.readyState==="complete")fit(frame);
+  });
+})();
+</script>
+</body>
+</html>
