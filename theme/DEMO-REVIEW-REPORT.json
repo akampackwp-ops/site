@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-16T09:32:00Z",
+  "updatedAt": "2026-11-16T09:45:17.034Z",
   "pages": {
     "1.html": {
       "removed": [],
@@ -95,10 +95,11 @@
       "notes": {}
     },
     "14.html": {
-      "removed": [],
-      "notes": {
-        "section-2": "پرچم‌های k1.png تا k7.png در مخزن theme/img موجود نیستند؛ پس از افزودن فایل‌ها اعمال شود."
-      }
+      "removed": [
+        "section-2",
+        "footer-1"
+      ],
+      "notes": {}
     },
     "22.html": {
       "removed": [],
