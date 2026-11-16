@@ -1,47 +1,7 @@
 {
   "project": "AkamPack demo review",
-<<<<<<< Updated upstream
-  "updatedAt": "2026-11-16T07:03:19.574Z",
-=======
-  "updatedAt": "2026-11-16T07:06:48.167Z",
->>>>>>> Stashed changes
+  "updatedAt": "2026-11-16T07:07:59.194Z",
   "pages": {
-    "43.html": {
-      "removed": [],
-      "notes": {
-        "section-4": "آیکون ها ریز و خرابه"
-      }
-    },
-    "4.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "1.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "5.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "8.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "9.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "6.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "41.html": {
-      "removed": [
-        "footer-1"
-      ],
-      "notes": {}
-    },
     "40.html": {
       "removed": [
         "header-1"
@@ -51,6 +11,47 @@
         "section-2": "تابتل 2 خط شده بشه 1 خط",
         "section-4": "نوشته روی تصویر راست بره"
       }
+    },
+    "43.html": {
+      "removed": [],
+      "notes": {
+        "section-4": "آیکون ها ریز و خرابه"
+      }
+    },
+    "9.html": {
+      "removed": [
+        "header-1",
+        "section-4",
+        "footer-1",
+        "section-8",
+        "section-5"
+      ],
+      "notes": {}
+    },
+    "8.html": {
+      "removed": [
+        "footer-1",
+        "section-8",
+        "section-7",
+        "section-5",
+        "section-4",
+        "section-6",
+        "section-2",
+        "header-1",
+        "section-3"
+      ],
+      "notes": {}
+    },
+    "6.html": {
+      "removed": [
+        "section-2",
+        "section-5",
+        "footer-1",
+        "section-8",
+        "section-7",
+        "section-4"
+      ],
+      "notes": {}
     }
   }
 }
