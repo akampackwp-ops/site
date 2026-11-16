@@ -1,30 +1,46 @@
 {
   "project": "AkamPack demo review",
-<<<<<<< HEAD
-  "updatedAt": "2026-11-16T07:19:23.444Z",
-=======
-  "updatedAt": "2026-11-16T07:09:16.758Z",
->>>>>>> b8c9d242c23746135c4c18fced01e52933963ad9
+  "updatedAt": "2026-11-16T07:20:28.058Z",
   "pages": {
-    "40.html": {
-      "removed": [],
+    "31.html": {
+      "removed": [
+        "section-4",
+        "footer-1",
+        "section-6"
+      ],
+      "notes": {
+        "section-5": "زمینه سفید شه پرچم کشور هارم خودت بزار"
+      }
+    },
+    "8.html": {
+      "removed": [
+        "footer-1",
+        "section-8",
+        "section-7",
+        "section-5",
+        "section-4",
+        "section-6",
+        "section-2",
+        "header-1",
+        "section-3"
+      ],
+      "notes": {}
+    },
+    "9.html": {
+      "removed": [
+        "header-1",
+        "section-4",
+        "footer-1",
+        "section-8",
+        "section-5"
+      ],
       "notes": {}
     },
     "43.html": {
       "removed": [],
-      "notes": {}
-    },
-    "9.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "8.html": {
-      "removed": [],
-      "notes": {}
-    },
-    "6.html": {
-      "removed": [],
-      "notes": {}
+      "notes": {
+        "section-4": "آیکون ها ریز و خرابه"
+      }
     },
     "33.html": {
       "removed": [
@@ -61,15 +77,32 @@
       ],
       "notes": {}
     },
-    "31.html": {
+    "1.html": {
       "removed": [
-        "section-4",
+        "section-5",
+        "section-3"
+      ],
+      "notes": {}
+    },
+    "4.html": {
+      "removed": [
         "footer-1",
         "section-6"
       ],
       "notes": {
-        "section-5": "زمینه سفید شه پرچم کشور هارم خودت بزار"
+        "header-1": "لوگو مثل html1 بیاد"
       }
+    },
+    "6.html": {
+      "removed": [
+        "section-2",
+        "section-5",
+        "footer-1",
+        "section-8",
+        "section-7",
+        "section-4"
+      ],
+      "notes": {}
     }
   }
 }
