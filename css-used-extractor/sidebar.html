@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CSS Used</title>
+  <style>
+    *{box-sizing:border-box}body{font:12px/1.5 Arial,sans-serif;color:var(--color);padding:10px;margin:0}
+    .muted{color:var(--color-secondary);margin:4px 0 10px}
+    button{border:1px solid var(--divider);background:var(--toolbar-bg);color:inherit;border-radius:4px;padding:6px 9px;cursor:pointer}
+    button.primary{background:var(--accent-color);color:white;border-color:var(--accent-color)}
+    button:disabled{opacity:.5;cursor:default}
+    .actions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+    textarea{width:100%;height:55vh;resize:vertical;font:11px/1.45 Consolas,monospace;white-space:pre;tab-size:2}
+    #status{white-space:pre-wrap;margin:8px 0;color:var(--color)}
+    #count{font-weight:bold}
+  </style>
+</head>
+<body>
+  <div><strong>AkamPack CSS Used</strong></div>
+  <div class="muted">Select an element in the Elements panel, then extract its CSS.</div>
+  <div class="actions">
+    <button class="primary" id="extract">Extract CSS for $0</button>
+    <button id="copy" disabled>Copy</button>
+    <button id="download" disabled>Save .css</button>
+  </div>
+  <div id="status">Waiting for an element selection.</div>
+  <textarea id="output" spellcheck="false" placeholder="Extracted CSS will appear here..."></textarea>
+  <script src="sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "AkamPack CSS Used",
+  "version": "1.0.0",
+  "description": "Extract CSS rules affecting a selected element and its descendants.",
+  "devtools_page": "devtools.html",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [],
+  "host_permissions": ["<all_urls>"]
+}
