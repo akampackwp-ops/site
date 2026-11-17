@@ -5,7 +5,7 @@
 #akam-review-panel button{border:0;border-radius:8px;padding:9px 12px;background:#edf3f6;color:#17364f;font:600 12px Tahoma,sans-serif;cursor:pointer}
 #akam-review-panel button.primary{background:#0756a5;color:#fff}
 #akam-review-panel button:focus-visible,#akam-review-launch:focus-visible,.akam-review-controls button:focus-visible{outline:3px solid #e3ad39;outline-offset:2px}
-.akam-review-target{position:relative}
+.akam-review-target{/*position:relative*/}
 .akam-review-controls{display:none;position:absolute;z-index:2147482000;top:10px;left:10px;gap:5px;align-items:flex-start;direction:ltr;font:12px Tahoma,sans-serif}
 html.akam-review-mode .akam-review-target>.akam-review-controls{display:flex}
 .akam-review-controls>button{width:28px;height:28px;padding:0!important;border:0!important;border-radius:50%!important;background:#173f5b!important;color:#fff!important;font:700 17px/28px Tahoma,sans-serif!important;cursor:pointer;box-shadow:0 2px 8px #0003}
