@@ -11,7 +11,7 @@ function setResult(css, details) {
   status.textContent = details;
 }
 
-// This function is serialized and executed inside the inspected page.
+// Runs inside the inspected page, where DevTools exposes the selected node as $0.
 function pageExtractor(extraSheets) {
   const root = $0;
   if (!root || root.nodeType !== 1) return { error: "Select an HTML element in the Elements panel first." };
@@ -46,20 +46,21 @@ function pageExtractor(extraSheets) {
     return parts.filter(Boolean);
   }
 
+  function relaxSelector(selector) {
+    return selector
+      .replace(/::[\w-]+(?:\([^)]*\))?/g, "")
+      .replace(/:(hover|focus|focus-visible|focus-within|active|visited|link|target|checked|disabled|enabled|required|optional|valid|invalid|read-only|read-write)\b/g, "");
+  }
+
   function selectorTouchesScope(selector) {
-    // Pseudo-elements cannot be queried; dynamic state pseudo-classes are
-    // relaxed so hover/focus/active rules are not lost when inactive.
-    const testSelector = selector
-      .replace(/::[\\w-]+(?:\\([^)]*\\))?/g, "")
-      .replace(/:(hover|focus|focus-visible|focus-within|active|visited|link|target|checked|disabled|enabled|required|optional|valid|invalid|read-only|read-write)\\b/g, "");
+    const testSelector = relaxSelector(selector);
     try {
-      const nodes = document.querySelectorAll(testSelector || "*");
-      for (const node of nodes) {
+      for (const node of document.querySelectorAll(testSelector || "*")) {
+        // Keep matching descendants and matching ancestors such as html/body
+        // and layout wrappers: their inherited values and custom properties matter.
         if (inSubtree(node) || isAncestor(node)) return true;
       }
-    } catch (_) {
-      // Invalid/unsupported selectors are ignored rather than aborting extraction.
-    }
+    } catch (_) {}
     return false;
   }
 
@@ -75,22 +76,17 @@ function pageExtractor(extraSheets) {
     const chunks = [];
     for (const rule of Array.from(rules || [])) {
       if (rule.type === CSSRule.STYLE_RULE) {
-        const selectors = splitSelectors(rule.selectorText);
-        const relevant = selectors.filter(selectorTouchesScope);
+        const relevant = splitSelectors(rule.selectorText).filter(selectorTouchesScope);
         if (relevant.length) {
-          const cssText = rule.cssText;
-          chunks.push(cssText);
+          chunks.push(rule.cssText);
           ruleCount++;
-          try {
-            for (const selector of relevant) {
-              const relaxed = selector
-                .replace(/::[\\w-]+(?:\\([^)]*\\))?/g, "")
-                .replace(/:(hover|focus|focus-visible|focus-within|active|visited|link|target|checked|disabled|enabled|required|optional|valid|invalid|read-only|read-write)\\b/g, "");
-              document.querySelectorAll(relaxed || "*").forEach(node => {
+          for (const selector of relevant) {
+            try {
+              document.querySelectorAll(relaxSelector(selector) || "*").forEach(node => {
                 if (inSubtree(node)) matchedElements.add(node);
               });
-            }
-          } catch (_) {}
+            } catch (_) {}
+          }
         }
       } else if (rule.type === CSSRule.IMPORT_RULE) {
         try {
@@ -103,7 +99,7 @@ function pageExtractor(extraSheets) {
         if (nested.length) {
           const open = rule.cssText.indexOf("{");
           const header = open >= 0 ? rule.cssText.slice(0, open).trim() : "@media all";
-          chunks.push(header + " {\\n" + nested.join("\\n") + "\\n}");
+          chunks.push(header + " {\n" + nested.join("\n") + "\n}");
         }
       }
     }
@@ -115,16 +111,20 @@ function pageExtractor(extraSheets) {
     const source = sheet.href || "inline <style>";
     try {
       const chunks = collect(sheet.cssRules, source);
-      if (chunks.length) add(chunks.join("\\n"), source);
+      if (chunks.length) add(chunks.join("\n"), source);
     } catch (_) {
       if (sheet.href) inaccessible.push(sheet.href);
     }
   }
 
-  const inlineNodes = Array.from(root.querySelectorAll("[style]"));
-  if (root.hasAttribute("style")) inlineNodes.unshift(root);
+  // Inline styles on the selected subtree and all its ancestors (including body/html).
+  const inlineNodes = new Set();
+  for (let node = root; node && node.nodeType === 1; node = node.parentElement) {
+    if (node.hasAttribute("style")) inlineNodes.add(node);
+  }
+  root.querySelectorAll("[style]").forEach(node => inlineNodes.add(node));
   for (const node of inlineNodes) {
-    add("/* inline style attribute: " + node.tagName.toLowerCase() + " */\\n" +
+    add("/* inline style attribute: " + node.tagName.toLowerCase() + " */\n" +
       node.tagName.toLowerCase() + " { " + node.getAttribute("style") + " }", "inline style attribute");
   }
 
@@ -137,21 +137,20 @@ function pageExtractor(extraSheets) {
       const parsed = new CSSStyleSheet();
       parsed.replaceSync(item.text);
       const chunks = collect(parsed.cssRules, item.url);
-      if (chunks.length) add(chunks.join("\\n"), item.url);
+      if (chunks.length) add(chunks.join("\n"), item.url);
     } catch (error) {
       warnings.push("Could not parse " + item.url + ": " + String(error));
     }
   }
 
-  // Include font-face declarations when a selected rule uses a font family.
-  const cssText = outputRules.join("\\n\\n");
+  // Include matching @font-face definitions used by the extracted declarations.
+  const cssBeforeFonts = outputRules.join("\n\n");
   const usedFonts = new Set();
-  for (const match of cssText.matchAll(/font-family\\s*:\\s*([^;}]+)/gi)) {
+  for (const match of cssBeforeFonts.matchAll(/font-family\s*:\s*([^;}]+)/gi)) {
     match[1].split(",").forEach(font => usedFonts.add(font.trim().replace(/^["']|["']$/g, "").toLowerCase()));
   }
   if (usedFonts.size) {
-    const allSheets = Array.from(document.styleSheets);
-    for (const sheet of allSheets) {
+    for (const sheet of Array.from(document.styleSheets)) {
       try {
         const scanFonts = (rules) => {
           for (const rule of Array.from(rules || [])) {
@@ -167,7 +166,7 @@ function pageExtractor(extraSheets) {
   }
 
   return {
-    css: outputRules.join("\\n\\n"),
+    css: outputRules.join("\n\n"),
     ruleCount,
     matchedElements: matchedElements.size,
     sourceCount: sources.size,
@@ -213,9 +212,9 @@ extractButton.addEventListener("click", () => {
 });
 
 function finish(result) {
-  const warnings = result.warnings?.length ? "\\nWarnings: " + result.warnings.join(" | ") : "";
+  const warnings = result.warnings?.length ? "\nWarnings: " + result.warnings.join(" | ") : "";
   setResult(result.css || "", "Selected: " + result.selected +
-    "\\nRules: " + result.ruleCount + " | Matched elements: " + result.matchedElements +
+    "\nRules: " + result.ruleCount + " | Matched elements: " + result.matchedElements +
     " | Sources: " + result.sourceCount + warnings);
   extractButton.disabled = false;
 }
@@ -223,10 +222,10 @@ function finish(result) {
 copyButton.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(output.value);
-    status.textContent += "\\nCopied to clipboard.";
+    status.textContent += "\nCopied to clipboard.";
   } catch (_) {
     output.focus(); output.select(); document.execCommand("copy");
-    status.textContent += "\\nCopied (fallback).";
+    status.textContent += "\nCopied (fallback).";
   }
 });
 
