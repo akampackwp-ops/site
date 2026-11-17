@@ -40,13 +40,36 @@
 /* Customer brand gallery */
 .customers{padding:76px 5%;background:#f6f9fc;text-align:center;border-top:1px solid #e8eef4;border-bottom:1px solid #e8eef4}.customers-inner{max-width:1240px;margin:0 auto}.customers .eyebrow{display:block;color:#1683c7;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}.customers h2{color:#102c49;font-size:clamp(26px,3vw,38px);margin:0 0 12px}.customers p{color:#64758a;margin:0 0 34px}.customer-logos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}.customer-logo{min-height:118px;padding:18px 22px;background:#fff;border:1px solid #e7edf3;border-radius:12px;display:flex;align-items:center;justify-content:center}.customer-logo img{display:block;max-width:100%;width:auto;height:auto;max-height:76px;object-fit:contain}.customer-logo:nth-child(4) img,.customer-logo:nth-child(6) img,.customer-logo:nth-child(8) img{max-height:88px}@media(max-width:760px){.customers{padding:54px 5%}.customer-logos{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.customer-logo{min-height:100px;padding:14px}.customer-logo img{max-height:66px}}
 
+
+
+
+:root {
+    --b: #0756a5;
+    --g: #78ad3b;
+    --ink: #17364f;
+    --muted: #64798a;
+    --pale: #f3f7fa;
+}
+
+.hero-img {
+    height: 520px;
+    position: relative;
+}
+
+.hero-img img {
+    /* width: 100%; */
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px 90px 12px 12px;
+}
+
 .hero-label {
     position: absolute;
     bottom: 22px;
     left: -25px;
     background: white;
     padding: 18px 22px;
-    box-shadow: 0 12px 35px #17364f20;
+    box-shadow: rgba(23, 54, 79, 0.125) 0px 12px 35px;
     border-left: 4px solid var(--g);
     font-weight: 800;
 }
@@ -73,9 +96,20 @@
   <main>
     <section class="hero" id="home"><div class="container hero-grid">
       <div class="hero-copy-wrap reveal"><div class="eyebrow">همراه مطمئن زنجیره تأمین</div><h1>بسته‌بندی مطمئن،<br><span>برای حرکت رو به جلو</span></h1><p class="hero-copy">آکام‌پک با تمرکز بر تولید و تأمین فیلم‌های بسته‌بندی صنعتی و کشاورزی، در کنار کسب‌وکارهاست تا محصولاتشان را ایمن‌تر، حرفه‌ای‌تر و مطمئن‌تر به مقصد برسانند.</p><div class="hero-actions"><a class="btn" href="#products">مشاهده محصولات <span>←</span></a><a class="btn-outline" href="#about">آشنایی با آکام‌پک</a></div><div class="hero-note"><b>راهکار متناسب با نیاز شما</b><span>•</span><span>پاسخ‌گویی و مشاوره تخصصی</span></div></div>
-      <div class="hero-visual reveal"><div class="hero-photo">
+      <div class="hero-visual reveal">
       
-      <img src="img/1.webp" alt="محیط صنعتی و تجهیزات تولید" fetchpriority="high"><div class="hero-label">سبد محصولات آکام پک</div></div><div class="hero-stamp">راهکارهای بسته‌بندی صنعتی</div><div class="hero-chip"><span class="chip-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8v4.1M12 17.1v4.1M2.8 12h4.1M17.1 12h4.1M5.5 5.5l2.9 2.9m7.2 7.2 2.9 2.9m0-13-2.9 2.9m-7.2 7.2-2.9 2.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><span><strong>کیفیت در جزئیات</strong><small>از انتخاب مواد تا محصول نهایی</small></span></div></div>
+      
+      
+  
+      
+      
+     <div class="hero-img ">
+
+<img src="img/1.webp" alt="تصویر مرجع فیلم بسته‌بندی"><div class="hero-label">سبد محصولات آکام پک</div></div> 
+      
+      
+      
+     </div>
     </div></section>
     <div class="container stats reveal"><div class="stats-grid"><div class="stat"><strong>۴+</strong><span>خانواده محصول</span></div><div class="stat"><strong>صنعتی</strong><span>راهکارهای بسته‌بندی</span></div><div class="stat"><strong>داخلی و صادراتی</strong><span>بازارهای هدف</span></div><div class="stat"><strong>همراه شما</strong><span>از انتخاب تا تأمین</span></div></div></div>
     <section class="products" id="products"><div class="container"><div class="section-head reveal"><div><div class="section-kicker">محصولات آکام‌پک</div><h2>راهکار مناسب برای هر نوع بسته‌بندی</h2></div><p>از بسته‌بندی پالت و محصولات صنعتی تا حفاظت از محصولات کشاورزی؛ خانواده محصولات آکام‌پک پاسخ‌گوی نیازهای متنوع کسب‌وکارهاست.</p></div>
