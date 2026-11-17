@@ -1,13 +1,15 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-17T13:03:18.431Z",
+  "updatedAt": "2026-11-17T13:34:29.587Z",
   "pages": {
     "1.html": {
       "removed": [],
       "notes": {}
     },
     "18.html": {
-      "removed": [],
+      "removed": [
+        "section-4"
+      ],
       "notes": {}
     },
     "26.html": {
@@ -31,7 +33,10 @@
       "notes": {}
     },
     "4.html": {
-      "removed": [],
+      "removed": [
+        "section-1",
+        "section-5"
+      ],
       "notes": {}
     },
     "5.html": {
@@ -51,7 +56,9 @@
       "notes": {}
     },
     "8.html": {
-      "removed": [],
+      "removed": [
+        "section-2"
+      ],
       "notes": {}
     },
     "9.html": {
@@ -133,6 +140,14 @@
     },
     "64.html": {
       "removed": [],
+      "notes": {}
+    },
+    "44.html": {
+      "removed": [
+        "header-1",
+        "section-3",
+        "section-4"
+      ],
       "notes": {}
     }
   }
