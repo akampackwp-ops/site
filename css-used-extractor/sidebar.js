@@ -177,28 +177,48 @@ function pageExtractor(extraSheets) {
   };
 }
 
-extractButton.addEventListener("click", () => {
+extractButton.addEventListener("click", requestExtraction);
+
+let extractionInProgress = false;
+let extractionQueued = false;
+
+function requestExtraction() {
+  if (extractionInProgress) {
+    extractionQueued = true;
+    return;
+  }
+  extractionInProgress = true;
   extractButton.disabled = true;
-  status.textContent = "Scanning stylesheets...";
+  status.textContent = "Element selected — extracting CSS automatically...";
+  runExtraction();
+}
+
+function runExtraction() {
   const expression = "(" + pageExtractor.toString() + ")([])";
   chrome.devtools.inspectedWindow.eval(expression, { useContentScriptContext: false }, (initial, exceptionInfo) => {
     if (exceptionInfo) {
       setResult("", "Extraction failed: " + (exceptionInfo.description || "Could not inspect the selected element."));
-      extractButton.disabled = false;
+      finishAuto();
       return;
     }
     if (initial?.error) {
       setResult("", initial.error);
-      extractButton.disabled = false;
+      finishAuto();
       return;
     }
     const urls = initial?.inaccessible || [];
-    if (!urls.length) return finish(initial);
+    if (!urls.length) {
+      finish(initial);
+      finishAuto();
+      return;
+    }
     status.textContent = "Reading " + urls.length + " cross-origin stylesheet(s)...";
     chrome.runtime.sendMessage({ type: "FETCH_CSS", urls }, (fetched) => {
       if (chrome.runtime.lastError) {
         initial.warnings = (initial.warnings || []).concat(chrome.runtime.lastError.message);
-        return finish(initial);
+        finish(initial);
+        finishAuto();
+        return;
       }
       const expressionWithFetched = "(" + pageExtractor.toString() + ")(" + JSON.stringify(fetched || []) + ")";
       chrome.devtools.inspectedWindow.eval(expressionWithFetched, { useContentScriptContext: false }, (result, error) => {
@@ -206,10 +226,27 @@ extractButton.addEventListener("click", () => {
           initial.warnings = (initial.warnings || []).concat(error.description || "Could not process external CSS.");
           finish(initial);
         } else finish(result || initial);
+        finishAuto();
       });
     });
   });
+}
+
+function finishAuto() {
+  extractionInProgress = false;
+  extractButton.disabled = false;
+  if (extractionQueued) {
+    extractionQueued = false;
+    requestExtraction();
+  }
+}
+
+chrome.runtime.onMessage.addListener((message) => {
+  if (message?.type === "CSS_USED_SELECTION_CHANGED") requestExtraction();
 });
+
+// Extract the current Elements-panel selection as soon as the sidebar opens.
+requestExtraction();
 
 function finish(result) {
   const warnings = result.warnings?.length ? "\nWarnings: " + result.warnings.join(" | ") : "";
