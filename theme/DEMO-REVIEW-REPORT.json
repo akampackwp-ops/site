@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-18T22:05:58.390Z",
+  "updatedAt": "2026-11-18T22:11:40.956Z",
   "pages": {
     "1.html": {
       "removed": [],
@@ -201,101 +201,43 @@
       "notes": {}
     },
     "104.html": {
-      "removed": [
-        "header-1",
-        "section-1",
-        "section-3",
-        "section-4"
-      ],
+      "removed": [],
       "notes": {}
     },
     "105.html": {
-      "removed": [
-        "header-1",
-        "section-2",
-        "section-4"
-      ],
+      "removed": [],
       "notes": {}
     },
     "106.html": {
-      "removed": [
-        "section-2",
-        "section-3",
-        "section-4",
-        "footer-1",
-        "section-9"
-      ],
+      "removed": [],
       "notes": {}
     },
     "107.html": {
-      "removed": [
-        "section-1",
-        "header-1",
-        "section-5",
-        "footer-1",
-        "section-6"
-      ],
+      "removed": [],
       "notes": {}
     },
     "108.html": {
-      "removed": [
-        "header-1",
-        "section-1",
-        "section-2",
-        "section-3",
-        "section-4",
-        "footer-1",
-        "section-7"
-      ],
+      "removed": [],
       "notes": {}
     },
     "109.html": {
-      "removed": [
-        "header-1",
-        "section-5",
-        "section-6",
-        "footer-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "110.html": {
-      "removed": [
-        "section-5",
-        "section-6",
-        "footer-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "102.html": {
-      "removed": [
-        "header-1",
-        "section-2",
-        "section-3",
-        "section-5",
-        "footer-1",
-        "section-6"
-      ],
+      "removed": [],
       "notes": {}
     },
     "101.html": {
-      "removed": [
-        "header-1",
-        "section-2",
-        "section-3",
-        "section-4",
-        "footer-1",
-        "section-6"
-      ],
+      "removed": [],
       "notes": {}
     },
     "100.html": {
-      "removed": [
-        "header-1",
-        "section-1",
-        "section-3",
-        "footer-1",
-        "section-5"
-      ],
+      "removed": [],
       "notes": {}
     },
     "99.html": {
@@ -320,154 +262,55 @@
       "notes": {}
     },
     "97.html": {
-      "removed": [
-        "header-1",
-        "section-1",
-        "section-2",
-        "section-3",
-        "footer-1",
-        "section-6",
-        "section-5"
-      ],
+      "removed": [],
       "notes": {}
     },
     "96.html": {
-      "removed": [
-        "header-1",
-        "section-1",
-        "section-2",
-        "section-3",
-        "section-4",
-        "section-7",
-        "section-9",
-        "footer-1",
-        "section-10"
-      ],
+      "removed": [],
       "notes": {}
     },
     "95.html": {
-      "removed": [
-        "header-1",
-        "section-1",
-        "section-3",
-        "section-4",
-        "footer-1",
-        "section-6",
-        "section-5"
-      ],
+      "removed": [],
       "notes": {}
     },
     "94.html": {
-      "removed": [
-        "section-2",
-        "section-3",
-        "section-4",
-        "footer-1",
-        "section-6",
-        "section-5"
-      ],
+      "removed": [],
       "notes": {}
     },
     "93.html": {
-      "removed": [
-        "section-4",
-        "section-7",
-        "section-6"
-      ],
+      "removed": [],
       "notes": {}
     },
     "92.html": {
-      "removed": [
-        "header-1",
-        "section-1",
-        "section-3",
-        "section-4",
-        "section-5",
-        "footer-1",
-        "section-6"
-      ],
+      "removed": [],
       "notes": {}
     },
     "91.html": {
-      "removed": [
-        "section-2",
-        "header-1",
-        "section-3",
-        "section-4",
-        "footer-1",
-        "section-6"
-      ],
+      "removed": [],
       "notes": {}
     },
     "90.html": {
-      "removed": [
-        "section-3",
-        "section-5",
-        "footer-1",
-        "section-9",
-        "header-1",
-        "section-1",
-        "section-2",
-        "section-4",
-        "section-7"
-      ],
+      "removed": [],
       "notes": {}
     },
     "89.html": {
-      "removed": [
-        "header-1",
-        "section-2",
-        "section-3",
-        "section-4",
-        "section-6",
-        "section-7",
-        "footer-1",
-        "section-8"
-      ],
+      "removed": [],
       "notes": {}
     },
     "88.html": {
-      "removed": [
-        "header-1",
-        "section-1",
-        "section-2",
-        "section-3",
-        "section-5",
-        "section-6",
-        "footer-1",
-        "section-7"
-      ],
+      "removed": [],
       "notes": {}
     },
     "87.html": {
-      "removed": [
-        "section-2",
-        "section-3",
-        "section-7",
-        "footer-1",
-        "section-8"
-      ],
+      "removed": [],
       "notes": {}
     },
     "86.html": {
-      "removed": [
-        "header-1",
-        "section-2",
-        "section-3",
-        "section-6",
-        "section-8",
-        "footer-1",
-        "section-9"
-      ],
+      "removed": [],
       "notes": {}
     },
     "85.html": {
-      "removed": [
-        "header-1",
-        "section-2",
-        "section-5",
-        "section-6"
-      ],
+      "removed": [],
       "notes": {}
     }
   }
