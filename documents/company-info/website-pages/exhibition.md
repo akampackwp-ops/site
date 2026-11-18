@@ -1,6 +1,6 @@
 # صفحه نمایشگاه (Exhibition)
 
-- منبع تصویر: `img/namayeshgah.png`
+- منبع تصویر: `Website Screen/namayeshgah-desktop.webp`
 - نشانی: https://akampack.com/exhibition/
 - نوع ثبت: متن صفحه زنده + چیدمان تصویری اسکرین‌شات
 
