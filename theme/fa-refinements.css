@@ -3466,3 +3466,5 @@ body.p102{margin:0;background:#f6f9fa;color:#173b55}
 @media(max-width:620px){.p106 .head{color:var(--ink)}.p109 .company{padding:0 0 60px;display:grid;grid-template-columns:1fr;gap:24px;align-items:center}}
 
 .p106 .slide-copy h1,.p106 .slide-copy h2{font-size:clamp(36px,4.3vw,58px);line-height:1.34;font-weight:800;letter-spacing:-1.5px;margin:18px 0;max-width:680px}
+
+.p109 .company{padding:0 0 88px;display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}
