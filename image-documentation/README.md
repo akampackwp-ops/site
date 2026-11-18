@@ -1,12 +1,23 @@
-# AkamPack Image Documentation
+# راهنمای تصاویر منتخب آکام‌پک
 
-## Image index
-Open [index.html](./index.html) in a browser to browse the image library at a larger size.
+این پوشه مرجع داخلی شناسایی تصاویر برای طراحی وب‌سایت آکام‌پک است.
 
-- Search by filename or repository path.
-- Click a thumbnail to open the original image.
-- Every card shows the exact relative path used in the repository.
-- Categories are an initial navigation aid; the same image may be suitable for multiple website sections.
+## مرجع اصلی
+فایل [index.html](./index.html) گالری دسته‌بندی‌شده تصاویر را نمایش می‌دهد.
 
-## Important
-This catalog is generated from image files currently committed to the GitHub repository. Local-only files that have not been pushed to GitHub cannot appear here.
+## محدوده تصاویر
+- فقط فایل‌های داخل `theme/img/` تصاویر منتخب سایت هستند.
+- تصاویر خارج از `theme/img/` صرفاً برای شناخت و مرجع اطلاعاتی‌اند و نباید در صفحات سایت استفاده شوند.
+- نام اصلی فایل‌ها حفظ شده است؛ مسیر دقیق هر تصویر در کارت آن نمایش داده می‌شود.
+- مسیرهای پیش‌نمایش و لینک تصویر اصلی از مسیر نسبی `../theme/img/` استفاده می‌کنند.
+
+## شیوه دسته‌بندی
+تصاویر بر اساس محتوای قابل مشاهده در دسته‌هایی مانند محصولات، خطوط تولید، کاربردهای بسته‌بندی، کارکنان، نمای خارجی، سالن‌ها، لوگوها، گواهی‌نامه‌ها و پرچم‌های صادراتی مرتب شده‌اند. برای هر تصویر توضیح کوتاه و کاربرد پیشنهادی ثبت شده است.
+
+## دقت در شناسایی
+- دسته‌بندی بر اساس مشاهده خود فایل‌ها انجام شده، نه شماره یا نام فایل.
+- اگر تصویر تندیس یا جایزه‌ای در مجموعه وجود نداشته باشد، نباید گواهی‌نامه را به‌جای تندیس معرفی کرد.
+- وجود لوگوی یک شرکت در این پوشه به‌تنهایی اثبات‌کننده رابطه تجاری یا مشتری‌بودن آن شرکت نیست؛ پیش از انتشار عمومی باید صحت ارتباط و مجوز استفاده بررسی شود.
+- اگر تصویر جدیدی به `theme/img/` اضافه یا جایگزین شد، گالری باید دوباره بررسی و به‌روزرسانی شود.
+
+آخرین بازبینی: ۷۷ فایل تصویری در ۱۱ دسته.
