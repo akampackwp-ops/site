@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-18T21:38:36.854Z",
+  "updatedAt": "2026-11-18T21:42:46.680Z",
   "pages": {
     "1.html": {
       "removed": [],
@@ -197,78 +197,35 @@
       "notes": {}
     },
     "103.html": {
-      "removed": [
-        "header-1",
-        "section-3",
-        "section-4",
-        "section-5"
-      ],
+      "removed": [],
       "notes": {}
     },
     "104.html": {
-      "removed": [
-        "header-1",
-        "section-1",
-        "section-3",
-        "section-4"
-      ],
+      "removed": [],
       "notes": {}
     },
     "105.html": {
-      "removed": [
-        "header-1",
-        "section-2",
-        "section-4"
-      ],
+      "removed": [],
       "notes": {}
     },
     "106.html": {
-      "removed": [
-        "section-2",
-        "section-3",
-        "section-4",
-        "footer-1",
-        "section-9"
-      ],
+      "removed": [],
       "notes": {}
     },
     "107.html": {
-      "removed": [
-        "section-1",
-        "header-1",
-        "section-5",
-        "footer-1",
-        "section-6"
-      ],
+      "removed": [],
       "notes": {}
     },
     "108.html": {
-      "removed": [
-        "header-1",
-        "section-1",
-        "section-2",
-        "section-3",
-        "section-4",
-        "footer-1",
-        "section-7"
-      ],
+      "removed": [],
       "notes": {}
     },
     "109.html": {
-      "removed": [
-        "header-1",
-        "section-5",
-        "section-6",
-        "footer-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "110.html": {
-      "removed": [
-        "section-5",
-        "section-6",
-        "footer-1"
-      ],
+      "removed": [],
       "notes": {}
     }
   }
