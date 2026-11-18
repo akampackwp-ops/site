@@ -3054,3 +3054,5 @@ body.p95 .p95-nav{border-bottom:0;box-shadow:0 12px 26px rgba(10,47,73,.07)}
  .p96-industry-content h3{font-size:17px}
  .p96-industry-content p{font-size:10px}
 }
+
+body.p94 .p94-nav-overlay .p94-brand img{filter:brightness(0) invert(1)}
