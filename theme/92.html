@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="راهنمای آشنایی با چهار خانواده فیلم بسته‌بندی آکام‌پک و کاربردهای آن‌ها."><title>آکام‌پک | راهنمای خانواده‌های فیلم بسته‌بندی</title><link rel="stylesheet" href="fa-refinements.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="راهنمای آشنایی با چهار خانواده فیلم بسته‌بندی آکام‌پک و کاربردهای آن‌ها."><title>آکام‌پک | راهنمای خانواده‌های فیلم بسته‌بندی</title><link rel="stylesheet" href="fa-refinements.css"><link rel="stylesheet" href="section-review.css">
+</head>
 <body class="p92">
 <header class="p92-nav"><a href="#top" class="p92-brand"><img src="img/logo.webp" alt="لوگوی آکام‌پک"><span>قدرت تولید، کیفیت ماندگار</span></a><nav><a href="#families">خانواده‌ها</a><a href="#compare">مقایسه کاربرد</a><a href="#inquiry">تعریف سفارش</a></nav><a class="p92-nav-cta" href="https://akampack.com/contact-us/">درخواست بررسی <span>↗</span></a></header>
 <main id="top">
@@ -21,4 +22,5 @@
 {title:'فیلم پلی‌اتیلن',kicker:'پوشش و لفاف',desc:'برای کاربردهای پوششی و بسته‌بندی عمومی؛ نوع گرید، ضخامت، عرض و روش دوخت یا چاپ باید بر اساس نیاز سفارش مشخص شوند.',use:'پوشش و بسته‌بندی عمومی',spec:'گرید، عرض، ضخامت و چاپ',img:'img/4-2.webp',alt:'رول‌های فیلم پلی‌اتیلن شفاف روی زمینه روشن',url:'https://akampack.com/فیلم-پلی-اتیلن-pe/'},
 {title:'فیلم استرچ سیلاژ',kicker:'بسته‌بندی رول علوفه',desc:'برای بسته‌بندی رول علوفه و خوراک دام؛ ابعاد رول، تعداد لایه‌های پیچش و شرایط نگهداری در تعریف سفارش اهمیت دارند.',use:'بسته‌بندی رول علوفه',spec:'ابعاد رول، پیچش و نگهداری',img:'img/5-2.webp',alt:'رول فیلم سیلاژ روی زمینه روشن',url:'https://akampack.com/فیلم-استرچ-سیلاژ/'}];
 const tabs=[...root.querySelectorAll('[data-product]')];function select(i){const d=data[i];tabs.forEach((b,n)=>{b.classList.toggle('is-active',n===i);b.setAttribute('aria-selected',String(n===i));b.tabIndex=n===i?0:-1});root.querySelector('[data-product-image]').src=d.img;root.querySelector('[data-product-image]').alt=d.alt;root.querySelector('[data-product-number]').textContent=['۰۱','۰۲','۰۳','۰۴'][i]+' / ۰۴';root.querySelector('[data-product-kicker]').textContent=d.kicker;root.querySelector('[data-product-title]').textContent=d.title;root.querySelector('[data-product-description]').textContent=d.desc;root.querySelector('[data-product-use]').textContent=d.use;root.querySelector('[data-product-spec]').textContent=d.spec;root.querySelector('[data-product-link]').href=d.url}tabs.forEach((b,i)=>{b.addEventListener('click',()=>select(i));b.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();tabs[(i+1)%tabs.length].focus();select((i+1)%tabs.length)}if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();tabs[(i+tabs.length-1)%tabs.length].focus();select((i+tabs.length-1)%tabs.length)}})});select(0)})();
-</script></body></html>
+</script><script src="section-review.js" defer></script>
+</body></html>
