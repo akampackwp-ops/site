@@ -16,7 +16,7 @@ h1{font-size:clamp(30px,3.2vw,43px);line-height:1.45;margin:0 0 8px;font-weight:
 .map-frame{position:relative;width:100%;max-width:1200px;margin:auto;isolation:isolate;aspect-ratio:1774/900}
 .map-image{display:block;width:100%;height:auto;aspect-ratio:1774/900;object-fit:contain}
 .pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;justify-content:center}
-.dot{width:13px;height:13px;border-radius:50%;background:#8dbb62;border:3px solid #f4f9ee;box-shadow:0 2px 8px #527b3970;position:relative;z-index:2}
+.dot{width:16px;height:16px;border-radius:50%;background:#8dbb62;border:3px solid #f4f9ee;box-shadow:0 2px 8px #527b3970;position:relative;z-index:2}
 .dot:before,.dot:after{content:"";position:absolute;inset:-7px;border-radius:50%;background:#8dbb62;opacity:.3;animation:pulse 2.6s ease-out infinite;z-index:-1}
 .dot:after{animation-delay:1.3s}
 .label{position:absolute;bottom:23px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 15px;border-radius:11px;background:#fff;border:1px solid #e7ebf1;color:#24334a;font-size:14px;font-weight:700;box-shadow:0 4px 14px #24364d20}
@@ -24,7 +24,7 @@ h1{font-size:clamp(30px,3.2vw,43px);line-height:1.45;margin:0 0 8px;font-weight:
 .country-list{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;padding:0;margin:18px auto 0;list-style:none}
 .country-list li{background:#fff;border:1px solid #e4e9ef;border-radius:99px;padding:8px 17px;font-size:13px;color:#34435a}
 .note{text-align:center;color:#8b96a5;font-size:12px;margin:18px 0 0}
-@media(max-width:700px){.export-section{padding:42px 12px 50px}.head{margin-bottom:18px}.head p{font-size:13px}.map-frame{width:100%}.dot{width:10px;height:10px}.label{font-size:10px;padding:4px 8px;bottom:17px}.country-list{gap:6px}.country-list li{font-size:11px;padding:6px 11px}}
+@media(max-width:700px){.export-section{padding:42px 12px 50px}.head{margin-bottom:18px}.head p{font-size:13px}.map-frame{width:100%}.dot{width:12px;height:12px}.label{font-size:10px;padding:4px 8px;bottom:17px}.country-list{gap:6px}.country-list li{font-size:11px;padding:6px 11px}}
 @media(prefers-reduced-motion:reduce){.dot:before,.dot:after{animation:none}}
 </style>
 </head>
