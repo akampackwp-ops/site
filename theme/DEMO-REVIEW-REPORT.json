@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-18T15:09:09.488Z",
+  "updatedAt": "2026-11-18T15:33:06.897Z",
   "pages": {
     "1.html": {
       "removed": [],
@@ -11,16 +11,11 @@
       "notes": {}
     },
     "26.html": {
-      "removed": [
-        "section-2"
-      ],
+      "removed": [],
       "notes": {}
     },
     "2.html": {
-      "removed": [
-        "section-1",
-        "section-2"
-      ],
+      "removed": [],
       "notes": {}
     },
     "28.html": {
@@ -72,9 +67,7 @@
       "notes": {}
     },
     "16.html": {
-      "removed": [
-        "section-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "10.html": {
@@ -82,23 +75,15 @@
       "notes": {}
     },
     "13.html": {
-      "removed": [
-        "section-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "19.html": {
-      "removed": [
-        "section-1",
-        "section-3"
-      ],
+      "removed": [],
       "notes": {}
     },
     "15.html": {
-      "removed": [
-        "section-1",
-        "section-3"
-      ],
+      "removed": [],
       "notes": {}
     },
     "14.html": {
@@ -117,9 +102,7 @@
       "notes": {}
     },
     "11.html": {
-      "removed": [
-        "section-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "24.html": {
@@ -153,10 +136,7 @@
       "notes": {}
     },
     "44.html": {
-      "removed": [
-        "header-1",
-        "section-4"
-      ],
+      "removed": [],
       "notes": {}
     },
     "58.html": {
@@ -172,107 +152,45 @@
       "notes": {}
     },
     "53.html": {
-      "removed": [
-        "section-3",
-        "section-5",
-        "section-9",
-        "section-10"
-      ],
+      "removed": [],
       "notes": {}
     },
     "40.html": {
-      "removed": [
-        "section-2",
-        "section-3",
-        "section-7"
-      ],
+      "removed": [],
       "notes": {}
     },
     "52.html": {
-      "removed": [
-        "section-5",
-        "section-6",
-        "section-9"
-      ],
+      "removed": [],
       "notes": {}
     },
     "45.html": {
-      "removed": [
-        "section-4",
-        "section-5",
-        "footer-1",
-        "section-6"
-      ],
+      "removed": [],
       "notes": {}
     },
     "43.html": {
-      "removed": [
-        "section-3",
-        "footer-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "65.html": {
-      "removed": [
-        "section-3",
-        "section-4",
-        "section-5",
-        "section-6",
-        "section-7",
-        "section-8",
-        "footer-1",
-        "section-9",
-        "header-1",
-        "section-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "49.html": {
-      "removed": [
-        "section-3",
-        "section-5",
-        "section-6",
-        "section-8",
-        "section-9",
-        "footer-1",
-        "header-1"
-      ],
+      "removed": [],
       "notes": {}
     },
     "50.html": {
-      "removed": [
-        "section-4",
-        "section-6"
-      ],
+      "removed": [],
       "notes": {
         "section-5": "زمینه روشن بشه و نوشته ها تیره\nقسمت <b>ساختار</b> میتونه سبز باشه"
       }
     },
     "63.html": {
-      "removed": [
-        "section-1",
-        "header-1",
-        "section-4",
-        "section-5",
-        "section-7",
-        "section-8",
-        "section-9"
-      ],
+      "removed": [],
       "notes": {}
     },
     "51.html": {
-      "removed": [
-        "section-4",
-        "section-5",
-        "section-7",
-        "section-8",
-        "section-9",
-        "section-6",
-        "section-10",
-        "footer-1",
-        "header-1",
-        "section-1"
-      ],
+      "removed": [],
       "notes": {}
     }
   }
