@@ -10,10 +10,11 @@ echo Install Python or open this folder through an existing local web server.
 pause
 exit /b 1
 :use_py
-start "" http://127.0.0.1:8765/review.html
-py -m http.server 8765 --bind 127.0.0.1
-goto end
+start "AkamPack Review Server" /D "%~dp0" py -m http.server 8765 --bind 127.0.0.1
+goto launch
 :use_python
-start "" http://127.0.0.1:8765/review.html
-python -m http.server 8765 --bind 127.0.0.1
-:end
+start "AkamPack Review Server" /D "%~dp0" python -m http.server 8765 --bind 127.0.0.1
+:launch
+timeout /t 2 /nobreak >nul
+start "" "http://127.0.0.1:8765/review.html"
+exit /b 0
