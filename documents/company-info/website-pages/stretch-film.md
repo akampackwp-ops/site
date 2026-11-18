@@ -1,6 +1,6 @@
 # صفحه فیلم استرچ (Stretch Film)
 
-- منبع تصویر: `img/stretch-film.png`
+- منبع تصویر: `Website Screen/stretch-film--desktop.webp`
 - نشانی: https://akampack.com/stretch-film2/
 - عنوان صفحه زنده: «خرید فیلم استرچ پلی اتیلن بدون واسطه»
 - نوع ثبت: متن استخراج‌شده از صفحه زنده + ساختار محتوایی صفحه محصول
