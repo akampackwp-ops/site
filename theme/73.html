@@ -13,8 +13,8 @@ body{margin:0;background:#f7f9fd;color:#172746;font-family:YekanBakh,Dana,Esteda
 .kicker{color:#829477;font-size:14px;margin-bottom:10px;display:block}
 h1{font-size:clamp(30px,3.2vw,43px);line-height:1.45;margin:0 0 8px;font-weight:800}
 .head p{font-size:16px;line-height:2;color:#718097;margin:0}
-.map-frame{position:relative;width:100%;max-width:1200px;margin:auto;isolation:isolate}
-.map-image{display:block;width:100%;height:auto;object-fit:contain}
+.map-frame{position:relative;width:100%;max-width:1200px;margin:auto;isolation:isolate;aspect-ratio:1774/900}
+.map-image{display:block;width:100%;height:auto;aspect-ratio:1774/900;object-fit:contain}
 .pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;justify-content:center}
 .dot{width:13px;height:13px;border-radius:50%;background:#8dbb62;border:3px solid #f4f9ee;box-shadow:0 2px 8px #527b3970;position:relative;z-index:2}
 .dot:before,.dot:after{content:"";position:absolute;inset:-7px;border-radius:50%;background:#8dbb62;opacity:.3;animation:pulse 2.6s ease-out infinite;z-index:-1}
@@ -33,7 +33,7 @@ h1{font-size:clamp(30px,3.2vw,43px);line-height:1.45;margin:0 0 8px;font-weight:
 <section class="wrap" aria-labelledby="title">
 <header class="head"><span class="kicker">ارتباطات بین‌المللی و بازارهای صادراتی</span><h1 id="title">بازارهایی فراتر از مرزها.</h1><p>گستره بازارهای بین‌المللی آکام‌پک در منطقه؛ با نمایش نقشه اصلی و نشانگرهای متحرک کشورها.</p></header>
 <div class="map-frame">
-<img class="map-image" src="img/map.webp" alt="نقشه کشورهای منطقه و بازارهای صادراتی آکام‌پک">
+<img class="map-image" src="img/map.webp" width="1774" height="900" alt="نقشه کشورهای منطقه و بازارهای صادراتی آکام‌پک">
 <!-- نقاط روی مرکز تقریبی هر محدوده جغرافیایی در تصویر map.webp -->
 <span class="pin" style="--x:16%;--y:42%"><i class="dot"></i><b class="label">ترکیه</b></span>
 <span class="pin" style="--x:32%;--y:73%"><i class="dot"></i><b class="label">عراق</b></span>
