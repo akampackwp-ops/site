@@ -20,7 +20,7 @@ html.akam-review-mode .akam-review-target>.akam-review-controls{display:flex}
 html.akam-review-mode .akam-review-target:hover{outline:2px dashed #e0a52b;outline-offset:-3px}
 html.akam-review-mode .akam-review-hidden{display:none!important}
 #akam-review-count{font-weight:700;color:#b83232;white-space:nowrap}
-@media(max-width:600px){#akam-review-launch{left:10px;bottom:10px}#akam-review-panel{left:10px;bottom:62px;right:10px;max-width:none}.akam-review-controls{top:6px;left:6px}}
+@media(max-width:600px){#akam-review-launch{left:88px;bottom:72px}#akam-review-panel{left:87px;bottom:62px;right:10px;max-width:none}.akam-review-controls{top:6px;left:6px}}
 
 /* Review workflow v3: visible section identity and clear temporary-delete state */
 #akam-review-panel{max-width:min(760px,calc(100vw - 36px));align-items:center}
