@@ -1,6 +1,6 @@
 # صفحه فیلم استرچ سیلاژ (Silage Stretch Film)
 
-- منبع تصویر: `img/sillage-film.png`
+- منبع تصویر: `Website Screen/sillage-film-desktop.webp`
 - نشانی: https://akampack.com/stretch-sillage-film/
 - عنوان صفحه زنده: «فیلم استرچ سیلاژ (کشاورزی) + خرید مستقیم استرچ علوفه»
 - نوع ثبت: متن استخراج‌شده از صفحه زنده؛ تصویر اصلی در دریافت این نوبت باز نشد.
