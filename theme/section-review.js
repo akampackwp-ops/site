@@ -44,6 +44,7 @@ function apply(){
  });
  updateCount();
 }
+function normalizedKey(key){return decodeURIComponent(String(key).split("/").filter(Boolean).pop()?.split(String.fromCharCode(92)).pop()||key)}
 async function report(){
  const all=read(),payloadBase={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages:{}};
  const normalizePage=key=>normalizedKey(key);
