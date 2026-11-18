@@ -1,6 +1,6 @@
 # صفحه تماس با ما (Contact Us)
 
-- منبع تصویر: `img/contact-us.png`
+- منبع تصویر: `Website Screen/contact-us-desktop.webp`
 - نشانی: https://akampack.com/contact-us/
 - نوع ثبت: متن صفحه زنده + چیدمان قابل مشاهده در اسکرین‌شات
 
