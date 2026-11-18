@@ -1389,7 +1389,7 @@ Blob SHA: `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`
 
 ### شناسه commitها
 
-- `theme/73.html`: `eea5ad7e3f1994d62afffe936ab20913f64936bed`
+- `theme/73.html`: `ee5ad7e3f1994d62afffe936ab20913f64936bed`
 - `theme/74.html`: `e759749b3ad1d79fea6eae8c152c8830f5d80710`
 - `theme/75.html` (نسخه نهایی با اصلاح تنوع تصاویر): `f58e3b544a4ea71367da7e4801c492d807975b0b`
 - `theme/fa-refinements.css`: `3557a7adfefa8de3fcc89ce1069217952916ba6f`
