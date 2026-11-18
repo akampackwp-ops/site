@@ -1,6 +1,6 @@
 /* AkamPack demo review tools */
-#akam-review-launch{position:fixed;z-index:2147483000;left:18px;bottom:18px;border:0;border-radius:999px;padding:12px 18px;background:#173f5b;color:#fff;font:600 13px Tahoma,sans-serif;box-shadow:0 5px 22px #102b4033;cursor:pointer}
-#akam-review-panel{position:fixed;z-index:2147483001;left:18px;bottom:72px;display:none;align-items:center;gap:8px;flex-wrap:wrap;max-width:min(620px,calc(100vw - 36px));padding:11px 13px;background:#fff;color:#17364f;border:1px solid #dce5eb;border-radius:14px;box-shadow:0 8px 30px #102b4030;font:12px Tahoma,sans-serif;direction:rtl}
+#akam-review-launch{position:fixed;z-index:2147483000;left:88px;bottom:72px;border:0;border-radius:999px;padding:12px 18px;background:#173f5b;color:#fff;font:600 13px Tahoma,sans-serif;box-shadow:0 5px 22px #102b4033;cursor:pointer}
+#akam-review-panel{position:fixed;z-index:2147483001;left:87px;bottom:72px;display:none;align-items:center;gap:8px;flex-wrap:wrap;max-width:min(620px,calc(100vw - 36px));padding:11px 13px;background:#fff;color:#17364f;border:1px solid #dce5eb;border-radius:14px;box-shadow:0 8px 30px #102b4030;font:12px Tahoma,sans-serif;direction:rtl}
 #akam-review-panel.is-open{display:flex}
 #akam-review-panel button{border:0;border-radius:8px;padding:9px 12px;background:#edf3f6;color:#17364f;font:600 12px Tahoma,sans-serif;cursor:pointer}
 #akam-review-panel button.primary{background:#0756a5;color:#fff}
