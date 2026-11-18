@@ -2,28 +2,65 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="محیط بازبینی پنج طرح جدید صفحه اصلی آکام‌پک و ثبت بخش‌های نیازمند حذف یا اصلاح.">
-<title>بازبینی طرح‌های آکام‌پک | انتخاب و حذف سکشن‌ها</title>
+<meta name="description" content="محیط یکپارچه بازبینی و انتخاب بخش‌های قابل حذف در صفحات ۷۰ تا ۱۱۰ آکام‌پک.">
+<title>بازبینی صفحات ۷۰ تا ۱۱۰ | آکام‌پک</title>
 <style>
 :root{color-scheme:light;--navy:#102f46;--blue:#1264a3;--muted:#617487;--line:#dce5eb;--paper:#f3f7fa}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--navy);font-family:Tahoma,"Segoe UI",sans-serif;line-height:1.9}
-.wrap{width:min(1120px,calc(100% - 36px));margin:auto}.top{background:#fff;border-bottom:1px solid var(--line)}.top-in{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0}.brand{font-size:18px;font-weight:800}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:400}
-.hero{padding:55px 0 34px}.eyebrow{color:var(--blue);font-size:12px;font-weight:700}.hero h1{font-size:clamp(28px,4vw,44px);line-height:1.5;margin:10px 0}.hero p{max-width:760px;color:var(--muted);margin:0}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:18px 0 42px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;min-height:210px;box-shadow:0 8px 26px #183b5210}.number{font-size:12px;color:var(--blue);font-weight:800}.card h2{font-size:21px;margin:5px 0}.card p{font-size:13px;color:var(--muted);margin:0 0 20px;flex:1}.open{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--navy);color:#fff;border-radius:9px;padding:10px 18px;font-size:13px;font-weight:700;width:max-content}.open:hover{background:var(--blue)}
-.guide{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:0 0 52px}.guide h2{font-size:19px;margin:0 0 10px}.guide ol{margin:0;padding-right:22px;color:#42596b;font-size:13px}.guide li{padding:4px 0}.warn{border-right:3px solid #d39a2b;padding:9px 13px;background:#fff8e9;color:#634a1d;font-size:12px;margin-top:16px}
-@media(max-width:700px){.cards{grid-template-columns:1fr}.top-in{align-items:flex-start;flex-direction:column}.hero{padding-top:35px}.card{min-height:190px}}
+.wrap{width:min(1180px,calc(100% - 36px));margin:auto}.top{background:#fff;border-bottom:1px solid var(--line)}.top-in{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0}.brand{font-size:18px;font-weight:800}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.hero{padding:42px 0 24px}.eyebrow{color:var(--blue);font-size:12px;font-weight:700}.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.5;margin:8px 0}.hero p{max-width:850px;color:var(--muted);margin:0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.stats span{background:#e8f1f7;color:#164c73;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:700}
+.pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 0 32px}.page{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:0 12px;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:78px;transition:border-color .15s,transform .15s}.page:hover{border-color:#6a9dc2;transform:translateY(-2px)}.page span{font-size:10px;color:var(--muted)}.page strong{grid-row:1/3;font-size:27px;color:var(--blue);font-variant-numeric:tabular-nums}.page b{font-size:11px;color:var(--navy);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 46px}.guide h2{font-size:18px;margin:0 0 8px}.guide ol{margin:0;padding-right:22px;color:#42596b;font-size:12px}.guide li{padding:3px 0}.warn{border-right:3px solid #d39a2b;padding:9px 13px;background:#fff8e9;color:#634a1d;font-size:12px;margin-top:14px}
+@media(max-width:900px){.pages{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.page{padding:10px;min-height:72px}.page strong{font-size:23px}.top-in{align-items:flex-start;flex-direction:column}.hero{padding-top:30px}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap top-in"><div class="brand">آکام‌پک <small>محیط بازبینی طرح‌های صفحه اصلی</small></div><a class="open" href="https://github.com/akampackwp-ops/site/tree/main/theme">مشاهده پوشه دموها</a></div></header>
+<header class="top"><div class="wrap top-in"><div class="brand">آکام‌پک <small>محیط یکپارچه بازبینی و پالایش دموها</small></div><a href="https://github.com/akampackwp-ops/site/tree/main/theme" style="color:#1264a3;font-size:12px;text-decoration:none">مشاهده پوشه دموها ↗</a></div></header>
 <main class="wrap">
-<section class="hero"><span class="eyebrow">مرحله انتخاب و پالایش</span><h1>پنج طرح را بررسی کن؛<br>بخش‌های نامطلوب را مشخص کن.</h1><p>هر طرح را باز کن. با فعال‌کردن ابزار بازبینی، روی علامت × هر بخش بزن تا فقط در پیش‌نمایش پنهان شود؛ برای بخش‌هایی که باید تغییر کنند، یادداشت بنویس. سپس گزارش را ذخیره کن تا حذف‌ها و اصلاحات روی فایل اصلی اعمال شوند.</p></section>
-<section class="cards">
-<article class="card"><span class="number">طرح ۱۰۶</span><h2>صفحه اصلی تصویری</h2><p>اسلایدر تمام‌عرض، معرفی آکام‌پک، محصولات، برندها و بازارها.</p><a class="open" href="106.html">باز کردن طرح ۱۰۶ ←</a></article>
-<article class="card"><span class="number">طرح ۱۰۷</span><h2>کاوشگر محصولات</h2><p>انتخاب تعاملی خانواده محصولات و راهنمای کاربرد و سفارش.</p><a class="open" href="107.html">باز کردن طرح ۱۰۷ ←</a></article>
-<article class="card"><span class="number">طرح ۱۰۸</span><h2>روایت تولید</h2><p>فضای کارخانه، تجهیزات، نیروی انسانی و مسیر توسعه تولید.</p><a class="open" href="108.html">باز کردن طرح ۱۰۸ ←</a></article>
-<article class="card"><span class="number">طرح ۱۰۹</span><h2>بازارها و همکاری‌ها</h2><p>برندهای آرشیوی، کشورهای نام‌برده‌شده و صنایع هدف.</p><a class="open" href="109.html">باز کردن طرح ۱۰۹ ←</a></article>
-<article class="card"><span class="number">طرح ۱۱۰</span><h2>نگاه مهندسی</h2><p>ویژگی‌های محصول، توسعه، پرسش‌های متداول و راهنمای فنی.</p><a class="open" href="110.html">باز کردن طرح ۱۱۰ ←</a></article>
+<section class="hero"><span class="eyebrow">محیط انتخاب و پالایش</span><h1>همهٔ صفحات ۷۰ تا ۱۱۰ را بررسی کن.</h1><p>هر صفحه را باز کن و از دکمهٔ «بازبینی و حذف سکشن‌ها» برای علامت‌گذاری بخش‌های نامطلوب یا ثبت یادداشت اصلاح استفاده کن. علامت × فقط در پیش‌نمایش پنهان می‌کند؛ حذف دائمی پس از ارسال گزارش و تطبیق با فایل اصلی انجام می‌شود.</p><div class="stats"><span>۴۱ صفحه در یک محیط</span><span>حذف موقت + یادداشت اصلاح</span><span>حذف دائمی پس از تأیید گزارش</span></div></section>
+<section class="pages" aria-label="فهرست صفحات برای بازبینی">
+<a class="page" href="70.html"><span>صفحه</span><strong>70</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="71.html"><span>صفحه</span><strong>71</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="72.html"><span>صفحه</span><strong>72</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="73.html"><span>صفحه</span><strong>73</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="74.html"><span>صفحه</span><strong>74</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="75.html"><span>صفحه</span><strong>75</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="76.html"><span>صفحه</span><strong>76</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="77.html"><span>صفحه</span><strong>77</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="78.html"><span>صفحه</span><strong>78</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="79.html"><span>صفحه</span><strong>79</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="80.html"><span>صفحه</span><strong>80</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="81.html"><span>صفحه</span><strong>81</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="82.html"><span>صفحه</span><strong>82</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="83.html"><span>صفحه</span><strong>83</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="84.html"><span>صفحه</span><strong>84</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="85.html"><span>صفحه</span><strong>85</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="86.html"><span>صفحه</span><strong>86</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="87.html"><span>صفحه</span><strong>87</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="88.html"><span>صفحه</span><strong>88</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="89.html"><span>صفحه</span><strong>89</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="90.html"><span>صفحه</span><strong>90</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="91.html"><span>صفحه</span><strong>91</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="92.html"><span>صفحه</span><strong>92</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="93.html"><span>صفحه</span><strong>93</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="94.html"><span>صفحه</span><strong>94</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="95.html"><span>صفحه</span><strong>95</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="96.html"><span>صفحه</span><strong>96</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="97.html"><span>صفحه</span><strong>97</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="98.html"><span>صفحه</span><strong>98</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="99.html"><span>صفحه</span><strong>99</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="100.html"><span>صفحه</span><strong>100</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="101.html"><span>صفحه</span><strong>101</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="102.html"><span>صفحه</span><strong>102</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="103.html"><span>صفحه</span><strong>103</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="104.html"><span>صفحه</span><strong>104</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="105.html"><span>صفحه</span><strong>105</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="106.html"><span>صفحه</span><strong>106</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="107.html"><span>صفحه</span><strong>107</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="108.html"><span>صفحه</span><strong>108</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="109.html"><span>صفحه</span><strong>109</strong><b>باز کردن برای بازبینی ←</b></a>
+<a class="page" href="110.html"><span>صفحه</span><strong>110</strong><b>باز کردن برای بازبینی ←</b></a>
 </section>
-<section class="guide"><h2>روش کار</h2><ol><li>این صفحه را از پوشه محلی پروژه باز کن؛ سپس هر پنج طرح را در زبانه‌های جداگانه بررسی کن.</li><li>در هر طرح، دکمه «بازبینی و حذف سکشن‌ها» را پایین صفحه بزن.</li><li>علامت × روی هر سکشن، هدر یا فوتر آن را موقتاً از دید پنهان می‌کند؛ علامت مداد برای نوشتن توضیح اصلاح است.</li><li>اگر اشتباه کردی، «بازگردانی حذف‌های همین صفحه» را بزن. این کار فقط علامت‌های همان صفحه را پاک می‌کند.</li><li>در پایان، «ذخیره گزارش برای حذف دائمی» را بزن و فایل DEMO-REVIEW-REPORT.json را داخل پوشه theme در پروژه محلی ذخیره کن.</li><li>در GitHub Desktop فایل گزارش تغییرکرده را commit و push کن؛ بعد به من بگو گزارش ثبت شد تا حذف دائمی HTML و CSSهای وابسته را انجام بدهم.</li></ol><div class="warn">علامت × به‌تنهایی چیزی را از GitHub حذف نمی‌کند. تا وقتی گزارش را ذخیره و به مخزن ارسال نکنی، فایل‌های اصلی دست‌نخورده می‌مانند. من هم فقط مواردی را حذف می‌کنم که در گزارش صریحاً انتخاب شده باشند.</div></section>
+<section class="guide"><h2>روش کار</h2><ol><li>ابتدا در ویندوز فایل <b>OPEN-REVIEW.bat</b> را از پوشهٔ محلی <b>E:\site\theme</b> اجرا کن.</li><li>از همین صفحه، صفحات موردنظر را باز کن. همهٔ صفحات باید از نشانی محلی <b>127.0.0.1:8765</b> باز شوند تا اطلاعات بازبینی بین آن‌ها مشترک باشد.</li><li>در هر صفحه دکمهٔ «بازبینی و حذف سکشن‌ها» را بزن. علامت × برای حذف موقت و مداد برای ثبت یادداشت اصلاح است. در صورت نیاز، حذف‌های همان صفحه را بازگردانی کن.</li><li>پس از بررسی صفحات، از یکی از آن‌ها «ذخیره گزارش برای حذف دائمی» را بزن و فایل <b>DEMO-REVIEW-REPORT.json</b> را در پوشهٔ <b>theme</b> ذخیره کن.</li><li>گزارش را با GitHub Desktop commit و push کن و سپس بگو «گزارش ثبت شد». حذف واقعی از HTML و پاک‌سازی CSS مرتبط بعد از تطبیق گزارش با نسخهٔ جاری فایل‌ها انجام می‌شود.</li></ol><div class="warn">تا قبل از ارسال گزارش، هیچ بخشی از فایل‌های اصلی حذف نمی‌شود. یادداشت اصلاح به‌تنهایی دستور حذف نیست و موارد مبهم بدون سؤال یا تأیید اجرا نخواهند شد.</div></section>
 </main></body></html>
