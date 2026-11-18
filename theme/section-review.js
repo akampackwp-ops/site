@@ -44,33 +44,49 @@ function apply(){
  });
  updateCount();
 }
-const DB="akam-demo-review-folder-db",STORE="settings",FOLDER_KEY="theme-report-folder";
-let rememberedDirectory=null,folderReady=false;
-function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-async function loadDirectory(){try{const db=await openDB();rememberedDirectory=await new Promise((resolve,reject)=>{const req=db.transaction(STORE,"readonly").objectStore(STORE).get(FOLDER_KEY);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});db.close()}catch(e){rememberedDirectory=null}finally{folderReady=true;const b=document.getElementById("akam-review-save");if(b)b.disabled=false}}
-async function rememberDirectory(dir){const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(dir,FOLDER_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();rememberedDirectory=dir}
-function normalizedKey(key){return decodeURIComponent(String(key).split("/").filter(Boolean).pop()?.split(String.fromCharCode(92)).pop()||key)}
 async function report(){
- const all=read();let pages={};
- const payloadBase={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages};
+ const all=read(),payloadBase={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages:{}};
+ const normalizePage=key=>normalizedKey(key);
+ const mergeRecords=(disk,local)=>{
+  const merged={};
+  Object.entries(disk||{}).forEach(([k,v])=>{
+   const key=normalizePage(k),old=merged[key]||{removed:[],notes:{}};
+   merged[key]={removed:[...new Set([...(old.removed||[]),...(v?.removed||[])])],notes:{...(old.notes||{}),...(v?.notes||{})}};
+  });
+  Object.entries(local||{}).forEach(([k,v])=>{
+   const key=normalizePage(k),old=merged[key]||{removed:[],notes:{}};
+   merged[key]={removed:[...new Set([...(old.removed||[]),...(v?.removed||[])])],notes:{...(old.notes||{}),...(v?.notes||{})}};
+  });
+  return merged;
+ };
  try{
-  if("showDirectoryPicker" in window){
-   if(!folderReady){alert("یک لحظه صبر کن و دوباره بزن.");return}
-   let dir=rememberedDirectory;
-   if(!dir){dir=await window.showDirectoryPicker({id:"akam-theme-review-folder",mode:"readwrite"});const permission=await dir.requestPermission({mode:"readwrite"});if(permission!=="granted"){alert("اجازه نوشتن در پوشه داده نشد.");return}await rememberDirectory(dir)}
-   else if(await dir.requestPermission({mode:"readwrite"})!=="granted"){alert("اجازه نوشتن در پوشه داده نشد.");return}
+  let dir=null;
+  if(typeof window.showDirectoryPicker==="function"){
+   // Always ask for the destination in this save operation; never silently reuse an old folder handle.
+   dir=await window.showDirectoryPicker({id:"akam-theme-review-folder",mode:"readwrite"});
+   if(await dir.requestPermission({mode:"readwrite"})!=="granted"){alert("اجازه نوشتن در پوشه داده نشد؛ گزارش ذخیره نشد.");return}
    const file=await dir.getFileHandle("DEMO-REVIEW-REPORT.json",{create:true});
-   try{const old=JSON.parse(await(await file.getFile()).text());pages=old.pages&&typeof old.pages==="object"?old.pages:{}}catch(e){}
-   const merged={};Object.entries(pages).forEach(([k,v])=>merged[normalizedKey(k)]=v);
-   Object.entries(all).forEach(([k,v])=>merged[normalizedKey(k)]=v);
-   payloadBase.pages=merged;
-   const writable=await file.createWritable();await writable.write(JSON.stringify(payloadBase,null,2));await writable.close();
-   const b=document.getElementById("akam-review-save");b.textContent="گزارش همه صفحات ذخیره شد ✓";setTimeout(()=>b.textContent="ذخیره ",2600);
+   let diskPages={};
+   const existing=await file.getFile();
+   if(existing.size){
+    let old;
+    try{old=JSON.parse(await existing.text())}catch(parseError){throw new Error("فایل گزارش قبلی JSON معتبر نیست؛ برای جلوگیری از پاک‌شدن اطلاعات، چیزی روی آن نوشته نشد. ابتدا فایل را بررسی کن.")};
+    if(old.pages!==undefined&&(typeof old.pages!=="object"||old.pages===null||Array.isArray(old.pages)))throw new Error("ساختار بخش pages در گزارش قبلی معتبر نیست؛ فایل دست‌نخورده باقی ماند.");
+    diskPages=old.pages||{};
+   }
+   payloadBase.pages=mergeRecords(diskPages,all);
+   const serialized=JSON.stringify(payloadBase,null,2);
+   const writable=await file.createWritable();await writable.write(serialized);await writable.close();
+   // Read-after-write verification: only report success if the saved file can be read back.
+   const verify=JSON.parse(await(await file.getFile()).text());
+   if(!verify.pages||Object.keys(verify.pages).length!==Object.keys(payloadBase.pages).length)throw new Error("بررسی فایل ذخیره‌شده ناموفق بود؛ لطفاً فایل را بازبینی کن.");
+   write(mergeRecords({},verify.pages));data=read();
+   const b=document.getElementById("akam-review-save");b.textContent="ذخیره و بررسی شد ✓";setTimeout(()=>b.textContent="ذخیره گزارش",3000);
   }else{
-   const merged={};Object.entries(all).forEach(([k,v])=>merged[normalizedKey(k)]=v);payloadBase.pages=merged;
+   payloadBase.pages=mergeRecords({},all);
    const blob=new Blob([JSON.stringify(payloadBase,null,2)],{type:"application/json"});
-   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="DEMO-REVIEW-REPORT.json";a.click();URL.revokeObjectURL(url);
-   const b=document.getElementById("akam-review-save");b.textContent="گزارش دانلود شد ✓";setTimeout(()=>b.textContent="ذخیره ",2600);
+   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="DEMO-REVIEW-REPORT.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   const b=document.getElementById("akam-review-save");b.textContent="گزارش دانلود شد ✓";setTimeout(()=>b.textContent="ذخیره گزارش",3000);
   }
  }catch(err){if(err?.name==="AbortError")return;alert("ذخیره گزارش انجام نشد. "+(err?.message||""))}
 }
@@ -78,15 +94,15 @@ function restore(){const d=read();delete d[page];write(d);data=d;targets.forEach
 function init(){
  const launch=document.createElement("button");launch.id="akam-review-launch";launch.type="button";launch.textContent="بازبینی و حذف سکشن‌ها";launch.setAttribute("aria-expanded","false");
  const panel=document.createElement("div");panel.id="akam-review-panel";panel.setAttribute("role","toolbar");panel.setAttribute("aria-label","ابزار بازبینی سکشن‌ها");
- panel.innerHTML='<span id="akam-review-count"></span><button type="button" id="akam-review-save" class="primary">ذخیره </button><button type="button" id="akam-review-rules">..</button><button type="button" id="akam-review-restore">بازگردانی‌</button><button type="button" id="akam-review-close">بستن</button><pre id="akam-review-rules-content" hidden></pre>';
+ panel.innerHTML='<span id="akam-review-count"></span><button type="button" id="akam-review-save" class="primary">ذخیره گزارش</button><button type="button" id="akam-review-rules">..</button><button type="button" id="akam-review-restore">بازگردانی‌</button><button type="button" id="akam-review-close">بستن</button><pre id="akam-review-rules-content" hidden></pre>';
  document.body.append(launch,panel);
  launch.onclick=()=>{const open=!panel.classList.contains("is-open");panel.classList.toggle("is-open",open);document.documentElement.classList.toggle("akam-review-mode",open);launch.setAttribute("aria-expanded",String(open));launch.textContent=open?"پایان بازبینی":"بازبینی و حذف سکشن‌ها";updateCount()};
  document.getElementById("akam-review-close").onclick=()=>launch.click();
- const save=document.getElementById("akam-review-save");save.disabled=true;save.onclick=report;
+ const save=document.getElementById("akam-review-save");save.onclick=report;
  document.getElementById("akam-review-restore").onclick=restore;
  const rb=document.getElementById("akam-review-rules"),rules=document.getElementById("akam-review-rules-content");
  rb.onclick=async()=>{if(!rules.hidden){rules.hidden=true;return}rules.hidden=false;rules.textContent="در حال خواندن دستورها...";try{const response=await fetch(new URL("DEMO-REVIEW-RULES.md",document.currentScript?.src||location.href),{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);rules.textContent=await response.text()}catch(e){rules.textContent="فایل دستورها: theme/DEMO-REVIEW-RULES.md"}};
- apply();loadDirectory();
+ apply();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
