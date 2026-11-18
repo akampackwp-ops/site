@@ -1,10 +1,10 @@
 (()=>{"use strict";
 const KEY="akam-demo-section-review-v3";
-const page=decodeURIComponent(location.pathname.replace(/\\\\/g,"/").split("/").filter(Boolean).pop()||"index.html");
+const page=decodeURIComponent(location.pathname.split("/").filter(Boolean).pop()||"index.html");
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}};
 const write=d=>localStorage.setItem(KEY,JSON.stringify(d));
 let data=read(),targets=[];
-const clean=s=>(s||"").replace(/\\s+/g," ").trim().slice(0,70);
+const clean=s=>String(s||"").replaceAll(String.fromCharCode(10)," ").replaceAll(String.fromCharCode(13)," ").split(" ").filter(Boolean).join(" ").trim().slice(0,70);
 function getTargets(){
  const list=[...document.querySelectorAll("section")].map((el,i)=>({el,id:"section-"+(i+1)}));
  [...document.querySelectorAll("header")].forEach((el,i)=>list.push({el,id:"header-"+(i+1)}));
@@ -49,7 +49,7 @@ let rememberedDirectory=null,folderReady=false;
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function loadDirectory(){try{const db=await openDB();rememberedDirectory=await new Promise((resolve,reject)=>{const req=db.transaction(STORE,"readonly").objectStore(STORE).get(FOLDER_KEY);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});db.close()}catch(e){rememberedDirectory=null}finally{folderReady=true;const b=document.getElementById("akam-review-save");if(b)b.disabled=false}}
 async function rememberDirectory(dir){const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(dir,FOLDER_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();rememberedDirectory=dir}
-function normalizedKey(key){return decodeURIComponent(String(key).replace(/\\\\/g,"/").split("/").filter(Boolean).pop()||key)}
+function normalizedKey(key){return decodeURIComponent(String(key).split("/").filter(Boolean).pop()?.split(String.fromCharCode(92)).pop()||key)}
 async function report(){
  const all=read();let pages={};
  const payloadBase={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages};
