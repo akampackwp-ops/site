@@ -3462,3 +3462,5 @@ body.p102{margin:0;background:#f6f9fa;color:#173b55}
 .p106 .foot .wrap,.p107 .foot .wrap,.p108 .foot .wrap,.p109 .foot .wrap,.p110 .foot .wrap{flex-direction:column;align-items:flex-start}
 }
 @media(prefers-reduced-motion:reduce){.p106 *,.p107 *,.p108 *,.p109 *,.p110 *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+@media(max-width:620px){.p106 .head{color:var(--ink)}.p109 .company{padding:0 0 60px;display:grid;grid-template-columns:1fr;gap:24px;align-items:center}}
