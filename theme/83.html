@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f6fa"><title>آکام‌پک | مجموعه فیلم‌های بسته‌بندی</title><meta name="description" content="کاتالوگ تصویری فیلم‌های استرچ، شرینک، پلی‌اتیلن و سیلاژ آکام‌پک."><link rel="stylesheet" href="fa-refinements.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f6fa"><title>آکام‌پک | مجموعه فیلم‌های بسته‌بندی</title><meta name="description" content="کاتالوگ تصویری فیلم‌های استرچ، شرینک، پلی‌اتیلن و سیلاژ آکام‌پک."><link rel="stylesheet" href="fa-refinements.css"><link rel="stylesheet" href="section-review.css">
+</head>
 <body class="p83" id="top">
 <header class="p83-header"><a class="p83-brand" href="https://akampack.com/"><img src="img/logo.webp" alt="نشان آکام‌پک"><span>آکام‌پک<small>قدرت تولید، کیفیت ماندگار</small></span></a><nav><a href="#catalog">کاتالوگ</a><a href="#spec">مشخصات</a><a href="#contact">استعلام</a></nav><span class="p83-edition">PRODUCT BOOK / 2026</span></header>
 <main>
@@ -36,4 +37,5 @@
 </main>
 <footer class="p83-footer"><a href="https://akampack.com/"><img src="img/logo.webp" alt="نشان آکام‌پک"> آکام‌پک</a><span>گروه شرکت وطن گستر ایرانیان پارسیان</span><a href="#top">بازگشت به بالا ↑</a></footer>
 <script>(()=>{const r=document.querySelector('.p83-hero');if(!r)return;const copies=[...r.querySelectorAll('[data-copy]')],images=[...r.querySelectorAll('[data-image]')],buttons=[...r.querySelectorAll('[data-select]')],bar=r.querySelector('[data-progress]'),number=r.querySelector('[data-number]'),count=r.querySelector('[data-count]');let n=0;function show(v){n=(v+4)%4;copies.forEach((x,i)=>x.classList.toggle('active',i===n));images.forEach((x,i)=>x.classList.toggle('active',i===n));buttons.forEach((x,i)=>{x.classList.toggle('active',i===n);x.setAttribute('aria-pressed',String(i===n))});number.textContent=String(n+1).padStart(2,'0');count.textContent=String(n+1).padStart(2,'0')+' / 04';bar.style.width=((n+1)/4*100)+'%'}buttons.forEach(x=>x.addEventListener('click',()=>show(Number(x.dataset.select))));r.querySelector('[data-prev]').addEventListener('click',()=>show(n-1));r.querySelector('[data-next]').addEventListener('click',()=>show(n+1));show(0)})();</script>
+<script src="section-review.js" defer></script>
 </body></html>
