@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-18T10:11:54.909Z",
+  "updatedAt": "2026-11-18T14:58:21.097Z",
   "pages": {
     "1.html": {
       "removed": [],
@@ -11,7 +11,9 @@
       "notes": {}
     },
     "26.html": {
-      "removed": [],
+      "removed": [
+        "section-2"
+      ],
       "notes": {}
     },
     "2.html": {
@@ -70,7 +72,9 @@
       "notes": {}
     },
     "16.html": {
-      "removed": [],
+      "removed": [
+        "section-1"
+      ],
       "notes": {}
     },
     "10.html": {
@@ -85,7 +89,8 @@
     },
     "19.html": {
       "removed": [
-        "section-1"
+        "section-1",
+        "section-3"
       ],
       "notes": {}
     },
@@ -204,6 +209,69 @@
       "removed": [
         "section-3",
         "footer-1"
+      ],
+      "notes": {}
+    },
+    "65.html": {
+      "removed": [
+        "section-3",
+        "section-4",
+        "section-5",
+        "section-6",
+        "section-7",
+        "section-8",
+        "footer-1",
+        "section-9",
+        "header-1",
+        "section-1"
+      ],
+      "notes": {}
+    },
+    "49.html": {
+      "removed": [
+        "section-3",
+        "section-5",
+        "section-6",
+        "section-8",
+        "section-9",
+        "footer-1",
+        "header-1"
+      ],
+      "notes": {}
+    },
+    "50.html": {
+      "removed": [
+        "section-4",
+        "section-6"
+      ],
+      "notes": {
+        "section-5": "زمینه روشن بشه و نوشته ها تیره\nقسمت <b>ساختار</b> میتونه سبز باشه"
+      }
+    },
+    "63.html": {
+      "removed": [
+        "section-1",
+        "header-1",
+        "section-4",
+        "section-5",
+        "section-7",
+        "section-8",
+        "section-9"
+      ],
+      "notes": {}
+    },
+    "51.html": {
+      "removed": [
+        "section-4",
+        "section-5",
+        "section-7",
+        "section-8",
+        "section-9",
+        "section-6",
+        "section-10",
+        "footer-1",
+        "header-1",
+        "section-1"
       ],
       "notes": {}
     }
