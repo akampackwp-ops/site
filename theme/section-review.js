@@ -18,7 +18,7 @@ function updateCount(){
  const all=read(),r=all[page]||{removed:[],notes:{}};
  const removed=Object.values(all).reduce((n,v)=>n+(v.removed||[]).length,0);
  const notes=Object.values(all).reduce((n,v)=>n+Object.keys(v.notes||{}).length,0);
- el.textContent="این صفحه: "+(r.removed||[]).length+" حذف موقت · کل: "+removed+" حذف · "+notes+" یادداشت";
+ el.textContent=" "+(r.removed||[]).length+" حذف  · کل: "+removed+" حذف · "+notes+" یادداشت";
 }
 function apply(){
  targets=getTargets();const rec=data[page]||(data[page]={removed:[],notes:{}});
@@ -65,12 +65,12 @@ async function report(){
    Object.entries(all).forEach(([k,v])=>merged[normalizedKey(k)]=v);
    payloadBase.pages=merged;
    const writable=await file.createWritable();await writable.write(JSON.stringify(payloadBase,null,2));await writable.close();
-   const b=document.getElementById("akam-review-save");b.textContent="گزارش همه صفحات ذخیره شد ✓";setTimeout(()=>b.textContent="ذخیره گزارش برای حذف دائمی",2600);
+   const b=document.getElementById("akam-review-save");b.textContent="گزارش همه صفحات ذخیره شد ✓";setTimeout(()=>b.textContent="ذخیره ",2600);
   }else{
    const merged={};Object.entries(all).forEach(([k,v])=>merged[normalizedKey(k)]=v);payloadBase.pages=merged;
    const blob=new Blob([JSON.stringify(payloadBase,null,2)],{type:"application/json"});
    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="DEMO-REVIEW-REPORT.json";a.click();URL.revokeObjectURL(url);
-   const b=document.getElementById("akam-review-save");b.textContent="گزارش دانلود شد ✓";setTimeout(()=>b.textContent="ذخیره گزارش برای حذف دائمی",2600);
+   const b=document.getElementById("akam-review-save");b.textContent="گزارش دانلود شد ✓";setTimeout(()=>b.textContent="ذخیره ",2600);
   }
  }catch(err){if(err?.name==="AbortError")return;alert("ذخیره گزارش انجام نشد. "+(err?.message||""))}
 }
@@ -78,7 +78,7 @@ function restore(){const d=read();delete d[page];write(d);data=d;targets.forEach
 function init(){
  const launch=document.createElement("button");launch.id="akam-review-launch";launch.type="button";launch.textContent="بازبینی و حذف سکشن‌ها";launch.setAttribute("aria-expanded","false");
  const panel=document.createElement("div");panel.id="akam-review-panel";panel.setAttribute("role","toolbar");panel.setAttribute("aria-label","ابزار بازبینی سکشن‌ها");
- panel.innerHTML='<strong>حالت بازبینی</strong><span id="akam-review-count"></span><p>× حذف موقت این بخش · ✎ ثبت توضیح اصلاح · حذف دائمی فقط پس از بررسی گزارش انجام می‌شود.</p><button type="button" id="akam-review-save" class="primary">ذخیره گزارش برای حذف دائمی</button><button type="button" id="akam-review-rules">دستورهای بررسی</button><button type="button" id="akam-review-restore">بازگردانی حذف‌های همین صفحه</button><button type="button" id="akam-review-close">بستن ابزار</button><pre id="akam-review-rules-content" hidden></pre>';
+ panel.innerHTML='<span id="akam-review-count"></span><button type="button" id="akam-review-save" class="primary">ذخیره </button><button type="button" id="akam-review-rules">..</button><button type="button" id="akam-review-restore">بازگردانی‌</button><button type="button" id="akam-review-close">بستن</button><pre id="akam-review-rules-content" hidden></pre>';
  document.body.append(launch,panel);
  launch.onclick=()=>{const open=!panel.classList.contains("is-open");panel.classList.toggle("is-open",open);document.documentElement.classList.toggle("akam-review-mode",open);launch.setAttribute("aria-expanded",String(open));launch.textContent=open?"پایان بازبینی":"بازبینی و حذف سکشن‌ها";updateCount()};
  document.getElementById("akam-review-close").onclick=()=>launch.click();
