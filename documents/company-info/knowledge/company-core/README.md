@@ -7,6 +7,7 @@
 ## هویت و شناسنامه شرکت
 - [company-identity-and-name-forms](./company-identity-and-name-forms.md)
 - [company-history-and-start-date](./company-history-and-start-date.md)
+- [live-site-documentation-reconciliation-2026-11-18](./live-site-documentation-reconciliation-2026-11-18.md) — تطبیق تازه محتوای سایت زنده با اسناد، اختلاف‌های نام/تاریخ/ظرفیت/تماس و موارد نیازمند تأیید.
 - [company-head-office-and-factory-address](./company-head-office-and-factory-address.md)
 - [company-official-contact-channels](./company-official-contact-channels.md)
 - [company-website-and-publication-channel](./company-website-and-publication-channel.md)
