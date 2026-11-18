@@ -1391,7 +1391,7 @@ Blob SHA: `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f`
 
 - `theme/73.html`: `ee5ad7e3f1994d62afffe936ab20913f64936bed`
 - `theme/74.html`: `e759749b3ad1d79fea6eae8c152c8830f5d80710`
-- `theme/75.html` (نسخه نهایی با اصلاح تنوع تصاویر): `f58e3b544a4ea71367da7e4801c492d807975b0b`
+- `theme/75.html` (نسخه نهایی با اصلاح تنوع تصاویر): `f10d7f528fda4348ca7970c5928937d61ff9d7de`
 - `theme/fa-refinements.css`: `3557a7adfefa8de3fcc89ce1069217952916ba6f`
 - `theme/README.md`: `85c6f7b23b14a15e8a6a46f4e022195e15192f64`
 - `AI_START_HERE.md`: `7391155d6c23dd1e5ca6532de822faf53c152d1a`
