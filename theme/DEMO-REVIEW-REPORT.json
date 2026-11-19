@@ -1,6 +1,6 @@
 {
   "project": "AkamPack demo review",
-  "updatedAt": "2026-11-19T06:38:16.272Z",
+  "updatedAt": "2026-11-19T06:41:46.297Z",
   "pages": {
     "1.html": {
       "removed": [],
@@ -501,8 +501,7 @@
       "removed": [
         "section-3",
         "section-2",
-        "section-4",
-        "section-1"
+        "section-4"
       ],
       "notes": {}
     },
