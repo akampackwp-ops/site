@@ -53,7 +53,7 @@ async function getSavedDirectory(){const db=await openHandleDB();return new Prom
 async function saveDirectoryHandle(handle){const db=await openHandleDB();return new Promise((resolve,reject)=>{const tx=db.transaction(HANDLE_STORE,"readwrite");tx.objectStore(HANDLE_STORE).put(handle,HANDLE_KEY);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function clearSavedDirectory(){const db=await openHandleDB();return new Promise((resolve,reject)=>{const tx=db.transaction(HANDLE_STORE,"readwrite");tx.objectStore(HANDLE_STORE).delete(HANDLE_KEY);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function report(){
- const all=read(),payloadBase={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages:{}};
+ const all=read(),currentPageData=all[page]?{[page]:all[page]}:{},payloadBase={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages:{}};
  const normalizePage=key=>normalizedKey(key);
  const mergeRecords=(disk,local,appliedPages={})=>{
   const merged={};
@@ -97,14 +97,14 @@ async function report(){
     if(old.appliedPages!==undefined&&(typeof old.appliedPages!=="object"||old.appliedPages===null||Array.isArray(old.appliedPages)))throw new Error("ساختار appliedPages در گزارش قبلی معتبر نیست؛ فایل دست‌نخورده باقی ماند.");
     appliedPages=old.appliedPages||{};
    }
-   const merged=mergeRecords(diskPages,all,{...appliedPages});
+   const merged=mergeRecords(diskPages,currentPageData,{...appliedPages});
    payloadBase.pages=merged.pages;payloadBase.appliedPages=merged.appliedPages;
    const serialized=JSON.stringify(payloadBase,null,2);
    const writable=await file.createWritable();await writable.write(serialized);await writable.close();
    // Read-after-write verification: only report success if the saved file can be read back.
    const verify=JSON.parse(await(await file.getFile()).text());
    if(!verify.pages||Object.keys(verify.pages).length!==Object.keys(payloadBase.pages).length||JSON.stringify(verify.appliedPages||{})!==JSON.stringify(payloadBase.appliedPages||{}))throw new Error("بررسی فایل ذخیره‌شده ناموفق بود؛ لطفاً فایل را بازبینی کن.");
-   write(mergeRecords({},verify.pages,{...(verify.appliedPages||{})}).pages);data=read();
+   data=read();
    const b=document.getElementById("akam-review-save");b.textContent="ذخیره و بررسی شد ✓";setTimeout(()=>b.textContent="ذخیره گزارش",3000);
   }else{
    payloadBase.pages=mergeRecords({},all,{}).pages;
