@@ -1,6 +1,7 @@
 (()=>{"use strict";
 const KEY="akam-demo-section-review-v3";
 const page=decodeURIComponent(location.pathname.split("/").filter(Boolean).pop()||"index.html");
+const scriptBase=document.currentScript?.src||location.href;
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}};
 const write=d=>localStorage.setItem(KEY,JSON.stringify(d));
 let data=read(),targets=[];
@@ -35,10 +36,10 @@ function apply(){
   tag.textContent=t.id+" · "+labelText;
   const del=controls.querySelector(".akam-review-delete"),note=controls.querySelector(".akam-review-note"),box=controls.querySelector(".akam-review-note-box"),ta=box.querySelector("textarea");
   del.title="علامت‌گذاری برای حذف دائمی: "+labelText;
-  del.onclick=e=>{e.preventDefault();e.stopPropagation();const d=read();d[page]=d[page]||{removed:[],notes:{}};d[page].removed=[...new Set([...(d[page].removed||[]),t.id])];write(d);data=d;t.el.classList.add("akam-review-hidden");updateCount()};
+  del.onclick=e=>{e.preventDefault();e.stopPropagation();const d=read();d[page]=d[page]||{removed:[],notes:{}};d[page].removed=[...new Set([...(d[page].removed||[]),t.id])];d[page].updatedAt=new Date().toISOString();write(d);data=d;t.el.classList.add("akam-review-hidden");updateCount()};
   ta.value=rec.notes?.[t.id]||"";
   note.onclick=e=>{e.preventDefault();e.stopPropagation();box.hidden=!box.hidden;if(!box.hidden)ta.focus()};
-  box.querySelector(".akam-review-note-save").onclick=()=>{const d=read();d[page]=d[page]||{removed:[],notes:{}};d[page].notes=d[page].notes||{};if(ta.value.trim())d[page].notes[t.id]=ta.value.trim();else delete d[page].notes[t.id];write(d);data=d;box.hidden=true;note.classList.toggle("has-note",!!ta.value.trim());updateCount()};
+  box.querySelector(".akam-review-note-save").onclick=()=>{const d=read();d[page]=d[page]||{removed:[],notes:{}};d[page].notes=d[page].notes||{};if(ta.value.trim())d[page].notes[t.id]=ta.value.trim();else delete d[page].notes[t.id];d[page].updatedAt=new Date().toISOString();write(d);data=d;box.hidden=true;note.classList.toggle("has-note",!!ta.value.trim());updateCount()};
   box.querySelector(".akam-review-note-cancel").onclick=()=>{ta.value=read()[page]?.notes?.[t.id]||"";box.hidden=true};
   note.classList.toggle("has-note",!!ta.value.trim());
  });
@@ -54,17 +55,20 @@ async function clearSavedDirectory(){const db=await openHandleDB();return new Pr
 async function report(){
  const all=read(),payloadBase={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages:{}};
  const normalizePage=key=>normalizedKey(key);
- const mergeRecords=(disk,local)=>{
+ const mergeRecords=(disk,local,appliedPages={})=>{
   const merged={};
   Object.entries(disk||{}).forEach(([k,v])=>{
    const key=normalizePage(k),old=merged[key]||{removed:[],notes:{}};
-   merged[key]={removed:[...new Set([...(old.removed||[]),...(v?.removed||[])])],notes:{...(old.notes||{}),...(v?.notes||{})}};
+   merged[key]={...old,removed:[...new Set([...(old.removed||[]),...(v?.removed||[])])],notes:{...(old.notes||{}),...(v?.notes||{})}};
   });
   Object.entries(local||{}).forEach(([k,v])=>{
-   const key=normalizePage(k),old=merged[key]||{removed:[],notes:{}};
-   merged[key]={removed:[...new Set([...(old.removed||[]),...(v?.removed||[])])],notes:{...(old.notes||{}),...(v?.notes||{})}};
+   const key=normalizePage(k),appliedAt=appliedPages[key];
+   if(appliedAt&&(!v?.updatedAt||Date.parse(v.updatedAt)<=Date.parse(appliedAt)))return;
+   if(appliedAt)delete appliedPages[key];
+   const old=merged[key]||{removed:[],notes:{}};
+   merged[key]={...old,removed:[...new Set([...(old.removed||[]),...(v?.removed||[])])],notes:{...(old.notes||{}),...(v?.notes||{})}};
   });
-  return merged;
+  return {pages:merged,appliedPages};
  };
  try{
   let dir=null;
@@ -83,32 +87,46 @@ async function report(){
     try{await saveDirectoryHandle(dir)}catch(e){/* Saving the handle is optional; this save can still proceed. */}
    }
    const file=await dir.getFileHandle("DEMO-REVIEW-REPORT.json",{create:true});
-   let diskPages={};
+   let diskPages={},appliedPages={};
    const existing=await file.getFile();
    if(existing.size){
     let old;
     try{old=JSON.parse(await existing.text())}catch(parseError){throw new Error("فایل گزارش قبلی JSON معتبر نیست؛ برای جلوگیری از پاک‌شدن اطلاعات، چیزی روی آن نوشته نشد. ابتدا فایل را بررسی کن.")};
     if(old.pages!==undefined&&(typeof old.pages!=="object"||old.pages===null||Array.isArray(old.pages)))throw new Error("ساختار بخش pages در گزارش قبلی معتبر نیست؛ فایل دست‌نخورده باقی ماند.");
     diskPages=old.pages||{};
+    if(old.appliedPages!==undefined&&(typeof old.appliedPages!=="object"||old.appliedPages===null||Array.isArray(old.appliedPages)))throw new Error("ساختار appliedPages در گزارش قبلی معتبر نیست؛ فایل دست‌نخورده باقی ماند.");
+    appliedPages=old.appliedPages||{};
    }
-   payloadBase.pages=mergeRecords(diskPages,all);
+   const merged=mergeRecords(diskPages,all,{...appliedPages});
+   payloadBase.pages=merged.pages;payloadBase.appliedPages=merged.appliedPages;
    const serialized=JSON.stringify(payloadBase,null,2);
    const writable=await file.createWritable();await writable.write(serialized);await writable.close();
    // Read-after-write verification: only report success if the saved file can be read back.
    const verify=JSON.parse(await(await file.getFile()).text());
-   if(!verify.pages||Object.keys(verify.pages).length!==Object.keys(payloadBase.pages).length)throw new Error("بررسی فایل ذخیره‌شده ناموفق بود؛ لطفاً فایل را بازبینی کن.");
-   write(mergeRecords({},verify.pages));data=read();
+   if(!verify.pages||Object.keys(verify.pages).length!==Object.keys(payloadBase.pages).length||JSON.stringify(verify.appliedPages||{})!==JSON.stringify(payloadBase.appliedPages||{}))throw new Error("بررسی فایل ذخیره‌شده ناموفق بود؛ لطفاً فایل را بازبینی کن.");
+   write(mergeRecords({},verify.pages,{...(verify.appliedPages||{})}).pages);data=read();
    const b=document.getElementById("akam-review-save");b.textContent="ذخیره و بررسی شد ✓";setTimeout(()=>b.textContent="ذخیره گزارش",3000);
   }else{
-   payloadBase.pages=mergeRecords({},all);
+   payloadBase.pages=mergeRecords({},all,{}).pages;
    const blob=new Blob([JSON.stringify(payloadBase,null,2)],{type:"application/json"});
    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="DEMO-REVIEW-REPORT.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
    const b=document.getElementById("akam-review-save");b.textContent="گزارش دانلود شد ✓";setTimeout(()=>b.textContent="ذخیره گزارش",3000);
   }
  }catch(err){if(err?.name==="AbortError")return;alert("ذخیره گزارش انجام نشد. "+(err?.message||""))}
 }
+async function syncAppliedPage(){
+ try{
+  const response=await fetch(new URL("DEMO-REVIEW-REPORT.json",scriptBase),{cache:"no-store"});
+  if(!response.ok)return;
+  const remote=await response.json(),appliedAt=remote.appliedPages?.[page];
+  if(!appliedAt)return;
+  const local=read(),record=local[page];
+  if(record&&(!record.updatedAt||Date.parse(record.updatedAt)<=Date.parse(appliedAt))){delete local[page];write(local)}
+  data=read();
+ }catch(e){/* Keep local review data if the report cannot be reached. */}
+}
 function restore(){const d=read();delete d[page];write(d);data=d;targets.forEach(t=>t.el.classList.remove("akam-review-hidden"));apply()}
-function init(){
+async function init(){
  const launch=document.createElement("button");launch.id="akam-review-launch";launch.type="button";launch.textContent="بازبینی و حذف سکشن‌ها";launch.setAttribute("aria-expanded","false");
  const panel=document.createElement("div");panel.id="akam-review-panel";panel.setAttribute("role","toolbar");panel.setAttribute("aria-label","ابزار بازبینی سکشن‌ها");
  panel.innerHTML='<span id="akam-review-count"></span><button type="button" id="akam-review-save" class="primary">ذخیره گزارش</button><button type="button" id="akam-review-rules">..</button><button type="button" id="akam-review-restore">بازگردانی‌</button><button type="button" id="akam-review-close">بستن</button><pre id="akam-review-rules-content" hidden></pre>';
@@ -119,6 +137,7 @@ function init(){
  document.getElementById("akam-review-restore").onclick=restore;
  const rb=document.getElementById("akam-review-rules"),rules=document.getElementById("akam-review-rules-content");
  rb.onclick=async()=>{if(!rules.hidden){rules.hidden=true;return}rules.hidden=false;rules.textContent="در حال خواندن دستورها...";try{const response=await fetch(new URL("DEMO-REVIEW-RULES.md",document.currentScript?.src||location.href),{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);rules.textContent=await response.text()}catch(e){rules.textContent="فایل دستورها: theme/DEMO-REVIEW-RULES.md"}};
+ await syncAppliedPage();
  apply();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
