@@ -45,6 +45,12 @@ function apply(){
  updateCount();
 }
 function normalizedKey(key){return decodeURIComponent(String(key).split("/").filter(Boolean).pop()?.split(String.fromCharCode(92)).pop()||key)}
+// Keep the chosen output folder between saves in IndexedDB, as in the original workflow.
+const HANDLE_DB="akam-demo-review-handles",HANDLE_STORE="directories",HANDLE_KEY="theme-folder";
+function openHandleDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(HANDLE_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(HANDLE_STORE))req.result.createObjectStore(HANDLE_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function getSavedDirectory(){const db=await openHandleDB();return new Promise((resolve,reject)=>{const tx=db.transaction(HANDLE_STORE,"readonly"),req=tx.objectStore(HANDLE_STORE).get(HANDLE_KEY);req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})}
+async function saveDirectoryHandle(handle){const db=await openHandleDB();return new Promise((resolve,reject)=>{const tx=db.transaction(HANDLE_STORE,"readwrite");tx.objectStore(HANDLE_STORE).put(handle,HANDLE_KEY);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
+async function clearSavedDirectory(){const db=await openHandleDB();return new Promise((resolve,reject)=>{const tx=db.transaction(HANDLE_STORE,"readwrite");tx.objectStore(HANDLE_STORE).delete(HANDLE_KEY);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function report(){
  const all=read(),payloadBase={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages:{}};
  const normalizePage=key=>normalizedKey(key);
@@ -63,9 +69,19 @@ async function report(){
  try{
   let dir=null;
   if(typeof window.showDirectoryPicker==="function"){
-   // Always ask for the destination in this save operation; never silently reuse an old folder handle.
-   dir=await window.showDirectoryPicker({id:"akam-theme-review-folder",mode:"readwrite"});
-   if(await dir.requestPermission({mode:"readwrite"})!=="granted"){alert("اجازه نوشتن در پوشه داده نشد؛ گزارش ذخیره نشد.");return}
+   // Reuse the user's previously selected folder. Ask for a folder only on first use
+   // or when the saved handle is no longer permitted/available.
+   try{dir=await getSavedDirectory()}catch(e){dir=null}
+   if(dir){
+    let permission=await dir.queryPermission({mode:"readwrite"});
+    if(permission!=="granted")permission=await dir.requestPermission({mode:"readwrite"});
+    if(permission!=="granted"){dir=null;try{await clearSavedDirectory()}catch(e){}}
+   }
+   if(!dir){
+    dir=await window.showDirectoryPicker({id:"akam-theme-review-folder",mode:"readwrite"});
+    if(await dir.requestPermission({mode:"readwrite"})!=="granted"){alert("اجازه نوشتن در پوشه داده نشد؛ گزارش ذخیره نشد.");return}
+    try{await saveDirectoryHandle(dir)}catch(e){/* Saving the handle is optional; this save can still proceed. */}
+   }
    const file=await dir.getFileHandle("DEMO-REVIEW-REPORT.json",{create:true});
    let diskPages={};
    const existing=await file.getFile();
