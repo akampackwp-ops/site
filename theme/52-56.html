@@ -158,7 +158,20 @@ h2{font:800 clamp(27px,3vw,37px)/1.48 YekanBakh;margin:10px 0 14px;color:var(--i
 @media(max-width:380px){.operations-grid{grid-template-columns:1fr}.operation-wide{grid-column:auto}.operation img,.operation-wide img{height:210px}}
 
 
-.p56-events{background:#e8eee8}.p56-event-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.p56-event{background:#fff;padding:22px;border-top:3px solid var(--blue);min-height:170px}.p56-event time{font:700 12px YekanBakh;color:var(--blue)}.p56-event h3{font:700 18px YekanBakh;color:var(--deep);margin:9px 0}.p56-event p{font-size:10px;line-height:2.2;color:var(--muted);margin:0}.p56-blog-strip{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.p56-blog-strip span{border:1px solid #cad8ce;padding:9px 13px;font-size:9px;color:#607377}
+/* Exhibition section — restore original 56 layout rhythm */
+.p56-events{padding:78px 0;background:#e8eee8}
+.p56-events .section-title{display:grid;grid-template-columns:.85fr 1.15fr;gap:45px;align-items:end;margin-bottom:34px}
+.p56-events .section-title h2{font:800 clamp(28px,3vw,39px)/1.5 YekanBakh;color:var(--deep);margin:8px 0 0}
+.p56-events .section-title p{font-size:11px;line-height:2.35;color:var(--muted);margin:0;max-width:600px}
+.p56-event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.p56-event{background:#fff;padding:22px;border-top:3px solid var(--blue);min-height:170px}
+.p56-event time{font:700 12px YekanBakh;color:var(--blue)}
+.p56-event h3{font:700 18px YekanBakh;color:var(--deep);margin:9px 0}
+.p56-event p{font-size:10px;line-height:2.2;color:var(--muted);margin:0}
+.p56-blog-strip{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.p56-blog-strip span{border:1px solid #cad8ce;padding:9px 13px;font-size:9px;color:#607377}
+@media(max-width:950px){.p56-events .section-title{grid-template-columns:1fr;gap:12px}}
+@media(max-width:650px){.p56-events{padding:56px 0}.p56-events .section-title{margin-bottom:24px}.p56-events .section-title h2{font-size:29px}.p56-event-grid{grid-template-columns:1fr;gap:10px}.p56-event{min-height:0;padding:19px}.p56-blog-strip{gap:7px}.p56-blog-strip span{padding:8px 10px}}
 
 /* Company timeline integrated from concept 56 */
 .p56-timeline{padding:76px 0;background:#fff}
