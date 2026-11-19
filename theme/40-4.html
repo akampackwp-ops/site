@@ -22,9 +22,33 @@
 .p4-gallery figcaption{font-size:11px;color:#c5d4dc;padding-top:12px;line-height:1.8}
 @media(max-width:850px){.p4-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.p4-gallery figure img,.p4-gallery figure:nth-child(2) img{height:260px}}
 @media(max-width:620px){.p4-gallery-band{padding:64px 0 68px}.p4-gallery-band .section-head{margin-bottom:25px}.p4-gallery{grid-template-columns:1fr;gap:14px}.p4-gallery figure img,.p4-gallery figure:nth-child(2) img{height:230px}.p4-gallery figcaption{padding-top:8px}}
+
+/* Restored sections for page 40 — isolated additions */
+.p40-products .product-art{height:180px;overflow:hidden;background:#e5ecec;margin:12px -8px 15px}
+.p40-products .product-art img{width:100%;height:100%;object-fit:cover;display:block}
+.p40-products .product{padding-bottom:54px}
+.p40-story .story-photo{overflow:visible}
+.p40-story .story-photo img{width:100%;height:100%;object-fit:cover}
+.p40-story .story-copy .eyebrow{display:inline-block;color:#168fa6}
+.p40-story .story-copy p{margin:0 0 12px}
+.p40-client-logo-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.p40-client-logo{height:112px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:17px;background:#fff;min-width:0}
+.p40-client-logo img{max-width:100%;max-height:70px;width:auto;height:auto;object-fit:contain}
+.p4-cta-band{padding:72px 0;background:#fff}
+.p4-cta-panel{background:var(--blue);color:#fff;padding:55px 6%;display:flex;align-items:center;justify-content:space-between;gap:30px}
+.p4-cta-panel h2{font-family:YekanBakh;font-size:clamp(30px,4vw,50px);letter-spacing:-.05em;line-height:1.2;max-width:700px;margin:0}
+.p4-cta-panel a{white-space:nowrap;background:#fff;color:var(--ink);padding:17px 24px;font-size:12px;font-weight:800}
+@media(max-width:850px){.p40-client-logo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){
+.p40-products .product-art{height:145px;margin:10px -4px 12px}
+.p40-client-logo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.p40-client-logo{height:95px;padding:14px}
+.p4-cta-band{padding:58px 0}
+.p4-cta-panel{padding:35px 25px;display:block}
+.p4-cta-panel h2{font-size:34px}
+.p4-cta-panel a{display:inline-block;margin-top:25px}
+}
 </style>
-<link rel="stylesheet" href="section-review.css">
-<script src="section-review.js" defer></script>
 </head>
 <body>
 <div class="top"><div class="wrap"><span>گروه شرکت وطن گستر ایرانیان پارسیان</span><span>تولید تخصصی فیلم‌های بسته‌بندی　|　همراه صنایع پیشرو</span></div></div>
@@ -34,7 +58,24 @@
 <div class="ribbon"><div class="wrap"><div class="stat"><b>۵ لایه</b><span>ساختار تولید فیلم استرچ</span></div><div class="stat"><b>بیش از ۲۵۰٪</b><span>قابلیت کشش فیلم استرچ</span></div><div class="stat"><b>۲۰ تن</b><span>ظرفیت روزانه خطوط استرچ</span></div><div class="stat"><b>۱۵ تن</b><span>ظرفیت روزانه خط شرینک</span></div></div></div>
 
 
-<section class="factory" id="factory"><div class="factory-grid"><div class="factory-image" role="img" aria-label="خط تولید فیلم پلیمری"></div><div class="factory-copy"><small>توان تولید / زیرساخت</small><h2>ظرفیت تولید،<br>پشتوانه تعهد ماست.</h2><p>دو خط تولید فیلم استرچ با ظرفیت مجموع روزانه ۲۰ تن و خط تولید فیلم شرینک با ظرفیت روزانه ۱۵ تن، زیرساخت پاسخ‌گویی به سفارش‌های صنعتی و بازارهای متنوع را شکل می‌دهند.</p><a href="#contact">برای همکاری صنعتی گفت‌وگو کنیم　↗</a></div></div></section>
+<section class="section products p40-products akam-review-target" id="products">
+<div class="wrap">
+<div class="section-head"><div><small>راهکارهای محصول / ۰۱</small><h2>فیلم مناسب، برای هر مرحله از بسته‌بندی.</h2></div><p>سبد محصولات آکام‌پک برای حفاظت، تثبیت و بسته‌بندی محصولات در فرایندهای صنعتی و تولیدی طراحی شده است.</p></div>
+<div class="product-grid">
+<article class="product"><span class="n">01 / STRETCH FILM</span><div class="product-art"><img src="img/2.webp" alt="فیلم استرچ صنعتی"></div><h3>فیلم استرچ صنعتی</h3><p>برای تثبیت بار روی پالت و محافظت از محصولات در انبارداری و حمل‌ونقل.</p><a href="#contact" aria-label="درخواست درباره فیلم استرچ صنعتی">↗</a></article>
+<article class="product"><span class="n">02 / HAND STRETCH</span><div class="product-art"><img src="img/3.webp" alt="فیلم استرچ دستی"></div><h3>فیلم استرچ دستی</h3><p>راهکاری کاربردی برای بسته‌بندی دستی و سفارش‌های متنوع.</p><a href="#contact" aria-label="درخواست درباره فیلم استرچ دستی">↗</a></article>
+<article class="product"><span class="n">03 / SHRINK FILM</span><div class="product-art"><img src="img/4.webp" alt="فیلم شرینک"></div><h3>فیلم شرینک</h3><p>برای بسته‌بندی و یکپارچه‌سازی محصولات در خطوط تولید.</p><a href="#contact" aria-label="درخواست درباره فیلم شرینک">↗</a></article>
+<article class="product"><span class="n">04 / POLYETHYLENE</span><div class="product-art"><img src="img/5.webp" alt="فیلم پلی‌اتیلن"></div><h3>فیلم پلی‌اتیلن</h3><p>فیلم‌های پلی‌اتیلن متناسب با نیازهای بسته‌بندی و کاربردهای صنعتی.</p><a href="#contact" aria-label="درخواست درباره فیلم پلی‌اتیلن">↗</a></article>
+</div>
+</div>
+</section>
+<section class="section story p40-story akam-review-target" id="story">
+<div class="wrap story-grid">
+<div class="story-photo"><img src="img/6.webp" alt="نمای مجموعه و زیرساخت آکام‌پک"></div>
+<div class="story-copy"><small class="eyebrow">درباره آکام‌پک / ۰۲</small><h2>تولید؛ با نگاه مهندسی و افق همکاری پایدار.</h2><p>گروه شرکت وطن گستر ایرانیان پارسیان با برند آکام‌پک از سال ۱۴۰۰ وارد عرصه تولید شده است. تمرکز مجموعه بر تولید فیلم‌های پلی‌اتیلن، استرچ و شرینک با قابلیت چاپ‌پذیری و پاسخ‌گویی به نیازهای بسته‌بندی صنایع غذایی، دارویی، نوشیدنی و صنعتی است.</p><p>توسعه ظرفیت تولید، توجه به مشخصات فنی فیلم و شناخت نیاز هر مشتری، پایه همکاری آکام‌پک با کسب‌وکارهای داخلی و بازارهای منطقه‌ای است.</p><div class="facts"><div class="fact"><b>۱۴۰۰</b><span>آغاز فعالیت تولیدی</span></div><div class="fact"><b>۵ لایه</b><span>ساختار خط تولید فیلم استرچ</span></div></div></div>
+</div>
+</section>
+<section class="factory akam-review-target" id="factory"><div class="factory-grid"><div class="factory-image" role="img" aria-label="خط تولید فیلم پلیمری"></div><div class="factory-copy"><small>توان تولید / زیرساخت</small><h2>ظرفیت تولید،<br>پشتوانه تعهد ماست.</h2><p>دو خط تولید فیلم استرچ با ظرفیت مجموع روزانه ۲۰ تن و خط تولید فیلم شرینک با ظرفیت روزانه ۱۵ تن، زیرساخت پاسخ‌گویی به سفارش‌های صنعتی و بازارهای متنوع را شکل می‌دهند.</p><a href="#contact">برای همکاری صنعتی گفت‌وگو کنیم　↗</a></div></div></section>
 <section class="p4-gallery-band akam-review-target" id="gallery">
 <div class="wrap"><div class="section-head p4-gallery-head"><div><div class="section-kicker">۰۴ / در کاربرد</div><h2>راهکارهای فیلم در عمل.</h2></div><p>جزئیات محصولات و کاربردهای بسته‌بندی را در محیط‌های صنعتی گوناگون ببینید.</p></div>
 <div class="p4-gallery">
@@ -43,9 +84,20 @@
 <figure><img src="img/11.webp" alt="فیلم استرچ در حال استفاده"><figcaption>کاربرد فیلم استرچ</figcaption></figure>
 </div></div>
 </section>
-<section class="section clients" id="clients"><div class="wrap"><div class="section-head"><div><small>اعتماد در زنجیره تأمین / ۰۲</small><h2>همراهی با نام‌های آشنا.</h2></div><p>همکاری با مجموعه‌هایی از صنایع غذایی، نوشیدنی و تولیدی؛ سرمایه‌ای برای تداوم کیفیت و توسعه.</p></div><div class="client-row"><div class="client">کاله</div><div class="client">زمزم</div><div class="client">عالیس</div><div class="client">بهنوش</div><div class="client">نستله واترز</div><div class="client">دماوند</div><div class="client">سایپا</div></div></div></section>
-<section class="section markets" id="markets"><div class="wrap"><div class="section-head"><div><small>حضور فراتر از مرزها / ۰۳</small><h2>از ایران، به بازارهای منطقه.</h2></div><p>تجربه صادرات به بازارهای همسایه و منطقه، با شناخت تفاوت نیازها و الزامات هر مقصد.</p></div><div class="market-grid"><div class="market"><b>🇮🇶</b><strong>عراق</strong><span>بازار صادراتی</span></div><div class="market"><b>🇹🇲</b><strong>ترکمنستان</strong><span>بازار صادراتی</span></div><div class="market"><b>🇷🇺</b><strong>روسیه</strong><span>بازار صادراتی</span></div><div class="market"><b>🇬🇪</b><strong>گرجستان</strong><span>بازار صادراتی</span></div><div class="market"><b>🇦🇫</b><strong>افغانستان</strong><span>بازار صادراتی</span></div><div class="market"><b>🇹🇷</b><strong>ترکیه</strong><span>بازار صادراتی</span></div><div class="market"><b>🇦🇲</b><strong>ارمنستان</strong><span>بازار صادراتی</span></div></div></div></section>
+<section class="section clients akam-review-target" id="clients"><div class="wrap">
+<div class="section-head"><div><small>اعتماد در زنجیره تأمین / ۰۵</small><h2>همراهی با نام‌های آشنا.</h2></div><p>نشان‌های تجاری منتخب مشتریان و همکاران آکام‌پک.</p></div>
+<div class="p40-client-logo-grid">
+<div class="p40-client-logo"><img src="img/b1.webp" alt="کاله"></div>
+<div class="p40-client-logo"><img src="img/b2.webp" alt="عالیس"></div>
+<div class="p40-client-logo"><img src="img/b3.webp" alt="زمزم"></div>
+<div class="p40-client-logo"><img src="img/b5.webp" alt="دماوند"></div>
+<div class="p40-client-logo"><img src="img/b7.webp" alt="نستله واترز"></div>
+<div class="p40-client-logo"><img src="img/b6.webp" alt="بهنوش ایران"></div>
+<div class="p40-client-logo"><img src="img/b4.webp" alt="سایپا"></div>
+</div></div></section>
+<section class="section markets akam-review-target" id="markets"><div class="wrap"><div class="section-head"><div><small>حضور فراتر از مرزها / ۰۳</small><h2>از ایران، به بازارهای منطقه.</h2></div><p>تجربه صادرات به بازارهای همسایه و منطقه، با شناخت تفاوت نیازها و الزامات هر مقصد.</p></div><div class="market-grid"><div class="market"><b>🇮🇶</b><strong>عراق</strong><span>بازار صادراتی</span></div><div class="market"><b>🇹🇲</b><strong>ترکمنستان</strong><span>بازار صادراتی</span></div><div class="market"><b>🇷🇺</b><strong>روسیه</strong><span>بازار صادراتی</span></div><div class="market"><b>🇬🇪</b><strong>گرجستان</strong><span>بازار صادراتی</span></div><div class="market"><b>🇦🇫</b><strong>افغانستان</strong><span>بازار صادراتی</span></div><div class="market"><b>🇹🇷</b><strong>ترکیه</strong><span>بازار صادراتی</span></div><div class="market"><b>🇦🇲</b><strong>ارمنستان</strong><span>بازار صادراتی</span></div></div></div></section>
 
+<section class="p4-cta-band akam-review-target" id="contact"><div class="wrap"><div class="p4-cta-panel"><h2>بیایید راهکار بسته‌بندی مناسب خط تولید شما را پیدا کنیم.</h2><a href="mailto:info@akampack.com">گفت‌وگو با آکام‌پک ↗</a></div></div></section>
 </main>
 <footer><div class="wrap"><div class="foot"><div><a class="brand" href="#"><img src="img/logo.webp" alt=""><span style="color:white">آکام‌پک<small style="color:#b6cbd0">تجلی کیفیت در بسته‌بندی</small></span></a><p>تولیدکننده فیلم‌های بسته‌بندی با تمرکز بر کیفیت، توسعه فنی و همکاری پایدار با صنایع.</p></div><div><h4>دسترسی سریع</h4><p><a href="#products">محصولات</a><br><a href="#story">درباره آکام‌پک</a><br><a href="#factory">توان تولید</a></p></div><div><h4>راهکارها</h4><p>فیلم استرچ<br>فیلم شرینک<br>فیلم پلی‌اتیلن<br>فیلم مالچ</p></div><div><h4>ارتباط با ما</h4><p>info@akampack.com<br>درخواست مشاوره و همکاری</p></div></div><div class="copy"><span>© آکام‌پک — تمامی حقوق محفوظ است.</span><span>تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر</span></div></div></footer>
 <script src="fa-localize.js" defer></script>
