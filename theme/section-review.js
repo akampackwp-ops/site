@@ -55,20 +55,17 @@ async function clearSavedDirectory(){const db=await openHandleDB();return new Pr
 async function report(){
  const all=read(),currentPageData=all[page]?{[page]:all[page]}:{},payloadBase={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages:{}};
  const normalizePage=key=>normalizedKey(key);
- const mergeRecords=(disk,local,appliedPages={})=>{
-  const merged={};
-  Object.entries(disk||{}).forEach(([k,v])=>{
-   const key=normalizePage(k),old=merged[key]||{removed:[],notes:{}};
-   merged[key]={...old,removed:[...new Set([...(old.removed||[]),...(v?.removed||[])])],notes:{...(old.notes||{}),...(v?.notes||{})}};
-  });
-  Object.entries(local||{}).forEach(([k,v])=>{
-   const key=normalizePage(k),appliedAt=appliedPages[key];
-   if(appliedAt&&(!v?.updatedAt||Date.parse(v.updatedAt)<=Date.parse(appliedAt)))return;
-   if(appliedAt)delete appliedPages[key];
-   const old=merged[key]||{removed:[],notes:{}};
-   merged[key]={...old,removed:[...new Set([...(old.removed||[]),...(v?.removed||[])])],notes:{...(old.notes||{}),...(v?.notes||{})}};
-  });
-  return {pages:merged,appliedPages};
+ const replacePageRecord=(disk,local,appliedPages={})=>{
+  // Existing records for other pages remain untouched. The active page is a
+  // complete snapshot: never append its new marks to its previous report.
+  const pages={};
+  Object.entries(disk||{}).forEach(([k,v])=>{pages[normalizePage(k)]=v});
+  const current=local?.[page];
+  if(current){
+   pages[page]={removed:[...new Set(current.removed||[])],notes:{...(current.notes||{})},updatedAt:current.updatedAt||new Date().toISOString()};
+   delete appliedPages[page];
+  }
+  return {pages,appliedPages};
  };
  try{
   let dir=null;
@@ -97,17 +94,17 @@ async function report(){
     if(old.appliedPages!==undefined&&(typeof old.appliedPages!=="object"||old.appliedPages===null||Array.isArray(old.appliedPages)))throw new Error("ساختار appliedPages در گزارش قبلی معتبر نیست؛ فایل دست‌نخورده باقی ماند.");
     appliedPages=old.appliedPages||{};
    }
-   const merged=mergeRecords(diskPages,currentPageData,{...appliedPages});
+   const merged=replacePageRecord(diskPages,currentPageData,{...appliedPages});
    payloadBase.pages=merged.pages;payloadBase.appliedPages=merged.appliedPages;
    const serialized=JSON.stringify(payloadBase,null,2);
    const writable=await file.createWritable();await writable.write(serialized);await writable.close();
    // Read-after-write verification: only report success if the saved file can be read back.
    const verify=JSON.parse(await(await file.getFile()).text());
-   if(!verify.pages||Object.keys(verify.pages).length!==Object.keys(payloadBase.pages).length||JSON.stringify(verify.appliedPages||{})!==JSON.stringify(payloadBase.appliedPages||{}))throw new Error("بررسی فایل ذخیره‌شده ناموفق بود؛ لطفاً فایل را بازبینی کن.");
+   if(!verify.pages||JSON.stringify(verify.pages)!==JSON.stringify(payloadBase.pages)||JSON.stringify(verify.appliedPages||{})!==JSON.stringify(payloadBase.appliedPages||{}))throw new Error("بررسی فایل ذخیره‌شده ناموفق بود؛ لطفاً فایل را بازبینی کن.");
    data=read();
    const b=document.getElementById("akam-review-save");b.textContent="ذخیره و بررسی شد ✓";setTimeout(()=>b.textContent="ذخیره گزارش",3000);
   }else{
-   payloadBase.pages=mergeRecords({},all,{}).pages;
+   payloadBase.pages=Object.fromEntries(Object.entries(all).map(([k,v])=>[normalizePage(k),{removed:[...new Set(v?.removed||[])],notes:{...(v?.notes||{})},updatedAt:v?.updatedAt||new Date().toISOString()}]));
    const blob=new Blob([JSON.stringify(payloadBase,null,2)],{type:"application/json"});
    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="DEMO-REVIEW-REPORT.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
    const b=document.getElementById("akam-review-save");b.textContent="گزارش دانلود شد ✓";setTimeout(()=>b.textContent="ذخیره گزارش",3000);
