@@ -146,9 +146,10 @@ a.logo .logo-copy {
 .merge-metrics .merge-metric{border-top:2px solid #0a8293;padding-top:11px;min-width:0}
 .merge-metrics .merge-metric strong{display:block;font-size:clamp(25px,3vw,36px);line-height:1.35;color:#17324d;direction:ltr;text-align:right}
 .merge-metrics .merge-metric span{display:block;font-size:11px;line-height:1.7;color:#637681}
-.merge-gallery-grid{grid-template-columns:1.1fr .9fr;grid-template-rows:230px 230px;grid-auto-rows:230px}
-.merge-gallery-grid .merge-tall{grid-row:span 2}
-.merge-gallery-grid .merge-wide{grid-column:2}
+/* Four-image mosaic: tall image on the left, two stacked images on the right, wide image across the lower row */
+.merge-gallery-grid{grid-template-columns:1.2fr .8fr .8fr;grid-template-rows:250px 230px;grid-auto-rows:auto}
+.merge-gallery-grid .merge-tall{grid-column:1;grid-row:1 / span 2}
+.merge-gallery-grid .merge-wide{grid-column:2 / span 2;grid-row:2}
 .merge-markets{padding:76px 0 82px;background:#f7f9fa}
 .merge-market-grid{width:min(1280px,calc(100% - 44px));margin:30px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #cbd8de;border-left:1px solid #cbd8de}
 .merge-market{padding:22px;min-height:150px;border-right:1px solid #cbd8de;border-bottom:1px solid #cbd8de;background:#fff;transition:transform .2s,background .2s}
@@ -162,10 +163,14 @@ a.logo .logo-copy {
 .merge-regional-mark{width:40px;height:40px;border-radius:50%;background:#d8e8ef;color:#126b9b;display:grid;place-items:center;font-size:22px;font-weight:700}
 @media(max-width:850px){
  .merge-market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .merge-gallery-grid{grid-template-rows:210px 190px;grid-auto-rows:190px}
+ .merge-gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:220px 190px 190px;grid-auto-rows:auto}
+ .merge-gallery-grid .merge-tall{grid-column:1;grid-row:1 / span 2}
+ .merge-gallery-grid .merge-wide{grid-column:1 / span 2;grid-row:3}
 }
 @media(max-width:560px){
- .merge-gallery-grid{grid-template-rows:170px 150px;grid-auto-rows:150px;gap:9px}
+ .merge-gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:170px 150px 150px;grid-auto-rows:auto;gap:9px}
+ .merge-gallery-grid .merge-tall{grid-column:1;grid-row:1 / span 2}
+ .merge-gallery-grid .merge-wide{grid-column:1 / span 2;grid-row:3}
  .merge-market-grid{width:calc(100% - 30px)}
  .merge-market{padding:16px;min-height:125px}
  .merge-market strong{font-size:18px}
