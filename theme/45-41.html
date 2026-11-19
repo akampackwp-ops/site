@@ -16,21 +16,22 @@
 @media(max-width:850px){.p41-stage-grid{grid-template-columns:1fr;gap:28px}.p41-stage-photo{height:390px}}
 @media(max-width:520px){.p41-product-stage{padding:58px 0}.p41-stage-grid{width:calc(100% - 30px)}.p41-stage-photo{height:280px}.p41-stage-copy h2{font-size:36px}}
 
-/* Regional export section and footer restored from concept 41 */
+/* Regional export section and footer — original concept 41 proportions */
 .export{padding:85px 0;background:#fff}
+.export .shell,footer .shell{width:min(1420px,calc(100% - 70px));margin:0 auto}
 .export-head h2{font-family:YekanBakh;font-size:clamp(35px,4.4vw,55px);margin:12px 0}
 .export-head p{font-size:12px;color:#71828b;line-height:2;max-width:520px}
 .countries{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:30px}
-.countries .country{border:1px solid #d6e0e4;background:transparent;padding:17px 10px;text-align:center;display:block}
-.countries .country i{font-style:normal;font-size:25px}
-.countries .country b{display:block;font-size:11px;margin-top:9px}
+.export .countries .country{border:1px solid #d6e0e4;background:transparent;padding:17px 10px;text-align:center;display:block;font-size:inherit;font-weight:400}
+.export .countries .country i{display:block;font-style:normal;font-size:25px}
+.export .countries .country b{display:block;font-size:11px;margin-top:9px}
 footer{background:#0a2334;color:white;padding:45px 0 18px}
 .foot{display:flex;justify-content:space-between;gap:25px;align-items:start}
 .foot p{font-size:10px;color:#aec0c8;line-height:2}
 .foot strong{font-size:20px}
 footer .copyright{border-top:1px solid #ffffff25;padding-top:15px;margin-top:25px;color:#91a9b3;font-size:9px}
-@media(max-width:900px){.countries{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:620px){.export{padding:65px 0}.foot{display:grid;grid-template-columns:1fr 1fr}.foot>div:first-child{grid-column:1/-1}.countries{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.export .countries{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:620px){.export{padding:65px 0}.export .shell,footer .shell{width:calc(100% - 34px)}.foot{display:grid;grid-template-columns:1fr 1fr}.foot>div:first-child{grid-column:1/-1}.export .countries{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head><body class="p45 p41">
 <header class="header"><div class="wrap"><a class="brand" href="#"><img src="img/logo.webp" alt="آکام‌پک">آکام‌پک</a><nav class="nav"><a href="#markets">بازارهای صادراتی</a><a href="#partners">برندها</a><a href="#partners">گواهی‌ها</a><a href="#about">درباره ما</a></nav><a class="btn" href="mailto:info@akampack.com">همکاری با آکام‌پک</a></div></header>
