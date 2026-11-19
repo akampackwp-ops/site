@@ -114,14 +114,26 @@ async function report(){
   }
  }catch(err){if(err?.name==="AbortError")return;alert("ذخیره گزارش انجام نشد. "+(err?.message||""))}
 }
+const APPLIED_SYNC_KEY="akam-demo-section-review-applied-v1";
+function readAppliedSync(){try{return JSON.parse(localStorage.getItem(APPLIED_SYNC_KEY)||"{}")}catch(e){return {}}}
+function writeAppliedSync(value){localStorage.setItem(APPLIED_SYNC_KEY,JSON.stringify(value))}
 async function syncAppliedPage(){
  try{
   const response=await fetch(new URL("DEMO-REVIEW-REPORT.json",scriptBase),{cache:"no-store"});
   if(!response.ok)return;
   const remote=await response.json(),appliedAt=remote.appliedPages?.[page];
   if(!appliedAt)return;
-  const local=read(),record=local[page];
-  if(record&&(!record.updatedAt||Date.parse(record.updatedAt)<=Date.parse(appliedAt))){delete local[page];write(local)}
+  const synced=readAppliedSync(),previousSync=synced[page];
+  // A new permanent-apply marker means the HTML structure and section numbering
+  // have changed. Discard every old review mark for this page exactly once.
+  // New review actions made after this reset are then kept normally.
+  if(previousSync!==appliedAt){
+   const local=read();
+   delete local[page];
+   write(local);
+   synced[page]=appliedAt;
+   writeAppliedSync(synced);
+  }
   data=read();
  }catch(e){/* Keep local review data if the report cannot be reached. */}
 }
