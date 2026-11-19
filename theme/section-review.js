@@ -119,14 +119,17 @@ function readAppliedSync(){try{return JSON.parse(localStorage.getItem(APPLIED_SY
 function writeAppliedSync(value){localStorage.setItem(APPLIED_SYNC_KEY,JSON.stringify(value))}
 async function syncAppliedPage(){
  try{
-  const response=await fetch(new URL("DEMO-REVIEW-REPORT.json",scriptBase),{cache:"no-store"});
-  if(!response.ok)return;
-  const remote=await response.json(),appliedAt=remote.appliedPages?.[page];
+  // Prefer the page marker so this also works when opened directly from disk.
+  let appliedAt=document.documentElement.getAttribute("data-akam-review-applied");
+  if(!appliedAt){
+   const response=await fetch(new URL("DEMO-REVIEW-REPORT.json",scriptBase),{cache:"no-store"});
+   if(!response.ok)return;
+   const remote=await response.json();
+   appliedAt=remote.appliedPages?.[page];
+  }
   if(!appliedAt)return;
   const synced=readAppliedSync(),previousSync=synced[page];
-  // A new permanent-apply marker means the HTML structure and section numbering
-  // have changed. Discard every old review mark for this page exactly once.
-  // New review actions made after this reset are then kept normally.
+  // Clear stale marks once for this page only; later review actions are retained.
   if(previousSync!==appliedAt){
    const local=read();
    delete local[page];
