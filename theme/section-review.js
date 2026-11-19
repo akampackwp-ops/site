@@ -17,9 +17,9 @@ function label(t){return clean(t.el.querySelector("h1,h2,h3,[aria-label]")?.text
 function updateCount(){
  const el=document.getElementById("akam-review-count");if(!el)return;
  const all=read(),r=all[page]||{removed:[],notes:{}};
- const removed=Object.values(all).reduce((n,v)=>n+(v.removed||[]).length,0);
- const notes=Object.values(all).reduce((n,v)=>n+Object.keys(v.notes||{}).length,0);
- el.textContent=" "+(r.removed||[]).length+" حذف  · کل: "+removed+" حذف · "+notes+" یادداشت";
+ const removed=(r.removed||[]).length;
+ const notes=Object.keys(r.notes||{}).length;
+ el.textContent=" "+removed+" حذف · "+notes+" یادداشت";
 }
 function apply(){
  targets=getTargets();const rec=data[page]||(data[page]={removed:[],notes:{}});
