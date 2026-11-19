@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f6f3">
 <meta name="description" content="آکام‌پک؛ تولید فیلم‌های استرچ، شرینک، پلی‌اتیلن و استرچ سیلاژ برای زنجیره‌های بسته‌بندی صنعتی و بازارهای منطقه‌ای.">
-<title>آکام‌پک | ۵۲ — بسته‌بندی، نقطه اتصال صنایع</title>
+<title>آکام‌پک | بسته‌بندی، صنایع و مسیر تولید</title>
 <link rel="preload" href="fonts/YekanBakhFaNum-VF.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fa-refinements.css">
 <style>
@@ -157,11 +157,42 @@ h2{font:800 clamp(27px,3vw,37px)/1.48 YekanBakh;margin:10px 0 14px;color:var(--i
 @media(max-width:650px){.operations{padding:58px 0}.operations-head{display:block}.operations-head .section-lead{margin-top:12px}.operations-grid{grid-template-columns:repeat(2,1fr);gap:8px}.operation img{height:155px}.operation-wide{grid-column:span 2}.operation-wide img{height:230px}.operation figcaption{padding:10px}.operation figcaption b{font-size:12px}}
 @media(max-width:380px){.operations-grid{grid-template-columns:1fr}.operation-wide{grid-column:auto}.operation img,.operation-wide img{height:210px}}
 
+
+/* Exhibition section — restore original 56 layout rhythm */
+.p56-events{padding:78px 0;background:#e8eee8}
+.p56-events .section-title{display:grid;grid-template-columns:.85fr 1.15fr;gap:45px;align-items:end;margin-bottom:34px}
+.p56-events .section-title h2{font:800 clamp(28px,3vw,39px)/1.5 YekanBakh;color:var(--deep);margin:8px 0 0}
+.p56-events .section-title p{font-size:11px;line-height:2.35;color:var(--muted);margin:0;max-width:600px}
+.p56-event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.p56-event{background:#fff;padding:22px;border-top:3px solid var(--blue);min-height:170px}
+.p56-event time{font:700 12px YekanBakh;color:var(--blue)}
+.p56-event h3{font:700 18px YekanBakh;color:var(--deep);margin:9px 0}
+.p56-event p{font-size:10px;line-height:2.2;color:var(--muted);margin:0}
+.p56-blog-strip{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.p56-blog-strip span{border:1px solid #cad8ce;padding:9px 13px;font-size:9px;color:#607377}
+@media(max-width:950px){.p56-events .section-title{grid-template-columns:1fr;gap:12px}}
+@media(max-width:650px){.p56-events{padding:56px 0}.p56-events .section-title{margin-bottom:24px}.p56-events .section-title h2{font-size:29px}.p56-event-grid{grid-template-columns:1fr;gap:10px}.p56-event{min-height:0;padding:19px}.p56-blog-strip{gap:7px}.p56-blog-strip span{padding:8px 10px}}
+
+/* Company timeline integrated from concept 56 */
+.p56-timeline{padding:76px 0;background:#fff}
+.p56-timeline .wrap{width:min(1280px,calc(100% - 56px));margin-inline:auto}
+.p56-story{display:grid;grid-template-columns:.85fr 1.15fr;gap:50px;align-items:start}
+.p56-story-aside{position:sticky;top:25px}
+.p56-story-aside h2{font:800 34px/1.5 YekanBakh;color:#173d49;margin:9px 0}
+.p56-story-aside p{font-size:11px;line-height:2.4;color:#728187}
+.p56-timeline-list{border-right:1px solid #b9cbc0;padding-right:28px}
+.p56-moment{position:relative;padding:0 0 30px}
+.p56-moment:before{content:"";position:absolute;right:-34px;top:7px;width:10px;height:10px;border-radius:50%;background:#087f98;box-shadow:0 0 0 5px #e8eee8}
+.p56-moment:last-child{padding-bottom:0}
+.p56-moment time{font:700 13px YekanBakh;color:#087f98}
+.p56-moment h3{font:700 19px YekanBakh;color:#173d49;margin:5px 0}
+.p56-moment p{font-size:10px;line-height:2.3;color:#728187;margin:0}
+@media(max-width:950px){.p56-story{grid-template-columns:1fr;gap:25px}.p56-story-aside{position:static}}
+@media(max-width:650px){.p56-timeline{padding:56px 0}.p56-timeline .wrap{width:calc(100% - 34px)}.p56-story{gap:20px}.p56-story-aside h2{font-size:29px}.p56-timeline-list{padding-right:23px}.p56-moment:before{right:-29px}}
 </style>
-<link rel="stylesheet" href="section-review.css">
-<script src="section-review.js" defer></script>
+
 </head>
-<body>
+<body class="p52 p56">
 <header class="top" id="top">
  <div class="wrap top-in">
   <a class="brand" href="#top"><img src="img/logo.webp" alt="نشان آکام‌پک">آکام‌پک</a>
@@ -192,13 +223,21 @@ h2{font:800 clamp(27px,3vw,37px)/1.48 YekanBakh;margin:10px 0 14px;color:var(--i
    <p>گروه شرکت وطن گسترایرانیان پارسیان با برند آکام‌پک، فعالیت تولیدی خود را از سال ۱۴۰۰ آغاز کرده است. تمرکز مجموعه بر تولید فیلم‌های پلی‌اتیلن، استرچ و شرینک و ارائه محصولات متناسب با نیاز بسته‌بندی نهایی کالا است.</p>
    <div class="intro-quote">تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی</div>
   </div>
-  <div class="intro-facts">
+  <div class="intro-facts" id="factory">
    <div class="intro-fact"><b>۴</b><span>خانواده محصول معرفی‌شده در سبد آکام‌پک</span></div>
    <div class="intro-fact"><b>۱۴۰۴</b><span>سال بهره‌برداری خط تولید فیلم شرینک</span></div>
    <div class="intro-fact"><b>منطقه‌ای</b><span>بازارهای صادراتی معرفی‌شده در محتوای رسمی شرکت</span></div>
   </div>
  </div>
 </section>
+<section class="p56-timeline akam-review-target" id="company-story"><div class="wrap p56-story"><aside class="p56-story-aside"><span class="eyebrow">شناخت مجموعه</span><h2>یک مسیر تولید؛ با نگاه به نیاز صنایع</h2><p>آکام‌پک با برند تجاری خود، فعالیت تولیدی را از سال ۱۴۰۰ آغاز کرده است. در روایت شرکت، توسعه زیرساخت و تکمیل سبد محصولات در کنار توجه به نیاز بسته‌بندی صنایع قرار دارد.</p></aside><div class="p56-timeline-list">
+<div class="p56-moment"><time>۱۴۰۰ · آغاز مسیر</time><h3>ورود به عرصه تولید</h3><p>گروه شرکت وطن گستر ایرانیان پارسیان با برند آکام‌پک، فعالیت تولیدی خود را در حوزه محصولات پلیمری و بسته‌بندی آغاز کرد.</p></div>
+<div class="p56-moment"><time>توسعه سبد محصولات</time><h3>پاسخ به کاربردهای متنوع</h3><p>فیلم استرچ، شرینک، پلی‌اتیلن و استرچ سیلاژ در سبد معرفی‌شده شرکت قرار دارند؛ هر خانواده برای نقش و شرایط مصرف متفاوتی بررسی می‌شود.</p></div>
+<div class="p56-moment"><time>۱۴۰۴ · توسعه زیرساخت</time><h3>راه‌اندازی خط تولید شرینک</h3><p>طبق اطلاعات منتشرشده شرکت، خط شرینک در سال ۱۴۰۴ راه‌اندازی شده و در کنار دو خط استرچ، بخشی از زیرساخت تولید را تشکیل می‌دهد.</p></div>
+<div class="p56-moment"><time>افق پیش‌رو</time><h3>تنوع محصول و تقویت بازارها</h3><p>چشم‌انداز اعلام‌شده بر ارتقای ظرفیت، تنوع‌بخشی محصولات، تقویت حضور صادراتی و سرمایه‌گذاری در فناوری متمرکز است.</p></div>
+</div></div></section>
+
+
 <section class="products" id="products">
  <div class="wrap">
   <div class="section-head">
@@ -249,9 +288,10 @@ h2{font:800 clamp(27px,3vw,37px)/1.48 YekanBakh;margin:10px 0 14px;color:var(--i
   <p class="customer-copy">نام‌های ذکرشده در معرفی شرکت: زمزم، آب معدنی دماوند، کاله، نستله واترز ایرانیان، کاسل نوش، بهنوش و عالیس. ترتیب لوگوها به نام‌ها منتسب نشده است؛ استفاده عمومی از هر نشان نیز باید با مجوز مربوط هماهنگ باشد.</p>
  </div>
 </section>
-
+<section class="p56-events akam-review-target" id="events"><div class="wrap"><div class="section-title"><div><span class="eyebrow">رویدادها و دانش</span><h2>حضور در نمایشگاه؛ ارتباط با بازار</h2></div><p>آرشیو رسمی شرکت رویدادهای زیر را ثبت کرده است. این ثبت، گزارش منتشرشده از سوی شرکت است و به‌تنهایی نوع مشارکت یا جزئیات قراردادهای حاصل از نمایشگاه را مشخص نمی‌کند.</p></div><div class="p56-event-grid"><article class="p56-event"><time>شهریور ۱۴۰۳</time><h3>ایران‌پلاست</h3><p>آرشیو رسمی، هجدهمین نمایشگاه بین‌المللی ایران‌پلاست را با یک ویدیوی معرفی ثبت کرده است.</p></article><article class="p56-event"><time>دی ۱۴۰۳</time><h3>نمایشگاه چاپ و بسته‌بندی</h3><p>صفحه نمایشگاه شرکت، سی‌ویکمین نمایشگاه بین‌المللی چاپ، بسته‌بندی و ماشین‌آلات وابسته را ثبت کرده است.</p></article><article class="p56-event"><time>۱۴۰۴</time><h3>آرشیو ایران‌پلاست</h3><p>صفحه رسمی شرکت پنج ویدیوی مرتبط با ایران‌پلاست ۱۴۰۴ را در آرشیو نمایش می‌دهد.</p></article></div><div class="p56-blog-strip"><span>وبلاگ تخصصی · فیلم استرچ</span><span>راهنمای انتخاب ضخامت</span><span>تفاوت استرچ و شرینک</span><span>فیلم پلی‌اتیلن و کاربردها</span><span>محتوای صادراتی</span></div></div></section>
 <section class="closing" id="contact"><div class="wrap closing-in"><div><h2>برای انتخاب راهکار مناسب بسته‌بندی گفت‌وگو کنیم.</h2><p>مشخصات محصول، دستگاه مصرف‌کننده و شرایط بسته‌بندی را با تیم آکام‌پک مطرح کنید.</p></div><a href="https://akampack.com/contact-us/">ارتباط با آکام‌پک ↗</a></div></section>
 </main>
+
 <footer class="footer"><div class="wrap footer-in"><span>آکام‌پک | گروه شرکت وطن گسترایرانیان پارسیان</span><span>تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی</span><span>© تمامی حقوق محفوظ است.</span></div></footer>
 </body>
 </html>
