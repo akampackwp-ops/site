@@ -1419,3 +1419,7 @@ fixture فرم اکنون دو دکمه واقعی درون `.ui-form-actions` �
 ## محدوده دقیق آزمون prefers-contrast — مراحل ۸۲۱ تا ۸۳۰
 
 آزمون قبلی underline لینک را با regex سراسری بررسی می‌کرد؛ بنابراین یک underline خارج از media query می‌توانست به‌اشتباه پشتیبانی `prefers-contrast` را تأیید کند. اکنون بلوک `@media (prefers-contrast: more)` جدا می‌شود و وجود `text-decoration: underline` باید در rule مربوط به `a[href]` داخل همان بلوک باشد. آزمون واقعی با تنظیم کنتراست سیستم/مرورگر همچنان لازم است.
+
+## فوکوس ظرف جدول در forced-colors — مراحل ۸۳۱ تا ۸۴۰
+
+بازبینی عناصر دارای `tabindex` نشان داد ظرف پیمایش جدول با selector مستقل `.ui-table-wrap:focus-visible` فوکوس می‌گیرد، اما rule ویژه رنگ سیستمی در forced-colors فقط کنترل‌های native را پوشش می‌داد. برای جلوگیری از کم‌رنگ یا نامشخص شدن نشانگر فوکوس، به ظرف جدول نیز outline سه‌پیکسلی با رنگ سیستمی `Highlight` و offset افزوده شد و assertion آن داخل بلوک forced-colors قرار گرفت. بررسی دیداری با Windows High Contrast همچنان لازم است.
