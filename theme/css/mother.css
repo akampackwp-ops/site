@@ -72,6 +72,9 @@
   --ak-content-width: 1300px;
   --ak-gutter: clamp(16px, 3.2vw, 36px);
   --ak-section-space: clamp(48px, 7vw, 88px);
+  --ak-grid-gap: 20px;
+  --ak-stack-gap: 16px;
+  --ak-cluster-gap: 12px;
 
   color: var(--ak-text);
   background: var(--ak-surface);
