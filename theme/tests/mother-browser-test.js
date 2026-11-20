@@ -103,8 +103,29 @@
     key("Escape");
     record("بسته شدن افشاسازی با Escape و بازگشت فوکوس", disclosure.getAttribute("aria-expanded") === "false" && disclosurePanel.hidden && document.activeElement === disclosure);
     click(disclosure);
+    const nestedDisclosure = el("nested-disclosure-toggle");
+    const nestedDisclosurePanel = el("nested-disclosure-panel");
+    const nestedDisclosureInner = el("nested-disclosure-inner");
+    click(nestedDisclosure);
+    nestedDisclosureInner.focus();
+    key("Escape");
+    record("Escape داخلی‌ترین disclosure را ابتدا می‌بندد",
+      nestedDisclosurePanel.hidden &&
+      nestedDisclosure.getAttribute("aria-expanded") === "false" &&
+      disclosure.getAttribute("aria-expanded") === "true" &&
+      document.activeElement === nestedDisclosure);
+    key("Escape");
+    record("Escape بعدی disclosure والد را می‌بندد",
+      disclosurePanel.hidden &&
+      disclosure.getAttribute("aria-expanded") === "false" &&
+      document.activeElement === disclosure);
+    click(disclosure);
+    click(nestedDisclosure);
     click(el("outside-control"));
-    record("بسته شدن افشاسازی با کلیک بیرون", disclosure.getAttribute("aria-expanded") === "false" && disclosurePanel.hidden);
+    record("کلیک بیرون disclosureهای تو در تو را می‌بندد",
+      disclosure.getAttribute("aria-expanded") === "false" &&
+      nestedDisclosure.getAttribute("aria-expanded") === "false" &&
+      disclosurePanel.hidden && nestedDisclosurePanel.hidden);
 
     const passwordToggle = el("password-toggle");
     const passwordInput = el("test-password");
