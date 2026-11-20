@@ -1367,3 +1367,7 @@ fixture فرم اکنون دو دکمه واقعی درون `.ui-form-actions` �
 ## ثبت حذف تکرار محدودیت کوچک‌شدن چیدمان — مراحل ۶۹۱ تا ۷۰۰
 
 در قواعد عمومی چیدمان، فرزندان .ui-grade و .ui-split هم با min-width: 0 و هم در قاعده‌ای جداگانه با min-inline-size: 0 پوشش داده می‌شدند. اعلان فیزیکی تکراری حذف شد؛ قاعده مستقیم فرزندان فقط برای .ui-stack و .ui-cluster باقی ماند و به ویژگی منطقی تبدیل شد. تکرار min-width در والدهای .ui-stack، .ui-cluster و .ui-split نیز حذف شد. یک assertion ثابت از fixtureهای موجود، مقدار computed minInlineSize فرزندان stack و cluster را بررسی می‌کند. تعداد معیارهای responsive تغییر نکرد. اجرای واقعی مرورگر و بررسی RTL/LTR همچنان لازم است.
+
+## ثبت هم‌راستایی اندازه منطقی گروه اقدام — مراحل ۷۰۱ تا ۷۱۰
+
+قواعد فرزندان .ui-cluster--actions از min-width و max-width فیزیکی به min-inline-size و max-inline-size تبدیل شدند تا با الگوی چندجهته CSS مادر هماهنگ باشند. max-width فیزیکی ظرف .ui-table-wrap نیز حذف شد، چون max-inline-size همان محدودیت را در محور inline اعمال می‌کند. معیار responsive موجود actionGroup تقویت شد: computed minInlineSize و maxInlineSize فرزندان و قرارگیری هندسی آن‌ها در محدوده ظرف بررسی می‌شود. تعداد معیارهای responsive همان ۱۴ باقی ماند. اجرای مرورگر واقعی و آزمون RTL/LTR همچنان لازم است.
