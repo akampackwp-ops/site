@@ -948,14 +948,18 @@
       const visibility = getComputedStyle(node).visibility;
       return visibility !== "hidden" && visibility !== "collapse";
     };
-    const visibleIds = mainContent
-      ? [...mainContent.querySelectorAll("[id]")]
+    const visibleIdNodes = mainContent
+      ? [...(mainContent.matches("[id]") ? [mainContent] : []), ...mainContent.querySelectorAll("[id]")]
           .filter(isVisibleIdNode)
-          .map((node) => node.id)
       : [];
+    const visibleIds = visibleIdNodes.map((node) => node.id);
     const duplicateIds = visibleIds.filter((id, index, list) => list.indexOf(id) !== index);
     record("یکتایی شناسه‌های محتوای قابل مشاهده", !!mainContent && duplicateIds.length === 0,
       "شناسه تکراری در محتوای اصلی قابل مشاهده: " + duplicateIds.length);
+    record("احتساب شناسه خود ریشه main-content در ممیزی",
+      !!mainContent && mainContent.id === "main-content" &&
+      visibleIdNodes.some((node) => node === mainContent) &&
+      visibleIds.filter((id) => id === "main-content").length === 1);
     const hiddenIdFixture = el("visibility-hidden-id-fixture");
     record("نادیده‌گرفتن شناسه‌های visibility:hidden در ممیزی بصری",
       !!hiddenIdFixture && getComputedStyle(hiddenIdFixture).visibility === "hidden" &&
