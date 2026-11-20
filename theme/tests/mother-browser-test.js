@@ -120,6 +120,14 @@
     }));
     record("بسته شدن در focusout شبیه‌سازی‌شده به بیرون", first.getAttribute("aria-expanded") === "false");
 
+    click(first);
+    first.dispatchEvent(new FocusEvent("focusout", {
+      bubbles: true, relatedTarget: null
+    }));
+    record("بسته شدن منو هنگام خروج فوکوس از سند",
+      first.getAttribute("aria-expanded") === "false" &&
+      firstPanel.getAttribute("data-ui-open") === "false");
+
     // آزمون افشاسازی: Escape از داخل پنل و کلیک بیرون باید پنل را ببندند.
     const disclosure = el("disclosure-toggle");
     const disclosurePanel = el("disclosure-panel");
