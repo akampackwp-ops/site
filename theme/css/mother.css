@@ -811,14 +811,35 @@
 
   .site-root .ui-button {
     border: 1px solid ButtonText;
+    forced-color-adjust: auto;
   }
 
-  .site-root .ui-card,
-  .site-root .product-card,
-  .site-root .brand-grade,
-  .site-root .customer-grade {
+  .site-root :where(input, select, textarea) {
+    border: 1px solid ButtonText;
+    color: FieldText;
+    background: Field;
+    forced-color-adjust: auto;
+  }
+
+  .site-root :where(input[type="checkbox"], input[type="radio"]) {
+    accent-color: Highlight;
+  }
+
+  .site-root :where(a[href]) {
+    color: LinkText;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+
+  .site-root :where(.ui-card, .ui-panel, .product-card, .brand-grade, .customer-grade) {
     border: 1px solid CanvasText;
     box-shadow: none;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .site-root :where(.ui-button, button, input, select, textarea):disabled {
+    border-style: dashed;
   }
 }
 
@@ -828,6 +849,15 @@
   }
 
   .site-root .ui-input {
+    border-width: 2px;
+  }
+
+  .site-root :where(a[href]) {
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+
+  .site-root :where(.ui-card, .ui-panel, .ui-input, .ui-select, .ui-textarea) {
     border-width: 2px;
   }
 }
