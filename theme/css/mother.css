@@ -472,6 +472,89 @@
 .ak-site .is-dark { color: #fff; background: var(--ak-ink); }
 .ak-site .is-dark :where(h1, h2, h3, h4) { color: #fff; }
 
+
+/* 10.1. گونه‌های معنایی کشور، گواهی و اقدام متنی */
+.ak-site .country-grade,
+.ak-site .award-grade {
+  display: grid;
+  min-width: 0;
+  min-height: 112px;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--ak-line);
+  border-radius: var(--ak-radius-lg);
+  background: var(--ak-surface);
+  text-align: center;
+}
+
+.ak-site .country-grade__flag {
+  width: 42px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.ak-site .award-grade__mark {
+  display: grid;
+  width: 48px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--ak-line);
+  border-radius: 50%;
+  color: var(--ak-primary);
+  font-size: 1.25rem;
+}
+
+.ak-site .ak-button--small {
+  min-height: 40px;
+  padding: 7px 16px;
+  font-size: .9rem;
+}
+
+.ak-site .ak-button--text {
+  min-height: 44px;
+  padding-inline: 4px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ak-primary);
+}
+
+.ak-site .ak-button--text:hover {
+  background: var(--ak-soft);
+  color: var(--ak-primary-dark);
+}
+
+.ak-site .ak-skip-link {
+  position: absolute;
+  z-index: 100;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  padding: 10px 16px;
+  transform: translateY(-160%);
+  border-radius: var(--ak-radius-md);
+  background: var(--ak-ink);
+  color: #fff;
+}
+
+.ak-site .ak-skip-link:focus {
+  transform: translateY(0);
+}
+
+.ak-site .ak-card.is-interactive {
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.ak-site .ak-card.is-interactive:hover {
+  border-color: var(--ak-primary);
+  box-shadow: var(--ak-shadow-md);
+}
+
+.ak-site .site-nav[data-ak-menu-panel] {
+  display: flex;
+}
+
 /* 11. واکنش‌گرایی؛ شکست بر اساس نیاز چیدمان */
 @media (max-width: 991.98px) {
   .ak-site .ak-grade--4 { --ak-columns: 2; }
@@ -493,6 +576,22 @@
 
   .ak-site .site-nav {
     gap: 12px;
+  }
+
+  .ak-site .site-nav[data-ak-menu-panel] {
+    display: none;
+    align-items: stretch;
+    flex-direction: column;
+    padding: 16px;
+    border: 1px solid var(--ak-line);
+    border-radius: var(--ak-radius-lg);
+    background: var(--ak-surface);
+    color: var(--ak-text);
+    box-shadow: var(--ak-shadow-md);
+  }
+
+  .ak-site .site-nav[data-ak-menu-panel][data-ak-open="true"] {
+    display: flex;
   }
 
   .ak-site .ak-section-head {
