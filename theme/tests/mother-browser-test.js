@@ -119,7 +119,7 @@
       const maxWidth = width >= 2560 ? 1720 : width >= 1600 ? 1480 : 1300;
       const containerOk = containerWidth > 0 && containerWidth <= maxWidth + 1;
       const autoGrid = el("responsive-grid-auto");
-      const autoColumns = getComputedStyle(autoGrid).gridTemplateColumns.split(/\\s+/).filter(Boolean).length;
+      const autoColumns = getComputedStyle(autoGrid).gridTemplateColumns.split(/\s+/).filter(Boolean).length;
       const autoGridOk = autoColumns >= 1 && autoColumns <= 7;
       const longContent = el("long-content-test").getBoundingClientRect();
       const longContentOk = longContent.left >= -1 && longContent.right <= width + 1;
@@ -154,7 +154,7 @@
     window.addEventListener("resize", checkResponsive, { passive: true });
 
     const autoGrid = el("responsive-grid-auto");
-    const autoColumns = getComputedStyle(autoGrid).gridTemplateColumns.split(/\\s+/).filter(Boolean).length;
+    const autoColumns = getComputedStyle(autoGrid).gridTemplateColumns.split(/\s+/).filter(Boolean).length;
     const longContent = el("long-content-test").getBoundingClientRect();
     const actions = el("responsive-actions").getBoundingClientRect();
     const formControls = [...el("responsive-form").querySelectorAll("input, textarea")];
