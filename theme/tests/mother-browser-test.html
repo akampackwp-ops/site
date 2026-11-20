@@ -38,6 +38,31 @@
           </div>
         </div>
       </section>
+
+      <!-- آزمون محتوای واقعی: متن بلند، گرید خودکار، اقدام‌ها و فرم -->
+      <section class="ui-section" aria-labelledby="stress-check-title">
+        <div class="ui-container ui-stack">
+          <h2 id="stress-check-title">آزمون محتوای فشرده و بلند</h2>
+          <p id="long-content-test">پیوند بلند برای بررسی شکست متن: <a href="https://example.invalid/a-very-long-path-without-natural-breaks-to-check-responsive-overflow-on-narrow-screens-and-large-displays">https://example.invalid/a-very-long-path-without-natural-breaks-to-check-responsive-overflow-on-narrow-screens-and-large-displays</a></p>
+          <div class="ui-grade ui-grade--auto" id="responsive-grid-auto">
+            <article class="ui-card"><h3>کارت منعطف اول</h3><p>عرض کارت باید با فضای قابل استفاده تنظیم شود.</p></article>
+            <article class="ui-card"><h3>کارت منعطف دوم</h3><p>متن طولانی نباید باعث بیرون‌زدگی شبکه شود.</p></article>
+            <article class="ui-card"><h3>کارت منعطف سوم</h3><p>در نمایشگر عریض فاصله‌ها متناسب افزایش می‌یابند.</p></article>
+          </div>
+          <div class="ui-cluster ui-cluster--actions" id="responsive-actions">
+            <a class="ui-button" href="#test-target">اقدام اصلی</a>
+            <a class="ui-button ui-button--secondary" href="#test-target">اقدام دوم</a>
+          </div>
+          <form class="ui-stack" id="responsive-form">
+            <label class="ui-field">نشانی ایمیل
+              <input class="ui-input" type="email" name="email" autocomplete="email" placeholder="name@example.com">
+            </label>
+            <label class="ui-field">توضیحات
+              <textarea class="ui-input" name="message" rows="3"></textarea>
+            </label>
+          </form>
+        </div>
+      </section>
     </main>
   </div>
   <div class="site-root" dir="rtl">
