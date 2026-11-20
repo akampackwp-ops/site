@@ -383,6 +383,26 @@
     record("اولویت گونه contain در قاب نسبت ابعاد", containVariantOk,
       containImage ? getComputedStyle(containImage).objectFit : "تصویر fixture موجود نیست");
 
+    const directCoverImage = el("direct-cover-ratio-image");
+    const directCoverFrame = el("direct-cover-ratio-test").getBoundingClientRect();
+    const directCoverRect = directCoverImage.getBoundingClientRect();
+    const directCoverOk = getComputedStyle(directCoverImage).objectFit === "cover" &&
+      directCoverRect.width >= directCoverFrame.width - 1 &&
+      directCoverRect.height >= directCoverFrame.height - 1 &&
+      directCoverImage.complete && directCoverImage.naturalWidth === 320;
+    record("پوشش قاب برای تصویر مستقیم", directCoverOk,
+      "object-fit: " + getComputedStyle(directCoverImage).objectFit);
+
+    const directContainImage = el("direct-contain-ratio-image");
+    const directContainFrame = el("direct-contain-ratio-test").getBoundingClientRect();
+    const directContainRect = directContainImage.getBoundingClientRect();
+    const directContainOk = getComputedStyle(directContainImage).objectFit === "contain" &&
+      directContainRect.width >= directContainFrame.width - 1 &&
+      directContainRect.height >= directContainFrame.height - 1 &&
+      directContainImage.complete && directContainImage.naturalWidth === 320;
+    record("حفظ تصویر کامل در قاب مستقیم", directContainOk,
+      "object-fit: " + getComputedStyle(directContainImage).objectFit);
+
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const motionDuration = getComputedStyle(el("small-target-test")).transitionDuration;
     const reducedMotionApplied = !reduceMotion || motionDuration.split(",").every((value) => parseFloat(value) <= .0001);
