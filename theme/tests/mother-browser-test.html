@@ -178,6 +178,10 @@
     <label>فیلد رمز که ابتدا قابل مشاهده است
       <input id="initially-visible-password" type="text" value="visible-secret" autocomplete="off">
     </label>
+    <button id="missing-disclosure-target" type="button" data-ui-disclosure aria-controls="absent-disclosure-panel" aria-expanded="false">افشاسازی بدون مقصد</button>
+    <button id="empty-disclosure-target" type="button" data-ui-disclosure aria-controls="" aria-expanded="false">افشاسازی با مقصد خالی</button>
+    <button id="missing-password-target" type="button" data-ui-password-toggle aria-controls="absent-password-input">رمز بدون مقصد</button>
+    <button id="empty-password-target" type="button" data-ui-password-toggle aria-controls="">رمز با مقصد خالی</button>
     <button id="initially-visible-password-toggle" type="button" data-ui-password-toggle aria-controls="initially-visible-password">تغییر وضعیت رمز</button>
   </div>
 </body>
