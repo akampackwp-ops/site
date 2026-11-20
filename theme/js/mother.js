@@ -21,14 +21,14 @@
       const panelId = button.getAttribute("aria-controls");
       const panel = panelId ? document.getElementById(panelId) : null;
 
-      const site = button.closest(".site-root");
-      if (!site || button.tagName !== "BUTTON" || !panel || !site.contains(panel) || !panel.matches("[data-ui-menu-panel]")) return;
+      if (button.tagName !== "BUTTON" || !panel || !panel.matches("[data-ui-menu-panel]")) return;
 
       const matchingIds = Array.from(document.querySelectorAll("[id]"))
         .filter((element) => element.id === panelId);
       if (matchingIds.length !== 1) return;
 
-      site.setAttribute("data-ui-menu-ready", "true");
+      button.setAttribute("data-ui-menu-ready", "true");
+      panel.setAttribute("data-ui-menu-ready", "true");
 
       const isOpen = () => button.getAttribute("aria-expanded") === "true";
 
@@ -101,8 +101,7 @@
     document.querySelectorAll("[data-ui-disclosure]").forEach((button) => {
       const panelId = button.getAttribute("aria-controls");
       const panel = panelId ? document.getElementById(panelId) : null;
-      const site = button.closest(".site-root");
-      if (!site || button.tagName !== "BUTTON" || !panel || !site.contains(panel)) return;
+      if (button.tagName !== "BUTTON" || !panel) return;
       if (!panel.matches("[data-ui-disclosure-panel]")) return;
       const matchingIds = Array.from(document.querySelectorAll("[id]"))
         .filter((element) => element.id === panelId);
@@ -134,8 +133,7 @@
     document.querySelectorAll("[data-ui-password-toggle]").forEach((button) => {
       const inputId = button.getAttribute("aria-controls");
       const input = inputId ? document.getElementById(inputId) : null;
-      const site = button.closest(".site-root");
-      if (!site || button.tagName !== "BUTTON" || !input || !site.contains(input)) return;
+      if (button.tagName !== "BUTTON" || !input) return;
       if (!input.matches('input[type="password"], input[type="text"]')) return;
       const matchingIds = Array.from(document.querySelectorAll("[id]"))
         .filter((element) => element.id === inputId);
