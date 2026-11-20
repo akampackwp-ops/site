@@ -15,17 +15,21 @@
       ? window.matchMedia("(max-width: 767.98px)")
       : null;
 
+    /* شناسه‌های یکتا یک‌بار ایندکس می‌شوند؛ شناسه تکراری عمداً نامعتبر است. */
+    const uniqueTargets = new Map();
+    document.querySelectorAll("[id]").forEach((element) => {
+      if (!element.id) return;
+      uniqueTargets.set(element.id, uniqueTargets.has(element.id) ? null : element);
+    });
+    const getUniqueTarget = (id) => id ? uniqueTargets.get(id) || null : null;
+
     const menuButtons = document.querySelectorAll("[data-ui-menu-toggle]");
 
     menuButtons.forEach((button) => {
       const panelId = button.getAttribute("aria-controls");
-      const panel = panelId ? document.getElementById(panelId) : null;
+      const panel = getUniqueTarget(panelId);
 
       if (button.tagName !== "BUTTON" || !panel || !panel.matches("[data-ui-menu-panel]")) return;
-
-      const matchingIds = Array.from(document.querySelectorAll("[id]"))
-        .filter((element) => element.id === panelId);
-      if (matchingIds.length !== 1) return;
 
       button.setAttribute("data-ui-menu-ready", "true");
       panel.setAttribute("data-ui-menu-ready", "true");
@@ -71,9 +75,10 @@
       panel.addEventListener("focusout", closeOnFocusLeave);
 
       document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && isOpen()) {
-          close(true);
-        }
+        if (event.key !== "Escape" || !isOpen()) return;
+        const active = document.activeElement;
+        if (!button.contains(active) && !panel.contains(active)) return;
+        close(true);
       });
 
       document.addEventListener("click", (event) => {
@@ -100,12 +105,9 @@
     /* افشاسازی عمومی؛ دکمه و پنل باید با aria-controls به هم متصل باشند. */
     document.querySelectorAll("[data-ui-disclosure]").forEach((button) => {
       const panelId = button.getAttribute("aria-controls");
-      const panel = panelId ? document.getElementById(panelId) : null;
+      const panel = getUniqueTarget(panelId);
       if (button.tagName !== "BUTTON" || !panel) return;
       if (!panel.matches("[data-ui-disclosure-panel]")) return;
-      const matchingIds = Array.from(document.querySelectorAll("[id]"))
-        .filter((element) => element.id === panelId);
-      if (matchingIds.length !== 1) return;
       const setExpanded = (expanded) => {
         button.setAttribute("aria-expanded", String(expanded));
         panel.hidden = !expanded;
@@ -132,12 +134,9 @@
     /* نمایش/پنهان‌سازی امن مقدار فیلد رمز عبور */
     document.querySelectorAll("[data-ui-password-toggle]").forEach((button) => {
       const inputId = button.getAttribute("aria-controls");
-      const input = inputId ? document.getElementById(inputId) : null;
+      const input = getUniqueTarget(inputId);
       if (button.tagName !== "BUTTON" || !input) return;
       if (!input.matches('input[type="password"], input[type="text"]')) return;
-      const matchingIds = Array.from(document.querySelectorAll("[id]"))
-        .filter((element) => element.id === inputId);
-      if (matchingIds.length !== 1) return;
       const initialVisible = input.type === "text";
       button.setAttribute("aria-pressed", String(initialVisible));
       button.setAttribute("aria-label", initialVisible ? "پنهان کردن رمز عبور" : "نمایش رمز عبور");
