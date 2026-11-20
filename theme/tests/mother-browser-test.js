@@ -671,13 +671,13 @@
       "تعداد نتایج: " + resultItems.length);
 
     checkResponsive();
+    record("همگامی وضعیت کلی با شکست‌های responsive",
+      summary.getAttribute("data-test-status") ===
+      (failed || Number(summary.getAttribute("data-responsive-failed")) ? "failed" : "passed"));
     record("گزارش responsive دارای ۹ معیار مستقل",
       summary.getAttribute("data-responsive-count") === "9" &&
       Number(summary.getAttribute("data-responsive-passed")) +
       Number(summary.getAttribute("data-responsive-failed")) === 9);
-    record("همگامی وضعیت کلی با شکست‌های responsive",
-      summary.getAttribute("data-test-status") ===
-      (failed || Number(summary.getAttribute("data-responsive-failed")) ? "failed" : "passed"));
     window.dispatchEvent(new Event("resize"));
     record("به‌روزرسانی گزارش پس از resize",
       summary.getAttribute("data-viewport-width") === String(window.innerWidth));
