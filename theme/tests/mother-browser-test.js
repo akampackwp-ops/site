@@ -48,6 +48,15 @@
     click(first);
     key("Escape");
     record("بسته شدن با Escape و بازگشت فوکوس", first.getAttribute("aria-expanded") === "false" && document.activeElement === first);
+
+    click(first);
+    click(second);
+    firstPanel.querySelector("a").focus();
+    key("Escape");
+    record("Escape فقط منوی دارای فوکوس را می‌بندد",
+      first.getAttribute("aria-expanded") === "false" && second.getAttribute("aria-expanded") === "true");
+    click(el("outside-control"));
+
     click(first);
     click(firstPanel.querySelector("a"));
     record("بسته شدن پس از انتخاب لینک", first.getAttribute("aria-expanded") === "false");
@@ -399,7 +408,8 @@
       catch { return ""; }
     }).join("\\n");
     record("عدم وابستگی CSS به wrapper اجباری", !cssSource.includes(".site-root"));
-    record("مرز سبک بدون کلاس ریشه اختصاصی", cssSource.includes(":where(body)"));
+    record("نبود پیشوند بدنه غیرضروری در selectorها", !cssSource.includes(":where(body)"));
+    record("استفاده از کلاس‌های عمومی مستقل", cssSource.includes(".ui-button") && cssSource.includes(".ui-input"));
 
     // ۱۴۹: بدون JS ناوبری باید visible بماند؛ اسکریپت‌ها deferred بارگذاری شوند.
     const scripts = [...document.querySelectorAll('script[src]')];
