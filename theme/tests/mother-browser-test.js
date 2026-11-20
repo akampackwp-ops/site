@@ -93,27 +93,27 @@
     click(first);
     record("بسته شدن عادی پس از بارگذاری دوباره", first.getAttribute("aria-expanded") === "false");
 
-    const validRoots = document.querySelectorAll('.site-root[data-ui-menu-ready="true"]').length;
-    record("نشان‌گذاری ریشه‌های دارای منوی معتبر", validRoots === 2, "ریشه معتبر: " + validRoots);
+    const readyMenus = document.querySelectorAll('[data-ui-menu-toggle][data-ui-menu-ready="true"]').length;
+    record("آماده‌سازی منو بدون ریشه اجباری", readyMenus === 2, "منوی آماده: " + readyMenus);
 
-    const h1Count = document.querySelectorAll(".site-root h1").length;
+    const h1Count = document.querySelectorAll("body h1").length;
     record("وجود یک عنوان اصلی در fixture", h1Count === 1, "تعداد H1: " + h1Count);
-    const mainCount = document.querySelectorAll(".site-root main").length;
+    const mainCount = document.querySelectorAll("body main").length;
     record("وجود یک landmark اصلی", mainCount === 1, "تعداد main: " + mainCount);
-    const skipLink = document.querySelector(".site-root .ui-skip-link");
+    const skipLink = document.querySelector("body .ui-skip-link");
     record("پیوند پرش به محتوای اصلی", !!skipLink && skipLink.getAttribute("href") === "#main-content" && !!el("main-content"));
     record("جهت نوشتار مستقل LTR", getComputedStyle(el("direction-check")).direction === "ltr");
-    record("وراثت جهت RTL ریشه", getComputedStyle(document.querySelector(".site-root")).direction === "rtl");
+    record("وراثت جهت RTL ریشه", getComputedStyle(document.body).direction === "rtl");
 
-    const brokenAnchors = [...document.querySelectorAll('.site-root a[href^="#"]')]
+    const brokenAnchors = [...document.querySelectorAll('body a[href^="#"]')]
       .filter((anchor) => !document.getElementById(decodeURIComponent(anchor.hash.slice(1))));
     record("صحت مقصد پیوندهای داخلی", brokenAnchors.length === 0, "پیوند خراب: " + brokenAnchors.length);
 
-    const unnamedControls = [...document.querySelectorAll(".site-root button, .site-root a[href], .site-root input, .site-root select, .site-root textarea")]
+    const unnamedControls = [...document.querySelectorAll("body button, body a[href], body input, body select, body textarea")]
       .filter((node) => !(node.getAttribute("aria-label") || node.getAttribute("aria-labelledby") || node.textContent.trim() || node.labels?.length));
     record("نام قابل دسترس کنترل‌ها", unnamedControls.length === 0, "کنترل بی‌نام: " + unnamedControls.length);
 
-    const shortTargets = [...document.querySelectorAll(".site-root button, .site-root a[href], .site-root input, .site-root select, .site-root textarea")]
+    const shortTargets = [...document.querySelectorAll("body button, body a[href], body input, body select, body textarea")]
       .filter((node) => {
         const rect = node.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44);
@@ -121,7 +121,7 @@
     record("حداقل اندازه هدف تعاملی 44px در fixture", shortTargets.length === 0, "هدف کوچک: " + shortTargets.length);
 
 
-    const auditNodes190 = [...document.querySelectorAll(".site-root *")].filter((node) =>
+    const auditNodes190 = [...document.querySelectorAll("body *")].filter((node) =>
       !node.closest("[hidden], [aria-hidden='true'], [data-test-fixture-invalid]"));
     const positiveTabindex190 = auditNodes190.filter((node) =>
       node.hasAttribute("tabindex") && Number(node.getAttribute("tabindex")) > 0);
@@ -134,37 +134,37 @@
     record("عنوان قابل دسترس iframeها", untitledFrames190.length === 0, "iframe بی‌عنوان: " + untitledFrames190.length);
     const invalidAriaRefs190 = auditNodes190.filter((node) => node.id !== "invalid-toggle" && ["aria-labelledby", "aria-describedby", "aria-controls"].some((attribute) => (node.getAttribute(attribute) || "").split(/\s+/).filter(Boolean).some((id) => !document.getElementById(id))));
     record("صحت ارجاع‌های ARIA", invalidAriaRefs190.length === 0, "ارجاع نامعتبر: " + invalidAriaRefs190.length);
-    const hiddenFocusable190 = [...document.querySelectorAll(".site-root [aria-hidden='true']")].flatMap((node) => [...node.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")]).filter((node) => node.getAttribute("tabindex") !== "-1" && !node.disabled && !node.closest("[hidden]"));
+    const hiddenFocusable190 = [...document.querySelectorAll("body [aria-hidden='true']")].flatMap((node) => [...node.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")]).filter((node) => node.getAttribute("tabindex") !== "-1" && !node.disabled && !node.closest("[hidden]"));
     record("عدم پنهان‌سازی کنترل فوکوس‌پذیر با aria-hidden", hiddenFocusable190.length === 0, "کنترل فوکوس‌پذیر: " + hiddenFocusable190.length);
     const unlabeledFields190 = auditNodes190.filter((node) => ["INPUT", "SELECT", "TEXTAREA"].includes(node.tagName) && !["hidden", "submit", "button", "reset"].includes(node.type) && !node.labels?.length && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
     record("برچسب‌گذاری فیلدهای فرم", unlabeledFields190.length === 0, "فیلد بی‌برچسب: " + unlabeledFields190.length);
-    const unnamedSvg190 = [...document.querySelectorAll(".site-root svg")].filter((node) => !node.closest("[aria-hidden='true']") && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby") && !node.querySelector("title"));
+    const unnamedSvg190 = [...document.querySelectorAll("body svg")].filter((node) => !node.closest("[aria-hidden='true']") && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby") && !node.querySelector("title"));
     record("نام یا تزئینی‌بودن SVG", unnamedSvg190.length === 0, "SVG بی‌نام: " + unnamedSvg190.length);
-    const invalidImageSizes190 = [...document.querySelectorAll(".site-root img")].filter((node) => !node.hasAttribute("width") && !node.hasAttribute("height") && !node.closest("[style*='aspect-ratio']") && !node.matches("[data-test-no-dimensions]"));
+    const invalidImageSizes190 = [...document.querySelectorAll("body img")].filter((node) => !node.hasAttribute("width") && !node.hasAttribute("height") && !node.closest("[style*='aspect-ratio']") && !node.matches("[data-test-no-dimensions]"));
     record("رزرو فضای تصاویر", invalidImageSizes190.length === 0, "تصویر بدون ابعاد ذاتی: " + invalidImageSizes190.length);
-    const clippedGridChildren190 = [...document.querySelectorAll(".site-root .ui-grade > *, .site-root .ui-split > *")].filter((node) => parseFloat(getComputedStyle(node).minWidth) > 0);
+    const clippedGridChildren190 = [...document.querySelectorAll("body .ui-grade > *, body .ui-split > *")].filter((node) => parseFloat(getComputedStyle(node).minWidth) > 0);
     record("امکان کوچک‌شدن فرزندان گرید", clippedGridChildren190.length === 0, "فرزند با min-width غیرصفر: " + clippedGridChildren190.length);
 
 
     const viewportMeta200 = document.querySelector('meta[name="viewport"]')?.content || "";
     record("حفظ امکان بزرگ‌نمایی صفحه", !/(?:user-scalable\s*=\s*no|maximum-scale\s*=\s*1(?:\.0+)?\s*(?:,|$))/i.test(viewportMeta200), viewportMeta200);
     record("زبان معتبر سند", !!document.documentElement.lang.trim() && /^[a-z]{2,3}(?:-[a-z0-9]+)*$/i.test(document.documentElement.lang));
-    const headingLevels200 = [...document.querySelectorAll(".site-root main h1, .site-root main h2, .site-root main h3, .site-root main h4, .site-root main h5, .site-root main h6")].map((node) => Number(node.tagName.slice(1)));
+    const headingLevels200 = [...document.querySelectorAll("body main h1, body main h2, body main h3, body main h4, body main h5, body main h6")].map((node) => Number(node.tagName.slice(1)));
     const headingJumps200 = headingLevels200.some((level, index) => index > 0 && level > headingLevels200[index - 1] + 1);
     record("ترتیب منطقی سطح تیترها", !headingJumps200, "سطوح: " + headingLevels200.join("، "));
-    const unnamedLinks200 = [...document.querySelectorAll(".site-root a[href]")].filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby") && !node.textContent.trim() && !node.querySelector("img[alt], svg[aria-label], svg title"));
+    const unnamedLinks200 = [...document.querySelectorAll("body a[href]")].filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby") && !node.textContent.trim() && !node.querySelector("img[alt], svg[aria-label], svg title"));
     record("نام قابل دسترس پیوندها", unnamedLinks200.length === 0, "پیوند بی‌نام: " + unnamedLinks200.length);
-    const unscopedHeaders200 = [...document.querySelectorAll(".site-root table th")].filter((node) => !["row", "col", "rowgroup", "colgroup"].includes(node.getAttribute("scope")));
+    const unscopedHeaders200 = [...document.querySelectorAll("body table th")].filter((node) => !["row", "col", "rowgroup", "colgroup"].includes(node.getAttribute("scope")));
     record("تعیین scope برای سرستون‌های جدول", unscopedHeaders200.length === 0, "سرستون بدون scope: " + unscopedHeaders200.length);
-    const missingAlt200 = [...document.querySelectorAll(".site-root img")].filter((node) => !node.hasAttribute("alt"));
+    const missingAlt200 = [...document.querySelectorAll("body img")].filter((node) => !node.hasAttribute("alt"));
     record("وجود ویژگی alt برای تصاویر", missingAlt200.length === 0, "تصویر بدون alt: " + missingAlt200.length);
-    const untitledFrames200 = [...document.querySelectorAll(".site-root iframe")].filter((node) => !node.title.trim());
+    const untitledFrames200 = [...document.querySelectorAll("body iframe")].filter((node) => !node.title.trim());
     record("عنوان قاب‌های تعبیه‌شده", untitledFrames200.length === 0, "iframe بی‌عنوان: " + untitledFrames200.length);
-    const unnamedSvg200 = [...document.querySelectorAll(".site-root svg")].filter((node) => !node.closest("[aria-hidden='true']") && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby") && !node.querySelector("title"));
+    const unnamedSvg200 = [...document.querySelectorAll("body svg")].filter((node) => !node.closest("[aria-hidden='true']") && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby") && !node.querySelector("title"));
     record("تعریف SVG تزئینی یا دارای نام", unnamedSvg200.length === 0, "SVG نامشخص: " + unnamedSvg200.length);
     const focusRule200 = [...document.styleSheets].some((sheet) => { try { return [...sheet.cssRules].some((rule) => rule.selectorText?.includes(":focus-visible") && rule.style?.outline); } catch { return false; } });
     record("وجود قاعده نمایانگر فوکوس", focusRule200);
-    const mediaOverflow200 = [...document.querySelectorAll(".site-root img, .site-root video, .site-root iframe, .site-root canvas, .site-root svg")].filter((node) => {
+    const mediaOverflow200 = [...document.querySelectorAll("body img, body video, body iframe, body canvas, body svg")].filter((node) => {
       const rect = node.getBoundingClientRect();
       const parent = node.parentElement?.getBoundingClientRect();
       return rect.width > 0 && parent && rect.width > parent.width + 1;
@@ -196,21 +196,21 @@
       const values = [luminance210(a), luminance210(b)].sort((x, y) => y - x);
       return (values[0] + 0.05) / (values[1] + 0.05);
     };
-    const rootStyle210 = getComputedStyle(document.querySelector(".site-root"));
+    const rootStyle210 = getComputedStyle(document.querySelector("body"));
     const surface210 = rootStyle210.getPropertyValue("--theme-surface").trim() || "#ffffff";
     [["متن اصلی", "--theme-text"], ["رنگ اصلی", "--theme-primary"], ["رنگ تیره", "--theme-ink"], ["متن کم‌رنگ", "--theme-muted"]].forEach(([label, token]) => {
       const ratio = contrast210(rootStyle210.getPropertyValue(token), surface210);
       record("کنتراست WCAG AA — " + label, ratio >= 4.5, "نسبت: " + ratio.toFixed(2) + ":1");
     });
-    const unnamedNav210 = [...document.querySelectorAll(".site-root nav")].filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
+    const unnamedNav210 = [...document.querySelectorAll("body nav")].filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
     record("نام‌گذاری landmarkهای ناوبری", unnamedNav210.length === 0, "ناوبری بی‌نام: " + unnamedNav210.length);
-    const unnamedSections210 = [...document.querySelectorAll(".site-root section")].filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
+    const unnamedSections210 = [...document.querySelectorAll("body section")].filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
     record("نام‌گذاری بخش‌های landmark", unnamedSections210.length === 0, "بخش بی‌نام: " + unnamedSections210.length);
-    const emptyHref210 = [...document.querySelectorAll(".site-root a")].filter((node) => !(node.getAttribute("href") || "").trim());
+    const emptyHref210 = [...document.querySelectorAll("body a")].filter((node) => !(node.getAttribute("href") || "").trim());
     record("حذف مقصدهای خالی لینک", emptyHref210.length === 0, "پیوند خالی: " + emptyHref210.length);
-    const scriptHref210 = [...document.querySelectorAll(".site-root a")].filter((node) => /^javascript:/i.test((node.getAttribute("href") || "").trim()));
+    const scriptHref210 = [...document.querySelectorAll("body a")].filter((node) => /^javascript:/i.test((node.getAttribute("href") || "").trim()));
     record("منع مقصد javascript در لینک", scriptHref210.length === 0, "پیوند javascript: " + scriptHref210.length);
-    const blankLinks210 = [...document.querySelectorAll('.site-root a[target="_blank"]')];
+    const blankLinks210 = [...document.querySelectorAll('body a[target="_blank"]')];
     const missingNoopener210 = blankLinks210.filter((node) => !(node.getAttribute("rel") || "").toLowerCase().split(/\s+/).includes("noopener"));
     const missingNoreferrer210 = blankLinks210.filter((node) => !(node.getAttribute("rel") || "").toLowerCase().split(/\s+/).includes("noreferrer"));
     record("noopener در پیوندهای پنجره جدید", missingNoopener210.length === 0, "پیوند بدون noopener: " + missingNoopener210.length);
@@ -224,7 +224,7 @@
       const three = countColumns("responsive-grid-three");
       const four = countColumns("responsive-grid-four");
       const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth + 1;
-      const container = document.querySelector(".site-root .ui-container");
+      const container = document.querySelector("body .ui-container");
       const containerWidth = Math.round(container.getBoundingClientRect().width);
       const maxWidth = width >= 2560 ? 1720 : width >= 1600 ? 1480 : 1300;
       const containerOk = containerWidth > 0 && containerWidth <= maxWidth + 1;
@@ -317,7 +317,7 @@
       const values = [luminance(first), luminance(secondColor)].sort((x, y) => y - x);
       return (values[0] + .05) / (values[1] + .05);
     };
-    const styles = getComputedStyle(document.querySelector(".site-root"));
+    const styles = getComputedStyle(document.querySelector("body"));
     const surface = styles.getPropertyValue("--theme-surface").trim();
     const contrastResults = ["--theme-text", "--theme-muted", "--theme-ink", "--theme-primary"]
       .map((token) => ({ token, ratio: contrast(styles.getPropertyValue(token), surface) }));
@@ -327,7 +327,7 @@
 
 
     // ۱۴۱: سرریز عناصر تو در تو؛ محتوای جدول فقط در ظرف خودش پیمایش می‌شود.
-    const root = document.querySelector(".site-root");
+    const root = document.querySelector("body");
     const viewportOverflow = [...root.querySelectorAll("*")].filter((node) => {
       if (node.closest("[hidden], .ui-table-wrap table")) return false;
       const style = getComputedStyle(node);
@@ -393,20 +393,13 @@
     record("وجود قواعد safe-area", safeAreaRule);
     record("تشخیص جهت نمایشگر", ["portrait", "landscape"].includes(screen.orientation?.type?.split("-")[0] || (innerWidth >= innerHeight ? "landscape" : "portrait")));
 
-    // ۱۴۸: قواعد عمومی باید در محدوده ریشه باشند؛ selector عام خارج از scope رد می‌شود.
-    const unscopedRules = [];
-    [...document.styleSheets].forEach((sheet) => {
-      try {
-        [...sheet.cssRules].forEach((rule) => {
-          if (rule.selectorText && !rule.selectorText.split(",").every((selector) =>
-            selector.trim().startsWith(".site-root") || selector.trim().startsWith("@"))) {
-            unscopedRules.push(rule.selectorText);
-          }
-        });
-      } catch { /* stylesheet خارجیِ غیرقابل‌خواندن در این آزمون کنار گذاشته می‌شود */ }
-    });
-    record("محدود بودن selectorهای CSS به ریشه", unscopedRules.length === 0,
-      "selector خارج از scope: " + unscopedRules.length);
+    // ۱۴۸: هسته نباید به wrapper اختصاصی site-root وابسته باشد.
+    const cssSource = [...document.styleSheets].map((sheet) => {
+      try { return [...sheet.cssRules].map((rule) => rule.cssText).join("\\n"); }
+      catch { return ""; }
+    }).join("\\n");
+    record("عدم وابستگی CSS به wrapper اجباری", !cssSource.includes(".site-root"));
+    record("مرز سبک بدون کلاس ریشه اختصاصی", cssSource.includes(":where(body)"));
 
     // ۱۴۹: بدون JS ناوبری باید visible بماند؛ اسکریپت‌ها deferred بارگذاری شوند.
     const scripts = [...document.querySelectorAll('script[src]')];
@@ -415,8 +408,8 @@
       try { return [...sheet.cssRules].map((rule) => rule.cssText).join("\\n"); }
       catch { return ""; }
     }).join("\\n");
-    const navProgressive = cssText.includes(".site-root .site-nav") &&
-      cssText.includes('.site-root[data-ui-menu-ready="true"] .site-nav[data-ui-menu-panel]');
+    const navProgressive = cssText.includes("body .site-nav") &&
+      cssText.includes('.site-nav[data-ui-menu-panel][data-ui-menu-ready="true"]');
     record("بارگذاری غیرمسدودکننده اسکریپت‌ها", deferredScripts);
     record("پایه progressive enhancement ناوبری", navProgressive,
       "پنهان‌سازی موبایل باید فقط پس از فعال‌شدن JS اعمال شود");
@@ -502,7 +495,7 @@
     record("کنترل ارتفاع منوی موبایل افقی", landscapeNavRule);
 
     // ۱۵۰: جمع‌بندی ایستا؛ این آزمون جایگزین زوم/صفحه‌خوان و دستگاه واقعی نیست.
-    const visibleRoots = [...document.querySelectorAll(".site-root:not([hidden])")];
+    const visibleRoots = [...document.querySelectorAll("body:not([hidden])")];
     const visibleIds = visibleRoots.flatMap((scope) => [...scope.querySelectorAll("[id]")].map((node) => node.id));
     const duplicateIds = visibleIds.filter((id, index, list) => list.indexOf(id) !== index);
     record("یکتایی شناسه‌های محتوای قابل مشاهده", duplicateIds.length === 0,
