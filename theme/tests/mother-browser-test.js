@@ -301,10 +301,15 @@
     // ۱۴۹: بدون JS ناوبری باید visible بماند؛ اسکریپت‌ها deferred بارگذاری شوند.
     const scripts = [...document.querySelectorAll('script[src]')];
     const deferredScripts = scripts.every((node) => node.defer || node.async);
-    const navProgressive = getComputedStyle(firstPanel).display !== "none" || firstPanel.getAttribute("data-ui-open") === "true";
+    const cssText = [...document.styleSheets].map((sheet) => {
+      try { return [...sheet.cssRules].map((rule) => rule.cssText).join("\\n"); }
+      catch { return ""; }
+    }).join("\\n");
+    const navProgressive = cssText.includes(".site-root .site-nav") &&
+      cssText.includes('.site-root[data-ui-menu-ready="true"] .site-nav[data-ui-menu-panel]');
     record("بارگذاری غیرمسدودکننده اسکریپت‌ها", deferredScripts);
     record("پایه progressive enhancement ناوبری", navProgressive,
-      "نمایش پیش‌فرض منو قبل از فعال‌سازی JS باید حفظ شود");
+      "پنهان‌سازی موبایل باید فقط پس از فعال‌شدن JS اعمال شود");
 
     // ۱۵۰: جمع‌بندی ایستا؛ این آزمون جایگزین زوم/صفحه‌خوان و دستگاه واقعی نیست.
     const duplicateIds = [...root.querySelectorAll("[id]")].map((node) => node.id)
