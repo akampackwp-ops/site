@@ -116,7 +116,17 @@
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="8"></circle></svg>
             <iframe title="قاب نمونه آزمایشی" loading="lazy" width="320" height="180" srcdoc="<p>نمونه محتوای تعبیه‌شده</p>"></iframe>
           </div>
-          <div class="ui-table-wrap" id="responsive-table-wrap" tabindex="0" role="region" aria-label="جدول آزمایشی با پیمایش افقی">
+          <div class="ui-card ui-stack">
+        <h2>آزمون قاب تصویر با picture</h2>
+        <div class="ui-ratio ui-ratio--wide" id="picture-ratio-test">
+          <picture>
+            <source media="(min-width: 1px)" srcset="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23dce5eb'/%3E%3C/svg%3E">
+            <img id="picture-ratio-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23dce5eb'/%3E%3C/svg%3E" width="320" height="180" alt="تصویر نمونه در قاب نسبت ابعاد">
+          </picture>
+        </div>
+      </div>
+
+      <div class="ui-table-wrap" id="responsive-table-wrap" tabindex="0" role="region" aria-label="جدول آزمایشی با پیمایش افقی">
             <table class="ui-table--wide">
               <thead><tr><th scope="col">عنوان</th><th scope="col">شرح</th><th scope="col">وضعیت</th><th scope="col">مقدار</th></tr></thead>
               <tbody><tr><th scope="row">ردیف نمونه</th><td>محتوای جدول برای بررسی ظرف پیمایش افقی</td><td>آزمایشی</td><td>۱۲۳۴۵۶</td></tr></tbody>
