@@ -907,3 +907,89 @@
   min-width: 0;
   min-inline-size: 0;
 }
+
+
+/* 19. الگوهای محتوایی قابل استفاده مجدد */
+.site-root {
+  --theme-border-width: 1px;
+  --theme-focus-width: 3px;
+  --theme-prose-width: 72ch;
+}
+
+.site-root .ui-measure { max-inline-size: var(--theme-prose-width); }
+.site-root .ui-text-balance { text-wrap: balance; }
+.site-root .ui-text-pretty { text-wrap: pretty; }
+
+.site-root .ui-badge {
+  display: inline-flex;
+  max-inline-size: 100%;
+  min-block-size: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: var(--theme-border-width) solid var(--theme-line);
+  border-radius: var(--theme-radius-pill);
+  background: var(--theme-soft);
+  color: var(--theme-ink);
+  font-size: .82rem;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.site-root .ui-divider {
+  inline-size: 100%;
+  block-size: 1px;
+  border: 0;
+  margin-block: var(--theme-space-6);
+  background: var(--theme-line);
+}
+
+.site-root .ui-prose {
+  max-inline-size: var(--theme-prose-width);
+  color: var(--theme-text);
+  line-height: 2;
+}
+
+.site-root .ui-prose > * + * { margin-block-start: 1em; }
+.site-root .ui-prose :where(ul, ol) { padding-inline-start: 1.4em; }
+.site-root .ui-prose li { list-style: revert; margin-block: .35em; }
+
+.site-root .ui-empty-state {
+  display: grid;
+  min-block-size: 180px;
+  place-content: center;
+  justify-items: center;
+  gap: var(--theme-space-3);
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px dashed var(--theme-line);
+  border-radius: var(--theme-radius-lg);
+  background: var(--theme-page);
+  text-align: center;
+}
+
+.site-root .ui-empty-state > :where(p, small) {
+  max-inline-size: 54ch;
+  color: var(--theme-muted);
+}
+
+.site-root :where(.ui-badge, .ui-empty-state, .ui-prose) { min-inline-size: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .site-root .ui-card.is-interactive:hover {
+    border-color: var(--theme-primary);
+    box-shadow: var(--theme-shadow-md);
+  }
+  .site-root .ui-button:hover { background: var(--theme-primary-dark); }
+  .site-root .ui-button--secondary:hover {
+    border-color: var(--theme-primary);
+    background: var(--theme-soft);
+    color: var(--theme-primary);
+  }
+}
+
+@media (max-width: 479.98px) {
+  .site-root .ui-empty-state { min-block-size: 148px; }
+  .site-root .ui-prose { line-height: 1.9; }
+}
