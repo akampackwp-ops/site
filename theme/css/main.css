@@ -256,6 +256,10 @@ button {
 .btn-outline-light { color: #fff; border-color: currentColor; background: transparent }
 .btn-outline-blue { color: var(--blue); border-color: currentColor; background: transparent }
 
+.btn-dark:hover { background: var(--navy-3); color: #fff }
+.btn-light:hover { background: #edf3fa; color: var(--navy) }
+.btn-blue:hover { background: #064aa8; color: #fff }
+
 .btn-dark.btn-filled:hover { background: var(--navy-3) }
 .btn-light.btn-filled:hover { background: #edf3fa }
 .btn-blue.btn-filled:hover { background: #064aa8 }
