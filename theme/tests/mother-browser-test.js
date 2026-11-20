@@ -802,13 +802,14 @@
     const forcedColorsBlock = forcedColorsStart < 0 ? "" :
       cssText.slice(forcedColorsStart, forcedColorsEnd < 0 ? undefined : forcedColorsEnd);
     record("وجود پشتیبانی forced-colors", forcedColorsStart >= 0);
-    record("رنگ سیستمی فوکوس در بلوک forced-colors", /outline:\s*3px solid Highlight/.test(forcedColorsBlock));
-    record("رنگ سیستمی فیلدها در بلوک forced-colors", /color:\s*FieldText/.test(forcedColorsBlock) &&
-      /background:\s*Field/.test(forcedColorsBlock));
-    record("رنگ و زیرخط لینک در بلوک forced-colors", /color:\s*LinkText/.test(forcedColorsBlock) &&
-      /text-decoration:\s*underline/.test(forcedColorsBlock));
-    record("حذف سایه و استفاده از رنگ Canvas کارت‌ها", /background:\s*Canvas/.test(forcedColorsBlock) &&
-      /color:\s*CanvasText/.test(forcedColorsBlock) && /box-shadow:\s*none/.test(forcedColorsBlock));
+    record("رنگ سیستمی فوکوس در بلوک forced-colors", /:where\(a,\s*button,\s*input,\s*select,\s*textarea,\s*summary\):focus-visible\s*\{[^}]*outline:\s*3px solid Highlight/s.test(forcedColorsBlock));
+    record("رنگ سیستمی فیلدها در بلوک forced-colors", /input,\s*select,\s*textarea\s*\{[^}]*color:\s*FieldText/s.test(forcedColorsBlock) &&
+      /input,\s*select,\s*textarea\s*\{[^}]*background:\s*Field/s.test(forcedColorsBlock));
+    record("رنگ و زیرخط لینک در بلوک forced-colors", /a\[href\]\s*\{[^}]*color:\s*LinkText/s.test(forcedColorsBlock) &&
+      /a\[href\]\s*\{[^}]*text-decoration:\s*underline/s.test(forcedColorsBlock));
+    record("حذف سایه و استفاده از رنگ Canvas کارت‌ها", /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*background:\s*Canvas/s.test(forcedColorsBlock) &&
+      /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*color:\s*CanvasText/s.test(forcedColorsBlock) &&
+      /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*box-shadow:\s*none/s.test(forcedColorsBlock));
     record("حفظ ظاهر قابل تشخیص لینک در کنتراست بالا", /prefers-contrast:\s*more[\s\S]*?text-decoration:\s*underline/.test(cssText));
     const checkLabel = el("check-touch-target")?.closest("label");
     const radioLabel = el("radio-touch-target")?.closest("label");
