@@ -313,7 +313,7 @@ h3 {
 .brand-grade,
 .customer-grade,
 .stat-card {
-  min-width: 0;
+  min-inline-size: 0;
   border: 1px solid var(--theme-line);
   border-radius: var(--theme-radius-lg);
   background: var(--theme-surface);
@@ -477,7 +477,7 @@ h3 {
 .country-grade,
 .award-grade {
   display: grid;
-  min-width: 0;
+  min-inline-size: 0;
   min-height: 112px;
   align-content: center;
   justify-items: center;
@@ -739,7 +739,7 @@ pre {
 }
 
 .ui-container, .ui-card, .product-card, .site-header__inner, .site-footer{
-  min-width: 0;
+  min-inline-size: 0;
 }
 
 @media (max-width: 767.98px) {
