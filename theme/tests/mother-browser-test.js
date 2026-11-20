@@ -692,6 +692,9 @@
       catch { return false; }
     });
     record("وجود قواعد safe-area", safeAreaRule);
+    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    const viewportFitCover = /(?:^|,\\s*)viewport-fit=cover(?:\\s*,|$)/.test(viewportMeta?.content || "");
+    record("فعال‌سازی viewport-fit برای safe-area", viewportFitCover);
     record("تشخیص جهت نمایشگر", ["portrait", "landscape"].includes(screen.orientation?.type?.split("-")[0] || (innerWidth >= innerHeight ? "landscape" : "portrait")));
 
     // ۱۴۸: هسته نباید به wrapper اختصاصی site-root وابسته باشد.
