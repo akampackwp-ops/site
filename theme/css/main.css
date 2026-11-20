@@ -190,3 +190,19 @@ button{font:inherit}
 .d52-cta p{font-size:12px;color:#d8e8fa;margin:0}
 @media(max-width:850px){.d52-intro-grid{grid-template-columns:1fr;gap:30px}.d52-capabilities{grid-template-columns:1fr 1fr}.d52-process{grid-template-columns:1fr 1fr}.d52-step:nth-child(2){border-left:0}.d52-step:nth-child(n+3){border-top:1px solid #ffffff24}}
 @media(max-width:560px){.d52-hero{min-height:540px}.d52-hero h1{font-size:42px}.d52-intro-image img{height:280px}.d52-capabilities{grid-template-columns:1fr}.d52-capability{min-height:0}.d52-process{grid-template-columns:1fr}.d52-step{border-left:0;border-top:1px solid #ffffff24}.d52-step:first-child{border-top:0}.d52-cta{padding:27px;display:block}.d52-cta .btn{margin-top:22px}}
+
+/* Transparent overlay navigation — demos 50 and 52; inspired by demo 38 */
+.site-header--overlay{position:absolute;top:0;right:0;left:0;background:linear-gradient(180deg,rgba(5,21,46,.68),transparent);border-bottom:1px solid rgba(255,255,255,.28);backdrop-filter:none;color:#fff}
+.site-header--overlay .brand img{filter:brightness(0) invert(1)}
+.site-header--overlay .brand-copy strong{color:#fff;font-size:15px;white-space:nowrap}
+.site-header--overlay .main-nav a{color:#f0f5fc}
+.site-header--overlay .main-nav a:hover,.site-header--overlay .main-nav a[aria-current=page]{color:#9bcaff}
+.site-header--overlay .header-action{background:transparent;border:1px solid #ffffff9c}
+.site-header--overlay .mobile-toggle{background:transparent;border-color:#ffffff80}
+.site-header--overlay .mobile-toggle img{filter:brightness(0) invert(1)}
+.d50-hero .container,.d52-hero .container{padding-top:150px}
+@media(max-width:760px){
+ .site-header--overlay .main-nav{background:var(--navy);border-bottom-color:#ffffff24}
+ .site-header--overlay .main-nav a{color:#fff;border-bottom-color:#ffffff20}
+ .d50-hero .container,.d52-hero .container{padding-top:125px}
+}
