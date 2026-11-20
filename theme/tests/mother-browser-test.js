@@ -383,6 +383,14 @@
       const actionsOk = actions.width <= width + 1 && actions.height > 0;
       const formControls = [...el("responsive-form").querySelectorAll("input, textarea")];
       const formOk = formControls.every((control) => control.getBoundingClientRect().width <= control.parentElement.getBoundingClientRect().width + 1);
+      const formRow = el("responsive-form-row");
+      const formRowColumns = getComputedStyle(formRow).gridTemplateColumns.split(/\\s+/).filter(Boolean).length;
+      const expectedFormRowColumns = width <= 767.98 ? 1 : 2;
+      const formRowChildren = [...formRow.children];
+      const formRowOk = formRowColumns === expectedFormRowColumns &&
+        formRowChildren.length === 2 &&
+        formRowChildren.every((field) => field.getBoundingClientRect().width <= formRow.getBoundingClientRect().width + 1 &&
+          field.querySelector("input")?.getBoundingClientRect().width <= field.getBoundingClientRect().width + 1);
       const navPanel = el("menu-one").getBoundingClientRect();
       const navOk = navPanel.width <= width + 1;
 
@@ -395,6 +403,7 @@
         longContent: longContentOk,
         actionGroup: actionsOk,
         formControls: formOk,
+        formRowLayout: formRowOk,
         navigation: navOk
       };
       const responsiveValues = Object.values(responsiveChecks);
@@ -835,10 +844,10 @@
     record("همگامی وضعیت کلی با شکست‌های responsive",
       summary.getAttribute("data-test-status") ===
       (failed || Number(summary.getAttribute("data-responsive-failed")) ? "failed" : "passed"));
-    record("گزارش responsive دارای ۹ معیار مستقل",
-      summary.getAttribute("data-responsive-count") === "9" &&
+    record("گزارش responsive دارای ۱۰ معیار مستقل",
+      summary.getAttribute("data-responsive-count") === "10" &&
       Number(summary.getAttribute("data-responsive-passed")) +
-      Number(summary.getAttribute("data-responsive-failed")) === 9);
+      Number(summary.getAttribute("data-responsive-failed")) === 10);
     window.dispatchEvent(new Event("resize"));
     record("به‌روزرسانی گزارش پس از resize",
       summary.getAttribute("data-viewport-width") === String(window.innerWidth));
