@@ -209,6 +209,18 @@
     record("رد کنترل رمز غیر دکمه‌ای",
       el("test-password").type === "password" &&
       !el("non-button-password-toggle").hasAttribute("aria-pressed"));
+    click(el("missing-disclosure-target"));
+    click(el("empty-disclosure-target"));
+    record("رد disclosure با مقصد ناموجود یا خالی",
+      el("missing-disclosure-target").getAttribute("aria-expanded") === "false" &&
+      el("empty-disclosure-target").getAttribute("aria-expanded") === "false");
+
+    click(el("missing-password-target"));
+    click(el("empty-password-target"));
+    record("رد کنترل رمز با مقصد ناموجود یا خالی",
+      !el("missing-password-target").hasAttribute("aria-pressed") &&
+      !el("empty-password-target").hasAttribute("aria-pressed"));
+
     const visiblePassword = el("initially-visible-password");
     const visiblePasswordToggle = el("initially-visible-password-toggle");
     record("تشخیص وضعیت اولیه فیلد رمز قابل مشاهده",
