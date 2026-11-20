@@ -640,7 +640,7 @@ h3 {
 
 /* 13. چیدمان تطبیقی برای موبایل، تبلت، دسکتاپ عریض و 4K */
 .ui-grade.ui-grade--auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-.ui-split > *, .ui-grade > *, .ui-cluster > *, .ui-stack > *{ min-width: 0; }
+.ui-cluster > *, .ui-stack > * { min-inline-size: 0; }
 p, li, dd, blockquote, a, button, label, .ui-card, .product-card__body{ overflow-wrap: anywhere; }
 .site-nav > a { display: inline-flex; min-height: 44px; align-items: center; }
 input, select, textarea{ min-inline-size: 0; max-inline-size: 100%; }
@@ -864,8 +864,7 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
 }
 
 /* 18.2 کنترل عرض ذاتی عناصر محتوایی در ساختارهای منعطف */
-.ui-stack, .ui-cluster, .ui-split{
-  min-width: 0;
+.ui-stack, .ui-cluster, .ui-split {
   min-inline-size: 0;
 }
 
