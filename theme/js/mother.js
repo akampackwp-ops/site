@@ -47,6 +47,15 @@
         if (link && panel.contains(link)) close();
       });
 
+      const closeOnFocusLeave = (event) => {
+        const next = event.relatedTarget;
+        if (next && (button.contains(next) || panel.contains(next))) return;
+        close();
+      };
+
+      button.addEventListener("focusout", closeOnFocusLeave);
+      panel.addEventListener("focusout", closeOnFocusLeave);
+
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && isOpen()) {
           close(true);
