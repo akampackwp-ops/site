@@ -187,9 +187,10 @@
     }
 
     const parseColor = (value) => {
-      const match = value.trim().match(/^#([0-9a-f]{6})$/i);
+      const match = value.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
       if (!match) return null;
-      const rgb = match[1].match(/../g).map((part) => parseInt(part, 16) / 255);
+      const hex = match[1].length === 3 ? [...match[1]].map((part) => part + part).join("") : match[1];
+      const rgb = hex.match(/../g).map((part) => parseInt(part, 16) / 255);
       return rgb.map((channel) => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
     };
     const luminance = (rgb) => .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
