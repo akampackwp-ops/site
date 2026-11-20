@@ -62,6 +62,18 @@
     }));
     record("بسته شدن در focusout شبیه‌سازی‌شده به بیرون", first.getAttribute("aria-expanded") === "false");
 
+    // آزمون افشاسازی: Escape از داخل پنل و کلیک بیرون باید پنل را ببندند.
+    const disclosure = el("disclosure-toggle");
+    const disclosurePanel = el("disclosure-panel");
+    click(disclosure);
+    record("باز شدن پنل افشاسازی", disclosure.getAttribute("aria-expanded") === "true" && !disclosurePanel.hidden);
+    el("disclosure-inner-control").focus();
+    key("Escape");
+    record("بسته شدن افشاسازی با Escape و بازگشت فوکوس", disclosure.getAttribute("aria-expanded") === "false" && disclosurePanel.hidden && document.activeElement === disclosure);
+    click(disclosure);
+    click(el("outside-control"));
+    record("بسته شدن افشاسازی با کلیک بیرون", disclosure.getAttribute("aria-expanded") === "false" && disclosurePanel.hidden);
+
     click(el("invalid-toggle"));
     record("نادیده گرفتن پنل ناموجود", el("invalid-toggle").getAttribute("aria-expanded") === "false");
     click(el("duplicate-toggle"));
