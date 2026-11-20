@@ -139,15 +139,23 @@
       summary.setAttribute("data-actions-status", actionsOk ? "passed" : "failed");
       summary.setAttribute("data-form-status", formOk ? "passed" : "failed");
       summary.setAttribute("data-navigation-status", navOk ? "passed" : "failed");
-      record("گرید خودکار بدون عرض نامعتبر", autoGridOk, "ستون‌ها: " + autoColumns);
-      record("متن و پیوند بلند در محدوده viewport", longContentOk);
-      record("گروه اقدام در محدوده viewport", actionsOk);
-      record("کنترل‌های فرم در محدوده والد", formOk);
-      record("پنل ناوبری در محدوده viewport", navOk);
     };
 
     checkResponsive();
     window.addEventListener("resize", checkResponsive, { passive: true });
+
+    const autoGrid = el("responsive-grid-auto");
+    const autoColumns = getComputedStyle(autoGrid).gridTemplateColumns.split(/\\s+/).filter(Boolean).length;
+    const longContent = el("long-content-test").getBoundingClientRect();
+    const actions = el("responsive-actions").getBoundingClientRect();
+    const formControls = [...el("responsive-form").querySelectorAll("input, textarea")];
+    const formOk = formControls.every((control) => control.getBoundingClientRect().width <= control.parentElement.getBoundingClientRect().width + 1);
+    const navPanel = el("menu-one").getBoundingClientRect();
+    record("گرید خودکار بدون عرض نامعتبر", autoColumns >= 1 && autoColumns <= 7, "ستون‌ها: " + autoColumns);
+    record("متن و پیوند بلند در محدوده viewport", longContent.left >= -1 && longContent.right <= window.innerWidth + 1);
+    record("گروه اقدام در محدوده viewport", actions.width <= window.innerWidth + 1 && actions.height > 0);
+    record("کنترل‌های فرم در محدوده والد", formOk);
+    record("پنل ناوبری در محدوده viewport", navPanel.width <= window.innerWidth + 1);
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     record("تشخیص تنظیم کاهش حرکت سیستم", typeof reduceMotion === "boolean", reduceMotion ? "فعال" : "غیرفعال");
