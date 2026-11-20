@@ -2972,47 +2972,23 @@ button {
 
 
 /* =========================================================
-   PERSIAN TYPOGRAPHY SCALE — OWNER REQUIREMENT
-   Persian headings must not inherit oversized Latin display sizes.
-   H1 is capped at 29px across all Persian demo pages.
-========================================================= */
-html[lang="fa"] body h1 {
-    font-size: clamp(24px, 2.1vw, 29px) !important;
-    line-height: 1.55 !important;
-    letter-spacing: 0 !important;
-}
-
-html[lang="fa"] body h2 {
-    font-size: clamp(21px, 1.9vw, 25px) !important;
-    line-height: 1.6 !important;
-    letter-spacing: 0 !important;
-}
-
-html[lang="fa"] body h3 {
-    font-size: clamp(18px, 1.5vw, 20px) !important;
-    line-height: 1.65 !important;
-    letter-spacing: 0 !important;
-}
-
-
-/* =========================================================
-   SHARED-FIRST PERSIAN HEADING SCALE
-   Keep rules global and reusable; avoid per-demo overrides.
+   SHARED PERSIAN TYPOGRAPHY — GLOBAL RULES
+   Reuse these limits; do not add per-page heading overrides.
 ========================================================= */
 html[lang="fa"] body :is(h1, .h1, [class*="title--hero"], [class*="hero-title"]) {
-    font-size: clamp(24px, 2.1vw, 29px);
+    font-size: clamp(24px, 2.1vw, 29px) !important;
     line-height: 1.55;
     letter-spacing: 0;
 }
 
 html[lang="fa"] body :is(h2, .h2) {
-    font-size: clamp(21px, 1.9vw, 25px);
+    font-size: clamp(21px, 1.9vw, 25px) !important;
     line-height: 1.6;
     letter-spacing: 0;
 }
 
 html[lang="fa"] body :is(h3, .h3) {
-    font-size: clamp(18px, 1.5vw, 20px);
+    font-size: clamp(18px, 1.5vw, 20px) !important;
     line-height: 1.65;
     letter-spacing: 0;
 }
