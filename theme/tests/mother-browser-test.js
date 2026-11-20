@@ -384,8 +384,17 @@
       const autoGridOk = autoColumns >= 1 && autoColumns <= 7;
       const longContent = el("long-content-test").getBoundingClientRect();
       const longContentOk = longContent.left >= -1 && longContent.right <= width + 1;
-      const actions = el("responsive-actions").getBoundingClientRect();
-      const actionsOk = actions.width <= width + 1 && actions.height > 0;
+      const actionsNode = el("responsive-actions");
+      const actions = actionsNode.getBoundingClientRect();
+      const actionItems = [...actionsNode.children];
+      const actionItemsFit = actionItems.every((node) => {
+        const style = getComputedStyle(node);
+        const rect = node.getBoundingClientRect();
+        return style.minInlineSize === "0px" && style.maxInlineSize !== "none" &&
+          rect.left >= actions.left - 1 && rect.right <= actions.right + 1;
+      });
+      const actionsOk = actions.width <= width + 1 && actions.height > 0 &&
+        actionItems.length >= 2 && actionItemsFit;
       const formControls = [...el("responsive-form").querySelectorAll("input, textarea")];
       const formOk = formControls.every((control) => control.getBoundingClientRect().width <= control.parentElement.getBoundingClientRect().width + 1);
       const fileInput = el("responsive-file-input");
