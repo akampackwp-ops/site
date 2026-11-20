@@ -29,17 +29,17 @@
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
       const active = document.activeElement;
-      for (const menu of menus) {
-        if (!menu.isOpen() || (!menu.button.contains(active) && !menu.panel.contains(active))) continue;
-        menu.close(true);
-        break;
-      }
       for (const disclosure of disclosures) {
         if (disclosure.button.getAttribute("aria-expanded") !== "true") continue;
         if (!disclosure.button.contains(active) && !disclosure.panel.contains(active)) continue;
         disclosure.setExpanded(false);
         disclosure.button.focus();
-        break;
+        return;
+      }
+      for (const menu of menus) {
+        if (!menu.isOpen() || (!menu.button.contains(active) && !menu.panel.contains(active))) continue;
+        menu.close(true);
+        return;
       }
     });
 
