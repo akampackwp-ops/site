@@ -525,7 +525,9 @@
     const navPanel = el("menu-one").getBoundingClientRect();
     const tableWrap = el("responsive-table-wrap");
     const tableWrapRect = tableWrap.getBoundingClientRect();
-    const tableContained = tableWrapRect.width <= window.innerWidth + 1 && tableWrap.scrollWidth > tableWrap.clientWidth;
+    const tableContained = tableWrapRect.width > 0 &&
+      tableWrapRect.left >= -1 && tableWrapRect.right <= window.innerWidth + 1 &&
+      tableWrap.scrollWidth > tableWrap.clientWidth;
     record("گرید خودکار بدون عرض نامعتبر", autoColumns >= 1 && autoColumns <= 7, "ستون‌ها: " + autoColumns);
     record("متن و پیوند بلند در محدوده viewport", longContent.left >= -1 && longContent.right <= window.innerWidth + 1);
     record("گروه اقدام در محدوده viewport", actions.width <= window.innerWidth + 1 && actions.height > 0);
