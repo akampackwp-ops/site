@@ -781,7 +781,10 @@
 
     // ۱۴۹: بدون JS ناوبری باید visible بماند؛ اسکریپت‌ها deferred بارگذاری شوند.
     const scripts = [...document.querySelectorAll('script[src]')];
-    const deferredScripts = scripts.every((node) => node.defer || node.async);
+    const deferredScripts = scripts.length > 0 &&
+      scripts.every((node) => node.defer || node.async) &&
+      !!document.querySelector('script[src="../js/mother.js"][defer]') &&
+      !!document.querySelector('script[src="mother-browser-test.js"][defer]');
     const cssText = [...document.styleSheets].map((sheet) => {
       try { return [...sheet.cssRules].map((rule) => rule.cssText).join("\\n"); }
       catch { return ""; }
