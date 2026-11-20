@@ -1415,3 +1415,7 @@ fixture فرم اکنون دو دکمه واقعی درون `.ui-form-actions` �
 ## اتصال assertionهای forced-colors به selector — مراحل ۸۱۱ تا ۸۲۰
 
 در مرحله قبل declarationها به محدوده media query محدود شدند، اما هنوز ممکن بود یک مقدار رنگی در selector اشتباه همان بلوک آزمون را پاس کند. اکنون regexها هر declaration را به selector مورد انتظار متصل می‌کنند: فوکوس قابل مشاهده، فیلدها، لینک‌ها و گروه کارت‌ها. برای گروه کارت‌ها background، color و box-shadow باید همگی در همان rule دیده شوند. این بررسی همچنان ایستا است و رفتار نهایی در forced-colors واقعی باید جداگانه آزمایش شود.
+
+## محدوده دقیق آزمون prefers-contrast — مراحل ۸۲۱ تا ۸۳۰
+
+آزمون قبلی underline لینک را با regex سراسری بررسی می‌کرد؛ بنابراین یک underline خارج از media query می‌توانست به‌اشتباه پشتیبانی `prefers-contrast` را تأیید کند. اکنون بلوک `@media (prefers-contrast: more)` جدا می‌شود و وجود `text-decoration: underline` باید در rule مربوط به `a[href]` داخل همان بلوک باشد. آزمون واقعی با تنظیم کنتراست سیستم/مرورگر همچنان لازم است.
