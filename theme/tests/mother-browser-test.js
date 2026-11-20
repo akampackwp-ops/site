@@ -90,6 +90,15 @@
     record("Escape بعدی منوی والد را می‌بندد",
       first.getAttribute("aria-expanded") === "false" && document.activeElement === first);
 
+    // انتقال فوکوس میان دکمه و پنل نباید منو را زودتر ببندد.
+    click(first);
+    firstPanel.querySelector("a").focus();
+    record("ماندن منو هنگام انتقال فوکوس به پنل",
+      first.getAttribute("aria-expanded") === "true" && firstPanel.getAttribute("data-ui-open") === "true");
+    el("outside-control").focus();
+    record("بسته‌شدن منو پس از خروج فوکوس از پنل",
+      first.getAttribute("aria-expanded") === "false" && firstPanel.getAttribute("data-ui-open") === "false");
+
     click(first);
     click(nestedToggle);
     click(el("outside-control"));
