@@ -21,7 +21,8 @@
       const panelId = button.getAttribute("aria-controls");
       const panel = panelId ? document.getElementById(panelId) : null;
 
-      if (!panel || !panel.matches("[data-ak-menu-panel]")) return;
+      const site = button.closest(".ak-site");
+      if (!site || !panel || !site.contains(panel) || !panel.matches("[data-ak-menu-panel]")) return;
 
       const isOpen = () => button.getAttribute("aria-expanded") === "true";
 
@@ -42,7 +43,7 @@
       });
 
       panel.addEventListener("click", (event) => {
-        const link = event.target.closest("a");
+        const link = event.target?.closest?.("a");
         if (link && panel.contains(link)) close();
       });
 
