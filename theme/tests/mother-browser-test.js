@@ -419,7 +419,8 @@
       catch { return ""; }
     }).join("\\n");
     record("عدم وابستگی CSS به wrapper اجباری", !cssSource.includes(".site-root"));
-    record("نبود :where در CSS مادر", !cssSource.includes(":where("));
+    record("استفاده هدفمند از :where گروهی", cssSource.includes(":where(a, button, input, select, textarea, summary):focus-visible"));
+    record("نبود :where برای عنصر ساده یا body", !/:where\(\s*(?:body|a|button)\s*\)/.test(cssSource));
     record("نبود selector خالی در CSS مادر", !/^\s*\{\s*$/m.test(cssSource));
     record("باقی‌ماندن قواعد عمومی مستقیم", cssSource.includes("a {") && cssSource.includes("button {") && cssSource.includes("img {"));
     record("استفاده از کلاس‌های عمومی مستقل", cssSource.includes(".ui-button") && cssSource.includes(".ui-input"));
@@ -508,6 +509,7 @@
     record("وجود قرارداد CSS برای فیلد نامعتبر", /\[aria-invalid="true"\]\s*\{[\s\S]*?border:\s*2px solid var\(--theme-danger/.test(cssText));
     record("حلقه فوکوس متمایز برای فیلد نامعتبر", /\[aria-invalid="true"\]:focus-visible\s*\{[\s\S]*?outline:\s*3px solid var\(--theme-danger/.test(cssText));
     record("حفظ خوانایی حالت فقط خواندنی", !!readonlyMessage && /:where\(input, select, textarea\)\[readonly\]/.test(cssText));
+    record("گروه‌بندی کنترل‌های نامعتبر بدون تکرار selector", /:where\(input, select, textarea\)\[aria-invalid="true"\]/.test(cssText));
     record("پیام خطای فرم در fixture دارای متن است", !!invalidMessage && invalidMessage.textContent.trim().length > 0);
     const forcedColorsRule = cssText.includes("forced-colors");
     record("پشتیبانی CSS از forced-colors", forcedColorsRule);
