@@ -114,6 +114,17 @@
       const containerWidth = Math.round(container.getBoundingClientRect().width);
       const maxWidth = width >= 2560 ? 1720 : width >= 1600 ? 1480 : 1300;
       const containerOk = containerWidth > 0 && containerWidth <= maxWidth + 1;
+      const autoGrid = el("responsive-grid-auto");
+      const autoColumns = getComputedStyle(autoGrid).gridTemplateColumns.split(/\\s+/).filter(Boolean).length;
+      const autoGridOk = autoColumns >= 1 && autoColumns <= 7;
+      const longContent = el("long-content-test").getBoundingClientRect();
+      const longContentOk = longContent.left >= -1 && longContent.right <= width + 1;
+      const actions = el("responsive-actions").getBoundingClientRect();
+      const actionsOk = actions.width <= width + 1 && actions.height > 0;
+      const formControls = [...el("responsive-form").querySelectorAll("input, textarea")];
+      const formOk = formControls.every((control) => control.getBoundingClientRect().width <= control.parentElement.getBoundingClientRect().width + 1);
+      const navPanel = el("menu-one").getBoundingClientRect();
+      const navOk = navPanel.width <= width + 1;
 
       summary.textContent = "نتیجه: " + passed + " موفق، " + failed + " ناموفق. عرض فعلی: " + width +
         "px؛ گریدها: " + three + "/" + four + " ستون؛ سرریز افقی: " +
@@ -123,6 +134,16 @@
       summary.setAttribute("data-viewport-class", width >= 2560 ? "4k" : width >= 1600 ? "wide-desktop" : width >= 992 ? "desktop" : width >= 768 ? "tablet" : "mobile");
       summary.setAttribute("data-overflow", overflow ? "true" : "false");
       summary.setAttribute("data-container-status", containerOk ? "passed" : "failed");
+      summary.setAttribute("data-auto-grid-status", autoGridOk ? "passed" : "failed");
+      summary.setAttribute("data-long-content-status", longContentOk ? "passed" : "failed");
+      summary.setAttribute("data-actions-status", actionsOk ? "passed" : "failed");
+      summary.setAttribute("data-form-status", formOk ? "passed" : "failed");
+      summary.setAttribute("data-navigation-status", navOk ? "passed" : "failed");
+      record("گرید خودکار بدون عرض نامعتبر", autoGridOk, "ستون‌ها: " + autoColumns);
+      record("متن و پیوند بلند در محدوده viewport", longContentOk);
+      record("گروه اقدام در محدوده viewport", actionsOk);
+      record("کنترل‌های فرم در محدوده والد", formOk);
+      record("پنل ناوبری در محدوده viewport", navOk);
     };
 
     checkResponsive();
