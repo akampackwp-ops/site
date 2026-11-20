@@ -1455,7 +1455,7 @@
 - هر سه فایل پس از commit دوباره از شاخه `main` دریافت شدند.
 - CSS: توازن آکولادها برقرار، ۱۰۶ بلوک selector، پنج media block و بدون متغیر CSS تعریف‌نشده.
 - فونت‌های چهارگانه در مسیرهای محلی موجود باقی ماندند.
-- JavaScript: توازن آکولادها برقرار، بدون import/dependency؛ کنترل Escape، کلیک بیرون و focusout در کد موجود است.
+- JavaScript: توازن آکولادها برقرار و بررسی syntax با parser زبان JavaScript موفق؛ بدون import/dependency؛ کنترل Escape، کلیک بیرون و focusout در کد موجود است.
 - HTML: بدون style/script اجرایی inline، دارای noindex، چهار section، سه article، یک nav و یک H1؛ شناسه تکراری، aria-controls بی‌مقصد و anchor داخلی شکسته یافت نشد.
 - صفحات مرجع ۱ تا ۴۰ و فایل‌های قدیمی `fa-refinements.css` و `fa-localize.js` تغییر نکردند.
 
