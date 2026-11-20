@@ -593,7 +593,7 @@
     box-shadow: var(--theme-shadow-md);
   }
 
-  :where(body)[data-ui-menu-ready="true"] .site-nav[data-ui-menu-panel][data-ui-open="true"] {
+  .site-nav[data-ui-menu-panel][data-ui-menu-ready="true"][data-ui-open="true"] {
     display: flex;
   }
 
