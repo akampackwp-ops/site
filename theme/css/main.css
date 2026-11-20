@@ -3087,3 +3087,98 @@ html[lang="fa"] body :is(h3, .h3) {
     line-height: 1.65;
     letter-spacing: 0;
 }
+
+/* =========================================================
+   LAYOUT + HEADER COMPOSITION UTILITIES
+   Full width by default; add .limit for a 1300px inner width.
+========================================================= */
+.container {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0
+}
+
+.container.limit,
+.container-limit {
+    width: min(var(--container, 1300px), calc(100% - 48px));
+    max-width: 1300px;
+    margin-inline: auto
+}
+
+.container-full {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0
+}
+
+/* Bottom border can span the viewport or stay within the 1300px limit. */
+.border-bottom {
+    border-bottom: 1px solid currentColor
+}
+
+.border-bottom.border-limit {
+    position: relative;
+    border-bottom-color: transparent
+}
+
+.border-bottom.border-limit::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 50%;
+    bottom: 0;
+    width: min(1300px, calc(100% - 48px));
+    border-bottom: 1px solid currentColor;
+    transform: translateX(-50%);
+    pointer-events: none
+}
+
+/* Transparent header overlays the first hero/banner; no spacer is added. */
+.site-header.header-overlay {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: #fff
+}
+
+.site-header.header-overlay .brand-copy strong,
+.site-header.header-overlay .brand-copy small,
+.site-header.header-overlay .main-nav a {
+    color: #fff
+}
+
+.site-header.header-overlay .main-nav a:hover,
+.site-header.header-overlay .main-nav a[aria-current="page"] {
+    color: #b9d9ff
+}
+
+.site-header.header-overlay.border-bottom {
+    border-bottom: 1px solid rgba(255,255,255,.35)
+}
+
+.site-header.header-overlay.border-bottom.border-limit {
+    border-bottom-color: transparent
+}
+
+.site-header.header-overlay.border-bottom.border-limit::after {
+    border-bottom-color: rgba(255,255,255,.35)
+}
+
+@media (max-width: 760px) {
+    .container.limit,
+    .container-limit {
+        width: calc(100% - 34px)
+    }
+
+    .site-header.header-overlay .main-nav {
+        background: #fff
+    }
+
+    .site-header.header-overlay .main-nav a {
+        color: var(--ink)
+    }
+}
+
