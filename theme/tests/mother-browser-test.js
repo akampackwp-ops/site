@@ -578,7 +578,13 @@
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const motionDuration = getComputedStyle(el("small-target-test")).transitionDuration;
-    const reducedMotionApplied = !reduceMotion || motionDuration.split(",").every((value) => parseFloat(value) <= .0001);
+    const motionDurationMs = motionDuration.split(",").map((value) => {
+      const duration = value.trim();
+      if (duration.endsWith("ms")) return parseFloat(duration);
+      if (duration.endsWith("s")) return parseFloat(duration) * 1000;
+      return Infinity;
+    });
+    const reducedMotionApplied = !reduceMotion || motionDurationMs.every((value) => value <= .02);
     record("اعمال تنظیم کاهش حرکت در CSS", reducedMotionApplied, reduceMotion ? motionDuration : "سیستم کاهش حرکت را درخواست نکرده است");
 
     if (document.fonts?.load) {
