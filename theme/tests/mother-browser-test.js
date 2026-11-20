@@ -390,7 +390,9 @@
       const formRowOk = formRowColumns === expectedFormRowColumns &&
         formRowChildren.length === 2 &&
         formRowChildren.every((field) => field.getBoundingClientRect().width <= formRow.getBoundingClientRect().width + 1 &&
-          field.querySelector("input")?.getBoundingClientRect().width <= field.getBoundingClientRect().width + 1);
+          field.querySelector("input")?.getBoundingClientRect().width <= field.getBoundingClientRect().width + 1) &&
+        el("responsive-form-long-token").getBoundingClientRect().width <= formRowChildren[1].getBoundingClientRect().width + 1 &&
+        formRowChildren[1].scrollWidth <= formRowChildren[1].clientWidth + 1;
       const navPanel = el("menu-one").getBoundingClientRect();
       const navOk = navPanel.width <= width + 1;
 
