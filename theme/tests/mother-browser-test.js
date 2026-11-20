@@ -67,6 +67,8 @@
     const disclosurePanel = el("disclosure-panel");
     click(disclosure);
     record("باز شدن پنل افشاسازی", disclosure.getAttribute("aria-expanded") === "true" && !disclosurePanel.hidden);
+    click(el("disclosure-inner-control"));
+    record("باز ماندن افشاسازی پس از کلیک داخلی", disclosure.getAttribute("aria-expanded") === "true" && !disclosurePanel.hidden);
     el("disclosure-inner-control").focus();
     key("Escape");
     record("بسته شدن افشاسازی با Escape و بازگشت فوکوس", disclosure.getAttribute("aria-expanded") === "false" && disclosurePanel.hidden && document.activeElement === disclosure);
