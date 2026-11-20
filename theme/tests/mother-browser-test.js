@@ -199,6 +199,16 @@
     record("رد کنترل رمز با نوع ورودی نامعتبر",
       el("number-password-input").type === "number" &&
       !el("invalid-password-type-toggle").hasAttribute("aria-pressed"));
+    record("رد کنترل منوی غیر دکمه‌ای",
+      !el("non-button-menu-toggle").hasAttribute("data-ui-menu-ready"));
+    click(el("non-button-disclosure-toggle"));
+    record("رد کنترل افشاسازی غیر دکمه‌ای",
+      el("non-button-disclosure-toggle").getAttribute("aria-expanded") === "false" &&
+      el("non-button-disclosure-panel").hidden);
+    click(el("non-button-password-toggle"));
+    record("رد کنترل رمز غیر دکمه‌ای",
+      el("test-password").type === "password" &&
+      !el("non-button-password-toggle").hasAttribute("aria-pressed"));
 
     const h1Count = document.querySelectorAll("body h1").length;
     record("وجود یک عنوان اصلی در fixture", h1Count === 1, "تعداد H1: " + h1Count);
