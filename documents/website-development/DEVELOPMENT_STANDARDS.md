@@ -582,3 +582,14 @@
 - دکمه native دارای data-ui-disclosure و aria-controls یکتا را به پنل data-ui-disclosure-panel متصل کنید؛ aria-expanded وضعیت اولیه را تعیین می‌کند.
 - ویژگی hidden وضعیت نمایش پنل را کنترل کند؛ از opacity به‌تنهایی استفاده نکنید.
 - حرکت غیرضروری باید در prefers-reduced-motion حذف یا کاهش یابد.
+
+
+### ۴۶. گرید تطبیقی، اندازه اقدام و افشاسازی
+- برای تعداد ستون متغیر از ui-grid و گونه compact، standard یا wide استفاده کنید.
+- ترتیب DOM را معنایی نگه دارید و حداقل عرض ستون را طوری انتخاب کنید که موبایل سرریز نکند.
+- اندازه دکمه را با ui-button--small یا ui-button--large تعیین کنید؛ اندازه کوچک را برای اقدام اصلی لمسی به‌کار نبرید.
+- ui-card--interactive فقط برای کارت دارای پیوند یا کنترل است؛ hover مصنوعی برای کارت نمایشی نسازید.
+- متن راهنما و خطا را با ui-field__hint و ui-field__error بسازید و با aria-describedby به کنترل متصل کنید.
+- دکمه native دارای data-ui-disclosure و aria-controls یکتا را به پنل data-ui-disclosure-panel متصل کنید؛ aria-expanded وضعیت اولیه را تعیین می‌کند.
+- ویژگی hidden وضعیت نمایش پنل را کنترل کند؛ از opacity به‌تنهایی استفاده نکنید.
+- حرکت غیرضروری باید در prefers-reduced-motion حذف یا کاهش یابد.
