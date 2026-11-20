@@ -715,6 +715,9 @@
     }).join("\\n");
     const navProgressive = cssText.includes(".site-nav[data-ui-menu-panel]") &&
       cssText.includes('.site-nav[data-ui-menu-panel][data-ui-menu-ready="true"]');
+    const landscapeNavFallback = cssText.includes("max-height: min(70vh, 520px)") &&
+      cssText.includes("max-height: min(70svh, 520px)");
+    record("جایگزین ارتفاع منوی موبایل در مرورگرهای قدیمی", landscapeNavFallback);
     record("بارگذاری غیرمسدودکننده اسکریپت‌ها", deferredScripts);
     record("پایه progressive enhancement ناوبری", navProgressive,
       "پنهان‌سازی موبایل باید فقط پس از فعال‌شدن JS اعمال شود");
