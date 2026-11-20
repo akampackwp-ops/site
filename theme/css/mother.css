@@ -861,3 +861,37 @@
 .site-root :where(img, video) {
   block-size: auto;
 }
+
+
+/* 18. رفتار قابل پیش‌بینی در نمایشگرهای متنوع و تنظیمات حرکتی */
+.site-root,
+.site-root :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+.site-root :where(p, li, dd, blockquote, a, button, label) {
+  overflow-wrap: break-word;
+}
+
+.site-root :where(button, input, select, textarea, summary) {
+  max-inline-size: 100%;
+}
+
+.site-root :where(button, input, select, textarea) {
+  min-block-size: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-root :where(*, *::before, *::after) {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.site-root .ui-table-wrap {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
