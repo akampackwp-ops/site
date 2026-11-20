@@ -86,6 +86,10 @@
     record("وجود یک عنوان اصلی در fixture", h1Count === 1, "تعداد H1: " + h1Count);
     const mainCount = document.querySelectorAll(".site-root main").length;
     record("وجود یک landmark اصلی", mainCount === 1, "تعداد main: " + mainCount);
+    const skipLink = document.querySelector(".site-root .ui-skip-link");
+    record("پیوند پرش به محتوای اصلی", !!skipLink && skipLink.getAttribute("href") === "#main-content" && !!el("main-content"));
+    record("جهت نوشتار مستقل LTR", getComputedStyle(el("direction-check")).direction === "ltr");
+    record("وراثت جهت RTL ریشه", getComputedStyle(document.querySelector(".site-root")).direction === "rtl");
 
     const brokenAnchors = [...document.querySelectorAll('.site-root a[href^="#"]')]
       .filter((anchor) => !document.getElementById(decodeURIComponent(anchor.hash.slice(1))));
@@ -167,7 +171,9 @@
     record("جدول عریض در ظرف پیمایش خودش", tableContained);
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    record("تشخیص تنظیم کاهش حرکت سیستم", typeof reduceMotion === "boolean", reduceMotion ? "فعال" : "غیرفعال");
+    const motionDuration = getComputedStyle(el("small-target-test")).transitionDuration;
+    const reducedMotionApplied = !reduceMotion || motionDuration.split(",").every((value) => parseFloat(value) <= .0001);
+    record("اعمال تنظیم کاهش حرکت در CSS", reducedMotionApplied, reduceMotion ? motionDuration : "سیستم کاهش حرکت را درخواست نکرده است");
 
     if (document.fonts?.load) {
       try {
