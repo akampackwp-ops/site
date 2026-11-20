@@ -492,40 +492,40 @@ button {
    Remove only this block when 50.html is retired and no
    shared selectors above are referenced by other demos.
 ========================================================= */
-.d50-gallery-video {
+.home-gallery-video {
     aspect-ratio: 16/7;
     border-radius: var(--radius)
 }
 
-.d50-hero {
+.home-hero {
     min-height: 650px;
     display: flex;
     align-items: center;
     color: #fff
 }
 
-.d50-hero .container {
+.home-hero .container {
     padding-top: 82px;
     padding-bottom: 82px
 }
 
-.d50-hero-copy {
+.home-hero-copy {
     max-width: 690px
 }
 
-.d50-hero h1 {
+.home-hero h1 {
     font-size: clamp(42px,6vw,76px);
     line-height: 1.18;
     letter-spacing: -2.8px;
     margin: 20px 0 22px
 }
 
-.d50-hero h1 em {
+.home-hero h1 em {
     font-style: normal;
     color: #8fc4ff
 }
 
-.d50-hero p {
+.home-hero p {
     max-width: 570px;
     color: #e0eaf7;
     font-size: 15px;
@@ -533,13 +533,13 @@ button {
     margin: 0 0 30px
 }
 
-.d50-actions {
+.home-actions {
     display: flex;
     gap: 12px;
     flex-wrap: wrap
 }
 
-.d50-hero-note {
+.home-hero-note {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -548,64 +548,64 @@ button {
     font-size: 11px
 }
 
-.d50-hero-note strong {
+.home-hero-note strong {
     font-size: 26px;
     color: #fff
 }
 
-.d50-metrics {
+.home-metrics {
     background: #fff;
     border-bottom: 1px solid var(--line)
 }
 
-.d50-metrics-grid {
+.home-metrics-grid {
     display: grid;
     grid-template-columns: repeat(4,1fr)
 }
 
-.d50-metric {
+.home-metric {
     padding: 28px 24px;
     border-left: 1px solid var(--line)
 }
 
-.d50-metric:first-child {
+.home-metric:first-child {
     padding-right: 0
 }
 
-.d50-metric:last-child {
+.home-metric:last-child {
     border: 0
 }
 
-.d50-metric strong {
+.home-metric strong {
     display: block;
     font-size: 31px;
     color: var(--blue);
     line-height: 1.2
 }
 
-.d50-metric span {
+.home-metric span {
     font-size: 11px;
     color: var(--muted)
 }
 
-.d50-products {
+.home-products {
     display: grid;
     grid-template-columns: repeat(4,1fr);
     gap: 16px
 }
 
-.d50-product {
+.home-product {
     border: 1px solid var(--line);
     background: #fff;
     transition: transform .25s,box-shadow .25s
 }
 
-.d50-product:hover {
+.home-product:hover {
     transform: translateY(-5px);
     box-shadow: var(--shadow)
 }
 
-.d50-product img {
+.home-product img {
     width: 100%;
     height: 220px;
     object-fit: contain;
@@ -613,41 +613,41 @@ button {
     padding: 18px
 }
 
-.d50-product div {
+.home-product div {
     padding: 20px
 }
 
-.d50-product h3 {
+.home-product h3 {
     margin: 0 0 8px;
     font-size: 17px
 }
 
-.d50-product p {
+.home-product p {
     margin: 0;
     color: var(--muted);
     font-size: 12px;
     line-height: 1.9
 }
 
-.d50-story {
+.home-story {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 70px;
     align-items: center
 }
 
-.d50-story-visual {
+.home-story-visual {
     min-height: 430px;
     position: relative
 }
 
-.d50-story-visual img {
+.home-story-visual img {
     width: 100%;
     height: 430px;
     object-fit: cover
 }
 
-.d50-story-badge {
+.home-story-badge {
     position: absolute;
     bottom: 22px;
     right: -18px;
@@ -657,24 +657,24 @@ button {
     max-width: 210px
 }
 
-.d50-story-badge strong {
+.home-story-badge strong {
     display: block;
     font-size: 30px
 }
 
-.d50-story-copy p {
+.home-story-copy p {
     color: var(--muted);
     font-size: 14px;
     line-height: 2.1
 }
 
-.d50-client-row {
+.home-client-row {
     display: grid;
     grid-template-columns: repeat(8,1fr);
     gap: 12px
 }
 
-.d50-client-row img {
+.home-client-row img {
     width: 100%;
     height: 86px;
     object-fit: contain;
@@ -683,20 +683,20 @@ button {
     padding: 14px
 }
 
-.d50-export {
+.home-export {
     display: grid;
     grid-template-columns: .8fr 1.2fr;
     gap: 55px;
     align-items: center
 }
 
-.d50-country-list {
+.home-country-list {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px
 }
 
-.d50-country {
+.home-country {
     padding: 16px 18px;
     border: 1px solid #ffffff25;
     color: #e7f0fc;
@@ -706,94 +706,94 @@ button {
     font-size: 13px
 }
 
-.d50-country img {
+.home-country img {
     width: 30px;
     height: 22px;
     object-fit: cover
 }
 
 @media(max-width: 900px) {
-    .d50-products {
+    .home-products {
         grid-template-columns:repeat(2,1fr)
     }
 
-    .d50-story,.d50-export {
+    .home-story,.home-export {
         grid-template-columns: 1fr;
         gap: 35px
     }
 
-    .d50-client-row {
+    .home-client-row {
         grid-template-columns: repeat(4,1fr)
     }
 }
 
 @media(max-width: 600px) {
-    .d50-hero {
+    .home-hero {
         min-height:620px
     }
 
-    .d50-hero .container {
+    .home-hero .container {
         padding-block:70px}
 
-    .d50-hero h1 {
+    .home-hero h1 {
         font-size: 43px
     }
 
-    .d50-metrics-grid {
+    .home-metrics-grid {
         grid-template-columns: 1fr 1fr
     }
 
-    .d50-metric {
+    .home-metric {
         padding: 18px 12px;
         border-bottom: 1px solid var(--line)
     }
 
-    .d50-metric:nth-child(2) {
+    .home-metric:nth-child(2) {
         border-left: 0
     }
 
-    .d50-metric strong {
+    .home-metric strong {
         font-size: 25px
     }
 
-    .d50-products {
+    .home-products {
         gap: 10px
     }
 
-    .d50-product img {
+    .home-product img {
         height: 145px;
         padding: 10px
     }
 
-    .d50-product div {
+    .home-product div {
         padding: 13px
     }
 
-    .d50-product h3 {
+    .home-product h3 {
         font-size: 14px
     }
 
-    .d50-client-row {
+    .home-client-row {
         grid-template-columns: repeat(2,1fr)
     }
 
-    .d50-story-visual img {
+    .home-story-visual img {
         height: 300px
     }
 
-    .d50-story-visual {
+    .home-story-visual {
         min-height: 300px
     }
 
-    .d50-story-badge {
+    .home-story-badge {
         right: 0
     }
 
-    .d50-country-list {
+    .home-country-list {
         gap: 8px
     }
 
-    .d50-country {
+    .home-country {
         padding: 12px;
         font-size: 11px
     }
@@ -804,41 +804,41 @@ button {
    Unique sections: product hero, product detail rows,
    specification panel and application grid.
 ========================================================= */
-.d51-hero {
+.product-hero {
     background: linear-gradient(135deg,var(--navy),#0b3970);
     color: #fff;
     padding: 74px 0 82px
 }
 
-.d51-hero-layout {
+.product-hero-layout {
     display: grid;
     grid-template-columns: 1fr .9fr;
     gap: 55px;
     align-items: center
 }
 
-.d51-hero h1 {
+.product-hero h1 {
     font-size: clamp(38px,5vw,64px);
     line-height: 1.25;
     margin: 16px 0 20px;
     letter-spacing: -2px
 }
 
-.d51-hero p {
+.product-hero p {
     max-width: 590px;
     color: #d2e1f2;
     line-height: 2;
     font-size: 14px
 }
 
-.d51-hero-art {
+.product-hero-art {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
     align-items: center
 }
 
-.d51-hero-art img {
+.product-hero-art img {
     width: 100%;
     height: 260px;
     object-fit: contain;
@@ -846,16 +846,16 @@ button {
     padding: 16px
 }
 
-.d51-hero-art img:first-child {
+.product-hero-art img:first-child {
     transform: translateY(28px)
 }
 
-.d51-product-list {
+.product-product-list {
     display: grid;
     gap: 20px
 }
 
-.d51-product-row {
+.product-product-row {
     display: grid;
     grid-template-columns: 300px 1fr;
     gap: 34px;
@@ -865,48 +865,48 @@ button {
     align-items: center
 }
 
-.d51-product-row:nth-child(even) {
+.product-product-row:nth-child(even) {
     grid-template-columns: 1fr 300px
 }
 
-.d51-product-row:nth-child(even) .d51-product-image {
+.product-product-row:nth-child(even) .product-product-image {
     order: 2
 }
 
-.d51-product-image {
+.product-product-image {
     background: #f1f5f9;
     min-height: 230px;
     display: grid;
     place-items: center
 }
 
-.d51-product-image img {
+.product-product-image img {
     width: 100%;
     height: 230px;
     object-fit: contain;
     padding: 18px
 }
 
-.d51-product-copy h3 {
+.product-product-copy h3 {
     font-size: 25px;
     margin: 0 0 10px
 }
 
-.d51-product-copy p {
+.product-product-copy p {
     font-size: 13px;
     line-height: 2;
     color: var(--muted);
     max-width: 650px
 }
 
-.d51-tags {
+.product-tags {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
     margin-top: 17px
 }
 
-.d51-tags span {
+.product-tags span {
     background: #eaf2fc;
     color: #124c91;
     padding: 8px 12px;
@@ -914,13 +914,13 @@ button {
     font-weight: 700
 }
 
-.d51-spec-panel {
+.product-spec-panel {
     background: var(--navy-2);
     color: #fff;
     padding: 36px
 }
 
-.d51-spec-grid {
+.product-spec-grid {
     display: grid;
     grid-template-columns: repeat(4,1fr);
     gap: 1px;
@@ -928,47 +928,47 @@ button {
     margin-top: 28px
 }
 
-.d51-spec {
+.product-spec {
     background: var(--navy-2);
     padding: 22px
 }
 
-.d51-spec strong {
+.product-spec strong {
     display: block;
     font-size: 27px;
     color: #8fc4ff
 }
 
-.d51-spec span {
+.product-spec span {
     font-size: 11px;
     color: #c4d3e5
 }
 
-.d51-app-grid {
+.product-app-grid {
     display: grid;
     grid-template-columns: repeat(3,1fr);
     gap: 14px
 }
 
-.d51-app {
+.product-app {
     padding: 24px;
     border: 1px solid var(--line);
     background: #fff
 }
 
-.d51-app img {
+.product-app img {
     width: 28px;
     height: 28px;
     margin-bottom: 18px;
     filter: invert(22%) sepia(96%) saturate(2300%) hue-rotate(205deg)
 }
 
-.d51-app h3 {
+.product-app h3 {
     font-size: 16px;
     margin: 0 0 8px
 }
 
-.d51-app p {
+.product-app p {
     font-size: 12px;
     line-height: 1.9;
     color: var(--muted);
@@ -976,81 +976,81 @@ button {
 }
 
 @media(max-width: 850px) {
-    .d51-hero-layout {
+    .product-hero-layout {
         grid-template-columns:1fr
     }
 
-    .d51-hero-art {
+    .product-hero-art {
         max-width: 560px
     }
 
-    .d51-product-row,.d51-product-row:nth-child(even) {
+    .product-product-row,.product-product-row:nth-child(even) {
         grid-template-columns: 230px 1fr;
         gap: 20px
     }
 
-    .d51-product-row:nth-child(even) .d51-product-image {
+    .product-product-row:nth-child(even) .product-product-image {
         order: 0
     }
 
-    .d51-spec-grid {
+    .product-spec-grid {
         grid-template-columns: repeat(2,1fr)
     }
 }
 
 @media(max-width: 600px) {
-    .d51-hero {
+    .product-hero {
         padding:55px 0
     }
 
-    .d51-hero-art img {
+    .product-hero-art img {
         height: 170px
     }
 
-    .d51-product-row,.d51-product-row:nth-child(even) {
+    .product-product-row,.product-product-row:nth-child(even) {
         grid-template-columns: 1fr;
         padding: 12px
     }
 
-    .d51-product-image {
+    .product-product-image {
         min-height: 190px
     }
 
-    .d51-product-image img {
+    .product-product-image img {
         height: 190px
     }
 
-    .d51-product-copy h3 {
+    .product-product-copy h3 {
         font-size: 21px
     }
 
-    .d51-spec-panel {
+    .product-spec-panel {
         padding: 22px
     }
 
-    .d51-spec-grid {
+    .product-spec-grid {
         grid-template-columns: 1fr 1fr
     }
 
-    .d51-spec {
+    .product-spec {
         padding: 15px
     }
 
-    .d51-spec strong {
+    .product-spec strong {
         font-size: 22px
     }
 
-    .d51-app-grid {
+    .product-app-grid {
         grid-template-columns: 1fr 1fr
     }
 
-    .d51-app {
+    .product-app {
         padding: 17px
     }
 }
 
 @media(max-width: 390px) {
-    .d51-app-grid {
+    .product-app-grid {
         grid-template-columns:1fr
     }
 }
@@ -1060,129 +1060,129 @@ button {
    Unique sections: cinematic company intro, production
    capability cards, quality process and contact banner.
 ========================================================= */
-.d52-hero {
+.company-hero {
     min-height: 570px;
     display: flex;
     align-items: center;
     color: #fff
 }
 
-.d52-hero .container {
+.company-hero .container {
     padding-block:80px}
 
-.d52-hero-copy {
+.company-hero-copy {
     max-width: 700px
 }
 
-.d52-hero h1 {
+.company-hero h1 {
     font-size: clamp(40px,5.8vw,72px);
     line-height: 1.2;
     letter-spacing: -2.4px;
     margin: 18px 0
 }
 
-.d52-hero p {
+.company-hero p {
     max-width: 620px;
     color: #e1eafa;
     font-size: 14px;
     line-height: 2.1
 }
 
-.d52-intro-grid {
+.company-intro-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 65px;
     align-items: center
 }
 
-.d52-intro-image {
+.company-intro-image {
     position: relative
 }
 
-.d52-intro-image img {
+.company-intro-image img {
     width: 100%;
     height: 390px;
     object-fit: cover
 }
 
-.d52-intro-copy p {
+.company-intro-copy p {
     font-size: 14px;
     color: var(--muted);
     line-height: 2.1
 }
 
-.d52-capabilities {
+.company-capabilities {
     display: grid;
     grid-template-columns: repeat(3,1fr);
     gap: 14px
 }
 
-.d52-capability {
+.company-capability {
     background: #fff;
     border: 1px solid var(--line);
     padding: 28px;
     min-height: 220px
 }
 
-.d52-capability img {
+.company-capability img {
     width: 30px;
     height: 30px;
     margin-bottom: 20px;
     filter: invert(22%) sepia(96%) saturate(2300%) hue-rotate(205deg)
 }
 
-.d52-capability strong {
+.company-capability strong {
     font-size: 31px;
     color: var(--blue);
     display: block
 }
 
-.d52-capability h3 {
+.company-capability h3 {
     font-size: 16px;
     margin: 7px 0
 }
 
-.d52-capability p {
+.company-capability p {
     font-size: 12px;
     line-height: 1.9;
     color: var(--muted);
     margin: 0
 }
 
-.d52-process {
+.company-process {
     display: grid;
     grid-template-columns: repeat(4,1fr);
     gap: 0;
     border: 1px solid #ffffff24
 }
 
-.d52-step {
+.company-step {
     padding: 27px;
     border-left: 1px solid #ffffff24
 }
 
-.d52-step:last-child {
+.company-step:last-child {
     border: 0
 }
 
-.d52-step b {
+.company-step b {
     font-size: 12px;
     color: #8fc4ff
 }
 
-.d52-step h3 {
+.company-step h3 {
     font-size: 16px;
     margin: 16px 0 8px
 }
 
-.d52-step p {
+.company-step p {
     font-size: 11px;
     color: #b9c9dc;
     line-height: 1.9;
     margin: 0
 }
 
-.d52-cta {
+.company-cta {
     background: linear-gradient(110deg,#0759c9,#0f2b50);
     color: #fff;
     padding: 45px;
@@ -1192,80 +1192,80 @@ button {
     gap: 30px
 }
 
-.d52-cta h2 {
+.company-cta h2 {
     font-size: clamp(25px,3vw,38px);
     margin: 0 0 8px
 }
 
-.d52-cta p {
+.company-cta p {
     font-size: 12px;
     color: #d8e8fa;
     margin: 0
 }
 
 @media(max-width: 850px) {
-    .d52-intro-grid {
+    .company-intro-grid {
         grid-template-columns:1fr;
         gap: 30px
     }
 
-    .d52-capabilities {
+    .company-capabilities {
         grid-template-columns: 1fr 1fr
     }
 
-    .d52-process {
+    .company-process {
         grid-template-columns: 1fr 1fr
     }
 
-    .d52-step:nth-child(2) {
+    .company-step:nth-child(2) {
         border-left: 0
     }
 
-    .d52-step:nth-child(n+3) {
+    .company-step:nth-child(n+3) {
         border-top: 1px solid #ffffff24
     }
 }
 
 @media(max-width: 560px) {
-    .d52-hero {
+    .company-hero {
         min-height:540px
     }
 
-    .d52-hero h1 {
+    .company-hero h1 {
         font-size: 42px
     }
 
-    .d52-intro-image img {
+    .company-intro-image img {
         height: 280px
     }
 
-    .d52-capabilities {
+    .company-capabilities {
         grid-template-columns: 1fr
     }
 
-    .d52-capability {
+    .company-capability {
         min-height: 0
     }
 
-    .d52-process {
+    .company-process {
         grid-template-columns: 1fr
     }
 
-    .d52-step {
+    .company-step {
         border-left: 0;
         border-top: 1px solid #ffffff24
     }
 
-    .d52-step:first-child {
+    .company-step:first-child {
         border-top: 0
     }
 
-    .d52-cta {
+    .company-cta {
         padding: 27px;
         display: block
     }
 
-    .d52-cta .btn {
+    .company-cta .btn {
         margin-top: 22px
     }
 }
@@ -1314,7 +1314,7 @@ button {
     filter: brightness(0) invert(1)
 }
 
-.d50-hero .container,.d52-hero .container {
+.home-hero .container,.company-hero .container {
     padding-top: 150px
 }
 
@@ -1329,7 +1329,7 @@ button {
         border-bottom-color: #ffffff20
     }
 
-    .d50-hero .container,.d52-hero .container {
+    .home-hero .container,.company-hero .container {
         padding-top: 125px
     }
 }
@@ -2936,9 +2936,9 @@ button {
 }
 
 /* Dark hero backgrounds */
-.d50-hero .eyebrow,
-.d51-hero .eyebrow,
-.d52-hero .eyebrow,
+.home-hero .eyebrow,
+.product-hero .eyebrow,
+.company-hero .eyebrow,
 .d53-hero .eyebrow,
 .d55-hero .eyebrow,
 .d57-hero .eyebrow {
