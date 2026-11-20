@@ -84,7 +84,6 @@ body {
   font-weight: 400;
   line-height: 1.85;
   text-align: start;
-  isolation: isolate;
 }
 
 body,
