@@ -183,7 +183,7 @@
       passwordToggle.getAttribute("aria-pressed") === "false");
 
     const readyMenus = document.querySelectorAll('[data-ui-menu-toggle][data-ui-menu-ready="true"]').length;
-    record("آماده‌سازی منو بدون ریشه اجباری", readyMenus === 2, "منوی آماده: " + readyMenus);
+    record("آماده‌سازی منو بدون ریشه اجباری", readyMenus === 3, "منوی آماده: " + readyMenus);
 
     const h1Count = document.querySelectorAll("body h1").length;
     record("وجود یک عنوان اصلی در fixture", h1Count === 1, "تعداد H1: " + h1Count);
