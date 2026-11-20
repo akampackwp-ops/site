@@ -118,7 +118,7 @@
 }
 
 .site-root :where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 3px solid var(--theme-accent);
+  outline: 3px solid var(--theme-primary);
   outline-offset: 3px;
 }
 
@@ -727,7 +727,7 @@
 }
 
 .site-root .ui-table-wrap:focus-visible {
-  outline: 3px solid var(--theme-accent);
+  outline: 3px solid var(--theme-primary);
   outline-offset: 3px;
 }
 
@@ -1070,7 +1070,7 @@
 
 .site-root :where(button, .ui-button):focus-visible,
 .site-root :where(input, select, textarea):focus-visible {
-  outline: var(--theme-focus-width, 3px) solid var(--theme-accent);
+  outline: var(--theme-focus-width, 3px) solid var(--theme-primary);
   outline-offset: 3px;
 }
 
