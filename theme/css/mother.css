@@ -1,5 +1,5 @@
 /* Generic UI — Mother CSS
- * نسل جدید صفحات؛ مستقل از استایل‌های قدیمی و محدود به ریشه :where(body)
+ * نسل جدید صفحات؛ مستقل از استایل‌های قدیمی و محدود به ریشه body
  * فایل واحد CSS برای صفحات جدید؛ قابلیت‌های JS در فایل‌های مستقل نگهداری می‌شوند.
  */
 
@@ -37,7 +37,7 @@
 }
 
 /* 02. توکن‌های طراحی */
-:where(body) {
+{
   --theme-ink: #17364f;
   --theme-primary: #0756a5;
   --theme-primary-dark: #123e68;
@@ -87,60 +87,60 @@
   isolation: isolate;
 }
 
-:where(body),
-:where(body) *,
-:where(body) *::before,
-:where(body) *::after {
+body,
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-:where(body) :where(img, picture, video, canvas, svg) {
+:where(img, picture, video, canvas, svg) {
   display: block;
   max-width: 100%;
 }
 
-:where(body) img {
+img {
   height: auto;
 }
 
-:where(body) :where(button, input, select, textarea) {
+:where(button, input, select, textarea) {
   color: inherit;
   font: inherit;
 }
 
-:where(body) button {
+button {
   cursor: pointer;
 }
 
-:where(body) :where(a) {
+:where(a) {
   color: inherit;
   text-decoration: none;
 }
 
-:where(body) :where(a, button, input, select, textarea, summary):focus-visible {
+:where(a, button, input, select, textarea, summary):focus-visible {
   outline: 3px solid var(--theme-primary);
   outline-offset: 3px;
 }
 
-:where(body) :where(p, h1, h2, h3, h4, figure) {
+:where(p, h1, h2, h3, h4, figure) {
   margin: 0;
 }
 
-:where(body) :where(ul, ol) {
+:where(ul, ol) {
   margin: 0;
   padding: 0;
 }
 
-:where(body) :where(li) {
+:where(li) {
   list-style: none;
 }
 
-:where(body) [hidden] {
+[hidden] {
   display: none !important;
 }
 
 /* 03. تایپوگرافی */
-:where(body) :where(h1, h2, h3, h4, .ui-heading) {
+:where(h1, h2, h3, h4, .ui-heading) {
   color: var(--theme-ink);
   font-family: "Yekan Bakh", "Dana", sans-serif;
   font-weight: 700;
@@ -148,125 +148,125 @@
   text-wrap: balance;
 }
 
-:where(body) h1 {
+h1 {
   font-size: clamp(2rem, 4.2vw, 3.5rem);
 }
 
-:where(body) h2 {
+h2 {
   font-size: clamp(1.55rem, 3vw, 2.35rem);
 }
 
-:where(body) h3 {
+h3 {
   font-size: clamp(1.15rem, 2vw, 1.45rem);
 }
 
-:where(body) .ui-lead {
+.ui-lead {
   color: var(--theme-muted);
   font-size: clamp(1rem, 1.5vw, 1.15rem);
   line-height: 2;
   max-width: 68ch;
 }
 
-:where(body) .ui-muted {
+.ui-muted {
   color: var(--theme-muted);
 }
 
-:where(body) .ui-ltr {
+.ui-ltr {
   direction: ltr;
   unicode-bidi: isolate;
   text-align: left;
 }
 
 /* 04. کانتینر و ساختار سکشن */
-:where(body) .ui-container {
+.ui-container {
   width: min(100% - (var(--theme-gutter) * 2), var(--theme-content-width));
   margin-inline: auto;
 }
 
-:where(body) .ui-limit {
+.ui-limit {
   width: min(100%, 760px);
 }
 
-:where(body) .ui-section {
+.ui-section {
   position: relative;
   padding-block: var(--theme-section-space);
 }
 
-:where(body) .ui-section--soft {
+.ui-section--soft {
   background: var(--theme-page);
 }
 
-:where(body) .ui-section--dark {
+.ui-section--dark {
   color: #fff;
   background: var(--theme-ink);
 }
 
-:where(body) .ui-section--dark :where(h1, h2, h3, h4) {
+.ui-section--dark :where(h1, h2, h3, h4) {
   color: #fff;
 }
 
-:where(body) .ui-section-head {
+.ui-section-head {
   display: grid;
   gap: var(--theme-space-3);
   margin-bottom: clamp(24px, 4vw, 44px);
 }
 
-:where(body) .ui-kicker {
+.ui-kicker {
   color: var(--theme-primary);
   font-size: .82rem;
   font-weight: 700;
   letter-spacing: .02em;
 }
 
-:where(body) .ui-section--dark .ui-kicker {
+.ui-section--dark .ui-kicker {
   color: #8fd6d4;
 }
 
 /* 05. ابزارهای چیدمان */
-:where(body) .ui-grade {
+.ui-grade {
   display: grid;
   grid-template-columns: repeat(var(--theme-columns, 3), minmax(0, 1fr));
   gap: var(--theme-grid-gap, 20px);
 }
 
-:where(body) .ui-grade--2 { --theme-columns: 2; }
-:where(body) .ui-grade--3 { --theme-columns: 3; }
-:where(body) .ui-grade--4 { --theme-columns: 4; }
+.ui-grade--2 { --theme-columns: 2; }
+.ui-grade--3 { --theme-columns: 3; }
+.ui-grade--4 { --theme-columns: 4; }
 
-:where(body) .ui-stack {
+.ui-stack {
   display: flex;
   flex-direction: column;
   gap: var(--theme-stack-gap, 16px);
 }
 
-:where(body) .ui-cluster {
+.ui-cluster {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--theme-cluster-gap, 12px);
 }
 
-:where(body) .ui-split {
+.ui-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(24px, 5vw, 64px);
 }
 
-:where(body) .ui-media {
+.ui-media {
   overflow: hidden;
   border-radius: var(--theme-radius-lg);
   background: var(--theme-soft);
 }
 
-:where(body) .ui-media img {
+.ui-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
 /* 06. دکمه‌ها و لینک‌های اقدام */
-:where(body) .ui-button {
+.ui-button {
   display: inline-flex;
   min-height: 46px;
   align-items: center;
@@ -283,35 +283,35 @@
   transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
 
-:where(body) .ui-button:active {
+.ui-button:active {
   transform: translateY(1px);
 }
 
-:where(body) .ui-button--secondary {
+.ui-button--secondary {
   border-color: var(--theme-line);
   background: var(--theme-surface);
   color: var(--theme-ink);
 }
 
-:where(body) .ui-button--outline {
+.ui-button--outline {
   border-color: currentColor;
   background: transparent;
   color: var(--theme-primary);
 }
 
-:where(body) .ui-button:disabled,
-:where(body) .ui-button[aria-disabled="true"] {
+.ui-button:disabled,
+.ui-button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: .55;
   transform: none;
 }
 
 /* 07. کارت‌ها و بلوک‌های معنایی */
-:where(body) .ui-card,
-:where(body) .product-card,
-:where(body) .brand-grade,
-:where(body) .customer-grade,
-:where(body) .stat-card {
+.ui-card,
+.product-card,
+.brand-grade,
+.customer-grade,
+.stat-card {
   min-width: 0;
   border: 1px solid var(--theme-line);
   border-radius: var(--theme-radius-lg);
@@ -319,64 +319,64 @@
   box-shadow: var(--theme-shadow-sm);
 }
 
-:where(body) .ui-card {
+.ui-card {
   padding: clamp(18px, 2.4vw, 28px);
 }
 
-:where(body) .product-card {
+.product-card {
   display: flex;
   flex-direction: column;
   gap: 14px;
   overflow: hidden;
 }
 
-:where(body) .product-card__media {
+.product-card__media {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--theme-page);
 }
 
-:where(body) .product-card__media img {
+.product-card__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-:where(body) .product-card__body {
+.product-card__body {
   display: grid;
   gap: 8px;
   padding: 0 18px 20px;
 }
 
-:where(body) .brand-grade,
-:where(body) .customer-grade {
+.brand-grade,
+.customer-grade {
   display: grid;
   min-height: 112px;
   place-items: center;
   padding: 18px;
 }
 
-:where(body) .brand-grade img,
-:where(body) .customer-grade img {
+.brand-grade img,
+.customer-grade img {
   width: 100%;
   max-width: 180px;
   max-height: 76px;
   object-fit: contain;
 }
 
-:where(body) .brand-grade.design2 {
+.brand-grade.design2 {
   border-color: transparent;
   background: var(--theme-page);
   box-shadow: none;
 }
 
-:where(body) .stat-card {
+.stat-card {
   display: grid;
   gap: 4px;
   padding: 20px;
 }
 
-:where(body) .stat-card__value {
+.stat-card__value {
   color: var(--theme-primary);
   font-family: "Yekan Bakh", sans-serif;
   font-size: clamp(1.7rem, 3vw, 2.5rem);
@@ -385,7 +385,7 @@
 }
 
 /* 08. هدر، ناوبری و فوتر */
-:where(body) .site-header {
+.site-header {
   position: relative;
   z-index: 20;
   width: 100%;
@@ -393,7 +393,7 @@
   background: var(--theme-surface);
 }
 
-:where(body) .site-header.header-overlay {
+.site-header.header-overlay {
   position: absolute;
   inset: 0 0 auto;
   border-bottom-color: rgb(255 255 255 / 22%);
@@ -401,50 +401,50 @@
   color: #fff;
 }
 
-:where(body) .site-header.header-overlay :where(a, button) {
+.site-header.header-overlay :where(a, button) {
   color: inherit;
 }
 
 
-:where(body) .site-menu-toggle {
+.site-menu-toggle {
   display: none;
 }
 
-:where(body) .site-header__inner {
+.site-header__inner {
   padding-block: 14px;
 }
 
-:where(body) .site-nav {
+.site-nav {
   display: flex;
   align-items: center;
   gap: clamp(12px, 2vw, 28px);
 }
 
-:where(body) .site-footer {
+.site-footer {
   padding-block: clamp(40px, 6vw, 72px) 24px;
   background: #102c42;
   color: #e8f0f5;
 }
 
-:where(body) .site-footer :where(h2, h3, h4) {
+.site-footer :where(h2, h3, h4) {
   color: #fff;
 }
 
-:where(body) .site-footer a {
+.site-footer a {
   color: inherit;
 }
 
-:where(body) .site-footer a:hover {
+.site-footer a:hover {
   color: #8fd6d4;
 }
 
 /* 09. فرم‌ها و پیام‌های وضعیت */
-:where(body) .ui-field {
+.ui-field {
   display: grid;
   gap: 7px;
 }
 
-:where(body) .ui-input {
+.ui-input {
   width: 100%;
   min-height: 46px;
   padding: 9px 13px;
@@ -453,28 +453,28 @@
   background: #fff;
 }
 
-:where(body) .ui-input:focus {
+.ui-input:focus {
   border-color: var(--theme-primary);
 }
 
-:where(body) .ui-error {
+.ui-error {
   color: var(--theme-danger);
 }
 
-:where(body) .ui-success {
+.ui-success {
   color: var(--theme-success);
 }
 
 /* 10. اصلاح‌گرها و حالت‌ها */
-:where(body) .is-compact { --theme-section-space: 36px; }
-:where(body) .is-featured { border-color: var(--theme-primary); box-shadow: var(--theme-shadow-md); }
-:where(body) .is-dark { color: #fff; background: var(--theme-ink); }
-:where(body) .is-dark :where(h1, h2, h3, h4) { color: #fff; }
+.is-compact { --theme-section-space: 36px; }
+.is-featured { border-color: var(--theme-primary); box-shadow: var(--theme-shadow-md); }
+.is-dark { color: #fff; background: var(--theme-ink); }
+.is-dark :where(h1, h2, h3, h4) { color: #fff; }
 
 
 /* 10.1. گونه‌های معنایی کشور، گواهی و اقدام متنی */
-:where(body) .country-grade,
-:where(body) .award-grade {
+.country-grade,
+.award-grade {
   display: grid;
   min-width: 0;
   min-height: 112px;
@@ -488,14 +488,14 @@
   text-align: center;
 }
 
-:where(body) .country-grade__flag {
+.country-grade__flag {
   width: 42px;
   height: 28px;
   object-fit: cover;
   border-radius: 4px;
 }
 
-:where(body) .award-grade__mark {
+.award-grade__mark {
   display: grid;
   width: 48px;
   aspect-ratio: 1;
@@ -506,13 +506,13 @@
   font-size: 1.25rem;
 }
 
-:where(body) .ui-button--small {
+.ui-button--small {
   min-height: 44px;
   padding: 7px 16px;
   font-size: .9rem;
 }
 
-:where(body) .ui-button--text {
+.ui-button--text {
   min-height: 44px;
   padding-inline: 4px;
   border-color: transparent;
@@ -520,12 +520,12 @@
   color: var(--theme-primary);
 }
 
-:where(body) .ui-button--text:hover {
+.ui-button--text:hover {
   background: var(--theme-soft);
   color: var(--theme-primary-dark);
 }
 
-:where(body) .ui-skip-link {
+.ui-skip-link {
   position: absolute;
   z-index: 100;
   inset-block-start: 8px;
@@ -537,38 +537,38 @@
   color: #fff;
 }
 
-:where(body) .ui-skip-link:focus {
+.ui-skip-link:focus {
   transform: translateY(0);
 }
 
-:where(body) .ui-card.is-interactive {
+.ui-card.is-interactive {
   transition: border-color .18s ease, box-shadow .18s ease;
 }
 
-:where(body) .site-nav[data-ui-menu-panel] {
+.site-nav[data-ui-menu-panel] {
   display: flex;
 }
 
-:where(body) .ui-cluster--between {
+.ui-cluster--between {
   justify-content: space-between;
 }
 
 /* 11. واکنش‌گرایی؛ شکست بر اساس نیاز چیدمان */
 @media (max-width: 991.98px) {
-  :where(body) .ui-grade--4 { --theme-columns: 2; }
-  :where(body) .ui-grade--3 { --theme-columns: 2; }
-  :where(body) .ui-split { gap: 28px; }
+  .ui-grade--4 { --theme-columns: 2; }
+  .ui-grade--3 { --theme-columns: 2; }
+  .ui-split { gap: 28px; }
 }
 
 @media (max-width: 767.98px) {
-  :where(body) .ui-grade,
-  :where(body) .ui-grade--2,
-  :where(body) .ui-grade--3,
-  :where(body) .ui-grade--4 {
+  .ui-grade,
+  .ui-grade--2,
+  .ui-grade--3,
+  .ui-grade--4 {
     --theme-columns: 1;
   }
 
-  :where(body) .ui-split {
+  .ui-split {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -576,7 +576,7 @@
     display: inline-flex;
   }
 
-  :where(body) .site-nav {
+  .site-nav {
     gap: 12px;
   }
 
@@ -597,32 +597,32 @@
     display: flex;
   }
 
-  :where(body) .ui-section-head {
+  .ui-section-head {
     margin-bottom: 24px;
   }
 }
 
 @media (max-width: 479.98px) {
-  :where(body) {
+  {
     font-size: 15px;
   }
 
-  :where(body) .ui-button {
+  .ui-button {
     min-height: 44px;
     padding-inline: 18px;
   }
 
-  :where(body) .brand-grade,
-  :where(body) .customer-grade {
+  .brand-grade,
+  .customer-grade {
     min-height: 96px;
   }
 }
 
 /* 12. کاهش حرکت و چاپ */
 @media (prefers-reduced-motion: reduce) {
-  :where(body) *,
-  :where(body) *::before,
-  :where(body) *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
@@ -631,147 +631,147 @@
 }
 
 @media print {
-  :where(body) {
+  {
     color: #000;
     background: #fff;
   }
 
-  :where(body) .site-header,
-  :where(body) .site-footer,
-  :where(body) .ui-button {
+  .site-header,
+  .site-footer,
+  .ui-button {
     box-shadow: none;
   }
 }
 
 
 /* 13. چیدمان تطبیقی برای موبایل، تبلت، دسکتاپ عریض و 4K */
-:where(body) .ui-grade.ui-grade--auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-:where(body) :where(.ui-split, .ui-grade, .ui-cluster, .ui-stack) > * { min-width: 0; }
-:where(body) :where(p, a, li, label, .ui-card, .product-card__body) { overflow-wrap: anywhere; }
-:where(body) .site-nav > a { display: inline-flex; min-height: 44px; align-items: center; }
-:where(body) :where(input, select, textarea) { min-width: 0; max-width: 100%; }
-:where(body) :where(button, a, input, select, textarea) { touch-action: manipulation; }
+.ui-grade.ui-grade--auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+:where(.ui-split, .ui-grade, .ui-cluster, .ui-stack) > * { min-width: 0; }
+:where(p, a, li, label, .ui-card, .product-card__body) { overflow-wrap: anywhere; }
+.site-nav > a { display: inline-flex; min-height: 44px; align-items: center; }
+:where(input, select, textarea) { min-width: 0; max-width: 100%; }
+:where(button, a, input, select, textarea) { touch-action: manipulation; }
 @media (max-width: 767.98px) {
-  :where(body) { --theme-gutter: clamp(14px, 4vw, 22px); --theme-section-space: clamp(40px, 8vw, 60px); --theme-grid-gap: 14px; --theme-stack-gap: 14px; }
-  :where(body) .site-header__inner { gap: 10px; }
-  :where(body) .site-nav > a { width: 100%; padding: 8px 10px; }
-  :where(body) .ui-media { border-radius: var(--theme-radius-md); }
-  :where(body) .ui-grade--2-compact { --theme-columns: 2; }
-  :where(body) .ui-button { max-width: 100%; white-space: normal; }
+  { --theme-gutter: clamp(14px, 4vw, 22px); --theme-section-space: clamp(40px, 8vw, 60px); --theme-grid-gap: 14px; --theme-stack-gap: 14px; }
+  .site-header__inner { gap: 10px; }
+  .site-nav > a { width: 100%; padding: 8px 10px; }
+  .ui-media { border-radius: var(--theme-radius-md); }
+  .ui-grade--2-compact { --theme-columns: 2; }
+  .ui-button { max-width: 100%; white-space: normal; }
 }
 @media (max-width: 479.98px) {
-  :where(body) { --theme-gutter: 14px; --theme-section-space: 40px; --theme-grid-gap: 12px; }
-  :where(body) .ui-card { padding: 16px; }
-  :where(body) .ui-grade--2-compact { --theme-columns: 2; }
-  :where(body) .ui-cluster--actions { align-items: stretch; }
-  :where(body) .ui-cluster--actions > .ui-button { flex: 1 1 100%; }
+  { --theme-gutter: 14px; --theme-section-space: 40px; --theme-grid-gap: 12px; }
+  .ui-card { padding: 16px; }
+  .ui-grade--2-compact { --theme-columns: 2; }
+  .ui-cluster--actions { align-items: stretch; }
+  .ui-cluster--actions > .ui-button { flex: 1 1 100%; }
 }
 @media (max-width: 359.98px) {
-  :where(body) { font-size: 14px; --theme-gutter: 12px; }
-  :where(body) .ui-grade--2-compact { --theme-columns: 1; }
-  :where(body) .ui-button { width: 100%; padding-inline: 12px; }
+  { font-size: 14px; --theme-gutter: 12px; }
+  .ui-grade--2-compact { --theme-columns: 1; }
+  .ui-button { width: 100%; padding-inline: 12px; }
 }
 @media (min-width: 1600px) {
-  :where(body) { --theme-content-width: 1480px; --theme-gutter: clamp(40px, 3vw, 64px); --theme-grid-gap: 24px; --theme-section-space: clamp(76px, 5vw, 104px); }
+  { --theme-content-width: 1480px; --theme-gutter: clamp(40px, 3vw, 64px); --theme-grid-gap: 24px; --theme-section-space: clamp(76px, 5vw, 104px); }
 }
 @media (min-width: 2560px) {
-  :where(body) { --theme-content-width: 1720px; --theme-gutter: clamp(64px, 4vw, 112px); --theme-grid-gap: 28px; --theme-section-space: clamp(88px, 5vw, 128px); font-size: 17px; }
-  :where(body) h1 { font-size: clamp(3.5rem, 2.2vw, 4.25rem); }
-  :where(body) h2 { font-size: clamp(2.4rem, 1.6vw, 2.9rem); }
-  :where(body) .ui-card { padding: 32px; }
+  { --theme-content-width: 1720px; --theme-gutter: clamp(64px, 4vw, 112px); --theme-grid-gap: 28px; --theme-section-space: clamp(88px, 5vw, 128px); font-size: 17px; }
+  h1 { font-size: clamp(3.5rem, 2.2vw, 4.25rem); }
+  h2 { font-size: clamp(2.4rem, 1.6vw, 2.9rem); }
+  .ui-card { padding: 32px; }
 }
-@media (max-width: 767.98px) and (orientation: landscape) { :where(body) { --theme-section-space: 36px; } }
+@media (max-width: 767.98px) and (orientation: landscape) { { --theme-section-space: 36px; } }
 @supports (padding: max(0px)) {
-  :where(body) .site-header__inner { padding-top: max(14px, env(safe-area-inset-top)); }
-  :where(body) .site-footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .site-header__inner { padding-top: max(14px, env(safe-area-inset-top)); }
+  .site-footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 }
 
 /* 14. پایداری چیدمان در محتوای واقعی و نمایشگرهای بزرگ */
-:where(body) :where(h1, h2, h3, h4, p, a, li, label, strong, small, code, pre, td, th) {
+:where(h1, h2, h3, h4, p, a, li, label, strong, small, code, pre, td, th) {
   overflow-wrap: anywhere;
   word-break: normal;
 }
 
-:where(body) pre {
+pre {
   max-width: 100%;
   white-space: pre-wrap;
 }
 
-:where(body) .ui-media :where(img, video, iframe) {
+.ui-media :where(img, video, iframe) {
   width: 100%;
   max-width: 100%;
 }
 
-:where(body) .ui-media iframe {
+.ui-media iframe {
   aspect-ratio: 16 / 9;
   height: auto;
   border: 0;
 }
 
-:where(body) .ui-cluster--actions {
+.ui-cluster--actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--theme-cluster-gap, 12px);
 }
 
-:where(body) .ui-cluster--actions > * {
+.ui-cluster--actions > * {
   min-width: 0;
   max-width: 100%;
 }
 
-:where(body) .ui-table-wrap {
+.ui-table-wrap {
   max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
 }
 
-:where(body) .ui-table-wrap:focus-visible {
+.ui-table-wrap:focus-visible {
   outline: 3px solid var(--theme-primary);
   outline-offset: 3px;
 }
 
-:where(body) .ui-table-wrap {
+.ui-table-wrap {
   scroll-padding-inline: var(--theme-gutter);
   -webkit-overflow-scrolling: touch;
 }
 
-:where(body) .ui-table-wrap table {
+.ui-table-wrap table {
   min-width: 100%;
   border-collapse: collapse;
 }
 
-:where(body) .ui-table-wrap .ui-table--wide {
+.ui-table-wrap .ui-table--wide {
   min-width: 640px;
 }
 
-:where(body) :where(.ui-container, .ui-card, .product-card, .site-header__inner, .site-footer) {
+:where(.ui-container, .ui-card, .product-card, .site-header__inner, .site-footer) {
   min-width: 0;
 }
 
 @media (max-width: 767.98px) {
-  :where(body) .ui-cluster--actions {
+  .ui-cluster--actions {
     align-items: stretch;
   }
 
-  :where(body) .ui-cluster--actions > .ui-button {
+  .ui-cluster--actions > .ui-button {
     flex: 1 1 100%;
   }
 
-  :where(body) .ui-table-wrap {
+  .ui-table-wrap {
     margin-inline: calc(var(--theme-gutter) * -1);
     padding-inline: var(--theme-gutter);
   }
 }
 
 @media (min-width: 2560px) {
-  :where(body) .ui-grade--auto {
+  .ui-grade--auto {
     --theme-grid-gap: 28px;
   }
 }
 
 @supports (padding: max(0px)) {
-  :where(body) {
+  {
     padding-left: max(0px, env(safe-area-inset-left));
     padding-right: max(0px, env(safe-area-inset-right));
   }
@@ -779,22 +779,22 @@
 
 
 /* 15. کنترل فرم، رسانه و نواحی امن در شرایط لبه‌ای */
-:where(body) :where(input[type="checkbox"], input[type="radio"]) {
+:where(input[type="checkbox"], input[type="radio"]) {
   accent-color: var(--theme-primary);
 }
 
-:where(body) :where(input[type="checkbox"], input[type="radio"]) {
+:where(input[type="checkbox"], input[type="radio"]) {
   width: 20px;
   min-height: 20px;
   flex: 0 0 auto;
 }
 
-:where(body) :where(button, a, input, select, textarea) {
+:where(button, a, input, select, textarea) {
   scroll-margin-block: 16px;
 }
 
 @media (max-width: 767.98px) and (orientation: landscape) {
-  :where(body) .site-nav[data-ui-menu-panel][data-ui-open="true"] {
+  .site-nav[data-ui-menu-panel][data-ui-open="true"] {
     max-height: min(70svh, 520px);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -804,100 +804,100 @@
 
 /* 16. دسترس‌پذیری در حالت کنتراست اجباری و نمایشگرهای سازگار */
 @media (forced-colors: active) {
-  :where(body) :where(a, button, input, select, textarea, summary):focus-visible {
+  :where(a, button, input, select, textarea, summary):focus-visible {
     outline: 3px solid Highlight;
     outline-offset: 3px;
   }
 
-  :where(body) .ui-button {
+  .ui-button {
     border: 1px solid ButtonText;
     forced-color-adjust: auto;
   }
 
-  :where(body) :where(input, select, textarea) {
+  :where(input, select, textarea) {
     border: 1px solid ButtonText;
     color: FieldText;
     background: Field;
     forced-color-adjust: auto;
   }
 
-  :where(body) :where(input[type="checkbox"], input[type="radio"]) {
+  :where(input[type="checkbox"], input[type="radio"]) {
     accent-color: Highlight;
   }
 
-  :where(body) :where(a[href]) {
+  :where(a[href]) {
     color: LinkText;
     text-decoration: underline;
     text-underline-offset: .18em;
   }
 
-  :where(body) :where(.ui-card, .ui-panel, .product-card, .brand-grade, .customer-grade) {
+  :where(.ui-card, .ui-panel, .product-card, .brand-grade, .customer-grade) {
     border: 1px solid CanvasText;
     box-shadow: none;
     background: Canvas;
     color: CanvasText;
   }
 
-  :where(body) :where(.ui-button, button, input, select, textarea):disabled {
+  :where(.ui-button, button, input, select, textarea):disabled {
     border-style: dashed;
   }
 }
 
 @media (prefers-contrast: more) {
-  :where(body) :where(a, button, input, select, textarea, summary):focus-visible {
+  :where(a, button, input, select, textarea, summary):focus-visible {
     outline-width: 4px;
   }
 
-  :where(body) .ui-input {
+  .ui-input {
     border-width: 2px;
   }
 
-  :where(body) :where(a[href]) {
+  :where(a[href]) {
     text-decoration: underline;
     text-underline-offset: .18em;
   }
 
-  :where(body) :where(.ui-card, .ui-panel, .ui-input, .ui-select, .ui-textarea) {
+  :where(.ui-card, .ui-panel, .ui-input, .ui-select, .ui-textarea) {
     border-width: 2px;
   }
 }
 
 
 /* 17. کنترل‌های منطقی و رسانه در چیدمان‌های چندجهته */
-:where(body) :where(input, select, textarea) {
+:where(input, select, textarea) {
   min-inline-size: 0;
   max-inline-size: 100%;
 }
 
-:where(body) :where(img, video, canvas, svg, iframe) {
+:where(img, video, canvas, svg, iframe) {
   max-inline-size: 100%;
 }
 
-:where(body) :where(img, video) {
+:where(img, video) {
   block-size: auto;
 }
 
 
 /* 18. رفتار قابل پیش‌بینی در نمایشگرهای متنوع و تنظیمات حرکتی */
-:where(body),
-:where(body) :where(*, *::before, *::after) {
+body,
+:where(*, *::before, *::after) {
   box-sizing: border-box;
 }
 
-:where(body) :where(p, li, dd, blockquote, a, button, label) {
+:where(p, li, dd, blockquote, a, button, label) {
   overflow-wrap: break-word;
 }
 
-:where(body) :where(button, input, select, textarea, summary) {
+:where(button, input, select, textarea, summary) {
   max-inline-size: 100%;
 }
 
-:where(body) :where(button, input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+:where(button, input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   min-block-size: 44px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(body) :where(*, *::before, *::after) {
+  :where(*, *::before, *::after) {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -905,37 +905,37 @@
   }
 }
 
-:where(body) .ui-table-wrap {
+.ui-table-wrap {
   max-inline-size: 100%;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
 }
 
 /* 10. جلوگیری از سرریز فرزندان ساختارهای گرید */
-:where(body) :where(.ui-grade, .ui-split) > * {
+:where(.ui-grade, .ui-split) > * {
   min-width: 0;
   min-inline-size: 0;
 }
 
 /* 11. کنترل عرض ذاتی عناصر محتوایی در ساختارهای منعطف */
-:where(body) :where(.ui-stack, .ui-cluster, .ui-split) {
+:where(.ui-stack, .ui-cluster, .ui-split) {
   min-width: 0;
   min-inline-size: 0;
 }
 
 
 /* 19. الگوهای محتوایی قابل استفاده مجدد */
-:where(body) {
+{
   --theme-border-width: 1px;
   --theme-focus-width: 3px;
   --theme-prose-width: 72ch;
 }
 
-:where(body) .ui-measure { max-inline-size: var(--theme-prose-width); }
-:where(body) .ui-text-balance { text-wrap: balance; }
-:where(body) .ui-text-pretty { text-wrap: pretty; }
+.ui-measure { max-inline-size: var(--theme-prose-width); }
+.ui-text-balance { text-wrap: balance; }
+.ui-text-pretty { text-wrap: pretty; }
 
-:where(body) .ui-badge {
+.ui-badge {
   display: inline-flex;
   max-inline-size: 100%;
   min-block-size: 28px;
@@ -953,7 +953,7 @@
   overflow-wrap: anywhere;
 }
 
-:where(body) .ui-divider {
+.ui-divider {
   inline-size: 100%;
   block-size: 1px;
   border: 0;
@@ -961,17 +961,17 @@
   background: var(--theme-line);
 }
 
-:where(body) .ui-prose {
+.ui-prose {
   max-inline-size: var(--theme-prose-width);
   color: var(--theme-text);
   line-height: 2;
 }
 
-:where(body) .ui-prose > * + * { margin-block-start: 1em; }
-:where(body) .ui-prose :where(ul, ol) { padding-inline-start: 1.4em; }
-:where(body) .ui-prose li { list-style: revert; margin-block: .35em; }
+.ui-prose > * + * { margin-block-start: 1em; }
+.ui-prose :where(ul, ol) { padding-inline-start: 1.4em; }
+.ui-prose li { list-style: revert; margin-block: .35em; }
 
-:where(body) .ui-empty-state {
+.ui-empty-state {
   display: grid;
   min-block-size: 180px;
   place-content: center;
@@ -984,20 +984,20 @@
   text-align: center;
 }
 
-:where(body) .ui-empty-state > :where(p, small) {
+.ui-empty-state > :where(p, small) {
   max-inline-size: 54ch;
   color: var(--theme-muted);
 }
 
-:where(body) :where(.ui-badge, .ui-empty-state, .ui-prose) { min-inline-size: 0; }
+:where(.ui-badge, .ui-empty-state, .ui-prose) { min-inline-size: 0; }
 
 @media (hover: hover) and (pointer: fine) {
-  :where(body) .ui-card.is-interactive:hover {
+  .ui-card.is-interactive:hover {
     border-color: var(--theme-primary);
     box-shadow: var(--theme-shadow-md);
   }
-  :where(body) .ui-button:hover { background: var(--theme-primary-dark); }
-  :where(body) .ui-button--secondary:hover {
+  .ui-button:hover { background: var(--theme-primary-dark); }
+  .ui-button--secondary:hover {
     border-color: var(--theme-primary);
     background: var(--theme-soft);
     color: var(--theme-primary);
@@ -1005,59 +1005,59 @@
 }
 
 @media (max-width: 479.98px) {
-  :where(body) .ui-empty-state { min-block-size: 148px; }
-  :where(body) .ui-prose { line-height: 1.9; }
+  .ui-empty-state { min-block-size: 148px; }
+  .ui-prose { line-height: 1.9; }
 }
 
 
 /* 20. ابزارهای چیدمان و کنترل‌های فرم */
-:where(body) .ui-container {
+.ui-container {
   inline-size: min(100% - (var(--theme-gutter, 20px) * 2), var(--theme-content-width, 1300px));
   margin-inline: auto;
 }
 
-:where(body) .ui-stack {
+.ui-stack {
   display: flex;
   flex-direction: column;
   gap: var(--theme-stack-gap, 16px);
 }
 
-:where(body) .ui-cluster {
+.ui-cluster {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--theme-cluster-gap, 12px);
 }
 
-:where(body) .ui-split {
+.ui-split {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   gap: var(--theme-grid-gap, 24px);
 }
 
-:where(body) .ui-ratio {
+.ui-ratio {
   position: relative;
   overflow: hidden;
   aspect-ratio: var(--ui-ratio, 16 / 9);
 }
 
-:where(body) .ui-ratio > :where(img, video, iframe, picture) {
+.ui-ratio > :where(img, video, iframe, picture) {
   display: block;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
 }
 
-:where(body) .ui-ratio--square { --ui-ratio: 1 / 1; }
-:where(body) .ui-ratio--portrait { --ui-ratio: 4 / 5; }
-:where(body) .ui-ratio--wide { --ui-ratio: 21 / 9; }
+.ui-ratio--square { --ui-ratio: 1 / 1; }
+.ui-ratio--portrait { --ui-ratio: 4 / 5; }
+.ui-ratio--wide { --ui-ratio: 21 / 9; }
 
-:where(body) .ui-media--contain img {
+.ui-media--contain img {
   object-fit: contain;
 }
 
-:where(body) .ui-visually-hidden {
+.ui-visually-hidden {
   position: absolute !important;
   inline-size: 1px !important;
   block-size: 1px !important;
@@ -1069,7 +1069,7 @@
   border: 0 !important;
 }
 
-:where(body) .ui-skip-link {
+.ui-skip-link {
   position: absolute;
   z-index: 1000;
   inset-block-start: 8px;
@@ -1082,83 +1082,83 @@
   text-decoration: none;
 }
 
-:where(body) .ui-skip-link:focus {
+.ui-skip-link:focus {
   transform: translateY(0);
 }
 
-:where(body) :where(input, select, textarea)[aria-invalid="true"] {
+:where(input, select, textarea)[aria-invalid="true"] {
   border: 2px solid var(--theme-danger, #b42318);
   outline-color: var(--theme-danger, #b42318);
 }
 
-:where(body) :where(input, select, textarea)[aria-invalid="true"]:focus-visible {
+:where(input, select, textarea)[aria-invalid="true"]:focus-visible {
   outline: 3px solid var(--theme-danger, #b42318);
   outline-offset: 3px;
 }
 
-:where(body) .ui-field:has(:where(input, select, textarea)[aria-invalid="true"]) .ui-field__error {
+.ui-field:has(:where(input, select, textarea)[aria-invalid="true"]) .ui-field__error {
   display: block;
   color: var(--theme-danger, #b42318);
 }
 
-:where(body) :where(input, select, textarea)[readonly] {
+:where(input, select, textarea)[readonly] {
   background: var(--theme-page);
   border-style: dashed;
   color: var(--theme-muted);
   cursor: text;
 }
 
-:where(body) :where(input, select, textarea):disabled,
-:where(body) :where(button, .ui-button)[disabled],
-:where(body) :where(button, .ui-button)[aria-disabled="true"] {
+:where(input, select, textarea):disabled,
+:where(button, .ui-button)[disabled],
+:where(button, .ui-button)[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: .62;
 }
 
-:where(body) :where(button, .ui-button):focus-visible,
-:where(body) :where(input, select, textarea):focus-visible {
+:where(button, .ui-button):focus-visible,
+:where(input, select, textarea):focus-visible {
   outline: var(--theme-focus-width, 3px) solid var(--theme-primary);
   outline-offset: 3px;
 }
 
 @media (max-width: 767.98px) {
-  :where(body) .ui-split {
+  .ui-split {
     grid-template-columns: minmax(0, 1fr);
     align-items: stretch;
   }
 }
 
 @media (max-width: 359.98px) {
-  :where(body) .ui-container {
+  .ui-container {
     inline-size: calc(100% - 24px);
   }
 }
 
 
 /* 11. گرید خودتطبیق و گونه‌های اندازه */
-:where(body) .ui-grid {
+.ui-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--theme-grid-min, 240px)), 1fr));
   gap: var(--theme-grid-gap, 20px);
 }
-:where(body) .ui-grid--compact { --theme-grid-min: 180px; }
-:where(body) .ui-grid--standard { --theme-grid-min: 240px; }
-:where(body) .ui-grid--wide { --theme-grid-min: 300px; }
+.ui-grid--compact { --theme-grid-min: 180px; }
+.ui-grid--standard { --theme-grid-min: 240px; }
+.ui-grid--wide { --theme-grid-min: 300px; }
 
 /* 12. اندازه‌های کنترل اقدام */
-:where(body) .ui-button--small { min-height: 44px; padding: 8px 16px; font-size: .9rem; }
-:where(body) .ui-button--large { min-height: 54px; padding: 13px 28px; }
+.ui-button--small { min-height: 44px; padding: 8px 16px; font-size: .9rem; }
+.ui-button--large { min-height: 54px; padding: 13px 28px; }
 
 /* 13. کارت تعاملی با بازخورد قابل دسترس */
-:where(body) .ui-card--interactive {
+.ui-card--interactive {
   transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
-:where(body) .ui-card--interactive:focus-within {
+.ui-card--interactive:focus-within {
   border-color: var(--theme-primary);
   box-shadow: var(--theme-shadow-md);
 }
 @media (hover: hover) and (pointer: fine) {
-  :where(body) .ui-card--interactive:hover {
+  .ui-card--interactive:hover {
     border-color: var(--theme-primary);
     box-shadow: var(--theme-shadow-md);
     transform: translateY(-2px);
@@ -1166,46 +1166,46 @@
 }
 
 /* 14. راهنمای فیلد و پیام خطای متصل */
-:where(body) .ui-field__hint { color: var(--theme-muted); font-size: .875rem; line-height: 1.7; }
-:where(body) .ui-field__error { color: var(--theme-danger); font-size: .875rem; line-height: 1.7; }
+.ui-field__hint { color: var(--theme-muted); font-size: .875rem; line-height: 1.7; }
+.ui-field__error { color: var(--theme-danger); font-size: .875rem; line-height: 1.7; }
 
 /* 15. پنل افشاسازی */
-:where(body) [data-ui-disclosure-panel][hidden] { display: none !important; }
+[data-ui-disclosure-panel][hidden] { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(body) .ui-card--interactive { transition: none; }
-  :where(body) .ui-card--interactive:hover { transform: none; }
+  .ui-card--interactive { transition: none; }
+  .ui-card--interactive:hover { transform: none; }
 }
 
 
 /* 17. ابزارهای فرم پیشرفته و چیدمان فیلدها */
-:where(body) .ui-form-row {
+.ui-form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--theme-grid-gap, 20px);
 }
-:where(body) .ui-field__label {
+.ui-field__label {
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
   color: var(--theme-ink);
   font-weight: 700;
 }
-:where(body) .ui-field__required {
+.ui-field__required {
   color: var(--theme-danger);
   font-size: .9em;
 }
-:where(body) .ui-input-group {
+.ui-input-group {
   display: flex;
   min-width: 0;
   align-items: stretch;
   gap: 8px;
 }
-:where(body) .ui-input-group > .ui-input {
+.ui-input-group > .ui-input {
   flex: 1 1 auto;
   min-width: 0;
 }
-:where(body) .ui-input-group__action {
+.ui-input-group__action {
   display: inline-flex;
   min-width: 44px;
   min-height: 44px;
@@ -1217,11 +1217,11 @@
   background: var(--theme-soft);
   color: var(--theme-ink);
 }
-:where(body) .ui-check-list {
+.ui-check-list {
   display: grid;
   gap: 10px;
 }
-:where(body) .ui-check-list > label {
+.ui-check-list > label {
   display: flex;
   min-width: 0;
   min-block-size: 44px;
@@ -1234,23 +1234,23 @@
   cursor: pointer;
 }
 
-:where(body) .ui-check-list > label:focus-within {
+.ui-check-list > label:focus-within {
   outline: 2px solid var(--theme-primary);
   outline-offset: 2px;
 }
-:where(body) .ui-form-status {
+.ui-form-status {
   padding: 12px 16px;
   border: 1px solid var(--theme-line);
   border-radius: var(--theme-radius-md);
   background: var(--theme-page);
 }
-:where(body) .ui-form-status[data-state="error"] { border-color: var(--theme-danger); }
-:where(body) .ui-form-status[data-state="success"] { border-color: var(--theme-success); }
-:where(body) .ui-button[aria-busy="true"] {
+.ui-form-status[data-state="error"] { border-color: var(--theme-danger); }
+.ui-form-status[data-state="success"] { border-color: var(--theme-success); }
+.ui-button[aria-busy="true"] {
   cursor: progress;
   opacity: .8;
 }
-:where(body) .ui-button[aria-busy="true"]::after {
+.ui-button[aria-busy="true"]::after {
   width: 14px;
   height: 14px;
   border: 2px solid currentColor;
@@ -1261,28 +1261,28 @@
 }
 @keyframes ui-spin { to { transform: rotate(1turn); } }
 @media (max-width: 767.98px) {
-  :where(body) .ui-form-row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  :where(body) .ui-input-group { flex-wrap: wrap; }
-  :where(body) .ui-input-group > .ui-input { flex-basis: 100%; }
+  .ui-form-row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .ui-input-group { flex-wrap: wrap; }
+  .ui-input-group > .ui-input { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :where(body) .ui-button[aria-busy="true"]::after { animation: none; }
+  .ui-button[aria-busy="true"]::after { animation: none; }
 }
 
 
 /* 21. ساختار معنایی فرم و گروه‌بندی فیلدها */
-:where(body) .ui-fieldset {
+.ui-fieldset {
   min-inline-size: 0;
   padding: clamp(14px, 2.5vw, 24px);
   border: 1px solid var(--theme-line);
   border-radius: var(--theme-radius-lg);
 }
-:where(body) .ui-fieldset__legend {
+.ui-fieldset__legend {
   padding-inline: 8px;
   color: var(--theme-ink);
   font-weight: 700;
 }
-:where(body) .ui-form-actions {
+.ui-form-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1290,10 +1290,10 @@
   gap: 12px;
   margin-block-start: 8px;
 }
-:where(body) .ui-form-actions > :where(button, .ui-button) { min-inline-size: min(100%, 140px); }
-:where(body) .ui-field__control { display: grid; min-inline-size: 0; gap: 7px; }
-:where(body) .ui-field__control > :where(input, select, textarea) { inline-size: 100%; min-inline-size: 0; }
-:where(body) .ui-file-input {
+.ui-form-actions > :where(button, .ui-button) { min-inline-size: min(100%, 140px); }
+.ui-field__control { display: grid; min-inline-size: 0; gap: 7px; }
+.ui-field__control > :where(input, select, textarea) { inline-size: 100%; min-inline-size: 0; }
+.ui-file-input {
   display: block;
   inline-size: 100%;
   max-inline-size: 100%;
@@ -1303,7 +1303,7 @@
   background: var(--theme-page);
   color: var(--theme-text);
 }
-:where(body) .ui-check-list :where(input[type="checkbox"], input[type="radio"]) {
+.ui-check-list :where(input[type="checkbox"], input[type="radio"]) {
   flex: 0 0 20px;
   inline-size: 20px;
   block-size: 20px;
@@ -1311,13 +1311,13 @@
   margin-block-start: 3px;
   accent-color: var(--theme-primary);
 }
-:where(body) .ui-form-actions > :where(button, .ui-button):focus-visible,
-:where(body) .ui-input-group__action:focus-visible {
+.ui-form-actions > :where(button, .ui-button):focus-visible,
+.ui-input-group__action:focus-visible {
   outline: var(--theme-focus-width, 3px) solid var(--theme-primary);
   outline-offset: 3px;
 }
 @media (max-width: 479.98px) {
-  :where(body) .ui-form-actions > :where(button, .ui-button) {
+  .ui-form-actions > :where(button, .ui-button) {
     flex: 1 1 100%;
     inline-size: 100%;
   }
