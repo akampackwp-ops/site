@@ -93,7 +93,7 @@ body,
   box-sizing: border-box;
 }
 
-:where(img, picture, video, canvas, svg) {
+img, picture, video, canvas, svg{
   display: block;
   max-width: 100%;
 }
@@ -102,7 +102,7 @@ img {
   height: auto;
 }
 
-:where(button, input, select, textarea) {
+button, input, select, textarea{
   color: inherit;
   font: inherit;
 }
@@ -111,26 +111,26 @@ button {
   cursor: pointer;
 }
 
-:where(a) {
+a{
   color: inherit;
   text-decoration: none;
 }
 
-:where(a, button, input, select, textarea, summary):focus-visible {
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible{
   outline: 3px solid var(--theme-primary);
   outline-offset: 3px;
 }
 
-:where(p, h1, h2, h3, h4, figure) {
+p, h1, h2, h3, h4, figure{
   margin: 0;
 }
 
-:where(ul, ol) {
+ul, ol{
   margin: 0;
   padding: 0;
 }
 
-:where(li) {
+li{
   list-style: none;
 }
 
@@ -139,7 +139,7 @@ button {
 }
 
 /* 03. تایپوگرافی */
-:where(h1, h2, h3, h4, .ui-heading) {
+h1, h2, h3, h4, .ui-heading{
   color: var(--theme-ink);
   font-family: "Yekan Bakh", "Dana", sans-serif;
   font-weight: 700;
@@ -200,7 +200,7 @@ h3 {
   background: var(--theme-ink);
 }
 
-.ui-section--dark :where(h1, h2, h3, h4) {
+.ui-section--dark h1, .ui-section--dark h2, .ui-section--dark h3, .ui-section--dark h4{
   color: #fff;
 }
 
@@ -400,7 +400,7 @@ h3 {
   color: #fff;
 }
 
-.site-header.header-overlay :where(a, button) {
+.site-header.header-overlay a, .site-header.header-overlay button{
   color: inherit;
 }
 
@@ -425,7 +425,7 @@ h3 {
   color: #e8f0f5;
 }
 
-.site-footer :where(h2, h3, h4) {
+.site-footer h2, .site-footer h3, .site-footer h4{
   color: #fff;
 }
 
@@ -468,7 +468,7 @@ h3 {
 .is-compact { --theme-section-space: 36px; }
 .is-featured { border-color: var(--theme-primary); box-shadow: var(--theme-shadow-md); }
 .is-dark { color: #fff; background: var(--theme-ink); }
-.is-dark :where(h1, h2, h3, h4) { color: #fff; }
+.is-dark h1, .is-dark h2, .is-dark h3, .is-dark h4{ color: #fff; }
 
 
 /* 10.1. گونه‌های معنایی کشور، گواهی و اقدام متنی */
@@ -645,13 +645,13 @@ h3 {
 
 /* 13. چیدمان تطبیقی برای موبایل، تبلت، دسکتاپ عریض و 4K */
 .ui-grade.ui-grade--auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-:where(.ui-split, .ui-grade, .ui-cluster, .ui-stack) > * { min-width: 0; }
-:where(p, a, li, label, .ui-card, .product-card__body) { overflow-wrap: anywhere; }
+.ui-split > *, .ui-grade > *, .ui-cluster > *, .ui-stack > *{ min-width: 0; }
+p, a, li, label, .ui-card, .product-card__body{ overflow-wrap: anywhere; }
 .site-nav > a { display: inline-flex; min-height: 44px; align-items: center; }
-:where(input, select, textarea) { min-width: 0; max-width: 100%; }
-:where(button, a, input, select, textarea) { touch-action: manipulation; }
+input, select, textarea{ min-width: 0; max-width: 100%; }
+button, a, input, select, textarea{ touch-action: manipulation; }
 @media (max-width: 767.98px) {
-  { --theme-gutter: clamp(14px, 4vw, 22px); --theme-section-space: clamp(40px, 8vw, 60px); --theme-grid-gap: 14px; --theme-stack-gap: 14px; }
+  body { --theme-gutter: clamp(14px, 4vw, 22px); --theme-section-space: clamp(40px, 8vw, 60px); --theme-grid-gap: 14px; --theme-stack-gap: 14px; }
   .site-header__inner { gap: 10px; }
   .site-nav > a { width: 100%; padding: 8px 10px; }
   .ui-media { border-radius: var(--theme-radius-md); }
@@ -659,34 +659,34 @@ h3 {
   .ui-button { max-width: 100%; white-space: normal; }
 }
 @media (max-width: 479.98px) {
-  { --theme-gutter: 14px; --theme-section-space: 40px; --theme-grid-gap: 12px; }
+  body { --theme-gutter: 14px; --theme-section-space: 40px; --theme-grid-gap: 12px; }
   .ui-card { padding: 16px; }
   .ui-grade--2-compact { --theme-columns: 2; }
   .ui-cluster--actions { align-items: stretch; }
   .ui-cluster--actions > .ui-button { flex: 1 1 100%; }
 }
 @media (max-width: 359.98px) {
-  { font-size: 14px; --theme-gutter: 12px; }
+  body { font-size: 14px; --theme-gutter: 12px; }
   .ui-grade--2-compact { --theme-columns: 1; }
   .ui-button { width: 100%; padding-inline: 12px; }
 }
 @media (min-width: 1600px) {
-  { --theme-content-width: 1480px; --theme-gutter: clamp(40px, 3vw, 64px); --theme-grid-gap: 24px; --theme-section-space: clamp(76px, 5vw, 104px); }
+  body { --theme-content-width: 1480px; --theme-gutter: clamp(40px, 3vw, 64px); --theme-grid-gap: 24px; --theme-section-space: clamp(76px, 5vw, 104px); }
 }
 @media (min-width: 2560px) {
-  { --theme-content-width: 1720px; --theme-gutter: clamp(64px, 4vw, 112px); --theme-grid-gap: 28px; --theme-section-space: clamp(88px, 5vw, 128px); font-size: 17px; }
+  body { --theme-content-width: 1720px; --theme-gutter: clamp(64px, 4vw, 112px); --theme-grid-gap: 28px; --theme-section-space: clamp(88px, 5vw, 128px); font-size: 17px; }
   h1 { font-size: clamp(3.5rem, 2.2vw, 4.25rem); }
   h2 { font-size: clamp(2.4rem, 1.6vw, 2.9rem); }
   .ui-card { padding: 32px; }
 }
-@media (max-width: 767.98px) and (orientation: landscape) { { --theme-section-space: 36px; } }
+@media (max-width: 767.98px) and (orientation: landscape) { body { --theme-section-space: 36px; } }
 @supports (padding: max(0px)) {
   .site-header__inner { padding-top: max(14px, env(safe-area-inset-top)); }
   .site-footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 }
 
 /* 14. پایداری چیدمان در محتوای واقعی و نمایشگرهای بزرگ */
-:where(h1, h2, h3, h4, p, a, li, label, strong, small, code, pre, td, th) {
+h1, h2, h3, h4, p, a, li, label, strong, small, code, pre, td, th{
   overflow-wrap: anywhere;
   word-break: normal;
 }
@@ -696,7 +696,7 @@ pre {
   white-space: pre-wrap;
 }
 
-.ui-media :where(img, video, iframe) {
+.ui-media img, .ui-media video, .ui-media iframe{
   width: 100%;
   max-width: 100%;
 }
@@ -744,7 +744,7 @@ pre {
   min-width: 640px;
 }
 
-:where(.ui-container, .ui-card, .product-card, .site-header__inner, .site-footer) {
+.ui-container, .ui-card, .product-card, .site-header__inner, .site-footer{
   min-width: 0;
 }
 
@@ -778,17 +778,17 @@ pre {
 
 
 /* 15. کنترل فرم، رسانه و نواحی امن در شرایط لبه‌ای */
-:where(input[type="checkbox"], input[type="radio"]) {
+input[type="checkbox"], input[type="radio"]{
   accent-color: var(--theme-primary);
 }
 
-:where(input[type="checkbox"], input[type="radio"]) {
+input[type="checkbox"], input[type="radio"]{
   width: 20px;
   min-height: 20px;
   flex: 0 0 auto;
 }
 
-:where(button, a, input, select, textarea) {
+button, a, input, select, textarea{
   scroll-margin-block: 16px;
 }
 
@@ -803,7 +803,7 @@ pre {
 
 /* 16. دسترس‌پذیری در حالت کنتراست اجباری و نمایشگرهای سازگار */
 @media (forced-colors: active) {
-  :where(a, button, input, select, textarea, summary):focus-visible {
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible{
     outline: 3px solid Highlight;
     outline-offset: 3px;
   }
@@ -813,37 +813,37 @@ pre {
     forced-color-adjust: auto;
   }
 
-  :where(input, select, textarea) {
+input, select, textarea{
     border: 1px solid ButtonText;
     color: FieldText;
     background: Field;
     forced-color-adjust: auto;
   }
 
-  :where(input[type="checkbox"], input[type="radio"]) {
+input[type="checkbox"], input[type="radio"]{
     accent-color: Highlight;
   }
 
-  :where(a[href]) {
+a[href]{
     color: LinkText;
     text-decoration: underline;
     text-underline-offset: .18em;
   }
 
-  :where(.ui-card, .ui-panel, .product-card, .brand-grade, .customer-grade) {
+.ui-card, .ui-panel, .product-card, .brand-grade, .customer-grade{
     border: 1px solid CanvasText;
     box-shadow: none;
     background: Canvas;
     color: CanvasText;
   }
 
-  :where(.ui-button, button, input, select, textarea):disabled {
+.ui-button:disabled, button:disabled, input:disabled, select:disabled, textarea:disabled{
     border-style: dashed;
   }
 }
 
 @media (prefers-contrast: more) {
-  :where(a, button, input, select, textarea, summary):focus-visible {
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible{
     outline-width: 4px;
   }
 
@@ -851,52 +851,52 @@ pre {
     border-width: 2px;
   }
 
-  :where(a[href]) {
+a[href]{
     text-decoration: underline;
     text-underline-offset: .18em;
   }
 
-  :where(.ui-card, .ui-panel, .ui-input, .ui-select, .ui-textarea) {
+.ui-card, .ui-panel, .ui-input, .ui-select, .ui-textarea{
     border-width: 2px;
   }
 }
 
 
 /* 17. کنترل‌های منطقی و رسانه در چیدمان‌های چندجهته */
-:where(input, select, textarea) {
+input, select, textarea{
   min-inline-size: 0;
   max-inline-size: 100%;
 }
 
-:where(img, video, canvas, svg, iframe) {
+img, video, canvas, svg, iframe{
   max-inline-size: 100%;
 }
 
-:where(img, video) {
+img, video{
   block-size: auto;
 }
 
 
 /* 18. رفتار قابل پیش‌بینی در نمایشگرهای متنوع و تنظیمات حرکتی */
 body,
-:where(*, *::before, *::after) {
+*, *::before, *::after{
   box-sizing: border-box;
 }
 
-:where(p, li, dd, blockquote, a, button, label) {
+p, li, dd, blockquote, a, button, label{
   overflow-wrap: break-word;
 }
 
-:where(button, input, select, textarea, summary) {
+button, input, select, textarea, summary{
   max-inline-size: 100%;
 }
 
-:where(button, input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   min-block-size: 44px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(*, *::before, *::after) {
+*, *::before, *::after{
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -911,13 +911,13 @@ body,
 }
 
 /* 10. جلوگیری از سرریز فرزندان ساختارهای گرید */
-:where(.ui-grade, .ui-split) > * {
+.ui-grade > *, .ui-split > *{
   min-width: 0;
   min-inline-size: 0;
 }
 
 /* 11. کنترل عرض ذاتی عناصر محتوایی در ساختارهای منعطف */
-:where(.ui-stack, .ui-cluster, .ui-split) {
+.ui-stack, .ui-cluster, .ui-split{
   min-width: 0;
   min-inline-size: 0;
 }
@@ -967,7 +967,7 @@ body {
 }
 
 .ui-prose > * + * { margin-block-start: 1em; }
-.ui-prose :where(ul, ol) { padding-inline-start: 1.4em; }
+.ui-prose ul, .ui-prose ol{ padding-inline-start: 1.4em; }
 .ui-prose li { list-style: revert; margin-block: .35em; }
 
 .ui-empty-state {
@@ -983,12 +983,12 @@ body {
   text-align: center;
 }
 
-.ui-empty-state > :where(p, small) {
+.ui-empty-state > p, .ui-empty-state > small{
   max-inline-size: 54ch;
   color: var(--theme-muted);
 }
 
-:where(.ui-badge, .ui-empty-state, .ui-prose) { min-inline-size: 0; }
+.ui-badge, .ui-empty-state, .ui-prose{ min-inline-size: 0; }
 
 @media (hover: hover) and (pointer: fine) {
   .ui-card.is-interactive:hover {
@@ -1041,7 +1041,7 @@ body {
   aspect-ratio: var(--ui-ratio, 16 / 9);
 }
 
-.ui-ratio > :where(img, video, iframe, picture) {
+.ui-ratio > img, .ui-ratio > video, .ui-ratio > iframe, .ui-ratio > picture{
   display: block;
   inline-size: 100%;
   block-size: 100%;
@@ -1085,37 +1085,34 @@ body {
   transform: translateY(0);
 }
 
-:where(input, select, textarea)[aria-invalid="true"] {
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"]{
   border: 2px solid var(--theme-danger, #b42318);
   outline-color: var(--theme-danger, #b42318);
 }
 
-:where(input, select, textarea)[aria-invalid="true"]:focus-visible {
+input[aria-invalid="true"]:focus-visible, select[aria-invalid="true"]:focus-visible, textarea[aria-invalid="true"]:focus-visible{
   outline: 3px solid var(--theme-danger, #b42318);
   outline-offset: 3px;
 }
 
-.ui-field:has(:where(input, select, textarea)[aria-invalid="true"]) .ui-field__error {
+.ui-field:has(input[aria-invalid="true"]) .ui-field__error, .ui-field:has(select[aria-invalid="true"]) .ui-field__error, .ui-field:has(textarea[aria-invalid="true"]) .ui-field__error{
   display: block;
   color: var(--theme-danger, #b42318);
 }
 
-:where(input, select, textarea)[readonly] {
+input[readonly], select[readonly], textarea[readonly]{
   background: var(--theme-page);
   border-style: dashed;
   color: var(--theme-muted);
   cursor: text;
 }
 
-:where(input, select, textarea):disabled,
-:where(button, .ui-button)[disabled],
-:where(button, .ui-button)[aria-disabled="true"] {
+input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button[disabled], button[aria-disabled="true"], .ui-button[aria-disabled="true"]{
   cursor: not-allowed;
   opacity: .62;
 }
 
-:where(button, .ui-button):focus-visible,
-:where(input, select, textarea):focus-visible {
+button:focus-visible, .ui-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
   outline: var(--theme-focus-width, 3px) solid var(--theme-primary);
   outline-offset: 3px;
 }
@@ -1289,9 +1286,9 @@ body {
   gap: 12px;
   margin-block-start: 8px;
 }
-.ui-form-actions > :where(button, .ui-button) { min-inline-size: min(100%, 140px); }
+.ui-form-actions > button, .ui-form-actions > .ui-button{ min-inline-size: min(100%, 140px); }
 .ui-field__control { display: grid; min-inline-size: 0; gap: 7px; }
-.ui-field__control > :where(input, select, textarea) { inline-size: 100%; min-inline-size: 0; }
+.ui-field__control > input, .ui-field__control > select, .ui-field__control > textarea{ inline-size: 100%; min-inline-size: 0; }
 .ui-file-input {
   display: block;
   inline-size: 100%;
@@ -1302,7 +1299,7 @@ body {
   background: var(--theme-page);
   color: var(--theme-text);
 }
-.ui-check-list :where(input[type="checkbox"], input[type="radio"]) {
+.ui-check-list input[type="checkbox"], .ui-check-list input[type="radio"]{
   flex: 0 0 20px;
   inline-size: 20px;
   block-size: 20px;
@@ -1310,13 +1307,12 @@ body {
   margin-block-start: 3px;
   accent-color: var(--theme-primary);
 }
-.ui-form-actions > :where(button, .ui-button):focus-visible,
-.ui-input-group__action:focus-visible {
+.ui-form-actions > button:focus-visible, .ui-form-actions > .ui-button:focus-visible, .ui-input-group__action:focus-visible{
   outline: var(--theme-focus-width, 3px) solid var(--theme-primary);
   outline-offset: 3px;
 }
 @media (max-width: 479.98px) {
-  .ui-form-actions > :where(button, .ui-button) {
+.ui-form-actions > button, .ui-form-actions > .ui-button{
     flex: 1 1 100%;
     inline-size: 100%;
   }
