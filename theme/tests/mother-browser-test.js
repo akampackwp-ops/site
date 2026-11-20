@@ -106,6 +106,31 @@
       });
     record("حداقل اندازه هدف تعاملی 44px در fixture", shortTargets.length === 0, "هدف کوچک: " + shortTargets.length);
 
+
+    const auditNodes190 = [...document.querySelectorAll(".site-root *")].filter((node) =>
+      !node.closest("[hidden], [aria-hidden='true'], [data-test-fixture-invalid]"));
+    const positiveTabindex190 = auditNodes190.filter((node) =>
+      node.hasAttribute("tabindex") && Number(node.getAttribute("tabindex")) > 0);
+    record("پرهیز از ترتیب فوکوس مصنوعی", positiveTabindex190.length === 0, "tabindex مثبت: " + positiveTabindex190.length);
+    const implicitButtons190 = auditNodes190.filter((node) => node.tagName === "BUTTON" && !node.hasAttribute("type"));
+    record("تعیین صریح نوع دکمه‌ها", implicitButtons190.length === 0, "دکمه بدون type: " + implicitButtons190.length);
+    const unsafeBlankLinks190 = auditNodes190.filter((node) => node.tagName === "A" && node.target === "_blank" && !/(^|\\s)noopener(\\s|$)/i.test(node.rel));
+    record("ایمنی پیوندهای پنجره جدید", unsafeBlankLinks190.length === 0, "پیوند بدون noopener: " + unsafeBlankLinks190.length);
+    const untitledFrames190 = auditNodes190.filter((node) => node.tagName === "IFRAME" && !node.getAttribute("title")?.trim());
+    record("عنوان قابل دسترس iframeها", untitledFrames190.length === 0, "iframe بی‌عنوان: " + untitledFrames190.length);
+    const invalidAriaRefs190 = auditNodes190.filter((node) => ["aria-labelledby", "aria-describedby", "aria-controls"].some((attribute) => (node.getAttribute(attribute) || "").split(/\\s+/).filter(Boolean).some((id) => !document.getElementById(id))));
+    record("صحت ارجاع‌های ARIA", invalidAriaRefs190.length === 0, "ارجاع نامعتبر: " + invalidAriaRefs190.length);
+    const hiddenFocusable190 = [...document.querySelectorAll(".site-root [aria-hidden='true']")].flatMap((node) => [...node.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")]).filter((node) => node.getAttribute("tabindex") !== "-1" && !node.disabled && !node.closest("[hidden]"));
+    record("عدم پنهان‌سازی کنترل فوکوس‌پذیر با aria-hidden", hiddenFocusable190.length === 0, "کنترل فوکوس‌پذیر: " + hiddenFocusable190.length);
+    const unlabeledFields190 = auditNodes190.filter((node) => ["INPUT", "SELECT", "TEXTAREA"].includes(node.tagName) && !["hidden", "submit", "button", "reset"].includes(node.type) && !node.labels?.length && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
+    record("برچسب‌گذاری فیلدهای فرم", unlabeledFields190.length === 0, "فیلد بی‌برچسب: " + unlabeledFields190.length);
+    const unnamedSvg190 = [...document.querySelectorAll(".site-root svg")].filter((node) => !node.closest("[aria-hidden='true']") && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby") && !node.querySelector("title"));
+    record("نام یا تزئینی‌بودن SVG", unnamedSvg190.length === 0, "SVG بی‌نام: " + unnamedSvg190.length);
+    const invalidImageSizes190 = [...document.querySelectorAll(".site-root img")].filter((node) => !node.hasAttribute("width") && !node.hasAttribute("height") && !node.closest("[style*='aspect-ratio']") && !node.matches("[data-test-no-dimensions]"));
+    record("رزرو فضای تصاویر", invalidImageSizes190.length === 0, "تصویر بدون ابعاد ذاتی: " + invalidImageSizes190.length);
+    const clippedGridChildren190 = [...document.querySelectorAll(".site-root .ui-grade > *, .site-root .ui-split > *")].filter((node) => getComputedStyle(node).minWidth !== "0");
+    record("امکان کوچک‌شدن فرزندان گرید", clippedGridChildren190.length === 0, "فرزند با min-width غیرصفر: " + clippedGridChildren190.length);
+
     const checkResponsive = () => {
       const width = window.innerWidth;
       const expectedThree = width <= 767.98 ? 1 : width <= 991.98 ? 2 : 3;
