@@ -15,7 +15,14 @@
     <header class="site-header"><div class="ui-container ui-cluster site-header__inner">
       <strong>آزمون ناوبری</strong>
       <button id="menu-one-toggle" class="ui-button ui-button--secondary site-menu-toggle" type="button" data-ui-menu-toggle aria-controls="menu-one" aria-expanded="false">منوی اول</button>
-      <nav id="menu-one" class="site-nav" data-ui-menu-panel aria-label="منوی اول"><a href="#test-target">پیوند آزمایشی</a><a href="#test-target">پیوند دوم</a></nav>
+      <nav id="menu-one" class="site-nav" data-ui-menu-panel aria-label="منوی اول">
+        <a href="#test-target">پیوند آزمایشی</a>
+        <a href="#test-target">پیوند دوم</a>
+        <button id="menu-nested-toggle" type="button" data-ui-disclosure aria-controls="menu-nested-panel" aria-expanded="false">جزئیات داخل منو</button>
+        <div id="menu-nested-panel" data-ui-disclosure-panel hidden>
+          <button id="menu-nested-inner" type="button">کنترل داخلی جزئیات</button>
+        </div>
+      </nav>
     </div></header>
     <main id="main-content" class="ui-container ui-section">
       <h1>گزارش آزمون مرورگری</h1>
