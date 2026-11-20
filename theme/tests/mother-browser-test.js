@@ -288,7 +288,7 @@
     record("نام یا تزئینی‌بودن SVG", unnamedSvg190.length === 0, "SVG بی‌نام: " + unnamedSvg190.length);
     const invalidImageSizes190 = [...document.querySelectorAll("body img")].filter((node) => !node.hasAttribute("width") && !node.hasAttribute("height") && !node.closest("[style*='aspect-ratio']") && !node.matches("[data-test-no-dimensions]"));
     record("رزرو فضای تصاویر", invalidImageSizes190.length === 0, "تصویر بدون ابعاد ذاتی: " + invalidImageSizes190.length);
-    const clippedGridChildren190 = [...document.querySelectorAll("body .ui-grade > *, body .ui-split > *")].filter((node) => parseFloat(getComputedStyle(node).minWidth) > 0);
+    const clippedGridChildren190 = [...document.querySelectorAll("body .ui-grade > *, body .ui-split > *")].filter((node) => parseFloat(getComputedStyle(node).minInlineSize) > 0);
     record("امکان کوچک‌شدن فرزندان گرید", clippedGridChildren190.length === 0, "فرزند با min-width غیرصفر: " + clippedGridChildren190.length);
 
 
@@ -626,9 +626,10 @@
       node.getBoundingClientRect().width <= node.parentElement.getBoundingClientRect().width + 1);
     record("پوشش انواع ورودی و عرض کنترل‌ها", missingTypes.length === 0 && controlsFit,
       missingTypes.length ? "نوع‌های غایب: " + missingTypes.join("، ") : "همه نوع‌های نمونه حاضرند");
-    record("آمادگی کنترل‌ها برای بزرگ‌نمایی", [...root.querySelectorAll("input, select, textarea")].every((node) =>
-      getComputedStyle(node).minWidth === "0" && getComputedStyle(node).maxWidth !== "none"),
-      "زوم واقعی ۲۰۰٪ باید دستی بررسی شود");
+    record("آمادگی کنترل‌ها برای بزرگ‌نمایی", [...root.querySelectorAll("input, select, textarea")].every((node) => {
+      const style = getComputedStyle(node);
+      return style.minInlineSize === "0px" && style.maxInlineSize !== "none";
+    }), "min-inline-size: 0 و max-inline-size محدود؛ زوم واقعی ۲۰۰٪ باید دستی بررسی شود");
 
     // ۱۴۳: رابطه label و مقصدهای ARIA باید یکتا و قابل resolve باشند.
     const invalidAriaControls = [...root.querySelectorAll("[aria-controls]")].filter((node) => {
