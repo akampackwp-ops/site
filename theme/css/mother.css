@@ -973,7 +973,20 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   aspect-ratio: var(--ui-ratio, 16 / 9);
 }
 
-.ui-ratio > img, .ui-ratio > video, .ui-ratio > iframe, .ui-ratio > picture{
+.ui-ratio > img, .ui-ratio > video, .ui-ratio > iframe{
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.ui-ratio > picture{
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.ui-ratio > picture > img{
   display: block;
   inline-size: 100%;
   block-size: 100%;
