@@ -1330,7 +1330,7 @@
 ## گزارش اجرای مراحل ۵۱ تا ۶۰ — پیاده‌سازی نسخه اولیه CSS مادر
 
 **فایل ایجادشده:** `theme/css/mother.css`  
-**SHA فایل پس از ایجاد و بازخوانی:** `4c71f3092c07543d6aceaa1e701901cc1267095e`  
+**SHA فایل پس از آخرین اصلاح و بازخوانی:** `4c71f3092c07543d6aceaa1e701901cc1267095e`  
 **حجم متن:** ۱۰٬۳۳۸ نویسه  
 **وضعیت اعتبارسنجی:** بررسی ساختاری ایستا انجام شد؛ تست مرورگر و Visual regression هنوز انجام نشده است.
 
@@ -1361,15 +1361,15 @@
 - عرض محتوا و فاصله‌ها با توکن‌ها و clamp کنترل می‌شوند.
 
 ### مرحله ۵۷ — سیستم layout و grid
-- ابزارهای `ak-grade)، `ak-stack)، `ak-cluster)، `ak-split) و قاب رسانه تعریف شدند.
+- ابزارهای `ak-grade`، `ak-stack`، `ak-cluster`، `ak-split` و قاب رسانه تعریف شدند.
 - Grid از `minmax(0,1fr)` برای کنترل overflow فرزندان استفاده می‌کند؛ نسبت و object-fit تصویر مشخص است.
 
 ### مرحله ۵۸ — دکمه‌ها
-- پایه `ak-button) و گونه‌های secondary و outline با حالت hover، active، focus و disabled پیاده شدند.
+- پایه `ak-button` و گونه‌های secondary و outline با حالت hover، active، focus و disabled پیاده شدند.
 - ارتفاع کنترل‌ها برای لمس در موبایل حداقل ۴۴ پیکسل در breakpoint کوچک تنظیم شد.
 
 ### مرحله ۵۹ — اجزای معنایی
-- کارت عمومی، `product-card)، `brand-grade)، `customer-grade)، `stat-card)، هدر، ناوبری، فوتر و کنترل‌های فرم تعریف شدند.
+- کارت عمومی، `product-card`، `brand-grade`، `customer-grade`، `stat-card`، هدر، ناوبری، فوتر و کنترل‌های فرم تعریف شدند.
 - الگوی کلاس modifier جداگانه رعایت شد؛ نمونه `.brand-grade.design2` و نه نام چسبیده `.brand-grade-design2`.
 
 ### مرحله ۶۰ — responsive و حرکت
@@ -1382,7 +1382,7 @@
 - توازن آکولادها و بسته‌شدن quote/comment بررسی شد؛ خطای ساختاری یافت نشد.
 - چهار font-face و مسیر فایل‌های محلی آن‌ها بررسی شد.
 - ۸۹ بلوک selector در فایل ثبت شد؛ حدود ۱۰٫۴ کیلوبایت متن.
-- بازتعریف توکن‌های `--ak-columns) و `--ak-section-space) در modifierها و breakpointها عمدی است.
+- بازتعریف توکن‌های `--ak-columns` و `--ak-section-space` در modifierها و breakpointها عمدی است.
 - هیچ HTML از صفحات ۱ تا ۴۰ تغییر نکرد؛ فایل‌های قدیمی `fa-refinements.css` و `fa-localize.js` دست‌نخورده‌اند.
 
 ### محدودیت و مرحله بعد
