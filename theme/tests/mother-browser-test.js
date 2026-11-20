@@ -384,6 +384,17 @@
       const formControls = [...el("responsive-form").querySelectorAll("input, textarea")];
       const formOk = formControls.every((control) => control.getBoundingClientRect().width <= control.parentElement.getBoundingClientRect().width + 1);
       const formRow = el("responsive-form-row");
+      const inputGroup = el("responsive-input-group");
+      const inputGroupField = el("responsive-input-group-field");
+      const inputGroupAction = el("responsive-input-group-action");
+      const inputGroupStyle = getComputedStyle(inputGroup);
+      const inputGroupFieldRect = inputGroupField.getBoundingClientRect();
+      const inputGroupRect = inputGroup.getBoundingClientRect();
+      const inputGroupActionRect = inputGroupAction.getBoundingClientRect();
+      const inputGroupOk = inputGroupStyle.flexWrap === (width <= 767.98 ? "wrap" : "nowrap") &&
+        inputGroupFieldRect.width <= inputGroupRect.width + 1 &&
+        (width > 767.98 || inputGroupFieldRect.width >= inputGroupRect.width - inputGroupActionRect.width - 10) &&
+        inputGroupActionRect.width >= 44 && inputGroupActionRect.height >= 44;
       const formRowColumns = getComputedStyle(formRow).gridTemplateColumns.split(/\s+/).filter(Boolean).length;
       const expectedFormRowColumns = width <= 767.98 ? 1 : 2;
       const formRowChildren = [...formRow.children];
@@ -406,6 +417,7 @@
         actionGroup: actionsOk,
         formControls: formOk,
         formRowLayout: formRowOk,
+        inputGroupLayout: inputGroupOk,
         navigation: navOk
       };
       const responsiveValues = Object.values(responsiveChecks);
@@ -417,6 +429,7 @@
       summary.textContent = "نتیجه کلی: " + totalPassed + " موفق، " + totalFailed +
         " ناموفق؛ آزمون‌های ثابت: " + passed + "/" + (passed + failed) +
         "؛ معیارهای responsive: " + responsivePassed + "/" + responsiveValues.length +
+        "؛ گروه ورودی: " + (inputGroupOk ? "معتبر" : "نامعتبر") +
         "؛ عرض: " + width + "px؛ گرید: " + three + "/" + four +
         " ستون؛ سرریز افقی: " + (overflow ? "وجود دارد" : "ندارد") +
         "؛ عرض کانتینر: " + containerWidth + "px.";
@@ -847,7 +860,7 @@
       summary.getAttribute("data-test-status") ===
       (failed || Number(summary.getAttribute("data-responsive-failed")) ? "failed" : "passed"));
     record("گزارش responsive دارای ۱۰ معیار مستقل",
-      summary.getAttribute("data-responsive-count") === "10" &&
+      summary.getAttribute("data-responsive-count") === "11" &&
       Number(summary.getAttribute("data-responsive-passed")) +
       Number(summary.getAttribute("data-responsive-failed")) === 10);
     window.dispatchEvent(new Event("resize"));
