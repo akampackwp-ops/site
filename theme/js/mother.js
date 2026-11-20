@@ -42,11 +42,12 @@
         activeDisclosure.button.focus();
         return;
       }
+      let activeMenu = null;
       for (const menu of menus) {
         if (!menu.isOpen() || (!menu.button.contains(active) && !menu.panel.contains(active))) continue;
-        menu.close(true);
-        return;
+        if (!activeMenu || activeMenu.panel.contains(menu.button)) activeMenu = menu;
       }
+      if (activeMenu) activeMenu.close(true);
     });
 
     document.addEventListener("click", (event) => {
