@@ -73,10 +73,11 @@
           </div>
           <form class="ui-stack" id="responsive-form">
             <label class="ui-field">نشانی ایمیل
-              <input class="ui-input" type="email" name="email" autocomplete="email" placeholder="name@example.com">
+              <input id="invalid-email-fixture" class="ui-input" type="email" name="email" autocomplete="email" placeholder="name@example.com" aria-invalid="true" aria-describedby="invalid-email-error">
+              <span id="invalid-email-error" class="ui-field__error">نمونه پیام خطا برای فیلد نامعتبر</span>
             </label>
             <label class="ui-field">توضیحات
-              <textarea class="ui-input" name="message" rows="3"></textarea>
+              <textarea class="ui-input" name="message" rows="3" readonly>متن فقط خواندنی برای آزمون حالت فرم</textarea>
             </label>
           </form>
 
