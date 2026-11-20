@@ -829,9 +829,10 @@
     // ۱۶۶: کنترل‌های متنی داخل فرم باید عرض ذاتی قابل جمع‌شدن داشته باشند.
     const constrainedControls = [...root.querySelectorAll("input,select,textarea")].every((node) => {
       const style = getComputedStyle(node);
-      return style.minWidth === "0" && style.maxWidth !== "none";
+      return style.minInlineSize === "0px" && style.maxInlineSize !== "none";
     });
-    record("عرض انعطاف‌پذیر کنترل‌های فرم", constrainedControls, "min-width:0 و max-width محدود به والد");
+    record("عرض منطقی انعطاف‌پذیر کنترل‌های فرم", constrainedControls,
+      "min-inline-size:0 و max-inline-size محدود به والد");
 
     // ۱۶۷: تصویرهای محتوایی باید ابعاد رزروشده داشته باشند.
     const imageDimensionsMissing = [...root.querySelectorAll("img")].filter((node) =>
