@@ -844,7 +844,7 @@
       /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*color:\s*CanvasText/s.test(forcedColorsBlock) &&
       /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*box-shadow:\s*none/s.test(forcedColorsBlock));
     const prefersContrastBlock = extractCssBlock(cssText, "@media (prefers-contrast: more)");
-    record("وجود پشتیبانی prefers-contrast", prefersContrastStart >= 0);
+    record("وجود پشتیبانی prefers-contrast", prefersContrastBlock.length > 0);
     record("زیرخط لینک در selector صحیح prefers-contrast", /a\[href\]\s*\{[^}]*text-decoration:\s*underline/s.test(prefersContrastBlock));
     const checkLabel = el("check-touch-target")?.closest("label");
     const radioLabel = el("radio-touch-target")?.closest("label");
