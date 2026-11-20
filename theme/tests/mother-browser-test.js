@@ -683,6 +683,16 @@
     const radioLabel = el("radio-touch-target")?.closest("label");
     record("وجود برچسب native برای checkbox و radio", !!checkLabel && !!radioLabel);
     record("هدف لمسی حداقل ۴۴ پیکسلی برچسب انتخاب", /\.ui-check-list\s*>\s*label\s*\{[\s\S]*?min-block-size:\s*44px/.test(cssText));
+    const checkLabelHeight = checkLabel?.getBoundingClientRect().height || 0;
+    const radioLabelHeight = radioLabel?.getBoundingClientRect().height || 0;
+    record("ارتفاع واقعی هدف لمسی checkbox", checkLabelHeight >= 44,
+      "ارتفاع: " + checkLabelHeight.toFixed(1) + "px");
+    record("ارتفاع واقعی هدف لمسی radio", radioLabelHeight >= 44,
+      "ارتفاع: " + radioLabelHeight.toFixed(1) + "px");
+    record("ابعاد کنترل checkbox", el("check-touch-target")?.getBoundingClientRect().width >= 20 &&
+      el("check-touch-target")?.getBoundingClientRect().height >= 20);
+    record("ابعاد کنترل radio", el("radio-touch-target")?.getBoundingClientRect().width >= 20 &&
+      el("radio-touch-target")?.getBoundingClientRect().height >= 20);
     record("نمایش فوکوس در برچسب انتخاب", /\.ui-check-list\s*>\s*label:focus-within\s*\{[\s\S]*?outline:\s*2px solid var\(--theme-primary\)/.test(cssText));
     record("شناسه یکتای کنترل‌های انتخاب fixture", !!checkLabel && !!radioLabel && checkLabel.htmlFor === "check-touch-target" && radioLabel.htmlFor === "radio-touch-target");
     const invalidEmail = el("invalid-email-fixture");
