@@ -810,7 +810,12 @@
     record("حذف سایه و استفاده از رنگ Canvas کارت‌ها", /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*background:\s*Canvas/s.test(forcedColorsBlock) &&
       /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*color:\s*CanvasText/s.test(forcedColorsBlock) &&
       /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*box-shadow:\s*none/s.test(forcedColorsBlock));
-    record("حفظ ظاهر قابل تشخیص لینک در کنتراست بالا", /prefers-contrast:\s*more[\s\S]*?text-decoration:\s*underline/.test(cssText));
+    const prefersContrastStart = cssText.indexOf("@media (prefers-contrast: more)");
+    const prefersContrastEnd = prefersContrastStart < 0 ? -1 : cssText.indexOf("@media", prefersContrastStart + 1);
+    const prefersContrastBlock = prefersContrastStart < 0 ? "" :
+      cssText.slice(prefersContrastStart, prefersContrastEnd < 0 ? undefined : prefersContrastEnd);
+    record("وجود پشتیبانی prefers-contrast", prefersContrastStart >= 0);
+    record("زیرخط لینک در selector صحیح prefers-contrast", /a\[href\]\s*\{[^}]*text-decoration:\s*underline/s.test(prefersContrastBlock));
     const checkLabel = el("check-touch-target")?.closest("label");
     const radioLabel = el("radio-touch-target")?.closest("label");
     record("وجود برچسب native برای checkbox و radio", !!checkLabel && !!radioLabel);
