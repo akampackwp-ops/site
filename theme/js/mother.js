@@ -7,7 +7,7 @@
 
   // منوی واکنش‌گرا: در هر هدر مستقل عمل می‌کند.
   document.querySelectorAll("[data-menu-toggle]").forEach((button) => {
-    const header = button.closest("[data-site-header]") || button.parentElement;
+    const header = button.closest("[data-site-header], .site-header") || button.parentElement;
     const nav = header?.querySelector("[data-main-nav]");
     if (!nav) return;
 
