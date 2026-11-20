@@ -774,6 +774,9 @@
     const checkLabel = el("check-touch-target")?.closest("label");
     const radioLabel = el("radio-touch-target")?.closest("label");
     record("وجود برچسب native برای checkbox و radio", !!checkLabel && !!radioLabel);
+    record("حداقل اندازه منطقی برچسب‌های انتخاب", !!checkLabel && !!radioLabel &&
+      getComputedStyle(checkLabel).minInlineSize === "0px" &&
+      getComputedStyle(radioLabel).minInlineSize === "0px");
     record("هدف لمسی حداقل ۴۴ پیکسلی برچسب انتخاب", /\.ui-check-list\s*>\s*label\s*\{[\s\S]*?min-block-size:\s*44px/.test(cssText));
     const checkLabelHeight = checkLabel?.getBoundingClientRect().height || 0;
     const radioLabelHeight = radioLabel?.getBoundingClientRect().height || 0;
