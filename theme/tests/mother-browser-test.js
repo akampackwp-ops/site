@@ -161,6 +161,7 @@
     record("تشخیص تنظیم کاهش حرکت سیستم", typeof reduceMotion === "boolean", reduceMotion ? "فعال" : "غیرفعال");
 
     if (document.fonts?.check) {
+      await document.fonts.ready;
       record("قابلیت بررسی بارگذاری فونت", document.fonts.check('400 16px "Dana"') && document.fonts.check('700 24px "Yekan Bakh"'));
     } else {
       record("قابلیت بررسی بارگذاری فونت", false, "Font Loading API در این مرورگر موجود نیست");
