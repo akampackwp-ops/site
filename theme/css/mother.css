@@ -603,7 +603,7 @@ h3 {
 }
 
 @media (max-width: 479.98px) {
-  {
+  body {
     font-size: 15px;
   }
 
@@ -631,7 +631,7 @@ h3 {
 }
 
 @media print {
-  {
+  body {
     color: #000;
     background: #fff;
   }
@@ -771,7 +771,7 @@ pre {
 }
 
 @supports (padding: max(0px)) {
-  {
+  body {
     padding-left: max(0px, env(safe-area-inset-left));
     padding-right: max(0px, env(safe-area-inset-right));
   }
@@ -925,7 +925,7 @@ body,
 
 
 /* 19. الگوهای محتوایی قابل استفاده مجدد */
-{
+body {
   --theme-border-width: 1px;
   --theme-focus-width: 3px;
   --theme-prose-width: 72ch;
