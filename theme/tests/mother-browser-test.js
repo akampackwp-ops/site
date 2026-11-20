@@ -413,10 +413,13 @@
       const inputGroupField = el("responsive-input-group-field");
       const inputGroupAction = el("responsive-input-group-action");
       const inputGroupStyle = getComputedStyle(inputGroup);
+      const inputGroupFieldStyle = getComputedStyle(inputGroupField);
       const inputGroupFieldRect = inputGroupField.getBoundingClientRect();
       const inputGroupRect = inputGroup.getBoundingClientRect();
       const inputGroupActionRect = inputGroupAction.getBoundingClientRect();
-      const inputGroupOk = inputGroupStyle.flexWrap === (width <= 767.98 ? "wrap" : "nowrap") &&
+      const inputGroupOk = inputGroupStyle.minInlineSize === "0px" &&
+        inputGroupFieldStyle.minInlineSize === "0px" &&
+        inputGroupStyle.flexWrap === (width <= 767.98 ? "wrap" : "nowrap") &&
         inputGroupFieldRect.width <= inputGroupRect.width + 1 &&
         (width > 767.98 || inputGroupFieldRect.width >= inputGroupRect.width - inputGroupActionRect.width - 10) &&
         inputGroupActionRect.width >= 44 && inputGroupActionRect.height >= 44;
