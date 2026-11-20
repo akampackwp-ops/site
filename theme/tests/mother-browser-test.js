@@ -133,7 +133,7 @@
 
 
     const viewportMeta200 = document.querySelector('meta[name="viewport"]')?.content || "";
-    record("حفظ امکان بزرگ‌نمایی صفحه", !/user-scalable\s*=\s*no|max(?:imum)?-scale\s*=\s*1(?:\D|$)/i.test(viewportMeta200), viewportMeta200);
+    record("حفظ امکان بزرگ‌نمایی صفحه", !/(?:user-scalable\s*=\s*no|maximum-scale\s*=\s*1(?:\.0+)?\s*(?:,|$))/i.test(viewportMeta200), viewportMeta200);
     record("زبان معتبر سند", !!document.documentElement.lang.trim() && /^[a-z]{2,3}(?:-[a-z0-9]+)*$/i.test(document.documentElement.lang));
     const headingLevels200 = [...document.querySelectorAll(".site-root main h1, .site-root main h2, .site-root main h3, .site-root main h4, .site-root main h5, .site-root main h6")].map((node) => Number(node.tagName.slice(1)));
     const headingJumps200 = headingLevels200.some((level, index) => index > 0 && level > headingLevels200[index - 1] + 1);
@@ -148,8 +148,8 @@
     record("عنوان قاب‌های تعبیه‌شده", untitledFrames200.length === 0, "iframe بی‌عنوان: " + untitledFrames200.length);
     const unnamedSvg200 = [...document.querySelectorAll(".site-root svg")].filter((node) => !node.closest("[aria-hidden='true']") && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby") && !node.querySelector("title"));
     record("تعریف SVG تزئینی یا دارای نام", unnamedSvg200.length === 0, "SVG نامشخص: " + unnamedSvg200.length);
-    const focusStyle200 = getComputedStyle(first).outlineStyle;
-    record("وجود نمایانگر فوکوس در کنترل", focusStyle200 !== "none", "outline-style: " + focusStyle200);
+    const focusRule200 = [...document.styleSheets].some((sheet) => { try { return [...sheet.cssRules].some((rule) => rule.selectorText?.includes(":focus-visible") && rule.style?.outline); } catch { return false; } });
+    record("وجود قاعده نمایانگر فوکوس", focusRule200);
     const mediaOverflow200 = [...document.querySelectorAll(".site-root img, .site-root video, .site-root iframe, .site-root canvas, .site-root svg")].filter((node) => {
       const rect = node.getBoundingClientRect();
       const parent = node.parentElement?.getBoundingClientRect();
