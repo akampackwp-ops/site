@@ -779,6 +779,11 @@ input[type="checkbox"], input[type="radio"]{
 
 /* 16. دسترس‌پذیری در حالت کنتراست اجباری و نمایشگرهای سازگار */
 @media (forced-colors: active) {
+  .ui-table-wrap:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+
 :where(a, button, input, select, textarea, summary):focus-visible{
     outline: 3px solid Highlight;
     outline-offset: 3px;
