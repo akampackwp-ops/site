@@ -173,6 +173,15 @@
     click(first);
     record("بسته شدن عادی پس از بارگذاری دوباره", first.getAttribute("aria-expanded") === "false");
 
+    click(passwordToggle);
+    record("بارگذاری دوباره بدون listener تکراری در کنترل رمز",
+      passwordInput.type === "text" &&
+      passwordToggle.getAttribute("aria-pressed") === "true");
+    click(passwordToggle);
+    record("کنترل رمز پس از بارگذاری دوباره همچنان یک‌بار تغییر می‌کند",
+      passwordInput.type === "password" &&
+      passwordToggle.getAttribute("aria-pressed") === "false");
+
     const readyMenus = document.querySelectorAll('[data-ui-menu-toggle][data-ui-menu-ready="true"]').length;
     record("آماده‌سازی منو بدون ریشه اجباری", readyMenus === 2, "منوی آماده: " + readyMenus);
 
