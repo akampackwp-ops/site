@@ -139,6 +139,11 @@
       summary.setAttribute("data-actions-status", actionsOk ? "passed" : "failed");
       summary.setAttribute("data-form-status", formOk ? "passed" : "failed");
       summary.setAttribute("data-navigation-status", navOk ? "passed" : "failed");
+      summary.setAttribute("data-auto-grid-columns", String(autoColumns));
+      summary.setAttribute("data-long-content-status", longContentOk ? "passed" : "failed");
+      summary.setAttribute("data-actions-status", actionsOk ? "passed" : "failed");
+      summary.setAttribute("data-form-status", formOk ? "passed" : "failed");
+      summary.setAttribute("data-navigation-status", navOk ? "passed" : "failed");
     };
 
     checkResponsive();
@@ -164,12 +169,44 @@
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     record("تشخیص تنظیم کاهش حرکت سیستم", typeof reduceMotion === "boolean", reduceMotion ? "فعال" : "غیرفعال");
 
-    if (document.fonts?.check) {
-      await document.fonts.ready;
-      record("قابلیت بررسی بارگذاری فونت", document.fonts.check('400 16px "Dana"') && document.fonts.check('700 24px "Yekan Bakh"'));
+    if (document.fonts?.load) {
+      try {
+        const [bodyFaces, headingFaces] = await Promise.all([
+          document.fonts.load('400 16px "Dana"', "نمونه متن"),
+          document.fonts.load('700 24px "Yekan Bakh"', "نمونه عنوان")
+        ]);
+        const fontsOk = bodyFaces.length > 0 && headingFaces.length > 0 &&
+          document.fonts.check('400 16px "Dana"') && document.fonts.check('700 24px "Yekan Bakh"');
+        record("بارگذاری واقعی فونت‌های متن و تیتر", fontsOk,
+          "Dana: " + bodyFaces.length + "، Yekan Bakh: " + headingFaces.length);
+      } catch (error) {
+        record("بارگذاری واقعی فونت‌های متن و تیتر", false, error.message);
+      }
     } else {
-      record("قابلیت بررسی بارگذاری فونت", false, "Font Loading API در این مرورگر موجود نیست");
+      record("بارگذاری واقعی فونت‌های متن و تیتر", false, "Font Loading API در این مرورگر موجود نیست");
     }
+
+    const parseColor = (value) => {
+      const match = value.trim().match(/^#([0-9a-f]{6})$/i);
+      if (!match) return null;
+      const rgb = match[1].match(/../g).map((part) => parseInt(part, 16) / 255);
+      return rgb.map((channel) => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+    };
+    const luminance = (rgb) => .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+    const contrast = (a, b) => {
+      const first = parseColor(a);
+      const secondColor = parseColor(b);
+      if (!first || !secondColor) return 0;
+      const values = [luminance(first), luminance(secondColor)].sort((x, y) => y - x);
+      return (values[0] + .05) / (values[1] + .05);
+    };
+    const styles = getComputedStyle(document.querySelector(".site-root"));
+    const surface = styles.getPropertyValue("--theme-surface").trim();
+    const contrastResults = ["--theme-text", "--theme-muted", "--theme-ink", "--theme-primary"]
+      .map((token) => ({ token, ratio: contrast(styles.getPropertyValue(token), surface) }));
+    const contrastOk = contrastResults.every((item) => item.ratio >= 4.5);
+    record("کنتراست AA توکن‌های متنی روی سطح اصلی", contrastOk,
+      contrastResults.map((item) => item.token + ": " + item.ratio.toFixed(2) + ":1").join("، "));
 
     checkResponsive();
     summary.textContent = "نتیجه تعامل و کیفیت fixture: " + passed + " موفق، " + failed +
