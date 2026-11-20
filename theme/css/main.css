@@ -52,7 +52,7 @@ button{font:inherit}
 .site-footer{background:var(--navy);color:#fff;padding:66px 0 22px}
 .footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.1fr;gap:42px}
 .footer-brand img{width:54px;height:54px;object-fit:contain;filter:brightness(0) invert(1)}
-.footer-brand p{max-width:310px;color:#aebed2;font-size:12px;line-height:2;margin:18px 0 0}
+.footer-intro{max-width:310px;color:#aebed2;font-size:12px;line-height:2;margin:18px 0 0}
 .footer-col h3{font-size:14px;margin:4px 0 18px}
 .footer-links{display:grid;gap:11px}
 .footer-links a,.footer-contact p{font-size:12px;color:#b7c7db;line-height:1.8;margin:0}
@@ -85,6 +85,7 @@ button{font:inherit}
    Remove only this block when 50.html is retired and no
    shared selectors above are referenced by other demos.
 ========================================================= */
+.d50-gallery-video{aspect-ratio:16/7;border-radius:var(--radius)}
 .d50-hero{min-height:650px;display:flex;align-items:center;color:#fff}
 .d50-hero .container{padding-top:82px;padding-bottom:82px}
 .d50-hero-copy{max-width:690px}
