@@ -697,6 +697,6 @@
 }
 @media (max-width: 767.98px) and (orientation: landscape) { .site-root { --theme-section-space: 36px; } }
 @supports (padding: max(0px)) {
-  .site-root .site-header__inner { padding-inline-start: max(var(--theme-gutter), env(safe-area-inset-left)); padding-inline-end: max(var(--theme-gutter), env(safe-area-inset-right)); }
+  .site-root .site-header__inner { padding-top: max(14px, env(safe-area-inset-top)); }
   .site-root .site-footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 }
