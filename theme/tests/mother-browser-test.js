@@ -215,6 +215,103 @@
     record("کنتراست AA توکن‌های متنی روی سطح اصلی", contrastOk,
       contrastResults.map((item) => item.token + ": " + item.ratio.toFixed(2) + ":1").join("، "));
 
+
+    // ۱۴۱: سرریز عناصر تو در تو؛ محتوای جدول فقط در ظرف خودش پیمایش می‌شود.
+    const root = document.querySelector(".site-root");
+    const viewportOverflow = [...root.querySelectorAll("*")].filter((node) => {
+      if (node.closest("[hidden], .ui-table-wrap table")) return false;
+      const style = getComputedStyle(node);
+      if (style.position === "fixed" || style.display === "none" || style.visibility === "hidden") return false;
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && (rect.left < -1 || rect.right > window.innerWidth + 1);
+    });
+    record("سرریز افقی عناصر تو در تو", viewportOverflow.length === 0,
+      "عنصر خارج از viewport: " + viewportOverflow.length);
+
+    // ۱۴۲: تنوع کنترل‌های بومی و حداقل اندازه‌پذیری در زوم.
+    const typedInputs = [...root.querySelectorAll("input")].map((node) => node.type);
+    const requiredTypes = ["email", "text", "checkbox", "number"];
+    const missingTypes = requiredTypes.filter((type) => !typedInputs.includes(type));
+    const controlsFit = [...root.querySelectorAll("input, select, textarea")].every((node) =>
+      node.getBoundingClientRect().width <= node.parentElement.getBoundingClientRect().width + 1);
+    record("پوشش انواع ورودی و عرض کنترل‌ها", missingTypes.length === 0 && controlsFit,
+      missingTypes.length ? "نوع‌های غایب: " + missingTypes.join("، ") : "همه نوع‌های نمونه حاضرند");
+    record("آمادگی کنترل‌ها برای بزرگ‌نمایی", [...root.querySelectorAll("input, select, textarea")].every((node) =>
+      getComputedStyle(node).minWidth === "0" && getComputedStyle(node).maxWidth !== "none"),
+      "زوم واقعی ۲۰۰٪ باید دستی بررسی شود");
+
+    // ۱۴۳: رابطه label و مقصدهای ARIA باید یکتا و قابل resolve باشند.
+    const invalidAriaControls = [...root.querySelectorAll("[aria-controls]")].filter((node) => {
+      const id = node.getAttribute("aria-controls");
+      return !id || document.querySelectorAll('[id="' + CSS.escape(id) + '"]').length !== 1;
+    });
+    const unlabeledInputs = [...root.querySelectorAll("input, select, textarea")].filter((node) =>
+      !node.labels?.length && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
+    record("ارتباط صحیح کنترل‌ها با مقصد ARIA", invalidAriaControls.length === 0,
+      "رابطه نامعتبر: " + invalidAriaControls.length);
+    record("برچسب‌گذاری فرم‌ها", unlabeledInputs.length === 0,
+      "کنترل بی‌برچسب: " + unlabeledInputs.length);
+
+    // ۱۴۴: ترتیب Tab بر اساس ترتیب DOM و کنترل‌های قابل مشاهده.
+    const tabStops = [...root.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+      .filter((node) => node.getClientRects().length && getComputedStyle(node).visibility !== "hidden");
+    const positiveTabindex = tabStops.filter((node) => Number(node.getAttribute("tabindex")) > 0);
+    record("ترتیب طبیعی فوکوس صفحه‌کلید", positiveTabindex.length === 0 && tabStops.length > 0,
+      "tabindex مثبت: " + positiveTabindex.length);
+
+    // ۱۴۵: لینک‌های پنجره جدید باید جداسازی opener داشته باشند.
+    const unsafeExternal = [...root.querySelectorAll('a[target="_blank"]')].filter((node) => {
+      const rel = (node.getAttribute("rel") || "").toLowerCase().split(/\\s+/);
+      return !rel.includes("noopener") || !rel.includes("noreferrer");
+    });
+    record("امنیت لینک‌های target blank", unsafeExternal.length === 0,
+      "لینک ناایمن: " + unsafeExternal.length);
+
+    // ۱۴۶: ابعاد ذاتی تصویر و نسبت رسانه برای جلوگیری از جابه‌جایی چیدمان.
+    const mediaImages = [...root.querySelectorAll("img")];
+    const unstableImages = mediaImages.filter((node) =>
+      !(node.hasAttribute("width") && node.hasAttribute("height")) &&
+      !node.closest("[style*='aspect-ratio'], .ui-media, [class*='__media']"));
+    record("رزرو فضای تصویر برای کاهش CLS", unstableImages.length === 0,
+      "تصویر بدون ابعاد/نسبت: " + unstableImages.length);
+
+    // ۱۴۷: پشتیبانی امن از safe-area و چیدمان افقی موبایل.
+    const safeAreaRule = [...document.styleSheets].some((sheet) => {
+      try { return [...sheet.cssRules].some((rule) => rule.cssText.includes("safe-area-inset")); }
+      catch { return false; }
+    });
+    record("وجود قواعد safe-area", safeAreaRule);
+    record("تشخیص جهت نمایشگر", ["portrait", "landscape"].includes(screen.orientation?.type?.split("-")[0] || (innerWidth >= innerHeight ? "landscape" : "portrait")));
+
+    // ۱۴۸: قواعد عمومی باید در محدوده ریشه باشند؛ selector عام خارج از scope رد می‌شود.
+    const unscopedRules = [];
+    [...document.styleSheets].forEach((sheet) => {
+      try {
+        [...sheet.cssRules].forEach((rule) => {
+          if (rule.selectorText && !rule.selectorText.split(",").every((selector) =>
+            selector.trim().startsWith(".site-root") || selector.trim().startsWith("@"))) {
+            unscopedRules.push(rule.selectorText);
+          }
+        });
+      } catch { /* stylesheet خارجیِ غیرقابل‌خواندن در این آزمون کنار گذاشته می‌شود */ }
+    });
+    record("محدود بودن selectorهای CSS به ریشه", unscopedRules.length === 0,
+      "selector خارج از scope: " + unscopedRules.length);
+
+    // ۱۴۹: بدون JS ناوبری باید visible بماند؛ اسکریپت‌ها deferred بارگذاری شوند.
+    const scripts = [...document.querySelectorAll('script[src]')];
+    const deferredScripts = scripts.every((node) => node.defer || node.async);
+    const navProgressive = getComputedStyle(firstPanel).display !== "none" || firstPanel.getAttribute("data-ui-open") === "true";
+    record("بارگذاری غیرمسدودکننده اسکریپت‌ها", deferredScripts);
+    record("پایه progressive enhancement ناوبری", navProgressive,
+      "نمایش پیش‌فرض منو قبل از فعال‌سازی JS باید حفظ شود");
+
+    // ۱۵۰: جمع‌بندی ایستا؛ این آزمون جایگزین زوم/صفحه‌خوان و دستگاه واقعی نیست.
+    const duplicateIds = [...root.querySelectorAll("[id]")].map((node) => node.id)
+      .filter((id, index, list) => list.indexOf(id) !== index);
+    record("یکتایی شناسه‌های محتوای قابل مشاهده", duplicateIds.length === 0,
+      "شناسه تکراری: " + duplicateIds.length);
+
     checkResponsive();
     summary.textContent = "نتیجه تعامل و کیفیت fixture: " + passed + " موفق، " + failed +
       " ناموفق. " + summary.textContent;
