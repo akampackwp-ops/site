@@ -1,40 +1,107 @@
 (() => {
   "use strict";
+
   const results = document.getElementById("test-results");
   const summary = document.getElementById("test-summary");
-  let passed = 0, failed = 0;
+  let passed = 0;
+  let failed = 0;
+
   const record = (name, ok, detail = "") => {
     const li = document.createElement("li");
     li.textContent = (ok ? "موفق: " : "ناموفق: ") + name + (detail ? " — " + detail : "");
+    li.dataset.testStatus = ok ? "passed" : "failed";
     results.appendChild(li);
-    if (ok) passed += 1; else failed += 1;
+    if (ok) passed += 1;
+    else failed += 1;
   };
+
   const el = (id) => document.getElementById(id);
-  const click = (node) => node.dispatchEvent(new MouseEvent("click", {bubbles:true,cancelable:true,view:window}));
-  const key = (name) => document.dispatchEvent(new KeyboardEvent("keydown", {key:name,bubbles:true}));
+  const click = (node) => node.dispatchEvent(new MouseEvent("click", {
+    bubbles: true, cancelable: true, view: window
+  }));
+  const key = (name) => document.dispatchEvent(new KeyboardEvent("keydown", {
+    key: name, bubbles: true
+  }));
+
   const run = async () => {
-    const first=el("menu-one-toggle"), firstPanel=el("menu-one"), second=el("menu-two-toggle"), secondPanel=el("menu-two");
-    record("راه‌اندازی منوی اول",first.getAttribute("aria-expanded")==="false"&&firstPanel.getAttribute("data-ui-open")==="false");
-    record("راه‌اندازی منوی دوم مستقل",second.getAttribute("aria-expanded")==="false"&&secondPanel.getAttribute("data-ui-open")==="false");
-    click(first); record("باز شدن منوی اول",first.getAttribute("aria-expanded")==="true"&&firstPanel.getAttribute("data-ui-open")==="true");
-    click(second); record("باز بودن هم‌زمان دو منوی مستقل",first.getAttribute("aria-expanded")==="true"&&second.getAttribute("aria-expanded")==="true");
-    click(el("outside-control")); record("بسته شدن منوها با کلیک بیرون",first.getAttribute("aria-expanded")==="false"&&second.getAttribute("aria-expanded")==="false");
-    first.focus(); click(first); key("Escape");
-    record("بسته شدن با Escape و بازگشت فوکوس",first.getAttribute("aria-expanded")==="false"&&document.activeElement===first);
-    click(first); click(firstPanel.querySelector("a"));
-    record("بسته شدن پس از انتخاب لینک",first.getAttribute("aria-expanded")==="false");
-    click(first); first.dispatchEvent(new FocusEvent("focusout",{bubbles:true,relatedTarget:firstPanel.querySelector("a")}));
-    record("حفظ وضعیت هنگام انتقال فوکوس به پنل",first.getAttribute("aria-expanded")==="true");
-    firstPanel.dispatchEvent(new FocusEvent("focusout",{bubbles:true,relatedTarget:el("outside-control")}));
-    record("بسته شدن هنگام خروج فوکوس",first.getAttribute("aria-expanded")==="false");
-    click(el("invalid-toggle")); record("نادیده گرفتن پنل ناموجود",el("invalid-toggle").getAttribute("aria-expanded")==="false");
-    click(el("duplicate-toggle")); record("نادیده گرفتن شناسه تکراری",el("duplicate-toggle").getAttribute("aria-expanded")==="false");
-    const script=document.createElement("script"); script.src="../js/mother.js";
-    await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});
-    click(first); record("بارگذاری دوباره بدون listener تکراری",first.getAttribute("aria-expanded")==="true");
-    click(first); record("بسته شدن عادی پس از بارگذاری دوباره",first.getAttribute("aria-expanded")==="false");
-    const ready=document.querySelectorAll('.site-root[data-ui-menu-ready="true"]').length;
-    record("نشان‌گذاری ریشه‌های دارای منوی معتبر",ready===2,"ریشه‌های معتبر: "+ready);
+    const first = el("menu-one-toggle");
+    const firstPanel = el("menu-one");
+    const second = el("menu-two-toggle");
+    const secondPanel = el("menu-two");
+
+    record("بارگذاری CSS مادر", [...document.styleSheets].some((sheet) => {
+      try { return sheet.href && new URL(sheet.href).pathname.endsWith("/mother.css"); }
+      catch { return false; }
+    }));
+    record("راه‌اندازی JavaScript مادر", document.documentElement.hasAttribute("data-ui-core-ready"));
+    record("راه‌اندازی منوی اول", first.getAttribute("aria-expanded") === "false" && firstPanel.getAttribute("data-ui-open") === "false");
+    record("راه‌اندازی منوی دوم مستقل", second.getAttribute("aria-expanded") === "false" && secondPanel.getAttribute("data-ui-open") === "false");
+
+    click(first);
+    record("باز شدن منوی اول", first.getAttribute("aria-expanded") === "true" && firstPanel.getAttribute("data-ui-open") === "true");
+    click(second);
+    record("استقلال دو منو", first.getAttribute("aria-expanded") === "true" && second.getAttribute("aria-expanded") === "true");
+    click(el("outside-control"));
+    record("بسته شدن با کلیک بیرون", first.getAttribute("aria-expanded") === "false" && second.getAttribute("aria-expanded") === "false");
+
+    first.focus();
+    click(first);
+    key("Escape");
+    record("بسته شدن با Escape و بازگشت فوکوس", first.getAttribute("aria-expanded") === "false" && document.activeElement === first);
+    click(first);
+    click(firstPanel.querySelector("a"));
+    record("بسته شدن پس از انتخاب لینک", first.getAttribute("aria-expanded") === "false");
+
+    click(first);
+    first.dispatchEvent(new FocusEvent("focusout", {
+      bubbles: true, relatedTarget: firstPanel.querySelector("a")
+    }));
+    record("حفظ منو در focusout شبیه‌سازی‌شده به پنل", first.getAttribute("aria-expanded") === "true");
+    firstPanel.dispatchEvent(new FocusEvent("focusout", {
+      bubbles: true, relatedTarget: el("outside-control")
+    }));
+    record("بسته شدن در focusout شبیه‌سازی‌شده به بیرون", first.getAttribute("aria-expanded") === "false");
+
+    click(el("invalid-toggle"));
+    record("نادیده گرفتن پنل ناموجود", el("invalid-toggle").getAttribute("aria-expanded") === "false");
+    click(el("duplicate-toggle"));
+    record("نادیده گرفتن شناسه تکراری", el("duplicate-toggle").getAttribute("aria-expanded") === "false");
+
+    const script = document.createElement("script");
+    script.src = "../js/mother.js";
+    await new Promise((resolve, reject) => {
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+    click(first);
+    record("بارگذاری دوباره بدون listener تکراری", first.getAttribute("aria-expanded") === "true");
+    click(first);
+    record("بسته شدن عادی پس از بارگذاری دوباره", first.getAttribute("aria-expanded") === "false");
+
+    const validRoots = document.querySelectorAll('.site-root[data-ui-menu-ready="true"]').length;
+    record("نشان‌گذاری ریشه‌های دارای منوی معتبر", validRoots === 2, "ریشه معتبر: " + validRoots);
+
+    const h1Count = document.querySelectorAll(".site-root h1").length;
+    record("وجود یک عنوان اصلی در fixture", h1Count === 1, "تعداد H1: " + h1Count);
+    const mainCount = document.querySelectorAll(".site-root main").length;
+    record("وجود یک landmark اصلی", mainCount === 1, "تعداد main: " + mainCount);
+
+    const brokenAnchors = [...document.querySelectorAll('.site-root a[href^="#"]')]
+      .filter((anchor) => !document.getElementById(decodeURIComponent(anchor.hash.slice(1))));
+    record("صحت مقصد پیوندهای داخلی", brokenAnchors.length === 0, "پیوند خراب: " + brokenAnchors.length);
+
+    const unnamedControls = [...document.querySelectorAll(".site-root button, .site-root a[href], .site-root input, .site-root select, .site-root textarea")]
+      .filter((node) => !(node.getAttribute("aria-label") || node.getAttribute("aria-labelledby") || node.textContent.trim() || node.labels?.length));
+    record("نام قابل دسترس کنترل‌ها", unnamedControls.length === 0, "کنترل بی‌نام: " + unnamedControls.length);
+
+    const shortTargets = [...document.querySelectorAll(".site-root button, .site-root a[href], .site-root input, .site-root select, .site-root textarea")]
+      .filter((node) => {
+        const rect = node.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44);
+      });
+    record("حداقل اندازه هدف تعاملی 44px در fixture", shortTargets.length === 0, "هدف کوچک: " + shortTargets.length);
+
     const checkResponsive = () => {
       const width = window.innerWidth;
       const expectedThree = width <= 767.98 ? 1 : width <= 991.98 ? 2 : 3;
@@ -43,15 +110,41 @@
       const three = countColumns("responsive-grid-three");
       const four = countColumns("responsive-grid-four");
       const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth + 1;
-      const container = getComputedStyle(document.querySelector(".site-root .ui-container")).width;
-      summary.textContent = "نتیجه تعامل: "+passed+" موفق، "+failed+" ناموفق. عرض فعلی: "+width+"px؛ گرید سه‌تایی: "+three+" ستون؛ گرید چهارتایی: "+four+" ستون؛ سرریز افقی: "+(overflow?"وجود دارد":"ندارد")+"؛ عرض کانتینر: "+container+".";
-      summary.setAttribute("data-test-status",failed?"failed":"passed");
-      summary.setAttribute("data-responsive-status",(!overflow&&three===expectedThree&&four===expectedFour)?"passed":"failed");
-      summary.setAttribute("data-viewport-class",width>=2560?"4k":width>=1600?"wide-desktop":width>=992?"desktop":width>=768?"tablet":"mobile");
+      const container = document.querySelector(".site-root .ui-container");
+      const containerWidth = Math.round(container.getBoundingClientRect().width);
+      const maxWidth = width >= 2560 ? 1720 : width >= 1600 ? 1480 : 1300;
+      const containerOk = containerWidth > 0 && containerWidth <= maxWidth + 1;
+
+      summary.textContent = "نتیجه: " + passed + " موفق، " + failed + " ناموفق. عرض فعلی: " + width +
+        "px؛ گریدها: " + three + "/" + four + " ستون؛ سرریز افقی: " +
+        (overflow ? "وجود دارد" : "ندارد") + "؛ کانتینر: " + containerWidth + "px.";
+      summary.setAttribute("data-test-status", failed ? "failed" : "passed");
+      summary.setAttribute("data-responsive-status", (!overflow && three === expectedThree && four === expectedFour && containerOk) ? "passed" : "failed");
+      summary.setAttribute("data-viewport-class", width >= 2560 ? "4k" : width >= 1600 ? "wide-desktop" : width >= 992 ? "desktop" : width >= 768 ? "tablet" : "mobile");
+      summary.setAttribute("data-overflow", overflow ? "true" : "false");
+      summary.setAttribute("data-container-status", containerOk ? "passed" : "failed");
     };
+
     checkResponsive();
-    window.addEventListener("resize",checkResponsive,{passive:true});
-    summary.setAttribute("data-test-status",failed?"failed":"passed");
+    window.addEventListener("resize", checkResponsive, { passive: true });
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    record("تشخیص تنظیم کاهش حرکت سیستم", typeof reduceMotion === "boolean", reduceMotion ? "فعال" : "غیرفعال");
+
+    if (document.fonts?.check) {
+      record("قابلیت بررسی بارگذاری فونت", document.fonts.check('400 16px "Dana"') && document.fonts.check('700 24px "Yekan Bakh"'));
+    } else {
+      record("قابلیت بررسی بارگذاری فونت", false, "Font Loading API در این مرورگر موجود نیست");
+    }
+
+    checkResponsive();
+    summary.textContent = "نتیجه تعامل و کیفیت fixture: " + passed + " موفق، " + failed +
+      " ناموفق. " + summary.textContent;
+    summary.setAttribute("data-test-status", failed ? "failed" : "passed");
   };
-  run().catch(error=>{summary.textContent="اجرای آزمون متوقف شد: "+error.message;summary.setAttribute("data-test-status","error");});
+
+  run().catch((error) => {
+    summary.textContent = "اجرای آزمون متوقف شد: " + error.message;
+    summary.setAttribute("data-test-status", "error");
+  });
 })();
