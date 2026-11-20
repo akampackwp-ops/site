@@ -471,6 +471,10 @@
     // ۱۵۸: حلقه فوکوس باید در حالت عادی و کنتراست اجباری قابل مشاهده بماند.
     const focusRuleExists = cssText.includes(":focus-visible");
     record("وجود نشانگر فوکوس قابل مشاهده", focusRuleExists);
+    const focusUsesPrimary = /:focus-visible[^{]*\{[^}]*outline:[^;}]*var\(--theme-primary\)/s.test(cssText);
+    record("استفاده از رنگ اصلی پرکنتراست برای فوکوس", focusUsesPrimary);
+    const focusAccentOnly = /:focus-visible[^{]*\{[^}]*outline:[^;}]*var\(--theme-accent\)/s.test(cssText);
+    record("پرهیز از accent کم‌کنتراست برای حلقه فوکوس", !focusAccentOnly);
     const forcedColorsRule = cssText.includes("forced-colors");
     record("پشتیبانی CSS از forced-colors", forcedColorsRule);
 
