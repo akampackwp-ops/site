@@ -5,7 +5,7 @@
 
 /* 01. فونت‌های ضروری */
 @font-face {
-  font-family: "Akam Dana";
+  font-family: "Dana";
   src: url("../fonts/DanaFaNum-Regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
@@ -13,7 +13,7 @@
 }
 
 @font-face {
-  font-family: "Akam Dana";
+  font-family: "Dana";
   src: url("../fonts/DanaFaNum-Medium.woff2") format("woff2");
   font-style: normal;
   font-weight: 500;
@@ -21,7 +21,7 @@
 }
 
 @font-face {
-  font-family: "Akam Dana";
+  font-family: "Dana";
   src: url("../fonts/DanaFaNum-Bold.woff2") format("woff2");
   font-style: normal;
   font-weight: 700;
@@ -29,7 +29,7 @@
 }
 
 @font-face {
-  font-family: "Akam Yekan";
+  font-family: "Yekan Bakh";
   src: url("../fonts/YekanBakhFaNum-VF.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
@@ -78,12 +78,12 @@
 
   color: var(--theme-text);
   background: var(--theme-surface);
-  direction: rtl;
-  font-family: "Akam Dana", Tahoma, sans-serif;
+  direction: inherit;
+  font-family: "Dana", Tahoma, sans-serif;
   font-size: 16px;
   font-weight: 400;
   line-height: 1.85;
-  text-align: right;
+  text-align: start;
   isolation: isolate;
 }
 
@@ -142,7 +142,7 @@
 /* 03. تایپوگرافی */
 .site-root :where(h1, h2, h3, h4, .ui-heading) {
   color: var(--theme-ink);
-  font-family: "Akam Yekan", "Akam Dana", sans-serif;
+  font-family: "Yekan Bakh", "Dana", sans-serif;
   font-weight: 700;
   line-height: 1.4;
   text-wrap: balance;
@@ -388,7 +388,7 @@
 
 .site-root .stat-card__value {
   color: var(--theme-primary);
-  font-family: "Akam Yekan", sans-serif;
+  font-family: "Yekan Bakh", sans-serif;
   font-size: clamp(1.7rem, 3vw, 2.5rem);
   font-weight: 800;
   line-height: 1.3;
