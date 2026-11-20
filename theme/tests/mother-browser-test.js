@@ -890,7 +890,7 @@
     record("گزارش responsive دارای ۱۰ معیار مستقل",
       summary.getAttribute("data-responsive-count") === "13" &&
       Number(summary.getAttribute("data-responsive-passed")) +
-      Number(summary.getAttribute("data-responsive-failed")) === 10);
+      Number(summary.getAttribute("data-responsive-failed")) === 13);
     window.dispatchEvent(new Event("resize"));
     record("به‌روزرسانی گزارش پس از resize",
       summary.getAttribute("data-viewport-width") === String(window.innerWidth));
