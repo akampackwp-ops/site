@@ -383,6 +383,13 @@
       const actionsOk = actions.width <= width + 1 && actions.height > 0;
       const formControls = [...el("responsive-form").querySelectorAll("input, textarea")];
       const formOk = formControls.every((control) => control.getBoundingClientRect().width <= control.parentElement.getBoundingClientRect().width + 1);
+      const fileInput = el("responsive-file-input");
+      const fileInputRect = fileInput.getBoundingClientRect();
+      const fileInputParentRect = fileInput.parentElement.getBoundingClientRect();
+      const fileInputOk = getComputedStyle(fileInput).maxInlineSize === "100%" &&
+        fileInputRect.width <= fileInputParentRect.width + 1 &&
+        fileInputRect.left >= fileInputParentRect.left - 1 &&
+        fileInputRect.right <= fileInputParentRect.right + 1;
       const formRow = el("responsive-form-row");
       const inputGroup = el("responsive-input-group");
       const inputGroupField = el("responsive-input-group-field");
@@ -416,6 +423,7 @@
         longContent: longContentOk,
         actionGroup: actionsOk,
         formControls: formOk,
+        fileInput: fileInputOk,
         formRowLayout: formRowOk,
         inputGroupLayout: inputGroupOk,
         navigation: navOk
@@ -860,7 +868,7 @@
       summary.getAttribute("data-test-status") ===
       (failed || Number(summary.getAttribute("data-responsive-failed")) ? "failed" : "passed"));
     record("گزارش responsive دارای ۱۰ معیار مستقل",
-      summary.getAttribute("data-responsive-count") === "11" &&
+      summary.getAttribute("data-responsive-count") === "12" &&
       Number(summary.getAttribute("data-responsive-passed")) +
       Number(summary.getAttribute("data-responsive-failed")) === 10);
     window.dispatchEvent(new Event("resize"));
