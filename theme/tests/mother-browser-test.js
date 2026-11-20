@@ -85,6 +85,15 @@
     click(el("outside-control"));
     record("بسته شدن افشاسازی با کلیک بیرون", disclosure.getAttribute("aria-expanded") === "false" && disclosurePanel.hidden);
 
+    const passwordToggle = el("password-toggle");
+    const passwordInput = el("test-password");
+    click(passwordToggle);
+    record("نمایش رمز با کنترل معتبر",
+      passwordInput.type === "text" && passwordToggle.getAttribute("aria-pressed") === "true");
+    click(passwordToggle);
+    record("بازگشت رمز به حالت پنهان",
+      passwordInput.type === "password" && passwordToggle.getAttribute("aria-pressed") === "false");
+
     click(el("invalid-toggle"));
     record("نادیده گرفتن پنل ناموجود", el("invalid-toggle").getAttribute("aria-expanded") === "false");
     click(el("duplicate-toggle"));
