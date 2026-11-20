@@ -274,10 +274,6 @@
       summary.setAttribute("data-form-status", formOk ? "passed" : "failed");
       summary.setAttribute("data-navigation-status", navOk ? "passed" : "failed");
       summary.setAttribute("data-auto-grid-columns", String(autoColumns));
-      summary.setAttribute("data-long-content-status", longContentOk ? "passed" : "failed");
-      summary.setAttribute("data-actions-status", actionsOk ? "passed" : "failed");
-      summary.setAttribute("data-form-status", formOk ? "passed" : "failed");
-      summary.setAttribute("data-navigation-status", navOk ? "passed" : "failed");
     };
 
     checkResponsive();
@@ -590,6 +586,8 @@
 
     // ۱۷۱: کاهش حرکت سیستم باید در CSS مادر پشتیبانی شود.
     record("پشتیبانی از prefers-reduced-motion", /prefers-reduced-motion\s*:\s*reduce/.test(cssText));
+    record("ادغام قواعد کاهش حرکت در یک بلوک", (cssText.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)/g) || []).length === 1);
+    record("یکپارچگی بلوک hover دستگاه اشاره‌گر", (cssText.match(/@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)/g) || []).length === 1);
 
     // ۱۷۲: در حالت کاهش حرکت، transition و animation باید به حداقل برسند.
     record("کاهش حرکت‌های غیرضروری", /prefers-reduced-motion\s*:\s*reduce[\s\S]*?(animation-duration|transition-duration)/.test(cssText));
