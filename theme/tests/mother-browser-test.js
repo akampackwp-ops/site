@@ -693,7 +693,9 @@
     });
     record("وجود قواعد safe-area", safeAreaRule);
     const viewportFitMeta = document.querySelector('meta[name="viewport"]');
-    const viewportFitCover = /(?:^|,\\s*)viewport-fit=cover(?:\\s*,|$)/.test(viewportFitMeta?.content || "");
+    const viewportFitPattern = /(?:^|,\s*)viewport-fit=cover(?:\s*,|$)/;
+    const viewportFitCover = viewportFitPattern.test(viewportFitMeta?.content || "") &&
+      viewportFitPattern.test("width=device-width, initial-scale=1, viewport-fit=cover");
     record("فعال‌سازی viewport-fit برای safe-area", viewportFitCover);
     record("تشخیص جهت نمایشگر", ["portrait", "landscape"].includes(screen.orientation?.type?.split("-")[0] || (innerWidth >= innerHeight ? "landscape" : "portrait")));
 
