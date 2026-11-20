@@ -587,7 +587,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .site-root .site-menu-toggle {
+  .site-root[data-ui-menu-ready="true"] .site-menu-toggle {
     display: inline-flex;
   }
 
@@ -595,7 +595,7 @@
     gap: 12px;
   }
 
-  .site-root .site-nav[data-ui-menu-panel] {
+  .site-root[data-ui-menu-ready="true"] .site-nav[data-ui-menu-panel] {
     display: none;
     width: 100%;
     align-items: stretch;
@@ -608,7 +608,7 @@
     box-shadow: var(--theme-shadow-md);
   }
 
-  .site-root .site-nav[data-ui-menu-panel][data-ui-open="true"] {
+  .site-root[data-ui-menu-ready="true"] .site-nav[data-ui-menu-panel][data-ui-open="true"] {
     display: flex;
   }
 
