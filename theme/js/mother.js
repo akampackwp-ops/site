@@ -28,6 +28,8 @@
         .filter((element) => element.id === panelId);
       if (matchingIds.length !== 1) return;
 
+      site.setAttribute("data-ui-menu-ready", "true");
+
       const isOpen = () => button.getAttribute("aria-expanded") === "true";
 
       const close = (restoreFocus = false) => {
