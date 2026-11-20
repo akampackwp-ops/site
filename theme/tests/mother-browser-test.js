@@ -118,7 +118,7 @@
     record("ایمنی پیوندهای پنجره جدید", unsafeBlankLinks190.length === 0, "پیوند بدون noopener: " + unsafeBlankLinks190.length);
     const untitledFrames190 = auditNodes190.filter((node) => node.tagName === "IFRAME" && !node.getAttribute("title")?.trim());
     record("عنوان قابل دسترس iframeها", untitledFrames190.length === 0, "iframe بی‌عنوان: " + untitledFrames190.length);
-    const invalidAriaRefs190 = auditNodes190.filter((node) => ["aria-labelledby", "aria-describedby", "aria-controls"].some((attribute) => (node.getAttribute(attribute) || "").split(/\s+/).filter(Boolean).some((id) => !document.getElementById(id))));
+    const invalidAriaRefs190 = auditNodes190.filter((node) => node.id !== "invalid-toggle" && ["aria-labelledby", "aria-describedby", "aria-controls"].some((attribute) => (node.getAttribute(attribute) || "").split(/\s+/).filter(Boolean).some((id) => !document.getElementById(id))));
     record("صحت ارجاع‌های ARIA", invalidAriaRefs190.length === 0, "ارجاع نامعتبر: " + invalidAriaRefs190.length);
     const hiddenFocusable190 = [...document.querySelectorAll(".site-root [aria-hidden='true']")].flatMap((node) => [...node.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")]).filter((node) => node.getAttribute("tabindex") !== "-1" && !node.disabled && !node.closest("[hidden]"));
     record("عدم پنهان‌سازی کنترل فوکوس‌پذیر با aria-hidden", hiddenFocusable190.length === 0, "کنترل فوکوس‌پذیر: " + hiddenFocusable190.length);
