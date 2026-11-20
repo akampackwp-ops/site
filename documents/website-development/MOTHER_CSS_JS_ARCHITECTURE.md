@@ -1411,3 +1411,7 @@ fixture فرم اکنون دو دکمه واقعی درون `.ui-form-actions` �
 ## دقیق‌سازی آزمون forced-colors — مراحل ۸۰۱ تا ۸۱۰
 
 آزمون قبلی برخی رنگ‌های forced-colors را با regexهای سراسری در کل فایل CSS بررسی می‌کرد؛ بنابراین ممکن بود declarationای خارج از media query باعث قبولی کاذب شود. اکنون ابتدای بلوک `@media (forced-colors: active)` پیدا می‌شود و بررسی‌ها فقط روی همان محدوده انجام می‌شوند: فوکوس Highlight، فیلدهای FieldText/Field، لینک‌های LinkText و کارت‌های Canvas/CanvasText بدون سایه. آزمون prefers-contrast مستقل باقی مانده است. صحت رنگ‌های نهایی همچنان باید با شبیه‌سازی مرورگر و Windows High Contrast تأیید شود.
+
+## اتصال assertionهای forced-colors به selector — مراحل ۸۱۱ تا ۸۲۰
+
+در مرحله قبل declarationها به محدوده media query محدود شدند، اما هنوز ممکن بود یک مقدار رنگی در selector اشتباه همان بلوک آزمون را پاس کند. اکنون regexها هر declaration را به selector مورد انتظار متصل می‌کنند: فوکوس قابل مشاهده، فیلدها، لینک‌ها و گروه کارت‌ها. برای گروه کارت‌ها background، color و box-shadow باید همگی در همان rule دیده شوند. این بررسی همچنان ایستا است و رفتار نهایی در forced-colors واقعی باید جداگانه آزمایش شود.
