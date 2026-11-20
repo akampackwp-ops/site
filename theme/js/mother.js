@@ -96,6 +96,26 @@
 
       close();
     });
+
+    /* افشاسازی عمومی؛ دکمه و پنل باید با aria-controls به هم متصل باشند. */
+    document.querySelectorAll("[data-ui-disclosure]").forEach((button) => {
+      const panelId = button.getAttribute("aria-controls");
+      const panel = panelId ? document.getElementById(panelId) : null;
+      const site = button.closest(".site-root");
+      if (!site || button.tagName !== "BUTTON" || !panel || !site.contains(panel)) return;
+      if (!panel.matches("[data-ui-disclosure-panel]")) return;
+      const matchingIds = Array.from(document.querySelectorAll("[id]"))
+        .filter((element) => element.id === panelId);
+      if (matchingIds.length !== 1) return;
+      const setExpanded = (expanded) => {
+        button.setAttribute("aria-expanded", String(expanded));
+        panel.hidden = !expanded;
+      };
+      setExpanded(button.getAttribute("aria-expanded") === "true");
+      button.addEventListener("click", () => {
+        setExpanded(button.getAttribute("aria-expanded") !== "true");
+      });
+    });
   };
 
   if (document.readyState === "loading") {
