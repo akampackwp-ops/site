@@ -209,6 +209,22 @@
     record("رد کنترل رمز غیر دکمه‌ای",
       el("test-password").type === "password" &&
       !el("non-button-password-toggle").hasAttribute("aria-pressed"));
+    const visiblePassword = el("initially-visible-password");
+    const visiblePasswordToggle = el("initially-visible-password-toggle");
+    record("تشخیص وضعیت اولیه فیلد رمز قابل مشاهده",
+      visiblePassword.type === "text" &&
+      visiblePasswordToggle.getAttribute("aria-pressed") === "true" &&
+      visiblePasswordToggle.getAttribute("aria-label") === "پنهان کردن رمز عبور");
+    click(visiblePasswordToggle);
+    record("پنهان‌سازی فیلد رمز با وضعیت اولیه قابل مشاهده",
+      visiblePassword.type === "password" &&
+      visiblePasswordToggle.getAttribute("aria-pressed") === "false" &&
+      visiblePasswordToggle.getAttribute("aria-label") === "نمایش رمز عبور");
+    click(visiblePasswordToggle);
+    record("نمایش دوباره فیلد رمز پس از پنهان‌سازی",
+      visiblePassword.type === "text" &&
+      visiblePasswordToggle.getAttribute("aria-pressed") === "true" &&
+      visiblePasswordToggle.getAttribute("aria-label") === "پنهان کردن رمز عبور");
 
     const h1Count = document.querySelectorAll("body h1").length;
     record("وجود یک عنوان اصلی در fixture", h1Count === 1, "تعداد H1: " + h1Count);
