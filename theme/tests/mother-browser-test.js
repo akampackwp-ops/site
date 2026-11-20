@@ -803,6 +803,7 @@
       cssText.slice(forcedColorsStart, forcedColorsEnd < 0 ? undefined : forcedColorsEnd);
     record("وجود پشتیبانی forced-colors", forcedColorsStart >= 0);
     record("رنگ سیستمی فوکوس در بلوک forced-colors", /:where\(a,\s*button,\s*input,\s*select,\s*textarea,\s*summary\):focus-visible\s*\{[^}]*outline:\s*3px solid Highlight/s.test(forcedColorsBlock));
+    record("رنگ سیستمی فوکوس ظرف جدول", /\.ui-table-wrap:focus-visible\s*\{[^}]*outline:\s*3px solid Highlight/s.test(forcedColorsBlock));
     record("رنگ سیستمی فیلدها در بلوک forced-colors", /input,\s*select,\s*textarea\s*\{[^}]*color:\s*FieldText/s.test(forcedColorsBlock) &&
       /input,\s*select,\s*textarea\s*\{[^}]*background:\s*Field/s.test(forcedColorsBlock));
     record("رنگ و زیرخط لینک در بلوک forced-colors", /a\[href\]\s*\{[^}]*color:\s*LinkText/s.test(forcedColorsBlock) &&
