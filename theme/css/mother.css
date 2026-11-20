@@ -1191,6 +1191,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 .ui-file-input {
   display: block;
   inline-size: 100%;
+  min-inline-size: 0;
   max-inline-size: 100%;
   padding: 10px;
   border: 1px dashed var(--theme-line);
