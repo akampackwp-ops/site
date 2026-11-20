@@ -1086,3 +1086,46 @@
     inline-size: calc(100% - 24px);
   }
 }
+
+
+/* 11. گرید خودتطبیق و گونه‌های اندازه */
+.site-root .ui-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--theme-grid-min, 240px)), 1fr));
+  gap: var(--theme-grid-gap, 20px);
+}
+.site-root .ui-grid--compact { --theme-grid-min: 180px; }
+.site-root .ui-grid--standard { --theme-grid-min: 240px; }
+.site-root .ui-grid--wide { --theme-grid-min: 300px; }
+
+/* 12. اندازه‌های کنترل اقدام */
+.site-root .ui-button--small { min-height: 40px; padding: 8px 16px; font-size: .9rem; }
+.site-root .ui-button--large { min-height: 54px; padding: 13px 28px; }
+
+/* 13. کارت تعاملی با بازخورد قابل دسترس */
+.site-root .ui-card--interactive {
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.site-root .ui-card--interactive:focus-within {
+  border-color: var(--theme-primary);
+  box-shadow: var(--theme-shadow-md);
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-root .ui-card--interactive:hover {
+    border-color: var(--theme-primary);
+    box-shadow: var(--theme-shadow-md);
+    transform: translateY(-2px);
+  }
+}
+
+/* 14. راهنمای فیلد و پیام خطای متصل */
+.site-root .ui-field__hint { color: var(--theme-muted); font-size: .875rem; line-height: 1.7; }
+.site-root .ui-field__error { color: var(--theme-danger); font-size: .875rem; line-height: 1.7; }
+
+/* 15. پنل افشاسازی */
+.site-root [data-ui-disclosure-panel][hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-root .ui-card--interactive { transition: none; }
+  .site-root .ui-card--interactive:hover { transform: none; }
+}
