@@ -384,7 +384,7 @@
       const formControls = [...el("responsive-form").querySelectorAll("input, textarea")];
       const formOk = formControls.every((control) => control.getBoundingClientRect().width <= control.parentElement.getBoundingClientRect().width + 1);
       const formRow = el("responsive-form-row");
-      const formRowColumns = getComputedStyle(formRow).gridTemplateColumns.split(/\\s+/).filter(Boolean).length;
+      const formRowColumns = getComputedStyle(formRow).gridTemplateColumns.split(/\s+/).filter(Boolean).length;
       const expectedFormRowColumns = width <= 767.98 ? 1 : 2;
       const formRowChildren = [...formRow.children];
       const formRowOk = formRowColumns === expectedFormRowColumns &&
