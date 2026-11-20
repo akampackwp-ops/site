@@ -846,3 +846,18 @@
     border-width: 2px;
   }
 }
+
+
+/* 17. کنترل‌های منطقی و رسانه در چیدمان‌های چندجهته */
+.site-root :where(input, select, textarea) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.site-root :where(img, video, canvas, svg, iframe) {
+  max-inline-size: 100%;
+}
+
+.site-root :where(img, video) {
+  block-size: auto;
+}
