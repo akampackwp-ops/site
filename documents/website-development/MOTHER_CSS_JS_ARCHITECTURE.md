@@ -1371,3 +1371,7 @@ fixture فرم اکنون دو دکمه واقعی درون `.ui-form-actions` �
 ## ثبت هم‌راستایی اندازه منطقی گروه اقدام — مراحل ۷۰۱ تا ۷۱۰
 
 قواعد فرزندان .ui-cluster--actions از min-width و max-width فیزیکی به min-inline-size و max-inline-size تبدیل شدند تا با الگوی چندجهته CSS مادر هماهنگ باشند. max-width فیزیکی ظرف .ui-table-wrap نیز حذف شد، چون max-inline-size همان محدودیت را در محور inline اعمال می‌کند. معیار responsive موجود actionGroup تقویت شد: computed minInlineSize و maxInlineSize فرزندان و قرارگیری هندسی آن‌ها در محدوده ظرف بررسی می‌شود. تعداد معیارهای responsive همان ۱۴ باقی ماند. اجرای مرورگر واقعی و آزمون RTL/LTR همچنان لازم است.
+
+## ثبت اندازه منطقی برچسب‌های انتخاب — مراحل ۷۱۱ تا ۷۲۰
+
+در `.ui-check-list > label` محدودیت فیزیکی `min-width: 0` به `min-inline-size: 0` تبدیل شد تا فرزندان flex در هر دو جهت نوشتار امکان کوچک‌شدن صحیح داشته باشند. حداقل اندازه بلوکی هدف لمسی حفظ شد. آزمون ثابت موجود اکنون computed `minInlineSize` هر دو برچسب checkbox و radio را بررسی می‌کند؛ fixture و تعداد معیارهای responsive تغییر نکرده‌اند. اجرای مرورگر برای بررسی layout و RTL/LTR همچنان لازم است.
