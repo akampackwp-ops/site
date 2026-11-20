@@ -956,6 +956,11 @@
     const duplicateIds = visibleIds.filter((id, index, list) => list.indexOf(id) !== index);
     record("یکتایی شناسه‌های محتوای قابل مشاهده", !!mainContent && duplicateIds.length === 0,
       "شناسه تکراری در محتوای اصلی قابل مشاهده: " + duplicateIds.length);
+    const invalidIdNodes = visibleIdNodes.filter((node) => !node.id || /\\s/.test(node.id));
+    record("رد شناسه‌های خالی یا دارای فاصله", invalidIdNodes.length === 2 &&
+      invalidIdNodes.some((node) => node.id === "") &&
+      invalidIdNodes.some((node) => node.id === "invalid id"),
+      "شناسه نامعتبر: " + invalidIdNodes.length);
     record("احتساب شناسه خود ریشه main-content در ممیزی",
       !!mainContent && mainContent.id === "main-content" &&
       visibleIdNodes.some((node) => node === mainContent) &&
