@@ -29,11 +29,17 @@
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
       const active = document.activeElement;
+      let activeDisclosure = null;
       for (const disclosure of disclosures) {
         if (disclosure.button.getAttribute("aria-expanded") !== "true") continue;
         if (!disclosure.button.contains(active) && !disclosure.panel.contains(active)) continue;
-        disclosure.setExpanded(false);
-        disclosure.button.focus();
+        if (!activeDisclosure || activeDisclosure.panel.contains(disclosure.button)) {
+          activeDisclosure = disclosure;
+        }
+      }
+      if (activeDisclosure) {
+        activeDisclosure.setExpanded(false);
+        activeDisclosure.button.focus();
         return;
       }
       for (const menu of menus) {
