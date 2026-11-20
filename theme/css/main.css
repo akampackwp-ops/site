@@ -1719,32 +1719,32 @@ button {
    Source inspiration: 40.html, 14.html and 12.html.
    Remove this block only after deleting 55.html.
 ========================================================= */
-.d55-hero {
+.film-engineering-hero {
     background: linear-gradient(115deg,var(--navy),#0b3970);
     color: #fff;
     padding: 75px 0
 }
 
-.d55-hero-layout {
+.film-engineering-hero-layout {
     display: grid;
     grid-template-columns: 1fr .9fr;
     gap: 55px;
     align-items: center
 }
 
-.d55-hero-copy h1 {
+.film-engineering-hero-copy h1 {
     font-size: clamp(40px,5.5vw,68px);
     line-height: 1.23;
     letter-spacing: -2.5px;
     margin: 20px 0
 }
 
-.d55-hero-copy h1 em {
+.film-engineering-hero-copy h1 em {
     font-style: normal;
     color: #9bcaff
 }
 
-.d55-hero-copy>p {
+.film-engineering-hero-copy>p {
     max-width: 590px;
     color: #d8e7f8;
     font-size: 14px;
@@ -1752,7 +1752,7 @@ button {
     margin: 0 0 25px
 }
 
-.d55-layer-note {
+.film-engineering-layer-note {
     display: flex;
     align-items: center;
     gap: 13px;
@@ -1761,22 +1761,22 @@ button {
     font-size: 11px
 }
 
-.d55-layer-note strong {
+.film-engineering-layer-note strong {
     font-size: 38px;
     color: #fff
 }
 
-.d55-hero-visual {
+.film-engineering-hero-visual {
     position: relative
 }
 
-.d55-hero-visual>img {
+.film-engineering-hero-visual>img {
     width: 100%;
     height: 440px;
     object-fit: cover
 }
 
-.d55-visual-caption {
+.film-engineering-visual-caption {
     position: absolute;
     right: 18px;
     bottom: 18px;
@@ -1789,70 +1789,70 @@ button {
     gap: 9px
 }
 
-.d55-visual-caption span {
+.film-engineering-visual-caption span {
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: #80bdff
 }
 
-.d55-cap-grid {
+.film-engineering-cap-grid {
     display: grid;
     grid-template-columns: repeat(3,1fr);
     gap: 14px
 }
 
-.d55-cap-grid article {
+.film-engineering-cap-grid article {
     padding: 28px;
     border: 1px solid var(--line);
     background: #fff
 }
 
-.d55-cap-grid img {
+.film-engineering-cap-grid img {
     width: 32px;
     height: 32px;
     margin-bottom: 25px;
     filter: invert(22%) sepia(96%) saturate(2300%) hue-rotate(205deg)
 }
 
-.d55-cap-grid h3 {
+.film-engineering-cap-grid h3 {
     font-size: 18px;
     margin: 0 0 10px
 }
 
-.d55-cap-grid p {
+.film-engineering-cap-grid p {
     font-size: 12px;
     line-height: 2;
     color: var(--muted);
     margin: 0
 }
 
-.d55-production {
+.film-engineering-production {
     display: grid;
     grid-template-columns: .9fr 1.1fr;
     gap: 55px;
     align-items: center
 }
 
-.d55-production-copy>p {
+.film-engineering-production-copy>p {
     font-size: 13px;
     color: var(--muted);
     line-height: 2
 }
 
-.d55-production-copy>img {
+.film-engineering-production-copy>img {
     width: 100%;
     height: 230px;
     object-fit: cover;
     margin-top: 24px
 }
 
-.d55-capacity-list {
+.film-engineering-capacity-list {
     display: grid;
     gap: 12px
 }
 
-.d55-capacity-list article {
+.film-engineering-capacity-list article {
     padding: 22px 25px;
     background: #fff;
     border: 1px solid var(--line);
@@ -1862,59 +1862,59 @@ button {
     align-items: center
 }
 
-.d55-capacity-list article>div {
+.film-engineering-capacity-list article>div {
     grid-row: span 2;
     border-left: 1px solid var(--line)
 }
 
-.d55-capacity-list strong {
+.film-engineering-capacity-list strong {
     display: block;
     font-size: 30px;
     color: var(--blue)
 }
 
-.d55-capacity-list article>div span {
+.film-engineering-capacity-list article>div span {
     font-size: 10px;
     color: var(--muted)
 }
 
-.d55-capacity-list h3 {
+.film-engineering-capacity-list h3 {
     font-size: 15px;
     margin: 0 0 5px
 }
 
-.d55-capacity-list p {
+.film-engineering-capacity-list p {
     font-size: 11px;
     line-height: 1.8;
     color: var(--muted);
     margin: 0
 }
 
-.d55-industry-grid {
+.film-engineering-industry-grid {
     display: grid;
     grid-template-columns: repeat(3,1fr);
     gap: 13px
 }
 
-.d55-industry-grid article {
+.film-engineering-industry-grid article {
     padding: 23px;
     border: 1px solid var(--line);
     background: #fff
 }
 
-.d55-industry-grid img {
+.film-engineering-industry-grid img {
     width: 29px;
     height: 29px;
     margin-bottom: 18px;
     filter: invert(22%) sepia(96%) saturate(2300%) hue-rotate(205deg)
 }
 
-.d55-industry-grid h3 {
+.film-engineering-industry-grid h3 {
     font-size: 16px;
     margin: 0 0 8px
 }
 
-.d55-industry-grid p {
+.film-engineering-industry-grid p {
     font-size: 11px;
     line-height: 1.9;
     color: var(--muted);
@@ -1926,7 +1926,7 @@ button {
         grid-template-columns:repeat(2,1fr)
     }
 
-    .regional-market-cooperation,.quality-development-hero-layout,.quality-development-sustainability,.d55-hero-layout,.d55-production {
+    .regional-market-cooperation,.quality-development-hero-layout,.quality-development-sustainability,.film-engineering-hero-layout,.film-engineering-production {
         grid-template-columns: 1fr;
         gap: 35px
     }
@@ -1939,15 +1939,15 @@ button {
         height: 340px
     }
 
-    .d55-hero {
+    .film-engineering-hero {
         padding: 60px 0
     }
 
-    .d55-hero-visual>img {
+    .film-engineering-hero-visual>img {
         height: 340px
     }
 
-    .d55-production-copy>img {
+    .film-engineering-production-copy>img {
         height: 260px
     }
 }
@@ -1970,7 +1970,7 @@ button {
         padding-bottom: 90px
     }
 
-    .regional-market-hero h1,.d55-hero-copy h1 {
+    .regional-market-hero h1,.film-engineering-hero-copy h1 {
         font-size: 42px
     }
 
@@ -2014,38 +2014,38 @@ button {
         height: 260px
     }
 
-    .d55-hero {
+    .film-engineering-hero {
         padding: 48px 0
     }
 
-    .d55-hero-visual>img {
+    .film-engineering-hero-visual>img {
         height: 270px
     }
 
-    .d55-cap-grid,.d55-industry-grid {
+    .film-engineering-cap-grid,.film-engineering-industry-grid {
         grid-template-columns: 1fr 1fr
     }
 
-    .d55-capacity-list article {
+    .film-engineering-capacity-list article {
         grid-template-columns: 95px 1fr;
         padding: 16px
     }
 
-    .d55-capacity-list strong {
+    .film-engineering-capacity-list strong {
         font-size: 25px
     }
 }
 
 @media(max-width: 420px) {
-    .quality-development-development-grid,.quality-development-check-grid,.d55-cap-grid,.d55-industry-grid {
+    .quality-development-development-grid,.quality-development-check-grid,.film-engineering-cap-grid,.film-engineering-industry-grid {
         grid-template-columns:1fr
     }
 
-    .d55-capacity-list article {
+    .film-engineering-capacity-list article {
         grid-template-columns: 1fr
     }
 
-    .d55-capacity-list article>div {
+    .film-engineering-capacity-list article>div {
         grid-row: auto;
         border: 0;
         border-bottom: 1px solid var(--line);
@@ -2059,36 +2059,36 @@ button {
    Dedicated selectors for 56.html only; remove this block
    when demo 56 is retired.
 ========================================================= */
-.d56-hero {
+.selection-guide-hero {
     padding: 86px 0 78px;
     background: linear-gradient(115deg,#f3f7fc 0%,#fff 62%);
     overflow: hidden
 }
 
-.d56-hero-grid {
+.selection-guide-hero-grid {
     display: grid;
     grid-template-columns: 1fr .9fr;
     gap: 65px;
     align-items: center
 }
 
-.d56-hero-copy {
+.selection-guide-hero-copy {
     max-width: 650px
 }
 
-.d56-hero h1,.customer-hero h1 {
+.selection-guide-hero h1,.customer-hero h1 {
     font-size: clamp(23px,5.2vw,31px);
     line-height: 1.27;
     letter-spacing: -2px;
     margin: 18px 0
 }
 
-.d56-hero h1 em,.customer-hero h1 em,.d57-hero h1 em {
+.selection-guide-hero h1 em,.customer-hero h1 em,.production-hero h1 em {
     font-style: normal;
     color: var(--blue)
 }
 
-.d56-hero-copy>p,.customer-hero-layout>div>p {
+.selection-guide-hero-copy>p,.customer-hero-layout>div>p {
     font-size: 14px;
     line-height: 2.2;
     color: var(--muted);
@@ -2096,7 +2096,7 @@ button {
     margin: 0 0 28px
 }
 
-.d56-hero-meta {
+.selection-guide-hero-meta {
     display: flex;
     gap: 14px;
     align-items: center;
@@ -2107,23 +2107,23 @@ button {
     color: var(--muted)
 }
 
-.d56-hero-meta b {
+.selection-guide-hero-meta b {
     font-size: 17px;
     color: var(--navy)
 }
 
-.d56-hero-visual {
+.selection-guide-hero-visual {
     position: relative;
     padding: 0 0 30px 30px
 }
 
-.d56-hero-visual>img {
+.selection-guide-hero-visual>img {
     width: 100%;
     height: 440px;
     object-fit: cover
 }
 
-.d56-visual-note {
+.selection-guide-visual-note {
     position: absolute;
     bottom: 0;
     left: 0;
@@ -2134,28 +2134,28 @@ button {
     gap: 5px
 }
 
-.d56-visual-note strong {
+.selection-guide-visual-note strong {
     font-size: 20px
 }
 
-.d56-visual-note span {
+.selection-guide-visual-note span {
     font-size: 11px;
     color: #c5d5e8
 }
 
-.d56-routes {
+.selection-guide-routes {
     display: grid;
     grid-template-columns: 1.2fr 1fr 1fr;
     gap: 16px
 }
 
-.d56-route {
+.selection-guide-route {
     border: 1px solid var(--line);
     background: #fff;
     min-width: 0
 }
 
-.d56-route>img {
+.selection-guide-route>img {
     width: 100%;
     height: 220px;
     object-fit: contain;
@@ -2163,173 +2163,173 @@ button {
     padding: 20px
 }
 
-.d56-route>div {
+.selection-guide-route>div {
     padding: 22px
 }
 
-.d56-route span,.d57-card-top span,.d57-detail-main span {
+.selection-guide-route span,.production-card-top span,.production-detail-main span {
     font-size: 9px;
     letter-spacing: 1.3px;
     color: var(--blue);
     font-weight: 700
 }
 
-.d56-route h3 {
+.selection-guide-route h3 {
     font-size: 22px;
     margin: 10px 0
 }
 
-.d56-route p {
+.selection-guide-route p {
     font-size: 12px;
     line-height: 2;
     color: var(--muted);
     min-height: 72px
 }
 
-.d56-route a {
+.selection-guide-route a {
     font-size: 11px;
     color: var(--blue);
     font-weight: 700
 }
 
-.d56-route--featured {
+.selection-guide-route--featured {
     border-color: #b8d3f3;
     box-shadow: var(--shadow)
 }
 
-.d56-table-wrap {
+.selection-guide-table-wrap {
     overflow-x: auto;
     border: 1px solid var(--line);
     background: #fff
 }
 
-.d56-table {
+.selection-guide-table {
     width: 100%;
     border-collapse: collapse;
     min-width: 650px;
     text-align: right
 }
 
-.d56-table th {
+.selection-guide-table th {
     background: var(--navy);
     color: #fff;
     font-size: 12px;
     padding: 18px
 }
 
-.d56-table td {
+.selection-guide-table td {
     padding: 18px;
     border-bottom: 1px solid var(--line);
     font-size: 12px;
     color: #475569
 }
 
-.d56-table tr:last-child td {
+.selection-guide-table tr:last-child td {
     border: 0
 }
 
-.d56-table td:first-child {
+.selection-guide-table td:first-child {
     font-weight: 700;
     color: var(--navy)
 }
 
-.d56-brief {
+.selection-guide-brief {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 65px;
     align-items: center
 }
 
-.d56-brief>div:first-child>img {
+.selection-guide-brief>div:first-child>img {
     width: 100%;
     height: 230px;
     object-fit: cover;
     margin-top: 24px
 }
 
-.d56-brief-list {
+.selection-guide-brief-list {
     display: grid;
     gap: 0
 }
 
-.d56-brief-list article {
+.selection-guide-brief-list article {
     display: flex;
     gap: 18px;
     padding: 20px 0;
     border-bottom: 1px solid var(--line)
 }
 
-.d56-brief-list article>b {
+.selection-guide-brief-list article>b {
     font-size: 20px;
     color: var(--blue)
 }
 
-.d56-brief-list h3 {
+.selection-guide-brief-list h3 {
     font-size: 15px;
     margin: 0 0 6px
 }
 
-.d56-brief-list p {
+.selection-guide-brief-list p {
     font-size: 11px;
     line-height: 1.9;
     color: var(--muted);
     margin: 0
 }
 
-.d56-brief-list>.btn {
+.selection-guide-brief-list>.btn {
     justify-self: start;
     margin-top: 22px
 }
 
 @media(max-width: 900px) {
-    .d56-hero-grid,.d56-brief {
+    .selection-guide-hero-grid,.selection-guide-brief {
         grid-template-columns:1fr;
         gap: 35px
     }
 
-    .d56-hero-visual {
+    .selection-guide-hero-visual {
         max-width: 650px
     }
 
-    .d56-routes {
+    .selection-guide-routes {
         grid-template-columns: 1fr 1fr
     }
 
-    .d56-route--featured {
+    .selection-guide-route--featured {
         grid-column: 1/-1
     }
 
-    .d56-route--featured>img {
+    .selection-guide-route--featured>img {
         height: 260px
     }
 }
 
 @media(max-width: 600px) {
-    .d56-hero {
+    .selection-guide-hero {
         padding:58px 0
     }
 
-    .d56-hero h1,.customer-hero h1 {
+    .selection-guide-hero h1,.customer-hero h1 {
         font-size: 39px
     }
 
-    .d56-hero-visual>img {
+    .selection-guide-hero-visual>img {
         height: 300px
     }
 
-    .d56-routes {
+    .selection-guide-routes {
         grid-template-columns: 1fr
     }
 
-    .d56-route--featured {
+    .selection-guide-route--featured {
         grid-column: auto
     }
 
-    .d56-route p {
+    .selection-guide-route p {
         min-height: 0
     }
 
-    .d56-brief {
+    .selection-guide-brief {
         gap: 25px
     }
 }
@@ -2339,7 +2339,7 @@ button {
    Dedicated selectors for 57.html only; remove this block
    when demo 57 is retired.
 ========================================================= */
-.d57-hero {
+.production-hero {
     height: min(760px,82vh);
     min-height: 610px;
     position: relative;
@@ -2350,43 +2350,43 @@ button {
     color: #fff
 }
 
-.d57-hero-image,.d57-hero-shade {
+.production-hero-image,.production-hero-shade {
     position: absolute;
     inset: 0
 }
 
-.d57-hero-image img {
+.production-hero-image img {
     width: 100%;
     height: 100%;
     object-fit: cover
 }
 
-.d57-hero-shade {
+.production-hero-shade {
     background: linear-gradient(90deg,rgba(5,21,46,.9),rgba(5,21,46,.64) 55%,rgba(5,21,46,.18))
 }
 
-.d57-hero-content {
+.production-hero-content {
     position: relative;
     z-index: 1;
     padding-block:70px}
 
-.d57-hero .eyebrow {
+.production-hero .eyebrow {
     color: #a8d0ff
 }
 
-.d57-hero h1 {
+.production-hero h1 {
     font-size: clamp(42px,5.8vw,74px);
     line-height: 1.25;
     letter-spacing: -2px;
     margin: 20px 0
 }
 
-.d57-hero h1 em {
+.production-hero h1 em {
     color: #9bcaff;
     font-style: normal
 }
 
-.d57-hero-content p {
+.production-hero-content p {
     max-width: 600px;
     color: #d5e2f2;
     font-size: 14px;
@@ -2394,7 +2394,7 @@ button {
     margin: 0 0 28px
 }
 
-.d57-hero-index {
+.production-hero-index {
     position: absolute;
     bottom: 30px;
     left: max(24px,calc((100vw - 1300px)/2));
@@ -2403,49 +2403,49 @@ button {
     color: #d5e2f2
 }
 
-.d57-hero-index b {
+.production-hero-index b {
     color: #fff
 }
 
-.d57-capacity-grid {
+.production-capacity-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 18px
 }
 
-.d57-capacity-card {
+.production-capacity-card {
     padding: 36px;
     background: #f3f7fc;
     border: 1px solid #e3ebf5
 }
 
-.d57-capacity-card--blue {
+.production-capacity-card--blue {
     background: var(--navy);
     color: #fff;
     border-color: var(--navy)
 }
 
-.d57-card-top {
+.production-card-top {
     display: flex;
     justify-content: space-between;
     align-items: center
 }
 
-.d57-card-top img {
+.production-card-top img {
     width: 30px;
     height: 30px;
     filter: invert(23%) sepia(91%) saturate(1900%) hue-rotate(202deg)
 }
 
-.d57-capacity-card--blue .d57-card-top img {
+.production-capacity-card--blue .production-card-top img {
     filter: brightness(0) invert(1)
 }
 
-.d57-capacity-card--blue .d57-card-top span {
+.production-capacity-card--blue .production-card-top span {
     color: #a8d0ff
 }
 
-.d57-capacity-card>strong {
+.production-capacity-card>strong {
     display: block;
     font-size: 58px;
     color: var(--blue);
@@ -2453,31 +2453,31 @@ button {
     line-height: 1.2
 }
 
-.d57-capacity-card--blue>strong {
+.production-capacity-card--blue>strong {
     color: #9bcaff
 }
 
-.d57-capacity-card>strong small {
+.production-capacity-card>strong small {
     font-size: 14px
 }
 
-.d57-capacity-card h3 {
+.production-capacity-card h3 {
     font-size: 21px;
     margin: 8px 0
 }
 
-.d57-capacity-card p {
+.production-capacity-card p {
     font-size: 12px;
     line-height: 2;
     color: var(--muted);
     max-width: 460px
 }
 
-.d57-capacity-card--blue p {
+.production-capacity-card--blue p {
     color: #c2d2e5
 }
 
-.d57-capacity-foot {
+.production-capacity-foot {
     border-top: 1px solid #cbd8e8;
     padding-top: 16px;
     margin-top: 25px;
@@ -2485,30 +2485,30 @@ button {
     color: #526780
 }
 
-.d57-capacity-card--blue .d57-capacity-foot {
+.production-capacity-card--blue .production-capacity-foot {
     border-color: #ffffff2b;
     color: #c2d2e5
 }
 
-.d57-process {
+.production-process {
     display: grid;
     grid-template-columns: repeat(4,1fr);
     gap: 12px
 }
 
-.d57-process article {
+.production-process article {
     background: #fff;
     border: 1px solid var(--line);
     padding: 24px;
     position: relative
 }
 
-.d57-process article>b {
+.production-process article>b {
     font-size: 12px;
     color: #91a4bc
 }
 
-.d57-process article>img {
+.production-process article>img {
     width: 30px;
     height: 30px;
     object-fit: contain;
@@ -2516,39 +2516,39 @@ button {
     filter: invert(23%) sepia(91%) saturate(1900%) hue-rotate(202deg)
 }
 
-.d57-process h3 {
+.production-process h3 {
     font-size: 16px;
     margin: 0 0 8px
 }
 
-.d57-process p {
+.production-process p {
     font-size: 11px;
     line-height: 2;
     color: var(--muted);
     margin: 0
 }
 
-.d57-detail {
+.production-detail {
     display: grid;
     grid-template-columns: 1.1fr .9fr;
     gap: 16px
 }
 
-.d57-detail-main {
+.production-detail-main {
     position: relative;
     min-height: 430px;
     background: var(--navy);
     color: #fff
 }
 
-.d57-detail-main>img {
+.production-detail-main>img {
     width: 100%;
     height: 430px;
     object-fit: cover;
     opacity: .72
 }
 
-.d57-detail-main>div {
+.production-detail-main>div {
     position: absolute;
     bottom: 0;
     right: 0;
@@ -2557,74 +2557,74 @@ button {
     background: linear-gradient(transparent,rgba(5,21,46,.94))
 }
 
-.d57-detail-main h3 {
+.production-detail-main h3 {
     font-size: 24px;
     margin: 10px 0
 }
 
-.d57-detail-main p {
+.production-detail-main p {
     font-size: 12px;
     line-height: 2;
     color: #d6e2f1;
     max-width: 560px
 }
 
-.d57-detail-side {
+.production-detail-side {
     display: grid;
     gap: 16px
 }
 
-.d57-detail-side img {
+.production-detail-side img {
     width: 100%;
     height: 207px;
     object-fit: cover
 }
 
 @media(max-width: 850px) {
-    .d57-process {
+    .production-process {
         grid-template-columns:1fr 1fr
     }
 
-    .d57-detail {
+    .production-detail {
         grid-template-columns: 1fr
     }
 
-    .d57-detail-side {
+    .production-detail-side {
         grid-template-columns: 1fr 1fr
     }
 }
 
 @media(max-width: 600px) {
-    .d57-hero {
+    .production-hero {
         min-height:620px;
         height: 75vh
     }
 
-    .d57-hero h1 {
+    .production-hero h1 {
         font-size: 40px
     }
 
-    .d57-capacity-grid {
+    .production-capacity-grid {
         grid-template-columns: 1fr
     }
 
-    .d57-capacity-card {
+    .production-capacity-card {
         padding: 25px
     }
 
-    .d57-process {
+    .production-process {
         grid-template-columns: 1fr 1fr
     }
 
-    .d57-process article {
+    .production-process article {
         padding: 18px
     }
 
-    .d57-detail-side {
+    .production-detail-side {
         grid-template-columns: 1fr
     }
 
-    .d57-detail-side img {
+    .production-detail-side img {
         height: 220px
     }
 }
@@ -2940,26 +2940,26 @@ button {
 .product-hero .eyebrow,
 .company-hero .eyebrow,
 .regional-market-hero .eyebrow,
-.d55-hero .eyebrow,
-.d57-hero .eyebrow {
+.film-engineering-hero .eyebrow,
+.production-hero .eyebrow {
     color: #a8d0ff
 }
 
 /* Other dark panels and the shared blue closing band */
-.d57-capacity-card--blue {
+.production-capacity-card--blue {
     color: #fff
 }
 
-.d57-capacity-card--blue h3 {
+.production-capacity-card--blue h3 {
     color: #fff
 }
 
-.d57-capacity-card--blue p,
-.d57-capacity-card--blue .d57-capacity-foot {
+.production-capacity-card--blue p,
+.production-capacity-card--blue .production-capacity-foot {
     color: #c5d5e8
 }
 
-.d57-detail-main {
+.production-detail-main {
     color: #fff
 }
 
