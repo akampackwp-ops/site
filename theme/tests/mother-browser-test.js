@@ -408,7 +408,7 @@
       try { return [...sheet.cssRules].map((rule) => rule.cssText).join("\\n"); }
       catch { return ""; }
     }).join("\\n");
-    const navProgressive = cssText.includes("body .site-nav") &&
+    const navProgressive = cssText.includes(":where(body) .site-nav") &&
       cssText.includes('.site-nav[data-ui-menu-panel][data-ui-menu-ready="true"]');
     record("بارگذاری غیرمسدودکننده اسکریپت‌ها", deferredScripts);
     record("پایه progressive enhancement ناوبری", navProgressive,
