@@ -438,7 +438,7 @@
     const navPanel = el("menu-one").getBoundingClientRect();
     const tableWrap = el("responsive-table-wrap");
     const tableWrapRect = tableWrap.getBoundingClientRect();
-    const tableContained = tableWrapRect.width <= window.innerWidth + 1 && tableWrap.scrollWidth >= tableWrap.clientWidth;
+    const tableContained = tableWrapRect.width <= window.innerWidth + 1 && tableWrap.scrollWidth > tableWrap.clientWidth;
     record("گرید خودکار بدون عرض نامعتبر", autoColumns >= 1 && autoColumns <= 7, "ستون‌ها: " + autoColumns);
     record("متن و پیوند بلند در محدوده viewport", longContent.left >= -1 && longContent.right <= window.innerWidth + 1);
     record("گروه اقدام در محدوده viewport", actions.width <= window.innerWidth + 1 && actions.height > 0);
@@ -814,7 +814,12 @@
     record("حفظ نسبت ابعاد رسانه", /block-size\s*:\s*auto/.test(cssText) && /max-inline-size\s*:\s*100%/.test(cssText));
 
     // ۱۷۹: محتوای جدول عریض باید ظرف پیمایش داشته باشد، نه سرریز کل صفحه.
-    record("ظرف مستقل پیمایش جدول", !!tableWrap && getComputedStyle(tableWrap).overflowX !== "visible");
+    record("ظرف مستقل پیمایش جدول", !!tableWrap && getComputedStyle(tableWrap).overflowX === "auto");
+    record("پیمایش افقی واقعی جدول", !!tableWrap && tableWrap.scrollWidth > tableWrap.clientWidth,
+      "عرض محتوا: " + (tableWrap?.scrollWidth || 0) + "؛ عرض ظرف: " + (tableWrap?.clientWidth || 0));
+    record("دسترسی صفحه‌کلید به ظرف جدول", !!tableWrap && tableWrap.tabIndex >= 0);
+    record("نام و نقش قابل دسترس ظرف جدول", !!tableWrap && tableWrap.getAttribute("role") === "region" &&
+      !!tableWrap.getAttribute("aria-label")?.trim());
 
     // ۱۸۰: اندازه‌گیری fixture باید با تغییر اندازه پنجره دوباره اجرا شود.
     record("وجود پایش تغییر viewport", typeof checkResponsive === "function");
