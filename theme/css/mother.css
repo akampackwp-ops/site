@@ -769,6 +769,7 @@ input[type="checkbox"], input[type="radio"]{
 
 @media (max-width: 767.98px) and (orientation: landscape) {
   .site-nav[data-ui-menu-panel][data-ui-open="true"] {
+    max-height: min(70vh, 520px);
     max-height: min(70svh, 520px);
     overflow-y: auto;
     overscroll-behavior: contain;
