@@ -1043,3 +1043,17 @@
 - [ ] اجرای مرورگر با شبیه‌سازی forced-colors و Windows High Contrast.
 
 **محدودیت:** بررسی منبع CSS دقیق‌تر شد؛ تأیید رنگ نهایی به اجرای مرورگر و سیستم نیاز دارد.
+
+## مراحل ۸۱۱ تا ۸۲۰ — اتصال declarationها به selectorهای واقعی
+- [x] بازبینی امکان قبولی کاذب declarationهای رنگی مستقل از selector.
+- [x] اتصال آزمون فوکوس به selector دقیق `:focus-visible`.
+- [x] اتصال رنگ FieldText و Field به selector فیلدها.
+- [x] اتصال LinkText و underline به selector لینک.
+- [x] اتصال Canvas و CanvasText به گروه کارت‌ها.
+- [x] اتصال حذف سایه به همان گروه کارت‌ها.
+- [x] محدود نگه‌داشتن تمام بررسی‌ها در بلوک forced-colors.
+- [x] بررسی syntax و نمونه‌های regex.
+- [x] حفظ تعداد معیارهای responsive.
+- [ ] اجرای واقعی forced-colors در مرورگر.
+
+**محدودیت:** اتصال selector و declaration در آزمون ایستا کنترل شد؛ آزمون مرورگر همچنان لازم است.
