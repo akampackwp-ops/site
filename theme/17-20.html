@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f6f3">
+<meta name="description" content="آکام‌پک؛ تولید فیلم‌های استرچ، شرینک، پلی‌اتیلن و استرچ سیلاژ برای زنجیره‌های بسته‌بندی صنعتی و بازارهای منطقه‌ای.">
+<title>آکام‌پک | بسته‌بندی، صنایع و مسیر تولید</title>
+<link rel="preload" href="fonts/YekanBakhFaNum-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fa-refinements.css">
+<style>
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:YekanBakh;src:url('fonts/YekanBakhFaNum-VF.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Estedad;src:url('fonts/Estedad-FD-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+:root{--ink:#1c3944;--muted:#718188;--blue:#087d98;--blue2:#145b70;--mint:#c8ded5;--paper:#f4f6f3;--line:#dce5df;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Dana,Tahoma,sans-serif}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1280px,calc(100% - 56px));margin-inline:auto}
+.top{height:74px;background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:4}
+.top-in{height:100%;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.brand{display:flex;align-items:center;gap:10px;font:800 21px YekanBakh;color:#16586d;white-space:nowrap}
+.brand img{width:42px;height:42px;object-fit:contain}
+.nav{display:flex;align-items:center;gap:clamp(12px,2vw,25px);font-size:11px;color:#63757b}
+.nav a:hover{color:var(--blue)}
+.nav-cta{background:var(--blue);color:#fff;padding:11px 17px;font-size:11px;white-space:nowrap}
+.hero{min-height:650px;position:relative;display:flex;align-items:flex-end;isolation:isolate;overflow:hidden;background:#183c4b;color:#fff}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(8,31,42,.9),rgba(8,31,42,.08) 75%),linear-gradient(90deg,rgba(8,31,42,.08),rgba(8,31,42,.38))}
+.hero-in{padding:90px 0 62px;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end}
+.kicker{display:inline-flex;align-items:center;gap:9px;color:#b6d8cc;font:500 10px Estedad;letter-spacing:.04em}
+.kicker:before{content:"";width:25px;height:1px;background:currentColor}
+.hero h1{font:800 clamp(38px,4.3vw,57px)/1.4 YekanBakh;margin:17px 0 15px;max-width:720px;color:#fff}
+.hero p{max-width:610px;font-size:13px;line-height:2.25;color:#e1e9e7;margin:0}
+.hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:25px}
+.btn-light{background:#fff;color:#18566b;padding:12px 18px;font-size:11px}
+.btn-ghost{border:1px solid #ffffff80;color:#fff;padding:11px 17px;font-size:11px}
+.hero-side{border-right:1px solid #ffffff70;padding:8px 18px 8px 0;min-width:170px}
+.hero-side b{display:block;font:700 23px YekanBakh;color:#d4e7bd}
+.hero-side span{display:block;color:#e1e9e7;font-size:10px;line-height:2;margin-top:5px}
+.intro{background:#fff;padding:66px 0}
+.intro-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:70px;align-items:start}
+.eyebrow{font:500 10px Estedad;color:var(--blue);letter-spacing:.04em}
+h2{font:800 clamp(27px,3vw,37px)/1.48 YekanBakh;margin:10px 0 14px;color:var(--ink)}
+.intro-copy p,.section-lead{font-size:12px;line-height:2.35;color:var(--muted);margin:0}
+.intro-quote{margin-top:22px;border-right:3px solid #83b8aa;padding:12px 17px;background:#eff5f1;font:600 15px/2 YekanBakh;color:#315c68}
+.intro-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.intro-fact{background:#f1f5f2;padding:19px 16px;min-height:130px;border-top:3px solid #a8c9bc}
+.intro-fact b{display:block;font:700 25px YekanBakh;color:var(--blue);margin-bottom:6px}
+.intro-fact span{font-size:10px;line-height:2;color:#687c80}
+.products{padding:82px 0 88px;background:#edf2ee}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:30px}
+.section-head .section-lead{max-width:470px}
+.product-wall{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.product{background:#fff;min-width:0;border:1px solid #dfe7e1;display:flex;flex-direction:column}
+.product-visual{height:255px;background:#f4f6f3;overflow:hidden}
+.product-visual img{width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
+.product:hover .product-visual img{transform:scale(1.035)}
+.product-copy{padding:18px 18px 20px;flex:1}
+.product-no{font:500 10px Estedad;color:var(--blue)}
+.product h3{font:700 20px YekanBakh;margin:8px 0 7px}
+.product p{font-size:10px;line-height:2.15;color:var(--muted);margin:0}
+.product-foot{padding:11px 18px;border-top:1px solid var(--line);font-size:9px;color:#6c8084}
+.industries{padding:84px 0;background:#fff}
+.industry-layout{display:grid;grid-template-columns:.72fr 1.28fr;gap:55px;align-items:start}
+.industry-intro .section-lead{max-width:370px}
+.industry-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#dce5df;border:1px solid #dce5df}
+.industry{background:#f7f9f7;padding:22px 19px;min-height:150px;position:relative}
+.industry:before{content:"";display:block;width:26px;height:3px;background:#83b8aa;margin-bottom:18px}
+.industry b{display:block;font:700 16px YekanBakh;margin-bottom:8px}
+.industry span{font-size:10px;line-height:2;color:#7b898b}
+.factory{background:#173f50;color:#fff;padding:78px 0}
+.factory-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:55px;align-items:center}
+.factory-photo{height:420px;position:relative;overflow:hidden;background:#294e5b}
+.factory-photo img{width:100%;height:100%;object-fit:cover}
+.factory-photo:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(0deg,rgba(6,29,40,.7),transparent)}
+.factory-photo figcaption{position:absolute;bottom:18px;right:20px;z-index:1;color:#fff;font-size:10px}
+.factory h2{color:#fff}
+.factory .section-lead{color:#c7d7d8}
+.capacity-list{margin-top:28px;border-top:1px solid #54717b}
+.capacity{display:grid;grid-template-columns:105px 1fr;gap:20px;padding:18px 0;border-bottom:1px solid #54717b;align-items:center}
+.capacity strong{font:700 25px YekanBakh;color:#d2e5b8}
+.capacity b{display:block;font:700 15px YekanBakh;color:#fff;margin-bottom:5px}
+.capacity span{font-size:10px;line-height:1.9;color:#c7d7d8}
+.capacity-note{font-size:9px;line-height:2;color:#c3d3d5;margin-top:16px}
+.network{padding:82px 0;background:#f1f5f1}
+.network-grid{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}
+.network-copy .section-lead{max-width:530px}
+.market-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.market-tags span{background:#fff;border:1px solid #dce5df;padding:8px 12px;font-size:10px;color:#526d73}
+.flag-board{background:#fff;border:1px solid #dce5df;padding:24px}
+.flag-board h3{font:700 17px YekanBakh;margin:0 0 17px}
+.flag-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.flag-grid img{width:100%;height:44px;object-fit:contain;padding:5px;border:1px solid #e5ebe6;background:#fafbfa}
+.flag-board small{display:block;font-size:9px;line-height:1.9;color:#829093;margin-top:14px}
+.trust{padding:78px 0;background:#fff}
+.trust-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:25px}
+.trust-head .section-lead{max-width:460px}
+.logo-strip{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.logo-cell{height:100px;border:1px solid #e2e8e3;background:#f8faf8;display:flex;align-items:center;justify-content:center;padding:13px}
+.logo-cell img{max-width:100%;max-height:72px;width:auto;height:auto;object-fit:contain}
+.customer-copy{margin-top:17px;font-size:10px;line-height:2.2;color:#718187}
+.archive{padding:72px 0;background:#eaf0ec}
+.archive-head{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:24px}
+.archive-head .section-lead{max-width:460px}
+.archive-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.archive-item{background:#fff;border:1px solid #dce5df;padding:10px}
+.archive-item img{width:100%;height:220px;object-fit:contain;background:#f5f7f5}
+.archive-item b{display:block;font:600 12px YekanBakh;padding:11px 6px 4px}
+.archive-item span{display:block;font-size:9px;line-height:1.8;color:#7d8c8f;padding:0 6px 7px}
+.closing{background:#17485b;color:#fff;padding:58px 0}
+.closing-in{display:flex;align-items:center;justify-content:space-between;gap:30px}
+.closing h2{font:700 clamp(25px,2.8vw,34px)/1.5 YekanBakh;color:#fff;margin:0 0 8px}
+.closing p{font-size:11px;line-height:2;color:#d4e0e0;margin:0}
+.closing a{background:#fff;color:#15556a;padding:13px 20px;font-size:11px;white-space:nowrap}
+.footer{background:#102f3d;color:#aebfc1;padding:22px 0}
+.footer-in{display:flex;justify-content:space-between;align-items:center;gap:18px;font-size:9px;line-height:2}
+@media(max-width:1000px){
+ .nav{display:none}.hero-in{grid-template-columns:1fr}.hero-side{display:flex;align-items:center;gap:15px;border-right:0;border-top:1px solid #ffffff70;padding:15px 0 0}
+ .intro-grid,.industry-layout,.factory-grid,.network-grid{grid-template-columns:1fr;gap:30px}
+ .product-wall{grid-template-columns:repeat(2,1fr)}.product-visual{height:280px}
+ .logo-strip{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:650px){
+ .wrap{width:min(100% - 34px,1280px)}.top{height:66px}.brand{font-size:18px}.brand img{width:36px;height:36px}.nav-cta{padding:10px 12px;font-size:10px}
+ .hero{min-height:620px}.hero-in{padding:75px 0 40px;gap:26px}.hero h1{font-size:36px;line-height:1.48}.hero p{font-size:12px}
+ .hero-side{min-width:0}.hero-side b{font-size:21px}
+ .intro,.products,.industries,.trust{padding:58px 0}.intro-grid{gap:25px}.intro-facts{grid-template-columns:1fr 1fr}.intro-fact:last-child{grid-column:1/-1;min-height:95px}
+ .section-head,.trust-head,.archive-head{display:block}.section-head .section-lead,.trust-head .section-lead,.archive-head .section-lead{margin-top:12px}
+ .product-wall{gap:8px}.product-visual{height:190px}.product-copy{padding:14px 12px}.product h3{font-size:17px}.product p{font-size:9px}.product-foot{padding:9px 12px}
+ .industry-grid{grid-template-columns:1fr 1fr}.industry{padding:18px 14px;min-height:135px}.industry b{font-size:14px}
+ .factory{padding:60px 0}.factory-photo{height:270px}.capacity{grid-template-columns:84px 1fr;gap:12px}.capacity strong{font-size:22px}
+ .network{padding:60px 0}.flag-board{padding:15px}.flag-grid{grid-template-columns:repeat(4,1fr)}.flag-grid img{height:40px}
+ .logo-strip{grid-template-columns:repeat(4,1fr);gap:6px}.logo-cell{height:78px;padding:9px}
+ .archive{padding:58px 0}.archive-grid{grid-template-columns:repeat(2,1fr);gap:8px}.archive-item img{height:160px}
+ .closing{padding:42px 0}.closing-in{display:block}.closing a{display:inline-flex;margin-top:20px}
+ .footer-in{display:block}.footer-in span{display:block;margin:4px 0}
+}
+@media(max-width:380px){.product-wall{grid-template-columns:1fr}.product-visual{height:245px}.industry-grid{grid-template-columns:1fr}.intro-facts{grid-template-columns:1fr}.intro-fact:last-child{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+ 
+.operations{padding:82px 0;background:#fff}
+.operations-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:28px}
+.operations-head .section-lead{max-width:490px}
+.operations-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.operation{margin:0;min-width:0;background:#f0f4f1;overflow:hidden;position:relative}
+.operation img{width:100%;height:220px;object-fit:cover;transition:transform .4s ease}
+.operation:hover img{transform:scale(1.035)}
+.operation figcaption{padding:12px 14px 14px;background:#f3f6f3}
+.operation figcaption b{display:block;font:700 14px YekanBakh;color:var(--ink);margin-bottom:3px}
+.operation figcaption span{display:block;font-size:9px;line-height:1.8;color:var(--muted)}
+.operation-wide{grid-column:span 2;grid-row:span 2}
+.operation-wide img{height:calc(440px + 11px + 58px);min-height:498px}
+@media(max-width:1000px){.operations-grid{grid-template-columns:repeat(3,1fr)}.operation-wide{grid-column:span 2;grid-row:span 1}.operation-wide img{height:220px;min-height:0}}
+@media(max-width:650px){.operations{padding:58px 0}.operations-head{display:block}.operations-head .section-lead{margin-top:12px}.operations-grid{grid-template-columns:repeat(2,1fr);gap:8px}.operation img{height:155px}.operation-wide{grid-column:span 2}.operation-wide img{height:230px}.operation figcaption{padding:10px}.operation figcaption b{font-size:12px}}
+@media(max-width:380px){.operations-grid{grid-template-columns:1fr}.operation-wide{grid-column:auto}.operation img,.operation-wide img{height:210px}}
+
+
+/* Exhibition section — restore original 56 layout rhythm */
+.p56-events{padding:78px 0;background:#e8eee8}
+.p56-events .section-title{display:grid;grid-template-columns:.85fr 1.15fr;gap:45px;align-items:end;margin-bottom:34px}
+.p56-events .section-title h2{font:800 clamp(28px,3vw,39px)/1.5 YekanBakh;color:var(--deep);margin:8px 0 0}
+.p56-events .section-title p{font-size:11px;line-height:2.35;color:var(--muted);margin:0;max-width:600px}
+.p56-event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.p56-event{background:#fff;padding:22px;border-top:3px solid var(--blue);min-height:170px}
+.p56-event time{font:700 12px YekanBakh;color:var(--blue)}
+.p56-event h3{font:700 18px YekanBakh;color:var(--deep);margin:9px 0}
+.p56-event p{font-size:10px;line-height:2.2;color:var(--muted);margin:0}
+.p56-blog-strip{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.p56-blog-strip span{border:1px solid #cad8ce;padding:9px 13px;font-size:9px;color:#607377}
+@media(max-width:950px){.p56-events .section-title{grid-template-columns:1fr;gap:12px}}
+@media(max-width:650px){.p56-events{padding:56px 0}.p56-events .section-title{margin-bottom:24px}.p56-events .section-title h2{font-size:29px}.p56-event-grid{grid-template-columns:1fr;gap:10px}.p56-event{min-height:0;padding:19px}.p56-blog-strip{gap:7px}.p56-blog-strip span{padding:8px 10px}}
+
+/* Company timeline integrated from concept 56 */
+.p56-timeline{padding:76px 0;background:#fff}
+.p56-timeline .wrap{width:min(1280px,calc(100% - 56px));margin-inline:auto}
+.p56-story{display:grid;grid-template-columns:.85fr 1.15fr;gap:50px;align-items:start}
+.p56-story-aside{position:sticky;top:25px}
+.p56-story-aside h2{font:800 34px/1.5 YekanBakh;color:#173d49;margin:9px 0}
+.p56-story-aside p{font-size:11px;line-height:2.4;color:#728187}
+.p56-timeline-list{border-right:1px solid #b9cbc0;padding-right:28px}
+.p56-moment{position:relative;padding:0 0 30px}
+.p56-moment:before{content:"";position:absolute;right:-34px;top:7px;width:10px;height:10px;border-radius:50%;background:#087f98;box-shadow:0 0 0 5px #e8eee8}
+.p56-moment:last-child{padding-bottom:0}
+.p56-moment time{font:700 13px YekanBakh;color:#087f98}
+.p56-moment h3{font:700 19px YekanBakh;color:#173d49;margin:5px 0}
+.p56-moment p{font-size:10px;line-height:2.3;color:#728187;margin:0}
+@media(max-width:950px){.p56-story{grid-template-columns:1fr;gap:25px}.p56-story-aside{position:static}}
+@media(max-width:650px){.p56-timeline{padding:56px 0}.p56-timeline .wrap{width:calc(100% - 34px)}.p56-story{gap:20px}.p56-story-aside h2{font-size:29px}.p56-timeline-list{padding-right:23px}.p56-moment:before{right:-29px}}
+</style>
+
+<style>
+/* Page 15 sustainable product decision section, scoped to this integrated page */
+body.p63 .p15-sustain{width:min(1200px,calc(100% - 48px));margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:65px;align-items:center;padding:90px 0;}
+body.p63 .p15-sustain small{font-size:10px;font-weight:900;letter-spacing:2px;color:#a2bb58}
+body.p63 .p15-sustain h2{font:700 clamp(30px,3.6vw,45px)/1.35 YekanBakh,Dana,sans-serif;letter-spacing:-1px;margin:12px 0;color:#18384e}
+body.p63 .p15-sustain p{font-size:14px;line-height:1.9;color:#667e8e;margin:0 0 16px}
+body.p63 .p15-sustain>a{font-weight:900;color:#174f86;font-size:12px}
+body.p63 .p15-sustain-photo{height:340px;overflow:hidden;border-radius:10px}
+body.p63 .p15-sustain-photo img{width:100%;height:100%;object-fit:cover}
+@media(max-width:850px){body.p63 .p15-sustain{grid-template-columns:1fr;gap:30px}}
+@media(max-width:540px){body.p63 .p15-sustain{width:calc(100% - 30px);padding:60px 0}body.p63 .p15-sustain-photo{height:250px}}
+</style>
+</head>
+<body class="p52 p56 p63">
+
+<main>
+<section class="hero">
+ <img src="img/6.webp" alt="نمای سالن و زیرساخت تولید آکام‌پک">
+ <div class="wrap hero-in">
+  <div>
+   <span class="kicker">AKAMPACK / PACKAGING CONNECTIONS</span>
+   <h1>بسته‌بندی،<br>نقطه اتصال صنایع است.</h1>
+   <p>از آب و نوشیدنی تا غذا، دارو، خودرو و پتروشیمی؛ هر زنجیره تولید به راهکار بسته‌بندی متناسب با محصول و شیوه مصرف خود نیاز دارد. آکام‌پک با تولید خانواده‌های مختلف فیلم، در این مسیر همراه صنایع است.</p>
+   <div class="hero-actions"><a class="btn-light" href="#company-story">آشنایی با محصولات</a><a class="btn-ghost" href="#factory">توان تولید آکام‌پک</a></div>
+  </div>
+  <div class="hero-side"><b>از ۱۴۰۰</b><span>آغاز فعالیت تولیدی آکام‌پک<br>بر اساس معرفی رسمی شرکت</span></div>
+ </div>
+</section>
+<section class="intro">
+ <div class="wrap intro-grid">
+  <div class="intro-copy">
+   <span class="eyebrow">WHO WE ARE</span>
+   <h2>تولید برای نیازهای واقعی زنجیره تأمین</h2>
+   <p>گروه شرکت وطن گسترایرانیان پارسیان با برند آکام‌پک، فعالیت تولیدی خود را از سال ۱۴۰۰ آغاز کرده است. تمرکز مجموعه بر تولید فیلم‌های پلی‌اتیلن، استرچ و شرینک و ارائه محصولات متناسب با نیاز بسته‌بندی نهایی.</p>
+  
+  </div>
+  <div class="intro-facts" id="factory">
+   <div class="intro-fact"><b>۴</b><span>خانواده محصول معرفی‌شده در سبد آکام‌پک</span></div>
+   <div class="intro-fact"><b>۱۴۰۴</b><span>سال بهره‌برداری خط تولید فیلم شرینک</span></div>
+   <div class="intro-fact"><b>منطقه‌ای</b><span>بازارهای صادراتی معرفی‌شده در محتوای رسمی شرکت</span></div>
+  </div>
+ </div>
+</section>
+<section class="p56-timeline akam-review-target" id="company-story"><div class="wrap p56-story"><aside class="p56-story-aside"><span class="eyebrow">شناخت مجموعه</span><h2>یک مسیر تولید؛ با نگاه به نیاز صنایع</h2><p>آکام‌پک با برند تجاری خود، فعالیت تولیدی را از سال ۱۴۰۰ آغاز کرده است. در روایت شرکت، توسعه زیرساخت و تکمیل سبد محصولات در کنار توجه به نیاز بسته‌بندی صنایع قرار دارد.</p></aside><div class="p56-timeline-list">
+<div class="p56-moment"><time>۱۴۰۰ · آغاز مسیر</time><h3>ورود به عرصه تولید</h3><p>گروه شرکت وطن گستر ایرانیان پارسیان با برند آکام‌پک، فعالیت تولیدی خود را در حوزه محصولات پلیمری و بسته‌بندی آغاز کرد.</p></div>
+<div class="p56-moment"><time>توسعه سبد محصولات</time><h3>پاسخ به کاربردهای متنوع</h3><p>فیلم استرچ، شرینک، پلی‌اتیلن و استرچ سیلاژ در سبد معرفی‌شده شرکت قرار دارند؛ هر خانواده برای نقش و شرایط مصرف متفاوتی بررسی می‌شود.</p></div>
+<div class="p56-moment"><time>۱۴۰۴ · توسعه زیرساخت</time><h3>راه‌اندازی خط تولید شرینک</h3><p>طبق اطلاعات منتشرشده شرکت، خط شرینک در سال ۱۴۰۴ راه‌اندازی شده و در کنار دو خط استرچ، بخشی از زیرساخت تولید را تشکیل می‌دهد.</p></div>
+<div class="p56-moment"><time>افق پیش‌رو</time><h3>تنوع محصول و تقویت بازارها</h3><p>چشم‌انداز اعلام‌شده بر ارتقای ظرفیت، تنوع‌بخشی محصولات، تقویت حضور صادراتی و سرمایه‌گذاری در فناوری متمرکز است.</p></div>
+</div></div></section>
+
+
+
+<section class="industries" id="industries">
+ <div class="wrap industry-layout">
+  <div class="industry-intro"><span class="eyebrow">INDUSTRIES WE SERVE</span><h2>صنایع متفاوت،<br>استانداردهای تأمین متفاوت</h2><p class="section-lead">آکام‌پک در معرفی رسمی خود، طیفی از صنایع تولیدی را به‌عنوان حوزه‌های همکاری و مصرف محصولات بسته‌بندی نام می‌برد.</p></div>
+  <div class="industry-grid">
+   <div class="industry"><b>آب معدنی و نوشیدنی</b><span>بسته‌بندی و گروه‌بندی محصولات بطری‌شده</span></div>
+   <div class="industry"><b>غذایی</b><span>نیازهای بسته‌بندی در خطوط تولید و توزیع</span></div>
+   <div class="industry"><b>دارویی و بهداشتی</b><span>کاربردهای بسته‌بندی در زنجیره تأمین این صنایع</span></div>
+   <div class="industry"><b>خودروسازی</b><span>بسته‌بندی و حفاظت از قطعات در جابه‌جایی</span></div>
+   <div class="industry"><b>پتروشیمی</b><span>نیازهای بسته‌بندی محصولات و محموله‌های صنعتی</span></div>
+   <div class="industry"><b>صنایع بزرگ</b><span>سفارش‌های صنعتی و نیازهای متنوع تأمین</span></div>
+  </div>
+ </div>
+</section>
+
+
+<section class="network" id="markets">
+ <div class="wrap network-grid">
+  <div class="network-copy">
+   <span class="eyebrow">REGIONAL REACH</span><h2>حضور در بازارهای منطقه‌ای</h2>
+   <p class="section-lead">در معرفی رسمی آکام‌پک، بازارهایی در همسایگی ایران و منطقه به‌عنوان مقاصد صادراتی محصولات نام برده شده‌اند. توسعه حضور در این بازارها بخشی از چشم‌انداز رشد و تقویت ارتباط با زنجیره‌های تأمین منطقه‌ای است.</p>
+   <div class="market-tags"><span>عراق</span><span>افغانستان</span><span>روسیه</span><span>گرجستان</span><span>ترکمنستان</span><span>سایر کشورهای عربی</span></div>
+  </div>
+
+  
+ </div>
+</section>
+<section class="trust" id="partners">
+ <div class="wrap">
+  <div class="trust-head"><div><span class="eyebrow">CUSTOMERS & PARTNERS</span><h2>اعتماد، در همکاری‌های صنعتی شکل می‌گیرد</h2></div><p class="section-lead">در متن معرفی شرکت از همکاری با مجموعه‌هایی در حوزه آب و نوشیدنی و صنایع غذایی نام برده شده است. نام‌ها در اینجا مطابق همان معرفی ثبت شده‌اند.</p></div>
+  <div class="logo-strip">
+   <div class="logo-cell"><img src="img/b1.webp" alt="نشان تجاری موجود در آرشیو آکام‌پک"></div><div class="logo-cell"><img src="img/b2.webp" alt="نشان تجاری موجود در آرشیو آکام‌پک"></div><div class="logo-cell"><img src="img/b3.webp" alt="نشان تجاری موجود در آرشیو آکام‌پک"></div><div class="logo-cell"><img src="img/b4.webp" alt="نشان تجاری موجود در آرشیو آکام‌پک"></div><div class="logo-cell"><img src="img/b5.webp" alt="نشان تجاری موجود در آرشیو آکام‌پک"></div><div class="logo-cell"><img src="img/b6.webp" alt="نشان تجاری موجود در آرشیو آکام‌پک"></div><div class="logo-cell"><img src="img/b7.webp" alt="نشان تجاری موجود در آرشیو آکام‌پک"></div><div class="logo-cell"><img src="img/b8.webp" alt="نشان تجاری موجود در آرشیو آکام‌پک"></div>
+  </div>
+  <p class="customer-copy">نام‌های ذکرشده در معرفی شرکت: زمزم، آب معدنی دماوند، کاله، نستله واترز ایرانیان، کاسل نوش، بهنوش و عالیس. ترتیب لوگوها به نام‌ها منتسب نشده است؛ استفاده عمومی از هر نشان نیز باید با مجوز مربوط هماهنگ باشد.</p>
+ </div>
+</section>
+<section class="p56-events akam-review-target" id="events"><div class="wrap"><div class="section-title"><div><span class="eyebrow">رویدادها و دانش</span><h2>حضور در نمایشگاه؛ ارتباط با بازار</h2></div><p>آرشیو رسمی شرکت رویدادهای زیر را ثبت کرده است. این ثبت، گزارش منتشرشده از سوی شرکت است و به‌تنهایی نوع مشارکت یا جزئیات قراردادهای حاصل از نمایشگاه را مشخص نمی‌کند.</p></div><div class="p56-event-grid"><article class="p56-event"><time>شهریور ۱۴۰۳</time><h3>ایران‌پلاست</h3><p>آرشیو رسمی، هجدهمین نمایشگاه بین‌المللی ایران‌پلاست را با یک ویدیوی معرفی ثبت کرده است.</p></article><article class="p56-event"><time>دی ۱۴۰۳</time><h3>نمایشگاه چاپ و بسته‌بندی</h3><p>صفحه نمایشگاه شرکت، سی‌ویکمین نمایشگاه بین‌المللی چاپ، بسته‌بندی و ماشین‌آلات وابسته را ثبت کرده است.</p></article><article class="p56-event"><time>۱۴۰۴</time><h3>آرشیو ایران‌پلاست</h3><p>صفحه رسمی شرکت پنج ویدیوی مرتبط با ایران‌پلاست ۱۴۰۴ را در آرشیو نمایش می‌دهد.</p></article></div><div class="p56-blog-strip"><span>وبلاگ تخصصی · فیلم استرچ</span><span>راهنمای انتخاب ضخامت</span><span>تفاوت استرچ و شرینک</span><span>فیلم پلی‌اتیلن و کاربردها</span><span>محتوای صادراتی</span></div></div></section>
+<section class="p63-knowledge" id="knowledge"><div class="p63-wrap">
+<div class="p63-section-head"><div><span class="p63-label">04 / KNOWLEDGE & INSIGHT</span><h2>دانش فنی، بخشی از گفت‌وگو با مشتری است.</h2></div><p>وبلاگ رسمی آکام‌پک موضوعات آموزشی و راهنمای انتخاب را پوشش می‌دهد؛ محتوای آن برای شناخت محصول مفید است، اما جایگزین دیتاشیت سفارش یا گزارش آزمون یک بچ مشخص نیست.</p></div>
+<div class="p63-articles">
+<a href="https://akampack.com/stretch-film/" class="p63-article"><span>01 / BASICS</span><b>فیلم استرچ چیست؟</b><small>آشنایی با عملکرد و کاربردهای مهار بار</small><i>←</i></a>
+<a href="https://akampack.com/آزمون-های-استاندارد-فیلم-استرچ/" class="p63-article"><span>02 / QUALITY</span><b>آزمون‌های استاندارد فیلم استرچ</b><small>آشنایی با محورهای ارزیابی و مقایسه</small><i>←</i></a>
+<a href="https://akampack.com/فیلم-استرچ-یو-وی-چیست؟/" class="p63-article"><span>03 / APPLICATION</span><b>فیلم استرچ UV چیست؟</b><small>کاربرد فیلم برای بارهای در معرض تابش</small><i>←</i></a>
+<a href="https://akampack.com/شیرینگ-حرارتی-چیست/" class="p63-article"><span>04 / MATERIAL</span><b>شیرینگ حرارتی چیست؟</b><small>شناخت عملکرد فیلم‌های جمع‌شونده</small><i>←</i></a>
+</div>
+
+</div></section>
+<section class="p15-sustain akam-review-target"><div class="p15-sustain-photo"><img src="img/17.webp" alt="تصویر نمونه از فیلم بسته‌بندی" loading="lazy"></div><div><small>توسعه محصول</small><h2>تصمیم بهتر با شناخت دقیق نیازها آغاز می‌شود.</h2><p>نوع فیلم، ابعاد، کاربرد موردنظر و شرایط سفارش را با کارشناسان آکام پک بررسی کنید. انتخاب محصول باید بر اساس نیازهای هر کاربرد انجام شود.</p><a href="#contact" style="font-weight:900;color: #174f86;font-size:12px">کاربرد موردنظر خود را مطرح کنید ↗</a></div></section>
+<section class="p63-vision"><div class="p63-wrap p63-vision-grid"><div><span class="p63-label">THE WAY FORWARD</span><h2>نگاه رو به جلو؛ توسعه با شناخت دقیق‌تر نیاز صنعت.</h2></div><p>جهت‌گیری اعلام‌شده آکام‌پک بر ارتقای ظرفیت تولید، تنوع‌بخشی به سبد محصولات، تقویت حضور صادراتی و سرمایه‌گذاری در فناوری‌های نوین متمرکز است. این محورها چشم‌انداز معرفی‌شده شرکت‌اند و به‌معنی برنامه زمان‌بندی یا تعهد اجرایی مصوب نیستند.</p></div></section>
+<section class="closing" id="contact"><div class="wrap closing-in"><div><h2>برای انتخاب راهکار مناسب بسته‌بندی گفت‌وگو کنیم.</h2><p>مشخصات محصول، دستگاه مصرف‌کننده و شرایط بسته‌بندی را با تیم آکام‌پک مطرح کنید.</p></div><a href="https://akampack.com/contact-us/">ارتباط با آکام‌پک ↗</a></div></section>
+</main>
+
+<footer class="footer"><div class="wrap footer-in"><span>آکام‌پک | گروه شرکت وطن گسترایرانیان پارسیان</span><span>تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی</span><span>© تمامی حقوق محفوظ است.</span></div></footer>
+</body>
+</html>
