@@ -37,7 +37,7 @@
 }
 
 /* 02. توکن‌های طراحی */
-{
+body {
   --theme-ink: #17364f;
   --theme-primary: #0756a5;
   --theme-primary-dark: #123e68;
