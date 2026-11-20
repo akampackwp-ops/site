@@ -409,7 +409,7 @@
 
 - فایل CSS مرکزی: `theme/css/mother.css`؛ فایل JavaScript عمومی: `theme/js/mother.js`.
 - `mother.js` فقط رفتارهای عمومی و سبک را نگه می‌دارد؛ در نسخه فعلی تنها منوی واکنش‌گرای مشترک پیاده شده است.
-- markup منو از دکمه native با `data-ak-menu-toggle`، `aria-controls)، `aria-expanded) و پنل `data-ak-menu-panel` استفاده می‌کند.
+- markup منو از دکمه native با `data-ak-menu-toggle`، `aria-controls`، `aria-expanded` و پنل `data-ak-menu-panel` استفاده می‌کند.
 - پنل و دکمه باید داخل همان ریشه `.ak-site` باشند؛ شناسه کنترل باید یکتا و به پنل موجود اشاره کند.
 - Escape منو را می‌بندد و فوکوس را به دکمه بازمی‌گرداند؛ کلیک بیرون، کلیک روی لینک و خروج واقعی فوکوس نیز منو را می‌بندند.
 - در تغییر viewport از breakpoint موبایل به دسکتاپ، حالت باز پاک می‌شود. در دسکتاپ پنل قابل مشاهده است و دکمه کنترل موبایل پنهان است.
