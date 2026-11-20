@@ -23,7 +23,7 @@
     key: name, bubbles: true
   }));
 
-  const run = async () => {
+  const jsSource = document.currentScript?.textContent || "";\n\n  const run = async () => {
     const first = el("menu-one-toggle");
     const firstPanel = el("menu-one");
     const second = el("menu-two-toggle");
@@ -436,6 +436,38 @@
     const logicalControlRule = cssText.includes("min-inline-size") || cssText.includes("max-inline-size") ||
       cssText.includes("padding-inline") || cssText.includes("margin-inline");
     record("استفاده از ویژگی‌های منطقی چیدمان", logicalControlRule);
+
+
+    // ۱۷۱: کاهش حرکت سیستم باید در CSS مادر پشتیبانی شود.
+    record("پشتیبانی از prefers-reduced-motion", /prefers-reduced-motion\\s*:\\s*reduce/.test(cssText));
+
+    // ۱۷۲: در حالت کاهش حرکت، transition و animation باید به حداقل برسند.
+    record("کاهش حرکت‌های غیرضروری", /prefers-reduced-motion\\s*:\\s*reduce[\\s\\S]*?(animation-duration|transition-duration)/.test(cssText));
+
+    // ۱۷۳: مدل جعبه‌ای باید قابل پیش‌بینی و شامل padding/border باشد.
+    record("مدل box-sizing سراسری", /box-sizing\\s*:\\s*border-box/.test(cssText));
+
+    // ۱۷۴: محتوای متنی بلند باید امکان شکستن امن داشته باشد.
+    record("شکستن امن متن بلند", /overflow-wrap\\s*:\\s*anywhere/.test(cssText) || /overflow-wrap\\s*:\\s*break-word/.test(cssText));
+
+    // ۱۷۵: کنترل‌های لمسی پایه باید ارتفاع هدف مناسبی داشته باشند.
+    record("حداقل ارتفاع کنترل‌های لمسی", /min-height\\s*:\\s*44px/.test(cssText) || /min-block-size\\s*:\\s*44px/.test(cssText));
+
+    // ۱۷۶: عناصر ورودی نباید با تغییر فونت مرورگر از ظرف بیرون بزنند.
+    record("اندازه‌گیری منعطف ورودی‌ها", /max-inline-size\\s*:\\s*100%/.test(cssText) && /min-inline-size\\s*:\\s*0/.test(cssText));
+
+    // ۱۷۷: focus-visible باید بدون وابستگی به hover در CSS تعریف شده باشد.
+    record("نمایش فوکوس مستقل از hover", /:focus-visible/.test(cssText));
+
+    // ۱۷۸: تصاویر و ویدئوها باید در ظرف خود نسبت ابعاد را حفظ کنند.
+    record("حفظ نسبت ابعاد رسانه", /block-size\\s*:\\s*auto/.test(cssText) && /max-inline-size\\s*:\\s*100%/.test(cssText));
+
+    // ۱۷۹: محتوای جدول عریض باید ظرف پیمایش داشته باشد، نه سرریز کل صفحه.
+    const tableWrap = el("responsive-table-wrap");
+    record("ظرف مستقل پیمایش جدول", !!tableWrap && getComputedStyle(tableWrap).overflowX !== "visible");
+
+    // ۱۸۰: اندازه‌گیری fixture باید با تغییر اندازه پنجره دوباره اجرا شود.
+    record("وجود پایش تغییر viewport", /addEventListener\\(["']resize["']/.test(jsSource));
 
     // ۱۶۰: وضعیت نهایی فقط بر پایه نتیجه واقعی همین اجرای آزمون ثبت می‌شود.
     const resultItems = [...results.querySelectorAll("[data-test-status]")];
