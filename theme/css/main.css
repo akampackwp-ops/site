@@ -2993,3 +2993,26 @@ html[lang="fa"] body h3 {
     line-height: 1.65 !important;
     letter-spacing: 0 !important;
 }
+
+
+/* =========================================================
+   SHARED-FIRST PERSIAN HEADING SCALE
+   Keep rules global and reusable; avoid per-demo overrides.
+========================================================= */
+html[lang="fa"] body :is(h1, .h1, [class*="title--hero"], [class*="hero-title"]) {
+    font-size: clamp(24px, 2.1vw, 29px);
+    line-height: 1.55;
+    letter-spacing: 0;
+}
+
+html[lang="fa"] body :is(h2, .h2) {
+    font-size: clamp(21px, 1.9vw, 25px);
+    line-height: 1.6;
+    letter-spacing: 0;
+}
+
+html[lang="fa"] body :is(h3, .h3) {
+    font-size: clamp(18px, 1.5vw, 20px);
+    line-height: 1.65;
+    letter-spacing: 0;
+}
