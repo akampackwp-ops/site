@@ -49,7 +49,15 @@
       });
 
       panel.addEventListener("click", (event) => {
-        const link = event.target?.closest?.("a");
+        const target = event.target;
+        const closeControl = target?.closest?.("[data-ui-menu-close]");
+        const link = target?.closest?.("a");
+
+        if (closeControl && panel.contains(closeControl)) {
+          close(true);
+          return;
+        }
+
         if (link && panel.contains(link)) close();
       });
 
