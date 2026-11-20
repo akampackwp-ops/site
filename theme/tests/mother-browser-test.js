@@ -485,6 +485,14 @@
     record("هدف لمسی حداقل ۴۴ پیکسلی برچسب انتخاب", /\.ui-check-list\s*>\s*label\s*\{[\s\S]*?min-block-size:\s*44px/.test(cssText));
     record("نمایش فوکوس در برچسب انتخاب", /\.ui-check-list\s*>\s*label:focus-within\s*\{[\s\S]*?outline:\s*2px solid var\(--theme-primary\)/.test(cssText));
     record("شناسه یکتای کنترل‌های انتخاب fixture", !!checkLabel && !!radioLabel && checkLabel.htmlFor === "check-touch-target" && radioLabel.htmlFor === "radio-touch-target");
+    const invalidEmail = el("invalid-email-fixture");
+    const invalidMessage = el("invalid-email-error");
+    const readonlyMessage = document.querySelector('#responsive-form textarea[readonly]');
+    record("اتصال پیام خطا به فیلد نامعتبر", !!invalidEmail && invalidEmail.getAttribute("aria-invalid") === "true" && invalidEmail.getAttribute("aria-describedby") === "invalid-email-error" && !!invalidMessage);
+    record("وجود قرارداد CSS برای فیلد نامعتبر", /\[aria-invalid="true"\]\s*\{[\s\S]*?border:\s*2px solid var\(--theme-danger/.test(cssText));
+    record("حلقه فوکوس متمایز برای فیلد نامعتبر", /\[aria-invalid="true"\]:focus-visible\s*\{[\s\S]*?outline:\s*3px solid var\(--theme-danger/.test(cssText));
+    record("حفظ خوانایی حالت فقط خواندنی", !!readonlyMessage && /:where\(input, select, textarea\)\[readonly\]/.test(cssText));
+    record("پیام خطای فرم در fixture دارای متن است", !!invalidMessage && invalidMessage.textContent.trim().length > 0);
     const forcedColorsRule = cssText.includes("forced-colors");
     record("پشتیبانی CSS از forced-colors", forcedColorsRule);
 
