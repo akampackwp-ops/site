@@ -1106,8 +1106,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 }
 .ui-input-group__action {
   display: inline-flex;
-  min-width: 44px;
-  min-height: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
   align-items: center;
   justify-content: center;
   padding: 8px 12px;
