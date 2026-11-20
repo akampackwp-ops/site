@@ -89,10 +89,12 @@
     const passwordInput = el("test-password");
     click(passwordToggle);
     record("نمایش رمز با کنترل معتبر",
-      passwordInput.type === "text" && passwordToggle.getAttribute("aria-pressed") === "true");
+      passwordInput.type === "text" && passwordToggle.getAttribute("aria-pressed") === "true" &&
+      passwordToggle.getAttribute("aria-label") === "پنهان کردن رمز عبور");
     click(passwordToggle);
     record("بازگشت رمز به حالت پنهان",
-      passwordInput.type === "password" && passwordToggle.getAttribute("aria-pressed") === "false");
+      passwordInput.type === "password" && passwordToggle.getAttribute("aria-pressed") === "false" &&
+      passwordToggle.getAttribute("aria-label") === "نمایش رمز عبور");
 
     click(el("invalid-toggle"));
     record("نادیده گرفتن پنل ناموجود", el("invalid-toggle").getAttribute("aria-expanded") === "false");
