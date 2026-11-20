@@ -19,6 +19,7 @@
     <main class="ui-container ui-section">
       <h1>گزارش آزمون مرورگری</h1>
       <p class="ui-lead">این صفحه را در مرورگر باز کنید؛ آزمون‌های تعاملی به‌صورت خودکار اجرا و نتیجه در فهرست زیر ثبت می‌شود.</p>
+      <p class="ui-muted">ماتریس دستی: 320، 360، 390، 430، 768، 1024، 1280، 1440، 1920، 2560 و 3840 پیکسل؛ در هر عرض، سرریز، ترتیب محتوا، لمس، زوم و جهت نوشتار را بررسی کنید.</p>
       <div class="ui-card ui-stack"><h2>نتایج</h2><p id="test-summary" role="status" aria-live="polite">در حال آماده‌سازی آزمون‌ها…</p><ol id="test-results"></ol></div>
       <button id="outside-control" class="ui-button ui-button--secondary" type="button">کنترل بیرون منو</button>
       <button id="small-target-test" class="ui-button ui-button--small ui-button--secondary" type="button">دکمه فشرده برای آزمون هدف لمسی</button>
@@ -61,6 +62,12 @@
               <textarea class="ui-input" name="message" rows="3"></textarea>
             </label>
           </form>
+          <div class="ui-table-wrap" id="responsive-table-wrap" tabindex="0" role="region" aria-label="جدول آزمایشی با پیمایش افقی">
+            <table class="ui-table--wide">
+              <thead><tr><th scope="col">عنوان</th><th scope="col">شرح</th><th scope="col">وضعیت</th><th scope="col">مقدار</th></tr></thead>
+              <tbody><tr><th scope="row">ردیف نمونه</th><td>محتوای جدول برای بررسی ظرف پیمایش افقی</td><td>آزمایشی</td><td>۱۲۳۴۵۶</td></tr></tbody>
+            </table>
+          </div>
         </div>
       </section>
     </main>
