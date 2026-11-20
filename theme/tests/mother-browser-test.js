@@ -44,6 +44,24 @@
     click(el("outside-control"));
     record("بسته شدن با کلیک بیرون", first.getAttribute("aria-expanded") === "false" && second.getAttribute("aria-expanded") === "false");
 
+    const childMenuToggle = el("menu-child-toggle");
+    const childMenuLink = el("menu-child-link");
+    const childMenuPanel = el("menu-child-panel");
+    click(first);
+    click(childMenuToggle);
+    childMenuLink.focus();
+    key("Escape");
+    record("Escape ابتدا منوی داخلی را می‌بندد",
+      childMenuToggle.getAttribute("aria-expanded") === "false" &&
+      childMenuPanel.getAttribute("data-ui-open") === "false" &&
+      first.getAttribute("aria-expanded") === "true" &&
+      document.activeElement === childMenuToggle);
+    key("Escape");
+    record("Escape بعدی منوی والد را می‌بندد",
+      first.getAttribute("aria-expanded") === "false" &&
+      document.activeElement === first);
+    click(el("outside-control"));
+
     first.focus();
     click(first);
     key("Escape");
