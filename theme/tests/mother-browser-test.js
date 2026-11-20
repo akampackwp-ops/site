@@ -75,6 +75,18 @@
       firstPanel.getAttribute("data-ui-open") === "true");
     click(el("outside-control"));
 
+    click(first);
+    click(childMenuToggle);
+    childMenuLink.focus();
+    childMenuPanel.dispatchEvent(new FocusEvent("focusout", {
+      bubbles: true, relatedTarget: el("outside-control")
+    }));
+    record("بسته‌شدن هم‌زمان منوی فرزند و والد هنگام خروج فوکوس از هر دو",
+      childMenuToggle.getAttribute("aria-expanded") === "false" &&
+      childMenuPanel.getAttribute("data-ui-open") === "false" &&
+      first.getAttribute("aria-expanded") === "false" &&
+      firstPanel.getAttribute("data-ui-open") === "false");
+
     first.focus();
     click(first);
     key("Escape");
