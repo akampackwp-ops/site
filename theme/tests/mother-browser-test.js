@@ -290,6 +290,11 @@
     record("رزرو فضای تصاویر", invalidImageSizes190.length === 0, "تصویر بدون ابعاد ذاتی: " + invalidImageSizes190.length);
     const clippedGridChildren190 = [...document.querySelectorAll("body .ui-grade > *, body .ui-split > *")].filter((node) => parseFloat(getComputedStyle(node).minInlineSize) > 0);
     record("امکان کوچک‌شدن فرزندان گرید", clippedGridChildren190.length === 0, "فرزند با min-width غیرصفر: " + clippedGridChildren190.length);
+    const flexibleLayoutChildren190 = [...root.querySelectorAll(".ui-cluster > *, .ui-stack > *")];
+    const invalidFlexibleLayoutChildren190 = flexibleLayoutChildren190.filter((node) =>
+      getComputedStyle(node).minInlineSize !== "0px");
+    record("اندازه منطقی فرزندان stack و cluster", invalidFlexibleLayoutChildren190.length === 0,
+      "فرزند با min-inline-size نامعتبر: " + invalidFlexibleLayoutChildren190.length);
 
 
     const viewportMeta200 = document.querySelector('meta[name="viewport"]')?.content || "";
