@@ -10,7 +10,7 @@
   <script src="mother-browser-test.js" defer></script>
 </head>
 <body>
-  <div class="site-root" dir="rtl">
+  <div dir="rtl">
     <a class="ui-skip-link" href="#main-content">پرش به محتوای اصلی</a>
     <header class="site-header"><div class="ui-container ui-cluster site-header__inner">
       <strong>آزمون ناوبری</strong>
@@ -108,14 +108,14 @@
       </section>
     </main>
   </div>
-  <div class="site-root" dir="rtl">
+  <div dir="rtl">
     <div class="ui-container ui-section">
       <button id="menu-two-toggle" class="ui-button ui-button--secondary site-menu-toggle" type="button" data-ui-menu-toggle aria-controls="menu-two" aria-expanded="false">منوی دوم</button>
       <nav id="menu-two" class="site-nav" data-ui-menu-panel aria-label="منوی دوم"><a href="#test-target">پیوند منوی دوم</a></nav>
     </div>
   </div>
-  <div class="site-root"><button id="invalid-toggle" type="button" data-ui-menu-toggle aria-controls="absent-panel" aria-expanded="false">کنترل ناقص</button></div>
-  <div class="site-root" hidden aria-hidden="true" data-test-fixture-invalid>
+  <div><button id="invalid-toggle" type="button" data-ui-menu-toggle aria-controls="absent-panel" aria-expanded="false">کنترل ناقص</button></div>
+  <div hidden aria-hidden="true" data-test-fixture-invalid>
     <button id="duplicate-toggle" type="button" data-ui-menu-toggle aria-controls="duplicate-panel" aria-expanded="false">کنترل شناسه تکراری</button>
     <nav id="duplicate-panel" data-ui-menu-panel></nav>
     <nav id="duplicate-panel" data-ui-menu-panel></nav>
