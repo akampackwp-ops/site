@@ -89,7 +89,6 @@ body {
   text-align: start;
 }
 
-body,
 *,
 *::before,
 *::after {
@@ -623,19 +622,7 @@ h3 {
 }
 
 /* 12. کاهش حرکت و چاپ */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
-  .ui-card--interactive { transition: none; }
-  .ui-card--interactive:hover { transform: none; }
-  .ui-button[aria-busy="true"]::after { animation: none; }
-}
+
 
 @media print {
   body {
@@ -654,10 +641,10 @@ h3 {
 /* 13. چیدمان تطبیقی برای موبایل، تبلت، دسکتاپ عریض و 4K */
 .ui-grade.ui-grade--auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .ui-split > *, .ui-grade > *, .ui-cluster > *, .ui-stack > *{ min-width: 0; }
-p, a, li, label, .ui-card, .product-card__body{ overflow-wrap: anywhere; }
+p, li, dd, blockquote, a, button, label, .ui-card, .product-card__body{ overflow-wrap: anywhere; }
 .site-nav > a { display: inline-flex; min-height: 44px; align-items: center; }
-input, select, textarea{ min-width: 0; max-width: 100%; }
-button, a, input, select, textarea{ touch-action: manipulation; }
+input, select, textarea{ min-inline-size: 0; max-inline-size: 100%; }
+button, a, input, select, textarea{ touch-action: manipulation; scroll-margin-block: 16px; }
 @media (max-width: 767.98px) {
   body { --theme-gutter: clamp(14px, 4vw, 22px); --theme-section-space: clamp(40px, 8vw, 60px); --theme-grid-gap: 14px; --theme-stack-gap: 14px; }
   .site-header__inner { gap: 10px; }
@@ -771,11 +758,6 @@ pre {
   }
 }
 
-
-
-
-
-
 /* 15. کنترل فرم، رسانه و نواحی امن در شرایط لبه‌ای */
 input[type="checkbox"], input[type="radio"]{
   width: 20px;
@@ -784,9 +766,6 @@ input[type="checkbox"], input[type="radio"]{
   accent-color: var(--theme-primary);
 }
 
-button, a, input, select, textarea{
-  scroll-margin-block: 16px;
-}
 
 @media (max-width: 767.98px) and (orientation: landscape) {
   .site-nav[data-ui-menu-panel][data-ui-open="true"] {
@@ -859,10 +838,6 @@ a[href]{
 
 
 /* 17. کنترل‌های منطقی و رسانه در چیدمان‌های چندجهته */
-input, select, textarea{
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
 
 img, video, canvas, svg, iframe{
   max-inline-size: 100%;
@@ -874,9 +849,6 @@ img, video{
 
 
 /* 18. رفتار قابل پیش‌بینی در نمایشگرهای متنوع و تنظیمات حرکتی */
-p, li, dd, blockquote, a, button, label{
-  overflow-wrap: break-word;
-}
 
 button, input, select, textarea, summary{
   max-inline-size: 100%;
@@ -886,15 +858,12 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   min-block-size: 44px;
 }
 
-
-
-/* 10. جلوگیری از سرریز فرزندان ساختارهای گرید */
+/* 18.1 جلوگیری از سرریز فرزندان ساختارهای گرید */
 .ui-grade > *, .ui-split > *{
-  min-width: 0;
   min-inline-size: 0;
 }
 
-/* 11. کنترل عرض ذاتی عناصر محتوایی در ساختارهای منعطف */
+/* 18.2 کنترل عرض ذاتی عناصر محتوایی در ساختارهای منعطف */
 .ui-stack, .ui-cluster, .ui-split{
   min-width: 0;
   min-inline-size: 0;
@@ -975,6 +944,20 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
     background: var(--theme-soft);
     color: var(--theme-primary);
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .ui-card--interactive { transition: none; }
+  .ui-card--interactive:hover { transform: none; }
+  .ui-button[aria-busy="true"]::after { animation: none; }
 }
 
 @media (max-width: 479.98px) {
@@ -1075,9 +1058,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 /* 15. پنل افشاسازی */
 [data-ui-disclosure-panel][hidden] { display: none !important; }
 
-
-
-
 /* ابزارهای فرم پیشرفته و چیدمان فیلدها */
 .ui-form-row {
   display: grid;
@@ -1165,8 +1145,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
   .ui-input-group { flex-wrap: wrap; }
   .ui-input-group > .ui-input { flex-basis: 100%; }
 }
-
-
 
 /* ساختار معنایی فرم و گروه‌بندی فیلدها */
 .ui-fieldset {
