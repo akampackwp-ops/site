@@ -386,6 +386,19 @@
       const fileInput = el("responsive-file-input");
       const fileInputRect = fileInput.getBoundingClientRect();
       const fileInputParentRect = fileInput.parentElement.getBoundingClientRect();
+      const formActions = el("responsive-form-actions");
+      const formActionButtons = [...formActions.querySelectorAll("button")];
+      const formActionsRect = formActions.getBoundingClientRect();
+      const formActionRects = formActionButtons.map((button) => button.getBoundingClientRect());
+      const formActionsOk = formActionButtons.length === 2 &&
+        formActionsRect.width <= width + 1 &&
+        (width <= 479.98
+          ? formActionButtons.every((button, index) =>
+              getComputedStyle(button).flexBasis === "100%" &&
+              Math.abs(formActionRects[index].width - formActionsRect.width) <= 1) &&
+            formActionRects[1].top >= formActionRects[0].bottom - 1
+          : formActionRects[0].top + 1 >= formActionRects[1].top &&
+            formActionRects[1].top + 1 >= formActionRects[0].top);
       const fileInputStyle = getComputedStyle(fileInput);
       const fileInputOk = fileInputStyle.minInlineSize === "0px" &&
         fileInputStyle.maxInlineSize === "100%" &&
@@ -428,6 +441,7 @@
         fileInput: fileInputOk,
         formRowLayout: formRowOk,
         inputGroupLayout: inputGroupOk,
+        formActionsLayout: formActionsOk,
         navigation: navOk
       };
       const responsiveValues = Object.values(responsiveChecks);
@@ -440,6 +454,7 @@
         " ناموفق؛ آزمون‌های ثابت: " + passed + "/" + (passed + failed) +
         "؛ معیارهای responsive: " + responsivePassed + "/" + responsiveValues.length +
         "؛ گروه ورودی: " + (inputGroupOk ? "معتبر" : "نامعتبر") +
+        "؛ دکمه‌های فرم: " + (formActionsOk ? "معتبر" : "نامعتبر") +
         "؛ عرض: " + width + "px؛ گرید: " + three + "/" + four +
         " ستون؛ سرریز افقی: " + (overflow ? "وجود دارد" : "ندارد") +
         "؛ عرض کانتینر: " + containerWidth + "px.";
@@ -870,7 +885,7 @@
       summary.getAttribute("data-test-status") ===
       (failed || Number(summary.getAttribute("data-responsive-failed")) ? "failed" : "passed"));
     record("گزارش responsive دارای ۱۰ معیار مستقل",
-      summary.getAttribute("data-responsive-count") === "12" &&
+      summary.getAttribute("data-responsive-count") === "13" &&
       Number(summary.getAttribute("data-responsive-passed")) +
       Number(summary.getAttribute("data-responsive-failed")) === 10);
     window.dispatchEvent(new Event("resize"));
