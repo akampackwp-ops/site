@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>آزمون مرورگری هسته عمومی</title>
+  <link rel="stylesheet" href="../css/mother.css">
+  <script src="../js/mother.js" defer></script>
+  <script src="mother-browser-test.js" defer></script>
+</head>
+<body>
+  <div class="site-root" dir="rtl">
+    <header class="site-header"><div class="ui-container ui-cluster site-header__inner">
+      <strong>آزمون ناوبری</strong>
+      <button id="menu-one-toggle" class="ui-button ui-button--secondary site-menu-toggle" type="button" data-ui-menu-toggle aria-controls="menu-one" aria-expanded="false">منوی اول</button>
+      <nav id="menu-one" class="site-nav" data-ui-menu-panel aria-label="منوی اول"><a href="#test-target">پیوند آزمایشی</a><a href="#test-target">پیوند دوم</a></nav>
+    </div></header>
+    <main class="ui-container ui-section">
+      <h1>گزارش آزمون مرورگری</h1>
+      <p class="ui-lead">این صفحه را در مرورگر باز کنید؛ آزمون‌های تعاملی به‌صورت خودکار اجرا و نتیجه در فهرست زیر ثبت می‌شود.</p>
+      <div class="ui-card ui-stack"><h2>نتایج</h2><p id="test-summary" role="status" aria-live="polite">در حال آماده‌سازی آزمون‌ها…</p><ol id="test-results"></ol></div>
+      <button id="outside-control" class="ui-button ui-button--secondary" type="button">کنترل بیرون منو</button>
+      <span id="test-target" tabindex="-1">مقصد آزمایشی</span>
+    </main>
+  </div>
+  <div class="site-root" dir="rtl">
+    <div class="ui-container ui-section">
+      <button id="menu-two-toggle" class="ui-button ui-button--secondary site-menu-toggle" type="button" data-ui-menu-toggle aria-controls="menu-two" aria-expanded="false">منوی دوم</button>
+      <nav id="menu-two" class="site-nav" data-ui-menu-panel aria-label="منوی دوم"><a href="#test-target">پیوند منوی دوم</a></nav>
+    </div>
+  </div>
+  <div class="site-root"><button id="invalid-toggle" type="button" data-ui-menu-toggle aria-controls="absent-panel" aria-expanded="false">کنترل ناقص</button></div>
+  <div class="site-root">
+    <button id="duplicate-toggle" type="button" data-ui-menu-toggle aria-controls="duplicate-panel" aria-expanded="false">کنترل شناسه تکراری</button>
+    <nav id="duplicate-panel" data-ui-menu-panel></nav>
+    <nav id="duplicate-panel" data-ui-menu-panel></nav>
+  </div>
+</body>
+</html>
