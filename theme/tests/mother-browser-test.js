@@ -1,0 +1,42 @@
+(() => {
+  "use strict";
+  const results = document.getElementById("test-results");
+  const summary = document.getElementById("test-summary");
+  let passed = 0, failed = 0;
+  const record = (name, ok, detail = "") => {
+    const li = document.createElement("li");
+    li.textContent = (ok ? "موفق: " : "ناموفق: ") + name + (detail ? " — " + detail : "");
+    results.appendChild(li);
+    if (ok) passed += 1; else failed += 1;
+  };
+  const el = (id) => document.getElementById(id);
+  const click = (node) => node.dispatchEvent(new MouseEvent("click", {bubbles:true,cancelable:true,view:window}));
+  const key = (name) => document.dispatchEvent(new KeyboardEvent("keydown", {key:name,bubbles:true}));
+  const run = async () => {
+    const first=el("menu-one-toggle"), firstPanel=el("menu-one"), second=el("menu-two-toggle"), secondPanel=el("menu-two");
+    record("راه‌اندازی منوی اول",first.getAttribute("aria-expanded")==="false"&&firstPanel.getAttribute("data-ui-open")==="false");
+    record("راه‌اندازی منوی دوم مستقل",second.getAttribute("aria-expanded")==="false"&&secondPanel.getAttribute("data-ui-open")==="false");
+    click(first); record("باز شدن منوی اول",first.getAttribute("aria-expanded")==="true"&&firstPanel.getAttribute("data-ui-open")==="true");
+    click(second); record("باز بودن هم‌زمان دو منوی مستقل",first.getAttribute("aria-expanded")==="true"&&second.getAttribute("aria-expanded")==="true");
+    click(el("outside-control")); record("بسته شدن منوها با کلیک بیرون",first.getAttribute("aria-expanded")==="false"&&second.getAttribute("aria-expanded")==="false");
+    first.focus(); click(first); key("Escape");
+    record("بسته شدن با Escape و بازگشت فوکوس",first.getAttribute("aria-expanded")==="false"&&document.activeElement===first);
+    click(first); click(firstPanel.querySelector("a"));
+    record("بسته شدن پس از انتخاب لینک",first.getAttribute("aria-expanded")==="false");
+    click(first); first.dispatchEvent(new FocusEvent("focusout",{bubbles:true,relatedTarget:firstPanel.querySelector("a")}));
+    record("حفظ وضعیت هنگام انتقال فوکوس به پنل",first.getAttribute("aria-expanded")==="true");
+    firstPanel.dispatchEvent(new FocusEvent("focusout",{bubbles:true,relatedTarget:el("outside-control")}));
+    record("بسته شدن هنگام خروج فوکوس",first.getAttribute("aria-expanded")==="false");
+    click(el("invalid-toggle")); record("نادیده گرفتن پنل ناموجود",el("invalid-toggle").getAttribute("aria-expanded")==="false");
+    click(el("duplicate-toggle")); record("نادیده گرفتن شناسه تکراری",el("duplicate-toggle").getAttribute("aria-expanded")==="false");
+    const script=document.createElement("script"); script.src="../js/mother.js";
+    await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});
+    click(first); record("بارگذاری دوباره بدون listener تکراری",first.getAttribute("aria-expanded")==="true");
+    click(first); record("بسته شدن عادی پس از بارگذاری دوباره",first.getAttribute("aria-expanded")==="false");
+    const ready=document.querySelectorAll('.site-root[data-ui-menu-ready="true"]').length;
+    record("نشان‌گذاری ریشه‌های دارای منوی معتبر",ready===2,"ریشه‌های معتبر: "+ready);
+    summary.textContent="نتیجه: "+passed+" موفق، "+failed+" ناموفق. برای breakpointها، عرض پنجره را تغییر دهید و آزمون دستی را انجام دهید.";
+    summary.setAttribute("data-test-status",failed?"failed":"passed");
+  };
+  run().catch(error=>{summary.textContent="اجرای آزمون متوقف شد: "+error.message;summary.setAttribute("data-test-status","error");});
+})();
