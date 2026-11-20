@@ -1,0 +1,539 @@
+/* AkamPack — Mother CSS
+ * نسل جدید صفحات؛ مستقل از استایل‌های قدیمی و محدود به ریشه .ak-site
+ * فایل واحد CSS برای صفحات جدید؛ قابلیت‌های JS در فایل‌های مستقل نگهداری می‌شوند.
+ */
+
+/* 01. فونت‌های ضروری */
+@font-face {
+  font-family: "Akam Dana";
+  src: url("../fonts/DanaFaNum-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Akam Dana";
+  src: url("../fonts/DanaFaNum-Medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Akam Dana";
+  src: url("../fonts/DanaFaNum-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Akam Yekan";
+  src: url("../fonts/YekanBakhFaNum-VF.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* 02. توکن‌های طراحی */
+.ak-site {
+  --ak-ink: #17364f;
+  --ak-primary: #0756a5;
+  --ak-primary-dark: #123e68;
+  --ak-accent: #0b8f91;
+  --ak-text: #263746;
+  --ak-muted: #667887;
+  --ak-surface: #fff;
+  --ak-page: #f5f8fa;
+  --ak-soft: #eaf1f6;
+  --ak-line: #dce5eb;
+  --ak-danger: #b42318;
+  --ak-success: #16734a;
+
+  --ak-space-1: 4px;
+  --ak-space-2: 8px;
+  --ak-space-3: 12px;
+  --ak-space-4: 16px;
+  --ak-space-6: 24px;
+  --ak-space-8: 32px;
+  --ak-space-12: 48px;
+  --ak-space-16: 64px;
+  --ak-space-20: 80px;
+
+  --ak-radius-sm: 6px;
+  --ak-radius-md: 12px;
+  --ak-radius-lg: 18px;
+  --ak-radius-pill: 999px;
+
+  --ak-shadow-sm: 0 4px 16px rgb(23 54 79 / 6%);
+  --ak-shadow-md: 0 12px 32px rgb(23 54 79 / 9%);
+
+  --ak-content-width: 1300px;
+  --ak-gutter: clamp(16px, 3.2vw, 36px);
+  --ak-section-space: clamp(48px, 7vw, 88px);
+
+  color: var(--ak-text);
+  background: var(--ak-surface);
+  direction: rtl;
+  font-family: "Akam Dana", Tahoma, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.85;
+  text-align: right;
+  isolation: isolate;
+}
+
+.ak-site,
+.ak-site *,
+.ak-site *::before,
+.ak-site *::after {
+  box-sizing: border-box;
+}
+
+.ak-site :where(img, picture, video, canvas, svg) {
+  display: block;
+  max-width: 100%;
+}
+
+.ak-site img {
+  height: auto;
+}
+
+.ak-site :where(button, input, select, textarea) {
+  color: inherit;
+  font: inherit;
+}
+
+.ak-site button {
+  cursor: pointer;
+}
+
+.ak-site :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ak-site :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--ak-accent);
+  outline-offset: 3px;
+}
+
+.ak-site :where(p, h1, h2, h3, h4, figure) {
+  margin: 0;
+}
+
+.ak-site :where(ul, ol) {
+  margin: 0;
+  padding: 0;
+}
+
+.ak-site :where(li) {
+  list-style: none;
+}
+
+.ak-site [hidden] {
+  display: none !important;
+}
+
+/* 03. تایپوگرافی */
+.ak-site :where(h1, h2, h3, h4, .ak-heading) {
+  color: var(--ak-ink);
+  font-family: "Akam Yekan", "Akam Dana", sans-serif;
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.ak-site h1 {
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
+}
+
+.ak-site h2 {
+  font-size: clamp(1.55rem, 3vw, 2.35rem);
+}
+
+.ak-site h3 {
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+}
+
+.ak-site .ak-lead {
+  color: var(--ak-muted);
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 2;
+  max-width: 68ch;
+}
+
+.ak-site .ak-muted {
+  color: var(--ak-muted);
+}
+
+.ak-site .ak-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+/* 04. کانتینر و ساختار سکشن */
+.ak-site .ak-container {
+  width: min(100% - (var(--ak-gutter) * 2), var(--ak-content-width));
+  margin-inline: auto;
+}
+
+.ak-site .ak-limit {
+  width: min(100%, 760px);
+}
+
+.ak-site .ak-section {
+  position: relative;
+  padding-block: var(--ak-section-space);
+}
+
+.ak-site .ak-section--soft {
+  background: var(--ak-page);
+}
+
+.ak-site .ak-section--dark {
+  color: #fff;
+  background: var(--ak-ink);
+}
+
+.ak-site .ak-section--dark :where(h1, h2, h3, h4) {
+  color: #fff;
+}
+
+.ak-site .ak-section-head {
+  display: grid;
+  gap: var(--ak-space-3);
+  margin-bottom: clamp(24px, 4vw, 44px);
+}
+
+.ak-site .ak-kicker {
+  color: var(--ak-primary);
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.ak-site .ak-section--dark .ak-kicker {
+  color: #8fd6d4;
+}
+
+/* 05. ابزارهای چیدمان */
+.ak-site .ak-grade {
+  display: grid;
+  grid-template-columns: repeat(var(--ak-columns, 3), minmax(0, 1fr));
+  gap: var(--ak-grid-gap, 20px);
+}
+
+.ak-site .ak-grade--2 { --ak-columns: 2; }
+.ak-site .ak-grade--3 { --ak-columns: 3; }
+.ak-site .ak-grade--4 { --ak-columns: 4; }
+
+.ak-site .ak-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ak-stack-gap, 16px);
+}
+
+.ak-site .ak-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ak-cluster-gap, 12px);
+}
+
+.ak-site .ak-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+}
+
+.ak-site .ak-media {
+  overflow: hidden;
+  border-radius: var(--ak-radius-lg);
+  background: var(--ak-soft);
+}
+
+.ak-site .ak-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 06. دکمه‌ها و لینک‌های اقدام */
+.ak-site .ak-button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border: 1px solid transparent;
+  border-radius: var(--ak-radius-pill);
+  background: var(--ak-primary);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.ak-site .ak-button:hover {
+  background: var(--ak-primary-dark);
+}
+
+.ak-site .ak-button:active {
+  transform: translateY(1px);
+}
+
+.ak-site .ak-button--secondary {
+  border-color: var(--ak-line);
+  background: var(--ak-surface);
+  color: var(--ak-ink);
+}
+
+.ak-site .ak-button--secondary:hover {
+  border-color: var(--ak-primary);
+  background: var(--ak-soft);
+  color: var(--ak-primary);
+}
+
+.ak-site .ak-button--outline {
+  border-color: currentColor;
+  background: transparent;
+  color: var(--ak-primary);
+}
+
+.ak-site .ak-button:disabled,
+.ak-site .ak-button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .55;
+  transform: none;
+}
+
+/* 07. کارت‌ها و بلوک‌های معنایی */
+.ak-site .ak-card,
+.ak-site .product-card,
+.ak-site .brand-grade,
+.ak-site .customer-grade,
+.ak-site .stat-card {
+  min-width: 0;
+  border: 1px solid var(--ak-line);
+  border-radius: var(--ak-radius-lg);
+  background: var(--ak-surface);
+  box-shadow: var(--ak-shadow-sm);
+}
+
+.ak-site .ak-card {
+  padding: clamp(18px, 2.4vw, 28px);
+}
+
+.ak-site .product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.ak-site .product-card__media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--ak-page);
+}
+
+.ak-site .product-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ak-site .product-card__body {
+  display: grid;
+  gap: 8px;
+  padding: 0 18px 20px;
+}
+
+.ak-site .brand-grade,
+.ak-site .customer-grade {
+  display: grid;
+  min-height: 112px;
+  place-items: center;
+  padding: 18px;
+}
+
+.ak-site .brand-grade img,
+.ak-site .customer-grade img {
+  width: 100%;
+  max-width: 180px;
+  max-height: 76px;
+  object-fit: contain;
+}
+
+.ak-site .brand-grade.design2 {
+  border-color: transparent;
+  background: var(--ak-page);
+  box-shadow: none;
+}
+
+.ak-site .stat-card {
+  display: grid;
+  gap: 4px;
+  padding: 20px;
+}
+
+.ak-site .stat-card__value {
+  color: var(--ak-primary);
+  font-family: "Akam Yekan", sans-serif;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* 08. هدر، ناوبری و فوتر */
+.ak-site .site-header {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  border-bottom: 1px solid var(--ak-line);
+  background: var(--ak-surface);
+}
+
+.ak-site .site-header.header-overlay {
+  position: absolute;
+  inset: 0 0 auto;
+  border-bottom-color: rgb(255 255 255 / 22%);
+  background: transparent;
+  color: #fff;
+}
+
+.ak-site .site-header.header-overlay :where(a, button) {
+  color: inherit;
+}
+
+.ak-site .site-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+}
+
+.ak-site .site-footer {
+  padding-block: clamp(40px, 6vw, 72px) 24px;
+  background: #102c42;
+  color: #e8f0f5;
+}
+
+.ak-site .site-footer :where(h2, h3, h4) {
+  color: #fff;
+}
+
+.ak-site .site-footer a {
+  color: inherit;
+}
+
+.ak-site .site-footer a:hover {
+  color: #8fd6d4;
+}
+
+/* 09. فرم‌ها و پیام‌های وضعیت */
+.ak-site .ak-field {
+  display: grid;
+  gap: 7px;
+}
+
+.ak-site .ak-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 13px;
+  border: 1px solid var(--ak-line);
+  border-radius: var(--ak-radius-md);
+  background: #fff;
+}
+
+.ak-site .ak-input:focus {
+  border-color: var(--ak-primary);
+}
+
+.ak-site .ak-error {
+  color: var(--ak-danger);
+}
+
+.ak-site .ak-success {
+  color: var(--ak-success);
+}
+
+/* 10. اصلاح‌گرها و حالت‌ها */
+.ak-site .is-compact { --ak-section-space: 36px; }
+.ak-site .is-featured { border-color: var(--ak-primary); box-shadow: var(--ak-shadow-md); }
+.ak-site .is-dark { color: #fff; background: var(--ak-ink); }
+.ak-site .is-dark :where(h1, h2, h3, h4) { color: #fff; }
+
+/* 11. واکنش‌گرایی؛ شکست بر اساس نیاز چیدمان */
+@media (max-width: 991.98px) {
+  .ak-site .ak-grade--4 { --ak-columns: 2; }
+  .ak-site .ak-grade--3 { --ak-columns: 2; }
+  .ak-site .ak-split { gap: 28px; }
+}
+
+@media (max-width: 767.98px) {
+  .ak-site .ak-grade,
+  .ak-site .ak-grade--2,
+  .ak-site .ak-grade--3,
+  .ak-site .ak-grade--4 {
+    --ak-columns: 1;
+  }
+
+  .ak-site .ak-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ak-site .site-nav {
+    gap: 12px;
+  }
+
+  .ak-site .ak-section-head {
+    margin-bottom: 24px;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .ak-site {
+    font-size: 15px;
+  }
+
+  .ak-site .ak-button {
+    min-height: 44px;
+    padding-inline: 18px;
+  }
+
+  .ak-site .brand-grade,
+  .ak-site .customer-grade {
+    min-height: 96px;
+  }
+}
+
+/* 12. کاهش حرکت و چاپ */
+@media (prefers-reduced-motion: reduce) {
+  .ak-site *,
+  .ak-site *::before,
+  .ak-site *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+@media print {
+  .ak-site {
+    color: #000;
+    background: #fff;
+  }
+
+  .ak-site .site-header,
+  .ak-site .site-footer,
+  .ak-site .ak-button {
+    box-shadow: none;
+  }
+}
