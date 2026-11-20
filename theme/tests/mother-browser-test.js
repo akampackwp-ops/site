@@ -887,7 +887,7 @@
     record("همگامی وضعیت کلی با شکست‌های responsive",
       summary.getAttribute("data-test-status") ===
       (failed || Number(summary.getAttribute("data-responsive-failed")) ? "failed" : "passed"));
-    record("گزارش responsive دارای ۱۰ معیار مستقل",
+    record("گزارش responsive دارای ۱۳ معیار مستقل",
       summary.getAttribute("data-responsive-count") === "13" &&
       Number(summary.getAttribute("data-responsive-passed")) +
       Number(summary.getAttribute("data-responsive-failed")) === 13);
