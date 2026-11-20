@@ -886,12 +886,16 @@
     const mainContent = el("main-content");
     const visibleIds = mainContent
       ? [...mainContent.querySelectorAll("[id]")]
-          .filter((node) => node.getClientRects().length > 0)
+          .filter((node) => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden")
           .map((node) => node.id)
       : [];
     const duplicateIds = visibleIds.filter((id, index, list) => list.indexOf(id) !== index);
     record("یکتایی شناسه‌های محتوای قابل مشاهده", !!mainContent && duplicateIds.length === 0,
       "شناسه تکراری در محتوای اصلی قابل مشاهده: " + duplicateIds.length);
+    const hiddenIdFixture = el("visibility-hidden-id-fixture");
+    record("نادیده‌گرفتن شناسه‌های visibility:hidden در ممیزی بصری",
+      !!hiddenIdFixture && getComputedStyle(hiddenIdFixture).visibility === "hidden" &&
+      !visibleIds.includes("visibility-hidden-id-fixture"));
 
 
     // ۱۶۱: viewport باید responsive باشد و بزرگ‌نمایی کاربر را محدود نکند.
