@@ -417,7 +417,10 @@
       const inputGroupFieldRect = inputGroupField.getBoundingClientRect();
       const inputGroupRect = inputGroup.getBoundingClientRect();
       const inputGroupActionRect = inputGroupAction.getBoundingClientRect();
-      const inputGroupOk = inputGroupStyle.minInlineSize === "0px" &&
+      const inputGroupActionStyle = getComputedStyle(inputGroupAction);
+      const inputGroupOk = inputGroupActionStyle.minInlineSize === "44px" &&
+        inputGroupActionStyle.minBlockSize === "44px" &&
+        inputGroupStyle.minInlineSize === "0px" &&
         inputGroupFieldStyle.minInlineSize === "0px" &&
         inputGroupStyle.flexWrap === (width <= 767.98 ? "wrap" : "nowrap") &&
         inputGroupFieldRect.width <= inputGroupRect.width + 1 &&
