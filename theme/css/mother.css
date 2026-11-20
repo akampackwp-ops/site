@@ -50,6 +50,9 @@ body {
   --theme-line: #dce5eb;
   --theme-danger: #b42318;
   --theme-success: #16734a;
+  --theme-border-width: 1px;
+  --theme-focus-width: 3px;
+  --theme-prose-width: 72ch;
 
   --theme-space-1: 4px;
   --theme-space-2: 8px;
@@ -117,7 +120,7 @@ a{
 }
 
 :where(a, button, input, select, textarea, summary):focus-visible{
-  outline: 3px solid var(--theme-primary);
+  outline: var(--theme-focus-width) solid var(--theme-primary);
   outline-offset: 3px;
 }
 
@@ -629,6 +632,9 @@ h3 {
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+  .ui-card--interactive { transition: none; }
+  .ui-card--interactive:hover { transform: none; }
+  .ui-button[aria-busy="true"]::after { animation: none; }
 }
 
 @media print {
@@ -663,7 +669,6 @@ button, a, input, select, textarea{ touch-action: manipulation; }
 @media (max-width: 479.98px) {
   body { --theme-gutter: 14px; --theme-section-space: 40px; --theme-grid-gap: 12px; }
   .ui-card { padding: 16px; }
-  .ui-grade--2-compact { --theme-columns: 2; }
 }
 @media (max-width: 359.98px) {
   body { font-size: 14px; --theme-gutter: 12px; }
@@ -678,15 +683,20 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   h1 { font-size: clamp(3.5rem, 2.2vw, 4.25rem); }
   h2 { font-size: clamp(2.4rem, 1.6vw, 2.9rem); }
   .ui-card { padding: 32px; }
+  .ui-grade--auto { --theme-grid-gap: 28px; }
 }
 @media (max-width: 767.98px) and (orientation: landscape) { body { --theme-section-space: 36px; } }
 @supports (padding: max(0px)) {
+  body {
+    padding-left: max(0px, env(safe-area-inset-left));
+    padding-right: max(0px, env(safe-area-inset-right));
+  }
   .site-header__inner { padding-top: max(14px, env(safe-area-inset-top)); }
   .site-footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 }
 
 /* 14. پایداری چیدمان در محتوای واقعی و نمایشگرهای بزرگ */
-h1, h2, h3, h4, p, a, li, label, strong, small, code, pre, td, th{
+h1, h2, h3, h4, strong, small, code, pre, td, th{
   overflow-wrap: anywhere;
   word-break: normal;
 }
@@ -761,18 +771,9 @@ pre {
   }
 }
 
-@media (min-width: 2560px) {
-  .ui-grade--auto {
-    --theme-grid-gap: 28px;
-  }
-}
 
-@supports (padding: max(0px)) {
-  body {
-    padding-left: max(0px, env(safe-area-inset-left));
-    padding-right: max(0px, env(safe-area-inset-right));
-  }
-}
+
+
 
 
 /* 15. کنترل فرم، رسانه و نواحی امن در شرایط لبه‌ای */
@@ -885,14 +886,7 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   min-block-size: 44px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-*, *::before, *::after{
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+
 
 /* 10. جلوگیری از سرریز فرزندان ساختارهای گرید */
 .ui-grade > *, .ui-split > *{
@@ -908,12 +902,6 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
 
 
 /* 19. الگوهای محتوایی قابل استفاده مجدد */
-body {
-  --theme-border-width: 1px;
-  --theme-focus-width: 3px;
-  --theme-prose-width: 72ch;
-}
-
 .ui-measure { max-inline-size: var(--theme-prose-width); }
 .ui-text-balance { text-wrap: balance; }
 .ui-text-pretty { text-wrap: pretty; }
@@ -975,10 +963,12 @@ body {
 .ui-badge, .ui-empty-state, .ui-prose{ min-inline-size: 0; }
 
 @media (hover: hover) and (pointer: fine) {
-  .ui-card.is-interactive:hover {
+  .ui-card.is-interactive:hover,
+  .ui-card--interactive:hover {
     border-color: var(--theme-primary);
     box-shadow: var(--theme-shadow-md);
   }
+  .ui-card--interactive:hover { transform: translateY(-2px); }
   .ui-button:hover { background: var(--theme-primary-dark); }
   .ui-button--secondary:hover {
     border-color: var(--theme-primary);
@@ -1054,17 +1044,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
   opacity: .62;
 }
 
-button:focus-visible, .ui-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
-  outline: var(--theme-focus-width, 3px) solid var(--theme-primary);
-  outline-offset: 3px;
-}
-
-@media (max-width: 359.98px) {
-  .ui-container {
-    inline-size: calc(100% - 24px);
-  }
-}
-
 
 /* 11. گرید خودتطبیق و گونه‌های اندازه */
 .ui-grid {
@@ -1087,13 +1066,7 @@ button:focus-visible, .ui-button:focus-visible, input:focus-visible, select:focu
   border-color: var(--theme-primary);
   box-shadow: var(--theme-shadow-md);
 }
-@media (hover: hover) and (pointer: fine) {
-  .ui-card--interactive:hover {
-    border-color: var(--theme-primary);
-    box-shadow: var(--theme-shadow-md);
-    transform: translateY(-2px);
-  }
-}
+
 
 /* 14. راهنمای فیلد و پیام خطای متصل */
 .ui-field__hint { color: var(--theme-muted); font-size: .875rem; line-height: 1.7; }
@@ -1102,10 +1075,7 @@ button:focus-visible, .ui-button:focus-visible, input:focus-visible, select:focu
 /* 15. پنل افشاسازی */
 [data-ui-disclosure-panel][hidden] { display: none !important; }
 
-@media (prefers-reduced-motion: reduce) {
-  .ui-card--interactive { transition: none; }
-  .ui-card--interactive:hover { transform: none; }
-}
+
 
 
 /* ابزارهای فرم پیشرفته و چیدمان فیلدها */
@@ -1195,9 +1165,7 @@ button:focus-visible, .ui-button:focus-visible, input:focus-visible, select:focu
   .ui-input-group { flex-wrap: wrap; }
   .ui-input-group > .ui-input { flex-basis: 100%; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ui-button[aria-busy="true"]::after { animation: none; }
-}
+
 
 
 /* ساختار معنایی فرم و گروه‌بندی فیلدها */
