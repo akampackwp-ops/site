@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatGPT Auto Continue</title>
+<style>
+*{box-sizing:border-box}body{width:320px;margin:0;padding:16px;background:#171717;color:#eee;font:13px Tahoma,Arial}
+h3{margin:0 0 14px;font-size:16px}label{display:block;margin:12px 0 6px;color:#cfcfcf}
+input[type=text],input[type=number]{width:100%;padding:9px;border:1px solid #444;border-radius:7px;background:#252525;color:#fff;outline:none}
+input:focus{border-color:#8b5cf6}.toggle{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.toggle input{width:18px;height:18px;accent-color:#8b5cf6}
+button{width:100%;margin-top:14px;padding:10px;border:0;border-radius:7px;background:#7c3aed;color:white;font-weight:bold;cursor:pointer}
+.meta{margin-top:12px;padding:10px;border-radius:7px;background:#222;line-height:1.9;color:#ccc}
+#status{color:#ddd;overflow-wrap:anywhere}.count{font-weight:bold;color:#fff}
+</style></head>
+<body>
+<h3>ChatGPT Auto Continue</h3>
+<div class="toggle"><span>فعال‌سازی خودکار</span><input id="enabled" type="checkbox"></div>
+<label for="triggerPhrase">عبارت تشخیص در پاسخ</label><input id="triggerPhrase" type="text" value="درست شد">
+<label for="autoMessage">پیام ارسالی خودکار</label><input id="autoMessage" type="text" value="ادامه بده">
+<label for="maxSends">حداکثر تعداد ارسال (۰ = نامحدود)</label><input id="maxSends" type="number" min="0" step="1" value="0">
+<button id="save">ذخیره تنظیمات</button>
+<div class="meta"><div>تعداد ارسال‌شده: <span class="count" id="sentCount">0</span></div><div id="status">در حال بررسی اتصال...</div></div>
+<script src="popup.js"></script>
+</body></html>
