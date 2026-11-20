@@ -15,6 +15,7 @@
     else failed += 1;
   };
 
+  const root = document.body;
   const el = (id) => document.getElementById(id);
   const click = (node) => node.dispatchEvent(new MouseEvent("click", {
     bubbles: true, cancelable: true, view: window
@@ -639,7 +640,6 @@
 
 
     // ۱۴۱: سرریز عناصر تو در تو؛ محتوای جدول فقط در ظرف خودش پیمایش می‌شود.
-    const root = document.querySelector("body");
     const viewportOverflow = [...root.querySelectorAll("*")].filter((node) => {
       if (node.closest("[hidden], .ui-table-wrap table")) return false;
       const style = getComputedStyle(node);
