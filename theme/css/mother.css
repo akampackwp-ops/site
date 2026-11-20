@@ -816,9 +816,3 @@
   }
 }
 
-@supports (padding: max(0px)) {
-  .site-root {
-    padding-left: max(var(--theme-gutter), env(safe-area-inset-left));
-    padding-right: max(var(--theme-gutter), env(safe-area-inset-right));
-  }
-}
