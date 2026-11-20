@@ -978,3 +978,111 @@
   .site-root .ui-empty-state { min-block-size: 148px; }
   .site-root .ui-prose { line-height: 1.9; }
 }
+
+
+/* 20. ابزارهای چیدمان و کنترل‌های فرم */
+.site-root .ui-container {
+  inline-size: min(100% - (var(--theme-gutter, 20px) * 2), var(--theme-content-width, 1300px));
+  margin-inline: auto;
+}
+
+.site-root .ui-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--theme-stack-gap, 16px);
+}
+
+.site-root .ui-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--theme-cluster-gap, 12px);
+}
+
+.site-root .ui-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--theme-grid-gap, 24px);
+}
+
+.site-root .ui-ratio {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--ui-ratio, 16 / 9);
+}
+
+.site-root .ui-ratio > :where(img, video, iframe, picture) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.site-root .ui-ratio--square { --ui-ratio: 1 / 1; }
+.site-root .ui-ratio--portrait { --ui-ratio: 4 / 5; }
+.site-root .ui-ratio--wide { --ui-ratio: 21 / 9; }
+
+.site-root .ui-media--contain img {
+  object-fit: contain;
+}
+
+.site-root .ui-visually-hidden {
+  position: absolute !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.site-root .ui-skip-link {
+  position: absolute;
+  z-index: 1000;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  transform: translateY(-160%);
+  padding: 10px 16px;
+  border-radius: var(--theme-radius-md);
+  background: var(--theme-ink);
+  color: #fff;
+  text-decoration: none;
+}
+
+.site-root .ui-skip-link:focus {
+  transform: translateY(0);
+}
+
+.site-root :where(input, select, textarea)[aria-invalid="true"] {
+  border-color: #b42318;
+  outline-color: #b42318;
+}
+
+.site-root :where(input, select, textarea):disabled,
+.site-root :where(button, .ui-button)[disabled],
+.site-root :where(button, .ui-button)[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .62;
+}
+
+.site-root :where(button, .ui-button):focus-visible,
+.site-root :where(input, select, textarea):focus-visible {
+  outline: var(--theme-focus-width, 3px) solid var(--theme-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767.98px) {
+  .site-root .ui-split {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .site-root .ui-container {
+    inline-size: calc(100% - 24px);
+  }
+}
