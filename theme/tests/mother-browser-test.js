@@ -429,6 +429,20 @@
           field.querySelector("input")?.getBoundingClientRect().width <= field.getBoundingClientRect().width + 1) &&
         el("responsive-form-long-token").getBoundingClientRect().width <= formRowChildren[1].getBoundingClientRect().width + 1 &&
         formRowChildren[1].scrollWidth <= formRowChildren[1].clientWidth + 1;
+      const fieldset = el("responsive-fieldset");
+      const fieldsetRect = fieldset.getBoundingClientRect();
+      const fieldsetLegend = fieldset.querySelector(".ui-fieldset__legend");
+      const fieldsetLegendText = el("responsive-fieldset-long-legend");
+      const fieldsetStyle = getComputedStyle(fieldset);
+      const fieldsetLegendRect = fieldsetLegend.getBoundingClientRect();
+      const fieldsetLegendTextRect = fieldsetLegendText.getBoundingClientRect();
+      const fieldsetLayoutOk = fieldsetStyle.minInlineSize === "0px" &&
+        fieldsetRect.width > 0 && fieldsetRect.left >= -1 && fieldsetRect.right <= width + 1 &&
+        fieldsetLegendRect.left >= fieldsetRect.left - 1 && fieldsetLegendRect.right <= fieldsetRect.right + 1 &&
+        getComputedStyle(fieldsetLegendText).display === "block" &&
+        fieldsetLegendTextRect.width > 0 &&
+        fieldsetLegendText.scrollWidth <= fieldsetLegendText.clientWidth + 1 &&
+        fieldsetLegend.scrollWidth <= fieldsetLegend.clientWidth + 1;
       const navPanel = el("menu-one").getBoundingClientRect();
       const navOk = navPanel.width <= width + 1;
 
@@ -445,6 +459,7 @@
         formRowLayout: formRowOk,
         inputGroupLayout: inputGroupOk,
         formActionsLayout: formActionsOk,
+        fieldsetLegendLayout: fieldsetLayoutOk,
         navigation: navOk
       };
       const responsiveValues = Object.values(responsiveChecks);
