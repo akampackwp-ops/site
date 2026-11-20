@@ -131,6 +131,32 @@
     const clippedGridChildren190 = [...document.querySelectorAll(".site-root .ui-grade > *, .site-root .ui-split > *")].filter((node) => parseFloat(getComputedStyle(node).minWidth) > 0);
     record("امکان کوچک‌شدن فرزندان گرید", clippedGridChildren190.length === 0, "فرزند با min-width غیرصفر: " + clippedGridChildren190.length);
 
+
+    const viewportMeta200 = document.querySelector('meta[name="viewport"]')?.content || "";
+    record("حفظ امکان بزرگ‌نمایی صفحه", !/user-scalable\s*=\s*no|max(?:imum)?-scale\s*=\s*1(?:\D|$)/i.test(viewportMeta200), viewportMeta200);
+    record("زبان معتبر سند", !!document.documentElement.lang.trim() && /^[a-z]{2,3}(?:-[a-z0-9]+)*$/i.test(document.documentElement.lang));
+    const headingLevels200 = [...document.querySelectorAll(".site-root main h1, .site-root main h2, .site-root main h3, .site-root main h4, .site-root main h5, .site-root main h6")].map((node) => Number(node.tagName.slice(1)));
+    const headingJumps200 = headingLevels200.some((level, index) => index > 0 && level > headingLevels200[index - 1] + 1);
+    record("ترتیب منطقی سطح تیترها", !headingJumps200, "سطوح: " + headingLevels200.join("، "));
+    const unnamedLinks200 = [...document.querySelectorAll(".site-root a[href]")].filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby") && !node.textContent.trim() && !node.querySelector("img[alt], svg[aria-label], svg title"));
+    record("نام قابل دسترس پیوندها", unnamedLinks200.length === 0, "پیوند بی‌نام: " + unnamedLinks200.length);
+    const unscopedHeaders200 = [...document.querySelectorAll(".site-root table th")].filter((node) => !["row", "col", "rowgroup", "colgroup"].includes(node.getAttribute("scope")));
+    record("تعیین scope برای سرستون‌های جدول", unscopedHeaders200.length === 0, "سرستون بدون scope: " + unscopedHeaders200.length);
+    const missingAlt200 = [...document.querySelectorAll(".site-root img")].filter((node) => !node.hasAttribute("alt"));
+    record("وجود ویژگی alt برای تصاویر", missingAlt200.length === 0, "تصویر بدون alt: " + missingAlt200.length);
+    const untitledFrames200 = [...document.querySelectorAll(".site-root iframe")].filter((node) => !node.title.trim());
+    record("عنوان قاب‌های تعبیه‌شده", untitledFrames200.length === 0, "iframe بی‌عنوان: " + untitledFrames200.length);
+    const unnamedSvg200 = [...document.querySelectorAll(".site-root svg")].filter((node) => !node.closest("[aria-hidden='true']") && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby") && !node.querySelector("title"));
+    record("تعریف SVG تزئینی یا دارای نام", unnamedSvg200.length === 0, "SVG نامشخص: " + unnamedSvg200.length);
+    const focusStyle200 = getComputedStyle(first).outlineStyle;
+    record("وجود نمایانگر فوکوس در کنترل", focusStyle200 !== "none", "outline-style: " + focusStyle200);
+    const mediaOverflow200 = [...document.querySelectorAll(".site-root img, .site-root video, .site-root iframe, .site-root canvas, .site-root svg")].filter((node) => {
+      const rect = node.getBoundingClientRect();
+      const parent = node.parentElement?.getBoundingClientRect();
+      return rect.width > 0 && parent && rect.width > parent.width + 1;
+    });
+    record("عدم تجاوز رسانه از عرض والد", mediaOverflow200.length === 0, "رسانه خارج از والد: " + mediaOverflow200.length);
+
     const checkResponsive = () => {
       const width = window.innerWidth;
       const expectedThree = width <= 767.98 ? 1 : width <= 991.98 ? 2 : 3;
