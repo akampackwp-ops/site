@@ -362,6 +362,21 @@
     record("پنل ناوبری در محدوده viewport", navPanel.width <= window.innerWidth + 1);
     record("جدول عریض در ظرف پیمایش خودش", tableContained);
 
+    const pictureRatio = el("picture-ratio-test");
+    const picture = pictureRatio.querySelector("picture");
+    const pictureImage = el("picture-ratio-image");
+    const pictureFrame = pictureRatio.getBoundingClientRect();
+    const pictureRect = picture.getBoundingClientRect();
+    const pictureImageRect = pictureImage.getBoundingClientRect();
+    const pictureRatioOk = pictureRect.width >= pictureFrame.width - 1 &&
+      pictureRect.height >= pictureFrame.height - 1 &&
+      pictureImageRect.width >= pictureFrame.width - 1 &&
+      pictureImageRect.height >= pictureFrame.height - 1 &&
+      getComputedStyle(pictureImage).objectFit === "cover";
+    record("تصویر picture قاب نسبت ابعاد را کامل پر می‌کند", pictureRatioOk,
+      "قاب: " + Math.round(pictureFrame.width) + "×" + Math.round(pictureFrame.height) +
+      "؛ تصویر: " + Math.round(pictureImageRect.width) + "×" + Math.round(pictureImageRect.height));
+
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const motionDuration = getComputedStyle(el("small-target-test")).transitionDuration;
     const reducedMotionApplied = !reduceMotion || motionDuration.split(",").every((value) => parseFloat(value) <= .0001);
