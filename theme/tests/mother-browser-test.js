@@ -386,7 +386,9 @@
       const fileInput = el("responsive-file-input");
       const fileInputRect = fileInput.getBoundingClientRect();
       const fileInputParentRect = fileInput.parentElement.getBoundingClientRect();
-      const fileInputOk = getComputedStyle(fileInput).maxInlineSize === "100%" &&
+      const fileInputStyle = getComputedStyle(fileInput);
+      const fileInputOk = fileInputStyle.minInlineSize === "0px" &&
+        fileInputStyle.maxInlineSize === "100%" &&
         fileInputRect.width <= fileInputParentRect.width + 1 &&
         fileInputRect.left >= fileInputParentRect.left - 1 &&
         fileInputRect.right <= fileInputParentRect.right + 1;
