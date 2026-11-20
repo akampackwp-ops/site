@@ -308,6 +308,14 @@
       .filter((node) => !(node.getAttribute("aria-label") || node.getAttribute("aria-labelledby") || node.textContent.trim() || node.labels?.length));
     record("نام قابل دسترس کنترل‌ها", unnamedControls.length === 0, "کنترل بی‌نام: " + unnamedControls.length);
 
+    const invalidLabelledBy = [...document.querySelectorAll("body [aria-labelledby]")]
+      .filter((node) => node.getAttribute("aria-labelledby").trim().split(/\s+/)
+        .some((id) => !document.getElementById(id)));
+    const invalidLabelledByFixture = el("invalid-labelledby-fixture");
+    record("اعتبارسنجی تمام شناسه‌های aria-labelledby",
+      invalidLabelledBy.length === 1 && invalidLabelledBy[0] === invalidLabelledByFixture,
+      "ارجاع نامعتبر aria-labelledby: " + invalidLabelledBy.length);
+
     const shortTargets = [...document.querySelectorAll("body button, body a[href], body input, body select, body textarea")]
       .filter((node) => {
         if (node.matches('input[type="checkbox"], input[type="radio"]')) {
