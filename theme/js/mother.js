@@ -1,6 +1,6 @@
-/* AkamPack — Mother JavaScript
+/* Generic UI — Mother JavaScript
  * رفتارهای عمومی و سبک نسل جدید صفحات؛ بدون وابستگی و بدون اجرای کد درون‌خطی.
- * قرارداد منوی موبایل: data-ak-menu-toggle + aria-controls + data-ak-menu-panel
+ * قرارداد منوی موبایل: data-ui-menu-toggle + aria-controls + data-ui-menu-panel
  */
 (() => {
   "use strict";
@@ -8,32 +8,36 @@
   const boot = () => {
     const root = document.documentElement;
 
-    if (root.hasAttribute("data-ak-mother-ready")) return;
-    root.setAttribute("data-ak-mother-ready", "true");
+    if (root.hasAttribute("data-ui-core-ready")) return;
+    root.setAttribute("data-ui-core-ready", "true");
 
     const media = typeof window.matchMedia === "function"
       ? window.matchMedia("(max-width: 767.98px)")
       : null;
 
-    const menuButtons = document.querySelectorAll("[data-ak-menu-toggle]");
+    const menuButtons = document.querySelectorAll("[data-ui-menu-toggle]");
 
     menuButtons.forEach((button) => {
       const panelId = button.getAttribute("aria-controls");
       const panel = panelId ? document.getElementById(panelId) : null;
 
-      const site = button.closest(".ak-site");
-      if (!site || !panel || !site.contains(panel) || !panel.matches("[data-ak-menu-panel]")) return;
+      const site = button.closest(".site-root");
+      if (!site || button.tagName !== "BUTTON" || !panel || !site.contains(panel) || !panel.matches("[data-ui-menu-panel]")) return;
+
+      const matchingIds = Array.from(document.querySelectorAll("[id]"))
+        .filter((element) => element.id === panelId);
+      if (matchingIds.length !== 1) return;
 
       const isOpen = () => button.getAttribute("aria-expanded") === "true";
 
       const close = (restoreFocus = false) => {
         button.setAttribute("aria-expanded", "false");
-        panel.setAttribute("data-ak-open", "false");
+        panel.setAttribute("data-ui-open", "false");
         if (restoreFocus) button.focus();
       };
 
       const open = () => {
-        panel.setAttribute("data-ak-open", "true");
+        panel.setAttribute("data-ui-open", "true");
         button.setAttribute("aria-expanded", "true");
       };
 
