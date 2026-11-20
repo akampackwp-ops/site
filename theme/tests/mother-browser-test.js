@@ -61,6 +61,18 @@
     record("Escape بعدی منوی والد را می‌بندد",
       first.getAttribute("aria-expanded") === "false" &&
       document.activeElement === first);
+
+    click(first);
+    click(childMenuToggle);
+    childMenuLink.focus();
+    childMenuPanel.dispatchEvent(new FocusEvent("focusout", {
+      bubbles: true, relatedTarget: firstPanel.querySelector("a")
+    }));
+    record("بسته‌شدن منوی فرزند با حفظ منوی والد هنگام انتقال فوکوس",
+      childMenuToggle.getAttribute("aria-expanded") === "false" &&
+      childMenuPanel.getAttribute("data-ui-open") === "false" &&
+      first.getAttribute("aria-expanded") === "true" &&
+      firstPanel.getAttribute("data-ui-open") === "true");
     click(el("outside-control"));
 
     first.focus();
