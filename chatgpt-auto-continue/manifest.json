@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ChatGPT Auto Continue",
-  "version": "1.5.0",
-  "description": "Continues automatically after a completed reply or when the ChatGPT context window is full.",
+  "version": "1.6.0",
+  "description": "Reliably continues after completed replies and context-limit new chats, including background tabs.",
   "permissions": [
     "storage"
   ],
