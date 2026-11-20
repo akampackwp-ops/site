@@ -475,6 +475,10 @@
     record("استفاده از رنگ اصلی پرکنتراست برای فوکوس", focusUsesPrimary);
     const focusAccentOnly = /:focus-visible[^{]*\{[^}]*outline:[^;}]*var\(--theme-accent\)/s.test(cssText);
     record("پرهیز از accent کم‌کنتراست برای حلقه فوکوس", !focusAccentOnly);
+    record("وجود پشتیبانی forced-colors", /@media\s*\(forced-colors:\s*active\)/.test(cssText));
+    record("رنگ سیستمی برای فوکوس در forced-colors", /forced-colors:\s*active[\s\S]*?outline:\s*3px solid Highlight/.test(cssText));
+    record("حفظ ظاهر قابل تشخیص لینک در کنتراست بالا", /prefers-contrast:\s*more[\s\S]*?text-decoration:\s*underline/.test(cssText));
+    record("حفظ رنگ سیستمی فیلدها در forced-colors", /color:\s*FieldText[\s\S]*?background:\s*Field/.test(cssText));
     const forcedColorsRule = cssText.includes("forced-colors");
     record("پشتیبانی CSS از forced-colors", forcedColorsRule);
 
