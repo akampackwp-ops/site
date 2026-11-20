@@ -261,7 +261,7 @@
 
     // ۱۴۵: لینک‌های پنجره جدید باید جداسازی opener داشته باشند.
     const unsafeExternal = [...root.querySelectorAll('a[target="_blank"]')].filter((node) => {
-      const rel = (node.getAttribute("rel") || "").toLowerCase().split(/\\s+/);
+      const rel = (node.getAttribute("rel") || "").toLowerCase().split(/\s+/);
       return !rel.includes("noopener") || !rel.includes("noreferrer");
     });
     record("امنیت لینک‌های target blank", unsafeExternal.length === 0,
@@ -339,7 +339,7 @@
 
     // ۱۵۵: مقصدهای aria-labelledby باید وجود داشته و شناسه یکتا داشته باشند.
     const brokenLabelRefs = [...root.querySelectorAll("[aria-labelledby]")].filter((node) =>
-      node.getAttribute("aria-labelledby").trim().split(/\\s+/).some((id) =>
+      node.getAttribute("aria-labelledby").trim().split(/\s+/).some((id) =>
         document.querySelectorAll('[id="' + CSS.escape(id) + '"]').length !== 1));
     record("اعتبار ارجاع aria-labelledby", brokenLabelRefs.length === 0,
       "ارجاع نامعتبر: " + brokenLabelRefs.length);
