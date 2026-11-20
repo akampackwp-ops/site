@@ -746,6 +746,10 @@
   border-collapse: collapse;
 }
 
+.site-root .ui-table-wrap .ui-table--wide {
+  min-width: 640px;
+}
+
 .site-root :where(.ui-container, .ui-card, .product-card, .site-header__inner, .site-footer) {
   min-width: 0;
 }
