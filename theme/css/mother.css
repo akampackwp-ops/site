@@ -895,3 +895,15 @@
   overflow-x: auto;
   overscroll-behavior-inline: contain;
 }
+
+/* 10. جلوگیری از سرریز فرزندان ساختارهای گرید */
+.site-root :where(.ui-grade, .ui-split) > * {
+  min-width: 0;
+  min-inline-size: 0;
+}
+
+/* 11. کنترل عرض ذاتی عناصر محتوایی در ساختارهای منعطف */
+.site-root :where(.ui-stack, .ui-cluster, .ui-split) {
+  min-width: 0;
+  min-inline-size: 0;
+}
