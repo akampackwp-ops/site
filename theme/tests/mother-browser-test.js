@@ -257,9 +257,20 @@
     record("جهت نوشتار مستقل LTR", getComputedStyle(el("direction-check")).direction === "ltr");
     record("وراثت جهت RTL ریشه", getComputedStyle(document.body).direction === "rtl");
 
+    const hasValidAnchorTarget = (anchor) => {
+      try {
+        const targetId = decodeURIComponent(anchor.hash.slice(1));
+        return !!targetId && !!document.getElementById(targetId);
+      } catch {
+        return false;
+      }
+    };
     const brokenAnchors = [...document.querySelectorAll('body a[href^="#"]')]
-      .filter((anchor) => !document.getElementById(decodeURIComponent(anchor.hash.slice(1))));
+      .filter((anchor) => !hasValidAnchorTarget(anchor));
     record("صحت مقصد پیوندهای داخلی", brokenAnchors.length === 0, "پیوند خراب: " + brokenAnchors.length);
+    const malformedAnchor = document.createElement("a");
+    malformedAnchor.href = "#bad%";
+    record("مدیریت امن شناسه با کدگذاری ناقص", !hasValidAnchorTarget(malformedAnchor));
 
     const unnamedControls = [...document.querySelectorAll("body button, body a[href], body input, body select, body textarea")]
       .filter((node) => !(node.getAttribute("aria-label") || node.getAttribute("aria-labelledby") || node.textContent.trim() || node.labels?.length));
