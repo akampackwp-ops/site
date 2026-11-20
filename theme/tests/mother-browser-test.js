@@ -419,7 +419,9 @@
       catch { return ""; }
     }).join("\\n");
     record("عدم وابستگی CSS به wrapper اجباری", !cssSource.includes(".site-root"));
-    record("نبود پیشوند بدنه غیرضروری در selectorها", !cssSource.includes(":where(body)"));
+    record("نبود :where در CSS مادر", !cssSource.includes(":where("));
+    record("نبود selector خالی در CSS مادر", !/^\\s*\\{\\s*$/m.test(cssSource));
+    record("باقی‌ماندن قواعد عمومی مستقیم", cssSource.includes("a {") && cssSource.includes("button {") && cssSource.includes("img {"));
     record("استفاده از کلاس‌های عمومی مستقل", cssSource.includes(".ui-button") && cssSource.includes(".ui-input"));
 
     // ۱۴۹: بدون JS ناوبری باید visible بماند؛ اسکریپت‌ها deferred بارگذاری شوند.
