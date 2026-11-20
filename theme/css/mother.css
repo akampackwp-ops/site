@@ -792,3 +792,42 @@
   }
 }
 
+
+/* 15. کنترل فرم، رسانه و نواحی امن در شرایط لبه‌ای */
+.site-root :where(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  accent-color: var(--theme-primary);
+}
+
+.site-root :where(input[type="checkbox"], input[type="radio"]) {
+  width: 20px;
+  min-height: 20px;
+  flex: 0 0 auto;
+}
+
+.site-root :where(img, video, canvas, svg) {
+  height: auto;
+}
+
+.site-root .ui-media :where(img, video) {
+  aspect-ratio: inherit;
+}
+
+.site-root :where(button, a, input, select, textarea) {
+  scroll-margin-block: 16px;
+}
+
+@media (max-width: 767.98px) and (orientation: landscape) {
+  .site-root .site-nav[data-ui-menu-panel][data-ui-open="true"] {
+    max-height: min(70svh, 520px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@supports (padding: max(0px)) {
+  .site-root {
+    padding-inline: max(var(--theme-gutter), env(safe-area-inset-left));
+  }
+}
