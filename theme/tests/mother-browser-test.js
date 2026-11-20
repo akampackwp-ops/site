@@ -994,13 +994,6 @@
     // ۱۸۰: اندازه‌گیری fixture باید با تغییر اندازه پنجره دوباره اجرا شود.
     record("وجود پایش تغییر viewport", typeof checkResponsive === "function");
 
-    // ۱۶۰: وضعیت نهایی فقط بر پایه نتیجه واقعی همین اجرای آزمون ثبت می‌شود.
-    const resultItems = [...results.querySelectorAll("[data-test-status]")];
-    const statusConsistent = resultItems.length === passed + failed &&
-      resultItems.every((item) => ["passed", "failed"].includes(item.dataset.testStatus));
-    record("سازگاری گزارش نهایی آزمون", statusConsistent,
-      "تعداد نتایج: " + resultItems.length);
-
     checkResponsive();
     record("همگامی وضعیت کلی با شکست‌های responsive",
       summary.getAttribute("data-test-status") ===
@@ -1012,6 +1005,15 @@
     window.dispatchEvent(new Event("resize"));
     record("به‌روزرسانی گزارش پس از resize",
       summary.getAttribute("data-viewport-width") === String(window.innerWidth));
+
+    // ۱۶۰: شمارش نتایج پس از تمام assertionهای نهایی انجام می‌شود.
+    const resultItems = [...results.querySelectorAll("[data-test-status]")];
+    const statusConsistent = resultItems.length === passed + failed &&
+      resultItems.every((item) => ["passed", "failed"].includes(item.dataset.testStatus));
+    record("سازگاری گزارش نهایی آزمون", statusConsistent,
+      "تعداد نتایج: " + resultItems.length);
+
+    // خلاصه نهایی باید شکست همین assertionهای پایانی را نیز منعکس کند.
     checkResponsive();
   };
 
