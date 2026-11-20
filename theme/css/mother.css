@@ -741,6 +741,16 @@
   overscroll-behavior-inline: contain;
 }
 
+.site-root .ui-table-wrap:focus-visible {
+  outline: 3px solid var(--theme-accent);
+  outline-offset: 3px;
+}
+
+.site-root .ui-table-wrap {
+  scroll-padding-inline: var(--theme-gutter);
+  -webkit-overflow-scrolling: touch;
+}
+
 .site-root .ui-table-wrap table {
   min-width: 100%;
   border-collapse: collapse;
