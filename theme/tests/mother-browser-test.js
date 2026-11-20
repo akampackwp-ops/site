@@ -184,6 +184,10 @@
 
     const readyMenus = document.querySelectorAll('[data-ui-menu-toggle][data-ui-menu-ready="true"]').length;
     record("آماده‌سازی منو بدون ریشه اجباری", readyMenus === 3, "منوی آماده: " + readyMenus);
+    record("رد کنترل منوی فاقد پنل معتبر",
+      el("invalid-toggle").getAttribute("data-ui-menu-ready") !== "true");
+    record("رد کنترل منوی دارای شناسه مقصد تکراری",
+      el("duplicate-toggle").getAttribute("data-ui-menu-ready") !== "true");
 
     const h1Count = document.querySelectorAll("body h1").length;
     record("وجود یک عنوان اصلی در fixture", h1Count === 1, "تعداد H1: " + h1Count);
