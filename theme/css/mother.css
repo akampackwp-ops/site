@@ -993,6 +993,12 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   object-fit: cover;
 }
 
+/* گونه contain باید حتی در ترکیب با قاب نسبت ابعاد بر cover اولویت داشته باشد. */
+.ui-ratio.ui-media--contain > img,
+.ui-ratio.ui-media--contain > picture > img {
+  object-fit: contain;
+}
+
 .ui-ratio--square { --ui-ratio: 1 / 1; }
 .ui-ratio--portrait { --ui-ratio: 4 / 5; }
 .ui-ratio--wide { --ui-ratio: 21 / 9; }
