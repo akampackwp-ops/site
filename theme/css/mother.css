@@ -116,7 +116,7 @@ a{
   text-decoration: none;
 }
 
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible{
+:where(a, button, input, select, textarea, summary):focus-visible{
   outline: 3px solid var(--theme-primary);
   outline-offset: 3px;
 }
@@ -178,7 +178,7 @@ h3 {
 
 /* 04. کانتینر و ساختار سکشن */
 .ui-container {
-  width: min(100% - (var(--theme-gutter) * 2), var(--theme-content-width));
+  inline-size: min(100% - (var(--theme-gutter) * 2), var(--theme-content-width));
   margin-inline: auto;
 }
 
@@ -526,7 +526,7 @@ h3 {
 
 .ui-skip-link {
   position: absolute;
-  z-index: 100;
+  z-index: 1000;
   inset-block-start: 8px;
   inset-inline-start: 8px;
   padding: 10px 16px;
@@ -534,6 +534,7 @@ h3 {
   border-radius: var(--theme-radius-md);
   background: var(--theme-ink);
   color: #fff;
+  text-decoration: none;
 }
 
 .ui-skip-link:focus {
@@ -569,6 +570,7 @@ h3 {
 
   .ui-split {
     grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
   }
 
   .site-menu-toggle[data-ui-menu-ready="true"] {
@@ -662,8 +664,6 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   body { --theme-gutter: 14px; --theme-section-space: 40px; --theme-grid-gap: 12px; }
   .ui-card { padding: 16px; }
   .ui-grade--2-compact { --theme-columns: 2; }
-  .ui-cluster--actions { align-items: stretch; }
-  .ui-cluster--actions > .ui-button { flex: 1 1 100%; }
 }
 @media (max-width: 359.98px) {
   body { font-size: 14px; --theme-gutter: 12px; }
@@ -721,18 +721,16 @@ pre {
 
 .ui-table-wrap {
   max-width: 100%;
+  max-inline-size: 100%;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
+  scroll-padding-inline: var(--theme-gutter);
+  -webkit-overflow-scrolling: touch;
 }
 
 .ui-table-wrap:focus-visible {
   outline: 3px solid var(--theme-primary);
   outline-offset: 3px;
-}
-
-.ui-table-wrap {
-  scroll-padding-inline: var(--theme-gutter);
-  -webkit-overflow-scrolling: touch;
 }
 
 .ui-table-wrap table {
@@ -779,13 +777,10 @@ pre {
 
 /* 15. کنترل فرم، رسانه و نواحی امن در شرایط لبه‌ای */
 input[type="checkbox"], input[type="radio"]{
-  accent-color: var(--theme-primary);
-}
-
-input[type="checkbox"], input[type="radio"]{
   width: 20px;
   min-height: 20px;
   flex: 0 0 auto;
+  accent-color: var(--theme-primary);
 }
 
 button, a, input, select, textarea{
@@ -803,7 +798,7 @@ button, a, input, select, textarea{
 
 /* 16. دسترس‌پذیری در حالت کنتراست اجباری و نمایشگرهای سازگار */
 @media (forced-colors: active) {
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible{
+:where(a, button, input, select, textarea, summary):focus-visible{
     outline: 3px solid Highlight;
     outline-offset: 3px;
   }
@@ -843,7 +838,7 @@ a[href]{
 }
 
 @media (prefers-contrast: more) {
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible{
+:where(a, button, input, select, textarea, summary):focus-visible{
     outline-width: 4px;
   }
 
@@ -878,11 +873,6 @@ img, video{
 
 
 /* 18. رفتار قابل پیش‌بینی در نمایشگرهای متنوع و تنظیمات حرکتی */
-body,
-*, *::before, *::after{
-  box-sizing: border-box;
-}
-
 p, li, dd, blockquote, a, button, label{
   overflow-wrap: break-word;
 }
@@ -902,12 +892,6 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-.ui-table-wrap {
-  max-inline-size: 100%;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
 }
 
 /* 10. جلوگیری از سرریز فرزندان ساختارهای گرید */
@@ -1009,32 +993,7 @@ body {
 }
 
 
-/* 20. ابزارهای چیدمان و کنترل‌های فرم */
-.ui-container {
-  inline-size: min(100% - (var(--theme-gutter, 20px) * 2), var(--theme-content-width, 1300px));
-  margin-inline: auto;
-}
-
-.ui-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--theme-stack-gap, 16px);
-}
-
-.ui-cluster {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--theme-cluster-gap, 12px);
-}
-
-.ui-split {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  gap: var(--theme-grid-gap, 24px);
-}
-
+/* ابزارهای تکمیلی چیدمان و کنترل‌های فرم */
 .ui-ratio {
   position: relative;
   overflow: hidden;
@@ -1068,39 +1027,22 @@ body {
   border: 0 !important;
 }
 
-.ui-skip-link {
-  position: absolute;
-  z-index: 1000;
-  inset-block-start: 8px;
-  inset-inline-start: 8px;
-  transform: translateY(-160%);
-  padding: 10px 16px;
-  border-radius: var(--theme-radius-md);
-  background: var(--theme-ink);
-  color: #fff;
-  text-decoration: none;
-}
-
-.ui-skip-link:focus {
-  transform: translateY(0);
-}
-
-input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"]{
+:where(input, select, textarea)[aria-invalid="true"]{
   border: 2px solid var(--theme-danger, #b42318);
   outline-color: var(--theme-danger, #b42318);
 }
 
-input[aria-invalid="true"]:focus-visible, select[aria-invalid="true"]:focus-visible, textarea[aria-invalid="true"]:focus-visible{
+:where(input, select, textarea)[aria-invalid="true"]:focus-visible{
   outline: 3px solid var(--theme-danger, #b42318);
   outline-offset: 3px;
 }
 
-.ui-field:has(input[aria-invalid="true"]) .ui-field__error, .ui-field:has(select[aria-invalid="true"]) .ui-field__error, .ui-field:has(textarea[aria-invalid="true"]) .ui-field__error{
+.ui-field:has(:where(input, select, textarea)[aria-invalid="true"]) .ui-field__error{
   display: block;
   color: var(--theme-danger, #b42318);
 }
 
-input[readonly], select[readonly], textarea[readonly]{
+:where(input, select, textarea)[readonly]{
   background: var(--theme-page);
   border-style: dashed;
   color: var(--theme-muted);
@@ -1115,13 +1057,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 button:focus-visible, .ui-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
   outline: var(--theme-focus-width, 3px) solid var(--theme-primary);
   outline-offset: 3px;
-}
-
-@media (max-width: 767.98px) {
-  .ui-split {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: stretch;
-  }
 }
 
 @media (max-width: 359.98px) {
@@ -1142,7 +1077,6 @@ button:focus-visible, .ui-button:focus-visible, input:focus-visible, select:focu
 .ui-grid--wide { --theme-grid-min: 300px; }
 
 /* 12. اندازه‌های کنترل اقدام */
-.ui-button--small { min-height: 44px; padding: 8px 16px; font-size: .9rem; }
 .ui-button--large { min-height: 54px; padding: 13px 28px; }
 
 /* 13. کارت تعاملی با بازخورد قابل دسترس */
@@ -1174,7 +1108,7 @@ button:focus-visible, .ui-button:focus-visible, input:focus-visible, select:focu
 }
 
 
-/* 17. ابزارهای فرم پیشرفته و چیدمان فیلدها */
+/* ابزارهای فرم پیشرفته و چیدمان فیلدها */
 .ui-form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1266,7 +1200,7 @@ button:focus-visible, .ui-button:focus-visible, input:focus-visible, select:focu
 }
 
 
-/* 21. ساختار معنایی فرم و گروه‌بندی فیلدها */
+/* ساختار معنایی فرم و گروه‌بندی فیلدها */
 .ui-fieldset {
   min-inline-size: 0;
   padding: clamp(14px, 2.5vw, 24px);
