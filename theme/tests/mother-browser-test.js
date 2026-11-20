@@ -377,6 +377,12 @@
       "قاب: " + Math.round(pictureFrame.width) + "×" + Math.round(pictureFrame.height) +
       "؛ تصویر: " + Math.round(pictureImageRect.width) + "×" + Math.round(pictureImageRect.height));
 
+    const containImage = el("ratio-contain-image");
+    const containVariantOk = !!containImage &&
+      getComputedStyle(containImage).objectFit === "contain";
+    record("اولویت گونه contain در قاب نسبت ابعاد", containVariantOk,
+      containImage ? getComputedStyle(containImage).objectFit : "تصویر fixture موجود نیست");
+
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const motionDuration = getComputedStyle(el("small-target-test")).transitionDuration;
     const reducedMotionApplied = !reduceMotion || motionDuration.split(",").every((value) => parseFloat(value) <= .0001);
