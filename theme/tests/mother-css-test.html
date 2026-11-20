@@ -4,32 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="صفحه آزمایش داخلی هسته CSS و JavaScript آکام‌پک">
-  <title>آزمایش هسته مادر آکام‌پک</title>
+  <meta name="description" content="صفحه آزمایش داخلی هسته عمومی CSS و JavaScript">
+  <title>آزمایش هسته عمومی رابط کاربری</title>
   <link rel="stylesheet" href="../css/mother.css">
   <script src="../js/mother.js" defer></script>
 </head>
 <body>
 
-  <!-- پوسته آزمایشی هدر و ناوبری -->
-  <div class="ak-site">
-    <a class="ak-skip-link" href="#test-main">رفتن به محتوای اصلی</a>
-
+  <!-- نمونه اول: پوسته و منوی مستقل -->
+  <div class="site-root">
+    <a class="ui-skip-link" href="#test-main">رفتن به محتوای اصلی</a>
     <header class="site-header">
-      <div class="ak-container ak-cluster ak-cluster--between site-header__inner">
-        <a href="#test-main" aria-label="آکام‌پک، ابتدای صفحه">
-          <strong>آکام‌پک</strong>
-        </a>
-
-        <button class="ak-button ak-button--secondary ak-button--small site-menu-toggle"
-                type="button"
-                data-ak-menu-toggle
-                aria-controls="test-nav"
-                aria-expanded="false">
-          فهرست
+      <div class="ui-container ui-cluster ui-cluster--between site-header__inner">
+        <strong>نمونه رابط کاربری</strong>
+        <button class="ui-button ui-button--secondary ui-button--small site-menu-toggle"
+                type="button" data-ui-menu-toggle aria-controls="test-nav-one" aria-expanded="false">
+          فهرست اول
         </button>
-
-        <nav class="site-nav" id="test-nav" data-ak-menu-panel aria-label="ناوبری آزمایشی">
+        <nav class="site-nav" id="test-nav-one" data-ui-menu-panel aria-label="ناوبری اول">
           <a href="#test-products">محصولات</a>
           <a href="#test-customers">مشتریان</a>
           <a href="#test-markets">بازارها</a>
@@ -38,96 +30,63 @@
     </header>
 
     <main id="test-main">
-
       <!-- سکشن آزمایشی معرفی و تایپوگرافی -->
-      <section class="ak-section">
-        <div class="ak-container ak-split">
-          <div class="ak-stack">
-            <span class="ak-kicker">تولید و راهکارهای بسته‌بندی</span>
-            <h1>تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر</h1>
-            <p class="ak-lead">
-              گروه شرکت وطن گستر ایرانیان پارسیان با برند آکام‌پک از سال ۱۴۰۰ در عرصه تولید فیلم‌های بسته‌بندی فعالیت می‌کند.
-            </p>
-            <div class="ak-cluster">
-              <a class="ak-button" href="#test-products">مشاهده محصولات</a>
-              <a class="ak-button ak-button--text" href="#test-customers">آشنایی با مشتریان</a>
+      <section class="ui-section">
+        <div class="ui-container ui-split">
+          <div class="ui-stack">
+            <span class="ui-kicker">نمونه چیدمان واکنش‌گرا</span>
+            <h1>هسته عمومی رابط کاربری</h1>
+            <p class="ui-lead">این صفحه فقط برای آزمون کلاس‌های عمومی، ناوبری، فاصله‌ها و رفتارهای تعاملی ساخته شده است.</p>
+            <div class="ui-cluster">
+              <a class="ui-button" href="#test-products">مشاهده نمونه‌ها</a>
+              <a class="ui-button ui-button--text" href="#test-customers">رفتن به گریدها</a>
             </div>
           </div>
-
-          <div class="ak-card">
+          <div class="ui-card">
             <h2>آزمون پایه</h2>
-            <p class="ak-muted">این کارت برای بررسی رنگ، تایپوگرافی، فاصله و عرض محتواست؛ تصویر تزئینی یا placeholder ندارد.</p>
+            <p class="ui-muted">بررسی رنگ، تایپوگرافی، فاصله و عرض محتوا بدون وابستگی به برند.</p>
           </div>
         </div>
       </section>
 
-      <!-- سکشن آزمایشی کارت‌های محصول و گرید -->
-      <section class="ak-section ak-section--soft" id="test-products">
-        <div class="ak-container">
-          <div class="ak-section-head">
-            <span class="ak-kicker">راهکارهای تولید</span>
-            <h2>محصولات بسته‌بندی</h2>
-            <p class="ak-lead">نمونه‌ای از کارت‌های محصول و ستون‌بندی واکنش‌گرا.</p>
+      <!-- سکشن آزمایشی کارت‌ها و گرید -->
+      <section class="ui-section ui-section--soft" id="test-products">
+        <div class="ui-container">
+          <div class="ui-section-head">
+            <span class="ui-kicker">اجزای معنایی</span>
+            <h2>کارت‌های نمونه</h2>
+            <p class="ui-lead">نمونه‌ای از کارت‌ها و ستون‌بندی واکنش‌گرا.</p>
           </div>
-
-          <div class="ak-grade ak-grade--3">
-            <article class="product-card">
-              <div class="product-card__body">
-                <h3>فیلم استرچ</h3>
-                <p class="ak-muted">برای بسته‌بندی و تثبیت بار روی پالت.</p>
-                <a class="ak-button ak-button--secondary" href="#test-footer">اطلاعات بیشتر</a>
-              </div>
-            </article>
-
-            <article class="product-card">
-              <div class="product-card__body">
-                <h3>فیلم شیرینک</h3>
-                <p class="ak-muted">برای بسته‌بندی گروهی و محافظت از کالا.</p>
-                <a class="ak-button ak-button--secondary" href="#test-footer">اطلاعات بیشتر</a>
-              </div>
-            </article>
-
-            <article class="product-card">
-              <div class="product-card__body">
-                <h3>فیلم پلی‌اتیلن</h3>
-                <p class="ak-muted">قابل تولید در رنگ‌ها و مشخصات سفارشی.</p>
-                <a class="ak-button ak-button--secondary" href="#test-footer">اطلاعات بیشتر</a>
-              </div>
-            </article>
+          <div class="ui-grade ui-grade--3">
+            <article class="product-card"><div class="product-card__body"><h3>کارت یک</h3><p class="ui-muted">متن نمونه برای بررسی ارتفاع و فاصله.</p><a class="ui-button ui-button--secondary" href="#test-footer">اطلاعات بیشتر</a></div></article>
+            <article class="product-card"><div class="product-card__body"><h3>کارت دو</h3><p class="ui-muted">متن نمونه برای بررسی رفتار گرید.</p><a class="ui-button ui-button--secondary" href="#test-footer">اطلاعات بیشتر</a></div></article>
+            <article class="product-card"><div class="product-card__body"><h3>کارت سه</h3><p class="ui-muted">متن نمونه برای بررسی شکست ستون‌ها.</p><a class="ui-button ui-button--secondary" href="#test-footer">اطلاعات بیشتر</a></div></article>
           </div>
         </div>
       </section>
 
-      <!-- سکشن آزمایشی کارت‌های مشتری و برند -->
-      <section class="ak-section" id="test-customers">
-        <div class="ak-container">
-          <div class="ak-section-head">
-            <span class="ak-kicker">همکاری‌های صنعتی</span>
-            <h2>نمونه گرید مشتریان</h2>
-          </div>
-
-          <div class="ak-grade ak-grade--4">
-            <div class="customer-grade"><strong>زمزم</strong></div>
-            <div class="customer-grade"><strong>کاله</strong></div>
-            <div class="customer-grade"><strong>بهنوش</strong></div>
-            <div class="brand-grade design2"><strong>عالیس</strong></div>
+      <!-- سکشن آزمایشی گریدهای معنایی -->
+      <section class="ui-section" id="test-customers">
+        <div class="ui-container">
+          <div class="ui-section-head"><span class="ui-kicker">گریدهای معنایی</span><h2>نمونه آیتم‌ها</h2></div>
+          <div class="ui-grade ui-grade--4">
+            <div class="customer-grade"><strong>آیتم یک</strong></div>
+            <div class="customer-grade"><strong>آیتم دو</strong></div>
+            <div class="customer-grade"><strong>آیتم سه</strong></div>
+            <div class="brand-grade design2"><strong>آیتم چهار</strong></div>
           </div>
         </div>
       </section>
 
-      <!-- سکشن آزمایشی کشورها و کارت‌های معنایی -->
-      <section class="ak-section ak-section--soft" id="test-markets">
-        <div class="ak-container">
-          <div class="ak-section-head">
-            <span class="ak-kicker">بازارهای صادراتی</span>
-            <h2>گرید کشورها و نشان‌ها</h2>
-          </div>
-
-          <div class="ak-grade ak-grade--3">
-            <div class="country-grade"><span aria-hidden="true">🇮🇶</span><strong>عراق</strong></div>
-            <div class="country-grade"><span aria-hidden="true">🇦🇫</span><strong>افغانستان</strong></div>
-            <div class="country-grade"><span aria-hidden="true">🇷🇺</span><strong>روسیه</strong></div>
-            <div class="award-grade"><span class="award-grade__mark" aria-hidden="true">✓</span><strong>نمونه ساختار نشان</strong></div>
+      <!-- سکشن آزمایشی دسته‌بندی‌ها -->
+      <section class="ui-section ui-section--soft" id="test-markets">
+        <div class="ui-container">
+          <div class="ui-section-head"><span class="ui-kicker">گرید و نشان</span><h2>آیتم‌های دسته‌بندی</h2></div>
+          <div class="ui-grade ui-grade--3">
+            <div class="country-grade"><span aria-hidden="true">۱</span><strong>گروه یک</strong></div>
+            <div class="country-grade"><span aria-hidden="true">۲</span><strong>گروه دو</strong></div>
+            <div class="country-grade"><span aria-hidden="true">۳</span><strong>گروه سه</strong></div>
+            <div class="award-grade"><span class="award-grade__mark" aria-hidden="true">✓</span><strong>نمونه نشان</strong></div>
           </div>
         </div>
       </section>
@@ -135,11 +94,40 @@
 
     <!-- فوتر آزمایشی مشترک -->
     <footer class="site-footer" id="test-footer">
-      <div class="ak-container ak-stack">
-        <strong>آکام‌پک</strong>
-        <p>صفحه داخلی آزمون CSS و JavaScript مادر؛ برای انتشار عمومی ساخته نشده است.</p>
-      </div>
+      <div class="ui-container ui-stack"><strong>پایان نمونه اول</strong><p>این صفحه داخلی آزمون است و برای انتشار عمومی ساخته نشده است.</p></div>
     </footer>
   </div>
+
+  <!-- نمونه دوم: دو منوی مستقل در یک صفحه -->
+  <div class="site-root">
+    <header class="site-header">
+      <div class="ui-container ui-cluster">
+        <strong>نمونه دوم</strong>
+        <button class="ui-button ui-button--secondary" type="button" data-ui-menu-toggle aria-controls="test-nav-two" aria-expanded="false">فهرست دوم</button>
+        <nav class="site-nav" id="test-nav-two" data-ui-menu-panel aria-label="ناوبری دوم"><a href="#test-main">بازگشت به نمونه اول</a></nav>
+      </div>
+    </header>
+  </div>
+
+  <!-- نمونه ناقص: کنترل بدون پنل باید بدون خطا نادیده گرفته شود -->
+  <div class="site-root">
+    <button type="button" data-ui-menu-toggle aria-controls="missing-panel" aria-expanded="false">کنترل بدون پنل</button>
+  </div>
+
+  <!-- جدول آزمون دستی -->
+  <section class="ui-section" aria-labelledby="test-checklist-title">
+    <div class="ui-container ui-stack">
+      <h2 id="test-checklist-title">چک‌لیست آزمون دستی</h2>
+      <ul>
+        <li>باز و بسته شدن هر دو منو به‌صورت مستقل</li>
+        <li>بسته شدن با Escape و بازگشت فوکوس به دکمه</li>
+        <li>بسته شدن با کلیک بیرون و انتخاب لینک</li>
+        <li>حرکت با Tab و Shift+Tab و خروج واقعی فوکوس</li>
+        <li>تغییر عرض از موبایل به دسکتاپ و بازنشانی وضعیت منو</li>
+        <li>نادیده گرفتن کنترل ناقص بدون ایجاد خطای JavaScript</li>
+        <li>تکرار بارگذاری اسکریپت بدون ثبت listener تکراری</li>
+      </ul>
+    </div>
+  </section>
 </body>
 </html>
