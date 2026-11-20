@@ -311,11 +311,77 @@
     record("پایه progressive enhancement ناوبری", navProgressive,
       "پنهان‌سازی موبایل باید فقط پس از فعال‌شدن JS اعمال شود");
 
+
+    // ۱۵۱: دکمه‌های داخل فرم باید type صریح داشته باشند تا submit ناخواسته رخ ندهد.
+    const implicitSubmitButtons = [...root.querySelectorAll("form button:not([type])")];
+    record("تعیین صریح نوع دکمه‌های فرم", implicitSubmitButtons.length === 0,
+      "دکمه بدون type: " + implicitSubmitButtons.length);
+
+    // ۱۵۲: تصویرهای محتوایی باید alt داشته باشند و SVG تزئینی از فناوری کمکی پنهان باشد.
+    const imagesWithoutAlt = [...root.querySelectorAll("img:not([alt])")];
+    const decorativeSvgs = [...root.querySelectorAll("svg[aria-hidden='true']")];
+    record("وجود ویژگی alt برای تمام تصاویر", imagesWithoutAlt.length === 0,
+      "تصویر بدون alt: " + imagesWithoutAlt.length);
+    record("نشانه‌گذاری SVG تزئینی", [...decorativeSvgs].every((node) => !node.hasAttribute("focusable") || node.getAttribute("focusable") === "false"));
+
+    // ۱۵۳: محتوای aria-hidden نباید عنصر قابل فوکوس فعال در خود داشته باشد.
+    const hiddenFocusable = [...root.querySelectorAll('[aria-hidden="true"] a[href], [aria-hidden="true"] button, [aria-hidden="true"] input, [aria-hidden="true"] select, [aria-hidden="true"] textarea, [aria-hidden="true"] [tabindex]:not([tabindex="-1"])')]
+      .filter((node) => !node.disabled && node.getClientRects().length);
+    record("نبود کنترل فوکوس‌پذیر در aria-hidden", hiddenFocusable.length === 0,
+      "کنترل پنهان اما فوکوس‌پذیر: " + hiddenFocusable.length);
+
+    // ۱۵۴: landmarkهای نام‌دار و بدون تکرار در هر ریشه.
+    const namedLandmarks = [...root.querySelectorAll("nav, aside, section[aria-label], section[aria-labelledby]")];
+    const unnamedLandmarks = namedLandmarks.filter((node) =>
+      !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
+    record("نام‌گذاری landmarkهای نیازمند نام", unnamedLandmarks.length === 0,
+      "landmark بی‌نام: " + unnamedLandmarks.length);
+
+    // ۱۵۵: مقصدهای aria-labelledby باید وجود داشته و شناسه یکتا داشته باشند.
+    const brokenLabelRefs = [...root.querySelectorAll("[aria-labelledby]")].filter((node) =>
+      node.getAttribute("aria-labelledby").trim().split(/\\s+/).some((id) =>
+        document.querySelectorAll('[id="' + CSS.escape(id) + '"]').length !== 1));
+    record("اعتبار ارجاع aria-labelledby", brokenLabelRefs.length === 0,
+      "ارجاع نامعتبر: " + brokenLabelRefs.length);
+
+    // ۱۵۶: پیوندهای عملیاتی نباید مقصد خالی یا placeholder داشته باشند.
+    const placeholderLinks = [...root.querySelectorAll("a")].filter((node) =>
+      !node.hasAttribute("href") || ["", "#", "javascript:void(0)"].includes(node.getAttribute("href").trim().toLowerCase()));
+    record("نبود پیوند بدون مقصد واقعی", placeholderLinks.length === 0,
+      "پیوند placeholder: " + placeholderLinks.length);
+
+    // ۱۵۷: stylesheet باید نسخه چاپی قابل خواندن داشته باشد.
+    const printRuleExists = [...document.styleSheets].some((sheet) => {
+      try { return [...sheet.cssRules].some((rule) =>
+        rule.conditionText?.includes("print") || rule.cssText.startsWith("@media print")); }
+      catch { return false; }
+    });
+    record("وجود حالت چاپ", printRuleExists);
+
+    // ۱۵۸: حلقه فوکوس باید در حالت عادی و کنتراست اجباری قابل مشاهده بماند.
+    const focusRuleExists = cssText.includes(":focus-visible");
+    record("وجود نشانگر فوکوس قابل مشاهده", focusRuleExists);
+    const forcedColorsRule = cssText.includes("forced-colors");
+    record("پشتیبانی CSS از forced-colors", forcedColorsRule);
+
+    // ۱۵۹: رفتار منوی موبایل landscape باید سقف ارتفاع و پیمایش داخلی داشته باشد.
+    const landscapeNavRule = cssText.includes("orientation: landscape") &&
+      cssText.includes("max-height") && cssText.includes("overscroll-behavior");
+    record("کنترل ارتفاع منوی موبایل افقی", landscapeNavRule);
+
     // ۱۵۰: جمع‌بندی ایستا؛ این آزمون جایگزین زوم/صفحه‌خوان و دستگاه واقعی نیست.
-    const duplicateIds = [...root.querySelectorAll("[id]")].map((node) => node.id)
-      .filter((id, index, list) => list.indexOf(id) !== index);
+    const visibleRoots = [...document.querySelectorAll(".site-root:not([hidden])")];
+    const visibleIds = visibleRoots.flatMap((scope) => [...scope.querySelectorAll("[id]")].map((node) => node.id));
+    const duplicateIds = visibleIds.filter((id, index, list) => list.indexOf(id) !== index);
     record("یکتایی شناسه‌های محتوای قابل مشاهده", duplicateIds.length === 0,
       "شناسه تکراری: " + duplicateIds.length);
+
+    // ۱۶۰: وضعیت نهایی فقط بر پایه نتیجه واقعی همین اجرای آزمون ثبت می‌شود.
+    const resultItems = [...results.querySelectorAll("[data-test-status]")];
+    const statusConsistent = resultItems.length === passed + failed &&
+      resultItems.every((item) => ["passed", "failed"].includes(item.dataset.testStatus));
+    record("سازگاری گزارش نهایی آزمون", statusConsistent,
+      "تعداد نتایج: " + resultItems.length);
 
     checkResponsive();
     summary.textContent = "نتیجه تعامل و کیفیت fixture: " + passed + " موفق، " + failed +
