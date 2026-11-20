@@ -376,6 +376,67 @@
     record("یکتایی شناسه‌های محتوای قابل مشاهده", duplicateIds.length === 0,
       "شناسه تکراری: " + duplicateIds.length);
 
+
+    // ۱۶۱: viewport باید responsive باشد و بزرگ‌نمایی کاربر را محدود نکند.
+    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    const viewportContent = viewportMeta?.content || "";
+    const zoomLocked = /user-scalable\s*=\s*no|maximum-scale\s*=\s*[0-4](?:\D|$)/i.test(viewportContent);
+    record("تنظیم viewport بدون قفل بزرگ‌نمایی", !!viewportMeta && /width\s*=\s*device-width/i.test(viewportContent) && !zoomLocked,
+      viewportContent || "meta viewport موجود نیست");
+
+    // ۱۶۲: زبان و جهت سند باید برای فناوری کمکی و متن چندزبانه مشخص باشند.
+    const htmlLang = (document.documentElement.getAttribute("lang") || "").trim();
+    const htmlDir = document.documentElement.getAttribute("dir");
+    record("زبان و جهت صریح سند", !!htmlLang && ["rtl", "ltr", "auto"].includes(htmlDir),
+      "lang=" + htmlLang + "، dir=" + htmlDir);
+
+    // ۱۶۳: ترتیب تیترها نباید سطح معنایی را ناگهان رد کند.
+    const headingLevels = [...root.querySelectorAll("h1,h2,h3,h4,h5,h6")].map((node) => Number(node.tagName.slice(1)));
+    const headingJumps = headingLevels.slice(1).filter((level, index) => level > headingLevels[index] + 1);
+    record("پیوستگی سلسله‌مراتب تیترها", headingLevels.length > 0 && headingLevels[0] === 1 && headingJumps.length === 0,
+      "پرش سطح: " + headingJumps.length);
+
+    // ۱۶۴: دکمه‌های قابل مشاهده باید نام متنی یا نام ARIA داشته باشند.
+    const unnamedButtons = [...root.querySelectorAll("button")].filter((node) =>
+      node.getClientRects().length && !node.disabled &&
+      !(node.getAttribute("aria-label") || node.getAttribute("aria-labelledby") || node.textContent.trim()));
+    record("نام قابل دسترس دکمه‌ها", unnamedButtons.length === 0, "دکمه بی‌نام: " + unnamedButtons.length);
+
+    // ۱۶۵: محدودیت بزرگ‌نمایی در متای viewport نباید اعمال شده باشد.
+    record("عدم محدودسازی زوم در موبایل", !zoomLocked,
+      zoomLocked ? viewportContent : "بزرگ‌نمایی کاربر مسدود نشده است");
+
+    // ۱۶۶: کنترل‌های متنی داخل فرم باید عرض ذاتی قابل جمع‌شدن داشته باشند.
+    const constrainedControls = [...root.querySelectorAll("input,select,textarea")].every((node) => {
+      const style = getComputedStyle(node);
+      return style.minWidth === "0" && style.maxWidth !== "none";
+    });
+    record("عرض انعطاف‌پذیر کنترل‌های فرم", constrainedControls, "min-width:0 و max-width محدود به والد");
+
+    // ۱۶۷: تصویرهای محتوایی باید ابعاد رزروشده داشته باشند.
+    const imageDimensionsMissing = [...root.querySelectorAll("img")].filter((node) =>
+      !(Number(node.getAttribute("width")) > 0 && Number(node.getAttribute("height")) > 0) &&
+      !node.closest("[style*='aspect-ratio'], .ui-media, [class*='__media']"));
+    record("رزرو ابعاد ذاتی همه تصاویر", imageDimensionsMissing.length === 0,
+      "تصویر بدون ابعاد: " + imageDimensionsMissing.length);
+
+    // ۱۶۸: ویژگی‌های بارگذاری تنبل باید معتبر باشند.
+    const lazyImages = [...root.querySelectorAll('img[loading="lazy"]')];
+    const invalidLazyImages = lazyImages.filter((node) =>
+      !["async", "sync", "auto"].includes(node.getAttribute("decoding") || "auto"));
+    record("ویژگی‌های بارگذاری تصویر تنبل", invalidLazyImages.length === 0,
+      "تصویر lazy با decoding نامعتبر: " + invalidLazyImages.length);
+
+    // ۱۶۹: قواعد پایه رسانه باید از والد تجاوز تصویر و ویدئو جلوگیری کنند.
+    const mediaWidthRule = cssText.includes("max-width: 100%") &&
+      (cssText.includes("img") || cssText.includes("video"));
+    record("محدودیت عرض رسانه در CSS", mediaWidthRule);
+
+    // ۱۷۰: کنترل‌های فرم باید از ویژگی‌های منطقی برای نوشتار RTL/LTR پشتیبانی کنند.
+    const logicalControlRule = cssText.includes("min-inline-size") || cssText.includes("max-inline-size") ||
+      cssText.includes("padding-inline") || cssText.includes("margin-inline");
+    record("استفاده از ویژگی‌های منطقی چیدمان", logicalControlRule);
+
     // ۱۶۰: وضعیت نهایی فقط بر پایه نتیجه واقعی همین اجرای آزمون ثبت می‌شود.
     const resultItems = [...results.querySelectorAll("[data-test-status]")];
     const statusConsistent = resultItems.length === passed + failed &&
