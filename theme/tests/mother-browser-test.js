@@ -281,11 +281,35 @@
       const navPanel = el("menu-one").getBoundingClientRect();
       const navOk = navPanel.width <= width + 1;
 
-      summary.textContent = "نتیجه: " + passed + " موفق، " + failed + " ناموفق. عرض فعلی: " + width +
-        "px؛ گریدها: " + three + "/" + four + " ستون؛ سرریز افقی: " +
-        (overflow ? "وجود دارد" : "ندارد") + "؛ کانتینر: " + containerWidth + "px.";
-      summary.setAttribute("data-test-status", failed ? "failed" : "passed");
-      summary.setAttribute("data-responsive-status", (!overflow && three === expectedThree && four === expectedFour && containerOk) ? "passed" : "failed");
+      const responsiveChecks = {
+        noHorizontalOverflow: !overflow,
+        threeColumnGrid: three === expectedThree,
+        fourColumnGrid: four === expectedFour,
+        containerWidth: containerOk,
+        autoGrid: autoGridOk,
+        longContent: longContentOk,
+        actionGroup: actionsOk,
+        formControls: formOk,
+        navigation: navOk
+      };
+      const responsiveValues = Object.values(responsiveChecks);
+      const responsivePassed = responsiveValues.filter(Boolean).length;
+      const responsiveFailed = responsiveValues.length - responsivePassed;
+      const totalPassed = passed + responsivePassed;
+      const totalFailed = failed + responsiveFailed;
+
+      summary.textContent = "نتیجه کلی: " + totalPassed + " موفق، " + totalFailed +
+        " ناموفق؛ آزمون‌های ثابت: " + passed + "/" + (passed + failed) +
+        "؛ معیارهای responsive: " + responsivePassed + "/" + responsiveValues.length +
+        "؛ عرض: " + width + "px؛ گرید: " + three + "/" + four +
+        " ستون؛ سرریز افقی: " + (overflow ? "وجود دارد" : "ندارد") +
+        "؛ عرض کانتینر: " + containerWidth + "px.";
+      summary.setAttribute("data-test-status", totalFailed ? "failed" : "passed");
+      summary.setAttribute("data-responsive-status", responsiveFailed ? "failed" : "passed");
+      summary.setAttribute("data-responsive-count", String(responsiveValues.length));
+      summary.setAttribute("data-responsive-passed", String(responsivePassed));
+      summary.setAttribute("data-responsive-failed", String(responsiveFailed));
+      summary.setAttribute("data-viewport-width", String(width));
       summary.setAttribute("data-viewport-class", width >= 2560 ? "4k" : width >= 1600 ? "wide-desktop" : width >= 992 ? "desktop" : width >= 768 ? "tablet" : "mobile");
       summary.setAttribute("data-overflow", overflow ? "true" : "false");
       summary.setAttribute("data-container-status", containerOk ? "passed" : "failed");
@@ -647,9 +671,17 @@
       "تعداد نتایج: " + resultItems.length);
 
     checkResponsive();
-    summary.textContent = "نتیجه تعامل و کیفیت fixture: " + passed + " موفق، " + failed +
-      " ناموفق. " + summary.textContent;
-    summary.setAttribute("data-test-status", failed ? "failed" : "passed");
+    record("گزارش responsive دارای ۹ معیار مستقل",
+      summary.getAttribute("data-responsive-count") === "9" &&
+      Number(summary.getAttribute("data-responsive-passed")) +
+      Number(summary.getAttribute("data-responsive-failed")) === 9);
+    record("همگامی وضعیت کلی با شکست‌های responsive",
+      summary.getAttribute("data-test-status") ===
+      (failed || Number(summary.getAttribute("data-responsive-failed")) ? "failed" : "passed"));
+    window.dispatchEvent(new Event("resize"));
+    record("به‌روزرسانی گزارش پس از resize",
+      summary.getAttribute("data-viewport-width") === String(window.innerWidth));
+    checkResponsive();
   };
 
   run().catch((error) => {
