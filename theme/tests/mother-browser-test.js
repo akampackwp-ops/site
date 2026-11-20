@@ -797,10 +797,42 @@
     record("استفاده از رنگ اصلی پرکنتراست برای فوکوس", focusUsesPrimary);
     const focusAccentOnly = /:focus-visible[^{]*\{[^}]*outline:[^;}]*var\(--theme-accent\)/s.test(cssText);
     record("پرهیز از accent کم‌کنتراست برای حلقه فوکوس", !focusAccentOnly);
-    const forcedColorsStart = cssText.indexOf("@media (forced-colors: active)");
-    const forcedColorsEnd = forcedColorsStart < 0 ? -1 : cssText.indexOf("@media", forcedColorsStart + 1);
-    const forcedColorsBlock = forcedColorsStart < 0 ? "" :
-      cssText.slice(forcedColorsStart, forcedColorsEnd < 0 ? undefined : forcedColorsEnd);
+    const extractCssBlock = (source, header) => {
+      const start = source.indexOf(header);
+      if (start < 0) return "";
+      const open = source.indexOf("{", start + header.length);
+      if (open < 0) return "";
+      let depth = 0;
+      let quote = "";
+      let comment = false;
+      for (let i = open; i < source.length; i += 1) {
+        const char = source[i];
+        const next = source[i + 1];
+        if (comment) {
+          if (char === "*" && next === "/") { comment = false; i += 1; }
+          continue;
+        }
+        if (quote) {
+          if (char === "\\\\") { i += 1; continue; }
+          if (char === quote) quote = "";
+          continue;
+        }
+        if (char === "/" && next === "*") { comment = true; i += 1; continue; }
+        if (char === "\\\"" || char === "'") { quote = char; continue; }
+        if (char === "{") depth += 1;
+        if (char === "}") {
+          depth -= 1;
+          if (depth === 0) return source.slice(start, i + 1);
+        }
+      }
+      return "";
+    };
+    const extractionFixture = '@media (outer: yes) { /* } */ .a { content: "}"; } @media (inner: yes) { .b { color: red; } } } @media (after: yes) { .c { color: blue; } }';
+    const extractedFixture = extractCssBlock(extractionFixture, "@media (outer: yes)");
+    record("استخراج media query با آکولادهای تو در تو", extractedFixture.includes("@media (inner: yes)") && !extractedFixture.includes("@media (after: yes)"));
+    record("نادیده‌گرفتن آکولاد داخل comment و string", extractedFixture.includes('content: "}";') && extractedFixture.length > 0);
+    record("رد بلوک CSS ناقص", extractCssBlock("@media (broken) { .x { color: red; }", "@media (broken)") === "");
+    const forcedColorsBlock = extractCssBlock(cssText, "@media (forced-colors: active)");
     record("وجود پشتیبانی forced-colors", forcedColorsStart >= 0);
     record("رنگ سیستمی فوکوس در بلوک forced-colors", /:where\(a,\s*button,\s*input,\s*select,\s*textarea,\s*summary\):focus-visible\s*\{[^}]*outline:\s*3px solid Highlight/s.test(forcedColorsBlock));
     record("رنگ سیستمی فوکوس ظرف جدول", /\.ui-table-wrap:focus-visible\s*\{[^}]*outline:\s*3px solid Highlight/s.test(forcedColorsBlock));
@@ -811,10 +843,7 @@
     record("حذف سایه و استفاده از رنگ Canvas کارت‌ها", /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*background:\s*Canvas/s.test(forcedColorsBlock) &&
       /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*color:\s*CanvasText/s.test(forcedColorsBlock) &&
       /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*box-shadow:\s*none/s.test(forcedColorsBlock));
-    const prefersContrastStart = cssText.indexOf("@media (prefers-contrast: more)");
-    const prefersContrastEnd = prefersContrastStart < 0 ? -1 : cssText.indexOf("@media", prefersContrastStart + 1);
-    const prefersContrastBlock = prefersContrastStart < 0 ? "" :
-      cssText.slice(prefersContrastStart, prefersContrastEnd < 0 ? undefined : prefersContrastEnd);
+    const prefersContrastBlock = extractCssBlock(cssText, "@media (prefers-contrast: more)");
     record("وجود پشتیبانی prefers-contrast", prefersContrastStart >= 0);
     record("زیرخط لینک در selector صحیح prefers-contrast", /a\[href\]\s*\{[^}]*text-decoration:\s*underline/s.test(prefersContrastBlock));
     const checkLabel = el("check-touch-target")?.closest("label");
