@@ -35,7 +35,22 @@
     click(first); record("بسته شدن عادی پس از بارگذاری دوباره",first.getAttribute("aria-expanded")==="false");
     const ready=document.querySelectorAll('.site-root[data-ui-menu-ready="true"]').length;
     record("نشان‌گذاری ریشه‌های دارای منوی معتبر",ready===2,"ریشه‌های معتبر: "+ready);
-    summary.textContent="نتیجه: "+passed+" موفق، "+failed+" ناموفق. برای breakpointها، عرض پنجره را تغییر دهید و آزمون دستی را انجام دهید.";
+    const checkResponsive = () => {
+      const width = window.innerWidth;
+      const expectedThree = width <= 767.98 ? 1 : width <= 991.98 ? 2 : 3;
+      const expectedFour = width <= 767.98 ? 1 : width <= 991.98 ? 2 : 4;
+      const countColumns = (id) => getComputedStyle(el(id)).gridTemplateColumns.split(/\s+/).filter(Boolean).length;
+      const three = countColumns("responsive-grid-three");
+      const four = countColumns("responsive-grid-four");
+      const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth + 1;
+      const container = getComputedStyle(document.querySelector(".site-root .ui-container")).width;
+      summary.textContent = "نتیجه تعامل: "+passed+" موفق، "+failed+" ناموفق. عرض فعلی: "+width+"px؛ گرید سه‌تایی: "+three+" ستون؛ گرید چهارتایی: "+four+" ستون؛ سرریز افقی: "+(overflow?"وجود دارد":"ندارد")+"؛ عرض کانتینر: "+container+".";
+      summary.setAttribute("data-test-status",failed?"failed":"passed");
+      summary.setAttribute("data-responsive-status",(!overflow&&three===expectedThree&&four===expectedFour)?"passed":"failed");
+      summary.setAttribute("data-viewport-class",width>=2560?"4k":width>=1600?"wide-desktop":width>=992?"desktop":width>=768?"tablet":"mobile");
+    };
+    checkResponsive();
+    window.addEventListener("resize",checkResponsive,{passive:true});
     summary.setAttribute("data-test-status",failed?"failed":"passed");
   };
   run().catch(error=>{summary.textContent="اجرای آزمون متوقف شد: "+error.message;summary.setAttribute("data-test-status","error");});
