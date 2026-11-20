@@ -813,12 +813,12 @@
           continue;
         }
         if (quote) {
-          if (char === "\\\\") { i += 1; continue; }
+          if (char === "\\") { i += 1; continue; }
           if (char === quote) quote = "";
           continue;
         }
         if (char === "/" && next === "*") { comment = true; i += 1; continue; }
-        if (char === "\\\"" || char === "'") { quote = char; continue; }
+        if (char === "\"" || char === "'") { quote = char; continue; }
         if (char === "{") depth += 1;
         if (char === "}") {
           depth -= 1;
@@ -833,7 +833,7 @@
     record("نادیده‌گرفتن آکولاد داخل comment و string", extractedFixture.includes('content: "}";') && extractedFixture.length > 0);
     record("رد بلوک CSS ناقص", extractCssBlock("@media (broken) { .x { color: red; }", "@media (broken)") === "");
     const forcedColorsBlock = extractCssBlock(cssText, "@media (forced-colors: active)");
-    record("وجود پشتیبانی forced-colors", forcedColorsStart >= 0);
+    record("وجود پشتیبانی forced-colors", forcedColorsBlock.length > 0);
     record("رنگ سیستمی فوکوس در بلوک forced-colors", /:where\(a,\s*button,\s*input,\s*select,\s*textarea,\s*summary\):focus-visible\s*\{[^}]*outline:\s*3px solid Highlight/s.test(forcedColorsBlock));
     record("رنگ سیستمی فوکوس ظرف جدول", /\.ui-table-wrap:focus-visible\s*\{[^}]*outline:\s*3px solid Highlight/s.test(forcedColorsBlock));
     record("رنگ سیستمی فیلدها در بلوک forced-colors", /input,\s*select,\s*textarea\s*\{[^}]*color:\s*FieldText/s.test(forcedColorsBlock) &&
