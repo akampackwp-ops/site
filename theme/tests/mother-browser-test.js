@@ -577,15 +577,25 @@
       "object-fit: " + getComputedStyle(directContainImage).objectFit);
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const motionDuration = getComputedStyle(el("small-target-test")).transitionDuration;
-    const motionDurationMs = motionDuration.split(",").map((value) => {
-      const duration = value.trim();
+    const motionStyle = getComputedStyle(el("small-target-test"));
+    const toMilliseconds = (value) => value.split(",").map((item) => {
+      const duration = item.trim();
       if (duration.endsWith("ms")) return parseFloat(duration);
       if (duration.endsWith("s")) return parseFloat(duration) * 1000;
       return Infinity;
     });
-    const reducedMotionApplied = !reduceMotion || motionDurationMs.every((value) => value <= .02);
-    record("اعمال تنظیم کاهش حرکت در CSS", reducedMotionApplied, reduceMotion ? motionDuration : "سیستم کاهش حرکت را درخواست نکرده است");
+    const transitionDurations = toMilliseconds(motionStyle.transitionDuration);
+    const animationDurations = toMilliseconds(motionStyle.animationDuration);
+    const reducedMotionApplied = !reduceMotion || (
+      transitionDurations.every((value) => value <= .02) &&
+      animationDurations.every((value) => value <= .02) &&
+      motionStyle.animationIterationCount.split(",").every((value) => Number(value.trim()) <= 1) &&
+      motionStyle.scrollBehavior === "auto"
+    );
+    record("اعمال کامل تنظیم کاهش حرکت در CSS", reducedMotionApplied,
+      reduceMotion ? "transition: " + motionStyle.transitionDuration + "؛ animation: " +
+        motionStyle.animationDuration + "؛ iteration: " + motionStyle.animationIterationCount +
+        "؛ scroll: " + motionStyle.scrollBehavior : "سیستم کاهش حرکت را درخواست نکرده است");
 
     if (document.fonts?.load) {
       try {
