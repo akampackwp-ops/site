@@ -884,9 +884,11 @@
 
     // ۱۵۰: جمع‌بندی ایستا؛ این آزمون جایگزین زوم/صفحه‌خوان و دستگاه واقعی نیست.
     const mainContent = el("main-content");
-    const visibleIds = [...mainContent.querySelectorAll("[id]")]
-      .filter((node) => node.getClientRects().length > 0)
-      .map((node) => node.id);
+    const visibleIds = mainContent
+      ? [...mainContent.querySelectorAll("[id]")]
+          .filter((node) => node.getClientRects().length > 0)
+          .map((node) => node.id)
+      : [];
     const duplicateIds = visibleIds.filter((id, index, list) => list.indexOf(id) !== index);
     record("یکتایی شناسه‌های محتوای قابل مشاهده", !!mainContent && duplicateIds.length === 0,
       "شناسه تکراری در محتوای اصلی قابل مشاهده: " + duplicateIds.length);
