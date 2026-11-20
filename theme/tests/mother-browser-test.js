@@ -392,6 +392,9 @@
       const formActionRects = formActionButtons.map((button) => button.getBoundingClientRect());
       const formActionsOk = formActionButtons.length === 2 &&
         formActionsRect.width <= width + 1 &&
+        formActionRects.every((rect) => rect.width > 0 &&
+          rect.left >= formActionsRect.left - 1 &&
+          rect.right <= formActionsRect.right + 1) &&
         (width <= 479.98
           ? formActionButtons.every((button, index) =>
               getComputedStyle(button).flexBasis === "100%" &&
