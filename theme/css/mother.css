@@ -1120,7 +1120,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 }
 .ui-check-list > label {
   display: flex;
-  min-width: 0;
+  min-inline-size: 0;
   min-block-size: 44px;
   align-items: center;
   gap: 10px;
