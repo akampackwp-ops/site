@@ -2969,3 +2969,27 @@ button {
 .site-footer {
     color: #fff
 }
+
+
+/* =========================================================
+   PERSIAN TYPOGRAPHY SCALE — OWNER REQUIREMENT
+   Persian headings must not inherit oversized Latin display sizes.
+   H1 is capped at 29px across all Persian demo pages.
+========================================================= */
+html[lang="fa"] body h1 {
+    font-size: clamp(24px, 2.1vw, 29px) !important;
+    line-height: 1.55 !important;
+    letter-spacing: 0 !important;
+}
+
+html[lang="fa"] body h2 {
+    font-size: clamp(21px, 1.9vw, 25px) !important;
+    line-height: 1.6 !important;
+    letter-spacing: 0 !important;
+}
+
+html[lang="fa"] body h3 {
+    font-size: clamp(18px, 1.5vw, 20px) !important;
+    line-height: 1.65 !important;
+    letter-spacing: 0 !important;
+}
