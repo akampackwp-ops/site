@@ -115,10 +115,18 @@
       button.addEventListener("click", () => {
         setExpanded(button.getAttribute("aria-expanded") !== "true");
       });
-      panel.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape" || panel.hidden) return;
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || button.getAttribute("aria-expanded") !== "true") return;
+        const active = document.activeElement;
+        if (!button.contains(active) && !panel.contains(active)) return;
         setExpanded(false);
         button.focus();
+      });
+
+      document.addEventListener("click", (event) => {
+        if (button.getAttribute("aria-expanded") !== "true") return;
+        if (button.contains(event.target) || panel.contains(event.target)) return;
+        setExpanded(false);
       });
     });
 
