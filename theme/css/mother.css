@@ -1,5 +1,5 @@
 /* AkamPack — Mother CSS
- * نسل جدید صفحات؛ مستقل از استایل‌های قدیمی و محدود به ریشه .ak-site
+ * نسل جدید صفحات؛ مستقل از استایل‌های قدیمی و محدود به ریشه .site-root
  * فایل واحد CSS برای صفحات جدید؛ قابلیت‌های JS در فایل‌های مستقل نگهداری می‌شوند.
  */
 
@@ -37,47 +37,47 @@
 }
 
 /* 02. توکن‌های طراحی */
-.ak-site {
-  --ak-ink: #17364f;
-  --ak-primary: #0756a5;
-  --ak-primary-dark: #123e68;
-  --ak-accent: #0b8f91;
-  --ak-text: #263746;
-  --ak-muted: #667887;
-  --ak-surface: #fff;
-  --ak-page: #f5f8fa;
-  --ak-soft: #eaf1f6;
-  --ak-line: #dce5eb;
-  --ak-danger: #b42318;
-  --ak-success: #16734a;
+.site-root {
+  --theme-ink: #17364f;
+  --theme-primary: #0756a5;
+  --theme-primary-dark: #123e68;
+  --theme-accent: #0b8f91;
+  --theme-text: #263746;
+  --theme-muted: #667887;
+  --theme-surface: #fff;
+  --theme-page: #f5f8fa;
+  --theme-soft: #eaf1f6;
+  --theme-line: #dce5eb;
+  --theme-danger: #b42318;
+  --theme-success: #16734a;
 
-  --ak-space-1: 4px;
-  --ak-space-2: 8px;
-  --ak-space-3: 12px;
-  --ak-space-4: 16px;
-  --ak-space-6: 24px;
-  --ak-space-8: 32px;
-  --ak-space-12: 48px;
-  --ak-space-16: 64px;
-  --ak-space-20: 80px;
+  --theme-space-1: 4px;
+  --theme-space-2: 8px;
+  --theme-space-3: 12px;
+  --theme-space-4: 16px;
+  --theme-space-6: 24px;
+  --theme-space-8: 32px;
+  --theme-space-12: 48px;
+  --theme-space-16: 64px;
+  --theme-space-20: 80px;
 
-  --ak-radius-sm: 6px;
-  --ak-radius-md: 12px;
-  --ak-radius-lg: 18px;
-  --ak-radius-pill: 999px;
+  --theme-radius-sm: 6px;
+  --theme-radius-md: 12px;
+  --theme-radius-lg: 18px;
+  --theme-radius-pill: 999px;
 
-  --ak-shadow-sm: 0 4px 16px rgb(23 54 79 / 6%);
-  --ak-shadow-md: 0 12px 32px rgb(23 54 79 / 9%);
+  --theme-shadow-sm: 0 4px 16px rgb(23 54 79 / 6%);
+  --theme-shadow-md: 0 12px 32px rgb(23 54 79 / 9%);
 
-  --ak-content-width: 1300px;
-  --ak-gutter: clamp(16px, 3.2vw, 36px);
-  --ak-section-space: clamp(48px, 7vw, 88px);
-  --ak-grid-gap: 20px;
-  --ak-stack-gap: 16px;
-  --ak-cluster-gap: 12px;
+  --theme-content-width: 1300px;
+  --theme-gutter: clamp(16px, 3.2vw, 36px);
+  --theme-section-space: clamp(48px, 7vw, 88px);
+  --theme-grid-gap: 20px;
+  --theme-stack-gap: 16px;
+  --theme-cluster-gap: 12px;
 
-  color: var(--ak-text);
-  background: var(--ak-surface);
+  color: var(--theme-text);
+  background: var(--theme-surface);
   direction: rtl;
   font-family: "Akam Dana", Tahoma, sans-serif;
   font-size: 16px;
@@ -87,186 +87,186 @@
   isolation: isolate;
 }
 
-.ak-site,
-.ak-site *,
-.ak-site *::before,
-.ak-site *::after {
+.site-root,
+.site-root *,
+.site-root *::before,
+.site-root *::after {
   box-sizing: border-box;
 }
 
-.ak-site :where(img, picture, video, canvas, svg) {
+.site-root :where(img, picture, video, canvas, svg) {
   display: block;
   max-width: 100%;
 }
 
-.ak-site img {
+.site-root img {
   height: auto;
 }
 
-.ak-site :where(button, input, select, textarea) {
+.site-root :where(button, input, select, textarea) {
   color: inherit;
   font: inherit;
 }
 
-.ak-site button {
+.site-root button {
   cursor: pointer;
 }
 
-.ak-site :where(a) {
+.site-root :where(a) {
   color: inherit;
   text-decoration: none;
 }
 
-.ak-site :where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 3px solid var(--ak-accent);
+.site-root :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--theme-accent);
   outline-offset: 3px;
 }
 
-.ak-site :where(p, h1, h2, h3, h4, figure) {
+.site-root :where(p, h1, h2, h3, h4, figure) {
   margin: 0;
 }
 
-.ak-site :where(ul, ol) {
+.site-root :where(ul, ol) {
   margin: 0;
   padding: 0;
 }
 
-.ak-site :where(li) {
+.site-root :where(li) {
   list-style: none;
 }
 
-.ak-site [hidden] {
+.site-root [hidden] {
   display: none !important;
 }
 
 /* 03. تایپوگرافی */
-.ak-site :where(h1, h2, h3, h4, .ak-heading) {
-  color: var(--ak-ink);
+.site-root :where(h1, h2, h3, h4, .ui-heading) {
+  color: var(--theme-ink);
   font-family: "Akam Yekan", "Akam Dana", sans-serif;
   font-weight: 700;
   line-height: 1.4;
   text-wrap: balance;
 }
 
-.ak-site h1 {
+.site-root h1 {
   font-size: clamp(2rem, 4.2vw, 3.5rem);
 }
 
-.ak-site h2 {
+.site-root h2 {
   font-size: clamp(1.55rem, 3vw, 2.35rem);
 }
 
-.ak-site h3 {
+.site-root h3 {
   font-size: clamp(1.15rem, 2vw, 1.45rem);
 }
 
-.ak-site .ak-lead {
-  color: var(--ak-muted);
+.site-root .ui-lead {
+  color: var(--theme-muted);
   font-size: clamp(1rem, 1.5vw, 1.15rem);
   line-height: 2;
   max-width: 68ch;
 }
 
-.ak-site .ak-muted {
-  color: var(--ak-muted);
+.site-root .ui-muted {
+  color: var(--theme-muted);
 }
 
-.ak-site .ak-ltr {
+.site-root .ui-ltr {
   direction: ltr;
   unicode-bidi: isolate;
   text-align: left;
 }
 
 /* 04. کانتینر و ساختار سکشن */
-.ak-site .ak-container {
-  width: min(100% - (var(--ak-gutter) * 2), var(--ak-content-width));
+.site-root .ui-container {
+  width: min(100% - (var(--theme-gutter) * 2), var(--theme-content-width));
   margin-inline: auto;
 }
 
-.ak-site .ak-limit {
+.site-root .ui-limit {
   width: min(100%, 760px);
 }
 
-.ak-site .ak-section {
+.site-root .ui-section {
   position: relative;
-  padding-block: var(--ak-section-space);
+  padding-block: var(--theme-section-space);
 }
 
-.ak-site .ak-section--soft {
-  background: var(--ak-page);
+.site-root .ui-section--soft {
+  background: var(--theme-page);
 }
 
-.ak-site .ak-section--dark {
+.site-root .ui-section--dark {
   color: #fff;
-  background: var(--ak-ink);
+  background: var(--theme-ink);
 }
 
-.ak-site .ak-section--dark :where(h1, h2, h3, h4) {
+.site-root .ui-section--dark :where(h1, h2, h3, h4) {
   color: #fff;
 }
 
-.ak-site .ak-section-head {
+.site-root .ui-section-head {
   display: grid;
-  gap: var(--ak-space-3);
+  gap: var(--theme-space-3);
   margin-bottom: clamp(24px, 4vw, 44px);
 }
 
-.ak-site .ak-kicker {
-  color: var(--ak-primary);
+.site-root .ui-kicker {
+  color: var(--theme-primary);
   font-size: .82rem;
   font-weight: 700;
   letter-spacing: .02em;
 }
 
-.ak-site .ak-section--dark .ak-kicker {
+.site-root .ui-section--dark .ui-kicker {
   color: #8fd6d4;
 }
 
 /* 05. ابزارهای چیدمان */
-.ak-site .ak-grade {
+.site-root .ui-grade {
   display: grid;
-  grid-template-columns: repeat(var(--ak-columns, 3), minmax(0, 1fr));
-  gap: var(--ak-grid-gap, 20px);
+  grid-template-columns: repeat(var(--theme-columns, 3), minmax(0, 1fr));
+  gap: var(--theme-grid-gap, 20px);
 }
 
-.ak-site .ak-grade--2 { --ak-columns: 2; }
-.ak-site .ak-grade--3 { --ak-columns: 3; }
-.ak-site .ak-grade--4 { --ak-columns: 4; }
+.site-root .ui-grade--2 { --theme-columns: 2; }
+.site-root .ui-grade--3 { --theme-columns: 3; }
+.site-root .ui-grade--4 { --theme-columns: 4; }
 
-.ak-site .ak-stack {
+.site-root .ui-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--ak-stack-gap, 16px);
+  gap: var(--theme-stack-gap, 16px);
 }
 
-.ak-site .ak-cluster {
+.site-root .ui-cluster {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ak-cluster-gap, 12px);
+  gap: var(--theme-cluster-gap, 12px);
 }
 
-.ak-site .ak-split {
+.site-root .ui-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(24px, 5vw, 64px);
 }
 
-.ak-site .ak-media {
+.site-root .ui-media {
   overflow: hidden;
-  border-radius: var(--ak-radius-lg);
-  background: var(--ak-soft);
+  border-radius: var(--theme-radius-lg);
+  background: var(--theme-soft);
 }
 
-.ak-site .ak-media img {
+.site-root .ui-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
 /* 06. دکمه‌ها و لینک‌های اقدام */
-.ak-site .ak-button {
+.site-root .ui-button {
   display: inline-flex;
   min-height: 46px;
   align-items: center;
@@ -274,8 +274,8 @@
   gap: 8px;
   padding: 10px 22px;
   border: 1px solid transparent;
-  border-radius: var(--ak-radius-pill);
-  background: var(--ak-primary);
+  border-radius: var(--theme-radius-pill);
+  background: var(--theme-primary);
   color: #fff;
   font-weight: 700;
   line-height: 1.4;
@@ -283,111 +283,111 @@
   transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
 
-.ak-site .ak-button:hover {
-  background: var(--ak-primary-dark);
+.site-root .ui-button:hover {
+  background: var(--theme-primary-dark);
 }
 
-.ak-site .ak-button:active {
+.site-root .ui-button:active {
   transform: translateY(1px);
 }
 
-.ak-site .ak-button--secondary {
-  border-color: var(--ak-line);
-  background: var(--ak-surface);
-  color: var(--ak-ink);
+.site-root .ui-button--secondary {
+  border-color: var(--theme-line);
+  background: var(--theme-surface);
+  color: var(--theme-ink);
 }
 
-.ak-site .ak-button--secondary:hover {
-  border-color: var(--ak-primary);
-  background: var(--ak-soft);
-  color: var(--ak-primary);
+.site-root .ui-button--secondary:hover {
+  border-color: var(--theme-primary);
+  background: var(--theme-soft);
+  color: var(--theme-primary);
 }
 
-.ak-site .ak-button--outline {
+.site-root .ui-button--outline {
   border-color: currentColor;
   background: transparent;
-  color: var(--ak-primary);
+  color: var(--theme-primary);
 }
 
-.ak-site .ak-button:disabled,
-.ak-site .ak-button[aria-disabled="true"] {
+.site-root .ui-button:disabled,
+.site-root .ui-button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: .55;
   transform: none;
 }
 
 /* 07. کارت‌ها و بلوک‌های معنایی */
-.ak-site .ak-card,
-.ak-site .product-card,
-.ak-site .brand-grade,
-.ak-site .customer-grade,
-.ak-site .stat-card {
+.site-root .ui-card,
+.site-root .product-card,
+.site-root .brand-grade,
+.site-root .customer-grade,
+.site-root .stat-card {
   min-width: 0;
-  border: 1px solid var(--ak-line);
-  border-radius: var(--ak-radius-lg);
-  background: var(--ak-surface);
-  box-shadow: var(--ak-shadow-sm);
+  border: 1px solid var(--theme-line);
+  border-radius: var(--theme-radius-lg);
+  background: var(--theme-surface);
+  box-shadow: var(--theme-shadow-sm);
 }
 
-.ak-site .ak-card {
+.site-root .ui-card {
   padding: clamp(18px, 2.4vw, 28px);
 }
 
-.ak-site .product-card {
+.site-root .product-card {
   display: flex;
   flex-direction: column;
   gap: 14px;
   overflow: hidden;
 }
 
-.ak-site .product-card__media {
+.site-root .product-card__media {
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: var(--ak-page);
+  background: var(--theme-page);
 }
 
-.ak-site .product-card__media img {
+.site-root .product-card__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.ak-site .product-card__body {
+.site-root .product-card__body {
   display: grid;
   gap: 8px;
   padding: 0 18px 20px;
 }
 
-.ak-site .brand-grade,
-.ak-site .customer-grade {
+.site-root .brand-grade,
+.site-root .customer-grade {
   display: grid;
   min-height: 112px;
   place-items: center;
   padding: 18px;
 }
 
-.ak-site .brand-grade img,
-.ak-site .customer-grade img {
+.site-root .brand-grade img,
+.site-root .customer-grade img {
   width: 100%;
   max-width: 180px;
   max-height: 76px;
   object-fit: contain;
 }
 
-.ak-site .brand-grade.design2 {
+.site-root .brand-grade.design2 {
   border-color: transparent;
-  background: var(--ak-page);
+  background: var(--theme-page);
   box-shadow: none;
 }
 
-.ak-site .stat-card {
+.site-root .stat-card {
   display: grid;
   gap: 4px;
   padding: 20px;
 }
 
-.ak-site .stat-card__value {
-  color: var(--ak-primary);
+.site-root .stat-card__value {
+  color: var(--theme-primary);
   font-family: "Akam Yekan", sans-serif;
   font-size: clamp(1.7rem, 3vw, 2.5rem);
   font-weight: 800;
@@ -395,15 +395,15 @@
 }
 
 /* 08. هدر، ناوبری و فوتر */
-.ak-site .site-header {
+.site-root .site-header {
   position: relative;
   z-index: 20;
   width: 100%;
-  border-bottom: 1px solid var(--ak-line);
-  background: var(--ak-surface);
+  border-bottom: 1px solid var(--theme-line);
+  background: var(--theme-surface);
 }
 
-.ak-site .site-header.header-overlay {
+.site-root .site-header.header-overlay {
   position: absolute;
   inset: 0 0 auto;
   border-bottom-color: rgb(255 255 255 / 22%);
@@ -411,80 +411,80 @@
   color: #fff;
 }
 
-.ak-site .site-header.header-overlay :where(a, button) {
+.site-root .site-header.header-overlay :where(a, button) {
   color: inherit;
 }
 
 
-.ak-site .site-menu-toggle {
+.site-root .site-menu-toggle {
   display: none;
 }
 
-.ak-site .site-header__inner {
+.site-root .site-header__inner {
   padding-block: 14px;
 }
 
-.ak-site .site-nav {
+.site-root .site-nav {
   display: flex;
   align-items: center;
   gap: clamp(12px, 2vw, 28px);
 }
 
-.ak-site .site-footer {
+.site-root .site-footer {
   padding-block: clamp(40px, 6vw, 72px) 24px;
   background: #102c42;
   color: #e8f0f5;
 }
 
-.ak-site .site-footer :where(h2, h3, h4) {
+.site-root .site-footer :where(h2, h3, h4) {
   color: #fff;
 }
 
-.ak-site .site-footer a {
+.site-root .site-footer a {
   color: inherit;
 }
 
-.ak-site .site-footer a:hover {
+.site-root .site-footer a:hover {
   color: #8fd6d4;
 }
 
 /* 09. فرم‌ها و پیام‌های وضعیت */
-.ak-site .ak-field {
+.site-root .ui-field {
   display: grid;
   gap: 7px;
 }
 
-.ak-site .ak-input {
+.site-root .ui-input {
   width: 100%;
   min-height: 46px;
   padding: 9px 13px;
-  border: 1px solid var(--ak-line);
-  border-radius: var(--ak-radius-md);
+  border: 1px solid var(--theme-line);
+  border-radius: var(--theme-radius-md);
   background: #fff;
 }
 
-.ak-site .ak-input:focus {
-  border-color: var(--ak-primary);
+.site-root .ui-input:focus {
+  border-color: var(--theme-primary);
 }
 
-.ak-site .ak-error {
-  color: var(--ak-danger);
+.site-root .ui-error {
+  color: var(--theme-danger);
 }
 
-.ak-site .ak-success {
-  color: var(--ak-success);
+.site-root .ui-success {
+  color: var(--theme-success);
 }
 
 /* 10. اصلاح‌گرها و حالت‌ها */
-.ak-site .is-compact { --ak-section-space: 36px; }
-.ak-site .is-featured { border-color: var(--ak-primary); box-shadow: var(--ak-shadow-md); }
-.ak-site .is-dark { color: #fff; background: var(--ak-ink); }
-.ak-site .is-dark :where(h1, h2, h3, h4) { color: #fff; }
+.site-root .is-compact { --theme-section-space: 36px; }
+.site-root .is-featured { border-color: var(--theme-primary); box-shadow: var(--theme-shadow-md); }
+.site-root .is-dark { color: #fff; background: var(--theme-ink); }
+.site-root .is-dark :where(h1, h2, h3, h4) { color: #fff; }
 
 
 /* 10.1. گونه‌های معنایی کشور، گواهی و اقدام متنی */
-.ak-site .country-grade,
-.ak-site .award-grade {
+.site-root .country-grade,
+.site-root .award-grade {
   display: grid;
   min-width: 0;
   min-height: 112px;
@@ -492,152 +492,152 @@
   justify-items: center;
   gap: 10px;
   padding: 18px;
-  border: 1px solid var(--ak-line);
-  border-radius: var(--ak-radius-lg);
-  background: var(--ak-surface);
+  border: 1px solid var(--theme-line);
+  border-radius: var(--theme-radius-lg);
+  background: var(--theme-surface);
   text-align: center;
 }
 
-.ak-site .country-grade__flag {
+.site-root .country-grade__flag {
   width: 42px;
   height: 28px;
   object-fit: cover;
   border-radius: 4px;
 }
 
-.ak-site .award-grade__mark {
+.site-root .award-grade__mark {
   display: grid;
   width: 48px;
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid var(--ak-line);
+  border: 1px solid var(--theme-line);
   border-radius: 50%;
-  color: var(--ak-primary);
+  color: var(--theme-primary);
   font-size: 1.25rem;
 }
 
-.ak-site .ak-button--small {
+.site-root .ui-button--small {
   min-height: 40px;
   padding: 7px 16px;
   font-size: .9rem;
 }
 
-.ak-site .ak-button--text {
+.site-root .ui-button--text {
   min-height: 44px;
   padding-inline: 4px;
   border-color: transparent;
   background: transparent;
-  color: var(--ak-primary);
+  color: var(--theme-primary);
 }
 
-.ak-site .ak-button--text:hover {
-  background: var(--ak-soft);
-  color: var(--ak-primary-dark);
+.site-root .ui-button--text:hover {
+  background: var(--theme-soft);
+  color: var(--theme-primary-dark);
 }
 
-.ak-site .ak-skip-link {
+.site-root .ui-skip-link {
   position: absolute;
   z-index: 100;
   inset-block-start: 8px;
   inset-inline-start: 8px;
   padding: 10px 16px;
   transform: translateY(-160%);
-  border-radius: var(--ak-radius-md);
-  background: var(--ak-ink);
+  border-radius: var(--theme-radius-md);
+  background: var(--theme-ink);
   color: #fff;
 }
 
-.ak-site .ak-skip-link:focus {
+.site-root .ui-skip-link:focus {
   transform: translateY(0);
 }
 
-.ak-site .ak-card.is-interactive {
+.site-root .ui-card.is-interactive {
   transition: border-color .18s ease, box-shadow .18s ease;
 }
 
-.ak-site .ak-card.is-interactive:hover {
-  border-color: var(--ak-primary);
-  box-shadow: var(--ak-shadow-md);
+.site-root .ui-card.is-interactive:hover {
+  border-color: var(--theme-primary);
+  box-shadow: var(--theme-shadow-md);
 }
 
-.ak-site .site-nav[data-ak-menu-panel] {
+.site-root .site-nav[data-ui-menu-panel] {
   display: flex;
 }
 
-.ak-site .ak-cluster--between {
+.site-root .ui-cluster--between {
   justify-content: space-between;
 }
 
 /* 11. واکنش‌گرایی؛ شکست بر اساس نیاز چیدمان */
 @media (max-width: 991.98px) {
-  .ak-site .ak-grade--4 { --ak-columns: 2; }
-  .ak-site .ak-grade--3 { --ak-columns: 2; }
-  .ak-site .ak-split { gap: 28px; }
+  .site-root .ui-grade--4 { --theme-columns: 2; }
+  .site-root .ui-grade--3 { --theme-columns: 2; }
+  .site-root .ui-split { gap: 28px; }
 }
 
 @media (max-width: 767.98px) {
-  .ak-site .ak-grade,
-  .ak-site .ak-grade--2,
-  .ak-site .ak-grade--3,
-  .ak-site .ak-grade--4 {
-    --ak-columns: 1;
+  .site-root .ui-grade,
+  .site-root .ui-grade--2,
+  .site-root .ui-grade--3,
+  .site-root .ui-grade--4 {
+    --theme-columns: 1;
   }
 
-  .ak-site .ak-split {
+  .site-root .ui-split {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ak-site .site-menu-toggle {
+  .site-root .site-menu-toggle {
     display: inline-flex;
   }
 
-  .ak-site .site-nav {
+  .site-root .site-nav {
     gap: 12px;
   }
 
-  .ak-site .site-nav[data-ak-menu-panel] {
+  .site-root .site-nav[data-ui-menu-panel] {
     display: none;
     width: 100%;
     align-items: stretch;
     flex-direction: column;
     padding: 16px;
-    border: 1px solid var(--ak-line);
-    border-radius: var(--ak-radius-lg);
-    background: var(--ak-surface);
-    color: var(--ak-text);
-    box-shadow: var(--ak-shadow-md);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-radius-lg);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    box-shadow: var(--theme-shadow-md);
   }
 
-  .ak-site .site-nav[data-ak-menu-panel][data-ak-open="true"] {
+  .site-root .site-nav[data-ui-menu-panel][data-ui-open="true"] {
     display: flex;
   }
 
-  .ak-site .ak-section-head {
+  .site-root .ui-section-head {
     margin-bottom: 24px;
   }
 }
 
 @media (max-width: 479.98px) {
-  .ak-site {
+  .site-root {
     font-size: 15px;
   }
 
-  .ak-site .ak-button {
+  .site-root .ui-button {
     min-height: 44px;
     padding-inline: 18px;
   }
 
-  .ak-site .brand-grade,
-  .ak-site .customer-grade {
+  .site-root .brand-grade,
+  .site-root .customer-grade {
     min-height: 96px;
   }
 }
 
 /* 12. کاهش حرکت و چاپ */
 @media (prefers-reduced-motion: reduce) {
-  .ak-site *,
-  .ak-site *::before,
-  .ak-site *::after {
+  .site-root *,
+  .site-root *::before,
+  .site-root *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
@@ -646,14 +646,14 @@
 }
 
 @media print {
-  .ak-site {
+  .site-root {
     color: #000;
     background: #fff;
   }
 
-  .ak-site .site-header,
-  .ak-site .site-footer,
-  .ak-site .ak-button {
+  .site-root .site-header,
+  .site-root .site-footer,
+  .site-root .ui-button {
     box-shadow: none;
   }
 }
