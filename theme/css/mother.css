@@ -1087,8 +1087,25 @@
 }
 
 .site-root :where(input, select, textarea)[aria-invalid="true"] {
-  border-color: #b42318;
-  outline-color: #b42318;
+  border: 2px solid var(--theme-danger, #b42318);
+  outline-color: var(--theme-danger, #b42318);
+}
+
+.site-root :where(input, select, textarea)[aria-invalid="true"]:focus-visible {
+  outline: 3px solid var(--theme-danger, #b42318);
+  outline-offset: 3px;
+}
+
+.site-root .ui-field:has(:where(input, select, textarea)[aria-invalid="true"]) .ui-field__error {
+  display: block;
+  color: var(--theme-danger, #b42318);
+}
+
+.site-root :where(input, select, textarea)[readonly] {
+  background: var(--theme-page);
+  border-style: dashed;
+  color: var(--theme-muted);
+  cursor: text;
 }
 
 .site-root :where(input, select, textarea):disabled,
