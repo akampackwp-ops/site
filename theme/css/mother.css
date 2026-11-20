@@ -1096,13 +1096,13 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 }
 .ui-input-group {
   display: flex;
-  min-width: 0;
+  min-inline-size: 0;
   align-items: stretch;
   gap: 8px;
 }
 .ui-input-group > .ui-input {
   flex: 1 1 auto;
-  min-width: 0;
+  min-inline-size: 0;
 }
 .ui-input-group__action {
   display: inline-flex;
