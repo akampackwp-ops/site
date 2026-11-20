@@ -940,13 +940,13 @@
     // ۱۵۰: جمع‌بندی ایستا؛ این آزمون جایگزین زوم/صفحه‌خوان و دستگاه واقعی نیست.
     const mainContent = el("main-content");
     const isVisibleIdNode = (node) => {
+      if (!mainContent || !mainContent.contains(node)) return false;
       for (let current = node; current; current = current.parentElement) {
-        const style = getComputedStyle(current);
-        if (current.hidden || style.display === "none" ||
-          style.visibility === "hidden" || style.visibility === "collapse") return false;
-        if (current === mainContent) return true;
+        if (current.hidden || getComputedStyle(current).display === "none") return false;
+        if (current === mainContent) break;
       }
-      return false;
+      const visibility = getComputedStyle(node).visibility;
+      return visibility !== "hidden" && visibility !== "collapse";
     };
     const visibleIds = mainContent
       ? [...mainContent.querySelectorAll("[id]")]
@@ -964,6 +964,14 @@
     record("شمارش شناسه عناصر display:contents در ممیزی",
       !!displayContentsIdFixture && getComputedStyle(displayContentsIdFixture).display === "contents" &&
       visibleIds.includes("display-contents-id-fixture"));
+    const visibilityOverrideParent = el("visibility-override-parent-fixture");
+    const visibilityOverrideChild = el("visibility-override-child-fixture");
+    record("حفظ فرزند قابل مشاهده در والد visibility:hidden",
+      !!visibilityOverrideParent && !!visibilityOverrideChild &&
+      getComputedStyle(visibilityOverrideParent).visibility === "hidden" &&
+      getComputedStyle(visibilityOverrideChild).visibility === "visible" &&
+      !visibleIds.includes("visibility-override-parent-fixture") &&
+      visibleIds.includes("visibility-override-child-fixture"));
 
 
     // ۱۶۱: viewport باید responsive باشد و بزرگ‌نمایی کاربر را محدود نکند.
