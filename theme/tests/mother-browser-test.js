@@ -972,6 +972,17 @@
       getComputedStyle(visibilityOverrideChild).visibility === "visible" &&
       !visibleIds.includes("visibility-override-parent-fixture") &&
       visibleIds.includes("visibility-override-child-fixture"));
+    const visibilityNestedParent = el("visibility-nested-parent-fixture");
+    const visibilityNestedChild = el("visibility-nested-child-fixture");
+    const visibilityNestedGrandchild = el("visibility-nested-grandchild-fixture");
+    record("ممیزی visibility در چند سطح تو‌در‌تو",
+      !!visibilityNestedParent && !!visibilityNestedChild && !!visibilityNestedGrandchild &&
+      getComputedStyle(visibilityNestedParent).visibility === "hidden" &&
+      getComputedStyle(visibilityNestedChild).visibility === "visible" &&
+      getComputedStyle(visibilityNestedGrandchild).visibility === "visible" &&
+      !visibleIds.includes("visibility-nested-parent-fixture") &&
+      visibleIds.includes("visibility-nested-child-fixture") &&
+      visibleIds.includes("visibility-nested-grandchild-fixture"));
 
 
     // ۱۶۱: viewport باید responsive باشد و بزرگ‌نمایی کاربر را محدود نکند.
