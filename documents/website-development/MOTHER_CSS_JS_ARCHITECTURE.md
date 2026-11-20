@@ -500,7 +500,7 @@ Markup جدید برای منوی موبایل از الگوی زیر استفا
 - fixture، CSS و JS را از مسیرهای خارجی محلی بارگذاری می‌کند و inline style/script ندارد.
 - نمونه شامل ساختارهای محصول، مشتری، کشور، نشان، سکشن، دکمه، ناوبری و فوتر است.
 - CSS دارای ۱۰۶ بلوک selector، پنج media block و بدون متغیر تعریف‌نشده در ممیزی ایستا است.
-- JavaScript از نظر توازن آکولاد، وجود handlerهای Escape/outside/focus و نبود dependency بررسی شد.
+- JavaScript از نظر توازن آکولاد، parse شدن syntax، وجود handlerهای Escape/outside/focus و نبود dependency بررسی شد.
 - شناسه‌های HTML یکتا هستند؛ مقصد aria-controls و anchorهای داخلی در fixture وجود دارند.
 
 **محدودیت:** هنوز تست واقعی مرورگر، تعامل صفحه‌کلید و لمس، اندازه‌های responsive، Console، Lighthouse و GTmetrix اجرا نشده‌اند. fixture برای مراحل ۷۱ تا ۷۵ مبنای آزمون خواهد بود؛ تا پیش از آن، هسته production-ready تلقی نمی‌شود.
