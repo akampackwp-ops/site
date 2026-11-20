@@ -910,6 +910,9 @@
     record("حفظ نسبت ابعاد رسانه", /block-size\s*:\s*auto/.test(cssText) && /max-inline-size\s*:\s*100%/.test(cssText));
 
     // ۱۷۹: محتوای جدول عریض باید ظرف پیمایش داشته باشد، نه سرریز کل صفحه.
+    record("اندازه منطقی ظرف پیمایش جدول", !!tableWrap &&
+      getComputedStyle(tableWrap).minInlineSize === "0px" &&
+      getComputedStyle(tableWrap).maxInlineSize === "100%");
     record("ظرف مستقل پیمایش جدول", !!tableWrap && getComputedStyle(tableWrap).overflowX === "auto");
     record("پیمایش افقی واقعی جدول", !!tableWrap && tableWrap.scrollWidth > tableWrap.clientWidth,
       "عرض محتوا: " + (tableWrap?.scrollWidth || 0) + "؛ عرض ظرف: " + (tableWrap?.clientWidth || 0));
