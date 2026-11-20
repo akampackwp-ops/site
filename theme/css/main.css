@@ -2076,19 +2076,19 @@ button {
     max-width: 650px
 }
 
-.d56-hero h1,.d58-hero h1 {
+.d56-hero h1,.customer-hero h1 {
     font-size: clamp(23px,5.2vw,31px);
     line-height: 1.27;
     letter-spacing: -2px;
     margin: 18px 0
 }
 
-.d56-hero h1 em,.d58-hero h1 em,.d57-hero h1 em {
+.d56-hero h1 em,.customer-hero h1 em,.d57-hero h1 em {
     font-style: normal;
     color: var(--blue)
 }
 
-.d56-hero-copy>p,.d58-hero-grid>div>p {
+.d56-hero-copy>p,.customer-hero-layout>div>p {
     font-size: 14px;
     line-height: 2.2;
     color: var(--muted);
@@ -2309,7 +2309,7 @@ button {
         padding:58px 0
     }
 
-    .d56-hero h1,.d58-hero h1 {
+    .d56-hero h1,.customer-hero h1 {
         font-size: 39px
     }
 
@@ -2634,30 +2634,30 @@ button {
    Dedicated selectors for 58.html only; remove this block
    when demo 58 is retired.
 ========================================================= */
-.d58-hero {
+.customer-hero {
     padding: 95px 0;
     background: linear-gradient(120deg,#f4f8fd,#fff 65%);
     overflow: hidden
 }
 
-.d58-hero-grid {
+.customer-hero-layout {
     display: grid;
     grid-template-columns: 1fr .85fr;
     gap: 70px;
     align-items: center
 }
 
-.d58-hero-art {
+.customer-hero-visual {
     position: relative
 }
 
-.d58-hero-art img {
+.customer-hero-visual img {
     width: 100%;
     height: 390px;
     object-fit: cover
 }
 
-.d58-hero-art span {
+.customer-hero-visual span {
     position: absolute;
     bottom: 18px;
     right: 18px;
@@ -2668,7 +2668,7 @@ button {
     letter-spacing: 1.5px
 }
 
-.d58-hero-grid .btn {
+.customer-hero-layout .btn {
     margin-top: 4px
 }
 
@@ -2703,65 +2703,65 @@ button {
     object-position: center
 }
 
-.d58-customer-names {
+.customer-name-list {
     display: flex;
     flex-wrap: wrap;
     gap: 9px;
     margin-top: 22px
 }
 
-.d58-customer-names span {
+.customer-name-list span {
     padding: 9px 14px;
     background: #f1f5fa;
     color: #334b68;
     font-size: 11px
 }
 
-.d58-industry-grid {
+.industry-card-grid {
     display: grid;
     grid-template-columns: repeat(4,1fr);
     gap: 14px
 }
 
-.d58-industry-grid article {
+.industry-card-grid article {
     padding: 26px;
     background: #fff;
     border: 1px solid var(--line)
 }
 
-.d58-industry-grid img {
+.industry-card-grid img {
     width: 30px;
     height: 30px;
     margin-bottom: 22px;
     filter: invert(23%) sepia(91%) saturate(1900%) hue-rotate(202deg)
 }
 
-.d58-industry-grid h3 {
+.industry-card-grid h3 {
     font-size: 16px;
     margin: 0 0 8px
 }
 
-.d58-industry-grid p {
+.industry-card-grid p {
     font-size: 11px;
     line-height: 2;
     color: var(--muted);
     margin: 0
 }
 
-.d58-recognition {
+.recognition-layout {
     display: grid;
     grid-template-columns: .8fr 1.2fr;
     gap: 50px;
     align-items: center
 }
 
-.d58-awards {
+.recognition-gallery {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px
 }
 
-.d58-awards img {
+.recognition-gallery img {
     width: 100%;
     height: 190px;
     object-fit: contain;
@@ -2769,32 +2769,32 @@ button {
     padding: 12px
 }
 
-.d58-market {
+.market-presence-layout {
     display: grid;
     grid-template-columns: .8fr 1.2fr;
     gap: 55px;
     align-items: center
 }
 
-.d58-market .section-title {
+.market-presence-layout .section-title {
     color: #fff
 }
 
-.d58-market .section-lead {
+.market-presence-layout .section-lead {
     color: #c1d0e3
 }
 
-.d58-market .eyebrow {
+.market-presence-layout .eyebrow {
     color: #9bcaff
 }
 
-.d58-country-grid {
+.market-country-grid {
     display: grid;
     grid-template-columns: repeat(2,1fr);
     gap: 10px
 }
 
-.d58-country-grid>div {
+.market-country-grid>div {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -2804,37 +2804,37 @@ button {
     font-size: 12px
 }
 
-.d58-country-grid img {
+.market-country-grid img {
     width: 32px;
     height: 23px;
     object-fit: cover
 }
 
 @media(max-width: 900px) {
-    .d58-hero-grid,.d58-recognition,.d58-market {
+    .customer-hero-layout,.recognition-layout,.market-presence-layout {
         grid-template-columns:1fr;
         gap: 35px
     }
 
-    .d58-hero-art {
+    .customer-hero-visual {
         max-width: 620px
     }
 
-    .d58-industry-grid {
+    .industry-card-grid {
         grid-template-columns: 1fr 1fr
     }
 }
 
 @media(max-width: 600px) {
-    .d58-hero {
+    .customer-hero {
         padding:60px 0
     }
 
-    .d58-hero h1 {
+    .customer-hero h1 {
         font-size: 39px
     }
 
-    .d58-hero-art img {
+    .customer-hero-visual img {
         height: 280px
     }
 
@@ -2846,19 +2846,19 @@ button {
         height: 95px
     }
 
-    .d58-industry-grid {
+    .industry-card-grid {
         grid-template-columns: 1fr 1fr
     }
 
-    .d58-industry-grid article {
+    .industry-card-grid article {
         padding: 18px
     }
 
-    .d58-awards img {
+    .recognition-gallery img {
         height: 140px
     }
 
-    .d58-country-grid {
+    .market-country-grid {
         grid-template-columns: 1fr 1fr
     }
 }
@@ -2963,11 +2963,11 @@ button {
     color: #fff
 }
 
-.d58-market .section-title {
+.market-presence-layout .section-title {
     color: #fff
 }
 
-.d58-market .section-lead {
+.market-presence-layout .section-lead {
     color: #c5d5e8
 }
 
