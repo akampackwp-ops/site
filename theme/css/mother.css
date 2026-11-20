@@ -551,8 +551,12 @@
   box-shadow: var(--ak-shadow-md);
 }
 
-.ak-site .site-nav[data-ak-menu-panel] {
+ .ak-site .site-nav[data-ak-menu-panel] {
   display: flex;
+}
+
+.ak-site .ak-cluster--between {
+  justify-content: space-between;
 }
 
 /* 11. واکنش‌گرایی؛ شکست بر اساس نیاز چیدمان */
