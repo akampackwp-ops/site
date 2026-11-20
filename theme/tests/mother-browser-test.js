@@ -640,6 +640,10 @@
       node.getBoundingClientRect().width <= node.parentElement.getBoundingClientRect().width + 1);
     record("پوشش انواع ورودی و عرض کنترل‌ها", missingTypes.length === 0 && controlsFit,
       missingTypes.length ? "نوع‌های غایب: " + missingTypes.join("، ") : "همه نوع‌های نمونه حاضرند");
+    const flexibleCards = [...root.querySelectorAll(".ui-card, .product-card, .site-header__inner, .site-footer")];
+    record("اندازه منطقی کارت‌ها و پوسته‌های اصلی", flexibleCards.length > 0 &&
+      flexibleCards.every((node) => getComputedStyle(node).minInlineSize === "0px"));
+
     record("آمادگی کنترل‌ها برای بزرگ‌نمایی", [...root.querySelectorAll("input, select, textarea")].every((node) => {
       const style = getComputedStyle(node);
       return style.minInlineSize === "0px" && style.maxInlineSize !== "none";
