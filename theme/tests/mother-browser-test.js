@@ -939,9 +939,18 @@
 
     // ۱۵۰: جمع‌بندی ایستا؛ این آزمون جایگزین زوم/صفحه‌خوان و دستگاه واقعی نیست.
     const mainContent = el("main-content");
+    const isVisibleIdNode = (node) => {
+      for (let current = node; current; current = current.parentElement) {
+        const style = getComputedStyle(current);
+        if (current.hidden || style.display === "none" ||
+          style.visibility === "hidden" || style.visibility === "collapse") return false;
+        if (current === mainContent) return true;
+      }
+      return false;
+    };
     const visibleIds = mainContent
       ? [...mainContent.querySelectorAll("[id]")]
-          .filter((node) => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden")
+          .filter(isVisibleIdNode)
           .map((node) => node.id)
       : [];
     const duplicateIds = visibleIds.filter((id, index, list) => list.indexOf(id) !== index);
@@ -951,6 +960,10 @@
     record("نادیده‌گرفتن شناسه‌های visibility:hidden در ممیزی بصری",
       !!hiddenIdFixture && getComputedStyle(hiddenIdFixture).visibility === "hidden" &&
       !visibleIds.includes("visibility-hidden-id-fixture"));
+    const displayContentsIdFixture = el("display-contents-id-fixture");
+    record("شمارش شناسه عناصر display:contents در ممیزی",
+      !!displayContentsIdFixture && getComputedStyle(displayContentsIdFixture).display === "contents" &&
+      visibleIds.includes("display-contents-id-fixture"));
 
 
     // ۱۶۱: viewport باید responsive باشد و بزرگ‌نمایی کاربر را محدود نکند.
