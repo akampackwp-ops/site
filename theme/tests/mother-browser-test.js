@@ -151,11 +151,15 @@
     const formControls = [...el("responsive-form").querySelectorAll("input, textarea")];
     const formOk = formControls.every((control) => control.getBoundingClientRect().width <= control.parentElement.getBoundingClientRect().width + 1);
     const navPanel = el("menu-one").getBoundingClientRect();
+    const tableWrap = el("responsive-table-wrap");
+    const tableWrapRect = tableWrap.getBoundingClientRect();
+    const tableContained = tableWrapRect.width <= window.innerWidth + 1 && tableWrap.scrollWidth >= tableWrap.clientWidth;
     record("گرید خودکار بدون عرض نامعتبر", autoColumns >= 1 && autoColumns <= 7, "ستون‌ها: " + autoColumns);
     record("متن و پیوند بلند در محدوده viewport", longContent.left >= -1 && longContent.right <= window.innerWidth + 1);
     record("گروه اقدام در محدوده viewport", actions.width <= window.innerWidth + 1 && actions.height > 0);
     record("کنترل‌های فرم در محدوده والد", formOk);
     record("پنل ناوبری در محدوده viewport", navPanel.width <= window.innerWidth + 1);
+    record("جدول عریض در ظرف پیمایش خودش", tableContained);
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     record("تشخیص تنظیم کاهش حرکت سیستم", typeof reduceMotion === "boolean", reduceMotion ? "فعال" : "غیرفعال");
