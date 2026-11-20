@@ -877,7 +877,7 @@
   max-inline-size: 100%;
 }
 
-.site-root :where(button, input, select, textarea) {
+.site-root :where(button, input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   min-block-size: 44px;
 }
 
