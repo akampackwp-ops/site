@@ -257,6 +257,10 @@
 
     const shortTargets = [...document.querySelectorAll("body button, body a[href], body input, body select, body textarea")]
       .filter((node) => {
+        if (node.matches('input[type="checkbox"], input[type="radio"]')) {
+          const labelRect = node.labels?.[0]?.getBoundingClientRect();
+          if (labelRect && labelRect.width >= 44 && labelRect.height >= 44) return false;
+        }
         const rect = node.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44);
       });
