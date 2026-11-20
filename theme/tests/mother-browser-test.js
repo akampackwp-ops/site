@@ -57,6 +57,27 @@
       first.getAttribute("aria-expanded") === "false" && second.getAttribute("aria-expanded") === "true");
     click(el("outside-control"));
 
+    const nestedToggle = el("menu-nested-toggle");
+    const nestedPanel = el("menu-nested-panel");
+    const nestedInner = el("menu-nested-inner");
+    click(first);
+    click(nestedToggle);
+    nestedInner.focus();
+    key("Escape");
+    record("Escape ابتدا افشاسازی تو در تو را می‌بندد",
+      nestedPanel.hidden && nestedToggle.getAttribute("aria-expanded") === "false" &&
+      first.getAttribute("aria-expanded") === "true" && document.activeElement === nestedToggle);
+    key("Escape");
+    record("Escape بعدی منوی والد را می‌بندد",
+      first.getAttribute("aria-expanded") === "false" && document.activeElement === first);
+
+    click(first);
+    click(nestedToggle);
+    click(el("outside-control"));
+    record("کلیک بیرون همه لایه‌های باز را می‌بندد",
+      first.getAttribute("aria-expanded") === "false" && nestedPanel.hidden &&
+      nestedToggle.getAttribute("aria-expanded") === "false");
+
     click(first);
     click(firstPanel.querySelector("a"));
     record("بسته شدن پس از انتخاب لینک", first.getAttribute("aria-expanded") === "false");
@@ -588,6 +609,8 @@
     record("پشتیبانی از prefers-reduced-motion", /prefers-reduced-motion\s*:\s*reduce/.test(cssText));
     record("ادغام قواعد کاهش حرکت در یک بلوک", (cssText.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)/g) || []).length === 1);
     record("یکپارچگی بلوک hover دستگاه اشاره‌گر", (cssText.match(/@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)/g) || []).length === 1);
+    record("اولویت reduced-motion بر hover", cssText.lastIndexOf("@media (prefers-reduced-motion: reduce)") > cssText.lastIndexOf("@media (hover: hover) and (pointer: fine)"));
+    record("عدم تکرار selector پایه اندازه فرم", (cssText.match(/input, select, textarea\s*\{[^}]*min-inline-size:\s*0[^}]*max-inline-size:\s*100%/g) || []).length === 1);
 
     // ۱۷۲: در حالت کاهش حرکت، transition و animation باید به حداقل برسند.
     record("کاهش حرکت‌های غیرضروری", /prefers-reduced-motion\s*:\s*reduce[\s\S]*?(animation-duration|transition-duration)/.test(cssText));
