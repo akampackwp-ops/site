@@ -998,3 +998,7 @@
 - در آزمون‌های متنی CSS، صرف وجود یک declaration کافی نیست؛ selector و declaration باید در یک rule مرتبط باشند.
 - بررسی‌ها را ابتدا به media query موردنظر محدود کنید و سپس selector مورد انتظار را با declarationهایش تطبیق دهید.
 - برای ruleهای گروهی، ترتیب selectorها را با CSS واقعی هماهنگ کنید و آزمون را با نمونه معتبر و نامعتبر کنترل کنید.
+
+### ۱۰۲. محدوده‌گذاری آزمون media query
+- وجود یک declaration در کل stylesheet، پشتیبانی یک media query را ثابت نمی‌کند.
+- ابتدا بلوک media query را جدا کنید، سپس selector و declaration مورد انتظار را در همان محدوده بررسی کنید.
