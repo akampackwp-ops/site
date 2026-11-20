@@ -410,7 +410,7 @@ theme/
 
 | مرحله | کار انجام‌شده |
 |---:|---|
-| ۵۱ | ایجاد مسیر `theme/css/` و فایل واحد `mother.css)؛ تعیین محدوده اثر با ریشه `.ak-site` |
+| ۵۱ | ایجاد مسیر `theme/css/` و فایل واحد `mother.css`؛ تعیین محدوده اثر با ریشه `.ak-site` |
 | ۵۲ | تعریف چهار font-face ضروری: Dana Regular/Medium/Bold و YekanBakh variable؛ استفاده از مسیر محلی `../fonts/` |
 | ۵۳ | تعریف توکن‌های رنگ، فاصله، شعاع، سایه، عرض محتوا و gutter |
 | ۵۴ | reset محدود، box-sizing، رسانه‌های responsive، focus-visible و پایه RTL/LTR |
