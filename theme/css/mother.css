@@ -787,8 +787,8 @@
 
 @supports (padding: max(0px)) {
   .site-root {
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
+    padding-left: max(0px, env(safe-area-inset-left));
+    padding-right: max(0px, env(safe-area-inset-right));
   }
 }
 
@@ -816,3 +816,33 @@
   }
 }
 
+
+/* 16. دسترس‌پذیری در حالت کنتراست اجباری و نمایشگرهای سازگار */
+@media (forced-colors: active) {
+  .site-root :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  .site-root .ui-button {
+    border: 1px solid ButtonText;
+  }
+
+  .site-root .ui-card,
+  .site-root .product-card,
+  .site-root .brand-grade,
+  .site-root .customer-grade {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .site-root :where(a, button, input, select, textarea, summary):focus-visible {
+    outline-width: 4px;
+  }
+
+  .site-root .ui-input {
+    border-width: 2px;
+  }
+}
