@@ -712,12 +712,11 @@ pre {
 }
 
 .ui-cluster--actions > * {
-  min-width: 0;
-  max-width: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 .ui-table-wrap {
-  max-width: 100%;
   max-inline-size: 100%;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
