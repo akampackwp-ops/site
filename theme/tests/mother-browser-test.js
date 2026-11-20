@@ -943,7 +943,7 @@
       if (!mainContent || !mainContent.contains(node)) return false;
       for (let current = node; current; current = current.parentElement) {
         if (current.hidden || getComputedStyle(current).display === "none") return false;
-        if (current === mainContent) break;
+        if (current === document.documentElement) break;
       }
       const visibility = getComputedStyle(node).visibility;
       return visibility !== "hidden" && visibility !== "collapse";
