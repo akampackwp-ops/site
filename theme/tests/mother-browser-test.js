@@ -157,6 +157,51 @@
     });
     record("عدم تجاوز رسانه از عرض والد", mediaOverflow200.length === 0, "رسانه خارج از والد: " + mediaOverflow200.length);
 
+    // ۲۰۱ تا ۲۱۰: ممیزی تکمیلی کنتراست، landmark و پیوندها.
+    const parseColor210 = (value) => {
+      const normalized = value.trim().toLowerCase();
+      const hex = normalized.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+      if (hex) {
+        const raw = hex[1].length === 3 ? hex[1].split("").map((part) => part + part).join("") : hex[1];
+        return [0, 2, 4].map((index) => parseInt(raw.slice(index, index + 2), 16));
+      }
+      const rgb = normalized.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+      return rgb ? rgb.slice(1, 4).map(Number) : null;
+    };
+    const luminance210 = (color) => {
+      const channels = color.map((channel) => {
+        const value = channel / 255;
+        return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+      });
+      return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+    };
+    const contrast210 = (foreground, background) => {
+      const a = parseColor210(foreground);
+      const b = parseColor210(background);
+      if (!a || !b) return 0;
+      const values = [luminance210(a), luminance210(b)].sort((x, y) => y - x);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    };
+    const rootStyle210 = getComputedStyle(document.querySelector(".site-root"));
+    const surface210 = rootStyle210.getPropertyValue("--theme-surface").trim() || "#ffffff";
+    [["متن اصلی", "--theme-text"], ["رنگ اصلی", "--theme-primary"], ["رنگ تیره", "--theme-ink"], ["متن کم‌رنگ", "--theme-muted"]].forEach(([label, token]) => {
+      const ratio = contrast210(rootStyle210.getPropertyValue(token), surface210);
+      record("کنتراست WCAG AA — " + label, ratio >= 4.5, "نسبت: " + ratio.toFixed(2) + ":1");
+    });
+    const unnamedNav210 = [...document.querySelectorAll(".site-root nav")].filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
+    record("نام‌گذاری landmarkهای ناوبری", unnamedNav210.length === 0, "ناوبری بی‌نام: " + unnamedNav210.length);
+    const unnamedSections210 = [...document.querySelectorAll(".site-root section")].filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
+    record("نام‌گذاری بخش‌های landmark", unnamedSections210.length === 0, "بخش بی‌نام: " + unnamedSections210.length);
+    const emptyHref210 = [...document.querySelectorAll(".site-root a")].filter((node) => !(node.getAttribute("href") || "").trim());
+    record("حذف مقصدهای خالی لینک", emptyHref210.length === 0, "پیوند خالی: " + emptyHref210.length);
+    const scriptHref210 = [...document.querySelectorAll(".site-root a")].filter((node) => /^javascript:/i.test((node.getAttribute("href") || "").trim()));
+    record("منع مقصد javascript در لینک", scriptHref210.length === 0, "پیوند javascript: " + scriptHref210.length);
+    const blankLinks210 = [...document.querySelectorAll('.site-root a[target="_blank"]')];
+    const missingNoopener210 = blankLinks210.filter((node) => !(node.getAttribute("rel") || "").toLowerCase().split(/\s+/).includes("noopener"));
+    const missingNoreferrer210 = blankLinks210.filter((node) => !(node.getAttribute("rel") || "").toLowerCase().split(/\s+/).includes("noreferrer"));
+    record("noopener در پیوندهای پنجره جدید", missingNoopener210.length === 0, "پیوند بدون noopener: " + missingNoopener210.length);
+    record("noreferrer در پیوندهای پنجره جدید", missingNoreferrer210.length === 0, "پیوند بدون noreferrer: " + missingNoreferrer210.length);
+
     const checkResponsive = () => {
       const width = window.innerWidth;
       const expectedThree = width <= 767.98 ? 1 : width <= 991.98 ? 2 : 3;
