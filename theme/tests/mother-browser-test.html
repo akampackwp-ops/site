@@ -35,6 +35,10 @@
         <div id="disclosure-panel" data-ui-disclosure-panel hidden>
           <p>محتوای قابل بستن برای آزمون Escape و کلیک بیرون.</p>
           <button id="disclosure-inner-control" class="ui-button ui-button--secondary" type="button">کنترل داخل پنل</button>
+          <button id="nested-disclosure-toggle" type="button" data-ui-disclosure aria-controls="nested-disclosure-panel" aria-expanded="false">جزئیات داخلی</button>
+          <div id="nested-disclosure-panel" data-ui-disclosure-panel hidden>
+            <button id="nested-disclosure-inner" type="button">کنترل داخلی‌ترین پنل</button>
+          </div>
         </div>
       </div>
       <div class="ui-card ui-stack" id="password-fixture">
