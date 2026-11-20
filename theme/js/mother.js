@@ -22,6 +22,39 @@
       uniqueTargets.set(element.id, uniqueTargets.has(element.id) ? null : element);
     });
     const getUniqueTarget = (id) => id ? uniqueTargets.get(id) || null : null;
+    const menus = [];
+    const disclosures = [];
+
+    /* رویدادهای سراسری فقط یک‌بار ثبت می‌شوند؛ تعداد اجزا listener تکراری نمی‌سازد. */
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const active = document.activeElement;
+      for (const menu of menus) {
+        if (!menu.isOpen() || (!menu.button.contains(active) && !menu.panel.contains(active))) continue;
+        menu.close(true);
+        break;
+      }
+      for (const disclosure of disclosures) {
+        if (disclosure.button.getAttribute("aria-expanded") !== "true") continue;
+        if (!disclosure.button.contains(active) && !disclosure.panel.contains(active)) continue;
+        disclosure.setExpanded(false);
+        disclosure.button.focus();
+        break;
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      menus.forEach((menu) => {
+        if (menu.isOpen() && !menu.button.contains(target) && !menu.panel.contains(target)) menu.close();
+      });
+      disclosures.forEach((disclosure) => {
+        const isOpen = disclosure.button.getAttribute("aria-expanded") === "true";
+        if (isOpen && !disclosure.button.contains(target) && !disclosure.panel.contains(target)) {
+          disclosure.setExpanded(false);
+        }
+      });
+    });
 
     const menuButtons = document.querySelectorAll("[data-ui-menu-toggle]");
 
@@ -46,6 +79,8 @@
         panel.setAttribute("data-ui-open", "true");
         button.setAttribute("aria-expanded", "true");
       };
+
+      menus.push({ button, panel, isOpen, close });
 
       button.addEventListener("click", () => {
         if (isOpen()) close();
@@ -74,33 +109,19 @@
       button.addEventListener("focusout", closeOnFocusLeave);
       panel.addEventListener("focusout", closeOnFocusLeave);
 
-      document.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape" || !isOpen()) return;
-        const active = document.activeElement;
-        if (!button.contains(active) && !panel.contains(active)) return;
-        close(true);
-      });
-
-      document.addEventListener("click", (event) => {
-        if (!isOpen()) return;
-        if (button.contains(event.target) || panel.contains(event.target)) return;
-        close();
-      });
-
-      if (media) {
-        const resetForViewport = (event) => {
-          if (!event.matches) close();
-        };
-
-        if (typeof media.addEventListener === "function") {
-          media.addEventListener("change", resetForViewport);
-        } else if (typeof media.addListener === "function") {
-          media.addListener(resetForViewport);
-        }
-      }
-
       close();
     });
+
+    if (media) {
+      const resetMenusForViewport = (event) => {
+        if (!event.matches) menus.forEach((menu) => menu.close());
+      };
+      if (typeof media.addEventListener === "function") {
+        media.addEventListener("change", resetMenusForViewport);
+      } else if (typeof media.addListener === "function") {
+        media.addListener(resetMenusForViewport);
+      }
+    }
 
     /* افشاسازی عمومی؛ دکمه و پنل باید با aria-controls به هم متصل باشند. */
     document.querySelectorAll("[data-ui-disclosure]").forEach((button) => {
@@ -112,22 +133,10 @@
         button.setAttribute("aria-expanded", String(expanded));
         panel.hidden = !expanded;
       };
+      disclosures.push({ button, panel, setExpanded });
       setExpanded(button.getAttribute("aria-expanded") === "true");
       button.addEventListener("click", () => {
         setExpanded(button.getAttribute("aria-expanded") !== "true");
-      });
-      document.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape" || button.getAttribute("aria-expanded") !== "true") return;
-        const active = document.activeElement;
-        if (!button.contains(active) && !panel.contains(active)) return;
-        setExpanded(false);
-        button.focus();
-      });
-
-      document.addEventListener("click", (event) => {
-        if (button.getAttribute("aria-expanded") !== "true") return;
-        if (button.contains(event.target) || panel.contains(event.target)) return;
-        setExpanded(false);
       });
     });
 
