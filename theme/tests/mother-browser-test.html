@@ -163,5 +163,13 @@
     <nav id="duplicate-panel" data-ui-menu-panel></nav>
     <nav id="duplicate-panel" data-ui-menu-panel></nav>
   </div>
+  <div hidden aria-hidden="true" data-test-fixture-invalid>
+    <button id="invalid-disclosure-toggle" type="button" data-ui-disclosure aria-controls="wrong-disclosure-panel" aria-expanded="false">افشاسازی با پنل نامعتبر</button>
+    <div id="wrong-disclosure-panel" data-ui-menu-panel></div>
+    <button id="invalid-password-toggle" type="button" data-ui-password-toggle aria-controls="not-an-input">کنترل رمز با مقصد غیرورودی</button>
+    <div id="not-an-input"></div>
+    <button id="invalid-password-type-toggle" type="button" data-ui-password-toggle aria-controls="number-password-input">کنترل رمز با ورودی نامعتبر</button>
+    <input id="number-password-input" type="number" value="123">
+  </div>
 </body>
 </html>
