@@ -255,7 +255,7 @@ button {
 .header-action {
     min-height: 44px;
     padding: 0 17px;
-    background: var(--navy);
+    background: var(--blue);
     color: #fff;
     font-size: 12px;
     font-weight: 700;
@@ -269,6 +269,10 @@ button {
     width: 16px;
     height: 16px;
     filter: brightness(0) invert(1)
+}
+
+.header-action:hover {
+    background: #064aa8
 }
 
 .mobile-toggle {
@@ -2872,7 +2876,7 @@ button {
 }
 
 .btn--dark {
-    background: var(--navy);
+    background: var(--blue);
     color: #fff
 }
 
@@ -2881,7 +2885,7 @@ button {
 }
 
 .btn--dark:hover {
-    background: var(--navy-3)
+    background: #064aa8
 }
 
 .btn--light {
