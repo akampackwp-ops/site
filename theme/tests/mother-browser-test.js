@@ -479,6 +479,12 @@
     record("رنگ سیستمی برای فوکوس در forced-colors", /forced-colors:\s*active[\s\S]*?outline:\s*3px solid Highlight/.test(cssText));
     record("حفظ ظاهر قابل تشخیص لینک در کنتراست بالا", /prefers-contrast:\s*more[\s\S]*?text-decoration:\s*underline/.test(cssText));
     record("حفظ رنگ سیستمی فیلدها در forced-colors", /color:\s*FieldText[\s\S]*?background:\s*Field/.test(cssText));
+    const checkLabel = el("check-touch-target")?.closest("label");
+    const radioLabel = el("radio-touch-target")?.closest("label");
+    record("وجود برچسب native برای checkbox و radio", !!checkLabel && !!radioLabel);
+    record("هدف لمسی حداقل ۴۴ پیکسلی برچسب انتخاب", /\.ui-check-list\s*>\s*label\s*\{[\s\S]*?min-block-size:\s*44px/.test(cssText));
+    record("نمایش فوکوس در برچسب انتخاب", /\.ui-check-list\s*>\s*label:focus-within\s*\{[\s\S]*?outline:\s*2px solid var\(--theme-primary\)/.test(cssText));
+    record("شناسه یکتای کنترل‌های انتخاب fixture", !!checkLabel && !!radioLabel && checkLabel.htmlFor === "check-touch-target" && radioLabel.htmlFor === "radio-touch-target");
     const forcedColorsRule = cssText.includes("forced-colors");
     record("پشتیبانی CSS از forced-colors", forcedColorsRule);
 
