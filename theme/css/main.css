@@ -2849,3 +2849,123 @@ button {
         grid-template-columns: 1fr 1fr
     }
 }
+
+
+/* =========================================================
+   SHARED CONTRAST SYSTEM — DARK / LIGHT SURFACES
+   Keep button text and icon colors synchronized with each
+   button variant. Remove only if no demo uses these classes.
+========================================================= */
+
+/* Button variants */
+.btn img {
+    filter: brightness(0) invert(1)
+}
+
+.btn--dark {
+    background: var(--navy);
+    color: #fff
+}
+
+.btn--dark img {
+    filter: brightness(0) invert(1)
+}
+
+.btn--dark:hover {
+    background: var(--navy-3)
+}
+
+.btn--light {
+    background: #fff;
+    color: var(--navy);
+    border-color: #e3eaf3
+}
+
+.btn--light img {
+    filter: brightness(0)
+}
+
+.btn--light:hover {
+    background: #edf4fc;
+    color: var(--navy)
+}
+
+.btn--outline {
+    color: #fff
+}
+
+.btn--outline img {
+    filter: brightness(0) invert(1)
+}
+
+/* Dark section typography */
+.section--dark {
+    color: #fff
+}
+
+.section--dark .section-title,
+.section--dark h1,
+.section--dark h2,
+.section--dark h3 {
+    color: #fff
+}
+
+.section--dark .eyebrow {
+    color: #a8d0ff
+}
+
+.section--dark .section-lead {
+    color: #c5d5e8
+}
+
+.section--dark p {
+    color: #c5d5e8
+}
+
+/* Dark hero backgrounds */
+.d50-hero .eyebrow,
+.d51-hero .eyebrow,
+.d52-hero .eyebrow,
+.d53-hero .eyebrow,
+.d55-hero .eyebrow,
+.d57-hero .eyebrow {
+    color: #a8d0ff
+}
+
+/* Other dark panels and the shared blue closing band */
+.d57-capacity-card--blue {
+    color: #fff
+}
+
+.d57-capacity-card--blue h3 {
+    color: #fff
+}
+
+.d57-capacity-card--blue p,
+.d57-capacity-card--blue .d57-capacity-foot {
+    color: #c5d5e8
+}
+
+.d57-detail-main {
+    color: #fff
+}
+
+.d58-market .section-title {
+    color: #fff
+}
+
+.d58-market .section-lead {
+    color: #c5d5e8
+}
+
+.closing-band {
+    color: #fff
+}
+
+.closing-band h2 {
+    color: #fff
+}
+
+.site-footer {
+    color: #fff
+}
