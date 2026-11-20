@@ -136,6 +136,27 @@
         setExpanded(button.getAttribute("aria-expanded") !== "true");
       });
     });
+
+    /* نمایش/پنهان‌سازی امن مقدار فیلد رمز عبور */
+    document.querySelectorAll("[data-ui-password-toggle]").forEach((button) => {
+      const inputId = button.getAttribute("aria-controls");
+      const input = inputId ? document.getElementById(inputId) : null;
+      const site = button.closest(".site-root");
+      if (!site || button.tagName !== "BUTTON" || !input || !site.contains(input)) return;
+      if (!input.matches('input[type="password"], input[type="text"]')) return;
+      const matchingIds = Array.from(document.querySelectorAll("[id]"))
+        .filter((element) => element.id === inputId);
+      if (matchingIds.length !== 1) return;
+      const initialVisible = input.type === "text";
+      button.setAttribute("aria-pressed", String(initialVisible));
+      button.setAttribute("aria-label", initialVisible ? "پنهان کردن رمز عبور" : "نمایش رمز عبور");
+      button.addEventListener("click", () => {
+        const visible = input.type === "password";
+        input.type = visible ? "text" : "password";
+        button.setAttribute("aria-pressed", String(visible));
+        button.setAttribute("aria-label", visible ? "پنهان کردن رمز عبور" : "نمایش رمز عبور");
+      });
+    });
   };
 
   if (document.readyState === "loading") {
