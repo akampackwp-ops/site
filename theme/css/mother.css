@@ -283,10 +283,6 @@
   transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
 
-.site-root .ui-button:hover {
-  background: var(--theme-primary-dark);
-}
-
 .site-root .ui-button:active {
   transform: translateY(1px);
 }
@@ -295,12 +291,6 @@
   border-color: var(--theme-line);
   background: var(--theme-surface);
   color: var(--theme-ink);
-}
-
-.site-root .ui-button--secondary:hover {
-  border-color: var(--theme-primary);
-  background: var(--theme-soft);
-  color: var(--theme-primary);
 }
 
 .site-root .ui-button--outline {
@@ -553,11 +543,6 @@
 
 .site-root .ui-card.is-interactive {
   transition: border-color .18s ease, box-shadow .18s ease;
-}
-
-.site-root .ui-card.is-interactive:hover {
-  border-color: var(--theme-primary);
-  box-shadow: var(--theme-shadow-md);
 }
 
 .site-root .site-nav[data-ui-menu-panel] {
