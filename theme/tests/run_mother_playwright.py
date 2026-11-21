@@ -46,7 +46,7 @@ def srcset_urls(value: str):
         if index < len(value):
             index += 1
 
-def decode_escapes(raw: str) -> str:
+def decode_css_escapes(raw: str) -> str:
     decoded = []
     position = 0
     while position < len(raw):
