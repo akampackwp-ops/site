@@ -39,5 +39,6 @@
 - [مراحل ۱۱۵۱ تا ۱۱۶۰ — بازبینی هسته مادر و پوشش آزمون گرید](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1151_1160.md)
 - [مراحل ۱۱۶۱ تا ۱۱۷۰ — اصلاح شمار معیارهای responsive از ۱۴ به ۱۵](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1161_1170.md)
 - [مراحل ۱۱۷۱ تا ۱۱۸۰ — افزودن گزارش تشخیصی مستقل برای گرید عمومی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1171_1180.md)
+- [مراحل ۱۱۸۱ تا ۱۱۹۰ — سخت‌گیری assertion موفقیت گرید عمومی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1181_1190.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
