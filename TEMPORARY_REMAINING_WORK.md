@@ -921,3 +921,8 @@
 ## مرحله ۱۷۵۰: بیشینهٔ Unicode در CSS @import
 - مسیرهای import مستقیم و `url()` اکنون escape هگزادسیمال U+10FFFF را نیز بررسی می‌کنند تا مرز بالایی معتبر decoder در هر دو مسیر مصرف CSS تثبیت شود.
 - commit آزمون: 24ee6e0885cdb8dfc777af3cbbcce20f4b832116.
+
+
+## مرحله ۱۷۵۱: جداکنندهٔ escape هگزادسیمال با CR و form-feed
+- دو fixture برای `@import` مستقیم و `url()` اضافه شد تا مصرف whitespace پایانی escape هگزادسیمال با کاراکترهای CR و form-feed بررسی شود؛ هر دو باید مسیر `folder/continued.css` را تولید کنند.
+- commit آزمون: cbb81acd75e3d71121a48d86bde0584b3a240cc3.
