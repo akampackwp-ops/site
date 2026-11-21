@@ -307,9 +307,9 @@ h1, h2, h3, h4, .heading {
   text-wrap: balance;
 }
 
-h1 { font-size: clamp(32px, 3.2vw, 41px); }
-h2 { font-size: clamp(26px, 2.5vw, 32px); }
-h3 { font-size: clamp(21px, 1.8vw, 24px); }
+h1 {font-size: clamp(28px, 3.2vw, 32px);}
+h2 {font-size: clamp(21px, 2.5vw, 28px);}
+h3 { font-size: clamp(19px, 1.8vw, 24px); }
 h4 { font-size: 20px; }
 
 .lead {
