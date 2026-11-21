@@ -4,7 +4,7 @@
 
 - [قواعد طراحی و محتوای اختصاصی آکام‌پک](./AKAM_SITE_DESIGN_RULES.md)
 - [معماری هسته مادر استخراج‌شده از ۴۰ صفحه آکام‌پک](./MOTHER_CSS_JS_ARCHITECTURE.md)
-- [برنامه بازسازی و آزمون هسته مادر در پروژه آکام‌پک](./MASTER_CSS_JS_REBUILD_50_STAGES.md)
+- [برنامه بازسازی و آزمون هسته مادر در پروژه آکام‌پک](./MASTER_CSS_JS_REBUILD_PLAN.md)
 - [گردش کار ساخت دموهای HTML](./DEMO_PAGE_WORKFLOW.md)
 - [معماری چندزبانه و مهاجرت زبان‌ها](./MULTILINGUAL.md)
 - [ممیزی آمادگی محتوا و تصاویر](./PRE_HTML_READINESS_AUDIT_2026-11-18.md)
