@@ -559,3 +559,8 @@
 ## مرحله ۱۷۲۹ — import URL بدون نقل‌قول
 - یک مورد regression برای مسیر دارای backslash escape‌شده در فرم بدون نقل‌قول `url()` اضافه شد؛ decode باید یک backslash واقعی برگرداند.
 - commit آزمون: ceace09f33af479e7996c2772103ab9e3288cf35.
+
+
+## مرحله ۱۷۳۰ — escapeها در CSS URL تک‌نقل‌قولی
+- پوشش `css_url_urls` برای apostrophe escape‌شده و backslash دوتایی در مقدار تک‌نقل‌قولی گسترش یافت.
+- commit آزمون: 5372d280c9a69afe6e4ad2d50fd15c26991dfa54.
