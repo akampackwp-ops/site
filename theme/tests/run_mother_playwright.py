@@ -279,7 +279,12 @@ def css_url_urls(value: str):
         closed = False
         while index < length:
             char = value[index]
-            if char == "\\":
+            if not quote and value.startswith("/*", index):
+                close = value.find("*/", index + 2)
+                if close < 0:
+                    break
+                index = close + 2
+            elif char == "\\":
                 next_index = skip_escape(index)
                 raw.append(value[index:next_index])
                 index = next_index
@@ -850,6 +855,9 @@ def audit_shared_assets() -> list[dict[str, object]]:
         'background: url(bad"quoted".webp); mask: url(valid.svg)': ["valid.svg"],
         'background: url(/* leading */ "commented.webp" /* trailing */);': ["commented.webp"],
         'background: url(/* unterminated comment "broken.webp"); mask: url(valid.svg)': [],
+        "background: url(assets/* joined */hero.webp)": ["assetshero.webp"],
+        "background: url(assets/* unterminated hero.webp)": [],
+        "background: url(assets/* gap */)": ["assets"],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
