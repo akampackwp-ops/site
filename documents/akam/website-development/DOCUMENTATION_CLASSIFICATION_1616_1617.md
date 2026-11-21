@@ -1162,3 +1162,9 @@
 - regression fixture برای مصرف CRLF در escape هگزادسیمال CSS افزوده شد.
 - commit آزمون: 3cef10727076592c56ef9f26c2349222b9d01ef0.
 - commit ثبت مرحله: 0b2f190dbbaeb5952b65e0938252782e2e6da320.
+
+
+## مرحلهٔ 1842 — unquoted CSS import URL hexadecimal slash escape with tab terminator
+- regression fixture مستقل در مجموعهٔ آزمون CSS import افزوده شد.
+- commit آزمون: ba1cdfe2d04f09c1e145eae26e5b356510523a39.
+- commit ثبت مرحله: 2143e407c17e2690ec2771c20836dca8235da6a9.
