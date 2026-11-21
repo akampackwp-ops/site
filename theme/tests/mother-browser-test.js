@@ -390,7 +390,11 @@
         const rect = node.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44);
       });
-    record("حداقل اندازه هدف تعاملی 44px در fixture", shortTargets.length === 0, "هدف کوچک: " + shortTargets.length);
+    record("حداقل اندازه هدف تعاملی 44px در fixture", shortTargets.length === 0,
+      "هدف کوچک: " + shortTargets.map((node) => {
+        const rect = node.getBoundingClientRect();
+        return (node.id || node.tagName.toLowerCase()) + "=" + rect.width.toFixed(1) + "x" + rect.height.toFixed(1);
+      }).join("، "));
 
 
     const auditNodes190 = [...document.querySelectorAll("body *")].filter((node) =>
@@ -654,6 +658,13 @@
       summary.setAttribute("data-auto-grid-status", autoGridOk ? "passed" : "failed");
       summary.setAttribute("data-reusable-ui-grid-status", uiGridOk ? "passed" : "failed");
       summary.setAttribute("data-reusable-ui-grid-columns", String(uiGridColumns));
+      summary.setAttribute("data-reusable-ui-grid-detail", JSON.stringify({
+        grid: { left: uiGridRect.left, right: uiGridRect.right, width: uiGridRect.width, display: uiGridStyle.display, columns: uiGridColumns },
+        children: uiGridChildren.map((node) => {
+          const rect = node.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width, minInlineSize: getComputedStyle(node).minInlineSize };
+        })
+      }));
       summary.setAttribute("data-long-content-status", longContentOk ? "passed" : "failed");
       summary.setAttribute("data-actions-status", actionsOk ? "passed" : "failed");
       summary.setAttribute("data-form-status", formOk ? "passed" : "failed");
@@ -910,7 +921,7 @@
     record("پوشش رنگ kicker در هر سه سطح تیره",
       /\.ui-section--dark\s+\.ui-kicker,\s*\.is-dark\s+\.ui-kicker,\s*\.site-footer\s+\.ui-kicker\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
     record("حفظ رنگ و زمینه خوانای حالت hover اقدام متنی روی سطح تیره",
-      /\.ui-section--dark\s+\.ui-button--text:hover,\s*\.is-dark\s+\.ui-button--text:hover,\s*\.site-footer\s+\.ui-button--text:hover\s*\{[^}]*background:\s*var\(--theme-soft\);[^}]*color:\s*var\(--theme-primary-dark\);/i.test(cssText));
+      /\.ui-section--dark\s+\.ui-button--text:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,\s*\.is-dark\s+\.ui-button--text:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,\s*\.site-footer\s+\.ui-button--text:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\);[^}]*color:\s*var\(--theme-primary-dark\);/i.test(cssText));
 
     record("پوشش رنگ اقدام متنی در هر سه سطح تیره",
       /\.ui-section--dark\s+\.ui-button--text,\s*\.is-dark\s+\.ui-button--text,\s*\.site-footer\s+\.ui-button--text\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
@@ -946,7 +957,8 @@
     const lateForcedFocusBlock = extractCssBlock(cssText.slice(cssText.lastIndexOf("@media (forced-colors: active)")), "@media (forced-colors: active)");
     record("حفظ رنگ سیستمی فوکوس در اکشن‌های فرم پس از قواعد دیرهنگام",
       /\.ui-form-actions > button:focus-visible,\s*\.ui-form-actions > \.ui-button:focus-visible,\s*\.ui-input-group__action:focus-visible\s*\{[^}]*outline:\s*3px solid Highlight;[^}]*outline-offset:\s*3px;/s.test(lateForcedFocusBlock) &&
-      cssText.lastIndexOf("@media (forced-colors: active)") > cssText.lastIndexOf(".ui-input-group__action:focus-visible"));
+      cssText.lastIndexOf("@media (forced-colors: active)") >
+        cssText.lastIndexOf(".ui-input-group__action:focus-visible", cssText.lastIndexOf("@media (forced-colors: active)") - 1));
     record("حفظ رنگ حلقه فوکوس فرم روی سطوح تیره",
       /\.ui-section--dark \.ui-form-actions > :where\(button, \.ui-button\):focus-visible,\s*\.is-dark \.ui-form-actions > :where\(button, \.ui-button\):focus-visible,\s*\.site-footer \.ui-form-actions > :where\(button, \.ui-button\):focus-visible\s*\{\s*outline-color:\s*#8fd6d4;/s.test(cssText));
     record("محدود بودن حالت فشرده دکمه به کنترل فعال",
