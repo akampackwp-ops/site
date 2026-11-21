@@ -800,3 +800,8 @@
 ## مرحلهٔ 1776 — slash با escape هگزادسیمال بدون terminator در URL دابل‌کوتیشن
 - یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder/name.webp`.
 - commit آزمون: d590414f5274ac493f387f5948d8e5fb08a285b5.
+
+
+## مرحلهٔ ۱۷۷۷ — اصلاح جایگاه fixtureهای CSS URL
+- جایگاه ۲۲ fixture مراحل ۱۷۵۷ تا ۱۷۷۶ به داخل دیکشنری `css_url_cases` منتقل شد تا ساختار پایتون معتبر و آزمون‌ها قابل اجرا باشند.
+- commit اصلاح: 141ce95eb4872130430299a2bcfbb1a21d0d66b2.
