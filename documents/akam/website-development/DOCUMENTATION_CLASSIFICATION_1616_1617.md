@@ -905,3 +905,8 @@
 ## مرحلهٔ 1797 — at-sign escape‌شده در URL بدون کوتیشن
 - fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder@part.webp`.
 - commit آزمون: 6a976a870734b550c04493c391d9721dc6f63537.
+
+
+## مرحلهٔ 1798 — دونقطه escape‌شده در URL بدون کوتیشن
+- fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder:part.webp`.
+- commit آزمون: 0158bd41f9312a43783512807eb63d8df0d58988.
