@@ -74,3 +74,4 @@
 - [مراحل ۱۴۰۶ تا ۱۴۱۰ — حلقه فوکوس پیوندها در سطوح تیره](./website-development/DOCUMENTATION_CLASSIFICATION_1406_1410.md)
 - [مراحل ۱۴۱۱ تا ۱۴۱۵ — حلقه فوکوس summary در سطوح تیره](./website-development/DOCUMENTATION_CLASSIFICATION_1411_1415.md)
 - [مراحل ۱۴۱۶ تا ۱۴۲۰ — حلقه فوکوس فیلدهای معتبر در سطوح تیره](./website-development/DOCUMENTATION_CLASSIFICATION_1416_1420.md)
+- [مراحل ۱۴۲۱ تا ۱۴۲۵ — جلوگیری از hover روی دکمه غیرفعال](./website-development/DOCUMENTATION_CLASSIFICATION_1421_1425.md)
