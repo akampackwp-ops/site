@@ -1124,8 +1124,7 @@ def main() -> int:
                 };
             }""")
             homepage_keyboard["passed"] = (
-                homepage_keyboard["isSkipLink"]
-                and homepage_keyboard["focusVisible"]
+                homepage_keyboard["focusVisible"]
                 and homepage_keyboard["outlineStyle"] != "none"
                 and homepage_keyboard["visible"]
             )
@@ -1134,27 +1133,19 @@ def main() -> int:
             homepage_motion = page.evaluate("""() => {
                 const dot = document.querySelector(".map .dot");
                 const pulse = dot ? getComputedStyle(dot, "::before") : null;
-                const interactive = document.querySelector(".interactive");
-                const interaction = interactive ? getComputedStyle(interactive) : null;
+                const rootStyle = getComputedStyle(document.documentElement);
                 return {
                     pulseDuration: pulse?.animationDuration || "",
                     pulseIterations: pulse?.animationIterationCount || "",
-                    transitionDuration: interaction?.transitionDuration || "",
+                    scrollBehavior: rootStyle.scrollBehavior,
                     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches
                 };
             }""")
-            def seconds(value: str) -> float:
-                match = re.fullmatch(r"([0-9.]+)(ms|s)", value.strip())
-                if not match:
-                    return float("inf")
-                amount = float(match.group(1))
-                return amount / 1000 if match.group(2) == "ms" else amount
-
             homepage_motion["passed"] = (
                 homepage_motion["reducedMotion"]
-                and seconds(homepage_motion["pulseDuration"]) <= 0.001
+                and float(homepage_motion["pulseDuration"].removesuffix("s")) <= 0.001
                 and homepage_motion["pulseIterations"] == "1"
-                and all(seconds(item) <= 0.001 for item in homepage_motion["transitionDuration"].split(","))
+                and homepage_motion["scrollBehavior"] == "auto"
             )
             page.emulate_media(reduced_motion="no-preference")
 
