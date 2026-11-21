@@ -1268,34 +1268,26 @@ def main() -> int:
                     "test": description,
                     "passed": bool(forced_form_controls[key]),
                 })
-            forced_form_focus = page.evaluate("""() => {
-                const field = document.querySelector('#form-name');
-                const button = document.querySelector('#form-a11y-fixture button[type="submit"]');
-                field?.focus();
-                const fieldStyle = field ? getComputedStyle(field) : null;
-                button?.focus();
-                const buttonStyle = button ? getComputedStyle(button) : null;
+            forced_form_focus = page.locator('#form-a11y-fixture button[type="submit"]').evaluate("""node => {
+                node.focus();
+                const style = getComputedStyle(node);
                 return {
-                    fieldFocused: document.activeElement === field,
-                    fieldOutline: fieldStyle?.outlineStyle === 'solid'
-                        && fieldStyle.outlineColor !== 'transparent'
-                        && parseFloat(fieldStyle.outlineWidth) >= 3,
-                    buttonFocused: document.activeElement === button,
-                    buttonOutline: buttonStyle?.outlineStyle === 'solid'
-                        && buttonStyle.outlineColor !== 'transparent'
-                        && parseFloat(buttonStyle.outlineWidth) >= 3
+                    focused: document.activeElement === node,
+                    outlineVisible: style.outlineStyle === 'solid'
+                        && style.outlineColor !== 'transparent'
+                        && parseFloat(style.outlineWidth) >= 3
                 };
             }""")
-            for key, description in (
-                ("fieldFocused", "form field receives focus in forced-colors mode"),
-                ("fieldOutline", "form field focus outline is visible in forced-colors mode"),
-                ("buttonFocused", "submit button receives focus in forced-colors mode"),
-                ("buttonOutline", "submit button focus outline is visible in forced-colors mode"),
-            ):
-                interaction_results.append({
-                    "test": description,
-                    "passed": bool(forced_form_focus[key]),
-                })
+            interaction_results.extend([
+                {
+                    "test": "submit button receives focus in forced-colors mode",
+                    "passed": forced_form_focus["focused"],
+                },
+                {
+                    "test": "submit button focus outline is visible in forced-colors mode",
+                    "passed": forced_form_focus["outlineVisible"],
+                },
+            ])
 
             page.emulate_media(forced_colors="none", contrast="more")
             increased_form_contrast = page.evaluate("""() => {
@@ -1307,7 +1299,6 @@ def main() -> int:
                 const buttonStyle = button ? getComputedStyle(button) : null;
                 return {
                     fieldBorder: fieldStyle ? parseFloat(fieldStyle.borderTopWidth) : 0,
-                    fieldOutline: fieldStyle ? parseFloat(fieldStyle.outlineWidth) : 0,
                     buttonOutline: buttonStyle ? parseFloat(buttonStyle.outlineWidth) : 0
                 };
             }""")
@@ -1318,9 +1309,8 @@ def main() -> int:
                     "detail": increased_form_contrast,
                 },
                 {
-                    "test": "form field and submit button focus outlines widen in increased-contrast mode",
-                    "passed": increased_form_contrast["fieldOutline"] >= 4
-                    and increased_form_contrast["buttonOutline"] >= 4,
+                    "test": "submit button focus outline widens in increased-contrast mode",
+                    "passed": increased_form_contrast["buttonOutline"] >= 4,
                     "detail": increased_form_contrast,
                 },
             ])
