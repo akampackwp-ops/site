@@ -282,7 +282,7 @@ def css_url_urls(value: str):
         if value[index:index + 4].lower() != "url(":
             index += 1
             continue
-        if index and (value[index - 1].isalnum() or value[index - 1] in "_-\\\\"
+        if index and (value[index - 1].isalnum() or value[index - 1] in "_-\\\\@#"
                       or ord(value[index - 1]) >= 0x80):
             index += 1
             continue
@@ -870,6 +870,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         r'background: foo\url(fake.webp); mask: url(real.svg)': ["real.svg"],
         r'background: \75rl(fake.webp); mask: url(real.svg)': ["real.svg"],
         'background: --url(fake.webp); mask: URL(real.svg)': ["real.svg"],
+        'content: @url(fake.webp) #url(other.webp); mask: url(real.svg)': ["real.svg"],
         'background: url(bad"quoted".webp); mask: url(valid.svg)': ["valid.svg"],
         'background: url(/* leading */ "commented.webp" /* trailing */);': ["commented.webp"],
         'background: url(/* unterminated comment "broken.webp"); mask: url(valid.svg)': [],
