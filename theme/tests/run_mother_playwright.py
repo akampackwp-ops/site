@@ -251,6 +251,10 @@ def css_url_urls(value: str):
         if value[index:index + 4].lower() != "url(":
             index += 1
             continue
+        if index and (value[index - 1].isalnum() or value[index - 1] in "_-\\\\"
+                      or ord(value[index - 1]) >= 0x80):
+            index += 1
+            continue
 
         index += 4
         while index < length and value[index].isspace():
@@ -864,6 +868,9 @@ def audit_shared_assets() -> list[dict[str, object]]:
         r'background: url(assets\\2f images\\20 hero.webp)': ["assets/images hero.webp"],
         r'background: url(icon\\)front.svg)': ["icon)front.svg"],
         'background: url(unquoted\\\\\\r\\ncontinued.webp)': ["unquotedcontinued.webp"],
+        'background: noturl(fake.webp); mask: url(real.svg)': ["real.svg"],
+        'background: --url(fake.webp); mask: URL(real.svg)': ["real.svg"],
+        'background: url(bad"quoted".webp); mask: url(valid.svg)': ["valid.svg"],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
