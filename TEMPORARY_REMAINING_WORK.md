@@ -1301,3 +1301,8 @@
 ## مرحله 1824: CSS URL preserves following path after CRLF escape terminator
 - fixture درون `css_url_cases` افزوده شد تا مصرف CRLF به‌عنوان یک terminator در escape هگزادسیمال CSS و حفظ مقدار رمزگشایی‌شده بررسی شود.
 - commit آزمون: 7a511e5c05bc13906e36de0d5264803a8d7547e4.
+
+
+## مرحله 1825: direct CSS import hex escape consumes CRLF terminator
+- fixture درون `css_import_cases` افزوده شد تا مصرف CRLF به‌عنوان یک terminator در escape هگزادسیمال CSS و حفظ مقدار رمزگشایی‌شده بررسی شود.
+- commit آزمون: d013f6c884d0bb6c46f82af659c2d9074c888713.
