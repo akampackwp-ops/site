@@ -439,6 +439,12 @@ def audit_shared_assets() -> list[dict[str, object]]:
                     value = candidate.strip().split()
                     if value:
                         candidates.append(("srcset", value[0]))
+            if node["tag"] == "link":
+                href = attrs.get("href")
+                if isinstance(href, str) and href.strip():
+                    parsed_link = urlsplit(href.strip())
+                    if Path(unquote(parsed_link.path)).suffix:
+                        candidates.append(("href", href.strip()))
             if node["tag"] == "a":
                 href = attrs.get("href")
                 if isinstance(href, str) and href.strip():
