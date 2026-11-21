@@ -40,6 +40,7 @@
 - [مراحل ۱۲۸۱ تا ۱۲۸۵](./website-development/DOCUMENTATION_CLASSIFICATION_1281_1285.md) — اعتبارسنجی مسیرهای راهنما و مرزبندی اسناد.
 - [مراحل ۱۲۸۶ تا ۱۲۹۰](./website-development/DOCUMENTATION_CLASSIFICATION_1286_1290.md) — ممیزی ایستای هسته مادر و آزمون‌ها.
 - [مراحل ۱۲۹۱ تا ۱۲۹۵](./website-development/DOCUMENTATION_CLASSIFICATION_1291_1295.md) — بازبینی پوشش تعامل‌ها و fixtureهای نامعتبر.
+- [مراحل ۱۲۹۶ تا ۱۳۰۰](./website-development/DOCUMENTATION_CLASSIFICATION_1296_1300.md) — ممیزی ایستای شکست‌های CSS و دسترس‌پذیری.
 
 ## مرزبندی با اسناد عمومی
 
