@@ -20,6 +20,7 @@
 - [اسناد اختصاصی آکام‌پک](./akam/README.md)
 - [مستندات عمومی توسعه وب](./website-development/README.md)
 - [ترجیحات عمومی کاربر](./user-preferences/README.md)
+
 ## سوابق ممیزی ساختار مستندات
 
 - [مراحل ۱۰۲۱ تا ۱۰۳۰ — ممیزی اولیه مرزبندی پوشه‌ها](./DOCUMENTATION_CLASSIFICATION_1021_1030.md)
