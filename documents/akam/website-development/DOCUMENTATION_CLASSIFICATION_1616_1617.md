@@ -1291,3 +1291,9 @@
 - regression fixture مستقل در مجموعهٔ آزمون CSS URL افزوده شد.
 - commit آزمون: 7ea2f700f9bc29c722e90381de9a0665a4cbcb09.
 - commit ثبت مرحله: 13fd4ad6e9beb4fbcc511c48926a9ff46dfb698e.
+
+
+## مرحلهٔ 1863 — single-quoted CSS URL space escape form-feed terminator
+- regression fixture مستقل در مجموعهٔ آزمون CSS URL افزوده شد.
+- commit آزمون: 5393a23c2b895e552de83f1592e7939fd4c716ae.
+- commit ثبت مرحله: 8d2d7d8510340190ac5a2d84613dcde5503d981e.
