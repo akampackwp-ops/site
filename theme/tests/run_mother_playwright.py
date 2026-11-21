@@ -42,6 +42,12 @@ def audit_shared_assets() -> list[dict[str, object]]:
     })
     hooks = sorted(set(re.findall(r"data-ui-[a-z0-9-]+", js)))
     content_width_definitions = len(re.findall(r"--theme-content-width\s*:", css))
+    css_urls = re.findall(r"""url\(\s*(["']?)(.*?)\1\s*\)""", css, re.IGNORECASE)
+    font_urls = [value for _, value in css_urls if value.lower().endswith((".woff", ".woff2", ".ttf", ".otf"))]
+    font_paths = [ROOT / "theme/css" / value for value in font_urls]
+    missing_fonts = [value for value, path in zip(font_urls, font_paths) if not path.is_file()]
+    remote_fonts = [value for value in font_urls if re.match(r"^(?:https?:)?//", value)]
+    font_face_blocks = re.findall(r"@font-face\s*\{([^}]*)\}", css, re.IGNORECASE)
     heading_match = re.search(
         r"h1,\s*h2,\s*h3,\s*h4,\s*\.heading\s*\{([^}]*)\}",
         css,
@@ -105,6 +111,22 @@ def audit_shared_assets() -> list[dict[str, object]]:
             "test": "shared content width has one source of truth",
             "passed": content_width_definitions == 1,
             "detail": {"definitions": content_width_definitions},
+        },
+        {
+            "test": "shared CSS font assets exist locally and use swap",
+            "passed": bool(font_urls) and not missing_fonts and not remote_fonts
+                and len(font_face_blocks) > 0
+                and all(re.search(r"font-display:\s*swap", block, re.IGNORECASE) for block in font_face_blocks),
+            "detail": {
+                "fontAssets": len(font_urls),
+                "missing": missing_fonts,
+                "remote": remote_fonts,
+                "fontFaces": len(font_face_blocks),
+                "withoutSwap": sum(
+                    re.search(r"font-display:\s*swap", block, re.IGNORECASE) is None
+                    for block in font_face_blocks
+                ),
+            },
         },
         {
             "test": "shared JavaScript uses stable data-ui hooks",
