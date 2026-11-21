@@ -809,7 +809,9 @@ h3 {
   z-index: 1000;
   inset-block-start: 8px;
   inset-inline-start: 8px;
+  max-inline-size: calc(100vw - 32px);
   padding: 10px 16px;
+  overflow-wrap: anywhere;
   transform: translateY(-160%);
   border-radius: var(--theme-radius-md);
   background: var(--theme-ink);
