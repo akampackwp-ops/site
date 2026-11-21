@@ -849,7 +849,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         'background: --url(fake.webp); mask: URL(real.svg)': ["real.svg"],
         'background: url(bad"quoted".webp); mask: url(valid.svg)': ["valid.svg"],
         'background: url(/* leading */ "commented.webp" /* trailing */);': ["commented.webp"],
-        'background: url(/* unterminated comment "broken.webp"); mask: url(valid.svg)': ["valid.svg"],
+        'background: url(/* unterminated comment "broken.webp"); mask: url(valid.svg)': [],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
