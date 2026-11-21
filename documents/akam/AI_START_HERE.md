@@ -14,11 +14,11 @@
 
 ابتدا همین فایل `documents/akam/AI_START_HERE.md` را کامل بخوان. سپس از آخرین نسخه شاخه `main` مخزن GitHub، به ترتیب این اسناد را بخوان:
 
-1. `PROJECT_HANDOFF.md` — تاریخچه تصمیم‌ها، وضعیت تحویل، کارهای انجام‌شده و نقطه توقف پروژه.
+1. `documents/akam/PROJECT_HANDOFF.md` — تاریخچه تصمیم‌ها، وضعیت تحویل، کارهای انجام‌شده و نقطه توقف پروژه.
 2. `documents/akam/PROJECT_README.md` — نمای کلی پروژه آکام‌پک.
 3. `documents/akam/company-info/COMPANY_KNOWLEDGE.md` — فهرست مرکزی بانک دانش شرکت.
 4. `documents/akam/company-info/README.md` و `documents/akam/company-info/knowledge/company-core/README.md` — نقشه منابع اطلاعات اصلی شرکت.
-5. `documents/website-development/README.md` و `DEVELOPMENT_STANDARDS.md` — قواعد فنی عمومی و قابل‌انتقال؛ برای چندزبانگی و تصمیم‌های اختصاصی آکام‌پک، `documents/akam/website-development/README.md` را بخوان.
+5. `documents/website-development/README.md` و `DEVELOPMENT_STANDARDS.md` — قواعد فنی عمومی و قابل‌انتقال؛ برای معماری استخراج‌شده از صفحات آکام‌پک، چندزبانگی، دموها و تصمیم‌های اختصاصی، `documents/akam/website-development/README.md` را بخوان.
 6. `Website Screen/` — فقط اسکرین‌شات‌های وب‌سایت قبلی آکام‌پک برای شناخت صفحات و ساختار بصری نسخه پیشین؛ این پوشه آرشیو عکس‌های کارخانه یا کارکنان نیست. برای سایر تصاویر منتخب سایت، گالری `image-documentation/index.html` و فایل راهنمای آن را ببین؛ دستور کامل در بخش ۱۴ همین فایل.
 7. فقط اسناد موضوعی مرتبط با کاری که قرار است انجام دهی؛ از جمله گزارش‌های SQL، URL inventory، پرونده محصول، رسانه‌ها، طراحی یا امنیت.
    - برای هر کار مرتبط با محتوای شرکت/سایت، گزارش `documents/akam/company-info/knowledge/company-core/live-site-documentation-reconciliation-2026-11-18.md` را نیز بخوان؛ این گزارش اختلاف‌های زنده و اسناد را تا تاریخ 2026-11-18 ثبت می‌کند و محدودیت‌های بازبینی تصاویر را صریح می‌گوید.
@@ -84,7 +84,7 @@
 
 - `documents/akam/AI_START_HERE.md` — راهنمای شروع پروژه آکام‌پک.
 - `documents/akam/PROJECT_HANDOFF.md` — تحویل پروژه، تاریخچه، وضعیت و آخرین نقطه توقف.
-- `README.md` — نمای کلی مخزن.
+- `documents/akam/PROJECT_README.md` — نمای کلی مخزن.
 - `documents/akam/company-info/` — فقط اطلاعات خود شرکت: هویت، تاریخچه، محصولات، تولید، کیفیت، فروش، مشتریان، بازارها، صادرات، عملیات و شواهد.
 - `documents/website-development/` — فقط استانداردها و معماری فنی عمومی و قابل‌انتقال.
 - `documents/akam/website-development/` — فقط اسناد مختص دامنه، محتوا، زبان‌ها، طراحی و اجرای سایت آکام‌پک.
@@ -236,7 +236,7 @@
 
 ## 12) چک‌لیست شروع هر کار جدید
 
-- [ ] آخرین نسخه `AI_START_HERE.md` خوانده شد.
+- [ ] آخرین نسخه `documents/akam/AI_START_HERE.md` خوانده شد.
 - [ ] `documents/akam/PROJECT_HANDOFF.md` و `documents/akam/PROJECT_README.md` خوانده شدند.
 - [ ] `COMPANY_KNOWLEDGE.md` و اسناد موضوعی مرتبط بررسی شدند.
 - [ ] وضعیت واقعی GitHub و آخرین commit بررسی شد.
@@ -393,7 +393,7 @@
 ### فایل‌های ریشه مخزن
 - `documents/akam/AI_START_HERE.md`: راهنمای شروع پروژه آکام‌پک؛ ترتیب مطالعه و همه مسیرها در همین فایل مشخص شده است.
 - `documents/akam/PROJECT_README.md`: معرفی کلی پروژه، هدف CMS و نقشه سطح‌بالای منابع.
-- `PROJECT_HANDOFF.md`: تصمیم‌ها، سابقه کار، وضعیت جاری، موارد باز و آخرین نقطه توقف. این فایل تاریخچه طولانی دارد؛ یادداشت‌های قدیمی را با بخش‌های جدیدتر و وضعیت واقعی GitHub تطبیق بده.
+- `documents/akam/PROJECT_HANDOFF.md`: تصمیم‌ها، سابقه کار، وضعیت جاری، موارد باز و آخرین نقطه توقف. این فایل تاریخچه طولانی دارد؛ یادداشت‌های قدیمی را با بخش‌های جدیدتر و وضعیت واقعی GitHub تطبیق بده.
 - `akam_html_to_jpg.py`: ابزار محلی رندر/تصویربرداری HTML؛ قبل از اجرا، دستورالعمل و وابستگی‌های موجود در خود فایل و محیط را بررسی کن.
 - `convert-images-to-base64.ps1`: ابزار تبدیل تصویر به Base64؛ فقط در صورت نیاز مشخص از آن استفاده کن.
 - `css-used-extractor/`: ابزار استخراج/تحلیل CSS؛ راهنمای داخلی آن را قبل از استفاده بخوان.
