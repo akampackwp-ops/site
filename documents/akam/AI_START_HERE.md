@@ -18,7 +18,7 @@
 2. `documents/akam/PROJECT_README.md` — نمای کلی پروژه آکام‌پک.
 3. `documents/akam/company-info/COMPANY_KNOWLEDGE.md` — فهرست مرکزی بانک دانش شرکت.
 4. `documents/akam/company-info/README.md` و `documents/akam/company-info/knowledge/company-core/README.md` — نقشه منابع اطلاعات اصلی شرکت.
-5. `documents/website-development/README.md` و `documents/website-development/DEVELOPMENT_STANDARDS.md` — قواعد فنی عمومی و قابل‌انتقال؛ برای معماری استخراج‌شده از صفحات آکام‌پک، چندزبانگی، دموها و تصمیم‌های اختصاصی، `documents/akam/website-development/README.md` را بخوان.
+5. `documents/website-development/README.md`، `documents/website-development/DEVELOPMENT_STANDARDS.md` و `documents/website-development/PERFORMANCE_STANDARDS.md` — قواعد عمومی قابل‌انتقال برای CSS/JavaScript، دسترس‌پذیری، امنیت، عملکرد Google/GTmetrix، تعداد درخواست‌ها و الزامات PHP/CMS آینده؛ این اسناد باید هنگام طراحی و پیاده‌سازی PHP الزاماً لحاظ شوند. برای معماری استخراج‌شده از صفحات آکام‌پک، چندزبانگی، دموها و تصمیم‌های اختصاصی، `documents/akam/website-development/README.md` را بخوان.
 6. `Website Screen/` — فقط اسکرین‌شات‌های وب‌سایت قبلی آکام‌پک برای شناخت صفحات و ساختار بصری نسخه پیشین؛ این پوشه آرشیو عکس‌های کارخانه یا کارکنان نیست. برای سایر تصاویر منتخب سایت، گالری `image-documentation/index.html` و فایل راهنمای آن را ببین؛ دستور کامل در بخش ۱۴ همین فایل.
 7. فقط اسناد موضوعی مرتبط با کاری که قرار است انجام دهی؛ از جمله گزارش‌های SQL، URL inventory، پرونده محصول، رسانه‌ها، طراحی یا امنیت.
    - برای هر کار مرتبط با محتوای شرکت/سایت، گزارش `documents/akam/company-info/knowledge/company-core/live-site-documentation-reconciliation-2026-11-18.md` را نیز بخوان؛ این گزارش اختلاف‌های زنده و اسناد را تا تاریخ 2026-11-18 ثبت می‌کند و محدودیت‌های بازبینی تصاویر را صریح می‌گوید.
