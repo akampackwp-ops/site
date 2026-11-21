@@ -1181,3 +1181,8 @@
 ## مرحله 1800: زیرخط escape‌شده در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder_part.webp`.
 - commit آزمون: f3eab419a97e1722d016baa2178583a80d99e4e2.
+
+
+## مرحله 1801: ادامه‌خط LF در URL بدون کوتیشن
+- fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `foldercontinued.webp`.
+- commit آزمون: f06ac4ed5b79a0066cf7d7ce6ce17d942928ac7f.
