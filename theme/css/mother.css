@@ -647,6 +647,13 @@ h3 {
   color: #8fd6d4;
 }
 
+/* دکمه outline روی سطوح تیره باید متن و کادر با کنتراست کافی داشته باشد. */
+.ui-section--dark .ui-button--outline,
+.is-dark .ui-button--outline,
+.site-footer .ui-button--outline {
+  color: #8fd6d4;
+}
+
 /* برچسب فیلد و legend در فرم‌های قرارگرفته روی سطح تیره باید روشن باشند. */
 .ui-section--dark .ui-field__label,
 .is-dark .ui-field__label,
