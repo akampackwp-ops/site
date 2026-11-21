@@ -1174,3 +1174,9 @@
 - regression fixture مستقل در مجموعهٔ آزمون CSS import افزوده شد.
 - commit آزمون: cc7d8fd63c7339de5acf70cb87a4d82f41de5ee6.
 - commit ثبت مرحله: bfe87c58ddd091babad80e7486bfe160bdf57e94.
+
+
+## مرحلهٔ 1844 — unquoted CSS import URL hexadecimal slash escape with CR terminator
+- regression fixture مستقل در مجموعهٔ آزمون CSS import افزوده شد.
+- commit آزمون: ceea8c6698a5292415454fad5f28329d516f22c4.
+- commit ثبت مرحله: da310742adb88c78305abb4e3634875cca863cf9.
