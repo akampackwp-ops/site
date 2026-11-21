@@ -407,7 +407,7 @@ def main() -> int:
                 and skip_link_visible,
             })
             compact_rtl_geometry = keyboard_page.locator(".ui-skip-link").evaluate(
-                "(node) => { const rect = node.getBoundingClientRect(); return { left: rect.left, right: rect.right, top: rect.top, viewportWidth: document.documentElement.clientWidth, direction: getComputedStyle(node).direction }; }"
+                "(node) => { const rect = node.getBoundingClientRect(); const style = getComputedStyle(node); const root = document.documentElement; const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset); return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, viewportWidth: root.clientWidth, viewportHeight: root.clientHeight, scrollWidth: root.scrollWidth, direction: style.direction, outline }; }"
             )
             interaction_results.append({
                 "test": "RTL skip link remains inside a 240px viewport and honors logical inline-start",
@@ -415,7 +415,11 @@ def main() -> int:
                 and compact_rtl_geometry["left"] >= 0
                 and compact_rtl_geometry["right"] <= compact_rtl_geometry["viewportWidth"]
                 and abs((compact_rtl_geometry["viewportWidth"] - compact_rtl_geometry["right"]) - 8) < 1
-                and compact_rtl_geometry["top"] >= 0,
+                and compact_rtl_geometry["top"] >= compact_rtl_geometry["outline"]
+                and compact_rtl_geometry["bottom"] <= compact_rtl_geometry["viewportHeight"] - compact_rtl_geometry["outline"]
+                and compact_rtl_geometry["left"] >= compact_rtl_geometry["outline"]
+                and compact_rtl_geometry["right"] <= compact_rtl_geometry["viewportWidth"] - compact_rtl_geometry["outline"]
+                and compact_rtl_geometry["scrollWidth"] == compact_rtl_geometry["viewportWidth"],
             })
             keyboard_page.keyboard.press("Enter")
             interaction_results.append({
