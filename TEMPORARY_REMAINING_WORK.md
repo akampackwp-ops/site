@@ -619,3 +619,8 @@
 ## مرحله ۱۶۹۵: مرزبندی Unicode برای نام at-rule مربوط به @import
 - تشخیص پایان نام `@import` اکنون نویسه‌های غیر ASCII (از جمله NBSP) را نیز مطابق قاعده نام CSS در نظر می‌گیرد؛ در نتیجه `@import "fake.css"` به‌اشتباه یک at-rule معتبر شناخته نمی‌شود.
 - دو regression case اضافه شد تا هم اتصال مستقیم NBSP و هم ادامه نام با NBSP نادیده گرفته شود و import معتبر بعدی همچنان استخراج گردد.
+
+
+## مرحله ۱۶۹۶: whitespace استاندارد HTML در parser مربوط به srcset
+- تابع `srcset_urls()` اکنون فقط ASCII whitespace تعریف‌شده در HTML (space، tab، LF، CR و form-feed) را جداکننده می‌داند؛ `str.isspace()` فاصله‌های Unicode مانند NBSP را اشتباهاً جداکننده می‌گرفت.
+- دو fixture اضافه شد تا NBSP داخل URL حفظ شود و NBSP ابتدای candidate نیز حذف نشود.
