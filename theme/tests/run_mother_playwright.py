@@ -417,14 +417,14 @@ def main() -> int:
                 wait_until="load",
                 timeout=30000,
             )
-            skip_link_initial = keyboard_page.locator(".ui-skip-link").evaluate(
+            skip_link_initial = keyboard_page.locator(".skiplink").evaluate(
                 "(node) => ({ top: node.getBoundingClientRect().top, bottom: node.getBoundingClientRect().bottom, transform: getComputedStyle(node).transform })"
             )
             keyboard_page.keyboard.press("Tab")
             skip_link_focused = keyboard_page.evaluate(
-                "() => document.activeElement?.classList.contains('ui-skip-link')"
+                "() => document.activeElement?.classList.contains('skiplink')"
             )
-            skip_link_visible = keyboard_page.locator(".ui-skip-link").evaluate(
+            skip_link_visible = keyboard_page.locator(".skiplink").evaluate(
                 "(node) => node.getBoundingClientRect().top >= 0 && getComputedStyle(node).transform === 'matrix(1, 0, 0, 1, 0, 0)'"
             )
             interaction_results.append({
@@ -434,7 +434,7 @@ def main() -> int:
                 and skip_link_focused
                 and skip_link_visible,
             })
-            compact_rtl_geometry = keyboard_page.locator(".ui-skip-link").evaluate(
+            compact_rtl_geometry = keyboard_page.locator(".skiplink").evaluate(
                 "(node) => { const rect = node.getBoundingClientRect(); const style = getComputedStyle(node); const root = document.documentElement; const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset); return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, viewportWidth: root.clientWidth, viewportHeight: root.clientHeight, scrollWidth: root.scrollWidth, direction: style.direction, outline }; }"
             )
             interaction_results.append({
@@ -449,11 +449,11 @@ def main() -> int:
                 and compact_rtl_geometry["right"] <= compact_rtl_geometry["viewportWidth"] - compact_rtl_geometry["outline"]
                 and compact_rtl_geometry["scrollWidth"] == compact_rtl_geometry["viewportWidth"],
             })
-            skip_link_base_font_size = keyboard_page.locator(".ui-skip-link").evaluate(
+            skip_link_base_font_size = keyboard_page.locator(".skiplink").evaluate(
                 "(node) => parseFloat(getComputedStyle(node).fontSize)"
             )
-            keyboard_page.locator(".ui-skip-link").evaluate("(node) => { node.style.fontSize = '200%'; }")
-            zoom_geometry = keyboard_page.locator(".ui-skip-link").evaluate(
+            keyboard_page.locator(".skiplink").evaluate("(node) => { node.style.fontSize = '200%'; }")
+            zoom_geometry = keyboard_page.locator(".skiplink").evaluate(
                 "(node) => { const rect = node.getBoundingClientRect(); const style = getComputedStyle(node); const root = document.documentElement; const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset); return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height, viewportWidth: root.clientWidth, viewportHeight: root.clientHeight, scrollWidth: root.scrollWidth, fontSize: style.fontSize, outline }; }"
             )
             interaction_results.append({
@@ -466,13 +466,13 @@ def main() -> int:
                 and zoom_geometry["scrollWidth"] == zoom_geometry["viewportWidth"],
                 "detail": zoom_geometry,
             })
-            keyboard_page.locator(".ui-skip-link").evaluate("""(node) => {
+            keyboard_page.locator(".skiplink").evaluate("""(node) => {
                 node.style.fontSize = "200%";
                 node.style.lineHeight = "1.5";
                 node.style.letterSpacing = "0.12em";
                 node.style.wordSpacing = "0.16em";
             }""")
-            spacing_geometry = keyboard_page.locator(".ui-skip-link").evaluate("""(node) => {
+            spacing_geometry = keyboard_page.locator(".skiplink").evaluate("""(node) => {
                 const rect = node.getBoundingClientRect();
                 const style = getComputedStyle(node);
                 const root = document.documentElement;
@@ -511,8 +511,8 @@ def main() -> int:
                 "detail": spacing_geometry,
             })
             keyboard_page.set_viewport_size({"width": 320, "height": 640})
-            keyboard_page.locator(".ui-skip-link").evaluate("(node) => { node.style.fontSize = '400%'; }")
-            zoom_400_geometry = keyboard_page.locator(".ui-skip-link").evaluate("""(node) => {
+            keyboard_page.locator(".skiplink").evaluate("(node) => { node.style.fontSize = '400%'; }")
+            zoom_400_geometry = keyboard_page.locator(".skiplink").evaluate("""(node) => {
                 const rect = node.getBoundingClientRect();
                 const style = getComputedStyle(node);
                 const root = document.documentElement;
@@ -537,7 +537,7 @@ def main() -> int:
                 and zoom_400_geometry["scrollWidth"] == zoom_400_geometry["viewportWidth"],
                 "detail": zoom_400_geometry,
             })
-            keyboard_page.locator(".ui-skip-link").evaluate("(node) => { node.style.fontSize = ''; node.style.lineHeight = ''; node.style.letterSpacing = ''; node.style.wordSpacing = ''; }")
+            keyboard_page.locator(".skiplink").evaluate("(node) => { node.style.fontSize = ''; node.style.lineHeight = ''; node.style.letterSpacing = ''; node.style.wordSpacing = ''; }")
             keyboard_page.keyboard.press("Enter")
             interaction_results.append({
                 "test": "Enter on skip link navigates and moves focus to main",
@@ -548,7 +548,7 @@ def main() -> int:
             keyboard_page.emulate_media(forced_colors="active")
             keyboard_page.reload(wait_until="load")
             keyboard_page.keyboard.press("Tab")
-            forced_focus = keyboard_page.locator(".ui-skip-link").evaluate(
+            forced_focus = keyboard_page.locator(".skiplink").evaluate(
                 "(node) => ({ focused: document.activeElement === node, outlineStyle: getComputedStyle(node).outlineStyle, outlineWidth: getComputedStyle(node).outlineWidth, outlineColor: getComputedStyle(node).outlineColor })"
             )
             interaction_results.append({
@@ -561,7 +561,7 @@ def main() -> int:
             keyboard_page.emulate_media(forced_colors="none", contrast="more")
             keyboard_page.reload(wait_until="load")
             keyboard_page.keyboard.press("Tab")
-            high_contrast_focus = keyboard_page.locator(".ui-skip-link").evaluate(
+            high_contrast_focus = keyboard_page.locator(".skiplink").evaluate(
                 "(node) => ({ focused: document.activeElement === node, outlineWidth: getComputedStyle(node).outlineWidth })"
             )
             interaction_results.append({
@@ -576,13 +576,13 @@ def main() -> int:
             keyboard_page.keyboard.press("Tab")
             keyboard_page.wait_for_function(
                 """() => {
-                    const node = document.querySelector(".ui-skip-link");
+                    const node = document.querySelector(".skiplink");
                     return node && getComputedStyle(node).transform === "matrix(1, 0, 0, 1, 0, 0)";
                 }""",
                 timeout=3000,
             )
             combined_accessibility = keyboard_page.evaluate("""() => {
-                const node = document.querySelector(".ui-skip-link");
+                const node = document.querySelector(".skiplink");
                 const style = getComputedStyle(node);
                 const rootStyle = getComputedStyle(document.documentElement);
                 const rect = node.getBoundingClientRect();
