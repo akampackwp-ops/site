@@ -789,37 +789,39 @@
     const darkCheckFocus = el("dark-check-focus-fixture");
     const footerCheckFocus = el("footer-check-focus-fixture");
     const checkFocusContrast = (control, fixture) => {
-      if (!control || !fixture) return 0;
+      if (!control || !fixture) return { color: "", ratio: 0 };
       control.focus({ preventScroll: true });
       const outline = getComputedStyle(control.closest("label")).outlineColor;
       control.blur();
-      return contrast210(outline, getComputedStyle(fixture).backgroundColor);
+      return { color: outline, ratio: contrast210(outline, getComputedStyle(fixture).backgroundColor) };
     };
-    const darkCheckFocusRatio = checkFocusContrast(darkCheckFocus, darkContrastFixture);
-    const footerCheckFocusRatio = checkFocusContrast(footerCheckFocus, footerContrastFixture);
+    const darkCheckFocus = el("dark-check-focus-fixture");
+    const footerCheckFocus = el("footer-check-focus-fixture");
+    const darkCheckFocusResult = checkFocusContrast(darkCheckFocus, darkContrastFixture);
+    const footerCheckFocusResult = checkFocusContrast(footerCheckFocus, footerContrastFixture);
     record("کنتراست حلقه فوکوس چک‌لیست در سطح تیره",
-      !!darkCheckFocus && getComputedStyle(darkCheckFocus.closest("label")).outlineColor === "rgb(143, 214, 212)" && darkCheckFocusRatio >= 3,
-      darkCheckFocusRatio.toFixed(2) + ":1");
+      !!darkCheckFocus && darkCheckFocusResult.color === "rgb(143, 214, 212)" && darkCheckFocusResult.ratio >= 3,
+      darkCheckFocusResult.ratio.toFixed(2) + ":1");
     record("کنتراست حلقه فوکوس چک‌لیست در پابرگ",
-      !!footerCheckFocus && getComputedStyle(footerCheckFocus.closest("label")).outlineColor === "rgb(143, 214, 212)" && footerCheckFocusRatio >= 3,
-      footerCheckFocusRatio.toFixed(2) + ":1");
+      !!footerCheckFocus && footerCheckFocusResult.color === "rgb(143, 214, 212)" && footerCheckFocusResult.ratio >= 3,
+      footerCheckFocusResult.ratio.toFixed(2) + ":1");
     const darkLinkFocus = el("dark-link-focus-fixture");
     const footerLinkFocus = el("footer-link-focus-fixture");
     const linkFocusContrast = (link, fixture) => {
-      if (!link || !fixture) return 0;
+      if (!link || !fixture) return { color: "", ratio: 0 };
       link.focus({ preventScroll: true });
       const outline = getComputedStyle(link).outlineColor;
       link.blur();
-      return contrast210(outline, getComputedStyle(fixture).backgroundColor);
+      return { color: outline, ratio: contrast210(outline, getComputedStyle(fixture).backgroundColor) };
     };
-    const darkLinkFocusRatio = linkFocusContrast(darkLinkFocus, darkContrastFixture);
-    const footerLinkFocusRatio = linkFocusContrast(footerLinkFocus, footerContrastFixture);
+    const darkLinkFocusResult = linkFocusContrast(darkLinkFocus, darkContrastFixture);
+    const footerLinkFocusResult = linkFocusContrast(footerLinkFocus, footerContrastFixture);
     record("کنتراست حلقه فوکوس پیوند در سطح تیره",
-      !!darkLinkFocus && getComputedStyle(darkLinkFocus).outlineColor === "rgb(143, 214, 212)" && darkLinkFocusRatio >= 3,
-      darkLinkFocusRatio.toFixed(2) + ":1");
+      !!darkLinkFocus && darkLinkFocusResult.color === "rgb(143, 214, 212)" && darkLinkFocusResult.ratio >= 3,
+      darkLinkFocusResult.ratio.toFixed(2) + ":1");
     record("کنتراست حلقه فوکوس پیوند در پابرگ",
-      !!footerLinkFocus && getComputedStyle(footerLinkFocus).outlineColor === "rgb(143, 214, 212)" && footerLinkFocusRatio >= 3,
-      footerLinkFocusRatio.toFixed(2) + ":1");
+      !!footerLinkFocus && footerLinkFocusResult.color === "rgb(143, 214, 212)" && footerLinkFocusResult.ratio >= 3,
+      footerLinkFocusResult.ratio.toFixed(2) + ":1");
     record("کنتراست AA متن کم‌رنگ روی سطح نرم",
       softFixtureRatios.length === 2 && softFixtureRatios.every((ratio) => ratio >= 4.5),
       softFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
