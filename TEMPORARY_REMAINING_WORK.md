@@ -931,3 +931,8 @@
 ## مرحله ۱۷۵۲: terminatorهای tab و LF در escape هگزادسیمال import
 - آزمون import مستقیم با tab و import از مسیر `url()` با LF به‌عنوان whitespace پایانی escape هگزادسیمال گسترش یافت؛ خروجی مورد انتظار هر دو `folder/continued.css` است.
 - commit آزمون: b9952ce71301636a1c1060421d65a954ec7773e6.
+
+
+## مرحله ۱۷۵۳: terminatorهای whitespace در escape هگزادسیمال URLهای CSS
+- چهار fixture برای tab، LF، CR و form-feed پس از escape هگزادسیمال در URL بدون کوتیشن افزوده شد؛ هر چهار حالت باید مسیر `folder/images.webp` را بازیابی کنند.
+- commit آزمون: 74aa4f24ff200f96bc9ef061961989858f4005b1.
