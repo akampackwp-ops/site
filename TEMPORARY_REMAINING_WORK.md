@@ -1161,3 +1161,8 @@
 ## مرحله 1796: ampersand escape‌شده در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder&part.webp`.
 - commit آزمون: 57ae9db49f032f5df4819f65bc3be539ecd5f9b5.
+
+
+## مرحله 1797: at-sign escape‌شده در URL بدون کوتیشن
+- fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder@part.webp`.
+- commit آزمون: 6a976a870734b550c04493c391d9721dc6f63537.
