@@ -807,6 +807,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
         '@import /* between tokens */ "theme/*literal*/base.css";': ["theme/*literal*/base.css"],
         '@import url("assets\\\\20 base.css") screen;': ["assets base.css"],
         '@import url("first.css"); background: url("later.css");': ["first.css"],
+        '@import url("file)name.css"); @import "next.css";': ["file)name.css", "next.css"],
+        '@import url("one.css"); @import url("two.css");': ["one.css", "two.css"],
         '@import url( ; background: url("later.css");': [],
         '@imported "not-an-import.css"; @import "real.css";': ["real.css"],
     }
