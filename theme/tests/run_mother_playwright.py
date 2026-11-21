@@ -981,11 +981,11 @@ r'background: url("invalid\000000name.webp")': ["invalid�name.webp"],
         r'background: url(folder\:part.webp)': ["folder:part.webp"],
         r'background: url(folder\.part.webp)': ["folder.part.webp"],
         r'background: url(folder\_part.webp)': ["folder_part.webp"],
-        'background: url(folder\
-continued.webp)': ["foldercontinued.webp"],
-        'background: url(folder\continued.webp)': ["foldercontinued.webp"],
-        'background: url(folder\
-continued.webp)': ["foldercontinued.webp"],
+        r"""background: url(folder\
+continued.webp)""": ["foldercontinued.webp"],
+        r"""background: url(folder\continued.webp)""": ["foldercontinued.webp"],
+        r"""background: url(folder\
+continued.webp)""": ["foldercontinued.webp"],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
