@@ -232,6 +232,20 @@ def css_url_urls(value: str):
             return position + 1
         return position + 1
 
+
+    def skip_space_comments(position: int) -> int:
+        while position < length:
+            if value[position].isspace():
+                position += 1
+            elif value.startswith("/*", position):
+                close = value.find("*/", position + 2)
+                if close < 0:
+                    return length
+                position = close + 2
+            else:
+                break
+        return position
+
     while index < length:
         if value.startswith("/*", index):
             close = value.find("*/", index + 2)
@@ -257,9 +271,7 @@ def css_url_urls(value: str):
             index += 1
             continue
 
-        index += 4
-        while index < length and value[index].isspace():
-            index += 1
+        index = skip_space_comments(index + 4)
         quote = value[index] if index < length and value[index] in "\"'" else None
         if quote:
             index += 1
@@ -272,9 +284,7 @@ def css_url_urls(value: str):
                 raw.append(value[index:next_index])
                 index = next_index
             elif quote and char == quote:
-                index += 1
-                while index < length and value[index].isspace():
-                    index += 1
+                index = skip_space_comments(index + 1)
                 if index < length and value[index] == ")":
                     index += 1
                     closed = True
@@ -838,6 +848,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
         'background: noturl(fake.webp); mask: url(real.svg)': ["real.svg"],
         'background: --url(fake.webp); mask: URL(real.svg)': ["real.svg"],
         'background: url(bad"quoted".webp); mask: url(valid.svg)': ["valid.svg"],
+        'background: url(/* leading */ "commented.webp" /* trailing */);': ["commented.webp"],
+        'background: url(/* unterminated comment "broken.webp"); mask: url(valid.svg)': ["valid.svg"],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
