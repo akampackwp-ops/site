@@ -1149,7 +1149,7 @@
     record("به‌روزرسانی گزارش پس از resize",
       summary.getAttribute("data-viewport-width") === String(window.innerWidth));
     record("گزارش تشخیصی گرید عمومی",
-      ["passed", "failed"].includes(summary.getAttribute("data-reusable-ui-grid-status")) &&
+      summary.getAttribute("data-reusable-ui-grid-status") === "passed" &&
       Number(summary.getAttribute("data-reusable-ui-grid-columns")) >= 1);
 
     // ۱۶۰: شمارش نتایج پس از تمام assertionهای نهایی انجام می‌شود.
