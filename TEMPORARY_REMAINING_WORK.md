@@ -481,7 +481,7 @@
 - رشته‌های import مستقیم، `url()`، comment بین واژه `@import` و مسیر، و escapeهای CSS پشتیبانی می‌شوند.
 - آزمون رگرسیون برای متن `content` حاوی import جعلی، comment واقعی، comment داخل نام فایل، escape هگزادسیمال و پیشوند نامعتبر `@imported` افزوده شد.
 - در CI، fixture مربوط به `\\20base.css` به‌اشتباه انتظار فاصله داشت؛ طبق دستور CSS، حروف هگزادسیمال بعد از escape نیز مصرف می‌شوند و این نمونه به یک code point دیگر تبدیل می‌شود. fixture به فرم بدون ابهام `\\20 base.css` اصلاح شد.
-- **نقطه ادامه پیشنهادی:** مرحله **۱۶۸۲**؛ بررسی CI و ممیزی موارد مرزی CSS tokenization، به‌ویژه comment و escape در URLهای quoted و unquoted.
+- **نقطه ادامه پیشنهادی:** مرحله **۱۶۸۳**؛ بررسی CI مرحله ۱۶۸۲ و ممیزی رفتار parser در URLهای CSS ناقص و malformed، بدون نادیده‌گرفتن منابع معتبر بعدی.
 
 
 ## مرحله ۱۶۷۵: اصلاح fixture مربوط به CSS hexadecimal escape
@@ -531,3 +531,9 @@
 - escape خطی LF، CR و form feed نیز به‌درستی از جریان tokenization عبور داده می‌شود؛ این کار از تشخیص اشتباه quote یا delimiter بعد از backslash جلوگیری می‌کند.
 - آزمون‌های parser عمومی URL برای CRLF escapeشده و code point صفر اضافه شدند.
 - نتیجه CI این تغییر باید بررسی شود.
+
+
+## مرحله ۱۶۸۲: تکمیل پوشش escape در URLهای CSS
+- آزمون‌های مستقیم `css_url_urls()` برای URL بدون quote با escape هگزادسیمال، فاصله escapeشده و پرانتز بسته escapeشده اضافه شدند.
+- سناریوی line continuation از نوع CRLF در URL بدون quote نیز به مجموعه regression اضافه شد.
+- این مرحله پوشش parser را از URLهای quoted به tokenهای unquoted گسترش می‌دهد؛ نتیجه CI باید پیش از تأیید نهایی بررسی شود.
