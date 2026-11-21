@@ -1197,3 +1197,8 @@
 ## مرحلهٔ ۱۸۴۷ — single-quoted direct CSS import LF line continuation
 - fixture تکمیلی برای حذف line continuation از مسیر import تک‌کوتیشن با LF ثبت شد.
 - مرحلهٔ آزمون و ثبت tracker قبلاً ثبت شده‌اند.
+
+
+## مرحلهٔ ۱۸۴۸ — single-quoted direct CSS import CR line continuation
+- fixture تکمیلی برای حذف line continuation از مسیر import تک‌کوتیشن با CR ثبت شد.
+- آزمون و tracker این مرحله ثبت شده‌اند.
