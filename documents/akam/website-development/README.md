@@ -56,3 +56,4 @@
 - [حلقه فوکوس پیوندها در سطوح تیره — مراحل ۱۴۰۶ تا ۱۴۱۰](./DOCUMENTATION_CLASSIFICATION_1406_1410.md)
 - [حلقه فوکوس summary در سطوح تیره — مراحل ۱۴۱۱ تا ۱۴۱۵](./DOCUMENTATION_CLASSIFICATION_1411_1415.md)
 - [حلقه فوکوس فیلدهای معتبر در سطوح تیره — مراحل ۱۴۱۶ تا ۱۴۲۰](./DOCUMENTATION_CLASSIFICATION_1416_1420.md)
+- [جلوگیری از hover روی دکمه غیرفعال — مراحل ۱۴۲۱ تا ۱۴۲۵](./DOCUMENTATION_CLASSIFICATION_1421_1425.md)
