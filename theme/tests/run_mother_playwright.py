@@ -943,6 +943,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
         r"\)": ")",
         r"\0 ": "�",
         r"\110000 ": "�",
+        r"\D800 ": "�",
+        r"\0000412": "A2",
         r"\41 B": "A B",
         r"plain\41 name": "plainAname",
         "\\" + "\r\n": "",
