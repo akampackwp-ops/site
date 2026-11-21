@@ -227,7 +227,7 @@ def main() -> int:
                 "console",
                 lambda message: console_errors.append(message.text) if message.type == "error" else None,
             )
-            touch_page.goto(base_url + "/theme/tests/mother-css-test.html", wait_until="load", timeout=30000)
+            touch_page.goto(base_url + FIXTURE, wait_until="load", timeout=30000)
             touch_menu = touch_page.locator("#menu-one-toggle")
             touch_outside = touch_page.locator("#outside-control")
             touch_disclosure = touch_page.locator("#disclosure-toggle")
