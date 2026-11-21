@@ -1018,3 +1018,9 @@
 - fixture آزمون برای decode شدن escape هگزادسیمال tab در CSS import اضافه شد.
 - commit آزمون: caed30c11f3923198415cda57c0b8bc0a6f0c8d8.
 - commit ثبت مرحله: d5384049d5d347a28b3c0fce455fcf19af3e9809.
+
+
+## مرحلهٔ 1818 — form-feed as hex-tab terminator in CSS import url()
+- fixture آزمون برای decode شدن escape هگزادسیمال tab در CSS import اضافه شد.
+- commit آزمون: 2b0b465e96a95b8ad52b85d4f8274fecc6cbf124.
+- commit ثبت مرحله: 97e4151e437ca5a20ed961387a16db7f588e90b1.
