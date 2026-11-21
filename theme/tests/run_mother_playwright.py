@@ -867,7 +867,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         r'background: url(icon\)front.svg)': ["icon)front.svg"],
         'background: url(unquoted\\\r\ncontinued.webp)': ["unquotedcontinued.webp"],
         'background: noturl(fake.webp); mask: url(real.svg)': ["real.svg"],
-        String.raw`background: foo\url(fake.webp); mask: url(real.svg)`: ["real.svg"],
+        r'background: foo\url(fake.webp); mask: url(real.svg)': ["real.svg"],
         'background: --url(fake.webp); mask: URL(real.svg)': ["real.svg"],
         'background: url(bad"quoted".webp); mask: url(valid.svg)': ["valid.svg"],
         'background: url(/* leading */ "commented.webp" /* trailing */);': ["commented.webp"],
