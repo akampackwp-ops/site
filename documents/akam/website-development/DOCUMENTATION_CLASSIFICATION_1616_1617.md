@@ -461,3 +461,8 @@
 ## مرحله ۱۷۰۸ — آزمون whitespace یونیکد در srcset
 - NEL و EM SPACE به‌عنوان فاصله‌های غیرعضو مجموعهٔ ASCII whitespace در HTML پوشش داده شدند؛ escapeهای Python نیز به شکل صحیح تک‌بک‌اسلشی اصلاح شدند.
 - commit اصلاح fixture: `05df36e029dd95bf1954bdd6f2cf5d4de79d81f9`.
+
+
+## مرحله ۱۷۰۹ — اصلاح escapeهای fixture در srcset
+- ورودی‌های tab، line feed و carriage return به escape تک‌بک‌اسلشی Python تغییر کردند تا آزمون‌ها whitespace واقعی HTML را پردازش کنند.
+- commit: `a7c89ba21c30aa748548211ff733776670fe8be6`.
