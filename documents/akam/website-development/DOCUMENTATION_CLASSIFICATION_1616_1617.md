@@ -860,3 +860,8 @@
 ## مرحلهٔ 1788 — علامت سؤال escape‌شده در URL بدون کوتیشن
 - fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder?query.webp`.
 - commit آزمون: 3689f872c46a853c4b8283383842bc5867b49483.
+
+
+## مرحلهٔ 1789 — علامت fragment escape‌شده در URL بدون کوتیشن
+- fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder#fragment.webp`.
+- commit آزمون: 4c14a8707e5d0296a5e5ac98276caa124ecd4f9e.
