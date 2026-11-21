@@ -46,3 +46,4 @@
 - [اطلاعات شرکت](../company-info/README.md)
 
 استانداردهای عمومی در [مستندات توسعه وب](../../website-development/README.md) هستند.
+- [کنتراست kicker و اقدام متنی در سطوح تیره — مراحل ۱۳۷۱ تا ۱۳۷۵](./DOCUMENTATION_CLASSIFICATION_1371_1375.md)
