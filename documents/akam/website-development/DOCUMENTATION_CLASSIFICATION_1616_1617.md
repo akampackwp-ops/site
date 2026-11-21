@@ -982,3 +982,9 @@
 - fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab اضافه شد.
 - commit آزمون: 74861aa92a683978fd3ba07ba9086c676a572414.
 - commit ثبت مرحله: 6c9b181d1a900732749011c5eb2d71e036386094.
+
+
+## مرحلهٔ 1812 — form-feed as hexadecimal tab terminator in unquoted CSS URL
+- fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab اضافه شد.
+- commit آزمون: 4d244feef2b0bbec47714b6876dfe999d0d9cae6.
+- commit ثبت مرحله: 2b5322dea6c90aa692675796eb997abe6c433adb.
