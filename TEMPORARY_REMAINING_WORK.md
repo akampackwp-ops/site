@@ -1341,3 +1341,8 @@
 ## مرحله 1831: حذف fixture تکراری import url() با CRLF
 - یک ورودی کاملاً تکراری در `css_import_cases` حذف شد؛ مورد مستقل `@import url(...)` حفظ شد.
 - commit اصلاح آزمون: a3799162138c2ebd7a407de5477834679cc4507b.
+
+
+## مرحله 1832: CSS decoder slash escape consumes CRLF terminator
+- fixture مستقل برای بررسی CRLF به‌عنوان terminator escape هگزادسیمال و مقدار decode‌شده اضافه شد.
+- commit آزمون: b769325ff2c9cc31ddab4da472a7adfb2c29f20d.
