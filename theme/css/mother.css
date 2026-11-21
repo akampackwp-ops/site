@@ -1532,3 +1532,473 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
     inline-size: 100%;
   }
 }
+
+
+/* 11. گونه‌های عمومی صفحه معرفی شرکت — نخستین مهاجرت از صفحه 1.html
+   این کلاس‌ها عمومی‌اند و برای صفحات دیگر نیز قابل استفاده هستند.
+*/
+body.p1-new {
+  --theme-content-width: 1280px;
+  --theme-gutter: 26px;
+  --theme-section-space: 72px;
+  --theme-grid-gap: 12px;
+  margin: 0;
+  background: #f5f7f5;
+  color: #193342;
+  font-family: "Dana", Tahoma, sans-serif;
+  line-height: 1.85;
+}
+body.p1-new .ui-container { width: min(1280px, calc(100% - 52px)); }
+body.p1-new .ui-site-header--overlay {
+  position: absolute;
+  z-index: 20;
+  inset: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+body.p1-new .ui-site-header__inner {
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 33%);
+}
+body.p1-new .ui-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font: 800 22px "Yekan Bakh", sans-serif;
+}
+body.p1-new .ui-brand img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: .8;
+}
+body.p1-new .ui-primary-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 14px;
+}
+body.p1-new .ui-header-action {
+  display: inline-flex;
+  min-height: 0;
+  padding: 9px 39px;
+  border: 1px solid rgb(255 255 255 / 61%);
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 400;
+}
+body.p1-new .ui-hero--image {
+  position: relative;
+  display: flex;
+  min-height: 570px;
+  height: 680px;
+  align-items: flex-end;
+  overflow: hidden;
+  background: #173c4d;
+  color: #fff;
+  isolation: isolate;
+}
+body.p1-new .ui-hero--image::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(7 34 46 / 90%), transparent 55%);
+  content: "";
+}
+body.p1-new .ui-hero__media {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .55;
+}
+body.p1-new .ui-hero__content {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 86px;
+}
+body.p1-new .ui-hero__eyebrow {
+  color: #d3e7a2;
+  font: 600 11px "Estedad", sans-serif;
+}
+body.p1-new .ui-hero__title {
+  max-width: 800px;
+  margin: 15px 0;
+  color: #fff;
+  font: 900 clamp(46px, 7vw, 88px)/1.22 "Yekan Bakh", sans-serif;
+}
+body.p1-new .ui-hero__text {
+  max-width: 560px;
+  color: #e0e9e9;
+  font-size: 13px;
+  line-height: 2.2;
+}
+body.p1-new .ui-button--hero {
+  display: inline-flex;
+  min-height: 0;
+  margin-top: 16px;
+  padding: 14px 22px;
+  border: 0;
+  border-radius: 0;
+  background: #d4e6a3;
+  color: #183b4c;
+  font-size: 11px;
+  font-weight: 700;
+}
+body.p1-new .ui-company-intro {
+  padding-block: 72px;
+  background: #fff;
+}
+body.p1-new .ui-company-intro__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 50px;
+}
+body.p1-new .ui-company-intro h2,
+body.p1-new .ui-section-title {
+  margin: 8px 0;
+  color: #193342;
+  font: 800 39px/1.45 "Yekan Bakh", sans-serif;
+}
+body.p1-new .ui-eyebrow {
+  color: #13819b;
+  font: 600 11px "Estedad", sans-serif;
+}
+body.p1-new .ui-company-intro__copy p,
+body.p1-new .ui-section-description {
+  color: #6c7e84;
+  font-size: 12px;
+  line-height: 2.2;
+}
+body.p1-new .ui-principle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+body.p1-new .ui-principle-card {
+  padding: 22px;
+  background: #f1f5f2;
+}
+body.p1-new .ui-principle-card__number {
+  color: #12819c;
+  font: 800 26px "Estedad", sans-serif;
+}
+body.p1-new .ui-principle-card h3 {
+  margin: 9px 0;
+  color: #193342;
+  font: 700 17px "Yekan Bakh", sans-serif;
+}
+body.p1-new .ui-principle-card p {
+  color: #6c7e84;
+  font-size: 10px;
+  line-height: 1.9;
+}
+body.p1-new .ui-company-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 64px;
+  padding-block: 82px;
+}
+body.p1-new .ui-image-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+}
+body.p1-new .ui-image-pair img {
+  width: 100%;
+  height: 330px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+body.p1-new .ui-image-pair img:last-child {
+  height: 250px;
+  margin-top: 70px;
+}
+body.p1-new .ui-company-overview__copy p,
+body.p1-new .ui-company-overview__copy li {
+  color: #6d8292;
+  font-size: 13px;
+  line-height: 1.9;
+}
+body.p1-new .ui-company-overview__copy ul {
+  margin: 20px 0;
+  padding-inline-start: 0;
+}
+body.p1-new .ui-company-overview__copy li {
+  list-style: disc;
+  margin-inline: 1.2em 0;
+}
+body.p1-new .ui-button--pill-blue {
+  display: inline-flex;
+  min-height: 0;
+  margin-top: 10px;
+  padding: 14px 22px;
+  border: 0;
+  border-radius: 40px;
+  background: #0756a5;
+  color: #fff;
+  font-size: 12px;
+}
+body.p1-new .ui-export-section {
+  padding: 68px 24px 76px;
+  overflow: hidden;
+  background: #f9fafe;
+}
+body.p1-new .ui-export-inner {
+  width: min(1280px, calc(100% - 52px));
+  margin-inline: auto;
+}
+body.p1-new .ui-export-head {
+  max-width: 820px;
+  margin: 0 auto 30px;
+  text-align: center;
+}
+body.p1-new .ui-export-head .ui-eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  color: #08769b;
+  font-size: 13px;
+}
+body.p1-new .ui-export-head h2 {
+  margin: 0 0 8px;
+  color: #193342;
+  font: 800 clamp(30px, 3.2vw, 43px)/1.45 "Yekan Bakh", sans-serif;
+}
+body.p1-new .ui-export-head p {
+  color: #718097;
+  font-size: 13px;
+  line-height: 2;
+}
+body.p1-new .ui-map-frame {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  aspect-ratio: 1774 / 900;
+  margin-inline: auto;
+  isolation: isolate;
+}
+body.p1-new .ui-map-frame__image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+body.p1-new .ui-map-pin {
+  position: absolute;
+  z-index: 2;
+  top: var(--x-y, var(--y));
+  left: var(--x);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+}
+body.p1-new .ui-map-dot {
+  position: relative;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #f4f9ee;
+  border-radius: 50%;
+  background: #8dbb62;
+  box-shadow: 0 2px 8px #08769b70;
+}
+body.p1-new .ui-map-dot::before,
+body.p1-new .ui-map-dot::after {
+  position: absolute;
+  z-index: -1;
+  inset: -7px;
+  border-radius: 50%;
+  background: #8dbb62;
+  content: "";
+  opacity: .3;
+  animation: ui-map-pulse 2.6s ease-out infinite;
+}
+body.p1-new .ui-map-dot::after { animation-delay: 1.3s; }
+body.p1-new .ui-map-label {
+  position: absolute;
+  bottom: 23px;
+  left: 50%;
+  padding: 6px 13px;
+  transform: translateX(-50%);
+  border: 1px solid #dce7eb;
+  border-radius: 4px;
+  background: #fff;
+  color: #243b4a;
+  box-shadow: 0 4px 14px #24364d18;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@keyframes ui-map-pulse {
+  0% { transform: scale(.55); opacity: .5; }
+  80%, 100% { transform: scale(2.1); opacity: 0; }
+}
+body.p1-new .ui-country-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin: 18px auto 0;
+}
+body.p1-new .ui-country-list li {
+  padding: 8px 17px;
+  border: 1px solid #dce7eb;
+  border-radius: 3px;
+  background: #fff;
+  color: #344b5a;
+  font-size: 12px;
+}
+body.p1-new .ui-export-note {
+  margin-top: 18px;
+  color: #82939a;
+  font-size: 11px;
+  text-align: center;
+}
+body.p1-new .ui-factory-section {
+  padding-block: 82px;
+  background: #fff;
+}
+body.p1-new .ui-factory-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 45px;
+}
+body.p1-new .ui-factory-grid > img {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+}
+body.p1-new .ui-factory-grid h2 {
+  margin: 8px 0;
+  color: #193342;
+  font: 800 42px/1.45 "Yekan Bakh", sans-serif;
+}
+body.p1-new .ui-factory-grid p {
+  margin-bottom: 12px;
+  color: #6d7e84;
+  font-size: 12px;
+  line-height: 2.2;
+}
+body.p1-new .ui-note {
+  color: #8b999d;
+  font-size: 10px;
+}
+body.p1-new .ui-production-feature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 78px 6%;
+  background: #f1f5f5;
+}
+body.p1-new .ui-production-feature__media {
+  position: relative;
+  min-height: 500px;
+}
+body.p1-new .ui-production-feature__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+body.p1-new .ui-production-feature__copy {
+  align-self: center;
+  padding: 65px 9%;
+}
+body.p1-new .ui-production-feature__copy .ui-eyebrow {
+  color: #087e9e;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+body.p1-new .ui-production-feature__copy h2 {
+  margin: 15px 0;
+  color: #193342;
+  font: 800 clamp(34px, 4vw, 50px)/1.35 "Yekan Bakh", sans-serif;
+}
+body.p1-new .ui-production-feature__copy p {
+  color: #6c8085;
+  font-size: 13px;
+  line-height: 1.9;
+}
+body.p1-new .ui-capability-list {
+  margin-top: 27px;
+  border-top: 1px solid #d5e0e3;
+}
+body.p1-new .ui-capability-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid #d5e0e3;
+  font-size: 11px;
+}
+body.p1-new .ui-capability-list b {
+  color: #087e9e;
+  text-align: left;
+}
+@media (max-width: 850px) {
+  body.p1-new .ui-primary-nav { display: none; }
+  body.p1-new .ui-hero--image { height: 600px; }
+  body.p1-new .ui-company-intro__grid,
+  body.p1-new .ui-factory-grid,
+  body.p1-new .ui-company-overview,
+  body.p1-new .ui-production-feature { grid-template-columns: 1fr; }
+  body.p1-new .ui-principle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.p1-new .ui-image-pair img { height: 330px; }
+  body.p1-new .ui-production-feature { padding: 60px 6%; }
+  body.p1-new .ui-production-feature__media { min-height: 340px; }
+  body.p1-new .ui-production-feature__copy { padding: 38px 4%; }
+  body.p1-new .ui-factory-grid > img { height: 330px; }
+}
+@media (max-width: 700px) {
+  body.p1-new .ui-export-section { padding: 45px 12px 50px; }
+  body.p1-new .ui-export-head { margin-bottom: 18px; }
+  body.p1-new .ui-export-head p { font-size: 12px; }
+  body.p1-new .ui-export-inner { width: calc(100% - 20px); }
+  body.p1-new .ui-map-dot { width: 12px; height: 12px; }
+  body.p1-new .ui-map-label { bottom: 17px; padding: 4px 7px; font-size: 9px; }
+  body.p1-new .ui-country-list { gap: 6px; }
+  body.p1-new .ui-country-list li { padding: 6px 10px; font-size: 10px; }
+}
+@media (max-width: 560px) {
+  body.p1-new { --theme-gutter: 15px; }
+  body.p1-new .ui-site-header__inner { height: 70px; }
+  body.p1-new .ui-hero--image { height: 580px; }
+  body.p1-new .ui-hero__content { margin-bottom: 45px; }
+  body.p1-new .ui-hero__title { font-size: 45px; }
+  body.p1-new .ui-company-intro,
+  body.p1-new .ui-export-section,
+  body.p1-new .ui-factory-section { padding-block: 55px; }
+  body.p1-new .ui-company-intro h2,
+  body.p1-new .ui-section-title,
+  body.p1-new .ui-factory-grid h2 { font-size: 32px; }
+  body.p1-new .ui-principle-grid { grid-template-columns: 1fr; }
+  body.p1-new .ui-company-overview { padding-block: 55px; }
+  body.p1-new .ui-image-pair img { height: 230px; }
+  body.p1-new .ui-image-pair img:last-child { height: 180px; margin-top: 40px; }
+  body.p1-new .ui-factory-grid > img { height: 250px; }
+  body.p1-new .ui-production-feature { padding: 48px 5%; }
+  body.p1-new .ui-production-feature__media { min-height: 245px; }
+  body.p1-new .ui-production-feature__copy { padding: 30px 2%; }
+  body.p1-new .ui-capability-list > div { align-items: flex-start; flex-direction: column; gap: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.p1-new .ui-map-dot::before,
+  body.p1-new .ui-map-dot::after { animation: none; }
+}
