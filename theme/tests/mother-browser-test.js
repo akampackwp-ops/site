@@ -786,6 +786,21 @@
     record("کنتراست مرز فیلد نامعتبر در پابرگ",
       !!footerInvalidField && getComputedStyle(footerInvalidField).borderTopColor === "rgb(255, 180, 169)" && footerInvalidBorderRatio >= 3,
       footerInvalidBorderRatio.toFixed(2) + ":1");
+    const darkCheckFocus = el("dark-check-focus-fixture");
+    const footerCheckFocus = el("footer-check-focus-fixture");
+    const checkFocusContrast = (control, fixture) => {
+      if (!control || !fixture) return 0;
+      const outline = getComputedStyle(control.closest("label")).outlineColor;
+      return contrast210(outline, getComputedStyle(fixture).backgroundColor);
+    };
+    const darkCheckFocusRatio = checkFocusContrast(darkCheckFocus, darkContrastFixture);
+    const footerCheckFocusRatio = checkFocusContrast(footerCheckFocus, footerContrastFixture);
+    record("کنتراست حلقه فوکوس چک‌لیست در سطح تیره",
+      !!darkCheckFocus && getComputedStyle(darkCheckFocus.closest("label")).outlineColor === "rgb(143, 214, 212)" && darkCheckFocusRatio >= 3,
+      darkCheckFocusRatio.toFixed(2) + ":1");
+    record("کنتراست حلقه فوکوس چک‌لیست در پابرگ",
+      !!footerCheckFocus && getComputedStyle(footerCheckFocus.closest("label")).outlineColor === "rgb(143, 214, 212)" && footerCheckFocusRatio >= 3,
+      footerCheckFocusRatio.toFixed(2) + ":1");
     record("کنتراست AA متن کم‌رنگ روی سطح نرم",
       softFixtureRatios.length === 2 && softFixtureRatios.every((ratio) => ratio >= 4.5),
       softFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
