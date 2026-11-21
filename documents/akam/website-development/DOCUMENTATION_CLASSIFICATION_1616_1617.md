@@ -521,3 +521,9 @@
 - fixture backslash+LF برای `@import url("...")` افزوده شد تا مسیر تجزیهٔ URL نقل‌قول‌شده نیز مستقل از import مستقیم و URL بدون نقل‌قول آزمایش شود.
 - خروجی مورد انتظار: `linecontinued.css`.
 - commit آزمون: ca77e9b8c0e4042c70f238bdb54624348d055219.
+
+
+## مرحله ۱۷۲۳ — پوشش CR در URL نقل‌قول‌شدهٔ CSS import
+- fixture backslash+CR برای `@import url("...")` افزوده شد تا CR مستقل از LF، CRLF و form-feed در شاخهٔ URL نقل‌قول‌شده بررسی شود.
+- خروجی مورد انتظار: `linecontinued.css`.
+- commit آزمون: be677db0c76f238376c81e56588978b7b87d5ce4.
