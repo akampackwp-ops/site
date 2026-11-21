@@ -624,3 +624,8 @@
 ## مرحله ۱۶۹۶: whitespace استاندارد HTML در parser مربوط به srcset
 - تابع `srcset_urls()` اکنون فقط ASCII whitespace تعریف‌شده در HTML (space، tab، LF، CR و form-feed) را جداکننده می‌داند؛ `str.isspace()` فاصله‌های Unicode مانند NBSP را اشتباهاً جداکننده می‌گرفت.
 - دو fixture اضافه شد تا NBSP داخل URL حفظ شود و NBSP ابتدای candidate نیز حذف نشود.
+
+
+## مرحله ۱۶۹۷: مرز شناسه CSS در انتهای @import
+- مرز تشخیص `@import` اکنون ادامه‌ی شناسه با escape بک‌اسلش را نیز رد می‌کند؛ escape در CSS می‌تواند بخشی از نام شناسه باشد و نباید به‌عنوان جداکننده تلقی شود.
+- fixture مربوط به `@import\\41` اضافه شد تا فقط import معتبر بعدی استخراج شود.
