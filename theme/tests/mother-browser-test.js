@@ -767,7 +767,7 @@
     const fixtureContrast = (fixture) => {
       if (!fixture) return [];
       const background = getComputedStyle(fixture).backgroundColor;
-      return [...fixture.querySelectorAll(".ui-muted, .ui-lead, .ui-field__hint, .ui-field__error, .ui-field__required, .ui-field__label, .ui-fieldset__legend")].map((node) =>
+      return [...fixture.querySelectorAll(".ui-muted, .ui-lead, .ui-field__hint, .ui-field__error, .ui-field__required, .ui-field__label, .ui-fieldset__legend, .ui-error, .ui-success")].map((node) =>
         contrast210(getComputedStyle(node).color, background));
     };
     const softFixtureRatios = fixtureContrast(softContrastFixture);
@@ -777,11 +777,11 @@
       softFixtureRatios.length === 2 && softFixtureRatios.every((ratio) => ratio >= 4.5),
       softFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
     record("کنتراست AA متن کم‌رنگ روی سطح تیره",
-      darkFixtureRatios.length === 7 && darkFixtureRatios.every((ratio) => ratio >= 4.5),
+      darkFixtureRatios.length === 9 && darkFixtureRatios.every((ratio) => ratio >= 4.5),
       darkFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
 
     record("کنتراست AA متن کم‌رنگ در پابرگ",
-      footerFixtureRatios.length === 7 && footerFixtureRatios.every((ratio) => ratio >= 4.5),
+      footerFixtureRatios.length === 9 && footerFixtureRatios.every((ratio) => ratio >= 4.5),
       footerFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
     record("قانون روشن راهنمای فرم در سطوح تیره",
       /\.ui-section--dark\s+\.ui-field__hint,\s*\.is-dark\s+\.ui-field__hint,\s*\.site-footer\s+\.ui-field__hint\s*\{[^}]*color:\s*#d0dce5/i.test(cssText));
