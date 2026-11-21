@@ -1104,6 +1104,7 @@ continued.webp)""": ["foldercontinued.webp"],
         r'@import "folder\2F' + "\r\n" + 'name.css";': ["folder/name.css"],
         r'@import url("folder\2F' + "\r\n" + 'name.css");': ["folder/name.css"],
         r'@import "folder\20' + "\r\n" + 'name.css";': ["folder name.css"],
+        r'@import url("folder\20' + "\r\n" + 'name.css");': ["folder name.css"],
     }
     css_import_parser_check = {
         "test": "CSS import parser ignores strings and comments and decodes escaped paths",
