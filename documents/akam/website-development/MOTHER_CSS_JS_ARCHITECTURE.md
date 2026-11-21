@@ -1623,3 +1623,12 @@ assertion رد IDREF تکراری به‌تنهایی کافی نبود؛ چون
 وابستگی فعال Font Awesome از دموهای HTML و فایل‌های CSS/JavaScript بررسی‌شده حذف شده است. صفحات ۳۴ و ۳۹ به SVGهای inline مبتنی بر منبع محلی Lucide تبدیل شدند؛ صفحات ۷، ۳۱، ۳۲ و ۳۸ فقط CDN بلااستفاده داشتند که حذف شد. قواعد قدیمی `.fa-solid` نیز از CSS دمو حذف و کلاس عمومی `.lucide-icon` اضافه شد.
 
 `theme/fa-refinements.css` فایل استایل مشترک دموها و RTL است و `theme/fa-localize.js` منطق محلی‌سازی فارسی است؛ هیچ‌کدام کتابخانه Font Awesome نیستند و حذف نشده‌اند. پوشه `theme/fonts/lucide-icons-1.75.0/` حفظ شده است. گزارش ممیزی، دامنه بررسی و محدودیت آزمون در `DOCUMENTATION_CLASSIFICATION_1491_1495.md` ثبت شده است. کد inline دو صفحه از نظر syntax parse شد؛ آزمون واقعی مرورگر و اندازه‌گیری Waterfall هنوز لازم است.
+
+
+## اصلاحات هسته عمومی CSS/JS — مراحل ۱۴۹۶ تا ۱۵۰۰
+
+- در `theme/css/mother.css` کلاس عمومی `.ui-icon` افزوده شد؛ چون قاعده پایه SVGها را block می‌کند، این utility نمایش inline، اندازه نسبی `1em`، stroke با `currentColor` و عدم جمع‌شدن در flex را برای آیکون‌های خطی فراهم می‌کند.
+- در `theme/js/mother.js` listenerهای سراسری Escape و کلیک بیرون فقط وقتی ثبت می‌شوند که صفحه حداقل یک menu یا disclosure داشته باشد. صفحه‌ای که فقط password toggle یا هیچ‌یک از این اجزا را ندارد، دو listener سراسری غیرضروری دریافت نمی‌کند.
+- fixture مرورگری برای SVG با شناسه `inline-icon-fixture` و assertion مربوط به `display:inline-block`، عرض محاسبه‌شده و stroke اضافه شد.
+- Syntax فایل مادر JS و فایل آزمون با parser بررسی شد؛ اجرای واقعی مرورگر و CI در این نوبت انجام نشده است.
+- این تغییر به معنی پشتیبانی خودکار از تزریق DOM پس از boot نیست؛ اجزای فعلی همچنان هنگام boot اولیه صفحه شناسایی می‌شوند.
