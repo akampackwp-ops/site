@@ -1107,6 +1107,35 @@ def main() -> int:
                 ))
 
             page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
+            homepage_names = page.evaluate("""() => {
+                const controls = [...document.querySelectorAll(
+                    'a[href], button, input:not([type="hidden"]), select, textarea, summary'
+                )];
+                const visible = controls.filter(node => {
+                    const style = getComputedStyle(node);
+                    const rect = node.getBoundingClientRect();
+                    return style.display !== "none" && style.visibility !== "hidden"
+                        && rect.width > 0 && rect.height > 0;
+                });
+                return visible.map(node => ({
+                    tag: node.tagName.toLowerCase(),
+                    text: (node.innerText || node.textContent || "").trim().replace(/\\s+/g, " "),
+                    label: node.getAttribute("aria-label") || "",
+                    title: node.getAttribute("title") || "",
+                    imageAlt: [...node.querySelectorAll("img[alt]")].map(img => img.alt).join(" "),
+                    accessibleName: !!(
+                        (node.getAttribute("aria-label") || "").trim()
+                        || (node.getAttribute("aria-labelledby") || "").trim()
+                        || (node.innerText || node.textContent || "").trim()
+                        || (node.getAttribute("title") || "").trim()
+                        || [...node.querySelectorAll("img[alt]")].some(img => img.alt.trim())
+                    )
+                }));
+            }""")
+            homepage_names["passed"] = bool(homepage_names) and all(
+                item["accessibleName"] for item in homepage_names
+            )
+
             page.keyboard.press("Tab")
             homepage_keyboard = page.evaluate("""() => {
                 const active = document.activeElement;
@@ -1311,6 +1340,7 @@ def main() -> int:
                 "mobileHomepage": mobile_homepage,
                 "homepageOverflow": homepage_overflow,
                 "homepageKeyboardFocus": homepage_keyboard,
+                "homepageAccessibleNames": homepage_names,
                 "homepageReducedMotion": homepage_motion,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
@@ -1382,6 +1412,7 @@ def main() -> int:
                     {"name": "russia", "x": 77, "y": 20},
                 ]
                 or not homepage_keyboard["passed"]
+                or not homepage_names["passed"]
                 or not homepage_motion["passed"]
                 or any(item["horizontalOverflow"] for item in homepage_overflow)
                 or bool(external_requests)
