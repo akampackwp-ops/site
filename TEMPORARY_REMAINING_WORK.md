@@ -850,3 +850,9 @@
 - parser اکنون هنگام حذف whitespace انتهایی، escape مستقیم و فاصلهٔ پایانیِ terminator برای escape هگزادسیمال را تشخیص می‌دهد؛ backslashهای دوتایی نیز به‌درستی از هم تفکیک می‌شوند.
 - fixture تکمیلی، backslash escape‌شده پیش از فاصلهٔ خام را پوشش می‌دهد.
 - commit اصلاح parser: e5ba10670dbd89714fc360373626a3fb52d987ad؛ commit fixture: 16e4dc20122cc004cb2ba076e02d1318b2efd396.
+
+
+## مرحله ۱۷۳۹: تفکیک terminator escape از فاصلهٔ اضافی در CSS URL
+- دو fixture افزوده شد: چند فاصله پس از escape هگزادسیمال فاصله، و چند فاصلهٔ عادی در انتهای URL بدون کوتیشن.
+- انتظار می‌رود terminator لازم برای escape حفظ شود، فاصله‌های اضافه حذف شوند و فاصلهٔ عادی انتهایی وارد مسیر نهایی نشود.
+- commit آزمون: 3eb9abcf3b72b4be46a71efc6a8c9cf9235aadcc.
