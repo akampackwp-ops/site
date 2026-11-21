@@ -29,6 +29,7 @@
 - [اصلاح کنتراست متن کم‌رنگ در پابرگ — مراحل ۱۳۰۶ تا ۱۳۱۰](./DOCUMENTATION_CLASSIFICATION_1306_1310.md)
 - [تکمیل حالت‌های کنتراست برای کارت‌های معنایی — مراحل ۱۳۱۱ تا ۱۳۱۵](./DOCUMENTATION_CLASSIFICATION_1311_1315.md)
 - [تکمیل assertion مرز کارت‌ها در forced-colors — مراحل ۱۳۱۶ تا ۱۳۲۰](./DOCUMENTATION_CLASSIFICATION_1316_1320.md)
+- [کنتراست راهنمای فرم در سطوح تیره — مراحل ۱۳۲۱ تا ۱۳۲۵](./DOCUMENTATION_CLASSIFICATION_1321_1325.md)
 - [معماری چندزبانه و مهاجرت زبان‌ها](./MULTILINGUAL.md)
 - [ممیزی آمادگی محتوا و تصاویر](./PRE_HTML_READINESS_AUDIT_2026-11-18.md)
 - [فهرست URLها و نگاشت مهاجرت](./knowledge/url-migration-inventory.md)
