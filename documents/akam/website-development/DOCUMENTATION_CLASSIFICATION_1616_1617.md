@@ -475,3 +475,7 @@
 ## مرحله ۱۷۱۱ — حفظ commaهای داخلی data URL در srcset
 - fixture جدید data URL متنی با چند comma، نگهداری commaهای payload و جداسازی candidate بعدی را آزمایش می‌کند.
 - commit آزمون: 1890d46e05a7cb4d700e2e6725f9eec92994294b.
+
+## مرحله ۱۷۱۲ — مرز data URL بدون descriptor
+- fixture جدید بررسی می‌کند data URL دارای comma داخلی، حتی بدون descriptor، با comma انتهایی از candidate بعدی جدا شود.
+- commit آزمون: d8e36dd720b083df5db71f70c5b8e433f59b9712.
