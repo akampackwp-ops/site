@@ -744,3 +744,7 @@
 - حالت backslash+CRLF برای مقدار بدون نقل‌قول `@import url(...)` به‌صورت fixture مستقل اضافه شد؛ اکنون LF، CR، CRLF و form-feed پوشش دارند.
 - انتظار: `foldercontinued.css`.
 - commit آزمون: 60ae0002c90c61caf910aa1fdfe31450bdec5378.
+
+## مرحله ۱۷۲۱: مرز توکن تابع CSS url در مجاورت comment
+- دو fixture اضافه شد تا `url/**/(` و `url /* comment */ (` به‌اشتباه به‌عنوان تابع `url()` شناسایی نشوند؛ URL معتبر بعدی باید همچنان استخراج شود.
+- commit آزمون: 5bd26166c94f855b9a0c04ed191daac77739f912.
