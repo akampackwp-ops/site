@@ -875,3 +875,8 @@
 ## مرحلهٔ ۱۷۹۱ — اصلاح escapeهای URL بدون کوتیشن
 - تعداد backslash سه fixture URL بدون کوتیشن تصحیح شد تا slash، semicolon و پرانتز به‌صورت escape CSS تفسیر شوند.
 - commit اصلاح: 5a923d582c04cf862e1456dcb15dd74e86e2c6f1.
+
+
+## مرحلهٔ 1792 — ویرگول escape‌شده در URL بدون کوتیشن
+- fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder,part.webp`.
+- commit آزمون: 9c49f28333982fafe6714ef07961423a2aafd659.
