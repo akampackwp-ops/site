@@ -316,6 +316,17 @@ def audit_shared_assets() -> list[dict[str, object]]:
             },
         },
         {
+            "test": "hero uses a reusable type with an explicit visual preset",
+            "passed": '<section class="hero hero-style1">' in html
+                and "<!-- section: hero | style: hero-style1 | layout: image-overlay-bottom -->" in html
+                and ".hero.hero-style1::after" in css
+                and ".hero::after" not in css,
+            "detail": {
+                "heroInstances": html.count('class="hero hero-style1"'),
+                "presetRule": ".hero.hero-style1::after" in css,
+            },
+        },
+        {
             "test": "feature cards use a reusable cardgrid component and named preset",
             "passed": 'class="cardgrid card-style1"' in html
                 and html.count('class="card">') == 3
