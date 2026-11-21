@@ -960,7 +960,7 @@
     record("قاعده disabled دکمه بدون تکرار selector عمومی",
       /\.button:disabled,\s*\.button\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed;[^}]*opacity:\s*\.58;[^}]*transform:\s*none;/s.test(cssText) &&
       /input:disabled,\s*select:disabled,\s*textarea:disabled,\s*button\[disabled\],\s*button\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed;[^}]*opacity:\s*\.62;/s.test(cssText) &&
-      !/\.button\[disabled\]|\.button\[aria-disabled="true"\].*opacity:\s*\.62/s.test(cssText));
+      !/(?:^|})\s*\.button\[disabled\]\s*\{[^}]*opacity:\s*\.62|(?:^|})\s*\.button\[aria-disabled="true"\]\s*\{[^}]*opacity:\s*\.62/s.test(cssText));
     const formActionFocusContrast = (id, fixture) => {
       const button = el(id);
       if (!button || !fixture) return { color: "", ratio: 0 };
