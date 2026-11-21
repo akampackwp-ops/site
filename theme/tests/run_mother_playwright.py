@@ -1365,9 +1365,11 @@ def main() -> int:
                     return !!rect && rect.top >= 0 && rect.top < innerHeight;
                 })()
             })""")
-            history_back = history_page.go_back(wait_until="load")
+            history_page.go_back(wait_until="commit")
+            history_page.wait_for_function("location.hash === ''")
             back_restored = history_page.evaluate("location.hash === ''")
-            history_forward = history_page.go_forward(wait_until="load")
+            history_page.go_forward(wait_until="commit")
+            history_page.wait_for_function("location.hash === '#test-target'")
             forward_restored = history_page.evaluate("location.hash === '#test-target'")
             interaction_results.extend([
                 {
@@ -1379,11 +1381,11 @@ def main() -> int:
                 },
                 {
                     "test": "browser Back restores the page before fragment navigation",
-                    "passed": history_back is not None and back_restored,
+                    "passed": back_restored,
                 },
                 {
                     "test": "browser Forward restores fragment navigation",
-                    "passed": history_forward is not None and forward_restored,
+                    "passed": forward_restored,
                 },
             ])
             history_page.close()
