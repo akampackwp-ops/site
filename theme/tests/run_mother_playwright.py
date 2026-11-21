@@ -973,6 +973,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
         '@import "bad\\110000path.css";': ["bad�path.css"],
         r'@import "bad\D800path.css";': ["bad�path.css"],
         r'@import "file\0000412.css";': ["fileA2.css"],
+        r'@import "max\10FFFF.css";': ["max\U0010ffff.css"],
+        r'@import url("max\10FFFF.css");': ["max\U0010ffff.css"],
         r'@import url("bad\D800path.css");': ["bad�path.css"],
         r'@import "icon\41 name.css";': ["iconA name.css"],
         '@import "line\\\ncontinued.css";': ["linecontinued.css"],
