@@ -952,6 +952,55 @@ def main() -> int:
                 interaction_results.append({"test": description, "passed": bool(disclosure_real[key])})
             interaction_results.append({"test": "nested disclosure interaction report", "passed": all(disclosure_real.values()), "detail": disclosure_real})
 
+            disclosure_outer.click()
+            disclosure_inner.click()
+            page.locator("#form-name").click()
+            page.wait_for_function("""() => {
+                const outer = document.getElementById("disclosure-toggle");
+                const inner = document.getElementById("nested-disclosure-toggle");
+                return outer?.getAttribute("aria-expanded") === "false"
+                    && inner?.getAttribute("aria-expanded") === "false"
+                    && document.getElementById("disclosure-panel")?.hidden
+                    && document.getElementById("nested-disclosure-panel")?.hidden;
+            }""", timeout=3000)
+            disclosure_real["outsideClickClosesBoth"] = page.evaluate("""() => {
+                const outer = document.getElementById("disclosure-toggle");
+                const inner = document.getElementById("nested-disclosure-toggle");
+                return outer?.getAttribute("aria-expanded") === "false"
+                    && inner?.getAttribute("aria-expanded") === "false"
+                    && document.getElementById("disclosure-panel")?.hidden
+                    && document.getElementById("nested-disclosure-panel")?.hidden
+                    && document.activeElement === document.getElementById("form-name");
+            }""")
+            menu_parent = page.locator("#menu-one-toggle")
+            menu_child = page.locator("#menu-child-toggle")
+            menu_parent.click()
+            menu_child.click()
+            page.locator("#form-name").click()
+            page.wait_for_function("""() => {
+                const parent = document.getElementById("menu-one-toggle");
+                const child = document.getElementById("menu-child-toggle");
+                return parent?.getAttribute("aria-expanded") === "false"
+                    && child?.getAttribute("aria-expanded") === "false"
+                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "false"
+                    && document.getElementById("menu-child-panel")?.getAttribute("data-ui-open") === "false";
+            }""", timeout=3000)
+            disclosure_real["outsideClickClosesNestedMenus"] = page.evaluate("""() => {
+                const parent = document.getElementById("menu-one-toggle");
+                const child = document.getElementById("menu-child-toggle");
+                return parent?.getAttribute("aria-expanded") === "false"
+                    && child?.getAttribute("aria-expanded") === "false"
+                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "false"
+                    && document.getElementById("menu-child-panel")?.getAttribute("data-ui-open") === "false"
+                    && document.activeElement === document.getElementById("form-name");
+            }""")
+            for key, description in (
+                ("outsideClickClosesBoth", "outside click closes nested disclosures without stealing focus"),
+                ("outsideClickClosesNestedMenus", "outside click closes parent and child menus without stealing focus"),
+            ):
+                interaction_results.append({"test": description, "passed": bool(disclosure_real[key])})
+            interaction_results.append({"test": "outside interaction state report", "passed": disclosure_real["outsideClickClosesBoth"] and disclosure_real["outsideClickClosesNestedMenus"], "detail": disclosure_real})
+
             touch_target_sizes = page.evaluate("""() => {
                 const selectors = {
                     mobileMenu: '#menu-one-toggle',
