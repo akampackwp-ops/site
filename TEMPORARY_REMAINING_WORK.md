@@ -1066,3 +1066,8 @@
 ## مرحله ۱۷۷۷: اصلاح جایگاه fixtureهای CSS URL
 - جایگاه ۲۲ fixture افزوده‌شده در مراحل ۱۷۵۷ تا ۱۷۷۶ اصلاح شد تا همگی داخل دیکشنری `css_url_cases` قرار بگیرند و runner آن‌ها را به‌عنوان دادهٔ آزمون بخواند.
 - commit اصلاح: 141ce95eb4872130430299a2bcfbb1a21d0d66b2.
+
+
+## مرحله ۱۷۷۸: semicolon escape در مسیر CSS @import
+- یک fixture برای مسیر import دارای `\;` افزوده شد؛ خروجی مورد انتظار `folder;part.css` است.
+- commit آزمون: 91605acae918e64cd1abc83f27c14b7ad69b0764.
