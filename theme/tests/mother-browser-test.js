@@ -820,6 +820,23 @@
     record("کنتراست حلقه فوکوس پیوند در پابرگ",
       !!footerLinkFocus && footerLinkFocusResult.color === "rgb(143, 214, 212)" && footerLinkFocusResult.ratio >= 3,
       footerLinkFocusResult.ratio.toFixed(2) + ":1");
+    const darkSummaryFocus = el("dark-summary-focus-fixture");
+    const footerSummaryFocus = el("footer-summary-focus-fixture");
+    const summaryFocusContrast = (summaryControl, fixture) => {
+      if (!summaryControl || !fixture) return { color: "", ratio: 0 };
+      summaryControl.focus({ preventScroll: true });
+      const outline = getComputedStyle(summaryControl).outlineColor;
+      summaryControl.blur();
+      return { color: outline, ratio: contrast210(outline, getComputedStyle(fixture).backgroundColor) };
+    };
+    const darkSummaryFocusResult = summaryFocusContrast(darkSummaryFocus, darkContrastFixture);
+    const footerSummaryFocusResult = summaryFocusContrast(footerSummaryFocus, footerContrastFixture);
+    record("کنتراست حلقه فوکوس summary در سطح تیره",
+      !!darkSummaryFocus && darkSummaryFocusResult.color === "rgb(143, 214, 212)" && darkSummaryFocusResult.ratio >= 3,
+      darkSummaryFocusResult.ratio.toFixed(2) + ":1");
+    record("کنتراست حلقه فوکوس summary در پابرگ",
+      !!footerSummaryFocus && footerSummaryFocusResult.color === "rgb(143, 214, 212)" && footerSummaryFocusResult.ratio >= 3,
+      footerSummaryFocusResult.ratio.toFixed(2) + ":1");
     record("کنتراست AA متن کم‌رنگ روی سطح نرم",
       softFixtureRatios.length === 2 && softFixtureRatios.every((ratio) => ratio >= 4.5),
       softFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
