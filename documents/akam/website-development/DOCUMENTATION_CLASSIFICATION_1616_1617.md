@@ -549,3 +549,8 @@
 ## مرحله ۱۷۲۷ — backslash دوتایی در CSS import
 - fixtureهای import مستقیم و `url()` برای مسیر دارای backslash escape‌شده اضافه شدند؛ خروجی decoder باید یک backslash واقعی در نام مسیر داشته باشد.
 - commit آزمون: 2fc8fb83190ad5421dfbead3d8d4f716bee45980.
+
+
+## مرحله ۱۷۲۸ — backslash escape‌شده در CSS url()
+- پوشش parser برای مسیر دارای backslash دوتایی در هر دو شکل quoted و unquoted گسترش یافت؛ مقدار مورد انتظار یک backslash واقعی است.
+- commit آزمون: 68229822ace59b8fef63cb4a332ea253c8a51039.
