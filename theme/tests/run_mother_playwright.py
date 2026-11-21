@@ -1866,6 +1866,17 @@ def main() -> int:
                     imageboxPadding: imageboxStyle
                         ? [parseFloat(imageboxStyle.paddingLeft), parseFloat(imageboxStyle.paddingRight)]
                         : [],
+                    imageboxLayouts: [...document.querySelectorAll(".imagebox")].map(node => {
+                        const media = node.querySelector(".imageboxmedia");
+                        const content = node.querySelector(".imageboxcontent");
+                        return {
+                            variant: node.dataset.variant,
+                            columns: getComputedStyle(node).gridTemplateColumns.split(" ").length,
+                            mediaOrder: media ? getComputedStyle(media).order : "",
+                            contentOrder: content ? getComputedStyle(content).order : "",
+                            mediaCount: media?.querySelectorAll("img").length || 0
+                        };
+                    }),
                     mapPins: [...document.querySelectorAll(".map .pin")].map(node => ({
                         name: [...node.classList].find(name => name !== "pin"),
                         x: Math.round(parseFloat(getComputedStyle(node).left) /
@@ -1894,7 +1905,8 @@ def main() -> int:
                     imageboxWidth: imagebox ? imagebox.getBoundingClientRect().width : 0,
                     imageboxPadding: style
                         ? [parseFloat(style.paddingLeft), parseFloat(style.paddingRight)]
-                        : []
+                        : [],
+                    imageboxColumns: imagebox ? getComputedStyle(imagebox).gridTemplateColumns.split(" ").length : 0
                 };
             }""")
 
@@ -1997,11 +2009,18 @@ def main() -> int:
                 or abs(wide_homepage["containerWidth"] - 1300) > 1
                 or abs(wide_homepage["imageboxWidth"] - 1300) > 1
                 or wide_homepage["imageboxPadding"] != [0, 0]
+                or len(wide_homepage["imageboxLayouts"]) != 3
+                or any(item["columns"] != 2 for item in wide_homepage["imageboxLayouts"])
+                or wide_homepage["imageboxLayouts"][0]["mediaCount"] != 2
+                or wide_homepage["imageboxLayouts"][2]["variant"] != "imageright"
+                or wide_homepage["imageboxLayouts"][2]["mediaOrder"] != "2"
+                or wide_homepage["imageboxLayouts"][2]["contentOrder"] != "1"
                 or ultra_homepage["contentWidthToken"] != "1300px"
                 or abs(ultra_homepage["containerWidth"] - 1300) > 1
                 or abs(ultra_homepage["imageboxWidth"] - 1300) > 1
                 or abs(mobile_homepage["imageboxWidth"] - 360) > 1
                 or mobile_homepage["imageboxPadding"] != [0, 0]
+                or mobile_homepage["imageboxColumns"] != 1
                 or wide_homepage["mapPins"] != [
                     {"name": "turkey", "x": 16, "y": 42},
                     {"name": "iraq", "x": 32, "y": 73},
