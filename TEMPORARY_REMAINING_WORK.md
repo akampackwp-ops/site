@@ -1421,3 +1421,8 @@
 ## مرحله 1847: single-quoted direct CSS import LF line continuation
 - fixture مستقل در `css_import_cases` اضافه شد تا حالت escape یا line continuation در قالب import مربوط بررسی شود.
 - commit آزمون: dcafff04a31fce6d8ca7e47913406dd32af43dfd.
+
+
+## مرحله 1848: single-quoted direct CSS import CR line continuation
+- fixture مستقل در `css_import_cases` اضافه شد تا line continuation در import مربوط بررسی شود.
+- commit آزمون: f509b3bfb2e1b3679803434e55e29d98ad661fdd.
