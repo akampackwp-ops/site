@@ -1546,3 +1546,8 @@
 ## مرحله 1871: single-quoted CSS URL six-digit space escape CRLF terminator
 - fixture مستقل در `css_url_cases` اضافه شد تا پایان‌دهندهٔ whitespace در escape شش‌رقمی و رشتهٔ تک‌کوتیشن بررسی شود.
 - commit آزمون: 45189667618558e716c18d807055d8f873d12e59.
+
+
+## مرحله 1872: single-quoted CSS import slash hex escape tab terminator
+- fixture مستقل برای escape شش‌رقمی در import تک‌کوتیشن به `css_import_cases` افزوده شد.
+- commit آزمون: 2663cb7ce3f70f40524e3438e11dac6a17eaa57a.
