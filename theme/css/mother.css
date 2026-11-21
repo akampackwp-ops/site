@@ -208,7 +208,11 @@ body {
   line-height: 1.85;
   text-align: start;
 }
-
+ p {
+    font-size: 12px;
+    color: #6c7e84;
+    line-height: 2.2;
+}
 *,
 *::before,
 *::after {
