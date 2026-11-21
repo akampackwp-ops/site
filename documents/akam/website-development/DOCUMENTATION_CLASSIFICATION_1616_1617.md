@@ -810,3 +810,8 @@
 ## مرحلهٔ ۱۷۷۸ — semicolon escape در مسیر CSS @import
 - یک fixture برای مسیر import دارای semicolon escape افزوده شد تا decoder مسیر را بدون جداکنندهٔ نادرست بازیابی کند.
 - commit آزمون: 91605acae918e64cd1abc83f27c14b7ad69b0764.
+
+
+## مرحلهٔ ۱۷۷۹ — اصلاح جایگاه fixture مربوط به @import
+- fixture semicolon escape مرحلهٔ ۱۷۷۸ به داخل دیکشنری آزمون `css_import_cases` منتقل شد.
+- commit اصلاح: 5ad45586e572af1c28e713b641c306c63978e435.
