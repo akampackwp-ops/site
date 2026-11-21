@@ -1538,7 +1538,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
    این کلاس‌ها عمومی‌اند و برای صفحات دیگر نیز قابل استفاده هستند.
 */
 body.p1-new {
-  --theme-content-width: 1280px;
+  --theme-content-width: 1300px;
   --theme-gutter: 26px;
   --theme-section-space: 72px;
   --theme-grid-gap: 12px;
@@ -1548,7 +1548,7 @@ body.p1-new {
   font-family: "Dana", Tahoma, sans-serif;
   line-height: 1.85;
 }
-body.p1-new .ui-container { width: min(1280px, calc(100% - 52px)); }
+body.p1-new .ui-container { width: min(1300px, calc(100% - 52px)); }
 body.p1-new .ui-site-header--overlay {
   position: absolute;
   z-index: 20;
@@ -1596,7 +1596,7 @@ body.p1-new .ui-header-action {
   font-size: 13px;
   font-weight: 400;
 }
-body.p1-new .ui-hero--image {
+body.p1-new .ui-hero {
   position: relative;
   display: flex;
   min-height: 570px;
@@ -1607,7 +1607,7 @@ body.p1-new .ui-hero--image {
   color: #fff;
   isolation: isolate;
 }
-body.p1-new .ui-hero--image::after {
+body.p1-new .ui-hero::after {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -1759,7 +1759,7 @@ body.p1-new .ui-export-section {
   background: #f9fafe;
 }
 body.p1-new .ui-export-inner {
-  width: min(1280px, calc(100% - 52px));
+  width: min(1300px, calc(100% - 52px));
   margin-inline: auto;
 }
 body.p1-new .ui-export-head {
@@ -1954,7 +1954,7 @@ body.p1-new .ui-capability-list b {
 }
 @media (max-width: 850px) {
   body.p1-new .ui-primary-nav { display: none; }
-  body.p1-new .ui-hero--image { height: 600px; }
+  body.p1-new .ui-hero { height: 600px; }
   body.p1-new .ui-company-intro__grid,
   body.p1-new .ui-factory-grid,
   body.p1-new .ui-company-overview,
@@ -1979,7 +1979,7 @@ body.p1-new .ui-capability-list b {
 @media (max-width: 560px) {
   body.p1-new { --theme-gutter: 15px; }
   body.p1-new .ui-site-header__inner { height: 70px; }
-  body.p1-new .ui-hero--image { height: 580px; }
+  body.p1-new .ui-hero { height: 580px; }
   body.p1-new .ui-hero__content { margin-bottom: 45px; }
   body.p1-new .ui-hero__title { font-size: 45px; }
   body.p1-new .ui-company-intro,
