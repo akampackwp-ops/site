@@ -564,3 +564,8 @@
 ## مرحله ۱۷۳۰ — escapeها در CSS URL تک‌نقل‌قولی
 - پوشش `css_url_urls` برای apostrophe escape‌شده و backslash دوتایی در مقدار تک‌نقل‌قولی گسترش یافت.
 - commit آزمون: 5372d280c9a69afe6e4ad2d50fd15c26991dfa54.
+
+
+## مرحله ۱۷۳۱ — اصلاح apostrophe در URL تک‌نقل‌قولی
+- تعداد backslashهای fixture apostrophe به یک کاهش یافت تا آزمون واقعاً apostrophe escape‌شده را در CSS بررسی کند.
+- commit اصلاح آزمون: 824e449010c16ef8534ca57dded3f7f252cff6b9.
