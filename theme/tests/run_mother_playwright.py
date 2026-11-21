@@ -125,7 +125,9 @@ def main() -> int:
             page.wait_for_function(
                 """() => {
                     const node = document.getElementById('test-summary');
-                    return node && ['passed', 'failed', 'error'].includes(node.getAttribute('data-test-status'));
+                    return node &&
+                        node.getAttribute('data-test-complete') === 'true' &&
+                        ['passed', 'failed', 'error'].includes(node.getAttribute('data-test-status'));
                 }""",
                 timeout=30000,
             )
@@ -194,8 +196,7 @@ def main() -> int:
             )
             return 1 if failed else 0
     finally:
-        if browser is not None:
-            browser.close()
+        # The Playwright context manager closes the browser before this block.
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
