@@ -1799,7 +1799,7 @@ body.p1-new .ui-map-frame__image {
 body.p1-new .ui-map-pin {
   position: absolute;
   z-index: 2;
-  top: var(--x-y, var(--y));
+  top: var(--y);
   left: var(--x);
   display: flex;
   align-items: center;
