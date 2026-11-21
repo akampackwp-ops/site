@@ -775,3 +775,8 @@
 ## مرحلهٔ 1771 — semicolon escape در URL دابل‌کوتیشن
 - یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder;name.webp`.
 - commit آزمون: f0b785ae8a3903739e38296e2c6c55e386d20b86.
+
+
+## مرحلهٔ 1772 — پرانتزهای escape‌شده در URL دابل‌کوتیشن
+- یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder(part)name.webp`.
+- commit آزمون: b0d35538a154b92a98f7ef87015718e6a4db6fa3.
