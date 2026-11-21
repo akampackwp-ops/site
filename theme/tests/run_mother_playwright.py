@@ -519,7 +519,7 @@ def main() -> int:
 
             text_resize = page.evaluate("""() => {
                 const body = document.body;
-                const paragraph = document.querySelector('main .lead');
+                const paragraph = document.querySelector('main p:not([class])');
                 const before = paragraph ? parseFloat(getComputedStyle(paragraph).fontSize) : 0;
                 body.style.fontSize = '200%';
                 const after = paragraph ? parseFloat(getComputedStyle(paragraph).fontSize) : 0;
