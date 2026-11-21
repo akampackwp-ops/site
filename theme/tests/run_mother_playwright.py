@@ -128,7 +128,7 @@ def css_import_urls(value: str):
         if value.startswith("/*", index):
             index = skip_comment(index)
             continue
-        if value[index] == "\\\\":
+        if value[index] == "\\":
             index = skip_escape(index)
             continue
         if value[index] in "\"'":
@@ -928,7 +928,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         '@import url( ; background: url("later.css");': [],
         '@imported "not-an-import.css"; @import "real.css";': ["real.css"],
         '@import\\41 "fake.css"; @import "real.css";': ["real.css"],
-        'content: foo\\\\@import "fake.css"; @import "real.css";': ["real.css"],
+        r'content: foo\\@import "fake.css"; @import "real.css"': ["real.css"],
         '@import "fake.css"; @import "real.css";': ["real.css"],
         '@import ed "fake.css"; @import "real.css";': ["real.css"],
     }
