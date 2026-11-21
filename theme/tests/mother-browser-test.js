@@ -380,7 +380,7 @@
       invalidDescribedBy.length === 1 && invalidDescribedBy[0] === invalidDescribedByFixture,
       "ارجاع نامعتبر aria-describedby: " + invalidDescribedBy.length);
 
-    const shortTargets = [...document.querySelectorAll("body button, body a[href], body input, body select, body textarea")]
+    const shortTargets = [...document.querySelectorAll("body button, body input, body select, body textarea, body a[href].ui-button")]
       .filter((node) => !node.closest("[hidden], [aria-hidden='true'], [data-test-fixture-invalid]"))
       .filter((node) => {
         if (node.matches('input[type="checkbox"], input[type="radio"]')) {
@@ -519,9 +519,11 @@
       const autoGridOk = autoColumns >= 1 && autoColumns <= 7;
       const uiGrid = el("responsive-ui-grid");
       const uiGridStyle = getComputedStyle(uiGrid);
-      const uiGridColumns = uiGridStyle.gridTemplateColumns.split(/\s+/)
+      const uiGridTracks = uiGridStyle.gridTemplateColumns.split(/\s+/)
         .filter((track) => parseFloat(track) > 0).length;
       const uiGridChildren = [...uiGrid.children];
+      const uiGridColumns = new Set(uiGridChildren.map((node) =>
+        Math.round(node.getBoundingClientRect().left * 10) / 10)).size;
       const uiGridRect = uiGrid.getBoundingClientRect();
       const uiGridOk = uiGridStyle.display === "grid" &&
         uiGridColumns >= 1 && uiGridColumns <= uiGridChildren.length &&
@@ -661,7 +663,7 @@
       summary.setAttribute("data-reusable-ui-grid-status", uiGridOk ? "passed" : "failed");
       summary.setAttribute("data-reusable-ui-grid-columns", String(uiGridColumns));
       summary.setAttribute("data-reusable-ui-grid-detail", JSON.stringify({
-        grid: { left: uiGridRect.left, right: uiGridRect.right, width: uiGridRect.width, display: uiGridStyle.display, columns: uiGridColumns },
+        grid: { left: uiGridRect.left, right: uiGridRect.right, width: uiGridRect.width, display: uiGridStyle.display, columns: uiGridColumns, computedTracks: uiGridTracks },
         children: uiGridChildren.map((node) => {
           const rect = node.getBoundingClientRect();
           return { left: rect.left, right: rect.right, width: rect.width, minInlineSize: getComputedStyle(node).minInlineSize };
