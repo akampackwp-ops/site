@@ -32,6 +32,7 @@
 - [کنتراست راهنمای فرم در سطوح تیره — مراحل ۱۳۲۱ تا ۱۳۲۵](./DOCUMENTATION_CLASSIFICATION_1321_1325.md)
 - [آزمون واقعی کنتراست راهنمای فرم — مراحل ۱۳۲۶ تا ۱۳۳۰](./DOCUMENTATION_CLASSIFICATION_1326_1330.md)
 - [کنتراست پیام خطای فرم در سطوح تیره — مراحل ۱۳۳۱ تا ۱۳۳۵](./DOCUMENTATION_CLASSIFICATION_1331_1335.md)
+- [کنتراست نشانگر فیلد الزامی — مراحل ۱۳۳۶ تا ۱۳۴۰](./DOCUMENTATION_CLASSIFICATION_1336_1340.md)
 - [معماری چندزبانه و مهاجرت زبان‌ها](./MULTILINGUAL.md)
 - [ممیزی آمادگی محتوا و تصاویر](./PRE_HTML_READINESS_AUDIT_2026-11-18.md)
 - [فهرست URLها و نگاشت مهاجرت](./knowledge/url-migration-inventory.md)
