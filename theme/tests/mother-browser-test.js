@@ -987,12 +987,16 @@
       /input,\s*select,\s*textarea\s*\{[^}]*background:\s*Field/s.test(forcedColorsBlock));
     record("رنگ و زیرخط لینک در بلوک forced-colors", /a\[href\]\s*\{[^}]*color:\s*LinkText/s.test(forcedColorsBlock) &&
       /a\[href\]\s*\{[^}]*text-decoration:\s*underline/s.test(forcedColorsBlock));
-    record("حذف سایه و استفاده از رنگ Canvas کارت‌ها", /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*background:\s*Canvas/s.test(forcedColorsBlock) &&
-      /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*color:\s*CanvasText/s.test(forcedColorsBlock) &&
-      /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade\s*\{[^}]*box-shadow:\s*none/s.test(forcedColorsBlock));
+    const semanticCardSelectors = ["ui-card", "ui-panel", "product-card", "brand-grade", "customer-grade", "stat-card", "country-grade", "award-grade"];
+    const forcedCardRule = /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*background:\s*Canvas/s.test(forcedColorsBlock) &&
+      /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*color:\s*CanvasText/s.test(forcedColorsBlock) &&
+      /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*box-shadow:\s*none/s.test(forcedColorsBlock);
+    record("پوشش همه کارت‌های معنایی در forced-colors", forcedCardRule && semanticCardSelectors.every((selector) => forcedColorsBlock.includes("." + selector)));
     const prefersContrastBlock = extractCssBlock(cssText, "@media (prefers-contrast: more)");
     record("وجود پشتیبانی prefers-contrast", prefersContrastBlock.length > 0);
     record("زیرخط لینک در selector صحیح prefers-contrast", /a\[href\]\s*\{[^}]*text-decoration:\s*underline/s.test(prefersContrastBlock));
+    const contrastCardRule = /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade,\s*\.ui-input,\s*\.ui-select,\s*\.ui-textarea\s*\{[^}]*border-width:\s*2px/s.test(prefersContrastBlock);
+    record("تقویت مرز همه کارت‌های معنایی در prefers-contrast", contrastCardRule && semanticCardSelectors.every((selector) => prefersContrastBlock.includes("." + selector)));
     const checkLabel = el("check-touch-target")?.closest("label");
     const radioLabel = el("radio-touch-target")?.closest("label");
     record("وجود برچسب native برای checkbox و radio", !!checkLabel && !!radioLabel);
