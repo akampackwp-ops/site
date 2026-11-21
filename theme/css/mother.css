@@ -634,6 +634,19 @@ h3 {
   color: #ffb4a9;
 }
 
+/* پیام‌های خطا و موفقیت عمومی نیز روی زمینه‌های تیره باید خوانا بمانند. */
+.ui-section--dark .ui-error,
+.is-dark .ui-error,
+.site-footer .ui-error {
+  color: #ffb4a9;
+}
+
+.ui-section--dark .ui-success,
+.is-dark .ui-success,
+.site-footer .ui-success {
+  color: #8fd6d4;
+}
+
 /* برچسب فیلد و legend در فرم‌های قرارگرفته روی سطح تیره باید روشن باشند. */
 .ui-section--dark .ui-field__label,
 .is-dark .ui-field__label,
