@@ -121,7 +121,7 @@
           close();
           return;
         }
-        if (menus.some((menu) => menu.button.contains(next) || menu.panel.contains(next))) return;
+        if (menus.some((menu) => menu.button.contains(next))) return;
         close();
       };
 
