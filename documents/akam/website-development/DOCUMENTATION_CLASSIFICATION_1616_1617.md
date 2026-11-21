@@ -471,3 +471,7 @@
 ## مرحله ۱۷۱۰ — تثبیت literalهای whitespace در srcset
 - سه fixture به شکل escapeهای واقعی `\t`، `\n` و `\r` در منبع Python تثبیت شدند و placeholder اشتباه حذف شد.
 - commit اصلاح نهایی: `fdcbaf1778fcda30ec79740049861dd9cbf23230`.
+
+## مرحله ۱۷۱۱ — حفظ commaهای داخلی data URL در srcset
+- fixture جدید data URL متنی با چند comma، نگهداری commaهای payload و جداسازی candidate بعدی را آزمایش می‌کند.
+- commit آزمون: 1890d46e05a7cb4d700e2e6725f9eec92994294b.
