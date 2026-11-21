@@ -864,6 +864,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
         r"background: url(icon\/\*literal.svg)": ["icon/*literal.svg"],
         r"background: url(icon\2f\2a literal.svg)": ["icon/*literal.svg"],
         "background: url( icon.svg)": [" icon.svg"],
+        "background: url(icon name.svg)": ["icon name.svg"],
+        "background: icon url(fake.svg); mask: url(real.svg)": ["real.svg"],
         r"background: url(icon\41 name.svg)": ["iconA name.svg"],
         "background: url(assets/* unterminated hero.webp)": [],
         "background: url(assets/* gap */)": ["assets"],
