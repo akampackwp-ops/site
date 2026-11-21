@@ -1251,3 +1251,8 @@
 ## مرحله 1814: LF terminator in double-quoted CSS URL
 - fixture به دیکشنری آزمون مربوط افزوده شد تا whitespace پایانی escape هگزادسیمال در CSS به‌درستی مصرف و مقدار tab رمزگشایی‌شده حفظ شود.
 - commit آزمون: be31943f90e094897da92b4f34b5812d1551afb0.
+
+
+## مرحله 1815: اصلاح fixtureهای quoted hex-tab
+- دو fixture مراحل ۱۸۱۳ و ۱۸۱۴ اصلاح شدند: قطعه‌بندی رشتهٔ CR اکنون با concatenation پایتون ساخته می‌شود و escape LF در URL دابل‌کوتیشن یک backslash دارد.
+- commit اصلاح آزمون: 7f6b573da270321f5b9a61eba7978b1b2e297dff.
