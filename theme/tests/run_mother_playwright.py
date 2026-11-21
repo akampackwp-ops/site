@@ -438,7 +438,51 @@ def main() -> int:
                 and zoom_geometry["scrollWidth"] == zoom_geometry["viewportWidth"],
                 "detail": zoom_geometry,
             })
-            keyboard_page.locator(".ui-skip-link").evaluate("(node) => { node.style.fontSize = ''; }")
+            keyboard_page.locator(".ui-skip-link").evaluate("""(node) => {
+                node.style.fontSize = "200%";
+                node.style.lineHeight = "1.5";
+                node.style.letterSpacing = "0.12em";
+                node.style.wordSpacing = "0.16em";
+            }""")
+            spacing_geometry = keyboard_page.locator(".ui-skip-link").evaluate("""(node) => {
+                const rect = node.getBoundingClientRect();
+                const style = getComputedStyle(node);
+                const root = document.documentElement;
+                const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+                const range = document.createRange();
+                range.selectNodeContents(node);
+                return {
+                    left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom,
+                    viewportWidth: root.clientWidth, viewportHeight: root.clientHeight,
+                    scrollWidth: root.scrollWidth, outline,
+                    fontSize: parseFloat(style.fontSize),
+                    lineHeight: parseFloat(style.lineHeight),
+                    letterSpacing: style.letterSpacing,
+                    wordSpacing: style.wordSpacing,
+                    textLineBoxes: range.getClientRects().length,
+                    maxInlineSize: style.maxInlineSize,
+                    boxSizing: style.boxSizing
+                };
+            }""")
+            interaction_results.append({
+                "test": "skip link remains readable with WCAG text-spacing overrides at 200 percent",
+                "passed": spacing_geometry["fontSize"] >= skip_link_base_font_size * 1.99
+                and abs(spacing_geometry["lineHeight"] / spacing_geometry["fontSize"] - 1.5) < 0.02
+                and spacing_geometry["letterSpacing"] == "0.12em"
+                and spacing_geometry["wordSpacing"] == "0.16em"
+                and spacing_geometry["textLineBoxes"] >= 2,
+                "detail": spacing_geometry,
+            })
+            interaction_results.append({
+                "test": "skip link and focus outline stay inside 240px viewport with enlarged text spacing",
+                "passed": spacing_geometry["left"] >= spacing_geometry["outline"]
+                and spacing_geometry["right"] <= spacing_geometry["viewportWidth"] - spacing_geometry["outline"]
+                and spacing_geometry["top"] >= spacing_geometry["outline"]
+                and spacing_geometry["bottom"] <= spacing_geometry["viewportHeight"] - spacing_geometry["outline"]
+                and spacing_geometry["scrollWidth"] == spacing_geometry["viewportWidth"],
+                "detail": spacing_geometry,
+            })
+            keyboard_page.locator(".ui-skip-link").evaluate("(node) => { node.style.fontSize = ''; node.style.lineHeight = ''; node.style.letterSpacing = ''; node.style.wordSpacing = ''; }")
             keyboard_page.keyboard.press("Enter")
             interaction_results.append({
                 "test": "Enter on skip link navigates and moves focus to main",
