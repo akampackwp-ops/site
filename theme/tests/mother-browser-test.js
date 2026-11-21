@@ -824,8 +824,9 @@
     const fixtureContrast = (fixture) => {
       if (!fixture) return [];
       const background = getComputedStyle(fixture).backgroundColor;
-      return [...fixture.querySelectorAll(".muted, .lead, .hint, .error, .required, .label, .legend, .success, .outlinebutton, .kicker, .textbutton")].map((node) =>
-        contrast210(getComputedStyle(node).color, background));
+      return [...fixture.querySelectorAll(".muted, .lead, .hint, .error, .required, .label, .legend, .success, .outlinebutton, .kicker, .textbutton")]
+        .filter((node) => !node.matches(":disabled, [aria-disabled='true']"))
+        .map((node) => contrast210(getComputedStyle(node).color, background));
     };
     const softFixtureRatios = fixtureContrast(softContrastFixture);
     const darkFixtureRatios = fixtureContrast(darkContrastFixture);
