@@ -58,6 +58,64 @@ def audit_shared_assets() -> list[dict[str, object]]:
     comments = [item.strip() for item in css_comments]
     comments.extend((block or line).strip() for block, line in js_comments)
 
+    page_checks = []
+    from html.parser import HTMLParser
+
+    class PageAuditParser(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.nodes = []
+            self.text_stack = []
+
+        def handle_starttag(self, tag, attrs):
+            self.nodes.append((tag, dict(attrs)))
+
+        def handle_startendtag(self, tag, attrs):
+            self.nodes.append((tag, dict(attrs)))
+
+    parser = PageAuditParser()
+    parser.feed(html)
+    nodes = parser.nodes
+    attrs = [item[1] for item in nodes]
+    tags = [item[0] for item in nodes]
+    ids = [item.get("id") for item in attrs if item.get("id")]
+    id_set = set(ids)
+    anchors = [item for tag, item in nodes if tag == "a"]
+    images = [item for tag, item in nodes if tag == "img"]
+    buttons = [item for tag, item in nodes if tag == "button"]
+    sections = [item for tag, item in nodes if tag == "section"]
+    headings = [tag for tag in tags if re.fullmatch(r"h[1-6]", tag)]
+    fragment_targets = [
+        item.get("href", "")[1:] for item in anchors
+        if item.get("href", "").startswith("#") and item.get("href") != "#"
+    ]
+    page_checks = [
+        ("HTML5 doctype is explicit", html.lstrip().lower().startswith("<!doctype html>")),
+        ("document language is Persian", bool(re.search(r"<html\\b[^>]*\\blang=[\\\"']fa[\\\"']", html, re.I))),
+        ("document direction is RTL", bool(re.search(r"<html\\b[^>]*\\bdir=[\\\"']rtl[\\\"']", html, re.I))),
+        ("document title is present", bool(re.search(r"<title>\\s*[^<]+\\s*</title>", html, re.I))),
+        ("meta description is present", bool(re.search(r'<meta\\b[^>]*name=["\\']description["\\'][^>]*content=["\\'][^"\\']{40,}["\\']', html, re.I))),
+        ("one main landmark exists", tags.count("main") == 1),
+        ("one primary H1 exists", headings.count("h1") == 1),
+        ("headings start at level one", bool(headings) and headings[0] == "h1"),
+        ("section IDs are unique", len([x.get("id") for x in sections if x.get("id")]) == len(set(x.get("id") for x in sections if x.get("id")))),
+        ("all document IDs are unique", len(ids) == len(id_set)),
+        ("internal fragment links resolve", all(target in id_set for target in fragment_targets)),
+        ("all images have explicit alt text", all("alt" in item for item in images)),
+        ("all image alt values are non-empty", all(item.get("alt", "").strip() for item in images)),
+        ("all anchors have accessible names", all(item.get("aria-label", "").strip() or item.get("aria-labelledby", "").strip() or item.get("href") == "#" or item.get("href", "").startswith("mailto:") and item.get("href", "").split(":", 1)[1].strip() or item.get("href", "").startswith("#") and item.get("href") != "#" for item in anchors)),
+        ("buttons declare an explicit type", all(item.get("type") in ("button", "submit", "reset") for item in buttons)),
+        ("buttons have visible or ARIA names", all(item.get("aria-label", "").strip() or item.get("aria-labelledby", "").strip() or item.get("title", "").strip() for item in buttons) if buttons else True),
+        ("no inline event-handler attributes", not any(name.lower().startswith("on") for item in attrs for name in item)),
+        ("no inline style attributes", not any("style" in item for item in attrs)),
+        ("no positive tabindex values", not any((item.get("tabindex", "").lstrip("+").isdigit() and int(item.get("tabindex")) > 0) for item in attrs if item.get("tabindex"))),
+        ("viewport does not restrict user zoom", not re.search(r"user-scalable\\s*=\\s*no|maximum-scale\\s*=\\s*[0-4](?:\\D|$)", html, re.I)),
+    ]
+    page_checks = [
+        {"test": name, "passed": bool(passed), "detail": "theme/1-new.html"}
+        for name, passed in page_checks
+    ]
+
     return [
         {
             "test": "global heading typography uses one Dana baseline",
@@ -158,7 +216,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 "bemSeparators": fixture_js.count("__"),
             },
         },
-    ]
+    ] + page_checks
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
