@@ -33,7 +33,8 @@
 - [مراحل ۱۰۹۱ تا ۱۱۰۰ — تکمیل نمایش چهار حوزه مالکیت در راهنماهای پروژه](./akam/DOCUMENTATION_CLASSIFICATION_1091_1100.md)
 - [مراحل ۱۱۰۱ تا ۱۱۱۰ — اصلاح snapshot شماره صفحات و مسیر بانک دانش شرکت](./akam/DOCUMENTATION_CLASSIFICATION_1101_1110.md)
 - [مراحل ۱۱۱۱ تا ۱۱۲۰ — اصلاح ارجاع ممیزی آمادگی HTML در راهنمای دموها](./akam/DOCUMENTATION_CLASSIFICATION_1111_1120.md)
-- [مراحل ۱۱۳۱ تا ۱۱۴۰ — بازبینی مسیرهای مرجع و راهنماهای شروع پروژه](./akam/DOCUMENTATION_CLASSIFICATION_1131_1140.md)
 - [مراحل ۱۱۲۱ تا ۱۱۳۰ — همسان‌سازی گردش کار HTML با خروجی تلفیقی](./akam/DOCUMENTATION_CLASSIFICATION_1121_1130.md)
+- [مراحل ۱۱۳۱ تا ۱۱۴۰ — بازبینی مسیرهای مرجع و راهنماهای شروع پروژه](./akam/DOCUMENTATION_CLASSIFICATION_1131_1140.md)
+- [مراحل ۱۱۴۱ تا ۱۱۵۰ — استاندارد بازاستفاده CSS/JS و ترکیب کلاس‌ها](./akam/DOCUMENTATION_CLASSIFICATION_1141_1150.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
