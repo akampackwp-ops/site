@@ -17,3 +17,5 @@
 - [مراحل ۱۴۸۶ تا ۱۴۹۰ — ممیزی CSS/JS عمومی و الزامات عملکرد PHP/CMS](../akam/website-development/DOCUMENTATION_CLASSIFICATION_1486_1490.md)
 
 - [مراحل ۱۴۹۱ تا ۱۴۹۵ — حذف وابستگی Font Awesome و استفاده از Lucide SVG](../akam/website-development/DOCUMENTATION_CLASSIFICATION_1491_1495.md)
+
+- [مراحل ۱۴۹۶ تا ۱۵۰۰ — ممیزی هسته CSS/JS و اصلاحات utility آیکون و listenerها](../akam/website-development/DOCUMENTATION_CLASSIFICATION_1496_1500.md)
