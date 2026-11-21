@@ -666,6 +666,50 @@ def main() -> int:
                 "passed": menu_one.get_attribute("aria-expanded") == "false",
             })
 
+            # Check direction changes and both viewport orientations in a real browser.
+            direction_root = page.locator("body > div[dir]")
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.evaluate("document.documentElement.dir = 'rtl'")
+            rtl_layout = page.evaluate("""() => ({
+                direction: getComputedStyle(document.documentElement).direction,
+                viewport: document.documentElement.clientWidth,
+                document: document.documentElement.scrollWidth
+            })""")
+            page.evaluate("document.documentElement.dir = 'ltr'")
+            ltr_layout = page.evaluate("""() => ({
+                direction: getComputedStyle(document.documentElement).direction,
+                viewport: document.documentElement.clientWidth,
+                document: document.documentElement.scrollWidth
+            })""")
+            page.evaluate("document.documentElement.dir = 'rtl'")
+            interaction_results.append({
+                "test": "RTL and LTR direction changes preserve viewport width",
+                "passed": rtl_layout["direction"] == "rtl"
+                and ltr_layout["direction"] == "ltr"
+                and rtl_layout["document"] <= rtl_layout["viewport"] + 1
+                and ltr_layout["document"] <= ltr_layout["viewport"] + 1,
+            })
+
+            page.set_viewport_size({"width": 390, "height": 844})
+            portrait_layout = page.evaluate("""() => ({
+                viewport: document.documentElement.clientWidth,
+                document: document.documentElement.scrollWidth,
+                height: innerHeight
+            })""")
+            page.set_viewport_size({"width": 844, "height": 390})
+            landscape_layout = page.evaluate("""() => ({
+                viewport: document.documentElement.clientWidth,
+                document: document.documentElement.scrollWidth,
+                height: innerHeight
+            })""")
+            interaction_results.append({
+                "test": "portrait and landscape viewport changes preserve width",
+                "passed": portrait_layout["viewport"] == 390
+                and landscape_layout["viewport"] == 844
+                and portrait_layout["document"] <= portrait_layout["viewport"] + 1
+                and landscape_layout["document"] <= landscape_layout["viewport"] + 1,
+            })
+
             # Nested menu focus transfer: leaving a child for its parent's
             # content must close only the child; leaving the parent closes both.
             page.set_viewport_size({"width": 390, "height": 900})
