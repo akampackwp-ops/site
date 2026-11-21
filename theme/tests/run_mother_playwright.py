@@ -2031,7 +2031,7 @@ def main() -> int:
                     const foreground = luminance(value);
                     return [key, (Math.max(base, foreground) + 0.05) / (Math.min(base, foreground) + 0.05)];
                 }));
-                const overlayStrength = overlay.includes("96%") && overlay.includes("82%") && overlay.includes("72%");
+                const overlayStrength = overlay.includes("0.96") && overlay.includes("0.82") && overlay.includes("72%");
                 const readable = Object.values(ratios).every(ratio => ratio >= 4.5);
                 return { overlay, colors, ratios, overlayStrength, readable, passed: overlayStrength && readable };
             }""")
