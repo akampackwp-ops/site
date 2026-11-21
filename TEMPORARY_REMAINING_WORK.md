@@ -981,3 +981,8 @@
 ## مرحله 1762: line continuation با CR در رشتهٔ دابل‌کوتیشن
 - یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `حذف CR و backslash`.
 - commit آزمون: 81c44085d00554659736791826424ca42450ab2a.
+
+
+## مرحله 1762: slash escape ساده در URL تک‌کوتیشن
+- یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder/name.webp`.
+- commit آزمون: c128bc6091ffca2bd72de269665870c683d99245.
