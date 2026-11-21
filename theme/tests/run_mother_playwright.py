@@ -845,6 +845,21 @@ def audit_shared_assets() -> list[dict[str, object]]:
         "detail": {source: list(css_url_urls(source)) for source in css_url_cases},
     }
 
+    css_escape_cases = {
+        r"\\20 ": " ",
+        r"\\2f ": "/",
+        r"\\)": ")",
+        r"\\0 ": "�",
+        r"\\110000 ": "�",
+        "\\\\\\r\\n": "",
+        r"plain\\41 name": "plainAname",
+    }
+    css_escape_decoder_check = {
+        "test": "shared CSS escape decoder handles hex, escaped delimiters, line continuations and invalid code points",
+        "passed": all(decode_css_escapes(source) == expected for source, expected in css_escape_cases.items()),
+        "detail": {source: decode_css_escapes(source) for source in css_escape_cases},
+    }
+
     css_import_cases = {
         '@import "base.css";': ["base.css"],
         "@import url('layout.css') screen;": ["layout.css"],
@@ -1258,7 +1273,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 "bemSeparators": fixture_js.count("__"),
             },
         },
-    ] + page_checks + [all_page_navigation_check, cross_page_navigation_check, srcset_parser_check, css_url_parser_check, css_import_parser_check, css_import_check, local_asset_check, aria_reference_check, disclosure_state_check]
+    ] + page_checks + [all_page_navigation_check, cross_page_navigation_check, srcset_parser_check, css_url_parser_check, css_escape_decoder_check, css_import_parser_check, css_import_check, local_asset_check, aria_reference_check, disclosure_state_check]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
