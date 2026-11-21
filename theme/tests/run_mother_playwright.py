@@ -1795,7 +1795,7 @@ def main() -> int:
                 (
                     "/theme/1-new.html",
                     "آکام‌پک | ۴۸ — هویت و محصولات آکام‌پک",
-                    0,
+                    1,
                 ),
             )
             for fixture, expected_title, expected_menus in expected_fixtures:
@@ -1894,6 +1894,33 @@ def main() -> int:
                     item["hasAccessibleName"] for item in homepage_controls
                 ),
             }
+
+            page.set_viewport_size({"width": 390, "height": 844})
+            homepage_navigation = page.evaluate("""() => {
+                const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
+                const panel = document.getElementById("primary-nav");
+                if (!button || !panel) return { passed: false, reason: "missing menu control" };
+                const before = getComputedStyle(button).display !== "none";
+                button.click();
+                const opened = button.getAttribute("aria-expanded") === "true"
+                    && panel.getAttribute("data-ui-open") === "true"
+                    && getComputedStyle(panel).display !== "none";
+                document.querySelector("main")?.click();
+                const dismissed = button.getAttribute("aria-expanded") === "false"
+                    && panel.getAttribute("data-ui-open") === "false";
+                return { passed: before && opened && dismissed, mobileButtonVisible: before, opens: opened, closesOutside: dismissed };
+            }""")
+            page.set_viewport_size({"width": 800, "height": 900})
+            homepage_navigation["tablet"] = page.evaluate("""() => {
+                const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
+                const panel = document.getElementById("primary-nav");
+                return {
+                    buttonHidden: !!button && getComputedStyle(button).display === "none",
+                    navVisible: !!panel && getComputedStyle(panel).display !== "none"
+                        && getComputedStyle(panel).position !== "absolute"
+                };
+            }""")
+            homepage_navigation["passed"] = homepage_navigation["passed"] and homepage_navigation["tablet"]["buttonHidden"] and homepage_navigation["tablet"]["navVisible"]
 
             page.keyboard.press("Tab")
             homepage_keyboard = page.evaluate("""() => {
@@ -2114,6 +2141,7 @@ def main() -> int:
                 "mobileHomepage": mobile_homepage,
                 "homepageOverflow": homepage_overflow,
                 "homepageKeyboardFocus": homepage_keyboard,
+                "homepageResponsiveNavigation": homepage_navigation,
                 "homepageAccessibleNames": homepage_names,
                 "homepageReducedMotion": homepage_motion,
                 "requestCount": len(request_urls),
@@ -2195,6 +2223,7 @@ def main() -> int:
                     {"name": "russia", "x": 77, "y": 20},
                 ]
                 or not homepage_keyboard["passed"]
+                or not homepage_navigation["passed"]
                 or not homepage_names["passed"]
                 or not homepage_motion["passed"]
                 or any(item["horizontalOverflow"] for item in homepage_overflow)
