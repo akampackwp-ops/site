@@ -569,3 +569,8 @@
 ## مرحله ۱۷۳۱ — اصلاح apostrophe در URL تک‌نقل‌قولی
 - تعداد backslashهای fixture apostrophe به یک کاهش یافت تا آزمون واقعاً apostrophe escape‌شده را در CSS بررسی کند.
 - commit اصلاح آزمون: 824e449010c16ef8534ca57dded3f7f252cff6b9.
+
+
+## مرحله ۱۷۳۲ — delimiterهای escape‌شده در URL بدون نقل‌قول
+- پوشش parser برای semicolon و پرانتز باز escape‌شده گسترش یافت تا این کاراکترها به‌عنوان بخشی از URL حفظ شوند.
+- commit آزمون: 47f38749a6967852e20dc562c586a2b2fa60e587.
