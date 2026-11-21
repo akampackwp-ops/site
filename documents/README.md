@@ -127,3 +127,5 @@
 - [مراحل ۱۵۹۱ تا ۱۵۹۵ — بزرگ‌نمایی ۴۰۰٪ پیوند پرش](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1591_1595.md)
 
 - [مراحل ۱۵۹۶ تا ۱۶۰۰ — ترکیب حالت‌های دسترس‌پذیری](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1596_1600.md)
+
+- [مراحل ۱۶۰۱ تا ۱۶۰۵ — کنتراست فوکوس روی سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1601_1605.md)
