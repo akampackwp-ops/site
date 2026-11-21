@@ -25,6 +25,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
     """Guard shared CSS/JS conventions without changing page markup."""
     css = (ROOT / "theme/css/mother.css").read_text(encoding="utf-8")
     js = (ROOT / "theme/js/mother.js").read_text(encoding="utf-8")
+    fixture_js = (ROOT / "theme/tests/mother-browser-test.js").read_text(encoding="utf-8")
     html = (ROOT / "theme/1-new.html").read_text(encoding="utf-8")
 
     class_tokens = sorted(set(re.findall(r"(?<![\w-])\.([A-Za-z_][\w-]*)", css)))
@@ -109,6 +110,14 @@ def audit_shared_assets() -> list[dict[str, object]]:
             "test": "shared JavaScript uses stable data-ui hooks",
             "passed": bool(hooks) and all(hook.startswith("data-ui-") for hook in hooks),
             "detail": hooks,
+        },
+        {
+            "test": "browser fixture avoids legacy BEM class selectors",
+            "passed": "[class*=" not in fixture_js and "__" not in fixture_js,
+            "detail": {
+                "classAttributeSelectors": fixture_js.count("[class*="),
+                "bemSeparators": fixture_js.count("__"),
+            },
         },
     ]
 
