@@ -964,3 +964,9 @@
 - fixture جدید مسیر کوتیشن‌دار را با escape هگزادسیمال tab می‌آزماید.
 - commit آزمون: a1e0516d9fa511bc4bea3d9d8ff3f4289f7be5b1.
 - commit ثبت مرحله: 2bd4bd9a039f2ca6beeb3d59c72a9ec19bd88ae4.
+
+
+## مرحلهٔ ۱۸۰۹ — escape هگزادسیمال tab در CSS import
+- fixture جدید تبدیل escape هگزادسیمال tab به tab واقعی در مسیر import را بررسی می‌کند.
+- commit آزمون: b2f644a79b82f32d938f835148de0e317fef9502.
+- commit ثبت مرحله: 23e7d6429f9052ea21cd542ab0f261be75a0700b.
