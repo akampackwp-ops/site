@@ -14,12 +14,12 @@
   <!-- RTL page fixture -->
   <div dir="rtl">
     <!-- Header and navigation -->
-    <header class="site-header">
-      <div class="ui-container ui-cluster ui-cluster--between site-header__inner">
-        <a class="ui-heading" href="#page-main">عنوان سایت</a>
-        <button class="ui-button ui-button--secondary site-menu-toggle" type="button"
+    <header class="header">
+      <div class="container cluster between headerinner">
+        <a class="heading" href="#page-main">عنوان سایت</a>
+        <button class="button secondary menutoggle" type="button"
                 data-ui-menu-toggle aria-controls="page-navigation" aria-expanded="false">فهرست</button>
-        <nav class="site-nav" id="page-navigation" data-ui-menu-panel aria-label="ناوبری اصلی">
+        <nav class="nav" id="page-navigation" data-ui-menu-panel aria-label="ناوبری اصلی">
           <a href="#page-intro">معرفی</a><a href="#page-content">محتوا</a><a href="#page-contact">ارتباط</a>
         </nav>
       </div>
@@ -28,41 +28,41 @@
     <main id="page-main">
       <!-- Intro section -->
       <section class="ui-section" id="page-intro">
-        <div class="ui-container ui-split">
-          <div class="ui-stack">
-            <span class="ui-kicker">الگوی عمومی صفحه</span>
+        <div class="container split">
+          <div class="stack">
+            <span class="kicker">الگوی عمومی صفحه</span>
             <h1>ساخت صفحه با هسته مشترک</h1>
-            <p class="ui-lead">ساختار معنایی، کلاس‌های قابل استفاده مجدد و بارگذاری فایل‌های مادر بدون وابستگی به نام یا هویت تجاری.</p>
-            <div class="ui-cluster"><a class="ui-button" href="#page-content">ادامه</a><a class="ui-button ui-button--secondary" href="#page-contact">ارتباط</a></div>
+            <p class="lead">ساختار معنایی، کلاس‌های قابل استفاده مجدد و بارگذاری فایل‌های مادر بدون وابستگی به نام یا هویت تجاری.</p>
+            <div class="cluster"><a class="button" href="#page-content">ادامه</a><a class="button secondary" href="#page-contact">ارتباط</a></div>
           </div>
-          <div class="ui-card ui-stack"><h2>اصل اتصال</h2><p class="ui-muted">محتوای هر سایت در HTML و داده‌های خودش می‌ماند؛ قوانین مشترک فقط در فایل مادر قرار می‌گیرند.</p></div>
+          <div class="card stack"><h2>اصل اتصال</h2><p class="muted">محتوای هر سایت در HTML و داده‌های خودش می‌ماند؛ قوانین مشترک فقط در فایل مادر قرار می‌گیرند.</p></div>
         </div>
       </section>
 
       <!-- Content section -->
-      <section class="ui-section ui-section--soft" id="page-content">
-        <div class="ui-container">
-          <div class="ui-section-head"><span class="ui-kicker">ساختار معنایی</span><h2>اجزای قابل استفاده مجدد</h2></div>
-          <div class="ui-grade ui-grade--3">
-            <article class="product-card"><div class="product-card__body"><h3>بخش اول</h3><p class="ui-muted">کارت محتوایی با کلاس مشترک.</p></div></article>
-            <article class="product-card"><div class="product-card__body"><h3>بخش دوم</h3><p class="ui-muted">بدون استایل درون‌خطی یا CSS اختصاصی.</p></div></article>
-            <article class="product-card"><div class="product-card__body"><h3>بخش سوم</h3><p class="ui-muted">قابل حذف بدون باقی گذاشتن کد مرده در مادر.</p></div></article>
+      <section class="ui-section soft" id="page-content">
+        <div class="container">
+          <div class="sectionhead"><span class="kicker">ساختار معنایی</span><h2>اجزای قابل استفاده مجدد</h2></div>
+          <div class="grade grade3">
+            <article class="product-card"><div class="productbody"><h3>بخش اول</h3><p class="muted">کارت محتوایی با کلاس مشترک.</p></div></article>
+            <article class="product-card"><div class="productbody"><h3>بخش دوم</h3><p class="muted">بدون استایل درون‌خطی یا CSS اختصاصی.</p></div></article>
+            <article class="product-card"><div class="productbody"><h3>بخش سوم</h3><p class="muted">قابل حذف بدون باقی گذاشتن کد مرده در مادر.</p></div></article>
           </div>
         </div>
       </section>
     </main>
 
     <!-- Footer -->
-    <footer class="site-footer" id="page-contact">
-      <div class="ui-container ui-stack"><strong>Footer نمونه</strong><p>اطلاعات و پیوندهای مختص هر سایت در همین بخش قرار می‌گیرند.</p></div>
+    <footer class="footer" id="page-contact">
+      <div class="container stack"><strong>Footer نمونه</strong><p>اطلاعات و پیوندهای مختص هر سایت در همین بخش قرار می‌گیرند.</p></div>
     </footer>
   </div>
 
   <!-- LTR inheritance fixture -->
   <div dir="ltr">
-    <section class="ui-section"><div class="ui-container ui-stack">
-      <span class="ui-kicker">LTR SAMPLE</span><h2>Generic left-to-right content</h2>
-      <p class="ui-lead">The shared layout inherits text direction from the page root.</p>
+    <section class="ui-section"><div class="container stack">
+      <span class="kicker">LTR SAMPLE</span><h2>Generic left-to-right content</h2>
+      <p class="lead">The shared layout inherits text direction from the page root.</p>
     </div></section>
   </div>
 </body>
