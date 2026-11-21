@@ -1616,3 +1616,10 @@ assertion رد IDREF تکراری به‌تنهایی کافی نبود؛ چون
 در این نوبت `mother.css` و `mother.js` بازبینی ایستا شدند. CSS شامل ۱۹ تعریف `@font-face` برای Dana، Estedad و Yekan Bakh است؛ تا پایان طراحی هیچ خانواده‌ای حذف نمی‌شود. selectorهای تکرارشونده بدون بررسی cascade، breakpoint، state و مصرف‌کننده حذف یا ادغام نشدند. در JS مادر نقص قطعی نیازمند اصلاح محدود در این ممیزی شناسایی نشد؛ اجرای واقعی مرورگر نیز در این نوبت انجام نشد. جزئیات شواهد و مرز آزمون در `DOCUMENTATION_CLASSIFICATION_1486_1490.md` ثبت شده است.
 
 استانداردهای عمومی Google/GTmetrix و بخش عملکرد PHP، OPcache، PHP-FPM، SQL و cache در `documents/website-development/PERFORMANCE_STANDARDS.md` تکمیل شده‌اند. این سند عمومی است و باید پیش از طراحی و پیاده‌سازی CMS اختصاصی PHP مطالعه و در staging به‌عنوان معیار پذیرش استفاده شود.
+
+
+## وضعیت مهاجرت آیکون‌ها — مراحل ۱۴۹۱ تا ۱۴۹۵
+
+وابستگی فعال Font Awesome از دموهای HTML و فایل‌های CSS/JavaScript بررسی‌شده حذف شده است. صفحات ۳۴ و ۳۹ به SVGهای inline مبتنی بر منبع محلی Lucide تبدیل شدند؛ صفحات ۷، ۳۱، ۳۲ و ۳۸ فقط CDN بلااستفاده داشتند که حذف شد. قواعد قدیمی `.fa-solid` نیز از CSS دمو حذف و کلاس عمومی `.lucide-icon` اضافه شد.
+
+`theme/fa-refinements.css` فایل استایل مشترک دموها و RTL است و `theme/fa-localize.js` منطق محلی‌سازی فارسی است؛ هیچ‌کدام کتابخانه Font Awesome نیستند و حذف نشده‌اند. پوشه `theme/fonts/lucide-icons-1.75.0/` حفظ شده است. گزارش ممیزی، دامنه بررسی و محدودیت آزمون در `DOCUMENTATION_CLASSIFICATION_1491_1495.md` ثبت شده است. کد inline دو صفحه از نظر syntax parse شد؛ آزمون واقعی مرورگر و اندازه‌گیری Waterfall هنوز لازم است.
