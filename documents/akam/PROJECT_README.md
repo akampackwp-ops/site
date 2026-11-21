@@ -194,7 +194,7 @@
 - `documents/website-development/knowledge/cybersecurity-incident-response-playbook.md` — cyber incident triage, containment, recovery, and lessons learned.
 - `documents/akam/company-info/knowledge/privacy-and-personal-data-handling-standard.md` — personal-data minimization, access, retention, and incident handling.
 - `documents/website-development/knowledge/user-access-review-and-privileged-account-control.md` — account lifecycle, least privilege, privileged access, and revocation.
-- `documents/website-development/knowledge/website-content-and-domain-change-control.md` — controlled public-site changes with explicit live-site authorization boundary.
+- `documents/akam/website-development/knowledge/website-content-and-domain-change-control.md` — controlled public-site changes with explicit live-site authorization boundary.
 - `documents/akam/company-info/knowledge/customer-data-retention-and-record-disposal-schedule.md` — retention schedule design, legal holds, and secure disposal.
 - `documents/akam/company-info/knowledge/supplier-business-continuity-and-disruption-response.md` — critical supplier dependencies and disruption playbook.
 - `documents/akam/company-info/knowledge/product-regulatory-and-customer-compliance-matrix.md` — product/customer requirements mapped to documentary evidence.
