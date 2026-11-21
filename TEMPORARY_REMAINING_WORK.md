@@ -1091,3 +1091,8 @@
 ## مرحله 1782: backslash escape در مسیر @import
 - fixture درون `css_import_cases` افزوده شد؛ خروجی مورد انتظار: `حفظ یک backslash`.
 - commit آزمون: 0a4b1774217cdfb8f712f33448e6613816cb89f8.
+
+
+## مرحله 1783: space escape هگزادسیمال در @import
+- fixture درون `css_import_cases` افزوده شد؛ خروجی مورد انتظار: `folder part.css`.
+- commit آزمون: 8e97b51f16bfd0e5c3df0e7fdc072e0123baba2d.
