@@ -9,6 +9,7 @@
 - [معماری چندزبانه و مهاجرت زبان‌ها](./MULTILINGUAL.md)
 - [ممیزی آمادگی محتوا و تصاویر](./PRE_HTML_READINESS_AUDIT_2026-11-18.md)
 - [فهرست URLها و نگاشت مهاجرت](./knowledge/url-migration-inventory.md)
+- [کنترل تغییر محتوا، دامنه و انتشار سایت](./knowledge/website-content-and-domain-change-control.md)
 - [اطلاعات شرکت](../company-info/README.md)
 
 استانداردهای عمومی در [مستندات توسعه وب](../../website-development/README.md) هستند.

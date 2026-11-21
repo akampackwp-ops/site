@@ -1,7 +1,7 @@
-# Website Content, Domain and Publishing Change Control
+# AkamPack Website Content, Domain and Publishing Change Control
 
 ## Purpose and status
-Proposed controls for changes to AkamPack's public website, DNS, hosting, CMS, plugins, forms, analytics, and published product or company claims. This framework does not authorize changes to the live website.
+Proposed controls for changes to AkamPack's public website, DNS, hosting, CMS, plugins, forms, analytics, and published product or company claims. This document is specific to the AkamPack website and must not be treated as a generic authorization policy. This framework does not authorize changes to the live website.
 
 ## Change classes
 Editorial correction; product specification or claim; pricing/contact update; new page; plugin/theme/code update; DNS/domain/SSL change; form or tracking change; security patch; emergency rollback.
