@@ -574,3 +574,9 @@
 ## مرحله ۱۷۳۲ — delimiterهای escape‌شده در URL بدون نقل‌قول
 - پوشش parser برای semicolon و پرانتز باز escape‌شده گسترش یافت تا این کاراکترها به‌عنوان بخشی از URL حفظ شوند.
 - commit آزمون: 47f38749a6967852e20dc562c586a2b2fa60e587.
+
+
+## مرحله ۱۷۳۳ — اصلاح escapeهای delimiter در CSS URL
+- بررسی گزارش CI مرحلهٔ ۱۷۳۲ مشخص کرد fixtureهای semicolon و پرانتز باز دارای backslash تکراری بودند؛ در نتیجه ورودی واقعی سناریوی escape‌شده را بازنمایی نمی‌کرد.
+- literalها اصلاح شدند تا هرکدام دقیقاً یک backslash پیش از delimiter داشته باشند و خروجی decodeشده همان مسیر بدون backslash اضافی باشد.
+- commit اصلاح آزمون: dc7b1bae5478a86343e9e0e7a24c1e7969dcec03.
