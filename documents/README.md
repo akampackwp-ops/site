@@ -111,3 +111,4 @@
 - [مراحل ۱۵۲۶ تا ۱۵۳۰ — پوشش منوهای تو‌در‌تو و خروج فوکوس واقعی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1526_1530.md)
 - [مراحل ۱۵۳۱ تا ۱۵۳۵ — آزمون صفحه‌کلید و disclosureهای تو‌در‌تو](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1531_1535.md)
 - [مراحل ۱۵۳۶ تا ۱۵۴۰ — همگامی ARIA و بازگشت فوکوس در disclosure](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1536_1540.md)
+- [استاندارد ارجاع‌های ID یکتا برای اجزای تعاملی](./website-development/DEVELOPMENT_STANDARDS.md)
