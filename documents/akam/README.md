@@ -113,3 +113,5 @@
 
 - [پیوند پرش RTL در viewport باریک](./website-development/DOCUMENTATION_CLASSIFICATION_1566_1570.md)
 - [پیوند پرش با متن بزرگ‌شده](./website-development/DOCUMENTATION_CLASSIFICATION_1571_1580.md)
+
+- [پیوند پرش و فاصله‌گذاری متن WCAG — مراحل ۱۵۸۱ تا ۱۵۹۰](./website-development/DOCUMENTATION_CLASSIFICATION_1581_1590.md)
