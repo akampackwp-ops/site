@@ -937,6 +937,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         '@import url("escaped\\)name.css");': ["escaped)name.css"],
         '@import url("line\\\r\ncontinued.css");': ["linecontinued.css"],
         '@import url(folder\\\ncontinued.css);': ["foldercontinued.css"],
+        '@import url(folder\\\rcontinued.css);': ["foldercontinued.css"],
         '@import url("line\\\fcontinued.css");': ["linecontinued.css"],
         '@import url( ; background: url("later.css");': [],
         '@imported "not-an-import.css"; @import "real.css";': ["real.css"],
