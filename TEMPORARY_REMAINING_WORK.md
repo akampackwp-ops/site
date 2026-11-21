@@ -1041,3 +1041,8 @@
 ## مرحله 1773: آکولادهای escape‌شده در URL دابل‌کوتیشن
 - یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder{part}name.webp`.
 - commit آزمون: 4372e2ac451655a817c2573d6b121d6ebab413ea.
+
+
+## مرحله 1774: space escape ساده در URL دابل‌کوتیشن
+- یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder name.webp`.
+- commit آزمون: b862a8a4c6b5e24dfd7d8bcd50e0326039ed44db.
