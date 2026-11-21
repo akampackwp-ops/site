@@ -114,3 +114,5 @@
 - [استاندارد ارجاع‌های ID یکتا برای اجزای تعاملی](./website-development/DEVELOPMENT_STANDARDS.md)
 - [آزمون واقعی مرورگر برای مقصدهای ID تکراری](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1546_1550.md)
 - [پایدارسازی آزمون صفحه‌کلید پیوند پرش](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1551_1555.md)
+
+- [تکمیل رفتار صفحه‌کلید پیوند پرش](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1556_1560.md)
