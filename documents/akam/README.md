@@ -88,3 +88,5 @@
 - [مراحل ۱۴۶۶ تا ۱۴۷۰ — استاندارد عملکرد روز وب](./website-development/DOCUMENTATION_CLASSIFICATION_1466_1470.md)
 
 - [مراحل ۱۴۷۱ تا ۱۴۷۵ — کاهش منابع فونت هسته مادر](./website-development/DOCUMENTATION_CLASSIFICATION_1471_1475.md)
+
+- [مراحل ۱۴۸۱ تا ۱۴۸۵ — ممیزی مهاجرت ایمن Font Awesome به SVGهای Lucide](./website-development/DOCUMENTATION_CLASSIFICATION_1481_1485.md)
