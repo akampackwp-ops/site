@@ -1114,3 +1114,9 @@
 - regression fixture برای مصرف CRLF در escape هگزادسیمال CSS افزوده شد.
 - commit آزمون: 760c3812ebfadec13760807722f71aff76f14a91.
 - commit ثبت مرحله: 01d51a316c563d9b5fe24c76b06c22f321fd9f2e.
+
+
+## مرحلهٔ 1834 — unquoted CSS URL slash escape consumes CRLF terminator
+- regression fixture برای مصرف CRLF در escape هگزادسیمال CSS افزوده شد.
+- commit آزمون: 881209e671a2651ba1c1c66e0baf6c7b4dd6e368.
+- commit ثبت مرحله: 26343eaf16b2258779074ccb24cf3ce60f42ec7b.
