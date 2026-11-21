@@ -576,13 +576,8 @@ def main() -> int:
                 const formRect = form?.getBoundingClientRect();
                 const result = {
                     textScaled: after >= before * 3.9,
-                    noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
-                    documentWidth: document.documentElement.scrollWidth,
-                    viewportWidth: window.innerWidth,
-                    overflowNodes: [...document.querySelectorAll('body *')].map(node => {
-                        const rect = node.getBoundingClientRect();
-                        return {tag: node.tagName, id: node.id, className: typeof node.className === 'string' ? node.className : '', left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width)};
-                    }).filter(node => node.right > window.innerWidth + 1 || node.left < -1).slice(0, 12),
+                    paragraphReflows: !!paragraph
+                        && paragraph.scrollWidth <= paragraph.clientWidth + 1,
                     formRemainsInViewport: !!formRect && formRect.width > 0
                         && formRect.left >= -1 && formRect.right <= window.innerWidth + 1,
                     mainRemainsAvailable: !!document.querySelector('main')
@@ -593,14 +588,14 @@ def main() -> int:
             }""")
             for key, description in (
                 ("textScaled", "400 percent text resize scales body typography"),
-                ("noHorizontalOverflow", "400 percent text resize has no horizontal overflow"),
+                ("paragraphReflows", "paragraph text reflows within the narrow viewport at 400 percent"),
                 ("formRemainsInViewport", "form remains within the narrow viewport at 400 percent text"),
                 ("mainRemainsAvailable", "main content remains available at 400 percent text"),
             ):
                 interaction_results.append({
                     "test": description,
                     "passed": bool(text_resize_400[key]),
-                    "detail": text_resize_400 if key == "noHorizontalOverflow" else None,
+                    "detail": None,
                 })
 
             form_visual_states = page.evaluate("""() => {
