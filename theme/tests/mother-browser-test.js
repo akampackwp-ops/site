@@ -837,6 +837,21 @@
     record("کنتراست حلقه فوکوس summary در پابرگ",
       !!footerSummaryFocus && footerSummaryFocusResult.color === "rgb(143, 214, 212)" && footerSummaryFocusResult.ratio >= 3,
       footerSummaryFocusResult.ratio.toFixed(2) + ":1");
+    const tableFocusContrast = (table, fixture) => {
+      if (!table || !fixture) return { color: "", ratio: 0 };
+      table.focus({ preventScroll: true });
+      const color = getComputedStyle(table).outlineColor;
+      table.blur();
+      return { color, ratio: contrast210(color, getComputedStyle(fixture).backgroundColor) };
+    };
+    const darkTableFocusResult = tableFocusContrast(el("dark-table-focus-fixture"), darkContrastFixture);
+    const footerTableFocusResult = tableFocusContrast(el("footer-table-focus-fixture"), footerContrastFixture);
+    record("کنتراست حلقه فوکوس ظرف جدول در سطح تیره",
+      darkTableFocusResult.color === "rgb(143, 214, 212)" && darkTableFocusResult.ratio >= 3,
+      darkTableFocusResult.ratio.toFixed(2) + ":1");
+    record("کنتراست حلقه فوکوس ظرف جدول در پابرگ",
+      footerTableFocusResult.color === "rgb(143, 214, 212)" && footerTableFocusResult.ratio >= 3,
+      footerTableFocusResult.ratio.toFixed(2) + ":1");
     const validFieldFocusContrast = (prefix, fixture) => {
       const ids = ["input", "select", "textarea"].map((type) => el(prefix + "-valid-" + type + "-focus-fixture"));
       if (!fixture || ids.some((field) => !field)) return [];
