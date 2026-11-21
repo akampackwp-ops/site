@@ -1051,6 +1051,7 @@ r'background: url("invalid\000000name.webp")': ["invalid�name.webp"],
         r'@import "folder\)part.css";': ["folder)part.css"],
         r'@import "folder\\part.css";': ["folder\\part.css"],
         r'@import "folder\20 part.css";': ["folder part.css"],
+        r'@import "folder\41 part.css";': ["folderApart.css"],
     }
     css_import_parser_check = {
         "test": "CSS import parser ignores strings and comments and decodes escaped paths",
