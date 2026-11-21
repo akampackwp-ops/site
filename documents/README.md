@@ -100,3 +100,5 @@
 - [مراحل ۱۴۸۱ تا ۱۴۸۵ — ممیزی مهاجرت ایمن Font Awesome به SVGهای Lucide](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1481_1485.md)
 
 - [مراحل ۱۴۸۶ تا ۱۴۹۰ — ممیزی CSS/JS عمومی و افزودن معیارهای Google، GTmetrix و PHP](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1486_1490.md)
+
+- [مراحل ۱۴۹۱ تا ۱۴۹۵ — تکمیل مهاجرت Font Awesome به Lucide SVG](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1491_1495.md)
