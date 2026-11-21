@@ -655,8 +655,8 @@ h4 { font-size: 20px; }
 }
 
 /* Dark required mark */
-.dark .field .required,
-.footer .field .required {
+.dark .required,
+.footer .required {
   color: #ffb4a9;
 }
 
