@@ -94,3 +94,4 @@
 - [مراحل ۱۴۸۶ تا ۱۴۹۰ — ممیزی CSS/JS عمومی و افزودن معیارهای Google، GTmetrix و PHP](./website-development/DOCUMENTATION_CLASSIFICATION_1486_1490.md)
 
 - [مراحل ۱۴۹۱ تا ۱۴۹۵ — تکمیل مهاجرت Font Awesome به Lucide SVG](./website-development/DOCUMENTATION_CLASSIFICATION_1491_1495.md)
+- [مراحل ۱۴۹۶ تا ۱۵۰۰ — ممیزی ساختاری CSS و JavaScript عمومی](./website-development/DOCUMENTATION_CLASSIFICATION_1496_1500.md)
