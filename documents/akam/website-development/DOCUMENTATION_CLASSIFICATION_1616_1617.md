@@ -1024,3 +1024,9 @@
 - fixture آزمون برای decode شدن escape هگزادسیمال tab در CSS import اضافه شد.
 - commit آزمون: 2b0b465e96a95b8ad52b85d4f8274fecc6cbf124.
 - commit ثبت مرحله: 97e4151e437ca5a20ed961387a16db7f588e90b1.
+
+
+## مرحلهٔ 1819 — CR as hex-tab terminator in CSS import url()
+- fixture آزمون برای decode شدن escape هگزادسیمال tab در CSS import اضافه شد.
+- commit آزمون: 00331d4691d3f2a1cd5d96266764e7a7de488993.
+- commit ثبت مرحله: e9f72acd9e943e5785e6327b38510e38fb7a648f.
