@@ -241,6 +241,50 @@ def main() -> int:
                 "passed": menu_one.get_attribute("aria-expanded") == "false",
             })
 
+            # Nested menu focus transfer: leaving a child for its parent's
+            # content must close only the child; leaving the parent closes both.
+            menu_one.click()
+            child_toggle = page.locator("#menu-child-toggle")
+            child_panel = page.locator("#menu-child-panel")
+            parent_disclosure = page.locator("#menu-nested-toggle")
+            child_toggle.click()
+            child_opened = (
+                menu_one.get_attribute("aria-expanded") == "true"
+                and child_toggle.get_attribute("aria-expanded") == "true"
+            )
+            parent_disclosure.focus()
+            interaction_results.append({
+                "test": "focus transfer from nested menu to parent content closes only child",
+                "passed": child_opened
+                and menu_one.get_attribute("aria-expanded") == "true"
+                and child_toggle.get_attribute("aria-expanded") == "false"
+                and child_panel.get_attribute("data-ui-open") == "false",
+            })
+
+            child_toggle.click()
+            child_reopened = child_toggle.get_attribute("aria-expanded") == "true"
+            outside.focus()
+            interaction_results.append({
+                "test": "focus transfer outside nested menu closes child and parent",
+                "passed": child_reopened
+                and child_toggle.get_attribute("aria-expanded") == "false"
+                and menu_one.get_attribute("aria-expanded") == "false",
+            })
+
+            menu_one.click()
+            menu_one.evaluate("(element) => element.blur()")
+            interaction_results.append({
+                "test": "null relatedTarget on real blur closes menu",
+                "passed": menu_one.get_attribute("aria-expanded") == "false",
+            })
+
+            menu_one.click()
+            page.locator("#menu-one a").first.click()
+            interaction_results.append({
+                "test": "real menu link click closes its menu",
+                "passed": menu_one.get_attribute("aria-expanded") == "false",
+            })
+
             smoke_results: list[dict[str, object]] = []
             expected_fixtures = (
                 (
