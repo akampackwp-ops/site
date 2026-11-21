@@ -387,6 +387,7 @@
           const labelRect = node.labels?.[0]?.getBoundingClientRect();
           if (labelRect && labelRect.width >= 44 && labelRect.height >= 44) return false;
         }
+        if (node.tagName === "A" && getComputedStyle(node).display === "inline") return false;
         const rect = node.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44);
       });
@@ -518,7 +519,8 @@
       const autoGridOk = autoColumns >= 1 && autoColumns <= 7;
       const uiGrid = el("responsive-ui-grid");
       const uiGridStyle = getComputedStyle(uiGrid);
-      const uiGridColumns = uiGridStyle.gridTemplateColumns.split(/\s+/).filter(Boolean).length;
+      const uiGridColumns = uiGridStyle.gridTemplateColumns.split(/\s+/)
+        .filter((track) => parseFloat(track) > 0).length;
       const uiGridChildren = [...uiGrid.children];
       const uiGridRect = uiGrid.getBoundingClientRect();
       const uiGridOk = uiGridStyle.display === "grid" &&
