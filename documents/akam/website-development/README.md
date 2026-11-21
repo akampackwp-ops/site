@@ -80,3 +80,4 @@
 - [آماده‌سازی اجرای تکرارپذیر آزمون مرورگر — مراحل ۱۵۰۱ تا ۱۵۰۵](./DOCUMENTATION_CLASSIFICATION_1501_1505.md)
 - [خودکارسازی آزمون هسته مشترک در CI — مراحل ۱۵۰۶ تا ۱۵۱۰](./DOCUMENTATION_CLASSIFICATION_1506_1510.md)
 - [رفع خطاهای آزمون و سبز شدن CI در ۱۱ عرض — مراحل ۱۵۱۱ تا ۱۵۱۵](./DOCUMENTATION_CLASSIFICATION_1511_1515.md)
+- [تقویت آزمون یکپارچگی fixtureهای هسته مادر — مراحل ۱۵۱۶ تا ۱۵۲۰](./DOCUMENTATION_CLASSIFICATION_1516_1520.md)
