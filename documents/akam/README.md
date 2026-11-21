@@ -25,6 +25,7 @@
 - [مراحل ۱۱۵۱ تا ۱۱۶۰](./website-development/DOCUMENTATION_CLASSIFICATION_1151_1160.md) — بازبینی هسته مادر و افزودن آزمون مستقل برای utility گرید.
 - [مراحل ۱۱۶۱ تا ۱۱۷۰](./website-development/DOCUMENTATION_CLASSIFICATION_1161_1170.md) — اصلاح assertion تعداد معیارهای responsive و همگام‌سازی مستندات.
 - [مراحل ۱۱۷۱ تا ۱۱۸۰](./website-development/DOCUMENTATION_CLASSIFICATION_1171_1180.md) — افزودن ویژگی‌های تشخیصی و assertion برای گرید عمومی.
+- [مراحل ۱۱۸۱ تا ۱۱۹۰](./website-development/DOCUMENTATION_CLASSIFICATION_1181_1190.md) — الزام وضعیت passed در assertion تشخیصی گرید.
 
 ## مرزبندی با اسناد عمومی
 
