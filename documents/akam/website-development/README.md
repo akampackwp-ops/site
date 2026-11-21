@@ -65,3 +65,4 @@
 - [آزمون محاسبه‌شده فوکوس اکشن فرم — مراحل ۱۴۵۱ تا ۱۴۵۵](./DOCUMENTATION_CLASSIFICATION_1451_1455.md)
 - [حفظ فوکوس سیستمی در forced-colors — مراحل ۱۴۵۶ تا ۱۴۶۰](./DOCUMENTATION_CLASSIFICATION_1456_1460.md)
 - [آزمون ترتیب cascade فوکوس در forced-colors — مراحل ۱۴۶۱ تا ۱۴۶۵](./DOCUMENTATION_CLASSIFICATION_1461_1465.md)
+- [استاندارد عملکرد روز وب — مراحل ۱۴۶۶ تا ۱۴۷۰](./DOCUMENTATION_CLASSIFICATION_1466_1470.md)
