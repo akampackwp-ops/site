@@ -976,3 +976,9 @@
 - fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab اضافه شد.
 - commit آزمون: db6975f7b9067b12111d5736c183c6b5a8b4f810.
 - commit ثبت مرحله: 4e6050915b676774c4540d1a24aeef55065a5e6d.
+
+
+## مرحلهٔ 1811 — LF as hexadecimal tab terminator in unquoted CSS URL
+- fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab اضافه شد.
+- commit آزمون: 74861aa92a683978fd3ba07ba9086c676a572414.
+- commit ثبت مرحله: 6c9b181d1a900732749011c5eb2d71e036386094.
