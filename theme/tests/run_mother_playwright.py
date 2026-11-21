@@ -648,6 +648,24 @@ def main() -> int:
                 "passed": menu_one.get_attribute("aria-expanded") == "false",
             })
 
+            page.set_viewport_size({"width": 767, "height": 900})
+            menu_one.click()
+            breakpoint_opened = menu_one.get_attribute("aria-expanded") == "true"
+            page.set_viewport_size({"width": 768, "height": 900})
+            page.wait_for_function(
+                "() => document.getElementById('menu-one-toggle')?.getAttribute('aria-expanded') === 'false'",
+                timeout=5000,
+            )
+            interaction_results.append({
+                "test": "menu closes when crossing the 767px mobile breakpoint",
+                "passed": breakpoint_opened and menu_one.get_attribute("aria-expanded") == "false",
+            })
+            page.set_viewport_size({"width": 767, "height": 900})
+            interaction_results.append({
+                "test": "closed menu stays closed when returning below breakpoint",
+                "passed": menu_one.get_attribute("aria-expanded") == "false",
+            })
+
             # Nested menu focus transfer: leaving a child for its parent's
             # content must close only the child; leaving the parent closes both.
             page.set_viewport_size({"width": 390, "height": 900})
