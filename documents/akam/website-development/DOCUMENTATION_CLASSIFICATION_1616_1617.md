@@ -1386,3 +1386,9 @@
 - regression fixture مستقل به آزمون CSS import افزوده شد.
 - commit آزمون: 45e990b5b6e384b31a2bdeadfba3d2c2c0f0297d.
 - commit ثبت مرحله: b53ccf036b777749041857c8504639e1210577c4.
+
+
+## مرحلهٔ 1879 — single-quoted CSS import space hex escape CR terminator
+- regression fixture مستقل به آزمون CSS import افزوده شد.
+- commit آزمون: 8a32ea44f839a9d7f099ee5678d4f688194a375f.
+- commit ثبت مرحله: d37c1f5bfdcaa826af3c81f913992bd63eddb066.
