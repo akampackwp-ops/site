@@ -734,3 +734,8 @@
 - یک fixture برای `@import url(...)` بدون نقل‌قول با backslash+LF اضافه شد؛ آزمون هم عبور از اسکنر import و هم decoder URL را در مسیر unquoted پوشش می‌دهد.
 - انتظار: `foldercontinued.css`.
 - commit آزمون: 66bef6ae83e5bee32d536275b34750c4a347e3cf.
+
+## مرحله ۱۷۱۹: ادامهٔ خط CR در URL بدون نقل‌قولِ CSS import
+- fixture جداگانه‌ای برای backslash+CR در مقدار بدون نقل‌قول `@import url(...)` اضافه شد تا مسیر CR مستقل از LF، CRLF و form-feed آزموده شود.
+- انتظار: `foldercontinued.css`.
+- commit آزمون: 954fd14accf388c18a85b565aa9dd7ef16506fa9.
