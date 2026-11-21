@@ -903,6 +903,8 @@
     record("عدم تکرار cursor و opacity در قاعده غیرفعال دکمه",
       /\.ui-button:disabled,\s*\.ui-button\[aria-disabled="true"\]\s*\{\s*transform:\s*none;\s*\}/s.test(cssText) &&
       /button\[disabled\],\s*\.ui-button\[disabled\],\s*button\[aria-disabled="true"\],\s*\.ui-button\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed;[^}]*opacity:\s*\.62;/s.test(cssText));
+    record("حفظ رنگ حلقه فوکوس فرم روی سطوح تیره",
+      /\.ui-section--dark \.ui-form-actions > :where\(button, \.ui-button\):focus-visible,\s*\.is-dark \.ui-form-actions > :where\(button, \.ui-button\):focus-visible,\s*\.site-footer \.ui-form-actions > :where\(button, \.ui-button\):focus-visible\s*\{\s*outline-color:\s*#8fd6d4;/s.test(cssText));
     record("محدود بودن حالت فشرده دکمه به کنترل فعال",
       /\.ui-button:active:not\(:disabled\):not\(\[aria-disabled="true"\]\)\s*\{[^}]*transform:\s*translateY\(1px\)/s.test(cssText));
     record("محدود بودن hover اقدام متنی به کنترل فعال",
