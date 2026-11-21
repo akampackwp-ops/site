@@ -389,15 +389,29 @@ def main() -> int:
                 wait_until="load",
                 timeout=30000,
             )
+            skip_link_initial = keyboard_page.locator(".ui-skip-link").evaluate(
+                "(node) => ({ top: node.getBoundingClientRect().top, bottom: node.getBoundingClientRect().bottom, transform: getComputedStyle(node).transform })"
+            )
             keyboard_page.keyboard.press("Tab")
             skip_link_focused = keyboard_page.evaluate(
                 "() => document.activeElement?.classList.contains('ui-skip-link')"
             )
+            skip_link_visible = keyboard_page.locator(".ui-skip-link").evaluate(
+                "(node) => node.getBoundingClientRect().top >= 0 && getComputedStyle(node).transform === 'matrix(1, 0, 0, 1, 0, 0)'"
+            )
+            interaction_results.append({
+                "test": "skip link stays visually hidden until keyboard focus",
+                "passed": skip_link_initial["bottom"] <= 0
+                and skip_link_initial["transform"] != "matrix(1, 0, 0, 1, 0, 0)"
+                and skip_link_focused
+                and skip_link_visible,
+            })
             keyboard_page.keyboard.press("Enter")
             interaction_results.append({
-                "test": "first Tab reaches skip link and Enter follows its target",
-                "passed": skip_link_focused
-                and keyboard_page.evaluate("location.hash === '#main-content'"),
+                "test": "Enter on skip link navigates and moves focus to main",
+                "passed": keyboard_page.evaluate(
+                    "location.hash === '#main-content' && document.activeElement?.id === 'main-content'"
+                ),
             })
             keyboard_page.close()
 
