@@ -15,6 +15,7 @@ import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from functools import partial
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = "/theme/tests/mother-browser-test.html"
@@ -363,6 +364,60 @@ def audit_shared_assets() -> list[dict[str, object]]:
             "pagesAudited": len(theme_pages),
             "issues": all_page_navigation_issues,
         },
+    }
+
+    cross_page_link_issues = []
+    page_by_path = {item.resolve(): item for item in theme_pages}
+    for source_path in theme_pages:
+        source = source_path.read_text(encoding="utf-8")
+        page_parser = PageAuditParser()
+        page_parser.feed(source)
+        for node in page_parser.nodes:
+            if node["tag"] != "a":
+                continue
+            href = node["attrs"].get("href")
+            if not isinstance(href, str) or not href.strip():
+                continue
+            parsed = urlsplit(href.strip())
+            if parsed.scheme or parsed.netloc or not parsed.path:
+                continue
+            raw_path = unquote(parsed.path)
+            candidate = (
+                (ROOT / raw_path.lstrip("/")).resolve()
+                if raw_path.startswith("/")
+                else (source_path.parent / raw_path).resolve()
+            )
+            if not raw_path.lower().endswith(".html") and candidate not in page_by_path:
+                continue
+            target_page = page_by_path.get(candidate)
+            if target_page is None:
+                cross_page_link_issues.append({
+                    "source": str(source_path.relative_to(ROOT)),
+                    "href": href,
+                    "issue": "missing local HTML target",
+                })
+                continue
+            if parsed.fragment:
+                target_parser = PageAuditParser()
+                target_parser.feed(target_page.read_text(encoding="utf-8"))
+                target_ids = {
+                    item["attrs"].get("id")
+                    for item in target_parser.nodes
+                    if item["attrs"].get("id")
+                }
+                fragment = unquote(parsed.fragment)
+                if fragment not in target_ids:
+                    cross_page_link_issues.append({
+                        "source": str(source_path.relative_to(ROOT)),
+                        "href": href,
+                        "target": str(target_page.relative_to(ROOT)),
+                        "issue": "missing target fragment",
+                        "fragment": fragment,
+                    })
+    cross_page_navigation_check = {
+        "test": "relative and root-local links to theme HTML pages resolve to real files and fragments",
+        "passed": not cross_page_link_issues,
+        "detail": {"pagesAudited": len(theme_pages), "issues": cross_page_link_issues},
     }
 
     aria_reference_issues = []
@@ -724,7 +779,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 "bemSeparators": fixture_js.count("__"),
             },
         },
-    ] + page_checks + [all_page_navigation_check, aria_reference_check, disclosure_state_check]
+    ] + page_checks + [all_page_navigation_check, cross_page_navigation_check, aria_reference_check, disclosure_state_check]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
