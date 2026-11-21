@@ -1117,25 +1117,36 @@ def main() -> int:
                     return style.display !== "none" && style.visibility !== "hidden"
                         && rect.width > 0 && rect.height > 0;
                 });
-                return visible.map(node => ({
-                    tag: node.tagName.toLowerCase(),
-                    text: (node.innerText || node.textContent || "").trim().replace(/\\s+/g, " "),
-                    label: node.getAttribute("aria-label") || "",
-                    title: node.getAttribute("title") || "",
-                    imageAlt: [...node.querySelectorAll("img[alt]")].map(img => img.alt).join(" "),
-                    accessibleName: !!(
-                        (node.getAttribute("aria-label") || "").trim()
-                        || (node.getAttribute("aria-labelledby") || "").trim()
-                        || (node.innerText || node.textContent || "").trim()
-                        || (node.getAttribute("title") || "").trim()
-                        || [...node.querySelectorAll("img[alt]")].some(img => img.alt.trim())
-                    )
-                }));
+                return visible.map(node => {
+                    const labelledBy = (node.getAttribute("aria-labelledby") || "")
+                        .split(/\\s+/).filter(Boolean)
+                        .map(id => document.getElementById(id)?.innerText || "")
+                        .join(" ").trim();
+                    const explicitLabels = node.labels
+                        ? [...node.labels].map(label => label.innerText || label.textContent || "").join(" ").trim()
+                        : "";
+                    const imageAlt = [...node.querySelectorAll("img[alt]")]
+                        .map(img => img.alt).filter(Boolean).join(" ").trim();
+                    const text = (node.innerText || node.textContent || "").trim().replace(/\\s+/g, " ");
+                    const accessibleName = (
+                        node.getAttribute("aria-label") || labelledBy || explicitLabels
+                        || text || imageAlt || node.getAttribute("title") || ""
+                    ).trim();
+                    return {
+                        tag: node.tagName.toLowerCase(),
+                        text,
+                        label: node.getAttribute("aria-label") || "",
+                        title: node.getAttribute("title") || "",
+                        imageAlt,
+                        accessibleName,
+                        hasAccessibleName: !!accessibleName
+                    };
+                });
             }""")
             homepage_names = {
                 "controls": homepage_names,
                 "passed": bool(homepage_names) and all(
-                    item["accessibleName"] for item in homepage_names
+                    item["hasAccessibleName"] for item in homepage_names
                 ),
             }
 
