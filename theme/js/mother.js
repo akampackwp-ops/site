@@ -21,7 +21,11 @@
       if (!element.id) return;
       uniqueTargets.set(element.id, uniqueTargets.has(element.id) ? null : element);
     });
-    const getUniqueTarget = (id) => id ? uniqueTargets.get(id) || null : null;
+    const getUniqueTarget = (value) => {
+      if (typeof value !== "string") return null;
+      const ids = value.split(/[ \t\n\f\r]+/).filter(Boolean);
+      return ids.length === 1 ? uniqueTargets.get(ids[0]) || null : null;
+    };
     const menus = [];
     const disclosures = [];
 
