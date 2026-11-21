@@ -1476,3 +1476,8 @@
 ## مرحله 1857: single-quoted CSS URL slash escape LF terminator
 - fixture مستقل در `css_url_cases` اضافه شد.
 - commit آزمون: 1a8ec5e2a7c1a26913401600b2adca1ad63ac49d.
+
+
+## مرحله 1858: single-quoted CSS URL slash escape CR terminator
+- fixture مستقل در `css_url_cases` اضافه شد.
+- commit آزمون: 3be4e9d64bad7fd9d1f8aa8cd656bb2bd660a2fc.
