@@ -380,6 +380,22 @@ def audit_shared_assets() -> list[dict[str, object]]:
             },
         },
         {
+            "test": "splitbox uses a generic type and an explicit layout preset",
+            "passed": '<!-- section: splitbox | style: split-style1 | layout: lead-cardgrid -->' in html
+                and '<section class="section splitbox split-style1" id="story">' in html
+                and '<div class="splitboxlead">' in html
+                and ".splitbox.split-style1 > .container.grid" in css
+                and ".splitboxlead h2" in css
+                and ".intro" not in css
+                and 'class="section intro"' not in html,
+            "detail": {
+                "type": "splitbox",
+                "preset": "split-style1",
+                "lead": '<div class="splitboxlead">' in html,
+                "legacyIntroSelectors": ".intro" in css,
+            },
+        },
+        {
             "test": "hero uses a reusable type with an explicit visual preset",
             "passed": '<section class="hero hero-style1">' in html
                 and "<!-- section: hero | style: hero-style1 | layout: image-overlay-bottom -->" in html
