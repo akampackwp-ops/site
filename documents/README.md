@@ -55,5 +55,6 @@
 - [مراحل ۱۲۸۶ تا ۱۲۹۰ — ممیزی ایستای هسته مادر و آزمون‌ها](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1286_1290.md)
 - [مراحل ۱۲۹۱ تا ۱۲۹۵ — بازبینی پوشش تعامل‌ها و fixtureهای نامعتبر](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1291_1295.md)
 - [مراحل ۱۲۹۶ تا ۱۳۰۰ — ممیزی ایستای شکست‌های CSS و دسترس‌پذیری](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1296_1300.md)
+- [مراحل ۱۳۰۱ تا ۱۳۰۵ — اصلاح کنتراست متن کم‌رنگ در سطوح معنایی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1301_1305.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
