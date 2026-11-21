@@ -478,10 +478,43 @@ def audit_shared_assets() -> list[dict[str, object]]:
                         "resolved": str(candidate_path.relative_to(ROOT)),
                         "issue": "missing local file",
                     })
+    css_asset_issues = []
+    for stylesheet in sorted((ROOT / "theme").rglob("*.css")):
+        css_source = stylesheet.read_text(encoding="utf-8")
+        for match in re.finditer(r"""url\(\s*(['"]?)(.*?)\1\s*\)""", css_source, re.IGNORECASE):
+            value = match.group(2).strip()
+            if not value:
+                continue
+            parsed = urlsplit(value)
+            if parsed.scheme or parsed.netloc or not parsed.path:
+                continue
+            raw_path = unquote(parsed.path)
+            candidate_path = (
+                (ROOT / raw_path.lstrip("/")).resolve()
+                if raw_path.startswith("/")
+                else (stylesheet.parent / raw_path).resolve()
+            )
+            try:
+                candidate_path.relative_to(ROOT.resolve())
+            except ValueError:
+                css_asset_issues.append({
+                    "source": str(stylesheet.relative_to(ROOT)),
+                    "value": value,
+                    "issue": "path escapes repository root",
+                })
+                continue
+            if not candidate_path.is_file():
+                css_asset_issues.append({
+                    "source": str(stylesheet.relative_to(ROOT)),
+                    "value": value,
+                    "resolved": str(candidate_path.relative_to(ROOT)),
+                    "issue": "missing local CSS resource",
+                })
+
     local_asset_check = {
         "test": "local HTML media, poster, srcset and file links resolve inside the repository",
-        "passed": not local_asset_issues,
-        "detail": {"pagesAudited": len(theme_pages), "issues": local_asset_issues},
+        "passed": not local_asset_issues and not css_asset_issues,
+        "detail": {"pagesAudited": len(theme_pages), "issues": local_asset_issues, "cssIssues": css_asset_issues},
     }
 
     aria_reference_issues = []
