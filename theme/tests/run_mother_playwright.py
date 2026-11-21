@@ -1164,6 +1164,21 @@ def main() -> int:
                             imagesWithoutDimensions: images.filter(image =>
                                 !image.hasAttribute("width") || !image.hasAttribute("height")
                             ).map(image => image.getAttribute("src") || ""),
+                            brokenImages: images.filter(image =>
+                                image.complete && image.naturalWidth === 0
+                            ).map(image => image.getAttribute("src") || ""),
+                            imageStates: images.map(image => ({
+                                src: image.getAttribute("src") || "",
+                                complete: image.complete,
+                                naturalWidth: image.naturalWidth,
+                                naturalHeight: image.naturalHeight,
+                                loading: image.loading,
+                                decoding: image.decoding
+                            })),
+                            heroImageLoaded: (() => {
+                                const hero = document.querySelector(".hero img");
+                                return !!hero && hero.complete && hero.naturalWidth > 0 && hero.naturalHeight > 0;
+                            })(),
                             largestContentfulPaintMs: lcpValue === null ? null : Math.round(lcpValue),
                             largestContentfulPaintSupported: lcpSupported,
                             largestContentfulPaintEntries: lcpEntries.length,
@@ -1268,6 +1283,8 @@ def main() -> int:
                     for item in smoke_results
                 )
                 or not wide_response
+                or not wide_homepage["performance"]["heroImageLoaded"]
+                or bool(wide_homepage["performance"]["brokenImages"])
                 or wide_homepage["status"] != "complete"
                 or "dana" not in wide_homepage["headingFont"]
                 or wide_homepage["headingSize"] > 41
