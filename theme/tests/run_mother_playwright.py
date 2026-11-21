@@ -316,6 +316,19 @@ def audit_shared_assets() -> list[dict[str, object]]:
             },
         },
         {
+            "test": "feature cards use a reusable cardgrid component and named preset",
+            "passed": 'class="cardgrid card-style1"' in html
+                and html.count('class="card">') == 3
+                and ".cardgrid {" in css
+                and ".cardgrid.card-style1" in css
+                and ".intro .grid.cards" not in css,
+            "detail": {
+                "cardgridInstances": html.count('class="cardgrid card-style1"'),
+                "cardItems": html.count('class="card">'),
+                "genericGridRule": ".cardgrid {" in css,
+            },
+        },
+        {
             "test": "new page uses a reusable imagebox type with presentation-only variants",
             "passed": len(re.findall(r'class="imagebox img-style[1-3]"', html)) == 3
                 and all(f'id="imagebox-0{index}"' in html for index in (1, 2, 3))
@@ -1703,8 +1716,8 @@ def main() -> int:
                             headingSize: document.querySelector("main h1")
                                 ? parseFloat(getComputedStyle(document.querySelector("main h1")).fontSize)
                                 : 0,
-                            cardColumns: document.querySelector(".intro .grid.cards")
-                                ? getComputedStyle(document.querySelector(".intro .grid.cards")).gridTemplateColumns.split(" ").length
+                            cardColumns: document.querySelector(".cardgrid.card-style1")
+                                ? getComputedStyle(document.querySelector(".cardgrid.card-style1")).gridTemplateColumns.split(" ").length
                                 : 0,
                             mapPins: [...document.querySelectorAll(".mappin")].map(node => ({
                                 name: node.dataset.country || "",
@@ -1818,7 +1831,7 @@ def main() -> int:
             page.evaluate("() => document.fonts.ready")
             wide_homepage = page.evaluate("""() => {
                 const heading = document.querySelector("main h1");
-                const cards = document.querySelector(".intro .grid.cards");
+                const cards = document.querySelector(".cardgrid.card-style1");
                 const map = document.querySelector(".mapboxmap");
                 const imagebox = document.querySelector(".imagebox");
                 const container = document.querySelector(".container");
@@ -1830,6 +1843,7 @@ def main() -> int:
                     cardColumns: cards
                         ? getComputedStyle(cards).gridTemplateColumns.split(" ").length
                         : 0,
+                    cardCount: cards ? cards.querySelectorAll(":scope > .card").length : 0,
                     performance: (() => {
                         const resources = performance.getEntriesByType("resource");
                         const images = [...document.images];
@@ -1932,12 +1946,14 @@ def main() -> int:
             mobile_homepage = page.evaluate("""() => {
                 const imagebox = document.querySelector(".imagebox");
                 const style = imagebox ? getComputedStyle(imagebox) : null;
+                const cards = document.querySelector(".cardgrid.card-style1");
                 return {
                     imageboxWidth: imagebox ? imagebox.getBoundingClientRect().width : 0,
                     imageboxPadding: style
                         ? [parseFloat(style.paddingLeft), parseFloat(style.paddingRight)]
                         : [],
-                    imageboxColumns: imagebox ? getComputedStyle(imagebox).gridTemplateColumns.split(" ").length : 0
+                    imageboxColumns: imagebox ? getComputedStyle(imagebox).gridTemplateColumns.split(" ").length : 0,
+                    cardColumns: cards ? getComputedStyle(cards).gridTemplateColumns.split(" ").length : 0
                 };
             }""")
 
@@ -2036,6 +2052,7 @@ def main() -> int:
                 or "dana" not in wide_homepage["headingFont"]
                 or wide_homepage["headingSize"] > 41
                 or wide_homepage["cardColumns"] != 3
+                or wide_homepage["cardCount"] != 3
                 or wide_homepage["contentWidthToken"] != "1300px"
                 or abs(wide_homepage["containerWidth"] - 1300) > 1
                 or abs(wide_homepage["imageboxWidth"] - 1300) > 1
@@ -2052,6 +2069,7 @@ def main() -> int:
                 or abs(mobile_homepage["imageboxWidth"] - 360) > 1
                 or mobile_homepage["imageboxPadding"] != [0, 0]
                 or mobile_homepage["imageboxColumns"] != 1
+                or mobile_homepage["cardColumns"] != 1
                 or wide_homepage["mapPins"] != [
                     {"name": "turkey", "x": 16, "y": 42},
                     {"name": "iraq", "x": 32, "y": 73},
