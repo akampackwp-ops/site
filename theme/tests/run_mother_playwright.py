@@ -27,6 +27,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
     js = (ROOT / "theme/js/mother.js").read_text(encoding="utf-8")
     fixture_js = (ROOT / "theme/tests/mother-browser-test.js").read_text(encoding="utf-8")
     html = (ROOT / "theme/1-new.html").read_text(encoding="utf-8")
+    footer_marker = "<!-- component: site-footer | style: standard -->"
+    header_html, footer_html = html.split(footer_marker, 1) if footer_marker in html else (html, "")
     theme_pages = sorted((ROOT / "theme").glob("*.html"))
     theme_css_files = sorted((ROOT / "theme").rglob("*.css"))
     legacy_factory_classes = []
@@ -261,7 +263,18 @@ def audit_shared_assets() -> list[dict[str, object]]:
             "detail": (
                 {"page": "theme/1-new.html", "imagesWithoutIntrinsicSize": image_dimension_report}
                 if name == "declared image dimensions are valid; missing sizes are reported"
-                else "theme/1-new.html"
+                else (
+                    {
+                        "page": "theme/1-new.html",
+                        "imagesWithoutLazyLoading": [
+                            node["attrs"].get("src", "")
+                            for node in images[2:]
+                            if node["attrs"].get("loading") != "lazy"
+                        ],
+                    }
+                    if name == "below-fold images use lazy loading"
+                    else "theme/1-new.html"
+                )
             ),
         }
         for name, passed in page_checks
@@ -350,12 +363,12 @@ def audit_shared_assets() -> list[dict[str, object]]:
             },
         },
         {
-            "test": "footer brand image is deferred below the initial viewport",
-            "passed": '<footer class="footer">' in html
-                and '<img src="img/logo.webp" alt="" loading="lazy">' in html,
+            "test": "header brand stays eager and footer brand is deferred",
+            "passed": '<img src="img/logo.webp" alt="">' in header_html
+                and '<img src="img/logo.webp" alt="" loading="lazy">' in footer_html,
             "detail": {
-                "footerExists": '<footer class="footer">' in html,
-                "logoLazy": '<img src="img/logo.webp" alt="" loading="lazy">' in html,
+                "headerBrandEager": '<img src="img/logo.webp" alt="">' in header_html,
+                "footerBrandLazy": '<img src="img/logo.webp" alt="" loading="lazy">' in footer_html,
             },
         },
         {
