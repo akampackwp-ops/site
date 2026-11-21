@@ -58,20 +58,45 @@
     return { node, text: replyText(node) };
   }
 
-  function editor() {
-    // Only the real ChatGPT composer is valid. Never fall back to arbitrary
-    // contenteditable elements elsewhere on the page (including the
-    // "Continued from" summary/marker area).
+  function isVisibleElement(el) {
+    if (!el || !el.isConnected) return false;
+    const style = window.getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    return style.display !== "none" && style.visibility !== "hidden"
+      && rect.width > 0 && rect.height > 0;
+  }
+
+  function activeComposerForm() {
     const forms = [...document.querySelectorAll('form[data-chatgpt-composer]')];
-    for (const form of forms) {
+    return forms.find(form => {
       const candidate = form.querySelector(
         'div.ProseMirror[contenteditable="true"][data-composer-markdown][aria-label="Ask ChatGPT"]'
       );
-      if (candidate && candidate.isConnected && !candidate.closest('[aria-hidden="true"]')) {
-        return candidate;
-      }
-    }
-    return null;
+      return isVisibleElement(form) && isVisibleElement(candidate)
+        && !candidate.closest('[aria-hidden="true"]');
+    }) || null;
+  }
+
+  function editor() {
+    // ChatGPT can leave hidden composer forms in the DOM during handoff.
+    // Always use the visible editor, never the first matching (possibly hidden) one.
+    const form = activeComposerForm();
+    return form?.querySelector(
+      'div.ProseMirror[contenteditable="true"][data-composer-markdown][aria-label="Ask ChatGPT"]'
+    ) || null;
+  }
+
+  function sendButton(form = activeComposerForm()) {
+    if (!form || !isVisibleElement(form)) return null;
+    const button = form.querySelector('button[type="submit"][aria-label="Send"]');
+    return button && isVisibleElement(button) && !button.disabled
+      && button.getAttribute("aria-disabled") !== "true" ? button : null;
+  }
+
+  function voiceStartButton() {
+    const form = activeComposerForm();
+    const button = form?.querySelector('button[data-composer-voice-start="true"][aria-label="Start Voice"]');
+    return isVisibleElement(button) ? button : null;
   }
 
   function composerActionButton() {
@@ -79,27 +104,6 @@
     const container = editorEl?.closest('form') || editorEl?.parentElement?.parentElement || document;
     return container.querySelector('button[data-testid="stop-button"], button[aria-label="Stop"], button[aria-label="Stop generating"], button[data-testid="send-button"], button[aria-label="Send prompt"], button[aria-label="Send"], button[aria-label="Send message"]')
       || document.querySelector('button[data-testid="stop-button"], button[aria-label="Stop"], button[aria-label="Stop generating"], button[data-testid="send-button"], button[aria-label="Send prompt"], button[aria-label="Send"], button[aria-label="Send message"]');
-  }
-
-  function isGenerating() {
-    const stop = document.querySelector('button[data-testid="stop-button"], button[aria-label="Stop"], button[aria-label="Stop generating"]');
-    return !!stop && !stop.disabled && stop.getAttribute("aria-disabled") !== "true";
-  }
-
-  function sendButton() {
-    const activeEditor = editor();
-    const form = activeEditor?.closest('form[data-chatgpt-composer]');
-    if (!form) return null;
-    return form.querySelector('button[type="submit"][aria-label="Send"]:not([disabled])')
-      && form.querySelector('button[type="submit"][aria-label="Send"]:not([disabled])').getAttribute("aria-disabled") !== "true"
-      ? form.querySelector('button[type="submit"][aria-label="Send"]')
-      : null;
-  }
-
-  function voiceStartButton() {
-    const activeEditor = editor();
-    const form = activeEditor?.closest('form[data-chatgpt-composer]');
-    return form?.querySelector('button[data-composer-voice-start="true"][aria-label="Start Voice"]') || null;
   }
 
   function isGenerating() {
@@ -307,7 +311,7 @@
         && !currentEditor.closest('[aria-disabled="true"]');
       const bannerVisible = [...document.querySelectorAll('aside[aria-live="polite"][role="status"] h3')]
         .some(h => norm(h.innerText || h.textContent).toLowerCase() === "context window full");
-      const ready = !!marker && urlChanged && editorReady && !!voice && !bannerVisible;
+      const ready = !!marker && urlChanged && editorReady && isVisibleElement(form) && isVisibleElement(voice) && !bannerVisible;
       const fingerprint = ready ? [location.href, marker.href, editorText(currentEditor)].join("|") : "";
 
       if (ready && fingerprint === lastFingerprint) {
@@ -327,7 +331,7 @@
 
     const form = el.closest('form[data-chatgpt-composer]');
     const exactSelector = 'div.ProseMirror[contenteditable="true"][data-composer-markdown][aria-label="Ask ChatGPT"]';
-    if (!form || form.querySelector(exactSelector) !== el) {
+    if (!form || !isVisibleElement(form) || !isVisibleElement(el) || form.querySelector(exactSelector) !== el) {
       throw new Error("هدف تایپ، کادر واقعی پیام نیست؛ از نوشتن جلوگیری شد");
     }
 
@@ -405,7 +409,7 @@
     const buttonReady = await waitFor(() => {
       const currentEditor = editor();
       const form = currentEditor?.closest('form[data-chatgpt-composer]');
-      const button = sendButton();
+      const button = sendButton(form);
       const stop = form?.querySelector('button[aria-label="Stop"], button[aria-label="Stop generating"], button[data-testid="stop-button"]');
       return currentEditor === el && form === targetForm && !!button && !stop
         && !button.disabled && button.getAttribute("aria-disabled") !== "true";
@@ -413,8 +417,8 @@
     if (!buttonReady) throw new Error("پس از نوشتن پیام، دکمه Send فعال نشد");
 
     const beforeCount = document.querySelectorAll('[data-message-author-role="user"]').length;
-    const button = sendButton();
-    if (!button) throw new Error("دکمه Send پیدا نشد");
+    const button = sendButton(targetForm);
+    if (!button || button.closest('form[data-chatgpt-composer]') !== targetForm) throw new Error("دکمه Send در فرم فعال پیدا نشد");
     button.click();
 
     let accepted = await waitFor(() => {
