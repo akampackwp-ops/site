@@ -1095,6 +1095,31 @@ def main() -> int:
 
             # Check direction changes and both viewport orientations in a real browser.
             direction_root = page.locator("body > div[dir]")
+            homepage_image_layout = page.evaluate("""async () => {
+                const images = [...document.querySelectorAll("main img")];
+                const before = images.map(image => {
+                    const rect = image.getBoundingClientRect();
+                    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+                });
+                await Promise.allSettled(images.map(image => image.decode()));
+                const after = images.map(image => {
+                    const rect = image.getBoundingClientRect();
+                    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+                });
+                const stable = before.every((rect, index) =>
+                    ["x", "y", "width", "height"].every(key => Math.abs(rect[key] - after[index][key]) < 1)
+                );
+                const loaded = images.every(image => image.complete && image.naturalWidth > 0 && image.naturalHeight > 0);
+                const hero = document.querySelector(".hero");
+                const map = document.querySelector(".mapboxmap");
+                const imageboxes = [...document.querySelectorAll(".imageboxmedia")];
+                const mapRect = map?.getBoundingClientRect();
+                const reserved = !!hero && hero.getBoundingClientRect().height >= 570
+                    && !!mapRect && Math.abs(mapRect.width / mapRect.height - 1774 / 900) < 0.03
+                    && imageboxes.length > 0
+                    && imageboxes.every(box => box.getBoundingClientRect().height >= 400);
+                return { count: images.length, loaded, stable, reserved, before, after, passed: images.length > 0 && loaded && stable && reserved };
+            }""")
             page.set_viewport_size({"width": 390, "height": 844})
             page.evaluate("document.documentElement.dir = 'rtl'")
             rtl_layout = page.evaluate("""() => ({
@@ -2194,6 +2219,7 @@ def main() -> int:
                 "homepageResponsiveNavigation": homepage_navigation,
                 "homepageAccessibleNames": homepage_names,
                 "homepageImageAlternatives": homepage_images,
+                "homepageImageLayout": homepage_image_layout,
                 "homepageReducedMotion": homepage_motion,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
