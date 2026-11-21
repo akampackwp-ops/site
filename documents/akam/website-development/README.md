@@ -85,3 +85,4 @@
 - [پوشش منوهای تو‌در‌تو و خروج فوکوس واقعی — مراحل ۱۵۲۶ تا ۱۵۳۰](./DOCUMENTATION_CLASSIFICATION_1526_1530.md)
 - [آزمون صفحه‌کلید و disclosureهای تو‌در‌تو — مراحل ۱۵۳۱ تا ۱۵۳۵](./DOCUMENTATION_CLASSIFICATION_1531_1535.md)
 - [همگامی ARIA و بازگشت فوکوس در disclosure — مراحل ۱۵۳۶ تا ۱۵۴۰](./DOCUMENTATION_CLASSIFICATION_1536_1540.md)
+- [رد مقصدهای تکراری در منو، disclosure و کنترل رمز — مراحل ۱۵۴۱ تا ۱۵۴۵](./DOCUMENTATION_CLASSIFICATION_1541_1545.md)
