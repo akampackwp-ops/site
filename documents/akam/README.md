@@ -66,3 +66,4 @@
 برای تشخیص سریع مقصد، [نقشه مرکزی مستندات](../README.md) را ببین.
 - [مراحل ۱۳۷۱ تا ۱۳۷۵ — کنتراست kicker و اقدام متنی در سطوح تیره](./website-development/DOCUMENTATION_CLASSIFICATION_1371_1375.md)
 - [مراحل ۱۳۷۶ تا ۱۳۸۰ — بازبینی hover اقدام متنی در سطوح تیره](./website-development/DOCUMENTATION_CLASSIFICATION_1376_1380.md)
+- [مراحل ۱۳۸۱ تا ۱۳۸۵ — اصلاح کنتراست hover اقدام متنی](./website-development/DOCUMENTATION_CLASSIFICATION_1381_1385.md)
