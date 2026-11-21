@@ -1216,3 +1216,8 @@
 ## مرحله 1807: اصلاح تعداد backslash در escape هگزادسیمال tab
 - fixture مرحلهٔ ۱۸۰۶ اصلاح شد؛ یک backslash واقعی لازم است تا `\9 ` به‌عنوان escape هگزادسیمال CSS خوانده شود، نه دو backslash.
 - commit اصلاح آزمون: f1ce2d0ecee748ef7e28fa23dc15bfaad9665dc7.
+
+
+## مرحله 1808: escape هگزادسیمال tab در URL کوتیشن‌دار
+- fixture درون `css_url_cases` اضافه شد تا decode شدن `\9 ` به tab در URL کوتیشن‌دار نیز بررسی شود.
+- commit آزمون: a1e0516d9fa511bc4bea3d9d8ff3f4289f7be5b1.
