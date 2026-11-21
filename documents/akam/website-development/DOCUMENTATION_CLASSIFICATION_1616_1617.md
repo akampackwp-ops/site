@@ -1333,3 +1333,9 @@
 - regression fixture مستقل در مجموعهٔ آزمون CSS URL افزوده شد.
 - commit آزمون: aca5c4188e59369b985cac0e62ce1db4f213c0c3.
 - commit ثبت مرحله: f3b99e4bcbb65e12aedcd9b074ac9f792b1e305f.
+
+
+## مرحلهٔ 1871 — single-quoted CSS URL six-digit space escape CRLF terminator
+- regression fixture مستقل در مجموعهٔ آزمون CSS URL افزوده شد.
+- commit آزمون: 45189667618558e716c18d807055d8f873d12e59.
+- commit ثبت مرحله: 98ad51678f95103d6f039bfc9e25b0dead8ac5d5.
