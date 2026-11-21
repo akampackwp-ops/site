@@ -30,6 +30,7 @@
 - [مراحل ۱۲۰۱ تا ۱۲۱۰](./website-development/DOCUMENTATION_CLASSIFICATION_1201_1210.md) — جلوگیری از مثبت کاذب در آزمون مقصدهای تکراری.
 - [مراحل ۱۲۱۱ تا ۱۲۲۰](./website-development/DOCUMENTATION_CLASSIFICATION_1211_1220.md) — بررسی مستقیم مقدار aria-controls کنترل آزمایشی.
 - [مراحل ۱۲۲۱ تا ۱۲۳۰](./website-development/DOCUMENTATION_CLASSIFICATION_1221_1230.md) — پوشش تکرار token، جداکننده‌ها و حساسیت حروف در IDREF.
+- [مراحل ۱۲۳۱ تا ۱۲۴۰](./website-development/DOCUMENTATION_CLASSIFICATION_1231_1240.md) — جلوگیری از تشخیص اشتباه NBSP به‌عنوان جداکننده IDREF.
 
 ## مرزبندی با اسناد عمومی
 
