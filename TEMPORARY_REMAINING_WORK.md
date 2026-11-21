@@ -1556,3 +1556,8 @@
 ## مرحله 1873: single-quoted CSS import slash hex escape LF terminator
 - fixture مستقل برای escape شش‌رقمی در import تک‌کوتیشن به `css_import_cases` افزوده شد.
 - commit آزمون: c7451288a3ea69d4ac8f42de0a305b9c76ba78c4.
+
+
+## مرحله 1874: single-quoted CSS import slash hex escape CR terminator
+- fixture مستقل برای escape شش‌رقمی در import تک‌کوتیشن به `css_import_cases` افزوده شد.
+- commit آزمون: f36ccafe6b49f0abc22831b54018cc5711c997dd.
