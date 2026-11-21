@@ -660,3 +660,8 @@
 ## مرحلهٔ ۱۷۴۸ — پوشش مرزهای escape در CSS @import
 - آزمون import مستقیم و `url()` برای surrogate و escape هفت‌رقمی اضافه شد تا رفتار U+FFFD و محدودیت شش رقم decoder تثبیت شود.
 - commit آزمون: f700d419a5a5040bb19d040a48318567dcb6d3e3.
+
+
+## مرحلهٔ ۱۷۴۹ — مرز بالایی escape در URLهای CSS
+- پوشش مقدار معتبر U+10FFFF و عدم مصرف رقم هفتم پس از شش رقم escape به آزمون URL بدون کوتیشن افزوده شد.
+- commit آزمون: fa38dbb2fa4a1007ebda2e712a068b8d5eee2662.
