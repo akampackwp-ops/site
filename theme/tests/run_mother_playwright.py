@@ -1120,6 +1120,25 @@ def main() -> int:
                     && imageboxes.every(box => box.getBoundingClientRect().height >= 400);
                 return { count: images.length, loaded, stable, reserved, before, after, passed: images.length > 0 && loaded && stable && reserved };
             }""")
+            homepage_image_priority = page.evaluate("""() => {
+                const hero = document.querySelector(".hero img");
+                const contentImages = [...document.querySelectorAll("main img")].filter(image => image !== hero);
+                return {
+                    hero: hero ? {
+                        loading: hero.getAttribute("loading") || "auto",
+                        fetchpriority: hero.getAttribute("fetchpriority") || "auto",
+                        decoding: hero.getAttribute("decoding") || "auto"
+                    } : null,
+                    deferredCount: contentImages.length,
+                    deferred: contentImages.every(image => image.getAttribute("loading") === "lazy"),
+                    passed: !!hero
+                        && hero.getAttribute("loading") === "eager"
+                        && hero.getAttribute("fetchpriority") === "high"
+                        && hero.getAttribute("decoding") === "async"
+                        && contentImages.length > 0
+                        && contentImages.every(image => image.getAttribute("loading") === "lazy")
+                };
+            }""")
             page.set_viewport_size({"width": 390, "height": 844})
             page.evaluate("document.documentElement.dir = 'rtl'")
             rtl_layout = page.evaluate("""() => ({
@@ -2220,6 +2239,7 @@ def main() -> int:
                 "homepageAccessibleNames": homepage_names,
                 "homepageImageAlternatives": homepage_images,
                 "homepageImageLayout": homepage_image_layout,
+                "homepageImagePriority": homepage_image_priority,
                 "homepageReducedMotion": homepage_motion,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
@@ -2232,6 +2252,8 @@ def main() -> int:
                 any(not item["passed"] for item in architecture_checks)
                 or any(item["status"] != "passed" or item["responsiveStatus"] != "passed" for item in results)
                 or any(not item["passed"] for item in interaction_results)
+                or not homepage_image_priority["passed"]
+                or not homepage_image_layout["passed"]
                 or any(
                     item["httpStatus"] != 200
                     or not item["bodyPresent"]
