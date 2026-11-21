@@ -978,6 +978,7 @@ r'background: url("invalid\000000name.webp")': ["invalid�name.webp"],
         r'background: url(folder\%part.webp)': ["folder%part.webp"],
         r'background: url(folder\&part.webp)': ["folder&part.webp"],
         r'background: url(folder\@part.webp)': ["folder@part.webp"],
+        r'background: url(folder\:part.webp)': ["folder:part.webp"],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
