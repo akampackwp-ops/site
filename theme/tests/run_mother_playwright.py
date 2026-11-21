@@ -1106,6 +1106,30 @@ def main() -> int:
                     },
                 ))
 
+            page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
+            page.keyboard.press("Tab")
+            homepage_keyboard = page.evaluate("""() => {
+                const active = document.activeElement;
+                const style = active ? getComputedStyle(active) : null;
+                const rect = active ? active.getBoundingClientRect() : null;
+                return {
+                    tag: active?.tagName.toLowerCase() || "",
+                    className: typeof active?.className === "string" ? active.className : "",
+                    isSkipLink: !!active?.matches(".skiplink"),
+                    focusVisible: !!active?.matches(":focus-visible"),
+                    outlineStyle: style?.outlineStyle || "",
+                    outlineWidth: style?.outlineWidth || "",
+                    visible: !!rect && rect.width > 0 && rect.height > 0
+                        && rect.bottom > 0 && rect.top < innerHeight
+                };
+            }""")
+            homepage_keyboard["passed"] = (
+                homepage_keyboard["isSkipLink"]
+                and homepage_keyboard["focusVisible"]
+                and homepage_keyboard["outlineStyle"] != "none"
+                and homepage_keyboard["visible"]
+            )
+
             wide_response = page.goto(
                 base_url + "/theme/1-new.html",
                 wait_until="load",
@@ -1267,6 +1291,7 @@ def main() -> int:
                 "ultraHomepage": ultra_homepage,
                 "mobileHomepage": mobile_homepage,
                 "homepageOverflow": homepage_overflow,
+                "homepageKeyboardFocus": homepage_keyboard,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
                 "failedResponses": failed_responses,
@@ -1336,6 +1361,7 @@ def main() -> int:
                     {"name": "afghanistan", "x": 86, "y": 77},
                     {"name": "russia", "x": 77, "y": 20},
                 ]
+                or not homepage_keyboard["passed"]
                 or any(item["horizontalOverflow"] for item in homepage_overflow)
                 or bool(external_requests)
                 or bool(failed_responses)
