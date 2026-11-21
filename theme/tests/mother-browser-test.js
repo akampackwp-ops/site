@@ -32,6 +32,7 @@
   }));
 
   const run = async () => {
+    summary.setAttribute("data-test-complete", "false");
     const first = el("menu-one-toggle");
     const firstPanel = el("menu-one");
     const second = el("menu-two-toggle");
@@ -1374,10 +1375,12 @@
 
     // خلاصه نهایی باید شکست همین assertionهای پایانی را نیز منعکس کند.
     checkResponsive();
+    summary.setAttribute("data-test-complete", "true");
   };
 
   run().catch((error) => {
     summary.textContent = "اجرای آزمون متوقف شد: " + error.message;
     summary.setAttribute("data-test-status", "error");
+    summary.setAttribute("data-test-complete", "true");
   });
 })();
