@@ -1276,3 +1276,8 @@
 ## مرحله 1819: CR as hex-tab terminator in CSS import url()
 - fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab در مسیر CSS import افزوده شد.
 - commit آزمون: 00331d4691d3f2a1cd5d96266764e7a7de488993.
+
+
+## مرحله 1820: CSS URL unquoted hex escape consumes CRLF terminator
+- fixture درون `css_url_cases` افزوده شد تا مصرف CRLF به‌عنوان یک terminator در escape هگزادسیمال CSS و حفظ مقدار رمزگشایی‌شده بررسی شود.
+- commit آزمون: 823f7e46ba90ca25edc08c06f6aede42e0bc7f46.
