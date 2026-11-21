@@ -15,3 +15,5 @@
 - اگر یک استاندارد از تجربه پروژه آکام‌پک استخراج شده اما مستقل و قابل استفاده مجدد است، فقط اصل عمومی آن اینجا می‌آید؛ جزئیات پیاده‌سازی و شواهد پروژه در `akam/` می‌ماند.
 
 - [مراحل ۱۴۸۶ تا ۱۴۹۰ — ممیزی CSS/JS عمومی و الزامات عملکرد PHP/CMS](../akam/website-development/DOCUMENTATION_CLASSIFICATION_1486_1490.md)
+
+- [مراحل ۱۴۹۱ تا ۱۴۹۵ — حذف وابستگی Font Awesome و استفاده از Lucide SVG](../akam/website-development/DOCUMENTATION_CLASSIFICATION_1491_1495.md)
