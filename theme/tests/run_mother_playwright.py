@@ -1390,7 +1390,7 @@ def main() -> int:
             ])
             history_page.close()
 
-            repeat_init_page = browser.new_page(viewport={"width": 1024, "height": 720})
+            repeat_init_page = browser.new_page(viewport={"width": 390, "height": 844})
             repeat_init_page.goto(base_url + FIXTURE, wait_until="load")
             repeat_init_page.evaluate("""() => new Promise((resolve, reject) => {
                 const script = document.createElement('script');
