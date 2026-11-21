@@ -167,6 +167,8 @@
     const disclosurePanel = el("disclosure-panel");
     click(disclosure);
     record("باز شدن پنل افشاسازی", disclosure.getAttribute("aria-expanded") === "true" && !disclosurePanel.hidden);
+    record("پذیرش فاصله‌های پیرامون aria-controls افشاسازی",
+      disclosure.getAttribute("aria-expanded") === "true" && !disclosurePanel.hidden);
     click(el("disclosure-inner-control"));
     record("باز ماندن افشاسازی پس از کلیک داخلی", disclosure.getAttribute("aria-expanded") === "true" && !disclosurePanel.hidden);
     el("disclosure-inner-control").focus();
@@ -203,6 +205,8 @@
     record("نمایش رمز با کنترل معتبر",
       passwordInput.type === "text" && passwordToggle.getAttribute("aria-pressed") === "true" &&
       passwordToggle.getAttribute("aria-label") === "پنهان کردن رمز عبور");
+    record("پذیرش فاصله‌های پیرامون aria-controls کنترل رمز",
+      passwordInput.type === "text" && passwordToggle.getAttribute("aria-pressed") === "true");
     click(passwordToggle);
     record("بازگشت رمز به حالت پنهان",
       passwordInput.type === "password" && passwordToggle.getAttribute("aria-pressed") === "false" &&
