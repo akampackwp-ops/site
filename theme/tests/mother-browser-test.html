@@ -131,6 +131,17 @@
           <label for="radio-touch-target"><input id="radio-touch-target" type="radio" name="radio-touch-test"> گزینه رادیویی با برچسب قابل لمس</label>
         </div>
       </fieldset>
+      <form class="card stack" id="form-a11y-fixture" novalidate>
+        <h2>آزمون ارتباط برچسب و خطای فرم</h2>
+        <label class="field" for="form-name">نام کامل</label>
+        <input class="input" id="form-name" name="name" type="text" required aria-describedby="form-name-hint form-name-error">
+        <p class="hint" id="form-name-hint">نام را به‌صورت کامل وارد کنید.</p>
+        <p class="error" id="form-name-error">وارد کردن نام الزامی است.</p>
+        <label class="field" for="form-email">ایمیل</label>
+        <input class="input" id="form-email" name="email" type="email" required aria-invalid="true" aria-describedby="form-email-error" value="invalid">
+        <p class="error" id="form-email-error">نشانی ایمیل معتبر نیست.</p>
+        <button class="button" type="submit">ارسال آزمایشی</button>
+      </form>
       <div class="card stack"><h2>نتایج</h2><p id="test-summary" role="status" aria-live="polite">در حال آماده‌سازی آزمون‌ها…</p><ol id="test-results"></ol></div>
       <button id="outside-control" class="button secondary" type="button">کنترل بیرون منو</button>
       <button id="small-target-test" class="button smallbutton secondary" type="button">دکمه فشرده برای آزمون هدف لمسی</button>
