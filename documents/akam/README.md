@@ -115,3 +115,5 @@
 - [پیوند پرش با متن بزرگ‌شده](./website-development/DOCUMENTATION_CLASSIFICATION_1571_1580.md)
 
 - [پیوند پرش و فاصله‌گذاری متن WCAG — مراحل ۱۵۸۱ تا ۱۵۹۰](./website-development/DOCUMENTATION_CLASSIFICATION_1581_1590.md)
+
+- [پیوند پرش در بزرگ‌نمایی ۴۰۰٪ — مراحل ۱۵۹۱ تا ۱۵۹۵](./website-development/DOCUMENTATION_CLASSIFICATION_1591_1595.md)
