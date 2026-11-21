@@ -613,6 +613,13 @@ h3 {
   color: #d0dce5;
 }
 
+/* راهنمای فرم نیز در سطوح تیره باید کنتراست کافی داشته باشد. */
+.ui-section--dark .ui-field__hint,
+.is-dark .ui-field__hint,
+.site-footer .ui-field__hint {
+  color: #d0dce5;
+}
+
 
 /* 10.1. گونه‌های معنایی کشور، گواهی و اقدام متنی */
 .country-grade,
