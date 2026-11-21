@@ -19,7 +19,7 @@
   const el = (id) => document.getElementById(id);
   const hasValidIdRefs = (value) => {
     if (typeof value !== "string") return false;
-    const ids = value.trim().split(/\s+/).filter(Boolean);
+    const ids = value.split(/[ \t\n\f\r]+/).filter(Boolean);
     const documentIds = [...document.querySelectorAll("[id]")];
     return ids.length > 0 && ids.every((id) =>
       documentIds.filter((node) => node.id === id).length === 1);
@@ -321,6 +321,10 @@
       hasValidIdRefs("direction-check direction-check"));
     record("پذیرش جداکننده‌های مختلف و شناسه تکراری در IDREF",
       hasValidIdRefs("direction-check\ttest-target\ndirection-check"));
+    record("پذیرش جداکننده‌های ASCII شامل form feed و carriage return",
+      hasValidIdRefs("direction-check\ftest-target\rdirection-check"));
+    record("رد فاصله یونی‌کد NBSP به‌عنوان جداکننده IDREF",
+      !hasValidIdRefs("direction-check\u00a0test-target"));
     record("حساسیت حروف در شناسه‌های IDREF",
       !hasValidIdRefs("Direction-check"));
     record("رد IDREF معتبر همراه مقصد ناموجود", !hasValidIdRefs("direction-check missing-idref-target"));
