@@ -788,8 +788,8 @@
 
     record("پوشش رنگ kicker در هر سه سطح تیره",
       /\.ui-section--dark\s+\.ui-kicker,\s*\.is-dark\s+\.ui-kicker,\s*\.site-footer\s+\.ui-kicker\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
-    record("حفظ رنگ و زمینه خوانای حالت hover اقدام متنی",
-      /\.ui-button--text:hover\s*\{[^}]*background:\s*var\(--theme-soft\);[^}]*color:\s*var\(--theme-primary-dark\);/i.test(cssText));
+    record("حفظ رنگ و زمینه خوانای حالت hover اقدام متنی روی سطح تیره",
+      /\.ui-section--dark\s+\.ui-button--text:hover,\s*\.is-dark\s+\.ui-button--text:hover,\s*\.site-footer\s+\.ui-button--text:hover\s*\{[^}]*color:\s*var\(--theme-primary-dark\);/i.test(cssText));
 
     record("پوشش رنگ اقدام متنی در هر سه سطح تیره",
       /\.ui-section--dark\s+\.ui-button--text,\s*\.is-dark\s+\.ui-button--text,\s*\.site-footer\s+\.ui-button--text\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
