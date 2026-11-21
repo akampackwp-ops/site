@@ -27,6 +27,28 @@ def audit_shared_assets() -> list[dict[str, object]]:
     js = (ROOT / "theme/js/mother.js").read_text(encoding="utf-8")
     fixture_js = (ROOT / "theme/tests/mother-browser-test.js").read_text(encoding="utf-8")
     html = (ROOT / "theme/1-new.html").read_text(encoding="utf-8")
+    theme_pages = sorted((ROOT / "theme").glob("*.html"))
+    theme_css_files = sorted((ROOT / "theme").rglob("*.css"))
+    legacy_factory_classes = []
+    legacy_factory_selectors = []
+    for path in theme_pages:
+        source = path.read_text(encoding="utf-8")
+        for value in re.findall(r"""class=["']([^"']*)["']""", source):
+            legacy_factory_classes.extend(
+                f"{path.relative_to(ROOT)}:{token}"
+                for token in value.split()
+                if re.fullmatch(r"(?:p[0-9]+-)?factory(?:-[\w-]+)?", token)
+            )
+        legacy_factory_selectors.extend(
+            f"{path.relative_to(ROOT)}:{selector}"
+            for selector in re.findall(r"\.((?:p[0-9]+-)?factory(?:-[\w-]+)?)\b", source)
+        )
+    for path in theme_css_files:
+        source = path.read_text(encoding="utf-8")
+        legacy_factory_selectors.extend(
+            f"{path.relative_to(ROOT)}:{selector}"
+            for selector in re.findall(r"\.((?:p[0-9]+-)?factory(?:-[\w-]+)?)\b", source)
+        )
 
     class_tokens = sorted(set(re.findall(r"(?<![\w-])\.([A-Za-z_][\w-]*)", css)))
     page_classes = sorted({
@@ -277,7 +299,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         {
             "test": "new page class tokens use neutral names except documented style presets",
             "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero)-style[0-9]+", token) for token in page_classes),
-            "detail": [token for token in page_classes if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card)-style[0-9]+", token)],
+            "detail": [token for token in page_classes if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero)-style[0-9]+", token)],
         },
         {
             "test": "shared browser fixtures use neutral class names",
@@ -313,6 +335,26 @@ def audit_shared_assets() -> list[dict[str, object]]:
                     re.search(r"font-display:\s*swap", block, re.IGNORECASE) is None
                     for block in font_face_blocks
                 ),
+            },
+        },
+        {
+            "test": "header, navigation and footer components have explicit identifiers",
+            "passed": "<!-- component: site-header | style: overlay -->" in html
+                and "<!-- component: primary-nav -->" in html
+                and "<!-- component: site-footer | style: standard -->" in html
+                and '<footer class="footer">' in html,
+            "detail": {
+                "header": "<!-- component: site-header | style: overlay -->" in html,
+                "navigation": "<!-- component: primary-nav -->" in html,
+                "footer": "<!-- component: site-footer | style: standard -->" in html,
+            },
+        },
+        {
+            "test": "legacy factory classes and selectors are absent from theme pages and styles",
+            "passed": not legacy_factory_classes and not legacy_factory_selectors,
+            "detail": {
+                "classes": legacy_factory_classes,
+                "selectors": legacy_factory_selectors,
             },
         },
         {
