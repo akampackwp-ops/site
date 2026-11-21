@@ -595,3 +595,8 @@
 ## مرحله ۱۷۳۶ — quoteهای escape‌شده در URL بدون کوتیشن
 - fixture جدید رفتار parser را در برابر double quote و apostrophe escape‌شده در مقدار unquoted تابع `url()` می‌سنجد؛ خروجی مورد انتظار `folder"quoted'name.webp` است.
 - commit آزمون: 63923de5c3124c9675de8583bb30da7a494f945f.
+
+
+## مرحله ۱۷۳۷ — فاصلهٔ انتهایی escape‌شده در CSS URL
+- دو تست جدید تضمین می‌کنند فاصله‌ای که با backslash یا escape هگزادسیمال CSS نوشته شده، هنگام پاک‌سازی whitespace خام حذف نشود و پس از decode در انتهای URL باقی بماند.
+- commit آزمون: 03cbd8309da02c0203f066276549d66046c21fbf.
