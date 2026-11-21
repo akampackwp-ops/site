@@ -131,3 +131,5 @@
 - [مراحل ۱۶۰۱ تا ۱۶۰۵ — کنتراست فوکوس روی سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1601_1605.md)
 
 - [مراحل ۱۶۰۶ تا ۱۶۱۰ — پوشش فوکوس فرم در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1606_1610.md)
+
+- [مراحل ۱۶۱۱ تا ۱۶۱۵ — آزمون تعامل لمسی منو و disclosure](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1611_1615.md)
