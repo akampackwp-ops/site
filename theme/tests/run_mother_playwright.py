@@ -957,6 +957,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         " img/a.webp 1x, img/b.webp 2x": [" img/a.webp", "img/b.webp"],
         "img/a\u2028name.webp 1x, img/b.webp 2x": ["img/a\u2028name.webp", "img/b.webp"],
         "img/a\vname.webp 1x, img/b.webp 2x": ["img/a\vname.webp", "img/b.webp"],
+        "img/a\fname.webp 1x, img/b.webp 2x": ["img/a", "img/b.webp"],
     }
     srcset_parser_check = {
         "test": "srcset parser preserves data URL commas and candidate boundaries",
