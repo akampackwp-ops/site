@@ -1131,3 +1131,8 @@
 ## مرحله 1790: براکت‌های escape‌شده در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder[part].webp`.
 - commit آزمون: b9d93fda43d1edd585920827d30f3bb2c2f32a18.
+
+
+## مرحله ۱۷۹۱: اصلاح escapeهای URL بدون کوتیشن
+- سه fixture مرحله‌های ۱۷۸۵ تا ۱۷۸۷ اصلاح شدند تا هر مسیر فقط یک backslash escape واقعی داشته باشد؛ دو backslash خام باعث شده بود parser مقدار متفاوتی بخواند.
+- commit اصلاح: 5a923d582c04cf862e1456dcb15dd74e86e2c6f1.
