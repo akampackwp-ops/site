@@ -843,3 +843,10 @@
 - دو fixture برای فاصلهٔ انتهایی در مقدار unquoted تابع `url()` افزوده شد: escape مستقیم فاصله (`\\ `) و escape هگزادسیمال آن (`\\20 `).
 - هر دو باید یک فاصلهٔ واقعی در انتهای مسیر نگه دارند؛ این مورد ترتیب trim کردن whitespace خام و decode کردن escapeها را کنترل می‌کند.
 - commit آزمون: 03cbd8309da02c0203f066276549d66046c21fbf.
+
+
+## مرحله ۱۷۳۸: اصلاح trim فاصلهٔ انتهایی در CSS URL
+- بررسی fixtureهای مرحلهٔ قبل نشان داد trim سادهٔ whitespace خام، فاصله‌ای را که با escape مستقیم یا escape هگزادسیمال نوشته شده حذف می‌کند.
+- parser اکنون هنگام حذف whitespace انتهایی، escape مستقیم و فاصلهٔ پایانیِ terminator برای escape هگزادسیمال را تشخیص می‌دهد؛ backslashهای دوتایی نیز به‌درستی از هم تفکیک می‌شوند.
+- fixture تکمیلی، backslash escape‌شده پیش از فاصلهٔ خام را پوشش می‌دهد.
+- commit اصلاح parser: e5ba10670dbd89714fc360373626a3fb52d987ad؛ commit fixture: 16e4dc20122cc004cb2ba076e02d1318b2efd396.
