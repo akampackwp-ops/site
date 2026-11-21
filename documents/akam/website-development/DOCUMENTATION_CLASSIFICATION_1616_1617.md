@@ -309,3 +309,9 @@
 - helperهای پیمایش escape در هر دو scanner برای `@import` و `url()` با پشتیبانی مشخص از CRLF، LF و form feed اصلاح شدند.
 - escapeهای خطی اکنون به‌عنوان یک واحد مصرف می‌شوند تا newline باقی‌مانده پس از CRLF باعث برهم خوردن تشخیص quote و delimiter نشود.
 - آزمون‌های URL برای CRLF escapeشده و code point صفر افزوده شدند.
+
+
+## مرحله ۱۶۸۲: regression برای URLهای unquoted در CSS
+- آزمون‌های مستقیم parser عمومی `url()` برای escape هگزادسیمال مسیر و فاصله، escape پرانتز بسته و line continuation از نوع CRLF اضافه شدند.
+- این موارد در کنار آزمون‌های URLهای quoted، commentها، query stringها و fragmentها اجرا می‌شوند.
+- نتیجه CI مربوط به این commit باید بررسی شود؛ تا پیش از تکمیل workflow، نتیجه موفق اعلام نمی‌شود.
