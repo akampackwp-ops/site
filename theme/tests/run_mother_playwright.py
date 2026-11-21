@@ -137,10 +137,24 @@ def audit_shared_assets() -> list[dict[str, object]]:
     sections = [node["attrs"] for node in nodes if node["tag"] == "section"]
     headings = [node["tag"] for node in nodes if re.fullmatch(r"h[1-6]", node["tag"])]
     heading_levels = [int(tag[1]) for tag in headings]
+    link_targets = [node["attrs"].get("href") for node in anchors]
     fragment_targets = [
-        node["attrs"].get("href", "")[1:] for node in anchors
-        if node["attrs"].get("href", "").startswith("#")
-        and node["attrs"].get("href") != "#"
+        target[1:] for target in link_targets
+        if isinstance(target, str) and target.startswith("#")
+    ]
+    invalid_link_targets = [
+        target for target in link_targets
+        if not isinstance(target, str)
+        or not target.strip()
+        or target.strip() == "#"
+        or target.strip().lower().startswith(("javascript:", "data:"))
+    ]
+    inert_buttons = [
+        node["attrs"] for node in buttons
+        if not any(hook in node["attrs"] for hook in (
+            "data-ui-menu-toggle", "data-ui-disclosure", "data-ui-password-toggle"
+        ))
+        and node["attrs"].get("type") not in ("submit", "reset")
     ]
 
     def has_accessible_name(node):
@@ -201,7 +215,9 @@ def audit_shared_assets() -> list[dict[str, object]]:
             item.get("id") for item in sections if item.get("id")
         ))),
         ("all document IDs are unique", len(ids) == len(id_set)),
+        ("links have non-empty actionable destinations", not invalid_link_targets),
         ("internal fragment links resolve", all(target in id_set for target in fragment_targets)),
+        ("buttons expose a supported action", not inert_buttons),
         ("all images have explicit alt text", all("alt" in item for item in (node["attrs"] for node in images))),
         ("empty image alt is used only decoratively", all(image_alt_is_valid(node) for node in images)),
         ("all links have accessible names", all(has_accessible_name(node) for node in anchors)),
@@ -273,7 +289,30 @@ def audit_shared_assets() -> list[dict[str, object]]:
                         ],
                     }
                     if name == "below-fold images use lazy loading"
-                    else "theme/1-new.html"
+                    else (
+                        {
+                            "page": "theme/1-new.html",
+                            "invalidLinkTargets": invalid_link_targets,
+                        }
+                        if name == "links have non-empty actionable destinations"
+                        else (
+                            {
+                                "page": "theme/1-new.html",
+                                "unresolvedFragments": [
+                                    target for target in fragment_targets if target not in id_set
+                                ],
+                            }
+                            if name == "internal fragment links resolve"
+                            else (
+                                {
+                                    "page": "theme/1-new.html",
+                                    "inertButtons": inert_buttons,
+                                }
+                                if name == "buttons expose a supported action"
+                                else "theme/1-new.html"
+                            )
+                        )
+                    )
                 )
             ),
         }
