@@ -1218,6 +1218,8 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   .interactive { transition: none; }
   .interactive:hover { transform: none; }
   .button[aria-busy="true"]::after { animation: none; }
+  .map .dot::before,
+  .map .dot::after { animation: none; }
 }
 
 @media (max-width: 479.98px) {
@@ -2044,7 +2046,4 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   .production .list > div { align-items: flex-start; flex-direction: column; gap: 7px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .map .dot::before,
-  .map .dot::after { animation: none; }
-}
+
