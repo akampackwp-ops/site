@@ -350,6 +350,15 @@ def audit_shared_assets() -> list[dict[str, object]]:
             },
         },
         {
+            "test": "footer brand image is deferred below the initial viewport",
+            "passed": '<footer class="footer">' in html
+                and '<img src="img/logo.webp" alt="" loading="lazy">' in html,
+            "detail": {
+                "footerExists": '<footer class="footer">' in html,
+                "logoLazy": '<img src="img/logo.webp" alt="" loading="lazy">' in html,
+            },
+        },
+        {
             "test": "legacy factory classes and selectors are absent from theme pages and styles",
             "passed": not legacy_factory_classes and not legacy_factory_selectors,
             "detail": {
