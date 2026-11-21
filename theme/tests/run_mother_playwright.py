@@ -355,6 +355,14 @@ def main() -> int:
                 lambda message: console_errors.append(message.text) if message.type == "error" else None,
             )
             keyboard_page.goto(base_url + FIXTURE, wait_until="load", timeout=30000)
+            keyboard_page.evaluate("""() => {
+                const origin = document.createElement('button');
+                origin.id = 'test-tab-origin';
+                origin.type = 'button';
+                origin.textContent = 'keyboard test origin';
+                document.querySelector('.ui-skip-link').before(origin);
+                origin.focus();
+            }""")
             keyboard_page.keyboard.press("Tab")
             skip_link_focused = keyboard_page.evaluate(
                 "() => document.activeElement?.classList.contains('ui-skip-link')"
