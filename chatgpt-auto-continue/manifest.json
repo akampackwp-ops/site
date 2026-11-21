@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ChatGPT Auto Continue",
-  "version": "1.7.0",
-  "description": "More reliable automatic continuation and new-chat recovery, including background tabs.",
+  "version": "2.3.0",
+  "description": "Improved Context window full New chat button detection and click handling with a controlled retry.",
   "permissions": [
     "storage"
   ],
