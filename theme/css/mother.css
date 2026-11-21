@@ -1534,10 +1534,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 }
 
 
-/* 11. گونه‌های عمومی صفحه معرفی شرکت — نخستین مهاجرت از صفحه 1.html
-   این کلاس‌ها عمومی‌اند و برای صفحات دیگر نیز قابل استفاده هستند.
-*/
-body.pageone {
+/* 11. اجزای ترکیب‌پذیر صفحات؛ تمام کلاس‌ها مستقل و قابل استفاده مجدد هستند. */
+.theme {
   --theme-content-width: 1300px;
   --theme-gutter: 26px;
   --theme-section-space: 72px;
@@ -1548,8 +1546,8 @@ body.pageone {
   font-family: "Dana", Tahoma, sans-serif;
   line-height: 1.85;
 }
-body.pageone .container { width: min(1300px, calc(100% - 52px)); }
-body.pageone .siteheader.overlay {
+
+.siteheader.overlay {
   position: absolute;
   z-index: 20;
   inset: 0 0 auto;
@@ -1557,95 +1555,66 @@ body.pageone .siteheader.overlay {
   background: transparent;
   color: #fff;
 }
-body.pageone .siteheader .inner {
-  height: 86px;
+
+.siteheader .container {
   display: flex;
+  height: 86px;
   align-items: center;
   justify-content: space-between;
   padding-block: 0;
   border-bottom: 1px solid rgb(255 255 255 / 33%);
 }
-body.pageone .brand {
+
+.brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   color: #fff;
   font: 800 22px "Yekan Bakh", sans-serif;
 }
-body.pageone .brand img {
+
+.brand img {
   width: 42px;
   height: 42px;
   object-fit: contain;
   filter: brightness(0) invert(1);
   opacity: .8;
 }
-body.pageone .nav {
+
+.nav {
   display: flex;
   align-items: center;
   gap: 24px;
   font-size: 14px;
 }
-body.pageone .action {
+
+.button {
   display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border: 1px solid transparent;
+  border-radius: var(--theme-radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.button.outline {
   min-height: 0;
   padding: 9px 39px;
-  border: 1px solid rgb(255 255 255 / 61%);
+  border-color: rgb(255 255 255 / 61%);
   border-radius: 0;
   background: transparent;
   color: #fff;
   font-size: 13px;
   font-weight: 400;
 }
-body.pageone .hero {
-  position: relative;
-  display: flex;
-  min-height: 570px;
-  height: 680px;
-  align-items: flex-end;
-  overflow: hidden;
-  background: #173c4d;
-  color: #fff;
-  isolation: isolate;
-}
-body.pageone .hero::after {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(0deg, rgb(7 34 46 / 90%), transparent 55%);
-  content: "";
-}
-body.pageone .hero .media {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: .55;
-}
-body.pageone .hero .content {
-  position: relative;
-  z-index: 1;
-  margin-bottom: 86px;
-}
-body.pageone .hero .eyebrow {
-  color: #d3e7a2;
-  font: 600 11px "Estedad", sans-serif;
-}
-body.pageone .hero .title {
-  max-width: 800px;
-  margin: 15px 0;
-  color: #fff;
-  font: 900 clamp(46px, 7vw, 88px)/1.22 "Yekan Bakh", sans-serif;
-}
-body.pageone .hero .text {
-  max-width: 560px;
-  color: #e0e9e9;
-  font-size: 13px;
-  line-height: 2.2;
-}
-body.pageone .hero .button {
-  display: inline-flex;
+
+.button.light {
   min-height: 0;
   margin-top: 16px;
   padding: 14px 22px;
@@ -1654,96 +1623,9 @@ body.pageone .hero .button {
   background: #d4e6a3;
   color: #183b4c;
   font-size: 11px;
-  font-weight: 700;
 }
-body.pageone .intro {
-  padding-block: 72px;
-  background: #fff;
-}
-body.pageone .intro .grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 50px;
-}
-body.pageone .intro h2,
-body.pageone .title {
-  margin: 8px 0;
-  color: #193342;
-  font: 800 39px/1.45 "Yekan Bakh", sans-serif;
-}
-body.pageone .eyebrow {
-  color: #13819b;
-  font: 600 11px "Estedad", sans-serif;
-}
-body.pageone .intro .copy p,
-body.pageone .sectiondescription {
-  color: #6c7e84;
-  font-size: 12px;
-  line-height: 2.2;
-}
-body.pageone .principles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-body.pageone .card {
-  padding: 22px;
-  background: #f1f5f2;
-}
-body.pageone .card .number {
-  color: #12819c;
-  font: 800 26px "Estedad", sans-serif;
-}
-body.pageone .card h3 {
-  margin: 9px 0;
-  color: #193342;
-  font: 700 17px "Yekan Bakh", sans-serif;
-}
-body.pageone .card p {
-  color: #6c7e84;
-  font-size: 10px;
-  line-height: 1.9;
-}
-body.pageone .about {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 64px;
-  padding-block: 82px;
-}
-body.pageone .images {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 12px;
-}
-body.pageone .images img {
-  width: 100%;
-  height: 330px;
-  border-radius: 12px;
-  object-fit: cover;
-}
-body.pageone .images img:last-child {
-  height: 250px;
-  margin-top: 70px;
-}
-body.pageone .about .copy p,
-body.pageone .about .copy li {
-  color: #6d8292;
-  font-size: 13px;
-  line-height: 1.9;
-}
-body.pageone .about .copy ul {
-  margin: 20px 0;
-  padding-inline-start: 0;
-}
-body.pageone .about .copy li {
-  list-style: disc;
-  margin-inline: 1.2em 0;
-}
-body.pageone .button.blue {
-  display: inline-flex;
+
+.button.blue {
   min-height: 0;
   margin-top: 10px;
   padding: 14px 22px;
@@ -1751,39 +1633,206 @@ body.pageone .button.blue {
   border-radius: 40px;
   background: #0756a5;
   color: #fff;
-  font-size: 12px;
 }
-body.pageone .export {
-  padding: 68px 24px 76px;
+
+.hero {
+  position: relative;
+  display: flex;
+  height: 680px;
+  min-height: 570px;
+  align-items: flex-end;
+  overflow: hidden;
+  isolation: isolate;
+  background: #173c4d;
+  color: #fff;
+}
+
+.hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(7 34 46 / 90%), transparent 55%);
+  content: "";
+}
+
+.hero .media {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .55;
+}
+
+.hero .content {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 86px;
+}
+
+.eyebrow {
+  color: #13819b;
+  font: 600 11px "Estedad", sans-serif;
+}
+
+.hero .eyebrow {
+  color: #d3e7a2;
+}
+
+.hero .title {
+  max-width: 800px;
+  margin: 15px 0;
+  color: #fff;
+  font: 900 clamp(46px, 7vw, 88px)/1.22 "Yekan Bakh", sans-serif;
+}
+
+.hero .text {
+  max-width: 560px;
+  color: #e0e9e9;
+  font-size: 13px;
+  line-height: 2.2;
+}
+
+.section {
+  padding-block: var(--theme-section-space);
+}
+
+.intro {
+  background: #fff;
+}
+
+.grid {
+  display: grid;
+  gap: var(--theme-grid-gap);
+}
+
+.intro .grid {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 50px;
+}
+
+.intro h2,
+.about .title,
+.factory h2 {
+  margin: 8px 0;
+  color: #193342;
+  font: 800 39px/1.45 "Yekan Bakh", sans-serif;
+}
+
+.intro .grid > div:first-child p {
+  color: #6c7e84;
+  font-size: 12px;
+  line-height: 2.2;
+}
+
+.cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.card {
+  padding: 22px;
+  background: #f1f5f2;
+}
+
+.card b {
+  color: #12819c;
+  font: 800 26px "Estedad", sans-serif;
+}
+
+.card h3 {
+  margin: 9px 0;
+  color: #193342;
+  font: 700 17px "Yekan Bakh", sans-serif;
+}
+
+.card p {
+  color: #6c7e84;
+  font-size: 10px;
+  line-height: 1.9;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 45px;
+}
+
+.about {
+  gap: 64px;
+  padding-block: 82px;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.gallery img {
+  width: 100%;
+  height: 330px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.gallery img:last-child {
+  height: 250px;
+  margin-top: 70px;
+}
+
+.about p,
+.about li {
+  color: #6d8292;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.about ul {
+  margin: 20px 0;
+  padding-inline-start: 0;
+}
+
+.about li {
+  margin-inline: 1.2em 0;
+  list-style: disc;
+}
+
+.export {
   overflow: hidden;
   background: #f9fafe;
+  padding: 68px 0 76px;
 }
-body.pageone .export .inner {
-  width: min(1300px, calc(100% - 52px));
-  margin-inline: auto;
-}
-body.pageone .export .head {
+
+.head {
   max-width: 820px;
   margin: 0 auto 30px;
   text-align: center;
 }
-body.pageone .export .head .eyebrow {
+
+.head .eyebrow {
   display: block;
   margin-bottom: 10px;
   color: #08769b;
   font-size: 13px;
 }
-body.pageone .export .head h2 {
+
+.head h2 {
   margin: 0 0 8px;
   color: #193342;
   font: 800 clamp(30px, 3.2vw, 43px)/1.45 "Yekan Bakh", sans-serif;
 }
-body.pageone .export .head p {
+
+.head p {
   color: #718097;
   font-size: 13px;
   line-height: 2;
 }
-body.pageone .map {
+
+.map {
   position: relative;
   width: 100%;
   max-width: 1200px;
@@ -1791,12 +1840,14 @@ body.pageone .map {
   margin-inline: auto;
   isolation: isolate;
 }
-body.pageone .map .image {
+
+.map .image {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-body.pageone .map .pin {
+
+.map .pin {
   position: absolute;
   z-index: 2;
   top: var(--y);
@@ -1806,7 +1857,8 @@ body.pageone .map .pin {
   justify-content: center;
   transform: translate(-50%, -50%);
 }
-body.pageone .map .dot {
+
+.map .dot {
   position: relative;
   z-index: 2;
   width: 16px;
@@ -1816,8 +1868,9 @@ body.pageone .map .dot {
   background: #8dbb62;
   box-shadow: 0 2px 8px #08769b70;
 }
-body.pageone .map .dot::before,
-body.pageone .map .dot::after {
+
+.map .dot::before,
+.map .dot::after {
   position: absolute;
   z-index: -1;
   inset: -7px;
@@ -1825,10 +1878,12 @@ body.pageone .map .dot::after {
   background: #8dbb62;
   content: "";
   opacity: .3;
-  animation: ui-map-pulse 2.6s ease-out infinite;
+  animation: mappulse 2.6s ease-out infinite;
 }
-body.pageone .map .dot::after { animation-delay: 1.3s; }
-body.pageone .map .label {
+
+.map .dot::after { animation-delay: 1.3s; }
+
+.map .label {
   position: absolute;
   bottom: 23px;
   left: 50%;
@@ -1843,18 +1898,21 @@ body.pageone .map .label {
   font-weight: 700;
   white-space: nowrap;
 }
-@keyframes ui-map-pulse {
+
+@keyframes mappulse {
   0% { transform: scale(.55); opacity: .5; }
   80%, 100% { transform: scale(2.1); opacity: 0; }
 }
-body.pageone .countries {
+
+.tags {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 9px;
   margin: 18px auto 0;
 }
-body.pageone .countries li {
+
+.tags li {
   padding: 8px 17px;
   border: 1px solid #dce7eb;
   border-radius: 3px;
@@ -1862,85 +1920,85 @@ body.pageone .countries li {
   color: #344b5a;
   font-size: 12px;
 }
-body.pageone .export .note {
+
+.note {
+  color: #8b999d;
+  font-size: 10px;
+}
+
+.export .note {
   margin-top: 18px;
-  color: #82939a;
-  font-size: 11px;
   text-align: center;
 }
-body.pageone .factory {
-  padding-block: 82px;
+
+.factory {
   background: #fff;
 }
-body.pageone .factory .grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 45px;
-}
-body.pageone .factory .grid > img {
+
+.factory .split img {
   width: 100%;
   height: 400px;
   object-fit: cover;
 }
-body.pageone .factory .grid h2 {
-  margin: 8px 0;
-  color: #193342;
-  font: 800 42px/1.45 "Yekan Bakh", sans-serif;
-}
-body.pageone .factory .grid p {
+
+.factory p {
   margin-bottom: 12px;
   color: #6d7e84;
   font-size: 12px;
   line-height: 2.2;
 }
-body.pageone .note {
-  color: #8b999d;
-  font-size: 10px;
-}
-body.pageone .production.feature {
+
+.production.feature {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0;
   padding: 78px 6%;
   background: #f1f5f5;
 }
-body.pageone .production.feature > .media {
+
+.production.feature > .media {
   position: relative;
   min-height: 500px;
 }
-body.pageone .production.feature > .media img {
+
+.production.feature > .media img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-body.pageone .production.feature > div:not(.media) {
+
+.production.feature > div:not(.media) {
   align-self: center;
   padding: 65px 9%;
 }
-body.pageone .production.feature > div:not(.media) .eyebrow {
+
+.production.feature > div:not(.media) .eyebrow {
   color: #087e9e;
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 2px;
 }
-body.pageone .production.feature > div:not(.media) h2 {
+
+.production.feature h2 {
   margin: 15px 0;
   color: #193342;
   font: 800 clamp(34px, 4vw, 50px)/1.35 "Yekan Bakh", sans-serif;
 }
-body.pageone .production.feature > div:not(.media) p {
+
+.production.feature p {
   color: #6c8085;
   font-size: 13px;
   line-height: 1.9;
 }
-body.pageone .production.feature .list {
+
+.production.feature .list {
   margin-top: 27px;
   border-top: 1px solid #d5e0e3;
 }
-body.pageone .production.feature .list > div {
+
+.production.feature .list > div {
   display: flex;
   justify-content: space-between;
   gap: 20px;
@@ -1948,57 +2006,61 @@ body.pageone .production.feature .list > div {
   border-bottom: 1px solid #d5e0e3;
   font-size: 11px;
 }
-body.pageone .production.feature .list b {
+
+.production.feature .list b {
   color: #087e9e;
   text-align: left;
 }
+
 @media (max-width: 850px) {
-  body.pageone .nav { display: none; }
-  body.pageone .hero { height: 600px; }
-  body.pageone .intro .grid,
-  body.pageone .factory .grid,
-  body.pageone .about,
-  body.pageone .production.feature { grid-template-columns: 1fr; }
-  body.pageone .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.pageone .images img { height: 330px; }
-  body.pageone .production.feature { padding: 60px 6%; }
-  body.pageone .production.feature > .media { min-height: 340px; }
-  body.pageone .production.feature > div:not(.media) { padding: 38px 4%; }
-  body.pageone .factory .grid > img { height: 330px; }
+  .nav { display: none; }
+  .hero { height: 600px; }
+  .intro .grid,
+  .factory .split,
+  .about,
+  .production.feature { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery img { height: 330px; }
+  .production.feature { padding: 60px 6%; }
+  .production.feature > .media { min-height: 340px; }
+  .production.feature > div:not(.media) { padding: 38px 4%; }
+  .factory .split img { height: 330px; }
 }
+
 @media (max-width: 700px) {
-  body.pageone .export { padding: 45px 12px 50px; }
-  body.pageone .export .head { margin-bottom: 18px; }
-  body.pageone .export .head p { font-size: 12px; }
-  body.pageone .export .inner { width: calc(100% - 20px); }
-  body.pageone .map .dot { width: 12px; height: 12px; }
-  body.pageone .map .label { bottom: 17px; padding: 4px 7px; font-size: 9px; }
-  body.pageone .countries { gap: 6px; }
-  body.pageone .countries li { padding: 6px 10px; font-size: 10px; }
+  .export { padding: 45px 12px 50px; }
+  .head { margin-bottom: 18px; }
+  .head p { font-size: 12px; }
+  .map .dot { width: 12px; height: 12px; }
+  .map .label { bottom: 17px; padding: 4px 7px; font-size: 9px; }
+  .tags { gap: 6px; }
+  .tags li { padding: 6px 10px; font-size: 10px; }
 }
+
 @media (max-width: 560px) {
-  body.pageone { --theme-gutter: 15px; }
-  body.pageone .siteheader .inner { height: 70px; }
-  body.pageone .hero { height: 580px; }
-  body.pageone .hero .content { margin-bottom: 45px; }
-  body.pageone .hero .title { font-size: 45px; }
-  body.pageone .intro,
-  body.pageone .export,
-  body.pageone .factory { padding-block: 55px; }
-  body.pageone .intro h2,
-  body.pageone .title,
-  body.pageone .factory .grid h2 { font-size: 32px; }
-  body.pageone .principles { grid-template-columns: 1fr; }
-  body.pageone .about { padding-block: 55px; }
-  body.pageone .images img { height: 230px; }
-  body.pageone .images img:last-child { height: 180px; margin-top: 40px; }
-  body.pageone .factory .grid > img { height: 250px; }
-  body.pageone .production.feature { padding: 48px 5%; }
-  body.pageone .production.feature > .media { min-height: 245px; }
-  body.pageone .production.feature > div:not(.media) { padding: 30px 2%; }
-  body.pageone .production.feature .list > div { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .theme { --theme-gutter: 15px; }
+  .siteheader .container { height: 70px; }
+  .hero { height: 580px; }
+  .hero .content { margin-bottom: 45px; }
+  .hero .title { font-size: 45px; }
+  .intro,
+  .export,
+  .factory { padding-block: 55px; }
+  .intro h2,
+  .about .title,
+  .factory h2 { font-size: 32px; }
+  .cards { grid-template-columns: 1fr; }
+  .about { padding-block: 55px; }
+  .gallery img { height: 230px; }
+  .gallery img:last-child { height: 180px; margin-top: 40px; }
+  .factory .split img { height: 250px; }
+  .production.feature { padding: 48px 5%; }
+  .production.feature > .media { min-height: 245px; }
+  .production.feature > div:not(.media) { padding: 30px 2%; }
+  .production.feature .list > div { align-items: flex-start; flex-direction: column; gap: 7px; }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  body.pageone .map .dot::before,
-  body.pageone .map .dot::after { animation: none; }
+  .map .dot::before,
+  .map .dot::after { animation: none; }
 }
