@@ -46,6 +46,16 @@ def srcset_urls(value: str):
         if index < len(value):
             index += 1
 
+def css_import_urls(value: str):
+    # Ignore comments so examples do not become real resource references.
+    source = re.sub(r"/\\*[\\s\\S]*?\\*/", "", value)
+    pattern = r"@import\\s+(?:url\\(\\s*(['\\\"]?)(.*?)\\1\\s*\\)|(['\\\"])(.*?)\\3)\\s*[^;]*;"
+    for match in re.finditer(pattern, source, re.IGNORECASE):
+        url = (match.group(2) or match.group(4) or "").strip()
+        if url:
+            yield url
+
+
 def audit_shared_assets() -> list[dict[str, object]]:
     """Guard shared CSS/JS conventions without changing page markup."""
     css = (ROOT / "theme/css/mother.css").read_text(encoding="utf-8")
@@ -539,6 +549,55 @@ def audit_shared_assets() -> list[dict[str, object]]:
                     "issue": "missing local CSS resource",
                 })
 
+    css_import_issues = []
+    for stylesheet in sorted((ROOT / "theme").rglob("*.css")):
+        css_source = stylesheet.read_text(encoding="utf-8")
+        for value in css_import_urls(css_source):
+            parsed = urlsplit(value)
+            if parsed.scheme or parsed.netloc or not parsed.path:
+                continue
+            raw_path = unquote(parsed.path)
+            candidate_path = (
+                (ROOT / raw_path.lstrip("/")).resolve()
+                if raw_path.startswith("/")
+                else (stylesheet.parent / raw_path).resolve()
+            )
+            try:
+                candidate_path.relative_to(ROOT.resolve())
+            except ValueError:
+                css_import_issues.append({
+                    "source": str(stylesheet.relative_to(ROOT)),
+                    "value": value,
+                    "issue": "import path escapes repository root",
+                })
+                continue
+            if not candidate_path.is_file():
+                css_import_issues.append({
+                    "source": str(stylesheet.relative_to(ROOT)),
+                    "value": value,
+                    "resolved": str(candidate_path.relative_to(ROOT)),
+                    "issue": "missing local CSS import",
+                })
+
+    css_import_cases = {
+        '@import "base.css";': ["base.css"],
+        "@import url('layout.css') screen;": ["layout.css"],
+        "@import url(../shared.css);": ["../shared.css"],
+        '@import url("https://cdn.example.test/site.css");': ["https://cdn.example.test/site.css"],
+        '@import url("data:text/css,body%7B%7D");': ["data:text/css,body%7B%7D"],
+        '/* @import "ignored.css"; */\\n@import "real.css";': ["real.css"],
+    }
+    css_import_parser_check = {
+        "test": "CSS import parser handles quoted, url, remote, data and commented references",
+        "passed": all(list(css_import_urls(source)) == expected for source, expected in css_import_cases.items()),
+        "detail": {source: list(css_import_urls(source)) for source in css_import_cases},
+    }
+    css_import_check = {
+        "test": "local CSS imports resolve inside the repository",
+        "passed": not css_import_issues,
+        "detail": {"stylesheetsAudited": len(list((ROOT / "theme").rglob("*.css"))), "issues": css_import_issues},
+    }
+
     srcset_cases = {
         "img/a.webp 1x, img/b.webp 2x": ["img/a.webp", "img/b.webp"],
         "data:image/svg+xml,%3Csvg%3E 1x, img/b.webp 2x": ["data:image/svg+xml,%3Csvg%3E", "img/b.webp"],
@@ -915,7 +974,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 "bemSeparators": fixture_js.count("__"),
             },
         },
-    ] + page_checks + [all_page_navigation_check, cross_page_navigation_check, srcset_parser_check, local_asset_check, aria_reference_check, disclosure_state_check]
+    ] + page_checks + [all_page_navigation_check, cross_page_navigation_check, srcset_parser_check, css_import_parser_check, css_import_check, local_asset_check, aria_reference_check, disclosure_state_check]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
