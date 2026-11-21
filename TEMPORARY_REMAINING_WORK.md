@@ -717,3 +717,7 @@
 ## مرحله ۱۷۱۴: آزمون BOM در توکن‌های srcset
 - fixture برای U+FEFF داخل URL افزوده شد تا BOM که عضو ASCII whitespace در الگوریتم HTML نیست، به‌اشتباه جداکننده یا نویسهٔ حذف‌شدنی تلقی نشود.
 - commit آزمون: d5878d3d21cffecfff9fecff3ad323d087bc05b3.
+
+## مرحله ۱۷۱۵: پوشش line continuation در CSS URL
+- دو fixture برای backslash همراه LF و form-feed در مقدار quoted `url()` اضافه شد؛ هر دو باید مطابق CSS line continuation حذف شوند و مسیر به‌صورت پیوسته استخراج شود.
+- commit آزمون: fca0f4b6aed757b6dcbad9942bf129de0d17301b.
