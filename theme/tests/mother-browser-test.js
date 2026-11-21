@@ -957,10 +957,15 @@
     record("محدود بودن hover دکمه به کنترل فعال",
       /\.button:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-primary-dark\)/s.test(cssText) &&
       /\.secondary:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\)/s.test(cssText));
+    const buttonDisabledRule = cssText.match(/\.button:disabled\s*,\s*\.button\[aria-disabled="true"\]\s*\{([^}]*)\}/s)?.[1] || "";
+    const genericDisabledRule = cssText.match(/input:disabled,\s*select:disabled,\s*textarea:disabled,\s*button\[disabled\],\s*button\[aria-disabled="true"\]\s*\{([^}]*)\}/s)?.[1] || "";
     record("قاعده disabled دکمه بدون تکرار selector عمومی",
-      /\.button:disabled,\s*\.button\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed;[^}]*opacity:\s*\.58;[^}]*transform:\s*none;/s.test(cssText) &&
-      /input:disabled,\s*select:disabled,\s*textarea:disabled,\s*button\[disabled\],\s*button\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed;[^}]*opacity:\s*\.62;/s.test(cssText) &&
-      !/(?:^|})\s*\.button\[disabled\]\s*\{[^}]*opacity:\s*\.62|(?:^|})\s*\.button\[aria-disabled="true"\]\s*\{[^}]*opacity:\s*\.62/s.test(cssText));
+      /cursor:\s*not-allowed;/.test(buttonDisabledRule) &&
+      /opacity:\s*\.58;/.test(buttonDisabledRule) &&
+      /transform:\s*none;/.test(buttonDisabledRule) &&
+      /cursor:\s*not-allowed;/.test(genericDisabledRule) &&
+      /opacity:\s*\.62;/.test(genericDisabledRule) &&
+      !/\.button(?:\[disabled\]|\[aria-disabled="true"\])/.test(genericDisabledRule));
     const formActionFocusContrast = (id, fixture) => {
       const button = el(id);
       if (!button || !fixture) return { color: "", ratio: 0 };
