@@ -1065,6 +1065,68 @@ def main() -> int:
                 interaction_results.append({"test": description, "passed": bool(disclosure_real[key])})
             interaction_results.append({"test": "keyboard focus traversal report", "passed": all(disclosure_real[key] for key in ("shiftTabReturnsToNestedToggle", "tabMovesIntoNestedPanel", "shiftTabReturnsToChildMenuToggle", "tabReturnsToChildMenuLink", "tabLeavingMenusClosesBoth")), "detail": disclosure_real})
 
+            menu_parent.click()
+            page.locator("#menu-nested-toggle").click()
+            page.locator("#menu-nested-inner").focus()
+            page.keyboard.press("Escape")
+            page.wait_for_function("""() => document.getElementById("menu-nested-toggle")
+                ?.getAttribute("aria-expanded") === "false" """, timeout=3000)
+            disclosure_real["escapeClosesDisclosureBeforeParentMenu"] = page.evaluate("""() => {
+                const menu = document.getElementById("menu-one-toggle");
+                const disclosure = document.getElementById("menu-nested-toggle");
+                return menu?.getAttribute("aria-expanded") === "true"
+                    && disclosure?.getAttribute("aria-expanded") === "false"
+                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "true"
+                    && document.getElementById("menu-nested-panel")?.hidden
+                    && document.activeElement === disclosure;
+            }""")
+            page.keyboard.press("Escape")
+            page.wait_for_function("""() => document.getElementById("menu-one-toggle")
+                ?.getAttribute("aria-expanded") === "false" """, timeout=3000)
+            disclosure_real["escapeThenClosesParentMenu"] = page.evaluate("""() => {
+                const menu = document.getElementById("menu-one-toggle");
+                const disclosure = document.getElementById("menu-nested-toggle");
+                return menu?.getAttribute("aria-expanded") === "false"
+                    && disclosure?.getAttribute("aria-expanded") === "false"
+                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "false"
+                    && document.activeElement === menu;
+            }""")
+
+            menu_parent.click()
+            menu_child.click()
+            page.locator("#menu-child-link").focus()
+            page.keyboard.press("Escape")
+            page.wait_for_function("""() => document.getElementById("menu-child-toggle")
+                ?.getAttribute("aria-expanded") === "false" """, timeout=3000)
+            disclosure_real["escapeClosesOnlyChildMenu"] = page.evaluate("""() => {
+                const parent = document.getElementById("menu-one-toggle");
+                const child = document.getElementById("menu-child-toggle");
+                return parent?.getAttribute("aria-expanded") === "true"
+                    && child?.getAttribute("aria-expanded") === "false"
+                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "true"
+                    && document.getElementById("menu-child-panel")?.getAttribute("data-ui-open") === "false"
+                    && document.activeElement === child;
+            }""")
+            page.keyboard.press("Escape")
+            page.wait_for_function("""() => document.getElementById("menu-one-toggle")
+                ?.getAttribute("aria-expanded") === "false" """, timeout=3000)
+            disclosure_real["escapeThenClosesParentAfterChild"] = page.evaluate("""() => {
+                const parent = document.getElementById("menu-one-toggle");
+                const child = document.getElementById("menu-child-toggle");
+                return parent?.getAttribute("aria-expanded") === "false"
+                    && child?.getAttribute("aria-expanded") === "false"
+                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "false"
+                    && document.activeElement === parent;
+            }""")
+            for key, description in (
+                ("escapeClosesDisclosureBeforeParentMenu", "Escape closes an active disclosure before its containing menu"),
+                ("escapeThenClosesParentMenu", "a second Escape closes the containing menu"),
+                ("escapeClosesOnlyChildMenu", "Escape closes only the focused child menu"),
+                ("escapeThenClosesParentAfterChild", "a second Escape closes the parent after the child"),
+            ):
+                interaction_results.append({"test": description, "passed": bool(disclosure_real[key])})
+            interaction_results.append({"test": "Escape scope and focus report", "passed": all(disclosure_real[key] for key in ("escapeClosesDisclosureBeforeParentMenu", "escapeThenClosesParentMenu", "escapeClosesOnlyChildMenu", "escapeThenClosesParentAfterChild")), "detail": disclosure_real})
+
             touch_target_sizes = page.evaluate("""() => {
                 const selectors = {
                     mobileMenu: '#menu-one-toggle',
