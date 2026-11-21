@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ChatGPT Auto Continue",
-  "version": "1.6.0",
-  "description": "Reliably continues after completed replies and context-limit new chats, including background tabs.",
+  "version": "1.7.0",
+  "description": "More reliable automatic continuation and new-chat recovery, including background tabs.",
   "permissions": [
     "storage"
   ],
