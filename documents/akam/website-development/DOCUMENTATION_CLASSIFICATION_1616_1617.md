@@ -935,3 +935,8 @@
 ## مرحلهٔ 1803 — ادامه‌خط CRLF در URL بدون کوتیشن
 - fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `foldercontinued.webp`.
 - commit آزمون: 290104095f5236625d9395f5cd81cb92c0fd986f.
+
+
+## مرحلهٔ 1804 — اصلاح literalهای ادامه‌خط URL بدون کوتیشن
+- fixtureهای LF، CR و CRLF با raw triple-quoted literal اصلاح شدند تا ورودی واقعی CSS حفظ شود.
+- commit اصلاح آزمون: 498a55c2f4a709e3b3e711afe09bd46e8f449619.
