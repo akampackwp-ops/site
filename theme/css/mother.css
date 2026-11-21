@@ -919,6 +919,12 @@ h3 {
 /* 13. چیدمان تطبیقی برای موبایل، تبلت، دسکتاپ عریض و 4K */
 .ui-grade.ui-grade--auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .ui-cluster > *, .ui-stack > * { min-inline-size: 0; }
+
+/* برچسب checkbox/radio در گروه‌های عمومی نیز باید سطح لمس کافی داشته باشد. */
+.ui-cluster > label {
+  min-block-size: 44px;
+  align-items: center;
+}
 p, li, dd, blockquote, a, button, label, .ui-card, .product-card__body{ overflow-wrap: anywhere; }
 .site-nav > a { display: inline-flex; min-height: 44px; align-items: center; }
 input, select, textarea{ min-inline-size: 0; max-inline-size: 100%; }
