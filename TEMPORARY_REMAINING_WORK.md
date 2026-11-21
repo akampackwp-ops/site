@@ -766,3 +766,9 @@
 - دو fixture برای quote دوتایی escape‌شده در مسیر import مستقیم و `url()` اضافه شد؛ مقدار quote باید بخشی از نام فایل باقی بماند و پایان زودهنگام رشته ایجاد نکند.
 - خروجی مورد انتظار در هر دو حالت: `quoted"name.css`.
 - commit آزمون: 66b63cfced4ed5b9b751a07724bc1243cc39d508.
+
+
+## مرحله ۱۷۲۵: apostrophe escape‌شده در مسیر CSS import
+- دو fixture raw-string برای apostrophe escape‌شده در import مستقیم و `url()` اضافه شد تا رشته‌های تک‌نقل‌قولی نیز در کنار quote دوتایی پوشش داده شوند.
+- خروجی مورد انتظار: `quoted'name.css`.
+- commit آزمون: 7d4fd885b0111b8f82c04b4bf9c33a79bfa21314.
