@@ -745,3 +745,8 @@
 ## مرحلهٔ 1765 — space escape هگزادسیمال در URL تک‌کوتیشن
 - یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder name.webp`.
 - commit آزمون: f328f785d922388156daa73ee04984a9dc29d667.
+
+
+## مرحلهٔ 1766 — پرانتز بستهٔ escape‌شده در URL تک‌کوتیشن
+- یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder)name.webp`.
+- commit آزمون: 929bac8bb1f3c8b5a53a6f52e44c01fe297255d9.
