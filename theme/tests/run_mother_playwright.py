@@ -566,6 +566,36 @@ def main() -> int:
                     "passed": bool(text_resize[key]),
                 })
 
+            text_resize_400 = page.evaluate("""() => {
+                const body = document.body;
+                const paragraph = document.querySelector('main p:not([class])');
+                const before = paragraph ? parseFloat(getComputedStyle(paragraph).fontSize) : 0;
+                body.style.fontSize = '400%';
+                const after = paragraph ? parseFloat(getComputedStyle(paragraph).fontSize) : 0;
+                const form = document.querySelector('#form-a11y-fixture');
+                const formRect = form?.getBoundingClientRect();
+                const result = {
+                    textScaled: after >= before * 3.9,
+                    noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
+                    formRemainsInViewport: !!formRect && formRect.width > 0
+                        && formRect.left >= -1 && formRect.right <= window.innerWidth + 1,
+                    mainRemainsAvailable: !!document.querySelector('main')
+                        && document.querySelector('main').getBoundingClientRect().height > 0
+                };
+                body.style.removeProperty('font-size');
+                return result;
+            }""")
+            for key, description in (
+                ("textScaled", "400 percent text resize scales body typography"),
+                ("noHorizontalOverflow", "400 percent text resize has no horizontal overflow"),
+                ("formRemainsInViewport", "form remains within the narrow viewport at 400 percent text"),
+                ("mainRemainsAvailable", "main content remains available at 400 percent text"),
+            ):
+                interaction_results.append({
+                    "test": description,
+                    "passed": bool(text_resize_400[key]),
+                })
+
             form_visual_states = page.evaluate("""() => {
                 const lightError = document.querySelector('#form-a11y-fixture .error');
                 const darkError = document.querySelector('#contrast-dark-fixture .error');
