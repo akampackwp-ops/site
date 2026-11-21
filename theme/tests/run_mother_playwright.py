@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -18,6 +19,55 @@ from functools import partial
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = "/theme/tests/mother-browser-test.html"
 VIEWPORTS = (320, 360, 390, 430, 768, 1024, 1280, 1440, 1920, 2560, 3840)
+
+
+def audit_shared_assets() -> list[dict[str, object]]:
+    """Guard shared CSS/JS conventions without changing page markup."""
+    css = (ROOT / "theme/css/mother.css").read_text(encoding="utf-8")
+    js = (ROOT / "theme/js/mother.js").read_text(encoding="utf-8")
+    html = (ROOT / "theme/1-new.html").read_text(encoding="utf-8")
+
+    class_tokens = sorted(set(re.findall(r"(?<![\\w-])\\.([A-Za-z_][\\w-]*)", css)))
+    page_classes = sorted({
+        token
+        for value in re.findall(r'class=["\\']([^"\\']*)["\\']', html)
+        for token in value.split()
+    })
+    hooks = sorted(set(re.findall(r"data-ui-[a-z0-9-]+", js)))
+    content_width_definitions = len(re.findall(r"--theme-content-width\\s*:", css))
+
+    return [
+        {
+            "test": "shared CSS class selectors use neutral names",
+            "passed": not any("-" in token or "_" in token for token in class_tokens),
+            "detail": [token for token in class_tokens if "-" in token or "_" in token],
+        },
+        {
+            "test": "new page class tokens use neutral names",
+            "passed": not any("-" in token or "_" in token for token in page_classes),
+            "detail": [token for token in page_classes if "-" in token or "_" in token],
+        },
+        {
+            "test": "shared JavaScript avoids presentation-class APIs",
+            "passed": not re.search(r"\\b(?:classList|className)\\b", js)
+                and not re.search(r"(?:querySelector|closest)\\(\\s*[\"'][^\\"]*\\.[A-Za-z_]", js),
+            "detail": {
+                "classList": len(re.findall(r"\\bclassList\\b", js)),
+                "className": len(re.findall(r"\\bclassName\\b", js)),
+                "hooks": hooks,
+            },
+        },
+        {
+            "test": "shared content width has one source of truth",
+            "passed": content_width_definitions == 1,
+            "detail": {"definitions": content_width_definitions},
+        },
+        {
+            "test": "shared JavaScript uses stable data-ui hooks",
+            "passed": bool(hooks) and all(hook.startswith("data-ui-") for hook in hooks),
+            "detail": hooks,
+        },
+    ]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -822,7 +872,9 @@ def main() -> int:
                 url for url in request_urls
                 if not url.startswith(base_url + "/")
             ]
+            architecture_checks = audit_shared_assets()
             print(json.dumps({
+                "architectureChecks": architecture_checks,
                 "fixture": FIXTURE,
                 "viewports": results,
                 "smokeFixtures": smoke_results,
@@ -838,7 +890,8 @@ def main() -> int:
             }, ensure_ascii=False, indent=2))
 
             failed = (
-                any(item["status"] != "passed" or item["responsiveStatus"] != "passed" for item in results)
+                any(not item["passed"] for item in architecture_checks)
+                or any(item["status"] != "passed" or item["responsiveStatus"] != "passed" for item in results)
                 or any(not item["passed"] for item in interaction_results)
                 or any(
                     item["httpStatus"] != 200
