@@ -26,12 +26,12 @@
 منابع زیر در شاخه جاری خوانده و با هم تطبیق داده شدند:
 
 - `AI_START_HERE.md` و `PROJECT_HANDOFF.md`
-- `README.md` و `documents/company-info/COMPANY_KNOWLEDGE.md`
-- نمایه `documents/company-info/knowledge/company-core/README.md`
+- `README.md` و `documents/akam/company-info/COMPANY_KNOWLEDGE.md`
+- نمایه `documents/akam/company-info/knowledge/company-core/README.md`
 - `image-documentation/README.md` و `image-documentation/index.html`
 - `documents/website-development/README.md`
 - `documents/website-development/DEVELOPMENT_STANDARDS.md`
-- `documents/website-development/MULTILINGUAL.md`
+- `documents/akam/website-development/MULTILINGUAL.md`
 - `theme/README.md`، `theme/DEMO-REVIEW-RULES.md` و `theme/DEMO-REVIEW-REPORT.json`
 - پرونده‌های مرتبط با تاریخچه، محصولات، ادعاها، پرسش‌های باز، موجودی رسانه و صفحات رسمی.
 
