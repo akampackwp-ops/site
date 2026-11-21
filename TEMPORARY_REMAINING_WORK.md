@@ -739,3 +739,8 @@
 - fixture جداگانه‌ای برای backslash+CR در مقدار بدون نقل‌قول `@import url(...)` اضافه شد تا مسیر CR مستقل از LF، CRLF و form-feed آزموده شود.
 - انتظار: `foldercontinued.css`.
 - commit آزمون: 954fd14accf388c18a85b565aa9dd7ef16506fa9.
+
+## مرحله ۱۷۲۰: ادامهٔ خط CRLF در URL بدون نقل‌قولِ CSS import
+- حالت backslash+CRLF برای مقدار بدون نقل‌قول `@import url(...)` به‌صورت fixture مستقل اضافه شد؛ اکنون LF، CR، CRLF و form-feed پوشش دارند.
+- انتظار: `foldercontinued.css`.
+- commit آزمون: 60ae0002c90c61caf910aa1fdfe31450bdec5378.
