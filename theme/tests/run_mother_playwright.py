@@ -1417,9 +1417,9 @@ def main() -> int:
                 },
                 {
                     "test": "reloading a fragment URL preserves its target and position",
-                    "passed": reload_preserved.hash === "#test-target"
-                        && reload_preserved.targetExists
-                        && reload_preserved.targetVisible,
+                    "passed": reload_preserved["hash"] == "#test-target"
+                    and reload_preserved["targetExists"]
+                    and reload_preserved["targetVisible"],
                     "detail": reload_preserved,
                 },
             ])
