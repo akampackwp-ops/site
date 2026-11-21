@@ -672,6 +672,7 @@ h3 {
 .ui-section--dark .ui-button--text:hover,
 .is-dark .ui-button--text:hover,
 .site-footer .ui-button--text:hover {
+  background: var(--theme-soft);
   color: var(--theme-primary-dark);
 }
 
