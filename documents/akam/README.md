@@ -26,6 +26,7 @@
 - [مراحل ۱۱۶۱ تا ۱۱۷۰](./website-development/DOCUMENTATION_CLASSIFICATION_1161_1170.md) — اصلاح assertion تعداد معیارهای responsive و همگام‌سازی مستندات.
 - [مراحل ۱۱۷۱ تا ۱۱۸۰](./website-development/DOCUMENTATION_CLASSIFICATION_1171_1180.md) — افزودن ویژگی‌های تشخیصی و assertion برای گرید عمومی.
 - [مراحل ۱۱۸۱ تا ۱۱۹۰](./website-development/DOCUMENTATION_CLASSIFICATION_1181_1190.md) — الزام وضعیت passed در assertion تشخیصی گرید.
+- [مراحل ۱۱۹۱ تا ۱۲۰۰](./website-development/DOCUMENTATION_CLASSIFICATION_1191_1200.md) — بررسی یکتایی واقعی شناسه‌های مقصد در IDREF.
 
 ## مرزبندی با اسناد عمومی
 
