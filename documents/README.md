@@ -79,3 +79,4 @@
 - [مراحل ۱۳۹۶ تا ۱۴۰۰ — آزمون واقعی مرز فیلد نامعتبر](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1396_1400.md)
 - [مراحل ۱۴۰۱ تا ۱۴۰۵ — حلقه فوکوس چک‌لیست در زمینه تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1401_1405.md)
 - [مراحل ۱۴۰۶ تا ۱۴۱۰ — حلقه فوکوس پیوندها در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1406_1410.md)
+- [مراحل ۱۴۱۱ تا ۱۴۱۵ — حلقه فوکوس summary در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1411_1415.md)
