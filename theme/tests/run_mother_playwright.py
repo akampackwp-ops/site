@@ -351,7 +351,9 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 and html.count('class="mappin"') == 7
                 and 'data-country="turkey"' in html
                 and 'data-country="afghanistan"' in html
-                and not re.search(r'class=["\'][^"\']*\bexport\b', html),
+                and not re.search(r'class=["\'][^"\']*\bexport\b', html)
+                and not re.search(r'<[^>]+\\sstyle=', html)
+                and all(f'.mappin[data-country="{country}"]' in css for country in ("turkey", "iraq", "georgia", "armenia", "turkmenistan", "afghanistan", "russia")),
             "detail": {
                 "mapbox": html.count('class="mapbox map-style1"'),
                 "markers": html.count('class="mappin"'),
