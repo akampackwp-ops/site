@@ -580,3 +580,8 @@
 - بررسی گزارش CI مرحلهٔ ۱۷۳۲ مشخص کرد fixtureهای semicolon و پرانتز باز دارای backslash تکراری بودند؛ در نتیجه ورودی واقعی سناریوی escape‌شده را بازنمایی نمی‌کرد.
 - literalها اصلاح شدند تا هرکدام دقیقاً یک backslash پیش از delimiter داشته باشند و خروجی decodeشده همان مسیر بدون backslash اضافی باشد.
 - commit اصلاح آزمون: dc7b1bae5478a86343e9e0e7a24c1e7969dcec03.
+
+
+## مرحله ۱۷۳۴ — آزمون query و fragment escape در CSS URL
+- fixture جدید برای مقدار بدون کوتیشن `url(...)` اضافه شد تا decode شدن `\?` و `\#` و حفظ خروجی `folder?query#fragment.webp` بررسی شود.
+- commit آزمون: 09816ba8a6077c0cc8f0ae0b11c56bf1305999b7.
