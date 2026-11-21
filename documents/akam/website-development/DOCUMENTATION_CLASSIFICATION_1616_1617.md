@@ -890,3 +890,8 @@
 ## مرحلهٔ 1794 — علامت جمع escape‌شده در URL بدون کوتیشن
 - fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder+part.webp`.
 - commit آزمون: 33f4ab53fedfed62608c4a9daa336463c7ba115e.
+
+
+## مرحلهٔ 1795 — درصد escape‌شده در URL بدون کوتیشن
+- fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder%part.webp`.
+- commit آزمون: 6865c02f432a1af413696acaf84e7ec7173277dc.
