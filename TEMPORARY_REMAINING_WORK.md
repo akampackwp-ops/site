@@ -1081,3 +1081,8 @@
 ## مرحله 1780: slash escape ساده در مسیر @import
 - fixture درون `css_import_cases` افزوده شد؛ خروجی مورد انتظار: `folder/part.css`.
 - commit آزمون: 4e1b8c6cb87478178fb82bbc67a607fde554742e.
+
+
+## مرحله 1781: پرانتز بستهٔ escape‌شده در مسیر @import
+- fixture درون `css_import_cases` افزوده شد؛ خروجی مورد انتظار: `folder)part.css`.
+- commit آزمون: 97a72f2a28154e4fa8b6fc9f366d8d87e49802e1.
