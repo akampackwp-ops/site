@@ -29,6 +29,7 @@
 - [مراحل ۱۱۹۱ تا ۱۲۰۰](./website-development/DOCUMENTATION_CLASSIFICATION_1191_1200.md) — بررسی یکتایی واقعی شناسه‌های مقصد در IDREF.
 - [مراحل ۱۲۰۱ تا ۱۲۱۰](./website-development/DOCUMENTATION_CLASSIFICATION_1201_1210.md) — جلوگیری از مثبت کاذب در آزمون مقصدهای تکراری.
 - [مراحل ۱۲۱۱ تا ۱۲۲۰](./website-development/DOCUMENTATION_CLASSIFICATION_1211_1220.md) — بررسی مستقیم مقدار aria-controls کنترل آزمایشی.
+- [مراحل ۱۲۲۱ تا ۱۲۳۰](./website-development/DOCUMENTATION_CLASSIFICATION_1221_1230.md) — پوشش تکرار token، جداکننده‌ها و حساسیت حروف در IDREF.
 
 ## مرزبندی با اسناد عمومی
 
