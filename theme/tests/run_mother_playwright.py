@@ -71,12 +71,41 @@ def css_import_urls(value: str):
         return length if close < 0 else close + 2
 
     def decode_escapes(raw: str) -> str:
-        raw = re.sub(
-            r"\\([0-9a-fA-F]{1,6})\s?",
-            lambda match: chr(int(match.group(1), 16)),
-            raw,
-        )
-        return re.sub(r"\\(.)", r"\1", raw)
+        decoded = []
+        position = 0
+        while position < len(raw):
+            if raw[position] != "\\":
+                decoded.append(raw[position])
+                position += 1
+                continue
+            position += 1
+            if position >= len(raw):
+                break
+            if raw[position] in "0123456789abcdefABCDEF":
+                start = position
+                while position < len(raw) and position - start < 6 and raw[position] in "0123456789abcdefABCDEF":
+                    position += 1
+                codepoint = int(raw[start:position], 16)
+                if position < len(raw) and raw[position] in "\r\n\f":
+                    if raw[position] == "\r" and position + 1 < len(raw) and raw[position + 1] == "\n":
+                        position += 2
+                    else:
+                        position += 1
+                elif position < len(raw) and raw[position].isspace():
+                    position += 1
+                if codepoint == 0 or codepoint > 0x10FFFF or 0xD800 <= codepoint <= 0xDFFF:
+                    decoded.append("\uFFFD")
+                else:
+                    decoded.append(chr(codepoint))
+            elif raw[position] in "\r\n\f":
+                if raw[position] == "\r" and position + 1 < len(raw) and raw[position + 1] == "\n":
+                    position += 2
+                else:
+                    position += 1
+            else:
+                decoded.append(raw[position])
+                position += 1
+        return "".join(decoded)
 
     while index < length:
         if value.startswith("/*", index):
@@ -806,6 +835,9 @@ def audit_shared_assets() -> list[dict[str, object]]:
         "content: \"@import 'fake.css';\"; @import \"real.css\";": ["real.css"],
         '@import /* between tokens */ "theme/*literal*/base.css";': ["theme/*literal*/base.css"],
         '@import url("assets\\\\20 base.css") screen;': ["assets base.css"],
+        '@import "bad\\\\0path.css";': ["bad�path.css"],
+        '@import "bad\\\\110000path.css";': ["bad�path.css"],
+        '@import "line\\\\\\ncontinued.css";': ["linecontinued.css"],
         '@import url("first.css"); background: url("later.css");': ["first.css"],
         '@import url("file)name.css"); @import "next.css";': ["file)name.css", "next.css"],
         '@import url("one.css"); @import url("two.css");': ["one.css", "two.css"],
