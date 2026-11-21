@@ -876,3 +876,9 @@
 - هر دو باید به `folder/name.webp` decode شوند و رفتار parser را در تعداد رقم‌های متفاوت و حروف بزرگ تثبیت کنند.
 - commit آزمون: 116d56a452130afc2b894244d6b920dcc4a84274.
 - CI مرحلهٔ ۱۷۴۱: run `44955616681` با نتیجهٔ success.
+
+
+## مرحله ۱۷۴۳: line continuation در URL بدون کوتیشن با CR و form-feed
+- دو fixture تازه در کنار نمونهٔ CRLF اضافه شد: backslash به‌همراه CR تنها و backslash به‌همراه form-feed.
+- هر دو باید هنگام decode حذف شوند و URL حاصل `unquotedcontinued.webp` باشد؛ این موارد مسیرهای پایان‌خط پشتیبانی‌شده در scanner و decoder را برای URL بدون کوتیشن می‌پوشانند.
+- commit آزمون: 8c92772fd7b1faec357bd598a741d9cc5f193e83.
