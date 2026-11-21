@@ -1336,3 +1336,8 @@
 ## مرحله 1830: اصلاح fixture مسیر url() در import
 - fixture تکراری import مستقیم اصلاح شد تا مورد دوم واقعاً `@import url(...)` را با terminator از نوع CRLF پوشش دهد.
 - commit اصلاح آزمون: 4c1eecd6e09bb36b6e09f04d62f7a200bc5a9f29.
+
+
+## مرحله 1831: حذف fixture تکراری import url() با CRLF
+- یک ورودی کاملاً تکراری در `css_import_cases` حذف شد؛ مورد مستقل `@import url(...)` حفظ شد.
+- commit اصلاح آزمون: a3799162138c2ebd7a407de5477834679cc4507b.
