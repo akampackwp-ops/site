@@ -904,6 +904,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
         r'background: url(folder   )': ["folder"],
         r'background: url(folder\\ )': ["folder\\"],
         'background: url(unquoted\\\r\ncontinued.webp)': ["unquotedcontinued.webp"],
+        'background: url(unquoted\\\rcontinued.webp)': ["unquotedcontinued.webp"],
+        'background: url(unquoted\\\fcontinued.webp)': ["unquotedcontinued.webp"],
         'background: noturl(fake.webp); mask: url(real.svg)': ["real.svg"],
         'background: url/**/(fake.webp); mask: url(real.svg)': ["real.svg"],
         'background: url /* separated */ (fake.webp); mask: url(real.svg)': ["real.svg"],
