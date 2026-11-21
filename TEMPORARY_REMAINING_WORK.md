@@ -679,3 +679,8 @@
 ## مرحله ۱۷۰۶: فهرست‌های خالی srcset
 - fixtureهای جداگانه برای رشتهٔ صرفاً comma و ورودی شامل whitespace/comma اضافه شد؛ انتظار می‌رود هیچ URL خالی یا ساختگی تولید نشود.
 - commit آزمون: `6d6e41cdd1b54426fd31516ec87fb7991b60d374`.
+
+
+## مرحله ۱۷۰۷: تکمیل پوشش whitespace در srcset
+- fixtureهای tab، line feed و carriage return به آزمون URLهای srcset افزوده شد؛ در کنار space و form feed، مجموعهٔ ASCII whitespace مورد استفادهٔ HTML پوشش داده می‌شود.
+- commit آزمون: `592657833985593750e52fc8d529ebaf8f4b147c`.
