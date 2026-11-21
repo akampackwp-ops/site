@@ -1046,3 +1046,8 @@
 ## مرحله 1774: space escape ساده در URL دابل‌کوتیشن
 - یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder name.webp`.
 - commit آزمون: b862a8a4c6b5e24dfd7d8bcd50e0326039ed44db.
+
+
+## مرحله 1775: space escape هگزادسیمال در URL دابل‌کوتیشن
+- یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder name.webp`.
+- commit آزمون: 0bfdf2286bd5f5bd246c6ab916869acaa13049a9.
