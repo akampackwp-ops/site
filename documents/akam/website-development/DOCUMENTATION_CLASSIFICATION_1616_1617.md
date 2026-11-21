@@ -1000,3 +1000,9 @@
 - fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab اضافه شد.
 - commit آزمون: be31943f90e094897da92b4f34b5812d1551afb0.
 - commit ثبت مرحله: 3c3965d9ba001a657c738a6c1e7275959952b7e9.
+
+
+## مرحلهٔ ۱۸۱۵ — اصلاح fixtureهای quoted hex-tab
+- ساختار concatenation برای fixture CR و تعداد backslash در fixture LF اصلاح شد تا ورودی‌های تست با CSS موردنظر منطبق باشند.
+- commit اصلاح آزمون: 7f6b573da270321f5b9a61eba7978b1b2e297dff.
+- commit ثبت مرحله: 595e8eaec014520d19a39bd3048414d75eb7d749.
