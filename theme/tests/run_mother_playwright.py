@@ -1437,13 +1437,21 @@ def main() -> int:
             history_page.wait_for_function("location.hash === '#test-target'")
             forward_restored = history_page.evaluate("location.hash === '#test-target'")
             history_page.reload(wait_until="load")
+            history_page.evaluate("() => document.fonts.ready")
+            history_page.wait_for_function("""() => {
+                const target = document.getElementById('test-target');
+                const rect = target?.getBoundingClientRect();
+                return !!rect && rect.top >= 0 && rect.top < innerHeight;
+            }""", timeout=5000)
             reload_preserved = history_page.evaluate("""() => {
                 const target = document.getElementById('test-target');
                 const rect = target?.getBoundingClientRect();
                 return {
                     hash: location.hash,
                     targetExists: !!target,
-                    targetVisible: !!rect && rect.top >= 0 && rect.top < innerHeight
+                    targetVisible: !!rect && rect.top >= 0 && rect.top < innerHeight,
+                    targetTop: rect ? Math.round(rect.top) : null,
+                    scrollY: Math.round(scrollY)
                 };
             }""")
             interaction_results.extend([
