@@ -70,3 +70,4 @@
 - [مراحل ۱۳۸۶ تا ۱۳۹۰ — تکمیل اصلاح hover اقدام متنی](./website-development/DOCUMENTATION_CLASSIFICATION_1386_1390.md)
 - [مراحل ۱۳۹۱ تا ۱۳۹۵ — کنتراست فیلد نامعتبر در سطوح تیره](./website-development/DOCUMENTATION_CLASSIFICATION_1391_1395.md)
 - [مراحل ۱۳۹۶ تا ۱۴۰۰ — آزمون واقعی مرز فیلد نامعتبر](./website-development/DOCUMENTATION_CLASSIFICATION_1396_1400.md)
+- [مراحل ۱۴۰۱ تا ۱۴۰۵ — حلقه فوکوس چک‌لیست در زمینه تیره](./website-development/DOCUMENTATION_CLASSIFICATION_1401_1405.md)
