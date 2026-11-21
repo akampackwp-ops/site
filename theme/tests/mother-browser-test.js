@@ -332,7 +332,12 @@
     const mainCount = document.querySelectorAll("body main").length;
     record("وجود یک landmark اصلی", mainCount === 1, "تعداد main: " + mainCount);
     const skipLink = document.querySelector("body .ui-skip-link");
-    record("پیوند پرش به محتوای اصلی", !!skipLink && skipLink.getAttribute("href") === "#main-content" && !!el("main-content"));
+    const skipTarget = el("main-content");
+    record("پیوند پرش به مقصد یکتای محتوای اصلی",
+      !!skipLink && skipLink.getAttribute("href") === "#main-content" &&
+      !!skipTarget && document.querySelectorAll('[id="main-content"]').length === 1);
+    record("مقصد پیوند پرش بدون افزودن توقف Tab مستقل فوکوس‌پذیر است",
+      !!skipTarget && skipTarget.tabIndex === -1);
     record("جهت نوشتار مستقل LTR", getComputedStyle(el("direction-check")).direction === "ltr");
     record("وراثت جهت RTL ریشه", getComputedStyle(document.body).direction === "rtl");
 
