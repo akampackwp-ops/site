@@ -317,15 +317,15 @@ def audit_shared_assets() -> list[dict[str, object]]:
         },
         {
             "test": "new page uses a reusable imagebox type with presentation-only variants",
-            "passed": len(re.findall(r'class=["'][^"']*\bimagebox\b', html)) == 3
+            "passed": len(re.findall(r"class=['\"][^'\"]*\bimagebox\b", html)) == 3
                 and html.count('data-variant="imageleft"') == 2
                 and html.count('data-variant="imageright"') == 1
                 and all(f'id="imagebox-0{index}"' in html for index in (1, 2, 3))
-                and not re.search(r'class=["'][^"']*\b(?:about|factory|production|gallery)\b', html),
+                and not re.search(r"class=['\"][^'\"]*\b(?:about|factory|production|gallery)\b", html),
             "detail": {
                 "imageboxCount": html.count('class="imagebox"'),
                 "variants": re.findall(r'data-variant="([^"]+)"', html),
-                "legacySubjectClasses": re.findall(r'class=["'][^"']*\b(?:about|factory|production|gallery)\b', html),
+                "legacySubjectClasses": re.findall(r"class=['\"][^'\"]*\b(?:about|factory|production|gallery)\b", html),
             },
         },
         {
@@ -338,7 +338,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
             "detail": {
                 "legacySelectors": [
                     selector for selector in (".about", ".factory", ".production", ".gallery")
-                    if re.search(r"\\" + selector, css)
+                    if re.search(re.escape(selector) + r"\b", css)
                 ],
                 "imageboxRules": sum(css.count(selector) for selector in (
                     ".imagebox", ".imageboxmedia", ".imageboxcontent", ".imageboxspecs"
