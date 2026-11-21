@@ -20,4 +20,10 @@
 - [اسناد اختصاصی آکام‌پک](./akam/README.md)
 - [مستندات عمومی توسعه وب](./website-development/README.md)
 - [ترجیحات عمومی کاربر](./user-preferences/README.md)
-- [گزارش تفکیک مالکیت مستندات، مراحل ۱۰۲۱ تا ۱۰۳۰](./DOCUMENTATION_CLASSIFICATION_1021_1030.md)
+## سوابق ممیزی ساختار مستندات
+
+- [مراحل ۱۰۲۱ تا ۱۰۳۰ — ممیزی اولیه مرزبندی پوشه‌ها](./DOCUMENTATION_CLASSIFICATION_1021_1030.md)
+- [مراحل ۱۰۳۱ تا ۱۰۴۰ — جداسازی مسیرهای هسته مادر آکام‌پک از استاندارد عمومی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1031_1040.md)
+- [مراحل ۱۰۴۱ تا ۱۰۵۰ — اصلاح مرزبندی SEO و یادداشت‌های تاریخی ساختار](./akam/DOCUMENTATION_CLASSIFICATION_1041_1050.md)
+
+گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
