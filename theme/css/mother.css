@@ -1593,7 +1593,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   color: #fff;
 }
 
-.hero::after {
+.hero.hero-style1::after {
   position: absolute;
   z-index: -1;
   inset: 0;
