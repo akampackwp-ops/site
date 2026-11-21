@@ -27,14 +27,14 @@ def audit_shared_assets() -> list[dict[str, object]]:
     js = (ROOT / "theme/js/mother.js").read_text(encoding="utf-8")
     html = (ROOT / "theme/1-new.html").read_text(encoding="utf-8")
 
-    class_tokens = sorted(set(re.findall(r"(?<![\\w-])\\.([A-Za-z_][\\w-]*)", css)))
+    class_tokens = sorted(set(re.findall(r"(?<![\w-])\.([A-Za-z_][\w-]*)", css)))
     page_classes = sorted({
         token
-        for value in re.findall(r'class=["\\']([^"\\']*)["\\']', html)
+        for value in re.findall(r"""class=["']([^"']*)["']""", html)
         for token in value.split()
     })
     hooks = sorted(set(re.findall(r"data-ui-[a-z0-9-]+", js)))
-    content_width_definitions = len(re.findall(r"--theme-content-width\\s*:", css))
+    content_width_definitions = len(re.findall(r"--theme-content-width\s*:", css))
 
     return [
         {
@@ -49,11 +49,11 @@ def audit_shared_assets() -> list[dict[str, object]]:
         },
         {
             "test": "shared JavaScript avoids presentation-class APIs",
-            "passed": not re.search(r"\\b(?:classList|className)\\b", js)
-                and not re.search(r"(?:querySelector|closest)\\(\\s*[\"'][^\\"]*\\.[A-Za-z_]", js),
+            "passed": not re.search(r"\b(?:classList|className)\b", js)
+                and not re.search(r"""(?:querySelector|closest)\(\s*["'][^"']*\.[A-Za-z_]""", js),
             "detail": {
-                "classList": len(re.findall(r"\\bclassList\\b", js)),
-                "className": len(re.findall(r"\\bclassName\\b", js)),
+                "classList": len(re.findall(r"\bclassList\b", js)),
+                "className": len(re.findall(r"\bclassName\b", js)),
                 "hooks": hooks,
             },
         },
