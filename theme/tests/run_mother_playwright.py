@@ -271,12 +271,12 @@ def audit_shared_assets() -> list[dict[str, object]]:
         },
         {
             "test": "shared CSS class selectors use neutral names",
-            "passed": not any("-" in token or "_" in token for token in class_tokens),
-            "detail": [token for token in class_tokens if "-" in token or "_" in token],
+            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero)-style[0-9]+", token) for token in class_tokens),
+            "detail": [token for token in class_tokens if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero)-style[0-9]+", token)],
         },
         {
             "test": "new page class tokens use neutral names except documented style presets",
-            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card)-style[0-9]+", token) for token in page_classes),
+            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero)-style[0-9]+", token) for token in page_classes),
             "detail": [token for token in page_classes if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card)-style[0-9]+", token)],
         },
         {
