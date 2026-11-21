@@ -845,3 +845,8 @@
 ## مرحلهٔ 1785 — slash escape در URL بدون کوتیشن
 - fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder/part.webp`.
 - commit آزمون: 63405a90c92fbfe6aaa78c1e27ebb5136ff569c1.
+
+
+## مرحلهٔ 1786 — semicolon escape در URL بدون کوتیشن
+- fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder;part.webp`.
+- commit آزمون: 7eda7ebf3df90caf7223d2001da587a12fb8b325.
