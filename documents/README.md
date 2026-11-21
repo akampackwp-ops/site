@@ -42,5 +42,6 @@
 - [مراحل ۱۱۸۱ تا ۱۱۹۰ — سخت‌گیری assertion موفقیت گرید عمومی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1181_1190.md)
 - [مراحل ۱۱۹۱ تا ۱۲۰۰ — اعتبارسنجی یکتایی مقصدهای IDREF](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1191_1200.md)
 - [مراحل ۱۲۰۱ تا ۱۲۱۰ — تقویت آزمون‌های شناسه تکراری](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1201_1210.md)
+- [مراحل ۱۲۱۱ تا ۱۲۲۰ — اتصال assertion به aria-controls واقعی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1211_1220.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
