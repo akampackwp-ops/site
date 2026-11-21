@@ -95,3 +95,5 @@
 
 - [پیوند پرش RTL در viewport باریک — مراحل ۱۵۶۶ تا ۱۵۷۰](./DOCUMENTATION_CLASSIFICATION_1566_1570.md)
 - [پیوند پرش با متن بزرگ‌شده — مراحل ۱۵۷۱ تا ۱۵۸۰](./DOCUMENTATION_CLASSIFICATION_1571_1580.md)
+
+- [پیوند پرش و فاصله‌گذاری متن WCAG — مراحل ۱۵۸۱ تا ۱۵۹۰](./DOCUMENTATION_CLASSIFICATION_1581_1590.md)
