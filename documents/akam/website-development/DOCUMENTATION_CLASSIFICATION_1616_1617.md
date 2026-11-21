@@ -952,3 +952,9 @@
 - fixture جدید بررسی می‌کند که escape هگزادسیمال `\9 ` به tab تبدیل شود و فاصلهٔ پس از ارقام به‌عنوان پایان escape مصرف گردد.
 - commit آزمون: 824b6c7fa75ce1ead66a9e757296c4c33d8036ba.
 - commit ثبت مرحله: 2d83cbefccb65ac2ea5e2b06dbfd53ee900c9c78.
+
+
+## مرحلهٔ ۱۸۰۷ — اصلاح escape هگزادسیمال tab
+- تعداد backslash در fixture مرحلهٔ ۱۸۰۶ به یک کاهش یافت تا ورودی واقعاً یک CSS hex escape باشد.
+- commit اصلاح آزمون: f1ce2d0ecee748ef7e28fa23dc15bfaad9665dc7.
+- commit ثبت مرحله: 98ee5ba402b90dd11ca23385f10b8db65bc2aa19.
