@@ -47,13 +47,106 @@ def srcset_urls(value: str):
             index += 1
 
 def css_import_urls(value: str):
-    # Ignore comments so examples do not become real resource references.
-    source = re.sub(r"/\*[\s\S]*?\*/", "", value)
-    pattern = r"@import\s+(?:url\(\s*(['\"]?)(.*?)\1\s*\)|(['\"])(.*?)\3)\s*[^;]*;"
-    for match in re.finditer(pattern, source, re.IGNORECASE):
-        url = (match.group(2) or match.group(4) or "").strip()
-        if url:
-            yield url
+    """Extract @import targets outside comments and ordinary CSS strings."""
+    imports = []
+    index = 0
+    length = len(value)
+
+    def skip_escape(position: int) -> int:
+        position += 1
+        if position >= length:
+            return position
+        if value[position] in "0123456789abcdefABCDEF":
+            digits = 0
+            while position < length and digits < 6 and value[position] in "0123456789abcdefABCDEF":
+                position += 1
+                digits += 1
+            if position < length and value[position].isspace():
+                position += 1
+            return position
+        return position + 1
+
+    def skip_comment(position: int) -> int:
+        close = value.find("*/", position + 2)
+        return length if close < 0 else close + 2
+
+    def decode_escapes(raw: str) -> str:
+        raw = re.sub(
+            r"\\([0-9a-fA-F]{1,6})\s?",
+            lambda match: chr(int(match.group(1), 16)),
+            raw,
+        )
+        return re.sub(r"\\(.)", r"\1", raw)
+
+    while index < length:
+        if value.startswith("/*", index):
+            index = skip_comment(index)
+            continue
+        if value[index] in "\"'":
+            quote = value[index]
+            index += 1
+            while index < length:
+                if value[index] == "\\":
+                    index = skip_escape(index)
+                elif value[index] == quote:
+                    index += 1
+                    break
+                else:
+                    index += 1
+            continue
+        if value[index:index + 7].lower() != "@import":
+            index += 1
+            continue
+        after_keyword = index + 7
+        if after_keyword < length and (value[after_keyword].isalnum() or value[after_keyword] in "_-"):
+            index += 7
+            continue
+
+        index = after_keyword
+        while index < length:
+            if value[index].isspace():
+                index += 1
+            elif value.startswith("/*", index):
+                index = skip_comment(index)
+            else:
+                break
+        if index >= length:
+            break
+
+        if value[index] in "\"'":
+            quote = value[index]
+            index += 1
+            raw = []
+            closed = False
+            while index < length:
+                char = value[index]
+                if char == "\\":
+                    next_index = skip_escape(index)
+                    raw.append(value[index:next_index])
+                    index = next_index
+                elif char == quote:
+                    index += 1
+                    closed = True
+                    break
+                else:
+                    raw.append(char)
+                    index += 1
+            if closed:
+                target = decode_escapes("".join(raw))
+                if target:
+                    imports.append(target)
+            continue
+
+        if value[index:index + 4].lower() == "url(":
+            target = next(css_url_urls(value[index:]), "")
+            if target:
+                imports.append(target)
+            index += 4
+            continue
+
+        index += 1
+
+    yield from imports
 
 
 def css_url_urls(value: str):
