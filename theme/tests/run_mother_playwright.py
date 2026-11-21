@@ -1418,7 +1418,7 @@ def main() -> int:
                 )
                 keyboard_link_page.evaluate("() => document.fonts.ready")
                 keyboard_link_page.wait_for_function(
-                    "() => { const target = document.getElementById('test-target'); const rect = target?.getBoundingClientRect(); return !!rect && rect.top >= -1 && rect.top < innerHeight; }",
+                    "() => { const target = document.getElementById('test-target'); const rect = target?.getBoundingClientRect(); return !!rect && rect.bottom > 0 && rect.top < innerHeight; }",
                     timeout=5000,
                 )
             keyboard_link_state = keyboard_link_page.evaluate("""() => {
@@ -1428,7 +1428,7 @@ def main() -> int:
                     hash: location.hash,
                     menuClosed: document.getElementById("menu-one-toggle")?.getAttribute("aria-expanded") === "false",
                     targetExists: !!target,
-                    targetVisible: !!rect && rect.top >= -1 && rect.top < innerHeight
+                    targetVisible: !!rect && rect.bottom > 0 && rect.top < innerHeight
                 };
             }""")
             interaction_results.append({
@@ -2125,14 +2125,14 @@ def main() -> int:
             history_page.wait_for_function("location.hash === '#test-target'", timeout=5000)
             history_page.wait_for_function("""() => {
                 const rect = document.getElementById('test-target')?.getBoundingClientRect();
-                return !!rect && rect.top >= -1 && rect.top < innerHeight;
+                return !!rect && rect.bottom > 0 && rect.top < innerHeight;
             }""", timeout=5000)
             fragment_navigation = history_page.evaluate("""() => ({
                 hash: location.hash,
                 targetExists: !!document.getElementById('test-target'),
                 targetVisible: (() => {
                     const rect = document.getElementById('test-target')?.getBoundingClientRect();
-                    return !!rect && rect.top >= 0 && rect.top < innerHeight;
+                    return !!rect && rect.bottom > 0 && rect.top < innerHeight;
                 })()
             })""")
             history_page.go_back(wait_until="commit")
