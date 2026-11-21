@@ -33,9 +33,12 @@ def srcset_urls(value: str):
         start = index
         while index < len(value) and not value[index].isspace():
             index += 1
-        url = value[start:index].rstrip(',')
+        token = value[start:index]
+        url = token.rstrip(',')
         if url:
             yield url
+        if token.endswith(','):
+            continue
         while index < len(value) and value[index].isspace():
             index += 1
         while index < len(value) and value[index] != ',':
@@ -536,6 +539,17 @@ def audit_shared_assets() -> list[dict[str, object]]:
                     "issue": "missing local CSS resource",
                 })
 
+    srcset_cases = {
+        "img/a.webp 1x, img/b.webp 2x": ["img/a.webp", "img/b.webp"],
+        "data:image/svg+xml,%3Csvg%3E 1x, img/b.webp 2x": ["data:image/svg+xml,%3Csvg%3E", "img/b.webp"],
+        "img/a.webp,img/b.webp": ["img/a.webp", "img/b.webp"],
+    }
+    srcset_parser_check = {
+        "test": "srcset parser preserves data URL commas and candidate boundaries",
+        "passed": all(list(srcset_urls(source)) == expected for source, expected in srcset_cases.items()),
+        "detail": {source: list(srcset_urls(source)) for source in srcset_cases},
+    }
+
     local_asset_check = {
         "test": "local HTML media, poster, srcset and file links resolve inside the repository",
         "passed": not local_asset_issues and not css_asset_issues,
@@ -901,7 +915,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 "bemSeparators": fixture_js.count("__"),
             },
         },
-    ] + page_checks + [all_page_navigation_check, cross_page_navigation_check, local_asset_check, aria_reference_check, disclosure_state_check]
+    ] + page_checks + [all_page_navigation_check, cross_page_navigation_check, srcset_parser_check, local_asset_check, aria_reference_check, disclosure_state_check]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
