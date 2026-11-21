@@ -99,3 +99,5 @@
 - [پیوند پرش و فاصله‌گذاری متن WCAG — مراحل ۱۵۸۱ تا ۱۵۹۰](./DOCUMENTATION_CLASSIFICATION_1581_1590.md)
 
 - [پیوند پرش در بزرگ‌نمایی ۴۰۰٪ — مراحل ۱۵۹۱ تا ۱۵۹۵](./DOCUMENTATION_CLASSIFICATION_1591_1595.md)
+
+- [ترکیب حالت‌های دسترس‌پذیری — مراحل ۱۵۹۶ تا ۱۶۰۰](./DOCUMENTATION_CLASSIFICATION_1596_1600.md)
