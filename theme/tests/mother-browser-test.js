@@ -1013,7 +1013,7 @@
       node.getBoundingClientRect().width <= node.parentElement.getBoundingClientRect().width + 1);
     record("پوشش انواع ورودی و عرض کنترل‌ها", missingTypes.length === 0 && controlsFit,
       missingTypes.length ? "نوع‌های غایب: " + missingTypes.join("، ") : "همه نوع‌های نمونه حاضرند");
-    const flexibleCards = [...root.querySelectorAll(".card, .product-card, .headerinner, .footer")];
+    const flexibleCards = [...root.querySelectorAll(".card, .productcard, .headerinner, .footer")];
     record("اندازه منطقی کارت‌ها و پوسته‌های اصلی", flexibleCards.length > 0 &&
       flexibleCards.every((node) => getComputedStyle(node).minInlineSize === "0px"));
 
@@ -1194,15 +1194,15 @@
     record("رنگ و زیرخط لینک در بلوک forced-colors", /a\[href\]\s*\{[^}]*color:\s*LinkText/s.test(forcedColorsBlock) &&
       /a\[href\]\s*\{[^}]*text-decoration:\s*underline/s.test(forcedColorsBlock));
     const semanticCardSelectors = ["ui-card", "ui-panel", "product-card", "brand-grade", "customer-grade", "stat-card", "country-grade", "award-grade"];
-    const forcedCardRule = /\.card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*background:\s*Canvas/s.test(forcedColorsBlock) &&
-      /\.card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*color:\s*CanvasText/s.test(forcedColorsBlock) &&
-      /\.card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*box-shadow:\s*none/s.test(forcedColorsBlock) &&
-      /\.card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*border:\s*1px solid CanvasText/s.test(forcedColorsBlock);
+    const forcedCardRule = /\.card,\s*\.panel,\s*\.productcard,\s*\.brandgrade,\s*\.customergrade,\s*\.statcard,\s*\.countrygrade,\s*\.awardgrade\s*\{[^}]*background:\s*Canvas/s.test(forcedColorsBlock) &&
+      /\.card,\s*\.panel,\s*\.productcard,\s*\.brandgrade,\s*\.customergrade,\s*\.statcard,\s*\.countrygrade,\s*\.awardgrade\s*\{[^}]*color:\s*CanvasText/s.test(forcedColorsBlock) &&
+      /\.card,\s*\.panel,\s*\.productcard,\s*\.brandgrade,\s*\.customergrade,\s*\.statcard,\s*\.countrygrade,\s*\.awardgrade\s*\{[^}]*box-shadow:\s*none/s.test(forcedColorsBlock) &&
+      /\.card,\s*\.panel,\s*\.productcard,\s*\.brandgrade,\s*\.customergrade,\s*\.statcard,\s*\.countrygrade,\s*\.awardgrade\s*\{[^}]*border:\s*1px solid CanvasText/s.test(forcedColorsBlock);
     record("پوشش همه کارت‌های معنایی در forced-colors", forcedCardRule && semanticCardSelectors.every((selector) => forcedColorsBlock.includes("." + selector)));
     const prefersContrastBlock = extractCssBlock(cssText, "@media (prefers-contrast: more)");
     record("وجود پشتیبانی prefers-contrast", prefersContrastBlock.length > 0);
     record("زیرخط لینک در selector صحیح prefers-contrast", /a\[href\]\s*\{[^}]*text-decoration:\s*underline/s.test(prefersContrastBlock));
-    const contrastCardRule = /\.card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade,\s*\.input,\s*\.select,\s*\.textarea\s*\{[^}]*border-width:\s*2px/s.test(prefersContrastBlock);
+    const contrastCardRule = /\.card,\s*\.panel,\s*\.productcard,\s*\.brandgrade,\s*\.customergrade,\s*\.statcard,\s*\.countrygrade,\s*\.awardgrade,\s*\.input,\s*\.select,\s*\.textarea\s*\{[^}]*border-width:\s*2px/s.test(prefersContrastBlock);
     record("تقویت مرز همه کارت‌های معنایی در prefers-contrast", contrastCardRule && semanticCardSelectors.every((selector) => prefersContrastBlock.includes("." + selector)));
     const checkLabel = el("check-touch-target")?.closest("label");
     const radioLabel = el("radio-touch-target")?.closest("label");
