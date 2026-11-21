@@ -1071,3 +1071,8 @@
 ## مرحله ۱۷۷۸: semicolon escape در مسیر CSS @import
 - یک fixture برای مسیر import دارای `\;` افزوده شد؛ خروجی مورد انتظار `folder;part.css` است.
 - commit آزمون: 91605acae918e64cd1abc83f27c14b7ad69b0764.
+
+
+## مرحله ۱۷۷۹: اصلاح جایگاه fixture مربوط به @import
+- fixture مرحلهٔ ۱۷۷۸ به داخل دیکشنری `css_import_cases` منتقل شد تا واقعاً توسط runner اجرا شود.
+- commit اصلاح: 5ad45586e572af1c28e713b641c306c63978e435.
