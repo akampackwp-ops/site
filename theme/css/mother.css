@@ -920,17 +920,6 @@ h3 {
 .ui-grade.ui-grade--auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .ui-cluster > *, .ui-stack > * { min-inline-size: 0; }
 
-/* کنترل‌های انتخاب و پیوندهای مستقل در cluster باید سطح لمس کافی داشته باشند. */
-.ui-cluster > label,
-label.ui-cluster:has(> input[type="checkbox"]),
-label.ui-cluster:has(> input[type="radio"]),
-.ui-cluster > a[href] {
-  min-block-size: 44px;
-  align-items: center;
-}
-.ui-cluster > a[href] {
-  display: inline-flex;
-}
 p, li, dd, blockquote, a, button, label, .ui-card, .product-card__body{ overflow-wrap: anywhere; }
 .site-nav > a { display: inline-flex; min-height: 44px; align-items: center; }
 input, select, textarea{ min-inline-size: 0; max-inline-size: 100%; }
