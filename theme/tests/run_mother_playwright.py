@@ -784,7 +784,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         '/* @import "ignored.css"; */\\n@import "real.css";': ["real.css"],
         "content: \"@import 'fake.css';\"; @import \"real.css\";": ["real.css"],
         '@import /* between tokens */ "theme/*literal*/base.css";': ["theme/*literal*/base.css"],
-        '@import url("assets\\\\20base.css") screen;': ["assets base.css"],
+        '@import url("assets\\\\20 base.css") screen;': ["assets base.css"],
         '@imported "not-an-import.css"; @import "real.css";': ["real.css"],
     }
     css_import_parser_check = {
