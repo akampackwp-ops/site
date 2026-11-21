@@ -16,7 +16,7 @@
     <!-- component: primary-nav -->
     <nav class="nav" aria-label="ناوبری اصلی">
       <a href="#story">نگاه ما</a>
-      <a href="#export-markets">بازارهای صادراتی</a>
+      <a href="#mapbox-01">بازارهای صادراتی</a>
       <a href="#imagebox-02">توان تولید</a>
     </nav>
     <a class="button outline" href="mailto:info@akampack.com">ارتباط با ما</a>
@@ -30,7 +30,7 @@
     <small class="eyebrow">AKAM PACK / SINCE 1400</small>
     <h1 class="title">تجلی کیفیت،<br>قدرت تولید و نگاه آینده‌نگر</h1>
     <p class="text">در صنعت بسته‌بندی، جزئیات کوچک تفاوت‌های بزرگ می‌سازند. آکام‌پک با سبدی از فیلم‌های بسته‌بندی، برای نیازهای متنوع تولید و حمل‌ونقل راهکار ارائه می‌کند.</p>
-    <a class="button light" href="#export-markets">شناخت محصولات آکام‌پک　↗</a>
+    <a class="button light" href="#mapbox-01">شناخت محصولات آکام‌پک　↗</a>
   </div>
 </section>
 
@@ -51,7 +51,7 @@
 </section>
 
 <!-- section: imagebox | variant: imageleft | media: pair | content: text-list-button -->
-<section class="imagebox" data-variant="imageleft" id="imagebox-01">
+<section class="imagebox img-style2" id="imagebox-01">
   <div class="imageboxmedia imageboxpair">
     <img src="img/10.webp" alt="تصویر مرجع فیلم بسته‌بندی" loading="lazy">
     <img src="img/2.webp" alt="تصویر مرجع فیلم بسته‌بندی" loading="lazy">
@@ -66,38 +66,38 @@
       <li>برای انتخاب محصول با واحد فروش مشورت کنید</li>
       <li>دریافت مشخصات فنی به‌روز محصولات</li>
     </ul>
-    <a class="button blue" href="#export-markets">بیشتر درباره آکام پک ↗</a>
+    <a class="button blue" href="#mapbox-01">بیشتر درباره آکام پک ↗</a>
   </div>
 </section>
 
-<!-- section: export-markets | style: regional-map -->
-<section class="section export" id="export-markets" aria-labelledby="export-title">
-  <div class="container">
-    <header class="head">
+<!-- section: mapbox | style: map-style1 | content: heading-map-tags-note -->
+<section class="mapbox map-style1" id="mapbox-01" aria-labelledby="mapbox-title">
+  <div class="mapboxinner">
+    <header class="mapboxhead">
       <span class="eyebrow">ارتباطات بین‌المللی و بازارهای صادراتی</span>
-      <h2 id="export-title">بازارهایی فراتر از مرزها.</h2>
+      <h2 id="mapbox-title">بازارهایی فراتر از مرزها.</h2>
       <p>گستره بازارهای بین‌المللی آکام‌پک در منطقه؛ با نمایش نقشه اصلی و نشانگرهای متحرک کشورها.</p>
     </header>
-    <div class="map">
-      <img class="image" src="img/map.webp" width="1774" height="900" alt="نقشه کشورهای منطقه و بازارهای صادراتی آکام‌پک" loading="lazy">
+    <div class="mapboxmap">
+      <img class="mapboximage" src="img/map.webp" width="1774" height="900" alt="نقشه کشورهای منطقه و بازارهای صادراتی آکام‌پک" loading="lazy">
       <!-- Map marker positions -->
-      <span class="pin turkey"><i class="dot"></i><b class="label">ترکیه</b></span>
-      <span class="pin iraq"><i class="dot"></i><b class="label">عراق</b></span>
-      <span class="pin georgia"><i class="dot"></i><b class="label">گرجستان</b></span>
-      <span class="pin armenia"><i class="dot"></i><b class="label">ارمنستان</b></span>
-      <span class="pin turkmenistan"><i class="dot"></i><b class="label">ترکمنستان</b></span>
-      <span class="pin afghanistan"><i class="dot"></i><b class="label">افغانستان</b></span>
-      <span class="pin russia"><i class="dot"></i><b class="label">روسیه</b></span>
+      <span class="mappin" data-country="turkey" style="--pin-x:16%;--pin-y:42%"><i class="mappindot"></i><b class="mappinlabel">ترکیه</b></span>
+      <span class="mappin" data-country="iraq" style="--pin-x:32%;--pin-y:73%"><i class="mappindot"></i><b class="mappinlabel">عراق</b></span>
+      <span class="mappin" data-country="georgia" style="--pin-x:36%;--pin-y:27%"><i class="mappindot"></i><b class="mappinlabel">گرجستان</b></span>
+      <span class="mappin" data-country="armenia" style="--pin-x:49%;--pin-y:50%"><i class="mappindot"></i><b class="mappinlabel">ارمنستان</b></span>
+      <span class="mappin" data-country="turkmenistan" style="--pin-x:74%;--pin-y:52%"><i class="mappindot"></i><b class="mappinlabel">ترکمنستان</b></span>
+      <span class="mappin" data-country="afghanistan" style="--pin-x:86%;--pin-y:77%"><i class="mappindot"></i><b class="mappinlabel">افغانستان</b></span>
+      <span class="mappin" data-country="russia" style="--pin-x:77%;--pin-y:20%"><i class="mappindot"></i><b class="mappinlabel">روسیه</b></span>
     </div>
-    <ul class="tags" aria-label="کشورهای بازار آکام‌پک">
+    <ul class="mapboxtags" aria-label="کشورهای بازار آکام‌پک">
       <li>عراق</li><li>ترکیه</li><li>گرجستان</li><li>ارمنستان</li><li>ترکمنستان</li><li>افغانستان</li><li>روسیه</li>
     </ul>
-    <p class="note">کشورهای نمایش‌داده‌شده، بخشی از بازارهای صادراتی معرفی‌شده آکام‌پک هستند.</p>
+    <p class="mapboxnote">کشورهای نمایش‌داده‌شده، بخشی از بازارهای صادراتی معرفی‌شده آکام‌پک هستند.</p>
   </div>
 </section>
 
 <!-- section: imagebox | variant: imageleft | media: single | content: richtext-note -->
-<section class="imagebox" data-variant="imageleft" id="imagebox-02">
+<section class="imagebox img-style1" id="imagebox-02">
   <div class="imageboxmedia">
     <img src="img/6.webp" alt="نمای کارخانه آکام‌پک" loading="lazy">
   </div>
@@ -111,7 +111,7 @@
 </section>
 
 <!-- section: imagebox | variant: imageright | media: single | content: richtext-specs -->
-<section class="imagebox" data-variant="imageright" id="imagebox-03">
+<section class="imagebox img-style3" id="imagebox-03">
   <div class="imageboxmedia">
     <img src="img/5.webp" alt="تصویر نمونه محصول" loading="lazy">
   </div>
