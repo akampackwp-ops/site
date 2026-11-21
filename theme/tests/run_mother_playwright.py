@@ -468,8 +468,8 @@ def main() -> int:
                 "test": "skip link remains readable with WCAG text-spacing overrides at 200 percent",
                 "passed": spacing_geometry["fontSize"] >= skip_link_base_font_size * 1.99
                 and abs(spacing_geometry["lineHeight"] / spacing_geometry["fontSize"] - 1.5) < 0.02
-                and spacing_geometry["letterSpacing"] == "0.12em"
-                and spacing_geometry["wordSpacing"] == "0.16em"
+                and abs(float(spacing_geometry["letterSpacing"].replace("px", "")) / spacing_geometry["fontSize"] - 0.12) < 0.01
+                and abs(float(spacing_geometry["wordSpacing"].replace("px", "")) / spacing_geometry["fontSize"] - 0.16) < 0.01
                 and spacing_geometry["textLineBoxes"] >= 2,
                 "detail": spacing_geometry,
             })
