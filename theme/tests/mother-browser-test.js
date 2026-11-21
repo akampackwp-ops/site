@@ -786,8 +786,6 @@
     record("کنتراست مرز فیلد نامعتبر در پابرگ",
       !!footerInvalidField && getComputedStyle(footerInvalidField).borderTopColor === "rgb(255, 180, 169)" && footerInvalidBorderRatio >= 3,
       footerInvalidBorderRatio.toFixed(2) + ":1");
-    const darkCheckFocus = el("dark-check-focus-fixture");
-    const footerCheckFocus = el("footer-check-focus-fixture");
     const checkFocusContrast = (control, fixture) => {
       if (!control || !fixture) return { color: "", ratio: 0 };
       control.focus({ preventScroll: true });
