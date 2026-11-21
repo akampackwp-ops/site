@@ -2050,10 +2050,12 @@ def main() -> int:
                 native.className = "button light";
                 native.type = "button";
                 native.disabled = true;
+                native.dataset.testDisabled = "native";
                 native.textContent = "Disabled";
                 const aria = document.createElement("button");
                 aria.className = "button light";
                 aria.type = "button";
+                aria.dataset.testDisabled = "aria";
                 aria.setAttribute("aria-disabled", "true");
                 aria.textContent = "Unavailable";
                 host.append(native, aria);
@@ -2068,37 +2070,30 @@ def main() -> int:
                         transform: style.transform
                     };
                 };
-                const result = {
+                return {
                     native: read(native),
                     aria: read(aria),
                     nativeDisabled: native.disabled,
                     ariaDisabled: aria.getAttribute("aria-disabled")
                 };
-                native.remove();
-                aria.remove();
-                return result;
             }""")
-            page.locator(".hero .content button[disabled]").hover(force=True)
-            page.locator(".hero .content button[aria-disabled='true']").hover()
+            page.locator('[data-test-disabled="native"]').hover(force=True)
+            page.locator('[data-test-disabled="aria"]').hover()
             page.mouse.down()
             homepage_disabled_hover = page.evaluate("""() => {
-                const host = document.querySelector(".hero .content");
-                const aria = document.createElement("button");
-                aria.className = "button light";
-                aria.type = "button";
-                aria.setAttribute("aria-disabled", "true");
-                host.append(aria);
-                aria.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
-                aria.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+                const aria = document.querySelector('[data-test-disabled="aria"]');
+                if (!aria) return { passed: false, reason: "missing aria-disabled test control" };
                 const style = getComputedStyle(aria);
                 const result = {
                     background: style.backgroundColor,
                     color: style.color,
                     opacity: style.opacity,
                     cursor: style.cursor,
-                    transform: style.transform
+                    transform: style.transform,
+                    hovered: aria.matches(":hover"),
+                    active: aria.matches(":active")
                 };
-                aria.remove();
+                document.querySelectorAll("[data-test-disabled]").forEach(element => element.remove());
                 return result;
             }""")
             page.mouse.up()
@@ -2119,6 +2114,8 @@ def main() -> int:
                 and homepage_disabled_hover["opacity"] == "0.58"
                 and homepage_disabled_hover["cursor"] == "not-allowed"
                 and homepage_disabled_hover["transform"] == "none"
+                and homepage_disabled_hover["hovered"]
+                and homepage_disabled_hover["active"]
             )
             page.locator(".hero .button").hover()
             homepage_hero_hover = page.evaluate("""() => {
