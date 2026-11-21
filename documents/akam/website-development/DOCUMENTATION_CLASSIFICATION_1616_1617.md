@@ -750,3 +750,8 @@
 ## مرحلهٔ 1766 — پرانتز بستهٔ escape‌شده در URL تک‌کوتیشن
 - یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder)name.webp`.
 - commit آزمون: 929bac8bb1f3c8b5a53a6f52e44c01fe297255d9.
+
+
+## مرحلهٔ 1767 — semicolon escape در URL تک‌کوتیشن
+- یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder;name.webp`.
+- commit آزمون: 2df7e113ca6003af3a8e3df572dd96b9aab8829a.
