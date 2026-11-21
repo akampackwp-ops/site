@@ -20,7 +20,9 @@
   const hasValidIdRefs = (value) => {
     if (typeof value !== "string") return false;
     const ids = value.trim().split(/\s+/).filter(Boolean);
-    return ids.length > 0 && ids.every((id) => document.getElementById(id)?.id === id);
+    const documentIds = [...document.querySelectorAll("[id]")];
+    return ids.length > 0 && ids.every((id) =>
+      documentIds.filter((node) => node.id === id).length === 1);
   };
   const click = (node) => node.dispatchEvent(new MouseEvent("click", {
     bubbles: true, cancelable: true, view: window
@@ -316,6 +318,7 @@
     record("رد فهرست خالی IDREF", !hasValidIdRefs("") && !hasValidIdRefs("   \t\n"));
     record("پذیرش چند IDREF معتبر", hasValidIdRefs("direction-check test-target"));
     record("رد IDREF معتبر همراه مقصد ناموجود", !hasValidIdRefs("direction-check missing-idref-target"));
+    record("رد IDREF با مقصد دارای شناسه تکراری", !hasValidIdRefs("duplicate-panel"));
     record("رد IDREF خالی با وجود شناسه خالی در سند", !hasValidIdRefs(""));
     const invalidLabelledBy = [...document.querySelectorAll("body [aria-labelledby]")]
       .filter((node) => !hasValidIdRefs(node.getAttribute("aria-labelledby")));
