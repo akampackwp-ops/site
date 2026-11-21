@@ -161,17 +161,54 @@ def main() -> int:
                 results.append(result)
 
             smoke_results: list[dict[str, object]] = []
-            for fixture in (
-                "/theme/tests/mother-css-test.html",
-                "/theme/tests/mother-page-integration.html",
-            ):
+            expected_fixtures = (
+                (
+                    "/theme/tests/mother-css-test.html",
+                    "آزمایش هسته عمومی رابط کاربری",
+                    2,
+                ),
+                (
+                    "/theme/tests/mother-page-integration.html",
+                    "الگوی اتصال صفحه به هسته عمومی",
+                    1,
+                ),
+            )
+            for fixture, expected_title, expected_menus in expected_fixtures:
                 response = page.goto(base_url + fixture, wait_until="load", timeout=30000)
-                smoke_results.append({
-                    "fixture": fixture,
-                    "httpStatus": response.status if response else None,
-                    "title": page.title(),
-                    "bodyPresent": page.locator("body").count() == 1,
-                })
+                smoke_results.append(page.evaluate(
+                    """(expected) => {
+                        const stylesheet = [...document.querySelectorAll('link[rel="stylesheet"]')]
+                            .some(link => new URL(link.href).pathname.endsWith("/mother.css") &&
+                                [...document.styleSheets].some(sheet => sheet.href === link.href));
+                        const script = [...document.querySelectorAll("script[src]")]
+                            .some(node => new URL(node.src).pathname.endsWith("/mother.js"));
+                        const readyMenus = document.querySelectorAll('[data-ui-menu-toggle][data-ui-menu-ready="true"]').length;
+                        return {
+                            fixture: expected.path,
+                            httpStatus: expected.status,
+                            title: document.title,
+                            expectedTitle: expected.title,
+                            titleValid: document.title === expected.title,
+                            bodyPresent: document.body !== null,
+                            language: document.documentElement.lang,
+                            direction: document.documentElement.dir,
+                            mainCount: document.querySelectorAll("main").length,
+                            headingCount: document.querySelectorAll("main h1").length,
+                            stylesheetLoaded: stylesheet,
+                            scriptPresent: script,
+                            coreReady: document.documentElement.getAttribute("data-ui-core-ready") === "true",
+                            readyMenus,
+                            expectedMenus: expected.menus,
+                            menusValid: readyMenus === expected.menus
+                        };
+                    }""",
+                    {
+                        "path": fixture,
+                        "status": response.status if response else None,
+                        "title": expected_title,
+                        "menus": expected_menus,
+                    },
+                ))
 
             external_requests = [
                 url for url in request_urls
@@ -190,7 +227,20 @@ def main() -> int:
 
             failed = (
                 any(item["status"] != "passed" or item["responsiveStatus"] != "passed" for item in results)
-                or any(item["httpStatus"] != 200 or not item["bodyPresent"] for item in smoke_results)
+                or any(
+                    item["httpStatus"] != 200
+                    or not item["bodyPresent"]
+                    or not item["titleValid"]
+                    or item["language"] != "fa"
+                    or item["direction"] != "rtl"
+                    or item["mainCount"] != 1
+                    or item["headingCount"] != 1
+                    or not item["stylesheetLoaded"]
+                    or not item["scriptPresent"]
+                    or not item["coreReady"]
+                    or not item["menusValid"]
+                    for item in smoke_results
+                )
                 or bool(external_requests)
                 or bool(failed_responses)
                 or bool(page_errors)
