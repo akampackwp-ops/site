@@ -495,3 +495,7 @@
 ## مرحله ۱۷۱۶ — ادامهٔ خط در decoder CSS
 - آزمون‌های decoder برای backslash+LF و backslash+form-feed افزوده شدند؛ هر دو continuation باید حذف شوند.
 - commit آزمون: 89a3fdfbdcb09acc4eaff8987e730d0fd7922f0c.
+
+## مرحله ۱۷۱۷ — continuation با form-feed در CSS import
+- آزمون‌های import quoted و import با `url()` برای backslash+form-feed اضافه شدند؛ decoder باید form-feed خط‌پایان را حذف کند.
+- commit آزمون: 8b5ccd74e0548055f3f2f9fbb3e87b07b59c094a.
