@@ -21,7 +21,7 @@
 
 ## ۱۵۱۴ — اجرای کامل Chromium در CI
 
-اجرای GitHub Actions با شناسهٔ [44891545015](https://github.com/akampackwp-ops/site/actions/runs/44891545015) با وضعیت **success** پایان یافت.
+اجرای GitHub Actions با شناسهٔ [44891545015](https://github.com/akampackwp-ops/site/actions/runs/44891715077) با وضعیت **success** پایان یافت.
 
 | عرض viewport | نتیجه |
 |---:|---|
