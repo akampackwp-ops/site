@@ -47,3 +47,4 @@
 
 استانداردهای عمومی در [مستندات توسعه وب](../../website-development/README.md) هستند.
 - [کنتراست kicker و اقدام متنی در سطوح تیره — مراحل ۱۳۷۱ تا ۱۳۷۵](./DOCUMENTATION_CLASSIFICATION_1371_1375.md)
+- [بازبینی hover اقدام متنی در سطوح تیره — مراحل ۱۳۷۶ تا ۱۳۸۰](./DOCUMENTATION_CLASSIFICATION_1376_1380.md)
