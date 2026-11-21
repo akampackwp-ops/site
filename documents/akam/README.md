@@ -84,3 +84,5 @@
 - [مراحل ۱۴۵۶ تا ۱۴۶۰ — حفظ فوکوس سیستمی در forced-colors](./website-development/DOCUMENTATION_CLASSIFICATION_1456_1460.md)
 - [مراحل ۱۴۶۱ تا ۱۴۶۵ — آزمون ترتیب cascade فوکوس در forced-colors](./website-development/DOCUMENTATION_CLASSIFICATION_1461_1465.md)
 - [مراحل ۱۴۶۶ تا ۱۴۷۰ — استاندارد عملکرد روز وب](./website-development/DOCUMENTATION_CLASSIFICATION_1466_1470.md)
+
+- [مراحل ۱۴۷۱ تا ۱۴۷۵ — کاهش منابع فونت هسته مادر](./website-development/DOCUMENTATION_CLASSIFICATION_1471_1475.md)
