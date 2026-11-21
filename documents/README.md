@@ -82,3 +82,4 @@
 - [مراحل ۱۴۱۱ تا ۱۴۱۵ — حلقه فوکوس summary در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1411_1415.md)
 - [مراحل ۱۴۱۶ تا ۱۴۲۰ — حلقه فوکوس فیلدهای معتبر در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1416_1420.md)
 - [مراحل ۱۴۲۱ تا ۱۴۲۵ — جلوگیری از hover روی دکمه غیرفعال](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1421_1425.md)
+- [مراحل ۱۴۲۶ تا ۱۴۳۰ — کنتراست فوکوس ظرف جدول در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1426_1430.md)
