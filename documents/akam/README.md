@@ -32,6 +32,7 @@
 - [مراحل ۱۲۲۱ تا ۱۲۳۰](./website-development/DOCUMENTATION_CLASSIFICATION_1221_1230.md) — پوشش تکرار token، جداکننده‌ها و حساسیت حروف در IDREF.
 - [مراحل ۱۲۳۱ تا ۱۲۴۰](./website-development/DOCUMENTATION_CLASSIFICATION_1231_1240.md) — جلوگیری از تشخیص اشتباه NBSP به‌عنوان جداکننده IDREF.
 - [مراحل ۱۲۴۱ تا ۱۲۵۰](./website-development/DOCUMENTATION_CLASSIFICATION_1241_1250.md) — پذیرش فاصله‌های مجاز پیرامون شناسهٔ aria-controls تک‌هدفه.
+- [مراحل ۱۲۵۱ تا ۱۲۶۰](./website-development/DOCUMENTATION_CLASSIFICATION_1251_1260.md) — پوشش فاصله‌های مجاز برای منو، افشاسازی و کنترل رمز.
 
 ## مرزبندی با اسناد عمومی
 
