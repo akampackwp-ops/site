@@ -1579,6 +1579,35 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   color: #183b4c;
 }
 
+.button.light:hover {
+  background: #e3f0c2;
+  color: #102f40;
+}
+
+.hero .button.light:focus-visible {
+  outline-color: #fff;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 2px #173c4d;
+}
+
+.theme .header .nav a {
+  border-radius: 4px;
+  transition: color .18s ease, background-color .18s ease;
+}
+
+.theme .header .nav a:hover {
+  color: #0756a5;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.theme .header .nav a:focus-visible,
+.theme .header .menutoggle:focus-visible {
+  outline-color: #0756a5;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
 .button.blue {
   min-height: 0;
   margin-top: 10px;
