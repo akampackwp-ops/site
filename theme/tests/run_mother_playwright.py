@@ -559,6 +559,43 @@ def main() -> int:
                 "passed": page.evaluate("document.activeElement?.id") == "form-email",
             })
 
+            submit_validation = page.evaluate("""() => {
+                const form = document.getElementById('form-a11y-fixture');
+                const name = document.getElementById('form-name');
+                const email = document.getElementById('form-email');
+                let submitCount = 0;
+                let invalidCount = 0;
+                form.addEventListener('submit', (event) => {
+                    submitCount += 1;
+                    event.preventDefault();
+                });
+                form.addEventListener('invalid', () => { invalidCount += 1; }, true);
+                form.requestSubmit();
+                const invalidAttempt = {
+                    blocked: submitCount === 0,
+                    invalidEvents: invalidCount,
+                    focusOnFirstInvalid: document.activeElement === name
+                };
+                name.value = 'Test User';
+                email.value = 'test@example.com';
+                form.requestSubmit();
+                return {
+                    invalidBlocked: invalidAttempt.blocked && invalidAttempt.invalidEvents >= 1
+                        && invalidAttempt.focusOnFirstInvalid,
+                    validSubmitted: submitCount === 1 && form.checkValidity()
+                };
+            }""")
+            interaction_results.extend([
+                {
+                    "test": "native form validation blocks invalid submission and focuses first invalid field",
+                    "passed": bool(submit_validation["invalidBlocked"]),
+                },
+                {
+                    "test": "valid form dispatches submit event",
+                    "passed": bool(submit_validation["validSubmitted"]),
+                },
+            ])
+
             menu_one = page.locator("#menu-one-toggle")
             menu_two = page.locator("#menu-two-toggle")
             outside = page.locator("#outside-control")
