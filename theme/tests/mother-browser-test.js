@@ -767,7 +767,7 @@
     const fixtureContrast = (fixture) => {
       if (!fixture) return [];
       const background = getComputedStyle(fixture).backgroundColor;
-      return [...fixture.querySelectorAll(".ui-muted, .ui-lead, .ui-field__hint, .ui-field__error, .ui-field__required, .ui-field__label, .ui-fieldset__legend, .ui-error, .ui-success, .ui-button--outline")].map((node) =>
+      return [...fixture.querySelectorAll(".ui-muted, .ui-lead, .ui-field__hint, .ui-field__error, .ui-field__required, .ui-field__label, .ui-fieldset__legend, .ui-error, .ui-success, .ui-button--outline, .ui-kicker, .ui-button--text")].map((node) =>
         contrast210(getComputedStyle(node).color, background));
     };
     const softFixtureRatios = fixtureContrast(softContrastFixture);
@@ -777,14 +777,19 @@
       softFixtureRatios.length === 2 && softFixtureRatios.every((ratio) => ratio >= 4.5),
       softFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
     record("کنتراست AA متن کم‌رنگ روی سطح تیره",
-      darkFixtureRatios.length === 10 && darkFixtureRatios.every((ratio) => ratio >= 4.5),
+      darkFixtureRatios.length === 12 && darkFixtureRatios.every((ratio) => ratio >= 4.5),
       darkFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
 
     record("کنتراست AA متن کم‌رنگ در پابرگ",
-      footerFixtureRatios.length === 10 && footerFixtureRatios.every((ratio) => ratio >= 4.5),
+      footerFixtureRatios.length === 12 && footerFixtureRatios.every((ratio) => ratio >= 4.5),
       footerFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
     record("قانون روشن راهنمای فرم در سطوح تیره",
       /\.ui-section--dark\s+\.ui-field__hint,\s*\.is-dark\s+\.ui-field__hint,\s*\.site-footer\s+\.ui-field__hint\s*\{[^}]*color:\s*#d0dce5/i.test(cssText));
+
+    record("پوشش رنگ kicker در هر سه سطح تیره",
+      /\\.ui-section--dark\\s+\\.ui-kicker,\\s*\\.is-dark\\s+\\.ui-kicker,\\s*\\.site-footer\\s+\\.ui-kicker\\s*\\{[^}]*color:\\s*#8fd6d4/i.test(cssText));
+    record("پوشش رنگ اقدام متنی در هر سه سطح تیره",
+      /\\.ui-section--dark\\s+\\.ui-button--text,\\s*\\.is-dark\\s+\\.ui-button--text,\\s*\\.site-footer\\s+\\.ui-button--text\\s*\\{[^}]*color:\\s*#8fd6d4/i.test(cssText));
 
     record("پوشش رنگ دکمه outline در هر سه سطح تیره",
       /\.ui-section--dark\s+\.ui-button--outline,\s*\.is-dark\s+\.ui-button--outline,\s*\.site-footer\s+\.ui-button--outline\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
