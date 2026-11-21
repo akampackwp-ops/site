@@ -758,6 +758,34 @@ def main() -> int:
                     },
                 ))
 
+            wide_response = page.goto(
+                base_url + "/theme/1-new.html",
+                wait_until="load",
+                timeout=30000,
+            )
+            page.set_viewport_size({"width": 1920, "height": 1080})
+            page.evaluate("() => document.fonts.ready")
+            wide_homepage = page.evaluate("""() => {
+                const heading = document.querySelector("main h1");
+                const cards = document.querySelector(".intro .grid.cards");
+                const map = document.querySelector(".map");
+                return {
+                    status: document.readyState,
+                    headingFont: heading ? getComputedStyle(heading).fontFamily.toLowerCase() : "",
+                    headingSize: heading ? parseFloat(getComputedStyle(heading).fontSize) : 0,
+                    cardColumns: cards
+                        ? getComputedStyle(cards).gridTemplateColumns.split(" ").length
+                        : 0,
+                    mapPins: [...document.querySelectorAll(".map .pin")].map(node => ({
+                        name: [...node.classList].find(name => name !== "pin"),
+                        x: Math.round(parseFloat(getComputedStyle(node).left) /
+                            map.clientWidth * 100),
+                        y: Math.round(parseFloat(getComputedStyle(node).top) /
+                            map.clientHeight * 100)
+                    }))
+                };
+            }""")
+
             external_requests = [
                 url for url in request_urls
                 if not url.startswith(base_url + "/")
@@ -767,6 +795,7 @@ def main() -> int:
                 "viewports": results,
                 "smokeFixtures": smoke_results,
                 "realBrowserInteractions": interaction_results,
+                "wideHomepage": wide_homepage,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
                 "failedResponses": failed_responses,
@@ -808,6 +837,20 @@ def main() -> int:
                     )
                     for item in smoke_results
                 )
+                or not wide_response
+                or wide_homepage["status"] != "complete"
+                or "dana" not in wide_homepage["headingFont"]
+                or wide_homepage["headingSize"] > 41
+                or wide_homepage["cardColumns"] != 3
+                or wide_homepage["mapPins"] != [
+                    {"name": "turkey", "x": 16, "y": 42},
+                    {"name": "iraq", "x": 32, "y": 73},
+                    {"name": "georgia", "x": 36, "y": 27},
+                    {"name": "armenia", "x": 49, "y": 50},
+                    {"name": "turkmenistan", "x": 74, "y": 52},
+                    {"name": "afghanistan", "x": 86, "y": 77},
+                    {"name": "russia", "x": 77, "y": 20},
+                ]
                 or bool(external_requests)
                 or bool(failed_responses)
                 or bool(page_errors)
