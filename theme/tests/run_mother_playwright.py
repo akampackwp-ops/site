@@ -228,7 +228,7 @@ def css_url_urls(value: str):
                 digits += 1
             if position < length and value[position] == "\r" and position + 1 < length and value[position + 1] == "\n":
                 return position + 2
-            if position < length and value[position].isspace():
+            if position < length and is_css_whitespace(value[position]):
                 return position + 1
             return position
         if value[position] == "\r" and position + 1 < length and value[position + 1] == "\n":
