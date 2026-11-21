@@ -783,6 +783,8 @@
     record("کنتراست AA متن کم‌رنگ در پابرگ",
       footerFixtureRatios.length === 2 && footerFixtureRatios.every((ratio) => ratio >= 4.5),
       footerFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
+    record("قانون روشن راهنمای فرم در سطوح تیره",
+      /\.ui-section--dark\s+\.ui-field__hint,\s*\.is-dark\s+\.ui-field__hint,\s*\.site-footer\s+\.ui-field__hint\s*\{[^}]*color:\s*#d0dce5/i.test(cssText));
 
 
     // ۱۴۱: سرریز عناصر تو در تو؛ محتوای جدول فقط در ظرف خودش پیمایش می‌شود.
