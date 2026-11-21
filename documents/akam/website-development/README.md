@@ -105,3 +105,5 @@
 - [کنتراست فوکوس روی سطوح تیره — مراحل ۱۶۰۱ تا ۱۶۰۵](./DOCUMENTATION_CLASSIFICATION_1601_1605.md)
 
 - [پوشش فوکوس فرم در سطوح تیره — مراحل ۱۶۰۶ تا ۱۶۱۰](./DOCUMENTATION_CLASSIFICATION_1606_1610.md)
+
+- [آزمون تعامل لمسی منو و disclosure — مراحل ۱۶۱۱ تا ۱۶۱۵](./DOCUMENTATION_CLASSIFICATION_1611_1615.md)
