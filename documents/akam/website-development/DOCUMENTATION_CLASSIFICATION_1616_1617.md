@@ -730,3 +730,8 @@
 ## مرحلهٔ 1762 — slash escape ساده در URL تک‌کوتیشن
 - یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder/name.webp`.
 - commit آزمون: c128bc6091ffca2bd72de269665870c683d99245.
+
+
+## مرحلهٔ 1763 — slash escape هگزادسیمال در URL تک‌کوتیشن
+- یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder/name.webp`.
+- commit آزمون: 96539279fb5986af96861097ce64202b7bb53b50.
