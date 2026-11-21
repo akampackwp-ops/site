@@ -92,3 +92,5 @@
 - [تکمیل رفتار صفحه‌کلید پیوند پرش — مراحل ۱۵۵۶ تا ۱۵۶۰](./DOCUMENTATION_CLASSIFICATION_1556_1560.md)
 
 - [آزمون پیوند پرش در حالت‌های کنتراست ویژه — مراحل ۱۵۶۱ تا ۱۵۶۵](./DOCUMENTATION_CLASSIFICATION_1561_1565.md)
+
+- [پیوند پرش RTL در viewport باریک — مراحل ۱۵۶۶ تا ۱۵۷۰](./DOCUMENTATION_CLASSIFICATION_1566_1570.md)
