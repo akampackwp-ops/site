@@ -119,3 +119,5 @@
 - [پیوند پرش در بزرگ‌نمایی ۴۰۰٪ — مراحل ۱۵۹۱ تا ۱۵۹۵](./website-development/DOCUMENTATION_CLASSIFICATION_1591_1595.md)
 
 - [ترکیب حالت‌های دسترس‌پذیری — مراحل ۱۵۹۶ تا ۱۶۰۰](./website-development/DOCUMENTATION_CLASSIFICATION_1596_1600.md)
+
+- [کنتراست فوکوس روی سطوح تیره — مراحل ۱۶۰۱ تا ۱۶۰۵](./website-development/DOCUMENTATION_CLASSIFICATION_1601_1605.md)
