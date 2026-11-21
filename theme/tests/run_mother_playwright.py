@@ -1006,6 +1006,7 @@ continued.webp)""": ["foldercontinued.webp"],
         "background: url('line" + "\\" + "\r\n" + "": ["linecontinued.webp"],
         "background: url('line" + "\\" + "\n" + "": ["linecontinued.webp"],
         "background: url('line" + "\\" + "\r" + "": ["linecontinued.webp"],
+        "background: url('line" + "\\" + "\f" + "": ["linecontinued.webp"],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
