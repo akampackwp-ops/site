@@ -1,4 +1,4 @@
-/* Mother JS — Shared behaviors */
+/* Mother JS */
 (() => {
   "use strict";
 
