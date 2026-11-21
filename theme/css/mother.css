@@ -1546,26 +1546,11 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   opacity: .8;
 }
 
-.nav {
+.theme .nav {
   display: flex;
   align-items: center;
   gap: 24px;
-  font-size: 14px;
-}
-
-.button {
-  display: inline-flex;
-  min-height: 46px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 22px;
-  border: 1px solid transparent;
-  border-radius: var(--theme-radius-pill);
-  font-weight: 700;
-  line-height: 1.4;
-  text-align: center;
-}
+  font-size: 14px;}
 
 .button.outline {
   min-height: 0;
@@ -1653,10 +1638,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   color: #e0e9e9;
 }
 
-.section {
-  padding-block: var(--theme-section-space);
-}
-
 .intro {
   background: #fff;
 }
@@ -1698,11 +1679,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 
 .cards {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.card {
-  padding: 22px;
-  background: #f1f5f2;
 }
 
 .card b {
@@ -1976,7 +1952,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 }
 
 @media (max-width: 850px) {
-  .nav { display: none; }
+  .theme .nav { display: none; }
   .hero { height: 600px; }
   .intro > .container.grid,
   .factory .split,
