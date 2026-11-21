@@ -1211,3 +1211,8 @@
 ## مرحله 1806: tab با escape هگزادسیمال در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ `\9 ` باید به tab در مسیر تبدیل شود و tab پایانی escape به‌عنوان terminator مصرف شود.
 - commit آزمون: 824b6c7fa75ce1ead66a9e757296c4c33d8036ba.
+
+
+## مرحله 1807: اصلاح تعداد backslash در escape هگزادسیمال tab
+- fixture مرحلهٔ ۱۸۰۶ اصلاح شد؛ یک backslash واقعی لازم است تا `\9 ` به‌عنوان escape هگزادسیمال CSS خوانده شود، نه دو backslash.
+- commit اصلاح آزمون: f1ce2d0ecee748ef7e28fa23dc15bfaad9665dc7.
