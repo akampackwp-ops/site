@@ -58,3 +58,4 @@
 - [حلقه فوکوس فیلدهای معتبر در سطوح تیره — مراحل ۱۴۱۶ تا ۱۴۲۰](./DOCUMENTATION_CLASSIFICATION_1416_1420.md)
 - [جلوگیری از hover روی دکمه غیرفعال — مراحل ۱۴۲۱ تا ۱۴۲۵](./DOCUMENTATION_CLASSIFICATION_1421_1425.md)
 - [کنتراست فوکوس ظرف جدول در سطوح تیره — مراحل ۱۴۲۶ تا ۱۴۳۰](./DOCUMENTATION_CLASSIFICATION_1426_1430.md)
+- [جلوگیری از hover روی اقدام متنی غیرفعال — مراحل ۱۴۳۱ تا ۱۴۳۵](./DOCUMENTATION_CLASSIFICATION_1431_1435.md)
