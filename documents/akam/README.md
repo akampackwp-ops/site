@@ -36,6 +36,7 @@
 - [مراحل ۱۲۶۱ تا ۱۲۶۵](./website-development/DOCUMENTATION_CLASSIFICATION_1261_1265.md) — رد NBSP به‌عنوان جداکننده در مسیر واقعی aria-controls.
 - [مراحل ۱۲۶۶ تا ۱۲۷۰](./website-development/DOCUMENTATION_CLASSIFICATION_1266_1270.md) — حذف ورودی‌های تکراری گزارش‌ها از نمایه‌ها.
 - [مراحل ۱۲۷۱ تا ۱۲۷۵](./website-development/DOCUMENTATION_CLASSIFICATION_1271_1275.md) — یکسان‌سازی شماره‌گذاری گزارش‌های ممیزی.
+- [مراحل ۱۲۷۶ تا ۱۲۸۰](./website-development/DOCUMENTATION_CLASSIFICATION_1276_1280.md) — کنترل پیوستگی سوابق ممیزی.
 
 ## مرزبندی با اسناد عمومی
 
