@@ -654,6 +654,20 @@ h3 {
   color: #8fd6d4;
 }
 
+/* kicker در تمام سطوح تیره باید رنگ روشن و خوانا داشته باشد. */
+.ui-section--dark .ui-kicker,
+.is-dark .ui-kicker,
+.site-footer .ui-kicker {
+  color: #8fd6d4;
+}
+
+/* اقدام متنی روی سطوح تیره نباید با رنگ اصلی کم‌کنتراست نمایش داده شود. */
+.ui-section--dark .ui-button--text,
+.is-dark .ui-button--text,
+.site-footer .ui-button--text {
+  color: #8fd6d4;
+}
+
 /* حلقه فوکوس کنترل‌ها روی زمینه‌های تیره باید کنتراست مستقل و کافی داشته باشد. */
 .ui-section--dark .ui-button:focus-visible,
 .is-dark .ui-button:focus-visible,
