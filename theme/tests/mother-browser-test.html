@@ -273,6 +273,14 @@
     <nav id="duplicate-panel" data-ui-menu-panel></nav>
   </div>
   <div hidden aria-hidden="true" data-test-fixture-invalid>
+    <button id="duplicate-disclosure-toggle" type="button" data-ui-disclosure aria-controls="duplicate-disclosure-panel" aria-expanded="false">افشاسازی با شناسه مقصد تکراری</button>
+    <div id="duplicate-disclosure-panel" data-ui-disclosure-panel hidden></div>
+    <div id="duplicate-disclosure-panel" data-ui-disclosure-panel hidden></div>
+    <button id="duplicate-password-toggle" type="button" data-ui-password-toggle aria-controls="duplicate-password-input">رمز با شناسه مقصد تکراری</button>
+    <input id="duplicate-password-input" type="password" value="first">
+    <input id="duplicate-password-input" type="password" value="second">
+  </div>
+  <div hidden aria-hidden="true" data-test-fixture-invalid>
     <button id="invalid-disclosure-toggle" type="button" data-ui-disclosure aria-controls="wrong-disclosure-panel" aria-expanded="false">افشاسازی با پنل نامعتبر</button>
     <div id="wrong-disclosure-panel" data-ui-menu-panel></div>
     <button id="invalid-password-toggle" type="button" data-ui-password-toggle aria-controls="not-an-input">کنترل رمز با مقصد غیرورودی</button>
