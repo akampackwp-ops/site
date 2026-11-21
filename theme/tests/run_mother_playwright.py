@@ -317,14 +317,13 @@ def audit_shared_assets() -> list[dict[str, object]]:
         },
         {
             "test": "new page uses a reusable imagebox type with presentation-only variants",
-            "passed": len(re.findall(r"class=['\"][^'\"]*\bimagebox\b", html)) == 3
-                and html.count('data-variant="imageleft"') == 2
-                and html.count('data-variant="imageright"') == 1
+            "passed": len(re.findall(r'class="imagebox img-style[1-3]"', html)) == 3
                 and all(f'id="imagebox-0{index}"' in html for index in (1, 2, 3))
+                and 'class="imagebox img-style2"' in html
                 and not re.search(r"class=['\"][^'\"]*\b(?:about|factory|production|gallery)\b", html),
             "detail": {
-                "imageboxCount": html.count('class="imagebox"'),
-                "variants": re.findall(r'data-variant="([^"]+)"', html),
+                "imageboxCount": len(re.findall(r'class="imagebox img-style[1-3]"', html)),
+                "stylePresets": re.findall(r'class="imagebox (img-style[1-3])"', html),
                 "legacySubjectClasses": re.findall(r"class=['\"][^'\"]*\b(?:about|factory|production|gallery)\b", html),
             },
         },
@@ -343,6 +342,31 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 "imageboxRules": sum(css.count(selector) for selector in (
                     ".imagebox", ".imageboxmedia", ".imageboxcontent", ".imageboxspecs"
                 )),
+            },
+        },
+        {
+            "test": "map section uses a reusable mapbox type and style preset",
+            "passed": 'class="mapbox map-style1"' in html
+                and 'id="mapbox-01"' in html
+                and html.count('class="mappin"') == 7
+                and 'data-country="turkey"' in html
+                and 'data-country="afghanistan"' in html
+                and not re.search(r'class=["\'][^"\']*\bexport\b', html),
+            "detail": {
+                "mapbox": html.count('class="mapbox map-style1"'),
+                "markers": html.count('class="mappin"'),
+                "legacyExportClass": bool(re.search(r'class=["\'][^"\']*\bexport\b', html)),
+            },
+        },
+        {
+            "test": "mapbox and imagebox use generic CSS component selectors",
+            "passed": all(selector in css for selector in (
+                ".mapbox {", ".mapboxmap {", ".mappin {", ".imagebox.img-style1",
+                ".imagebox.img-style2", ".imagebox.img-style3"
+            )) and not re.search(r"\.export\b|\.map \.pin|\.map \.dot|\.map \.label", css),
+            "detail": {
+                "mapboxRules": css.count(".mapbox"),
+                "imageboxPresets": [style for style in ("img-style1", "img-style2", "img-style3") if f".imagebox.{style}" in css],
             },
         },
         {
