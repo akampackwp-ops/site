@@ -517,6 +517,48 @@ def main() -> int:
             )
             page.set_viewport_size({"width": 390, "height": 900})
 
+            form_a11y = page.evaluate("""() => {
+                const name = document.getElementById('form-name');
+                const email = document.getElementById('form-email');
+                const idsResolve = (node) => (node.getAttribute('aria-describedby') || '')
+                    .trim().split(/\\s+/).filter(Boolean)
+                    .every((id) => !!document.getElementById(id));
+                return {
+                    nameLabel: name.labels?.length === 1 && name.labels[0].htmlFor === name.id,
+                    emailLabel: email.labels?.length === 1 && email.labels[0].htmlFor === email.id,
+                    nameHintAndError: name.getAttribute('aria-describedby') === 'form-name-hint form-name-error'
+                        && idsResolve(name),
+                    emailError: email.getAttribute('aria-invalid') === 'true'
+                        && email.getAttribute('aria-describedby') === 'form-email-error'
+                        && idsResolve(email),
+                    requiredValidation: name.required && !name.checkValidity()
+                        && name.validationMessage.length > 0,
+                    emailValidation: email.type === 'email' && !email.checkValidity()
+                        && email.validationMessage.length > 0
+                };
+            }""")
+            for key, description in (
+                ("nameLabel", "label association for required name field"),
+                ("emailLabel", "label association for email field"),
+                ("nameHintAndError", "hint and error references resolve for name field"),
+                ("emailError", "invalid state and error reference resolve for email field"),
+                ("requiredValidation", "native required-field validation is available"),
+                ("emailValidation", "native email-format validation is available"),
+            ):
+                interaction_results.append({
+                    "test": description,
+                    "passed": bool(form_a11y[key]),
+                })
+
+            name_field = page.locator("#form-name")
+            email_field = page.locator("#form-email")
+            name_field.focus()
+            page.keyboard.press("Tab")
+            interaction_results.append({
+                "test": "form keyboard order moves from name to email",
+                "passed": page.evaluate("document.activeElement?.id") == "form-email",
+            })
+
             menu_one = page.locator("#menu-one-toggle")
             menu_two = page.locator("#menu-two-toggle")
             outside = page.locator("#outside-control")
