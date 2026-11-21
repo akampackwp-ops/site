@@ -996,3 +996,8 @@
 ## مرحله 1764: space escape ساده در URL تک‌کوتیشن
 - یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder name.webp`.
 - commit آزمون: 5215904b9a216d934964b9e656e7e144bc9fd6a3.
+
+
+## مرحله 1765: space escape هگزادسیمال در URL تک‌کوتیشن
+- یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder name.webp`.
+- commit آزمون: f328f785d922388156daa73ee04984a9dc29d667.
