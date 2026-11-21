@@ -246,6 +246,13 @@ a{
   outline-offset: 3px;
 }
 
+/* پیوندهای دارای فوکوس روی سطوح تیره به حلقه روشن مستقل نیاز دارند. */
+.ui-section--dark :where(a):focus-visible,
+.is-dark :where(a):focus-visible,
+.site-footer :where(a):focus-visible {
+  outline-color: #8fd6d4;
+}
+
 p, h1, h2, h3, h4, figure{
   margin: 0;
 }
