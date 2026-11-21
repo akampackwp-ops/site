@@ -894,3 +894,9 @@
 - یک fixture برای فاصله‌ای که با backslash ساده در میانهٔ مسیر URL نوشته می‌شود اضافه شد.
 - انتظار می‌رود فاصله به‌عنوان بخشی از مسیر decode شود، نه جداکنندهٔ مقدار unquoted؛ خروجی `folder name.webp` است.
 - commit آزمون: 32f8edddca2fdbc607fbc1ba94b4dc5b53c016c6.
+
+
+## مرحله ۱۷۴۶: کدپوینت‌های نامعتبر در escapeهای CSS URL
+- دو fixture برای escape هگزادسیمالِ surrogate و مقدار بزرگ‌تر از محدودهٔ Unicode به آزمون URL بدون کوتیشن افزوده شد.
+- هر دو باید مطابق decoder به کاراکتر جایگزین U+FFFD تبدیل شوند.
+- commit آزمون: 97bcbcc5052a957c48e5f1c3f0104ca86eaf2bb5.
