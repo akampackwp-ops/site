@@ -2006,6 +2006,35 @@ def main() -> int:
                 and item["productImagesFit"]
                 for item in homepage_image_responsive
             )
+            homepage_hero_contrast = page.evaluate("""() => {
+                const hero = document.querySelector(".hero.hero-style1");
+                if (!hero) return { passed: false, reason: "missing hero preset" };
+                const overlay = getComputedStyle(hero, "::after").backgroundImage;
+                const colors = {
+                    title: getComputedStyle(hero.querySelector(".title")).color,
+                    text: getComputedStyle(hero.querySelector(".text")).color,
+                    eyebrow: getComputedStyle(hero.querySelector(".eyebrow")).color
+                };
+                const rgb = value => value.match(/[\\d.]+/g)?.slice(0, 3).map(Number) || [];
+                const luminance = value => {
+                    const channels = rgb(value).map(channel => {
+                        const normalized = channel / 255;
+                        return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+                    });
+                    return channels.length === 3
+                        ? channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+                        : 1;
+                };
+                const background = "rgb(7, 34, 46)";
+                const base = luminance(background);
+                const ratios = Object.fromEntries(Object.entries(colors).map(([key, value]) => {
+                    const foreground = luminance(value);
+                    return [key, (Math.max(base, foreground) + 0.05) / (Math.min(base, foreground) + 0.05)];
+                }));
+                const overlayStrength = overlay.includes("96%") && overlay.includes("82%") && overlay.includes("72%");
+                const readable = Object.values(ratios).every(ratio => ratio >= 4.5);
+                return { overlay, colors, ratios, overlayStrength, readable, passed: overlayStrength && readable };
+            }""")
             page.set_viewport_size({"width": 390, "height": 844})
             homepage_navigation = page.evaluate("""() => {
                 const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
@@ -2294,7 +2323,7 @@ def main() -> int:
                 "homepageImageLayout": homepage_image_layout,
                 "homepageImagePriority": homepage_image_priority,
                 "homepageImageResponsive": {"viewports": homepage_image_responsive, "passed": homepage_image_responsive_passed},
-                "homepageImagePriority": homepage_image_priority,
+                "homepageHeroContrast": homepage_hero_contrast,
                 "homepageReducedMotion": homepage_motion,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
@@ -2310,8 +2339,7 @@ def main() -> int:
                 or not homepage_image_layout["passed"]
                 or not homepage_image_priority["passed"]
                 or not homepage_image_responsive_passed
-                or not homepage_image_priority["passed"]
-                or not homepage_image_layout["passed"]
+                or not homepage_hero_contrast["passed"]
                 or any(
                     item["httpStatus"] != 200
                     or not item["bodyPresent"]
