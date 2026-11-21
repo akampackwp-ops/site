@@ -769,6 +769,9 @@ def main() -> int:
                 const heading = document.querySelector("main h1");
                 const cards = document.querySelector(".intro .grid.cards");
                 const map = document.querySelector(".map");
+                const production = document.querySelector(".production");
+                const container = document.querySelector(".container");
+                const productionStyle = production ? getComputedStyle(production) : null;
                 return {
                     status: document.readyState,
                     headingFont: heading ? getComputedStyle(heading).fontFamily.toLowerCase() : "",
@@ -776,6 +779,13 @@ def main() -> int:
                     cardColumns: cards
                         ? getComputedStyle(cards).gridTemplateColumns.split(" ").length
                         : 0,
+                    contentWidthToken: getComputedStyle(document.querySelector(".theme"))
+                        .getPropertyValue("--theme-content-width").trim(),
+                    containerWidth: container ? container.getBoundingClientRect().width : 0,
+                    productionWidth: production ? production.getBoundingClientRect().width : 0,
+                    productionPadding: productionStyle
+                        ? [parseFloat(productionStyle.paddingLeft), parseFloat(productionStyle.paddingRight)]
+                        : [],
                     mapPins: [...document.querySelectorAll(".map .pin")].map(node => ({
                         name: [...node.classList].find(name => name !== "pin"),
                         x: Math.round(parseFloat(getComputedStyle(node).left) /
@@ -783,6 +793,28 @@ def main() -> int:
                         y: Math.round(parseFloat(getComputedStyle(node).top) /
                             map.clientHeight * 100)
                     }))
+                };
+            }""")
+            page.set_viewport_size({"width": 2560, "height": 1440})
+            ultra_homepage = page.evaluate("""() => {
+                const container = document.querySelector(".container");
+                const production = document.querySelector(".production");
+                return {
+                    contentWidthToken: getComputedStyle(document.querySelector(".theme"))
+                        .getPropertyValue("--theme-content-width").trim(),
+                    containerWidth: container ? container.getBoundingClientRect().width : 0,
+                    productionWidth: production ? production.getBoundingClientRect().width : 0
+                };
+            }""")
+            page.set_viewport_size({"width": 390, "height": 844})
+            mobile_homepage = page.evaluate("""() => {
+                const production = document.querySelector(".production");
+                const style = production ? getComputedStyle(production) : null;
+                return {
+                    productionWidth: production ? production.getBoundingClientRect().width : 0,
+                    productionPadding: style
+                        ? [parseFloat(style.paddingLeft), parseFloat(style.paddingRight)]
+                        : []
                 };
             }""")
 
@@ -796,6 +828,8 @@ def main() -> int:
                 "smokeFixtures": smoke_results,
                 "realBrowserInteractions": interaction_results,
                 "wideHomepage": wide_homepage,
+                "ultraHomepage": ultra_homepage,
+                "mobileHomepage": mobile_homepage,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
                 "failedResponses": failed_responses,
@@ -842,6 +876,15 @@ def main() -> int:
                 or "dana" not in wide_homepage["headingFont"]
                 or wide_homepage["headingSize"] > 41
                 or wide_homepage["cardColumns"] != 3
+                or wide_homepage["contentWidthToken"] != "1300px"
+                or abs(wide_homepage["containerWidth"] - 1300) > 1
+                or abs(wide_homepage["productionWidth"] - 1300) > 1
+                or wide_homepage["productionPadding"] != [0, 0]
+                or ultra_homepage["contentWidthToken"] != "1300px"
+                or abs(ultra_homepage["containerWidth"] - 1300) > 1
+                or abs(ultra_homepage["productionWidth"] - 1300) > 1
+                or abs(mobile_homepage["productionWidth"] - 360) > 1
+                or mobile_homepage["productionPadding"] != [0, 0]
                 or wide_homepage["mapPins"] != [
                     {"name": "turkey", "x": 16, "y": 42},
                     {"name": "iraq", "x": 32, "y": 73},
