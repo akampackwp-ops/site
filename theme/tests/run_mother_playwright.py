@@ -517,6 +517,30 @@ def main() -> int:
             )
             page.set_viewport_size({"width": 390, "height": 900})
 
+            text_resize = page.evaluate("""() => {
+                const root = document.documentElement;
+                const heading = document.querySelector('main h1');
+                const before = heading ? parseFloat(getComputedStyle(heading).fontSize) : 0;
+                root.style.fontSize = '200%';
+                const after = heading ? parseFloat(getComputedStyle(heading).fontSize) : 0;
+                const result = {
+                    headingScaled: after >= before * 1.9,
+                    noHorizontalOverflow: root.scrollWidth <= window.innerWidth + 1,
+                    mainPresent: !!document.querySelector('main') && document.querySelector('main').getBoundingClientRect().height > 0
+                };
+                root.style.removeProperty('font-size');
+                return result;
+            }""")
+            for key, description in (
+                ("headingScaled", "200 percent text resize scales heading typography"),
+                ("noHorizontalOverflow", "200 percent text resize has no horizontal overflow"),
+                ("mainPresent", "main content remains present after text resize"),
+            ):
+                interaction_results.append({
+                    "test": description,
+                    "passed": bool(text_resize[key]),
+                })
+
             form_visual_states = page.evaluate("""() => {
                 const lightError = document.querySelector('#form-a11y-fixture .error');
                 const darkError = document.querySelector('#contrast-dark-fixture .error');
