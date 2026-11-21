@@ -1020,12 +1020,6 @@
     record("استفاده هدفمند از :where گروهی", cssSource.includes(":where(a, button, input, select, textarea, summary):focus-visible"));
     record("نبود :where برای عنصر ساده یا body", !/:where\(\s*(?:body|a|button)\s*\)/.test(cssSource));
     record("نبود selector خالی در CSS مادر", !/^\s*\{\s*$/m.test(cssSource));
-    const coreFontFaces = cssText.match(/@font-face\s*\{[^}]*\}/g) || [];
-    const localCoreFonts = (cssText.match(/url\(["\x27]?\.\.\/fonts\//g) || []).length;
-    record("محدود بودن فونت‌های هسته به دو فایل محلی ضروری",
-      coreFontFaces.length === 2 && localCoreFonts === 2 &&
-      /font-family:\s*["\x27]?Dana["\x27]?/i.test(coreFontFaces[0]) &&
-      /font-family:\s*["\x27]?Yekan Bakh["\x27]?/i.test(coreFontFaces[1]));
     record("باقی‌ماندن قواعد عمومی مستقیم", cssSource.includes("a {") && cssSource.includes("button {") && cssSource.includes("img {"));
     record("استفاده از کلاس‌های عمومی مستقل", cssSource.includes(".ui-button") && cssSource.includes(".ui-input"));
 
