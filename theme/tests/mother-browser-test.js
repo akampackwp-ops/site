@@ -789,6 +789,9 @@
     record("پوشش رنگ دکمه outline در هر سه سطح تیره",
       /\.ui-section--dark\s+\.ui-button--outline,\s*\.is-dark\s+\.ui-button--outline,\s*\.site-footer\s+\.ui-button--outline\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
 
+    record("کنتراست حلقه فوکوس دکمه و اقدام گروه ورودی در زمینه تیره",
+      /\.ui-section--dark\s+\.ui-button:focus-visible,\s*\.is-dark\s+\.ui-button:focus-visible,\s*\.site-footer\s+\.ui-button:focus-visible,\s*\.ui-section--dark\s+\.ui-input-group__action:focus-visible,\s*\.is-dark\s+\.ui-input-group__action:focus-visible,\s*\.site-footer\s+\.ui-input-group__action:focus-visible\s*\{[^}]*outline-color:\s*#8fd6d4/i.test(cssText));
+
 
     // ۱۴۱: سرریز عناصر تو در تو؛ محتوای جدول فقط در ظرف خودش پیمایش می‌شود.
     const viewportOverflow = [...root.querySelectorAll("*")].filter((node) => {
