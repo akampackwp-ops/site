@@ -812,3 +812,10 @@
 - دو fixture برای semicolon و پرانتز باز escape‌شده در مقدار URL بدون نقل‌قول اضافه شد. هر دو باید به‌عنوان بخشی از مسیر باقی بمانند، نه delimiter نحوی.
 - خروجی‌های مورد انتظار: `folder;name.webp` و `folder(name.webp`.
 - commit آزمون: 47f38749a6967852e20dc562c586a2b2fa60e587.
+
+
+## مرحله ۱۷۳۳: اصلاح backslashهای delimiterهای CSS URL
+- اجرای CI مرحلهٔ ۱۷۳۲ نشان داد دو fixture مربوط به semicolon و پرانتز باز، به‌اشتباه دو backslash واقعی در raw-string داشتند؛ بنابراین escape نحوی CSS رخ نمی‌داد و parser همان backslash را در خروجی نگه می‌داشت.
+- هر دو fixture به یک backslash واقعی در منبع CSS اصلاح شدند تا کاراکترهای delimiter به‌درستی در مقدار URL decode شوند.
+- خروجی‌های مورد انتظار: `folder;name.webp` و `folder(name.webp`.
+- commit اصلاح آزمون: dc7b1bae5478a86343e9e0e7a24c1e7969dcec03.
