@@ -941,3 +941,8 @@
 ## مرحله ۱۷۵۴: terminatorهای whitespace در URLهای CSS کوتیشن‌دار
 - چهار fixture برای tab، LF، CR و form-feed پس از escape هگزادسیمال در URLهای کوتیشن‌دار افزوده شد؛ انتظار هر چهار مسیر `folder/images.webp` است.
 - commit آزمون: 46288adbb90f7c0919bdb8a30cee5ec8a911e2af.
+
+
+## مرحله ۱۷۵۵: کدپوینت null در URLهای CSS بدون کوتیشن
+- دو fixture برای escape کوتاه `\0` و escape شش‌رقمی صفر در URL بدون کوتیشن افزوده شد؛ هر دو باید به کاراکتر جایگزین U+FFFD تبدیل شوند.
+- commit آزمون: 0f67233d3210ec4383abd4f83b4ce4894a1130cc.
