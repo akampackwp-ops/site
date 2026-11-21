@@ -1492,6 +1492,13 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
   outline: var(--theme-focus-width, 3px) solid var(--theme-primary);
   outline-offset: 3px;
 }
+
+/* رنگ حلقه فوکوس فرم در سطوح تیره نباید با قاعده دیرتر فرم بازنویسی شود. */
+.ui-section--dark .ui-form-actions > :where(button, .ui-button):focus-visible,
+.is-dark .ui-form-actions > :where(button, .ui-button):focus-visible,
+.site-footer .ui-form-actions > :where(button, .ui-button):focus-visible {
+  outline-color: #8fd6d4;
+}
 @media (max-width: 479.98px) {
 .ui-form-actions > button, .ui-form-actions > .ui-button{
     flex: 1 1 100%;
