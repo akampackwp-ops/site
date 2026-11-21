@@ -1371,6 +1371,16 @@ def main() -> int:
             history_page.go_forward(wait_until="commit")
             history_page.wait_for_function("location.hash === '#test-target'")
             forward_restored = history_page.evaluate("location.hash === '#test-target'")
+            history_page.reload(wait_until="load")
+            reload_preserved = history_page.evaluate("""() => {
+                const target = document.getElementById('test-target');
+                const rect = target?.getBoundingClientRect();
+                return {
+                    hash: location.hash,
+                    targetExists: !!target,
+                    targetVisible: !!rect && rect.top >= 0 && rect.top < innerHeight
+                };
+            }""")
             interaction_results.extend([
                 {
                     "test": "fragment link updates URL and brings its target into view",
@@ -1386,6 +1396,13 @@ def main() -> int:
                 {
                     "test": "browser Forward restores fragment navigation",
                     "passed": forward_restored,
+                },
+                {
+                    "test": "reloading a fragment URL preserves its target and position",
+                    "passed": reload_preserved.hash === "#test-target"
+                        && reload_preserved.targetExists
+                        && reload_preserved.targetVisible,
+                    "detail": reload_preserved,
                 },
             ])
             history_page.close()
