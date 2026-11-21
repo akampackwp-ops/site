@@ -865,6 +865,11 @@ def main() -> int:
                     "() => location.hash === '#test-target'",
                     timeout=5000,
                 )
+                keyboard_link_page.evaluate("() => document.fonts.ready")
+                keyboard_link_page.wait_for_function(
+                    "() => { const target = document.getElementById('test-target'); const rect = target?.getBoundingClientRect(); return !!rect && rect.top >= -1 && rect.top < innerHeight; }",
+                    timeout=5000,
+                )
             keyboard_link_state = keyboard_link_page.evaluate("""() => {
                 const target = document.getElementById("test-target");
                 const rect = target?.getBoundingClientRect();
