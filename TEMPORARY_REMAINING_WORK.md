@@ -1461,3 +1461,8 @@
 ## مرحله 1855: single-quoted CSS URL form-feed line continuation
 - fixture مستقل در `css_url_cases` اضافه شد.
 - commit آزمون: 08fe256ae0e567e519b048d168c1dc62855b7cff.
+
+
+## مرحله 1856: single-quoted CSS URL slash escape tab terminator
+- fixture مستقل در `css_url_cases` اضافه شد.
+- commit آزمون: 919ff265614e2559efa7d1ad2135b7556cec8374.
