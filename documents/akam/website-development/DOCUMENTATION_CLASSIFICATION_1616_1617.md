@@ -1238,3 +1238,9 @@
 - regression fixture مستقل در مجموعهٔ آزمون CSS URL افزوده شد.
 - commit آزمون: 31d4f63c8556b18ac6af15cb1a77e501a5615ac4.
 - commit ثبت مرحله: 0c83340563c7d893c67ab8ffaaded1c2fd833bdf.
+
+
+## مرحلهٔ 1855 — single-quoted CSS URL form-feed line continuation
+- regression fixture مستقل در مجموعهٔ آزمون CSS URL افزوده شد.
+- commit آزمون: 08fe256ae0e567e519b048d168c1dc62855b7cff.
+- commit ثبت مرحله: ed22e3ff8a8f85ceee7a7407e252a1fa0079d0a2.
