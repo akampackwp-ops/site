@@ -363,7 +363,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         {
             "test": "mapbox and imagebox use generic CSS component selectors",
             "passed": all(selector in css for selector in (
-                ".mapbox {", ".mapboxmap {", ".mappin {", ".imagebox.img-style1",
+                ".mapbox {", ".mapbox.map-style1", ".mapboxmap {", ".mappin {", ".imagebox.img-style1",
                 ".imagebox.img-style2", ".imagebox.img-style3"
             )) and not re.search(r"\.export\b|\.map \.pin|\.map \.dot|\.map \.label", css),
             "detail": {
