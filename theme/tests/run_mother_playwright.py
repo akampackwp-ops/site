@@ -431,6 +431,26 @@ def main() -> int:
 
             page = browser.new_page(viewport={"width": widths[0], "height": 900}, device_scale_factor=1)
             page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.add_init_script("""() => {
+                window.__uiPerfMetrics = { lcp: 0, cls: 0 };
+                try {
+                    new PerformanceObserver((list) => {
+                        for (const entry of list.getEntries()) {
+                            window.__uiPerfMetrics.lcp = Math.max(
+                                window.__uiPerfMetrics.lcp,
+                                entry.renderTime || entry.loadTime || entry.startTime || 0
+                            );
+                        }
+                    }).observe({ type: "largest-contentful-paint", buffered: true });
+                } catch (_) {}
+                try {
+                    new PerformanceObserver((list) => {
+                        for (const entry of list.getEntries()) {
+                            if (!entry.hadRecentInput) window.__uiPerfMetrics.cls += entry.value;
+                        }
+                    }).observe({ type: "layout-shift", buffered: true });
+                } catch (_) {}
+            }""")
             page.on(
                 "console",
                 lambda message: console_errors.append(message.text) if message.type == "error" else None,
@@ -1107,6 +1127,30 @@ def main() -> int:
                     cardColumns: cards
                         ? getComputedStyle(cards).gridTemplateColumns.split(" ").length
                         : 0,
+                    performance: (() => {
+                        const resources = performance.getEntriesByType("resource");
+                        const images = [...document.images];
+                        const metrics = window.__uiPerfMetrics || { lcp: 0, cls: 0 };
+                        const byType = {};
+                        for (const item of resources) {
+                            byType[item.initiatorType] = (byType[item.initiatorType] || 0) + 1;
+                        }
+                        return {
+                            resourceCount: resources.length,
+                            resourceTypes: byType,
+                            externalResources: resources.filter(item =>
+                                new URL(item.name).origin !== location.origin
+                            ).map(item => item.name),
+                            transferBytes: resources.reduce((sum, item) =>
+                                sum + (item.transferSize || 0), 0),
+                            imageCount: images.length,
+                            imagesWithoutDimensions: images.filter(image =>
+                                !image.hasAttribute("width") || !image.hasAttribute("height")
+                            ).map(image => image.getAttribute("src") || ""),
+                            largestContentfulPaintMs: Math.round(metrics.lcp),
+                            cumulativeLayoutShift: Number(metrics.cls.toFixed(4))
+                        };
+                    })(),
                     contentWidthToken: getComputedStyle(document.querySelector(".theme"))
                         .getPropertyValue("--theme-content-width").trim(),
                     containerWidth: container ? container.getBoundingClientRect().width : 0,
