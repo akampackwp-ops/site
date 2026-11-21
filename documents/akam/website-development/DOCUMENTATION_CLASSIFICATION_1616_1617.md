@@ -590,3 +590,8 @@
 ## مرحله ۱۷۳۵ — پوشش escape براکت و آکولاد در CSS URL
 - fixture جدید برای مقدار unquoted تابع `url()`، decode صحیح `\]` و `\{` را بررسی می‌کند و خروجی `folder]name{part.webp` را انتظار دارد.
 - commit آزمون: 93f461f28987c6d3fca1eff9719592185d3e6bda.
+
+
+## مرحله ۱۷۳۶ — quoteهای escape‌شده در URL بدون کوتیشن
+- fixture جدید رفتار parser را در برابر double quote و apostrophe escape‌شده در مقدار unquoted تابع `url()` می‌سنجد؛ خروجی مورد انتظار `folder"quoted'name.webp` است.
+- commit آزمون: 63923de5c3124c9675de8583bb30da7a494f945f.
