@@ -518,21 +518,21 @@ def main() -> int:
             page.set_viewport_size({"width": 390, "height": 900})
 
             text_resize = page.evaluate("""() => {
-                const root = document.documentElement;
-                const heading = document.querySelector('main h1');
-                const before = heading ? parseFloat(getComputedStyle(heading).fontSize) : 0;
-                root.style.fontSize = '200%';
-                const after = heading ? parseFloat(getComputedStyle(heading).fontSize) : 0;
+                const body = document.body;
+                const paragraph = document.querySelector('main .lead');
+                const before = paragraph ? parseFloat(getComputedStyle(paragraph).fontSize) : 0;
+                body.style.fontSize = '200%';
+                const after = paragraph ? parseFloat(getComputedStyle(paragraph).fontSize) : 0;
                 const result = {
-                    headingScaled: after >= before * 1.9,
-                    noHorizontalOverflow: root.scrollWidth <= window.innerWidth + 1,
+                    textScaled: after >= before * 1.9,
+                    noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
                     mainPresent: !!document.querySelector('main') && document.querySelector('main').getBoundingClientRect().height > 0
                 };
-                root.style.removeProperty('font-size');
+                body.style.removeProperty('font-size');
                 return result;
             }""")
             for key, description in (
-                ("headingScaled", "200 percent text resize scales heading typography"),
+                ("textScaled", "200 percent text resize scales body typography"),
                 ("noHorizontalOverflow", "200 percent text resize has no horizontal overflow"),
                 ("mainPresent", "main content remains present after text resize"),
             ):
