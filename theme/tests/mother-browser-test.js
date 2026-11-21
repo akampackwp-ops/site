@@ -317,6 +317,12 @@
 
     record("رد فهرست خالی IDREF", !hasValidIdRefs("") && !hasValidIdRefs("   \t\n"));
     record("پذیرش چند IDREF معتبر", hasValidIdRefs("direction-check test-target"));
+    record("پذیرش تکرار یک شناسه یکتا در فهرست IDREF",
+      hasValidIdRefs("direction-check direction-check"));
+    record("پذیرش جداکننده‌های مختلف و شناسه تکراری در IDREF",
+      hasValidIdRefs("direction-check\ttest-target\ndirection-check"));
+    record("حساسیت حروف در شناسه‌های IDREF",
+      !hasValidIdRefs("Direction-check"));
     record("رد IDREF معتبر همراه مقصد ناموجود", !hasValidIdRefs("direction-check missing-idref-target"));
     const duplicatePanelIdCount = [...document.querySelectorAll("[id]")].filter((node) => node.id === "duplicate-panel").length;
     record("وجود fixture واقعی شناسه تکراری", duplicatePanelIdCount === 2,
