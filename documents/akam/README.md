@@ -43,6 +43,7 @@
 - [مراحل ۱۲۹۶ تا ۱۳۰۰](./website-development/DOCUMENTATION_CLASSIFICATION_1296_1300.md) — ممیزی ایستای شکست‌های CSS و دسترس‌پذیری.
 - [مراحل ۱۳۰۱ تا ۱۳۰۵](./website-development/DOCUMENTATION_CLASSIFICATION_1301_1305.md) — اصلاح کنتراست متن کم‌رنگ در سطوح نرم و تیره.
 - [مراحل ۱۳۰۶ تا ۱۳۱۰](./website-development/DOCUMENTATION_CLASSIFICATION_1306_1310.md) — اصلاح کنتراست متن کم‌رنگ در پابرگ.
+- [مراحل ۱۳۱۱ تا ۱۳۱۵](./website-development/DOCUMENTATION_CLASSIFICATION_1311_1315.md) — تکمیل حالت‌های کنتراست برای کارت‌های معنایی.
 
 ## مرزبندی با اسناد عمومی
 
