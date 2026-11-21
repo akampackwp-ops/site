@@ -2006,6 +2006,54 @@ def main() -> int:
                 and item["productImagesFit"]
                 for item in homepage_image_responsive
             )
+            homepage_control_states = page.evaluate("""() => {
+                const heroButton = document.querySelector(".hero .button");
+                const navLink = document.querySelector("#primary-nav a");
+                if (!heroButton || !navLink) return { passed: false, reason: "missing hero or navigation control" };
+                const read = element => {
+                    const style = getComputedStyle(element);
+                    return {
+                        color: style.color,
+                        background: style.backgroundColor,
+                        outlineStyle: style.outlineStyle,
+                        outlineWidth: style.outlineWidth,
+                        outlineColor: style.outlineColor,
+                        boxShadow: style.boxShadow
+                    };
+                };
+                const heroNormal = read(heroButton);
+                heroButton.focus();
+                const heroFocus = read(heroButton);
+                const heroFocusVisible = heroButton.matches(":focus-visible");
+                heroButton.blur();
+                navLink.focus();
+                const navFocus = read(navLink);
+                const navFocusVisible = navLink.matches(":focus-visible");
+                navLink.blur();
+                return {
+                    heroNormal, heroFocus, heroFocusVisible, navFocus, navFocusVisible,
+                    passed: heroNormal.background === "rgb(212, 230, 163)"
+                        && heroNormal.color === "rgb(24, 59, 76)"
+                        && heroFocusVisible && heroFocus.outlineStyle !== "none"
+                        && parseFloat(heroFocus.outlineWidth) >= 3
+                        && heroFocus.outlineColor === "rgb(255, 255, 255)"
+                        && navFocusVisible && navFocus.outlineStyle !== "none"
+                        && parseFloat(navFocus.outlineWidth) >= 3
+                        && navFocus.outlineColor === "rgb(7, 86, 165)"
+                        && navFocus.boxShadow !== "none"
+                };
+            }""")
+            page.locator(".hero .button").hover()
+            homepage_hero_hover = page.evaluate("""() => {
+                const button = document.querySelector(".hero .button");
+                const style = getComputedStyle(button);
+                return {
+                    background: style.backgroundColor,
+                    color: style.color,
+                    passed: style.backgroundColor === "rgb(227, 240, 194)"
+                        && style.color === "rgb(16, 47, 64)"
+                };
+            }""")
             homepage_hero_contrast = page.evaluate("""() => {
                 const hero = document.querySelector(".hero.hero-style1");
                 if (!hero) return { passed: false, reason: "missing hero preset" };
@@ -2324,6 +2372,8 @@ def main() -> int:
                 "homepageImagePriority": homepage_image_priority,
                 "homepageImageResponsive": {"viewports": homepage_image_responsive, "passed": homepage_image_responsive_passed},
                 "homepageHeroContrast": homepage_hero_contrast,
+                "homepageControlStates": homepage_control_states,
+                "homepageHeroHover": homepage_hero_hover,
                 "homepageReducedMotion": homepage_motion,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
@@ -2340,6 +2390,8 @@ def main() -> int:
                 or not homepage_image_priority["passed"]
                 or not homepage_image_responsive_passed
                 or not homepage_hero_contrast["passed"]
+                or not homepage_control_states["passed"]
+                or not homepage_hero_hover["passed"]
                 or any(
                     item["httpStatus"] != 200
                     or not item["bodyPresent"]
