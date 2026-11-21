@@ -46,7 +46,7 @@ function apply(){
  updateCount();
 }
 function normalizedKey(key){return decodeURIComponent(String(key).split("/").filter(Boolean).pop()?.split(String.fromCharCode(92)).pop()||key)}
-// Keep the chosen output folder between saves in IndexedDB, as in the original workflow.
+// Saved folder handle
 const HANDLE_DB="akam-demo-review-handles",HANDLE_STORE="directories",HANDLE_KEY="theme-folder";
 function openHandleDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(HANDLE_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(HANDLE_STORE))req.result.createObjectStore(HANDLE_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function getSavedDirectory(){const db=await openHandleDB();return new Promise((resolve,reject)=>{const tx=db.transaction(HANDLE_STORE,"readonly"),req=tx.objectStore(HANDLE_STORE).get(HANDLE_KEY);req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})}
@@ -56,8 +56,7 @@ async function report(){
  const all=read(),currentPageData=all[page]?{[page]:all[page]}:{},payloadBase={project:"AkamPack demo review",updatedAt:new Date().toISOString(),pages:{}};
  const normalizePage=key=>normalizedKey(key);
  const replacePageRecord=(disk,local,appliedPages={})=>{
-  // Existing records for other pages remain untouched. The active page is a
-  // complete snapshot: never append its new marks to its previous report.
+  // Preserve other pages; replace the active page snapshot.
   const pages={};
   Object.entries(disk||{}).forEach(([k,v])=>{pages[normalizePage(k)]=v});
   const current=local?.[page];
@@ -70,8 +69,7 @@ async function report(){
  try{
   let dir=null;
   if(typeof window.showDirectoryPicker==="function"){
-   // Reuse the user's previously selected folder. Ask for a folder only on first use
-   // or when the saved handle is no longer permitted/available.
+   // Reuse the saved folder; request one when needed.
    try{dir=await getSavedDirectory()}catch(e){dir=null}
    if(dir){
     let permission=await dir.queryPermission({mode:"readwrite"});
@@ -81,7 +79,7 @@ async function report(){
    if(!dir){
     dir=await window.showDirectoryPicker({id:"akam-theme-review-folder",mode:"readwrite"});
     if(await dir.requestPermission({mode:"readwrite"})!=="granted"){alert("اجازه نوشتن در پوشه داده نشد؛ گزارش ذخیره نشد.");return}
-    try{await saveDirectoryHandle(dir)}catch(e){/* Saving the handle is optional; this save can still proceed. */}
+    try{await saveDirectoryHandle(dir)}catch(e){/* Optional handle save */}
    }
    const file=await dir.getFileHandle("DEMO-REVIEW-REPORT.json",{create:true});
    let diskPages={},appliedPages={};
@@ -98,7 +96,7 @@ async function report(){
    payloadBase.pages=merged.pages;payloadBase.appliedPages=merged.appliedPages;
    const serialized=JSON.stringify(payloadBase,null,2);
    const writable=await file.createWritable();await writable.write(serialized);await writable.close();
-   // Read-after-write verification: only report success if the saved file can be read back.
+   // Verify saved report
    const verify=JSON.parse(await(await file.getFile()).text());
    if(!verify.pages||JSON.stringify(verify.pages)!==JSON.stringify(payloadBase.pages)||JSON.stringify(verify.appliedPages||{})!==JSON.stringify(payloadBase.appliedPages||{}))throw new Error("بررسی فایل ذخیره‌شده ناموفق بود؛ لطفاً فایل را بازبینی کن.");
    data=read();
@@ -116,7 +114,7 @@ function readAppliedSync(){try{return JSON.parse(localStorage.getItem(APPLIED_SY
 function writeAppliedSync(value){localStorage.setItem(APPLIED_SYNC_KEY,JSON.stringify(value))}
 async function syncAppliedPage(){
  try{
-  // Prefer the page marker so this also works when opened directly from disk.
+  // Prefer the local page marker
   let appliedAt=document.documentElement.getAttribute("data-akam-review-applied");
   if(!appliedAt){
    const response=await fetch(new URL("DEMO-REVIEW-REPORT.json",scriptBase),{cache:"no-store"});
@@ -126,7 +124,7 @@ async function syncAppliedPage(){
   }
   if(!appliedAt)return;
   const synced=readAppliedSync(),previousSync=synced[page];
-  // Clear stale marks once for this page only; later review actions are retained.
+  // Clear stale marks once per page
   if(previousSync!==appliedAt){
    const local=read();
    delete local[page];
@@ -135,7 +133,7 @@ async function syncAppliedPage(){
    writeAppliedSync(synced);
   }
   data=read();
- }catch(e){/* Keep local review data if the report cannot be reached. */}
+ }catch(e){/* Preserve local review data */}
 }
 function restore(){const d=read();delete d[page];write(d);data=d;targets.forEach(t=>t.el.classList.remove("akam-review-hidden"));apply()}
 async function init(){
