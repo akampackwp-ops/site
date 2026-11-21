@@ -262,13 +262,11 @@ a{
 
 /* پیوندهای دارای فوکوس روی سطوح تیره به حلقه روشن مستقل نیاز دارند. */
 .dark :where(a):focus-visible,
-.dark :where(a):focus-visible,
 .footer :where(a):focus-visible {
   outline-color: #8fd6d4;
 }
 
 /* خلاصهٔ disclosure بومی نیز در سطح تیره به حلقه فوکوس روشن نیاز دارد. */
-.dark :where(summary):focus-visible,
 .dark :where(summary):focus-visible,
 .footer :where(summary):focus-visible {
   outline-color: #8fd6d4;
@@ -276,13 +274,11 @@ a{
 
 /* حلقه فوکوس فیلدهای معتبر نیز روی زمینه تیره باید مستقل و روشن باشد. */
 .dark :where(input, select, textarea):focus-visible,
-.dark :where(input, select, textarea):focus-visible,
 .footer :where(input, select, textarea):focus-visible {
   outline-color: #8fd6d4;
 }
 
 /* ظرف جدولِ قابل پیمایش نیز روی سطوح تیره به حلقه فوکوس روشن نیاز دارد. */
-.dark .ui-table-wrap:focus-visible,
 .dark .ui-table-wrap:focus-visible,
 .footer .ui-table-wrap:focus-visible {
   outline-color: #8fd6d4;
@@ -655,13 +651,11 @@ h3 {
 
 /* راهنمای فرم نیز در سطوح تیره باید کنتراست کافی داشته باشد. */
 .dark .field .hint,
-.dark .field .hint,
 .footer .field .hint {
   color: #d0dce5;
 }
 
 /* پیام خطا در سطوح تیره باید هم قابل تشخیص بماند و هم خوانا باشد. */
-.dark .field .error,
 .dark .field .error,
 .footer .field .error {
   color: #ffb4a9;
@@ -669,19 +663,16 @@ h3 {
 
 /* نشانگر الزامی بودن فیلد در زمینه تیره نیز باید خوانا بماند. */
 .dark .field .required,
-.dark .field .required,
 .footer .field .required {
   color: #ffb4a9;
 }
 
 /* پیام‌های خطا و موفقیت عمومی نیز روی زمینه‌های تیره باید خوانا بمانند. */
 .dark .ui-error,
-.dark .ui-error,
 .footer .ui-error {
   color: #ffb4a9;
 }
 
-.dark .ui-success,
 .dark .ui-success,
 .footer .ui-success {
   color: #8fd6d4;
@@ -689,13 +680,11 @@ h3 {
 
 /* دکمه outline روی سطوح تیره باید متن و کادر با کنتراست کافی داشته باشد. */
 .dark .ui-button--outline,
-.dark .ui-button--outline,
 .footer .ui-button--outline {
   color: #8fd6d4;
 }
 
 /* kicker در تمام سطوح تیره باید رنگ روشن و خوانا داشته باشد. */
-.dark .ui-kicker,
 .dark .ui-kicker,
 .footer .ui-kicker {
   color: #8fd6d4;
@@ -703,13 +692,11 @@ h3 {
 
 /* اقدام متنی روی سطوح تیره نباید با رنگ اصلی کم‌کنتراست نمایش داده شود. */
 .dark .ui-button--text,
-.dark .ui-button--text,
 .footer .ui-button--text {
   color: #8fd6d4;
 }
 
 /* در hover دکمه متنی روی سطح تیره، پس‌زمینه روشن است؛ متن باید تیره بماند. */
-.dark .ui-button--text:not(:disabled):not([aria-disabled="true"]):hover,
 .dark .ui-button--text:not(:disabled):not([aria-disabled="true"]):hover,
 .footer .ui-button--text:not(:disabled):not([aria-disabled="true"]):hover {
   background: var(--theme-soft);
@@ -718,9 +705,7 @@ h3 {
 
 /* حلقه فوکوس کنترل‌ها روی زمینه‌های تیره باید کنتراست مستقل و کافی داشته باشد. */
 .dark .ui-button:focus-visible,
-.dark .ui-button:focus-visible,
 .footer .ui-button:focus-visible,
-.dark .ui-input-group__action:focus-visible,
 .dark .ui-input-group__action:focus-visible,
 .footer .ui-input-group__action:focus-visible {
   outline-color: #8fd6d4;
@@ -728,13 +713,11 @@ h3 {
 
 /* مرز و حلقه فوکوس فیلد نامعتبر روی سطح تیره باید قابل تشخیص بماند. */
 .dark :where(input, select, textarea)[aria-invalid="true"],
-.dark :where(input, select, textarea)[aria-invalid="true"],
 .footer :where(input, select, textarea)[aria-invalid="true"] {
   border-color: #ffb4a9;
   outline-color: #ffb4a9;
 }
 
-.dark :where(input, select, textarea)[aria-invalid="true"]:focus-visible,
 .dark :where(input, select, textarea)[aria-invalid="true"]:focus-visible,
 .footer :where(input, select, textarea)[aria-invalid="true"]:focus-visible {
   outline-color: #ffb4a9;
@@ -742,9 +725,7 @@ h3 {
 
 /* برچسب فیلد و legend در فرم‌های قرارگرفته روی سطح تیره باید روشن باشند. */
 .dark .field .label,
-.dark .field .label,
 .footer .field .label,
-.dark .fieldset .legend,
 .dark .fieldset .legend,
 .footer .fieldset .legend {
   color: #d0dce5;
@@ -1315,7 +1296,7 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   outline-offset: 3px;
 }
 
-.field:has(:where(input, select, textarea)[aria-invalid="true"]) .field .error{
+.field:has(:where(input, select, textarea)[aria-invalid="true"]) .error{
   display: block;
   color: var(--theme-danger, #b42318);
 }
@@ -1426,7 +1407,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 
 /* حلقهٔ فوکوس چک‌لیست در زمینه‌های تیره باید از سطح جدا و واضح باشد. */
 .dark .ui-check-list > label:focus-within,
-.dark .ui-check-list > label:focus-within,
 .footer .ui-check-list > label:focus-within {
   outline-color: #8fd6d4;
 }
@@ -1511,7 +1491,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 }
 
 /* رنگ حلقه فوکوس فرم در سطوح تیره نباید با قاعده دیرتر فرم بازنویسی شود. */
-.dark .ui-form-actions > :where(button, .ui-button):focus-visible,
 .dark .ui-form-actions > :where(button, .ui-button):focus-visible,
 .footer .ui-form-actions > :where(button, .ui-button):focus-visible {
   outline-color: #8fd6d4;
