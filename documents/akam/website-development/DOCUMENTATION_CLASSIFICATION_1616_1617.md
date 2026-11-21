@@ -1344,3 +1344,9 @@
 ## مرحلهٔ 1867 — single-quoted CSS URL six-digit slash escape CR terminator
 - fixture مربوط به پایان‌دهندهٔ CR در escape شش‌رقمی slash در URL تک‌کوتیشن در آزمون و tracker ثبت شده است.
 - این یادداشت، ثبت تاریخی مرحله را تکمیل می‌کند.
+
+
+## مرحلهٔ 1872 — single-quoted CSS import slash hex escape tab terminator
+- regression fixture مستقل به آزمون CSS import افزوده شد.
+- commit آزمون: 2663cb7ce3f70f40524e3438e11dac6a17eaa57a.
+- commit ثبت مرحله: 0d8645c791799b626f15e6534a903b80948ab0c1.
