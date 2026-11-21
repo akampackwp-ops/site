@@ -589,6 +589,50 @@ def main() -> int:
             )
             keyboard_page.close()
 
+            # Verify focus-indicator contrast on dark surfaces across control types.
+            dark_focus_page = browser.new_page(viewport={"width": 800, "height": 640})
+            dark_focus_page.goto(base_url + FIXTURE, wait_until="load")
+            dark_focus_page.evaluate("""() => {
+                document.body.innerHTML = '<main><section class="ui-section ui-section--dark" style="background:#111;color:#fff"><a href="#target">پیوند آزمایشی</a><button class="ui-button" type="button">دکمه آزمایشی</button><details open><summary>خلاصه آزمایشی</summary></details><input aria-label="فیلد آزمایشی" value="متن"></section></main>';
+            }""")
+            dark_focus_results = []
+            for expected_tag in ("A", "BUTTON", "SUMMARY", "INPUT"):
+                dark_focus_page.keyboard.press("Tab")
+                focus_data = dark_focus_page.evaluate("""() => {
+                    const node = document.activeElement;
+                    const outline = getComputedStyle(node);
+                    const background = getComputedStyle(node.parentElement.closest(".ui-section--dark")).backgroundColor;
+                    const parse = value => value.match(/[\\d.]+/g).slice(0, 3).map(Number);
+                    const luminance = value => {
+                        const channels = parse(value).map(channel => {
+                            const normalized = channel / 255;
+                            return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+                        });
+                        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+                    };
+                    const values = [luminance(outline.outlineColor), luminance(background)].sort((a,b) => b-a);
+                    return {
+                        tag: node.tagName,
+                        focusVisible: node.matches(":focus-visible"),
+                        outlineStyle: outline.outlineStyle,
+                        outlineWidth: parseFloat(outline.outlineWidth),
+                        outlineColor: outline.outlineColor,
+                        background,
+                        contrast: (values[0] + 0.05) / (values[1] + 0.05)
+                    };
+                }""")
+                dark_focus_results.append({
+                    "test": "dark-surface focus indicator contrast for " + expected_tag.lower(),
+                    "passed": focus_data["tag"] == expected_tag
+                    and focus_data["focusVisible"]
+                    and focus_data["outlineStyle"] == "solid"
+                    and focus_data["outlineWidth"] >= 2
+                    and focus_data["contrast"] >= 3,
+                    "detail": focus_data,
+                })
+            interaction_results.extend(dark_focus_results)
+            dark_focus_page.close()
+
             # Emulate the operating-system reduced-motion preference.
             page.emulate_media(reduced_motion="reduce")
             reduced_motion = page.evaluate("""() => {
