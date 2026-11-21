@@ -1096,3 +1096,8 @@
 ## مرحله 1783: space escape هگزادسیمال در @import
 - fixture درون `css_import_cases` افزوده شد؛ خروجی مورد انتظار: `folder part.css`.
 - commit آزمون: 8e97b51f16bfd0e5c3df0e7fdc072e0123baba2d.
+
+
+## مرحله 1784: escape هگزادسیمال حرف A در @import
+- fixture درون `css_import_cases` افزوده شد؛ خروجی مورد انتظار: `folderApart.css`.
+- commit آزمون: 01d4ed9b339ec123a6d39f468e3bc4b310a9e80c.
