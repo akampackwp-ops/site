@@ -900,6 +900,8 @@
     record("محدود بودن hover دکمه به کنترل فعال",
       /\.ui-button:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-primary-dark\)/s.test(cssText) &&
       /\.ui-button--secondary:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\)/s.test(cssText));
+    record("محدود بودن حالت فشرده دکمه به کنترل فعال",
+      /\.ui-button:active:not\(:disabled\):not\(\[aria-disabled="true"\]\)\s*\{[^}]*transform:\s*translateY\(1px\)/s.test(cssText));
     record("محدود بودن hover اقدام متنی به کنترل فعال",
       /\.ui-button--text:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\)/s.test(cssText) &&
       /\.ui-section--dark \.ui-button--text:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,[\s\S]*?\.site-footer \.ui-button--text:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*color:\s*var\(--theme-primary-dark\)/s.test(cssText) &&
