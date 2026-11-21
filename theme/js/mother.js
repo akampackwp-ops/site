@@ -31,42 +31,42 @@
 
     /* رویدادهای سراسری فقط یک‌بار ثبت می‌شوند؛ تعداد اجزا listener تکراری نمی‌سازد. */
     if (document.querySelector("[data-ui-menu-toggle], [data-ui-disclosure]")) {
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      const active = document.activeElement;
-      let activeDisclosure = null;
-      for (const disclosure of disclosures) {
-        if (disclosure.button.getAttribute("aria-expanded") !== "true") continue;
-        if (!disclosure.button.contains(active) && !disclosure.panel.contains(active)) continue;
-        if (!activeDisclosure || activeDisclosure.panel.contains(disclosure.button)) {
-          activeDisclosure = disclosure;
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        const active = document.activeElement;
+        let activeDisclosure = null;
+        for (const disclosure of disclosures) {
+          if (disclosure.button.getAttribute("aria-expanded") !== "true") continue;
+          if (!disclosure.button.contains(active) && !disclosure.panel.contains(active)) continue;
+          if (!activeDisclosure || activeDisclosure.panel.contains(disclosure.button)) {
+            activeDisclosure = disclosure;
+          }
         }
-      }
-      if (activeDisclosure) {
-        activeDisclosure.setExpanded(false);
-        activeDisclosure.button.focus();
-        return;
-      }
-      let activeMenu = null;
-      for (const menu of menus) {
-        if (!menu.isOpen() || (!menu.button.contains(active) && !menu.panel.contains(active))) continue;
-        if (!activeMenu || activeMenu.panel.contains(menu.button)) activeMenu = menu;
-      }
-      if (activeMenu) activeMenu.close(true);
-    });
-
-    document.addEventListener("click", (event) => {
-      const target = event.target;
-      menus.forEach((menu) => {
-        if (menu.isOpen() && !menu.button.contains(target) && !menu.panel.contains(target)) menu.close();
-      });
-      disclosures.forEach((disclosure) => {
-        const isOpen = disclosure.button.getAttribute("aria-expanded") === "true";
-        if (isOpen && !disclosure.button.contains(target) && !disclosure.panel.contains(target)) {
-          disclosure.setExpanded(false);
+        if (activeDisclosure) {
+          activeDisclosure.setExpanded(false);
+          activeDisclosure.button.focus();
+          return;
         }
+        let activeMenu = null;
+        for (const menu of menus) {
+          if (!menu.isOpen() || (!menu.button.contains(active) && !menu.panel.contains(active))) continue;
+          if (!activeMenu || activeMenu.panel.contains(menu.button)) activeMenu = menu;
+        }
+        if (activeMenu) activeMenu.close(true);
       });
-    });
+  
+      document.addEventListener("click", (event) => {
+        const target = event.target;
+        menus.forEach((menu) => {
+          if (menu.isOpen() && !menu.button.contains(target) && !menu.panel.contains(target)) menu.close();
+        });
+        disclosures.forEach((disclosure) => {
+          const isOpen = disclosure.button.getAttribute("aria-expanded") === "true";
+          if (isOpen && !disclosure.button.contains(target) && !disclosure.panel.contains(target)) {
+            disclosure.setExpanded(false);
+          }
+        });
+      });
     }
 
     const menuButtons = document.querySelectorAll("[data-ui-menu-toggle]");
