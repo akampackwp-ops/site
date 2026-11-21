@@ -479,3 +479,7 @@
 ## مرحله ۱۷۱۲ — مرز data URL بدون descriptor
 - fixture جدید بررسی می‌کند data URL دارای comma داخلی، حتی بدون descriptor، با comma انتهایی از candidate بعدی جدا شود.
 - commit آزمون: d8e36dd720b083df5db71f70c5b8e433f59b9712.
+
+## مرحله ۱۷۱۳ — نویسهٔ zero-width space در srcset
+- fixture با U+200B درون URL اضافه شد؛ انتظار دارد این نویسه به‌عنوان جداکنندهٔ HTML whitespace تلقی نشود.
+- commit آزمون: bfa25142864b93a6884f493ecb315fc0ebe7bc81.
