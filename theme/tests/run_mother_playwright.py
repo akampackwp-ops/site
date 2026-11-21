@@ -91,10 +91,10 @@ def audit_shared_assets() -> list[dict[str, object]]:
     ]
     page_checks = [
         ("HTML5 doctype is explicit", html.lstrip().lower().startswith("<!doctype html>")),
-        ("document language is Persian", bool(re.search(r"<html\b[^>]*\blang=[\\"']fa[\\"']", html, re.I))),
-        ("document direction is RTL", bool(re.search(r"<html\b[^>]*\bdir=[\\"']rtl[\\"']", html, re.I))),
+        ("document language is Persian", bool(re.search(r"""<html\b[^>]*\blang=["']fa["']""", html, re.I))),
+        ("document direction is RTL", bool(re.search(r"""<html\b[^>]*\bdir=["']rtl["']""", html, re.I))),
         ("document title is present", bool(re.search(r"<title>\s*[^<]+\s*</title>", html, re.I))),
-        ("meta description is present", bool(re.search(r'<meta\b[^>]*name=["\']description["\'][^>]*content=["\'][^"\']{40,}["\']', html, re.I))),
+        ("meta description is present", bool(re.search(r"""<meta\b[^>]*name=["']description["'][^>]*content=["'][^"']{40,}["']""", html, re.I))),
         ("one main landmark exists", tags.count("main") == 1),
         ("one primary H1 exists", headings.count("h1") == 1),
         ("headings start at level one", bool(headings) and headings[0] == "h1"),
