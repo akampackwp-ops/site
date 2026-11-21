@@ -1,0 +1,47 @@
+name: Mother UI browser tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "theme/css/mother.css"
+      - "theme/js/mother.js"
+      - "theme/tests/**"
+      - ".github/workflows/mother-ui-browser-tests.yml"
+  pull_request:
+    paths:
+      - "theme/css/mother.css"
+      - "theme/js/mother.js"
+      - "theme/tests/**"
+      - ".github/workflows/mother-ui-browser-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mother-ui-browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Playwright
+        run: python -m pip install --upgrade pip playwright
+
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run shared UI browser and viewport tests
+        run: python theme/tests/run_mother_playwright.py --browser chromium
