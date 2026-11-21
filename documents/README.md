@@ -84,3 +84,4 @@
 - [مراحل ۱۴۲۱ تا ۱۴۲۵ — جلوگیری از hover روی دکمه غیرفعال](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1421_1425.md)
 - [مراحل ۱۴۲۶ تا ۱۴۳۰ — کنتراست فوکوس ظرف جدول در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1426_1430.md)
 - [مراحل ۱۴۳۱ تا ۱۴۳۵ — جلوگیری از hover روی اقدام متنی غیرفعال](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1431_1435.md)
+- [مراحل ۱۴۳۶ تا ۱۴۴۰ — محدود کردن حالت فشرده دکمه](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1436_1440.md)
