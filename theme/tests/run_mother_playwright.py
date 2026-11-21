@@ -320,8 +320,26 @@ def css_url_urls(value: str):
                 raw.append(char)
                 index += 1
         if closed:
-            url = "".join(raw).strip(" \t\n\r\f")
-            url = decode_css_escapes(url)
+            raw_url = "".join(raw)
+            # Remove only unescaped trailing CSS whitespace. A whitespace
+            # character may be part of a simple escape or a hex escape terminator.
+            while raw_url and is_css_whitespace(raw_url[-1]):
+                cursor = len(raw_url) - 2
+                hex_digits = 0
+                while cursor >= 0 and raw_url[cursor] in "0123456789abcdefABCDEF" and hex_digits < 6:
+                    cursor -= 1
+                    hex_digits += 1
+                if cursor >= 0 and raw_url[cursor] == "\\" and hex_digits:
+                    break
+                slash_count = 0
+                cursor = len(raw_url) - 2
+                while cursor >= 0 and raw_url[cursor] == "\\":
+                    slash_count += 1
+                    cursor -= 1
+                if slash_count % 2:
+                    break
+                raw_url = raw_url[:-1]
+            url = decode_css_escapes(raw_url)
             if url:
                 urls.append(url)
     yield from urls
