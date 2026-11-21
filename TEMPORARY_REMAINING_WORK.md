@@ -481,7 +481,7 @@
 - رشته‌های import مستقیم، `url()`، comment بین واژه `@import` و مسیر، و escapeهای CSS پشتیبانی می‌شوند.
 - آزمون رگرسیون برای متن `content` حاوی import جعلی، comment واقعی، comment داخل نام فایل، escape هگزادسیمال و پیشوند نامعتبر `@imported` افزوده شد.
 - در CI، fixture مربوط به `\\20base.css` به‌اشتباه انتظار فاصله داشت؛ طبق دستور CSS، حروف هگزادسیمال بعد از escape نیز مصرف می‌شوند و این نمونه به یک code point دیگر تبدیل می‌شود. fixture به فرم بدون ابهام `\\20 base.css` اصلاح شد.
-- **نقطه ادامه پیشنهادی:** مرحله **۱۶۸۱**؛ بررسی نتیجه CI و یکپارچه‌سازی decoderهای CSS برای جلوگیری از اختلاف رفتاری میان `@import` و `url()`.
+- **نقطه ادامه پیشنهادی:** مرحله **۱۶۸۲**؛ بررسی CI و ممیزی موارد مرزی CSS tokenization، به‌ویژه comment و escape در URLهای quoted و unquoted.
 
 
 ## مرحله ۱۶۷۵: اصلاح fixture مربوط به CSS hexadecimal escape
@@ -524,3 +524,10 @@
 - line continuation با LF، CR و CRLF حذف می‌شود؛ code point صفر، surrogate و خارج از محدوده Unicode به U+FFFD تبدیل می‌شود.
 - آزمون‌های `@import url()` برای فاصله escapeشده، جداکننده `/`، پرانتز بسته escapeشده و CRLF افزوده شد.
 - هدف این مرحله رفع تفاوت قبلی میان مسیرهای import نقل‌قول‌شده و مسیرهایی بود که از parser عمومی `url()` عبور می‌کنند.
+
+
+## مرحله ۱۶۸۱: مدیریت line endingهای escapeشده هنگام پیمایش CSS
+- هر دو scanner مربوط به `@import` و `url()` اکنون هنگام عبور از escapeها، CRLF را به‌صورت یک line ending واحد مصرف می‌کنند.
+- escape خطی LF، CR و form feed نیز به‌درستی از جریان tokenization عبور داده می‌شود؛ این کار از تشخیص اشتباه quote یا delimiter بعد از backslash جلوگیری می‌کند.
+- آزمون‌های parser عمومی URL برای CRLF escapeشده و code point صفر اضافه شدند.
+- نتیجه CI این تغییر باید بررسی شود.
