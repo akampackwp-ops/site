@@ -233,6 +233,15 @@
     click(el("duplicate-toggle"));
     record("نادیده گرفتن شناسه تکراری", el("duplicate-toggle").getAttribute("aria-expanded") === "false");
 
+    click(el("duplicate-disclosure-toggle"));
+    record("رد disclosure با شناسه مقصد تکراری",
+      el("duplicate-disclosure-toggle").getAttribute("aria-expanded") === "false" &&
+      el("duplicate-disclosure-panel").hidden);
+    click(el("duplicate-password-toggle"));
+    record("رد کنترل رمز با شناسه مقصد تکراری",
+      el("duplicate-password-toggle").getAttribute("aria-pressed") === null &&
+      el("duplicate-password-input").type === "password");
+
     const script = document.createElement("script");
     script.src = "../js/mother.js";
     await new Promise((resolve, reject) => {
