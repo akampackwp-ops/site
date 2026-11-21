@@ -670,3 +670,8 @@
 ## مرحلهٔ ۱۷۵۰ — بیشینهٔ Unicode در importهای CSS
 - escape معتبر U+10FFFF برای import مستقیم و import از مسیر `url()` به مجموعهٔ آزمون افزوده شد.
 - commit آزمون: 24ee6e0885cdb8dfc777af3cbbcce20f4b832116.
+
+
+## مرحلهٔ ۱۷۵۱ — whitespace پایانی escape هگزادسیمال
+- رفتار terminatorهای CR و form-feed برای escape هگزادسیمال در import مستقیم و import از `url()` به تست‌ها افزوده شد.
+- commit آزمون: cbb81acd75e3d71121a48d86bde0584b3a240cc3.
