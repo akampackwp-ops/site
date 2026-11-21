@@ -946,3 +946,9 @@
 - fixture آزمون برای tab escape‌شدهٔ ساده افزوده شد؛ ورودی شامل backslash و tab واقعی است و انتظار حفظ tab در خروجی را دارد.
 - commit آزمون: be2ef75a16e91fe5024a0f0b4505de5fbe45b9f2.
 - commit ثبت مرحله: 8ff52f853651a56128cade16f035071c23c1745f.
+
+
+## مرحلهٔ ۱۸۰۶ — tab با escape هگزادسیمال در URL بدون کوتیشن
+- fixture جدید بررسی می‌کند که escape هگزادسیمال `\9 ` به tab تبدیل شود و فاصلهٔ پس از ارقام به‌عنوان پایان escape مصرف گردد.
+- commit آزمون: 824b6c7fa75ce1ead66a9e757296c4c33d8036ba.
+- commit ثبت مرحله: 2d83cbefccb65ac2ea5e2b06dbfd53ee900c9c78.
