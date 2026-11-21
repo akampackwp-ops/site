@@ -1236,3 +1236,8 @@
 ## مرحله 1811: LF as hexadecimal tab terminator in unquoted CSS URL
 - fixture به دیکشنری آزمون مربوط افزوده شد تا whitespace پایانی escape هگزادسیمال در CSS به‌درستی مصرف و مقدار tab رمزگشایی‌شده حفظ شود.
 - commit آزمون: 74861aa92a683978fd3ba07ba9086c676a572414.
+
+
+## مرحله 1812: form-feed as hexadecimal tab terminator in unquoted CSS URL
+- fixture به دیکشنری آزمون مربوط افزوده شد تا whitespace پایانی escape هگزادسیمال در CSS به‌درستی مصرف و مقدار tab رمزگشایی‌شده حفظ شود.
+- commit آزمون: 4d244feef2b0bbec47714b6876dfe999d0d9cae6.
