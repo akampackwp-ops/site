@@ -1261,3 +1261,8 @@
 ## مرحله 1816: CR as hex-tab terminator in direct CSS import
 - fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab در مسیر CSS import افزوده شد.
 - commit آزمون: 95e0a8bd8a7ed6dad85702a03746028947558b43.
+
+
+## مرحله 1817: LF as hex-tab terminator in direct CSS import
+- fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab در مسیر CSS import افزوده شد.
+- commit آزمون: caed30c11f3923198415cda57c0b8bc0a6f0c8d8.
