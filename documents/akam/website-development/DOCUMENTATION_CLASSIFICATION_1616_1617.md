@@ -1030,3 +1030,9 @@
 - fixture آزمون برای decode شدن escape هگزادسیمال tab در CSS import اضافه شد.
 - commit آزمون: 00331d4691d3f2a1cd5d96266764e7a7de488993.
 - commit ثبت مرحله: e9f72acd9e943e5785e6327b38510e38fb7a648f.
+
+
+## مرحلهٔ 1820 — CSS URL unquoted hex escape consumes CRLF terminator
+- regression fixture برای رفتار CRLF در انتهای escape هگزادسیمال CSS اضافه شد.
+- commit آزمون: 823f7e46ba90ca25edc08c06f6aede42e0bc7f46.
+- commit ثبت مرحله: 61fc70746b54ddeca45683b958c7ebd7cb89a931.
