@@ -600,6 +600,7 @@ def main() -> int:
                 interaction_results.append({
                     "test": description,
                     "passed": bool(text_resize_400[key]),
+                    "detail": text_resize_400 if key == "noHorizontalOverflow" else None,
                 })
 
             form_visual_states = page.evaluate("""() => {
