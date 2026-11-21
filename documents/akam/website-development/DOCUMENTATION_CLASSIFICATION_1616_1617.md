@@ -675,3 +675,8 @@
 ## مرحلهٔ ۱۷۵۱ — whitespace پایانی escape هگزادسیمال
 - رفتار terminatorهای CR و form-feed برای escape هگزادسیمال در import مستقیم و import از `url()` به تست‌ها افزوده شد.
 - commit آزمون: cbb81acd75e3d71121a48d86bde0584b3a240cc3.
+
+
+## مرحلهٔ ۱۷۵۲ — tab و LF به‌عنوان terminator escape
+- whitespaceهای tab و LF نیز در انتهای escape هگزادسیمال CSS برای import مستقیم و import از `url()` آزموده می‌شوند.
+- commit آزمون: b9952ce71301636a1c1060421d65a954ec7773e6.
