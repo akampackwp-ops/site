@@ -112,3 +112,4 @@
 - [مراحل ۱۵۳۱ تا ۱۵۳۵ — آزمون صفحه‌کلید و disclosureهای تو‌در‌تو](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1531_1535.md)
 - [مراحل ۱۵۳۶ تا ۱۵۴۰ — همگامی ARIA و بازگشت فوکوس در disclosure](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1536_1540.md)
 - [استاندارد ارجاع‌های ID یکتا برای اجزای تعاملی](./website-development/DEVELOPMENT_STANDARDS.md)
+- [آزمون واقعی مرورگر برای مقصدهای ID تکراری](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1546_1550.md)
