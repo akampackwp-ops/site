@@ -304,6 +304,7 @@ CSS صفحات با scopeهای body.p88، body.p89 و body.p90 در فایل م
 - برای رفتار یا ظاهر موجود، کلاس و API فعلی را بازاستفاده کنید. قابلیت جدید فقط وقتی وارد هسته شود که عمومی و قابل استفاده در چند صفحه باشد؛ بقیه در محدوده همان صفحه بماند.
 - fixtureهای بررسی: `tests/mother-css-test.html`، `tests/mother-browser-test.html`، `tests/mother-page-integration.html` و اسکریپت `tests/mother-browser-test.js`.
 - اجرای خودکار ماتریس viewport با Playwright (در صورت نصب بودن Python Playwright و Chrome/Chromium): `py -3 theme/tests/run_mother_playwright.py --browser chrome`؛ راهنمای کامل در `tests/RESPONSIVE-QUALITY-CHECKLIST.md`.
+- CI مرورگر: `.github/workflows/mother-ui-browser-tests.yml` آزمون viewport و smoke test fixtureها را در GitHub Actions اجرا می‌کند؛ وضعیت موفق فقط از نتیجه job همان commit قابل تأیید است.
 
 - آزمون مرورگر در fixture تعداد زیادی assertion تعاملی و responsive دارد؛ وجود این آزمون‌ها به معنی اجرای موفق آن‌ها نیست. نتیجه نهایی فقط پس از بازکردن fixture در مرورگر واقعی و مشاهده گزارش بدون شکست ثبت شود.
 - ممیزی ایستای این مرحله: CSS مادر ۳۵٬۲۹۷ بایت و بدون `@import` یا URL خارجی؛ JavaScript مادر ۶٬۷۳۶ بایت و بدون وابستگی یا درخواست شبکه خارجی. selectorهای تکرارشده در CSS به‌عنوان cascadeهای نیازمند بازبینی نگه داشته شده‌اند و بدون بررسی مصرف‌کننده ادغام کورکورانه نمی‌شوند.
