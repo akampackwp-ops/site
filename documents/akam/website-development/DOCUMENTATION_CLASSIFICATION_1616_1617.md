@@ -795,3 +795,8 @@
 ## مرحلهٔ 1775 — double quote با escape هگزادسیمال در URL دابل‌کوتیشن
 - یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder"name.webp`.
 - commit آزمون: 16ac447be22cf308067473c0e2b748cd1c55c3d3.
+
+
+## مرحلهٔ 1776 — slash با escape هگزادسیمال بدون terminator در URL دابل‌کوتیشن
+- یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder/name.webp`.
+- commit آزمون: d590414f5274ac493f387f5948d8e5fb08a285b5.
