@@ -704,3 +704,8 @@
 - یک fixture برای data URL متنی با چند comma در payload اضافه شد؛ parser باید commaهای داخلی data URL را نگه دارد و candidate بعدی را پس از descriptor جدا کند.
 - این مورد مکمل data URL تصویری قبلی است و رفتار جداگانهٔ commaهای payload و مرز candidate را تثبیت می‌کند.
 - commit آزمون: 1890d46e05a7cb4d700e2e6725f9eec92994294b.
+
+## مرحله ۱۷۱۲: مرز data URL بدون descriptor در srcset
+- یک fixture برای data URL دارای comma داخلی و بدون descriptor اضافه شد؛ comma انتهایی باید candidate را ببندد و URL بعدی مستقل بماند.
+- این حالت در کنار نمونه‌های دارای descriptor و payload چندبخشی آزمایش می‌شود.
+- commit آزمون: d8e36dd720b083df5db71f70c5b8e433f59b9712.
