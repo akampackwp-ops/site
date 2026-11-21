@@ -686,6 +686,20 @@ h3 {
   outline-color: #8fd6d4;
 }
 
+/* مرز و حلقه فوکوس فیلد نامعتبر روی سطح تیره باید قابل تشخیص بماند. */
+.ui-section--dark :where(input, select, textarea)[aria-invalid="true"],
+.is-dark :where(input, select, textarea)[aria-invalid="true"],
+.site-footer :where(input, select, textarea)[aria-invalid="true"] {
+  border-color: #ffb4a9;
+  outline-color: #ffb4a9;
+}
+
+.ui-section--dark :where(input, select, textarea)[aria-invalid="true"]:focus-visible,
+.is-dark :where(input, select, textarea)[aria-invalid="true"]:focus-visible,
+.site-footer :where(input, select, textarea)[aria-invalid="true"]:focus-visible {
+  outline-color: #ffb4a9;
+}
+
 /* برچسب فیلد و legend در فرم‌های قرارگرفته روی سطح تیره باید روشن باشند. */
 .ui-section--dark .ui-field__label,
 .is-dark .ui-field__label,
