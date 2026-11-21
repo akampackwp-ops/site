@@ -539,3 +539,8 @@
 - fixtureهای مسیر دارای apostrophe escape‌شده در رشتهٔ تک‌نقل‌قولی برای import مستقیم و `url()` افزوده شدند.
 - خروجی مورد انتظار: `quoted'name.css`.
 - commit آزمون: 7d4fd885b0111b8f82c04b4bf9c33a79bfa21314.
+
+
+## مرحله ۱۷۲۶ — اصلاح fixtureهای apostrophe
+- تعداد backslashهای دو raw-string به یک کاهش یافت تا apostrophe واقعاً در رشتهٔ CSS تک‌نقل‌قولی escape شود.
+- commit اصلاح آزمون: ac125929d9e58546c265743991cd0ef2069265f7.
