@@ -790,3 +790,8 @@
 ## مرحلهٔ 1774 — space escape ساده در URL دابل‌کوتیشن
 - یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder name.webp`.
 - commit آزمون: b862a8a4c6b5e24dfd7d8bcd50e0326039ed44db.
+
+
+## مرحلهٔ 1775 — double quote با escape هگزادسیمال در URL دابل‌کوتیشن
+- یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder"name.webp`.
+- commit آزمون: 16ac447be22cf308067473c0e2b748cd1c55c3d3.
