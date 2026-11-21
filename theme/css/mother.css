@@ -642,6 +642,13 @@ h4 { font-size: 20px; }
   color: #d0dce5;
 }
 
+.dark .label,
+.footer .label,
+.dark .legend,
+.footer .legend {
+  color: #d0dce5;
+}
+
 /* Dark field hints */
 .dark .field .hint,
 .footer .field .hint {
