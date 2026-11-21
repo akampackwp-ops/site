@@ -421,13 +421,16 @@ def main() -> int:
                 and compact_rtl_geometry["right"] <= compact_rtl_geometry["viewportWidth"] - compact_rtl_geometry["outline"]
                 and compact_rtl_geometry["scrollWidth"] == compact_rtl_geometry["viewportWidth"],
             })
+            skip_link_base_font_size = keyboard_page.locator(".ui-skip-link").evaluate(
+                "(node) => parseFloat(getComputedStyle(node).fontSize)"
+            )
             keyboard_page.locator(".ui-skip-link").evaluate("(node) => { node.style.fontSize = '200%'; }")
             zoom_geometry = keyboard_page.locator(".ui-skip-link").evaluate(
                 "(node) => { const rect = node.getBoundingClientRect(); const style = getComputedStyle(node); const root = document.documentElement; const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset); return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height, viewportWidth: root.clientWidth, viewportHeight: root.clientHeight, scrollWidth: root.scrollWidth, fontSize: style.fontSize, outline }; }"
             )
             interaction_results.append({
                 "test": "focused RTL skip link stays within viewport at 200 percent text size",
-                "passed": zoom_geometry["fontSize"] == "32px"
+                "passed": float(zoom_geometry["fontSize"].replace("px", "")) >= skip_link_base_font_size * 1.99
                 and zoom_geometry["left"] >= zoom_geometry["outline"]
                 and zoom_geometry["right"] <= zoom_geometry["viewportWidth"] - zoom_geometry["outline"]
                 and zoom_geometry["top"] >= zoom_geometry["outline"]
