@@ -65,5 +65,6 @@
 - [مراحل ۱۳۳۶ تا ۱۳۴۰ — کنتراست نشانگر فیلد الزامی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1336_1340.md)
 - [مراحل ۱۳۴۱ تا ۱۳۴۵ — کنتراست برچسب و عنوان گروه فرم](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1341_1345.md)
 - [مراحل ۱۳۴۶ تا ۱۳۵۰ — اصلاح جای‌گذاری fixtureهای کنتراست فرم](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1346_1350.md)
+- [مراحل ۱۳۵۱ تا ۱۳۵۵ — کنتراست پیام‌های وضعیت عمومی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1351_1355.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
