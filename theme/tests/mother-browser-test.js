@@ -321,8 +321,10 @@
     const duplicatePanelIdCount = [...document.querySelectorAll("[id]")].filter((node) => node.id === "duplicate-panel").length;
     record("وجود fixture واقعی شناسه تکراری", duplicatePanelIdCount === 2,
       "تعداد عناصر duplicate-panel: " + duplicatePanelIdCount);
+    const duplicateToggleControls = el("duplicate-toggle").getAttribute("aria-controls");
     record("رد IDREF با مقصد دارای شناسه تکراری",
-      duplicatePanelIdCount === 2 && !hasValidIdRefs("duplicate-panel"));
+      duplicatePanelIdCount === 2 && duplicateToggleControls === "duplicate-panel" &&
+      !hasValidIdRefs(duplicateToggleControls));
     record("رد ترکیب مقصد یکتا و مقصد تکراری در IDREF",
       !hasValidIdRefs("direction-check duplicate-panel"));
     record("رد IDREF خالی با وجود شناسه خالی در سند", !hasValidIdRefs(""));
