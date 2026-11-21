@@ -109,3 +109,4 @@
 - [مراحل ۱۵۱۶ تا ۱۵۲۰ — تقویت آزمون یکپارچگی fixtureهای هسته مادر](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1516_1520.md)
 - [مراحل ۱۵۲۱ تا ۱۵۲۵ — آزمون تعامل واقعی مرورگر و اصلاح انتقال فوکوس منو](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1521_1525.md)
 - [مراحل ۱۵۲۶ تا ۱۵۳۰ — پوشش منوهای تو‌در‌تو و خروج فوکوس واقعی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1526_1530.md)
+- [مراحل ۱۵۳۱ تا ۱۵۳۵ — آزمون صفحه‌کلید و disclosureهای تو‌در‌تو](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1531_1535.md)
