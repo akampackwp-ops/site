@@ -926,3 +926,8 @@
 ## مرحله ۱۷۵۱: جداکنندهٔ escape هگزادسیمال با CR و form-feed
 - دو fixture برای `@import` مستقیم و `url()` اضافه شد تا مصرف whitespace پایانی escape هگزادسیمال با کاراکترهای CR و form-feed بررسی شود؛ هر دو باید مسیر `folder/continued.css` را تولید کنند.
 - commit آزمون: cbb81acd75e3d71121a48d86bde0584b3a240cc3.
+
+
+## مرحله ۱۷۵۲: terminatorهای tab و LF در escape هگزادسیمال import
+- آزمون import مستقیم با tab و import از مسیر `url()` با LF به‌عنوان whitespace پایانی escape هگزادسیمال گسترش یافت؛ خروجی مورد انتظار هر دو `folder/continued.css` است.
+- commit آزمون: b9952ce71301636a1c1060421d65a954ec7773e6.
