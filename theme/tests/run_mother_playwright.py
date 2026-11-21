@@ -782,9 +782,13 @@ def audit_shared_assets() -> list[dict[str, object]]:
         '@import url("https://cdn.example.test/site.css");': ["https://cdn.example.test/site.css"],
         '@import url("data:text/css,body%7B%7D");': ["data:text/css,body%7B%7D"],
         '/* @import "ignored.css"; */\\n@import "real.css";': ["real.css"],
+        'content: "@import \\'fake.css\\';"; @import "real.css";': ["real.css"],
+        '@import /* between tokens */ "theme/*literal*/base.css";': ["theme/*literal*/base.css"],
+        '@import url("assets\\\\20base.css") screen;': ["assets base.css"],
+        '@imported "not-an-import.css"; @import "real.css";': ["real.css"],
     }
     css_import_parser_check = {
-        "test": "CSS import parser handles quoted, url, remote, data and commented references",
+        "test": "CSS import parser ignores strings and comments and decodes escaped paths",
         "passed": all(list(css_import_urls(source)) == expected for source, expected in css_import_cases.items()),
         "detail": {source: list(css_import_urls(source)) for source in css_import_cases},
     }
