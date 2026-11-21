@@ -1701,8 +1701,8 @@ def main() -> int:
                             cardColumns: document.querySelector(".intro .grid.cards")
                                 ? getComputedStyle(document.querySelector(".intro .grid.cards")).gridTemplateColumns.split(" ").length
                                 : 0,
-                            mapPins: [...document.querySelectorAll(".map .pin")].map(node => ({
-                                name: [...node.classList].find(name => name !== "pin"),
+                            mapPins: [...document.querySelectorAll(".mappin")].map(node => ({
+                                name: node.dataset.country || "",
                                 x: Math.round(parseFloat(getComputedStyle(node).left) /
                                     node.parentElement.clientWidth * 100),
                                 y: Math.round(parseFloat(getComputedStyle(node).top) /
@@ -1786,7 +1786,7 @@ def main() -> int:
 
             page.emulate_media(reduced_motion="reduce")
             homepage_motion = page.evaluate("""() => {
-                const dot = document.querySelector(".map .dot");
+                const dot = document.querySelector(".mappindot");
                 const pulse = dot ? getComputedStyle(dot, "::before") : null;
                 const rootStyle = getComputedStyle(document.documentElement);
                 return {
@@ -1814,7 +1814,7 @@ def main() -> int:
             wide_homepage = page.evaluate("""() => {
                 const heading = document.querySelector("main h1");
                 const cards = document.querySelector(".intro .grid.cards");
-                const map = document.querySelector(".map");
+                const map = document.querySelector(".mapboxmap");
                 const imagebox = document.querySelector(".imagebox");
                 const container = document.querySelector(".container");
                 const imageboxStyle = imagebox ? getComputedStyle(imagebox) : null;
@@ -1896,15 +1896,15 @@ def main() -> int:
                         const media = node.querySelector(".imageboxmedia");
                         const content = node.querySelector(".imageboxcontent");
                         return {
-                            variant: node.dataset.variant,
+                            variant: [...node.classList].find(name => name.startsWith("img-style")) || "",
                             columns: getComputedStyle(node).gridTemplateColumns.split(" ").length,
                             mediaOrder: media ? getComputedStyle(media).order : "",
                             contentOrder: content ? getComputedStyle(content).order : "",
                             mediaCount: media?.querySelectorAll("img").length || 0
                         };
                     }),
-                    mapPins: [...document.querySelectorAll(".map .pin")].map(node => ({
-                        name: [...node.classList].find(name => name !== "pin"),
+                    mapPins: [...document.querySelectorAll(".mappin")].map(node => ({
+                        name: node.dataset.country || "",
                         x: Math.round(parseFloat(getComputedStyle(node).left) /
                             map.clientWidth * 100),
                         y: Math.round(parseFloat(getComputedStyle(node).top) /
