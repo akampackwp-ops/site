@@ -891,6 +891,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
         r"""background: url('folder\\name.webp')""": ["folder\\name.webp"],
         r'background: url(folder\\name.webp)': ["folder\\name.webp"],
         'background: url("invalid\\0name.webp")': ["invalid�name.webp"],
+        r"""background: url('invalid\0name.webp')""": ["invalid�name.webp"],
+        r"""background: url('invalid\000000name.webp')""": ["invalid�name.webp"],
         r'background: url(invalid\D800name.webp)': ["invalid�name.webp"],
         r'background: url(invalid\0name.webp)': ["invalid�name.webp"],
         r'background: url(invalid\000000name.webp)': ["invalid�name.webp"],
