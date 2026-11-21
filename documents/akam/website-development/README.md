@@ -59,3 +59,4 @@
 - [جلوگیری از hover روی دکمه غیرفعال — مراحل ۱۴۲۱ تا ۱۴۲۵](./DOCUMENTATION_CLASSIFICATION_1421_1425.md)
 - [کنتراست فوکوس ظرف جدول در سطوح تیره — مراحل ۱۴۲۶ تا ۱۴۳۰](./DOCUMENTATION_CLASSIFICATION_1426_1430.md)
 - [جلوگیری از hover روی اقدام متنی غیرفعال — مراحل ۱۴۳۱ تا ۱۴۳۵](./DOCUMENTATION_CLASSIFICATION_1431_1435.md)
+- [محدود کردن حالت فشرده دکمه — مراحل ۱۴۳۶ تا ۱۴۴۰](./DOCUMENTATION_CLASSIFICATION_1436_1440.md)
