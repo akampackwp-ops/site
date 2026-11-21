@@ -684,3 +684,8 @@
 ## مرحله ۱۷۰۷: تکمیل پوشش whitespace در srcset
 - fixtureهای tab، line feed و carriage return به آزمون URLهای srcset افزوده شد؛ در کنار space و form feed، مجموعهٔ ASCII whitespace مورد استفادهٔ HTML پوشش داده می‌شود.
 - commit آزمون: `592657833985593750e52fc8d529ebaf8f4b147c`.
+
+
+## مرحله ۱۷۰۸: whitespaceهای یونیکد خارج از مجموعهٔ HTML در srcset
+- آزمون‌های NEL ‏(U+0085) و EM SPACE ‏(U+2003) افزوده شدند تا این فاصله‌های یونیکد به‌اشتباه delimiter در `srcset` تلقی نشوند.
+- اصلاح escapeهای fixture در commit `05df36e029dd95bf1954bdd6f2cf5d4de79d81f9` ثبت شد.
