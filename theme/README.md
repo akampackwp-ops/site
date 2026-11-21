@@ -357,6 +357,9 @@ CSS صفحات با scopeهای body.p88، body.p89 و body.p90 در فایل م
 - For nested elements, combine generic classes by structure, e.g. `.field .label` and `.fieldset .legend`; do not concatenate names such as `.field__label`.
 - Avoid unnecessary wrappers and one-off page classes. Reuse existing base classes and add a modifier only when a real variant exists.
 - CSS comments must be short English labels only, e.g. `/* Dark form labels */`. No long Persian explanations in CSS comments.
+- Keep JavaScript comments short and English-only, e.g. `/* Shared event listeners */`.
+- Prefer semantic generic selectors such as `.header`; do not add project prefixes like `.siteheader`.
+- JavaScript must use stable `data-ui-*` behavior hooks, not styling classes. Keep these hooks consistent and documented.
 - HTML must contain no inline CSS or JavaScript: no `style` attributes, `<style>` blocks, inline script bodies, or inline event handlers.
 - Final website output uses only `mother.css` and `mother.js`. Migrate and test every dependency before deleting extra CSS/JS files. Keep `fa-refinements.css` until the Font Awesome cleanup is fully complete, then remove it.
 - Do not delete old selectors or assets until all consuming pages and test fixtures have been migrated and verified.
