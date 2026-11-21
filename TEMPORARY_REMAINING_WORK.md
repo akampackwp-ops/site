@@ -1536,3 +1536,8 @@
 ## مرحله 1869: single-quoted CSS URL six-digit space escape tab terminator
 - fixture مستقل در `css_url_cases` اضافه شد تا پایان‌دهندهٔ whitespace در escape شش‌رقمی و رشتهٔ تک‌کوتیشن بررسی شود.
 - commit آزمون: c3846a75e14ae40c452bebb410cc2cad15dda6ae.
+
+
+## مرحله 1870: single-quoted CSS URL six-digit space escape LF terminator
+- fixture مستقل در `css_url_cases` اضافه شد تا پایان‌دهندهٔ whitespace در escape شش‌رقمی و رشتهٔ تک‌کوتیشن بررسی شود.
+- commit آزمون: aca5c4188e59369b985cac0e62ce1db4f213c0c3.
