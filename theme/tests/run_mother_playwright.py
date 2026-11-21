@@ -363,6 +363,29 @@ def audit_shared_assets() -> list[dict[str, object]]:
             },
         },
         {
+            "test": "primary navigation has an accessible responsive menu control",
+            "passed": '<button class="button outline menutoggle" type="button" data-ui-menu-toggle aria-controls="primary-nav" aria-expanded="false">فهرست</button>' in html
+                and '<nav class="nav" id="primary-nav" data-ui-menu-panel aria-label="ناوبری اصلی">' in html
+                and '.theme .nav[data-ui-open="true"] { display: flex; }' in css
+                and '.theme .menutoggle { display: inline-flex; }' in css
+                and 'aria-controls="primary-nav"' in html,
+            "detail": {
+                "menuButton": "data-ui-menu-toggle",
+                "panel": "primary-nav",
+                "mobileOpenState": '.theme .nav[data-ui-open="true"] { display: flex; }' in css,
+            },
+        },
+        {
+            "test": "footer navigation remains visible and wraps on narrow screens",
+            "passed": '<nav class="footernav" aria-label="ناوبری پایین صفحه">' in html
+                and ".theme .footernav { display: flex; flex-wrap: wrap;" in css
+                and ".theme .footernav { gap: 10px 16px;" in css,
+            "detail": {
+                "footerNavClass": "footernav",
+                "mobileWrap": "flex-wrap" in css,
+            },
+        },
+        {
             "test": "header brand stays eager and footer brand is deferred",
             "passed": '<img src="img/logo.webp" alt="">' in header_html
                 and '<img src="img/logo.webp" alt="" loading="lazy">' in footer_html,
