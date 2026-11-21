@@ -73,3 +73,4 @@
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
 - [مراحل ۱۳۷۱ تا ۱۳۷۵ — کنتراست kicker و اقدام متنی در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1371_1375.md)
 - [مراحل ۱۳۷۶ تا ۱۳۸۰ — بازبینی hover اقدام متنی در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1376_1380.md)
+- [مراحل ۱۳۸۱ تا ۱۳۸۵ — اصلاح کنتراست hover اقدام متنی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1381_1385.md)
