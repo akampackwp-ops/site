@@ -286,6 +286,67 @@ def main() -> int:
                 "passed": menu_one.get_attribute("aria-expanded") == "false",
             })
 
+
+            # Native button keyboard activation must work without custom key handlers.
+            menu_one.focus()
+            page.keyboard.press("Enter")
+            enter_opened = menu_one.get_attribute("aria-expanded") == "true"
+            page.keyboard.press("Enter")
+            enter_closed = menu_one.get_attribute("aria-expanded") == "false"
+            menu_one.focus()
+            page.keyboard.press("Space")
+            space_opened = menu_one.get_attribute("aria-expanded") == "true"
+            page.keyboard.press("Space")
+            interaction_results.append({
+                "test": "real Enter and Space activate menu toggle",
+                "passed": enter_opened and enter_closed and space_opened
+                and menu_one.get_attribute("aria-expanded") == "false",
+            })
+
+            disclosure.focus()
+            page.keyboard.press("Space")
+            keyboard_disclosure_opened = disclosure.get_attribute("aria-expanded") == "true"
+            outside.click()
+            interaction_results.append({
+                "test": "real outside click closes disclosure",
+                "passed": keyboard_disclosure_opened
+                and disclosure.get_attribute("aria-expanded") == "false"
+                and disclosure_panel.evaluate("(node) => node.hidden"),
+            })
+
+            disclosure.click()
+            nested_disclosure = page.locator("#nested-disclosure-toggle")
+            nested_panel = page.locator("#nested-disclosure-panel")
+            nested_disclosure.click()
+            both_disclosures_open = (
+                disclosure.get_attribute("aria-expanded") == "true"
+                and nested_disclosure.get_attribute("aria-expanded") == "true"
+            )
+            page.keyboard.press("Escape")
+            interaction_results.append({
+                "test": "Escape closes only the innermost disclosure",
+                "passed": both_disclosures_open
+                and nested_disclosure.get_attribute("aria-expanded") == "false"
+                and nested_panel.evaluate("(node) => node.hidden")
+                and disclosure.get_attribute("aria-expanded") == "true"
+                and not disclosure_panel.evaluate("(node) => node.hidden"),
+            })
+
+            visible_password = page.locator("#initially-visible-password")
+            visible_password_toggle = page.locator("#initially-visible-password-toggle")
+            initially_visible_synced = (
+                visible_password_toggle.get_attribute("aria-pressed") == "true"
+                and visible_password_toggle.get_attribute("aria-label") == "پنهان کردن رمز عبور"
+            )
+            visible_password_toggle.click()
+            interaction_results.append({
+                "test": "initially visible password starts synchronized and hides",
+                "passed": initially_visible_synced
+                and visible_password.get_attribute("type") == "password"
+                and visible_password_toggle.get_attribute("aria-pressed") == "false"
+                and visible_password_toggle.get_attribute("aria-label") == "نمایش رمز عبور",
+            })
+
             smoke_results: list[dict[str, object]] = []
             expected_fixtures = (
                 (
