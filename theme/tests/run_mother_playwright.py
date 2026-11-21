@@ -376,22 +376,26 @@ def main() -> int:
                 and visible_password.get_attribute("type") == "text",
             })
 
-            # Use a fresh browsing context so the initial Tab order is deterministic.
+            # Isolate the skip-link keyboard-order check from the large fixture's
+            # unrelated focusable controls and scripts.
             keyboard_page = browser.new_page(viewport={"width": 390, "height": 900})
             keyboard_page.on("pageerror", lambda error: page_errors.append(str(error)))
             keyboard_page.on(
                 "console",
                 lambda message: console_errors.append(message.text) if message.type == "error" else None,
             )
-            keyboard_page.goto(base_url + FIXTURE, wait_until="load", timeout=30000)
-            keyboard_page.evaluate("""() => {
-                const origin = document.createElement('button');
-                origin.id = 'test-tab-origin';
-                origin.type = 'button';
-                origin.textContent = 'keyboard test origin';
-                document.querySelector('.ui-skip-link').before(origin);
-                origin.focus();
-            }""")
+            keyboard_page.set_content(f"""<!doctype html>
+                <html lang="fa" dir="rtl">
+                <head>
+                    <meta charset="utf-8">
+                    <link rel="stylesheet" href="{base_url}/theme/css/mother.css">
+                    <script src="{base_url}/theme/js/mother.js" defer></script>
+                </head>
+                <body>
+                    <a class="ui-skip-link" href="#main-content">پرش به محتوای اصلی</a>
+                    <main id="main-content" tabindex="-1"><h1>محتوای اصلی</h1></main>
+                </body>
+                </html>""", wait_until="load")
             keyboard_page.keyboard.press("Tab")
             skip_link_focused = keyboard_page.evaluate(
                 "() => document.activeElement?.classList.contains('ui-skip-link')"
