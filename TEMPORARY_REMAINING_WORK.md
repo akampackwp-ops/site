@@ -1386,3 +1386,8 @@
 ## مرحله 1840: direct CSS import space escape consumes CRLF terminator
 - fixture مستقل برای بررسی CRLF به‌عنوان terminator escape هگزادسیمال و مقدار decode‌شده اضافه شد.
 - commit آزمون: c4ca183f6229f82c408e9433b5ac70fd635bb6d6.
+
+
+## مرحله 1841: CSS import url() space escape consumes CRLF terminator
+- fixture مستقل برای بررسی CRLF به‌عنوان terminator escape هگزادسیمال و مقدار decode‌شده اضافه شد.
+- commit آزمون: 3cef10727076592c56ef9f26c2349222b9d01ef0.
