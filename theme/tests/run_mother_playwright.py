@@ -172,6 +172,35 @@ def main() -> int:
             menu_one = page.locator("#menu-one-toggle")
             menu_two = page.locator("#menu-two-toggle")
             outside = page.locator("#outside-control")
+
+            # Duplicate ID fixtures must be present and rejected by the real browser boot.
+            duplicate_target_state = page.evaluate("""() => {
+                const count = (id) => document.querySelectorAll('[id="' + id + '"]').length;
+                const menu = document.getElementById('duplicate-toggle');
+                const disclosure = document.getElementById('duplicate-disclosure-toggle');
+                const disclosurePanel = document.getElementById('duplicate-disclosure-panel');
+                const passwordToggle = document.getElementById('duplicate-password-toggle');
+                const passwordInput = document.getElementById('duplicate-password-input');
+                return {
+                    menuTargets: count('duplicate-panel'),
+                    disclosureTargets: count('duplicate-disclosure-panel'),
+                    passwordTargets: count('duplicate-password-input'),
+                    menuRejected: !!menu && menu.getAttribute('data-ui-menu-ready') !== 'true',
+                    disclosureRejected: !!disclosure && disclosure.getAttribute('aria-expanded') === 'false'
+                        && !!disclosurePanel && disclosurePanel.hidden,
+                    passwordRejected: !!passwordToggle && !passwordToggle.hasAttribute('aria-pressed')
+                        && !!passwordInput && passwordInput.type === 'password'
+                };
+            }""")
+            interaction_results.append({
+                "test": "real browser rejects duplicate ID targets for menu, disclosure and password",
+                "passed": duplicate_target_state["menuTargets"] == 2
+                and duplicate_target_state["disclosureTargets"] == 2
+                and duplicate_target_state["passwordTargets"] == 2
+                and duplicate_target_state["menuRejected"]
+                and duplicate_target_state["disclosureRejected"]
+                and duplicate_target_state["passwordRejected"],
+            })
             menu_one.click()
             interaction_results.append({
                 "test": "real click opens first menu",
