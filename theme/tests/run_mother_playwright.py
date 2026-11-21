@@ -699,6 +699,11 @@ def main() -> int:
                     "الگوی اتصال صفحه به هسته عمومی",
                     1,
                 ),
+                (
+                    "/theme/1-new.html",
+                    "آکام‌پک | ۴۸ — هویت و محصولات آکام‌پک",
+                    0,
+                ),
             )
             for fixture, expected_title, expected_menus in expected_fixtures:
                 response = page.goto(base_url + fixture, wait_until="load", timeout=30000)
@@ -726,7 +731,23 @@ def main() -> int:
                             coreReady: document.documentElement.getAttribute("data-ui-core-ready") === "true",
                             readyMenus,
                             expectedMenus: expected.menus,
-                            menusValid: readyMenus === expected.menus
+                            menusValid: readyMenus === expected.menus,
+                            headingFont: document.querySelector("main h1")
+                                ? getComputedStyle(document.querySelector("main h1")).fontFamily.toLowerCase()
+                                : "",
+                            headingSize: document.querySelector("main h1")
+                                ? parseFloat(getComputedStyle(document.querySelector("main h1")).fontSize)
+                                : 0,
+                            cardColumns: document.querySelector(".intro .grid.cards")
+                                ? getComputedStyle(document.querySelector(".intro .grid.cards")).gridTemplateColumns.split(" ").length
+                                : 0,
+                            mapPins: [...document.querySelectorAll(".map .pin")].map(node => ({
+                                name: [...node.classList].find(name => name !== "pin"),
+                                x: Math.round(parseFloat(getComputedStyle(node).left) /
+                                    node.parentElement.clientWidth * 100),
+                                y: Math.round(parseFloat(getComputedStyle(node).top) /
+                                    node.parentElement.clientHeight * 100)
+                            }))
                         };
                     }""",
                     {
@@ -768,6 +789,23 @@ def main() -> int:
                     or not item["scriptPresent"]
                     or not item["coreReady"]
                     or not item["menusValid"]
+                    or (
+                        item["fixture"] == "/theme/1-new.html"
+                        and (
+                            "dana" not in item["headingFont"]
+                            or item["headingSize"] > 41
+                            or item["cardColumns"] != 1
+                            or item["mapPins"] != [
+                                {"name": "turkey", "x": 16, "y": 42},
+                                {"name": "iraq", "x": 32, "y": 73},
+                                {"name": "georgia", "x": 36, "y": 27},
+                                {"name": "armenia", "x": 49, "y": 50},
+                                {"name": "turkmenistan", "x": 74, "y": 52},
+                                {"name": "afghanistan", "x": 86, "y": 77},
+                                {"name": "russia", "x": 77, "y": 20},
+                            ]
+                        )
+                    )
                     for item in smoke_results
                 )
                 or bool(external_requests)
