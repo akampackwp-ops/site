@@ -840,3 +840,8 @@
 ## مرحلهٔ 1784 — escape هگزادسیمال حرف A در @import
 - fixture آزمون CSS import اضافه شد؛ خروجی مورد انتظار: `folderApart.css`.
 - commit آزمون: 01d4ed9b339ec123a6d39f468e3bc4b310a9e80c.
+
+
+## مرحلهٔ 1785 — slash escape در URL بدون کوتیشن
+- fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder/part.webp`.
+- commit آزمون: 63405a90c92fbfe6aaa78c1e27ebb5136ff569c1.
