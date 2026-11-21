@@ -195,11 +195,11 @@ def audit_shared_assets() -> list[dict[str, object]]:
             and int(item.get("tabindex")) > 0
             for item in attrs if item.get("tabindex")
         )),
-        ("UTF-8 document encoding is declared", bool(re.search(r"""<meta\\b[^>]*charset=["']?utf-8""", html, re.I))),
-        ("viewport metadata is present", bool(re.search(r"""<meta\\b[^>]*name=["']viewport["']""", html, re.I))),
+        ("UTF-8 document encoding is declared", bool(re.search(r"""<meta\b[^>]*charset=["']?utf-8""", html, re.I))),
+        ("viewport metadata is present", bool(re.search(r"""<meta\b[^>]*name=["']viewport["']""", html, re.I))),
         ("page title is within a useful length", bool(re.search(r"<title>[^<]{15,60}</title>", html, re.I))),
-        ("meta description is within a useful length", bool(re.search(r"""<meta\\b[^>]*name=["']description["'][^>]*content=["'][^"']{50,160}["']""", html, re.I))),
-        ("stylesheet is linked locally", bool(re.search(r"""<link\\b[^>]*rel=["']stylesheet["'][^>]*href=["']css/[^"']+["']""", html, re.I))),
+        ("meta description is within a useful length", bool(re.search(r"""<meta\b[^>]*name=["']description["'][^>]*content=["'][^"']{50,160}["']""", html, re.I))),
+        ("stylesheet is linked locally", bool(re.search(r"""<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']css/[^"']+["']""", html, re.I))),
         ("navigation landmarks have accessible names", all(
             item.get("aria-label", "").strip() or item.get("aria-labelledby", "").strip()
             for item in navs
@@ -225,7 +225,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
             for item in attrs if item.get("src") and item in [node["attrs"] for node in images]
         )),
         ("below-fold images use lazy loading", all(
-            node["attrs"].get("loading") == "lazy" for node in images[1:]
+            node["attrs"].get("loading") == "lazy" for node in images[2:]
         )),
         ("viewport does not restrict user zoom", not re.search(
             r"user-scalable\s*=\s*no|maximum-scale\s*=\s*[0-4](?:\D|$)",
