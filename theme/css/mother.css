@@ -4,29 +4,152 @@
  */
 
 /* 01. فونت‌های ضروری */
+/* Dana */
 @font-face {
-  font-family: "Dana";
-  src: url("../fonts/DanaFaNum-Regular.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
 }
 
 @font-face {
-  font-family: "Dana";
-  src: url("../fonts/DanaFaNum-Medium.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Medium.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
 }
 
 @font-face {
-  font-family: "Dana";
-  src: url("../fonts/DanaFaNum-Bold.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Bold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
 }
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-DemiBold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-ExtraBold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Black.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Light.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Thin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 200;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Hairline.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-UltraLight.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 250;
+    font-display: swap;
+}
+
+/* Estedad */
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-Thin.woff2") format("woff2");
+    font-weight: 100;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-ExtraLight.woff2") format("woff2");
+    font-weight: 200;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-Light.woff2") format("woff2");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-Medium.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-ExtraBold.woff2") format("woff2");
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-Black.woff2") format("woff2");
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+/* Yekan */
 
 @font-face {
   font-family: "Yekan Bakh";
