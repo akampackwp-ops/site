@@ -220,13 +220,15 @@ def main() -> int:
             visible_password = (
                 password_input.get_attribute("type") == "text"
                 and password_toggle.get_attribute("aria-pressed") == "true"
+                and password_toggle.get_attribute("aria-label") == "پنهان کردن رمز عبور"
             )
             password_toggle.click()
             interaction_results.append({
-                "test": "real clicks toggle password visibility both ways",
+                "test": "real clicks toggle password visibility and accessible label both ways",
                 "passed": visible_password
                 and password_input.get_attribute("type") == "password"
-                and password_toggle.get_attribute("aria-pressed") == "false",
+                and password_toggle.get_attribute("aria-pressed") == "false"
+                and password_toggle.get_attribute("aria-label") == "نمایش رمز عبور",
             })
 
             page.set_viewport_size({"width": 390, "height": 900})
@@ -329,7 +331,8 @@ def main() -> int:
                 and nested_disclosure.get_attribute("aria-expanded") == "false"
                 and nested_panel.evaluate("(node) => node.hidden")
                 and disclosure.get_attribute("aria-expanded") == "true"
-                and not disclosure_panel.evaluate("(node) => node.hidden"),
+                and not disclosure_panel.evaluate("(node) => node.hidden")
+                and page.evaluate("document.activeElement?.id") == "nested-disclosure-toggle",
             })
 
             visible_password = page.locator("#initially-visible-password")
