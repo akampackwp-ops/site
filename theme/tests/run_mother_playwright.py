@@ -896,6 +896,62 @@ def main() -> int:
             )
             page.set_viewport_size({"width": 390, "height": 900})
 
+            disclosure_outer = page.locator("#disclosure-toggle")
+            disclosure_inner = page.locator("#nested-disclosure-toggle")
+            outer_panel = page.locator("#disclosure-panel")
+            inner_panel = page.locator("#nested-disclosure-panel")
+            disclosure_real = {"opensBothLevels": False, "escapeClosesInnerFirst": False, "escapeClosesOuterSecond": False}
+            disclosure_outer.click()
+            disclosure_inner.click()
+            page.wait_for_function("""() => {
+                const outer = document.getElementById("disclosure-toggle");
+                const inner = document.getElementById("nested-disclosure-toggle");
+                return outer?.getAttribute("aria-expanded") === "true"
+                    && inner?.getAttribute("aria-expanded") === "true"
+                    && !document.getElementById("disclosure-panel")?.hidden
+                    && !document.getElementById("nested-disclosure-panel")?.hidden;
+            }""", timeout=3000)
+            disclosure_real["opensBothLevels"] = page.evaluate("""() => {
+                const outer = document.getElementById("disclosure-toggle");
+                const inner = document.getElementById("nested-disclosure-toggle");
+                return outer?.getAttribute("aria-expanded") === "true"
+                    && inner?.getAttribute("aria-expanded") === "true"
+                    && !document.getElementById("disclosure-panel")?.hidden
+                    && !document.getElementById("nested-disclosure-panel")?.hidden;
+            }""")
+            disclosure_inner.focus()
+            page.keyboard.press("Escape")
+            page.wait_for_function("""() => document.getElementById("nested-disclosure-toggle")
+                ?.getAttribute("aria-expanded") === "false" """, timeout=3000)
+            disclosure_real["escapeClosesInnerFirst"] = page.evaluate("""() => {
+                const outer = document.getElementById("disclosure-toggle");
+                const inner = document.getElementById("nested-disclosure-toggle");
+                return outer?.getAttribute("aria-expanded") === "true"
+                    && inner?.getAttribute("aria-expanded") === "false"
+                    && !document.getElementById("disclosure-panel")?.hidden
+                    && document.getElementById("nested-disclosure-panel")?.hidden
+                    && document.activeElement === inner;
+            }""")
+            page.keyboard.press("Escape")
+            page.wait_for_function("""() => document.getElementById("disclosure-toggle")
+                ?.getAttribute("aria-expanded") === "false" """, timeout=3000)
+            disclosure_real["escapeClosesOuterSecond"] = page.evaluate("""() => {
+                const outer = document.getElementById("disclosure-toggle");
+                const inner = document.getElementById("nested-disclosure-toggle");
+                return outer?.getAttribute("aria-expanded") === "false"
+                    && inner?.getAttribute("aria-expanded") === "false"
+                    && document.getElementById("disclosure-panel")?.hidden
+                    && document.getElementById("nested-disclosure-panel")?.hidden
+                    && document.activeElement === outer;
+            }""")
+            for key, description in (
+                ("opensBothLevels", "nested disclosures open with synchronized ARIA and hidden states"),
+                ("escapeClosesInnerFirst", "Escape closes the innermost disclosure and restores focus"),
+                ("escapeClosesOuterSecond", "second Escape closes the outer disclosure and restores focus"),
+            ):
+                interaction_results.append({"test": description, "passed": bool(disclosure_real[key])})
+            interaction_results.append({"test": "nested disclosure interaction report", "passed": all(disclosure_real.values()), "detail": disclosure_real})
+
             touch_target_sizes = page.evaluate("""() => {
                 const selectors = {
                     mobileMenu: '#menu-one-toggle',
