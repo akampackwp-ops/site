@@ -1045,6 +1045,10 @@ def main() -> int:
                 wait_until="load",
                 timeout=30000,
             )
+            keyboard_page.keyboard.press("Tab")
+            keyboard_page.locator(".skiplink").evaluate(
+                "(node) => { if (document.activeElement !== node) throw new Error('Skip link did not receive keyboard focus'); }"
+            )
             compact_rtl_geometry = keyboard_page.locator(".skiplink").evaluate(
                 "(node) => { const rect = node.getBoundingClientRect(); const style = getComputedStyle(node); const root = document.documentElement; const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset); return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, viewportWidth: root.clientWidth, viewportHeight: root.clientHeight, scrollWidth: root.scrollWidth, direction: style.direction, outline }; }"
             )
