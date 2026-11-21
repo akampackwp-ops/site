@@ -919,6 +919,9 @@
     record("کنتراست واقعی حلقه فوکوس اکشن فرم در پابرگ",
       footerFormActionFocus.color === "rgb(143, 214, 212)" && footerFormActionFocus.ratio >= 3,
       footerFormActionFocus.ratio.toFixed(2) + ":1");
+    const lateForcedFocusBlock = extractCssBlock(cssText, "@media (forced-colors: active)", cssText.lastIndexOf("@media (forced-colors: active)"));
+    record("حفظ رنگ سیستمی فوکوس در اکشن‌های فرم پس از قواعد دیرهنگام",
+      /\.ui-form-actions > button:focus-visible,\s*\.ui-form-actions > \.ui-button:focus-visible,\s*\.ui-input-group__action:focus-visible\s*\{[^}]*outline:\s*3px solid Highlight;[^}]*outline-offset:\s*3px;/s.test(lateForcedFocusBlock));
     record("حفظ رنگ حلقه فوکوس فرم روی سطوح تیره",
       /\.ui-section--dark \.ui-form-actions > :where\(button, \.ui-button\):focus-visible,\s*\.is-dark \.ui-form-actions > :where\(button, \.ui-button\):focus-visible,\s*\.site-footer \.ui-form-actions > :where\(button, \.ui-button\):focus-visible\s*\{\s*outline-color:\s*#8fd6d4;/s.test(cssText));
     record("محدود بودن حالت فشرده دکمه به کنترل فعال",
