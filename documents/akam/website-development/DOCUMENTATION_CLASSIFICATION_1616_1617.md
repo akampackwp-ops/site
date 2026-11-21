@@ -441,3 +441,8 @@
 ## مرحله ۱۷۰۴ — آزمون form-feed در whitespace مربوط به srcset
 - fixture مستقل برای جداکننده form-feed در `srcset` اضافه شد؛ parser باید آن را مطابق whitespace ASCII HTML پردازش کند و URLهای دو candidate را درست استخراج کند.
 - commit: `5147c1fc853d3e2907381d12826937ada0b1a7aa`.
+
+
+## مرحله ۱۷۰۵ — آزمون commaهای تکراری در srcset
+- parser با fixtureهای جداکننده‌های متوالی و commaهای ابتدا/انتهای فهرست پوشش داده شد تا candidate خالی تولید نشود و URLهای واقعی حفظ شوند.
+- commit: `84de0662f2a851f9a56414fca329c7a218df49d9`.
