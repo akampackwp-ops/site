@@ -1,9 +1,6 @@
-/* Generic UI — Mother CSS
- * نسل جدید صفحات؛ مستقل از استایل‌های قدیمی و بدون wrapper اختصاصی
- * فایل واحد CSS برای صفحات جدید؛ قابلیت‌های JS در فایل‌های مستقل نگهداری می‌شوند.
- */
+/* Mother CSS — Shared UI */
 
-/* 01. خانواده‌های فونت در حال بررسی؛ تا پایان طراحی حذف نشوند */
+/* Fonts */
 /* Dana */
 @font-face {
     font-family: "Dana";
@@ -159,7 +156,7 @@
   font-display: swap;
 }
 
-/* 02. توکن‌های طراحی */
+/* Design tokens */
 body {
   --theme-ink: #17364f;
   --theme-primary: #0756a5;
@@ -223,7 +220,7 @@ img, picture, video, canvas, svg{
   max-width: 100%;
 }
 
-/* SVG آیکون درون‌خطی؛ بر قاعده عمومی display:block برای svg غلبه می‌کند. */
+/* Inline SVG */
 .ui-icon {
   display: inline-block;
   inline-size: 1em;
@@ -260,25 +257,25 @@ a{
   outline-offset: 3px;
 }
 
-/* پیوندهای دارای فوکوس روی سطوح تیره به حلقه روشن مستقل نیاز دارند. */
+/* Dark link focus */
 .dark :where(a):focus-visible,
 .footer :where(a):focus-visible {
   outline-color: #8fd6d4;
 }
 
-/* خلاصهٔ disclosure بومی نیز در سطح تیره به حلقه فوکوس روشن نیاز دارد. */
+/* Dark summary focus */
 .dark :where(summary):focus-visible,
 .footer :where(summary):focus-visible {
   outline-color: #8fd6d4;
 }
 
-/* حلقه فوکوس فیلدهای معتبر نیز روی زمینه تیره باید مستقل و روشن باشد. */
+/* Dark field focus */
 .dark :where(input, select, textarea):focus-visible,
 .footer :where(input, select, textarea):focus-visible {
   outline-color: #8fd6d4;
 }
 
-/* ظرف جدولِ قابل پیمایش نیز روی سطوح تیره به حلقه فوکوس روشن نیاز دارد. */
+/* Dark table focus */
 .dark .ui-table-wrap:focus-visible,
 .footer .ui-table-wrap:focus-visible {
   outline-color: #8fd6d4;
@@ -301,7 +298,7 @@ li{
   display: none !important;
 }
 
-/* 03. تایپوگرافی */
+/* Typography */
 h1, h2, h3, h4, .ui-heading{
   color: var(--theme-ink);
   font-family: "Yekan Bakh", "Dana", sans-serif;
@@ -339,7 +336,7 @@ h3 {
   text-align: left;
 }
 
-/* 04. کانتینر و ساختار سکشن */
+/* Layout */
 .container {
   inline-size: min(100% - (var(--theme-gutter) * 2), var(--theme-content-width));
   margin-inline: auto;
@@ -384,7 +381,7 @@ h3 {
   color: #8fd6d4;
 }
 
-/* 05. ابزارهای چیدمان */
+/* Layout utilities */
 .ui-grade {
   display: grid;
   grid-template-columns: repeat(var(--theme-columns, 3), minmax(0, 1fr));
@@ -427,7 +424,7 @@ h3 {
   object-fit: cover;
 }
 
-/* 06. دکمه‌ها و لینک‌های اقدام */
+/* Buttons */
 .ui-button {
   display: inline-flex;
   min-height: 46px;
@@ -466,7 +463,7 @@ h3 {
   transform: none;
 }
 
-/* 07. کارت‌ها و بلوک‌های معنایی */
+/* Cards */
 .ui-card,
 .product-card,
 .brand-grade,
@@ -544,7 +541,7 @@ h3 {
   line-height: 1.3;
 }
 
-/* 08. هدر، ناوبری و فوتر */
+/* Header and footer */
 .site-header {
   position: relative;
   z-index: 20;
@@ -598,7 +595,7 @@ h3 {
   color: #8fd6d4;
 }
 
-/* 09. فرم‌ها و پیام‌های وضعیت */
+/* Forms */
 .field {
   display: grid;
   gap: 7px;
@@ -625,13 +622,13 @@ h3 {
   color: var(--theme-success);
 }
 
-/* 10. اصلاح‌گرها و حالت‌ها */
+/* Variants */
 .is-compact { --theme-section-space: 36px; }
 .is-featured { border-color: var(--theme-primary); box-shadow: var(--theme-shadow-md); }
 .dark { color: #fff; background: var(--theme-ink); }
 .dark h1, .dark h2, .dark h3, .dark h4{ color: #fff; }
 
-/* کنتراست متن کم‌رنگ باید با سطح واقعی سکشن هماهنگ باشد. */
+/* Muted text contrast */
 .ui-section--soft .ui-lead,
 .ui-section--soft .ui-muted {
   color: #5f707d;
@@ -649,25 +646,25 @@ h3 {
   color: #d0dce5;
 }
 
-/* راهنمای فرم نیز در سطوح تیره باید کنتراست کافی داشته باشد. */
+/* Dark field hints */
 .dark .field .hint,
 .footer .field .hint {
   color: #d0dce5;
 }
 
-/* پیام خطا در سطوح تیره باید هم قابل تشخیص بماند و هم خوانا باشد. */
+/* Dark field errors */
 .dark .field .error,
 .footer .field .error {
   color: #ffb4a9;
 }
 
-/* نشانگر الزامی بودن فیلد در زمینه تیره نیز باید خوانا بماند. */
+/* Dark required mark */
 .dark .field .required,
 .footer .field .required {
   color: #ffb4a9;
 }
 
-/* پیام‌های خطا و موفقیت عمومی نیز روی زمینه‌های تیره باید خوانا بمانند. */
+/* Dark status messages */
 .dark .ui-error,
 .footer .ui-error {
   color: #ffb4a9;
@@ -678,32 +675,32 @@ h3 {
   color: #8fd6d4;
 }
 
-/* دکمه outline روی سطوح تیره باید متن و کادر با کنتراست کافی داشته باشد. */
+/* Dark outline button */
 .dark .ui-button--outline,
 .footer .ui-button--outline {
   color: #8fd6d4;
 }
 
-/* kicker در تمام سطوح تیره باید رنگ روشن و خوانا داشته باشد. */
+/* Dark kicker */
 .dark .ui-kicker,
 .footer .ui-kicker {
   color: #8fd6d4;
 }
 
-/* اقدام متنی روی سطوح تیره نباید با رنگ اصلی کم‌کنتراست نمایش داده شود. */
+/* Dark text button */
 .dark .ui-button--text,
 .footer .ui-button--text {
   color: #8fd6d4;
 }
 
-/* در hover دکمه متنی روی سطح تیره، پس‌زمینه روشن است؛ متن باید تیره بماند. */
+/* Dark text button hover */
 .dark .ui-button--text:not(:disabled):not([aria-disabled="true"]):hover,
 .footer .ui-button--text:not(:disabled):not([aria-disabled="true"]):hover {
   background: var(--theme-soft);
   color: var(--theme-primary-dark);
 }
 
-/* حلقه فوکوس کنترل‌ها روی زمینه‌های تیره باید کنتراست مستقل و کافی داشته باشد. */
+/* Dark control focus */
 .dark .ui-button:focus-visible,
 .footer .ui-button:focus-visible,
 .dark .ui-input-group__action:focus-visible,
@@ -711,7 +708,7 @@ h3 {
   outline-color: #8fd6d4;
 }
 
-/* مرز و حلقه فوکوس فیلد نامعتبر روی سطح تیره باید قابل تشخیص بماند. */
+/* Dark invalid field */
 .dark :where(input, select, textarea)[aria-invalid="true"],
 .footer :where(input, select, textarea)[aria-invalid="true"] {
   border-color: #ffb4a9;
@@ -723,7 +720,7 @@ h3 {
   outline-color: #ffb4a9;
 }
 
-/* برچسب فیلد و legend در فرم‌های قرارگرفته روی سطح تیره باید روشن باشند. */
+/* Dark form labels */
 .dark .field .label,
 .footer .field .label,
 .dark .fieldset .legend,
@@ -732,7 +729,7 @@ h3 {
 }
 
 
-/* 10.1. گونه‌های معنایی کشور، گواهی و اقدام متنی */
+/* Country and award cards */
 .country-grade,
 .award-grade {
   display: grid;
@@ -816,7 +813,7 @@ h3 {
   justify-content: space-between;
 }
 
-/* 11. واکنش‌گرایی؛ شکست بر اساس نیاز چیدمان */
+/* Responsive layout */
 @media (max-width: 991.98px) {
   .ui-grade--4 { --theme-columns: 2; }
   .ui-grade--3 { --theme-columns: 2; }
@@ -882,7 +879,7 @@ h3 {
   }
 }
 
-/* 12. کاهش حرکت و چاپ */
+/* Motion and print */
 
 
 @media print {
@@ -899,7 +896,7 @@ h3 {
 }
 
 
-/* 13. چیدمان تطبیقی برای موبایل، تبلت، دسکتاپ عریض و 4K */
+/* Responsive sizing */
 .ui-grade.ui-grade--auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .ui-cluster > *, .ui-stack > * { min-inline-size: 0; }
 
@@ -944,7 +941,7 @@ button, a, input, select, textarea{ touch-action: manipulation; scroll-margin-bl
   .footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 }
 
-/* 14. پایداری چیدمان در محتوای واقعی و نمایشگرهای بزرگ */
+/* Overflow protection */
 h1, h2, h3, h4, strong, small, code, pre, td, th{
   overflow-wrap: anywhere;
   word-break: normal;
@@ -1020,7 +1017,7 @@ pre {
   }
 }
 
-/* 15. کنترل فرم، رسانه و نواحی امن در شرایط لبه‌ای */
+/* Form and media safety */
 input[type="checkbox"], input[type="radio"]{
   width: 20px;
   min-height: 20px;
@@ -1039,7 +1036,7 @@ input[type="checkbox"], input[type="radio"]{
 }
 
 
-/* 16. دسترس‌پذیری در حالت کنتراست اجباری و نمایشگرهای سازگار */
+/* Accessibility modes */
 @media (forced-colors: active) {
   .ui-table-wrap:focus-visible {
     outline: 3px solid Highlight;
@@ -1105,7 +1102,7 @@ a[href]{
 }
 
 
-/* 17. کنترل‌های منطقی و رسانه در چیدمان‌های چندجهته */
+/* Direction and media */
 
 img, video, canvas, svg, iframe{
   max-inline-size: 100%;
@@ -1116,7 +1113,7 @@ img, video{
 }
 
 
-/* 18. رفتار قابل پیش‌بینی در نمایشگرهای متنوع و تنظیمات حرکتی */
+/* Device behavior */
 
 button, input, select, textarea, summary{
   max-inline-size: 100%;
@@ -1126,18 +1123,18 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   min-block-size: 44px;
 }
 
-/* 18.1 جلوگیری از سرریز فرزندان ساختارهای گرید */
+/* Grid overflow */
 .ui-grade > *, .ui-split > *{
   min-inline-size: 0;
 }
 
-/* 18.2 کنترل عرض ذاتی عناصر محتوایی در ساختارهای منعطف */
+/* Flexible sizing */
 .ui-stack, .ui-cluster, .ui-split {
   min-inline-size: 0;
 }
 
 
-/* 19. الگوهای محتوایی قابل استفاده مجدد */
+/* Content patterns */
 .ui-measure { max-inline-size: var(--theme-prose-width); }
 .ui-text-balance { text-wrap: balance; }
 .ui-text-pretty { text-wrap: pretty; }
@@ -1233,7 +1230,7 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
 }
 
 
-/* ابزارهای تکمیلی چیدمان و کنترل‌های فرم */
+/* Form utilities */
 .ui-ratio {
   position: relative;
   overflow: hidden;
@@ -1260,7 +1257,7 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   object-fit: cover;
 }
 
-/* گونه contain باید حتی در ترکیب با قاب نسبت ابعاد بر cover اولویت داشته باشد. */
+/* Contain variant */
 .ui-ratio.ui-media--contain > img,
 .ui-ratio.ui-media--contain > picture > img {
   object-fit: contain;
@@ -1314,7 +1311,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 }
 
 
-/* 11. گرید خودتطبیق و گونه‌های اندازه */
+/* Grid variants */
 .ui-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--theme-grid-min, 240px)), 1fr));
@@ -1324,10 +1321,10 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 .ui-grid--standard { --theme-grid-min: 240px; }
 .ui-grid--wide { --theme-grid-min: 300px; }
 
-/* 12. اندازه‌های کنترل اقدام */
+/* Button sizes */
 .ui-button--large { min-height: 54px; padding: 13px 28px; }
 
-/* 13. کارت تعاملی با بازخورد قابل دسترس */
+/* Interactive cards */
 .ui-card--interactive {
   transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
@@ -1337,14 +1334,14 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 }
 
 
-/* 14. راهنمای فیلد و پیام خطای متصل */
+/* Field messages */
 .field .hint { color: var(--theme-muted); font-size: .875rem; line-height: 1.7; }
 .field .error { color: var(--theme-danger); font-size: .875rem; line-height: 1.7; }
 
-/* 15. پنل افشاسازی */
+/* Disclosure */
 [data-ui-disclosure-panel][hidden] { display: none !important; }
 
-/* ابزارهای فرم پیشرفته و چیدمان فیلدها */
+/* Advanced forms */
 .ui-form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1405,7 +1402,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
   outline-offset: 2px;
 }
 
-/* حلقهٔ فوکوس چک‌لیست در زمینه‌های تیره باید از سطح جدا و واضح باشد. */
+/* Dark checklist focus */
 .dark .ui-check-list > label:focus-within,
 .footer .ui-check-list > label:focus-within {
   outline-color: #8fd6d4;
@@ -1438,7 +1435,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
   .ui-input-group > .ui-input { flex-basis: 100%; }
 }
 
-/* ساختار معنایی فرم و گروه‌بندی فیلدها */
+/* Field groups */
 .fieldset {
   min-inline-size: 0;
   padding: clamp(14px, 2.5vw, 24px);
@@ -1490,13 +1487,13 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
   outline-offset: 3px;
 }
 
-/* رنگ حلقه فوکوس فرم در سطوح تیره نباید با قاعده دیرتر فرم بازنویسی شود. */
+/* Dark form focus override */
 .dark .ui-form-actions > :where(button, .ui-button):focus-visible,
 .footer .ui-form-actions > :where(button, .ui-button):focus-visible {
   outline-color: #8fd6d4;
 }
 
-/* قواعد فوکوس فرم که دیرتر از بلوک اصلی می‌آیند، در forced-colors باید Highlight را حفظ کنند. */
+/* Forced-colors focus */
 @media (forced-colors: active) {
   .ui-form-actions > button:focus-visible,
   .ui-form-actions > .ui-button:focus-visible,
@@ -1513,7 +1510,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 }
 
 
-/* 11. اجزای ترکیب‌پذیر صفحات؛ تمام کلاس‌ها مستقل و قابل استفاده مجدد هستند. */
+/* Composable page components */
 .theme {
   --theme-content-width: 1300px;
   --theme-gutter: 26px;
