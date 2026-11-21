@@ -45,5 +45,6 @@
 - [مراحل ۱۲۱۱ تا ۱۲۲۰ — اتصال assertion به aria-controls واقعی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1211_1220.md)
 - [مراحل ۱۲۲۱ تا ۱۲۳۰ — پوشش معنای tokenهای IDREF](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1221_1230.md)
 - [مراحل ۱۲۳۱ تا ۱۲۴۰ — اصلاح جداکننده‌های ASCII در IDREF](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1231_1240.md)
+- [مراحل ۱۲۴۱ تا ۱۲۵۰ — نرمال‌سازی فاصله‌های aria-controls](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1241_1250.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
