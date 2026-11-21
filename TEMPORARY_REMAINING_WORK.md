@@ -1146,3 +1146,8 @@
 ## مرحله 1793: علامت مساوی escape‌شده در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder=part.webp`.
 - commit آزمون: a2fbcfe45a05cbcb8ccd1d98171a1b91d9336a5f.
+
+
+## مرحله 1794: علامت جمع escape‌شده در URL بدون کوتیشن
+- fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder+part.webp`.
+- commit آزمون: 33f4ab53fedfed62608c4a9daa336463c7ba115e.
