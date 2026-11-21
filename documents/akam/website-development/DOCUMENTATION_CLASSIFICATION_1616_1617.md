@@ -970,3 +970,9 @@
 - fixture جدید تبدیل escape هگزادسیمال tab به tab واقعی در مسیر import را بررسی می‌کند.
 - commit آزمون: b2f644a79b82f32d938f835148de0e317fef9502.
 - commit ثبت مرحله: 23e7d6429f9052ea21cd542ab0f261be75a0700b.
+
+
+## مرحلهٔ 1810 — CR as hexadecimal tab terminator in unquoted CSS URL
+- fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab اضافه شد.
+- commit آزمون: db6975f7b9067b12111d5736c183c6b5a8b4f810.
+- commit ثبت مرحله: 4e6050915b676774c4540d1a24aeef55065a5e6d.
