@@ -33,6 +33,10 @@
 
   const run = async () => {
     summary.setAttribute("data-test-complete", "false");
+    const cssText = [...document.styleSheets].map((sheet) => {
+      try { return [...sheet.cssRules].map((rule) => rule.cssText).join("\\n"); }
+      catch { return ""; }
+    }).join("\\n");
     const first = el("menu-one-toggle");
     const firstPanel = el("menu-one");
     const second = el("menu-two-toggle");
@@ -1033,10 +1037,6 @@
       scripts.every((node) => node.defer || node.async) &&
       !!document.querySelector('script[src="../js/mother.js"][defer]') &&
       !!document.querySelector('script[src="mother-browser-test.js"][defer]');
-    const cssText = [...document.styleSheets].map((sheet) => {
-      try { return [...sheet.cssRules].map((rule) => rule.cssText).join("\\n"); }
-      catch { return ""; }
-    }).join("\\n");
     const navProgressive = cssText.includes(".site-nav[data-ui-menu-panel]") &&
       cssText.includes('.site-nav[data-ui-menu-panel][data-ui-menu-ready="true"]');
     const landscapeNavFallback = cssText.includes("max-height: min(70vh, 520px)") &&
