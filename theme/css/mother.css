@@ -457,7 +457,11 @@ h4 { font-size: 20px; }
 
 .button:disabled,
 .button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .58;
+  box-shadow: none;
   transform: none;
+  transition: none;
 }
 
 /* Cards */
@@ -1579,7 +1583,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   color: #183b4c;
 }
 
-.button.light:hover {
+.button.light:hover:not(:disabled):not([aria-disabled="true"]) {
   background: #e3f0c2;
   color: #102f40;
 }
