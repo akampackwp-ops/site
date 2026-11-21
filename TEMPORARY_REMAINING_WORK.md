@@ -689,3 +689,8 @@
 ## مرحله ۱۷۰۸: whitespaceهای یونیکد خارج از مجموعهٔ HTML در srcset
 - آزمون‌های NEL ‏(U+0085) و EM SPACE ‏(U+2003) افزوده شدند تا این فاصله‌های یونیکد به‌اشتباه delimiter در `srcset` تلقی نشوند.
 - اصلاح escapeهای fixture در commit `05df36e029dd95bf1954bdd6f2cf5d4de79d81f9` ثبت شد.
+
+
+## مرحله ۱۷۰۹: اصلاح escapeهای whitespace در fixtureهای srcset
+- سه fixture مربوط به tab، line feed و carriage return اصلاح شدند تا رشتهٔ Python واقعاً نویسهٔ whitespace را تولید کند، نه دو نویسهٔ backslash و حرف.
+- commit اصلاح: `a7c89ba21c30aa748548211ff733776670fe8be6`.
