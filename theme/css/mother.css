@@ -697,9 +697,9 @@ h3 {
 }
 
 /* در hover دکمه متنی روی سطح تیره، پس‌زمینه روشن است؛ متن باید تیره بماند. */
-.ui-section--dark .ui-button--text:hover,
-.is-dark .ui-button--text:hover,
-.site-footer .ui-button--text:hover {
+.ui-section--dark .ui-button--text:not(:disabled):not([aria-disabled="true"]):hover,
+.is-dark .ui-button--text:not(:disabled):not([aria-disabled="true"]):hover,
+.site-footer .ui-button--text:not(:disabled):not([aria-disabled="true"]):hover {
   background: var(--theme-soft);
   color: var(--theme-primary-dark);
 }
@@ -787,7 +787,7 @@ h3 {
   color: var(--theme-primary);
 }
 
-.ui-button--text:hover {
+.ui-button--text:not(:disabled):not([aria-disabled="true"]):hover {
   background: var(--theme-soft);
   color: var(--theme-primary-dark);
 }
