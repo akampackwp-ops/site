@@ -70,3 +70,5 @@
 - [استاندارد عملکرد روز وب — مراحل ۱۴۶۶ تا ۱۴۷۰](./DOCUMENTATION_CLASSIFICATION_1466_1470.md)
 
 - [کاهش منابع فونت و درخواست‌های غیرضروری — مراحل ۱۴۷۱ تا ۱۴۷۵](./DOCUMENTATION_CLASSIFICATION_1471_1475.md)
+
+- [ممیزی مهاجرت ایمن Font Awesome به SVGهای Lucide — مراحل ۱۴۸۱ تا ۱۴۸۵](./DOCUMENTATION_CLASSIFICATION_1481_1485.md)
