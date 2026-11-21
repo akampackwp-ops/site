@@ -273,12 +273,41 @@ def css_url_urls(value: str):
                 index += 1
         if closed:
             url = "".join(raw).strip()
-            url = re.sub(
-                r"\\([0-9a-fA-F]{1,6})\s?",
-                lambda match: chr(int(match.group(1), 16)),
-                url,
-            )
-            url = re.sub(r"\\(.)", r"\1", url)
+            decoded = []
+            position = 0
+            while position < len(url):
+                if url[position] != "\\":
+                    decoded.append(url[position])
+                    position += 1
+                    continue
+                position += 1
+                if position >= len(url):
+                    break
+                if url[position] in "0123456789abcdefABCDEF":
+                    start = position
+                    while position < len(url) and position - start < 6 and url[position] in "0123456789abcdefABCDEF":
+                        position += 1
+                    codepoint = int(url[start:position], 16)
+                    if position < len(url) and url[position] in "\r\n\f":
+                        if url[position] == "\r" and position + 1 < len(url) and url[position + 1] == "\n":
+                            position += 2
+                        else:
+                            position += 1
+                    elif position < len(url) and url[position].isspace():
+                        position += 1
+                    if codepoint == 0 or codepoint > 0x10FFFF or 0xD800 <= codepoint <= 0xDFFF:
+                        decoded.append("\uFFFD")
+                    else:
+                        decoded.append(chr(codepoint))
+                elif url[position] in "\r\n\f":
+                    if url[position] == "\r" and position + 1 < len(url) and url[position + 1] == "\n":
+                        position += 2
+                    else:
+                        position += 1
+                else:
+                    decoded.append(url[position])
+                    position += 1
+            url = "".join(decoded)
             if url:
                 urls.append(url)
     yield from urls
@@ -844,6 +873,10 @@ def audit_shared_assets() -> list[dict[str, object]]:
         '@import url("first.css"); background: url("later.css");': ["first.css"],
         '@import url("file)name.css"); @import "next.css";': ["file)name.css", "next.css"],
         '@import url("one.css"); @import url("two.css");': ["one.css", "two.css"],
+        '@import url("assets\\\\20 base.css");': ["assets base.css"],
+        '@import url("folder\\\\2f file.css");': ["folder/file.css"],
+        '@import url("escaped\\\\)name.css");': ["escaped)name.css"],
+        '@import url("line\\\\\\r\\ncontinued.css");': ["linecontinued.css"],
         '@import url( ; background: url("later.css");': [],
         '@imported "not-an-import.css"; @import "real.css";': ["real.css"],
     }
