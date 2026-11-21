@@ -42,6 +42,9 @@
       catch { return false; }
     }));
     record("راه‌اندازی JavaScript مادر", document.documentElement.hasAttribute("data-ui-core-ready"));
+    const inlineIcon = el("inline-icon-fixture");
+    const inlineIconStyle = inlineIcon ? getComputedStyle(inlineIcon) : null;
+    record("نمایش inline SVG با کلاس عمومی ui-icon", !!inlineIconStyle && inlineIconStyle.display === "inline-block" && parseFloat(inlineIconStyle.width) > 0 && inlineIconStyle.stroke !== "none");
     record("راه‌اندازی منوی اول", first.getAttribute("aria-expanded") === "false" && firstPanel.getAttribute("data-ui-open") === "false");
     record("راه‌اندازی منوی دوم مستقل", second.getAttribute("aria-expanded") === "false" && secondPanel.getAttribute("data-ui-open") === "false");
     record("پذیرش فاصله‌های پیرامون aria-controls تک‌هدفه",
