@@ -230,3 +230,14 @@ Core Web Vitals در صدک ۷۵ و جداگانه برای موبایل و دس
 - [Google — Localized versions and hreflang](https://developers.google.com/search/docs/specialty/international/localized-versions)
 - [Google — Introduction to structured data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data)
 - [GTmetrix — New report guide, updated September 15, 2026](https://gtmetrix.com/blog/everything-you-need-to-know-about-the-new-gtmetrix-report-powered-by-lighthouse/)
+
+
+## ۱۵. partialهای HTML، فراخوانی سکشن و هزینه درخواست
+
+- در HTML استاتیک، فراخوانی یک فایل HTML دیگر با JavaScript `fetch()` فقط در محیطی قابل اتکاست که origin و سرور HTTP مناسب وجود داشته باشد؛ روی `file://` نباید به‌عنوان روش قابل‌حمل حساب شود.
+- `iframe` و `object` سند جداگانه می‌سازند و معادل قرارگرفتن markup سکشن در DOM صفحه اصلی نیستند؛ برای محتوای اصلی، SEO، دسترس‌پذیری و هماهنگی ارتفاع/استایل معمولاً انتخاب پیش‌فرض مناسبی نیستند.
+- اگر خروجی استاتیک باید بدون نصب نرم‌افزار، بدون سرور و با دوبار کلیک باز شود، HTML نهایی باید self-contained باشد و محتوای سکشن‌ها در همان فایل نهایی قرار گیرد.
+- برای نگهداری sourceهای partial جداگانه در زمان توسعه، build-time compilation می‌تواند آن‌ها را به یک HTML کامل تبدیل کند؛ build نباید به مرورگر کاربر منتقل شود.
+- در میزبانی دارای سرور، server-side include/template نیز می‌تواند سکشن را در پاسخ نهایی رندر کند؛ محتوای اصلی را بی‌دلیل به بارگذاری client-side وابسته نکنید.
+- تعداد درخواست تنها معیار نیست: اندازه انتقال، cache، اولویت منابع، تعداد originها، parse/execute و Waterfall نیز باید اندازه‌گیری شوند. با این حال، برای یک HTML مستقل قابل‌حمل، یکپارچه‌بودن markup از درخواست‌های جداگانه و وابستگی اجرایی کمتری برخوردار است.
+- هر روش انتخابی باید با محدودیت استقرار، SEO، امنیت، دسترس‌پذیری، قابلیت نگهداری و ابزار واقعی کاربر سازگار باشد؛ هیچ روش فراخوانی را بدون آزمون روی محیط هدف تضمین‌شده معرفی نکنید.
