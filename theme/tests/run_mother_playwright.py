@@ -517,6 +517,29 @@ def main() -> int:
             )
             page.set_viewport_size({"width": 390, "height": 900})
 
+            form_visual_states = page.evaluate("""() => {
+                const lightError = document.querySelector('#form-a11y-fixture .error');
+                const darkError = document.querySelector('#contrast-dark-fixture .error');
+                const footerError = document.querySelector('#contrast-footer-fixture .error');
+                const darkInvalid = document.getElementById('dark-invalid-field-fixture');
+                return {
+                    lightErrorVisible: !!lightError && getComputedStyle(lightError).color !== 'rgba(0, 0, 0, 0)',
+                    darkErrorReadable: !!darkError && getComputedStyle(darkError).color === 'rgb(255, 180, 169)',
+                    footerErrorReadable: !!footerError && getComputedStyle(footerError).color === 'rgb(255, 180, 169)',
+                    darkInvalidBorder: !!darkInvalid && getComputedStyle(darkInvalid).borderTopColor === 'rgb(255, 180, 169)'
+                };
+            }""")
+            for key, description in (
+                ("lightErrorVisible", "light form error has a visible text color"),
+                ("darkErrorReadable", "dark surface error uses its contrast color"),
+                ("footerErrorReadable", "footer error uses its contrast color"),
+                ("darkInvalidBorder", "dark invalid field border uses its contrast color"),
+            ):
+                interaction_results.append({
+                    "test": description,
+                    "passed": bool(form_visual_states[key]),
+                })
+
             form_a11y = page.evaluate("""() => {
                 const name = document.getElementById('form-name');
                 const email = document.getElementById('form-email');
