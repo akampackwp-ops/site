@@ -1011,3 +1011,8 @@
 ## مرحله 1767: semicolon escape در URL تک‌کوتیشن
 - یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder;name.webp`.
 - commit آزمون: 2df7e113ca6003af3a8e3df572dd96b9aab8829a.
+
+
+## مرحله 1768: آکولادهای escape‌شده در URL تک‌کوتیشن
+- یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder{part}name.webp`.
+- commit آزمون: b618dc1f7db8a53bb34a208258012005d6dd7248.
