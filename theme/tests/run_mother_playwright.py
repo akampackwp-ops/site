@@ -2043,6 +2043,83 @@ def main() -> int:
                         && navFocus.boxShadow !== "none"
                 };
             }""")
+            homepage_disabled_controls = page.evaluate("""() => {
+                const host = document.querySelector(".hero .content");
+                if (!host) return { passed: false, reason: "missing hero content" };
+                const native = document.createElement("button");
+                native.className = "button light";
+                native.type = "button";
+                native.disabled = true;
+                native.textContent = "Disabled";
+                const aria = document.createElement("button");
+                aria.className = "button light";
+                aria.type = "button";
+                aria.setAttribute("aria-disabled", "true");
+                aria.textContent = "Unavailable";
+                host.append(native, aria);
+                const read = element => {
+                    const style = getComputedStyle(element);
+                    return {
+                        background: style.backgroundColor,
+                        color: style.color,
+                        opacity: style.opacity,
+                        cursor: style.cursor,
+                        transitionDuration: style.transitionDuration,
+                        transform: style.transform
+                    };
+                };
+                const result = {
+                    native: read(native),
+                    aria: read(aria),
+                    nativeDisabled: native.disabled,
+                    ariaDisabled: aria.getAttribute("aria-disabled")
+                };
+                native.remove();
+                aria.remove();
+                return result;
+            }""")
+            page.locator(".hero .content button[disabled]").hover(force=True)
+            page.locator(".hero .content button[aria-disabled='true']").hover()
+            page.mouse.down()
+            homepage_disabled_hover = page.evaluate("""() => {
+                const host = document.querySelector(".hero .content");
+                const aria = document.createElement("button");
+                aria.className = "button light";
+                aria.type = "button";
+                aria.setAttribute("aria-disabled", "true");
+                host.append(aria);
+                aria.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+                aria.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+                const style = getComputedStyle(aria);
+                const result = {
+                    background: style.backgroundColor,
+                    color: style.color,
+                    opacity: style.opacity,
+                    cursor: style.cursor,
+                    transform: style.transform
+                };
+                aria.remove();
+                return result;
+            }""")
+            page.mouse.up()
+            homepage_disabled_controls["passed"] = (
+                homepage_disabled_controls.get("nativeDisabled") is True
+                and homepage_disabled_controls.get("ariaDisabled") == "true"
+                and all(
+                    item["background"] == "rgb(212, 230, 163)"
+                    and item["color"] == "rgb(24, 59, 76)"
+                    and item["opacity"] == "0.58"
+                    and item["cursor"] == "not-allowed"
+                    and item["transitionDuration"] == "0s"
+                    and item["transform"] == "none"
+                    for item in [homepage_disabled_controls["native"], homepage_disabled_controls["aria"]]
+                )
+                and homepage_disabled_hover["background"] == "rgb(212, 230, 163)"
+                and homepage_disabled_hover["color"] == "rgb(24, 59, 76)"
+                and homepage_disabled_hover["opacity"] == "0.58"
+                and homepage_disabled_hover["cursor"] == "not-allowed"
+                and homepage_disabled_hover["transform"] == "none"
+            )
             page.locator(".hero .button").hover()
             homepage_hero_hover = page.evaluate("""() => {
                 const button = document.querySelector(".hero .button");
@@ -2374,6 +2451,8 @@ def main() -> int:
                 "homepageHeroContrast": homepage_hero_contrast,
                 "homepageControlStates": homepage_control_states,
                 "homepageHeroHover": homepage_hero_hover,
+                "homepageDisabledControls": homepage_disabled_controls,
+                "homepageDisabledHover": homepage_disabled_hover,
                 "homepageReducedMotion": homepage_motion,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
@@ -2392,6 +2471,7 @@ def main() -> int:
                 or not homepage_hero_contrast["passed"]
                 or not homepage_control_states["passed"]
                 or not homepage_hero_hover["passed"]
+                or not homepage_disabled_controls["passed"]
                 or any(
                     item["httpStatus"] != 200
                     or not item["bodyPresent"]
