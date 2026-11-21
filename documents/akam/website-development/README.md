@@ -49,3 +49,4 @@
 - [کنتراست kicker و اقدام متنی در سطوح تیره — مراحل ۱۳۷۱ تا ۱۳۷۵](./DOCUMENTATION_CLASSIFICATION_1371_1375.md)
 - [بازبینی hover اقدام متنی در سطوح تیره — مراحل ۱۳۷۶ تا ۱۳۸۰](./DOCUMENTATION_CLASSIFICATION_1376_1380.md)
 - [اصلاح کنتراست hover اقدام متنی — مراحل ۱۳۸۱ تا ۱۳۸۵](./DOCUMENTATION_CLASSIFICATION_1381_1385.md)
+- [تکمیل اصلاح hover اقدام متنی — مراحل ۱۳۸۶ تا ۱۳۹۰](./DOCUMENTATION_CLASSIFICATION_1386_1390.md)
