@@ -627,6 +627,13 @@ h3 {
   color: #ffb4a9;
 }
 
+/* نشانگر الزامی بودن فیلد در زمینه تیره نیز باید خوانا بماند. */
+.ui-section--dark .ui-field__required,
+.is-dark .ui-field__required,
+.site-footer .ui-field__required {
+  color: #ffb4a9;
+}
+
 
 /* 10.1. گونه‌های معنایی کشور، گواهی و اقدام متنی */
 .country-grade,
