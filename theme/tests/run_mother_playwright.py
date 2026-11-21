@@ -1154,10 +1154,10 @@ def main() -> int:
 
             text_resize = page.evaluate("""() => {
                 const body = document.body;
-                const paragraph = document.querySelector('main p:not([class])');
-                const before = paragraph ? parseFloat(getComputedStyle(paragraph).fontSize) : 0;
+                const textControl = document.getElementById('menu-one-toggle');
+                const before = textControl ? parseFloat(getComputedStyle(textControl).fontSize) : 0;
                 body.style.fontSize = '200%';
-                const after = paragraph ? parseFloat(getComputedStyle(paragraph).fontSize) : 0;
+                const after = textControl ? parseFloat(getComputedStyle(textControl).fontSize) : 0;
                 const result = {
                     textScaled: after >= before * 1.9,
                     noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
@@ -1178,16 +1178,18 @@ def main() -> int:
 
             text_resize_400 = page.evaluate("""() => {
                 const body = document.body;
-                const paragraph = document.querySelector('main p:not([class])');
-                const before = paragraph ? parseFloat(getComputedStyle(paragraph).fontSize) : 0;
+                const textControl = document.getElementById('menu-one-toggle');
+                const before = textControl ? parseFloat(getComputedStyle(textControl).fontSize) : 0;
                 body.style.fontSize = '400%';
-                const after = paragraph ? parseFloat(getComputedStyle(paragraph).fontSize) : 0;
+                const after = textControl ? parseFloat(getComputedStyle(textControl).fontSize) : 0;
                 const form = document.querySelector('#form-a11y-fixture');
                 const formRect = form?.getBoundingClientRect();
                 const result = {
                     textScaled: after >= before * 3.9,
-                    paragraphReflows: !!paragraph
-                        && paragraph.scrollWidth <= paragraph.clientWidth + 1,
+                    paragraphReflows: (() => {
+                        const paragraph = document.querySelector('#long-content-test');
+                        return !!paragraph && paragraph.scrollWidth <= paragraph.clientWidth + 1;
+                    })(),
                     formRemainsInViewport: !!formRect && formRect.width > 0
                         && formRect.left >= -1 && formRect.right <= window.innerWidth + 1,
                     mainRemainsAvailable: !!document.querySelector('main')
@@ -2120,6 +2122,11 @@ def main() -> int:
             history_page = browser.new_page(viewport={"width": 1024, "height": 720})
             history_page.goto(base_url + FIXTURE, wait_until="load")
             history_page.locator('nav[aria-label="منوی اول"] a[href="#test-target"]').first.click()
+            history_page.wait_for_function("location.hash === '#test-target'", timeout=5000)
+            history_page.wait_for_function("""() => {
+                const rect = document.getElementById('test-target')?.getBoundingClientRect();
+                return !!rect && rect.top >= -1 && rect.top < innerHeight;
+            }""", timeout=5000)
             fragment_navigation = history_page.evaluate("""() => ({
                 hash: location.hash,
                 targetExists: !!document.getElementById('test-target'),
