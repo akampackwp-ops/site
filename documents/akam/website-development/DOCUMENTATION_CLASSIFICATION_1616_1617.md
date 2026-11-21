@@ -895,3 +895,8 @@
 ## مرحلهٔ 1795 — درصد escape‌شده در URL بدون کوتیشن
 - fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder%part.webp`.
 - commit آزمون: 6865c02f432a1af413696acaf84e7ec7173277dc.
+
+
+## مرحلهٔ 1796 — ampersand escape‌شده در URL بدون کوتیشن
+- fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder&part.webp`.
+- commit آزمون: 57ae9db49f032f5df4819f65bc3be539ecd5f9b5.
