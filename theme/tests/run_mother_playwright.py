@@ -986,6 +986,7 @@ continued.webp)""": ["foldercontinued.webp"],
         r"""background: url(folder\continued.webp)""": ["foldercontinued.webp"],
         r"""background: url(folder\
 continued.webp)""": ["foldercontinued.webp"],
+        'background: url(folder\\' + "\t" + 'name.webp)': ["folder\tname.webp"],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
