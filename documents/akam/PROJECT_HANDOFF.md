@@ -30,6 +30,7 @@
    - `README.md`
    - `documents/akam/company-info/COMPANY_KNOWLEDGE.md`
    - `documents/website-development/DEVELOPMENT_STANDARDS.md`
+   - `documents/website-development/PERFORMANCE_STANDARDS.md` — معیارهای جاری Google و GTmetrix، حداقل‌سازی درخواست‌ها و الزامات عملکردی PHP/OPcache/PHP-FPM/SQL؛ در طراحی و آزمون CMS باید به‌عنوان معیار پذیرش اجرا شود.
    - `documents/akam/website-development/MULTILINGUAL.md`
    - سند موضوعی مرتبط از `documents/akam/company-info/knowledge/` یا `documents/website-development/knowledge/`
 3. اگر کاربر به SQL، فایل، کد یا وضعیت سایت اشاره کرد، فرض نکن محتوای آن قبلاً واقعاً بررسی شده است؛ ابزار دسترسی را اجرا و نتیجه را راستی‌آزمایی کن.
