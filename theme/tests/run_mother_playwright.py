@@ -1285,6 +1285,8 @@ def main() -> int:
                 or not wide_response
                 or not wide_homepage["performance"]["heroImageLoaded"]
                 or bool(wide_homepage["performance"]["brokenImages"])
+                or wide_homepage["performance"]["resourceCount"] > 12
+                or bool(wide_homepage["performance"]["externalResources"])
                 or wide_homepage["status"] != "complete"
                 or "dana" not in wide_homepage["headingFont"]
                 or wide_homepage["headingSize"] > 41
