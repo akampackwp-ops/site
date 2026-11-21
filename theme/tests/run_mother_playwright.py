@@ -873,7 +873,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         r"\0 ": "�",
         r"\110000 ": "�",
         r"plain\41 name": "plainAname",
-        "\" + "\r\n": "",
+        "\\" + "\r\n": "",
     }
     css_escape_decoder_check = {
         "test": "shared CSS escape decoder handles hex, escaped delimiters, line continuations and invalid code points",
