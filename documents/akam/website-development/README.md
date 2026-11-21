@@ -18,6 +18,7 @@
 - [نرمال‌سازی فاصله‌های aria-controls — مراحل ۱۲۴۱ تا ۱۲۵۰](./DOCUMENTATION_CLASSIFICATION_1241_1250.md)
 - [پوشش فاصله‌ها در سه جزء — مراحل ۱۲۵۱ تا ۱۲۶۰](./DOCUMENTATION_CLASSIFICATION_1251_1260.md)
 - [رد NBSP و اصلاح ممیزی فهرست‌های aria-controls — مراحل ۱۲۶۱ تا ۱۲۶۵](./DOCUMENTATION_CLASSIFICATION_1261_1265.md)
+- [پاک‌سازی نمایه گزارش‌ها — مراحل ۱۲۶۶ تا ۱۲۷۰](./DOCUMENTATION_CLASSIFICATION_1266_1270.md)
 - [معماری چندزبانه و مهاجرت زبان‌ها](./MULTILINGUAL.md)
 - [ممیزی آمادگی محتوا و تصاویر](./PRE_HTML_READINESS_AUDIT_2026-11-18.md)
 - [فهرست URLها و نگاشت مهاجرت](./knowledge/url-migration-inventory.md)
