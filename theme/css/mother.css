@@ -1499,6 +1499,16 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 .site-footer .ui-form-actions > :where(button, .ui-button):focus-visible {
   outline-color: #8fd6d4;
 }
+
+/* قواعد فوکوس فرم که دیرتر از بلوک اصلی می‌آیند، در forced-colors باید Highlight را حفظ کنند. */
+@media (forced-colors: active) {
+  .ui-form-actions > button:focus-visible,
+  .ui-form-actions > .ui-button:focus-visible,
+  .ui-input-group__action:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+}
 @media (max-width: 479.98px) {
 .ui-form-actions > button, .ui-form-actions > .ui-button{
     flex: 1 1 100%;
