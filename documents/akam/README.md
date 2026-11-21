@@ -23,6 +23,7 @@
 - [مراحل ۱۱۳۱ تا ۱۱۴۰](./DOCUMENTATION_CLASSIFICATION_1131_1140.md) — بازبینی مسیرهای مرجع و راهنماهای شروع پروژه.
 - [مراحل ۱۱۴۱ تا ۱۱۵۰](./DOCUMENTATION_CLASSIFICATION_1141_1150.md) — افزودن استاندارد عمومی بازاستفاده CSS/JS و ترکیب کلاس‌ها.
 - [مراحل ۱۱۵۱ تا ۱۱۶۰](./website-development/DOCUMENTATION_CLASSIFICATION_1151_1160.md) — بازبینی هسته مادر و افزودن آزمون مستقل برای utility گرید.
+- [مراحل ۱۱۶۱ تا ۱۱۷۰](./website-development/DOCUMENTATION_CLASSIFICATION_1161_1170.md) — اصلاح assertion تعداد معیارهای responsive و همگام‌سازی مستندات.
 
 ## مرزبندی با اسناد عمومی
 
