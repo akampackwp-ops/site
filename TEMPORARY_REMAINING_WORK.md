@@ -1486,3 +1486,8 @@
 ## مرحله 1859: single-quoted CSS URL slash escape form-feed terminator
 - fixture مستقل در `css_url_cases` اضافه شد.
 - commit آزمون: 458f5dae63f8fbbe1b976fdcf430cec908b214cc.
+
+
+## مرحله 1860: single-quoted CSS URL space escape tab terminator
+- fixture مستقل در `css_url_cases` اضافه شد.
+- commit آزمون: 50db261e18b09f9b6be4f7ba9a951aa7a94660c8.
