@@ -51,7 +51,7 @@
         }
         if (activeMenu) activeMenu.close(true);
       });
-  
+
       document.addEventListener("click", (event) => {
         const target = event.target;
         const clickedMenuToggle = target?.closest?.("[data-ui-menu-toggle]");
