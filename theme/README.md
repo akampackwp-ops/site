@@ -308,3 +308,12 @@ CSS صفحات با scopeهای body.p88، body.p89 و body.p90 در فایل م
 
 - آزمون مرورگر در fixture تعداد زیادی assertion تعاملی و responsive دارد؛ وجود این آزمون‌ها به معنی اجرای موفق آن‌ها نیست. workflow خودکار `.github/workflows/mother-ui-browser-tests.yml` اکنون در GitHub Actions اجرا می‌شود؛ نتیجه موفق ثبت‌شده برای ۱۱ عرض viewport و ۲۶۹ assertion در هر عرض در [اجرای CI](https://github.com/akampackwp-ops/site/actions/runs/44891715077) قابل مشاهده است. آزمون‌های CI جایگزین بازبینی دستی صفحه‌خوان، زوم، دستگاه لمسی و صفحات production نیستند.
 - ممیزی ایستای این مرحله: CSS مادر ۳۵٬۲۹۷ بایت و بدون `@import` یا URL خارجی؛ JavaScript مادر ۶٬۷۳۶ بایت و بدون وابستگی یا درخواست شبکه خارجی. selectorهای تکرارشده در CSS به‌عنوان cascadeهای نیازمند بازبینی نگه داشته شده‌اند و بدون بررسی مصرف‌کننده ادغام کورکورانه نمی‌شوند.
+
+
+## بانک سکشن استاتیک — نمونه اولیه
+
+- [مشاهده راهنمای بانک سکشن](section-library/README.md)
+- [مشاهده صفحه ترکیبی آماده مرورگر](section-library/preview.html)
+- [مشاهده فایل صفحه منبع با نشانگرهای فراخوانی](section-library/page.source.html)
+
+این بانک فعلاً چهار سکشن مستقل دارد و با `python section-library/build.py` به یک HTML کامل تبدیل می‌شود. این نمونه از دموهای شماره‌دار جداست و هنوز در صفحات اصلی ادغام نشده است.
