@@ -420,6 +420,70 @@ def audit_shared_assets() -> list[dict[str, object]]:
         "detail": {"pagesAudited": len(theme_pages), "issues": cross_page_link_issues},
     }
 
+    local_asset_issues = []
+    asset_attributes = {"src", "poster"}
+    for source_path in theme_pages:
+        source = source_path.read_text(encoding="utf-8")
+        page_parser = PageAuditParser()
+        page_parser.feed(source)
+        for node in page_parser.nodes:
+            attrs = node["attrs"]
+            candidates = []
+            for attribute in asset_attributes:
+                value = attrs.get(attribute)
+                if isinstance(value, str) and value.strip():
+                    candidates.append((attribute, value.strip()))
+            srcset = attrs.get("srcset")
+            if isinstance(srcset, str):
+                for candidate in srcset.split(","):
+                    value = candidate.strip().split()
+                    if value:
+                        candidates.append(("srcset", value[0]))
+            if node["tag"] == "a":
+                href = attrs.get("href")
+                if isinstance(href, str) and href.strip():
+                    parsed_href = urlsplit(href.strip())
+                    if (
+                        not parsed_href.scheme
+                        and not parsed_href.netloc
+                        and Path(unquote(parsed_href.path)).suffix
+                        and Path(unquote(parsed_href.path)).suffix.lower() != ".html"
+                    ):
+                        candidates.append(("href", href.strip()))
+            for attribute, value in candidates:
+                parsed = urlsplit(value)
+                if parsed.scheme or parsed.netloc or not parsed.path:
+                    continue
+                raw_path = unquote(parsed.path)
+                candidate_path = (
+                    (ROOT / raw_path.lstrip("/")).resolve()
+                    if raw_path.startswith("/")
+                    else (source_path.parent / raw_path).resolve()
+                )
+                try:
+                    candidate_path.relative_to(ROOT.resolve())
+                except ValueError:
+                    local_asset_issues.append({
+                        "source": str(source_path.relative_to(ROOT)),
+                        "attribute": attribute,
+                        "value": value,
+                        "issue": "path escapes repository root",
+                    })
+                    continue
+                if not candidate_path.is_file():
+                    local_asset_issues.append({
+                        "source": str(source_path.relative_to(ROOT)),
+                        "attribute": attribute,
+                        "value": value,
+                        "resolved": str(candidate_path.relative_to(ROOT)),
+                        "issue": "missing local file",
+                    })
+    local_asset_check = {
+        "test": "local HTML media, poster, srcset and file links resolve inside the repository",
+        "passed": not local_asset_issues,
+        "detail": {"pagesAudited": len(theme_pages), "issues": local_asset_issues},
+    }
+
     aria_reference_issues = []
     aria_reference_attributes = (
         "aria-controls", "aria-labelledby", "aria-describedby",
@@ -779,7 +843,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 "bemSeparators": fixture_js.count("__"),
             },
         },
-    ] + page_checks + [all_page_navigation_check, cross_page_navigation_check, aria_reference_check, disclosure_state_check]
+    ] + page_checks + [all_page_navigation_check, cross_page_navigation_check, local_asset_check, aria_reference_check, disclosure_state_check]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
