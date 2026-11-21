@@ -54,3 +54,4 @@
 - [آزمون واقعی مرز فیلد نامعتبر — مراحل ۱۳۹۶ تا ۱۴۰۰](./DOCUMENTATION_CLASSIFICATION_1396_1400.md)
 - [حلقه فوکوس چک‌لیست در زمینه تیره — مراحل ۱۴۰۱ تا ۱۴۰۵](./DOCUMENTATION_CLASSIFICATION_1401_1405.md)
 - [حلقه فوکوس پیوندها در سطوح تیره — مراحل ۱۴۰۶ تا ۱۴۱۰](./DOCUMENTATION_CLASSIFICATION_1406_1410.md)
+- [حلقه فوکوس summary در سطوح تیره — مراحل ۱۴۱۱ تا ۱۴۱۵](./DOCUMENTATION_CLASSIFICATION_1411_1415.md)
