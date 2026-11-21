@@ -1396,3 +1396,8 @@
 ## مرحله 1842: unquoted CSS import URL hexadecimal slash escape with tab terminator
 - fixture مستقل در `css_import_cases` اضافه شد تا حالت escape یا line continuation در قالب import مربوط بررسی شود.
 - commit آزمون: ba1cdfe2d04f09c1e145eae26e5b356510523a39.
+
+
+## مرحله 1843: unquoted CSS import URL hexadecimal slash escape with LF terminator
+- fixture مستقل در `css_import_cases` اضافه شد تا حالت escape یا line continuation در قالب import مربوط بررسی شود.
+- commit آزمون: cc7d8fd63c7339de5acf70cb87a4d82f41de5ee6.
