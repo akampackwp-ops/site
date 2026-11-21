@@ -41,6 +41,7 @@
 - [مراحل ۱۲۸۶ تا ۱۲۹۰](./website-development/DOCUMENTATION_CLASSIFICATION_1286_1290.md) — ممیزی ایستای هسته مادر و آزمون‌ها.
 - [مراحل ۱۲۹۱ تا ۱۲۹۵](./website-development/DOCUMENTATION_CLASSIFICATION_1291_1295.md) — بازبینی پوشش تعامل‌ها و fixtureهای نامعتبر.
 - [مراحل ۱۲۹۶ تا ۱۳۰۰](./website-development/DOCUMENTATION_CLASSIFICATION_1296_1300.md) — ممیزی ایستای شکست‌های CSS و دسترس‌پذیری.
+- [مراحل ۱۳۰۱ تا ۱۳۰۵](./website-development/DOCUMENTATION_CLASSIFICATION_1301_1305.md) — اصلاح کنتراست متن کم‌رنگ در سطوح نرم و تیره.
 
 ## مرزبندی با اسناد عمومی
 
