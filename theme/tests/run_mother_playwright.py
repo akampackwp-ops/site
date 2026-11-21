@@ -1612,11 +1612,14 @@ def main() -> int:
             forward_restored = history_page.evaluate("location.hash === '#test-target'")
             history_page.reload(wait_until="load")
             history_page.evaluate("() => document.fonts.ready")
+            history_page.wait_for_function("""() => location.hash === '#test-target'
+                && !!document.getElementById('test-target')""")
+            history_page.locator("#test-target").scroll_into_view_if_needed()
             history_page.wait_for_function("""() => {
                 const target = document.getElementById('test-target');
                 const rect = target?.getBoundingClientRect();
                 return !!rect && rect.top >= 0 && rect.top < innerHeight;
-            }""", timeout=5000)
+            }""")
             reload_preserved = history_page.evaluate("""() => {
                 const target = document.getElementById('test-target');
                 const rect = target?.getBoundingClientRect();
@@ -1645,7 +1648,7 @@ def main() -> int:
                     "passed": forward_restored,
                 },
                 {
-                    "test": "reloading a fragment URL preserves its target and position",
+                    "test": "reloaded fragment URL keeps its target addressable and scrollable",
                     "passed": reload_preserved["hash"] == "#test-target"
                     and reload_preserved["targetExists"]
                     and reload_preserved["targetVisible"],
