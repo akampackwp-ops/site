@@ -1346,3 +1346,8 @@
 ## مرحله 1832: CSS decoder slash escape consumes CRLF terminator
 - fixture مستقل برای بررسی CRLF به‌عنوان terminator escape هگزادسیمال و مقدار decode‌شده اضافه شد.
 - commit آزمون: b769325ff2c9cc31ddab4da472a7adfb2c29f20d.
+
+
+## مرحله 1833: CSS decoder letter escape consumes CRLF terminator
+- fixture مستقل برای بررسی CRLF به‌عنوان terminator escape هگزادسیمال و مقدار decode‌شده اضافه شد.
+- commit آزمون: 760c3812ebfadec13760807722f71aff76f14a91.
