@@ -1086,3 +1086,8 @@
 ## مرحله 1781: پرانتز بستهٔ escape‌شده در مسیر @import
 - fixture درون `css_import_cases` افزوده شد؛ خروجی مورد انتظار: `folder)part.css`.
 - commit آزمون: 97a72f2a28154e4fa8b6fc9f366d8d87e49802e1.
+
+
+## مرحله 1782: backslash escape در مسیر @import
+- fixture درون `css_import_cases` افزوده شد؛ خروجی مورد انتظار: `حفظ یک backslash`.
+- commit آزمون: 0a4b1774217cdfb8f712f33448e6613816cb89f8.
