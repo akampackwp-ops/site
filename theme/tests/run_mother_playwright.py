@@ -1119,6 +1119,33 @@ def main() -> int:
                 and forced_focus["outlineWidth"] == "3px"
                 and forced_focus["outlineColor"] not in ("transparent", "rgba(0, 0, 0, 0)"),
             })
+            forced_form_controls = keyboard_page.evaluate("""() => {
+                const field = document.querySelector('#form-name');
+                const button = document.querySelector('#form-a11y-fixture button[type="submit"]');
+                const fieldStyle = field ? getComputedStyle(field) : null;
+                const buttonStyle = button ? getComputedStyle(button) : null;
+                return {
+                    fieldPresent: !!fieldStyle,
+                    fieldBorderVisible: !!fieldStyle && fieldStyle.borderTopStyle !== 'none'
+                        && parseFloat(fieldStyle.borderTopWidth) >= 1,
+                    fieldTextVisible: !!fieldStyle && fieldStyle.color !== 'rgba(0, 0, 0, 0)',
+                    fieldBackgroundVisible: !!fieldStyle && fieldStyle.backgroundColor !== 'rgba(0, 0, 0, 0)',
+                    buttonBorderVisible: !!buttonStyle && buttonStyle.borderTopStyle !== 'none'
+                        && parseFloat(buttonStyle.borderTopWidth) >= 1
+                };
+            }""")
+            for key, description in (
+                ("fieldPresent", "form field remains available in forced-colors mode"),
+                ("fieldBorderVisible", "form field border remains visible in forced-colors mode"),
+                ("fieldTextVisible", "form field text color remains defined in forced-colors mode"),
+                ("fieldBackgroundVisible", "form field background remains defined in forced-colors mode"),
+                ("buttonBorderVisible", "submit button border remains visible in forced-colors mode"),
+            ):
+                interaction_results.append({
+                    "test": description,
+                    "passed": bool(forced_form_controls[key]),
+                })
+
             keyboard_page.emulate_media(forced_colors="none", contrast="more")
             keyboard_page.reload(wait_until="load")
             keyboard_page.keyboard.press("Tab")
