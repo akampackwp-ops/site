@@ -58,37 +58,89 @@ def audit_shared_assets() -> list[dict[str, object]]:
     comments = [item.strip() for item in css_comments]
     comments.extend((block or line).strip() for block, line in js_comments)
 
-    page_checks = []
     from html.parser import HTMLParser
 
     class PageAuditParser(HTMLParser):
+        VOID_TAGS = {
+            "area", "base", "br", "col", "embed", "hr", "img", "input",
+            "link", "meta", "param", "source", "track", "wbr",
+        }
+
         def __init__(self):
             super().__init__(convert_charrefs=True)
             self.nodes = []
-            self.text_stack = []
+            self.stack = []
 
         def handle_starttag(self, tag, attrs):
-            self.nodes.append((tag, dict(attrs)))
+            node = {
+                "tag": tag,
+                "attrs": dict(attrs),
+                "text": "",
+                "parent": self.stack[-1] if self.stack else None,
+            }
+            self.nodes.append(node)
+            if tag not in self.VOID_TAGS:
+                self.stack.append(node)
 
         def handle_startendtag(self, tag, attrs):
-            self.nodes.append((tag, dict(attrs)))
+            self.nodes.append({
+                "tag": tag,
+                "attrs": dict(attrs),
+                "text": "",
+                "parent": self.stack[-1] if self.stack else None,
+            })
+
+        def handle_endtag(self, tag):
+            for index in range(len(self.stack) - 1, -1, -1):
+                if self.stack[index]["tag"] == tag:
+                    del self.stack[index:]
+                    break
+
+        def handle_data(self, data):
+            for node in self.stack:
+                node["text"] += data
 
     parser = PageAuditParser()
     parser.feed(html)
     nodes = parser.nodes
-    attrs = [item[1] for item in nodes]
-    tags = [item[0] for item in nodes]
+    attrs = [node["attrs"] for node in nodes]
+    tags = [node["tag"] for node in nodes]
     ids = [item.get("id") for item in attrs if item.get("id")]
     id_set = set(ids)
-    anchors = [item for tag, item in nodes if tag == "a"]
-    images = [item for tag, item in nodes if tag == "img"]
-    buttons = [item for tag, item in nodes if tag == "button"]
-    sections = [item for tag, item in nodes if tag == "section"]
-    headings = [tag for tag in tags if re.fullmatch(r"h[1-6]", tag)]
+    anchors = [node for node in nodes if node["tag"] == "a"]
+    images = [node for node in nodes if node["tag"] == "img"]
+    buttons = [node for node in nodes if node["tag"] == "button"]
+    sections = [node["attrs"] for node in nodes if node["tag"] == "section"]
+    headings = [node["tag"] for node in nodes if re.fullmatch(r"h[1-6]", node["tag"])]
+    heading_levels = [int(tag[1]) for tag in headings]
     fragment_targets = [
-        item.get("href", "")[1:] for item in anchors
-        if item.get("href", "").startswith("#") and item.get("href") != "#"
+        node["attrs"].get("href", "")[1:] for node in anchors
+        if node["attrs"].get("href", "").startswith("#")
+        and node["attrs"].get("href") != "#"
     ]
+
+    def has_accessible_name(node):
+        item = node["attrs"]
+        if any(item.get(key, "").strip() for key in ("aria-label", "aria-labelledby", "title")):
+            return True
+        if node["text"].strip():
+            return True
+        return any(
+            child["tag"] == "img" and child["attrs"].get("alt", "").strip()
+            for child in nodes if child["parent"] is node
+        )
+
+    def image_alt_is_valid(node):
+        item = node["attrs"]
+        if item.get("alt", "").strip():
+            return True
+        if item.get("aria-hidden") == "true" or item.get("role") == "presentation":
+            return True
+        parent = node["parent"]
+        return bool(
+            parent and parent["tag"] == "a" and has_accessible_name(parent)
+        )
+
     page_checks = [
         ("HTML5 doctype is explicit", html.lstrip().lower().startswith("<!doctype html>")),
         ("document language is Persian", bool(re.search(r"""<html\b[^>]*\blang=["']fa["']""", html, re.I))),
@@ -98,18 +150,38 @@ def audit_shared_assets() -> list[dict[str, object]]:
         ("one main landmark exists", tags.count("main") == 1),
         ("one primary H1 exists", headings.count("h1") == 1),
         ("headings start at level one", bool(headings) and headings[0] == "h1"),
-        ("section IDs are unique", len([x.get("id") for x in sections if x.get("id")]) == len(set(x.get("id") for x in sections if x.get("id")))),
+        ("heading levels do not skip", all(
+            current <= previous + 1
+            for previous, current in zip(heading_levels, heading_levels[1:])
+        )),
+        ("section IDs are unique", len(
+            [item.get("id") for item in sections if item.get("id")]
+        ) == len(set(
+            item.get("id") for item in sections if item.get("id")
+        ))),
         ("all document IDs are unique", len(ids) == len(id_set)),
         ("internal fragment links resolve", all(target in id_set for target in fragment_targets)),
-        ("all images have explicit alt text", all("alt" in item for item in images)),
-        ("images have descriptive alt or are decorative brand marks", all(item.get("alt", "").strip() or item.get("src") == "img/logo.webp" for item in images)),
-        ("all anchors have accessible names", all(item.get("aria-label", "").strip() or item.get("aria-labelledby", "").strip() or item.get("href") == "#" or item.get("href", "").startswith("mailto:") and item.get("href", "").split(":", 1)[1].strip() or item.get("href", "").startswith("#") and item.get("href") != "#" for item in anchors)),
-        ("buttons declare an explicit type", all(item.get("type") in ("button", "submit", "reset") for item in buttons)),
-        ("buttons have visible or ARIA names", all(item.get("aria-label", "").strip() or item.get("aria-labelledby", "").strip() or item.get("title", "").strip() for item in buttons) if buttons else True),
-        ("no inline event-handler attributes", not any(name.lower().startswith("on") for item in attrs for name in item)),
+        ("all images have explicit alt text", all("alt" in item for item in (node["attrs"] for node in images))),
+        ("empty image alt is used only decoratively", all(image_alt_is_valid(node) for node in images)),
+        ("all links have accessible names", all(has_accessible_name(node) for node in anchors)),
+        ("buttons declare an explicit type", all(
+            node["attrs"].get("type") in ("button", "submit", "reset")
+            for node in buttons
+        )),
+        ("buttons have accessible names", all(has_accessible_name(node) for node in buttons)),
+        ("no inline event-handler attributes", not any(
+            name.lower().startswith("on") for item in attrs for name in item
+        )),
         ("no inline style attributes", not any("style" in item for item in attrs)),
-        ("no positive tabindex values", not any((item.get("tabindex", "").lstrip("+").isdigit() and int(item.get("tabindex")) > 0) for item in attrs if item.get("tabindex"))),
-        ("viewport does not restrict user zoom", not re.search(r"user-scalable\s*=\s*no|maximum-scale\s*=\s*[0-4](?:\D|$)", html, re.I)),
+        ("no positive tabindex values", not any(
+            item.get("tabindex", "").lstrip("+").isdigit()
+            and int(item.get("tabindex")) > 0
+            for item in attrs if item.get("tabindex")
+        )),
+        ("viewport does not restrict user zoom", not re.search(
+            r"user-scalable\s*=\s*no|maximum-scale\s*=\s*[0-4](?:\D|$)",
+            html, re.I
+        )),
     ]
     page_checks = [
         {"test": name, "passed": bool(passed), "detail": "theme/1-new.html"}
