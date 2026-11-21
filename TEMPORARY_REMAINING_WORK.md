@@ -1496,3 +1496,8 @@
 ## مرحله 1861: single-quoted CSS URL space escape LF terminator
 - fixture مستقل در `css_url_cases` اضافه شد.
 - commit آزمون: e10b5bd7d39e50a004d07cb3ed0c645834464dda.
+
+
+## مرحله 1862: single-quoted CSS URL space escape CR terminator
+- fixture مستقل در `css_url_cases` اضافه شد تا پایان‌دهندهٔ whitespace در escape شش‌رقمی و رشتهٔ تک‌کوتیشن بررسی شود.
+- commit آزمون: 7ea2f700f9bc29c722e90381de9a0665a4cbcb09.
