@@ -431,7 +431,7 @@ def main() -> int:
 
             page = browser.new_page(viewport={"width": widths[0], "height": 900}, device_scale_factor=1)
             page.on("pageerror", lambda error: page_errors.append(str(error)))
-            page.add_init_script("""() => {
+            page.add_init_script("""(() => {
                 window.__uiPerfMetrics = { lcp: 0, cls: 0 };
                 try {
                     new PerformanceObserver((list) => {
@@ -450,7 +450,7 @@ def main() -> int:
                         }
                     }).observe({ type: "layout-shift", buffered: true });
                 } catch (_) {}
-            }""")
+            })()""")
             page.on(
                 "console",
                 lambda message: console_errors.append(message.text) if message.type == "error" else None,
