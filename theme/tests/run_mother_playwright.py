@@ -85,7 +85,7 @@ def css_url_urls(value: str):
             quote = value[index]
             index += 1
             while index < length:
-                if value[index] == "\\\\":
+                if value[index] == "\\":
                     index = skip_escape(index)
                 elif value[index] == quote:
                     index += 1
@@ -107,7 +107,7 @@ def css_url_urls(value: str):
         closed = False
         while index < length:
             char = value[index]
-            if char == "\\\\":
+            if char == "\\":
                 next_index = skip_escape(index)
                 raw.append(value[index:next_index])
                 index = next_index
@@ -131,11 +131,11 @@ def css_url_urls(value: str):
         if closed:
             url = "".join(raw).strip()
             url = re.sub(
-                r"\\\\([0-9a-fA-F]{1,6})\\s?",
+                r"\\([0-9a-fA-F]{1,6})\s?",
                 lambda match: chr(int(match.group(1), 16)),
                 url,
             )
-            url = re.sub(r"\\\\(.)", r"\\1", url)
+            url = re.sub(r"\\(.)", r"\1", url)
             if url:
                 urls.append(url)
     yield from urls
