@@ -1,7 +1,4 @@
-/* Generic UI — Mother JavaScript
- * رفتارهای عمومی و سبک نسل جدید صفحات؛ بدون وابستگی و بدون اجرای کد درون‌خطی.
- * قرارداد منوی موبایل: data-ui-menu-toggle + aria-controls + data-ui-menu-panel
- */
+/* Mother JS — Shared behaviors */
 (() => {
   "use strict";
 
@@ -15,7 +12,7 @@
       ? window.matchMedia("(max-width: 767.98px)")
       : null;
 
-    /* شناسه‌های یکتا یک‌بار ایندکس می‌شوند؛ شناسه تکراری عمداً نامعتبر است. */
+    /* Unique ID index */
     const uniqueTargets = new Map();
     document.querySelectorAll("[id]").forEach((element) => {
       if (!element.id) return;
@@ -29,7 +26,7 @@
     const menus = [];
     const disclosures = [];
 
-    /* رویدادهای سراسری فقط یک‌بار ثبت می‌شوند؛ تعداد اجزا listener تکراری نمی‌سازد. */
+    /* Shared event listeners */
     if (document.querySelector("[data-ui-menu-toggle], [data-ui-disclosure]")) {
       document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
@@ -142,7 +139,7 @@
       }
     }
 
-    /* افشاسازی عمومی؛ دکمه و پنل باید با aria-controls به هم متصل باشند. */
+    /* Disclosure control */
     document.querySelectorAll("[data-ui-disclosure]").forEach((button) => {
       const panelId = button.getAttribute("aria-controls");
       const panel = getUniqueTarget(panelId);
@@ -159,7 +156,7 @@
       });
     });
 
-    /* نمایش/پنهان‌سازی امن مقدار فیلد رمز عبور */
+    /* Password visibility */
     document.querySelectorAll("[data-ui-password-toggle]").forEach((button) => {
       const inputId = button.getAttribute("aria-controls");
       const input = getUniqueTarget(inputId);
