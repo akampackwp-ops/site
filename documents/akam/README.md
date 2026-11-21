@@ -50,6 +50,7 @@
 - [مراحل ۱۳۳۱ تا ۱۳۳۵](./website-development/DOCUMENTATION_CLASSIFICATION_1331_1335.md) — کنتراست پیام خطای فرم در سطوح تیره.
 - [مراحل ۱۳۳۶ تا ۱۳۴۰](./website-development/DOCUMENTATION_CLASSIFICATION_1336_1340.md) — کنتراست نشانگر فیلد الزامی.
 - [مراحل ۱۳۴۱ تا ۱۳۴۵](./website-development/DOCUMENTATION_CLASSIFICATION_1341_1345.md) — کنتراست برچسب و عنوان گروه فرم.
+- [مراحل ۱۳۴۶ تا ۱۳۵۰](./website-development/DOCUMENTATION_CLASSIFICATION_1346_1350.md) — اصلاح جای‌گذاری fixtureهای کنتراست فرم.
 
 ## مرزبندی با اسناد عمومی
 
