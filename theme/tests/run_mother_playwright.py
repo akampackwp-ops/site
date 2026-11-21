@@ -319,6 +319,42 @@ def audit_shared_assets() -> list[dict[str, object]]:
         for name, passed in page_checks
     ]
 
+    all_page_navigation_issues = []
+    for path in theme_pages:
+        source = path.read_text(encoding="utf-8")
+        page_parser = PageAuditParser()
+        page_parser.feed(source)
+        page_nodes = page_parser.nodes
+        page_ids = [node["attrs"].get("id") for node in page_nodes if node["attrs"].get("id")]
+        page_id_set = set(page_ids)
+        page_links = [node for node in page_nodes if node["tag"] == "a"]
+        duplicate_ids = sorted({value for value in page_ids if page_ids.count(value) > 1})
+        invalid_destinations = []
+        unresolved_destinations = []
+        for node in page_links:
+            href = node["attrs"].get("href")
+            if not isinstance(href, str) or not href.strip() or href.strip() == "#":
+                invalid_destinations.append(href)
+            elif href.strip().lower().startswith(("javascript:", "data:")):
+                invalid_destinations.append(href)
+            elif href.startswith("#") and href[1:] not in page_id_set:
+                unresolved_destinations.append(href)
+        if duplicate_ids or invalid_destinations or unresolved_destinations:
+            all_page_navigation_issues.append({
+                "page": str(path.relative_to(ROOT)),
+                "duplicateIds": duplicate_ids,
+                "invalidDestinations": invalid_destinations,
+                "unresolvedFragments": unresolved_destinations,
+            })
+    all_page_navigation_check = {
+        "test": "all theme HTML pages have unique IDs and valid link destinations",
+        "passed": not all_page_navigation_issues,
+        "detail": {
+            "pagesAudited": len(theme_pages),
+            "issues": all_page_navigation_issues,
+        },
+    }
+
     return [
         {
             "test": "global heading typography uses one Dana baseline",
@@ -584,7 +620,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 "bemSeparators": fixture_js.count("__"),
             },
         },
-    ] + page_checks
+    ] + page_checks + [all_page_navigation_check]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
