@@ -620,6 +620,13 @@ h3 {
   color: #d0dce5;
 }
 
+/* پیام خطا در سطوح تیره باید هم قابل تشخیص بماند و هم خوانا باشد. */
+.ui-section--dark .ui-field__error,
+.is-dark .ui-field__error,
+.site-footer .ui-field__error {
+  color: #ffb4a9;
+}
+
 
 /* 10.1. گونه‌های معنایی کشور، گواهی و اقدام متنی */
 .country-grade,
