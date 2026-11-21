@@ -1727,7 +1727,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 .cardgrid.card-style1 > .card { padding: 22px; border: 0; border-radius: 0; background: #f1f5f2; box-shadow: none; }
 
 /* Section components: imagebox */
-.imagebox { display: grid; inline-size: min(100% - (var(--theme-gutter) * 2), var(--theme-content-width)); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 64px); margin-inline: auto; padding-block: 78px; direction: ltr; }
+.imagebox { display: grid; inline-size: min(100% - (var(--theme-gutter) * 2), var(--theme-content-width)); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 64px); margin-inline: auto; padding-block: 78px; direction: rtl; }
 .imagebox > * { direction: rtl; }
 .imagebox.img-style1 .imageboxmedia,
 .imagebox.img-style2 .imageboxmedia { order: 1; }
