@@ -761,6 +761,23 @@
     record("کنتراست AA توکن‌های متنی روی سطح اصلی", contrastOk,
       contrastResults.map((item) => item.token + ": " + item.ratio.toFixed(2) + ":1").join("، "));
 
+    const softContrastFixture = el("contrast-soft-fixture");
+    const darkContrastFixture = el("contrast-dark-fixture");
+    const fixtureContrast = (fixture) => {
+      if (!fixture) return [];
+      const background = getComputedStyle(fixture).backgroundColor;
+      return [...fixture.querySelectorAll(".ui-muted, .ui-lead")].map((node) =>
+        contrast210(getComputedStyle(node).color, background));
+    };
+    const softFixtureRatios = fixtureContrast(softContrastFixture);
+    const darkFixtureRatios = fixtureContrast(darkContrastFixture);
+    record("کنتراست AA متن کم‌رنگ روی سطح نرم",
+      softFixtureRatios.length === 2 && softFixtureRatios.every((ratio) => ratio >= 4.5),
+      softFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
+    record("کنتراست AA متن کم‌رنگ روی سطح تیره",
+      darkFixtureRatios.length === 2 && darkFixtureRatios.every((ratio) => ratio >= 4.5),
+      darkFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
+
 
     // ۱۴۱: سرریز عناصر تو در تو؛ محتوای جدول فقط در ظرف خودش پیمایش می‌شود.
     const viewportOverflow = [...root.querySelectorAll("*")].filter((node) => {
