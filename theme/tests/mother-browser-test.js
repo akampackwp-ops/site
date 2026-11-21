@@ -790,7 +790,9 @@
     const footerCheckFocus = el("footer-check-focus-fixture");
     const checkFocusContrast = (control, fixture) => {
       if (!control || !fixture) return 0;
+      control.focus({ preventScroll: true });
       const outline = getComputedStyle(control.closest("label")).outlineColor;
+      control.blur();
       return contrast210(outline, getComputedStyle(fixture).backgroundColor);
     };
     const darkCheckFocusRatio = checkFocusContrast(darkCheckFocus, darkContrastFixture);
