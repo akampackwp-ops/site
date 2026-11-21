@@ -824,7 +824,7 @@
     const fixtureContrast = (fixture) => {
       if (!fixture) return [];
       const background = getComputedStyle(fixture).backgroundColor;
-      return [...fixture.querySelectorAll(".muted, .lead, .hint, .error, .required, .label, .legend, .error, .success, .outlinebutton, .kicker, .textbutton")].map((node) =>
+      return [...fixture.querySelectorAll(".muted, .lead, .hint, .error, .required, .label, .legend, .success, .outlinebutton, .kicker, .textbutton")].map((node) =>
         contrast210(getComputedStyle(node).color, background));
     };
     const softFixtureRatios = fixtureContrast(softContrastFixture);
@@ -1053,7 +1053,7 @@
     const mediaImages = [...root.querySelectorAll("img")];
     const unstableImages = mediaImages.filter((node) =>
       !(node.hasAttribute("width") && node.hasAttribute("height")) &&
-      !node.closest("[style*='aspect-ratio'], .media, [class*='__media']"));
+      !node.closest("[style*='aspect-ratio'], .media, [data-ui-media]"));
     record("رزرو فضای تصویر برای کاهش CLS", unstableImages.length === 0,
       "تصویر بدون ابعاد/نسبت: " + unstableImages.length);
 
@@ -1338,7 +1338,7 @@
     // 167: Reserved image dimensions
     const imageDimensionsMissing = [...root.querySelectorAll("img")].filter((node) =>
       !(Number(node.getAttribute("width")) > 0 && Number(node.getAttribute("height")) > 0) &&
-      !node.closest("[style*='aspect-ratio'], .media, [class*='__media']"));
+      !node.closest("[style*='aspect-ratio'], .media, [data-ui-media]"));
     record("رزرو ابعاد ذاتی همه تصاویر", imageDimensionsMissing.length === 0,
       "تصویر بدون ابعاد: " + imageDimensionsMissing.length);
 
