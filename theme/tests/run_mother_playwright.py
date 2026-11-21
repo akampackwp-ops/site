@@ -893,6 +893,49 @@ def main() -> int:
                 and landscape_layout["document"] <= landscape_layout["viewport"] + 1,
             })
 
+            # A long mobile menu must scroll inside its panel in landscape.
+            page.set_viewport_size({"width": 740, "height": 360})
+            page.evaluate("""() => {
+                const panel = document.querySelector("#menu-one");
+                for (let index = 0; index < 16; index += 1) {
+                    const link = document.createElement("a");
+                    link.href = "#test-target";
+                    link.textContent = "پیوند پیمایش آزمایشی " + (index + 1);
+                    panel.append(link);
+                }
+            }""")
+            menu_one.click()
+            landscape_menu = page.locator("#menu-one").evaluate("""node => {
+                const style = getComputedStyle(node);
+                return {
+                    open: node.dataset.uiOpen === "true",
+                    maxHeight: parseFloat(style.maxHeight),
+                    viewportLimit: innerHeight * 0.7,
+                    overflowY: style.overflowY,
+                    overscrollBehavior: style.overscrollBehavior,
+                    scrollHeight: node.scrollHeight,
+                    clientHeight: node.clientHeight
+                };
+            }""")
+            page.evaluate("window.scrollTo(0, 0)")
+            page.locator("#menu-one").hover()
+            page.mouse.wheel(0, 240)
+            page.wait_for_timeout(80)
+            landscape_menu["scrollTop"] = page.locator("#menu-one").evaluate("node => node.scrollTop")
+            landscape_menu["pageScrollY"] = page.evaluate("window.scrollY")
+            interaction_results.append({
+                "test": "long mobile menu scrolls internally in landscape without moving the page",
+                "passed": landscape_menu["open"]
+                and landscape_menu["maxHeight"] <= landscape_menu["viewportLimit"] + 1
+                and landscape_menu["overflowY"] == "auto"
+                and landscape_menu["overscrollBehavior"] == "contain"
+                and landscape_menu["scrollHeight"] > landscape_menu["clientHeight"]
+                and landscape_menu["scrollTop"] > 0
+                and landscape_menu["pageScrollY"] == 0,
+                "detail": landscape_menu,
+            })
+            menu_one.click()
+
             # Nested menu focus transfer: leaving a child for its parent's
             # content must close only the child; leaving the parent closes both.
             page.set_viewport_size({"width": 390, "height": 900})
