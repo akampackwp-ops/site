@@ -303,3 +303,9 @@
 - escape هگزادسیمال، line continuation و code pointهای نامعتبر به‌صورت کنترل‌شده پردازش می‌شوند.
 - آزمون‌های import از مسیر عمومی `url()` برای فاصله، `/`، `)` و CRLF اضافه شدند.
 - نتیجه CI این commit هنوز باید تأیید شود.
+
+
+## مرحله ۱۶۸۱: اصلاح tokenization مربوط به escapeهای CSS
+- helperهای پیمایش escape در هر دو scanner برای `@import` و `url()` با پشتیبانی مشخص از CRLF، LF و form feed اصلاح شدند.
+- escapeهای خطی اکنون به‌عنوان یک واحد مصرف می‌شوند تا newline باقی‌مانده پس از CRLF باعث برهم خوردن تشخیص quote و delimiter نشود.
+- آزمون‌های URL برای CRLF escapeشده و code point صفر افزوده شدند.
