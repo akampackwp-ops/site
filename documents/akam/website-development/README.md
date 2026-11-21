@@ -27,6 +27,7 @@
 - [ممیزی ایستای شکست‌های CSS و دسترس‌پذیری — مراحل ۱۲۹۶ تا ۱۳۰۰](./DOCUMENTATION_CLASSIFICATION_1296_1300.md)
 - [اصلاح کنتراست متن کم‌رنگ در سطوح معنایی — مراحل ۱۳۰۱ تا ۱۳۰۵](./DOCUMENTATION_CLASSIFICATION_1301_1305.md)
 - [اصلاح کنتراست متن کم‌رنگ در پابرگ — مراحل ۱۳۰۶ تا ۱۳۱۰](./DOCUMENTATION_CLASSIFICATION_1306_1310.md)
+- [تکمیل حالت‌های کنتراست برای کارت‌های معنایی — مراحل ۱۳۱۱ تا ۱۳۱۵](./DOCUMENTATION_CLASSIFICATION_1311_1315.md)
 - [معماری چندزبانه و مهاجرت زبان‌ها](./MULTILINGUAL.md)
 - [ممیزی آمادگی محتوا و تصاویر](./PRE_HTML_READINESS_AUDIT_2026-11-18.md)
 - [فهرست URLها و نگاشت مهاجرت](./knowledge/url-migration-inventory.md)
