@@ -50,5 +50,6 @@
 - [مراحل ۱۲۶۱ تا ۱۲۶۵ — رد NBSP در aria-controls](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1261_1265.md)
 - [مراحل ۱۲۶۶ تا ۱۲۷۰ — پاک‌سازی ورودی‌های تکراری نمایه‌ها](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1266_1270.md)
 - [مراحل ۱۲۷۱ تا ۱۲۷۵ — یکسان‌سازی شماره‌گذاری گزارش‌های ممیزی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1271_1275.md)
+- [مراحل ۱۲۷۶ تا ۱۲۸۰ — کنترل پیوستگی سوابق ممیزی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1276_1280.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
