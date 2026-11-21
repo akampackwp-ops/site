@@ -316,6 +316,41 @@ def audit_shared_assets() -> list[dict[str, object]]:
             },
         },
         {
+            "test": "new page uses a reusable imagebox type with presentation-only variants",
+            "passed": len(re.findall(r'class=["'][^"']*\bimagebox\b', html)) == 3
+                and html.count('data-variant="imageleft"') == 2
+                and html.count('data-variant="imageright"') == 1
+                and all(f'id="imagebox-0{index}"' in html for index in (1, 2, 3))
+                and not re.search(r'class=["'][^"']*\b(?:about|factory|production|gallery)\b', html),
+            "detail": {
+                "imageboxCount": html.count('class="imagebox"'),
+                "variants": re.findall(r'data-variant="([^"]+)"', html),
+                "legacySubjectClasses": re.findall(r'class=["'][^"']*\b(?:about|factory|production|gallery)\b', html),
+            },
+        },
+        {
+            "test": "imagebox section styles are removed from legacy subject selectors",
+            "passed": not any(re.search(pattern, css) for pattern in (
+                r"\.about\b", r"\.factory\b", r"\.production\b", r"\.gallery\b"
+            )) and all(selector in css for selector in (
+                ".imagebox {", ".imageboxmedia {", ".imageboxcontent {", ".imageboxspecs {"
+            )),
+            "detail": {
+                "legacySelectors": [
+                    selector for selector in (".about", ".factory", ".production", ".gallery")
+                    if re.search(r"\\" + selector, css)
+                ],
+                "imageboxRules": sum(css.count(selector) for selector in (
+                    ".imagebox", ".imageboxmedia", ".imageboxcontent", ".imageboxspecs"
+                )),
+            },
+        },
+        {
+            "test": "imagebox remains presentation-only and does not add page-specific JavaScript",
+            "passed": "imagebox" not in js and not re.search(r"\b(?:about|factory|production|gallery)\b", js),
+            "detail": {"imageboxHooks": re.findall(r"data-ui-[a-z0-9-]*imagebox[a-z0-9-]*", js)},
+        },
+        {
             "test": "shared JavaScript uses stable data-ui hooks",
             "passed": bool(hooks) and all(hook.startswith("data-ui-") for hook in hooks),
             "detail": hooks,
