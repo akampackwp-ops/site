@@ -1246,3 +1246,8 @@
 ## مرحله 1813: CR terminator in single-quoted CSS URL
 - fixture به دیکشنری آزمون مربوط افزوده شد تا whitespace پایانی escape هگزادسیمال در CSS به‌درستی مصرف و مقدار tab رمزگشایی‌شده حفظ شود.
 - commit آزمون: 50f1b53331b8eeb60e678a1ca3f45586873f802a.
+
+
+## مرحله 1814: LF terminator in double-quoted CSS URL
+- fixture به دیکشنری آزمون مربوط افزوده شد تا whitespace پایانی escape هگزادسیمال در CSS به‌درستی مصرف و مقدار tab رمزگشایی‌شده حفظ شود.
+- commit آزمون: be31943f90e094897da92b4f34b5812d1551afb0.
