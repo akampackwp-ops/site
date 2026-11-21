@@ -71,3 +71,4 @@
 - [مراحل ۱۳۶۶ تا ۱۳۷۰ — بهبود حلقه فوکوس روی زمینه‌های تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1366_1370.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
+- [مراحل ۱۳۷۱ تا ۱۳۷۵ — کنتراست kicker و اقدام متنی در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1371_1375.md)
