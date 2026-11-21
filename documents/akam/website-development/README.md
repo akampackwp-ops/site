@@ -64,3 +64,4 @@
 - [حفظ کنتراست فوکوس در اکشن‌های فرم — مراحل ۱۴۴۶ تا ۱۴۵۰](./DOCUMENTATION_CLASSIFICATION_1446_1450.md)
 - [آزمون محاسبه‌شده فوکوس اکشن فرم — مراحل ۱۴۵۱ تا ۱۴۵۵](./DOCUMENTATION_CLASSIFICATION_1451_1455.md)
 - [حفظ فوکوس سیستمی در forced-colors — مراحل ۱۴۵۶ تا ۱۴۶۰](./DOCUMENTATION_CLASSIFICATION_1456_1460.md)
+- [آزمون ترتیب cascade فوکوس در forced-colors — مراحل ۱۴۶۱ تا ۱۴۶۵](./DOCUMENTATION_CLASSIFICATION_1461_1465.md)
