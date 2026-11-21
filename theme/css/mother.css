@@ -267,6 +267,13 @@ a{
   outline-color: #8fd6d4;
 }
 
+/* ظرف جدولِ قابل پیمایش نیز روی سطوح تیره به حلقه فوکوس روشن نیاز دارد. */
+.ui-section--dark .ui-table-wrap:focus-visible,
+.is-dark .ui-table-wrap:focus-visible,
+.site-footer .ui-table-wrap:focus-visible {
+  outline-color: #8fd6d4;
+}
+
 p, h1, h2, h3, h4, figure{
   margin: 0;
 }
