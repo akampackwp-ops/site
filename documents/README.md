@@ -52,5 +52,6 @@
 - [مراحل ۱۲۷۱ تا ۱۲۷۵ — یکسان‌سازی شماره‌گذاری گزارش‌های ممیزی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1271_1275.md)
 - [مراحل ۱۲۷۶ تا ۱۲۸۰ — کنترل پیوستگی سوابق ممیزی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1276_1280.md)
 - [مراحل ۱۲۸۱ تا ۱۲۸۵ — اعتبارسنجی مسیرهای راهنما و مرزبندی اسناد](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1281_1285.md)
+- [مراحل ۱۲۸۶ تا ۱۲۹۰ — ممیزی ایستای هسته مادر و آزمون‌ها](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1286_1290.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
