@@ -760,3 +760,9 @@
 - fixture مستقل backslash+CR برای مقدار نقل‌قول‌شدهٔ `@import url("...")` اضافه شد؛ این شاخه CR را جدا از LF، CRLF و form-feed آزمایش می‌کند.
 - انتظار: `linecontinued.css`.
 - commit آزمون: be677db0c76f238376c81e56588978b7b87d5ce4.
+
+
+## مرحله ۱۷۲۴: نقل‌قول escape‌شده در مسیرهای CSS import
+- دو fixture برای quote دوتایی escape‌شده در مسیر import مستقیم و `url()` اضافه شد؛ مقدار quote باید بخشی از نام فایل باقی بماند و پایان زودهنگام رشته ایجاد نکند.
+- خروجی مورد انتظار در هر دو حالت: `quoted"name.css`.
+- commit آزمون: 66b63cfced4ed5b9b751a07724bc1243cc39d508.
