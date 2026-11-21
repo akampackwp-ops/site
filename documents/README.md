@@ -19,6 +19,8 @@
 
 - [اسناد اختصاصی آکام‌پک](./akam/README.md)
 - [مستندات عمومی توسعه وب](./website-development/README.md)
+- [استانداردهای عملکرد و سرعت وب](./website-development/PERFORMANCE_STANDARDS.md)
+- [مراحل ۱۴۶۶ تا ۱۴۷۰ — استاندارد عملکرد روز وب](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1466_1470.md)
 - [ترجیحات عمومی کاربر](./user-preferences/README.md)
 
 ## سوابق ممیزی ساختار مستندات
