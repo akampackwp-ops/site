@@ -634,3 +634,8 @@
 ## مرحله ۱۷۴۳ — ادامه‌خط CR و form-feed در CSS URL بدون کوتیشن
 - دو fixture جدید برای backslash+CR و backslash+form-feed در مقدار unquoted افزوده شد؛ انتظار هر دو حذف continuation و تولید `unquotedcontinued.webp` است.
 - commit: `8c92772fd7b1faec357bd598a741d9cc5f193e83`. نتیجهٔ CI برای commit قبلی در run `44955704088` هنوز هنگام ثبت این یادداشت در حال اجرا بود.
+
+
+## مرحله ۱۷۴۴ — چند پرانتز بستهٔ escape‌شده در یک URL
+- fixture تازه بررسی می‌کند که دو `\)` داخل مسیر decode شوند و parser فقط روی پرانتز بستهٔ واقعی تابع متوقف شود؛ مقدار نهایی `folder)part).webp` است.
+- commit آزمون: `15442279f8857d0fce8f6efaabf7fa443184af37`. CI اجرای قبلی مرحلهٔ ۱۷۴۳ هنوز در حال نصب Chromium بود و نتیجهٔ نهایی ثبت نشده بود.
