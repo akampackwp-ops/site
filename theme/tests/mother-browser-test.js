@@ -1099,7 +1099,7 @@
     record("استفاده از رنگ اصلی پرکنتراست برای فوکوس", focusUsesPrimary);
     const focusAccentOnly = /:focus-visible[^{]*\{[^}]*outline:[^;}]*var\(--theme-accent\)/s.test(cssText);
     record("پرهیز از accent کم‌کنتراست برای حلقه فوکوس", !focusAccentOnly);
-    const extractCssBlock = (source, header) => {
+    function extractCssBlock(source, header) {
       const start = source.indexOf(header);
       if (start < 0) return "";
       const open = source.indexOf("{", start + header.length);
@@ -1128,7 +1128,7 @@
         }
       }
       return "";
-    };
+    }
     const extractionFixture = '@media (outer: yes) { /* } */ .a { content: "}"; } @media (inner: yes) { .b { color: red; } } } @media (after: yes) { .c { color: blue; } }';
     const extractedFixture = extractCssBlock(extractionFixture, "@media (outer: yes)");
     record("استخراج media query با آکولادهای تو در تو", extractedFixture.includes("@media (inner: yes)") && !extractedFixture.includes("@media (after: yes)"));
