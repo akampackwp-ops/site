@@ -786,6 +786,9 @@
     record("قانون روشن راهنمای فرم در سطوح تیره",
       /\.ui-section--dark\s+\.ui-field__hint,\s*\.is-dark\s+\.ui-field__hint,\s*\.site-footer\s+\.ui-field__hint\s*\{[^}]*color:\s*#d0dce5/i.test(cssText));
 
+    record("پوشش رنگ دکمه outline در هر سه سطح تیره",
+      /\.ui-section--dark\s+\.ui-button--outline,\s*\.is-dark\s+\.ui-button--outline,\s*\.site-footer\s+\.ui-button--outline\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
+
 
     // ۱۴۱: سرریز عناصر تو در تو؛ محتوای جدول فقط در ظرف خودش پیمایش می‌شود.
     const viewportOverflow = [...root.querySelectorAll("*")].filter((node) => {
