@@ -487,3 +487,7 @@
 ## مرحله ۱۷۱۴ — نویسهٔ BOM در srcset
 - fixture با U+FEFF درون URL افزوده شد؛ parser باید این نویسه را حفظ کند، چون در مجموعهٔ ASCII whitespace HTML قرار ندارد.
 - commit آزمون: d5878d3d21cffecfff9fecff3ad323d087bc05b3.
+
+## مرحله ۱۷۱۵ — ادامهٔ خط CSS در URL
+- fixtureهای backslash+LF و backslash+form-feed به آزمون‌های CSS `url()` افزوده شدند تا مسیر استخراج‌شده بدون خط جدید باشد.
+- commit آزمون: fca0f4b6aed757b6dcbad9942bf129de0d17301b.
