@@ -1683,6 +1683,14 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   gap: var(--theme-grid-gap, 20px);
 }
 
+.intro .grid.cards .card {
+  padding: 22px;
+  border: 0;
+  border-radius: 0;
+  background: #f1f5f2;
+  box-shadow: none;
+}
+
 .intro h2,
 .about .title,
 .factory h2 {
