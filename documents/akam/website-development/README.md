@@ -79,3 +79,4 @@
 - [ممیزی ساختاری CSS و JavaScript عمومی — مراحل ۱۴۹۶ تا ۱۵۰۰](./DOCUMENTATION_CLASSIFICATION_1496_1500.md)
 - [آماده‌سازی اجرای تکرارپذیر آزمون مرورگر — مراحل ۱۵۰۱ تا ۱۵۰۵](./DOCUMENTATION_CLASSIFICATION_1501_1505.md)
 - [خودکارسازی آزمون هسته مشترک در CI — مراحل ۱۵۰۶ تا ۱۵۱۰](./DOCUMENTATION_CLASSIFICATION_1506_1510.md)
+- [رفع خطاهای آزمون و سبز شدن CI در ۱۱ عرض — مراحل ۱۵۱۱ تا ۱۵۱۵](./DOCUMENTATION_CLASSIFICATION_1511_1515.md)
