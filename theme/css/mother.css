@@ -1202,8 +1202,8 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
     box-shadow: var(--theme-shadow-md);
   }
   .ui-card--interactive:hover { transform: translateY(-2px); }
-  .ui-button:hover { background: var(--theme-primary-dark); }
-  .ui-button--secondary:hover {
+  .ui-button:not(:disabled):not([aria-disabled="true"]):hover { background: var(--theme-primary-dark); }
+  .ui-button--secondary:not(:disabled):not([aria-disabled="true"]):hover {
     border-color: var(--theme-primary);
     background: var(--theme-soft);
     color: var(--theme-primary);
