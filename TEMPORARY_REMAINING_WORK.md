@@ -789,3 +789,9 @@
 - دو fixture برای مقدار URL نقل‌قول‌دار و بدون نقل‌قول اضافه شد؛ هر دو شامل backslash دوتایی در مسیر هستند و باید به یک backslash واقعی decode شوند.
 - خروجی مورد انتظار: `folder\\name.webp`.
 - commit آزمون: 68229822ace59b8fef63cb4a332ea253c8a51039.
+
+
+## مرحله ۱۷۲۹: backslash escape‌شده در import با URL بدون نقل‌قول
+- یک fixture برای `@import url(...)` بدون نقل‌قول اضافه شد که مسیر آن شامل backslash دوتایی CSS است؛ خروجی مورد انتظار یک backslash واقعی در `folder\\name.css` است.
+- این مورد مکمل آزمون‌های import مستقیم و URL نقل‌قول‌دار مرحلهٔ ۱۷۲۷ است.
+- commit آزمون: ceace09f33af479e7996c2772103ab9e3288cf35.
