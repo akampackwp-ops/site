@@ -458,6 +458,19 @@
       const autoGrid = el("responsive-grid-auto");
       const autoColumns = getComputedStyle(autoGrid).gridTemplateColumns.split(/\s+/).filter(Boolean).length;
       const autoGridOk = autoColumns >= 1 && autoColumns <= 7;
+      const uiGrid = el("responsive-ui-grid");
+      const uiGridStyle = getComputedStyle(uiGrid);
+      const uiGridColumns = uiGridStyle.gridTemplateColumns.split(/\s+/).filter(Boolean).length;
+      const uiGridChildren = [...uiGrid.children];
+      const uiGridRect = uiGrid.getBoundingClientRect();
+      const uiGridOk = uiGridStyle.display === "grid" &&
+        uiGridColumns >= 1 && uiGridColumns <= uiGridChildren.length &&
+        uiGridChildren.length === 4 &&
+        uiGridChildren.every((node) => {
+          const rect = node.getBoundingClientRect();
+          return rect.width > 0 && rect.left >= uiGridRect.left - 1 &&
+            rect.right <= uiGridRect.right + 1;
+        });
       const longContent = el("long-content-test").getBoundingClientRect();
       const longContentOk = longContent.left >= -1 && longContent.right <= width + 1;
       const actionsNode = el("responsive-actions");
@@ -548,6 +561,7 @@
         fourColumnGrid: four === expectedFour,
         containerWidth: containerOk,
         autoGrid: autoGridOk,
+        reusableUiGrid: uiGridOk,
         longContent: longContentOk,
         actionGroup: actionsOk,
         formControls: formOk,
