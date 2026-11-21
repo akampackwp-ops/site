@@ -56,6 +56,16 @@ def css_import_urls(value: str):
             yield url
 
 
+def css_url_urls(value: str):
+    # Ignore comments before collecting actual url() references.
+    source = re.sub(r"/\*[\s\S]*?\*/", "", value)
+    pattern = r"url\(\s*(?:\"([^\"]*)\"|'([^']*)'|([^)]*?))\s*\)"
+    for match in re.finditer(pattern, source, re.IGNORECASE):
+        url = next((part for part in match.groups() if part is not None), "").strip()
+        if url:
+            yield url
+
+
 def audit_shared_assets() -> list[dict[str, object]]:
     """Guard shared CSS/JS conventions without changing page markup."""
     css = (ROOT / "theme/css/mother.css").read_text(encoding="utf-8")
@@ -519,10 +529,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
     css_asset_issues = []
     for stylesheet in sorted((ROOT / "theme").rglob("*.css")):
         css_source = stylesheet.read_text(encoding="utf-8")
-        for match in re.finditer(r"""url\(\s*(['"]?)(.*?)\1\s*\)""", css_source, re.IGNORECASE):
-            value = match.group(2).strip()
-            if not value:
-                continue
+        for value in css_url_urls(css_source):
             parsed = urlsplit(value)
             if parsed.scheme or parsed.netloc or not parsed.path:
                 continue
@@ -578,6 +585,20 @@ def audit_shared_assets() -> list[dict[str, object]]:
                     "resolved": str(candidate_path.relative_to(ROOT)),
                     "issue": "missing local CSS import",
                 })
+
+    css_url_cases = {
+        'background: url("images/a.webp")': ["images/a.webp"],
+        "src: url('fonts/a.woff2')": ["fonts/a.woff2"],
+        "mask: url(../icons/a.svg)": ["../icons/a.svg"],
+        '/* background: url("ignored.webp"); */\\nbackground: url(real.webp)': ["real.webp"],
+        'background: url("https://cdn.example.test/a.webp")': ["https://cdn.example.test/a.webp"],
+        'background: url("data:image/svg+xml,%3Csvg%3E")': ["data:image/svg+xml,%3Csvg%3E"],
+    }
+    css_url_parser_check = {
+        "test": "CSS url parser supports quoted and unquoted values and ignores comments",
+        "passed": all(list(css_url_urls(source)) == expected for source, expected in css_url_cases.items()),
+        "detail": {source: list(css_url_urls(source)) for source in css_url_cases},
+    }
 
     css_import_cases = {
         '@import "base.css";': ["base.css"],
@@ -974,7 +995,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 "bemSeparators": fixture_js.count("__"),
             },
         },
-    ] + page_checks + [all_page_navigation_check, cross_page_navigation_check, srcset_parser_check, css_import_parser_check, css_import_check, local_asset_check, aria_reference_check, disclosure_state_check]
+    ] + page_checks + [all_page_navigation_check, cross_page_navigation_check, srcset_parser_check, css_url_parser_check, css_import_parser_check, css_import_check, local_asset_check, aria_reference_check, disclosure_state_check]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
