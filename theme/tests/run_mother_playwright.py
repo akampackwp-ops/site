@@ -134,6 +134,23 @@ def audit_shared_assets() -> list[dict[str, object]]:
             "detail": hooks,
         },
         {
+            "test": "shared JavaScript avoids unsafe HTML and dynamic code sinks",
+            "passed": not any(re.search(pattern, js) for pattern in (
+                r"\binnerHTML\b",
+                r"\bouterHTML\b",
+                r"\bdocument\.write\s*\(",
+                r"\beval\s*\(",
+                r"\bnew\s+Function\s*\(",
+            )),
+            "detail": {
+                "innerHTML": len(re.findall(r"\binnerHTML\b", js)),
+                "outerHTML": len(re.findall(r"\bouterHTML\b", js)),
+                "documentWrite": len(re.findall(r"\bdocument\.write\s*\(", js)),
+                "eval": len(re.findall(r"\beval\s*\(", js)),
+                "functionConstructor": len(re.findall(r"\bnew\s+Function\s*\(", js)),
+            },
+        },
+        {
             "test": "browser fixture avoids legacy BEM class selectors",
             "passed": "[class*=" not in fixture_js and "__" not in fixture_js,
             "detail": {
