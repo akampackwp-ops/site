@@ -770,3 +770,8 @@
 ## مرحلهٔ 1770 — slash escape ساده در URL دابل‌کوتیشن
 - یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder/name.webp`.
 - commit آزمون: 6179d47b6526a450ed5edc5a3ddf383fb285d4f0.
+
+
+## مرحلهٔ 1771 — semicolon escape در URL دابل‌کوتیشن
+- یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder;name.webp`.
+- commit آزمون: f0b785ae8a3903739e38296e2c6c55e386d20b86.
