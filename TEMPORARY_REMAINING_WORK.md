@@ -1126,3 +1126,8 @@
 ## مرحله 1789: علامت fragment escape‌شده در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder#fragment.webp`.
 - commit آزمون: 4c14a8707e5d0296a5e5ac98276caa124ecd4f9e.
+
+
+## مرحله 1790: براکت‌های escape‌شده در URL بدون کوتیشن
+- fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder[part].webp`.
+- commit آزمون: b9d93fda43d1edd585920827d30f3bb2c2f32a18.
