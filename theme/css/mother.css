@@ -914,8 +914,6 @@ button, a, input, select, textarea{ touch-action: manipulation; scroll-margin-bl
 }
 @media (min-width: 2560px) {
   body { --theme-content-width: 1720px; --theme-gutter: clamp(64px, 4vw, 112px); --theme-grid-gap: 28px; --theme-section-space: clamp(88px, 5vw, 128px); font-size: 17px; }
-  h1 { font-size: clamp(3.5rem, 2.2vw, 4.25rem); }
-  h2 { font-size: clamp(2.4rem, 1.6vw, 2.9rem); }
   .card { padding: 32px; }
   .gradeauto { --theme-grid-gap: 28px; }
 }
