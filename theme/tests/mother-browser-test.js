@@ -957,9 +957,10 @@
     record("محدود بودن hover دکمه به کنترل فعال",
       /\.button:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-primary-dark\)/s.test(cssText) &&
       /\.secondary:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\)/s.test(cssText));
-    record("عدم تکرار cursor و opacity در قاعده غیرفعال دکمه",
-      /\.button:disabled,\s*\.button\[aria-disabled="true"\]\s*\{\s*transform:\s*none;\s*\}/s.test(cssText) &&
-      /button\[disabled\],\s*\.button\[disabled\],\s*button\[aria-disabled="true"\],\s*\.button\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed;[^}]*opacity:\s*\.62;/s.test(cssText));
+    record("قاعده disabled دکمه بدون تکرار selector عمومی",
+      /\.button:disabled,\s*\.button\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed;[^}]*opacity:\s*\.58;[^}]*transform:\s*none;/s.test(cssText) &&
+      /input:disabled,\s*select:disabled,\s*textarea:disabled,\s*button\[disabled\],\s*button\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed;[^}]*opacity:\s*\.62;/s.test(cssText) &&
+      !/\.button\[disabled\]|\.button\[aria-disabled="true"\].*opacity:\s*\.62/s.test(cssText));
     const formActionFocusContrast = (id, fixture) => {
       const button = el(id);
       if (!button || !fixture) return { color: "", ratio: 0 };
