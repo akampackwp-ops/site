@@ -38,6 +38,7 @@
 - [کنتراست پیام‌های وضعیت عمومی در سطوح تیره — مراحل ۱۳۵۱ تا ۱۳۵۵](./DOCUMENTATION_CLASSIFICATION_1351_1355.md)
 - [کنتراست دکمه outline روی سطوح تیره — مراحل ۱۳۵۶ تا ۱۳۶۰](./DOCUMENTATION_CLASSIFICATION_1356_1360.md)
 - [پایدارسازی آزمون رنگ دکمه outline در سطوح تیره — مراحل ۱۳۶۱ تا ۱۳۶۵](./DOCUMENTATION_CLASSIFICATION_1361_1365.md)
+- [بهبود حلقه فوکوس روی زمینه‌های تیره — مراحل ۱۳۶۶ تا ۱۳۷۰](./DOCUMENTATION_CLASSIFICATION_1366_1370.md)
 - [معماری چندزبانه و مهاجرت زبان‌ها](./MULTILINGUAL.md)
 - [ممیزی آمادگی محتوا و تصاویر](./PRE_HTML_READINESS_AUDIT_2026-11-18.md)
 - [فهرست URLها و نگاشت مهاجرت](./knowledge/url-migration-inventory.md)
