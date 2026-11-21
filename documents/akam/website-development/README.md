@@ -11,6 +11,7 @@
 - [گزارش تشخیصی گرید عمومی — مراحل ۱۱۷۱ تا ۱۱۸۰](./DOCUMENTATION_CLASSIFICATION_1171_1180.md)
 - [سخت‌گیری assertion گرید عمومی — مراحل ۱۱۸۱ تا ۱۱۹۰](./DOCUMENTATION_CLASSIFICATION_1181_1190.md)
 - [اعتبارسنجی یکتایی IDREF — مراحل ۱۱۹۱ تا ۱۲۰۰](./DOCUMENTATION_CLASSIFICATION_1191_1200.md)
+- [تقویت آزمون شناسه‌های تکراری — مراحل ۱۲۰۱ تا ۱۲۱۰](./DOCUMENTATION_CLASSIFICATION_1201_1210.md)
 - [معماری چندزبانه و مهاجرت زبان‌ها](./MULTILINGUAL.md)
 - [ممیزی آمادگی محتوا و تصاویر](./PRE_HTML_READINESS_AUDIT_2026-11-18.md)
 - [فهرست URLها و نگاشت مهاجرت](./knowledge/url-migration-inventory.md)
