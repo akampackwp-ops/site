@@ -709,3 +709,7 @@
 - یک fixture برای data URL دارای comma داخلی و بدون descriptor اضافه شد؛ comma انتهایی باید candidate را ببندد و URL بعدی مستقل بماند.
 - این حالت در کنار نمونه‌های دارای descriptor و payload چندبخشی آزمایش می‌شود.
 - commit آزمون: d8e36dd720b083df5db71f70c5b8e433f59b9712.
+
+## مرحله ۱۷۱۳: آزمون zero-width space در srcset
+- یک fixture برای U+200B داخل نام URL اضافه شد تا parser فقط مجموعهٔ ASCII whitespace تعریف‌شده در HTML را delimiter بداند و نویسه‌های نامرئی Unicode را حذف یا جدا نکند.
+- commit آزمون: bfa25142864b93a6884f493ecb315fc0ebe7bc81.
