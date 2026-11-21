@@ -121,3 +121,5 @@
 - [ترکیب حالت‌های دسترس‌پذیری — مراحل ۱۵۹۶ تا ۱۶۰۰](./website-development/DOCUMENTATION_CLASSIFICATION_1596_1600.md)
 
 - [کنتراست فوکوس روی سطوح تیره — مراحل ۱۶۰۱ تا ۱۶۰۵](./website-development/DOCUMENTATION_CLASSIFICATION_1601_1605.md)
+
+- [پوشش فوکوس فرم در سطوح تیره — مراحل ۱۶۰۶ تا ۱۶۱۰](./website-development/DOCUMENTATION_CLASSIFICATION_1606_1610.md)
