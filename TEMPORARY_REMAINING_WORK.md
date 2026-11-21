@@ -729,3 +729,8 @@
 ## مرحله ۱۷۱۷: ادامهٔ خط form-feed در CSS @import
 - دو fixture برای form-feed پس از backslash در import نقل‌قول‌شده و `url()` افزوده شد؛ انتظار هر دو مسیرِ بدون شکست خط است.
 - commit آزمون: 8b5ccd74e0548055f3f2f9fbb3e87b07b59c094a.
+
+## مرحله ۱۷۱۸: continuation در URL بدون نقل‌قولِ CSS import
+- یک fixture برای `@import url(...)` بدون نقل‌قول با backslash+LF اضافه شد؛ آزمون هم عبور از اسکنر import و هم decoder URL را در مسیر unquoted پوشش می‌دهد.
+- انتظار: `foldercontinued.css`.
+- commit آزمون: 66bef6ae83e5bee32d536275b34750c4a347e3cf.
