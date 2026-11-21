@@ -103,3 +103,4 @@
 
 - [مراحل ۱۴۹۱ تا ۱۴۹۵ — تکمیل مهاجرت Font Awesome به Lucide SVG](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1491_1495.md)
 - [مراحل ۱۴۹۶ تا ۱۵۰۰ — ممیزی ساختاری CSS و JavaScript عمومی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1496_1500.md)
+- [مراحل ۱۵۰۱ تا ۱۵۰۵ — آماده‌سازی اجرای تکرارپذیر آزمون مرورگر](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1501_1505.md)
