@@ -1093,7 +1093,6 @@ continued.webp)""": ["foldercontinued.webp"],
         r'@import url("folder\9' + "\r" + 'name.css");': ["folder\tname.css"],
         r'@import "folder\9' + "\r\n" + 'name.css";': ["folder\tname.css"],
         r'@import url("folder\9' + "\r\n" + 'name.css");': ["folder\tname.css"],
-        r'@import url("folder\9' + "\r\n" + 'name.css");': ["folder\tname.css"],
         r'@import "folder\000009' + "\r\n" + 'name.css";': ["folder\tname.css"],
         r'@import url("folder\000009' + "\r\n" + 'name.css");': ["folder\tname.css"],
     }
