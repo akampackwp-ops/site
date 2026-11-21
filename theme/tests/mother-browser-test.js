@@ -596,6 +596,8 @@
       summary.setAttribute("data-overflow", overflow ? "true" : "false");
       summary.setAttribute("data-container-status", containerOk ? "passed" : "failed");
       summary.setAttribute("data-auto-grid-status", autoGridOk ? "passed" : "failed");
+      summary.setAttribute("data-reusable-ui-grid-status", uiGridOk ? "passed" : "failed");
+      summary.setAttribute("data-reusable-ui-grid-columns", String(uiGridColumns));
       summary.setAttribute("data-long-content-status", longContentOk ? "passed" : "failed");
       summary.setAttribute("data-actions-status", actionsOk ? "passed" : "failed");
       summary.setAttribute("data-form-status", formOk ? "passed" : "failed");
