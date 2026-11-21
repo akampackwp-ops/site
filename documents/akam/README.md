@@ -38,6 +38,7 @@
 - [مراحل ۱۲۷۱ تا ۱۲۷۵](./website-development/DOCUMENTATION_CLASSIFICATION_1271_1275.md) — یکسان‌سازی شماره‌گذاری گزارش‌های ممیزی.
 - [مراحل ۱۲۷۶ تا ۱۲۸۰](./website-development/DOCUMENTATION_CLASSIFICATION_1276_1280.md) — کنترل پیوستگی سوابق ممیزی.
 - [مراحل ۱۲۸۱ تا ۱۲۸۵](./website-development/DOCUMENTATION_CLASSIFICATION_1281_1285.md) — اعتبارسنجی مسیرهای راهنما و مرزبندی اسناد.
+- [مراحل ۱۲۸۶ تا ۱۲۹۰](./website-development/DOCUMENTATION_CLASSIFICATION_1286_1290.md) — ممیزی ایستای هسته مادر و آزمون‌ها.
 
 ## مرزبندی با اسناد عمومی
 
