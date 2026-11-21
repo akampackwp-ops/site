@@ -346,7 +346,7 @@ h3 {
   width: min(100%, 760px);
 }
 
-.ui-section {
+.section {
   position: relative;
   padding-block: var(--theme-section-space);
 }
@@ -465,10 +465,10 @@ h3 {
 
 /* Cards */
 .card,
-.product-card,
-.brand-grade,
-.customer-grade,
-.stat-card {
+.productcard,
+.brandgrade,
+.customergrade,
+.statcard {
   min-inline-size: 0;
   border: 1px solid var(--theme-line);
   border-radius: var(--theme-radius-lg);
@@ -480,7 +480,7 @@ h3 {
   padding: clamp(18px, 2.4vw, 28px);
 }
 
-.product-card {
+.productcard {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -505,29 +505,29 @@ h3 {
   padding: 0 18px 20px;
 }
 
-.brand-grade,
-.customer-grade {
+.brandgrade,
+.customergrade {
   display: grid;
   min-height: 112px;
   place-items: center;
   padding: 18px;
 }
 
-.brand-grade img,
-.customer-grade img {
+.brandgrade img,
+.customergrade img {
   width: 100%;
   max-width: 180px;
   max-height: 76px;
   object-fit: contain;
 }
 
-.brand-grade.design2 {
+.brandgrade.design2 {
   border-color: transparent;
   background: var(--theme-page);
   box-shadow: none;
 }
 
-.stat-card {
+.statcard {
   display: grid;
   gap: 4px;
   padding: 20px;
@@ -550,7 +550,7 @@ h3 {
   background: var(--theme-surface);
 }
 
-.header.header-overlay {
+.header.overlayheader {
   position: absolute;
   inset: 0 0 auto;
   border-bottom-color: rgb(255 255 255 / 22%);
@@ -558,7 +558,7 @@ h3 {
   color: #fff;
 }
 
-.header.header-overlay a, .header.header-overlay button{
+.header.overlayheader a, .header.overlayheader button{
   color: inherit;
 }
 
@@ -623,8 +623,8 @@ h3 {
 }
 
 /* Variants */
-.is-compact { --theme-section-space: 36px; }
-.is-featured { border-color: var(--theme-primary); box-shadow: var(--theme-shadow-md); }
+.compact { --theme-section-space: 36px; }
+.featured { border-color: var(--theme-primary); box-shadow: var(--theme-shadow-md); }
 
 /* Muted text contrast */
 .soft .lead,
@@ -726,8 +726,8 @@ h3 {
 
 
 /* Country and award cards */
-.country-grade,
-.award-grade {
+.countrygrade,
+.awardgrade {
   display: grid;
   min-inline-size: 0;
   min-height: 112px;
@@ -797,7 +797,7 @@ h3 {
   transform: translateY(0);
 }
 
-.card.is-interactive {
+.card.interactive {
   transition: border-color .18s ease, box-shadow .18s ease;
 }
 
@@ -869,8 +869,8 @@ h3 {
     padding-inline: 18px;
   }
 
-  .brand-grade,
-  .customer-grade {
+  .brandgrade,
+  .customergrade {
     min-height: 96px;
   }
 }
@@ -994,7 +994,7 @@ pre {
   min-width: 640px;
 }
 
-.container, .card, .product-card, .headerinner, .footer{
+.container, .card, .productcard, .headerinner, .footer{
   min-inline-size: 0;
 }
 
@@ -1066,7 +1066,7 @@ a[href]{
     text-underline-offset: .18em;
   }
 
-.card, .ui-panel, .product-card, .brand-grade, .customer-grade, .stat-card, .country-grade, .award-grade{
+.card, .panel, .productcard, .brandgrade, .customergrade, .statcard, .countrygrade, .awardgrade{
     border: 1px solid CanvasText;
     box-shadow: none;
     background: Canvas;
@@ -1092,7 +1092,7 @@ a[href]{
     text-underline-offset: .18em;
   }
 
-.card, .ui-panel, .product-card, .brand-grade, .customer-grade, .stat-card, .country-grade, .award-grade, .input, .select, .textarea{
+.card, .panel, .productcard, .brandgrade, .customergrade, .statcard, .countrygrade, .awardgrade, .input, .select, .textarea{
     border-width: 2px;
   }
 }
@@ -1192,7 +1192,7 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
 .badge, .emptystate, .prose{ min-inline-size: 0; }
 
 @media (hover: hover) and (pointer: fine) {
-  .card.is-interactive:hover,
+  .card.interactive:hover,
   .interactive:hover {
     border-color: var(--theme-primary);
     box-shadow: var(--theme-shadow-md);
