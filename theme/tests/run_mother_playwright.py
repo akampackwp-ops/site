@@ -928,7 +928,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         '@import url( ; background: url("later.css");': [],
         '@imported "not-an-import.css"; @import "real.css";': ["real.css"],
         '@import\\41 "fake.css"; @import "real.css";': ["real.css"],
-        r'content: foo\\@import "fake.css"; @import "real.css"': ["real.css"],
+        r'content: foo\@import "fake.css"; @import "real.css"': ["real.css"],
         '@import "fake.css"; @import "real.css";': ["real.css"],
         '@import ed "fake.css"; @import "real.css";': ["real.css"],
     }
