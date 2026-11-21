@@ -22,6 +22,27 @@ FIXTURE = "/theme/tests/mother-browser-test.html"
 VIEWPORTS = (320, 360, 390, 430, 768, 1024, 1280, 1440, 1920, 2560, 3840)
 
 
+def srcset_urls(value: str):
+    # Preserve commas inside data URLs; delimit candidates after descriptors.
+    index = 0
+    while index < len(value):
+        while index < len(value) and (value[index].isspace() or value[index] == ','):
+            index += 1
+        if index >= len(value):
+            break
+        start = index
+        while index < len(value) and not value[index].isspace():
+            index += 1
+        url = value[start:index].rstrip(',')
+        if url:
+            yield url
+        while index < len(value) and value[index].isspace():
+            index += 1
+        while index < len(value) and value[index] != ',':
+            index += 1
+        if index < len(value):
+            index += 1
+
 def audit_shared_assets() -> list[dict[str, object]]:
     """Guard shared CSS/JS conventions without changing page markup."""
     css = (ROOT / "theme/css/mother.css").read_text(encoding="utf-8")
@@ -435,10 +456,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
                     candidates.append((attribute, value.strip()))
             srcset = attrs.get("srcset")
             if isinstance(srcset, str):
-                for candidate in srcset.split(","):
-                    value = candidate.strip().split()
-                    if value:
-                        candidates.append(("srcset", value[0]))
+                for value in srcset_urls(srcset):
+                    candidates.append(("srcset", value))
             if node["tag"] == "link":
                 href = attrs.get("href")
                 if isinstance(href, str) and href.strip():
