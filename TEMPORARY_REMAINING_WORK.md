@@ -713,3 +713,7 @@
 ## مرحله ۱۷۱۳: آزمون zero-width space در srcset
 - یک fixture برای U+200B داخل نام URL اضافه شد تا parser فقط مجموعهٔ ASCII whitespace تعریف‌شده در HTML را delimiter بداند و نویسه‌های نامرئی Unicode را حذف یا جدا نکند.
 - commit آزمون: bfa25142864b93a6884f493ecb315fc0ebe7bc81.
+
+## مرحله ۱۷۱۴: آزمون BOM در توکن‌های srcset
+- fixture برای U+FEFF داخل URL افزوده شد تا BOM که عضو ASCII whitespace در الگوریتم HTML نیست، به‌اشتباه جداکننده یا نویسهٔ حذف‌شدنی تلقی نشود.
+- commit آزمون: d5878d3d21cffecfff9fecff3ad323d087bc05b3.
