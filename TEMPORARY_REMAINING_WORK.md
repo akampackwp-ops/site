@@ -1176,3 +1176,8 @@
 ## مرحله 1799: نقطه escape‌شده در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder.part.webp`.
 - commit آزمون: e4248a015e647723a53967a17a13a4f5926783f0.
+
+
+## مرحله 1800: زیرخط escape‌شده در URL بدون کوتیشن
+- fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder_part.webp`.
+- commit آزمون: f3eab419a97e1722d016baa2178583a80d99e4e2.
