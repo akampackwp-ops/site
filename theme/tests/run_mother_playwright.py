@@ -384,18 +384,11 @@ def main() -> int:
                 "console",
                 lambda message: console_errors.append(message.text) if message.type == "error" else None,
             )
-            keyboard_page.set_content(f"""<!doctype html>
-                <html lang="fa" dir="rtl">
-                <head>
-                    <meta charset="utf-8">
-                    <link rel="stylesheet" href="{base_url}/theme/css/mother.css">
-                    <script src="{base_url}/theme/js/mother.js" defer></script>
-                </head>
-                <body>
-                    <a class="ui-skip-link" href="#main-content">پرش به محتوای اصلی</a>
-                    <main id="main-content" tabindex="-1"><h1>محتوای اصلی</h1></main>
-                </body>
-                </html>""", wait_until="load")
+            keyboard_page.goto(
+                base_url + "/theme/tests/mother-skip-link-test.html",
+                wait_until="load",
+                timeout=30000,
+            )
             keyboard_page.keyboard.press("Tab")
             skip_link_focused = keyboard_page.evaluate(
                 "() => document.activeElement?.classList.contains('ui-skip-link')"
