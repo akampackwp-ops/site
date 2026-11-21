@@ -1202,3 +1202,9 @@
 ## مرحلهٔ ۱۸۴۸ — single-quoted direct CSS import CR line continuation
 - fixture تکمیلی برای حذف line continuation از مسیر import تک‌کوتیشن با CR ثبت شد.
 - آزمون و tracker این مرحله ثبت شده‌اند.
+
+
+## مرحلهٔ 1849 — single-quoted direct CSS import form-feed line continuation
+- regression fixture مستقل در مجموعهٔ آزمون CSS import افزوده شد.
+- commit آزمون: 091f8260d57d2651e0a3b2cb5858a9f600014a27.
+- commit ثبت مرحله: e0518b9cef2b2b77a844900e85c603f7507f6114.
