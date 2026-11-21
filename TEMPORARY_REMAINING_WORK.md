@@ -1266,3 +1266,8 @@
 ## مرحله 1817: LF as hex-tab terminator in direct CSS import
 - fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab در مسیر CSS import افزوده شد.
 - commit آزمون: caed30c11f3923198415cda57c0b8bc0a6f0c8d8.
+
+
+## مرحله 1818: form-feed as hex-tab terminator in CSS import url()
+- fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab در مسیر CSS import افزوده شد.
+- commit آزمون: 2b0b465e96a95b8ad52b85d4f8274fecc6cbf124.
