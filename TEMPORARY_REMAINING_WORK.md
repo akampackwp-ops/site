@@ -1331,3 +1331,8 @@
 ## مرحله 1829: CSS escape decoder consumes CRLF as one hex-escape terminator
 - fixture درون `css_escape_cases` افزوده شد تا مصرف CRLF به‌عنوان یک terminator در escape هگزادسیمال CSS و حفظ مقدار رمزگشایی‌شده بررسی شود.
 - commit آزمون: 8d2d14a213bc20303e090debc70ec12c31dd8b69.
+
+
+## مرحله 1830: اصلاح fixture مسیر url() در import
+- fixture تکراری import مستقیم اصلاح شد تا مورد دوم واقعاً `@import url(...)` را با terminator از نوع CRLF پوشش دهد.
+- commit اصلاح آزمون: 4c1eecd6e09bb36b6e09f04d62f7a200bc5a9f29.
