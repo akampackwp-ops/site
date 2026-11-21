@@ -837,6 +837,24 @@
     record("کنتراست حلقه فوکوس summary در پابرگ",
       !!footerSummaryFocus && footerSummaryFocusResult.color === "rgb(143, 214, 212)" && footerSummaryFocusResult.ratio >= 3,
       footerSummaryFocusResult.ratio.toFixed(2) + ":1");
+    const validFieldFocusContrast = (prefix, fixture) => {
+      const ids = ["input", "select", "textarea"].map((type) => el(prefix + "-valid-" + type + "-focus-fixture"));
+      if (!fixture || ids.some((field) => !field)) return [];
+      return ids.map((field) => {
+        field.focus({ preventScroll: true });
+        const color = getComputedStyle(field).outlineColor;
+        field.blur();
+        return { color, ratio: contrast210(color, getComputedStyle(fixture).backgroundColor) };
+      });
+    };
+    const darkValidFieldFocus = validFieldFocusContrast("dark", darkContrastFixture);
+    const footerValidFieldFocus = validFieldFocusContrast("footer", footerContrastFixture);
+    record("کنتراست حلقه فوکوس input/select/textarea معتبر در سطح تیره",
+      darkValidFieldFocus.length === 3 && darkValidFieldFocus.every((item) => item.color === "rgb(143, 214, 212)" && item.ratio >= 3),
+      darkValidFieldFocus.map((item) => item.ratio.toFixed(2) + ":1").join("، "));
+    record("کنتراست حلقه فوکوس input/select/textarea معتبر در پابرگ",
+      footerValidFieldFocus.length === 3 && footerValidFieldFocus.every((item) => item.color === "rgb(143, 214, 212)" && item.ratio >= 3),
+      footerValidFieldFocus.map((item) => item.ratio.toFixed(2) + ":1").join("، "));
     record("کنتراست AA متن کم‌رنگ روی سطح نرم",
       softFixtureRatios.length === 2 && softFixtureRatios.every((ratio) => ratio >= 4.5),
       softFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
