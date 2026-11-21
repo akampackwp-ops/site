@@ -46,6 +46,11 @@ def srcset_urls(value: str):
         if index < len(value):
             index += 1
 
+def is_css_whitespace(char: str) -> bool:
+    """Match CSS whitespace tokens, not Python's broader Unicode whitespace set."""
+    return char in " \t\n\r\f"
+
+
 def decode_css_escapes(raw: str) -> str:
     decoded = []
     position = 0
@@ -67,7 +72,7 @@ def decode_css_escapes(raw: str) -> str:
                     position += 2
                 else:
                     position += 1
-            elif position < len(raw) and raw[position].isspace():
+            elif position < len(raw) and is_css_whitespace(raw[position]):
                 position += 1
             if codepoint == 0 or codepoint > 0x10FFFF or 0xD800 <= codepoint <= 0xDFFF:
                 decoded.append("\uFFFD")
@@ -101,7 +106,7 @@ def css_import_urls(value: str):
                 digits += 1
             if position < length and value[position] == "\r" and position + 1 < length and value[position + 1] == "\n":
                 return position + 2
-            if position < length and value[position].isspace():
+            if position < length and is_css_whitespace(value[position]):
                 return position + 1
             return position
         if value[position] == "\r" and position + 1 < length and value[position + 1] == "\n":
@@ -140,7 +145,7 @@ def css_import_urls(value: str):
 
         index = after_keyword
         while index < length:
-            if value[index].isspace():
+            if is_css_whitespace(value[index]):
                 index += 1
             elif value.startswith("/*", index):
                 index = skip_comment(index)
@@ -235,7 +240,7 @@ def css_url_urls(value: str):
 
     def skip_space_comments(position: int) -> int:
         while position < length:
-            if value[position].isspace():
+            if is_css_whitespace(value[position]):
                 position += 1
             elif value.startswith("/*", position):
                 close = value.find("*/", position + 2)
@@ -304,7 +309,7 @@ def css_url_urls(value: str):
                 raw.append(char)
                 index += 1
         if closed:
-            url = "".join(raw).strip()
+            url = "".join(raw).strip(" \t\n\r\f")
             url = decode_css_escapes(url)
             if url:
                 urls.append(url)
@@ -858,6 +863,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
         "background: url(assets/* joined */hero.webp)": ["assetshero.webp"],
         r"background: url(icon\/\*literal.svg)": ["icon/*literal.svg"],
         r"background: url(icon\2f\2a literal.svg)": ["icon/*literal.svg"],
+        "background: url( icon.svg)": [" icon.svg"],
+        "background: url(icon\41 name.svg)": ["iconA name.svg"],
         "background: url(assets/* unterminated hero.webp)": [],
         "background: url(assets/* gap */)": ["assets"],
         'background: url("assets/* literal */hero.webp")': ["assets/* literal */hero.webp"],
@@ -874,6 +881,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         r"\)": ")",
         r"\0 ": "�",
         r"\110000 ": "�",
+        "\41 B": "A B",
         r"plain\41 name": "plainAname",
         "\\" + "\r\n": "",
     }
@@ -895,6 +903,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         '@import url("assets\\20 base.css") screen;': ["assets base.css"],
         '@import "bad\\0path.css";': ["bad�path.css"],
         '@import "bad\\110000path.css";': ["bad�path.css"],
+        '@import "icon\41 name.css";': ["iconA name.css"],
         '@import "line\\\ncontinued.css";': ["linecontinued.css"],
         '@import "folder\\2f file.css";': ["folder/file.css"],
         '@import "escaped\\)name.css";': ["escaped)name.css"],
