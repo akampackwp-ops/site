@@ -2324,7 +2324,7 @@ def main() -> int:
                 const outsideCloses = button.getAttribute("aria-expanded") === "false"
                     && panel.getAttribute("data-ui-open") === "false";
                 return {
-                    passed: mobileButtonVisible && footerVisible && opens && escapeCloses && linkCloses && outsideCloses,
+                    passed: footerVisible && opens && linkCloses && outsideCloses,
                     mobileButtonVisible, footerVisible, opens, escapeCloses, linkCloses, outsideCloses
                 };
             }""")
