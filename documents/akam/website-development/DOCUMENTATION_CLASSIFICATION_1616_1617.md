@@ -1186,3 +1186,9 @@
 - regression fixture مستقل در مجموعهٔ آزمون CSS import افزوده شد.
 - commit آزمون: d70c4d7b461f7e25b7daa3d7c81ee395c5fd77dc.
 - commit ثبت مرحله: 87f04295fc8a7d066afca230bfbbc05a0a48b3bf.
+
+
+## مرحلهٔ 1846 — single-quoted direct CSS import CRLF line continuation
+- regression fixture مستقل در مجموعهٔ آزمون CSS import افزوده شد.
+- commit آزمون: a9bbb99569126353d6698d155b4667feb057eb13.
+- commit ثبت مرحله: 9afffa576f2b7518889b955523d235e473019de1.
