@@ -57,5 +57,6 @@
 - [مراحل ۱۲۹۶ تا ۱۳۰۰ — ممیزی ایستای شکست‌های CSS و دسترس‌پذیری](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1296_1300.md)
 - [مراحل ۱۳۰۱ تا ۱۳۰۵ — اصلاح کنتراست متن کم‌رنگ در سطوح معنایی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1301_1305.md)
 - [مراحل ۱۳۰۶ تا ۱۳۱۰ — اصلاح کنتراست متن کم‌رنگ در پابرگ](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1306_1310.md)
+- [مراحل ۱۳۱۱ تا ۱۳۱۵ — تکمیل حالت‌های کنتراست برای کارت‌های معنایی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1311_1315.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
