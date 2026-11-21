@@ -1076,3 +1076,8 @@
 ## مرحله ۱۷۷۹: اصلاح جایگاه fixture مربوط به @import
 - fixture مرحلهٔ ۱۷۷۸ به داخل دیکشنری `css_import_cases` منتقل شد تا واقعاً توسط runner اجرا شود.
 - commit اصلاح: 5ad45586e572af1c28e713b641c306c63978e435.
+
+
+## مرحله 1780: slash escape ساده در مسیر @import
+- fixture درون `css_import_cases` افزوده شد؛ خروجی مورد انتظار: `folder/part.css`.
+- commit آزمون: 4e1b8c6cb87478178fb82bbc67a607fde554742e.
