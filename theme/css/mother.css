@@ -3,8 +3,8 @@
  * فایل واحد CSS برای صفحات جدید؛ قابلیت‌های JS در فایل‌های مستقل نگهداری می‌شوند.
  */
 
-/* 01. فونت‌های ضروری */
-/* Dana */
+/* 01. فقط فونت‌های ضروری هسته عمومی؛ دو فایل محلی */
+
 @font-face {
     font-family: "Dana";
     src: url("../fonts/DanaFaNum-Regular.woff2") format("woff2");
@@ -12,144 +12,6 @@
     font-weight: 400;
     font-display: swap;
 }
-
-@font-face {
-    font-family: "Dana";
-    src: url("../fonts/DanaFaNum-Medium.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 500;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("../fonts/DanaFaNum-Bold.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("../fonts/DanaFaNum-DemiBold.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 600;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("../fonts/DanaFaNum-ExtraBold.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 800;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("../fonts/DanaFaNum-Black.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 900;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("../fonts/DanaFaNum-Light.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 300;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("../fonts/DanaFaNum-Thin.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 200;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("../fonts/DanaFaNum-Hairline.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 100;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("../fonts/DanaFaNum-UltraLight.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 250;
-    font-display: swap;
-} 
-
-/* Estedad */
-@font-face {
-    font-family: "Estedad";
-    src: url("../fonts/Estedad-FD-Thin.woff2") format("woff2");
-    font-weight: 100;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Estedad";
-    src: url("../fonts/Estedad-FD-ExtraLight.woff2") format("woff2");
-    font-weight: 200;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Estedad";
-    src: url("../fonts/Estedad-FD-Light.woff2") format("woff2");
-    font-weight: 300;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Estedad";
-    src: url("../fonts/Estedad-FD-Medium.woff2") format("woff2");
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Estedad";
-    src: url("../fonts/Estedad-FD-SemiBold.woff2") format("woff2");
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Estedad";
-    src: url("../fonts/Estedad-FD-Bold.woff2") format("woff2");
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Estedad";
-    src: url("../fonts/Estedad-FD-ExtraBold.woff2") format("woff2");
-    font-weight: 800;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Estedad";
-    src: url("../fonts/Estedad-FD-Black.woff2") format("woff2");
-    font-weight: 900;
-    font-style: normal;
-    font-display: swap;
-}
-/* Yekan */
 
 @font-face {
   font-family: "Yekan Bakh";
@@ -555,7 +417,6 @@ h3 {
   color: inherit;
 }
 
-
 .site-menu-toggle {
   display: none;
 }
@@ -736,7 +597,6 @@ h3 {
   color: #d0dce5;
 }
 
-
 /* 10.1. گونه‌های معنایی کشور، گواهی و اقدام متنی */
 .country-grade,
 .award-grade {
@@ -887,7 +747,6 @@ h3 {
 
 /* 12. کاهش حرکت و چاپ */
 
-
 @media print {
   body {
     color: #000;
@@ -900,7 +759,6 @@ h3 {
     box-shadow: none;
   }
 }
-
 
 /* 13. چیدمان تطبیقی برای موبایل، تبلت، دسکتاپ عریض و 4K */
 .ui-grade.ui-grade--auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
@@ -1030,7 +888,6 @@ input[type="checkbox"], input[type="radio"]{
   accent-color: var(--theme-primary);
 }
 
-
 @media (max-width: 767.98px) and (orientation: landscape) {
   .site-nav[data-ui-menu-panel][data-ui-open="true"] {
     max-height: min(70vh, 520px);
@@ -1039,7 +896,6 @@ input[type="checkbox"], input[type="radio"]{
     overscroll-behavior: contain;
   }
 }
-
 
 /* 16. دسترس‌پذیری در حالت کنتراست اجباری و نمایشگرهای سازگار */
 @media (forced-colors: active) {
@@ -1106,7 +962,6 @@ a[href]{
   }
 }
 
-
 /* 17. کنترل‌های منطقی و رسانه در چیدمان‌های چندجهته */
 
 img, video, canvas, svg, iframe{
@@ -1116,7 +971,6 @@ img, video, canvas, svg, iframe{
 img, video{
   block-size: auto;
 }
-
 
 /* 18. رفتار قابل پیش‌بینی در نمایشگرهای متنوع و تنظیمات حرکتی */
 
@@ -1137,7 +991,6 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
 .ui-stack, .ui-cluster, .ui-split {
   min-inline-size: 0;
 }
-
 
 /* 19. الگوهای محتوایی قابل استفاده مجدد */
 .ui-measure { max-inline-size: var(--theme-prose-width); }
@@ -1234,7 +1087,6 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   .ui-prose { line-height: 1.9; }
 }
 
-
 /* ابزارهای تکمیلی چیدمان و کنترل‌های فرم */
 .ui-ratio {
   position: relative;
@@ -1315,7 +1167,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
   opacity: .62;
 }
 
-
 /* 11. گرید خودتطبیق و گونه‌های اندازه */
 .ui-grid {
   display: grid;
@@ -1337,7 +1188,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
   border-color: var(--theme-primary);
   box-shadow: var(--theme-shadow-md);
 }
-
 
 /* 14. راهنمای فیلد و پیام خطای متصل */
 .ui-field__hint { color: var(--theme-muted); font-size: .875rem; line-height: 1.7; }
