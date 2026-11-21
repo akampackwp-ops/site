@@ -356,3 +356,8 @@
 ## مرحله ۱۶۸۹ — بررسی تکمیلی مرز comment در CSS
 - مرحله بعدی پس از بررسی CI، حالت‌های ترکیبی comment، whitespace، escape و پایان ورودی را برای `url()` مرور می‌کند.
 - تغییرات باید با آزمون مثبت و منفی همراه باشند و parser نباید پس از ورودی malformed منابع نامرتبط را به‌عنوان مقصد استخراج کند.
+
+
+## مرحله ۱۶۸۹ — اصلاح fixture decoder و بررسی مجدد CI
+- شکست CI مرحله قبل پیش از اجرای تست‌ها و ناشی از SyntaxError در رشته fixture مربوط به line continuation بود؛ رشته پایتون برای یک backslash و CRLF اصلاح شد.
+- fixtureهای CSS URL و import بدون تغییر منطقی parser حفظ شده‌اند؛ نتیجه workflow commit `3b3a516da87a40e88befe7db09e004a5e5b55c28` باید ارزیابی شود.
