@@ -725,3 +725,7 @@
 ## مرحله ۱۷۱۶: پوشش کامل‌تر line continuation در decoder CSS
 - دو ورودی مستقل برای backslash+LF و backslash+form-feed به آزمون decoder اضافه شد؛ خروجی مورد انتظار در هر دو حالت رشتهٔ خالی است.
 - commit آزمون: 89a3fdfbdcb09acc4eaff8987e730d0fd7922f0c.
+
+## مرحله ۱۷۱۷: ادامهٔ خط form-feed در CSS @import
+- دو fixture برای form-feed پس از backslash در import نقل‌قول‌شده و `url()` افزوده شد؛ انتظار هر دو مسیرِ بدون شکست خط است.
+- commit آزمون: 8b5ccd74e0548055f3f2f9fbb3e87b07b59c094a.
