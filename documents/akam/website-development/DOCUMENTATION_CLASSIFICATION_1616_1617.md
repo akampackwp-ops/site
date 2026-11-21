@@ -1214,3 +1214,9 @@
 - regression fixture مستقل در مجموعهٔ آزمون CSS import افزوده شد.
 - commit آزمون: 34bd7aa6dd4a7cc5eb4b23157bb7dcb701203244.
 - commit ثبت مرحله: d9b44e951a11d57a526810fd3cf51700da0a12c3.
+
+
+## مرحلهٔ 1851 — single-quoted CSS import url() form-feed line continuation
+- regression fixture مستقل در مجموعهٔ آزمون CSS import افزوده شد.
+- commit آزمون: 52ac5e3837a82cf30bad4c8f01f64dc3ab766880.
+- commit ثبت مرحله: dd365d6175e08319885b3e0cf3fc96114fc699f4.
