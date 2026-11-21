@@ -595,3 +595,10 @@
 - بازبینی منبع پس از ثبت مرحله ۱۶۹۰ نشان داد دو ورودی جدید regression به‌صورت raw string با دو backslash نوشته شده بودند؛ این ورودی‌ها escape CSS تک‌backslash را شبیه‌سازی نمی‌کردند.
 - هر دو fixture به ورودی دقیق یک‌backslash اصلاح شدند: escape مستقیم slash/star و escape هگزادسیمال slash/star. انتظار decodeشده بدون تغییر باقی ماند.
 - CI مربوط به commit اولیه مرحله ۱۶۹۰ هنوز در حال اجرا بود؛ نتیجه workflow مربوط به اصلاح نیز باید بررسی شود.
+
+
+## مرحله ۱۶۹۲: هم‌خوانی whitespace با دستور زبان CSS
+- decoder و scannerهای CSS از مجموعه whitespace تعریف‌شده در CSS (space، tab، LF، CR و form-feed) استفاده می‌کنند؛ `str.isspace()` پایتون به‌دلیل پوشش whitespaceهای Unicode برای این کار بیش از حد گسترده بود.
+- trim مقدار URL نیز به همان مجموعه محدود شد تا NBSP در ابتدای مقدار یا پس از escape هگزادسیمال حذف نشود.
+- fixtureهای URL، `@import` و decoder برای NBSP افزوده شدند؛ رشته‌های ورودی به‌صورت raw نگهداری شدند تا backslashها واقعاً به tokenizer برسند.
+- CI اصلاحات قبلی باید با نتیجه workflow commitهای جاری تأیید شود.
