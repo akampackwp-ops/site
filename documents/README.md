@@ -38,5 +38,6 @@
 - [مراحل ۱۱۴۱ تا ۱۱۵۰ — استاندارد بازاستفاده CSS/JS و ترکیب کلاس‌ها](./akam/DOCUMENTATION_CLASSIFICATION_1141_1150.md)
 - [مراحل ۱۱۵۱ تا ۱۱۶۰ — بازبینی هسته مادر و پوشش آزمون گرید](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1151_1160.md)
 - [مراحل ۱۱۶۱ تا ۱۱۷۰ — اصلاح شمار معیارهای responsive از ۱۴ به ۱۵](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1161_1170.md)
+- [مراحل ۱۱۷۱ تا ۱۱۸۰ — افزودن گزارش تشخیصی مستقل برای گرید عمومی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1171_1180.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
