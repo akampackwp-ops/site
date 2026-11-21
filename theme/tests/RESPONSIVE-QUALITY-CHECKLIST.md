@@ -1638,3 +1638,14 @@ py -3 theme/tests/run_mother_playwright.py --browser chromium
 - اجرای این اسکریپت جایگزین بازبینی دستی صفحه‌کلید، screen reader، zoom، forced-colors، reduced-motion و بررسی بصری نیست.
 - این runner فقط fixture اصلی مرورگری را اجرا می‌کند؛ صفحات `mother-css-test.html` و `mother-page-integration.html` همچنان باید در مرورگر به‌صورت دستی بازبینی شوند.
 - نتیجه اجرا را با تاریخ، نسخه مرورگر، سیستم‌عامل و خروجی JSON نگهداری کنید؛ فایل یا گزارش موفقیت را بدون اجرای واقعی تولید نکنید.
+
+
+## پوشش CI برای آزمون هسته مادر
+
+فایل workflow زیر اجرای خودکار آزمون را در GitHub Actions فعال می‌کند:
+
+- `.github/workflows/mother-ui-browser-tests.yml`
+- با تغییر CSS/JS مادر، fixtureها، runner یا خود workflow در push شاخه `main` و pull request اجرا می‌شود؛ اجرای دستی نیز از `workflow_dispatch` ممکن است.
+- محیط CI، Python و Playwright را نصب می‌کند، Chromium را آماده می‌سازد و runner را با تمام viewportهای پیش‌فرض اجرا می‌کند.
+- علاوه بر fixture تعاملی، صفحات CSS و integration را smoke-test می‌کند؛ پاسخ HTTP ناموفق، درخواست خارجی، خطای console یا خطای JavaScript باعث شکست job می‌شود.
+- نتیجه job باید در تب Actions همان commit بررسی شود. وجود workflow یا commit شدن آن به معنی موفقیت CI نیست.
