@@ -1051,3 +1051,8 @@
 ## مرحله 1775: space escape هگزادسیمال در URL دابل‌کوتیشن
 - یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder name.webp`.
 - commit آزمون: 0bfdf2286bd5f5bd246c6ab916869acaa13049a9.
+
+
+## مرحله 1775: double quote با escape هگزادسیمال در URL دابل‌کوتیشن
+- یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder"name.webp`.
+- commit آزمون: 16ac447be22cf308067473c0e2b748cd1c55c3d3.
