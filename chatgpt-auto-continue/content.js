@@ -1,6 +1,6 @@
 (() => {
-  if (window.__chatgptAutoContinue23) return;
-  window.__chatgptAutoContinue23 = true;
+  if (window.__chatgptAutoContinue26) return;
+  window.__chatgptAutoContinue26 = true;
 
   const DEFAULTS = {
     enabled: false,
@@ -50,7 +50,8 @@
   }
 
   function editor() {
-    return document.querySelector('#prompt-textarea[contenteditable="true"]')
+    return document.querySelector('form[data-chatgpt-composer] div.ProseMirror[contenteditable="true"][role="textbox"]')
+      || document.querySelector('#prompt-textarea[contenteditable="true"]')
       || document.querySelector('div.ProseMirror[role="textbox"][aria-label="Ask ChatGPT"]')
       || document.querySelector('div.ProseMirror[contenteditable="true"]')
       || document.querySelector('[contenteditable="true"][role="textbox"]');
@@ -69,9 +70,10 @@
   }
 
   function sendButton() {
-    // The real submit control appears only after text is entered.
-    // Start Voice is the empty-composer control and must never be clicked.
-    return [...document.querySelectorAll('button[aria-label="Send"][type="submit"]')]
+    const form = document.querySelector('form[data-chatgpt-composer]');
+    const selectors = 'button[aria-label="Send"][type="submit"], button[data-testid="send-button"], button[aria-label="Send prompt"], button[aria-label="Send message"]';
+    const scope = form || document;
+    return [...scope.querySelectorAll(selectors)]
       .find(button => !button.disabled && button.getAttribute("aria-disabled") !== "true") || null;
   }
 
@@ -82,6 +84,37 @@
   function isGenerating() {
     const stop = document.querySelector('button[aria-label="Stop"], button[data-testid="stop-button"], button[aria-label="Stop generating"]');
     return !!stop && !stop.disabled && stop.getAttribute("aria-disabled") !== "true";
+  }
+
+  async function waitForOriginalReplyComplete(timeout = 240000) {
+    // The context-full banner can appear while the previous chat is still
+    // generating. Do not click its New chat button until Stop disappears and
+    // the empty-composer Start Voice control returns and remains stable.
+    const started = Date.now();
+    let stableSince = 0;
+
+    while (Date.now() - started < timeout) {
+      const currentEditor = editor();
+      const form = currentEditor?.closest('form[data-chatgpt-composer]') || currentEditor?.closest("form");
+      const stop = form?.querySelector('button[aria-label="Stop"], button[aria-label="Stop generating"], button[data-testid="stop-button"]')
+        || document.querySelector('button[aria-label="Stop"], button[aria-label="Stop generating"], button[data-testid="stop-button"]');
+      const voice = form?.querySelector('button[data-composer-voice-start="true"][aria-label="Start Voice"]')
+        || voiceStartButton();
+      const editorReady = !!currentEditor && currentEditor.isConnected
+        && currentEditor.getAttribute("contenteditable") === "true"
+        && !currentEditor.hasAttribute("disabled")
+        && currentEditor.getAttribute("aria-disabled") !== "true";
+      const complete = !stop && !isGenerating() && !!voice && editorReady;
+
+      if (complete) {
+        if (!stableSince) stableSince = Date.now();
+        if (Date.now() - stableSince >= 1500) return true;
+      } else {
+        stableSince = 0;
+      }
+      await sleep(250);
+    }
+    return false;
   }
 
   async function waitForComposerIdle(timeout = 60000) {
@@ -226,38 +259,50 @@
     }
   }
 
-  async function waitForNewChatReady(previousUrl, timeout = 90000) {
+  function continuedFromMarker() {
+    const links = [...document.querySelectorAll('a[href^="/c/"]')];
+    return links.find(link => {
+      const row = link.parentElement?.parentElement;
+      const text = norm(row?.innerText || row?.textContent || "").toLowerCase();
+      return !!row && text.includes("continued from");
+    }) || null;
+  }
+
+  async function waitForNewChatReady(previousUrl, timeout = 120000) {
     const started = Date.now();
     let stableSince = 0;
     let lastFingerprint = "";
 
     while (Date.now() - started < timeout) {
+      const marker = continuedFromMarker();
       const currentEditor = editor();
+      const form = currentEditor?.closest('form[data-chatgpt-composer]') || currentEditor?.closest("form");
+      const voice = form?.querySelector('button[data-composer-voice-start="true"][aria-label="Start Voice"]');
       const urlChanged = location.href !== previousUrl;
-      const bannerVisible = [...document.querySelectorAll('aside[aria-live="polite"][role="status"] h3')]
-        .some(h => norm(h.innerText).toLowerCase() === "context window full");
-      const editorReady = !!currentEditor
+      const editorReady = !!currentEditor && currentEditor.isConnected
+        && currentEditor.getAttribute("contenteditable") === "true"
         && !currentEditor.hasAttribute("disabled")
         && currentEditor.getAttribute("aria-disabled") !== "true"
         && !currentEditor.closest('[aria-disabled="true"]');
-      const ready = urlChanged && editorReady && !bannerVisible && !isGenerating();
-      const fingerprint = ready
-        ? [location.href, editorText(currentEditor), latestReply()?.text || ""].join("|")
-        : "";
+      const bannerVisible = [...document.querySelectorAll('aside[aria-live="polite"][role="status"] h3')]
+        .some(h => norm(h.innerText || h.textContent).toLowerCase() === "context window full");
+      const ready = !!marker && urlChanged && editorReady && !!voice && !bannerVisible;
+      const fingerprint = ready ? [location.href, marker.href, editorText(currentEditor)].join("|") : "";
 
       if (ready && fingerprint === lastFingerprint) {
         if (!stableSince) stableSince = Date.now();
-        if (Date.now() - stableSince >= 3000) return true;
+        if (Date.now() - stableSince >= 1000) return true;
       } else {
         stableSince = 0;
       }
       lastFingerprint = fingerprint;
-      await sleep(400);
+      await sleep(250);
     }
     return false;
   }
 
   async function fillEditor(el, message) {
+    if (!el || !el.isConnected) return false;
     el.focus();
     try {
       const selection = window.getSelection();
@@ -267,69 +312,93 @@
       selection.addRange(range);
     } catch (_) {}
 
-    // execCommand keeps the contenteditable framework state in sync better than
-    // replacing DOM children directly (which can display text without updating React).
     document.execCommand("selectAll", false, null);
     document.execCommand("delete", false, null);
     const inserted = document.execCommand("insertText", false, message);
+
+    // Notify ProseMirror/React that the editable content changed.
     el.dispatchEvent(new InputEvent("input", {
       bubbles: true,
+      cancelable: false,
       inputType: "insertText",
       data: message
     }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
 
-    if (!inserted && editorText(el) !== norm(message)) {
-      throw new Error("ChatGPT کادر پیام را نپذیرفت؛ متن وارد وضعیت داخلی ویرایشگر نشد");
-    }
-    return await waitFor(() => editorText(editor()) === norm(message), 5000, 150);
+    const valid = await waitFor(() => {
+      const current = editor();
+      return !!current && editorText(current) === norm(message);
+    }, 7000, 150);
+    if (!valid && !inserted) throw new Error("متن در ویرایشگر ثبت نشد");
+    return valid;
   }
 
   async function send(message) {
-    const composerReady = await waitFor(() => !!editor(), 30000, 250);
-    if (!composerReady) throw new Error("کادر نوشتن پیام پیدا نشد");
-    if (!await waitForComposerIdle(60000)) throw new Error("کادر پیام هنوز آماده نیست یا ChatGPT در حال تولید پاسخ است");
-    const el = editor();
-    if (!el) throw new Error("کادر نوشتن پیام پیدا نشد");
+    const composerReady = await waitFor(() => {
+      const el = editor();
+      return !!el && el.isConnected && el.getAttribute("contenteditable") === "true";
+    }, 45000, 250);
+    if (!composerReady) throw new Error("کادر پیام در چت جدید پیدا نشد");
 
-    // Prevent a duplicate if the previous click succeeded but its confirmation was delayed.
+    const idle = await waitFor(() => {
+      const el = editor();
+      const form = el?.closest('form[data-chatgpt-composer]') || el?.closest("form");
+      const stop = form?.querySelector('button[aria-label="Stop"], button[aria-label="Stop generating"], button[data-testid="stop-button"]');
+      const voice = form?.querySelector('button[data-composer-voice-start="true"][aria-label="Start Voice"]');
+      return !!el && !stop && !!voice
+        && el.getAttribute("contenteditable") === "true"
+        && !el.closest('[aria-disabled="true"]');
+    }, 90000, 250);
+    if (!idle) throw new Error("کادر پیام هنوز آماده تایپ نیست");
+
+    const el = editor();
     if (userMessageExists(message) && editorText(el) !== norm(message)) return true;
 
     if (!await fillEditor(el, message)) {
-      throw new Error("متن در کادر پیام به‌درستی ثبت نشد");
+      throw new Error("متن در کادر پیام ظاهر نشد");
     }
 
-    const buttonReady = await waitForSendReady(30000);
-    if (!buttonReady) throw new Error("دکمه هنوز روی حالت توقف/تولید است و برای ارسال آماده نشده است");
+    const buttonReady = await waitFor(() => {
+      const button = sendButton();
+      const form = editor()?.closest('form[data-chatgpt-composer]') || editor()?.closest("form");
+      const stop = form?.querySelector('button[aria-label="Stop"], button[aria-label="Stop generating"], button[data-testid="stop-button"]');
+      return !!button && !stop && !button.disabled && button.getAttribute("aria-disabled") !== "true";
+    }, 30000, 200);
+    if (!buttonReady) throw new Error("پس از نوشتن پیام، دکمه Send فعال نشد");
 
     const beforeCount = document.querySelectorAll('[data-message-author-role="user"]').length;
     const button = sendButton();
-    if (isGenerating() || !button || button.disabled || button.getAttribute("aria-disabled") === "true") {
-      throw new Error("ChatGPT هنوز در حال کار است؛ ارسال انجام نشد");
-    }
+    if (!button) throw new Error("دکمه Send پیدا نشد");
     button.click();
 
     let accepted = await waitFor(() => {
       const current = editor();
-      const afterCount = document.querySelectorAll('[data-message-author-role="user"]').length;
-      return afterCount > beforeCount || userMessageExists(message) || !current || editorText(current) === "";
-    }, 10000, 250);
+      const count = document.querySelectorAll('[data-message-author-role="user"]').length;
+      return count > beforeCount || userMessageExists(message)
+        || (!!current && editorText(current) === "");
+    }, 12000, 250);
 
-    // Retry only if the exact text is still in the editor and no matching user message exists.
+    // If the click did not submit and the text remains, use Enter once.
     if (!accepted) {
       const current = editor();
-      const retryButton = sendButton();
-      if (current && editorText(current) === norm(message) && !userMessageExists(message)
-          && retryButton && !retryButton.disabled && !isGenerating()) {
-        await sleep(700);
-        if (await waitForSendReady(10000) && !isGenerating()) sendButton()?.click();
+      if (current && editorText(current) === norm(message) && !userMessageExists(message)) {
+        current.focus();
+        current.dispatchEvent(new KeyboardEvent("keydown", {
+          key: "Enter", code: "Enter", keyCode: 13, which: 13,
+          bubbles: true, cancelable: true
+        }));
+        current.dispatchEvent(new KeyboardEvent("keyup", {
+          key: "Enter", code: "Enter", keyCode: 13, which: 13,
+          bubbles: true, cancelable: true
+        }));
         accepted = await waitFor(() => {
           const next = editor();
           return userMessageExists(message) || !next || editorText(next) === "";
-        }, 10000, 250);
+        }, 12000, 250);
       }
     }
 
-    if (!accepted) throw new Error("ارسال تأیید نشد؛ متن هنوز در کادر پیام است");
+    if (!accepted) throw new Error("پیام ارسال نشد؛ متن در کادر باقی مانده است");
     return true;
   }
 
@@ -353,7 +422,7 @@
         return;
       }
 
-      await status("چت جدید باز شد؛ منتظر پایان بارگذاری و آماده‌شدن صفحه هستم...");
+      await status("چت جدید باز شد؛ منتظر ردیف Continued from و آماده‌شدن کادر تایپ هستم...");
       const ready = await waitForNewChatReady(data.pendingFromUrl, 90000);
 
       if (!ready) throw new Error("چت جدید هنوز پایدار و آماده ارسال نشده است");
@@ -366,8 +435,17 @@
       const latest = await chrome.storage.local.get({ pendingNewChatContinue: false });
       if (!latest.pendingNewChatContinue) return;
 
-      const handoff = data.pendingHandoffMessage || data.pendingOldLastText || S.autoMessage || "ادامه بده";
-      await send(handoff);
+      // Final safety gate: absolutely do not type into the previous chat.
+      if (location.href === data.pendingFromUrl || !continuedFromMarker()) {
+        throw new Error("چت جدید هنوز تأیید نشده؛ پیام ادامه در صفحه قبلی نوشته نمی‌شود");
+      }
+
+      // The "Continued from" marker confirms ChatGPT has linked the previous conversation.
+      // Its automatic summary carries the context, so send the configured continuation
+      // instruction (normally "ادامه بده") instead of pasting the entire transcript again.
+      const continuationMessage = norm(S.autoMessage || "") || "ادامه بده";
+      await status("چت به مکالمه قبلی متصل شد؛ در حال نوشتن و ارسال پیام ادامه...");
+      await send(continuationMessage);
       const count = Math.max(0, Number(S.sentCount) || 0) + 1;
       await chrome.storage.local.set({
         pendingNewChatContinue: false,
@@ -414,18 +492,35 @@
     }
 
     contextStarting = true;
-    const oldText = latestReply()?.text || '';
-    const handoffMessage = captureConversationForHandoff();
-    await chrome.storage.local.set({
-      pendingNewChatContinue: true,
-      pendingCreatedAt: Date.now(),
-      pendingFromUrl: location.href,
-      pendingOldLastText: oldText,
-      pendingHandoffMessage: handoffMessage,
-      status: 'محدودیت گفتگو تشخیص داده شد؛ سابقه مکالمه ذخیره شد و چت جدید باز می‌شود...'
-    });
+    clearTimeout(timer);
+    timer = null;
     try {
-      await activateNewChatButton(button, location.href);
+      await status('محدودیت گفتگو تشخیص داده شد؛ منتظرم پاسخ چت قبلی تمام شود...');
+      const oldChatFinished = await waitForOriginalReplyComplete(240000);
+      if (!oldChatFinished) {
+        contextStarting = false;
+        await status('پاسخ چت قبلی هنوز تمام نشده؛ دکمه New chat را نزدم. پس از پایان پاسخ دوباره بررسی می‌کنم.');
+        return;
+      }
+
+      // Re-find the banner button after generation finishes; the page may have
+      // re-rendered while waiting.
+      const readyButton = findNewChatControl();
+      if (!readyButton) throw new Error('پس از پایان پاسخ، دکمه New chat در بنر پیدا نشد');
+
+      const oldText = latestReply()?.text || '';
+      const handoffMessage = captureConversationForHandoff();
+      const previousUrl = location.href;
+      await chrome.storage.local.set({
+        pendingNewChatContinue: true,
+        pendingCreatedAt: Date.now(),
+        pendingFromUrl: previousUrl,
+        pendingOldLastText: oldText,
+        pendingHandoffMessage: handoffMessage,
+        status: 'پاسخ قبلی تمام شد؛ سابقه مکالمه ذخیره شد و چت جدید باز می‌شود...'
+      });
+
+      await activateNewChatButton(readyButton, previousUrl);
       sendPendingAfterNewChat();
     } catch (error) {
       contextStarting = false;
@@ -435,7 +530,12 @@
   }
 
   async function inspectReply() {
-    if (!S.enabled || busy || isGenerating()) return;
+    // During a context-window handoff, never type into the old conversation.
+    // The continuation message is sent only by sendPendingAfterNewChat().
+    if (!S.enabled || busy || contextStarting || isGenerating()) return;
+    if (document.querySelector('aside[aria-live="polite"][role="status"] h3')
+        && [...document.querySelectorAll('aside[aria-live="polite"][role="status"] h3')]
+          .some(h => norm(h.innerText || h.textContent).toLowerCase() === "context window full")) return;
     const item = latestReply();
     if (!item || !item.text) return;
 
@@ -447,7 +547,12 @@
     clearTimeout(timer);
     timer = setTimeout(async () => {
       const again = latestReply();
-      if (!S.enabled || !again || again.text !== text || isGenerating()) return;
+      // Re-check handoff state inside the delayed callback; context detection
+      // may have started after this timer was scheduled.
+      if (!S.enabled || contextStarting || !again || again.text !== text || isGenerating()) return;
+      const contextFullNow = [...document.querySelectorAll('aside[aria-live="polite"][role="status"] h3')]
+        .some(h => norm(h.innerText || h.textContent).toLowerCase() === "context window full");
+      if (contextFullNow) return;
 
       const count = Math.max(0, Number(S.sentCount) || 0);
       const max = Math.max(0, Number(S.maxSends) || 0);

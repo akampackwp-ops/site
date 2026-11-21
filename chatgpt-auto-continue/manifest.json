@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ChatGPT Auto Continue",
-  "version": "2.3.0",
-  "description": "Improved Context window full New chat button detection and click handling with a controlled retry.",
+  "version": "2.8.0",
+  "description": "Uses the confirmed ChatGPT composer and Send button selectors for automatic continuation.",
   "permissions": [
     "storage"
   ],
