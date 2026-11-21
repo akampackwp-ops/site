@@ -786,6 +786,45 @@ def main() -> int:
                 and page.evaluate("document.activeElement?.id") == "menu-one-toggle",
             })
 
+            # Keyboard activation of a menu link must navigate and close its menu.
+            keyboard_link_page = browser.new_page(viewport={"width": 390, "height": 844})
+            keyboard_link_page.goto(base_url + FIXTURE, wait_until="load", timeout=30000)
+            keyboard_link_toggle = keyboard_link_page.locator("#menu-one-toggle")
+            keyboard_link_toggle.focus()
+            keyboard_link_page.keyboard.press("Enter")
+            keyboard_link_page.keyboard.press("Tab")
+            keyboard_link_focus = keyboard_link_page.evaluate("""() => ({
+                tag: document.activeElement?.tagName || "",
+                href: document.activeElement?.getAttribute("href") || "",
+                expanded: document.getElementById("menu-one-toggle")?.getAttribute("aria-expanded")
+            })""")
+            if keyboard_link_focus["href"] == "#test-target":
+                keyboard_link_page.keyboard.press("Enter")
+                keyboard_link_page.wait_for_function(
+                    "() => location.hash === '#test-target'",
+                    timeout=5000,
+                )
+            keyboard_link_state = keyboard_link_page.evaluate("""() => {
+                const target = document.getElementById("test-target");
+                const rect = target?.getBoundingClientRect();
+                return {
+                    hash: location.hash,
+                    menuClosed: document.getElementById("menu-one-toggle")?.getAttribute("aria-expanded") === "false",
+                    targetExists: !!target,
+                    targetVisible: !!rect && rect.top >= -1 && rect.top < innerHeight
+                };
+            }""")
+            interaction_results.append({
+                "test": "Enter on a focused menu link navigates to its fragment and closes the menu",
+                "passed": keyboard_link_focus["href"] == "#test-target"
+                and keyboard_link_state["hash"] == "#test-target"
+                and keyboard_link_state["menuClosed"]
+                and keyboard_link_state["targetExists"]
+                and keyboard_link_state["targetVisible"],
+                "detail": {"focus": keyboard_link_focus, **keyboard_link_state},
+            })
+            keyboard_link_page.close()
+
             disclosure = page.locator("#disclosure-toggle")
             disclosure_panel = page.locator("#disclosure-panel")
             disclosure.click()
