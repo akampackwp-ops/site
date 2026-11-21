@@ -507,3 +507,7 @@
 ## مرحله ۱۷۱۹ — پوشش CR در ادامهٔ خط import
 - در کنار LF/CRLF/form-feed، حالت backslash+CR برای URL بدون نقل‌قول در `@import url(...)` نیز به مجموعهٔ آزمون اضافه شد.
 - commit آزمون: 954fd14accf388c18a85b565aa9dd7ef16506fa9.
+
+## مرحله ۱۷۲۰ — پوشش CRLF در import بدون نقل‌قول
+- fixture backslash+CRLF برای URL بدون نقل‌قول `@import url(...)` اضافه شد؛ چهار نوع line continuation در این شاخه اکنون جداگانه بررسی می‌شوند.
+- commit آزمون: 60ae0002c90c61caf910aa1fdfe31450bdec5378.
