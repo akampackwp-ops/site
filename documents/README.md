@@ -116,3 +116,5 @@
 - [پایدارسازی آزمون صفحه‌کلید پیوند پرش](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1551_1555.md)
 
 - [تکمیل رفتار صفحه‌کلید پیوند پرش](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1556_1560.md)
+
+- [آزمون پیوند پرش در حالت‌های کنتراست ویژه](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1561_1565.md)
