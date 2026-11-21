@@ -503,3 +503,7 @@
 ## مرحله ۱۷۱۸ — ادامهٔ خط در URL بدون نقل‌قولِ import
 - fixture `@import url(...)` با backslash+LF و URL بدون quote افزوده شد؛ نتیجهٔ مورد انتظار `foldercontinued.css` است.
 - commit آزمون: 66bef6ae83e5bee32d536275b34750c4a347e3cf.
+
+## مرحله ۱۷۱۹ — پوشش CR در ادامهٔ خط import
+- در کنار LF/CRLF/form-feed، حالت backslash+CR برای URL بدون نقل‌قول در `@import url(...)` نیز به مجموعهٔ آزمون اضافه شد.
+- commit آزمون: 954fd14accf388c18a85b565aa9dd7ef16506fa9.
