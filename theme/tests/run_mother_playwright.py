@@ -1027,6 +1027,24 @@ def main() -> int:
                 and skip_link_focused
                 and skip_link_visible,
             })
+            keyboard_page.keyboard.press("Enter")
+            skip_activation = keyboard_page.evaluate("""() => ({
+                hash: location.hash,
+                activeId: document.activeElement?.id || "",
+                targetExists: !!document.getElementById("main-content")
+            })""")
+            interaction_results.append({
+                "test": "keyboard activation of skip link navigates to and focuses main content",
+                "passed": skip_activation["hash"] == "#main-content"
+                and skip_activation["activeId"] == "main-content"
+                and skip_activation["targetExists"],
+                "detail": skip_activation,
+            })
+            keyboard_page.goto(
+                base_url + "/theme/tests/mother-skip-link-test.html",
+                wait_until="load",
+                timeout=30000,
+            )
             compact_rtl_geometry = keyboard_page.locator(".skiplink").evaluate(
                 "(node) => { const rect = node.getBoundingClientRect(); const style = getComputedStyle(node); const root = document.documentElement; const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset); return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, viewportWidth: root.clientWidth, viewportHeight: root.clientHeight, scrollWidth: root.scrollWidth, direction: style.direction, outline }; }"
             )
