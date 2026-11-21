@@ -1581,3 +1581,8 @@
 ## مرحله 1878: single-quoted CSS import space hex escape LF terminator
 - fixture مستقل برای escape شش‌رقمی فاصله در import تک‌کوتیشن به `css_import_cases` افزوده شد.
 - commit آزمون: 45e990b5b6e384b31a2bdeadfba3d2c2c0f0297d.
+
+
+## مرحله 1879: single-quoted CSS import space hex escape CR terminator
+- fixture مستقل برای escape شش‌رقمی فاصله در import تک‌کوتیشن به `css_import_cases` افزوده شد.
+- commit آزمون: 8a32ea44f839a9d7f099ee5678d4f688194a375f.
