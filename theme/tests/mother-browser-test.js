@@ -230,6 +230,10 @@
 
     click(el("invalid-toggle"));
     record("نادیده گرفتن پنل ناموجود", el("invalid-toggle").getAttribute("aria-expanded") === "false");
+    record("وجود fixtureهای شناسه تکراری برای هر سه کنترل",
+      document.querySelectorAll('[id="duplicate-panel"]').length === 2 &&
+      document.querySelectorAll('[id="duplicate-disclosure-panel"]').length === 2 &&
+      document.querySelectorAll('[id="duplicate-password-input"]').length === 2);
     click(el("duplicate-toggle"));
     record("نادیده گرفتن شناسه تکراری", el("duplicate-toggle").getAttribute("aria-expanded") === "false");
 
