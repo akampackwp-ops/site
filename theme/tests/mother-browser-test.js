@@ -763,6 +763,7 @@
 
     const softContrastFixture = el("contrast-soft-fixture");
     const darkContrastFixture = el("contrast-dark-fixture");
+    const footerContrastFixture = el("contrast-footer-fixture");
     const fixtureContrast = (fixture) => {
       if (!fixture) return [];
       const background = getComputedStyle(fixture).backgroundColor;
@@ -771,12 +772,17 @@
     };
     const softFixtureRatios = fixtureContrast(softContrastFixture);
     const darkFixtureRatios = fixtureContrast(darkContrastFixture);
+    const footerFixtureRatios = fixtureContrast(footerContrastFixture);
     record("کنتراست AA متن کم‌رنگ روی سطح نرم",
       softFixtureRatios.length === 2 && softFixtureRatios.every((ratio) => ratio >= 4.5),
       softFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
     record("کنتراست AA متن کم‌رنگ روی سطح تیره",
       darkFixtureRatios.length === 2 && darkFixtureRatios.every((ratio) => ratio >= 4.5),
       darkFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
+
+    record("کنتراست AA متن کم‌رنگ در پابرگ",
+      footerFixtureRatios.length === 2 && footerFixtureRatios.every((ratio) => ratio >= 4.5),
+      footerFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
 
 
     // ۱۴۱: سرریز عناصر تو در تو؛ محتوای جدول فقط در ظرف خودش پیمایش می‌شود.
