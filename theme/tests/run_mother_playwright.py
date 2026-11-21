@@ -621,7 +621,7 @@ def main() -> int:
             dark_focus_page = browser.new_page(viewport={"width": 800, "height": 640})
             dark_focus_page.goto(base_url + FIXTURE, wait_until="load")
             dark_focus_page.evaluate("""() => {
-                document.body.innerHTML = '<main><section class="ui-section ui-section--dark" style="background:#111;color:#fff"><a href="#target">پیوند آزمایشی</a><button class="ui-button" type="button">دکمه آزمایشی</button><details open><summary>خلاصه آزمایشی</summary></details><input aria-label="فیلد آزمایشی" value="متن"><input aria-label="فیلد نامعتبر" aria-invalid="true" value="خطا"><select aria-label="انتخاب آزمایشی"><option>گزینه</option></select><textarea aria-label="متن آزمایشی">متن</textarea></section></main>';
+                document.body.innerHTML = '<main><section class="section dark" style="background:#111;color:#fff"><a href="#target">پیوند آزمایشی</a><button class="button" type="button">دکمه آزمایشی</button><details open><summary>خلاصه آزمایشی</summary></details><input aria-label="فیلد آزمایشی" value="متن"><input aria-label="فیلد نامعتبر" aria-invalid="true" value="خطا"><select aria-label="انتخاب آزمایشی"><option>گزینه</option></select><textarea aria-label="متن آزمایشی">متن</textarea></section></main>';
             }""")
             dark_focus_results = []
             for expected_tag in ("A", "BUTTON", "SUMMARY", "INPUT", "INPUT", "SELECT", "TEXTAREA"):
@@ -629,7 +629,7 @@ def main() -> int:
                 focus_data = dark_focus_page.evaluate("""() => {
                     const node = document.activeElement;
                     const outline = getComputedStyle(node);
-                    const background = getComputedStyle(node.parentElement.closest(".ui-section--dark")).backgroundColor;
+                    const background = getComputedStyle(node.parentElement.closest(".dark")).backgroundColor;
                     const parse = value => value.match(/[\\d.]+/g).slice(0, 3).map(Number);
                     const luminance = value => {
                         const channels = parse(value).map(channel => {
