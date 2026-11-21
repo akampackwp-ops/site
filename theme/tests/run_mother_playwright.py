@@ -965,6 +965,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         "img/a\u0085name.webp 1x, img/b.webp 2x": ["img/a\u0085name.webp", "img/b.webp"],
         "img/a\u2003name.webp 1x, img/b.webp 2x": ["img/a\u2003name.webp", "img/b.webp"],
         "img/a\u200bname.webp 1x, img/b.webp 2x": ["img/a\u200bname.webp", "img/b.webp"],
+        "img/a\ufeffname.webp 1x, img/b.webp 2x": ["img/a\ufeffname.webp", "img/b.webp"],
         "img/a\vname.webp 1x, img/b.webp 2x": ["img/a\vname.webp", "img/b.webp"],
         "img/a\fname.webp 1x, img/b.webp 2x": ["img/a", "img/b.webp"],
         "img/a\tname.webp 1x, img/b.webp 2x": ["img/a", "img/b.webp"],
