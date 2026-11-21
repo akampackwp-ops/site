@@ -331,7 +331,7 @@
     record("وجود یک عنوان اصلی در fixture", h1Count === 1, "تعداد H1: " + h1Count);
     const mainCount = document.querySelectorAll("body main").length;
     record("وجود یک landmark اصلی", mainCount === 1, "تعداد main: " + mainCount);
-    const skipLink = document.querySelector("body .ui-skip-link");
+    const skipLink = document.querySelector("body .skiplink");
     const skipTarget = el("main-content");
     record("پیوند پرش به مقصد یکتای محتوای اصلی",
       !!skipLink && skipLink.getAttribute("href") === "#main-content" &&
@@ -398,7 +398,7 @@
       invalidDescribedBy.length === 1 && invalidDescribedBy[0] === invalidDescribedByFixture,
       "ارجاع نامعتبر aria-describedby: " + invalidDescribedBy.length);
 
-    const shortTargets = [...document.querySelectorAll("body button, body input, body select, body textarea, body a[href].ui-button")]
+    const shortTargets = [...document.querySelectorAll("body button, body input, body select, body textarea, body a[href].button")]
       .filter((node) => !node.closest("[hidden], [aria-hidden='true'], [data-test-fixture-invalid]"))
       .filter((node) => {
         if (node.matches('input[type="checkbox"], input[type="radio"]')) {
@@ -437,9 +437,9 @@
     record("نام یا تزئینی‌بودن SVG", unnamedSvg190.length === 0, "SVG بی‌نام: " + unnamedSvg190.length);
     const invalidImageSizes190 = [...document.querySelectorAll("body img")].filter((node) => !node.hasAttribute("width") && !node.hasAttribute("height") && !node.closest("[style*='aspect-ratio']") && !node.matches("[data-test-no-dimensions]"));
     record("رزرو فضای تصاویر", invalidImageSizes190.length === 0, "تصویر بدون ابعاد ذاتی: " + invalidImageSizes190.length);
-    const clippedGridChildren190 = [...document.querySelectorAll("body .ui-grade > *, body .ui-split > *")].filter((node) => parseFloat(getComputedStyle(node).minInlineSize) > 0);
+    const clippedGridChildren190 = [...document.querySelectorAll("body .grade > *, body .split > *")].filter((node) => parseFloat(getComputedStyle(node).minInlineSize) > 0);
     record("امکان کوچک‌شدن فرزندان گرید", clippedGridChildren190.length === 0, "فرزند با min-width غیرصفر: " + clippedGridChildren190.length);
-    const flexibleLayoutChildren190 = [...root.querySelectorAll(".ui-cluster > *, .ui-stack > *")];
+    const flexibleLayoutChildren190 = [...root.querySelectorAll(".cluster > *, .stack > *")];
     const invalidFlexibleLayoutChildren190 = flexibleLayoutChildren190.filter((node) =>
       getComputedStyle(node).minInlineSize !== "0px");
     record("اندازه منطقی فرزندان stack و cluster", invalidFlexibleLayoutChildren190.length === 0,
@@ -528,7 +528,7 @@
       const three = countColumns("responsive-grid-three");
       const four = countColumns("responsive-grid-four");
       const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth + 1;
-      const container = document.querySelector("body .ui-container");
+      const container = document.querySelector("body .container");
       const containerWidth = Math.round(container.getBoundingClientRect().width);
       const maxWidth = width >= 2560 ? 1720 : width >= 1600 ? 1480 : 1300;
       const containerOk = containerWidth > 0 && containerWidth <= maxWidth + 1;
@@ -620,7 +620,7 @@
         formRowChildren[1].scrollWidth <= formRowChildren[1].clientWidth + 1;
       const fieldset = el("responsive-fieldset");
       const fieldsetRect = fieldset.getBoundingClientRect();
-      const fieldsetLegend = fieldset.querySelector(".ui-fieldset__legend");
+      const fieldsetLegend = fieldset.querySelector(".legend");
       const fieldsetLegendText = el("responsive-fieldset-long-legend");
       const fieldsetStyle = getComputedStyle(fieldset);
       const fieldsetLegendRect = fieldsetLegend.getBoundingClientRect();
@@ -824,7 +824,7 @@
     const fixtureContrast = (fixture) => {
       if (!fixture) return [];
       const background = getComputedStyle(fixture).backgroundColor;
-      return [...fixture.querySelectorAll(".ui-muted, .ui-lead, .ui-field__hint, .ui-field__error, .ui-field__required, .ui-field__label, .ui-fieldset__legend, .ui-error, .ui-success, .ui-button--outline, .ui-kicker, .ui-button--text")].map((node) =>
+      return [...fixture.querySelectorAll(".muted, .lead, .hint, .error, .required, .label, .legend, .error, .success, .outlinebutton, .kicker, .textbutton")].map((node) =>
         contrast210(getComputedStyle(node).color, background));
     };
     const softFixtureRatios = fixtureContrast(softContrastFixture);
@@ -938,28 +938,28 @@
       footerFixtureRatios.length >= 12 && footerFixtureRatios.every((ratio) => ratio >= 4.5),
       footerFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
     record("قانون روشن راهنمای فرم در سطوح تیره",
-      /\.ui-section--dark\s+\.ui-field__hint,\s*\.is-dark\s+\.ui-field__hint,\s*\.site-footer\s+\.ui-field__hint\s*\{[^}]*color:\s*#d0dce5/i.test(cssText));
+      /\.dark\s+\.hint,\s*\.is-dark\s+\.hint,\s*\.footer\s+\.hint\s*\{[^}]*color:\s*#d0dce5/i.test(cssText));
 
     record("پوشش رنگ kicker در هر سه سطح تیره",
-      /\.ui-section--dark\s+\.ui-kicker,\s*\.is-dark\s+\.ui-kicker,\s*\.site-footer\s+\.ui-kicker\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
+      /\.dark\s+\.kicker,\s*\.is-dark\s+\.kicker,\s*\.footer\s+\.kicker\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
     record("حفظ رنگ و زمینه خوانای حالت hover اقدام متنی روی سطح تیره",
-      /\.ui-section--dark\s+\.ui-button--text:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,\s*\.is-dark\s+\.ui-button--text:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,\s*\.site-footer\s+\.ui-button--text:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\);[^}]*color:\s*var\(--theme-primary-dark\);/i.test(cssText));
+      /\.dark\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,\s*\.is-dark\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,\s*\.footer\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\);[^}]*color:\s*var\(--theme-primary-dark\);/i.test(cssText));
 
     record("پوشش رنگ اقدام متنی در هر سه سطح تیره",
-      /\.ui-section--dark\s+\.ui-button--text,\s*\.is-dark\s+\.ui-button--text,\s*\.site-footer\s+\.ui-button--text\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
+      /\.dark\s+\.textbutton,\s*\.is-dark\s+\.textbutton,\s*\.footer\s+\.textbutton\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
 
     record("پوشش رنگ دکمه outline در هر سه سطح تیره",
-      /\.ui-section--dark\s+\.ui-button--outline,\s*\.is-dark\s+\.ui-button--outline,\s*\.site-footer\s+\.ui-button--outline\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
+      /\.dark\s+\.outlinebutton,\s*\.is-dark\s+\.outlinebutton,\s*\.footer\s+\.outlinebutton\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
 
     record("مرز و حلقه فوکوس فیلد نامعتبر در سطوح تیره",
-      /\.ui-section--dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\],\s*\.is-dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\],\s*\.site-footer\s+:where\(input, select, textarea\)\[aria-invalid="true"\]\s*\{[^}]*border-color:\s*#ffb4a9;[^}]*outline-color:\s*#ffb4a9;/s.test(cssText) &&
-      /\.ui-section--dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\]:focus-visible,[\s\S]*?\.site-footer\s+:where\(input, select, textarea\)\[aria-invalid="true"\]:focus-visible\s*\{[^}]*outline-color:\s*#ffb4a9;/s.test(cssText));
+      /\.dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\],\s*\.is-dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\],\s*\.footer\s+:where\(input, select, textarea\)\[aria-invalid="true"\]\s*\{[^}]*border-color:\s*#ffb4a9;[^}]*outline-color:\s*#ffb4a9;/s.test(cssText) &&
+      /\.dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\]:focus-visible,[\s\S]*?\.footer\s+:where\(input, select, textarea\)\[aria-invalid="true"\]:focus-visible\s*\{[^}]*outline-color:\s*#ffb4a9;/s.test(cssText));
     record("محدود بودن hover دکمه به کنترل فعال",
-      /\.ui-button:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-primary-dark\)/s.test(cssText) &&
-      /\.ui-button--secondary:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\)/s.test(cssText));
+      /\.button:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-primary-dark\)/s.test(cssText) &&
+      /\.secondary:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\)/s.test(cssText));
     record("عدم تکرار cursor و opacity در قاعده غیرفعال دکمه",
-      /\.ui-button:disabled,\s*\.ui-button\[aria-disabled="true"\]\s*\{\s*transform:\s*none;\s*\}/s.test(cssText) &&
-      /button\[disabled\],\s*\.ui-button\[disabled\],\s*button\[aria-disabled="true"\],\s*\.ui-button\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed;[^}]*opacity:\s*\.62;/s.test(cssText));
+      /\.button:disabled,\s*\.button\[aria-disabled="true"\]\s*\{\s*transform:\s*none;\s*\}/s.test(cssText) &&
+      /button\[disabled\],\s*\.button\[disabled\],\s*button\[aria-disabled="true"\],\s*\.button\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed;[^}]*opacity:\s*\.62;/s.test(cssText));
     const formActionFocusContrast = (id, fixture) => {
       const button = el(id);
       if (!button || !fixture) return { color: "", ratio: 0 };
@@ -978,25 +978,25 @@
       footerFormActionFocus.ratio.toFixed(2) + ":1");
     const lateForcedFocusBlock = extractCssBlock(cssText.slice(cssText.lastIndexOf("@media (forced-colors: active)")), "@media (forced-colors: active)");
     record("حفظ رنگ سیستمی فوکوس در اکشن‌های فرم پس از قواعد دیرهنگام",
-      /\.ui-form-actions > button:focus-visible,\s*\.ui-form-actions > \.ui-button:focus-visible,\s*\.ui-input-group__action:focus-visible\s*\{[^}]*outline:\s*3px solid Highlight;[^}]*outline-offset:\s*3px;/s.test(lateForcedFocusBlock) &&
+      /\.formactions > button:focus-visible,\s*\.formactions > \.button:focus-visible,\s*\.inputaction:focus-visible\s*\{[^}]*outline:\s*3px solid Highlight;[^}]*outline-offset:\s*3px;/s.test(lateForcedFocusBlock) &&
       cssText.lastIndexOf("@media (forced-colors: active)") >
-        cssText.lastIndexOf(".ui-input-group__action:focus-visible", cssText.lastIndexOf("@media (forced-colors: active)") - 1));
+        cssText.lastIndexOf(".inputaction:focus-visible", cssText.lastIndexOf("@media (forced-colors: active)") - 1));
     record("حفظ رنگ حلقه فوکوس فرم روی سطوح تیره",
-      /\.ui-section--dark \.ui-form-actions > :where\(button, \.ui-button\):focus-visible,\s*\.is-dark \.ui-form-actions > :where\(button, \.ui-button\):focus-visible,\s*\.site-footer \.ui-form-actions > :where\(button, \.ui-button\):focus-visible\s*\{\s*outline-color:\s*#8fd6d4;/s.test(cssText));
+      /\.dark \.formactions > :where\(button, \.button\):focus-visible,\s*\.is-dark \.formactions > :where\(button, \.button\):focus-visible,\s*\.footer \.formactions > :where\(button, \.button\):focus-visible\s*\{\s*outline-color:\s*#8fd6d4;/s.test(cssText));
     record("محدود بودن حالت فشرده دکمه به کنترل فعال",
-      /\.ui-button:active:not\(:disabled\):not\(\[aria-disabled="true"\]\)\s*\{[^}]*transform:\s*translateY\(1px\)/s.test(cssText));
+      /\.button:active:not\(:disabled\):not\(\[aria-disabled="true"\]\)\s*\{[^}]*transform:\s*translateY\(1px\)/s.test(cssText));
     record("محدود بودن hover اقدام متنی به کنترل فعال",
-      /\.ui-button--text:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\)/s.test(cssText) &&
-      /\.ui-section--dark \.ui-button--text:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,[\s\S]*?\.site-footer \.ui-button--text:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*color:\s*var\(--theme-primary-dark\)/s.test(cssText) &&
+      /\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\)/s.test(cssText) &&
+      /\.dark \.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,[\s\S]*?\.footer \.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*color:\s*var\(--theme-primary-dark\)/s.test(cssText) &&
       !!el("dark-disabled-text-hover-fixture")?.disabled &&
       el("footer-disabled-text-hover-fixture")?.getAttribute("aria-disabled") === "true");
     record("کنتراست حلقه فوکوس دکمه و اقدام گروه ورودی در زمینه تیره",
-      /\.ui-section--dark\s+\.ui-button:focus-visible,\s*\.is-dark\s+\.ui-button:focus-visible,\s*\.site-footer\s+\.ui-button:focus-visible,\s*\.ui-section--dark\s+\.ui-input-group__action:focus-visible,\s*\.is-dark\s+\.ui-input-group__action:focus-visible,\s*\.site-footer\s+\.ui-input-group__action:focus-visible\s*\{[^}]*outline-color:\s*#8fd6d4/i.test(cssText));
+      /\.dark\s+\.button:focus-visible,\s*\.is-dark\s+\.button:focus-visible,\s*\.footer\s+\.button:focus-visible,\s*\.dark\s+\.inputaction:focus-visible,\s*\.is-dark\s+\.inputaction:focus-visible,\s*\.footer\s+\.inputaction:focus-visible\s*\{[^}]*outline-color:\s*#8fd6d4/i.test(cssText));
 
 
     // 141: Nested overflow
     const viewportOverflow = [...root.querySelectorAll("*")].filter((node) => {
-      if (node.closest("[hidden], .ui-table-wrap table")) return false;
+      if (node.closest("[hidden], .tablewrap table")) return false;
       const style = getComputedStyle(node);
       if (style.position === "fixed" || style.display === "none" || style.visibility === "hidden") return false;
       const rect = node.getBoundingClientRect();
@@ -1013,7 +1013,7 @@
       node.getBoundingClientRect().width <= node.parentElement.getBoundingClientRect().width + 1);
     record("پوشش انواع ورودی و عرض کنترل‌ها", missingTypes.length === 0 && controlsFit,
       missingTypes.length ? "نوع‌های غایب: " + missingTypes.join("، ") : "همه نوع‌های نمونه حاضرند");
-    const flexibleCards = [...root.querySelectorAll(".ui-card, .product-card, .site-header__inner, .site-footer")];
+    const flexibleCards = [...root.querySelectorAll(".card, .product-card, .headerinner, .footer")];
     record("اندازه منطقی کارت‌ها و پوسته‌های اصلی", flexibleCards.length > 0 &&
       flexibleCards.every((node) => getComputedStyle(node).minInlineSize === "0px"));
 
@@ -1053,7 +1053,7 @@
     const mediaImages = [...root.querySelectorAll("img")];
     const unstableImages = mediaImages.filter((node) =>
       !(node.hasAttribute("width") && node.hasAttribute("height")) &&
-      !node.closest("[style*='aspect-ratio'], .ui-media, [class*='__media']"));
+      !node.closest("[style*='aspect-ratio'], .media, [class*='__media']"));
     record("رزرو فضای تصویر برای کاهش CLS", unstableImages.length === 0,
       "تصویر بدون ابعاد/نسبت: " + unstableImages.length);
 
@@ -1078,7 +1078,7 @@
       !/(?:^|,)\s*:where\(\s*(?:body|a|button)\s*\)\s*(?:,|\{)/.test(cssSource));
     record("نبود selector خالی در CSS مادر", !/^\s*\{\s*$/m.test(cssSource));
     record("باقی‌ماندن قواعد عمومی مستقیم", cssSource.includes("a {") && cssSource.includes("button {") && cssSource.includes("img {"));
-    record("استفاده از کلاس‌های عمومی مستقل", cssSource.includes(".ui-button") && cssSource.includes(".ui-input"));
+    record("استفاده از کلاس‌های عمومی مستقل", cssSource.includes(".button") && cssSource.includes(".input"));
 
     // 149: No-JS navigation
     const scripts = [...document.querySelectorAll('script[src]')];
@@ -1086,8 +1086,8 @@
       scripts.every((node) => node.defer || node.async) &&
       !!document.querySelector('script[src="../js/mother.js"][defer]') &&
       !!document.querySelector('script[src="mother-browser-test.js"][defer]');
-    const navProgressive = cssText.includes(".site-nav[data-ui-menu-panel]") &&
-      cssText.includes('.site-nav[data-ui-menu-panel][data-ui-menu-ready="true"]');
+    const navProgressive = cssText.includes(".nav[data-ui-menu-panel]") &&
+      cssText.includes('.nav[data-ui-menu-panel][data-ui-menu-ready="true"]');
     const landscapeNavFallback = cssText.includes("max-height: min(70vh, 520px)") &&
       cssText.includes("max-height: min(70svh, 520px)");
     record("جایگزین ارتفاع منوی موبایل در مرورگرهای قدیمی", landscapeNavFallback);
@@ -1188,21 +1188,21 @@
     const forcedColorsBlock = extractCssBlock(cssText, "@media (forced-colors: active)");
     record("وجود پشتیبانی forced-colors", forcedColorsBlock.length > 0);
     record("رنگ سیستمی فوکوس در بلوک forced-colors", /:where\(a,\s*button,\s*input,\s*select,\s*textarea,\s*summary\):focus-visible\s*\{[^}]*outline:\s*3px solid Highlight/s.test(forcedColorsBlock));
-    record("رنگ سیستمی فوکوس ظرف جدول", /\.ui-table-wrap:focus-visible\s*\{[^}]*outline:\s*3px solid Highlight/s.test(forcedColorsBlock));
+    record("رنگ سیستمی فوکوس ظرف جدول", /\.tablewrap:focus-visible\s*\{[^}]*outline:\s*3px solid Highlight/s.test(forcedColorsBlock));
     record("رنگ سیستمی فیلدها در بلوک forced-colors", /input,\s*select,\s*textarea\s*\{[^}]*color:\s*FieldText/s.test(forcedColorsBlock) &&
       /input,\s*select,\s*textarea\s*\{[^}]*background:\s*Field/s.test(forcedColorsBlock));
     record("رنگ و زیرخط لینک در بلوک forced-colors", /a\[href\]\s*\{[^}]*color:\s*LinkText/s.test(forcedColorsBlock) &&
       /a\[href\]\s*\{[^}]*text-decoration:\s*underline/s.test(forcedColorsBlock));
     const semanticCardSelectors = ["ui-card", "ui-panel", "product-card", "brand-grade", "customer-grade", "stat-card", "country-grade", "award-grade"];
-    const forcedCardRule = /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*background:\s*Canvas/s.test(forcedColorsBlock) &&
-      /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*color:\s*CanvasText/s.test(forcedColorsBlock) &&
-      /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*box-shadow:\s*none/s.test(forcedColorsBlock) &&
-      /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*border:\s*1px solid CanvasText/s.test(forcedColorsBlock);
+    const forcedCardRule = /\.card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*background:\s*Canvas/s.test(forcedColorsBlock) &&
+      /\.card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*color:\s*CanvasText/s.test(forcedColorsBlock) &&
+      /\.card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*box-shadow:\s*none/s.test(forcedColorsBlock) &&
+      /\.card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*border:\s*1px solid CanvasText/s.test(forcedColorsBlock);
     record("پوشش همه کارت‌های معنایی در forced-colors", forcedCardRule && semanticCardSelectors.every((selector) => forcedColorsBlock.includes("." + selector)));
     const prefersContrastBlock = extractCssBlock(cssText, "@media (prefers-contrast: more)");
     record("وجود پشتیبانی prefers-contrast", prefersContrastBlock.length > 0);
     record("زیرخط لینک در selector صحیح prefers-contrast", /a\[href\]\s*\{[^}]*text-decoration:\s*underline/s.test(prefersContrastBlock));
-    const contrastCardRule = /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade,\s*\.ui-input,\s*\.ui-select,\s*\.ui-textarea\s*\{[^}]*border-width:\s*2px/s.test(prefersContrastBlock);
+    const contrastCardRule = /\.card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade,\s*\.input,\s*\.select,\s*\.textarea\s*\{[^}]*border-width:\s*2px/s.test(prefersContrastBlock);
     record("تقویت مرز همه کارت‌های معنایی در prefers-contrast", contrastCardRule && semanticCardSelectors.every((selector) => prefersContrastBlock.includes("." + selector)));
     const checkLabel = el("check-touch-target")?.closest("label");
     const radioLabel = el("radio-touch-target")?.closest("label");
@@ -1210,7 +1210,7 @@
     record("حداقل اندازه منطقی برچسب‌های انتخاب", !!checkLabel && !!radioLabel &&
       getComputedStyle(checkLabel).minInlineSize === "0px" &&
       getComputedStyle(radioLabel).minInlineSize === "0px");
-    record("هدف لمسی حداقل ۴۴ پیکسلی برچسب انتخاب", /\.ui-check-list\s*>\s*label\s*\{[\s\S]*?min-block-size:\s*44px/.test(cssText));
+    record("هدف لمسی حداقل ۴۴ پیکسلی برچسب انتخاب", /\.checklist\s*>\s*label\s*\{[\s\S]*?min-block-size:\s*44px/.test(cssText));
     const checkLabelHeight = checkLabel?.getBoundingClientRect().height || 0;
     const radioLabelHeight = radioLabel?.getBoundingClientRect().height || 0;
     record("ارتفاع واقعی هدف لمسی checkbox", checkLabelHeight >= 44,
@@ -1221,7 +1221,7 @@
       el("check-touch-target")?.getBoundingClientRect().height >= 20);
     record("ابعاد کنترل radio", el("radio-touch-target")?.getBoundingClientRect().width >= 20 &&
       el("radio-touch-target")?.getBoundingClientRect().height >= 20);
-    record("نمایش فوکوس در برچسب انتخاب", /\.ui-check-list\s*>\s*label:focus-within\s*\{[\s\S]*?outline:\s*2px solid var\(--theme-primary\)/.test(cssText));
+    record("نمایش فوکوس در برچسب انتخاب", /\.checklist\s*>\s*label:focus-within\s*\{[\s\S]*?outline:\s*2px solid var\(--theme-primary\)/.test(cssText));
     record("شناسه یکتای کنترل‌های انتخاب fixture", !!checkLabel && !!radioLabel && checkLabel.htmlFor === "check-touch-target" && radioLabel.htmlFor === "radio-touch-target");
     const invalidEmail = el("invalid-email-fixture");
     const invalidMessage = el("invalid-email-error");
@@ -1338,7 +1338,7 @@
     // 167: Reserved image dimensions
     const imageDimensionsMissing = [...root.querySelectorAll("img")].filter((node) =>
       !(Number(node.getAttribute("width")) > 0 && Number(node.getAttribute("height")) > 0) &&
-      !node.closest("[style*='aspect-ratio'], .ui-media, [class*='__media']"));
+      !node.closest("[style*='aspect-ratio'], .media, [class*='__media']"));
     record("رزرو ابعاد ذاتی همه تصاویر", imageDimensionsMissing.length === 0,
       "تصویر بدون ابعاد: " + imageDimensionsMissing.length);
 
