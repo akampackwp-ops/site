@@ -1848,6 +1848,13 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 }
 
 .map .pin {
+.map .pin.turkey { left: 16%; top: 42%; }
+.map .pin.iraq { left: 32%; top: 73%; }
+.map .pin.georgia { left: 36%; top: 27%; }
+.map .pin.armenia { left: 49%; top: 50%; }
+.map .pin.turkmenistan { left: 74%; top: 52%; }
+.map .pin.afghanistan { left: 86%; top: 77%; }
+.map .pin.russia { left: 77%; top: 20%; }
   position: absolute;
   z-index: 2;
   top: var(--y);
