@@ -347,6 +347,45 @@ def main() -> int:
                 and visible_password.get_attribute("type") == "text",
             })
 
+            # Check the real keyboard path through the skip link.
+            page.goto(base_url + FIXTURE, wait_until="load", timeout=30000)
+            page.keyboard.press("Tab")
+            skip_link_focused = page.evaluate(
+                "() => document.activeElement?.classList.contains('ui-skip-link')"
+            )
+            page.keyboard.press("Enter")
+            interaction_results.append({
+                "test": "first Tab reaches skip link and Enter follows its target",
+                "passed": skip_link_focused
+                and page.evaluate("location.hash === '#main-content'"),
+            })
+
+            # Emulate the operating-system reduced-motion preference.
+            page.emulate_media(reduced_motion="reduce")
+            reduced_motion = page.evaluate("""() => {
+                const style = getComputedStyle(document.documentElement);
+                return {
+                    preference: matchMedia('(prefers-reduced-motion: reduce)').matches,
+                    scrollBehavior: style.scrollBehavior,
+                    transitionDuration: parseFloat(style.transitionDuration) || 0,
+                    animationDuration: parseFloat(style.animationDuration) || 0,
+                };
+            }""")
+            interaction_results.append({
+                "test": "reduced-motion preference disables smooth scrolling and minimizes motion",
+                "passed": reduced_motion["preference"]
+                and reduced_motion["scrollBehavior"] == "auto"
+                and reduced_motion["transitionDuration"] <= 0.00002
+                and reduced_motion["animationDuration"] <= 0.00002,
+            })
+            page.emulate_media(reduced_motion="no-preference")
+            interaction_results.append({
+                "test": "reduced-motion emulation can be restored",
+                "passed": not page.evaluate(
+                    "matchMedia('(prefers-reduced-motion: reduce)').matches"
+                ),
+            })
+
             smoke_results: list[dict[str, object]] = []
             expected_fixtures = (
                 (
