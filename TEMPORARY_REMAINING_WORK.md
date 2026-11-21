@@ -1141,3 +1141,8 @@
 ## مرحله 1792: ویرگول escape‌شده در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder,part.webp`.
 - commit آزمون: 9c49f28333982fafe6714ef07961423a2aafd659.
+
+
+## مرحله 1793: علامت مساوی escape‌شده در URL بدون کوتیشن
+- fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder=part.webp`.
+- commit آزمون: a2fbcfe45a05cbcb8ccd1d98171a1b91d9336a5f.
