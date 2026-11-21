@@ -1201,3 +1201,8 @@
 ## مرحله 1804: اصلاح literalهای ادامه‌خط URL بدون کوتیشن
 - سه fixture مربوط به LF، CR و CRLF به raw triple-quoted string تبدیل شدند تا backslash و پایان‌خط واقعاً به parser برسند و فایل آزمون از نظر نحوی معتبر بماند.
 - commit اصلاح آزمون: 498a55c2f4a709e3b3e711afe09bd46e8f449619.
+
+
+## مرحله 1805: tab escape ساده در URL بدون کوتیشن
+- fixture درون `css_url_cases` افزوده شد؛ backslash و tab واقعی به parser می‌رسند و خروجی مورد انتظار شامل tab در نام مسیر است.
+- commit آزمون: be2ef75a16e91fe5024a0f0b4505de5fbe45b9f2.
