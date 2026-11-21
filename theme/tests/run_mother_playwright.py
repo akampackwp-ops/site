@@ -150,6 +150,7 @@ def main() -> int:
                             viewport: summary?.getAttribute('data-viewport-width') || 'missing',
                             responsivePassed: summary?.getAttribute('data-responsive-passed') || '0',
                             responsiveFailed: summary?.getAttribute('data-responsive-failed') || '0',
+                            responsiveFailures: summary?.getAttribute('data-responsive-failures') || '',
                             overflow: summary?.getAttribute('data-overflow') || 'unknown',
                             summary: summary?.textContent.trim() || '',
                             failures
