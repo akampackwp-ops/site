@@ -1339,3 +1339,8 @@
 - regression fixture مستقل در مجموعهٔ آزمون CSS URL افزوده شد.
 - commit آزمون: 45189667618558e716c18d807055d8f873d12e59.
 - commit ثبت مرحله: 98ad51678f95103d6f039bfc9e25b0dead8ac5d5.
+
+
+## مرحلهٔ 1867 — single-quoted CSS URL six-digit slash escape CR terminator
+- fixture مربوط به پایان‌دهندهٔ CR در escape شش‌رقمی slash در URL تک‌کوتیشن در آزمون و tracker ثبت شده است.
+- این یادداشت، ثبت تاریخی مرحله را تکمیل می‌کند.
