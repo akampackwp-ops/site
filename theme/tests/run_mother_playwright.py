@@ -1899,19 +1899,48 @@ def main() -> int:
             homepage_navigation = page.evaluate("""() => {
                 const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
                 const panel = document.getElementById("primary-nav");
-                if (!button || !panel) return { passed: false, reason: "missing menu control" };
-                const before = getComputedStyle(button).display !== "none";
+                const footer = document.querySelector(".footernav");
+                if (!button || !panel || !footer) return { passed: false, reason: "missing navigation region" };
+                const mobileButtonVisible = getComputedStyle(button).display !== "none";
+                const footerVisible = getComputedStyle(footer).display !== "none"
+                    && footer.getBoundingClientRect().height > 0;
                 button.click();
-                const opened = button.getAttribute("aria-expanded") === "true"
+                const opens = button.getAttribute("aria-expanded") === "true"
                     && panel.getAttribute("data-ui-open") === "true"
                     && getComputedStyle(panel).display !== "none";
-                document.querySelector("main")?.click();
-                const dismissed = button.getAttribute("aria-expanded") === "false"
+                button.focus();
+                document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+                const escapeCloses = button.getAttribute("aria-expanded") === "false"
+                    && panel.getAttribute("data-ui-open") === "false"
+                    && document.activeElement === button;
+                button.click();
+                const link = panel.querySelector('a[href="#story"]');
+                link?.click();
+                const linkCloses = button.getAttribute("aria-expanded") === "false"
                     && panel.getAttribute("data-ui-open") === "false";
-                return { passed: before && opened && dismissed, mobileButtonVisible: before, opens: opened, closesOutside: dismissed };
+                button.click();
+                document.querySelector("main")?.click();
+                const outsideCloses = button.getAttribute("aria-expanded") === "false"
+                    && panel.getAttribute("data-ui-open") === "false";
+                return {
+                    passed: mobileButtonVisible && footerVisible && opens && escapeCloses && linkCloses && outsideCloses,
+                    mobileButtonVisible, footerVisible, opens, escapeCloses, linkCloses, outsideCloses
+                };
             }""")
             page.set_viewport_size({"width": 800, "height": 900})
             homepage_navigation["tablet"] = page.evaluate("""() => {
+                const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
+                const panel = document.getElementById("primary-nav");
+                const footer = document.querySelector(".footernav");
+                return {
+                    buttonHidden: !!button && getComputedStyle(button).display === "none",
+                    navVisible: !!panel && getComputedStyle(panel).display !== "none"
+                        && getComputedStyle(panel).position !== "absolute",
+                    footerVisible: !!footer && getComputedStyle(footer).display !== "none"
+                };
+            }""")
+            page.set_viewport_size({"width": 1024, "height": 900})
+            homepage_navigation["desktop"] = page.evaluate("""() => {
                 const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
                 const panel = document.getElementById("primary-nav");
                 return {
@@ -1920,7 +1949,14 @@ def main() -> int:
                         && getComputedStyle(panel).position !== "absolute"
                 };
             }""")
-            homepage_navigation["passed"] = homepage_navigation["passed"] and homepage_navigation["tablet"]["buttonHidden"] and homepage_navigation["tablet"]["navVisible"]
+            homepage_navigation["passed"] = (
+                homepage_navigation["passed"]
+                and homepage_navigation["tablet"]["buttonHidden"]
+                and homepage_navigation["tablet"]["navVisible"]
+                and homepage_navigation["tablet"]["footerVisible"]
+                and homepage_navigation["desktop"]["buttonHidden"]
+                and homepage_navigation["desktop"]["navVisible"]
+            )
 
             page.keyboard.press("Tab")
             homepage_keyboard = page.evaluate("""() => {
