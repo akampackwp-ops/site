@@ -1132,9 +1132,12 @@ def main() -> int:
                     )
                 }));
             }""")
-            homepage_names["passed"] = bool(homepage_names) and all(
-                item["accessibleName"] for item in homepage_names
-            )
+            homepage_names = {
+                "controls": homepage_names,
+                "passed": bool(homepage_names) and all(
+                    item["accessibleName"] for item in homepage_names
+                ),
+            }
 
             page.keyboard.press("Tab")
             homepage_keyboard = page.evaluate("""() => {
