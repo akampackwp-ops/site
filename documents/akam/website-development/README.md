@@ -35,6 +35,7 @@
 - [کنتراست نشانگر فیلد الزامی — مراحل ۱۳۳۶ تا ۱۳۴۰](./DOCUMENTATION_CLASSIFICATION_1336_1340.md)
 - [کنتراست برچسب و عنوان گروه فرم — مراحل ۱۳۴۱ تا ۱۳۴۵](./DOCUMENTATION_CLASSIFICATION_1341_1345.md)
 - [اصلاح جای‌گذاری fixtureهای کنتراست فرم — مراحل ۱۳۴۶ تا ۱۳۵۰](./DOCUMENTATION_CLASSIFICATION_1346_1350.md)
+- [کنتراست پیام‌های وضعیت عمومی در سطوح تیره — مراحل ۱۳۵۱ تا ۱۳۵۵](./DOCUMENTATION_CLASSIFICATION_1351_1355.md)
 - [معماری چندزبانه و مهاجرت زبان‌ها](./MULTILINGUAL.md)
 - [ممیزی آمادگی محتوا و تصاویر](./PRE_HTML_READINESS_AUDIT_2026-11-18.md)
 - [فهرست URLها و نگاشت مهاجرت](./knowledge/url-migration-inventory.md)
