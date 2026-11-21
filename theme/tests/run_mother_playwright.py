@@ -1019,6 +1019,7 @@ continued.webp)""": ["foldercontinued.webp"],
         "\\" + "\r\n": "",
         "\\" + "\n": "",
         "\\" + "\f": "",
+        r'\9' + "\r\n" + 'name': "\tname",
     }
     css_escape_decoder_check = {
         "test": "shared CSS escape decoder handles hex, escaped delimiters, line continuations and invalid code points",
