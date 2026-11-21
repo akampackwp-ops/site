@@ -1226,6 +1226,32 @@ def main() -> int:
                 };
             }""")
 
+            homepage_overflow: list[dict[str, object]] = []
+            for width in widths:
+                page.set_viewport_size({"width": width, "height": 900})
+                overflow = page.evaluate("""() => {
+                    const viewport = document.documentElement.clientWidth;
+                    const offenders = [...document.querySelectorAll("body *")].filter(node => {
+                        const rect = node.getBoundingClientRect();
+                        const style = getComputedStyle(node);
+                        return style.position !== "fixed" && style.position !== "absolute"
+                            && (rect.left < -1 || rect.right > viewport + 1);
+                    }).slice(0, 12).map(node => ({
+                        tag: node.tagName.toLowerCase(),
+                        className: typeof node.className === "string" ? node.className : "",
+                        right: Math.round(node.getBoundingClientRect().right),
+                        left: Math.round(node.getBoundingClientRect().left)
+                    }));
+                    return {
+                        viewport,
+                        documentWidth: document.documentElement.scrollWidth,
+                        bodyWidth: document.body.scrollWidth,
+                        horizontalOverflow: document.documentElement.scrollWidth > viewport + 1,
+                        offenders
+                    };
+                }""")
+                homepage_overflow.append({"width": width, **overflow})
+
             external_requests = [
                 url for url in request_urls
                 if not url.startswith(base_url + "/")
@@ -1240,6 +1266,7 @@ def main() -> int:
                 "wideHomepage": wide_homepage,
                 "ultraHomepage": ultra_homepage,
                 "mobileHomepage": mobile_homepage,
+                "homepageOverflow": homepage_overflow,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
                 "failedResponses": failed_responses,
@@ -1309,6 +1336,7 @@ def main() -> int:
                     {"name": "afghanistan", "x": 86, "y": 77},
                     {"name": "russia", "x": 77, "y": 20},
                 ]
+                or any(item["horizontalOverflow"] for item in homepage_overflow)
                 or bool(external_requests)
                 or bool(failed_responses)
                 or bool(page_errors)
