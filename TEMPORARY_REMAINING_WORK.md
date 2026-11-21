@@ -1426,3 +1426,8 @@
 ## مرحله 1848: single-quoted direct CSS import CR line continuation
 - fixture مستقل در `css_import_cases` اضافه شد تا line continuation در import مربوط بررسی شود.
 - commit آزمون: f509b3bfb2e1b3679803434e55e29d98ad661fdd.
+
+
+## مرحله 1849: single-quoted direct CSS import form-feed line continuation
+- fixture مستقل در `css_import_cases` اضافه شد تا line continuation در import مربوط بررسی شود.
+- commit آزمون: 091f8260d57d2651e0a3b2cb5858a9f600014a27.
