@@ -223,6 +223,20 @@ img, picture, video, canvas, svg{
   max-width: 100%;
 }
 
+/* SVG آیکون درون‌خطی؛ بر قاعده عمومی display:block برای svg غلبه می‌کند. */
+.ui-icon {
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  flex: none;
+  vertical-align: -0.125em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 img {
   height: auto;
 }
