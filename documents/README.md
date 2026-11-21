@@ -23,6 +23,8 @@
 - [مراحل ۱۴۶۶ تا ۱۴۷۰ — استاندارد عملکرد روز وب](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1466_1470.md)
 - [ترجیحات عمومی کاربر](./user-preferences/README.md)
 
+- [مراحل ۱۴۷۶ تا ۱۴۸۰ — ممیزی درخواست‌های نمونه و سیاست حفظ فونت در دوره طراحی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1476_1480.md)
+
 ## سوابق ممیزی ساختار مستندات
 
 - [مراحل ۱۰۲۱ تا ۱۰۳۰ — ممیزی اولیه مرزبندی پوشه‌ها](./DOCUMENTATION_CLASSIFICATION_1021_1030.md)
