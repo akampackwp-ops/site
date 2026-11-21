@@ -1456,3 +1456,8 @@
 ## مرحله 1854: single-quoted CSS URL CR line continuation
 - fixture مستقل در `css_url_cases` اضافه شد.
 - commit آزمون: 31d4f63c8556b18ac6af15cb1a77e501a5615ac4.
+
+
+## مرحله 1855: single-quoted CSS URL form-feed line continuation
+- fixture مستقل در `css_url_cases` اضافه شد.
+- commit آزمون: 08fe256ae0e567e519b048d168c1dc62855b7cff.
