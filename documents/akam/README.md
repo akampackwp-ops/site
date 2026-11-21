@@ -27,6 +27,7 @@
 - [مراحل ۱۱۷۱ تا ۱۱۸۰](./website-development/DOCUMENTATION_CLASSIFICATION_1171_1180.md) — افزودن ویژگی‌های تشخیصی و assertion برای گرید عمومی.
 - [مراحل ۱۱۸۱ تا ۱۱۹۰](./website-development/DOCUMENTATION_CLASSIFICATION_1181_1190.md) — الزام وضعیت passed در assertion تشخیصی گرید.
 - [مراحل ۱۱۹۱ تا ۱۲۰۰](./website-development/DOCUMENTATION_CLASSIFICATION_1191_1200.md) — بررسی یکتایی واقعی شناسه‌های مقصد در IDREF.
+- [مراحل ۱۲۰۱ تا ۱۲۱۰](./website-development/DOCUMENTATION_CLASSIFICATION_1201_1210.md) — جلوگیری از مثبت کاذب در آزمون مقصدهای تکراری.
 
 ## مرزبندی با اسناد عمومی
 
