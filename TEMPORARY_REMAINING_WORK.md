@@ -1221,3 +1221,8 @@
 ## مرحله 1808: escape هگزادسیمال tab در URL کوتیشن‌دار
 - fixture درون `css_url_cases` اضافه شد تا decode شدن `\9 ` به tab در URL کوتیشن‌دار نیز بررسی شود.
 - commit آزمون: a1e0516d9fa511bc4bea3d9d8ff3f4289f7be5b1.
+
+
+## مرحله 1809: escape هگزادسیمال tab در مسیر CSS import
+- fixture درون `css_import_cases` اضافه شد؛ escape `\9 ` باید به tab در نام فایل import تبدیل شود.
+- commit آزمون: b2f644a79b82f32d938f835148de0e317fef9502.
