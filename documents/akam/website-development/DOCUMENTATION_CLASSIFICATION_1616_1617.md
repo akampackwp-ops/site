@@ -499,3 +499,7 @@
 ## مرحله ۱۷۱۷ — continuation با form-feed در CSS import
 - آزمون‌های import quoted و import با `url()` برای backslash+form-feed اضافه شدند؛ decoder باید form-feed خط‌پایان را حذف کند.
 - commit آزمون: 8b5ccd74e0548055f3f2f9fbb3e87b07b59c094a.
+
+## مرحله ۱۷۱۸ — ادامهٔ خط در URL بدون نقل‌قولِ import
+- fixture `@import url(...)` با backslash+LF و URL بدون quote افزوده شد؛ نتیجهٔ مورد انتظار `foldercontinued.css` است.
+- commit آزمون: 66bef6ae83e5bee32d536275b34750c4a347e3cf.
