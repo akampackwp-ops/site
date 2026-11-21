@@ -88,3 +88,4 @@
 - [مراحل ۱۴۴۱ تا ۱۴۴۵ — حذف تکرار قواعد کنترل غیرفعال](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1441_1445.md)
 - [مراحل ۱۴۴۶ تا ۱۴۵۰ — حفظ کنتراست فوکوس در اکشن‌های فرم](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1446_1450.md)
 - [مراحل ۱۴۵۱ تا ۱۴۵۵ — آزمون محاسبه‌شده فوکوس اکشن فرم](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1451_1455.md)
+- [مراحل ۱۴۵۶ تا ۱۴۶۰ — حفظ فوکوس سیستمی در forced-colors](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1456_1460.md)
