@@ -1256,3 +1256,8 @@
 ## مرحله 1815: اصلاح fixtureهای quoted hex-tab
 - دو fixture مراحل ۱۸۱۳ و ۱۸۱۴ اصلاح شدند: قطعه‌بندی رشتهٔ CR اکنون با concatenation پایتون ساخته می‌شود و escape LF در URL دابل‌کوتیشن یک backslash دارد.
 - commit اصلاح آزمون: 7f6b573da270321f5b9a61eba7978b1b2e297dff.
+
+
+## مرحله 1816: CR as hex-tab terminator in direct CSS import
+- fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab در مسیر CSS import افزوده شد.
+- commit آزمون: 95e0a8bd8a7ed6dad85702a03746028947558b43.
