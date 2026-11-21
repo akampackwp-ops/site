@@ -46,6 +46,7 @@
 - [مراحل ۱۳۱۱ تا ۱۳۱۵](./website-development/DOCUMENTATION_CLASSIFICATION_1311_1315.md) — تکمیل حالت‌های کنتراست برای کارت‌های معنایی.
 - [مراحل ۱۳۱۶ تا ۱۳۲۰](./website-development/DOCUMENTATION_CLASSIFICATION_1316_1320.md) — تکمیل assertion مرز کارت‌ها در forced-colors.
 - [مراحل ۱۳۲۱ تا ۱۳۲۵](./website-development/DOCUMENTATION_CLASSIFICATION_1321_1325.md) — کنتراست راهنمای فرم در سطوح تیره.
+- [مراحل ۱۳۲۶ تا ۱۳۳۰](./website-development/DOCUMENTATION_CLASSIFICATION_1326_1330.md) — آزمون واقعی کنتراست راهنمای فرم.
 
 ## مرزبندی با اسناد عمومی
 
