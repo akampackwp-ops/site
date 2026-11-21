@@ -4,8 +4,9 @@
 
 ## اسناد اصلی
 
-- [استانداردهای عمومی CSS و JavaScript](./DEVELOPMENT_STANDARDS.md) — شامل بازاستفاده، ترکیب کلاس‌ها و پاک‌سازی ایمن بدون حذف شتاب‌زده کدهای دارای مصرف‌کننده.
-- [استانداردهای عمومی عملکرد و سرعت وب](./PERFORMANCE_STANDARDS.md) — Core Web Vitals، GTmetrix جدید، SEO فنی Google، sitemap/canonical/hreflang، CSS/JS کم‌حجم، رسانه، فونت، کش و الزامات CMS/PHP.
+- [استانداردهای عمومی CSS و JavaScript](./DEVELOPMENT_STANDARDS.md) — شامل بازاستفاده، ترکیب کلاس‌ها، شناسه‌گذاری ثابت سکشن/کامپوننت و پاک‌سازی ایمن.
+- قرارداد HTML در همین سند، شناسه لاتین ثابت برای نوع سکشن، ثبت style/columns، شناسایی header/nav/footer، قالب‌بندی فشرده و جداسازی یک‌خطی بخش‌ها را تعریف می‌کند.
+- [استانداردهای عمومی عملکرد و سرعت وب](./PERFORMANCE_STANDARDS.md) — Core Web Vitals، GTmetrix جدید، SEO فنی Google، sitemap/canonical/hreflang، CSS/JS کم‌حجم، رسانه، فونت، کش، الزامات CMS/PHP و انتخاب روش partial/include با توجه به درخواست‌ها و محیط اجرا.
 - [پرونده‌های عمومی امنیت، زیرساخت و حاکمیت فنی](./knowledge/)
 
 ## چه چیزی اینجا قرار نمی‌گیرد؟
