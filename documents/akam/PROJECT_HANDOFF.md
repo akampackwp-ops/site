@@ -838,48 +838,48 @@
 - documents/akam/company-info/knowledge/business-meeting-and-decision-log.md) — دستور جلسه، ثبت تصمیم، مالک اقدام و پیگیری.
 
 فهرست فایل‌ها:
-- [سیاست نمونه محصول و گردش تأیید مشتری](documents/akam/company-info/knowledge/sample-policy-and-approval-workflow.md) — ثبت، هزینه، آماده‌سازی، ارزیابی و تأیید نمونه؛ چارچوب پیشنهادی.
-- [راهنمای بازبینی قرارداد B2B و ثبت تعهدات](documents/akam/company-info/knowledge/b2b-contract-review-and-obligation-register.md) — کنترل بندها، تعهدات، تصویب، تمدید و انقضا؛ نیازمند تطبیق حقوقی.
-- [کنترل قیمت‌گذاری، تخفیف و استثناهای تجاری](documents/akam/company-info/knowledge/commercial-discount-and-pricing-exception-control.md) — مبانی هزینه، اختیار تخفیف، استثنا و پایش حاشیه؛ بدون فرض نرخ یا اختیار جاری.
-- [چارچوب هماهنگی فروش، عملیات و برنامه‌ریزی تولید (S&OP)](documents/akam/company-info/knowledge/sales-production-operations-planning-sop.md) — چرخه پیشنهادی تقاضا، ظرفیت، مواد، مالی و تصمیم‌های برنامه‌ریزی.
-- [چارچوب SLA خدمات مشتری و ارجاع](documents/akam/company-info/knowledge/customer-service-sla-and-escalation-framework.md) — طبقه‌بندی درخواست، مالکیت، زمان پاسخ و ارجاع؛ زمان‌ها نیازمند تصویب.
-- [برنامه حفظ مشتری و مدیریت ریسک ریزش](documents/akam/company-info/knowledge/customer-retention-and-churn-risk-plan.md) — نشانه‌های ریسک، برنامه حفظ و شاخص‌های پیشنهادی.
-- [چارچوب هوشمندی بازار و پایش رقبا](documents/akam/company-info/knowledge/market-intelligence-and-competitor-monitoring.md) — منابع عمومی، دفتر شواهد، قواعد مقایسه و گزارش بازار.
-- [دروازه‌های معرفی محصول و تجاری‌سازی](documents/akam/company-info/knowledge/product-launch-and-commercialization-gate.md) — فرصت، تعریف، امکان‌سنجی، نمونه، آمادگی عرضه و بازبینی.
-- [گردش کار محتوا، سرنخ و تحویل به فروش](documents/akam/company-info/knowledge/marketing-content-and-lead-handoff-workflow.md) — کنترل ادعا، ثبت سرنخ، تحویل و سنجش تبدیل.
-- [قالب جلسه کسب‌وکار و دفتر تصمیم](documents/akam/company-info/knowledge/business-meeting-and-decision-log.md) — دستور جلسه، ثبت تصمیم، مالک اقدام و پیگیری.
+- [سیاست نمونه محصول و گردش تأیید مشتری](./company-info/knowledge/sample-policy-and-approval-workflow.md) — ثبت، هزینه، آماده‌سازی، ارزیابی و تأیید نمونه؛ چارچوب پیشنهادی.
+- [راهنمای بازبینی قرارداد B2B و ثبت تعهدات](./company-info/knowledge/b2b-contract-review-and-obligation-register.md) — کنترل بندها، تعهدات، تصویب، تمدید و انقضا؛ نیازمند تطبیق حقوقی.
+- [کنترل قیمت‌گذاری، تخفیف و استثناهای تجاری](./company-info/knowledge/commercial-discount-and-pricing-exception-control.md) — مبانی هزینه، اختیار تخفیف، استثنا و پایش حاشیه؛ بدون فرض نرخ یا اختیار جاری.
+- [چارچوب هماهنگی فروش، عملیات و برنامه‌ریزی تولید (S&OP)](./company-info/knowledge/sales-production-operations-planning-sop.md) — چرخه پیشنهادی تقاضا، ظرفیت، مواد، مالی و تصمیم‌های برنامه‌ریزی.
+- [چارچوب SLA خدمات مشتری و ارجاع](./company-info/knowledge/customer-service-sla-and-escalation-framework.md) — طبقه‌بندی درخواست، مالکیت، زمان پاسخ و ارجاع؛ زمان‌ها نیازمند تصویب.
+- [برنامه حفظ مشتری و مدیریت ریسک ریزش](./company-info/knowledge/customer-retention-and-churn-risk-plan.md) — نشانه‌های ریسک، برنامه حفظ و شاخص‌های پیشنهادی.
+- [چارچوب هوشمندی بازار و پایش رقبا](./company-info/knowledge/market-intelligence-and-competitor-monitoring.md) — منابع عمومی، دفتر شواهد، قواعد مقایسه و گزارش بازار.
+- [دروازه‌های معرفی محصول و تجاری‌سازی](./company-info/knowledge/product-launch-and-commercialization-gate.md) — فرصت، تعریف، امکان‌سنجی، نمونه، آمادگی عرضه و بازبینی.
+- [گردش کار محتوا، سرنخ و تحویل به فروش](./company-info/knowledge/marketing-content-and-lead-handoff-workflow.md) — کنترل ادعا، ثبت سرنخ، تحویل و سنجش تبدیل.
+- [قالب جلسه کسب‌وکار و دفتر تصمیم](./company-info/knowledge/business-meeting-and-decision-log.md) — دستور جلسه، ثبت تصمیم، مالک اقدام و پیگیری.
 
 تمام موارد، قالب/چارچوب پیشنهادی‌اند و وجود سیاست، SLA، اختیار، سامانه یا جلسه مصوب را اثبات نمی‌کنند. اعداد و حدود اختیار عمداً بدون داده داخلی ساخته نشده‌اند؛ پرسش‌های تطبیق در هر سند آمده است.
 
 ## ۶۴ تا ۷۳. بسته تکمیلی کنترل سفارش، تولید، انبار و گزارش — 2026-11-07
 
 ده سند جدید به مخزن افزوده شد:
-- [کنترل اصلاح و لغو سفارش مشتری](documents/akam/company-info/knowledge/customer-order-amendment-and-cancellation-control.md) — ارزیابی اثر بر تولید، مواد، مالی، قرارداد و نسخه سفارش.
-- [حاکمیت اطلاعات پایه مشتری و حساب](documents/akam/company-info/knowledge/customer-master-data-and-account-governance.md) — ایجاد/تغییر حساب، کنترل داده حساس، دسترسی و کیفیت داده.
-- [کنترل طرح چاپ، فایل گرافیکی و تأیید نمونه چاپ](documents/akam/company-info/knowledge/packaging-artwork-and-print-approval-control.md) — نسخه فایل، پیش‌ازچاپ، تأیید مشتری و جلوگیری از مصرف طرح منسوخ.
-- [کنترل آماده‌سازی ارسال، بارگیری و اثبات تحویل](documents/akam/company-info/knowledge/dispatch-loading-and-proof-of-delivery-control.md) — تطبیق سفارش، آزادسازی، بارگیری، اسناد و مدرک تحویل.
-- [شمارش ادواری انبار و تطبیق موجودی](documents/akam/company-info/knowledge/warehouse-cycle-count-and-stock-reconciliation.md) — شمارش مستقل، تحلیل اختلاف و تصویب تعدیل موجودی.
-- [مدیریت موجودی کم‌گردش، راکد و منسوخ](documents/akam/company-info/knowledge/slow-moving-and-obsolete-inventory-management.md) — شناسایی، تعیین تکلیف و کنترل اقلام مشتری‌محور.
-- [کنترل دستور تولید، مسیر ساخت و برگه همراه بچ](documents/akam/company-info/knowledge/production-order-traveler-and-routing-control.md) — نسخه مشخصات، مسیر، مواد، ثبت اجرا و آزادسازی.
-- [تثبیت برنامه تولید و کنترل تغییرات برنامه](documents/akam/company-info/knowledge/production-schedule-freeze-and-change-control.md) — نسخه برنامه، افق تثبیت و ارزیابی اثر تغییرات.
-- [آزادسازی محصول نهایی و کنترل برچسب مشتری](documents/akam/company-info/knowledge/finished-goods-release-and-customer-specific-label-control.md) — وضعیت کیفیت، برچسب نسخه‌دار و انتقال به ارسال.
-- [فرهنگ‌نامه KPI و حاکمیت گزارش مدیریتی](documents/akam/company-info/knowledge/business-kpi-dictionary-and-reporting-governance.md) — تعریف، منبع، مالک، کنترل کیفیت داده و نسخه شاخص‌ها.
+- [کنترل اصلاح و لغو سفارش مشتری](./company-info/knowledge/customer-order-amendment-and-cancellation-control.md) — ارزیابی اثر بر تولید، مواد، مالی، قرارداد و نسخه سفارش.
+- [حاکمیت اطلاعات پایه مشتری و حساب](./company-info/knowledge/customer-master-data-and-account-governance.md) — ایجاد/تغییر حساب، کنترل داده حساس، دسترسی و کیفیت داده.
+- [کنترل طرح چاپ، فایل گرافیکی و تأیید نمونه چاپ](./company-info/knowledge/packaging-artwork-and-print-approval-control.md) — نسخه فایل، پیش‌ازچاپ، تأیید مشتری و جلوگیری از مصرف طرح منسوخ.
+- [کنترل آماده‌سازی ارسال، بارگیری و اثبات تحویل](./company-info/knowledge/dispatch-loading-and-proof-of-delivery-control.md) — تطبیق سفارش، آزادسازی، بارگیری، اسناد و مدرک تحویل.
+- [شمارش ادواری انبار و تطبیق موجودی](./company-info/knowledge/warehouse-cycle-count-and-stock-reconciliation.md) — شمارش مستقل، تحلیل اختلاف و تصویب تعدیل موجودی.
+- [مدیریت موجودی کم‌گردش، راکد و منسوخ](./company-info/knowledge/slow-moving-and-obsolete-inventory-management.md) — شناسایی، تعیین تکلیف و کنترل اقلام مشتری‌محور.
+- [کنترل دستور تولید، مسیر ساخت و برگه همراه بچ](./company-info/knowledge/production-order-traveler-and-routing-control.md) — نسخه مشخصات، مسیر، مواد، ثبت اجرا و آزادسازی.
+- [تثبیت برنامه تولید و کنترل تغییرات برنامه](./company-info/knowledge/production-schedule-freeze-and-change-control.md) — نسخه برنامه، افق تثبیت و ارزیابی اثر تغییرات.
+- [آزادسازی محصول نهایی و کنترل برچسب مشتری](./company-info/knowledge/finished-goods-release-and-customer-specific-label-control.md) — وضعیت کیفیت، برچسب نسخه‌دار و انتقال به ارسال.
+- [فرهنگ‌نامه KPI و حاکمیت گزارش مدیریتی](./company-info/knowledge/business-kpi-dictionary-and-reporting-governance.md) — تعریف، منبع، مالک، کنترل کیفیت داده و نسخه شاخص‌ها.
 
 این اسناد چارچوب پیشنهادی هستند؛ نقش‌ها، حدود اختیار، سامانه‌ها، SLAها و معیارهای عددی باید با رویه واقعی شرکت تطبیق و تصویب شوند. هیچ داده عملکردی یا ظرفیت تازه‌ای فرض نشده است.
 
 ## ۷۴ تا ۸۳. بسته تکمیلی مواد، فرایند، کیفیت و ظرفیت — 2026-11-07
 
 ده سند جدید به مخزن افزوده شد:
-- [بازرسی ورودی مواد اولیه و قرنطینه](documents/akam/company-info/knowledge/raw-material-incoming-inspection-and-quarantine.md) — کنترل رسید، نمونه‌برداری، وضعیت‌گذاری و تعیین تکلیف مواد.
-- [کنترل جایگزینی مواد اولیه و تأیید مواد جایگزین](documents/akam/company-info/knowledge/material-substitution-and-alternative-approval.md) — ارزیابی فنی، تولیدی، کیفیتی و تجاری پیش از تغییر ماده.
-- [کنترل پنجره پارامتر فرایند و دستور ساخت](documents/akam/company-info/knowledge/process-parameter-window-and-recipe-control.md) — دستور نسخه‌دار، ثبت مقدار واقعی و واکنش به انحراف.
-- [ثبت تجهیزات اندازه‌گیری، کالیبراسیون و صحه‌گذاری](documents/akam/company-info/knowledge/measurement-equipment-calibration-and-verification-register.md) — شناسنامه ابزار، برنامه کالیبراسیون و ارزیابی اثر نتایج نامعتبر.
-- [نظافت، تعویض محصول و پاک‌سازی خط پیش از شروع](documents/akam/company-info/knowledge/production-cleaning-changeover-and-line-clearance.md) — جلوگیری از اختلاط مواد، رنگ، طرح و سفارش.
-- [تفکیک ضایعات تولید و تطبیق مصرف مواد](documents/akam/company-info/knowledge/production-scrap-segregation-and-material-reconciliation.md) — طبقه‌بندی، تراز مواد و ضوابط بازگشت به فرایند.
-- [نگهداری نمونه شاهد و کتابخانه نمونه مرجع](documents/akam/company-info/knowledge/production-sample-retention-and-reference-library.md) — شناسه‌گذاری، نگهداری، برداشت و پایان دوره نمونه.
-- [انتقال الزامات کیفیت به سفارش خرید تأمین‌کننده](documents/akam/company-info/knowledge/supplier-purchase-order-quality-flowdown.md) — مشخصات نسخه‌دار، مدارک، قابلیت ردیابی و اعلام تغییر.
-- [آمادگی برای ممیزی و ارزیابی تأمین‌کننده توسط مشتری](documents/akam/company-info/knowledge/customer-audit-and-qualification-visit-readiness.md) — آماده‌سازی شواهد، پاسخ‌گویی و پیگیری یافته‌ها.
-- [اعتبارسنجی ظرفیت تولید و تحلیل گلوگاه](documents/akam/company-info/knowledge/production-capacity-validation-and-bottleneck-study.md) — تفکیک ظرفیت اسمی، عملیاتی و قابل تعهد بر پایه داده.
+- [بازرسی ورودی مواد اولیه و قرنطینه](./company-info/knowledge/raw-material-incoming-inspection-and-quarantine.md) — کنترل رسید، نمونه‌برداری، وضعیت‌گذاری و تعیین تکلیف مواد.
+- [کنترل جایگزینی مواد اولیه و تأیید مواد جایگزین](./company-info/knowledge/material-substitution-and-alternative-approval.md) — ارزیابی فنی، تولیدی، کیفیتی و تجاری پیش از تغییر ماده.
+- [کنترل پنجره پارامتر فرایند و دستور ساخت](./company-info/knowledge/process-parameter-window-and-recipe-control.md) — دستور نسخه‌دار، ثبت مقدار واقعی و واکنش به انحراف.
+- [ثبت تجهیزات اندازه‌گیری، کالیبراسیون و صحه‌گذاری](./company-info/knowledge/measurement-equipment-calibration-and-verification-register.md) — شناسنامه ابزار، برنامه کالیبراسیون و ارزیابی اثر نتایج نامعتبر.
+- [نظافت، تعویض محصول و پاک‌سازی خط پیش از شروع](./company-info/knowledge/production-cleaning-changeover-and-line-clearance.md) — جلوگیری از اختلاط مواد، رنگ، طرح و سفارش.
+- [تفکیک ضایعات تولید و تطبیق مصرف مواد](./company-info/knowledge/production-scrap-segregation-and-material-reconciliation.md) — طبقه‌بندی، تراز مواد و ضوابط بازگشت به فرایند.
+- [نگهداری نمونه شاهد و کتابخانه نمونه مرجع](./company-info/knowledge/production-sample-retention-and-reference-library.md) — شناسه‌گذاری، نگهداری، برداشت و پایان دوره نمونه.
+- [انتقال الزامات کیفیت به سفارش خرید تأمین‌کننده](./company-info/knowledge/supplier-purchase-order-quality-flowdown.md) — مشخصات نسخه‌دار، مدارک، قابلیت ردیابی و اعلام تغییر.
+- [آمادگی برای ممیزی و ارزیابی تأمین‌کننده توسط مشتری](./company-info/knowledge/customer-audit-and-qualification-visit-readiness.md) — آماده‌سازی شواهد، پاسخ‌گویی و پیگیری یافته‌ها.
+- [اعتبارسنجی ظرفیت تولید و تحلیل گلوگاه](./company-info/knowledge/production-capacity-validation-and-bottleneck-study.md) — تفکیک ظرفیت اسمی، عملیاتی و قابل تعهد بر پایه داده.
 
 این اسناد چارچوب‌های پیشنهادی‌اند؛ حدود پذیرش، پارامترهای فرایند، دوره نگهداری، ظرفیت واقعی و اختیارات باید از سوابق و مسئولان شرکت تأیید شوند. هیچ گواهی، نتیجه آزمون یا ظرفیت جدیدی ادعا نشده است.
 
@@ -924,38 +924,38 @@
 ## بسته دانش توسعه سازمانی، منابع انسانی و راهبرد
 
 ### منابع انسانی و روابط کار
-- [workforce-planning-and-headcount-governance](documents/akam/company-info/knowledge/workforce-planning-and-headcount-governance.md)
-- [job-analysis-and-role-description-standard](documents/akam/company-info/knowledge/job-analysis-and-role-description-standard.md)
-- [competency-framework-and-skills-matrix](documents/akam/company-info/knowledge/competency-framework-and-skills-matrix.md)
-- [training-needs-analysis-and-annual-plan](documents/akam/company-info/knowledge/training-needs-analysis-and-annual-plan.md)
-- [employee-onboarding-and-probation-review](documents/akam/company-info/knowledge/employee-onboarding-and-probation-review.md)
-- [employee-performance-management-cycle](documents/akam/company-info/knowledge/employee-performance-management-cycle.md)
-- [employee-feedback-and-engagement-listening](documents/akam/company-info/knowledge/employee-feedback-and-engagement-listening.md)
-- [internal-communication-and-management-cascade](documents/akam/company-info/knowledge/internal-communication-and-management-cascade.md)
-- [employee-recognition-and-reward-governance](documents/akam/company-info/knowledge/employee-recognition-and-reward-governance.md)
-- [employee-grievance-and-workplace-conflict-resolution](documents/akam/company-info/knowledge/employee-grievance-and-workplace-conflict-resolution.md)
-- [labor-relations-and-employment-compliance-register](documents/akam/company-info/knowledge/labor-relations-and-employment-compliance-register.md)
-- [contractor-workforce-qualification-and-control](documents/akam/company-info/knowledge/contractor-workforce-qualification-and-control.md)
-- [succession-planning-and-critical-role-coverage](documents/akam/company-info/knowledge/succession-planning-and-critical-role-coverage.md)
-- [knowledge-transfer-and-expert-dependency-reduction](documents/akam/company-info/knowledge/knowledge-transfer-and-expert-dependency-reduction.md)
-- [organizational-change-and-restructuring-governance](documents/akam/company-info/knowledge/organizational-change-and-restructuring-governance.md)
-- [labor-productivity-and-workload-analysis](documents/akam/company-info/knowledge/labor-productivity-and-workload-analysis.md)
-- [shift-pattern-and-fatigue-risk-management](documents/akam/company-info/knowledge/shift-pattern-and-fatigue-risk-management.md)
-- [workplace-conduct-and-respectful-workplace-standard](documents/akam/company-info/knowledge/workplace-conduct-and-respectful-workplace-standard.md)
-- [employee-wellbeing-and-workplace-support-framework](documents/akam/company-info/knowledge/employee-wellbeing-and-workplace-support-framework.md)
-- [employee-exit-clearance-and-knowledge-recovery](documents/akam/company-info/knowledge/employee-exit-clearance-and-knowledge-recovery.md)
+- [workforce-planning-and-headcount-governance](./company-info/knowledge/workforce-planning-and-headcount-governance.md)
+- [job-analysis-and-role-description-standard](./company-info/knowledge/job-analysis-and-role-description-standard.md)
+- [competency-framework-and-skills-matrix](./company-info/knowledge/competency-framework-and-skills-matrix.md)
+- [training-needs-analysis-and-annual-plan](./company-info/knowledge/training-needs-analysis-and-annual-plan.md)
+- [employee-onboarding-and-probation-review](./company-info/knowledge/employee-onboarding-and-probation-review.md)
+- [employee-performance-management-cycle](./company-info/knowledge/employee-performance-management-cycle.md)
+- [employee-feedback-and-engagement-listening](./company-info/knowledge/employee-feedback-and-engagement-listening.md)
+- [internal-communication-and-management-cascade](./company-info/knowledge/internal-communication-and-management-cascade.md)
+- [employee-recognition-and-reward-governance](./company-info/knowledge/employee-recognition-and-reward-governance.md)
+- [employee-grievance-and-workplace-conflict-resolution](./company-info/knowledge/employee-grievance-and-workplace-conflict-resolution.md)
+- [labor-relations-and-employment-compliance-register](./company-info/knowledge/labor-relations-and-employment-compliance-register.md)
+- [contractor-workforce-qualification-and-control](./company-info/knowledge/contractor-workforce-qualification-and-control.md)
+- [succession-planning-and-critical-role-coverage](./company-info/knowledge/succession-planning-and-critical-role-coverage.md)
+- [knowledge-transfer-and-expert-dependency-reduction](./company-info/knowledge/knowledge-transfer-and-expert-dependency-reduction.md)
+- [organizational-change-and-restructuring-governance](./company-info/knowledge/organizational-change-and-restructuring-governance.md)
+- [labor-productivity-and-workload-analysis](./company-info/knowledge/labor-productivity-and-workload-analysis.md)
+- [shift-pattern-and-fatigue-risk-management](./company-info/knowledge/shift-pattern-and-fatigue-risk-management.md)
+- [workplace-conduct-and-respectful-workplace-standard](./company-info/knowledge/workplace-conduct-and-respectful-workplace-standard.md)
+- [employee-wellbeing-and-workplace-support-framework](./company-info/knowledge/employee-wellbeing-and-workplace-support-framework.md)
+- [employee-exit-clearance-and-knowledge-recovery](./company-info/knowledge/employee-exit-clearance-and-knowledge-recovery.md)
 
 ### مدیریت دانش، بهبود مستمر و راهبرد
-- [organizational-knowledge-management-system](documents/akam/company-info/knowledge/organizational-knowledge-management-system.md)
-- [documented-lessons-learned-and-after-action-review](documents/akam/company-info/knowledge/documented-lessons-learned-and-after-action-review.md)
-- [continuous-improvement-idea-and-kaizen-governance](documents/akam/company-info/knowledge/continuous-improvement-idea-and-kaizen-governance.md)
-- [strategic-planning-and-objective-cascade](documents/akam/company-info/knowledge/strategic-planning-and-objective-cascade.md)
-- [management-objectives-and-key-results-review](documents/akam/company-info/knowledge/management-objectives-and-key-results-review.md)
-- [portfolio-and-project-prioritization-framework](documents/akam/company-info/knowledge/portfolio-and-project-prioritization-framework.md)
-- [project-charter-and-stage-gate-control](documents/akam/company-info/knowledge/project-charter-and-stage-gate-control.md)
-- [capital-investment-post-completion-review](documents/akam/company-info/knowledge/capital-investment-post-completion-review.md)
-- [business-model-and-value-proposition-review](documents/akam/company-info/knowledge/business-model-and-value-proposition-review.md)
-- [management-decision-rights-and-delegation-framework](documents/akam/company-info/knowledge/management-decision-rights-and-delegation-framework.md)
+- [organizational-knowledge-management-system](./company-info/knowledge/organizational-knowledge-management-system.md)
+- [documented-lessons-learned-and-after-action-review](./company-info/knowledge/documented-lessons-learned-and-after-action-review.md)
+- [continuous-improvement-idea-and-kaizen-governance](./company-info/knowledge/continuous-improvement-idea-and-kaizen-governance.md)
+- [strategic-planning-and-objective-cascade](./company-info/knowledge/strategic-planning-and-objective-cascade.md)
+- [management-objectives-and-key-results-review](./company-info/knowledge/management-objectives-and-key-results-review.md)
+- [portfolio-and-project-prioritization-framework](./company-info/knowledge/portfolio-and-project-prioritization-framework.md)
+- [project-charter-and-stage-gate-control](./company-info/knowledge/project-charter-and-stage-gate-control.md)
+- [capital-investment-post-completion-review](./company-info/knowledge/capital-investment-post-completion-review.md)
+- [business-model-and-value-proposition-review](./company-info/knowledge/business-model-and-value-proposition-review.md)
+- [management-decision-rights-and-delegation-framework](./company-info/knowledge/management-decision-rights-and-delegation-framework.md)
 
 این ۳۰ سند چارچوب‌های پیشنهادی‌اند؛ وجود فرایند، ساختار، مزایا یا سامانه متناظر در شرکت را اثبات نمی‌کنند و باید متناسب با قوانین و اختیارات مصوب بررسی شوند.
 
@@ -964,92 +964,92 @@
 این بسته عمدتاً **قالب جمع‌آوری و راستی‌آزمایی داده‌های داخلی** است، نه ادعای اینکه داده‌ها یا فرایندهای مندرج هم‌اکنون در شرکت وجود دارند. مقادیر باید از مدارک واقعی، اندازه‌گیری معتبر و صاحبان داده دریافت شوند.
 
 ### ثبت اطلاعات کارخانه و تجهیزات
-- [plant-site-and-facility-master-register](documents/akam/company-info/knowledge/plant-site-and-facility-master-register.md)
-- [production-line-technical-configuration-record](documents/akam/company-info/knowledge/production-line-technical-configuration-record.md)
-- [production-machinery-and-equipment-asset-register](documents/akam/company-info/knowledge/production-machinery-and-equipment-asset-register.md)
-- [equipment-nameplate-and-manual-evidence-index](documents/akam/company-info/knowledge/equipment-nameplate-and-manual-evidence-index.md)
-- [plant-layout-and-material-flow-validation](documents/akam/company-info/knowledge/plant-layout-and-material-flow-validation.md)
-- [utilities-capacity-and-consumption-baseline](documents/akam/company-info/knowledge/utilities-capacity-and-consumption-baseline.md)
-- [equipment-criticality-and-spare-parts-classification](documents/akam/company-info/knowledge/equipment-criticality-and-spare-parts-classification.md)
-- [equipment-commissioning-and-acceptance-dossier](documents/akam/company-info/knowledge/equipment-commissioning-and-acceptance-dossier.md)
-- [facility-maintenance-and-inspection-calendar](documents/akam/company-info/knowledge/facility-maintenance-and-inspection-calendar.md)
-- [plant-permits-and-statutory-inspection-register](documents/akam/company-info/knowledge/plant-permits-and-statutory-inspection-register.md)
+- [plant-site-and-facility-master-register](./company-info/knowledge/plant-site-and-facility-master-register.md)
+- [production-line-technical-configuration-record](./company-info/knowledge/production-line-technical-configuration-record.md)
+- [production-machinery-and-equipment-asset-register](./company-info/knowledge/production-machinery-and-equipment-asset-register.md)
+- [equipment-nameplate-and-manual-evidence-index](./company-info/knowledge/equipment-nameplate-and-manual-evidence-index.md)
+- [plant-layout-and-material-flow-validation](./company-info/knowledge/plant-layout-and-material-flow-validation.md)
+- [utilities-capacity-and-consumption-baseline](./company-info/knowledge/utilities-capacity-and-consumption-baseline.md)
+- [equipment-criticality-and-spare-parts-classification](./company-info/knowledge/equipment-criticality-and-spare-parts-classification.md)
+- [equipment-commissioning-and-acceptance-dossier](./company-info/knowledge/equipment-commissioning-and-acceptance-dossier.md)
+- [facility-maintenance-and-inspection-calendar](./company-info/knowledge/facility-maintenance-and-inspection-calendar.md)
+- [plant-permits-and-statutory-inspection-register](./company-info/knowledge/plant-permits-and-statutory-inspection-register.md)
 
 ### فرایند و سوابق تولید
-- [extrusion-process-flow-and-operation-map](documents/akam/company-info/knowledge/extrusion-process-flow-and-operation-map.md)
-- [product-family-process-routing-master](documents/akam/company-info/knowledge/product-family-process-routing-master.md)
-- [production-recipe-and-machine-setting-capture](documents/akam/company-info/knowledge/production-recipe-and-machine-setting-capture.md)
-- [production-startup-and-stabilization-record](documents/akam/company-info/knowledge/production-startup-and-stabilization-record.md)
-- [production-changeover-time-and-loss-study](documents/akam/company-info/knowledge/production-changeover-time-and-loss-study.md)
-- [production-order-consumption-and-output-reconciliation](documents/akam/company-info/knowledge/production-order-consumption-and-output-reconciliation.md)
-- [film-roll-winding-and-roll-build-acceptance](documents/akam/company-info/knowledge/film-roll-winding-and-roll-build-acceptance.md)
-- [production-line-speed-and-throughput-study](documents/akam/company-info/knowledge/production-line-speed-and-throughput-study.md)
-- [production-downtime-event-coding-dictionary](documents/akam/company-info/knowledge/production-downtime-event-coding-dictionary.md)
-- [production-order-traveler-and-batch-record-content](documents/akam/company-info/knowledge/production-order-traveler-and-batch-record-content.md)
+- [extrusion-process-flow-and-operation-map](./company-info/knowledge/extrusion-process-flow-and-operation-map.md)
+- [product-family-process-routing-master](./company-info/knowledge/product-family-process-routing-master.md)
+- [production-recipe-and-machine-setting-capture](./company-info/knowledge/production-recipe-and-machine-setting-capture.md)
+- [production-startup-and-stabilization-record](./company-info/knowledge/production-startup-and-stabilization-record.md)
+- [production-changeover-time-and-loss-study](./company-info/knowledge/production-changeover-time-and-loss-study.md)
+- [production-order-consumption-and-output-reconciliation](./company-info/knowledge/production-order-consumption-and-output-reconciliation.md)
+- [film-roll-winding-and-roll-build-acceptance](./company-info/knowledge/film-roll-winding-and-roll-build-acceptance.md)
+- [production-line-speed-and-throughput-study](./company-info/knowledge/production-line-speed-and-throughput-study.md)
+- [production-downtime-event-coding-dictionary](./company-info/knowledge/production-downtime-event-coding-dictionary.md)
+- [production-order-traveler-and-batch-record-content](./company-info/knowledge/production-order-traveler-and-batch-record-content.md)
 
 ### مواد اولیه و زنجیره تأمین فنی
-- [polymer-resin-approved-grade-master](documents/akam/company-info/knowledge/polymer-resin-approved-grade-master.md)
-- [raw-material-supplier-and-manufacturer-identity-map](documents/akam/company-info/knowledge/raw-material-supplier-and-manufacturer-identity-map.md)
-- [raw-material-technical-data-sheet-library](documents/akam/company-info/knowledge/raw-material-technical-data-sheet-library.md)
-- [raw-material-certificate-of-analysis-register](documents/akam/company-info/knowledge/raw-material-certificate-of-analysis-register.md)
-- [raw-material-lot-traceability-and-consumption-link](documents/akam/company-info/knowledge/raw-material-lot-traceability-and-consumption-link.md)
-- [polymer-additive-and-masterbatch-function-register](documents/akam/company-info/knowledge/polymer-additive-and-masterbatch-function-register.md)
-- [recycled-material-source-and-content-verification](documents/akam/company-info/knowledge/recycled-material-source-and-content-verification.md)
-- [raw-material-storage-condition-and-shelf-life-record](documents/akam/company-info/knowledge/raw-material-storage-condition-and-shelf-life-record.md)
-- [incoming-material-sampling-and-test-plan](documents/akam/company-info/knowledge/incoming-material-sampling-and-test-plan.md)
-- [raw-material-nonconformity-and-supplier-claim-dossier](documents/akam/company-info/knowledge/raw-material-nonconformity-and-supplier-claim-dossier.md)
+- [polymer-resin-approved-grade-master](./company-info/knowledge/polymer-resin-approved-grade-master.md)
+- [raw-material-supplier-and-manufacturer-identity-map](./company-info/knowledge/raw-material-supplier-and-manufacturer-identity-map.md)
+- [raw-material-technical-data-sheet-library](./company-info/knowledge/raw-material-technical-data-sheet-library.md)
+- [raw-material-certificate-of-analysis-register](./company-info/knowledge/raw-material-certificate-of-analysis-register.md)
+- [raw-material-lot-traceability-and-consumption-link](./company-info/knowledge/raw-material-lot-traceability-and-consumption-link.md)
+- [polymer-additive-and-masterbatch-function-register](./company-info/knowledge/polymer-additive-and-masterbatch-function-register.md)
+- [recycled-material-source-and-content-verification](./company-info/knowledge/recycled-material-source-and-content-verification.md)
+- [raw-material-storage-condition-and-shelf-life-record](./company-info/knowledge/raw-material-storage-condition-and-shelf-life-record.md)
+- [incoming-material-sampling-and-test-plan](./company-info/knowledge/incoming-material-sampling-and-test-plan.md)
+- [raw-material-nonconformity-and-supplier-claim-dossier](./company-info/knowledge/raw-material-nonconformity-and-supplier-claim-dossier.md)
 
 ### آزمون، کیفیت و مشخصات محصول
-- [product-specification-parameter-and-tolerance-master](documents/akam/company-info/knowledge/product-specification-parameter-and-tolerance-master.md)
-- [stretch-film-performance-test-data-register](documents/akam/company-info/knowledge/stretch-film-performance-test-data-register.md)
-- [shrink-film-shrinkage-and-seal-test-register](documents/akam/company-info/knowledge/shrink-film-shrinkage-and-seal-test-register.md)
-- [silage-film-wrap-and-field-performance-record](documents/akam/company-info/knowledge/silage-film-wrap-and-field-performance-record.md)
-- [polyethylene-film-dimensional-and-optical-test-register](documents/akam/company-info/knowledge/polyethylene-film-dimensional-and-optical-test-register.md)
-- [laboratory-equipment-and-method-capability-matrix](documents/akam/company-info/knowledge/laboratory-equipment-and-method-capability-matrix.md)
-- [product-sample-retention-and-reference-library-index](documents/akam/company-info/knowledge/product-sample-retention-and-reference-library-index.md)
-- [quality-control-plan-by-product-and-process-stage](documents/akam/company-info/knowledge/quality-control-plan-by-product-and-process-stage.md)
-- [customer-product-approval-and-specification-signoff](documents/akam/company-info/knowledge/customer-product-approval-and-specification-signoff.md)
-- [quality-test-result-review-and-release-decision](documents/akam/company-info/knowledge/quality-test-result-review-and-release-decision.md)
+- [product-specification-parameter-and-tolerance-master](./company-info/knowledge/product-specification-parameter-and-tolerance-master.md)
+- [stretch-film-performance-test-data-register](./company-info/knowledge/stretch-film-performance-test-data-register.md)
+- [shrink-film-shrinkage-and-seal-test-register](./company-info/knowledge/shrink-film-shrinkage-and-seal-test-register.md)
+- [silage-film-wrap-and-field-performance-record](./company-info/knowledge/silage-film-wrap-and-field-performance-record.md)
+- [polyethylene-film-dimensional-and-optical-test-register](./company-info/knowledge/polyethylene-film-dimensional-and-optical-test-register.md)
+- [laboratory-equipment-and-method-capability-matrix](./company-info/knowledge/laboratory-equipment-and-method-capability-matrix.md)
+- [product-sample-retention-and-reference-library-index](./company-info/knowledge/product-sample-retention-and-reference-library-index.md)
+- [quality-control-plan-by-product-and-process-stage](./company-info/knowledge/quality-control-plan-by-product-and-process-stage.md)
+- [customer-product-approval-and-specification-signoff](./company-info/knowledge/customer-product-approval-and-specification-signoff.md)
+- [quality-test-result-review-and-release-decision](./company-info/knowledge/quality-test-result-review-and-release-decision.md)
 
 ### ظرفیت و برنامه‌ریزی تولید
-- [production-capacity-by-product-and-line-study](documents/akam/company-info/knowledge/production-capacity-by-product-and-line-study.md)
-- [production-capacity-loss-tree-and-oee-baseline](documents/akam/company-info/knowledge/production-capacity-loss-tree-and-oee-baseline.md)
-- [production-demand-and-capacity-scenario-model](documents/akam/company-info/knowledge/production-demand-and-capacity-scenario-model.md)
-- [production-schedule-adherence-and-attainment-analysis](documents/akam/company-info/knowledge/production-schedule-adherence-and-attainment-analysis.md)
-- [production-bottleneck-identification-and-validation](documents/akam/company-info/knowledge/production-bottleneck-identification-and-validation.md)
-- [production-labor-and-machine-hour-cost-allocation](documents/akam/company-info/knowledge/production-labor-and-machine-hour-cost-allocation.md)
-- [production-waste-yield-by-product-and-process-stage](documents/akam/company-info/knowledge/production-waste-yield-by-product-and-process-stage.md)
-- [production-maintenance-window-and-capacity-impact-plan](documents/akam/company-info/knowledge/production-maintenance-window-and-capacity-impact-plan.md)
-- [production-order-priority-and-finite-scheduling-inputs](documents/akam/company-info/knowledge/production-order-priority-and-finite-scheduling-inputs.md)
-- [production-plan-variance-and-recovery-action-register](documents/akam/company-info/knowledge/production-plan-variance-and-recovery-action-register.md)
+- [production-capacity-by-product-and-line-study](./company-info/knowledge/production-capacity-by-product-and-line-study.md)
+- [production-capacity-loss-tree-and-oee-baseline](./company-info/knowledge/production-capacity-loss-tree-and-oee-baseline.md)
+- [production-demand-and-capacity-scenario-model](./company-info/knowledge/production-demand-and-capacity-scenario-model.md)
+- [production-schedule-adherence-and-attainment-analysis](./company-info/knowledge/production-schedule-adherence-and-attainment-analysis.md)
+- [production-bottleneck-identification-and-validation](./company-info/knowledge/production-bottleneck-identification-and-validation.md)
+- [production-labor-and-machine-hour-cost-allocation](./company-info/knowledge/production-labor-and-machine-hour-cost-allocation.md)
+- [production-waste-yield-by-product-and-process-stage](./company-info/knowledge/production-waste-yield-by-product-and-process-stage.md)
+- [production-maintenance-window-and-capacity-impact-plan](./company-info/knowledge/production-maintenance-window-and-capacity-impact-plan.md)
+- [production-order-priority-and-finite-scheduling-inputs](./company-info/knowledge/production-order-priority-and-finite-scheduling-inputs.md)
+- [production-plan-variance-and-recovery-action-register](./company-info/knowledge/production-plan-variance-and-recovery-action-register.md)
 
 ### مشتری، فروش و صادرات
-- [customer-account-and-contact-master-data-audit](documents/akam/company-info/knowledge/customer-account-and-contact-master-data-audit.md)
-- [customer-segmentation-and-industry-application-profile](documents/akam/company-info/knowledge/customer-segmentation-and-industry-application-profile.md)
-- [customer-demand-forecast-and-confidence-register](documents/akam/company-info/knowledge/customer-demand-forecast-and-confidence-register.md)
-- [customer-complaint-cost-and-commercial-impact-analysis](documents/akam/company-info/knowledge/customer-complaint-cost-and-commercial-impact-analysis.md)
-- [customer-trial-to-contract-conversion-tracking](documents/akam/company-info/knowledge/customer-trial-to-contract-conversion-tracking.md)
-- [quotation-win-loss-and-price-realization-analysis](documents/akam/company-info/knowledge/quotation-win-loss-and-price-realization-analysis.md)
-- [customer-contract-volume-and-service-obligation-register](documents/akam/company-info/knowledge/customer-contract-volume-and-service-obligation-register.md)
-- [export-shipment-document-and-customs-data-pack](documents/akam/company-info/knowledge/export-shipment-document-and-customs-data-pack.md)
-- [export-country-market-access-and-customer-requirements](documents/akam/company-info/knowledge/export-country-market-access-and-customer-requirements.md)
-- [sales-margin-and-customer-profitability-by-account](documents/akam/company-info/knowledge/sales-margin-and-customer-profitability-by-account.md)
+- [customer-account-and-contact-master-data-audit](./company-info/knowledge/customer-account-and-contact-master-data-audit.md)
+- [customer-segmentation-and-industry-application-profile](./company-info/knowledge/customer-segmentation-and-industry-application-profile.md)
+- [customer-demand-forecast-and-confidence-register](./company-info/knowledge/customer-demand-forecast-and-confidence-register.md)
+- [customer-complaint-cost-and-commercial-impact-analysis](./company-info/knowledge/customer-complaint-cost-and-commercial-impact-analysis.md)
+- [customer-trial-to-contract-conversion-tracking](./company-info/knowledge/customer-trial-to-contract-conversion-tracking.md)
+- [quotation-win-loss-and-price-realization-analysis](./company-info/knowledge/quotation-win-loss-and-price-realization-analysis.md)
+- [customer-contract-volume-and-service-obligation-register](./company-info/knowledge/customer-contract-volume-and-service-obligation-register.md)
+- [export-shipment-document-and-customs-data-pack](./company-info/knowledge/export-shipment-document-and-customs-data-pack.md)
+- [export-country-market-access-and-customer-requirements](./company-info/knowledge/export-country-market-access-and-customer-requirements.md)
+- [sales-margin-and-customer-profitability-by-account](./company-info/knowledge/sales-margin-and-customer-profitability-by-account.md)
 
 ### مالی، خرید و راستی‌آزمایی
-- [product-standard-cost-and-bill-of-materials-validation](documents/akam/company-info/knowledge/product-standard-cost-and-bill-of-materials-validation.md)
-- [actual-product-cost-variance-and-bridge-analysis](documents/akam/company-info/knowledge/actual-product-cost-variance-and-bridge-analysis.md)
-- [procurement-spend-category-and-contract-register](documents/akam/company-info/knowledge/procurement-spend-category-and-contract-register.md)
-- [supplier-lead-time-and-delivery-performance-scorecard](documents/akam/company-info/knowledge/supplier-lead-time-and-delivery-performance-scorecard.md)
-- [supplier-price-index-and-material-cost-driver-monitor](documents/akam/company-info/knowledge/supplier-price-index-and-material-cost-driver-monitor.md)
-- [cash-conversion-cycle-and-working-capital-data-pack](documents/akam/company-info/knowledge/cash-conversion-cycle-and-working-capital-data-pack.md)
-- [customer-credit-limit-and-overdue-exposure-review](documents/akam/company-info/knowledge/customer-credit-limit-and-overdue-exposure-review.md)
-- [insurance-coverage-and-asset-risk-schedule](documents/akam/company-info/knowledge/insurance-coverage-and-asset-risk-schedule.md)
-- [management-data-source-and-reporting-reconciliation](documents/akam/company-info/knowledge/management-data-source-and-reporting-reconciliation.md)
-- [company-fact-evidence-and-claim-verification-register](documents/akam/company-info/knowledge/company-fact-evidence-and-claim-verification-register.md)
+- [product-standard-cost-and-bill-of-materials-validation](./company-info/knowledge/product-standard-cost-and-bill-of-materials-validation.md)
+- [actual-product-cost-variance-and-bridge-analysis](./company-info/knowledge/actual-product-cost-variance-and-bridge-analysis.md)
+- [procurement-spend-category-and-contract-register](./company-info/knowledge/procurement-spend-category-and-contract-register.md)
+- [supplier-lead-time-and-delivery-performance-scorecard](./company-info/knowledge/supplier-lead-time-and-delivery-performance-scorecard.md)
+- [supplier-price-index-and-material-cost-driver-monitor](./company-info/knowledge/supplier-price-index-and-material-cost-driver-monitor.md)
+- [cash-conversion-cycle-and-working-capital-data-pack](./company-info/knowledge/cash-conversion-cycle-and-working-capital-data-pack.md)
+- [customer-credit-limit-and-overdue-exposure-review](./company-info/knowledge/customer-credit-limit-and-overdue-exposure-review.md)
+- [insurance-coverage-and-asset-risk-schedule](./company-info/knowledge/insurance-coverage-and-asset-risk-schedule.md)
+- [management-data-source-and-reporting-reconciliation](./company-info/knowledge/management-data-source-and-reporting-reconciliation.md)
+- [company-fact-evidence-and-claim-verification-register](./company-info/knowledge/company-fact-evidence-and-claim-verification-register.md)
 
 ## پرونده ۷۰گانه اطلاعات اصلی شرکت آکام‌پک
 
-- [فهرست کامل ۷۰ پرونده اطلاعات اصلی شرکت](documents/akam/company-info/knowledge/company-core/README.md)
+- [فهرست کامل ۷۰ پرونده اطلاعات اصلی شرکت](./company-info/knowledge/company-core/README.md)
 - این بسته بر هویت، سبد محصولات، مشخصات منتشرشده محصولات، اطلاعات عمومی تولید و کیفیت، صادرات، نمایشگاه‌ها و محتوای رسمی آکام‌پک متمرکز است.
 - منابع این بسته محدود به وب‌سایت/وبلاگ رسمی آکام‌پک و اظهارات مدیر فروش مورد تأیید مالک است؛ منابع شرکت‌های دیگر وارد نشده‌اند.
 - تعارض‌ها و ادعاهای نیازمند مدرک، از جمله تاریخچه شرکت، ظرفیت خطوط، ضخامت استرچ، رنگ سیلاژ و ارقام صادرات، به‌عنوان موارد نیازمند تأیید حفظ شده‌اند.
