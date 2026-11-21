@@ -685,3 +685,8 @@
 ## مرحلهٔ ۱۷۵۳ — whitespaceهای terminator در URLهای CSS
 - پوشش چهار whitespace مجاز CSS در پایان escape هگزادسیمال URL بدون کوتیشن اضافه شد و خروجی مسیر مورد انتظار ثبت شد.
 - commit آزمون: 74aa4f24ff200f96bc9ef061961989858f4005b1.
+
+
+## مرحلهٔ ۱۷۵۴ — whitespaceهای terminator در URLهای کوتیشن‌دار
+- آزمون چهار whitespace مجاز CSS در انتهای escape هگزادسیمال برای URLهای کوتیشن‌دار اضافه شد.
+- commit آزمون: 46288adbb90f7c0919bdb8a30cee5ec8a911e2af.
