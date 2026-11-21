@@ -373,3 +373,9 @@
 - در بازبینی diff مشخص شد دو رشته raw مربوط به slash و star دارای backslash اضافی بوده‌اند؛ ورودی‌ها به یک backslash واقعی برای هر escape CSS اصلاح شدند.
 - این اصلاح فقط داده آزمون را دقیق می‌کند و هیچ تغییری در parser یا stylesheet اجرایی ایجاد نمی‌کند.
 - اجرای workflow برای commit اصلاحی باید تأیید شود.
+
+
+## مرحله ۱۶۹۲ — whitespace مطابق CSS به‌جای whitespace عمومی Unicode
+- تشخیص whitespace در CSS scanner و decoder به پنج کاراکتر whitespace تعریف‌شده در CSS محدود شد؛ رفتار گسترده `str.isspace()` می‌توانست NBSP و دیگر فاصله‌های Unicode را اشتباهاً حذف کند.
+- پاک‌سازی ابتدا و انتهای URL نیز فقط همان whitespaceهای CSS را trim می‌کند.
+- تست‌های regression برای NBSP در ابتدای مقدار unquoted و پس از escape هگزادسیمال در URL، `@import` و decoder اضافه شد؛ fixtureها به raw string اصلاح شدند تا escapeها literal باقی بمانند.
