@@ -990,7 +990,8 @@
     const semanticCardSelectors = ["ui-card", "ui-panel", "product-card", "brand-grade", "customer-grade", "stat-card", "country-grade", "award-grade"];
     const forcedCardRule = /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*background:\s*Canvas/s.test(forcedColorsBlock) &&
       /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*color:\s*CanvasText/s.test(forcedColorsBlock) &&
-      /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*box-shadow:\s*none/s.test(forcedColorsBlock);
+      /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*box-shadow:\s*none/s.test(forcedColorsBlock) &&
+      /\.ui-card,\s*\.ui-panel,\s*\.product-card,\s*\.brand-grade,\s*\.customer-grade,\s*\.stat-card,\s*\.country-grade,\s*\.award-grade\s*\{[^}]*border:\s*1px solid CanvasText/s.test(forcedColorsBlock);
     record("پوشش همه کارت‌های معنایی در forced-colors", forcedCardRule && semanticCardSelectors.every((selector) => forcedColorsBlock.includes("." + selector)));
     const prefersContrastBlock = extractCssBlock(cssText, "@media (prefers-contrast: more)");
     record("وجود پشتیبانی prefers-contrast", prefersContrastBlock.length > 0);
