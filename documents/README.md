@@ -68,5 +68,6 @@
 - [مراحل ۱۳۵۱ تا ۱۳۵۵ — کنتراست پیام‌های وضعیت عمومی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1351_1355.md)
 - [مراحل ۱۳۵۶ تا ۱۳۶۰ — کنتراست دکمه outline روی سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1356_1360.md)
 - [مراحل ۱۳۶۱ تا ۱۳۶۵ — پایدارسازی آزمون دکمه outline در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1361_1365.md)
+- [مراحل ۱۳۶۶ تا ۱۳۷۰ — بهبود حلقه فوکوس روی زمینه‌های تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1366_1370.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
