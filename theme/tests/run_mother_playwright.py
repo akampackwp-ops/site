@@ -275,9 +275,9 @@ def audit_shared_assets() -> list[dict[str, object]]:
             "detail": [token for token in class_tokens if "-" in token or "_" in token],
         },
         {
-            "test": "new page class tokens use neutral names",
-            "passed": not any("-" in token or "_" in token for token in page_classes),
-            "detail": [token for token in page_classes if "-" in token or "_" in token],
+            "test": "new page class tokens use neutral names except documented style presets",
+            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map)-style[0-9]+", token) for token in page_classes),
+            "detail": [token for token in page_classes if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map)-style[0-9]+", token)],
         },
         {
             "test": "shared browser fixtures use neutral class names",
