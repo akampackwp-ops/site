@@ -125,3 +125,5 @@
 - [مراحل ۱۵۸۱ تا ۱۵۹۰ — پیوند پرش و فاصله‌گذاری متن WCAG](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1581_1590.md)
 
 - [مراحل ۱۵۹۱ تا ۱۵۹۵ — بزرگ‌نمایی ۴۰۰٪ پیوند پرش](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1591_1595.md)
+
+- [مراحل ۱۵۹۶ تا ۱۶۰۰ — ترکیب حالت‌های دسترس‌پذیری](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1596_1600.md)
