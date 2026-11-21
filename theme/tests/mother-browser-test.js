@@ -17,6 +17,11 @@
 
   const root = document.body;
   const el = (id) => document.getElementById(id);
+  const hasValidIdRefs = (value) => {
+    if (typeof value !== "string") return false;
+    const ids = value.trim().split(/\s+/).filter(Boolean);
+    return ids.length > 0 && ids.every((id) => document.getElementById(id)?.id === id);
+  };
   const click = (node) => node.dispatchEvent(new MouseEvent("click", {
     bubbles: true, cancelable: true, view: window
   }));
@@ -308,17 +313,19 @@
       .filter((node) => !(node.getAttribute("aria-label") || node.getAttribute("aria-labelledby") || node.textContent.trim() || node.labels?.length));
     record("نام قابل دسترس کنترل‌ها", unnamedControls.length === 0, "کنترل بی‌نام: " + unnamedControls.length);
 
+    record("رد فهرست خالی IDREF", !hasValidIdRefs("") && !hasValidIdRefs("   \t\n"));
+    record("پذیرش چند IDREF معتبر", hasValidIdRefs("direction-check test-target"));
+    record("رد IDREF معتبر همراه مقصد ناموجود", !hasValidIdRefs("direction-check missing-idref-target"));
+    record("رد IDREF خالی با وجود شناسه خالی در سند", !hasValidIdRefs(""));
     const invalidLabelledBy = [...document.querySelectorAll("body [aria-labelledby]")]
-      .filter((node) => node.getAttribute("aria-labelledby").trim().split(/\s+/)
-        .some((id) => !document.getElementById(id)));
+      .filter((node) => !hasValidIdRefs(node.getAttribute("aria-labelledby")));
     const invalidLabelledByFixture = el("invalid-labelledby-fixture");
     record("اعتبارسنجی تمام شناسه‌های aria-labelledby",
       invalidLabelledBy.length === 1 && invalidLabelledBy[0] === invalidLabelledByFixture,
       "ارجاع نامعتبر aria-labelledby: " + invalidLabelledBy.length);
 
     const invalidDescribedBy = [...document.querySelectorAll("body [aria-describedby]")]
-      .filter((node) => node.getAttribute("aria-describedby").trim().split(/\s+/)
-        .some((id) => !document.getElementById(id)));
+      .filter((node) => !hasValidIdRefs(node.getAttribute("aria-describedby")));
     const invalidDescribedByFixture = el("invalid-describedby-fixture");
     record("اعتبارسنجی تمام شناسه‌های aria-describedby",
       invalidDescribedBy.length === 1 && invalidDescribedBy[0] === invalidDescribedByFixture,
@@ -347,7 +354,7 @@
     record("ایمنی پیوندهای پنجره جدید", unsafeBlankLinks190.length === 0, "پیوند بدون noopener: " + unsafeBlankLinks190.length);
     const untitledFrames190 = auditNodes190.filter((node) => node.tagName === "IFRAME" && !node.getAttribute("title")?.trim());
     record("عنوان قابل دسترس iframeها", untitledFrames190.length === 0, "iframe بی‌عنوان: " + untitledFrames190.length);
-    const invalidAriaRefs190 = auditNodes190.filter((node) => node.id !== "invalid-toggle" && ["aria-labelledby", "aria-describedby", "aria-controls"].some((attribute) => (node.getAttribute(attribute) || "").split(/\s+/).filter(Boolean).some((id) => !document.getElementById(id))));
+    const invalidAriaRefs190 = auditNodes190.filter((node) => node.id !== "invalid-toggle" && ["aria-labelledby", "aria-describedby", "aria-controls"].some((attribute) => node.hasAttribute(attribute) && !hasValidIdRefs(node.getAttribute(attribute))));
     record("صحت ارجاع‌های ARIA", invalidAriaRefs190.length === 0, "ارجاع نامعتبر: " + invalidAriaRefs190.length);
     const hiddenFocusable190 = [...document.querySelectorAll("body [aria-hidden='true']")].flatMap((node) => [...node.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")]).filter((node) => node.getAttribute("tabindex") !== "-1" && !node.disabled && !node.closest("[hidden]"));
     record("عدم پنهان‌سازی کنترل فوکوس‌پذیر با aria-hidden", hiddenFocusable190.length === 0, "کنترل فوکوس‌پذیر: " + hiddenFocusable190.length);
@@ -842,8 +849,7 @@
 
     // ۱۵۵: مقصدهای aria-labelledby باید وجود داشته و شناسه یکتا داشته باشند.
     const brokenLabelRefs = [...root.querySelectorAll("[aria-labelledby]")].filter((node) =>
-      node.getAttribute("aria-labelledby").trim().split(/\s+/).some((id) =>
-        document.querySelectorAll('[id="' + CSS.escape(id) + '"]').length !== 1));
+      !hasValidIdRefs(node.getAttribute("aria-labelledby")));
     record("اعتبار ارجاع aria-labelledby", brokenLabelRefs.length === 0,
       "ارجاع نامعتبر: " + brokenLabelRefs.length);
 
