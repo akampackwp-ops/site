@@ -107,6 +107,15 @@ def main() -> int:
                 "console",
                 lambda message: console_errors.append(message.text) if message.type == "error" else None,
             )
+            request_urls: list[str] = []
+            failed_responses: list[str] = []
+            page.on("request", lambda request: request_urls.append(request.url))
+            page.on(
+                "response",
+                lambda response: failed_responses.append(
+                    f"{response.status} {response.url}"
+                ) if response.status >= 400 else None,
+            )
 
             response = page.goto(base_url + FIXTURE, wait_until="load", timeout=30000)
             if response is None or not response.ok:
@@ -147,15 +156,39 @@ def main() -> int:
                 )
                 results.append(result)
 
+            smoke_results: list[dict[str, object]] = []
+            for fixture in (
+                "/theme/tests/mother-css-test.html",
+                "/theme/tests/mother-page-integration.html",
+            ):
+                response = page.goto(base_url + fixture, wait_until="load", timeout=30000)
+                smoke_results.append({
+                    "fixture": fixture,
+                    "httpStatus": response.status if response else None,
+                    "title": page.title(),
+                    "bodyPresent": page.locator("body").count() == 1,
+                })
+
+            external_requests = [
+                url for url in request_urls
+                if not url.startswith(base_url + "/")
+            ]
             print(json.dumps({
                 "fixture": FIXTURE,
                 "viewports": results,
+                "smokeFixtures": smoke_results,
+                "requestCount": len(request_urls),
+                "externalRequests": external_requests,
+                "failedResponses": failed_responses,
                 "pageErrors": page_errors,
                 "consoleErrors": console_errors,
             }, ensure_ascii=False, indent=2))
 
             failed = (
                 any(item["status"] != "passed" or item["responsiveStatus"] != "passed" for item in results)
+                or any(item["httpStatus"] != 200 or not item["bodyPresent"] for item in smoke_results)
+                or bool(external_requests)
+                or bool(failed_responses)
                 or bool(page_errors)
                 or bool(console_errors)
             )
