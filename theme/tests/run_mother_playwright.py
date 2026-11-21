@@ -35,8 +35,40 @@ def audit_shared_assets() -> list[dict[str, object]]:
     })
     hooks = sorted(set(re.findall(r"data-ui-[a-z0-9-]+", js)))
     content_width_definitions = len(re.findall(r"--theme-content-width\s*:", css))
+    heading_match = re.search(
+        r"h1,\s*h2,\s*h3,\s*h4,\s*\.heading\s*\{([^}]*)\}",
+        css,
+    )
+    heading_base = heading_match.group(1) if heading_match else ""
+    css_comments = re.findall(r"/\*([\s\S]*?)\*/", css)
+    js_comments = re.findall(r"/\*([\s\S]*?)\*/|//([^\n]*)", js)
+    comments = [item.strip() for item in css_comments]
+    comments.extend((block or line).strip() for block, line in js_comments)
 
     return [
+        {
+            "test": "global heading typography uses one Dana baseline",
+            "passed": bool(heading_base)
+                and re.search(r'font-family:\s*["\']Dana["\']', heading_base) is not None
+                and re.search(r"font-weight:\s*700", heading_base) is not None
+                and re.search(r"line-height:\s*1\.5", heading_base) is not None
+                and all(re.search(pattern, css) for pattern in (
+                    r"h1\s*\{[^}]*font-size:\s*clamp\(32px,\s*3\.2vw,\s*41px\)",
+                    r"h2\s*\{[^}]*font-size:\s*clamp\(26px,\s*2\.5vw,\s*32px\)",
+                    r"h3\s*\{[^}]*font-size:\s*clamp\(21px,\s*1\.8vw,\s*24px\)",
+                    r"h4\s*\{[^}]*font-size:\s*20px",
+                )),
+            "detail": {"baselineFound": bool(heading_base)},
+        },
+        {
+            "test": "shared CSS and JS comments stay short and English",
+            "passed": all(len(comment) <= 100 and not re.search(r"[آ-ی]", comment) for comment in comments),
+            "detail": {
+                "count": len(comments),
+                "long": [comment for comment in comments if len(comment) > 100],
+                "nonEnglish": [comment for comment in comments if re.search(r"[آ-ی]", comment)],
+            },
+        },
         {
             "test": "shared CSS class selectors use neutral names",
             "passed": not any("-" in token or "_" in token for token in class_tokens),
