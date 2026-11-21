@@ -680,3 +680,8 @@
 ## مرحلهٔ ۱۷۵۲ — tab و LF به‌عنوان terminator escape
 - whitespaceهای tab و LF نیز در انتهای escape هگزادسیمال CSS برای import مستقیم و import از `url()` آزموده می‌شوند.
 - commit آزمون: b9952ce71301636a1c1060421d65a954ec7773e6.
+
+
+## مرحلهٔ ۱۷۵۳ — whitespaceهای terminator در URLهای CSS
+- پوشش چهار whitespace مجاز CSS در پایان escape هگزادسیمال URL بدون کوتیشن اضافه شد و خروجی مسیر مورد انتظار ثبت شد.
+- commit آزمون: 74aa4f24ff200f96bc9ef061961989858f4005b1.
