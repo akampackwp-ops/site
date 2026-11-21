@@ -82,3 +82,4 @@
 - [رفع خطاهای آزمون و سبز شدن CI در ۱۱ عرض — مراحل ۱۵۱۱ تا ۱۵۱۵](./DOCUMENTATION_CLASSIFICATION_1511_1515.md)
 - [تقویت آزمون یکپارچگی fixtureهای هسته مادر — مراحل ۱۵۱۶ تا ۱۵۲۰](./DOCUMENTATION_CLASSIFICATION_1516_1520.md)
 - [آزمون تعامل واقعی مرورگر و اصلاح انتقال فوکوس منو — مراحل ۱۵۲۱ تا ۱۵۲۵](./DOCUMENTATION_CLASSIFICATION_1521_1525.md)
+- [پوشش منوهای تو‌در‌تو و خروج فوکوس واقعی — مراحل ۱۵۲۶ تا ۱۵۳۰](./DOCUMENTATION_CLASSIFICATION_1526_1530.md)
