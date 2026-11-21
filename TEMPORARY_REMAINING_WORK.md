@@ -1186,3 +1186,8 @@
 ## مرحله 1801: ادامه‌خط LF در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `foldercontinued.webp`.
 - commit آزمون: f06ac4ed5b79a0066cf7d7ce6ce17d942928ac7f.
+
+
+## مرحله 1802: ادامه‌خط CR در URL بدون کوتیشن
+- fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `foldercontinued.webp`.
+- commit آزمون: 960323b4c6d517953a9be30ffba81ff6aaedef08.
