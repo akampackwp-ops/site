@@ -59,3 +59,11 @@
 - حداقل ابعاد هدف‌های بررسی‌شده: 44×44 پیکسل CSS.
 - CI: https://github.com/akampackwp-ops/site/actions/runs/44926943282
 - نتیجه: completed / success.
+
+
+## مرحله ۱۶۲۲: کنترل فرم در حالت Forced Colors
+- بررسی وجود فیلد و border آن در حالت forced-colors مرورگر.
+- بررسی تعریف رنگ متن و پس‌زمینه فیلد و border دکمه ارسال.
+- آزمون روی fixture واقعی فرم انجام شد؛ آزمون قبلی ناموفق به دلیل استفاده از صفحه مستقل Skip Link بود و پس از انتقال سنجش به صفحه فرم، همه بررسی‌ها موفق شدند.
+- CI نهایی: https://github.com/akampackwp-ops/site/actions/runs/44927220903
+- نتیجه: completed / success.
