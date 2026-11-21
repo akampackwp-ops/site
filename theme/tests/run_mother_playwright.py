@@ -33,6 +33,12 @@ def audit_shared_assets() -> list[dict[str, object]]:
         for value in re.findall(r"""class=["']([^"']*)["']""", html)
         for token in value.split()
     })
+    fixture_classes = sorted({
+        token
+        for fixture in (ROOT / "theme/tests").glob("*.html")
+        for value in re.findall(r"""class=["']([^"']*)["']""", fixture.read_text(encoding="utf-8"))
+        for token in value.split()
+    })
     hooks = sorted(set(re.findall(r"data-ui-[a-z0-9-]+", js)))
     content_width_definitions = len(re.findall(r"--theme-content-width\s*:", css))
     heading_match = re.search(
@@ -78,6 +84,11 @@ def audit_shared_assets() -> list[dict[str, object]]:
             "test": "new page class tokens use neutral names",
             "passed": not any("-" in token or "_" in token for token in page_classes),
             "detail": [token for token in page_classes if "-" in token or "_" in token],
+        },
+        {
+            "test": "shared browser fixtures use neutral class names",
+            "passed": not any("-" in token or "_" in token for token in fixture_classes),
+            "detail": [token for token in fixture_classes if "-" in token or "_" in token],
         },
         {
             "test": "shared JavaScript avoids presentation-class APIs",
