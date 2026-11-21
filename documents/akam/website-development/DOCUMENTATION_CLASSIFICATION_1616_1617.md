@@ -930,3 +930,8 @@
 ## مرحلهٔ 1802 — ادامه‌خط CR در URL بدون کوتیشن
 - fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `foldercontinued.webp`.
 - commit آزمون: 960323b4c6d517953a9be30ffba81ff6aaedef08.
+
+
+## مرحلهٔ 1803 — ادامه‌خط CRLF در URL بدون کوتیشن
+- fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `foldercontinued.webp`.
+- commit آزمون: 290104095f5236625d9395f5cd81cb92c0fd986f.
