@@ -1016,3 +1016,8 @@
 ## مرحله 1768: آکولادهای escape‌شده در URL تک‌کوتیشن
 - یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder{part}name.webp`.
 - commit آزمون: b618dc1f7db8a53bb34a208258012005d6dd7248.
+
+
+## مرحله 1769: apostrophe escape در URL دابل‌کوتیشن
+- یک fixture مستقل به مجموعهٔ آزمون CSS URL افزوده شد؛ خروجی مورد انتظار: `folder'quoted.webp`.
+- commit آزمون: 6191b0cb92b53eb25a3c57b5b67943e4e5f5761a.
