@@ -22,16 +22,21 @@ FIXTURE = "/theme/tests/mother-browser-test.html"
 VIEWPORTS = (320, 360, 390, 430, 768, 1024, 1280, 1440, 1920, 2560, 3840)
 
 
+def is_html_whitespace(char: str) -> bool:
+    """Match the HTML ASCII whitespace set used to tokenize srcset candidates."""
+    return char in " \t\n\r\f"
+
+
 def srcset_urls(value: str):
     # Preserve commas inside data URLs; delimit candidates after descriptors.
     index = 0
     while index < len(value):
-        while index < len(value) and (value[index].isspace() or value[index] == ','):
+        while index < len(value) and (is_html_whitespace(value[index]) or value[index] == ','):
             index += 1
         if index >= len(value):
             break
         start = index
-        while index < len(value) and not value[index].isspace():
+        while index < len(value) and not is_html_whitespace(value[index]):
             index += 1
         token = value[start:index]
         url = token.rstrip(',')
@@ -39,7 +44,7 @@ def srcset_urls(value: str):
             yield url
         if token.endswith(','):
             continue
-        while index < len(value) and value[index].isspace():
+        while index < len(value) and is_html_whitespace(value[index]):
             index += 1
         while index < len(value) and value[index] != ',':
             index += 1
@@ -937,6 +942,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
         "img/a.webp 1x, img/b.webp 2x": ["img/a.webp", "img/b.webp"],
         "data:image/svg+xml,%3Csvg%3E 1x, img/b.webp 2x": ["data:image/svg+xml,%3Csvg%3E", "img/b.webp"],
         "img/a.webp, img/b.webp": ["img/a.webp", "img/b.webp"],
+        "img/a name.webp 1x, img/b.webp 2x": ["img/a name.webp", "img/b.webp"],
+        " img/a.webp 1x, img/b.webp 2x": [" img/a.webp", "img/b.webp"],
     }
     srcset_parser_check = {
         "test": "srcset parser preserves data URL commas and candidate boundaries",
