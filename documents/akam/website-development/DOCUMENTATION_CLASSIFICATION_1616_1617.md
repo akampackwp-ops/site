@@ -1368,3 +1368,9 @@
 - regression fixture مستقل به آزمون CSS import افزوده شد.
 - commit آزمون: 601149c0f6832192ee0c5bd516c0955a84103082.
 - commit ثبت مرحله: a1f5b36ef3fb2304569d1cce5cfdfaa6f46a3261.
+
+
+## مرحلهٔ 1876 — single-quoted CSS import slash hex escape CRLF terminator
+- regression fixture مستقل به آزمون CSS import افزوده شد.
+- commit آزمون: 076dbe101a73df1c4f93d75cb59b4b6374870cc1.
+- commit ثبت مرحله: 6acb8afe0a0a83b0072b16f61b88dc5454a91f7b.
