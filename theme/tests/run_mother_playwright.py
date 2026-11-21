@@ -546,6 +546,13 @@ def main() -> int:
             )
             keyboard_page.reload(wait_until="load")
             keyboard_page.keyboard.press("Tab")
+            keyboard_page.wait_for_function(
+                """() => {
+                    const node = document.querySelector(".ui-skip-link");
+                    return node && getComputedStyle(node).transform === "matrix(1, 0, 0, 1, 0, 0)";
+                }""",
+                timeout=3000,
+            )
             combined_accessibility = keyboard_page.evaluate("""() => {
                 const node = document.querySelector(".ui-skip-link");
                 const style = getComputedStyle(node);
