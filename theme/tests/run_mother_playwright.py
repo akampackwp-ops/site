@@ -376,6 +376,18 @@ def audit_shared_assets() -> list[dict[str, object]]:
             },
         },
         {
+            "test": "tablet navigation restores the desktop layout above the menu breakpoint",
+            "passed": "@media (min-width: 768px) and (max-width: 850px)" in css
+                and ".theme .menutoggle { display: none; }" in css
+                and ".theme .nav {\n    position: static;\n    display: flex;" in css,
+            "detail": {
+                "tabletRange": "768px–850px",
+                "menuButtonHidden": "@media (min-width: 768px) and (max-width: 850px)" in css
+                    and ".theme .menutoggle { display: none; }" in css,
+                "navVisible": ".theme .nav {\n    position: static;\n    display: flex;" in css,
+            },
+        },
+        {
             "test": "footer navigation remains visible and wraps on narrow screens",
             "passed": '<nav class="footernav" aria-label="ناوبری پایین صفحه">' in html
                 and ".theme .footernav { display: flex; flex-wrap: wrap;" in css
