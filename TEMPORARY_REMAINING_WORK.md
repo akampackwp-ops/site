@@ -694,3 +694,8 @@
 ## مرحله ۱۷۰۹: اصلاح escapeهای whitespace در fixtureهای srcset
 - سه fixture مربوط به tab، line feed و carriage return اصلاح شدند تا رشتهٔ Python واقعاً نویسهٔ whitespace را تولید کند، نه دو نویسهٔ backslash و حرف.
 - commit اصلاح: `a7c89ba21c30aa748548211ff733776670fe8be6`.
+
+
+## مرحله ۱۷۱۰: تثبیت literalهای whitespace در srcset
+- fixtureهای tab، LF و CR به literalهای تک‌بک‌اسلشی صحیح تبدیل شدند؛ رشتهٔ placeholder اشتباه `${c}` حذف شد.
+- commit اصلاح نهایی: `fdcbaf1778fcda30ec79740049861dd9cbf23230`.
