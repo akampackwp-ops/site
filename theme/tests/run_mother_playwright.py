@@ -858,6 +858,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         "background: url(assets/* joined */hero.webp)": ["assetshero.webp"],
         "background: url(assets/* unterminated hero.webp)": [],
         "background: url(assets/* gap */)": ["assets"],
+        'background: url("assets/* literal */hero.webp")': ["assets/* literal */hero.webp"],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
