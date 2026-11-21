@@ -541,7 +541,45 @@ def main() -> int:
                 "passed": high_contrast_focus["focused"]
                 and high_contrast_focus["outlineWidth"] == "4px",
             })
-            keyboard_page.emulate_media(forced_colors="none", contrast="no-preference")
+            keyboard_page.emulate_media(
+                forced_colors="active", contrast="more", reduced_motion="reduce"
+            )
+            keyboard_page.reload(wait_until="load")
+            keyboard_page.keyboard.press("Tab")
+            combined_accessibility = keyboard_page.evaluate("""() => {
+                const node = document.querySelector(".ui-skip-link");
+                const style = getComputedStyle(node);
+                const rootStyle = getComputedStyle(document.documentElement);
+                const rect = node.getBoundingClientRect();
+                const root = document.documentElement;
+                return {
+                    focused: document.activeElement === node,
+                    outlineStyle: style.outlineStyle,
+                    outlineWidth: parseFloat(style.outlineWidth),
+                    outlineColor: style.outlineColor,
+                    visible: rect.width > 0 && rect.height > 0 && rect.top >= 0,
+                    scrollBehavior: rootStyle.scrollBehavior,
+                    transitionDuration: parseFloat(rootStyle.transitionDuration) || 0,
+                    animationDuration: parseFloat(rootStyle.animationDuration) || 0,
+                    horizontalOverflow: root.scrollWidth > root.clientWidth
+                };
+            }""")
+            interaction_results.append({
+                "test": "skip link remains keyboard-visible with forced colors, increased contrast and reduced motion together",
+                "passed": combined_accessibility["focused"]
+                and combined_accessibility["outlineStyle"] == "solid"
+                and combined_accessibility["outlineWidth"] >= 3
+                and combined_accessibility["outlineColor"] not in ("transparent", "rgba(0, 0, 0, 0)")
+                and combined_accessibility["visible"]
+                and combined_accessibility["scrollBehavior"] == "auto"
+                and combined_accessibility["transitionDuration"] <= 0.00002
+                and combined_accessibility["animationDuration"] <= 0.00002
+                and not combined_accessibility["horizontalOverflow"],
+                "detail": combined_accessibility,
+            })
+            keyboard_page.emulate_media(
+                forced_colors="none", contrast="no-preference", reduced_motion="no-preference"
+            )
             keyboard_page.close()
 
             # Emulate the operating-system reduced-motion preference.
