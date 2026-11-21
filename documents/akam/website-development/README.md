@@ -76,3 +76,4 @@
 - [ممیزی CSS/JS عمومی و استانداردهای Google، GTmetrix و PHP — مراحل ۱۴۸۶ تا ۱۴۹۰](./DOCUMENTATION_CLASSIFICATION_1486_1490.md)
 
 - [تکمیل مهاجرت Font Awesome به Lucide SVG — مراحل ۱۴۹۱ تا ۱۴۹۵](./DOCUMENTATION_CLASSIFICATION_1491_1495.md)
+- [ممیزی ساختاری CSS و JavaScript عمومی — مراحل ۱۴۹۶ تا ۱۵۰۰](./DOCUMENTATION_CLASSIFICATION_1496_1500.md)
