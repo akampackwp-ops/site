@@ -950,6 +950,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         r"""background: url('invalid\D800name.webp')""": ["invalid�name.webp"],
         r'background: url("invalid\110000name.webp")': ["invalid�name.webp"],
         r"""background: url('invalid\110000name.webp')""": ["invalid�name.webp"],
+        'background: url("line\\\rcontinued.webp")': ["linecontinued.webp"],
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
         "passed": all(list(css_url_urls(source)) == expected for source, expected in css_url_cases.items()),
