@@ -456,3 +456,8 @@
 ## مرحله ۱۷۰۷ — تکمیل آزمون whitespace در srcset
 - برای tab، line feed و carriage return نیز fixture مستقل اضافه شد تا پنج نویسهٔ ASCII whitespace در جداسازی URL و descriptor پوشش داده شوند.
 - commit آزمون: `592657833985593750e52fc8d529ebaf8f4b147c`.
+
+
+## مرحله ۱۷۰۸ — آزمون whitespace یونیکد در srcset
+- NEL و EM SPACE به‌عنوان فاصله‌های غیرعضو مجموعهٔ ASCII whitespace در HTML پوشش داده شدند؛ escapeهای Python نیز به شکل صحیح تک‌بک‌اسلشی اصلاح شدند.
+- commit اصلاح fixture: `05df36e029dd95bf1954bdd6f2cf5d4de79d81f9`.
