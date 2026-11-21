@@ -944,8 +944,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         "background: url(assets/* unterminated hero.webp)": [],
         "background: url(assets/* gap */)": ["assets"],
         'background: url("assets/* literal */hero.webp")': ["assets/* literal */hero.webp"],
-    }
-        r'background: url("invalid\000000name.webp")': ["invalid�name.webp"],
+r'background: url("invalid\000000name.webp")': ["invalid�name.webp"],
         r'background: url("invalid\D800name.webp")': ["invalid�name.webp"],
         r"""background: url('invalid\D800name.webp')""": ["invalid�name.webp"],
         r'background: url("invalid\110000name.webp")': ["invalid�name.webp"],
@@ -967,6 +966,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         r'background: url("folder\20 name.webp")': ["folder name.webp"],
         r'background: url("folder\22 name.webp")': ['folder"name.webp'],
         r'background: url("folder\2Fname.webp")': ["folder/name.webp"],
+    }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
         "passed": all(list(css_url_urls(source)) == expected for source, expected in css_url_cases.items()),
