@@ -57,8 +57,10 @@
   
       document.addEventListener("click", (event) => {
         const target = event.target;
+        const clickedMenuToggle = target?.closest?.("[data-ui-menu-toggle]");
         menus.forEach((menu) => {
-          if (menu.isOpen() && !menu.button.contains(target) && !menu.panel.contains(target)) menu.close();
+          if (menu.isOpen() && !menu.button.contains(target) &&
+              !menu.panel.contains(target) && !clickedMenuToggle) menu.close();
         });
         disclosures.forEach((disclosure) => {
           const isOpen = disclosure.button.getAttribute("aria-expanded") === "true";
