@@ -101,6 +101,16 @@ Core Web Vitals در صدک ۷۵ و جداگانه برای موبایل و دس
 - [GTmetrix — Why Performance Score changes](https://gtmetrix.com/blog/why-is-my-performance-score-always-changing/)
 - [GTmetrix — API metrics reference](https://gtmetrix.com/api/docs/2.0)
 
+- [Google PageSpeed Insights — روش گزارش داده میدانی و آزمایشگاهی](https://developers.google.com/speed/docs/insights/v5/about)
+- [Google Search Console — گزارش Core Web Vitals و داده CrUX](https://support.google.com/webmasters/answer/9205520)
+- [GTmetrix — ساختار گزارش جدید مبتنی بر Lighthouse](https://gtmetrix.com/blog/everything-you-need-to-know-about-the-new-gtmetrix-report-powered-by-lighthouse/)
+- [GTmetrix — انتقال از گزارش قدیمی به گزارش جدید](https://gtmetrix.com/blog/moving-from-legacy-gtmetrix-report-to-the-new-gtmetrix-report/)
+- [PHP Manual — OPcache](https://www.php.net/manual/en/book.opcache.php)
+- [PHP Manual — OPcache Runtime Configuration](https://www.php.net/manual/en/opcache.configuration.php)
+- [PHP Manual — PHP-FPM Configuration](https://www.php.net/manual/en/install.fpm.configuration.php)
+- [PHP Manual — PDO Prepared Statements](https://www.php.net/manual/en/pdo.prepared-statements.php)
+- [PHP Manual — SQL Injection Prevention](https://www.php.net/manual/en/security.database.sql-injection.php)
+
 
 ## ۱۱. حداقل‌سازی تعداد درخواست‌ها (Request Budget)
 
