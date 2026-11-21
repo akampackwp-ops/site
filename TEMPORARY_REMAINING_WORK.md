@@ -1196,3 +1196,8 @@
 ## مرحله 1803: ادامه‌خط CRLF در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `foldercontinued.webp`.
 - commit آزمون: 290104095f5236625d9395f5cd81cb92c0fd986f.
+
+
+## مرحله 1804: اصلاح literalهای ادامه‌خط URL بدون کوتیشن
+- سه fixture مربوط به LF، CR و CRLF به raw triple-quoted string تبدیل شدند تا backslash و پایان‌خط واقعاً به parser برسند و فایل آزمون از نظر نحوی معتبر بماند.
+- commit اصلاح آزمون: 498a55c2f4a709e3b3e711afe09bd46e8f449619.
