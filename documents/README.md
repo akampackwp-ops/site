@@ -92,3 +92,5 @@
 - [مراحل ۱۴۵۱ تا ۱۴۵۵ — آزمون محاسبه‌شده فوکوس اکشن فرم](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1451_1455.md)
 - [مراحل ۱۴۵۶ تا ۱۴۶۰ — حفظ فوکوس سیستمی در forced-colors](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1456_1460.md)
 - [مراحل ۱۴۶۱ تا ۱۴۶۵ — آزمون ترتیب cascade فوکوس در forced-colors](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1461_1465.md)
+
+- [مراحل ۱۴۷۱ تا ۱۴۷۵ — کاهش منابع فونت و درخواست‌های غیرضروری](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1471_1475.md)
