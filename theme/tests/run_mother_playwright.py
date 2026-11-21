@@ -1131,6 +1131,16 @@ def main() -> int:
                         const resources = performance.getEntriesByType("resource");
                         const images = [...document.images];
                         const metrics = window.__uiPerfMetrics || { lcp: 0, cls: 0 };
+                        const lcpEntries = performance.getEntriesByType("largest-contentful-paint");
+                        const shiftEntries = performance.getEntriesByType("layout-shift")
+                            .filter(item => !item.hadRecentInput);
+                        const lcpValue = Math.max(
+                            metrics.lcp,
+                            ...lcpEntries.map(item => item.renderTime || item.loadTime || item.startTime || 0)
+                        );
+                        const clsValue = shiftEntries.length
+                            ? shiftEntries.reduce((sum, item) => sum + item.value, 0)
+                            : metrics.cls;
                         const byType = {};
                         for (const item of resources) {
                             byType[item.initiatorType] = (byType[item.initiatorType] || 0) + 1;
@@ -1147,8 +1157,10 @@ def main() -> int:
                             imagesWithoutDimensions: images.filter(image =>
                                 !image.hasAttribute("width") || !image.hasAttribute("height")
                             ).map(image => image.getAttribute("src") || ""),
-                            largestContentfulPaintMs: Math.round(metrics.lcp),
-                            cumulativeLayoutShift: Number(metrics.cls.toFixed(4))
+                            largestContentfulPaintMs: Math.round(lcpValue),
+                            largestContentfulPaintEntries: lcpEntries.length,
+                            cumulativeLayoutShift: Number(clsValue.toFixed(4)),
+                            layoutShiftEntries: shiftEntries.length
                         };
                     })(),
                     contentWidthToken: getComputedStyle(document.querySelector(".theme"))
