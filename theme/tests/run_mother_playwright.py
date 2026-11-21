@@ -1001,6 +1001,70 @@ def main() -> int:
                 interaction_results.append({"test": description, "passed": bool(disclosure_real[key])})
             interaction_results.append({"test": "outside interaction state report", "passed": disclosure_real["outsideClickClosesBoth"] and disclosure_real["outsideClickClosesNestedMenus"], "detail": disclosure_real})
 
+            disclosure_outer.click()
+            disclosure_inner.click()
+            page.locator("#nested-disclosure-inner").focus()
+            page.keyboard.press("Shift+Tab")
+            disclosure_real["shiftTabReturnsToNestedToggle"] = page.evaluate("""() => {
+                const inner = document.getElementById("nested-disclosure-toggle");
+                return document.activeElement === inner
+                    && inner?.getAttribute("aria-expanded") === "true"
+                    && !document.getElementById("nested-disclosure-panel")?.hidden
+                    && document.getElementById("disclosure-toggle")?.getAttribute("aria-expanded") === "true";
+            }""")
+            page.keyboard.press("Tab")
+            disclosure_real["tabMovesIntoNestedPanel"] = page.evaluate("""() => {
+                return document.activeElement === document.getElementById("nested-disclosure-inner")
+                    && document.getElementById("nested-disclosure-toggle")?.getAttribute("aria-expanded") === "true"
+                    && !document.getElementById("nested-disclosure-panel")?.hidden;
+            }""")
+            for key, description in (
+                ("shiftTabReturnsToNestedToggle", "Shift+Tab returns from nested disclosure content to its toggle"),
+                ("tabMovesIntoNestedPanel", "Tab re-enters nested disclosure content without collapsing it"),
+            ):
+                interaction_results.append({"test": description, "passed": bool(disclosure_real[key])})
+
+            menu_parent.click()
+            menu_child.click()
+            page.locator("#menu-child-link").focus()
+            page.keyboard.press("Shift+Tab")
+            disclosure_real["shiftTabReturnsToChildMenuToggle"] = page.evaluate("""() => {
+                const parent = document.getElementById("menu-one-toggle");
+                const child = document.getElementById("menu-child-toggle");
+                return document.activeElement === child
+                    && parent?.getAttribute("aria-expanded") === "true"
+                    && child?.getAttribute("aria-expanded") === "true"
+                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "true"
+                    && document.getElementById("menu-child-panel")?.getAttribute("data-ui-open") === "true";
+            }""")
+            page.keyboard.press("Tab")
+            disclosure_real["tabReturnsToChildMenuLink"] = page.evaluate("""() => {
+                const parent = document.getElementById("menu-one-toggle");
+                const child = document.getElementById("menu-child-toggle");
+                return document.activeElement === document.getElementById("menu-child-link")
+                    && parent?.getAttribute("aria-expanded") === "true"
+                    && child?.getAttribute("aria-expanded") === "true";
+            }""")
+            page.keyboard.press("Tab")
+            page.wait_for_function("""() => document.getElementById("menu-one-toggle")
+                ?.getAttribute("aria-expanded") === "false" """, timeout=3000)
+            disclosure_real["tabLeavingMenusClosesBoth"] = page.evaluate("""() => {
+                const parent = document.getElementById("menu-one-toggle");
+                const child = document.getElementById("menu-child-toggle");
+                return parent?.getAttribute("aria-expanded") === "false"
+                    && child?.getAttribute("aria-expanded") === "false"
+                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "false"
+                    && document.getElementById("menu-child-panel")?.getAttribute("data-ui-open") === "false"
+                    && !document.getElementById("menu-one")?.contains(document.activeElement);
+            }""")
+            for key, description in (
+                ("shiftTabReturnsToChildMenuToggle", "Shift+Tab returns from child menu link to its toggle"),
+                ("tabReturnsToChildMenuLink", "Tab moves from child menu toggle to its link while menus stay open"),
+                ("tabLeavingMenusClosesBoth", "Tab leaving nested menu closes parent and child menus"),
+            ):
+                interaction_results.append({"test": description, "passed": bool(disclosure_real[key])})
+            interaction_results.append({"test": "keyboard focus traversal report", "passed": all(disclosure_real[key] for key in ("shiftTabReturnsToNestedToggle", "tabMovesIntoNestedPanel", "shiftTabReturnsToChildMenuToggle", "tabReturnsToChildMenuLink", "tabLeavingMenusClosesBoth")), "detail": disclosure_real})
+
             touch_target_sizes = page.evaluate("""() => {
                 const selectors = {
                     mobileMenu: '#menu-one-toggle',
