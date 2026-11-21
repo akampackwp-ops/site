@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ChatGPT Auto Continue",
-  "version": "2.8.0",
+  "version": "2.9.1",
   "description": "Uses the confirmed ChatGPT composer and Send button selectors for automatic continuation.",
   "permissions": [
     "storage"

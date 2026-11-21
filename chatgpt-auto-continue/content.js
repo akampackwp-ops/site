@@ -21,7 +21,16 @@
   let pendingRetryAfter = 0;
 
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const status = value => chrome.storage.local.set({ status: value }).catch(() => {});
+  const status = value => {
+    try {
+      chrome.storage.local.set({ status: value }, () => {
+        // Read lastError to prevent an unchecked runtime error in callback mode.
+        void chrome.runtime.lastError;
+      });
+    } catch (_) {
+      // Status reporting must never interrupt the extension workflow.
+    }
+  };
   const norm = value => (value || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
 
   function assistantNodes() {
@@ -50,11 +59,19 @@
   }
 
   function editor() {
-    return document.querySelector('form[data-chatgpt-composer] div.ProseMirror[contenteditable="true"][role="textbox"]')
-      || document.querySelector('#prompt-textarea[contenteditable="true"]')
-      || document.querySelector('div.ProseMirror[role="textbox"][aria-label="Ask ChatGPT"]')
-      || document.querySelector('div.ProseMirror[contenteditable="true"]')
-      || document.querySelector('[contenteditable="true"][role="textbox"]');
+    // Only the real ChatGPT composer is valid. Never fall back to arbitrary
+    // contenteditable elements elsewhere on the page (including the
+    // "Continued from" summary/marker area).
+    const forms = [...document.querySelectorAll('form[data-chatgpt-composer]')];
+    for (const form of forms) {
+      const candidate = form.querySelector(
+        'div.ProseMirror[contenteditable="true"][data-composer-markdown][aria-label="Ask ChatGPT"]'
+      );
+      if (candidate && candidate.isConnected && !candidate.closest('[aria-hidden="true"]')) {
+        return candidate;
+      }
+    }
+    return null;
   }
 
   function composerActionButton() {
@@ -70,15 +87,19 @@
   }
 
   function sendButton() {
-    const form = document.querySelector('form[data-chatgpt-composer]');
-    const selectors = 'button[aria-label="Send"][type="submit"], button[data-testid="send-button"], button[aria-label="Send prompt"], button[aria-label="Send message"]';
-    const scope = form || document;
-    return [...scope.querySelectorAll(selectors)]
-      .find(button => !button.disabled && button.getAttribute("aria-disabled") !== "true") || null;
+    const activeEditor = editor();
+    const form = activeEditor?.closest('form[data-chatgpt-composer]');
+    if (!form) return null;
+    return form.querySelector('button[type="submit"][aria-label="Send"]:not([disabled])')
+      && form.querySelector('button[type="submit"][aria-label="Send"]:not([disabled])').getAttribute("aria-disabled") !== "true"
+      ? form.querySelector('button[type="submit"][aria-label="Send"]')
+      : null;
   }
 
   function voiceStartButton() {
-    return document.querySelector('button[data-composer-voice-start="true"][aria-label="Start Voice"]');
+    const activeEditor = editor();
+    const form = activeEditor?.closest('form[data-chatgpt-composer]');
+    return form?.querySelector('button[data-composer-voice-start="true"][aria-label="Start Voice"]') || null;
   }
 
   function isGenerating() {
@@ -303,20 +324,32 @@
 
   async function fillEditor(el, message) {
     if (!el || !el.isConnected) return false;
+
+    const form = el.closest('form[data-chatgpt-composer]');
+    const exactSelector = 'div.ProseMirror[contenteditable="true"][data-composer-markdown][aria-label="Ask ChatGPT"]';
+    if (!form || form.querySelector(exactSelector) !== el) {
+      throw new Error("هدف تایپ، کادر واقعی پیام نیست؛ از نوشتن جلوگیری شد");
+    }
+
+    // Never overwrite text or use document-wide selectAll: that can select
+    // unrelated page text if focus was not correctly established.
+    if (editorText(el)) {
+      throw new Error("کادر پیام خالی نیست؛ برای جلوگیری از حذف یا جایگزینی متن، تایپ متوقف شد");
+    }
+
     el.focus();
-    try {
-      const selection = window.getSelection();
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      selection.removeAllRanges();
-      selection.addRange(range);
-    } catch (_) {}
+    if (document.activeElement !== el) {
+      throw new Error("فوکوس روی کادر واقعی پیام قرار نگرفت");
+    }
 
-    document.execCommand("selectAll", false, null);
-    document.execCommand("delete", false, null);
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(range);
+
     const inserted = document.execCommand("insertText", false, message);
-
-    // Notify ProseMirror/React that the editable content changed.
     el.dispatchEvent(new InputEvent("input", {
       bubbles: true,
       cancelable: false,
@@ -327,10 +360,15 @@
 
     const valid = await waitFor(() => {
       const current = editor();
-      return !!current && editorText(current) === norm(message);
+      return current === el && editorText(current) === norm(message);
     }, 7000, 150);
-    if (!valid && !inserted) throw new Error("متن در ویرایشگر ثبت نشد");
-    return valid;
+
+    if (!valid) {
+      throw new Error(inserted
+        ? "متن در کادر واقعی پیام ثبت نشد"
+        : "مرورگر نتوانست متن را داخل کادر واقعی پیام وارد کند");
+    }
+    return true;
   }
 
   async function send(message) {
@@ -352,6 +390,12 @@
     if (!idle) throw new Error("کادر پیام هنوز آماده تایپ نیست");
 
     const el = editor();
+    const targetForm = el?.closest('form[data-chatgpt-composer]');
+    if (!el || !targetForm || targetForm.querySelector(
+      'div.ProseMirror[contenteditable="true"][data-composer-markdown][aria-label="Ask ChatGPT"]'
+    ) !== el) {
+      throw new Error("فرم ویرایشگر چت جدید تأیید نشد؛ پیام ارسال نمی‌شود");
+    }
     if (userMessageExists(message) && editorText(el) !== norm(message)) return true;
 
     if (!await fillEditor(el, message)) {
@@ -359,10 +403,12 @@
     }
 
     const buttonReady = await waitFor(() => {
+      const currentEditor = editor();
+      const form = currentEditor?.closest('form[data-chatgpt-composer]');
       const button = sendButton();
-      const form = editor()?.closest('form[data-chatgpt-composer]') || editor()?.closest("form");
       const stop = form?.querySelector('button[aria-label="Stop"], button[aria-label="Stop generating"], button[data-testid="stop-button"]');
-      return !!button && !stop && !button.disabled && button.getAttribute("aria-disabled") !== "true";
+      return currentEditor === el && form === targetForm && !!button && !stop
+        && !button.disabled && button.getAttribute("aria-disabled") !== "true";
     }, 30000, 200);
     if (!buttonReady) throw new Error("پس از نوشتن پیام، دکمه Send فعال نشد");
 
