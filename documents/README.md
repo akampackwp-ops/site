@@ -129,3 +129,5 @@
 - [مراحل ۱۵۹۶ تا ۱۶۰۰ — ترکیب حالت‌های دسترس‌پذیری](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1596_1600.md)
 
 - [مراحل ۱۶۰۱ تا ۱۶۰۵ — کنتراست فوکوس روی سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1601_1605.md)
+
+- [مراحل ۱۶۰۶ تا ۱۶۱۰ — پوشش فوکوس فرم در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1606_1610.md)
