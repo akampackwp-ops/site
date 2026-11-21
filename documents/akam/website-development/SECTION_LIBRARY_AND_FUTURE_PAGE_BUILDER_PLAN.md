@@ -168,12 +168,12 @@ sections/
 
    ```html
    <!-- section: brand-grid | style: logo-wall | columns: 4 -->
-   <section class="brand-grid brand-grid--logo-wall">
+   <section class="brand-grid brand-grid-logo-wall">
      ...
    </section>
 
    <!-- section: brand-grid | style: logo-wall | columns: 2 -->
-   <section class="brand-grid brand-grid--logo-wall">
+   <section class="brand-grid brand-grid-logo-wall">
      ...
    </section>
    ```
