@@ -55,3 +55,4 @@
 - [حلقه فوکوس چک‌لیست در زمینه تیره — مراحل ۱۴۰۱ تا ۱۴۰۵](./DOCUMENTATION_CLASSIFICATION_1401_1405.md)
 - [حلقه فوکوس پیوندها در سطوح تیره — مراحل ۱۴۰۶ تا ۱۴۱۰](./DOCUMENTATION_CLASSIFICATION_1406_1410.md)
 - [حلقه فوکوس summary در سطوح تیره — مراحل ۱۴۱۱ تا ۱۴۱۵](./DOCUMENTATION_CLASSIFICATION_1411_1415.md)
+- [حلقه فوکوس فیلدهای معتبر در سطوح تیره — مراحل ۱۴۱۶ تا ۱۴۲۰](./DOCUMENTATION_CLASSIFICATION_1416_1420.md)
