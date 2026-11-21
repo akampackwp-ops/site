@@ -1466,3 +1466,8 @@
 ## مرحله 1856: single-quoted CSS URL slash escape tab terminator
 - fixture مستقل در `css_url_cases` اضافه شد.
 - commit آزمون: 919ff265614e2559efa7d1ad2135b7556cec8374.
+
+
+## اصلاح fixtureهای مراحل 1852 تا 1855
+- انتهای رشتهٔ پس از line continuation تکمیل شد تا ورودی CSS واقعاً یک URL تک‌کوتیشن معتبر باشد.
+- commit اصلاح آزمون: 2cb4369e18e04f05fed0cc581fb9f07f845cee0e.
