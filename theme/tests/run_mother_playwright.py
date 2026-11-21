@@ -958,6 +958,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         r"""background: url('folder\)name.webp')""": ["folder)name.webp"],
         r"""background: url('folder\;name.webp')""": ["folder;name.webp"],
         r"""background: url('folder\{part\}name.webp')""": ["folder{part}name.webp"],
+        r'background: url("folder\'quoted.webp")': ["folder'quoted.webp"],
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
         "passed": all(list(css_url_urls(source)) == expected for source, expected in css_url_cases.items()),
