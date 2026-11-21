@@ -61,3 +61,4 @@
 - [جلوگیری از hover روی اقدام متنی غیرفعال — مراحل ۱۴۳۱ تا ۱۴۳۵](./DOCUMENTATION_CLASSIFICATION_1431_1435.md)
 - [محدود کردن حالت فشرده دکمه — مراحل ۱۴۳۶ تا ۱۴۴۰](./DOCUMENTATION_CLASSIFICATION_1436_1440.md)
 - [حذف تکرار قواعد کنترل غیرفعال — مراحل ۱۴۴۱ تا ۱۴۴۵](./DOCUMENTATION_CLASSIFICATION_1441_1445.md)
+- [حفظ کنتراست فوکوس در اکشن‌های فرم — مراحل ۱۴۴۶ تا ۱۴۵۰](./DOCUMENTATION_CLASSIFICATION_1446_1450.md)
