@@ -725,3 +725,8 @@
 ## مرحلهٔ 1761 — کدپوینت خارج از محدوده در URL تک‌کوتیشن
 - یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `U+FFFD`.
 - commit آزمون: 7ab29dc5179ad21d57452c4f7d3dd3d888df559c.
+
+
+## مرحلهٔ 1762 — slash escape ساده در URL تک‌کوتیشن
+- یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `folder/name.webp`.
+- commit آزمون: c128bc6091ffca2bd72de269665870c683d99245.
