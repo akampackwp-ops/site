@@ -11,11 +11,11 @@
 </head>
 <body>
   <div dir="rtl">
-    <a class="ui-skip-link" href="#main-content">پرش به محتوای اصلی</a>
-    <header class="site-header"><div class="ui-container ui-cluster site-header__inner">
+    <a class="skiplink" href="#main-content">پرش به محتوای اصلی</a>
+    <header class="header"><div class="container cluster headerinner">
       <strong>آزمون ناوبری</strong>
-      <button id="menu-one-toggle" class="ui-button ui-button--secondary site-menu-toggle" type="button" data-ui-menu-toggle aria-controls="menu-one" aria-expanded="false">منوی اول</button>
-      <nav id="menu-one" class="site-nav" data-ui-menu-panel aria-label="منوی اول">
+      <button id="menu-one-toggle" class="button secondary menutoggle" type="button" data-ui-menu-toggle aria-controls="menu-one" aria-expanded="false">منوی اول</button>
+      <nav id="menu-one" class="nav" data-ui-menu-panel aria-label="منوی اول">
         <a href="#test-target">پیوند آزمایشی</a>
         <a href="#test-target">پیوند دوم</a>
         <button id="menu-nested-toggle" type="button" data-ui-disclosure aria-controls="menu-nested-panel" aria-expanded="false">جزئیات داخل منو</button>
@@ -23,14 +23,14 @@
           <button id="menu-nested-inner" type="button">کنترل داخلی جزئیات</button>
         </div>
         <button id="menu-child-toggle" type="button" data-ui-menu-toggle aria-controls="menu-child-panel" aria-expanded="false">منوی فرزند</button>
-        <nav id="menu-child-panel" class="site-nav" data-ui-menu-panel aria-label="منوی فرزند">
+        <nav id="menu-child-panel" class="nav" data-ui-menu-panel aria-label="منوی فرزند">
           <a id="menu-child-link" href="#test-target">پیوند داخل منوی فرزند</a>
         </nav>
       </nav>
     </div></header>
-    <main id="main-content" class="ui-container ui-section">
+    <main id="main-content" class="container ui-section">
       <h1>گزارش آزمون مرورگری</h1>
-      <p>آیکون درون‌خطی: <svg id="inline-icon-fixture" class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"></path></svg></p>
+      <p>آیکون درون‌خطی: <svg id="inline-icon-fixture" class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"></path></svg></p>
       <span id="visibility-hidden-id-fixture" style="position: absolute; visibility: hidden">شناسه پنهان برای ممیزی</span>
       <span id="">شناسه خالی برای آزمون اعتبار</span>
       <span id="invalid id">شناسه دارای فاصله برای آزمون اعتبار</span>
@@ -38,182 +38,182 @@
       <div id="display-contents-id-fixture" style="display: contents"><span>شناسه با display:contents</span></div>
       <div id="visibility-override-parent-fixture" style="visibility: hidden"><span id="visibility-override-child-fixture" style="visibility: visible">فرزند با visibility قابل مشاهده</span></div>
       <div id="visibility-nested-parent-fixture" style="visibility: hidden"><div id="visibility-nested-child-fixture" style="visibility: visible"><span id="visibility-nested-grandchild-fixture">فرزند داخلی</span></div></div>
-      <p class="ui-lead">این صفحه را در مرورگر باز کنید؛ آزمون‌های تعاملی به‌صورت خودکار اجرا و نتیجه در فهرست زیر ثبت می‌شود.</p>
-      <p class="ui-muted">ماتریس دستی: 320، 360، 390، 430، 768، 1024، 1280، 1440، 1920، 2560 و 3840 پیکسل؛ در هر عرض، سرریز، ترتیب محتوا، لمس، زوم و جهت نوشتار را بررسی کنید.</p>
-      <div class="ui-section--soft" id="contrast-soft-fixture">
-        <p class="ui-muted">نمونه متن کم‌رنگ روی سطح نرم</p>
-        <p class="ui-lead">نمونه متن توضیحی روی سطح نرم</p>
+      <p class="lead">این صفحه را در مرورگر باز کنید؛ آزمون‌های تعاملی به‌صورت خودکار اجرا و نتیجه در فهرست زیر ثبت می‌شود.</p>
+      <p class="muted">ماتریس دستی: 320، 360، 390، 430، 768، 1024، 1280، 1440، 1920، 2560 و 3840 پیکسل؛ در هر عرض، سرریز، ترتیب محتوا، لمس، زوم و جهت نوشتار را بررسی کنید.</p>
+      <div class="soft" id="contrast-soft-fixture">
+        <p class="muted">نمونه متن کم‌رنگ روی سطح نرم</p>
+        <p class="lead">نمونه متن توضیحی روی سطح نرم</p>
       </div>
-      <div class="ui-section--dark" id="contrast-dark-fixture">
-        <p class="ui-muted">نمونه متن کم‌رنگ روی سطح تیره</p>
+      <div class="dark" id="contrast-dark-fixture">
+        <p class="muted">نمونه متن کم‌رنگ روی سطح تیره</p>
         <a id="dark-link-focus-fixture" href="#direction-check">پیوند آزمایشی در سطح تیره</a>
         <details><summary id="dark-summary-focus-fixture">جزئیات آزمایشی در سطح تیره</summary><p>متن جزئیات</p></details>
-        <div class="ui-table-wrap" id="dark-table-focus-fixture" tabindex="0" role="region" aria-label="جدول آزمایشی در سطح تیره"><table><tbody><tr><th scope="row">نمونه</th><td>محتوا</td></tr></tbody></table></div>
+        <div class="tablewrap" id="dark-table-focus-fixture" tabindex="0" role="region" aria-label="جدول آزمایشی در سطح تیره"><table><tbody><tr><th scope="row">نمونه</th><td>محتوا</td></tr></tbody></table></div>
         <label>ورودی معتبر dark<input id="dark-valid-input-focus-fixture" type="text" value="test"></label>
         <label>انتخاب معتبر dark<select id="dark-valid-select-focus-fixture"><option>گزینه</option></select></label>
         <label>متن معتبر dark<textarea id="dark-valid-textarea-focus-fixture">متن</textarea></label>
 
 
-        <div class="ui-check-list"><label><input id="dark-check-focus-fixture" type="checkbox"> گزینهٔ قابل انتخاب در سطح تیره</label></div>
-        <label class="ui-field">فیلد نامعتبر روی سطح تیره
+        <div class="checklist"><label><input id="dark-check-focus-fixture" type="checkbox"> گزینهٔ قابل انتخاب در سطح تیره</label></div>
+        <label class="field">فیلد نامعتبر روی سطح تیره
           <input id="dark-invalid-field-fixture" type="email" aria-invalid="true" value="invalid">
         </label>
 
-        <span class="ui-kicker">عنوان کوتاه در سطح تیره</span>
-        <button type="button" class="ui-button ui-button--text">اقدام متنی در سطح تیره</button>
-        <button type="button" class="ui-button ui-button--text" disabled id="dark-disabled-text-hover-fixture">اقدام متنی غیرفعال</button>
-        <p class="ui-lead">نمونه متن توضیحی روی سطح تیره</p>
-        <p class="ui-field__hint">راهنمای فرم روی سطح تیره</p>
-        <p class="ui-field__error">پیام خطا روی سطح تیره</p>
-        <span class="ui-field__required">*</span>
-        <span class="ui-field__label">برچسب فیلد در سطح تیره</span>
-        <span class="ui-fieldset__legend">عنوان گروه فیلد در سطح تیره</span>
-        <p class="ui-error">پیام خطای عمومی در سطح تیره</p>
-        <p class="ui-success">پیام موفقیت عمومی در سطح تیره</p>
-        <button type="button" class="ui-button ui-button--outline">اقدام outline در سطح تیره</button>
-        <div class="ui-form-actions"><button type="button" class="ui-button" id="dark-form-action-focus-fixture">اقدام فرم در سطح تیره</button></div>
-        <button type="button" class="ui-button" disabled id="disabled-button-hover-fixture">اقدام غیرفعال</button>
-        <button type="button" class="ui-button ui-button--secondary" aria-disabled="true" id="aria-disabled-button-hover-fixture">اقدام ARIA غیرفعال</button>
+        <span class="kicker">عنوان کوتاه در سطح تیره</span>
+        <button type="button" class="button textbutton">اقدام متنی در سطح تیره</button>
+        <button type="button" class="button textbutton" disabled id="dark-disabled-text-hover-fixture">اقدام متنی غیرفعال</button>
+        <p class="lead">نمونه متن توضیحی روی سطح تیره</p>
+        <p class="hint">راهنمای فرم روی سطح تیره</p>
+        <p class="error">پیام خطا روی سطح تیره</p>
+        <span class="required">*</span>
+        <span class="label">برچسب فیلد در سطح تیره</span>
+        <span class="legend">عنوان گروه فیلد در سطح تیره</span>
+        <p class="error">پیام خطای عمومی در سطح تیره</p>
+        <p class="success">پیام موفقیت عمومی در سطح تیره</p>
+        <button type="button" class="button outlinebutton">اقدام outline در سطح تیره</button>
+        <div class="formactions"><button type="button" class="button" id="dark-form-action-focus-fixture">اقدام فرم در سطح تیره</button></div>
+        <button type="button" class="button" disabled id="disabled-button-hover-fixture">اقدام غیرفعال</button>
+        <button type="button" class="button secondary" aria-disabled="true" id="aria-disabled-button-hover-fixture">اقدام ARIA غیرفعال</button>
       </div>
-      <div class="site-footer" id="contrast-footer-fixture">
-        <p class="ui-muted">نمونه متن کم‌رنگ در پابرگ</p>
+      <div class="footer" id="contrast-footer-fixture">
+        <p class="muted">نمونه متن کم‌رنگ در پابرگ</p>
         <a id="footer-link-focus-fixture" href="#direction-check">پیوند آزمایشی در پابرگ</a>
         <details><summary id="footer-summary-focus-fixture">جزئیات آزمایشی در پابرگ</summary><p>متن جزئیات</p></details>
-        <div class="ui-table-wrap" id="footer-table-focus-fixture" tabindex="0" role="region" aria-label="جدول آزمایشی در پابرگ"><table><tbody><tr><th scope="row">نمونه</th><td>محتوا</td></tr></tbody></table></div>
+        <div class="tablewrap" id="footer-table-focus-fixture" tabindex="0" role="region" aria-label="جدول آزمایشی در پابرگ"><table><tbody><tr><th scope="row">نمونه</th><td>محتوا</td></tr></tbody></table></div>
         <label>ورودی معتبر footer<input id="footer-valid-input-focus-fixture" type="text" value="test"></label>
         <label>انتخاب معتبر footer<select id="footer-valid-select-focus-fixture"><option>گزینه</option></select></label>
         <label>متن معتبر footer<textarea id="footer-valid-textarea-focus-fixture">متن</textarea></label>
 
 
-        <div class="ui-check-list"><label><input id="footer-check-focus-fixture" type="checkbox"> گزینهٔ قابل انتخاب در پابرگ</label></div>
-        <label class="ui-field">فیلد نامعتبر در پابرگ
+        <div class="checklist"><label><input id="footer-check-focus-fixture" type="checkbox"> گزینهٔ قابل انتخاب در پابرگ</label></div>
+        <label class="field">فیلد نامعتبر در پابرگ
           <input id="footer-invalid-field-fixture" type="email" aria-invalid="true" value="invalid">
         </label>
 
-        <span class="ui-kicker">عنوان کوتاه در پابرگ</span>
-        <button type="button" class="ui-button ui-button--text">اقدام متنی در پابرگ</button>
-        <button type="button" class="ui-button ui-button--text" aria-disabled="true" id="footer-disabled-text-hover-fixture">اقدام متنی ARIA غیرفعال</button>
-        <p class="ui-lead">نمونه متن توضیحی در پابرگ</p>
-        <p class="ui-field__hint">راهنمای فرم در پابرگ</p>
-        <p class="ui-field__error">پیام خطا در پابرگ</p>
-        <span class="ui-field__required">*</span>
-        <span class="ui-field__label">برچسب فیلد در پابرگ</span>
-        <span class="ui-fieldset__legend">عنوان گروه فیلد در پابرگ</span>
-        <p class="ui-error">پیام خطای عمومی در پابرگ</p>
-        <p class="ui-success">پیام موفقیت عمومی در پابرگ</p>
-        <button type="button" class="ui-button ui-button--outline">اقدام outline در پابرگ</button>
-        <div class="ui-form-actions"><button type="button" class="ui-button" id="footer-form-action-focus-fixture">اقدام فرم در پابرگ</button></div>
+        <span class="kicker">عنوان کوتاه در پابرگ</span>
+        <button type="button" class="button textbutton">اقدام متنی در پابرگ</button>
+        <button type="button" class="button textbutton" aria-disabled="true" id="footer-disabled-text-hover-fixture">اقدام متنی ARIA غیرفعال</button>
+        <p class="lead">نمونه متن توضیحی در پابرگ</p>
+        <p class="hint">راهنمای فرم در پابرگ</p>
+        <p class="error">پیام خطا در پابرگ</p>
+        <span class="required">*</span>
+        <span class="label">برچسب فیلد در پابرگ</span>
+        <span class="legend">عنوان گروه فیلد در پابرگ</span>
+        <p class="error">پیام خطای عمومی در پابرگ</p>
+        <p class="success">پیام موفقیت عمومی در پابرگ</p>
+        <button type="button" class="button outlinebutton">اقدام outline در پابرگ</button>
+        <div class="formactions"><button type="button" class="button" id="footer-form-action-focus-fixture">اقدام فرم در پابرگ</button></div>
       </div>
-      <p id="direction-check" dir="ltr" class="ui-ltr">LTR sample: 0123456789 — Direction and mixed-script isolation check.</p>
-      <div class="ui-card ui-stack" id="disclosure-fixture">
+      <p id="direction-check" dir="ltr" class="ltr">LTR sample: 0123456789 — Direction and mixed-script isolation check.</p>
+      <div class="card stack" id="disclosure-fixture">
         <h2>آزمون افشاسازی</h2>
-        <button id="disclosure-toggle" class="ui-button ui-button--secondary" type="button" data-ui-disclosure aria-controls="&#10;disclosure-panel&#9;" aria-expanded="false">نمایش جزئیات</button>
+        <button id="disclosure-toggle" class="button secondary" type="button" data-ui-disclosure aria-controls="&#10;disclosure-panel&#9;" aria-expanded="false">نمایش جزئیات</button>
         <div id="disclosure-panel" data-ui-disclosure-panel hidden>
           <p>محتوای قابل بستن برای آزمون Escape و کلیک بیرون.</p>
-          <button id="disclosure-inner-control" class="ui-button ui-button--secondary" type="button">کنترل داخل پنل</button>
+          <button id="disclosure-inner-control" class="button secondary" type="button">کنترل داخل پنل</button>
           <button id="nested-disclosure-toggle" type="button" data-ui-disclosure aria-controls="nested-disclosure-panel" aria-expanded="false">جزئیات داخلی</button>
           <div id="nested-disclosure-panel" data-ui-disclosure-panel hidden>
             <button id="nested-disclosure-inner" type="button">کنترل داخلی‌ترین پنل</button>
           </div>
         </div>
       </div>
-      <div class="ui-card ui-stack" id="password-fixture">
+      <div class="card stack" id="password-fixture">
         <h2>آزمون نمایش رمز عبور</h2>
-        <label class="ui-field" for="test-password">رمز نمونه
-          <input class="ui-input" id="test-password" type="password" value="sample-secret" autocomplete="off">
+        <label class="field" for="test-password">رمز نمونه
+          <input class="input" id="test-password" type="password" value="sample-secret" autocomplete="off">
         </label>
-        <button id="password-toggle" class="ui-button ui-button--secondary" type="button" data-ui-password-toggle aria-controls="&#x0C;test-password&#x0D;">نمایش رمز</button>
+        <button id="password-toggle" class="button secondary" type="button" data-ui-password-toggle aria-controls="&#x0C;test-password&#x0D;">نمایش رمز</button>
       </div>
-      <fieldset class="ui-card ui-stack ui-fieldset">
-        <legend class="ui-fieldset__legend">آزمون برچسب‌های انتخاب</legend>
-        <div class="ui-check-list">
+      <fieldset class="card stack fieldset">
+        <legend class="legend">آزمون برچسب‌های انتخاب</legend>
+        <div class="checklist">
           <label for="check-touch-target"><input id="check-touch-target" type="checkbox"> گزینه چک‌باکس با برچسب قابل لمس</label>
           <label for="radio-touch-target"><input id="radio-touch-target" type="radio" name="radio-touch-test"> گزینه رادیویی با برچسب قابل لمس</label>
         </div>
       </fieldset>
-      <div class="ui-card ui-stack"><h2>نتایج</h2><p id="test-summary" role="status" aria-live="polite">در حال آماده‌سازی آزمون‌ها…</p><ol id="test-results"></ol></div>
-      <button id="outside-control" class="ui-button ui-button--secondary" type="button">کنترل بیرون منو</button>
-      <button id="small-target-test" class="ui-button ui-button--small ui-button--secondary" type="button">دکمه فشرده برای آزمون هدف لمسی</button>
+      <div class="card stack"><h2>نتایج</h2><p id="test-summary" role="status" aria-live="polite">در حال آماده‌سازی آزمون‌ها…</p><ol id="test-results"></ol></div>
+      <button id="outside-control" class="button secondary" type="button">کنترل بیرون منو</button>
+      <button id="small-target-test" class="button smallbutton secondary" type="button">دکمه فشرده برای آزمون هدف لمسی</button>
       <span id="test-target" tabindex="-1">مقصد آزمایشی</span>
       <!-- Responsive layout fixture -->
-      <section class="ui-section ui-section--soft" aria-labelledby="responsive-check-title">
-        <div class="ui-container ui-stack">
+      <section class="ui-section soft" aria-labelledby="responsive-check-title">
+        <div class="container stack">
           <h2 id="responsive-check-title">نمونه گرید واکنش‌گرا</h2>
-          <div class="ui-grade ui-grade--3" id="responsive-grid-three">
-            <article class="ui-card"><h3>کارت اول</h3><p>چیدمان منعطف با عرض محتوای کنترل‌شده.</p></article>
-            <article class="ui-card"><h3>کارت دوم</h3><p>متن بلند و بدون سرریز افقی.</p></article>
-            <article class="ui-card"><h3>کارت سوم</h3><p>رفتار گرید در عرض‌های مختلف.</p></article>
+          <div class="grade grade3" id="responsive-grid-three">
+            <article class="card"><h3>کارت اول</h3><p>چیدمان منعطف با عرض محتوای کنترل‌شده.</p></article>
+            <article class="card"><h3>کارت دوم</h3><p>متن بلند و بدون سرریز افقی.</p></article>
+            <article class="card"><h3>کارت سوم</h3><p>رفتار گرید در عرض‌های مختلف.</p></article>
           </div>
-          <div class="ui-grade ui-grade--4" id="responsive-grid-four">
-            <article class="ui-card">مورد یک</article><article class="ui-card">مورد دو</article>
-            <article class="ui-card">مورد سه</article><article class="ui-card">مورد چهار</article>
+          <div class="grade grade4" id="responsive-grid-four">
+            <article class="card">مورد یک</article><article class="card">مورد دو</article>
+            <article class="card">مورد سه</article><article class="card">مورد چهار</article>
           </div>
-          <div class="ui-grid ui-grid--standard" id="responsive-ui-grid">
-            <article class="ui-card">گرید مادر — مورد یک</article>
-            <article class="ui-card">گرید مادر — مورد دو</article>
-            <article class="ui-card">گرید مادر — مورد سه</article>
-            <article class="ui-card">گرید مادر — مورد چهار</article>
+          <div class="grid gridstandard" id="responsive-ui-grid">
+            <article class="card">گرید مادر — مورد یک</article>
+            <article class="card">گرید مادر — مورد دو</article>
+            <article class="card">گرید مادر — مورد سه</article>
+            <article class="card">گرید مادر — مورد چهار</article>
           </div>
         </div>
       </section>
 
       <!-- Real content: long text, auto grid, actions and form -->
       <section class="ui-section" aria-labelledby="stress-check-title">
-        <div class="ui-container ui-stack">
+        <div class="container stack">
           <h2 id="stress-check-title">آزمون محتوای فشرده و بلند</h2>
           <p id="long-content-test">پیوند بلند برای بررسی شکست متن: <a href="https://example.invalid/a-very-long-path-without-natural-breaks-to-check-responsive-overflow-on-narrow-screens-and-large-displays">https://example.invalid/a-very-long-path-without-natural-breaks-to-check-responsive-overflow-on-narrow-screens-and-large-displays</a></p>
-          <div class="ui-grade ui-grade--auto" id="responsive-grid-auto">
-            <article class="ui-card"><h3>کارت منعطف اول</h3><p>عرض کارت باید با فضای قابل استفاده تنظیم شود.</p></article>
-            <article class="ui-card"><h3>کارت منعطف دوم</h3><p>متن طولانی نباید باعث بیرون‌زدگی شبکه شود.</p></article>
-            <article class="ui-card"><h3>کارت منعطف سوم</h3><p>در نمایشگر عریض فاصله‌ها متناسب افزایش می‌یابند.</p></article>
+          <div class="grade gradeauto" id="responsive-grid-auto">
+            <article class="card"><h3>کارت منعطف اول</h3><p>عرض کارت باید با فضای قابل استفاده تنظیم شود.</p></article>
+            <article class="card"><h3>کارت منعطف دوم</h3><p>متن طولانی نباید باعث بیرون‌زدگی شبکه شود.</p></article>
+            <article class="card"><h3>کارت منعطف سوم</h3><p>در نمایشگر عریض فاصله‌ها متناسب افزایش می‌یابند.</p></article>
           </div>
-          <div class="ui-cluster ui-cluster--actions" id="responsive-actions">
-            <a class="ui-button" href="#test-target">اقدام اصلی</a>
-            <a class="ui-button ui-button--secondary" href="#test-target">اقدام دوم</a>
+          <div class="cluster actions" id="responsive-actions">
+            <a class="button" href="#test-target">اقدام اصلی</a>
+            <a class="button secondary" href="#test-target">اقدام دوم</a>
           </div>
-          <div class="ui-form-row" id="responsive-form-row">
-            <label class="ui-field" for="responsive-form-first">نام
-              <input class="ui-input" id="responsive-form-first" type="text" autocomplete="given-name">
+          <div class="formrow" id="responsive-form-row">
+            <label class="field" for="responsive-form-first">نام
+              <input class="input" id="responsive-form-first" type="text" autocomplete="given-name">
             </label>
-            <label class="ui-field" for="responsive-form-second">نام خانوادگی
-              <input class="ui-input" id="responsive-form-second" type="text" autocomplete="family-name">
+            <label class="field" for="responsive-form-second">نام خانوادگی
+              <input class="input" id="responsive-form-second" type="text" autocomplete="family-name">
               <span id="responsive-form-long-token">آزمون‌متن‌پیوسته‌بدون‌فاصلهبرایبررسی‌شکست‌امن‌محتوا</span>
             </label>
           </div>
-          <div class="ui-input-group" id="responsive-input-group">
-            <input class="ui-input" id="responsive-input-group-field" type="text" aria-label="جست‌وجوی آزمایشی">
-            <button class="ui-input-group__action" id="responsive-input-group-action" type="button">جست‌وجو</button>
+          <div class="inputgroup" id="responsive-input-group">
+            <input class="input" id="responsive-input-group-field" type="text" aria-label="جست‌وجوی آزمایشی">
+            <button class="inputaction" id="responsive-input-group-action" type="button">جست‌وجو</button>
           </div>
-          <form class="ui-stack" id="responsive-form">
-            <label class="ui-field">نشانی ایمیل
-              <input id="invalid-email-fixture" class="ui-input" type="email" name="email" autocomplete="email" placeholder="name@example.com" aria-invalid="true" aria-describedby="invalid-email-error">
-              <span id="invalid-email-error" class="ui-field__error">نمونه پیام خطا برای فیلد نامعتبر</span>
+          <form class="stack" id="responsive-form">
+            <label class="field">نشانی ایمیل
+              <input id="invalid-email-fixture" class="input" type="email" name="email" autocomplete="email" placeholder="name@example.com" aria-invalid="true" aria-describedby="invalid-email-error">
+              <span id="invalid-email-error" class="error">نمونه پیام خطا برای فیلد نامعتبر</span>
             </label>
-            <label class="ui-field">توضیحات
-              <textarea class="ui-input" name="message" rows="3" readonly>متن فقط خواندنی برای آزمون حالت فرم</textarea>
+            <label class="field">توضیحات
+              <textarea class="input" name="message" rows="3" readonly>متن فقط خواندنی برای آزمون حالت فرم</textarea>
             </label>
-            <label class="ui-field">فایل آزمایشی
-              <input id="responsive-file-input" class="ui-file-input" type="file" aria-label="انتخاب فایل آزمایشی">
+            <label class="field">فایل آزمایشی
+              <input id="responsive-file-input" class="fileinput" type="file" aria-label="انتخاب فایل آزمایشی">
             </label>
-            <div class="ui-form-actions" id="responsive-form-actions">
-              <button class="ui-button" id="responsive-form-submit" type="button">ثبت اطلاعات</button>
-              <button class="ui-button ui-button--secondary" id="responsive-form-cancel" type="button">انصراف</button>
+            <div class="formactions" id="responsive-form-actions">
+              <button class="button" id="responsive-form-submit" type="button">ثبت اطلاعات</button>
+              <button class="button secondary" id="responsive-form-cancel" type="button">انصراف</button>
             </div>
           </form>
-          <fieldset class="ui-fieldset ui-stack" id="responsive-fieldset">
-            <legend class="ui-fieldset__legend"><span id="responsive-fieldset-long-legend">عنوان‌گروه‌بندی‌فرم‌با‌متن‌بسیاربلند‌و‌بدون‌فاصله‌برای‌آزمون‌شکست‌امن‌در‌نمایشگرهای‌باریک‌و‌کوچک</span></legend>
+          <fieldset class="fieldset stack" id="responsive-fieldset">
+            <legend class="legend"><span id="responsive-fieldset-long-legend">عنوان‌گروه‌بندی‌فرم‌با‌متن‌بسیاربلند‌و‌بدون‌فاصله‌برای‌آزمون‌شکست‌امن‌در‌نمایشگرهای‌باریک‌و‌کوچک</span></legend>
             <p>محتوای نمونه برای سنجش محدوده fieldset و legend.</p>
           </fieldset>
 
-          <div class="ui-stack" id="extended-control-fixture">
-            <label class="ui-field">نام کامل
-              <input class="ui-input" type="text" name="full-name" autocomplete="name">
+          <div class="stack" id="extended-control-fixture">
+            <label class="field">نام کامل
+              <input class="input" type="text" name="full-name" autocomplete="name">
             </label>
-            <button class="ui-button ui-button--secondary" type="button">اقدام مستقل فرم</button>
-            <label class="ui-field">تعداد
-              <input class="ui-input" type="number" name="quantity" min="0" value="2">
+            <button class="button secondary" type="button">اقدام مستقل فرم</button>
+            <label class="field">تعداد
+              <input class="input" type="number" name="quantity" min="0" value="2">
             </label>
-            <div class="ui-check-list">
+            <div class="checklist">
               <label>
                 <input type="checkbox" name="consent">
                 پذیرش نمونه آزمایشی
@@ -224,29 +224,29 @@
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="8"></circle></svg>
             <iframe title="قاب نمونه آزمایشی" loading="lazy" width="320" height="180" srcdoc="<p>نمونه محتوای تعبیه‌شده</p>"></iframe>
           </div>
-          <div class="ui-card ui-stack">
+          <div class="card stack">
         <h2>آزمون قاب تصویر با picture</h2>
-        <div class="ui-ratio ui-ratio--wide" id="picture-ratio-test">
+        <div class="ratio ratiowide" id="picture-ratio-test">
           <picture>
             <source media="(min-width: 1px)" srcset="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23dce5eb'/%3E%3C/svg%3E">
             <img id="picture-ratio-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23dce5eb'/%3E%3C/svg%3E" width="320" height="180" alt="تصویر نمونه در قاب نسبت ابعاد">
           </picture>
         </div>
-        <div class="ui-ratio ui-ratio--square ui-media--contain" id="ratio-contain-test">
+        <div class="ratio ratiosquare contain" id="ratio-contain-test">
           <picture>
             <img id="ratio-contain-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23dce5eb'/%3E%3C/svg%3E" width="320" height="180" alt="تصویر نمونه با حفظ کامل محتوا">
           </picture>
         </div>
-        <div class="ui-ratio ui-ratio--wide" id="direct-cover-ratio-test">
+        <div class="ratio ratiowide" id="direct-cover-ratio-test">
           <img id="direct-cover-ratio-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='180'%3E%3Crect width='320' height='180' fill='%23dce5eb'/%3E%3C/svg%3E" width="320" height="180" alt="تصویر مستقیم با برش متناسب">
         </div>
-        <div class="ui-ratio ui-ratio--square ui-media--contain" id="direct-contain-ratio-test">
+        <div class="ratio ratiosquare contain" id="direct-contain-ratio-test">
           <img id="direct-contain-ratio-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='180'%3E%3Crect width='320' height='180' fill='%23dce5eb'/%3E%3C/svg%3E" width="320" height="180" alt="تصویر مستقیم بدون برش">
         </div>
       </div>
 
-      <div class="ui-table-wrap" id="responsive-table-wrap" style="inline-size: 280px" tabindex="0" role="region" aria-label="جدول آزمایشی با پیمایش افقی">
-            <table class="ui-table--wide">
+      <div class="tablewrap" id="responsive-table-wrap" style="inline-size: 280px" tabindex="0" role="region" aria-label="جدول آزمایشی با پیمایش افقی">
+            <table class="tablewide">
               <thead><tr><th scope="col">عنوان</th><th scope="col">شرح</th><th scope="col">وضعیت</th><th scope="col">مقدار</th></tr></thead>
               <tbody><tr><th scope="row">ردیف نمونه</th><td>محتوای جدول برای بررسی ظرف پیمایش افقی</td><td>آزمایشی</td><td>۱۲۳۴۵۶</td></tr></tbody>
             </table>
@@ -256,10 +256,10 @@
     </main>
   </div>
   <div dir="rtl">
-    <div class="ui-container ui-section">
-      <button id="menu-two-toggle" class="ui-button ui-button--secondary site-menu-toggle" type="button" data-ui-menu-toggle aria-controls=" 	menu-two
+    <div class="container ui-section">
+      <button id="menu-two-toggle" class="button secondary menutoggle" type="button" data-ui-menu-toggle aria-controls=" 	menu-two
  " aria-expanded="false">منوی دوم</button>
-      <nav id="menu-two" class="site-nav" data-ui-menu-panel aria-label="منوی دوم"><a href="#test-target">پیوند منوی دوم</a></nav>
+      <nav id="menu-two" class="nav" data-ui-menu-panel aria-label="منوی دوم"><a href="#test-target">پیوند منوی دوم</a></nav>
     </div>
   </div>
   <div data-test-fixture-invalid><button id="invalid-toggle" type="button" data-ui-menu-toggle aria-controls="absent-panel" aria-expanded="false">کنترل ناقص</button></div>
