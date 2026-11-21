@@ -1523,7 +1523,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
   line-height: 1.85;
 }
 
-.siteheader.overlay {
+.header.overlay {
   position: absolute;
   z-index: 20;
   inset: 0 0 auto;
@@ -1532,7 +1532,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
   color: #fff;
 }
 
-.siteheader .container {
+.header .container {
   display: flex;
   height: 86px;
   align-items: center;
@@ -2027,7 +2027,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 
 @media (max-width: 560px) {
   .theme { --theme-gutter: 15px; }
-  .siteheader .container { height: 70px; }
+  .header .container { height: 70px; }
   .hero { height: 580px; }
   .hero .content { margin-bottom: 45px; }
   .hero .title { font-size: 45px; }
