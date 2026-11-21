@@ -482,6 +482,33 @@ def main() -> int:
                 and spacing_geometry["scrollWidth"] == spacing_geometry["viewportWidth"],
                 "detail": spacing_geometry,
             })
+            keyboard_page.set_viewport_size({"width": 320, "height": 640})
+            keyboard_page.locator(".ui-skip-link").evaluate("(node) => { node.style.fontSize = '400%'; }")
+            zoom_400_geometry = keyboard_page.locator(".ui-skip-link").evaluate("""(node) => {
+                const rect = node.getBoundingClientRect();
+                const style = getComputedStyle(node);
+                const root = document.documentElement;
+                const range = document.createRange();
+                range.selectNodeContents(node);
+                const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+                return {
+                    left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom,
+                    viewportWidth: root.clientWidth, viewportHeight: root.clientHeight,
+                    scrollWidth: root.scrollWidth, fontSize: parseFloat(style.fontSize),
+                    textLineBoxes: range.getClientRects().length, outline
+                };
+            }""")
+            interaction_results.append({
+                "test": "focused RTL skip link remains usable at 400 percent text size in 320px viewport",
+                "passed": zoom_400_geometry["fontSize"] >= skip_link_base_font_size * 3.99
+                and zoom_400_geometry["textLineBoxes"] >= 3
+                and zoom_400_geometry["left"] >= zoom_400_geometry["outline"]
+                and zoom_400_geometry["right"] <= zoom_400_geometry["viewportWidth"] - zoom_400_geometry["outline"]
+                and zoom_400_geometry["top"] >= zoom_400_geometry["outline"]
+                and zoom_400_geometry["bottom"] <= zoom_400_geometry["viewportHeight"] - zoom_400_geometry["outline"]
+                and zoom_400_geometry["scrollWidth"] == zoom_400_geometry["viewportWidth"],
+                "detail": zoom_400_geometry,
+            })
             keyboard_page.locator(".ui-skip-link").evaluate("(node) => { node.style.fontSize = ''; node.style.lineHeight = ''; node.style.letterSpacing = ''; node.style.wordSpacing = ''; }")
             keyboard_page.keyboard.press("Enter")
             interaction_results.append({
