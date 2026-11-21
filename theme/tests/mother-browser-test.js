@@ -44,6 +44,9 @@
     record("راه‌اندازی JavaScript مادر", document.documentElement.hasAttribute("data-ui-core-ready"));
     record("راه‌اندازی منوی اول", first.getAttribute("aria-expanded") === "false" && firstPanel.getAttribute("data-ui-open") === "false");
     record("راه‌اندازی منوی دوم مستقل", second.getAttribute("aria-expanded") === "false" && secondPanel.getAttribute("data-ui-open") === "false");
+    record("پذیرش فاصله‌های پیرامون aria-controls تک‌هدفه",
+      second.getAttribute("data-ui-menu-ready") === "true" &&
+      secondPanel.getAttribute("data-ui-menu-ready") === "true");
 
     click(first);
     record("باز شدن منوی اول", first.getAttribute("aria-expanded") === "true" && firstPanel.getAttribute("data-ui-open") === "true");
