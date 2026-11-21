@@ -1601,7 +1601,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(0deg, rgb(7 34 46 / 90%), transparent 55%);
+  background: linear-gradient(0deg, rgb(7 34 46 / 96%) 0%, rgb(7 34 46 / 82%) 42%, transparent 72%);
   content: "";
 }
 
