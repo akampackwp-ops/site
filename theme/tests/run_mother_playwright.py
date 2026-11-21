@@ -1390,6 +1390,28 @@ def main() -> int:
             ])
             history_page.close()
 
+            repeat_init_page = browser.new_page(viewport={"width": 1024, "height": 720})
+            repeat_init_page.goto(base_url + FIXTURE, wait_until="load")
+            repeat_init_page.evaluate("""() => new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = '../js/mother.js';
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.append(script);
+            })""")
+            repeat_init_page.locator("#menu-one-toggle").click()
+            first_activation = repeat_init_page.locator("#menu-one-toggle").get_attribute("aria-expanded")
+            repeat_init_page.locator("#menu-one-toggle").click()
+            second_activation = repeat_init_page.locator("#menu-one-toggle").get_attribute("aria-expanded")
+            interaction_results.extend([
+                {
+                    "test": "loading the shared UI script twice does not duplicate menu activation",
+                    "passed": first_activation == "true" and second_activation == "false",
+                    "detail": {"firstActivation": first_activation, "secondActivation": second_activation},
+                },
+            ])
+            repeat_init_page.close()
+
             smoke_results: list[dict[str, object]] = []
             expected_fixtures = (
                 (
