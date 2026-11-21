@@ -483,3 +483,7 @@
 ## مرحله ۱۷۱۳ — نویسهٔ zero-width space در srcset
 - fixture با U+200B درون URL اضافه شد؛ انتظار دارد این نویسه به‌عنوان جداکنندهٔ HTML whitespace تلقی نشود.
 - commit آزمون: bfa25142864b93a6884f493ecb315fc0ebe7bc81.
+
+## مرحله ۱۷۱۴ — نویسهٔ BOM در srcset
+- fixture با U+FEFF درون URL افزوده شد؛ parser باید این نویسه را حفظ کند، چون در مجموعهٔ ASCII whitespace HTML قرار ندارد.
+- commit آزمون: d5878d3d21cffecfff9fecff3ad323d087bc05b3.
