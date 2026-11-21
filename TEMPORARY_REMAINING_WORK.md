@@ -1206,3 +1206,8 @@
 ## مرحله 1805: tab escape ساده در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ backslash و tab واقعی به parser می‌رسند و خروجی مورد انتظار شامل tab در نام مسیر است.
 - commit آزمون: be2ef75a16e91fe5024a0f0b4505de5fbe45b9f2.
+
+
+## مرحله 1806: tab با escape هگزادسیمال در URL بدون کوتیشن
+- fixture درون `css_url_cases` افزوده شد؛ `\9 ` باید به tab در مسیر تبدیل شود و tab پایانی escape به‌عنوان terminator مصرف شود.
+- commit آزمون: 824b6c7fa75ce1ead66a9e757296c4c33d8036ba.
