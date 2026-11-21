@@ -1301,7 +1301,7 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   cursor: text;
 }
 
-input:disabled, select:disabled, textarea:disabled, button[disabled], .button[disabled], button[aria-disabled="true"], .button[aria-disabled="true"]{
+input:disabled, select:disabled, textarea:disabled, button[disabled], button[aria-disabled="true"]{
   cursor: not-allowed;
   opacity: .62;
 }
@@ -1761,7 +1761,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 .mapboxhead .eyebrow { display: block; margin-bottom: 10px; color: #08769b; }
 .mapboxhead h2 { margin: 0 0 8px; color: #193342; }
 .mapboxhead p { color: #718097; }
-.mapboxmap { position: relative; width: 59%; max-width: 1200px; aspect-ratio: 1774 / 900; margin-inline: auto; isolation: isolate; }
+.mapboxmap { position: relative; width: 100%; max-width: 1200px; aspect-ratio: 1774 / 900; margin-inline: auto; isolation: isolate; }
 .mapboximage { display: block; width: 100%; height: 100%; object-fit: contain; }
 .mappin[data-country="turkey"] { left: 16%; top: 42%; }
 .mappin[data-country="iraq"] { left: 32%; top: 73%; }
