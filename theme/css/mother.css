@@ -1729,6 +1729,13 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 .mapboxhead p { color: #718097; }
 .mapboxmap { position: relative; width: 100%; max-width: 1200px; aspect-ratio: 1774 / 900; margin-inline: auto; isolation: isolate; }
 .mapboximage { display: block; width: 100%; height: 100%; object-fit: contain; }
+.mappin[data-country="turkey"] { left: 16%; top: 42%; }
+.mappin[data-country="iraq"] { left: 32%; top: 73%; }
+.mappin[data-country="georgia"] { left: 36%; top: 27%; }
+.mappin[data-country="armenia"] { left: 49%; top: 50%; }
+.mappin[data-country="turkmenistan"] { left: 74%; top: 52%; }
+.mappin[data-country="afghanistan"] { left: 86%; top: 77%; }
+.mappin[data-country="russia"] { left: 77%; top: 20%; }
 .mappin { position: absolute; z-index: 2; left: var(--pin-x); top: var(--pin-y); display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
 .mappindot { position: relative; z-index: 2; width: 16px; height: 16px; border: 3px solid #f4f9ee; border-radius: 50%; background: #8dbb62; box-shadow: 0 2px 8px #08769b70; }
 .mappindot::before,
