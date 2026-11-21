@@ -64,5 +64,6 @@
 - [مراحل ۱۳۳۱ تا ۱۳۳۵ — کنتراست پیام خطای فرم در سطوح تیره](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1331_1335.md)
 - [مراحل ۱۳۳۶ تا ۱۳۴۰ — کنتراست نشانگر فیلد الزامی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1336_1340.md)
 - [مراحل ۱۳۴۱ تا ۱۳۴۵ — کنتراست برچسب و عنوان گروه فرم](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1341_1345.md)
+- [مراحل ۱۳۴۶ تا ۱۳۵۰ — اصلاح جای‌گذاری fixtureهای کنتراست فرم](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1346_1350.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
