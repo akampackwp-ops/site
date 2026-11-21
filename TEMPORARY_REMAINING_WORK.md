@@ -1491,3 +1491,8 @@
 ## مرحله 1860: single-quoted CSS URL space escape tab terminator
 - fixture مستقل در `css_url_cases` اضافه شد.
 - commit آزمون: 50db261e18b09f9b6be4f7ba9a951aa7a94660c8.
+
+
+## مرحله 1861: single-quoted CSS URL space escape LF terminator
+- fixture مستقل در `css_url_cases` اضافه شد.
+- commit آزمون: e10b5bd7d39e50a004d07cb3ed0c645834464dda.
