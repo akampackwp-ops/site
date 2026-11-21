@@ -511,3 +511,7 @@
 ## مرحله ۱۷۲۰ — پوشش CRLF در import بدون نقل‌قول
 - fixture backslash+CRLF برای URL بدون نقل‌قول `@import url(...)` اضافه شد؛ چهار نوع line continuation در این شاخه اکنون جداگانه بررسی می‌شوند.
 - commit آزمون: 60ae0002c90c61caf910aa1fdfe31450bdec5378.
+
+## مرحله ۱۷۲۱ — مرز تابع url در برابر comment
+- fixtureهای `url/**/(` و `url /* comment */ (` افزوده شدند تا اسکنر فقط توکن واقعی تابع `url(` را بپذیرد و URL معتبر بعدی را از دست ندهد.
+- commit آزمون: 5bd26166c94f855b9a0c04ed191daac77739f912.
