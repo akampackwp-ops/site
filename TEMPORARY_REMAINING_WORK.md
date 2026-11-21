@@ -1281,3 +1281,8 @@
 ## مرحله 1820: CSS URL unquoted hex escape consumes CRLF terminator
 - fixture درون `css_url_cases` افزوده شد تا مصرف CRLF به‌عنوان یک terminator در escape هگزادسیمال CSS و حفظ مقدار رمزگشایی‌شده بررسی شود.
 - commit آزمون: 823f7e46ba90ca25edc08c06f6aede42e0bc7f46.
+
+
+## مرحله 1821: CSS URL double-quoted hex escape consumes CRLF terminator
+- fixture درون `css_url_cases` افزوده شد تا مصرف CRLF به‌عنوان یک terminator در escape هگزادسیمال CSS و حفظ مقدار رمزگشایی‌شده بررسی شود.
+- commit آزمون: f50f2597b71caf477cbf6450a04d85e4154d6b7a.
