@@ -24,6 +24,7 @@
 - [اعتبارسنجی مسیرهای راهنما و مرزبندی اسناد — مراحل ۱۲۸۱ تا ۱۲۸۵](./DOCUMENTATION_CLASSIFICATION_1281_1285.md)
 - [ممیزی ایستای هسته مادر و آزمون‌ها — مراحل ۱۲۸۶ تا ۱۲۹۰](./DOCUMENTATION_CLASSIFICATION_1286_1290.md)
 - [بازبینی پوشش تعامل‌ها و fixtureهای نامعتبر — مراحل ۱۲۹۱ تا ۱۲۹۵](./DOCUMENTATION_CLASSIFICATION_1291_1295.md)
+- [ممیزی ایستای شکست‌های CSS و دسترس‌پذیری — مراحل ۱۲۹۶ تا ۱۳۰۰](./DOCUMENTATION_CLASSIFICATION_1296_1300.md)
 - [معماری چندزبانه و مهاجرت زبان‌ها](./MULTILINGUAL.md)
 - [ممیزی آمادگی محتوا و تصاویر](./PRE_HTML_READINESS_AUDIT_2026-11-18.md)
 - [فهرست URLها و نگاشت مهاجرت](./knowledge/url-migration-inventory.md)
