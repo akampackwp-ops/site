@@ -1090,3 +1090,9 @@
 - regression fixture برای رفتار CRLF در انتهای escape هگزادسیمال CSS اضافه شد.
 - commit آزمون: 8d2d14a213bc20303e090debc70ec12c31dd8b69.
 - commit ثبت مرحله: fa11e93c601ba46739d37c1c37b0c8c881e8c496.
+
+
+## مرحلهٔ ۱۸۳۰ — اصلاح fixture مسیر url() در import
+- fixture تکراری به‌گونه‌ای اصلاح شد که مسیر `@import url(...)` به‌صورت مستقل و با CRLF به‌عنوان terminator آزموده شود.
+- commit اصلاح آزمون: 4c1eecd6e09bb36b6e09f04d62f7a200bc5a9f29.
+- commit ثبت مرحله: e7ccb73a86359666e940ea9324e2d0c3bf420bc4.
