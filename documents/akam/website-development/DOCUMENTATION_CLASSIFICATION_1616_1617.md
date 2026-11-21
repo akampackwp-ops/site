@@ -988,3 +988,9 @@
 - fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab اضافه شد.
 - commit آزمون: 4d244feef2b0bbec47714b6876dfe999d0d9cae6.
 - commit ثبت مرحله: 2b5322dea6c90aa692675796eb997abe6c433adb.
+
+
+## مرحلهٔ 1813 — CR terminator in single-quoted CSS URL
+- fixture مستقل برای بررسی whitespace terminator در escape هگزادسیمال tab اضافه شد.
+- commit آزمون: 50f1b53331b8eeb60e678a1ca3f45586873f802a.
+- commit ثبت مرحله: c3fb0b40ed3c11a0decb0dd08687d3d7946000da.
