@@ -57,13 +57,88 @@ def css_import_urls(value: str):
 
 
 def css_url_urls(value: str):
-    # Ignore comments before collecting actual url() references.
-    source = re.sub(r"/\*[\s\S]*?\*/", "", value)
-    pattern = r"url\(\s*(?:\"([^\"]*)\"|'([^']*)'|([^)]*?))\s*\)"
-    for match in re.finditer(pattern, source, re.IGNORECASE):
-        url = next((part for part in match.groups() if part is not None), "").strip()
-        if url:
-            yield url
+    """Read url() functions while respecting CSS comments, strings and escapes."""
+    urls = []
+    index = 0
+    length = len(value)
+
+    def skip_escape(position: int) -> int:
+        position += 1
+        if position >= length:
+            return position
+        if value[position] in "0123456789abcdefABCDEF":
+            digits = 0
+            while position < length and digits < 6 and value[position] in "0123456789abcdefABCDEF":
+                position += 1
+                digits += 1
+            if position < length and value[position].isspace():
+                position += 1
+            return position
+        return position + 1
+
+    while index < length:
+        if value.startswith("/*", index):
+            close = value.find("*/", index + 2)
+            index = length if close < 0 else close + 2
+            continue
+        if value[index] in "\"'":
+            quote = value[index]
+            index += 1
+            while index < length:
+                if value[index] == "\\\\":
+                    index = skip_escape(index)
+                elif value[index] == quote:
+                    index += 1
+                    break
+                else:
+                    index += 1
+            continue
+        if value[index:index + 4].lower() != "url(":
+            index += 1
+            continue
+
+        index += 4
+        while index < length and value[index].isspace():
+            index += 1
+        quote = value[index] if index < length and value[index] in "\"'" else None
+        if quote:
+            index += 1
+        raw = []
+        closed = False
+        while index < length:
+            char = value[index]
+            if char == "\\\\":
+                next_index = skip_escape(index)
+                raw.append(value[index:next_index])
+                index = next_index
+            elif quote and char == quote:
+                index += 1
+                while index < length and value[index].isspace():
+                    index += 1
+                if index < length and value[index] == ")":
+                    index += 1
+                    closed = True
+                break
+            elif not quote and char == ")":
+                index += 1
+                closed = True
+                break
+            elif not quote and char in "\"'":
+                break
+            else:
+                raw.append(char)
+                index += 1
+        if closed:
+            url = "".join(raw).strip()
+            url = re.sub(
+                r"\\\\([0-9a-fA-F]{1,6})\\s?",
+                lambda match: chr(int(match.group(1), 16)),
+                url,
+            )
+            url = re.sub(r"\\\\(.)", r"\\1", url)
+            if url:
+                urls.append(url)
+    yield from urls
 
 
 def audit_shared_assets() -> list[dict[str, object]]:
@@ -591,11 +666,15 @@ def audit_shared_assets() -> list[dict[str, object]]:
         "src: url('fonts/a.woff2')": ["fonts/a.woff2"],
         "mask: url(../icons/a.svg)": ["../icons/a.svg"],
         '/* background: url("ignored.webp"); */\\nbackground: url(real.webp)': ["real.webp"],
+        'content: "url(fake.webp)"; background: url(real.webp)': ["real.webp"],
+        'background: url(images\\\\/hero\\\\ banner.webp)': ["images/hero banner.webp"],
+        'background: url(images/hero\\\\20banner.webp)': ["images/hero banner.webp"],
+        'background: url("https://cdn.example.test/a.webp?v=2#top")': ["https://cdn.example.test/a.webp?v=2#top"],
         'background: url("https://cdn.example.test/a.webp")': ["https://cdn.example.test/a.webp"],
         'background: url("data:image/svg+xml,%3Csvg%3E")': ["data:image/svg+xml,%3Csvg%3E"],
     }
     css_url_parser_check = {
-        "test": "CSS url parser supports quoted and unquoted values and ignores comments",
+        "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
         "passed": all(list(css_url_urls(source)) == expected for source, expected in css_url_cases.items()),
         "detail": {source: list(css_url_urls(source)) for source in css_url_cases},
     }
