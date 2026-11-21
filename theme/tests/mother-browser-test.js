@@ -1140,9 +1140,9 @@
       summary.getAttribute("data-test-status") ===
       (failed || Number(summary.getAttribute("data-responsive-failed")) ? "failed" : "passed"));
     record("گزارش responsive دارای ۱۴ معیار مستقل",
-      summary.getAttribute("data-responsive-count") === "14" &&
+      summary.getAttribute("data-responsive-count") === "15" &&
       Number(summary.getAttribute("data-responsive-passed")) +
-      Number(summary.getAttribute("data-responsive-failed")) === 14);
+      Number(summary.getAttribute("data-responsive-failed")) === 15);
     window.dispatchEvent(new Event("resize"));
     record("به‌روزرسانی گزارش پس از resize",
       summary.getAttribute("data-viewport-width") === String(window.innerWidth));
