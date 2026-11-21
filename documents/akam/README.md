@@ -105,3 +105,4 @@
 - [مراحل ۱۵۳۶ تا ۱۵۴۰ — همگامی ARIA و بازگشت فوکوس در disclosure](./website-development/DOCUMENTATION_CLASSIFICATION_1536_1540.md)
 - [آزمون ارجاع‌های ID یکتا در اجزای رابط](./website-development/DOCUMENTATION_CLASSIFICATION_1541_1545.md)
 - [آزمون واقعی مرورگر برای مقصدهای ID تکراری](./website-development/DOCUMENTATION_CLASSIFICATION_1546_1550.md)
+- [پایدارسازی آزمون صفحه‌کلید پیوند پرش](./website-development/DOCUMENTATION_CLASSIFICATION_1551_1555.md)
