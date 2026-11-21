@@ -1130,6 +1130,34 @@ def main() -> int:
                 and homepage_keyboard["visible"]
             )
 
+            page.emulate_media(reduced_motion="reduce")
+            homepage_motion = page.evaluate("""() => {
+                const dot = document.querySelector(".map .dot");
+                const pulse = dot ? getComputedStyle(dot, "::before") : null;
+                const interactive = document.querySelector(".interactive");
+                const interaction = interactive ? getComputedStyle(interactive) : null;
+                return {
+                    pulseDuration: pulse?.animationDuration || "",
+                    pulseIterations: pulse?.animationIterationCount || "",
+                    transitionDuration: interaction?.transitionDuration || "",
+                    reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches
+                };
+            }""")
+            def seconds(value: str) -> float:
+                match = re.fullmatch(r"([0-9.]+)(ms|s)", value.strip())
+                if not match:
+                    return float("inf")
+                amount = float(match.group(1))
+                return amount / 1000 if match.group(2) == "ms" else amount
+
+            homepage_motion["passed"] = (
+                homepage_motion["reducedMotion"]
+                and seconds(homepage_motion["pulseDuration"]) <= 0.001
+                and homepage_motion["pulseIterations"] == "1"
+                and all(seconds(item) <= 0.001 for item in homepage_motion["transitionDuration"].split(","))
+            )
+            page.emulate_media(reduced_motion="no-preference")
+
             wide_response = page.goto(
                 base_url + "/theme/1-new.html",
                 wait_until="load",
@@ -1292,6 +1320,7 @@ def main() -> int:
                 "mobileHomepage": mobile_homepage,
                 "homepageOverflow": homepage_overflow,
                 "homepageKeyboardFocus": homepage_keyboard,
+                "homepageReducedMotion": homepage_motion,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
                 "failedResponses": failed_responses,
@@ -1362,6 +1391,7 @@ def main() -> int:
                     {"name": "russia", "x": 77, "y": 20},
                 ]
                 or not homepage_keyboard["passed"]
+                or not homepage_motion["passed"]
                 or any(item["horizontalOverflow"] for item in homepage_overflow)
                 or bool(external_requests)
                 or bool(failed_responses)
