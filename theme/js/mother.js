@@ -117,7 +117,11 @@
 
       const closeOnFocusLeave = (event) => {
         const next = event.relatedTarget;
-        if (next && (button.contains(next) || panel.contains(next))) return;
+        if (!next) {
+          close();
+          return;
+        }
+        if (menus.some((menu) => menu.button.contains(next) || menu.panel.contains(next))) return;
         close();
       };
 
