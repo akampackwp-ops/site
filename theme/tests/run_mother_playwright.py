@@ -253,9 +253,9 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 and re.search(r"font-weight:\s*700", heading_base) is not None
                 and re.search(r"line-height:\s*1\.5", heading_base) is not None
                 and all(re.search(pattern, css) for pattern in (
-                    r"h1\s*\{[^}]*font-size:\s*clamp\(32px,\s*3\.2vw,\s*41px\)",
-                    r"h2\s*\{[^}]*font-size:\s*clamp\(26px,\s*2\.5vw,\s*32px\)",
-                    r"h3\s*\{[^}]*font-size:\s*clamp\(21px,\s*1\.8vw,\s*24px\)",
+                    r"h1\s*\{[^}]*font-size:\s*clamp\(28px,\s*3\.2vw,\s*32px\)",
+                    r"h2\s*\{[^}]*font-size:\s*clamp\(21px,\s*2\.5vw,\s*28px\)",
+                    r"h3\s*\{[^}]*font-size:\s*clamp\(19px,\s*1\.8vw,\s*24px\)",
                     r"h4\s*\{[^}]*font-size:\s*20px",
                 )),
             "detail": {"baselineFound": bool(heading_base)},
