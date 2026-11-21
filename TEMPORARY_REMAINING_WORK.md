@@ -721,3 +721,7 @@
 ## مرحله ۱۷۱۵: پوشش line continuation در CSS URL
 - دو fixture برای backslash همراه LF و form-feed در مقدار quoted `url()` اضافه شد؛ هر دو باید مطابق CSS line continuation حذف شوند و مسیر به‌صورت پیوسته استخراج شود.
 - commit آزمون: fca0f4b6aed757b6dcbad9942bf129de0d17301b.
+
+## مرحله ۱۷۱۶: پوشش کامل‌تر line continuation در decoder CSS
+- دو ورودی مستقل برای backslash+LF و backslash+form-feed به آزمون decoder اضافه شد؛ خروجی مورد انتظار در هر دو حالت رشتهٔ خالی است.
+- commit آزمون: 89a3fdfbdcb09acc4eaff8987e730d0fd7922f0c.
