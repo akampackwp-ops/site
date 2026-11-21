@@ -777,3 +777,9 @@
 ## مرحله ۱۷۲۶: اصلاح literalهای apostrophe escape‌شده
 - دو fixture مرحلهٔ قبل اصلاح شدند تا در raw-string دقیقاً یک backslash پیش از apostrophe داشته باشند؛ دو backslash متوالی، apostrophe را escape نمی‌کرد و سناریوی موردنظر را نمی‌آزمود.
 - commit اصلاح آزمون: ac125929d9e58546c265743991cd0ef2069265f7.
+
+
+## مرحله ۱۷۲۷: backslash escape‌شده در مسیر CSS import
+- دو fixture برای backslash دوتایی در مسیر import مستقیم و `url()` اضافه شد. این حالت باید به یک backslash واقعی در نام فایل decode شود، بدون آنکه نقل‌قول پایانی رشته اشتباه مصرف شود.
+- خروجی مورد انتظار در هر دو حالت: `folder\\name.css`.
+- commit آزمون: 2fc8fb83190ad5421dfbead3d8d4f716bee45980.
