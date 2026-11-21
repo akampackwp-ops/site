@@ -1863,8 +1863,8 @@ def main() -> int:
                         .getPropertyValue("--theme-content-width").trim(),
                     containerWidth: container ? container.getBoundingClientRect().width : 0,
                     imageboxWidth: imagebox ? imagebox.getBoundingClientRect().width : 0,
-                    productionPadding: productionStyle
-                        ? [parseFloat(productionStyle.paddingLeft), parseFloat(productionStyle.paddingRight)]
+                    imageboxPadding: imageboxStyle
+                        ? [parseFloat(imageboxStyle.paddingLeft), parseFloat(imageboxStyle.paddingRight)]
                         : [],
                     mapPins: [...document.querySelectorAll(".map .pin")].map(node => ({
                         name: [...node.classList].find(name => name !== "pin"),
@@ -1889,10 +1889,10 @@ def main() -> int:
             page.set_viewport_size({"width": 390, "height": 844})
             mobile_homepage = page.evaluate("""() => {
                 const imagebox = document.querySelector(".imagebox");
-                const style = production ? getComputedStyle(production) : null;
+                const style = imagebox ? getComputedStyle(imagebox) : null;
                 return {
                     imageboxWidth: imagebox ? imagebox.getBoundingClientRect().width : 0,
-                    productionPadding: style
+                    imageboxPadding: style
                         ? [parseFloat(style.paddingLeft), parseFloat(style.paddingRight)]
                         : []
                 };
