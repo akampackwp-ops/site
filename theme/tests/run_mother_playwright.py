@@ -2156,14 +2156,21 @@ def main() -> int:
                 and homepage_disabled_hover["hovered"]
                 and homepage_disabled_hover["active"]
             )
-            page.locator(".hero .button").hover()
+            hero_button_box = page.locator(".hero .button").bounding_box()
+            if hero_button_box:
+                page.mouse.move(
+                    hero_button_box["x"] + hero_button_box["width"] / 2,
+                    hero_button_box["y"] + hero_button_box["height"] / 2,
+                )
             homepage_hero_hover = page.evaluate("""() => {
                 const button = document.querySelector(".hero .button");
                 const style = getComputedStyle(button);
                 return {
                     background: style.backgroundColor,
                     color: style.color,
-                    passed: style.backgroundColor === "rgb(227, 240, 194)"
+                    hovered: button.matches(":hover"),
+                    passed: button.matches(":hover")
+                        && style.backgroundColor === "rgb(227, 240, 194)"
                         && style.color === "rgb(16, 47, 64)"
                 };
             }""")
