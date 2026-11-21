@@ -139,7 +139,7 @@ def css_import_urls(value: str):
             index += 1
             continue
         after_keyword = index + 7
-        if after_keyword < length and (value[after_keyword].isalnum() or value[after_keyword] in "_-"):
+        if after_keyword < length and (value[after_keyword].isalnum() or value[after_keyword] in "_-" or ord(value[after_keyword]) >= 0x80):
             index += 7
             continue
 
@@ -919,6 +919,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
         '@import url("line\\\r\ncontinued.css");': ["linecontinued.css"],
         '@import url( ; background: url("later.css");': [],
         '@imported "not-an-import.css"; @import "real.css";': ["real.css"],
+        '@import "fake.css"; @import "real.css";': ["real.css"],
+        '@import ed "fake.css"; @import "real.css";': ["real.css"],
     }
     css_import_parser_check = {
         "test": "CSS import parser ignores strings and comments and decodes escaped paths",
