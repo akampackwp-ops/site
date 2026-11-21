@@ -48,8 +48,8 @@ def srcset_urls(value: str):
 
 def css_import_urls(value: str):
     # Ignore comments so examples do not become real resource references.
-    source = re.sub(r"/\\*[\\s\\S]*?\\*/", "", value)
-    pattern = r"@import\\s+(?:url\\(\\s*(['\\\"]?)(.*?)\\1\\s*\\)|(['\\\"])(.*?)\\3)\\s*[^;]*;"
+    source = re.sub(r"/\*[\s\S]*?\*/", "", value)
+    pattern = r"@import\s+(?:url\(\s*(['\"]?)(.*?)\1\s*\)|(['\"])(.*?)\3)\s*[^;]*;"
     for match in re.finditer(pattern, source, re.IGNORECASE):
         url = (match.group(2) or match.group(4) or "").strip()
         if url:
