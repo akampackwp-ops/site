@@ -705,3 +705,8 @@
 ## مرحلهٔ 1757 — escape شش‌رقمی صفر در URL دابل‌کوتیشن
 - یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `U+FFFD`.
 - commit آزمون: 09455583b9134aac03dc00db0427aea6d75cf18d.
+
+
+## مرحلهٔ 1758 — surrogate نامعتبر در URL دابل‌کوتیشن
+- یک fixture مستقل برای تثبیت رفتار parser و decoder در CSS URL اضافه شد؛ خروجی مورد انتظار: `U+FFFD`.
+- commit آزمون: 412d13a566337e8473207bd748c49d55fdf22a3f.
