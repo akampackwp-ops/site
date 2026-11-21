@@ -1250,3 +1250,8 @@
 - regression fixture مستقل در مجموعهٔ آزمون CSS URL افزوده شد.
 - commit آزمون: 919ff265614e2559efa7d1ad2135b7556cec8374.
 - commit ثبت مرحله: 1562887a77f0d38b4d9ff1a68c0ed2f8905373bc.
+
+
+## اصلاح fixtureهای مراحل 1852 تا 1855
+- انتهای رشتهٔ پس از line continuation تکمیل شد تا ورودی CSS واقعاً یک URL تک‌کوتیشن معتبر باشد.
+- commit اصلاح آزمون: 2cb4369e18e04f05fed0cc581fb9f07f845cee0e.
