@@ -654,6 +654,16 @@ h3 {
   color: #8fd6d4;
 }
 
+/* حلقه فوکوس کنترل‌ها روی زمینه‌های تیره باید کنتراست مستقل و کافی داشته باشد. */
+.ui-section--dark .ui-button:focus-visible,
+.is-dark .ui-button:focus-visible,
+.site-footer .ui-button:focus-visible,
+.ui-section--dark .ui-input-group__action:focus-visible,
+.is-dark .ui-input-group__action:focus-visible,
+.site-footer .ui-input-group__action:focus-visible {
+  outline-color: #8fd6d4;
+}
+
 /* برچسب فیلد و legend در فرم‌های قرارگرفته روی سطح تیره باید روشن باشند. */
 .ui-section--dark .ui-field__label,
 .is-dark .ui-field__label,
