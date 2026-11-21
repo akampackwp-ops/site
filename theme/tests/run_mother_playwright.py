@@ -593,10 +593,10 @@ def main() -> int:
             dark_focus_page = browser.new_page(viewport={"width": 800, "height": 640})
             dark_focus_page.goto(base_url + FIXTURE, wait_until="load")
             dark_focus_page.evaluate("""() => {
-                document.body.innerHTML = '<main><section class="ui-section ui-section--dark" style="background:#111;color:#fff"><a href="#target">پیوند آزمایشی</a><button class="ui-button" type="button">دکمه آزمایشی</button><details open><summary>خلاصه آزمایشی</summary></details><input aria-label="فیلد آزمایشی" value="متن"></section></main>';
+                document.body.innerHTML = '<main><section class="ui-section ui-section--dark" style="background:#111;color:#fff"><a href="#target">پیوند آزمایشی</a><button class="ui-button" type="button">دکمه آزمایشی</button><details open><summary>خلاصه آزمایشی</summary></details><input aria-label="فیلد آزمایشی" value="متن"><input aria-label="فیلد نامعتبر" aria-invalid="true" value="خطا"><select aria-label="انتخاب آزمایشی"><option>گزینه</option></select><textarea aria-label="متن آزمایشی">متن</textarea></section></main>';
             }""")
             dark_focus_results = []
-            for expected_tag in ("A", "BUTTON", "SUMMARY", "INPUT"):
+            for expected_tag in ("A", "BUTTON", "SUMMARY", "INPUT", "INPUT", "SELECT", "TEXTAREA"):
                 dark_focus_page.keyboard.press("Tab")
                 focus_data = dark_focus_page.evaluate("""() => {
                     const node = document.activeElement;
@@ -622,7 +622,7 @@ def main() -> int:
                     };
                 }""")
                 dark_focus_results.append({
-                    "test": "dark-surface focus indicator contrast for " + expected_tag.lower(),
+                    "test": "dark-surface focus indicator contrast for " + expected_tag.lower() + " #" + str(len(dark_focus_results) + 1),
                     "passed": focus_data["tag"] == expected_tag
                     and focus_data["focusVisible"]
                     and focus_data["outlineStyle"] == "solid"
