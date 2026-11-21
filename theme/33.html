@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="آکام‌پک؛ معرفی تولید فیلم‌های بسته‌بندی، معیارهای فنی انتخاب، توسعه محصول و راهنمای تعریف سفارش صنعتی.">
 <title>آکام‌پک | از نیاز بسته‌بندی تا انتخاب فنی</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
 <link rel="stylesheet" href="fa-refinements.css">
 <style>
 /* Keep the original 103 slider palette when combined with page 110. */
@@ -13,6 +12,8 @@
 .p103.p110 .p103-slide-copy p{color:#e0e9f2}
 .p103.p110 .p103-slide-copy>a{background:#fff;color:#16385a}
 </style>
+
+<style id="lucide-inline-icon-style">.lucide-inline-icon{display:inline-block;inline-size:1em;block-size:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:var(--lucide-icon) center/contain no-repeat;mask:var(--lucide-icon) center/contain no-repeat;flex:none}</style>
 </head>
 <body class="p103 p110">
 
@@ -28,6 +29,6 @@
 
 
 </main>
-<script>(()=>{const root=document.querySelector('.p103-slider');if(!root)return;const slides=[...root.querySelectorAll('.p103-slide')],dots=[...root.querySelectorAll('[data-dot]')],bar=root.querySelector('.p103-progress span'),pause=root.querySelector('[data-pause]');let index=0,timer=null,elapsed=0,start=0,paused=false;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;function show(n){index=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('is-active',i===index));dots.forEach((d,i)=>d.classList.toggle('is-active',i===index));slides.forEach((s,i)=>{const v=s.querySelector('.p103-slide-index');if(v)v.innerHTML='۰'+(i+1)+' <b>/ ۰۳</b>'});elapsed=0;bar.style.width='0%'}function stop(){clearInterval(timer);timer=null}function run(){stop();if(reduced||paused||document.hidden)return;start=Date.now();timer=setInterval(()=>{const pct=Math.min(100,((Date.now()-start+elapsed)/7000)*100);bar.style.width=pct+'%';if(pct>=100)show(index+1)},100)}function hold(){if(timer){elapsed+=Date.now()-start;stop()} }function resume(){if(!paused)run()}root.querySelector('[data-prev]').addEventListener('click',()=>{show(index-1);run()});root.querySelector('[data-next]').addEventListener('click',()=>{show(index+1);run()});dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);run()}));pause.addEventListener('click',()=>{paused=!paused;pause.innerHTML=paused?'<i class="fa-solid fa-play"></i>':'<i class="fa-solid fa-pause"></i>';pause.setAttribute('aria-label',paused?'ادامه پخش':'توقف پخش');if(paused)stop();else run()});root.addEventListener('mouseenter',hold);root.addEventListener('mouseleave',resume);root.addEventListener('focusin',hold);root.addEventListener('focusout',resume);document.addEventListener('visibilitychange',()=>document.hidden?stop():resume());if(!reduced)run()})();</script>
+<script>(()=>{const root=document.querySelector('.p103-slider');if(!root)return;const slides=[...root.querySelectorAll('.p103-slide')],dots=[...root.querySelectorAll('[data-dot]')],bar=root.querySelector('.p103-progress span'),pause=root.querySelector('[data-pause]');let index=0,timer=null,elapsed=0,start=0,paused=false;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;function show(n){index=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('is-active',i===index));dots.forEach((d,i)=>d.classList.toggle('is-active',i===index));slides.forEach((s,i)=>{const v=s.querySelector('.p103-slide-index');if(v)v.innerHTML='۰'+(i+1)+' <b>/ ۰۳</b>'});elapsed=0;bar.style.width='0%'}function stop(){clearInterval(timer);timer=null}function run(){stop();if(reduced||paused||document.hidden)return;start=Date.now();timer=setInterval(()=>{const pct=Math.min(100,((Date.now()-start+elapsed)/7000)*100);bar.style.width=pct+'%';if(pct>=100)show(index+1)},100)}function hold(){if(timer){elapsed+=Date.now()-start;stop()} }function resume(){if(!paused)run()}root.querySelector('[data-prev]').addEventListener('click',()=>{show(index-1);run()});root.querySelector('[data-next]').addEventListener('click',()=>{show(index+1);run()});dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);run()}));pause.addEventListener('click',()=>{paused=!paused;pause.innerHTML=paused?'<span class="lucide-inline-icon" style="--lucide-icon:url('fonts/lucide-icons-1.75.0/icons/play.svg')" aria-hidden="true"></span>':'<span class="lucide-inline-icon" style="--lucide-icon:url('fonts/lucide-icons-1.75.0/icons/pause.svg')" aria-hidden="true"></span>';pause.setAttribute('aria-label',paused?'ادامه پخش':'توقف پخش');if(paused)stop();else run()});root.addEventListener('mouseenter',hold);root.addEventListener('mouseleave',resume);root.addEventListener('focusin',hold);root.addEventListener('focusout',resume);document.addEventListener('visibilitychange',()=>document.hidden?stop():resume());if(!reduced)run()})();</script>
 </body>
 </html>
