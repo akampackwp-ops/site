@@ -98,3 +98,5 @@
 - [مراحل ۱۴۷۱ تا ۱۴۷۵ — کاهش منابع فونت و درخواست‌های غیرضروری](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1471_1475.md)
 
 - [مراحل ۱۴۸۱ تا ۱۴۸۵ — ممیزی مهاجرت ایمن Font Awesome به SVGهای Lucide](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1481_1485.md)
+
+- [مراحل ۱۴۸۶ تا ۱۴۹۰ — ممیزی CSS/JS عمومی و افزودن معیارهای Google، GTmetrix و PHP](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1486_1490.md)
