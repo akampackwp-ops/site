@@ -1354,6 +1354,40 @@ def main() -> int:
                 ),
             })
 
+            history_page = browser.new_page(viewport={"width": 1024, "height": 720})
+            history_page.goto(base_url + FIXTURE, wait_until="load")
+            history_page.locator('nav[aria-label="منوی اول"] a[href="#test-target"]').first.click()
+            fragment_navigation = history_page.evaluate("""() => ({
+                hash: location.hash,
+                targetExists: !!document.getElementById('test-target'),
+                targetVisible: (() => {
+                    const rect = document.getElementById('test-target')?.getBoundingClientRect();
+                    return !!rect && rect.top >= 0 && rect.top < innerHeight;
+                })()
+            })""")
+            history_back = history_page.go_back(wait_until="load")
+            back_restored = history_page.evaluate("location.hash === ''")
+            history_forward = history_page.go_forward(wait_until="load")
+            forward_restored = history_page.evaluate("location.hash === '#test-target'")
+            interaction_results.extend([
+                {
+                    "test": "fragment link updates URL and brings its target into view",
+                    "passed": fragment_navigation["hash"] == "#test-target"
+                    and fragment_navigation["targetExists"]
+                    and fragment_navigation["targetVisible"],
+                    "detail": fragment_navigation,
+                },
+                {
+                    "test": "browser Back restores the page before fragment navigation",
+                    "passed": history_back is not None and back_restored,
+                },
+                {
+                    "test": "browser Forward restores fragment navigation",
+                    "passed": history_forward is not None and forward_restored,
+                },
+            ])
+            history_page.close()
+
             smoke_results: list[dict[str, object]] = []
             expected_fixtures = (
                 (
