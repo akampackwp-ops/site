@@ -260,6 +260,13 @@ a{
   outline-color: #8fd6d4;
 }
 
+/* حلقه فوکوس فیلدهای معتبر نیز روی زمینه تیره باید مستقل و روشن باشد. */
+.ui-section--dark :where(input, select, textarea):focus-visible,
+.is-dark :where(input, select, textarea):focus-visible,
+.site-footer :where(input, select, textarea):focus-visible {
+  outline-color: #8fd6d4;
+}
+
 p, h1, h2, h3, h4, figure{
   margin: 0;
 }
