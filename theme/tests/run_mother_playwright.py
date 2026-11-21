@@ -91,10 +91,10 @@ def audit_shared_assets() -> list[dict[str, object]]:
     ]
     page_checks = [
         ("HTML5 doctype is explicit", html.lstrip().lower().startswith("<!doctype html>")),
-        ("document language is Persian", bool(re.search(r"<html\\b[^>]*\\blang=[\\\"']fa[\\\"']", html, re.I))),
-        ("document direction is RTL", bool(re.search(r"<html\\b[^>]*\\bdir=[\\\"']rtl[\\\"']", html, re.I))),
-        ("document title is present", bool(re.search(r"<title>\\s*[^<]+\\s*</title>", html, re.I))),
-        ("meta description is present", bool(re.search(r'<meta\\b[^>]*name=["\\']description["\\'][^>]*content=["\\'][^"\\']{40,}["\\']', html, re.I))),
+        ("document language is Persian", bool(re.search(r"<html\b[^>]*\blang=[\\"']fa[\\"']", html, re.I))),
+        ("document direction is RTL", bool(re.search(r"<html\b[^>]*\bdir=[\\"']rtl[\\"']", html, re.I))),
+        ("document title is present", bool(re.search(r"<title>\s*[^<]+\s*</title>", html, re.I))),
+        ("meta description is present", bool(re.search(r'<meta\b[^>]*name=["\']description["\'][^>]*content=["\'][^"\']{40,}["\']', html, re.I))),
         ("one main landmark exists", tags.count("main") == 1),
         ("one primary H1 exists", headings.count("h1") == 1),
         ("headings start at level one", bool(headings) and headings[0] == "h1"),
@@ -109,7 +109,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         ("no inline event-handler attributes", not any(name.lower().startswith("on") for item in attrs for name in item)),
         ("no inline style attributes", not any("style" in item for item in attrs)),
         ("no positive tabindex values", not any((item.get("tabindex", "").lstrip("+").isdigit() and int(item.get("tabindex")) > 0) for item in attrs if item.get("tabindex"))),
-        ("viewport does not restrict user zoom", not re.search(r"user-scalable\\s*=\\s*no|maximum-scale\\s*=\\s*[0-4](?:\\D|$)", html, re.I)),
+        ("viewport does not restrict user zoom", not re.search(r"user-scalable\s*=\s*no|maximum-scale\s*=\s*[0-4](?:\D|$)", html, re.I)),
     ]
     page_checks = [
         {"test": name, "passed": bool(passed), "detail": "theme/1-new.html"}
