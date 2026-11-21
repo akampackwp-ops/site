@@ -1268,7 +1268,63 @@ def main() -> int:
                     "test": description,
                     "passed": bool(forced_form_controls[key]),
                 })
-            page.emulate_media(forced_colors="none")
+            forced_form_focus = page.evaluate("""() => {
+                const field = document.querySelector('#form-name');
+                const button = document.querySelector('#form-a11y-fixture button[type="submit"]');
+                field?.focus();
+                const fieldStyle = field ? getComputedStyle(field) : null;
+                button?.focus();
+                const buttonStyle = button ? getComputedStyle(button) : null;
+                return {
+                    fieldFocused: document.activeElement === field,
+                    fieldOutline: fieldStyle?.outlineStyle === 'solid'
+                        && fieldStyle.outlineColor !== 'transparent'
+                        && parseFloat(fieldStyle.outlineWidth) >= 3,
+                    buttonFocused: document.activeElement === button,
+                    buttonOutline: buttonStyle?.outlineStyle === 'solid'
+                        && buttonStyle.outlineColor !== 'transparent'
+                        && parseFloat(buttonStyle.outlineWidth) >= 3
+                };
+            }""")
+            for key, description in (
+                ("fieldFocused", "form field receives focus in forced-colors mode"),
+                ("fieldOutline", "form field focus outline is visible in forced-colors mode"),
+                ("buttonFocused", "submit button receives focus in forced-colors mode"),
+                ("buttonOutline", "submit button focus outline is visible in forced-colors mode"),
+            ):
+                interaction_results.append({
+                    "test": description,
+                    "passed": bool(forced_form_focus[key]),
+                })
+
+            page.emulate_media(forced_colors="none", contrast="more")
+            increased_form_contrast = page.evaluate("""() => {
+                const field = document.querySelector('#form-name');
+                const button = document.querySelector('#form-a11y-fixture button[type="submit"]');
+                field?.focus();
+                const fieldStyle = field ? getComputedStyle(field) : null;
+                button?.focus();
+                const buttonStyle = button ? getComputedStyle(button) : null;
+                return {
+                    fieldBorder: fieldStyle ? parseFloat(fieldStyle.borderTopWidth) : 0,
+                    fieldOutline: fieldStyle ? parseFloat(fieldStyle.outlineWidth) : 0,
+                    buttonOutline: buttonStyle ? parseFloat(buttonStyle.outlineWidth) : 0
+                };
+            }""")
+            interaction_results.extend([
+                {
+                    "test": "form field border widens in increased-contrast mode",
+                    "passed": increased_form_contrast["fieldBorder"] >= 2,
+                    "detail": increased_form_contrast,
+                },
+                {
+                    "test": "form field and submit button focus outlines widen in increased-contrast mode",
+                    "passed": increased_form_contrast["fieldOutline"] >= 4
+                    and increased_form_contrast["buttonOutline"] >= 4,
+                    "detail": increased_form_contrast,
+                },
+            ])
+            page.emulate_media(forced_colors="none", contrast="no-preference")
             interaction_results.append({
                 "test": "reduced-motion emulation can be restored",
                 "passed": not page.evaluate(
