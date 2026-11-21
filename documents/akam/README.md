@@ -88,3 +88,5 @@
 - [مراحل ۱۴۶۶ تا ۱۴۷۰ — استاندارد عملکرد روز وب](./website-development/DOCUMENTATION_CLASSIFICATION_1466_1470.md)
 
 - [مراحل ۱۴۷۱ تا ۱۴۷۵ — کاهش منابع فونت هسته مادر](./website-development/DOCUMENTATION_CLASSIFICATION_1471_1475.md)
+
+- [مراحل ۱۴۷۶ تا ۱۴۸۰ — ممیزی درخواست‌ها و حفظ خانواده‌های فونت](./website-development/DOCUMENTATION_CLASSIFICATION_1476_1480.md)
