@@ -867,6 +867,10 @@ def audit_shared_assets() -> list[dict[str, object]]:
 
     css_url_cases = {
         'background: url("images/a.webp")': ["images/a.webp"],
+        'background: url("folder\\2F' + "\t" + 'images.webp")': ["folder/images.webp"],
+        'background: url("folder\\2F' + "\n" + 'images.webp")': ["folder/images.webp"],
+        'background: url("folder\\2F' + "\r" + 'images.webp")': ["folder/images.webp"],
+        'background: url("folder\\2F' + "\f" + 'images.webp")': ["folder/images.webp"],
         "src: url('fonts/a.woff2')": ["fonts/a.woff2"],
         "mask: url(../icons/a.svg)": ["../icons/a.svg"],
         '/* background: url("ignored.webp"); */\nbackground: url(real.webp)': ["real.webp"],
