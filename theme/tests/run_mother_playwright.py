@@ -1107,7 +1107,7 @@ def main() -> int:
                 ))
 
             page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
-            homepage_names = page.evaluate("""() => {
+            homepage_controls = page.evaluate("""() => {
                 const controls = [...document.querySelectorAll(
                     'a[href], button, input:not([type="hidden"]), select, textarea, summary'
                 )];
@@ -1144,9 +1144,9 @@ def main() -> int:
                 });
             }""")
             homepage_names = {
-                "controls": homepage_names,
-                "passed": bool(homepage_names) and all(
-                    item["hasAccessibleName"] for item in homepage_names
+                "controls": homepage_controls,
+                "passed": bool(homepage_controls) and all(
+                    item["hasAccessibleName"] for item in homepage_controls
                 ),
             }
 
