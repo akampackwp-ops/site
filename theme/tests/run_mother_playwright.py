@@ -219,6 +219,34 @@ def main() -> int:
                 and menu_two.get_attribute("aria-expanded") == "false",
             })
 
+            # Exercise menu and disclosure activation through a touch-enabled
+            # Chromium context rather than relying only on mouse-generated clicks.
+            touch_page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
+            touch_page.on("pageerror", lambda error: page_errors.append(str(error)))
+            touch_page.on(
+                "console",
+                lambda message: console_errors.append(message.text) if message.type == "error" else None,
+            )
+            touch_page.goto(base_url + "/theme/tests/mother-css-test.html", wait_until="load", timeout=30000)
+            touch_menu = touch_page.locator("#menu-one-toggle")
+            touch_outside = touch_page.locator("#outside-control")
+            touch_disclosure = touch_page.locator("#disclosure-toggle")
+            touch_menu.tap()
+            touch_menu_opened = touch_menu.get_attribute("aria-expanded") == "true"
+            touch_outside.tap()
+            interaction_results.append({
+                "test": "touch tap opens menu and outside tap closes it",
+                "passed": touch_menu_opened and touch_menu.get_attribute("aria-expanded") == "false",
+            })
+            touch_disclosure.tap()
+            touch_disclosure_opened = touch_disclosure.get_attribute("aria-expanded") == "true"
+            touch_outside.tap()
+            interaction_results.append({
+                "test": "touch tap opens disclosure and outside tap closes it",
+                "passed": touch_disclosure_opened and touch_disclosure.get_attribute("aria-expanded") == "false",
+            })
+            touch_page.close()
+
             menu_one.click()
             page.keyboard.press("Escape")
             interaction_results.append({
