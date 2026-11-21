@@ -806,3 +806,9 @@
 - fixture apostrophe مرحلهٔ ۱۷۳۰ اصلاح شد تا raw-string دقیقاً یک backslash پیش از apostrophe داشته باشد؛ دو backslash متوالی، apostrophe را escape نمی‌کند و رشته را زودتر می‌بندد.
 - fixture backslash دوتایی مسیر مستقل باقی ماند.
 - commit اصلاح آزمون: 824e449010c16ef8534ca57dded3f7f252cff6b9.
+
+
+## مرحله ۱۷۳۲: delimiterهای escape‌شده در CSS URL بدون نقل‌قول
+- دو fixture برای semicolon و پرانتز باز escape‌شده در مقدار URL بدون نقل‌قول اضافه شد. هر دو باید به‌عنوان بخشی از مسیر باقی بمانند، نه delimiter نحوی.
+- خروجی‌های مورد انتظار: `folder;name.webp` و `folder(name.webp`.
+- commit آزمون: 47f38749a6967852e20dc562c586a2b2fa60e587.
