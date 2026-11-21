@@ -2162,6 +2162,13 @@ def main() -> int:
                     hero_button_box["x"] + hero_button_box["width"] / 2,
                     hero_button_box["y"] + hero_button_box["height"] / 2,
                 )
+            page.wait_for_function("""() => {
+                const button = document.querySelector(".hero .button");
+                if (!button || !button.matches(":hover")) return false;
+                const style = getComputedStyle(button);
+                return style.backgroundColor === "rgb(227, 240, 194)"
+                    && style.color === "rgb(16, 47, 64)";
+            }""", timeout=1500)
             homepage_hero_hover = page.evaluate("""() => {
                 const button = document.querySelector(".hero .button");
                 const style = getComputedStyle(button);
@@ -2204,6 +2211,92 @@ def main() -> int:
                 return { overlay, colors, ratios, overlayStrength, readable, passed: overlayStrength && readable };
             }""")
             page.set_viewport_size({"width": 390, "height": 844})
+            homepage_navigation_real = {
+                "mobileOpen": False,
+                "escapeClosesAndRestoresFocus": False,
+                "fragmentNavigationClosesMenu": False,
+                "footerFragmentScrolls": False,
+                "brandReturnsToTop": False,
+                "resizeClosesMenu": False,
+            }
+            real_menu_toggle = page.locator('[data-ui-menu-toggle][aria-controls="primary-nav"]')
+            real_menu_panel = page.locator("#primary-nav")
+            real_menu_toggle.click()
+            page.wait_for_function(
+                """() => document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]')
+                    ?.getAttribute("aria-expanded") === "true" """,
+                timeout=3000,
+            )
+            homepage_navigation_real["mobileOpen"] = (
+                real_menu_toggle.get_attribute("aria-expanded") == "true"
+                and real_menu_panel.get_attribute("data-ui-open") == "true"
+            )
+            page.keyboard.press("Escape")
+            page.wait_for_function(
+                """() => document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]')
+                    ?.getAttribute("aria-expanded") === "false" """,
+                timeout=3000,
+            )
+            homepage_navigation_real["escapeClosesAndRestoresFocus"] = page.evaluate("""() => {
+                const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
+                const panel = document.getElementById("primary-nav");
+                return button?.getAttribute("aria-expanded") === "false"
+                    && panel?.getAttribute("data-ui-open") === "false"
+                    && document.activeElement === button;
+            }""")
+            real_menu_toggle.click()
+            page.locator('#primary-nav a[href="#story"]').click()
+            page.wait_for_function("() => location.hash === '#story'", timeout=3000)
+            page.wait_for_function(
+                """() => document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]')
+                    ?.getAttribute("aria-expanded") === "false" """,
+                timeout=3000,
+            )
+            homepage_navigation_real["fragmentNavigationClosesMenu"] = (
+                page.evaluate("""() => {
+                    const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
+                    const panel = document.getElementById("primary-nav");
+                    const target = document.getElementById("story");
+                    const rect = target?.getBoundingClientRect();
+                    return location.hash === "#story"
+                        && button?.getAttribute("aria-expanded") === "false"
+                        && panel?.getAttribute("data-ui-open") === "false"
+                        && !!rect && rect.top < innerHeight && rect.bottom > 0;
+                }""")
+            )
+            footer_product_link = page.locator('.footernav a[href="#imagebox-01"]')
+            footer_product_link.scroll_into_view_if_needed()
+            footer_product_link.click()
+            page.wait_for_function("() => location.hash === '#imagebox-01'", timeout=3000)
+            homepage_navigation_real["footerFragmentScrolls"] = page.evaluate("""() => {
+                const target = document.getElementById("imagebox-01");
+                const rect = target?.getBoundingClientRect();
+                return !!rect && rect.top < innerHeight && rect.bottom > 0;
+            }""")
+            footer_brand_link = page.locator('footer .brand[href="#top"]')
+            footer_brand_link.scroll_into_view_if_needed()
+            footer_brand_link.click()
+            page.wait_for_function("() => location.hash === '#top'", timeout=3000)
+            page.wait_for_function("() => scrollY <= 2", timeout=3000)
+            homepage_navigation_real["brandReturnsToTop"] = page.evaluate(
+                "() => location.hash === '#top' && scrollY <= 2"
+            )
+            real_menu_toggle.click()
+            page.set_viewport_size({"width": 800, "height": 900})
+            page.wait_for_function(
+                """() => document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]')
+                    ?.getAttribute("aria-expanded") === "false" """,
+                timeout=3000,
+            )
+            homepage_navigation_real["resizeClosesMenu"] = page.evaluate("""() => {
+                const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
+                const panel = document.getElementById("primary-nav");
+                return button?.getAttribute("aria-expanded") === "false"
+                    && panel?.getAttribute("data-ui-open") === "false"
+                    && getComputedStyle(panel).display !== "none";
+            }""")
+            homepage_navigation_real["passed"] = all(homepage_navigation_real.values())
+
             homepage_navigation = page.evaluate("""() => {
                 const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
                 const panel = document.getElementById("primary-nav");
@@ -2486,6 +2579,7 @@ def main() -> int:
                 "homepageOverflow": homepage_overflow,
                 "homepageKeyboardFocus": homepage_keyboard,
                 "homepageResponsiveNavigation": homepage_navigation,
+                "homepageNavigationReal": homepage_navigation_real,
                 "homepageAccessibleNames": homepage_names,
                 "homepageImageAlternatives": homepage_images,
                 "homepageImageLayout": homepage_image_layout,
@@ -2512,6 +2606,7 @@ def main() -> int:
                 or not homepage_image_priority["passed"]
                 or not homepage_image_responsive_passed
                 or not homepage_hero_contrast["passed"]
+                or not homepage_navigation_real["passed"]
                 or not homepage_control_states["passed"]
                 or not homepage_hero_hover["passed"]
                 or not homepage_disabled_controls["passed"]
