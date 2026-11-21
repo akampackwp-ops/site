@@ -344,7 +344,7 @@ h3 {
 }
 
 /* 04. کانتینر و ساختار سکشن */
-.ui-container {
+.container {
   inline-size: min(100% - (var(--theme-gutter) * 2), var(--theme-content-width));
   margin-inline: auto;
 }
@@ -1020,7 +1020,7 @@ pre {
   min-width: 640px;
 }
 
-.ui-container, .ui-card, .product-card, .site-header__inner, .site-footer{
+.container, .ui-card, .product-card, .site-header__inner, .site-footer{
   min-inline-size: 0;
 }
 
@@ -1537,7 +1537,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
 /* 11. گونه‌های عمومی صفحه معرفی شرکت — نخستین مهاجرت از صفحه 1.html
    این کلاس‌ها عمومی‌اند و برای صفحات دیگر نیز قابل استفاده هستند.
 */
-body.p1-new {
+body.pageone {
   --theme-content-width: 1300px;
   --theme-gutter: 26px;
   --theme-section-space: 72px;
@@ -1548,8 +1548,8 @@ body.p1-new {
   font-family: "Dana", Tahoma, sans-serif;
   line-height: 1.85;
 }
-body.p1-new .ui-container { width: min(1300px, calc(100% - 52px)); }
-body.p1-new .ui-site-header--overlay {
+body.pageone .container { width: min(1300px, calc(100% - 52px)); }
+body.pageone .siteheaderoverlay {
   position: absolute;
   z-index: 20;
   inset: 0 0 auto;
@@ -1557,7 +1557,7 @@ body.p1-new .ui-site-header--overlay {
   background: transparent;
   color: #fff;
 }
-body.p1-new .ui-site-header__inner {
+body.pageone .siteheaderinner {
   height: 86px;
   display: flex;
   align-items: center;
@@ -1565,27 +1565,27 @@ body.p1-new .ui-site-header__inner {
   padding-block: 0;
   border-bottom: 1px solid rgb(255 255 255 / 33%);
 }
-body.p1-new .ui-brand {
+body.pageone .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   color: #fff;
   font: 800 22px "Yekan Bakh", sans-serif;
 }
-body.p1-new .ui-brand img {
+body.pageone .brand img {
   width: 42px;
   height: 42px;
   object-fit: contain;
   filter: brightness(0) invert(1);
   opacity: .8;
 }
-body.p1-new .ui-primary-nav {
+body.pageone .primarynav {
   display: flex;
   align-items: center;
   gap: 24px;
   font-size: 14px;
 }
-body.p1-new .ui-header-action {
+body.pageone .headeraction {
   display: inline-flex;
   min-height: 0;
   padding: 9px 39px;
@@ -1596,7 +1596,7 @@ body.p1-new .ui-header-action {
   font-size: 13px;
   font-weight: 400;
 }
-body.p1-new .ui-hero {
+body.pageone .hero {
   position: relative;
   display: flex;
   min-height: 570px;
@@ -1607,14 +1607,14 @@ body.p1-new .ui-hero {
   color: #fff;
   isolation: isolate;
 }
-body.p1-new .ui-hero::after {
+body.pageone .hero::after {
   position: absolute;
   z-index: -1;
   inset: 0;
   background: linear-gradient(0deg, rgb(7 34 46 / 90%), transparent 55%);
   content: "";
 }
-body.p1-new .ui-hero__media {
+body.pageone .heromedia {
   position: absolute;
   z-index: -2;
   inset: 0;
@@ -1623,28 +1623,28 @@ body.p1-new .ui-hero__media {
   object-fit: cover;
   opacity: .55;
 }
-body.p1-new .ui-hero__content {
+body.pageone .herocontent {
   position: relative;
   z-index: 1;
   margin-bottom: 86px;
 }
-body.p1-new .ui-hero__eyebrow {
+body.pageone .heroeyebrow {
   color: #d3e7a2;
   font: 600 11px "Estedad", sans-serif;
 }
-body.p1-new .ui-hero__title {
+body.pageone .herotitle {
   max-width: 800px;
   margin: 15px 0;
   color: #fff;
   font: 900 clamp(46px, 7vw, 88px)/1.22 "Yekan Bakh", sans-serif;
 }
-body.p1-new .ui-hero__text {
+body.pageone .herotext {
   max-width: 560px;
   color: #e0e9e9;
   font-size: 13px;
   line-height: 2.2;
 }
-body.p1-new .ui-button--hero {
+body.pageone .buttonhero {
   display: inline-flex;
   min-height: 0;
   margin-top: 16px;
@@ -1656,93 +1656,93 @@ body.p1-new .ui-button--hero {
   font-size: 11px;
   font-weight: 700;
 }
-body.p1-new .ui-company-intro {
+body.pageone .companyintro {
   padding-block: 72px;
   background: #fff;
 }
-body.p1-new .ui-company-intro__grid {
+body.pageone .companyintrogrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 50px;
 }
-body.p1-new .ui-company-intro h2,
-body.p1-new .ui-section-title {
+body.pageone .companyintro h2,
+body.pageone .sectiontitle {
   margin: 8px 0;
   color: #193342;
   font: 800 39px/1.45 "Yekan Bakh", sans-serif;
 }
-body.p1-new .ui-eyebrow {
+body.pageone .eyebrow {
   color: #13819b;
   font: 600 11px "Estedad", sans-serif;
 }
-body.p1-new .ui-company-intro__copy p,
-body.p1-new .ui-section-description {
+body.pageone .companyintrocopy p,
+body.pageone .sectiondescription {
   color: #6c7e84;
   font-size: 12px;
   line-height: 2.2;
 }
-body.p1-new .ui-principle-grid {
+body.pageone .principlegrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
-body.p1-new .ui-principle-card {
+body.pageone .principlecard {
   padding: 22px;
   background: #f1f5f2;
 }
-body.p1-new .ui-principle-card__number {
+body.pageone .principlecardnumber {
   color: #12819c;
   font: 800 26px "Estedad", sans-serif;
 }
-body.p1-new .ui-principle-card h3 {
+body.pageone .principlecard h3 {
   margin: 9px 0;
   color: #193342;
   font: 700 17px "Yekan Bakh", sans-serif;
 }
-body.p1-new .ui-principle-card p {
+body.pageone .principlecard p {
   color: #6c7e84;
   font-size: 10px;
   line-height: 1.9;
 }
-body.p1-new .ui-company-overview {
+body.pageone .companyoverview {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 64px;
   padding-block: 82px;
 }
-body.p1-new .ui-image-pair {
+body.pageone .imagepair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 12px;
 }
-body.p1-new .ui-image-pair img {
+body.pageone .imagepair img {
   width: 100%;
   height: 330px;
   border-radius: 12px;
   object-fit: cover;
 }
-body.p1-new .ui-image-pair img:last-child {
+body.pageone .imagepair img:last-child {
   height: 250px;
   margin-top: 70px;
 }
-body.p1-new .ui-company-overview__copy p,
-body.p1-new .ui-company-overview__copy li {
+body.pageone .companyoverviewcopy p,
+body.pageone .companyoverviewcopy li {
   color: #6d8292;
   font-size: 13px;
   line-height: 1.9;
 }
-body.p1-new .ui-company-overview__copy ul {
+body.pageone .companyoverviewcopy ul {
   margin: 20px 0;
   padding-inline-start: 0;
 }
-body.p1-new .ui-company-overview__copy li {
+body.pageone .companyoverviewcopy li {
   list-style: disc;
   margin-inline: 1.2em 0;
 }
-body.p1-new .ui-button--pill-blue {
+body.pageone .buttonpillblue {
   display: inline-flex;
   min-height: 0;
   margin-top: 10px;
@@ -1753,37 +1753,37 @@ body.p1-new .ui-button--pill-blue {
   color: #fff;
   font-size: 12px;
 }
-body.p1-new .ui-export-section {
+body.pageone .exportsection {
   padding: 68px 24px 76px;
   overflow: hidden;
   background: #f9fafe;
 }
-body.p1-new .ui-export-inner {
+body.pageone .exportinner {
   width: min(1300px, calc(100% - 52px));
   margin-inline: auto;
 }
-body.p1-new .ui-export-head {
+body.pageone .exporthead {
   max-width: 820px;
   margin: 0 auto 30px;
   text-align: center;
 }
-body.p1-new .ui-export-head .ui-eyebrow {
+body.pageone .exporthead .eyebrow {
   display: block;
   margin-bottom: 10px;
   color: #08769b;
   font-size: 13px;
 }
-body.p1-new .ui-export-head h2 {
+body.pageone .exporthead h2 {
   margin: 0 0 8px;
   color: #193342;
   font: 800 clamp(30px, 3.2vw, 43px)/1.45 "Yekan Bakh", sans-serif;
 }
-body.p1-new .ui-export-head p {
+body.pageone .exporthead p {
   color: #718097;
   font-size: 13px;
   line-height: 2;
 }
-body.p1-new .ui-map-frame {
+body.pageone .mapframe {
   position: relative;
   width: 100%;
   max-width: 1200px;
@@ -1791,12 +1791,12 @@ body.p1-new .ui-map-frame {
   margin-inline: auto;
   isolation: isolate;
 }
-body.p1-new .ui-map-frame__image {
+body.pageone .mapimage {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-body.p1-new .ui-map-pin {
+body.pageone .mappin {
   position: absolute;
   z-index: 2;
   top: var(--y);
@@ -1806,7 +1806,7 @@ body.p1-new .ui-map-pin {
   justify-content: center;
   transform: translate(-50%, -50%);
 }
-body.p1-new .ui-map-dot {
+body.pageone .mapdot {
   position: relative;
   z-index: 2;
   width: 16px;
@@ -1816,8 +1816,8 @@ body.p1-new .ui-map-dot {
   background: #8dbb62;
   box-shadow: 0 2px 8px #08769b70;
 }
-body.p1-new .ui-map-dot::before,
-body.p1-new .ui-map-dot::after {
+body.pageone .mapdot::before,
+body.pageone .mapdot::after {
   position: absolute;
   z-index: -1;
   inset: -7px;
@@ -1827,8 +1827,8 @@ body.p1-new .ui-map-dot::after {
   opacity: .3;
   animation: ui-map-pulse 2.6s ease-out infinite;
 }
-body.p1-new .ui-map-dot::after { animation-delay: 1.3s; }
-body.p1-new .ui-map-label {
+body.pageone .mapdot::after { animation-delay: 1.3s; }
+body.pageone .maplabel {
   position: absolute;
   bottom: 23px;
   left: 50%;
@@ -1847,14 +1847,14 @@ body.p1-new .ui-map-label {
   0% { transform: scale(.55); opacity: .5; }
   80%, 100% { transform: scale(2.1); opacity: 0; }
 }
-body.p1-new .ui-country-list {
+body.pageone .countrylist {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 9px;
   margin: 18px auto 0;
 }
-body.p1-new .ui-country-list li {
+body.pageone .countrylist li {
   padding: 8px 17px;
   border: 1px solid #dce7eb;
   border-radius: 3px;
@@ -1862,85 +1862,85 @@ body.p1-new .ui-country-list li {
   color: #344b5a;
   font-size: 12px;
 }
-body.p1-new .ui-export-note {
+body.pageone .exportnote {
   margin-top: 18px;
   color: #82939a;
   font-size: 11px;
   text-align: center;
 }
-body.p1-new .ui-factory-section {
+body.pageone .factorysection {
   padding-block: 82px;
   background: #fff;
 }
-body.p1-new .ui-factory-grid {
+body.pageone .factorygrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 45px;
 }
-body.p1-new .ui-factory-grid > img {
+body.pageone .factorygrid > img {
   width: 100%;
   height: 400px;
   object-fit: cover;
 }
-body.p1-new .ui-factory-grid h2 {
+body.pageone .factorygrid h2 {
   margin: 8px 0;
   color: #193342;
   font: 800 42px/1.45 "Yekan Bakh", sans-serif;
 }
-body.p1-new .ui-factory-grid p {
+body.pageone .factorygrid p {
   margin-bottom: 12px;
   color: #6d7e84;
   font-size: 12px;
   line-height: 2.2;
 }
-body.p1-new .ui-note {
+body.pageone .note {
   color: #8b999d;
   font-size: 10px;
 }
-body.p1-new .ui-production-feature {
+body.pageone .productionfeature {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0;
   padding: 78px 6%;
   background: #f1f5f5;
 }
-body.p1-new .ui-production-feature__media {
+body.pageone .productionfeaturemedia {
   position: relative;
   min-height: 500px;
 }
-body.p1-new .ui-production-feature__media img {
+body.pageone .productionfeaturemedia img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-body.p1-new .ui-production-feature__copy {
+body.pageone .productionfeaturecopy {
   align-self: center;
   padding: 65px 9%;
 }
-body.p1-new .ui-production-feature__copy .ui-eyebrow {
+body.pageone .productionfeaturecopy .eyebrow {
   color: #087e9e;
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 2px;
 }
-body.p1-new .ui-production-feature__copy h2 {
+body.pageone .productionfeaturecopy h2 {
   margin: 15px 0;
   color: #193342;
   font: 800 clamp(34px, 4vw, 50px)/1.35 "Yekan Bakh", sans-serif;
 }
-body.p1-new .ui-production-feature__copy p {
+body.pageone .productionfeaturecopy p {
   color: #6c8085;
   font-size: 13px;
   line-height: 1.9;
 }
-body.p1-new .ui-capability-list {
+body.pageone .capabilitylist {
   margin-top: 27px;
   border-top: 1px solid #d5e0e3;
 }
-body.p1-new .ui-capability-list > div {
+body.pageone .capabilitylist > div {
   display: flex;
   justify-content: space-between;
   gap: 20px;
@@ -1948,57 +1948,57 @@ body.p1-new .ui-capability-list > div {
   border-bottom: 1px solid #d5e0e3;
   font-size: 11px;
 }
-body.p1-new .ui-capability-list b {
+body.pageone .capabilitylist b {
   color: #087e9e;
   text-align: left;
 }
 @media (max-width: 850px) {
-  body.p1-new .ui-primary-nav { display: none; }
-  body.p1-new .ui-hero { height: 600px; }
-  body.p1-new .ui-company-intro__grid,
-  body.p1-new .ui-factory-grid,
-  body.p1-new .ui-company-overview,
-  body.p1-new .ui-production-feature { grid-template-columns: 1fr; }
-  body.p1-new .ui-principle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.p1-new .ui-image-pair img { height: 330px; }
-  body.p1-new .ui-production-feature { padding: 60px 6%; }
-  body.p1-new .ui-production-feature__media { min-height: 340px; }
-  body.p1-new .ui-production-feature__copy { padding: 38px 4%; }
-  body.p1-new .ui-factory-grid > img { height: 330px; }
+  body.pageone .primarynav { display: none; }
+  body.pageone .hero { height: 600px; }
+  body.pageone .companyintrogrid,
+  body.pageone .factorygrid,
+  body.pageone .companyoverview,
+  body.pageone .productionfeature { grid-template-columns: 1fr; }
+  body.pageone .principlegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.pageone .imagepair img { height: 330px; }
+  body.pageone .productionfeature { padding: 60px 6%; }
+  body.pageone .productionfeaturemedia { min-height: 340px; }
+  body.pageone .productionfeaturecopy { padding: 38px 4%; }
+  body.pageone .factorygrid > img { height: 330px; }
 }
 @media (max-width: 700px) {
-  body.p1-new .ui-export-section { padding: 45px 12px 50px; }
-  body.p1-new .ui-export-head { margin-bottom: 18px; }
-  body.p1-new .ui-export-head p { font-size: 12px; }
-  body.p1-new .ui-export-inner { width: calc(100% - 20px); }
-  body.p1-new .ui-map-dot { width: 12px; height: 12px; }
-  body.p1-new .ui-map-label { bottom: 17px; padding: 4px 7px; font-size: 9px; }
-  body.p1-new .ui-country-list { gap: 6px; }
-  body.p1-new .ui-country-list li { padding: 6px 10px; font-size: 10px; }
+  body.pageone .exportsection { padding: 45px 12px 50px; }
+  body.pageone .exporthead { margin-bottom: 18px; }
+  body.pageone .exporthead p { font-size: 12px; }
+  body.pageone .exportinner { width: calc(100% - 20px); }
+  body.pageone .mapdot { width: 12px; height: 12px; }
+  body.pageone .maplabel { bottom: 17px; padding: 4px 7px; font-size: 9px; }
+  body.pageone .countrylist { gap: 6px; }
+  body.pageone .countrylist li { padding: 6px 10px; font-size: 10px; }
 }
 @media (max-width: 560px) {
-  body.p1-new { --theme-gutter: 15px; }
-  body.p1-new .ui-site-header__inner { height: 70px; }
-  body.p1-new .ui-hero { height: 580px; }
-  body.p1-new .ui-hero__content { margin-bottom: 45px; }
-  body.p1-new .ui-hero__title { font-size: 45px; }
-  body.p1-new .ui-company-intro,
-  body.p1-new .ui-export-section,
-  body.p1-new .ui-factory-section { padding-block: 55px; }
-  body.p1-new .ui-company-intro h2,
-  body.p1-new .ui-section-title,
-  body.p1-new .ui-factory-grid h2 { font-size: 32px; }
-  body.p1-new .ui-principle-grid { grid-template-columns: 1fr; }
-  body.p1-new .ui-company-overview { padding-block: 55px; }
-  body.p1-new .ui-image-pair img { height: 230px; }
-  body.p1-new .ui-image-pair img:last-child { height: 180px; margin-top: 40px; }
-  body.p1-new .ui-factory-grid > img { height: 250px; }
-  body.p1-new .ui-production-feature { padding: 48px 5%; }
-  body.p1-new .ui-production-feature__media { min-height: 245px; }
-  body.p1-new .ui-production-feature__copy { padding: 30px 2%; }
-  body.p1-new .ui-capability-list > div { align-items: flex-start; flex-direction: column; gap: 7px; }
+  body.pageone { --theme-gutter: 15px; }
+  body.pageone .siteheaderinner { height: 70px; }
+  body.pageone .hero { height: 580px; }
+  body.pageone .herocontent { margin-bottom: 45px; }
+  body.pageone .herotitle { font-size: 45px; }
+  body.pageone .companyintro,
+  body.pageone .exportsection,
+  body.pageone .factorysection { padding-block: 55px; }
+  body.pageone .companyintro h2,
+  body.pageone .sectiontitle,
+  body.pageone .factorygrid h2 { font-size: 32px; }
+  body.pageone .principlegrid { grid-template-columns: 1fr; }
+  body.pageone .companyoverview { padding-block: 55px; }
+  body.pageone .imagepair img { height: 230px; }
+  body.pageone .imagepair img:last-child { height: 180px; margin-top: 40px; }
+  body.pageone .factorygrid > img { height: 250px; }
+  body.pageone .productionfeature { padding: 48px 5%; }
+  body.pageone .productionfeaturemedia { min-height: 245px; }
+  body.pageone .productionfeaturecopy { padding: 30px 2%; }
+  body.pageone .capabilitylist > div { align-items: flex-start; flex-direction: column; gap: 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body.p1-new .ui-map-dot::before,
-  body.p1-new .ui-map-dot::after { animation: none; }
+  body.pageone .mapdot::before,
+  body.pageone .mapdot::after { animation: none; }
 }
