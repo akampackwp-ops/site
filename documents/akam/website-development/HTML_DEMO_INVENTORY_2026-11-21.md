@@ -58,7 +58,8 @@ Inventory from the `main` Git tree. This is a file-presence inventory, not a vis
 
 - WebP images: 78.
 - The `.gitkeep` placeholder is excluded from this count.
-- This count is based on the current Git tree and should be reconciled against the curated image gallery before treating every file as approved for website use.
+- The `image-documentation/index.html` gallery references all 78 unique WebP assets exactly; no missing or stale image paths were found in the comparison.
+- The gallery and README record a direct visual review of all 78 images on 2026-11-18. This confirms gallery coverage, not blanket approval of every depicted claim or logo for public use.
 
 ### Product image families
 
