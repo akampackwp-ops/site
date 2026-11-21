@@ -910,10 +910,10 @@ button, a, input, select, textarea{ touch-action: manipulation; scroll-margin-bl
   .button { width: 100%; padding-inline: 12px; }
 }
 @media (min-width: 1600px) {
-  body { --theme-content-width: 1480px; --theme-gutter: clamp(40px, 3vw, 64px); --theme-grid-gap: 24px; --theme-section-space: clamp(76px, 5vw, 104px); }
+  body { --theme-gutter: clamp(40px, 3vw, 64px); --theme-grid-gap: 24px; --theme-section-space: clamp(76px, 5vw, 104px); }
 }
 @media (min-width: 2560px) {
-  body { --theme-content-width: 1720px; --theme-gutter: clamp(64px, 4vw, 112px); --theme-grid-gap: 28px; --theme-section-space: clamp(88px, 5vw, 128px); font-size: 17px; }
+  body { --theme-gutter: clamp(64px, 4vw, 112px); --theme-grid-gap: 28px; --theme-section-space: clamp(88px, 5vw, 128px); font-size: 17px; }
   .card { padding: 32px; }
   .gradeauto { --theme-grid-gap: 28px; }
 }
@@ -1500,7 +1500,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 
 /* Composable page components */
 .theme {
-  --theme-content-width: 1300px;
   --theme-gutter: 26px;
   --theme-section-space: 72px;
   --theme-grid-gap: 12px;
@@ -1892,9 +1891,11 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 .production {
   --production-accent: var(--theme-accent);
   display: grid;
+  inline-size: min(100% - (var(--theme-gutter) * 2), var(--theme-content-width));
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0;
-  padding: 78px 6%;
+  margin-inline: auto;
+  padding-block: 78px;
   background: #f1f5f5;
 }
 
@@ -1962,7 +1963,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   .intro .grid.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gallery img { height: 330px; }
-  .production { padding: 60px 6%; }
+  .production { padding-block: 60px; }
   .production > .media { min-height: 340px; }
   .production > div:not(.media) { padding: 38px 4%; }
   .factory .split img { height: 330px; }
@@ -1991,7 +1992,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   .gallery img { height: 230px; }
   .gallery img:last-child { height: 180px; margin-top: 40px; }
   .factory .split img { height: 250px; }
-  .production { padding: 48px 5%; }
+  .production { padding-block: 48px; }
   .production > .media { min-height: 245px; }
   .production > div:not(.media) { padding: 30px 2%; }
   .production .list > div { align-items: flex-start; flex-direction: column; gap: 7px; }
