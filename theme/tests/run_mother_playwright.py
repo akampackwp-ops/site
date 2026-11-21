@@ -378,7 +378,7 @@ def main() -> int:
 
             # Isolate the skip-link keyboard-order check from the large fixture's
             # unrelated focusable controls and scripts.
-            keyboard_page = browser.new_page(viewport={"width": 390, "height": 900})
+            keyboard_page = browser.new_page(viewport={"width": 240, "height": 640})
             keyboard_page.on("pageerror", lambda error: page_errors.append(str(error)))
             keyboard_page.on(
                 "console",
@@ -405,6 +405,17 @@ def main() -> int:
                 and skip_link_initial["transform"] != "matrix(1, 0, 0, 1, 0, 0)"
                 and skip_link_focused
                 and skip_link_visible,
+            })
+            compact_rtl_geometry = keyboard_page.locator(".ui-skip-link").evaluate(
+                "(node) => { const rect = node.getBoundingClientRect(); return { left: rect.left, right: rect.right, top: rect.top, viewportWidth: document.documentElement.clientWidth, direction: getComputedStyle(node).direction }; }"
+            )
+            interaction_results.append({
+                "test": "RTL skip link remains inside a 240px viewport and honors logical inline-start",
+                "passed": compact_rtl_geometry["direction"] == "rtl"
+                and compact_rtl_geometry["left"] >= 0
+                and compact_rtl_geometry["right"] <= compact_rtl_geometry["viewportWidth"]
+                and abs((compact_rtl_geometry["viewportWidth"] - compact_rtl_geometry["right"]) - 8) < 1
+                and compact_rtl_geometry["top"] >= 0,
             })
             keyboard_page.keyboard.press("Enter")
             interaction_results.append({
