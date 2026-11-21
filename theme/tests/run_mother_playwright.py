@@ -413,6 +413,31 @@ def main() -> int:
                     "location.hash === '#main-content' && document.activeElement?.id === 'main-content'"
                 ),
             })
+            keyboard_page.emulate_media(forced_colors="active")
+            keyboard_page.reload(wait_until="load")
+            keyboard_page.keyboard.press("Tab")
+            forced_focus = keyboard_page.locator(".ui-skip-link").evaluate(
+                "(node) => ({ focused: document.activeElement === node, outlineStyle: getComputedStyle(node).outlineStyle, outlineWidth: getComputedStyle(node).outlineWidth, outlineColor: getComputedStyle(node).outlineColor })"
+            )
+            interaction_results.append({
+                "test": "skip link focus indicator remains visible in forced-colors mode",
+                "passed": forced_focus["focused"]
+                and forced_focus["outlineStyle"] == "solid"
+                and forced_focus["outlineWidth"] == "3px"
+                and forced_focus["outlineColor"] not in ("transparent", "rgba(0, 0, 0, 0)"),
+            })
+            keyboard_page.emulate_media(forced_colors="none", contrast="more")
+            keyboard_page.reload(wait_until="load")
+            keyboard_page.keyboard.press("Tab")
+            high_contrast_focus = keyboard_page.locator(".ui-skip-link").evaluate(
+                "(node) => ({ focused: document.activeElement === node, outlineWidth: getComputedStyle(node).outlineWidth })"
+            )
+            interaction_results.append({
+                "test": "skip link focus indicator widens in increased-contrast mode",
+                "passed": high_contrast_focus["focused"]
+                and high_contrast_focus["outlineWidth"] == "4px",
+            })
+            keyboard_page.emulate_media(forced_colors="none", contrast="no-preference")
             keyboard_page.close()
 
             # Emulate the operating-system reduced-motion preference.
