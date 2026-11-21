@@ -993,6 +993,7 @@ continued.webp)""": ["foldercontinued.webp"],
         r'background: url(folder\9' + "\n" + 'name.webp)': ["folder\tname.webp"],
         r'background: url(folder\9' + "\f" + 'name.webp)': ["folder\tname.webp"],
         r"""background: url('folder\9' + "\r" + 'name.webp')""": ["folder\tname.webp"],
+        'background: url("folder\\9' + "\n" + 'name.webp")': ["folder\tname.webp"],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
