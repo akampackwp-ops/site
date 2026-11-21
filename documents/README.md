@@ -121,3 +121,5 @@
 
 - [پیوند پرش RTL در viewport باریک](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1566_1570.md)
 - [پیوند پرش با متن بزرگ‌شده](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1571_1580.md)
+
+- [مراحل ۱۵۸۱ تا ۱۵۹۰ — پیوند پرش و فاصله‌گذاری متن WCAG](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1581_1590.md)
