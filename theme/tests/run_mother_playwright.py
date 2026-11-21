@@ -141,6 +141,23 @@ def audit_shared_assets() -> list[dict[str, object]]:
             parent and parent["tag"] == "a" and has_accessible_name(parent)
         )
 
+    image_dimension_report = [
+        node["attrs"].get("src", "")
+        for node in images
+        if not (
+            node["attrs"].get("width", "").isdigit()
+            and node["attrs"].get("height", "").isdigit()
+            and int(node["attrs"].get("width", "0")) > 0
+            and int(node["attrs"].get("height", "0")) > 0
+        )
+    ]
+    external_blank_links = [
+        node["attrs"] for node in anchors
+        if node["attrs"].get("target", "").lower() == "_blank"
+    ]
+    iframes = [node["attrs"] for node in nodes if node["tag"] == "iframe"]
+    navs = [node["attrs"] for node in nodes if node["tag"] == "nav"]
+    scripts = [node["attrs"] for node in nodes if node["tag"] == "script"]
     page_checks = [
         ("HTML5 doctype is explicit", html.lstrip().lower().startswith("<!doctype html>")),
         ("document language is Persian", bool(re.search(r"""<html\b[^>]*\blang=["']fa["']""", html, re.I))),
@@ -178,13 +195,53 @@ def audit_shared_assets() -> list[dict[str, object]]:
             and int(item.get("tabindex")) > 0
             for item in attrs if item.get("tabindex")
         )),
+        ("UTF-8 document encoding is declared", bool(re.search(r"""<meta\\b[^>]*charset=["']?utf-8""", html, re.I))),
+        ("viewport metadata is present", bool(re.search(r"""<meta\\b[^>]*name=["']viewport["']""", html, re.I))),
+        ("page title is within a useful length", bool(re.search(r"<title>[^<]{15,60}</title>", html, re.I))),
+        ("meta description is within a useful length", bool(re.search(r"""<meta\\b[^>]*name=["']description["'][^>]*content=["'][^"']{50,160}["']""", html, re.I))),
+        ("stylesheet is linked locally", bool(re.search(r"""<link\\b[^>]*rel=["']stylesheet["'][^>]*href=["']css/[^"']+["']""", html, re.I))),
+        ("navigation landmarks have accessible names", all(
+            item.get("aria-label", "").strip() or item.get("aria-labelledby", "").strip()
+            for item in navs
+        )),
+        ("new-tab links use safe rel values", all(
+            {"noopener", "noreferrer"}.issubset(
+                set(item.get("rel", "").lower().split())
+            ) for item in external_blank_links
+        )),
+        ("embedded frames have titles", all(item.get("title", "").strip() for item in iframes)),
+        ("external scripts defer or load asynchronously", all(
+            "defer" in item or "async" in item for item in scripts if item.get("src", "").strip()
+        )),
+        ("obsolete presentational elements are absent", not any(
+            node["tag"] in {"font", "center", "marquee"} for node in nodes
+        )),
+        ("declared image dimensions are valid; missing sizes are reported", all(
+            not item.get("width") and not item.get("height")
+            or item.get("width", "").isdigit()
+            and item.get("height", "").isdigit()
+            and int(item.get("width", "0")) > 0
+            and int(item.get("height", "0")) > 0
+            for item in attrs if item.get("src") and item in [node["attrs"] for node in images]
+        )),
+        ("below-fold images use lazy loading", all(
+            node["attrs"].get("loading") == "lazy" for node in images[1:]
+        )),
         ("viewport does not restrict user zoom", not re.search(
             r"user-scalable\s*=\s*no|maximum-scale\s*=\s*[0-4](?:\D|$)",
             html, re.I
         )),
     ]
     page_checks = [
-        {"test": name, "passed": bool(passed), "detail": "theme/1-new.html"}
+        {
+            "test": name,
+            "passed": bool(passed),
+            "detail": (
+                {"page": "theme/1-new.html", "imagesWithoutIntrinsicSize": image_dimension_report}
+                if name == "declared image dimensions are valid; missing sizes are reported"
+                else "theme/1-new.html"
+            ),
+        }
         for name, passed in page_checks
     ]
 
