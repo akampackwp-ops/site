@@ -138,10 +138,31 @@ def css_import_urls(value: str):
             continue
 
         if value[index:index + 4].lower() == "url(":
-            target = next(css_url_urls(value[index:]), "")
-            if target:
-                imports.append(target)
-            index += 4
+            end = index + 4
+            quote = None
+            while end < length:
+                char = value[end]
+                if char == "\\":
+                    end = skip_escape(end)
+                    continue
+                if quote:
+                    if char == quote:
+                        quote = None
+                elif char in "\"'":
+                    quote = char
+                elif value.startswith("/*", end):
+                    end = skip_comment(end)
+                    continue
+                elif char == ")":
+                    break
+                end += 1
+            if end < length and value[end] == ")":
+                target = next(css_url_urls(value[index:end + 1]), "")
+                if target:
+                    imports.append(target)
+                index = end + 1
+            else:
+                index = length
             continue
 
         index += 1
@@ -785,6 +806,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
         "content: \"@import 'fake.css';\"; @import \"real.css\";": ["real.css"],
         '@import /* between tokens */ "theme/*literal*/base.css";': ["theme/*literal*/base.css"],
         '@import url("assets\\\\20 base.css") screen;': ["assets base.css"],
+        '@import url("first.css"); background: url("later.css");': ["first.css"],
+        '@import url( ; background: url("later.css");': [],
         '@imported "not-an-import.css"; @import "real.css";': ["real.css"],
     }
     css_import_parser_check = {
