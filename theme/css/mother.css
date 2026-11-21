@@ -1380,6 +1380,13 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .ui-button
   outline: 2px solid var(--theme-primary);
   outline-offset: 2px;
 }
+
+/* حلقهٔ فوکوس چک‌لیست در زمینه‌های تیره باید از سطح جدا و واضح باشد. */
+.ui-section--dark .ui-check-list > label:focus-within,
+.is-dark .ui-check-list > label:focus-within,
+.site-footer .ui-check-list > label:focus-within {
+  outline-color: #8fd6d4;
+}
 .ui-form-status {
   padding: 12px 16px;
   border: 1px solid var(--theme-line);
