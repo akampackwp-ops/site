@@ -120,3 +120,4 @@
 - [آزمون پیوند پرش در حالت‌های کنتراست ویژه](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1561_1565.md)
 
 - [پیوند پرش RTL در viewport باریک](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1566_1570.md)
+- [پیوند پرش با متن بزرگ‌شده](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1571_1580.md)
