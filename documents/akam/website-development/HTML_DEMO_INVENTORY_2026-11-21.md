@@ -1,0 +1,89 @@
+# HTML Demo and Asset Inventory — 2026-11-21
+
+## Scope
+
+Inventory from the `main` Git tree. This is a file-presence inventory, not a visual approval or confirmation that each asset is production-ready.
+
+## HTML demos
+
+- Numeric demo pages: 40 (1–40).
+- Additional protected/new page: 1 (`theme/1-new.html`).
+- Total in this naming set: 41.
+
+| File | Size (bytes) |
+|---|---:|
+| `theme/1-new.html` | 8690 |
+| `theme/1.html` | 16913 |
+| `theme/2.html` | 11195 |
+| `theme/3.html` | 19248 |
+| `theme/4.html` | 37421 |
+| `theme/5.html` | 18880 |
+| `theme/6.html` | 26360 |
+| `theme/7.html` | 18597 |
+| `theme/8.html` | 18096 |
+| `theme/9.html` | 13903 |
+| `theme/10.html` | 24919 |
+| `theme/11.html` | 14882 |
+| `theme/12.html` | 13152 |
+| `theme/13.html` | 6021 |
+| `theme/14.html` | 21745 |
+| `theme/15.html` | 4484 |
+| `theme/16.html` | 22753 |
+| `theme/17.html` | 26833 |
+| `theme/18.html` | 18058 |
+| `theme/19.html` | 13535 |
+| `theme/20.html` | 8683 |
+| `theme/21.html` | 3280 |
+| `theme/22.html` | 8578 |
+| `theme/23.html` | 10636 |
+| `theme/24.html` | 10257 |
+| `theme/25.html` | 6904 |
+| `theme/26.html` | 3579 |
+| `theme/27.html` | 3776 |
+| `theme/28.html` | 17769 |
+| `theme/29.html` | 5795 |
+| `theme/30.html` | 5661 |
+| `theme/31.html` | 12840 |
+| `theme/32.html` | 12770 |
+| `theme/33.html` | 9973 |
+| `theme/34.html` | 17471 |
+| `theme/35.html` | 7063 |
+| `theme/36.html` | 2933 |
+| `theme/37.html` | 4222 |
+| `theme/38.html` | 6966 |
+| `theme/39.html` | 15899 |
+| `theme/40.html` | 6684 |
+
+## Selected theme image directory
+
+- WebP images: 78.
+- The `.gitkeep` placeholder is excluded from this count.
+- This count is based on the current Git tree and should be reconciled against the curated image gallery before treating every file as approved for website use.
+
+### Product image families
+
+- Environment-background set: `theme/img/2.webp`–`theme/img/5.webp`.
+- Gray-background set: `theme/img/2-2.webp`–`theme/img/5-2.webp`.
+- Do not mix both sets in one demo.
+- Factory exterior reference: `theme/img/6.webp`.
+
+### Other named asset groups
+
+- Brand/customer assets: `b1.webp`–`b8.webp`.
+- Country assets: `k1.webp`–`k7.webp`.
+- Awards: `t1.webp`–`t4.webp`.
+- Logo and export map: `logo.webp`, `map.webp`.
+
+## Shared source counts
+
+- CSS files in repository tree: 4.
+- JavaScript files in repository tree: 9.
+
+Counts include all paths matching the extensions across the repository, not just the shared production bundle.
+
+## Next review
+
+1. Open each HTML demo in a real browser and record its section order, visual quality, responsive behavior, and unique useful components.
+2. Compare repeated sections and preserve the strongest implementation when creating a consolidated version.
+3. Verify image subject and dimensions before assigning it to a section; only use files under `theme/img/` as website assets.
+4. Do not delete source demos or `theme/1-new.html` during consolidation without explicit approval.
