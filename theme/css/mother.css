@@ -1774,6 +1774,22 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   .imagebox.img-style3 .imageboxcontent { order: initial; }
 }
 
+@media (min-width: 768px) and (max-width: 850px) {
+  .theme .menutoggle { display: none; }
+  .theme .nav {
+    position: static;
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .theme .nav a { padding: 0; }
+}
+
 @media (max-width: 700px) {
   .mapbox { padding: 45px 12px 50px; }
   .head { margin-bottom: 18px; }
