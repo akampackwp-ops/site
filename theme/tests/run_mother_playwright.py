@@ -1134,13 +1134,20 @@ def main() -> int:
                         const lcpEntries = performance.getEntriesByType("largest-contentful-paint");
                         const shiftEntries = performance.getEntriesByType("layout-shift")
                             .filter(item => !item.hadRecentInput);
-                        const lcpValue = Math.max(
+                        const supportedTypes = PerformanceObserver.supportedEntryTypes || [];
+                        const lcpSupported = supportedTypes.includes("largest-contentful-paint");
+                        const clsSupported = supportedTypes.includes("layout-shift");
+                        const lcpCandidates = [
                             metrics.lcp,
                             ...lcpEntries.map(item => item.renderTime || item.loadTime || item.startTime || 0)
-                        );
-                        const clsValue = shiftEntries.length
-                            ? shiftEntries.reduce((sum, item) => sum + item.value, 0)
-                            : metrics.cls;
+                        ];
+                        const lcpMeasured = lcpCandidates.some(value => value > 0);
+                        const lcpValue = lcpMeasured ? Math.max(...lcpCandidates) : null;
+                        const clsValue = clsSupported
+                            ? shiftEntries.length
+                                ? shiftEntries.reduce((sum, item) => sum + item.value, 0)
+                                : metrics.cls
+                            : null;
                         const byType = {};
                         for (const item of resources) {
                             byType[item.initiatorType] = (byType[item.initiatorType] || 0) + 1;
@@ -1157,9 +1164,11 @@ def main() -> int:
                             imagesWithoutDimensions: images.filter(image =>
                                 !image.hasAttribute("width") || !image.hasAttribute("height")
                             ).map(image => image.getAttribute("src") || ""),
-                            largestContentfulPaintMs: Math.round(lcpValue),
+                            largestContentfulPaintMs: lcpValue === null ? null : Math.round(lcpValue),
+                            largestContentfulPaintSupported: lcpSupported,
                             largestContentfulPaintEntries: lcpEntries.length,
-                            cumulativeLayoutShift: Number(clsValue.toFixed(4)),
+                            cumulativeLayoutShift: clsValue === null ? null : Number(clsValue.toFixed(4)),
+                            layoutShiftSupported: clsSupported,
                             layoutShiftEntries: shiftEntries.length
                         };
                     })(),
