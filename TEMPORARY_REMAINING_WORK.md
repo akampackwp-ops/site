@@ -1446,3 +1446,8 @@
 ## مرحله 1852: single-quoted CSS URL CRLF line continuation
 - fixture مستقل در `css_url_cases` اضافه شد.
 - commit آزمون: 12ed1a7cca8203966b433c15a0461e4b246dffa8.
+
+
+## مرحله 1853: single-quoted CSS URL LF line continuation
+- fixture مستقل در `css_url_cases` اضافه شد.
+- commit آزمون: d1504fb25260085cfff95f864f66a6e75ae6cfaf.
