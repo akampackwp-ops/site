@@ -1241,3 +1241,8 @@
 ## مرحله 1812: form-feed as hexadecimal tab terminator in unquoted CSS URL
 - fixture به دیکشنری آزمون مربوط افزوده شد تا whitespace پایانی escape هگزادسیمال در CSS به‌درستی مصرف و مقدار tab رمزگشایی‌شده حفظ شود.
 - commit آزمون: 4d244feef2b0bbec47714b6876dfe999d0d9cae6.
+
+
+## مرحله 1813: CR terminator in single-quoted CSS URL
+- fixture به دیکشنری آزمون مربوط افزوده شد تا whitespace پایانی escape هگزادسیمال در CSS به‌درستی مصرف و مقدار tab رمزگشایی‌شده حفظ شود.
+- commit آزمون: 50f1b53331b8eeb60e678a1ca3f45586873f802a.
