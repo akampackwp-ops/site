@@ -349,11 +349,14 @@ CSS صفحات با scopeهای body.p88، body.p89 و body.p90 در فایل م
 - این استاندارد برای تمام صفحات و ابزارهای وب‌سایت است؛ فایل‌های ابزار مستقل داخل مخازن جانبی یا افزونه‌های توسعه، جزو خروجی وب‌سایت محسوب نمی‌شوند.
 - وضعیت فعلی: `1-new.html` فقط `mother.css` و `mother.js` را بارگذاری می‌کند؛ تگ style و اسکریپت inline ندارد. مختصات نقشه نیز به کلاس CSS منتقل شده است. پاک‌سازی سراسری فایل‌های قدیمی به مرحله پایان مهاجرت همه صفحات موکول است.
 
-
-## نام‌گذاری کلاس‌ها؛ بدون BEM و نام‌های چسبیده
-- در کلاس‌های HTML و selectorهای CSS از `-`، `--` و `__` استفاده نمی‌شود؛ نام‌ها کوتاه، عمومی و مستقل هستند.
-- نام پایه به‌صورت یک کلاس مستقل نوشته می‌شود و تفاوت‌ها با کلاس مکمل روی همان عنصر اعمال می‌شوند؛ مانند `.production.feature`، `.button.outline` و `.dark`.
-- برای عناصر تو در تو از کلاس‌های مستقل و رابطه ساختاری استفاده می‌شود؛ مانند `.field .label`، `.field .hint` و `.fieldset .legend`.
-- نام عمومی فوتر فقط `.footer` است؛ از `.site-footer` استفاده نمی‌شود.
-- سطح تیره فقط با `.dark` مشخص می‌شود؛ `.ui-section--dark` و `.is-dark` ممنوع‌اند.
-- این قاعده باید در تمام کلاس‌های باقی‌مانده فایل مادر و HTMLها رعایت شود؛ مهاجرت نام‌های قدیمی باید همراه با جست‌وجوی تمام مصرف‌کننده‌ها و تست انجام شود تا هیچ صفحه یا رفتار موجود نشکند.
+## Global class and file rules
+- Use short, lowercase, reusable class names. Never use hyphens, double hyphens, underscores, or BEM names in HTML classes or CSS class selectors.
+- Compose classes as separate tokens: `class="production feature"`; base class owns structure, modifier class adds only the small visual difference.
+- Use `.dark` for every dark surface. Do not use `.is-dark` or `.section--dark`.
+- Use `.footer`, not `.site-footer`; use generic names such as `.field`, `.label`, `.hint`, `.error`, and `.legend`.
+- For nested elements, combine generic classes by structure, e.g. `.field .label` and `.fieldset .legend`; do not concatenate names such as `.field__label`.
+- Avoid unnecessary wrappers and one-off page classes. Reuse existing base classes and add a modifier only when a real variant exists.
+- CSS comments must be short English labels only, e.g. `/* Dark form labels */`. No long Persian explanations in CSS comments.
+- HTML must contain no inline CSS or JavaScript: no `style` attributes, `<style>` blocks, inline script bodies, or inline event handlers.
+- Final website output uses only `mother.css` and `mother.js`. Migrate and test every dependency before deleting extra CSS/JS files. Keep `fa-refinements.css` until the Font Awesome cleanup is fully complete, then remove it.
+- Do not delete old selectors or assets until all consuming pages and test fixtures have been migrated and verified.
