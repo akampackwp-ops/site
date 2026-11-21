@@ -1094,51 +1094,6 @@ def main() -> int:
             })
 
             # Check direction changes and both viewport orientations in a real browser.
-            direction_root = page.locator("body > div[dir]")
-            homepage_image_layout = page.evaluate("""async () => {
-                const images = [...document.querySelectorAll("main img")];
-                const before = images.map(image => {
-                    const rect = image.getBoundingClientRect();
-                    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
-                });
-                await Promise.allSettled(images.map(image => image.decode()));
-                const after = images.map(image => {
-                    const rect = image.getBoundingClientRect();
-                    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
-                });
-                const stable = before.every((rect, index) =>
-                    ["x", "y", "width", "height"].every(key => Math.abs(rect[key] - after[index][key]) < 1)
-                );
-                const loaded = images.every(image => image.complete && image.naturalWidth > 0 && image.naturalHeight > 0);
-                const hero = document.querySelector(".hero");
-                const map = document.querySelector(".mapboxmap");
-                const imageboxes = [...document.querySelectorAll(".imageboxmedia")];
-                const mapRect = map?.getBoundingClientRect();
-                const reserved = !!hero && hero.getBoundingClientRect().height >= 570
-                    && !!mapRect && Math.abs(mapRect.width / mapRect.height - 1774 / 900) < 0.03
-                    && imageboxes.length > 0
-                    && imageboxes.every(box => box.getBoundingClientRect().height >= 400);
-                return { count: images.length, loaded, stable, reserved, before, after, passed: images.length > 0 && loaded && stable && reserved };
-            }""")
-            homepage_image_priority = page.evaluate("""() => {
-                const hero = document.querySelector(".hero img");
-                const contentImages = [...document.querySelectorAll("main img")].filter(image => image !== hero);
-                return {
-                    hero: hero ? {
-                        loading: hero.getAttribute("loading") || "auto",
-                        fetchpriority: hero.getAttribute("fetchpriority") || "auto",
-                        decoding: hero.getAttribute("decoding") || "auto"
-                    } : null,
-                    deferredCount: contentImages.length,
-                    deferred: contentImages.every(image => image.getAttribute("loading") === "lazy"),
-                    passed: !!hero
-                        && hero.getAttribute("loading") === "eager"
-                        && hero.getAttribute("fetchpriority") === "high"
-                        && hero.getAttribute("decoding") === "async"
-                        && contentImages.length > 0
-                        && contentImages.every(image => image.getAttribute("loading") === "lazy")
-                };
-            }""")
             page.set_viewport_size({"width": 390, "height": 844})
             page.evaluate("document.documentElement.dir = 'rtl'")
             rtl_layout = page.evaluate("""() => ({
@@ -1953,6 +1908,104 @@ def main() -> int:
                         && !images.some(image => genericAlt.has(image.alt.trim()))
                 };
             }""")
+            homepage_image_layout = page.evaluate("""async () => {
+                const images = [...document.querySelectorAll("main img")];
+                const before = images.map(image => {
+                    const rect = image.getBoundingClientRect();
+                    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+                });
+                await Promise.allSettled(images.map(image => image.decode()));
+                const after = images.map(image => {
+                    const rect = image.getBoundingClientRect();
+                    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+                });
+                const stable = before.every((rect, index) =>
+                    ["x", "y", "width", "height"].every(key => Math.abs(rect[key] - after[index][key]) < 1)
+                );
+                const loaded = images.length > 0 && images.every(image =>
+                    image.complete && image.naturalWidth > 0 && image.naturalHeight > 0
+                );
+                const hero = document.querySelector(".hero");
+                const heroImage = document.querySelector(".hero .media");
+                const map = document.querySelector(".mapboxmap");
+                const media = [...document.querySelectorAll(".imageboxmedia")];
+                const heroRect = hero?.getBoundingClientRect();
+                const heroImageRect = heroImage?.getBoundingClientRect();
+                const mapRect = map?.getBoundingClientRect();
+                const reserved = !!heroRect && heroRect.height >= 570
+                    && !!heroImageRect && Math.abs(heroRect.width - heroImageRect.width) < 1
+                    && Math.abs(heroRect.height - heroImageRect.height) < 1
+                    && getComputedStyle(heroImage).objectFit === "cover"
+                    && !!mapRect && mapRect.height > 0
+                    && Math.abs(mapRect.width / mapRect.height - 1774 / 900) < 0.03
+                    && media.length > 0
+                    && media.every(box => {
+                        const rect = box.getBoundingClientRect();
+                        return rect.width > 0 && rect.height > 0
+                            && [...box.querySelectorAll("img")].every(image => {
+                                const imageRect = image.getBoundingClientRect();
+                                return imageRect.width > 0 && imageRect.height > 0
+                                    && getComputedStyle(image).objectFit === "cover";
+                            });
+                    });
+                return { count: images.length, loaded, stable, reserved, before, after,
+                    passed: loaded && stable && reserved };
+            }""")
+            homepage_image_priority = page.evaluate("""() => {
+                const hero = document.querySelector(".hero .media");
+                const contentImages = [...document.querySelectorAll("main img")].filter(image => image !== hero);
+                return {
+                    hero: hero ? {
+                        loading: hero.getAttribute("loading") || "auto",
+                        fetchpriority: hero.getAttribute("fetchpriority") || "auto",
+                        decoding: hero.getAttribute("decoding") || "auto"
+                    } : null,
+                    deferredCount: contentImages.length,
+                    deferred: contentImages.every(image => image.getAttribute("loading") === "lazy"),
+                    passed: !!hero
+                        && hero.getAttribute("loading") === "eager"
+                        && hero.getAttribute("fetchpriority") === "high"
+                        && hero.getAttribute("decoding") === "async"
+                        && contentImages.length > 0
+                        && contentImages.every(image => image.getAttribute("loading") === "lazy")
+                };
+            }""")
+            homepage_image_responsive = []
+            for width in (390, 768, 1440):
+                page.set_viewport_size({"width": width, "height": 900})
+                homepage_image_responsive.append(page.evaluate("""() => {
+                    const hero = document.querySelector(".hero");
+                    const heroImage = document.querySelector(".hero .media");
+                    const map = document.querySelector(".mapboxmap");
+                    const mapImage = document.querySelector(".mapboximage");
+                    const productImages = [...document.querySelectorAll(".imageboxmedia img")];
+                    const heroRect = hero?.getBoundingClientRect();
+                    const heroImageRect = heroImage?.getBoundingClientRect();
+                    const mapRect = map?.getBoundingClientRect();
+                    return {
+                        width: document.documentElement.clientWidth,
+                        heroFit: heroImage ? getComputedStyle(heroImage).objectFit : "",
+                        heroBoundsMatch: !!heroRect && !!heroImageRect
+                            && Math.abs(heroRect.width - heroImageRect.width) < 1
+                            && Math.abs(heroRect.height - heroImageRect.height) < 1,
+                        mapFit: mapImage ? getComputedStyle(mapImage).objectFit : "",
+                        mapRatio: mapRect ? mapRect.width / mapRect.height : 0,
+                        productImagesFit: productImages.length > 0
+                            && productImages.every(image => {
+                                const rect = image.getBoundingClientRect();
+                                return rect.width > 0 && rect.height > 0
+                                    && getComputedStyle(image).objectFit === "cover";
+                            })
+                    };
+                }"""))
+            homepage_image_responsive_passed = all(
+                item["heroFit"] == "cover"
+                and item["heroBoundsMatch"]
+                and item["mapFit"] == "contain"
+                and abs(item["mapRatio"] - 1774 / 900) < 0.03
+                and item["productImagesFit"]
+                for item in homepage_image_responsive
+            )
             page.set_viewport_size({"width": 390, "height": 844})
             homepage_navigation = page.evaluate("""() => {
                 const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
@@ -2240,6 +2293,8 @@ def main() -> int:
                 "homepageImageAlternatives": homepage_images,
                 "homepageImageLayout": homepage_image_layout,
                 "homepageImagePriority": homepage_image_priority,
+                "homepageImageResponsive": {"viewports": homepage_image_responsive, "passed": homepage_image_responsive_passed},
+                "homepageImagePriority": homepage_image_priority,
                 "homepageReducedMotion": homepage_motion,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
@@ -2252,6 +2307,9 @@ def main() -> int:
                 any(not item["passed"] for item in architecture_checks)
                 or any(item["status"] != "passed" or item["responsiveStatus"] != "passed" for item in results)
                 or any(not item["passed"] for item in interaction_results)
+                or not homepage_image_layout["passed"]
+                or not homepage_image_priority["passed"]
+                or not homepage_image_responsive_passed
                 or not homepage_image_priority["passed"]
                 or not homepage_image_layout["passed"]
                 or any(
