@@ -491,3 +491,7 @@
 ## مرحله ۱۷۱۵ — ادامهٔ خط CSS در URL
 - fixtureهای backslash+LF و backslash+form-feed به آزمون‌های CSS `url()` افزوده شدند تا مسیر استخراج‌شده بدون خط جدید باشد.
 - commit آزمون: fca0f4b6aed757b6dcbad9942bf129de0d17301b.
+
+## مرحله ۱۷۱۶ — ادامهٔ خط در decoder CSS
+- آزمون‌های decoder برای backslash+LF و backslash+form-feed افزوده شدند؛ هر دو continuation باید حذف شوند.
+- commit آزمون: 89a3fdfbdcb09acc4eaff8987e730d0fd7922f0c.
