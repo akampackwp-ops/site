@@ -1436,3 +1436,8 @@
 ## مرحله 1850: single-quoted CSS import url() CRLF line continuation
 - fixture مستقل در `css_import_cases` اضافه شد تا line continuation در import مربوط بررسی شود.
 - commit آزمون: 34bd7aa6dd4a7cc5eb4b23157bb7dcb701203244.
+
+
+## مرحله 1851: single-quoted CSS import url() form-feed line continuation
+- fixture مستقل در `css_import_cases` اضافه شد تا line continuation در import مربوط بررسی شود.
+- commit آزمون: 52ac5e3837a82cf30bad4c8f01f64dc3ab766880.
