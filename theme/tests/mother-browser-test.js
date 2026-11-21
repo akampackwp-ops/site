@@ -773,6 +773,19 @@
     const softFixtureRatios = fixtureContrast(softContrastFixture);
     const darkFixtureRatios = fixtureContrast(darkContrastFixture);
     const footerFixtureRatios = fixtureContrast(footerContrastFixture);
+    const darkInvalidField = el("dark-invalid-field-fixture");
+    const footerInvalidField = el("footer-invalid-field-fixture");
+    const invalidFieldBorderContrast = (field, fixture) => field && fixture
+      ? contrast210(getComputedStyle(field).borderTopColor, getComputedStyle(fixture).backgroundColor)
+      : 0;
+    const darkInvalidBorderRatio = invalidFieldBorderContrast(darkInvalidField, darkContrastFixture);
+    const footerInvalidBorderRatio = invalidFieldBorderContrast(footerInvalidField, footerContrastFixture);
+    record("کنتراست مرز فیلد نامعتبر در سطح تیره",
+      !!darkInvalidField && getComputedStyle(darkInvalidField).borderTopColor === "rgb(255, 180, 169)" && darkInvalidBorderRatio >= 3,
+      darkInvalidBorderRatio.toFixed(2) + ":1");
+    record("کنتراست مرز فیلد نامعتبر در پابرگ",
+      !!footerInvalidField && getComputedStyle(footerInvalidField).borderTopColor === "rgb(255, 180, 169)" && footerInvalidBorderRatio >= 3,
+      footerInvalidBorderRatio.toFixed(2) + ":1");
     record("کنتراست AA متن کم‌رنگ روی سطح نرم",
       softFixtureRatios.length === 2 && softFixtureRatios.every((ratio) => ratio >= 4.5),
       softFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
