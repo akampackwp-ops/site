@@ -13,15 +13,15 @@
 
   <!-- Case 1: Independent shell and menu -->
   <div dir="rtl">
-    <a class="ui-skip-link" href="#test-main">رفتن به محتوای اصلی</a>
-    <header class="site-header">
-      <div class="ui-container ui-cluster ui-cluster--between site-header__inner">
+    <a class="skiplink" href="#test-main">رفتن به محتوای اصلی</a>
+    <header class="header">
+      <div class="container cluster between headerinner">
         <strong>نمونه رابط کاربری</strong>
-        <button class="ui-button ui-button--secondary ui-button--small site-menu-toggle"
+        <button class="button secondary smallbutton menutoggle"
                 type="button" data-ui-menu-toggle aria-controls="test-nav-one" aria-expanded="false">
           فهرست اول
         </button>
-        <nav class="site-nav" id="test-nav-one" data-ui-menu-panel aria-label="ناوبری اول">
+        <nav class="nav" id="test-nav-one" data-ui-menu-panel aria-label="ناوبری اول">
           <a href="#test-products">محصولات</a>
           <a href="#test-customers">مشتریان</a>
           <a href="#test-markets">بازارها</a>
@@ -32,44 +32,44 @@
     <main id="test-main">
       <!-- Intro and typography test -->
       <section class="ui-section">
-        <div class="ui-container ui-split">
-          <div class="ui-stack">
-            <span class="ui-kicker">نمونه چیدمان واکنش‌گرا</span>
+        <div class="container split">
+          <div class="stack">
+            <span class="kicker">نمونه چیدمان واکنش‌گرا</span>
             <h1>هسته عمومی رابط کاربری</h1>
-            <p class="ui-lead">این صفحه فقط برای آزمون کلاس‌های عمومی، ناوبری، فاصله‌ها و رفتارهای تعاملی ساخته شده است.</p>
-            <div class="ui-cluster">
-              <a class="ui-button" href="#test-products">مشاهده نمونه‌ها</a>
-              <a class="ui-button ui-button--text" href="#test-customers">رفتن به گریدها</a>
+            <p class="lead">این صفحه فقط برای آزمون کلاس‌های عمومی، ناوبری، فاصله‌ها و رفتارهای تعاملی ساخته شده است.</p>
+            <div class="cluster">
+              <a class="button" href="#test-products">مشاهده نمونه‌ها</a>
+              <a class="button textbutton" href="#test-customers">رفتن به گریدها</a>
             </div>
           </div>
-          <div class="ui-card">
+          <div class="card">
             <h2>آزمون پایه</h2>
-            <p class="ui-muted">بررسی رنگ، تایپوگرافی، فاصله و عرض محتوا بدون وابستگی به برند.</p>
+            <p class="muted">بررسی رنگ، تایپوگرافی، فاصله و عرض محتوا بدون وابستگی به برند.</p>
           </div>
         </div>
       </section>
 
       <!-- Cards and grid test -->
-      <section class="ui-section ui-section--soft" id="test-products">
-        <div class="ui-container">
-          <div class="ui-section-head">
-            <span class="ui-kicker">اجزای معنایی</span>
+      <section class="ui-section soft" id="test-products">
+        <div class="container">
+          <div class="sectionhead">
+            <span class="kicker">اجزای معنایی</span>
             <h2>کارت‌های نمونه</h2>
-            <p class="ui-lead">نمونه‌ای از کارت‌ها و ستون‌بندی واکنش‌گرا.</p>
+            <p class="lead">نمونه‌ای از کارت‌ها و ستون‌بندی واکنش‌گرا.</p>
           </div>
-          <div class="ui-grade ui-grade--3">
-            <article class="product-card"><div class="product-card__body"><h3>کارت یک</h3><p class="ui-muted">متن نمونه برای بررسی ارتفاع و فاصله.</p><a class="ui-button ui-button--secondary" href="#test-footer">اطلاعات بیشتر</a></div></article>
-            <article class="product-card"><div class="product-card__body"><h3>کارت دو</h3><p class="ui-muted">متن نمونه برای بررسی رفتار گرید.</p><a class="ui-button ui-button--secondary" href="#test-footer">اطلاعات بیشتر</a></div></article>
-            <article class="product-card"><div class="product-card__body"><h3>کارت سه</h3><p class="ui-muted">متن نمونه برای بررسی شکست ستون‌ها.</p><a class="ui-button ui-button--secondary" href="#test-footer">اطلاعات بیشتر</a></div></article>
+          <div class="grade grade3">
+            <article class="product-card"><div class="productbody"><h3>کارت یک</h3><p class="muted">متن نمونه برای بررسی ارتفاع و فاصله.</p><a class="button secondary" href="#test-footer">اطلاعات بیشتر</a></div></article>
+            <article class="product-card"><div class="productbody"><h3>کارت دو</h3><p class="muted">متن نمونه برای بررسی رفتار گرید.</p><a class="button secondary" href="#test-footer">اطلاعات بیشتر</a></div></article>
+            <article class="product-card"><div class="productbody"><h3>کارت سه</h3><p class="muted">متن نمونه برای بررسی شکست ستون‌ها.</p><a class="button secondary" href="#test-footer">اطلاعات بیشتر</a></div></article>
           </div>
         </div>
       </section>
 
       <!-- Semantic grid test -->
       <section class="ui-section" id="test-customers">
-        <div class="ui-container">
-          <div class="ui-section-head"><span class="ui-kicker">گریدهای معنایی</span><h2>نمونه آیتم‌ها</h2></div>
-          <div class="ui-grade ui-grade--4">
+        <div class="container">
+          <div class="sectionhead"><span class="kicker">گریدهای معنایی</span><h2>نمونه آیتم‌ها</h2></div>
+          <div class="grade grade4">
             <div class="customer-grade"><strong>آیتم یک</strong></div>
             <div class="customer-grade"><strong>آیتم دو</strong></div>
             <div class="customer-grade"><strong>آیتم سه</strong></div>
@@ -79,32 +79,32 @@
       </section>
 
       <!-- Category test -->
-      <section class="ui-section ui-section--soft" id="test-markets">
-        <div class="ui-container">
-          <div class="ui-section-head"><span class="ui-kicker">گرید و نشان</span><h2>آیتم‌های دسته‌بندی</h2></div>
-          <div class="ui-grade ui-grade--3">
+      <section class="ui-section soft" id="test-markets">
+        <div class="container">
+          <div class="sectionhead"><span class="kicker">گرید و نشان</span><h2>آیتم‌های دسته‌بندی</h2></div>
+          <div class="grade grade3">
             <div class="country-grade"><span aria-hidden="true">۱</span><strong>گروه یک</strong></div>
             <div class="country-grade"><span aria-hidden="true">۲</span><strong>گروه دو</strong></div>
             <div class="country-grade"><span aria-hidden="true">۳</span><strong>گروه سه</strong></div>
-            <div class="award-grade"><span class="award-grade__mark" aria-hidden="true">✓</span><strong>نمونه نشان</strong></div>
+            <div class="award-grade"><span class="awardmark" aria-hidden="true">✓</span><strong>نمونه نشان</strong></div>
           </div>
         </div>
       </section>
     </main>
 
     <!-- Shared footer test -->
-    <footer class="site-footer" id="test-footer">
-      <div class="ui-container ui-stack"><strong>پایان نمونه اول</strong><p>این صفحه داخلی آزمون است و برای انتشار عمومی ساخته نشده است.</p></div>
+    <footer class="footer" id="test-footer">
+      <div class="container stack"><strong>پایان نمونه اول</strong><p>این صفحه داخلی آزمون است و برای انتشار عمومی ساخته نشده است.</p></div>
     </footer>
   </div>
 
   <!-- Case 2: Two independent menus -->
   <div>
-    <header class="site-header">
-      <div class="ui-container ui-cluster">
+    <header class="header">
+      <div class="container cluster">
         <strong>نمونه دوم</strong>
-        <button class="ui-button ui-button--secondary" type="button" data-ui-menu-toggle aria-controls="test-nav-two" aria-expanded="false">فهرست دوم</button>
-        <nav class="site-nav" id="test-nav-two" data-ui-menu-panel aria-label="ناوبری دوم"><a href="#test-main">بازگشت به نمونه اول</a></nav>
+        <button class="button secondary" type="button" data-ui-menu-toggle aria-controls="test-nav-two" aria-expanded="false">فهرست دوم</button>
+        <nav class="nav" id="test-nav-two" data-ui-menu-panel aria-label="ناوبری دوم"><a href="#test-main">بازگشت به نمونه اول</a></nav>
       </div>
     </header>
   </div>
@@ -116,7 +116,7 @@
 
   <!-- Manual test table -->
   <section class="ui-section" aria-labelledby="test-checklist-title">
-    <div class="ui-container ui-stack">
+    <div class="container stack">
       <h2 id="test-checklist-title">چک‌لیست آزمون دستی</h2>
       <ul>
         <li>باز و بسته شدن هر دو منو به‌صورت مستقل</li>
