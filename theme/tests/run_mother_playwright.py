@@ -2038,7 +2038,7 @@ def main() -> int:
                 or len(wide_homepage["imageboxLayouts"]) != 3
                 or any(item["columns"] != 2 for item in wide_homepage["imageboxLayouts"])
                 or wide_homepage["imageboxLayouts"][0]["mediaCount"] != 2
-                or wide_homepage["imageboxLayouts"][2]["variant"] != "imageright"
+                or wide_homepage["imageboxLayouts"][2]["variant"] != "img-style3"
                 or wide_homepage["imageboxLayouts"][2]["mediaOrder"] != "2"
                 or wide_homepage["imageboxLayouts"][2]["contentOrder"] != "1"
                 or ultra_homepage["contentWidthToken"] != "1300px"
