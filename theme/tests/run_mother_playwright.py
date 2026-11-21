@@ -61,9 +61,15 @@ def css_import_urls(value: str):
             while position < length and digits < 6 and value[position] in "0123456789abcdefABCDEF":
                 position += 1
                 digits += 1
+            if position < length and value[position] == "\r" and position + 1 < length and value[position + 1] == "\n":
+                return position + 2
             if position < length and value[position].isspace():
-                position += 1
+                return position + 1
             return position
+        if value[position] == "\r" and position + 1 < length and value[position + 1] == "\n":
+            return position + 2
+        if value[position] in "\r\n\f":
+            return position + 1
         return position + 1
 
     def skip_comment(position: int) -> int:
@@ -214,9 +220,15 @@ def css_url_urls(value: str):
             while position < length and digits < 6 and value[position] in "0123456789abcdefABCDEF":
                 position += 1
                 digits += 1
+            if position < length and value[position] == "\r" and position + 1 < length and value[position + 1] == "\n":
+                return position + 2
             if position < length and value[position].isspace():
-                position += 1
+                return position + 1
             return position
+        if value[position] == "\r" and position + 1 < length and value[position + 1] == "\n":
+            return position + 2
+        if value[position] in "\r\n\f":
+            return position + 1
         return position + 1
 
     while index < length:
@@ -847,6 +859,8 @@ def audit_shared_assets() -> list[dict[str, object]]:
         'background: url("https://cdn.example.test/a.webp?v=2#top")': ["https://cdn.example.test/a.webp?v=2#top"],
         'background: url("https://cdn.example.test/a.webp")': ["https://cdn.example.test/a.webp"],
         'background: url("data:image/svg+xml,%3Csvg%3E")': ["data:image/svg+xml,%3Csvg%3E"],
+        'background: url("line\\\\\\r\\ncontinued.webp")': ["linecontinued.webp"],
+        'background: url("invalid\\\\0name.webp")': ["invalid�name.webp"],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
