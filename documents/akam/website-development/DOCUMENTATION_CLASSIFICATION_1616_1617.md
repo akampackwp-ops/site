@@ -466,3 +466,8 @@
 ## مرحله ۱۷۰۹ — اصلاح escapeهای fixture در srcset
 - ورودی‌های tab، line feed و carriage return به escape تک‌بک‌اسلشی Python تغییر کردند تا آزمون‌ها whitespace واقعی HTML را پردازش کنند.
 - commit: `a7c89ba21c30aa748548211ff733776670fe8be6`.
+
+
+## مرحله ۱۷۱۰ — تثبیت literalهای whitespace در srcset
+- سه fixture به شکل escapeهای واقعی `\t`، `\n` و `\r` در منبع Python تثبیت شدند و placeholder اشتباه حذف شد.
+- commit اصلاح نهایی: `fdcbaf1778fcda30ec79740049861dd9cbf23230`.
