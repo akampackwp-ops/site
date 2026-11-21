@@ -1116,3 +1116,8 @@
 ## مرحله 1787: پرانتز بسته escape‌شده در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder)part.webp`.
 - commit آزمون: 209a0125c1d2f350178d09617f253f82278a2986.
+
+
+## مرحله 1788: علامت سؤال escape‌شده در URL بدون کوتیشن
+- fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder?query.webp`.
+- commit آزمون: 3689f872c46a853c4b8283383842bc5867b49483.
