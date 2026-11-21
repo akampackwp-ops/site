@@ -59,7 +59,8 @@
     click(first);
     record("باز شدن منوی اول", first.getAttribute("aria-expanded") === "true" && firstPanel.getAttribute("data-ui-open") === "true");
     click(second);
-    record("استقلال دو منو", first.getAttribute("aria-expanded") === "true" && second.getAttribute("aria-expanded") === "true");
+    record("استقلال دو منو", first.getAttribute("aria-expanded") === "true" && second.getAttribute("aria-expanded") === "true",
+      "اول=" + first.getAttribute("aria-expanded") + "، دوم=" + second.getAttribute("aria-expanded"));
     click(el("outside-control"));
     record("بسته شدن با کلیک بیرون", first.getAttribute("aria-expanded") === "false" && second.getAttribute("aria-expanded") === "false");
 
@@ -174,9 +175,11 @@
     const disclosure = el("disclosure-toggle");
     const disclosurePanel = el("disclosure-panel");
     click(disclosure);
-    record("باز شدن پنل افشاسازی", disclosure.getAttribute("aria-expanded") === "true" && !disclosurePanel.hidden);
+    record("باز شدن پنل افشاسازی", disclosure.getAttribute("aria-expanded") === "true" && !disclosurePanel.hidden,
+      "expanded=" + disclosure.getAttribute("aria-expanded") + "، hidden=" + disclosurePanel.hidden + "، controls=" + JSON.stringify(disclosure.getAttribute("aria-controls")));
     record("پذیرش فاصله‌های پیرامون aria-controls افشاسازی",
-      disclosure.getAttribute("aria-expanded") === "true" && !disclosurePanel.hidden);
+      disclosure.getAttribute("aria-expanded") === "true" && !disclosurePanel.hidden,
+      "expanded=" + disclosure.getAttribute("aria-expanded") + "، hidden=" + disclosurePanel.hidden);
     click(el("disclosure-inner-control"));
     record("باز ماندن افشاسازی پس از کلیک داخلی", disclosure.getAttribute("aria-expanded") === "true" && !disclosurePanel.hidden);
     el("disclosure-inner-control").focus();
@@ -212,7 +215,8 @@
     click(passwordToggle);
     record("نمایش رمز با کنترل معتبر",
       passwordInput.type === "text" && passwordToggle.getAttribute("aria-pressed") === "true" &&
-      passwordToggle.getAttribute("aria-label") === "پنهان کردن رمز عبور");
+      passwordToggle.getAttribute("aria-label") === "پنهان کردن رمز عبور",
+      "type=" + passwordInput.type + "، pressed=" + passwordToggle.getAttribute("aria-pressed") + "، controls=" + JSON.stringify(passwordToggle.getAttribute("aria-controls")));
     record("پذیرش فاصله‌های پیرامون aria-controls کنترل رمز",
       passwordInput.type === "text" && passwordToggle.getAttribute("aria-pressed") === "true");
     click(passwordToggle);
