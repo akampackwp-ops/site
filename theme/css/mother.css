@@ -634,6 +634,16 @@ h3 {
   color: #ffb4a9;
 }
 
+/* برچسب فیلد و legend در فرم‌های قرارگرفته روی سطح تیره باید روشن باشند. */
+.ui-section--dark .ui-field__label,
+.is-dark .ui-field__label,
+.site-footer .ui-field__label,
+.ui-section--dark .ui-fieldset__legend,
+.is-dark .ui-fieldset__legend,
+.site-footer .ui-fieldset__legend {
+  color: #d0dce5;
+}
+
 
 /* 10.1. گونه‌های معنایی کشور، گواهی و اقدام متنی */
 .country-grade,
