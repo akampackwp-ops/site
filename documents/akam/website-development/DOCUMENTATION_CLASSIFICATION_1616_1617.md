@@ -1006,3 +1006,9 @@
 - ساختار concatenation برای fixture CR و تعداد backslash در fixture LF اصلاح شد تا ورودی‌های تست با CSS موردنظر منطبق باشند.
 - commit اصلاح آزمون: 7f6b573da270321f5b9a61eba7978b1b2e297dff.
 - commit ثبت مرحله: 595e8eaec014520d19a39bd3048414d75eb7d749.
+
+
+## مرحلهٔ 1816 — CR as hex-tab terminator in direct CSS import
+- fixture آزمون برای decode شدن escape هگزادسیمال tab در CSS import اضافه شد.
+- commit آزمون: 95e0a8bd8a7ed6dad85702a03746028947558b43.
+- commit ثبت مرحله: 61deae70979f2f60740b1dcaedb44ea95a7f9a32.
