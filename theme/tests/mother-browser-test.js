@@ -797,6 +797,9 @@
     record("پوشش رنگ دکمه outline در هر سه سطح تیره",
       /\.ui-section--dark\s+\.ui-button--outline,\s*\.is-dark\s+\.ui-button--outline,\s*\.site-footer\s+\.ui-button--outline\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
 
+    record("مرز و حلقه فوکوس فیلد نامعتبر در سطوح تیره",
+      /\.ui-section--dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\],\s*\.is-dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\],\s*\.site-footer\s+:where\(input, select, textarea\)\[aria-invalid="true"\]\s*\{[^}]*border-color:\s*#ffb4a9;[^}]*outline-color:\s*#ffb4a9;/s.test(cssText) &&
+      /\.ui-section--dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\]:focus-visible,[\s\S]*?\.site-footer\s+:where\(input, select, textarea\)\[aria-invalid="true"\]:focus-visible\s*\{[^}]*outline-color:\s*#ffb4a9;/s.test(cssText));
     record("کنتراست حلقه فوکوس دکمه و اقدام گروه ورودی در زمینه تیره",
       /\.ui-section--dark\s+\.ui-button:focus-visible,\s*\.is-dark\s+\.ui-button:focus-visible,\s*\.site-footer\s+\.ui-button:focus-visible,\s*\.ui-section--dark\s+\.ui-input-group__action:focus-visible,\s*\.is-dark\s+\.ui-input-group__action:focus-visible,\s*\.site-footer\s+\.ui-input-group__action:focus-visible\s*\{[^}]*outline-color:\s*#8fd6d4/i.test(cssText));
 
