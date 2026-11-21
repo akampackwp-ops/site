@@ -699,3 +699,8 @@
 ## مرحله ۱۷۱۰: تثبیت literalهای whitespace در srcset
 - fixtureهای tab، LF و CR به literalهای تک‌بک‌اسلشی صحیح تبدیل شدند؛ رشتهٔ placeholder اشتباه `${c}` حذف شد.
 - commit اصلاح نهایی: `fdcbaf1778fcda30ec79740049861dd9cbf23230`.
+
+## مرحله ۱۷۱۱: پوشش چند comma در دادهٔ srcset
+- یک fixture برای data URL متنی با چند comma در payload اضافه شد؛ parser باید commaهای داخلی data URL را نگه دارد و candidate بعدی را پس از descriptor جدا کند.
+- این مورد مکمل data URL تصویری قبلی است و رفتار جداگانهٔ commaهای payload و مرز candidate را تثبیت می‌کند.
+- commit آزمون: 1890d46e05a7cb4d700e2e6725f9eec92994294b.
