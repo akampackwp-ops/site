@@ -783,3 +783,9 @@
 - دو fixture برای backslash دوتایی در مسیر import مستقیم و `url()` اضافه شد. این حالت باید به یک backslash واقعی در نام فایل decode شود، بدون آنکه نقل‌قول پایانی رشته اشتباه مصرف شود.
 - خروجی مورد انتظار در هر دو حالت: `folder\\name.css`.
 - commit آزمون: 2fc8fb83190ad5421dfbead3d8d4f716bee45980.
+
+
+## مرحله ۱۷۲۸: backslash escape‌شده در CSS url()
+- دو fixture برای مقدار URL نقل‌قول‌دار و بدون نقل‌قول اضافه شد؛ هر دو شامل backslash دوتایی در مسیر هستند و باید به یک backslash واقعی decode شوند.
+- خروجی مورد انتظار: `folder\\name.webp`.
+- commit آزمون: 68229822ace59b8fef63cb4a332ea253c8a51039.
