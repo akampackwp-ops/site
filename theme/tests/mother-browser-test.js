@@ -791,10 +791,9 @@
     }), "min-inline-size: 0 و max-inline-size محدود؛ زوم واقعی ۲۰۰٪ باید دستی بررسی شود");
 
     // ۱۴۳: رابطه label و مقصدهای ARIA باید یکتا و قابل resolve باشند.
-    const invalidAriaControls = [...root.querySelectorAll("[aria-controls]")].filter((node) => {
-      const id = node.getAttribute("aria-controls");
-      return !id || document.querySelectorAll('[id="' + CSS.escape(id) + '"]').length !== 1;
-    });
+    const invalidAriaControls = [...root.querySelectorAll("[aria-controls]")]
+      .filter((node) => !node.closest("[data-test-fixture-invalid]"))
+      .filter((node) => !hasValidIdRefs(node.getAttribute("aria-controls")));
     const unlabeledInputs = [...root.querySelectorAll("input, select, textarea")].filter((node) =>
       !node.labels?.length && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
     record("ارتباط صحیح کنترل‌ها با مقصد ARIA", invalidAriaControls.length === 0,
