@@ -137,7 +137,7 @@
     record("Escape بعدی منوی والد را می‌بندد",
       first.getAttribute("aria-expanded") === "false" && document.activeElement === first);
 
-    // انتقال فوکوس میان دکمه و پنل نباید منو را زودتر ببندد.
+    // Focus transfer
     click(first);
     firstPanel.querySelector("a").focus();
     record("ماندن منو هنگام انتقال فوکوس به پنل",
@@ -175,7 +175,7 @@
       first.getAttribute("aria-expanded") === "false" &&
       firstPanel.getAttribute("data-ui-open") === "false");
 
-    // آزمون افشاسازی: Escape از داخل پنل و کلیک بیرون باید پنل را ببندند.
+    // Disclosure dismissal
     const disclosure = el("disclosure-toggle");
     const disclosurePanel = el("disclosure-panel");
     click(disclosure);
@@ -471,7 +471,7 @@
     });
     record("عدم تجاوز رسانه از عرض والد", mediaOverflow200.length === 0, "رسانه خارج از والد: " + mediaOverflow200.length);
 
-    // ۲۰۱ تا ۲۱۰: ممیزی تکمیلی کنتراست، landmark و پیوندها.
+    // 201–210: Contrast, landmarks and links
     const parseColor210 = (value) => {
       const normalized = value.trim().toLowerCase();
       const hex = normalized.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
@@ -994,7 +994,7 @@
       /\.ui-section--dark\s+\.ui-button:focus-visible,\s*\.is-dark\s+\.ui-button:focus-visible,\s*\.site-footer\s+\.ui-button:focus-visible,\s*\.ui-section--dark\s+\.ui-input-group__action:focus-visible,\s*\.is-dark\s+\.ui-input-group__action:focus-visible,\s*\.site-footer\s+\.ui-input-group__action:focus-visible\s*\{[^}]*outline-color:\s*#8fd6d4/i.test(cssText));
 
 
-    // ۱۴۱: سرریز عناصر تو در تو؛ محتوای جدول فقط در ظرف خودش پیمایش می‌شود.
+    // 141: Nested overflow
     const viewportOverflow = [...root.querySelectorAll("*")].filter((node) => {
       if (node.closest("[hidden], .ui-table-wrap table")) return false;
       const style = getComputedStyle(node);
@@ -1005,7 +1005,7 @@
     record("سرریز افقی عناصر تو در تو", viewportOverflow.length === 0,
       "عنصر خارج از viewport: " + viewportOverflow.length);
 
-    // ۱۴۲: تنوع کنترل‌های بومی و حداقل اندازه‌پذیری در زوم.
+    // 142: Native controls and zoom
     const typedInputs = [...root.querySelectorAll("input")].map((node) => node.type);
     const requiredTypes = ["email", "text", "checkbox", "number"];
     const missingTypes = requiredTypes.filter((type) => !typedInputs.includes(type));
@@ -1022,7 +1022,7 @@
       return style.minInlineSize === "0px" && style.maxInlineSize !== "none";
     }), "min-inline-size: 0 و max-inline-size محدود؛ زوم واقعی ۲۰۰٪ باید دستی بررسی شود");
 
-    // ۱۴۳: رابطه label و مقصدهای ARIA باید یکتا و قابل resolve باشند.
+    // 143: Label and ARIA references
     const invalidAriaControls = [...root.querySelectorAll("[aria-controls]")]
       .filter((node) => !node.closest("[data-test-fixture-invalid]"))
       .filter((node) => !hasValidIdRefs(node.getAttribute("aria-controls")));
@@ -1034,14 +1034,14 @@
     record("برچسب‌گذاری فرم‌ها", unlabeledInputs.length === 0,
       "کنترل بی‌برچسب: " + unlabeledInputs.length);
 
-    // ۱۴۴: ترتیب Tab بر اساس ترتیب DOM و کنترل‌های قابل مشاهده.
+    // 144: Tab order
     const tabStops = [...root.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
       .filter((node) => node.getClientRects().length && getComputedStyle(node).visibility !== "hidden");
     const positiveTabindex = tabStops.filter((node) => Number(node.getAttribute("tabindex")) > 0);
     record("ترتیب طبیعی فوکوس صفحه‌کلید", positiveTabindex.length === 0 && tabStops.length > 0,
       "tabindex مثبت: " + positiveTabindex.length);
 
-    // ۱۴۵: لینک‌های پنجره جدید باید جداسازی opener داشته باشند.
+    // 145: Safe external links
     const unsafeExternal = [...root.querySelectorAll('a[target="_blank"]')].filter((node) => {
       const rel = (node.getAttribute("rel") || "").toLowerCase().split(/\s+/);
       return !rel.includes("noopener") || !rel.includes("noreferrer");
@@ -1049,7 +1049,7 @@
     record("امنیت لینک‌های target blank", unsafeExternal.length === 0,
       "لینک ناایمن: " + unsafeExternal.length);
 
-    // ۱۴۶: ابعاد ذاتی تصویر و نسبت رسانه برای جلوگیری از جابه‌جایی چیدمان.
+    // 146: Image dimensions and aspect ratio
     const mediaImages = [...root.querySelectorAll("img")];
     const unstableImages = mediaImages.filter((node) =>
       !(node.hasAttribute("width") && node.hasAttribute("height")) &&
@@ -1057,7 +1057,7 @@
     record("رزرو فضای تصویر برای کاهش CLS", unstableImages.length === 0,
       "تصویر بدون ابعاد/نسبت: " + unstableImages.length);
 
-    // ۱۴۷: پشتیبانی امن از safe-area و چیدمان افقی موبایل.
+    // 147: Mobile safe area
     const safeAreaRule = [...document.styleSheets].some((sheet) => {
       try { return [...sheet.cssRules].some((rule) => rule.cssText.includes("safe-area-inset")); }
       catch { return false; }
@@ -1070,7 +1070,7 @@
     record("فعال‌سازی viewport-fit برای safe-area", viewportFitCover);
     record("تشخیص جهت نمایشگر", ["portrait", "landscape"].includes(screen.orientation?.type?.split("-")[0] || (innerWidth >= innerHeight ? "landscape" : "portrait")));
 
-    // ۱۴۸: هسته نباید به wrapper اختصاصی site-root وابسته باشد.
+    // 148: Wrapper independence
     const cssSource = cssText;
     record("عدم وابستگی CSS به wrapper اجباری", !cssSource.includes(".site-root"));
     record("استفاده هدفمند از :where گروهی", cssSource.includes(":where(a, button, input, select, textarea, summary):focus-visible"));
@@ -1080,7 +1080,7 @@
     record("باقی‌ماندن قواعد عمومی مستقیم", cssSource.includes("a {") && cssSource.includes("button {") && cssSource.includes("img {"));
     record("استفاده از کلاس‌های عمومی مستقل", cssSource.includes(".ui-button") && cssSource.includes(".ui-input"));
 
-    // ۱۴۹: بدون JS ناوبری باید visible بماند؛ اسکریپت‌ها deferred بارگذاری شوند.
+    // 149: No-JS navigation
     const scripts = [...document.querySelectorAll('script[src]')];
     const deferredScripts = scripts.length > 0 &&
       scripts.every((node) => node.defer || node.async) &&
@@ -1096,25 +1096,25 @@
       "پنهان‌سازی موبایل باید فقط پس از فعال‌شدن JS اعمال شود");
 
 
-    // ۱۵۱: دکمه‌های داخل فرم باید type صریح داشته باشند تا submit ناخواسته رخ ندهد.
+    // 151: Explicit button types
     const implicitSubmitButtons = [...root.querySelectorAll("form button:not([type])")];
     record("تعیین صریح نوع دکمه‌های فرم", implicitSubmitButtons.length === 0,
       "دکمه بدون type: " + implicitSubmitButtons.length);
 
-    // ۱۵۲: تصویرهای محتوایی باید alt داشته باشند و SVG تزئینی از فناوری کمکی پنهان باشد.
+    // 152: Image alt and decorative SVG
     const imagesWithoutAlt = [...root.querySelectorAll("img:not([alt])")];
     const decorativeSvgs = [...root.querySelectorAll("svg[aria-hidden='true']")];
     record("وجود ویژگی alt برای تمام تصاویر", imagesWithoutAlt.length === 0,
       "تصویر بدون alt: " + imagesWithoutAlt.length);
     record("نشانه‌گذاری SVG تزئینی", [...decorativeSvgs].every((node) => !node.hasAttribute("focusable") || node.getAttribute("focusable") === "false"));
 
-    // ۱۵۳: محتوای aria-hidden نباید عنصر قابل فوکوس فعال در خود داشته باشد.
+    // 153: Hidden focusable content
     const hiddenFocusable = [...root.querySelectorAll('[aria-hidden="true"] a[href], [aria-hidden="true"] button, [aria-hidden="true"] input, [aria-hidden="true"] select, [aria-hidden="true"] textarea, [aria-hidden="true"] [tabindex]:not([tabindex="-1"])')]
       .filter((node) => !node.disabled && node.getClientRects().length);
     record("نبود کنترل فوکوس‌پذیر در aria-hidden", hiddenFocusable.length === 0,
       "کنترل پنهان اما فوکوس‌پذیر: " + hiddenFocusable.length);
 
-    // ۱۵۴: landmarkهای نام‌دار و بدون تکرار در هر ریشه.
+    // 154: Named landmarks
     const namedLandmarks = [...root.querySelectorAll("nav, aside, section[aria-label], section[aria-labelledby]")];
     const unnamedLandmarks = namedLandmarks
       .filter((node) => !node.closest("[hidden], [aria-hidden='true'], [data-test-fixture-invalid]"))
@@ -1122,20 +1122,20 @@
     record("نام‌گذاری landmarkهای نیازمند نام", unnamedLandmarks.length === 0,
       "landmark بی‌نام: " + unnamedLandmarks.length);
 
-    // ۱۵۵: مقصدهای aria-labelledby باید وجود داشته و شناسه یکتا داشته باشند.
+    // 155: Labelled-by targets
     const brokenLabelRefs = [...root.querySelectorAll("[aria-labelledby]")]
       .filter((node) => !node.closest("[data-test-fixture-invalid]"))
       .filter((node) => !hasValidIdRefs(node.getAttribute("aria-labelledby")));
     record("اعتبار ارجاع aria-labelledby", brokenLabelRefs.length === 0,
       "ارجاع نامعتبر: " + brokenLabelRefs.length);
 
-    // ۱۵۶: پیوندهای عملیاتی نباید مقصد خالی یا placeholder داشته باشند.
+    // 156: Valid link targets
     const placeholderLinks = [...root.querySelectorAll("a")].filter((node) =>
       !node.hasAttribute("href") || ["", "#", "javascript:void(0)"].includes(node.getAttribute("href").trim().toLowerCase()));
     record("نبود پیوند بدون مقصد واقعی", placeholderLinks.length === 0,
       "پیوند placeholder: " + placeholderLinks.length);
 
-    // ۱۵۷: stylesheet باید نسخه چاپی قابل خواندن داشته باشد.
+    // 157: Print stylesheet
     const printRuleExists = [...document.styleSheets].some((sheet) => {
       try { return [...sheet.cssRules].some((rule) =>
         rule.conditionText?.includes("print") || rule.cssText.startsWith("@media print")); }
@@ -1143,7 +1143,7 @@
     });
     record("وجود حالت چاپ", printRuleExists);
 
-    // ۱۵۸: حلقه فوکوس باید در حالت عادی و کنتراست اجباری قابل مشاهده بماند.
+    // 158: Visible focus ring
     const focusRuleExists = cssText.includes(":focus-visible");
     record("وجود نشانگر فوکوس قابل مشاهده", focusRuleExists);
     const focusUsesPrimary = /:focus-visible[^{]*\{[^}]*outline:[^;}]*var\(--theme-primary\)/s.test(cssText);
@@ -1235,12 +1235,12 @@
     const forcedColorsRule = cssText.includes("forced-colors");
     record("پشتیبانی CSS از forced-colors", forcedColorsRule);
 
-    // ۱۵۹: رفتار منوی موبایل landscape باید سقف ارتفاع و پیمایش داخلی داشته باشد.
+    // 159: Landscape mobile menu
     const landscapeNavRule = cssText.includes("orientation: landscape") &&
       cssText.includes("max-height") && cssText.includes("overscroll-behavior");
     record("کنترل ارتفاع منوی موبایل افقی", landscapeNavRule);
 
-    // ۱۵۰: جمع‌بندی ایستا؛ این آزمون جایگزین زوم/صفحه‌خوان و دستگاه واقعی نیست.
+    // 150: Static audit limits
     const mainContent = el("main-content");
     const isVisibleIdNode = (node) => {
       if (!mainContent || !mainContent.contains(node)) return false;
@@ -1298,36 +1298,36 @@
       visibleIds.includes("visibility-nested-grandchild-fixture"));
 
 
-    // ۱۶۱: viewport باید responsive باشد و بزرگ‌نمایی کاربر را محدود نکند.
+    // 161: Responsive viewport
     const viewportMeta = document.querySelector('meta[name="viewport"]');
     const viewportContent = viewportMeta?.content || "";
     const zoomLocked = /user-scalable\s*=\s*no|maximum-scale\s*=\s*[0-4](?:\D|$)/i.test(viewportContent);
     record("تنظیم viewport بدون قفل بزرگ‌نمایی", !!viewportMeta && /width\s*=\s*device-width/i.test(viewportContent) && !zoomLocked,
       viewportContent || "meta viewport موجود نیست");
 
-    // ۱۶۲: زبان و جهت سند باید برای فناوری کمکی و متن چندزبانه مشخص باشند.
+    // 162: Document language and direction
     const htmlLang = (document.documentElement.getAttribute("lang") || "").trim();
     const htmlDir = document.documentElement.getAttribute("dir");
     record("زبان و جهت صریح سند", !!htmlLang && ["rtl", "ltr", "auto"].includes(htmlDir),
       "lang=" + htmlLang + "، dir=" + htmlDir);
 
-    // ۱۶۳: ترتیب تیترها نباید سطح معنایی را ناگهان رد کند.
+    // 163: Heading hierarchy
     const headingLevels = [...root.querySelectorAll("h1,h2,h3,h4,h5,h6")].map((node) => Number(node.tagName.slice(1)));
     const headingJumps = headingLevels.slice(1).filter((level, index) => level > headingLevels[index] + 1);
     record("پیوستگی سلسله‌مراتب تیترها", headingLevels.length > 0 && headingLevels[0] === 1 && headingJumps.length === 0,
       "پرش سطح: " + headingJumps.length);
 
-    // ۱۶۴: دکمه‌های قابل مشاهده باید نام متنی یا نام ARIA داشته باشند.
+    // 164: Accessible button names
     const unnamedButtons = [...root.querySelectorAll("button")].filter((node) =>
       node.getClientRects().length && !node.disabled &&
       !(node.getAttribute("aria-label") || node.getAttribute("aria-labelledby") || node.textContent.trim()));
     record("نام قابل دسترس دکمه‌ها", unnamedButtons.length === 0, "دکمه بی‌نام: " + unnamedButtons.length);
 
-    // ۱۶۵: محدودیت بزرگ‌نمایی در متای viewport نباید اعمال شده باشد.
+    // 165: Viewport zoom
     record("عدم محدودسازی زوم در موبایل", !zoomLocked,
       zoomLocked ? viewportContent : "بزرگ‌نمایی کاربر مسدود نشده است");
 
-    // ۱۶۶: کنترل‌های متنی داخل فرم باید عرض ذاتی قابل جمع‌شدن داشته باشند.
+    // 166: Shrinkable form controls
     const constrainedControls = [...root.querySelectorAll("input,select,textarea")].every((node) => {
       const style = getComputedStyle(node);
       return style.minInlineSize === "0px" && style.maxInlineSize !== "none";
@@ -1335,60 +1335,60 @@
     record("عرض منطقی انعطاف‌پذیر کنترل‌های فرم", constrainedControls,
       "min-inline-size:0 و max-inline-size محدود به والد");
 
-    // ۱۶۷: تصویرهای محتوایی باید ابعاد رزروشده داشته باشند.
+    // 167: Reserved image dimensions
     const imageDimensionsMissing = [...root.querySelectorAll("img")].filter((node) =>
       !(Number(node.getAttribute("width")) > 0 && Number(node.getAttribute("height")) > 0) &&
       !node.closest("[style*='aspect-ratio'], .ui-media, [class*='__media']"));
     record("رزرو ابعاد ذاتی همه تصاویر", imageDimensionsMissing.length === 0,
       "تصویر بدون ابعاد: " + imageDimensionsMissing.length);
 
-    // ۱۶۸: ویژگی‌های بارگذاری تنبل باید معتبر باشند.
+    // 168: Lazy loading attributes
     const lazyImages = [...root.querySelectorAll('img[loading="lazy"]')];
     const invalidLazyImages = lazyImages.filter((node) =>
       !["async", "sync", "auto"].includes(node.getAttribute("decoding") || "auto"));
     record("ویژگی‌های بارگذاری تصویر تنبل", invalidLazyImages.length === 0,
       "تصویر lazy با decoding نامعتبر: " + invalidLazyImages.length);
 
-    // ۱۶۹: قواعد پایه رسانه باید از والد تجاوز تصویر و ویدئو جلوگیری کنند.
+    // 169: Media overflow
     const mediaWidthRule = cssText.includes("max-width: 100%") &&
       (cssText.includes("img") || cssText.includes("video"));
     record("محدودیت عرض رسانه در CSS", mediaWidthRule);
 
-    // ۱۷۰: کنترل‌های فرم باید از ویژگی‌های منطقی برای نوشتار RTL/LTR پشتیبانی کنند.
+    // 170: RTL and LTR form controls
     const logicalControlRule = cssText.includes("min-inline-size") || cssText.includes("max-inline-size") ||
       cssText.includes("padding-inline") || cssText.includes("margin-inline");
     record("استفاده از ویژگی‌های منطقی چیدمان", logicalControlRule);
 
 
-    // ۱۷۱: کاهش حرکت سیستم باید در CSS مادر پشتیبانی شود.
+    // 171: Reduced motion support
     record("پشتیبانی از prefers-reduced-motion", /prefers-reduced-motion\s*:\s*reduce/.test(cssText));
     record("ادغام قواعد کاهش حرکت در یک بلوک", (cssText.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)/g) || []).length === 1);
     record("یکپارچگی بلوک hover دستگاه اشاره‌گر", (cssText.match(/@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)/g) || []).length === 1);
     record("اولویت reduced-motion بر hover", cssText.lastIndexOf("@media (prefers-reduced-motion: reduce)") > cssText.lastIndexOf("@media (hover: hover) and (pointer: fine)"));
     record("عدم تکرار selector پایه اندازه فرم", (cssText.match(/input, select, textarea\s*\{[^}]*min-inline-size:\s*0[^}]*max-inline-size:\s*100%/g) || []).length === 1);
 
-    // ۱۷۲: در حالت کاهش حرکت، transition و animation باید به حداقل برسند.
+    // 172: Reduced motion effects
     record("کاهش حرکت‌های غیرضروری", /prefers-reduced-motion\s*:\s*reduce[\s\S]*?(animation-duration|transition-duration)/.test(cssText));
 
-    // ۱۷۳: مدل جعبه‌ای باید قابل پیش‌بینی و شامل padding/border باشد.
+    // 173: Border-box sizing
     record("مدل box-sizing سراسری", /box-sizing\s*:\s*border-box/.test(cssText));
 
-    // ۱۷۴: محتوای متنی بلند باید امکان شکستن امن داشته باشد.
+    // 174: Long text wrapping
     record("شکستن امن متن بلند", /overflow-wrap\s*:\s*anywhere/.test(cssText) || /overflow-wrap\s*:\s*break-word/.test(cssText));
 
-    // ۱۷۵: کنترل‌های لمسی پایه باید ارتفاع هدف مناسبی داشته باشند.
+    // 175: Touch target size
     record("حداقل ارتفاع کنترل‌های لمسی", /min-height\s*:\s*44px/.test(cssText) || /min-block-size\s*:\s*44px/.test(cssText));
 
-    // ۱۷۶: عناصر ورودی نباید با تغییر فونت مرورگر از ظرف بیرون بزنند.
+    // 176: Input font sizing
     record("اندازه‌گیری منعطف ورودی‌ها", /max-inline-size\s*:\s*100%/.test(cssText) && /min-inline-size\s*:\s*0/.test(cssText));
 
-    // ۱۷۷: focus-visible باید بدون وابستگی به hover در CSS تعریف شده باشد.
+    // 177: Keyboard focus styles
     record("نمایش فوکوس مستقل از hover", /:focus-visible/.test(cssText));
 
-    // ۱۷۸: تصاویر و ویدئوها باید در ظرف خود نسبت ابعاد را حفظ کنند.
+    // 178: Media aspect ratio
     record("حفظ نسبت ابعاد رسانه", /block-size\s*:\s*auto/.test(cssText) && /max-inline-size\s*:\s*100%/.test(cssText));
 
-    // ۱۷۹: محتوای جدول عریض باید ظرف پیمایش داشته باشد، نه سرریز کل صفحه.
+    // 179: Scrollable wide tables
     record("اندازه منطقی ظرف پیمایش جدول", !!tableWrap &&
       getComputedStyle(tableWrap).minInlineSize === "0px" &&
       getComputedStyle(tableWrap).maxInlineSize === "100%");
@@ -1399,7 +1399,7 @@
     record("نام و نقش قابل دسترس ظرف جدول", !!tableWrap && tableWrap.getAttribute("role") === "region" &&
       !!tableWrap.getAttribute("aria-label")?.trim());
 
-    // ۱۸۰: اندازه‌گیری fixture باید با تغییر اندازه پنجره دوباره اجرا شود.
+    // 180: Resize observer
     record("وجود پایش تغییر viewport", typeof checkResponsive === "function");
 
     checkResponsive();
@@ -1417,14 +1417,14 @@
       summary.getAttribute("data-reusable-ui-grid-status") === "passed" &&
       Number(summary.getAttribute("data-reusable-ui-grid-columns")) >= 1);
 
-    // ۱۶۰: شمارش نتایج پس از تمام assertionهای نهایی انجام می‌شود.
+    // 160: Final assertion count
     const resultItems = [...results.querySelectorAll("[data-test-status]")];
     const statusConsistent = resultItems.length === passed + failed &&
       resultItems.every((item) => ["passed", "failed"].includes(item.dataset.testStatus));
     record("سازگاری گزارش نهایی آزمون", statusConsistent,
       "تعداد نتایج: " + resultItems.length);
 
-    // خلاصه نهایی باید شکست همین assertionهای پایانی را نیز منعکس کند.
+    // Final assertion summary
     checkResponsive();
     summary.setAttribute("data-test-complete", "true");
   };
