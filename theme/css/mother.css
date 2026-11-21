@@ -253,6 +253,13 @@ a{
   outline-color: #8fd6d4;
 }
 
+/* خلاصهٔ disclosure بومی نیز در سطح تیره به حلقه فوکوس روشن نیاز دارد. */
+.ui-section--dark :where(summary):focus-visible,
+.is-dark :where(summary):focus-visible,
+.site-footer :where(summary):focus-visible {
+  outline-color: #8fd6d4;
+}
+
 p, h1, h2, h3, h4, figure{
   margin: 0;
 }
