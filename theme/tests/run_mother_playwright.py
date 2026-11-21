@@ -517,6 +517,31 @@ def main() -> int:
             )
             page.set_viewport_size({"width": 390, "height": 900})
 
+            touch_target_sizes = page.evaluate("""() => {
+                const selectors = {
+                    mobileMenu: '#menu-one-toggle',
+                    nameField: '#form-name',
+                    emailField: '#form-email',
+                    submitButton: '#form-a11y-fixture button[type="submit"]'
+                };
+                return Object.entries(selectors).map(([name, selector]) => {
+                    const node = document.querySelector(selector);
+                    const rect = node?.getBoundingClientRect();
+                    return {
+                        name,
+                        width: rect ? Math.round(rect.width * 100) / 100 : 0,
+                        height: rect ? Math.round(rect.height * 100) / 100 : 0,
+                        meets44px: !!rect && rect.width >= 44 && rect.height >= 44
+                    };
+                });
+            }""")
+            for target in touch_target_sizes:
+                interaction_results.append({
+                    "test": "mobile target size at least 44px: " + target["name"],
+                    "passed": bool(target["meets44px"]),
+                    "detail": target,
+                })
+
             text_resize = page.evaluate("""() => {
                 const body = document.body;
                 const paragraph = document.querySelector('main p:not([class])');
