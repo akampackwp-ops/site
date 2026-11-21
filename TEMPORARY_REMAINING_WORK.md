@@ -795,3 +795,8 @@
 - یک fixture برای `@import url(...)` بدون نقل‌قول اضافه شد که مسیر آن شامل backslash دوتایی CSS است؛ خروجی مورد انتظار یک backslash واقعی در `folder\\name.css` است.
 - این مورد مکمل آزمون‌های import مستقیم و URL نقل‌قول‌دار مرحلهٔ ۱۷۲۷ است.
 - commit آزمون: ceace09f33af479e7996c2772103ab9e3288cf35.
+
+
+## مرحله ۱۷۳۰: apostrophe و backslash در CSS URL تک‌نقل‌قولی
+- دو fixture برای `url()` تک‌نقل‌قولی اضافه شد: apostrophe با backslash escape‌شده و backslash دوتایی در مسیر. این دو حالت باید به‌ترتیب apostrophe و یک backslash واقعی در URL نهایی داشته باشند.
+- commit آزمون: 5372d280c9a69afe6e4ad2d50fd15c26991dfa54.
