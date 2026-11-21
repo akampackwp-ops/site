@@ -629,3 +629,8 @@
 - دو fixture تازه، slash را با escape هگزادسیمال uppercase کوتاه و escape شش‌رقمی نمایش می‌دهند؛ هر دو باید به مسیر یکسان `folder/name.webp` تبدیل شوند.
 - CI commit مرحلهٔ قبل `401e4e78cafd552e45ddffcdf5a47771a0439c5e` در run `44955616681` موفق شد. اجرای commit جدید در انتظار بررسی است.
 - commit آزمون: `116d56a452130afc2b894244d6b920dcc4a84274`.
+
+
+## مرحله ۱۷۴۳ — ادامه‌خط CR و form-feed در CSS URL بدون کوتیشن
+- دو fixture جدید برای backslash+CR و backslash+form-feed در مقدار unquoted افزوده شد؛ انتظار هر دو حذف continuation و تولید `unquotedcontinued.webp` است.
+- commit: `8c92772fd7b1faec357bd598a741d9cc5f193e83`. نتیجهٔ CI برای commit قبلی در run `44955704088` هنوز هنگام ثبت این یادداشت در حال اجرا بود.
