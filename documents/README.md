@@ -105,3 +105,4 @@
 - [مراحل ۱۴۹۶ تا ۱۵۰۰ — ممیزی ساختاری CSS و JavaScript عمومی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1496_1500.md)
 - [مراحل ۱۵۰۱ تا ۱۵۰۵ — آماده‌سازی اجرای تکرارپذیر آزمون مرورگر](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1501_1505.md)
 - [مراحل ۱۵۰۶ تا ۱۵۱۰ — خودکارسازی آزمون هسته مشترک در CI](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1506_1510.md)
+- [مراحل ۱۵۱۱ تا ۱۵۱۵ — رفع خطاهای آزمون و سبز شدن CI در ۱۱ عرض](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1511_1515.md)
