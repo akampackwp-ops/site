@@ -1391,3 +1391,8 @@
 ## مرحله 1841: CSS import url() space escape consumes CRLF terminator
 - fixture مستقل برای بررسی CRLF به‌عنوان terminator escape هگزادسیمال و مقدار decode‌شده اضافه شد.
 - commit آزمون: 3cef10727076592c56ef9f26c2349222b9d01ef0.
+
+
+## مرحله 1842: unquoted CSS import URL hexadecimal slash escape with tab terminator
+- fixture مستقل در `css_import_cases` اضافه شد تا حالت escape یا line continuation در قالب import مربوط بررسی شود.
+- commit آزمون: ba1cdfe2d04f09c1e145eae26e5b356510523a39.
