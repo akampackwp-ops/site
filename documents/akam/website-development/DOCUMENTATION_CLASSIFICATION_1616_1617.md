@@ -451,3 +451,8 @@
 ## مرحله ۱۷۰۶ — آزمون فهرست خالی srcset
 - parser با ورودی‌های فقط جداکننده و whitespace به‌همراه comma آزمایش شد تا هیچ candidate خالی برنگرداند.
 - commit آزمون: `6d6e41cdd1b54426fd31516ec87fb7991b60d374`.
+
+
+## مرحله ۱۷۰۷ — تکمیل آزمون whitespace در srcset
+- برای tab، line feed و carriage return نیز fixture مستقل اضافه شد تا پنج نویسهٔ ASCII whitespace در جداسازی URL و descriptor پوشش داده شوند.
+- commit آزمون: `592657833985593750e52fc8d529ebaf8f4b147c`.
