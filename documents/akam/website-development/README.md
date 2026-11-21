@@ -72,3 +72,5 @@
 - [کاهش منابع فونت و درخواست‌های غیرضروری — مراحل ۱۴۷۱ تا ۱۴۷۵](./DOCUMENTATION_CLASSIFICATION_1471_1475.md)
 
 - [ممیزی مهاجرت ایمن Font Awesome به SVGهای Lucide — مراحل ۱۴۸۱ تا ۱۴۸۵](./DOCUMENTATION_CLASSIFICATION_1481_1485.md)
+
+- [ممیزی CSS/JS عمومی و استانداردهای Google، GTmetrix و PHP — مراحل ۱۴۸۶ تا ۱۴۹۰](./DOCUMENTATION_CLASSIFICATION_1486_1490.md)
