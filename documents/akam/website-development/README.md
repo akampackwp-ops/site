@@ -87,3 +87,4 @@
 - [همگامی ARIA و بازگشت فوکوس در disclosure — مراحل ۱۵۳۶ تا ۱۵۴۰](./DOCUMENTATION_CLASSIFICATION_1536_1540.md)
 - [رد مقصدهای تکراری در منو، disclosure و کنترل رمز — مراحل ۱۵۴۱ تا ۱۵۴۵](./DOCUMENTATION_CLASSIFICATION_1541_1545.md)
 - [آزمون واقعی مرورگر برای مقصدهای ID تکراری — مراحل ۱۵۴۶ تا ۱۵۵۰](./DOCUMENTATION_CLASSIFICATION_1546_1550.md)
+- [پایدارسازی آزمون صفحه‌کلید پیوند پرش — مراحل ۱۵۵۱ تا ۱۵۵۵](./DOCUMENTATION_CLASSIFICATION_1551_1555.md)
