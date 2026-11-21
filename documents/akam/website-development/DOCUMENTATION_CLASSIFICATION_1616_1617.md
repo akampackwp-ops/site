@@ -958,3 +958,9 @@
 - تعداد backslash در fixture مرحلهٔ ۱۸۰۶ به یک کاهش یافت تا ورودی واقعاً یک CSS hex escape باشد.
 - commit اصلاح آزمون: f1ce2d0ecee748ef7e28fa23dc15bfaad9665dc7.
 - commit ثبت مرحله: 98ee5ba402b90dd11ca23385f10b8db65bc2aa19.
+
+
+## مرحلهٔ ۱۸۰۸ — escape هگزادسیمال tab در URL کوتیشن‌دار
+- fixture جدید مسیر کوتیشن‌دار را با escape هگزادسیمال tab می‌آزماید.
+- commit آزمون: a1e0516d9fa511bc4bea3d9d8ff3f4289f7be5b1.
+- commit ثبت مرحله: 2bd4bd9a039f2ca6beeb3d59c72a9ec19bd88ae4.
