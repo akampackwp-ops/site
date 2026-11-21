@@ -21,6 +21,13 @@ VIEWPORTS = (320, 360, 390, 430, 768, 1024, 1280, 1440, 1920, 2560, 3840)
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
+    def do_GET(self) -> None:
+        if self.path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+            return
+        super().do_GET()
+
     def log_message(self, _format: str, *_args: object) -> None:
         pass
 
