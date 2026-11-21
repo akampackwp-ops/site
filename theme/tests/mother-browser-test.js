@@ -244,6 +244,8 @@
       el("invalid-toggle").getAttribute("data-ui-menu-ready") !== "true");
     record("رد چندمقصد برای قرارداد کنترل تک‌پنلی",
       el("multi-target-toggle").getAttribute("data-ui-menu-ready") !== "true");
+    record("رد NBSP به‌عنوان جداکننده aria-controls",
+      el("nbsp-target-toggle").getAttribute("data-ui-menu-ready") !== "true");
     record("رد کنترل منوی دارای شناسه مقصد تکراری",
       el("duplicate-toggle").getAttribute("data-ui-menu-ready") !== "true");
     click(el("invalid-disclosure-toggle"));
