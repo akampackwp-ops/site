@@ -360,6 +360,8 @@ CSS صفحات با scopeهای body.p88، body.p89 و body.p90 در فایل م
 - Keep JavaScript comments short and English-only, e.g. `/* Shared event listeners */`.
 - Prefer semantic generic selectors such as `.header`; do not add project prefixes like `.siteheader`.
 - JavaScript must use stable `data-ui-*` behavior hooks, not styling classes. Keep these hooks consistent and documented.
+- The class-name restriction applies only to HTML class tokens and CSS class selectors. Keep CSS custom properties such as `--theme-space-4` and behavior attributes such as `data-ui-menu-toggle`; they are not styling classes.
+- Keep JavaScript independent from CSS classes. Use `data-ui-*` hooks for behavior; do not add `classList`, `className`, or class-based selectors for interaction.
 - HTML must contain no inline CSS or JavaScript: no `style` attributes, `<style>` blocks, inline script bodies, or inline event handlers.
 - Final website output uses only `mother.css` and `mother.js`. Migrate and test every dependency before deleting extra CSS/JS files. Keep `fa-refinements.css` until the Font Awesome cleanup is fully complete, then remove it.
 - Do not delete old selectors or assets until all consuming pages and test fixtures have been migrated and verified.
