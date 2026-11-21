@@ -910,3 +910,8 @@
 ## مرحلهٔ 1798 — دونقطه escape‌شده در URL بدون کوتیشن
 - fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder:part.webp`.
 - commit آزمون: 0158bd41f9312a43783512807eb63d8df0d58988.
+
+
+## مرحلهٔ 1799 — نقطه escape‌شده در URL بدون کوتیشن
+- fixture آزمون CSS URL اضافه شد؛ خروجی مورد انتظار: `folder.part.webp`.
+- commit آزمون: e4248a015e647723a53967a17a13a4f5926783f0.
