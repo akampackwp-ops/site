@@ -282,7 +282,7 @@ def css_url_urls(value: str):
         if value[index:index + 4].lower() != "url(":
             index += 1
             continue
-        if index and (value[index - 1].isalnum() or value[index - 1] in "_-\\\\@#"
+        if index and (value[index - 1].isalnum() or value[index - 1] in "_-\\@#"
                       or ord(value[index - 1]) >= 0x80):
             index += 1
             continue
