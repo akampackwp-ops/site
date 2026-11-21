@@ -45,6 +45,7 @@
 - [مراحل ۱۳۰۶ تا ۱۳۱۰](./website-development/DOCUMENTATION_CLASSIFICATION_1306_1310.md) — اصلاح کنتراست متن کم‌رنگ در پابرگ.
 - [مراحل ۱۳۱۱ تا ۱۳۱۵](./website-development/DOCUMENTATION_CLASSIFICATION_1311_1315.md) — تکمیل حالت‌های کنتراست برای کارت‌های معنایی.
 - [مراحل ۱۳۱۶ تا ۱۳۲۰](./website-development/DOCUMENTATION_CLASSIFICATION_1316_1320.md) — تکمیل assertion مرز کارت‌ها در forced-colors.
+- [مراحل ۱۳۲۱ تا ۱۳۲۵](./website-development/DOCUMENTATION_CLASSIFICATION_1321_1325.md) — کنتراست راهنمای فرم در سطوح تیره.
 
 ## مرزبندی با اسناد عمومی
 
