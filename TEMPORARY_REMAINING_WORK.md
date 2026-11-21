@@ -589,3 +589,9 @@
 - دو regression برای مقدار unquoted تابع `url()` اضافه شد: delimiterهای `/*` با escape مستقیم و با escape هگزادسیمال ساخته می‌شوند و باید به‌عنوان بخشی از نام فایل باقی بمانند، نه آغاز comment.
 - این موارد مرز میان tokenizer comment و decoder escape را کنترل می‌کنند؛ آزمون‌های comment واقعی و literal در مقدار quoted نیز حفظ شده‌اند.
 - اجرای CI commit `c2613e5db8d4f91d9a7beec5062593a0661480e9` باید جداگانه بررسی شود.
+
+
+## مرحله ۱۶۹۱: هم‌ترازسازی تعداد backslash در fixtureهای delimiter escapeشده
+- بازبینی منبع پس از ثبت مرحله ۱۶۹۰ نشان داد دو ورودی جدید regression به‌صورت raw string با دو backslash نوشته شده بودند؛ این ورودی‌ها escape CSS تک‌backslash را شبیه‌سازی نمی‌کردند.
+- هر دو fixture به ورودی دقیق یک‌backslash اصلاح شدند: escape مستقیم slash/star و escape هگزادسیمال slash/star. انتظار decodeشده بدون تغییر باقی ماند.
+- CI مربوط به commit اولیه مرحله ۱۶۹۰ هنوز در حال اجرا بود؛ نتیجه workflow مربوط به اصلاح نیز باید بررسی شود.
