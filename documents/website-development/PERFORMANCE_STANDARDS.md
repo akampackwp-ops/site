@@ -186,3 +186,47 @@ Core Web Vitals در صدک ۷۵ و جداگانه برای موبایل و دس
 - نسخه PHP و extensionهای لازم، تنظیمات OPcache/FPM، migrationهای دیتابیس، cache invalidation و rollback مستند باشند.
 - آزمون صحت عملکرد، امنیت، بار، خطاهای 4xx/5xx و سناریوهای cache سرد/گرم در staging اجرا شود.
 - بعد از انتشار، خطاها، TTFB، slow query، مصرف حافظه، وضعیت workerها و Core Web Vitals پایش شوند؛ در صورت regression مسیر rollback آماده باشد.
+
+
+## ۱۴. الزامات فنی Google Search برای پیاده‌سازی سایت و CMS
+
+این بخش مکمل عملکرد است و باید در طراحی قالب‌ها، CMS، API انتشار محتوا و مهاجرت URLها رعایت شود. رعایت موارد فنی، تضمین ایندکس یا رتبه نیست؛ تصمیم نهایی خزش و نمایش با Google است.
+
+### ۱۴.۱ قابلیت خزش و ایندکس
+- صفحه عمومی باید پاسخ HTTP درست و پایدار بدهد؛ محتوای اصلی، عنوان، لینک‌های داخلی و metadata مهم نباید فقط پس از تعامل کاربر ظاهر شوند.
+- لینک‌های داخلی قابل خزش با عنصر `a` و `href` واقعی ساخته شوند؛ از اتکا به کلیک روی `div` یا handler جاوااسکریپت برای پیمایش جلوگیری کنید.
+- `robots.txt` برای کنترل crawl است، نه ابزار حذف URL از نتایج. برای جلوگیری از ایندکس از روش مناسب مانند `noindex` یا احراز هویت استفاده شود؛ صفحه‌ای که crawl آن مسدود شده ممکن است همچنان بدون محتوای قابل مشاهده ایندکس شود.
+- برای هر قالب، وضعیت HTTP، canonical، robots meta، render موبایل و دسترسی Googlebot به منابع ضروری در URL Inspection بررسی شود.
+
+### ۱۴.۲ URL، canonical و sitemap
+- برای هر محتوای قابل ایندکس یک URL ترجیحی روشن داشته باشید؛ نسخه‌های تکراری با redirect دائمی و canonical سازگار مدیریت شوند.
+- URLهای داخل sitemap باید مطلق، canonical، پاسخ‌گوی موفق و قابل ایندکس باشند؛ URLهای redirect، خطا، noindex و نسخه‌های تکراری وارد sitemap نشوند.
+- CMS باید sitemap را پس از انتشار، ویرایش، حذف یا تغییر وضعیت محتوا به‌روز کند؛ برای سایت بزرگ، sitemap index و تفکیک منطقی نوع محتوا در نظر گرفته شود.
+- حذف یا تغییر URL موجود بدون نگاشت redirect و بررسی لینک‌های داخلی مجاز نیست؛ برای انتقال دائمی از 301/308 متناسب با زیرساخت استفاده و زنجیره redirect ایجاد نکنید.
+- canonical، لینک داخلی، sitemap و redirect نباید URLهای متناقض را به موتور جست‌وجو معرفی کنند.
+
+### ۱۴.۳ سایت چندزبانه
+- برای هر نسخه زبانی URL مستقل و محتوای واقعی همان زبان در نظر بگیرید؛ تغییر زبان نباید صرفاً ترجمه نمایشی یا وابسته به cookie باشد.
+- ارتباط نسخه‌های زبانی با `hreflang` معتبر و ارجاع متقابل مشخص شود؛ هر نسخه باید canonical متناسب با زبان خودش داشته باشد.
+- کد زبان/منطقه مطابق استاندارد باشد و برای نسخه‌ای که معادل واقعی ندارد، hreflang ساختگی تولید نشود.
+- انتخاب زبان با لینک قابل استفاده و crawlable انجام شود؛ کاربر و خزنده نباید مجبور به تشخیص زبان صرفاً از IP باشند.
+
+### ۱۴.۴ داده ساختاریافته و محتوای قابل فهم
+- structured data فقط برای محتوای واقعاً قابل مشاهده و مطابق سیاست‌های Google درج شود؛ نوع schema و ویژگی‌های الزامی هر نوع قبل از انتشار اعتبارسنجی شوند.
+- داده ساختاریافته باید با محتوای صفحه همخوان باشد؛ امتیاز، نظر، قیمت، موجودی، نویسنده یا اطلاعات سازمانی ساختگی یا پنهان درج نشود.
+- برای صفحات اصلی، محصول، مقاله و سازمان، metadata و structured data متناسب با نوع صفحه تعریف شود؛ افزودن schema به‌تنهایی تضمین rich result نیست.
+- عنوان و توضیح صفحه یکتا و توصیفی، headingها معنادار، alt تصویر مفید و متن لینک‌ها روشن باشند؛ از keyword stuffing و محتوای انبوه کم‌ارزش اجتناب شود.
+
+### ۱۴.۵ کنترل انتشار و پایش
+- workflow انتشار CMS باید وضعیت indexability، canonical، sitemap inclusion، عنوان/description، زبان و پاسخ HTTP را کنترل کند.
+- پس از انتشار یا مهاجرت، Search Console، گزارش Page Indexing، Sitemaps، URL Inspection و Core Web Vitals بررسی شوند؛ خطاها و تغییرات غیرمنتظره ثبت شوند.
+- در مهاجرت سایت، URLهای قدیم و جدید، redirectها، canonicalها، sitemapها و لینک‌های داخلی با فهرست تطبیق کنترل شوند؛ انتشار بدون نقشه مهاجرت و برنامه rollback انجام نشود.
+
+### منابع رسمی تکمیلی Google
+- [Google Search Essentials](https://developers.google.com/search/docs/essentials)
+- [Google Search Central — Technical SEO and crawling/indexing](https://developers.google.com/search/docs/fundamentals/get-started)
+- [Google — Build and submit a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+- [Google — Consolidate duplicate URLs and canonicalization](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)
+- [Google — Localized versions and hreflang](https://developers.google.com/search/docs/specialty/international/localized-versions)
+- [Google — Introduction to structured data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data)
+- [GTmetrix — New report guide, updated September 15, 2026](https://gtmetrix.com/blog/everything-you-need-to-know-about-the-new-gtmetrix-report-powered-by-lighthouse/)
