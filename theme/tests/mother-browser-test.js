@@ -787,9 +787,9 @@
       /\.ui-section--dark\s+\.ui-field__hint,\s*\.is-dark\s+\.ui-field__hint,\s*\.site-footer\s+\.ui-field__hint\s*\{[^}]*color:\s*#d0dce5/i.test(cssText));
 
     record("پوشش رنگ kicker در هر سه سطح تیره",
-      /\\.ui-section--dark\\s+\\.ui-kicker,\\s*\\.is-dark\\s+\\.ui-kicker,\\s*\\.site-footer\\s+\\.ui-kicker\\s*\\{[^}]*color:\\s*#8fd6d4/i.test(cssText));
+      /\.ui-section--dark\s+\.ui-kicker,\s*\.is-dark\s+\.ui-kicker,\s*\.site-footer\s+\.ui-kicker\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
     record("پوشش رنگ اقدام متنی در هر سه سطح تیره",
-      /\\.ui-section--dark\\s+\\.ui-button--text,\\s*\\.is-dark\\s+\\.ui-button--text,\\s*\\.site-footer\\s+\\.ui-button--text\\s*\\{[^}]*color:\\s*#8fd6d4/i.test(cssText));
+      /\.ui-section--dark\s+\.ui-button--text,\s*\.is-dark\s+\.ui-button--text,\s*\.site-footer\s+\.ui-button--text\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
 
     record("پوشش رنگ دکمه outline در هر سه سطح تیره",
       /\.ui-section--dark\s+\.ui-button--outline,\s*\.is-dark\s+\.ui-button--outline,\s*\.site-footer\s+\.ui-button--outline\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
