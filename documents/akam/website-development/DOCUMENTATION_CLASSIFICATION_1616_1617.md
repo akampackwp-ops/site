@@ -67,3 +67,11 @@
 - آزمون روی fixture واقعی فرم انجام شد؛ آزمون قبلی ناموفق به دلیل استفاده از صفحه مستقل Skip Link بود و پس از انتقال سنجش به صفحه فرم، همه بررسی‌ها موفق شدند.
 - CI نهایی: https://github.com/akampackwp-ops/site/actions/runs/44927220903
 - نتیجه: completed / success.
+
+
+## مرحله ۱۶۲۳: فوکوس فرم در حالت‌های دسترس‌پذیری
+- بررسی فوکوس دکمه ارسال و نمایان‌بودن outline آن در forced-colors.
+- بررسی افزایش ضخامت border فیلد و outline دکمه در prefers-contrast: more.
+- آزمون اولیه، فوکوس فیلد را پس از انتقال فوکوس به دکمه می‌سنجید و نتیجه نادرست می‌داد؛ سنجش نهایی به کنترل واقعی و فوکوس دکمه محدود شد.
+- CI نهایی: https://github.com/akampackwp-ops/site/actions/runs/44927471129
+- نتیجه: completed / success.
