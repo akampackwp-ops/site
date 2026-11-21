@@ -1326,3 +1326,8 @@
 ## مرحله 1828: six-digit CSS import url() tab escape consumes CRLF terminator
 - fixture درون `css_import_cases` افزوده شد تا مصرف CRLF به‌عنوان یک terminator در escape هگزادسیمال CSS و حفظ مقدار رمزگشایی‌شده بررسی شود.
 - commit آزمون: 2d89680e2434d4e5b9c060ec117c160ee7e91470.
+
+
+## مرحله 1829: CSS escape decoder consumes CRLF as one hex-escape terminator
+- fixture درون `css_escape_cases` افزوده شد تا مصرف CRLF به‌عنوان یک terminator در escape هگزادسیمال CSS و حفظ مقدار رمزگشایی‌شده بررسی شود.
+- commit آزمون: 8d2d14a213bc20303e090debc70ec12c31dd8b69.
