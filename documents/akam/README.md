@@ -79,3 +79,4 @@
 - [مراحل ۱۴۳۱ تا ۱۴۳۵ — جلوگیری از hover روی اقدام متنی غیرفعال](./website-development/DOCUMENTATION_CLASSIFICATION_1431_1435.md)
 - [مراحل ۱۴۳۶ تا ۱۴۴۰ — محدود کردن حالت فشرده دکمه](./website-development/DOCUMENTATION_CLASSIFICATION_1436_1440.md)
 - [مراحل ۱۴۴۱ تا ۱۴۴۵ — حذف تکرار قواعد کنترل غیرفعال](./website-development/DOCUMENTATION_CLASSIFICATION_1441_1445.md)
+- [مراحل ۱۴۴۶ تا ۱۴۵۰ — حفظ کنتراست فوکوس در اکشن‌های فرم](./website-development/DOCUMENTATION_CLASSIFICATION_1446_1450.md)
