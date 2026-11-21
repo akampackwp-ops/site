@@ -900,6 +900,9 @@
     record("محدود بودن hover دکمه به کنترل فعال",
       /\.ui-button:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-primary-dark\)/s.test(cssText) &&
       /\.ui-button--secondary:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\)/s.test(cssText));
+    record("عدم تکرار cursor و opacity در قاعده غیرفعال دکمه",
+      /\.ui-button:disabled,\s*\.ui-button\[aria-disabled="true"\]\s*\{\s*transform:\s*none;\s*\}/s.test(cssText) &&
+      /button\[disabled\],\s*\.ui-button\[disabled\],\s*button\[aria-disabled="true"\],\s*\.ui-button\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed;[^}]*opacity:\s*\.62;/s.test(cssText));
     record("محدود بودن حالت فشرده دکمه به کنترل فعال",
       /\.ui-button:active:not\(:disabled\):not\(\[aria-disabled="true"\]\)\s*\{[^}]*transform:\s*translateY\(1px\)/s.test(cssText));
     record("محدود بودن hover اقدام متنی به کنترل فعال",
