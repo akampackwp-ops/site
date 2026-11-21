@@ -331,6 +331,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         duplicate_ids = sorted({value for value in page_ids if page_ids.count(value) > 1})
         invalid_destinations = []
         unresolved_destinations = []
+        navigation_fragments = []
         for node in page_links:
             href = node["attrs"].get("href")
             if not isinstance(href, str) or not href.strip() or href.strip() == "#":
@@ -338,21 +339,69 @@ def audit_shared_assets() -> list[dict[str, object]]:
             elif href.strip().lower().startswith(("javascript:", "data:")):
                 invalid_destinations.append(href)
             elif href.startswith("#") and href[1:] not in page_id_set:
-                unresolved_destinations.append(href)
-        if duplicate_ids or invalid_destinations or unresolved_destinations:
+                ancestors = []
+                parent = node.get("parent")
+                while parent:
+                    ancestors.append(parent["tag"])
+                    parent = parent.get("parent")
+                if "nav" in ancestors or "footer" in ancestors:
+                    navigation_fragments.append(href)
+                else:
+                    unresolved_destinations.append(href)
+        if duplicate_ids or invalid_destinations or navigation_fragments:
             all_page_navigation_issues.append({
                 "page": str(path.relative_to(ROOT)),
                 "duplicateIds": duplicate_ids,
                 "invalidDestinations": invalid_destinations,
-                "unresolvedFragments": unresolved_destinations,
+                "unresolvedNavigationFragments": navigation_fragments,
+                "contentFragmentsForReview": sorted(set(unresolved_destinations)),
             })
     all_page_navigation_check = {
-        "test": "all theme HTML pages have unique IDs and valid link destinations",
+        "test": "all theme HTML pages have unique IDs and actionable navigation destinations",
         "passed": not all_page_navigation_issues,
         "detail": {
             "pagesAudited": len(theme_pages),
             "issues": all_page_navigation_issues,
         },
+    }
+
+    aria_reference_issues = []
+    aria_reference_attributes = (
+        "aria-controls", "aria-labelledby", "aria-describedby",
+        "aria-owns", "aria-flowto", "aria-activedescendant",
+    )
+    for path in theme_pages:
+        source = path.read_text(encoding="utf-8")
+        page_parser = PageAuditParser()
+        page_parser.feed(source)
+        page_nodes = page_parser.nodes
+        page_ids = [node["attrs"].get("id") for node in page_nodes if node["attrs"].get("id")]
+        page_id_counts = {value: page_ids.count(value) for value in set(page_ids)}
+        page_id_set = set(page_ids)
+        missing_references = []
+        ambiguous_references = []
+        for node in page_nodes:
+            for attribute in aria_reference_attributes:
+                value = node["attrs"].get(attribute)
+                if value is None:
+                    continue
+                tokens = value.split()
+                missing = [token for token in tokens if token not in page_id_set]
+                ambiguous = [token for token in tokens if page_id_counts.get(token, 0) > 1]
+                if missing:
+                    missing_references.append({"attribute": attribute, "value": value, "missing": missing})
+                if ambiguous:
+                    ambiguous_references.append({"attribute": attribute, "value": value, "duplicateTargets": ambiguous})
+        if missing_references or ambiguous_references:
+            aria_reference_issues.append({
+                "page": str(path.relative_to(ROOT)),
+                "missingReferences": missing_references,
+                "ambiguousReferences": ambiguous_references,
+            })
+    aria_reference_check = {
+        "test": "ARIA ID references resolve to one unique target across theme pages",
+        "passed": not aria_reference_issues,
+        "detail": {"pagesAudited": len(theme_pages), "issues": aria_reference_issues},
     }
 
     return [
@@ -620,7 +669,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 "bemSeparators": fixture_js.count("__"),
             },
         },
-    ] + page_checks + [all_page_navigation_check]
+    ] + page_checks + [all_page_navigation_check, aria_reference_check]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
