@@ -1012,3 +1012,9 @@
 - fixture آزمون برای decode شدن escape هگزادسیمال tab در CSS import اضافه شد.
 - commit آزمون: 95e0a8bd8a7ed6dad85702a03746028947558b43.
 - commit ثبت مرحله: 61deae70979f2f60740b1dcaedb44ea95a7f9a32.
+
+
+## مرحلهٔ 1817 — LF as hex-tab terminator in direct CSS import
+- fixture آزمون برای decode شدن escape هگزادسیمال tab در CSS import اضافه شد.
+- commit آزمون: caed30c11f3923198415cda57c0b8bc0a6f0c8d8.
+- commit ثبت مرحله: d5384049d5d347a28b3c0fce455fcf19af3e9809.
