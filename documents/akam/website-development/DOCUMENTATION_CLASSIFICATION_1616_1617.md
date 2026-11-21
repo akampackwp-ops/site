@@ -544,3 +544,8 @@
 ## مرحله ۱۷۲۶ — اصلاح fixtureهای apostrophe
 - تعداد backslashهای دو raw-string به یک کاهش یافت تا apostrophe واقعاً در رشتهٔ CSS تک‌نقل‌قولی escape شود.
 - commit اصلاح آزمون: ac125929d9e58546c265743991cd0ef2069265f7.
+
+
+## مرحله ۱۷۲۷ — backslash دوتایی در CSS import
+- fixtureهای import مستقیم و `url()` برای مسیر دارای backslash escape‌شده اضافه شدند؛ خروجی decoder باید یک backslash واقعی در نام مسیر داشته باشد.
+- commit آزمون: 2fc8fb83190ad5421dfbead3d8d4f716bee45980.
