@@ -1111,3 +1111,8 @@
 ## مرحله 1786: semicolon escape در URL بدون کوتیشن
 - fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder;part.webp`.
 - commit آزمون: 7eda7ebf3df90caf7223d2001da587a12fb8b325.
+
+
+## مرحله 1787: پرانتز بسته escape‌شده در URL بدون کوتیشن
+- fixture درون `css_url_cases` افزوده شد؛ خروجی مورد انتظار: `folder)part.webp`.
+- commit آزمون: 209a0125c1d2f350178d09617f253f82278a2986.
