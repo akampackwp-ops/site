@@ -361,3 +361,9 @@
 ## مرحله ۱۶۸۹ — اصلاح fixture decoder و بررسی مجدد CI
 - شکست CI مرحله قبل پیش از اجرای تست‌ها و ناشی از SyntaxError در رشته fixture مربوط به line continuation بود؛ رشته پایتون برای یک backslash و CRLF اصلاح شد.
 - fixtureهای CSS URL و import بدون تغییر منطقی parser حفظ شده‌اند؛ نتیجه workflow commit `3b3a516da87a40e88befe7db09e004a5e5b55c28` باید ارزیابی شود.
+
+
+## مرحله ۱۶۹۰ — تفکیک comment واقعی از delimiterهای escapeشده در CSS URL
+- دو fixture جدید برای URLهای unquoted اضافه شد که توالی شبیه comment `/*` را با escape مستقیم و escape هگزادسیمال تولید می‌کنند؛ خروجی مورد انتظار باید شامل delimiterهای decodeشده باشد.
+- این تست‌ها از اشتباه گرفتن slash/star escapeشده با شروع comment جلوگیری می‌کنند و مکمل تست comment واقعی، comment ناقص و متن literal داخل quote هستند.
+- تغییر محدود به regression suite ابزار ممیزی است و CSS اجرایی سایت دست‌نخورده باقی ماند؛ نتیجه CI باید تأیید شود.
