@@ -96,5 +96,3 @@
 - [مراحل ۱۴۶۱ تا ۱۴۶۵ — آزمون ترتیب cascade فوکوس در forced-colors](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1461_1465.md)
 
 - [مراحل ۱۴۷۱ تا ۱۴۷۵ — کاهش منابع فونت و درخواست‌های غیرضروری](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1471_1475.md)
-
-- [مراحل ۱۴۷۶ تا ۱۴۸۰ — ممیزی درخواست‌ها و حفظ خانواده‌های فونت](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1476_1480.md)
