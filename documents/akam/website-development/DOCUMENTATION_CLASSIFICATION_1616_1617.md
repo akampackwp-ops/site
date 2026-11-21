@@ -1102,3 +1102,9 @@
 - ورودی تکراری در مجموعهٔ آزمون حذف شد تا هر سناریو فقط یک بار اجرا شود.
 - commit اصلاح آزمون: a3799162138c2ebd7a407de5477834679cc4507b.
 - commit ثبت مرحله: 086734e66336d54429cda558ead16f9d1ee163e2.
+
+
+## مرحلهٔ 1832 — CSS decoder slash escape consumes CRLF terminator
+- regression fixture برای مصرف CRLF در escape هگزادسیمال CSS افزوده شد.
+- commit آزمون: b769325ff2c9cc31ddab4da472a7adfb2c29f20d.
+- commit ثبت مرحله: e0e9be90320647626b0545901e3e13fb30dd0183.
