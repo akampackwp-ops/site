@@ -952,7 +952,7 @@ a[href]{
     text-underline-offset: .18em;
   }
 
-.ui-card, .ui-panel, .product-card, .brand-grade, .customer-grade{
+.ui-card, .ui-panel, .product-card, .brand-grade, .customer-grade, .stat-card, .country-grade, .award-grade{
     border: 1px solid CanvasText;
     box-shadow: none;
     background: Canvas;
@@ -978,7 +978,7 @@ a[href]{
     text-underline-offset: .18em;
   }
 
-.ui-card, .ui-panel, .ui-input, .ui-select, .ui-textarea{
+.ui-card, .ui-panel, .product-card, .brand-grade, .customer-grade, .stat-card, .country-grade, .award-grade, .ui-input, .ui-select, .ui-textarea{
     border-width: 2px;
   }
 }
