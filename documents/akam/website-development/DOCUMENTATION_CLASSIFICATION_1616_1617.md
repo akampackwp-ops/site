@@ -554,3 +554,8 @@
 ## مرحله ۱۷۲۸ — backslash escape‌شده در CSS url()
 - پوشش parser برای مسیر دارای backslash دوتایی در هر دو شکل quoted و unquoted گسترش یافت؛ مقدار مورد انتظار یک backslash واقعی است.
 - commit آزمون: 68229822ace59b8fef63cb4a332ea253c8a51039.
+
+
+## مرحله ۱۷۲۹ — import URL بدون نقل‌قول
+- یک مورد regression برای مسیر دارای backslash escape‌شده در فرم بدون نقل‌قول `url()` اضافه شد؛ decode باید یک backslash واقعی برگرداند.
+- commit آزمون: ceace09f33af479e7996c2772103ab9e3288cf35.
