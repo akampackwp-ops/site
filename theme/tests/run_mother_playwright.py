@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Run the shared UI browser fixture at the project's reference viewport widths.
+
+Requires the Python Playwright package and either installed Google Chrome
+(channel="chrome") or a Playwright Chromium browser. This script never installs
+browsers or packages and serves the repository locally without external assets.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from functools import partial
+
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURE = "/theme/tests/mother-browser-test.html"
+VIEWPORTS = (320, 360, 390, 430, 768, 1024, 1280, 1440, 1920, 2560, 3840)
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, _format: str, *_args: object) -> None:
+        pass
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--browser",
+        choices=("auto", "chrome", "chromium"),
+        default="auto",
+        help="Browser choice; auto tries installed Chrome, then Playwright Chromium.",
+    )
+    parser.add_argument(
+        "--widths",
+        default=",".join(map(str, VIEWPORTS)),
+        help="Comma-separated CSS viewport widths to test.",
+    )
+    args = parser.parse_args()
+
+    try:
+        widths = tuple(dict.fromkeys(int(value.strip()) for value in args.widths.split(",") if value.strip()))
+        if not widths or any(width < 240 or width > 7680 for width in widths):
+            raise ValueError("Viewport widths must be between 240 and 7680 CSS pixels.")
+    except ValueError as exc:
+        parser.error(str(exc))
+
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print(
+            "Playwright Python package is missing. Install it in this environment; "
+            "this runner intentionally does not install dependencies.",
+            file=sys.stderr,
+        )
+        return 2
+
+    handler = partial(QuietHandler, directory=str(ROOT))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base_url = f"http://127.0.0.1:{server.server_port}"
+
+    browser = None
+    launch_errors: list[str] = []
+    console_errors: list[str] = []
+    page_errors: list[str] = []
+    results: list[dict[str, object]] = []
+
+    try:
+        with sync_playwright() as playwright:
+            engines = []
+            if args.browser in ("auto", "chrome"):
+                engines.append(("Chrome", {"channel": "chrome"}))
+            if args.browser in ("auto", "chromium"):
+                engines.append(("Playwright Chromium", {}))
+
+            for label, options in engines:
+                try:
+                    browser = playwright.chromium.launch(headless=True, **options)
+                    print(f"Browser: {label}")
+                    break
+                except Exception as exc:  # Browser availability differs by machine.
+                    launch_errors.append(f"{label}: {exc}")
+
+            if browser is None:
+                print("Could not launch a browser:\n" + "\n".join(launch_errors), file=sys.stderr)
+                print(
+                    "On Windows with Chrome installed, retry with --browser chrome. "
+                    "Otherwise install the Playwright Chromium browser in this environment.",
+                    file=sys.stderr,
+                )
+                return 2
+
+            page = browser.new_page(viewport={"width": widths[0], "height": 900}, device_scale_factor=1)
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.on(
+                "console",
+                lambda message: console_errors.append(message.text) if message.type == "error" else None,
+            )
+
+            response = page.goto(base_url + FIXTURE, wait_until="load", timeout=30000)
+            if response is None or not response.ok:
+                print(f"Fixture request failed: HTTP {response.status if response else 'no response'}", file=sys.stderr)
+                return 1
+
+            page.wait_for_function(
+                """() => {
+                    const node = document.getElementById('test-summary');
+                    return node && ['passed', 'failed', 'error'].includes(node.getAttribute('data-test-status'));
+                }""",
+                timeout=30000,
+            )
+
+            for width in widths:
+                page.set_viewport_size({"width": width, "height": 900})
+                page.wait_for_function(
+                    "(width) => document.getElementById('test-summary')?.getAttribute('data-viewport-width') === String(width)",
+                    arg=width,
+                    timeout=10000,
+                )
+                result = page.evaluate(
+                    """() => {
+                        const summary = document.getElementById('test-summary');
+                        const failures = [...document.querySelectorAll('#test-results [data-test-status="failed"]')]
+                            .map(node => node.textContent.trim());
+                        return {
+                            status: summary?.getAttribute('data-test-status') || 'missing',
+                            responsiveStatus: summary?.getAttribute('data-responsive-status') || 'missing',
+                            viewport: summary?.getAttribute('data-viewport-width') || 'missing',
+                            responsivePassed: summary?.getAttribute('data-responsive-passed') || '0',
+                            responsiveFailed: summary?.getAttribute('data-responsive-failed') || '0',
+                            overflow: summary?.getAttribute('data-overflow') || 'unknown',
+                            summary: summary?.textContent.trim() || '',
+                            failures
+                        };
+                    }"""
+                )
+                results.append(result)
+
+            print(json.dumps({
+                "fixture": FIXTURE,
+                "viewports": results,
+                "pageErrors": page_errors,
+                "consoleErrors": console_errors,
+            }, ensure_ascii=False, indent=2))
+
+            failed = (
+                any(item["status"] != "passed" or item["responsiveStatus"] != "passed" for item in results)
+                or bool(page_errors)
+                or bool(console_errors)
+            )
+            return 1 if failed else 0
+    finally:
+        if browser is not None:
+            browser.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
