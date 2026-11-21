@@ -936,3 +936,8 @@
 ## مرحله ۱۷۵۳: terminatorهای whitespace در escape هگزادسیمال URLهای CSS
 - چهار fixture برای tab، LF، CR و form-feed پس از escape هگزادسیمال در URL بدون کوتیشن افزوده شد؛ هر چهار حالت باید مسیر `folder/images.webp` را بازیابی کنند.
 - commit آزمون: 74aa4f24ff200f96bc9ef061961989858f4005b1.
+
+
+## مرحله ۱۷۵۴: terminatorهای whitespace در URLهای CSS کوتیشن‌دار
+- چهار fixture برای tab، LF، CR و form-feed پس از escape هگزادسیمال در URLهای کوتیشن‌دار افزوده شد؛ انتظار هر چهار مسیر `folder/images.webp` است.
+- commit آزمون: 46288adbb90f7c0919bdb8a30cee5ec8a911e2af.
