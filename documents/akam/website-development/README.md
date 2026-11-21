@@ -45,6 +45,8 @@
 - [کنترل تغییر محتوا، دامنه و انتشار سایت](./knowledge/website-content-and-domain-change-control.md)
 - [اطلاعات شرکت](../company-info/README.md)
 
+- [ممیزی درخواست‌های نمونه و سیاست حفظ فونت — مراحل ۱۴۷۶ تا ۱۴۸۰](./DOCUMENTATION_CLASSIFICATION_1476_1480.md)
+
 استانداردهای عمومی در [مستندات توسعه وب](../../website-development/README.md) هستند.
 - [کنتراست kicker و اقدام متنی در سطوح تیره — مراحل ۱۳۷۱ تا ۱۳۷۵](./DOCUMENTATION_CLASSIFICATION_1371_1375.md)
 - [بازبینی hover اقدام متنی در سطوح تیره — مراحل ۱۳۷۶ تا ۱۳۸۰](./DOCUMENTATION_CLASSIFICATION_1376_1380.md)
