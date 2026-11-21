@@ -772,3 +772,8 @@
 - دو fixture raw-string برای apostrophe escape‌شده در import مستقیم و `url()` اضافه شد تا رشته‌های تک‌نقل‌قولی نیز در کنار quote دوتایی پوشش داده شوند.
 - خروجی مورد انتظار: `quoted'name.css`.
 - commit آزمون: 7d4fd885b0111b8f82c04b4bf9c33a79bfa21314.
+
+
+## مرحله ۱۷۲۶: اصلاح literalهای apostrophe escape‌شده
+- دو fixture مرحلهٔ قبل اصلاح شدند تا در raw-string دقیقاً یک backslash پیش از apostrophe داشته باشند؛ دو backslash متوالی، apostrophe را escape نمی‌کرد و سناریوی موردنظر را نمی‌آزمود.
+- commit اصلاح آزمون: ac125929d9e58546c265743991cd0ef2069265f7.
