@@ -595,6 +595,19 @@ h3 {
 .is-dark { color: #fff; background: var(--theme-ink); }
 .is-dark h1, .is-dark h2, .is-dark h3, .is-dark h4{ color: #fff; }
 
+/* کنتراست متن کم‌رنگ باید با سطح واقعی سکشن هماهنگ باشد. */
+.ui-section--soft .ui-lead,
+.ui-section--soft .ui-muted {
+  color: #5f707d;
+}
+
+.ui-section--dark .ui-lead,
+.ui-section--dark .ui-muted,
+.is-dark .ui-lead,
+.is-dark .ui-muted {
+  color: #d0dce5;
+}
+
 
 /* 10.1. گونه‌های معنایی کشور، گواهی و اقدام متنی */
 .country-grade,
