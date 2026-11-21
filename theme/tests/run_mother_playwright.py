@@ -347,18 +347,25 @@ def main() -> int:
                 and visible_password.get_attribute("type") == "text",
             })
 
-            # Check the real keyboard path through the skip link.
-            page.goto(base_url + FIXTURE, wait_until="load", timeout=30000)
-            page.keyboard.press("Tab")
-            skip_link_focused = page.evaluate(
+            # Use a fresh browsing context so the initial Tab order is deterministic.
+            keyboard_page = browser.new_page(viewport={"width": 390, "height": 900})
+            keyboard_page.on("pageerror", lambda error: page_errors.append(str(error)))
+            keyboard_page.on(
+                "console",
+                lambda message: console_errors.append(message.text) if message.type == "error" else None,
+            )
+            keyboard_page.goto(base_url + FIXTURE, wait_until="load", timeout=30000)
+            keyboard_page.keyboard.press("Tab")
+            skip_link_focused = keyboard_page.evaluate(
                 "() => document.activeElement?.classList.contains('ui-skip-link')"
             )
-            page.keyboard.press("Enter")
+            keyboard_page.keyboard.press("Enter")
             interaction_results.append({
                 "test": "first Tab reaches skip link and Enter follows its target",
                 "passed": skip_link_focused
-                and page.evaluate("location.hash === '#main-content'"),
+                and keyboard_page.evaluate("location.hash === '#main-content'"),
             })
+            keyboard_page.close()
 
             # Emulate the operating-system reduced-motion preference.
             page.emulate_media(reduced_motion="reduce")
