@@ -583,3 +583,9 @@
 - اجرای CI مرحله ۱۶۸۸ قبل از اجرای آزمون‌ها به‌علت escape نادرست در fixture مشترک decoder با SyntaxError متوقف شد؛ خط fixture به رشته معتبر پایتون برای یک backslash به‌همراه CRLF بازگردانده شد.
 - fixtureهای URL و import مرحله قبل حفظ شدند؛ اکنون باید CI تازه و نتیجه آزمون‌های parser بررسی شود.
 - پس از سبز شدن آزمون‌ها، حالت‌های مرزی comment و escape مرور می‌شوند.
+
+
+## مرحله ۱۶۹۰: آزمون escapeهای شبیه comment در URLهای CSS
+- دو regression برای مقدار unquoted تابع `url()` اضافه شد: delimiterهای `/*` با escape مستقیم و با escape هگزادسیمال ساخته می‌شوند و باید به‌عنوان بخشی از نام فایل باقی بمانند، نه آغاز comment.
+- این موارد مرز میان tokenizer comment و decoder escape را کنترل می‌کنند؛ آزمون‌های comment واقعی و literal در مقدار quoted نیز حفظ شده‌اند.
+- اجرای CI commit `c2613e5db8d4f91d9a7beec5062593a0661480e9` باید جداگانه بررسی شود.
