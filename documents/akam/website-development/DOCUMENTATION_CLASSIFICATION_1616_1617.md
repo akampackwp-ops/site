@@ -665,3 +665,8 @@
 ## مرحلهٔ ۱۷۴۹ — مرز بالایی escape در URLهای CSS
 - پوشش مقدار معتبر U+10FFFF و عدم مصرف رقم هفتم پس از شش رقم escape به آزمون URL بدون کوتیشن افزوده شد.
 - commit آزمون: fa38dbb2fa4a1007ebda2e712a068b8d5eee2662.
+
+
+## مرحلهٔ ۱۷۵۰ — بیشینهٔ Unicode در importهای CSS
+- escape معتبر U+10FFFF برای import مستقیم و import از مسیر `url()` به مجموعهٔ آزمون افزوده شد.
+- commit آزمون: 24ee6e0885cdb8dfc777af3cbbcce20f4b832116.
