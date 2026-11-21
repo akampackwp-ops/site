@@ -649,6 +649,11 @@ h4 { font-size: 20px; }
   color: #d0dce5;
 }
 
+.dark .field .label,
+.footer .field .label {
+  color: #d0dce5;
+}
+
 /* Dark field hints */
 .dark .field .hint,
 .footer .field .hint {
