@@ -318,7 +318,13 @@
     record("رد فهرست خالی IDREF", !hasValidIdRefs("") && !hasValidIdRefs("   \t\n"));
     record("پذیرش چند IDREF معتبر", hasValidIdRefs("direction-check test-target"));
     record("رد IDREF معتبر همراه مقصد ناموجود", !hasValidIdRefs("direction-check missing-idref-target"));
-    record("رد IDREF با مقصد دارای شناسه تکراری", !hasValidIdRefs("duplicate-panel"));
+    const duplicatePanelIdCount = [...document.querySelectorAll("[id]")].filter((node) => node.id === "duplicate-panel").length;
+    record("وجود fixture واقعی شناسه تکراری", duplicatePanelIdCount === 2,
+      "تعداد عناصر duplicate-panel: " + duplicatePanelIdCount);
+    record("رد IDREF با مقصد دارای شناسه تکراری",
+      duplicatePanelIdCount === 2 && !hasValidIdRefs("duplicate-panel"));
+    record("رد ترکیب مقصد یکتا و مقصد تکراری در IDREF",
+      !hasValidIdRefs("direction-check duplicate-panel"));
     record("رد IDREF خالی با وجود شناسه خالی در سند", !hasValidIdRefs(""));
     const invalidLabelledBy = [...document.querySelectorAll("body [aria-labelledby]")]
       .filter((node) => !hasValidIdRefs(node.getAttribute("aria-labelledby")));
