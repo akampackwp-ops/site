@@ -608,6 +608,11 @@ h3 {
   color: #d0dce5;
 }
 
+.site-footer .ui-lead,
+.site-footer .ui-muted {
+  color: #d0dce5;
+}
+
 
 /* 10.1. گونه‌های معنایی کشور، گواهی و اقدام متنی */
 .country-grade,
