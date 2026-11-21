@@ -625,8 +625,6 @@ h3 {
 /* Variants */
 .is-compact { --theme-section-space: 36px; }
 .is-featured { border-color: var(--theme-primary); box-shadow: var(--theme-shadow-md); }
-.dark { color: #fff; background: var(--theme-ink); }
-.dark h1, .dark h2, .dark h3, .dark h4{ color: #fff; }
 
 /* Muted text contrast */
 .ui-section--soft .ui-lead,
@@ -634,8 +632,6 @@ h3 {
   color: #5f707d;
 }
 
-.dark .ui-lead,
-.dark .ui-muted,
 .dark .ui-lead,
 .dark .ui-muted {
   color: #d0dce5;
