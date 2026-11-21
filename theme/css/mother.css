@@ -1562,7 +1562,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   padding: 10px 22px;
   border: 1px solid transparent;
   border-radius: var(--theme-radius-pill);
-  font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
   text-align: center;
@@ -1575,8 +1574,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   border-radius: 0;
   background: transparent;
   color: #fff;
-  font-size: 13px;
-  font-weight: 400;
 }
 
 .button.light {
@@ -1587,7 +1584,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   border-radius: 0;
   background: #d4e6a3;
   color: #183b4c;
-  font-size: 11px;
 }
 
 .button.blue {
@@ -1655,8 +1651,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 .hero .text {
   max-width: 560px;
   color: #e0e9e9;
-  font-size: 13px;
-  line-height: 2.2;
 }
 
 .section {
@@ -1700,8 +1694,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 
 .intro .grid > div:first-child p {
   color: #6c7e84;
-  font-size: 12px;
-  line-height: 2.2;
 }
 
 .cards {
@@ -1725,8 +1717,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 
 .card p {
   color: #6c7e84;
-  font-size: 10px;
-  line-height: 1.9;
 }
 
 .split {
@@ -1763,8 +1753,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 .about p,
 .about li {
   color: #6d8292;
-  font-size: 13px;
-  line-height: 1.9;
 }
 
 .about ul {
@@ -1793,7 +1781,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   display: block;
   margin-bottom: 10px;
   color: #08769b;
-  font-size: 13px;
 }
 
 .head h2 {
@@ -1803,8 +1790,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 
 .head p {
   color: #718097;
-  font-size: 13px;
-  line-height: 2;
 }
 
 .map {
@@ -1905,7 +1890,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 
 .note {
   color: #8b999d;
-  font-size: 10px;
 }
 
 .export .note {
@@ -1926,8 +1910,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 .factory p {
   margin-bottom: 12px;
   color: #6d7e84;
-  font-size: 12px;
-  line-height: 2.2;
 }
 
 .production {
@@ -1963,8 +1945,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 
 .production > div:not(.media) .eyebrow {
   color: var(--production-accent);
-  font-size: 10px;
-  font-weight: 900;
   letter-spacing: 2px;
 }
 
@@ -1975,8 +1955,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 
 .production p {
   color: #6c8085;
-  font-size: 13px;
-  line-height: 1.9;
 }
 
 .production .list {
@@ -1990,7 +1968,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   gap: 20px;
   padding: 14px 0;
   border-bottom: 1px solid #d5e0e3;
-  font-size: 11px;
 }
 
 .production .list b {
@@ -2017,7 +1994,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 @media (max-width: 700px) {
   .export { padding: 45px 12px 50px; }
   .head { margin-bottom: 18px; }
-  .head p { font-size: 12px; }
   .map .dot { width: 12px; height: 12px; }
   .map .label { bottom: 17px; padding: 4px 7px; font-size: 9px; }
   .tags { gap: 6px; }
