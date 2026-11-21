@@ -585,3 +585,8 @@
 ## مرحله ۱۷۳۴ — آزمون query و fragment escape در CSS URL
 - fixture جدید برای مقدار بدون کوتیشن `url(...)` اضافه شد تا decode شدن `\?` و `\#` و حفظ خروجی `folder?query#fragment.webp` بررسی شود.
 - commit آزمون: 09816ba8a6077c0cc8f0ae0b11c56bf1305999b7.
+
+
+## مرحله ۱۷۳۵ — پوشش escape براکت و آکولاد در CSS URL
+- fixture جدید برای مقدار unquoted تابع `url()`، decode صحیح `\]` و `\{` را بررسی می‌کند و خروجی `folder]name{part.webp` را انتظار دارد.
+- commit آزمون: 93f461f28987c6d3fca1eff9719592185d3e6bda.
