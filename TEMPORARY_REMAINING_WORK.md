@@ -1226,3 +1226,8 @@
 ## مرحله 1809: escape هگزادسیمال tab در مسیر CSS import
 - fixture درون `css_import_cases` اضافه شد؛ escape `\9 ` باید به tab در نام فایل import تبدیل شود.
 - commit آزمون: b2f644a79b82f32d938f835148de0e317fef9502.
+
+
+## مرحله 1810: CR as hexadecimal tab terminator in unquoted CSS URL
+- fixture به دیکشنری آزمون مربوط افزوده شد تا whitespace پایانی escape هگزادسیمال در CSS به‌درستی مصرف و مقدار tab رمزگشایی‌شده حفظ شود.
+- commit آزمون: db6975f7b9067b12111d5736c183c6b5a8b4f810.
