@@ -37,6 +37,7 @@
 - [مراحل ۱۲۶۶ تا ۱۲۷۰](./website-development/DOCUMENTATION_CLASSIFICATION_1266_1270.md) — حذف ورودی‌های تکراری گزارش‌ها از نمایه‌ها.
 - [مراحل ۱۲۷۱ تا ۱۲۷۵](./website-development/DOCUMENTATION_CLASSIFICATION_1271_1275.md) — یکسان‌سازی شماره‌گذاری گزارش‌های ممیزی.
 - [مراحل ۱۲۷۶ تا ۱۲۸۰](./website-development/DOCUMENTATION_CLASSIFICATION_1276_1280.md) — کنترل پیوستگی سوابق ممیزی.
+- [مراحل ۱۲۸۱ تا ۱۲۸۵](./website-development/DOCUMENTATION_CLASSIFICATION_1281_1285.md) — اعتبارسنجی مسیرهای راهنما و مرزبندی اسناد.
 
 ## مرزبندی با اسناد عمومی
 
