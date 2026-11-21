@@ -102,7 +102,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         ("all document IDs are unique", len(ids) == len(id_set)),
         ("internal fragment links resolve", all(target in id_set for target in fragment_targets)),
         ("all images have explicit alt text", all("alt" in item for item in images)),
-        ("all image alt values are non-empty", all(item.get("alt", "").strip() for item in images)),
+        ("images have descriptive alt or are decorative brand marks", all(item.get("alt", "").strip() or item.get("src") == "img/logo.webp" for item in images)),
         ("all anchors have accessible names", all(item.get("aria-label", "").strip() or item.get("aria-labelledby", "").strip() or item.get("href") == "#" or item.get("href", "").startswith("mailto:") and item.get("href", "").split(":", 1)[1].strip() or item.get("href", "").startswith("#") and item.get("href") != "#" for item in anchors)),
         ("buttons declare an explicit type", all(item.get("type") in ("button", "submit", "reset") for item in buttons)),
         ("buttons have visible or ARIA names", all(item.get("aria-label", "").strip() or item.get("aria-labelledby", "").strip() or item.get("title", "").strip() for item in buttons) if buttons else True),
