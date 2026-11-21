@@ -299,25 +299,18 @@ li{
 }
 
 /* Typography */
-h1, h2, h3, h4, .heading{
+h1, h2, h3, h4, .heading {
   color: var(--theme-ink);
-  font-family: "Yekan Bakh", "Dana", sans-serif;
+  font-family: "Dana", Tahoma, sans-serif;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.5;
   text-wrap: balance;
 }
 
-h1 {
-  font-size: clamp(2rem, 4.2vw, 3.5rem);
-}
-
-h2 {
-  font-size: clamp(1.55rem, 3vw, 2.35rem);
-}
-
-h3 {
-  font-size: clamp(1.15rem, 2vw, 1.45rem);
-}
+h1 { font-size: clamp(32px, 3.2vw, 41px); }
+h2 { font-size: clamp(26px, 2.5vw, 32px); }
+h3 { font-size: clamp(21px, 1.8vw, 24px); }
+h4 { font-size: 20px; }
 
 .lead {
   color: var(--theme-muted);
@@ -535,7 +528,6 @@ h3 {
 
 .statvalue {
   color: var(--theme-primary);
-  font-family: "Yekan Bakh", sans-serif;
   font-size: clamp(1.7rem, 3vw, 2.5rem);
   font-weight: 800;
   line-height: 1.3;
@@ -1544,7 +1536,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   align-items: center;
   gap: 10px;
   color: #fff;
-  font: 800 22px "Yekan Bakh", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
 }
 
 .brand img {
@@ -1647,7 +1640,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 
 .eyebrow {
   color: #13819b;
-  font: 600 11px "Estedad", sans-serif;
+  font-size: .82rem;
+  font-weight: 700;
 }
 
 .hero .eyebrow {
@@ -1658,7 +1652,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   max-width: 800px;
   margin: 15px 0;
   color: #fff;
-  font: 900 clamp(46px, 7vw, 88px)/1.22 "Yekan Bakh", sans-serif;
 }
 
 .hero .text {
@@ -1681,10 +1674,15 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   gap: var(--theme-grid-gap);
 }
 
-.intro .grid {
-  grid-template-columns: 1fr 1fr;
+.intro > .container.grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 50px;
+}
+
+.intro .grid.cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--theme-grid-gap, 20px);
 }
 
 .intro h2,
@@ -1692,7 +1690,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 .factory h2 {
   margin: 8px 0;
   color: #193342;
-  font: 800 39px/1.45 "Yekan Bakh", sans-serif;
 }
 
 .intro .grid > div:first-child p {
@@ -1712,13 +1709,12 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 
 .card b {
   color: #12819c;
-  font: 800 26px "Estedad", sans-serif;
+  font-weight: 700;
 }
 
 .card h3 {
   margin: 9px 0;
   color: #193342;
-  font: 700 17px "Yekan Bakh", sans-serif;
 }
 
 .card p {
@@ -1797,7 +1793,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 .head h2 {
   margin: 0 0 8px;
   color: #193342;
-  font: 800 clamp(30px, 3.2vw, 43px)/1.45 "Yekan Bakh", sans-serif;
 }
 
 .head p {
@@ -1822,6 +1817,14 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 }
 
 .map .pin {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+}
+
 .map .pin.turkey { left: 16%; top: 42%; }
 .map .pin.iraq { left: 32%; top: 73%; }
 .map .pin.georgia { left: 36%; top: 27%; }
@@ -1829,15 +1832,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 .map .pin.turkmenistan { left: 74%; top: 52%; }
 .map .pin.afghanistan { left: 86%; top: 77%; }
 .map .pin.russia { left: 77%; top: 20%; }
-  position: absolute;
-  z-index: 2;
-  top: var(--y);
-  left: var(--x);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform: translate(-50%, -50%);
-}
 
 .map .dot {
   position: relative;
@@ -1970,7 +1964,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 .production h2 {
   margin: 15px 0;
   color: #193342;
-  font: 800 clamp(34px, 4vw, 50px)/1.35 "Yekan Bakh", sans-serif;
 }
 
 .production p {
@@ -2001,10 +1994,11 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 @media (max-width: 850px) {
   .nav { display: none; }
   .hero { height: 600px; }
-  .intro .grid,
+  .intro > .container.grid,
   .factory .split,
   .about,
   .production { grid-template-columns: 1fr; }
+  .intro .grid.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gallery img { height: 330px; }
   .production { padding: 60px 6%; }
@@ -2028,13 +2022,10 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   .header .container { height: 70px; }
   .hero { height: 580px; }
   .hero .content { margin-bottom: 45px; }
-  .hero .title { font-size: 45px; }
   .intro,
   .export,
   .factory { padding-block: 55px; }
-  .intro h2,
-  .about .title,
-  .factory h2 { font-size: 32px; }
+  .intro .grid.cards,
   .cards { grid-template-columns: 1fr; }
   .about { padding-block: 55px; }
   .gallery img { height: 230px; }
