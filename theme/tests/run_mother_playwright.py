@@ -433,6 +433,7 @@ def main() -> int:
                 and zoom_geometry["top"] >= zoom_geometry["outline"]
                 and zoom_geometry["bottom"] <= zoom_geometry["viewportHeight"] - zoom_geometry["outline"]
                 and zoom_geometry["scrollWidth"] == zoom_geometry["viewportWidth"],
+                "detail": zoom_geometry,
             })
             keyboard_page.locator(".ui-skip-link").evaluate("(node) => { node.style.fontSize = ''; }")
             keyboard_page.keyboard.press("Enter")
