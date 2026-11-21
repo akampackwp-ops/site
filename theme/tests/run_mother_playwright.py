@@ -160,6 +160,87 @@ def main() -> int:
                 )
                 results.append(result)
 
+            # Exercise the UI with real browser input, not only synthetic fixture events.
+            interaction_results: list[dict[str, object]] = []
+            response = page.goto(base_url + FIXTURE, wait_until="load", timeout=30000)
+            page.wait_for_function(
+                "() => document.getElementById('test-summary')?.getAttribute('data-test-complete') === 'true'",
+                timeout=30000,
+            )
+            page.set_viewport_size({"width": 390, "height": 900})
+
+            menu_one = page.locator("#menu-one-toggle")
+            menu_two = page.locator("#menu-two-toggle")
+            outside = page.locator("#outside-control")
+            menu_one.click()
+            interaction_results.append({
+                "test": "real click opens first menu",
+                "passed": menu_one.get_attribute("aria-expanded") == "true",
+            })
+            menu_two.click()
+            interaction_results.append({
+                "test": "real click keeps independent menus open",
+                "passed": menu_one.get_attribute("aria-expanded") == "true"
+                and menu_two.get_attribute("aria-expanded") == "true",
+            })
+            outside.click()
+            interaction_results.append({
+                "test": "real outside click closes both menus",
+                "passed": menu_one.get_attribute("aria-expanded") == "false"
+                and menu_two.get_attribute("aria-expanded") == "false",
+            })
+
+            menu_one.click()
+            page.keyboard.press("Escape")
+            interaction_results.append({
+                "test": "real Escape closes menu and restores focus",
+                "passed": menu_one.get_attribute("aria-expanded") == "false"
+                and page.evaluate("document.activeElement?.id") == "menu-one-toggle",
+            })
+
+            disclosure = page.locator("#disclosure-toggle")
+            disclosure_panel = page.locator("#disclosure-panel")
+            disclosure.click()
+            opened_disclosure = (
+                disclosure.get_attribute("aria-expanded") == "true"
+                and not disclosure_panel.evaluate("(node) => node.hidden")
+            )
+            page.keyboard.press("Escape")
+            interaction_results.append({
+                "test": "real Escape closes disclosure and restores focus",
+                "passed": opened_disclosure
+                and disclosure.get_attribute("aria-expanded") == "false"
+                and disclosure_panel.evaluate("(node) => node.hidden")
+                and page.evaluate("document.activeElement?.id") == "disclosure-toggle",
+            })
+
+            password_toggle = page.locator("#password-toggle")
+            password_input = page.locator("#test-password")
+            password_toggle.click()
+            visible_password = (
+                password_input.get_attribute("type") == "text"
+                and password_toggle.get_attribute("aria-pressed") == "true"
+            )
+            password_toggle.click()
+            interaction_results.append({
+                "test": "real clicks toggle password visibility both ways",
+                "passed": visible_password
+                and password_input.get_attribute("type") == "password"
+                and password_toggle.get_attribute("aria-pressed") == "false",
+            })
+
+            page.set_viewport_size({"width": 390, "height": 900})
+            menu_one.click()
+            page.set_viewport_size({"width": 1280, "height": 900})
+            page.wait_for_function(
+                "() => document.getElementById('menu-one-toggle')?.getAttribute('aria-expanded') === 'false'",
+                timeout=5000,
+            )
+            interaction_results.append({
+                "test": "real mobile-to-desktop transition resets open menu",
+                "passed": menu_one.get_attribute("aria-expanded") == "false",
+            })
+
             smoke_results: list[dict[str, object]] = []
             expected_fixtures = (
                 (
@@ -218,6 +299,7 @@ def main() -> int:
                 "fixture": FIXTURE,
                 "viewports": results,
                 "smokeFixtures": smoke_results,
+                "realBrowserInteractions": interaction_results,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
                 "failedResponses": failed_responses,
@@ -227,6 +309,7 @@ def main() -> int:
 
             failed = (
                 any(item["status"] != "passed" or item["responsiveStatus"] != "passed" for item in results)
+                or any(not item["passed"] for item in interaction_results)
                 or any(
                     item["httpStatus"] != 200
                     or not item["bodyPresent"]
