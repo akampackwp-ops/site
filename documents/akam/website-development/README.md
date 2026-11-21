@@ -66,3 +66,5 @@
 - [حفظ فوکوس سیستمی در forced-colors — مراحل ۱۴۵۶ تا ۱۴۶۰](./DOCUMENTATION_CLASSIFICATION_1456_1460.md)
 - [آزمون ترتیب cascade فوکوس در forced-colors — مراحل ۱۴۶۱ تا ۱۴۶۵](./DOCUMENTATION_CLASSIFICATION_1461_1465.md)
 - [استاندارد عملکرد روز وب — مراحل ۱۴۶۶ تا ۱۴۷۰](./DOCUMENTATION_CLASSIFICATION_1466_1470.md)
+
+- [کاهش منابع فونت و درخواست‌های غیرضروری — مراحل ۱۴۷۱ تا ۱۴۷۵](./DOCUMENTATION_CLASSIFICATION_1471_1475.md)
