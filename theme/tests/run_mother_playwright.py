@@ -404,6 +404,61 @@ def audit_shared_assets() -> list[dict[str, object]]:
         "detail": {"pagesAudited": len(theme_pages), "issues": aria_reference_issues},
     }
 
+    disclosure_state_issues = []
+    for path in theme_pages:
+        source = path.read_text(encoding="utf-8")
+        page_parser = PageAuditParser()
+        page_parser.feed(source)
+        page_nodes = page_parser.nodes
+        page_ids = [node["attrs"].get("id") for node in page_nodes if node["attrs"].get("id")]
+        id_counts = {value: page_ids.count(value) for value in set(page_ids)}
+        id_lookup = {
+            node["attrs"].get("id"): node
+            for node in page_nodes
+            if node["attrs"].get("id") and id_counts.get(node["attrs"].get("id")) == 1
+        }
+        issues = []
+        for node in page_nodes:
+            attrs = node["attrs"]
+            kind = (
+                ("menu", "data-ui-menu-toggle", "data-ui-menu-panel")
+                if "data-ui-menu-toggle" in attrs
+                else (
+                    ("disclosure", "data-ui-disclosure", "data-ui-disclosure-panel")
+                    if "data-ui-disclosure" in attrs else None
+                )
+            )
+            if not kind:
+                continue
+            name, hook, panel_hook = kind
+            control_id = attrs.get("id") or "(missing id)"
+            expanded = attrs.get("aria-expanded")
+            target_id = attrs.get("aria-controls", "").strip()
+            target = id_lookup.get(target_id)
+            expected = "true" if expanded == "true" else "false"
+            if node["tag"] != "button":
+                issues.append({"control": control_id, "issue": "toggle must be a button"})
+            if expanded not in ("true", "false"):
+                issues.append({"control": control_id, "issue": "aria-expanded must be true or false"})
+            if not target or panel_hook not in target["attrs"]:
+                issues.append({"control": control_id, "issue": "aria-controls must resolve to one matching panel"})
+                continue
+            if name == "disclosure":
+                hidden = "hidden" in target["attrs"]
+                if hidden == (expected == "true"):
+                    issues.append({"control": control_id, "issue": "hidden state conflicts with aria-expanded"})
+            else:
+                panel_open = target["attrs"].get("data-ui-open")
+                if panel_open is not None and panel_open != expected:
+                    issues.append({"control": control_id, "issue": "data-ui-open conflicts with aria-expanded"})
+        if issues:
+            disclosure_state_issues.append({"page": str(path.relative_to(ROOT)), "issues": issues})
+    disclosure_state_check = {
+        "test": "menu and disclosure controls expose consistent initial expanded states",
+        "passed": not disclosure_state_issues,
+        "detail": {"pagesAudited": len(theme_pages), "issues": disclosure_state_issues},
+    }
+
     return [
         {
             "test": "global heading typography uses one Dana baseline",
@@ -669,7 +724,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
                 "bemSeparators": fixture_js.count("__"),
             },
         },
-    ] + page_checks + [all_page_navigation_check, aria_reference_check]
+    ] + page_checks + [all_page_navigation_check, aria_reference_check, disclosure_state_check]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
