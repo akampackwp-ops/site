@@ -1192,3 +1192,8 @@
 - regression fixture مستقل در مجموعهٔ آزمون CSS import افزوده شد.
 - commit آزمون: a9bbb99569126353d6698d155b4667feb057eb13.
 - commit ثبت مرحله: 9afffa576f2b7518889b955523d235e473019de1.
+
+
+## مرحلهٔ ۱۸۴۷ — single-quoted direct CSS import LF line continuation
+- fixture تکمیلی برای حذف line continuation از مسیر import تک‌کوتیشن با LF ثبت شد.
+- مرحلهٔ آزمون و ثبت tracker قبلاً ثبت شده‌اند.
