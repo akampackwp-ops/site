@@ -819,3 +819,9 @@
 - هر دو fixture به یک backslash واقعی در منبع CSS اصلاح شدند تا کاراکترهای delimiter به‌درستی در مقدار URL decode شوند.
 - خروجی‌های مورد انتظار: `folder;name.webp` و `folder(name.webp`.
 - commit اصلاح آزمون: dc7b1bae5478a86343e9e0e7a24c1e7969dcec03.
+
+
+## مرحله ۱۷۳۴: پوشش escape نویسه‌های query و fragment در CSS URL
+- یک fixture جدید برای URL بدون کوتیشن افزوده شد که علامت‌های `?` و `#` را با backslash escape می‌کند.
+- خروجی مورد انتظار پس از decode: `folder?query#fragment.webp`؛ این مورد حفظ دقیق نویسه‌های escape‌شده در مسیر URL را بررسی می‌کند.
+- commit آزمون: 09816ba8a6077c0cc8f0ae0b11c56bf1305999b7.
