@@ -1356,3 +1356,8 @@
 ## مرحله 1834: unquoted CSS URL slash escape consumes CRLF terminator
 - fixture مستقل برای بررسی CRLF به‌عنوان terminator escape هگزادسیمال و مقدار decode‌شده اضافه شد.
 - commit آزمون: 881209e671a2651ba1c1c66e0baf6c7b4dd6e368.
+
+
+## مرحله 1835: double-quoted CSS URL slash escape consumes CRLF terminator
+- fixture مستقل برای بررسی CRLF به‌عنوان terminator escape هگزادسیمال و مقدار decode‌شده اضافه شد.
+- commit آزمون: e2605aa1e7681413ed021890287404ae64d70397.
