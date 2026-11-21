@@ -44,5 +44,6 @@
 - [مراحل ۱۲۰۱ تا ۱۲۱۰ — تقویت آزمون‌های شناسه تکراری](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1201_1210.md)
 - [مراحل ۱۲۱۱ تا ۱۲۲۰ — اتصال assertion به aria-controls واقعی](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1211_1220.md)
 - [مراحل ۱۲۲۱ تا ۱۲۳۰ — پوشش معنای tokenهای IDREF](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1221_1230.md)
+- [مراحل ۱۲۳۱ تا ۱۲۴۰ — اصلاح جداکننده‌های ASCII در IDREF](./akam/website-development/DOCUMENTATION_CLASSIFICATION_1231_1240.md)
 
 گزارش‌ها تاریخچه تغییرات‌اند؛ برای تعیین مقصد فعلی اسناد، جدول مالکیت و READMEهای هر پوشه مرجع هستند.
