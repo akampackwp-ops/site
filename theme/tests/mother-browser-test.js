@@ -938,12 +938,12 @@
       footerFixtureRatios.length >= 12 && footerFixtureRatios.every((ratio) => ratio >= 4.5),
       footerFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
     record("قانون روشن راهنمای فرم در سطوح تیره",
-      /\.dark\s+\.hint,\s*\.footer\s+\.hint\s*\{[^}]*color:\s*#d0dce5/i.test(cssText));
+      /\.dark\s+\.field\s+\.hint,\s*\.footer\s+\.field\s+\.hint\s*\{[^}]*color:\s*#d0dce5/i.test(cssText));
 
     record("پوشش رنگ kicker در هر سه سطح تیره",
       /\.dark\s+\.kicker,\s*\.footer\s+\.kicker\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
     record("حفظ رنگ و زمینه خوانای حالت hover اقدام متنی روی سطح تیره",
-      /\.dark\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\(:disabled\):not\(\[aria-disabled="true"\]\):hover,\s*\.footer\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\);[^}]*color:\s*var\(--theme-primary-dark\);/i.test(cssText));
+      /\.dark\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,\s*\.footer\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\);[^}]*color:\s*var\(--theme-primary-dark\);/i.test(cssText));
 
     record("پوشش رنگ اقدام متنی در هر سه سطح تیره",
       /\.dark\s+\.textbutton,\s*\.footer\s+\.textbutton\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
