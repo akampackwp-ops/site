@@ -30,6 +30,7 @@
     const disclosures = [];
 
     /* رویدادهای سراسری فقط یک‌بار ثبت می‌شوند؛ تعداد اجزا listener تکراری نمی‌سازد. */
+    if (document.querySelector("[data-ui-menu-toggle], [data-ui-disclosure]")) {
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
       const active = document.activeElement;
@@ -66,6 +67,7 @@
         }
       });
     });
+    }
 
     const menuButtons = document.querySelectorAll("[data-ui-menu-toggle]");
 
