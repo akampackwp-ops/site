@@ -1376,3 +1376,8 @@
 ## مرحله 1838: direct CSS import slash escape consumes CRLF terminator
 - fixture مستقل برای بررسی CRLF به‌عنوان terminator escape هگزادسیمال و مقدار decode‌شده اضافه شد.
 - commit آزمون: f1ed6e936e099dc404f2e84a1a40b3597c5a85eb.
+
+
+## مرحله 1839: CSS import url() slash escape consumes CRLF terminator
+- fixture مستقل برای بررسی CRLF به‌عنوان terminator escape هگزادسیمال و مقدار decode‌شده اضافه شد.
+- commit آزمون: e5cb2a6f6c5f3a20b3e8c32b3468787d80bc993d.
