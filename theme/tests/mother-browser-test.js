@@ -903,6 +903,22 @@
     record("عدم تکرار cursor و opacity در قاعده غیرفعال دکمه",
       /\.ui-button:disabled,\s*\.ui-button\[aria-disabled="true"\]\s*\{\s*transform:\s*none;\s*\}/s.test(cssText) &&
       /button\[disabled\],\s*\.ui-button\[disabled\],\s*button\[aria-disabled="true"\],\s*\.ui-button\[aria-disabled="true"\]\s*\{[^}]*cursor:\s*not-allowed;[^}]*opacity:\s*\.62;/s.test(cssText));
+    const formActionFocusContrast = (id, fixture) => {
+      const button = el(id);
+      if (!button || !fixture) return { color: "", ratio: 0 };
+      button.focus({ preventScroll: true });
+      const color = getComputedStyle(button).outlineColor;
+      button.blur();
+      return { color, ratio: contrast210(color, getComputedStyle(fixture).backgroundColor) };
+    };
+    const darkFormActionFocus = formActionFocusContrast("dark-form-action-focus-fixture", darkContrastFixture);
+    const footerFormActionFocus = formActionFocusContrast("footer-form-action-focus-fixture", footerContrastFixture);
+    record("کنتراست واقعی حلقه فوکوس اکشن فرم در سطح تیره",
+      darkFormActionFocus.color === "rgb(143, 214, 212)" && darkFormActionFocus.ratio >= 3,
+      darkFormActionFocus.ratio.toFixed(2) + ":1");
+    record("کنتراست واقعی حلقه فوکوس اکشن فرم در پابرگ",
+      footerFormActionFocus.color === "rgb(143, 214, 212)" && footerFormActionFocus.ratio >= 3,
+      footerFormActionFocus.ratio.toFixed(2) + ":1");
     record("حفظ رنگ حلقه فوکوس فرم روی سطوح تیره",
       /\.ui-section--dark \.ui-form-actions > :where\(button, \.ui-button\):focus-visible,\s*\.is-dark \.ui-form-actions > :where\(button, \.ui-button\):focus-visible,\s*\.site-footer \.ui-form-actions > :where\(button, \.ui-button\):focus-visible\s*\{\s*outline-color:\s*#8fd6d4;/s.test(cssText));
     record("محدود بودن حالت فشرده دکمه به کنترل فعال",
