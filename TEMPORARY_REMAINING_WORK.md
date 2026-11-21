@@ -800,3 +800,9 @@
 ## مرحله ۱۷۳۰: apostrophe و backslash در CSS URL تک‌نقل‌قولی
 - دو fixture برای `url()` تک‌نقل‌قولی اضافه شد: apostrophe با backslash escape‌شده و backslash دوتایی در مسیر. این دو حالت باید به‌ترتیب apostrophe و یک backslash واقعی در URL نهایی داشته باشند.
 - commit آزمون: 5372d280c9a69afe6e4ad2d50fd15c26991dfa54.
+
+
+## مرحله ۱۷۳۱: اصلاح escape apostrophe در URL تک‌نقل‌قولی
+- fixture apostrophe مرحلهٔ ۱۷۳۰ اصلاح شد تا raw-string دقیقاً یک backslash پیش از apostrophe داشته باشد؛ دو backslash متوالی، apostrophe را escape نمی‌کند و رشته را زودتر می‌بندد.
+- fixture backslash دوتایی مسیر مستقل باقی ماند.
+- commit اصلاح آزمون: 824e449010c16ef8534ca57dded3f7f252cff6b9.
