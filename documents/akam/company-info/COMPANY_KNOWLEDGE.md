@@ -3,7 +3,7 @@
 این فایل، فهرست مرکزی و نقطه شروع بانک دانش آکام‌پک است. متن‌های منبع و تحلیل‌های قبلی از بین نرفته‌اند؛ ورودی‌های موجود در نسخه قبلی سند به اسناد موضوعی منتقل شده‌اند. هر سند باید متن منبع، خلاصه، وضعیت تأیید و پرسش‌های باز را تا حد امکان کنار هم نگه دارد.
 
 
-> **به‌روزرسانی 2026-11-08:** تمام اسناد اطلاعات شرکت و تمام یافته‌های SQL تاریخی در `documents/company-info/` نگهداری می‌شوند. مستندات کدنویسی، SEO، اجرای کد و توسعه سایت در `documents/website-development/` قرار دارند. ممیزی snapshot SQL تکمیل شده و گزارش‌ها در `sql-audit/` هستند؛ ده پرونده دانشی تکمیلی نیز در `knowledge/company-core/` ثبت شده‌اند. داده‌های زنده، uploads فیزیکی و امنیت تاریخچه Git خارج از این ممیزی snapshot هستند.
+> **به‌روزرسانی 2026-11-08:** تمام اسناد اطلاعات شرکت و تمام یافته‌های SQL تاریخی در `documents/akam/company-info/` نگهداری می‌شوند. مستندات کدنویسی، SEO، اجرای کد و توسعه سایت در `documents/website-development/` قرار دارند. ممیزی snapshot SQL تکمیل شده و گزارش‌ها در `sql-audit/` هستند؛ ده پرونده دانشی تکمیلی نیز در `knowledge/company-core/` ثبت شده‌اند. داده‌های زنده، uploads فیزیکی و امنیت تاریخچه Git خارج از این ممیزی snapshot هستند.
 
 ## قواعد نگهداری بانک دانش
 
@@ -27,14 +27,14 @@
 | [فیلم استرچ سیلاژ](knowledge/products/silage-stretch-film.md) | پرونده محصول بر پایه صفحه رسمی؛ ظرفیت، UV و شرایط نگهداری علوفه نیازمند تأییدند |
 | [زیرساخت و تولید](knowledge/production.md) | خطوط تولید، ماشین‌آلات و ظرفیت‌ها |
 | [بازارها و صنایع](knowledge/markets-and-industries.md) | صنایع هدف، مشتریان ادعاشده، صادرات و چشم‌انداز |
-| [محتوای وب‌سایت فعلی](../website-development/knowledge/website-content.md) | منو، صفحات، URLها و نکات مهاجرت |
+| [محتوای وب‌سایت فعلی](../../website-development/knowledge/website-content.md) | منو، صفحات، URLها و نکات مهاجرت |
 | [پرسش‌های باز و موارد نیازمند تأیید](knowledge/open-questions.md) | فهرست تجمیعی مواردی که باید از شرکت تأیید شوند |
 | [دفتر ثبت ادعاها و شواهد](knowledge/claim-evidence-register.md) | وضعیت ادعاهای شرکت، مدرک لازم برای تأیید و اولویت تکمیل بانک دانش |
 | [دفتر موجودی و ممیزی رسانه‌ها](knowledge/media-asset-inventory.md) | رسانه‌های شناخته‌شده، تطبیق attachment با فایل واقعی، حقوق استفاده و آمادگی مهاجرت رسانه |
 | [الگوی شناسنامه فنی محصولات](knowledge/product-specification-template.md) | ساختار یکسان ثبت کاربرد، مشخصات قابل سفارش، آزمون‌ها، انطباق و وضعیت تأیید چهار محصول |
-| [دفتر موجودی URL و نگاشت مهاجرت](../website-development/knowledge/url-migration-inventory.md) | چارچوب ثبت URLهای فعلی، زبان، SEO، مقصد مهاجرت و آزمون ریدایرکت؛ استخراج کامل هنوز انجام نشده | 
+| [دفتر موجودی URL و نگاشت مهاجرت](../../website-development/knowledge/url-migration-inventory.md) | چارچوب ثبت URLهای فعلی، زبان، SEO، مقصد مهاجرت و آزمون ریدایرکت؛ استخراج کامل هنوز انجام نشده | 
 
-| [ممیزی دیتابیس وردپرس](../website-development/knowledge/wordpress-database-audit.md) | یافته‌های غیرحساس از SQL، ساختار وردپرس، قالب/افزونه‌ها، محتوا، زبان‌ها، سئو و ریسک امنیتی |
+| [ممیزی دیتابیس وردپرس](../../website-development/knowledge/wordpress-database-audit.md) | یافته‌های غیرحساس از SQL، ساختار وردپرس، قالب/افزونه‌ها، محتوا، زبان‌ها، سئو و ریسک امنیتی |
 
 - [بررسی تکمیلی ساختار دیتابیس](sql-audit/database-structure-deep-dive.md) | خانواده جدول‌های Elementor، Slider Revolution، WooCommerce، Action Scheduler، Woodmart و ملاحظات امنیتی ساختار dump.
 - [بررسی تکمیلی تنظیمات دیتابیس](sql-audit/database-options-review.md) | نام امن گزینه‌های وردپرس، تنظیمات Woodmart، Elementor و WooCommerce بدون افشای مقادیر محرمانه.
@@ -69,8 +69,8 @@
 
 ## اسناد پایه پروژه
 
-- [استانداردهای توسعه رابط کاربری](../website-development/DEVELOPMENT_STANDARDS.md)
-- [معماری چندزبانه](../website-development/MULTILINGUAL.md)
+- [استانداردهای توسعه رابط کاربری](../../website-development/DEVELOPMENT_STANDARDS.md)
+- [معماری چندزبانه](../../website-development/MULTILINGUAL.md)
 - [README پروژه](README.md)
 
 ## یادداشت انتقال
@@ -79,7 +79,7 @@
 
 ## یافته‌های ممیزی SQL (2026-11-07)
 
-- [x] فایل `../website-development/sql/h280103_new.sql` با موفقیت از GitHub دریافت و از نظر ساختار و داده‌های غیرحساس بررسی شد؛ گزارش کامل در [ممیزی دیتابیس وردپرس](../website-development/knowledge/wordpress-database-audit.md) است.
+- [x] فایل `../../website-development/sql/h280103_new.sql` با موفقیت از GitHub دریافت و از نظر ساختار و داده‌های غیرحساس بررسی شد؛ گزارش کامل در [ممیزی دیتابیس وردپرس](../../website-development/knowledge/wordpress-database-audit.md) است.
 - [x] مالک توضیح داد `new.akampack.com` احتمالاً مربوط به تلاش قدیمی و لغوشده بوده و اکنون چیزی روی هاست نیست؛ dump به‌عنوان منبع تاریخی/کمکی نگهداری می‌شود، نه مرجع سایت زنده. (تأیید فنی مستقل انجام نشده است.)
 - [ ] امنیت فایل خام SQL و credentialهای احتمالی در GitHub تعیین تکلیف شود.
 - [ ] زبان‌ها و SEO نسخه زنده با HTML، sitemap و Search Console تطبیق داده شوند.
@@ -128,7 +128,7 @@
 ## تکمیل داده‌های منتشرشده در سایت — 2026-11-07
 
 صفحه اصلی، «درباره ما» و «تماس با ما» بازبینی و اطلاعات عمومی تازه به اسناد موضوعی افزوده شد:
-- جزئیات پیام صفحه اصلی، تفکیک محصولات، ویژگی‌های ادعایی، برنامه کاهش ضخامت و حجم‌های صادرات ماهانه: ../website-development/knowledge/website-content.md
+- جزئیات پیام صفحه اصلی، تفکیک محصولات، ویژگی‌های ادعایی، برنامه کاهش ضخامت و حجم‌های صادرات ماهانه: ../../website-development/knowledge/website-content.md
 - ظرفیت‌های اعلام‌شده و ابهام ظرفیت مشترک شرینک/پلی‌اتیلن: knowledge/production.md
 - کشورهای صادراتی، ارقام ماهانه ادعایی، شرایط سفارش/پرداخت و گارانتی: knowledge/markets-and-industries.md
 - پرسش‌ها و تعارض‌های جدید برای تأیید: knowledge/open-questions.md
@@ -283,7 +283,7 @@
 - [راهنمای آمادگی فراخوان و اقدام اصلاحی در بازار](knowledge/product-recall-and-field-action-playbook.md) — چارچوب ردیابی بچ، مهار محصول، ارزیابی ریسک، ارتباط مشتری و بستن اقدام؛ وجود رویه مصوب یا سابقه فراخوان را اثبات نمی‌کند.
 
 - [الگوی کنترل ضایعات، پسماند و بازیافت](knowledge/waste-environmental-and-recycling-control-template.md) — تفکیک جریان‌های ضایعات فیلم، ثبت تراز و مقصد، کنترل آلودگی و مسیر بازیافت/دفع؛ بدون ادعای مجوز یا آمار محیط‌زیستی.
-- [چارچوب امنیت اطلاعات و کنترل دسترسی](../website-development/knowledge/information-security-and-access-control-framework.md) — طبقه‌بندی داده‌های عمومی تا بسیار حساس، دسترسی نقش‌محور، حفاظت اسرار و مدیریت رخداد؛ چارچوب پیشنهادی و نه گواهی امنیتی.
+- [چارچوب امنیت اطلاعات و کنترل دسترسی](../../website-development/knowledge/information-security-and-access-control-framework.md) — طبقه‌بندی داده‌های عمومی تا بسیار حساس، دسترسی نقش‌محور، حفاظت اسرار و مدیریت رخداد؛ چارچوب پیشنهادی و نه گواهی امنیتی.
 - [دفتر الزامات قانونی، مقرراتی و قراردادی](knowledge/legal-regulatory-and-contractual-obligations-register.md) — ثبت الزام بر اساس مرجع رسمی، دامنه، مسئول و مدرک؛ جایگزین نظر حقوقی یا استعلام مرجع ذی‌صلاح نیست.
 - [الگوی مرجوعی و لجستیک معکوس](knowledge/returns-reverse-logistics-and-disposition-template.md) — ثبت مرجوعی، قرنطینه، بررسی منشأ عیب و تصمیم مستند درباره بازکاری/جایگزینی/اعتبار/دفع؛ بدون فرض نرخ مرجوعی واقعی.
 
@@ -357,11 +357,11 @@
 
 ## Additional resilience, compliance, and information-governance documents
 
-- `../website-development/knowledge/it-backup-and-disaster-recovery-plan.md` — backup governance, recovery objectives, restore testing, and evidence.
-- `../website-development/knowledge/cybersecurity-incident-response-playbook.md` — cyber incident triage, containment, recovery, and lessons learned.
+- `../../website-development/knowledge/it-backup-and-disaster-recovery-plan.md` — backup governance, recovery objectives, restore testing, and evidence.
+- `../../website-development/knowledge/cybersecurity-incident-response-playbook.md` — cyber incident triage, containment, recovery, and lessons learned.
 - `knowledge/privacy-and-personal-data-handling-standard.md` — personal-data minimization, access, retention, and incident handling.
-- `../website-development/knowledge/user-access-review-and-privileged-account-control.md` — account lifecycle, least privilege, privileged access, and revocation.
-- `../website-development/knowledge/website-content-and-domain-change-control.md` — controlled public-site changes with explicit live-site authorization boundary.
+- `../../website-development/knowledge/user-access-review-and-privileged-account-control.md` — account lifecycle, least privilege, privileged access, and revocation.
+- `../../website-development/knowledge/website-content-and-domain-change-control.md` — controlled public-site changes with explicit live-site authorization boundary.
 - `knowledge/customer-data-retention-and-record-disposal-schedule.md` — retention schedule design, legal holds, and secure disposal.
 - `knowledge/supplier-business-continuity-and-disruption-response.md` — critical supplier dependencies and disruption playbook.
 - `knowledge/product-regulatory-and-customer-compliance-matrix.md` — product/customer requirements mapped to documentary evidence.
@@ -538,7 +538,7 @@
 ## تکمیل اطلاعات SQL و سایت رسمی — 2026-11-08
 یازده پرونده تکمیلی در `knowledge/company-core/` ثبت شد. چهار پرونده درباره منشأ و محدودیت دسترسی SQL تاریخی، مدل محتوایی وردپرس، رکوردهای قدیمی WooCommerce و بازیابی رسانه‌هاست. هفت پرونده دیگر از صفحه اصلی، درباره ما، تماس و صفحات محصول PE و شرینک استخراج شده‌اند و ضمانت شش‌ماهه اعلام‌شده، شرایط سفارشی‌سازی و پرداخت، ابهام ظرفیت ۱۵ تن، ارقام صادرات ماهانه، نمایش لوگوهای مشتریان و مشخصات منتشرشده PE/شرینک را تفکیک می‌کنند.
 
-**محدودیت مهم SQL:** فایل `../website-development/sql/h280103_new.sql` با Blob SHA ثبت‌شده `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f` در ممیزی قبلی بررسی شده است؛ در بازبینی 2026-11-08 دریافت مجدد محتوای آن خروجی خالی داشت. بنابراین این مرحله استخراج تازه از SQL نیست و به گزارش قبلی متکی است. برای تحلیل بیشتر باید نسخه امن و قابل‌خواندن یا export انتخابی دیتابیس فعال دریافت شود.
+**محدودیت مهم SQL:** فایل `../../website-development/sql/h280103_new.sql` با Blob SHA ثبت‌شده `16a921782ee67c1b4d029b0bce2f9ceb417bdc2f` در ممیزی قبلی بررسی شده است؛ در بازبینی 2026-11-08 دریافت مجدد محتوای آن خروجی خالی داشت. بنابراین این مرحله استخراج تازه از SQL نیست و به گزارش قبلی متکی است. برای تحلیل بیشتر باید نسخه امن و قابل‌خواندن یا export انتخابی دیتابیس فعال دریافت شود.
 
 **قاعده منابع:** تنها صفحات رسمی آکام‌پک و یافته‌های قبلاً ثبت‌شده از SQL شرکت استفاده شده‌اند. ارقام و تعهدات وب‌سایت با برچسب «اعلام‌شده در سایت» ثبت شده‌اند و به‌عنوان تأیید مستقل عملیاتی یا قراردادی تفسیر نمی‌شوند.
 
@@ -591,7 +591,7 @@
 - [بازبینی محتوای صفحات منتشرشده در SQL تاریخی](sql-audit/database-published-page-content-audit.md) — نشان می‌دهد صفحات قدیمی About/Contact/Home در dump شامل متن نمونه و placeholder بوده‌اند و مرجع محتوای جاری شرکت نیستند.
 ## ساختار جدید پوشه مستندات
 
-برای دسترسی دسته‌بندی‌شده، از [company-info](README.md) برای اطلاعات شرکت و [website-development](../website-development/README.md) برای مستندات فنی سایت استفاده کنید.
+برای دسترسی دسته‌بندی‌شده، از [company-info](README.md) برای اطلاعات شرکت و [website-development](../../website-development/README.md) برای مستندات فنی سایت استفاده کنید.
 
 ## تکمیل باقیمانده یافته‌های SQL در پایگاه دانش شرکت — 2026-11-08
 
