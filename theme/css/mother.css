@@ -1552,6 +1552,10 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
   font-size: 14px;
 }
 
+.theme .menutoggle { display: none; }
+.theme .footernav { display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: 14px; }
+.theme .footernav a { color: inherit; }
+
 .button.outline {
   min-height: 0;
   padding: 9px 39px;
@@ -1741,7 +1745,23 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 .mapboxnote { margin-top: 18px; color: #8b999d; text-align: center; }
 
 @media (max-width: 850px) {
-  .theme .nav { display: none; }
+  .theme .menutoggle { display: inline-flex; }
+  .header .container { position: relative; }
+  .theme .nav {
+    position: absolute;
+    z-index: 30;
+    inset: calc(100% + 1px) 0 auto;
+    display: none;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0;
+    padding: 10px 18px;
+    border: 1px solid rgb(255 255 255 / 24%);
+    background: #173c4d;
+    box-shadow: 0 12px 24px rgb(9 31 43 / 18%);
+  }
+  .theme .nav[data-ui-open="true"] { display: flex; }
+  .theme .nav a { padding: 10px 0; }
   .hero { height: 600px; }
   .splitbox.split-style1 > .container.grid,
   .imagebox { grid-template-columns: 1fr; }
@@ -1766,6 +1786,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], .button[di
 @media (max-width: 560px) {
   .theme { --theme-gutter: 15px; }
   .header .container { height: 70px; }
+  .theme .footernav { gap: 10px 16px; font-size: 12px; }
   .hero { height: 580px; }
   .hero .content { margin-bottom: 45px; }
   .splitbox,
