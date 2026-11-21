@@ -936,6 +936,51 @@ def main() -> int:
             })
             menu_one.click()
 
+            # Keyboard focus must scroll a long landscape menu internally.
+            keyboard_menu_page = browser.new_page(viewport={"width": 740, "height": 360})
+            keyboard_menu_page.goto(base_url + FIXTURE, wait_until="load", timeout=30000)
+            keyboard_menu_page.evaluate("""() => {
+                const panel = document.querySelector("#menu-one");
+                for (let index = 0; index < 16; index += 1) {
+                    const link = document.createElement("a");
+                    link.id = "keyboard-menu-link-" + (index + 1);
+                    link.href = "#test-target";
+                    link.textContent = "پیوند صفحه‌کلید " + (index + 1);
+                    panel.append(link);
+                }
+            }""")
+            keyboard_menu_toggle = keyboard_menu_page.locator("#menu-one-toggle")
+            keyboard_menu_toggle.focus()
+            keyboard_menu_page.keyboard.press("Enter")
+            for _ in range(20):
+                keyboard_menu_page.keyboard.press("Tab")
+            keyboard_menu_state = keyboard_menu_page.evaluate("""() => {
+                const panel = document.querySelector("#menu-one");
+                const active = document.activeElement;
+                const panelRect = panel.getBoundingClientRect();
+                const activeRect = active.getBoundingClientRect();
+                return {
+                    open: document.querySelector("#menu-one-toggle").getAttribute("aria-expanded") === "true",
+                    activeId: active.id,
+                    panelScrollTop: panel.scrollTop,
+                    activeInsidePanel: panel.contains(active),
+                    activeVisibleInPanel: activeRect.top >= panelRect.top
+                        && activeRect.bottom <= panelRect.bottom,
+                    pageScrollY: window.scrollY
+                };
+            }""")
+            interaction_results.append({
+                "test": "keyboard focus reaches the last long-menu link and scrolls only the menu",
+                "passed": keyboard_menu_state["open"]
+                and keyboard_menu_state["activeId"] == "keyboard-menu-link-16"
+                and keyboard_menu_state["activeInsidePanel"]
+                and keyboard_menu_state["activeVisibleInPanel"]
+                and keyboard_menu_state["panelScrollTop"] > 0
+                and keyboard_menu_state["pageScrollY"] == 0,
+                "detail": keyboard_menu_state,
+            })
+            keyboard_menu_page.close()
+
             # Nested menu focus transfer: leaving a child for its parent's
             # content must close only the child; leaving the parent closes both.
             page.set_viewport_size({"width": 390, "height": 900})
