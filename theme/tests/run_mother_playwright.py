@@ -46,6 +46,44 @@ def srcset_urls(value: str):
         if index < len(value):
             index += 1
 
+def decode_escapes(raw: str) -> str:
+    decoded = []
+    position = 0
+    while position < len(raw):
+        if raw[position] != "\\":
+            decoded.append(raw[position])
+            position += 1
+            continue
+        position += 1
+        if position >= len(raw):
+            break
+        if raw[position] in "0123456789abcdefABCDEF":
+            start = position
+            while position < len(raw) and position - start < 6 and raw[position] in "0123456789abcdefABCDEF":
+                position += 1
+            codepoint = int(raw[start:position], 16)
+            if position < len(raw) and raw[position] in "\r\n\f":
+                if raw[position] == "\r" and position + 1 < len(raw) and raw[position + 1] == "\n":
+                    position += 2
+                else:
+                    position += 1
+            elif position < len(raw) and raw[position].isspace():
+                position += 1
+            if codepoint == 0 or codepoint > 0x10FFFF or 0xD800 <= codepoint <= 0xDFFF:
+                decoded.append("\uFFFD")
+            else:
+                decoded.append(chr(codepoint))
+        elif raw[position] in "\r\n\f":
+            if raw[position] == "\r" and position + 1 < len(raw) and raw[position + 1] == "\n":
+                position += 2
+            else:
+                position += 1
+        else:
+            decoded.append(raw[position])
+            position += 1
+    return "".join(decoded)
+
+
 def css_import_urls(value: str):
     """Extract @import targets outside comments and ordinary CSS strings."""
     imports = []
@@ -75,43 +113,6 @@ def css_import_urls(value: str):
     def skip_comment(position: int) -> int:
         close = value.find("*/", position + 2)
         return length if close < 0 else close + 2
-
-    def decode_escapes(raw: str) -> str:
-        decoded = []
-        position = 0
-        while position < len(raw):
-            if raw[position] != "\\":
-                decoded.append(raw[position])
-                position += 1
-                continue
-            position += 1
-            if position >= len(raw):
-                break
-            if raw[position] in "0123456789abcdefABCDEF":
-                start = position
-                while position < len(raw) and position - start < 6 and raw[position] in "0123456789abcdefABCDEF":
-                    position += 1
-                codepoint = int(raw[start:position], 16)
-                if position < len(raw) and raw[position] in "\r\n\f":
-                    if raw[position] == "\r" and position + 1 < len(raw) and raw[position + 1] == "\n":
-                        position += 2
-                    else:
-                        position += 1
-                elif position < len(raw) and raw[position].isspace():
-                    position += 1
-                if codepoint == 0 or codepoint > 0x10FFFF or 0xD800 <= codepoint <= 0xDFFF:
-                    decoded.append("\uFFFD")
-                else:
-                    decoded.append(chr(codepoint))
-            elif raw[position] in "\r\n\f":
-                if raw[position] == "\r" and position + 1 < len(raw) and raw[position + 1] == "\n":
-                    position += 2
-                else:
-                    position += 1
-            else:
-                decoded.append(raw[position])
-                position += 1
-        return "".join(decoded)
 
     while index < length:
         if value.startswith("/*", index):
@@ -167,7 +168,7 @@ def css_import_urls(value: str):
                     raw.append(char)
                     index += 1
             if closed:
-                target = decode_escapes("".join(raw))
+                target = decode_css_escapes("".join(raw))
                 if target:
                     imports.append(target)
             continue
@@ -289,41 +290,7 @@ def css_url_urls(value: str):
                 index += 1
         if closed:
             url = "".join(raw).strip()
-            decoded = []
-            position = 0
-            while position < len(url):
-                if url[position] != "\\":
-                    decoded.append(url[position])
-                    position += 1
-                    continue
-                position += 1
-                if position >= len(url):
-                    break
-                if url[position] in "0123456789abcdefABCDEF":
-                    start = position
-                    while position < len(url) and position - start < 6 and url[position] in "0123456789abcdefABCDEF":
-                        position += 1
-                    codepoint = int(url[start:position], 16)
-                    if position < len(url) and url[position] in "\r\n\f":
-                        if url[position] == "\r" and position + 1 < len(url) and url[position + 1] == "\n":
-                            position += 2
-                        else:
-                            position += 1
-                    elif position < len(url) and url[position].isspace():
-                        position += 1
-                    if codepoint == 0 or codepoint > 0x10FFFF or 0xD800 <= codepoint <= 0xDFFF:
-                        decoded.append("\uFFFD")
-                    else:
-                        decoded.append(chr(codepoint))
-                elif url[position] in "\r\n\f":
-                    if url[position] == "\r" and position + 1 < len(url) and url[position + 1] == "\n":
-                        position += 2
-                    else:
-                        position += 1
-                else:
-                    decoded.append(url[position])
-                    position += 1
-            url = "".join(decoded)
+            url = decode_css_escapes(url)
             if url:
                 urls.append(url)
     yield from urls
