@@ -803,6 +803,23 @@
     record("کنتراست حلقه فوکوس چک‌لیست در پابرگ",
       !!footerCheckFocus && getComputedStyle(footerCheckFocus.closest("label")).outlineColor === "rgb(143, 214, 212)" && footerCheckFocusRatio >= 3,
       footerCheckFocusRatio.toFixed(2) + ":1");
+    const darkLinkFocus = el("dark-link-focus-fixture");
+    const footerLinkFocus = el("footer-link-focus-fixture");
+    const linkFocusContrast = (link, fixture) => {
+      if (!link || !fixture) return 0;
+      link.focus({ preventScroll: true });
+      const outline = getComputedStyle(link).outlineColor;
+      link.blur();
+      return contrast210(outline, getComputedStyle(fixture).backgroundColor);
+    };
+    const darkLinkFocusRatio = linkFocusContrast(darkLinkFocus, darkContrastFixture);
+    const footerLinkFocusRatio = linkFocusContrast(footerLinkFocus, footerContrastFixture);
+    record("کنتراست حلقه فوکوس پیوند در سطح تیره",
+      !!darkLinkFocus && getComputedStyle(darkLinkFocus).outlineColor === "rgb(143, 214, 212)" && darkLinkFocusRatio >= 3,
+      darkLinkFocusRatio.toFixed(2) + ":1");
+    record("کنتراست حلقه فوکوس پیوند در پابرگ",
+      !!footerLinkFocus && getComputedStyle(footerLinkFocus).outlineColor === "rgb(143, 214, 212)" && footerLinkFocusRatio >= 3,
+      footerLinkFocusRatio.toFixed(2) + ":1");
     record("کنتراست AA متن کم‌رنگ روی سطح نرم",
       softFixtureRatios.length === 2 && softFixtureRatios.every((ratio) => ratio >= 4.5),
       softFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
