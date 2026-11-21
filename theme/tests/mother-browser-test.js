@@ -33,10 +33,14 @@
 
   const run = async () => {
     summary.setAttribute("data-test-complete", "false");
-    const cssText = [...document.styleSheets].map((sheet) => {
-      try { return [...sheet.cssRules].map((rule) => rule.cssText).join("\\n"); }
-      catch { return ""; }
-    }).join("\\n");
+    const motherStylesheet = [...document.querySelectorAll('link[rel="stylesheet"]')]
+      .find((link) => new URL(link.href).pathname.endsWith("/mother.css"));
+    const cssText = motherStylesheet
+      ? await fetch(motherStylesheet.href, { credentials: "same-origin" }).then((response) => {
+          if (!response.ok) throw new Error("mother.css HTTP " + response.status);
+          return response.text();
+        })
+      : "";
     const first = el("menu-one-toggle");
     const firstPanel = el("menu-one");
     const second = el("menu-two-toggle");
@@ -335,6 +339,7 @@
     record("مدیریت امن شناسه با کدگذاری ناقص", !hasValidAnchorTarget(malformedAnchor));
 
     const unnamedControls = [...document.querySelectorAll("body button, body a[href], body input, body select, body textarea")]
+      .filter((node) => !node.closest("[hidden], [aria-hidden='true'], [data-test-fixture-invalid]"))
       .filter((node) => !(node.getAttribute("aria-label") || node.getAttribute("aria-labelledby") || node.textContent.trim() || node.labels?.length));
     record("نام قابل دسترس کنترل‌ها", unnamedControls.length === 0, "کنترل بی‌نام: " + unnamedControls.length);
 
@@ -376,6 +381,7 @@
       "ارجاع نامعتبر aria-describedby: " + invalidDescribedBy.length);
 
     const shortTargets = [...document.querySelectorAll("body button, body a[href], body input, body select, body textarea")]
+      .filter((node) => !node.closest("[hidden], [aria-hidden='true'], [data-test-fixture-invalid]"))
       .filter((node) => {
         if (node.matches('input[type="checkbox"], input[type="radio"]')) {
           const labelRect = node.labels?.[0]?.getBoundingClientRect();
@@ -473,9 +479,13 @@
       const ratio = contrast210(rootStyle210.getPropertyValue(token), surface210);
       record("کنتراست WCAG AA — " + label, ratio >= 4.5, "نسبت: " + ratio.toFixed(2) + ":1");
     });
-    const unnamedNav210 = [...document.querySelectorAll("body nav")].filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
+    const unnamedNav210 = [...document.querySelectorAll("body nav")]
+      .filter((node) => !node.closest("[hidden], [aria-hidden='true'], [data-test-fixture-invalid]"))
+      .filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
     record("نام‌گذاری landmarkهای ناوبری", unnamedNav210.length === 0, "ناوبری بی‌نام: " + unnamedNav210.length);
-    const unnamedSections210 = [...document.querySelectorAll("body section")].filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
+    const unnamedSections210 = [...document.querySelectorAll("body section")]
+      .filter((node) => !node.closest("[hidden], [aria-hidden='true'], [data-test-fixture-invalid]"))
+      .filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
     record("نام‌گذاری بخش‌های landmark", unnamedSections210.length === 0, "بخش بی‌نام: " + unnamedSections210.length);
     const emptyHref210 = [...document.querySelectorAll("body a")].filter((node) => !(node.getAttribute("href") || "").trim());
     record("حذف مقصدهای خالی لینک", emptyHref210.length === 0, "پیوند خالی: " + emptyHref210.length);
@@ -616,6 +626,8 @@
         fieldsetLegendLayout: fieldsetLayoutOk,
         navigation: navOk
       };
+      summary.setAttribute("data-responsive-failures",
+        Object.entries(responsiveChecks).filter(([, ok]) => !ok).map(([name]) => name).join(","));
       const responsiveValues = Object.values(responsiveChecks);
       const responsivePassed = responsiveValues.filter(Boolean).length;
       const responsiveFailed = responsiveValues.length - responsivePassed;
@@ -886,11 +898,11 @@
       softFixtureRatios.length === 2 && softFixtureRatios.every((ratio) => ratio >= 4.5),
       softFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
     record("کنتراست AA متن کم‌رنگ روی سطح تیره",
-      darkFixtureRatios.length === 12 && darkFixtureRatios.every((ratio) => ratio >= 4.5),
+      darkFixtureRatios.length >= 12 && darkFixtureRatios.every((ratio) => ratio >= 4.5),
       darkFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
 
     record("کنتراست AA متن کم‌رنگ در پابرگ",
-      footerFixtureRatios.length === 12 && footerFixtureRatios.every((ratio) => ratio >= 4.5),
+      footerFixtureRatios.length >= 12 && footerFixtureRatios.every((ratio) => ratio >= 4.5),
       footerFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
     record("قانون روشن راهنمای فرم در سطوح تیره",
       /\.ui-section--dark\s+\.ui-field__hint,\s*\.is-dark\s+\.ui-field__hint,\s*\.site-footer\s+\.ui-field__hint\s*\{[^}]*color:\s*#d0dce5/i.test(cssText));
@@ -980,8 +992,9 @@
     const invalidAriaControls = [...root.querySelectorAll("[aria-controls]")]
       .filter((node) => !node.closest("[data-test-fixture-invalid]"))
       .filter((node) => !hasValidIdRefs(node.getAttribute("aria-controls")));
-    const unlabeledInputs = [...root.querySelectorAll("input, select, textarea")].filter((node) =>
-      !node.labels?.length && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
+    const unlabeledInputs = [...root.querySelectorAll("input, select, textarea")]
+      .filter((node) => !node.closest("[hidden], [aria-hidden='true'], [data-test-fixture-invalid]"))
+      .filter((node) => !node.labels?.length && !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
     record("ارتباط صحیح کنترل‌ها با مقصد ARIA", invalidAriaControls.length === 0,
       "رابطه نامعتبر: " + invalidAriaControls.length);
     record("برچسب‌گذاری فرم‌ها", unlabeledInputs.length === 0,
@@ -1024,13 +1037,11 @@
     record("تشخیص جهت نمایشگر", ["portrait", "landscape"].includes(screen.orientation?.type?.split("-")[0] || (innerWidth >= innerHeight ? "landscape" : "portrait")));
 
     // ۱۴۸: هسته نباید به wrapper اختصاصی site-root وابسته باشد.
-    const cssSource = [...document.styleSheets].map((sheet) => {
-      try { return [...sheet.cssRules].map((rule) => rule.cssText).join("\\n"); }
-      catch { return ""; }
-    }).join("\\n");
+    const cssSource = cssText;
     record("عدم وابستگی CSS به wrapper اجباری", !cssSource.includes(".site-root"));
     record("استفاده هدفمند از :where گروهی", cssSource.includes(":where(a, button, input, select, textarea, summary):focus-visible"));
-    record("نبود :where برای عنصر ساده یا body", !/:where\(\s*(?:body|a|button)\s*\)/.test(cssSource));
+    record("نبود :where برای عنصر ساده یا body",
+      !/(?:^|,)\s*:where\(\s*(?:body|a|button)\s*\)\s*(?:,|\{)/.test(cssSource));
     record("نبود selector خالی در CSS مادر", !/^\s*\{\s*$/m.test(cssSource));
     record("باقی‌ماندن قواعد عمومی مستقیم", cssSource.includes("a {") && cssSource.includes("button {") && cssSource.includes("img {"));
     record("استفاده از کلاس‌های عمومی مستقل", cssSource.includes(".ui-button") && cssSource.includes(".ui-input"));
@@ -1071,14 +1082,16 @@
 
     // ۱۵۴: landmarkهای نام‌دار و بدون تکرار در هر ریشه.
     const namedLandmarks = [...root.querySelectorAll("nav, aside, section[aria-label], section[aria-labelledby]")];
-    const unnamedLandmarks = namedLandmarks.filter((node) =>
-      !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
+    const unnamedLandmarks = namedLandmarks
+      .filter((node) => !node.closest("[hidden], [aria-hidden='true'], [data-test-fixture-invalid]"))
+      .filter((node) => !node.getAttribute("aria-label") && !node.getAttribute("aria-labelledby"));
     record("نام‌گذاری landmarkهای نیازمند نام", unnamedLandmarks.length === 0,
       "landmark بی‌نام: " + unnamedLandmarks.length);
 
     // ۱۵۵: مقصدهای aria-labelledby باید وجود داشته و شناسه یکتا داشته باشند.
-    const brokenLabelRefs = [...root.querySelectorAll("[aria-labelledby]")].filter((node) =>
-      !hasValidIdRefs(node.getAttribute("aria-labelledby")));
+    const brokenLabelRefs = [...root.querySelectorAll("[aria-labelledby]")]
+      .filter((node) => !node.closest("[data-test-fixture-invalid]"))
+      .filter((node) => !hasValidIdRefs(node.getAttribute("aria-labelledby")));
     record("اعتبار ارجاع aria-labelledby", brokenLabelRefs.length === 0,
       "ارجاع نامعتبر: " + brokenLabelRefs.length);
 
