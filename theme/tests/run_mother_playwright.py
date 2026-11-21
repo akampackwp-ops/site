@@ -1895,6 +1895,20 @@ def main() -> int:
                 ),
             }
 
+            homepage_images = page.evaluate("""() => {
+                const images = [...document.querySelectorAll("main img")];
+                const genericAlt = new Set(["تصویر نمونه محصول", "تصویر مرجع فیلم بسته‌بندی", "تصویر"]);
+                return {
+                    count: images.length,
+                    missingAlt: images.filter(image => !image.hasAttribute("alt") || !image.alt.trim())
+                        .map(image => image.getAttribute("src") || ""),
+                    genericAlt: images.filter(image => genericAlt.has(image.alt.trim()))
+                        .map(image => ({ src: image.getAttribute("src") || "", alt: image.alt })),
+                    passed: images.length > 0
+                        && images.every(image => image.hasAttribute("alt") && image.alt.trim())
+                        && !images.some(image => genericAlt.has(image.alt.trim()))
+                };
+            }""")
             page.set_viewport_size({"width": 390, "height": 844})
             homepage_navigation = page.evaluate("""() => {
                 const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
@@ -2179,6 +2193,7 @@ def main() -> int:
                 "homepageKeyboardFocus": homepage_keyboard,
                 "homepageResponsiveNavigation": homepage_navigation,
                 "homepageAccessibleNames": homepage_names,
+                "homepageImageAlternatives": homepage_images,
                 "homepageReducedMotion": homepage_motion,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
@@ -2261,6 +2276,7 @@ def main() -> int:
                 or not homepage_keyboard["passed"]
                 or not homepage_navigation["passed"]
                 or not homepage_names["passed"]
+                or not homepage_images["passed"]
                 or not homepage_motion["passed"]
                 or any(item["horizontalOverflow"] for item in homepage_overflow)
                 or bool(external_requests)
