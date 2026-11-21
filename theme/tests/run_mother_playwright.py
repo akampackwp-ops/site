@@ -243,6 +243,7 @@ def main() -> int:
 
             # Nested menu focus transfer: leaving a child for its parent's
             # content must close only the child; leaving the parent closes both.
+            page.set_viewport_size({"width": 390, "height": 900})
             menu_one.click()
             child_toggle = page.locator("#menu-child-toggle")
             child_panel = page.locator("#menu-child-panel")
