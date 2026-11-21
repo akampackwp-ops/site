@@ -151,6 +151,7 @@ def main() -> int:
                             responsivePassed: summary?.getAttribute('data-responsive-passed') || '0',
                             responsiveFailed: summary?.getAttribute('data-responsive-failed') || '0',
                             responsiveFailures: summary?.getAttribute('data-responsive-failures') || '',
+                            reusableUiGridDetail: summary?.getAttribute('data-reusable-ui-grid-detail') || '',
                             overflow: summary?.getAttribute('data-overflow') || 'unknown',
                             summary: summary?.textContent.trim() || '',
                             failures
