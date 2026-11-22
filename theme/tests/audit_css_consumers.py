@@ -54,6 +54,18 @@ def main() -> int:
         rtl_without_font_faces,
     )))
     rtl_has_motion_query = "prefers-reduced-motion" in rtl_css
+    skiplink_block = re.search(r"\.skiplink\s*\{([^{}]*)\}", css, re.S)
+    reduced_motion_block = re.search(
+        r"@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}",
+        css,
+        re.S,
+    )
+    skiplink_motion_accessible = bool(
+        skiplink_block
+        and re.search(r"transition\s*:\s*[^;]*transform", skiplink_block.group(1))
+        and reduced_motion_block
+        and re.search(r"transition-duration\s*:\s*\.01ms\s*!important", reduced_motion_block.group(1))
+    )
     forced_rtl_layout = re.findall(
         r"(?is)([^{}]+)\{[^{}]*direction\s*:\s*rtl\s*;[^{}]*\}", css
     )
@@ -116,6 +128,7 @@ def main() -> int:
         "newPageDirectionStylesheetMismatches": new_page_direction_mismatches,
         "newPageThemeColorMismatches": theme_color_mismatches,
         "rtlContainsReducedMotionRules": rtl_has_motion_query,
+        "skipLinkMotionRespectsReducedMotion": skiplink_motion_accessible,
         "htmlConsumersScanned": len(HTML_FILES),
         "javascriptConsumersScanned": len(JS_FILES),
         "declaredTokens": len(declarations),
@@ -128,7 +141,7 @@ def main() -> int:
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1 if (forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
-                  or font_face_count != 19 or forced_rtl_layout or non_token_colors) else 0
+                  or font_face_count != 19 or forced_rtl_layout or non_token_colors or not skiplink_motion_accessible) else 0
 
 
 if __name__ == "__main__":
