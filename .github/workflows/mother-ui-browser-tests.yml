@@ -61,6 +61,12 @@ jobs:
       - name: Audit shared CSS tokens and selector consumers
         run: python theme/tests/audit_css_consumers.py
 
+      - name: Audit shared mother.js menu lifecycle in all engines
+        run: python theme/tests/audit_mother_js.py
+
+      - name: Audit final page language, visible copy and component naming
+        run: python theme/tests/audit_final_content.py
+
       - name: Upload demo audit report and screenshots
         if: always()
         uses: actions/upload-artifact@v4
