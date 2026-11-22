@@ -138,18 +138,18 @@ def main() -> int:
         and re.search(r"\.mappindot::after\s*\{[^{}]*border-radius\s*:\s*50%\s*;", css, re.S)
     )
     radius_values_valid = all(value in {"5px", "50%"} for value in radius_values)
-    button_base = re.search(r"(?ms)^\\.button\\s*\\{([^{}]*)\\}", css)
+    button_base = re.search(r"(?ms)^\.button\s*\{([^{}]*)\}", css)
     button_base_rules = button_base.group(1) if button_base else ""
-    button_base_font_size_12 = bool(re.search(r"(?m)^\\s*font-size\\s*:\\s*12px\\s*;", button_base_rules))
-    button_base_weight_600 = bool(re.search(r"(?m)^\\s*font-weight\\s*:\\s*600\\s*;", button_base_rules))
+    button_base_font_size_12 = bool(re.search(r"(?m)^\s*font-size\s*:\s*12px\s*;", button_base_rules))
+    button_base_weight_600 = bool(re.search(r"(?m)^\s*font-weight\s*:\s*600\s*;", button_base_rules))
     button_variant_rules = [
         match.group(1) for match in re.finditer(
-            r"(?ms)^\\.(?:button\\.(?:outline|light|blue)|smallbutton|largebutton|textbutton)\\s*\\{([^{}]*)\\}",
+            r"(?ms)^\.(?:button\.(?:outline|light|blue)|smallbutton|largebutton|textbutton)\s*\{([^{}]*)\}",
             css
         )
     ]
     button_variants_keep_shared_dimensions = bool(button_variant_rules) and all(
-        not re.search(r"(?m)^\\s*(?:min-height|padding(?:-inline|-block)?)\\s*:", rules)
+        not re.search(r"(?m)^\s*(?:min-height|padding(?:-inline|-block)?)\s*:", rules)
         for rules in button_variant_rules
     )
     css_without_comments = re.sub(r"/\*.*?\*/", lambda match: "\n" * match.group(0).count("\n"), css, flags=re.S)
