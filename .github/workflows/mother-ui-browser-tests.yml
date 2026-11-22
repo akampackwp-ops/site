@@ -7,6 +7,8 @@ on:
       - "theme/css/mother.css"
       - "theme/js/mother.js"
       - "theme/tests/**"
+      - "theme/1-new.html"
+      - "theme/2-new.html"
       - ".github/workflows/mother-ui-browser-tests.yml"
   pull_request:
     paths:
@@ -44,3 +46,14 @@ jobs:
 
       - name: Run shared UI browser and viewport tests
         run: python theme/tests/run_mother_playwright.py --browser chromium
+
+      - name: Audit demo links, content assets and responsive renders
+        run: python theme/tests/audit_demo_pages.py
+
+      - name: Upload demo audit report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: akampack-demo-audit
+          path: artifacts/demo-audit/
+          if-no-files-found: warn
