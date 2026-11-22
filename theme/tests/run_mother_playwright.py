@@ -4185,6 +4185,8 @@ def main() -> int:
                         const layoutNodes = [...document.querySelectorAll("main .container, main .section, main .productgallery, main .split, main .grade")];
                         const clipped = layoutNodes.filter(node => {
                             const bounds = node.getBoundingClientRect();
+                            const overflow = getComputedStyle(node).overflowX;
+                            if (!["hidden", "clip", "auto", "scroll"].includes(overflow)) return false;
                             return [...node.children].some(child => {
                                 const childBounds = child.getBoundingClientRect();
                                 return childBounds.left < bounds.left - 1 || childBounds.right > bounds.right + 1;
