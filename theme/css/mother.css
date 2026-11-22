@@ -2362,7 +2362,7 @@ body.radius9 .mappindot::after {
 .media-gallery img { display: block; }
 .gallery-layout {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(150px, 1fr));
+  grid-template-rows: 230px 230px;
 }
 .gallery-layout .media-gallery:nth-child(1) {
   grid-column: 1 / span 2;
@@ -2377,8 +2377,10 @@ body.radius9 .mappindot::after {
   aspect-ratio: auto;
 }
 @media (max-width: 850px) {
-  .gallery-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
-  .gallery-layout .media-gallery:nth-child(n) { grid-column: auto; grid-row: auto; aspect-ratio: 4 / 3; }
+  .gallery-layout { grid-template-rows: 210px 190px; }
+}
+@media (max-width: 560px) {
+  .gallery-layout { grid-template-rows: 170px 150px; gap: 9px; }
 }
 
 
