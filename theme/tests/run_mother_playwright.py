@@ -3256,6 +3256,37 @@ def main() -> int:
             }""")
             no_script_reveal["passed"] = no_script_reveal["count"] > 0 and no_script_reveal["visible"] and no_script_reveal["pending"] == 0
             no_script_page.close()
+            reduced_motion_page = browser.new_page(viewport={"width": 390, "height": 844})
+            reduced_motion_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
+            reduced_motion_page.wait_for_function("""() =>
+                [...document.querySelectorAll("[data-reveal]")].some(item => item.hasAttribute("data-reveal-pending"))
+            """, timeout=5000)
+            reduced_motion_page.emulate_media(reduced_motion="reduce")
+            reduced_motion_page.wait_for_function("""() =>
+                [...document.querySelectorAll("[data-reveal]")].every(item =>
+                    item.hasAttribute("data-reveal-visible") && !item.hasAttribute("data-reveal-pending")
+                )
+            """, timeout=5000)
+            reduced_motion_runtime = reduced_motion_page.evaluate("""() => {
+                const items = [...document.querySelectorAll("[data-reveal]")];
+                const root = getComputedStyle(document.documentElement);
+                return {
+                    reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+                    count: items.length,
+                    visible: items.every(item => item.hasAttribute("data-reveal-visible")),
+                    pending: items.filter(item => item.hasAttribute("data-reveal-pending")).length,
+                    transitions: items.map(item => getComputedStyle(item).transitionDuration),
+                    scrollBehavior: root.scrollBehavior
+                };
+            }""")
+            reduced_motion_runtime["passed"] = (
+                reduced_motion_runtime["reduced"] and reduced_motion_runtime["count"] > 0
+                and reduced_motion_runtime["visible"] and reduced_motion_runtime["pending"] == 0
+                and all(float(value.split(",")[0].removesuffix("s")) <= 0.001
+                    for value in reduced_motion_runtime["transitions"])
+                and reduced_motion_runtime["scrollBehavior"] == "auto"
+            )
+            reduced_motion_page.close()
             reveal_page = browser.new_page(viewport={"width": 390, "height": 844})
             reveal_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
             reveal_page.evaluate("() => document.fonts.ready")
@@ -3404,6 +3435,23 @@ def main() -> int:
                         && hero.getAttribute("decoding") === "async"
                         && contentImages.length > 0
                         && contentImages.every(image => image.getAttribute("loading") === "lazy")
+                };
+            }""")
+            homepage_stability = page.evaluate("""() => {
+                const images = [...document.querySelectorAll("main img")];
+                const metrics = window.__uiPerfMetrics || {};
+                const cls = typeof metrics.cls === "number" ? metrics.cls : null;
+                return {
+                    imageCount: images.length,
+                    imageBoxesStable: images.every(image => {
+                        const rect = image.getBoundingClientRect();
+                        return rect.width > 0 && rect.height > 0;
+                    }),
+                    cls,
+                    clsSupported: typeof cls === "number",
+                    passed: images.length > 0
+                        && images.every(image => image.complete && image.naturalWidth > 0)
+                        && (cls === null || cls < 0.1)
                 };
             }""")
             homepage_image_responsive = []
@@ -3799,6 +3847,43 @@ def main() -> int:
             )
             homepage_keyboard_page.close()
 
+            keyboard_nav_page = browser.new_page(viewport={"width": 390, "height": 844})
+            keyboard_nav_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
+            keyboard_nav_page.keyboard.press("Tab")
+            keyboard_nav_page.keyboard.press("Tab")
+            keyboard_nav_page.keyboard.press("Tab")
+            keyboard_nav_page.keyboard.press("Enter")
+            keyboard_nav_page.wait_for_function("""() =>
+                document.querySelector('[data-ui-menu-toggle]')?.getAttribute("aria-expanded") === "true"
+            """, timeout=3000)
+            keyboard_nav_page.keyboard.press("Tab")
+            keyboard_nav = keyboard_nav_page.evaluate("""() => {
+                const button = document.querySelector("[data-ui-menu-toggle]");
+                const panel = document.getElementById("primary-nav");
+                const active = document.activeElement;
+                const firstLink = panel?.querySelector("a");
+                return {
+                    menuExpanded: button?.getAttribute("aria-expanded") === "true",
+                    focusInsideMenu: !!active && !!panel?.contains(active),
+                    firstLinkFocused: active === firstLink,
+                    firstLinkName: firstLink?.textContent.trim() || "",
+                    firstLinkVisible: !!firstLink && firstLink.getBoundingClientRect().height > 0
+                };
+            }""")
+            keyboard_nav_page.keyboard.press("Escape")
+            keyboard_nav_page.wait_for_function("""() =>
+                document.querySelector('[data-ui-menu-toggle]')?.getAttribute("aria-expanded") === "false"
+            """, timeout=3000)
+            keyboard_nav["escapeRestoresToggleFocus"] = keyboard_nav_page.evaluate(
+                "() => document.activeElement === document.querySelector('[data-ui-menu-toggle]')"
+            )
+            keyboard_nav["passed"] = all([
+                keyboard_nav["menuExpanded"], keyboard_nav["focusInsideMenu"],
+                keyboard_nav["firstLinkFocused"], keyboard_nav["firstLinkVisible"],
+                keyboard_nav["escapeRestoresToggleFocus"]
+            ])
+            keyboard_nav_page.close()
+
             page.emulate_media(reduced_motion="reduce")
             page.wait_for_function("""() => [...document.querySelectorAll("[data-reveal]")]
                 .every(item => item.hasAttribute("data-reveal-visible"))""", timeout=5000)
@@ -4004,6 +4089,9 @@ def main() -> int:
                 "homepageImageAlternatives": homepage_images,
                 "homepageImageLayout": homepage_image_layout,
                 "homepageImagePriority": homepage_image_priority,
+                "homepageStability": homepage_stability,
+                "homepageKeyboardNavigation": keyboard_nav,
+                "homepageReducedMotionRuntime": reduced_motion_runtime,
                 "homepageImageResponsive": {"viewports": homepage_image_responsive, "passed": homepage_image_responsive_passed},
                 "homepageHeroContrast": homepage_hero_contrast,
                 "homepageControlStates": homepage_control_states,
@@ -4031,6 +4119,9 @@ def main() -> int:
                 or not reveal_progressive["passed"]
                 or not homepage_image_layout["passed"]
                 or not homepage_image_priority["passed"]
+                or not homepage_stability["passed"]
+                or not reduced_motion_runtime["passed"]
+                or not keyboard_nav["passed"]
                 or not homepage_image_responsive_passed
                 or not homepage_hero_contrast["passed"]
                 or not homepage_navigation_real["passed"]
