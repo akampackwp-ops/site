@@ -27,6 +27,14 @@
   --feedback-success: #16734a;
   --feedback-error: #b42318;
 
+  --button-primary-bg: var(--color-brand);
+  --button-primary-hover-bg: var(--color-brand-strong);
+  --button-primary-text: var(--color-white);
+  --button-secondary-bg: var(--surface-default);
+  --button-secondary-text: var(--color-ink);
+  --button-border: var(--border-default);
+  --button-focus: var(--border-focus);
+
   --space-0: 0px;
   --space-1: 4px;
   --space-2: 8px;
@@ -54,7 +62,9 @@
   --layout-column-gap: 20px;
 
   --font-family-rtl: "Dana", Tahoma, sans-serif;
+  --font-family-rtl-heading: "Yekan Bakh", "Dana", Tahoma, sans-serif;
   --font-family-ltr: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-family-ltr-heading: var(--font-family-ltr);
   --font-size-2xs: 11px;
   --font-size-xs: clamp(0.75rem, 0.73rem + 0.08vw, 0.8125rem);
   --font-size-sm: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem);
@@ -192,7 +202,7 @@ body {
   color: var(--theme-text);
   background: var(--theme-surface);
   direction: inherit;
-  font-family: "Dana", Tahoma, sans-serif;
+  font-family: var(--font-family-ltr);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight400);
   line-height: 1.85;
@@ -295,7 +305,7 @@ li{
 /* Typography */
 h1, h2, h3, h4, .heading {
   color: var(--theme-ink);
-  font-family: "Dana", Tahoma, sans-serif;
+  font-family: var(--font-family-ltr-heading);
   font-weight: 700;
   line-height: 1.5;
   text-wrap: balance;
@@ -464,8 +474,8 @@ h4 { font-size: var(--font-size-heading-4); }
   padding: 10px 22px;
   border: 1px solid transparent;
   border-radius: var(--theme-radius-pill);
-  background: var(--theme-primary);
-  color: var(--color-white);
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
   font-weight: 700;
   line-height: 1.4;
   text-align: center;
@@ -477,9 +487,9 @@ h4 { font-size: var(--font-size-heading-4); }
 }
 
 .secondary {
-  border-color: var(--theme-line);
-  background: var(--theme-surface);
-  color: var(--theme-ink);
+  border-color: var(--button-border);
+  background: var(--button-secondary-bg);
+  color: var(--button-secondary-text);
 }
 
 .outlinebutton {
@@ -1565,7 +1575,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   margin: 0;
   background: var(--surface-page);
   color: var(--color-deep);
-  font-family: "Dana", Tahoma, sans-serif;
+  font-family: var(--font-family-ltr);
   line-height: 1.85;
 }
 
@@ -1730,10 +1740,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   color: var(--color-on-dark-muted);
 }
 
-.splitbox.split-style1 {
-  background: var(--color-white);
-}
-
 .grid {
   display: grid;
   gap: var(--theme-grid-gap);
@@ -1781,8 +1787,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .cardgrid.card-style1 > .card { padding: 22px; border: 0; border-radius: 0; background: var(--surface-subtle); box-shadow: none; }
 
 /* Section components: imagebox */
-.imagebox { display: grid; inline-size: min(calc(100% - (var(--theme-gutter) * 2)), var(--theme-content-width)); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 64px); margin-inline: auto; padding-block: 78px; direction: rtl; }
-.imagebox > * { direction: rtl; }
+.imagebox { display: grid; inline-size: min(calc(100% - (var(--theme-gutter) * 2)), var(--theme-content-width)); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 64px); margin-inline: auto; padding-block: 78px; }
 .imagebox.img-style1 .imageboxmedia,
 .imagebox.img-style2 .imageboxmedia { order: 1; }
 .imagebox.img-style1 .imageboxcontent,
@@ -1805,11 +1810,11 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .imageboxcontent li { margin-inline: 1.2em 0; list-style: disc; }
 .imageboxspecs { margin-top: 27px; border-top: 1px solid var(--border-default); }
 .imageboxspecs > div { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--border-default); }
-.imageboxspecs b { color: var(--color-accent-text); text-align: left; }
+.imageboxspecs b { color: var(--color-accent-text); text-align: start; }
 
 /* Section components: mapbox */
 .mapbox { overflow: hidden; padding: clamp(54px, 7vw, 88px) 0; }
-.mapbox.map-style1 { background: var(--color-white); }
+
 .mapboxinner { width: min(calc(100% - (var(--theme-gutter) * 2)), var(--theme-content-width)); margin-inline: auto; }
 .theme .mapbox .mapboxhead { display: grid; justify-items: center; width: min(100%, 820px); max-width: 820px; margin: 0 auto clamp(26px, 4vw, 42px); text-align: center; }
 .theme .mapbox .mapboxhead .eyebrow { display: block; width: 100%; margin-bottom: 10px; color: var(--color-accent-text); text-align: center; }
@@ -2117,13 +2122,13 @@ html[dir="rtl"] body {
   font-feature-settings: "ss01";
 }
 html[dir="rtl"] :where(h1,h2,h3,h4,.heading) {
-  font-family: "Yekan Bakh", "Dana", Tahoma, sans-serif;
+  font-family: var(--font-family-rtl-heading);
   letter-spacing: 0;
 }
 html[dir="ltr"] body {
   font-family: var(--font-family-ltr);
 }
 html[dir="ltr"] :where(h1,h2,h3,h4,.heading) {
-  font-family: var(--font-family-ltr);
+  font-family: var(--font-family-ltr-heading);
   letter-spacing: var(--letter-spacing-tight);
 }

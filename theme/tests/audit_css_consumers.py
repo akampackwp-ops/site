@@ -27,6 +27,11 @@ def main() -> int:
         rtl_without_font_faces,
     )))
     rtl_has_motion_query = "prefers-reduced-motion" in rtl_css
+    forced_rtl_layout = re.findall(
+        r"(?is)([^{}]+)\{[^{}]*direction\s*:\s*rtl\s*;[^{}]*\}", css
+    )
+    forced_rtl_layout = [selector.strip() for selector in forced_rtl_layout
+        if not re.search(r"html\s*\[dir\s*=\s*['\"]?rtl", selector, re.I)]
     declarations = dict(re.findall(r"(--[a-zA-Z0-9_-]+)\s*:\s*([^;{}]+)", css))
     references = set(re.findall(r"var\(\s*(--[a-zA-Z0-9_-]+)", css))
     unused_tokens = sorted(name for name in declarations if name not in references)
@@ -69,6 +74,8 @@ def main() -> int:
     report = {
         "cssFiles": [str(path.relative_to(ROOT)) for path in CSS_FILES],
         "rtlDirectionOnly": not forbidden_rtl_properties and not rtl_has_motion_query and font_face_count == 19,
+        "noForcedRtlInBaseCss": not forced_rtl_layout,
+        "forcedRtlSelectorsInBaseCss": forced_rtl_layout,
         "rtlFontFaceCount": font_face_count,
         "forbiddenRtlProperties": forbidden_rtl_properties,
         "rtlContainsReducedMotionRules": rtl_has_motion_query,
@@ -81,7 +88,7 @@ def main() -> int:
         "deletionPolicy": "Candidates are advisory only; no CSS is deleted without manual review of legacy, generated, and runtime consumers.",
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 1 if forbidden_rtl_properties or rtl_has_motion_query or font_face_count != 19 else 0
+    return 1 if forbidden_rtl_properties or rtl_has_motion_query or font_face_count != 19 or forced_rtl_layout else 0
 
 
 if __name__ == "__main__":
