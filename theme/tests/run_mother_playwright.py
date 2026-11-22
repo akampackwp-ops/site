@@ -3107,7 +3107,12 @@ def main() -> int:
                 ),
                 (
                     "/theme/1-new.html",
-                    "آکام‌پک | ۴۸ — هویت و محصولات آکام‌پک",
+                    "آکام‌پک | هویت، محصولات و توان تولید",
+                    1,
+                ),
+                (
+                    "/theme/2-new.html",
+                    "آکام‌پک | فیلم استرچ؛ بسته‌بندی مطمئن بار",
                     1,
                 ),
             )
@@ -3117,6 +3122,9 @@ def main() -> int:
                     """(expected) => {
                         const stylesheet = [...document.querySelectorAll('link[rel="stylesheet"]')]
                             .some(link => new URL(link.href).pathname.endsWith("/mother.css") &&
+                                [...document.styleSheets].some(sheet => sheet.href === link.href));
+                        const rtlStylesheet = [...document.querySelectorAll('link[rel="stylesheet"]')]
+                            .some(link => new URL(link.href).pathname.endsWith("/rtl.css") &&
                                 [...document.styleSheets].some(sheet => sheet.href === link.href));
                         const script = [...document.querySelectorAll("script[src]")]
                             .some(node => new URL(node.src).pathname.endsWith("/mother.js"));
@@ -3133,6 +3141,7 @@ def main() -> int:
                             mainCount: document.querySelectorAll("main").length,
                             headingCount: document.querySelectorAll("main h1").length,
                             stylesheetLoaded: stylesheet,
+                            rtlStylesheetLoaded: rtlStylesheet,
                             scriptPresent: script,
                             coreReady: document.documentElement.getAttribute("data-ui-core-ready") === "true",
                             readyMenus,
@@ -3147,6 +3156,8 @@ def main() -> int:
                             cardColumns: document.querySelector(".cardgrid.card-style1")
                                 ? getComputedStyle(document.querySelector(".cardgrid.card-style1")).gridTemplateColumns.split(" ").length
                                 : 0,
+                            countryFlags: document.querySelectorAll(".mapboxtags img").length,
+                            productCards: document.querySelectorAll(".product-gallery .productcard").length,
                             mapPins: [...document.querySelectorAll(".mappin")].map(node => ({
                                 name: node.dataset.country || "",
                                 x: Math.round(parseFloat(getComputedStyle(node).left) /
@@ -3346,8 +3357,8 @@ def main() -> int:
                 navLink.blur();
                 return {
                     heroNormal, heroFocus, heroFocusVisible, navFocus, navFocusVisible,
-                    passed: heroNormal.background === "rgb(212, 230, 163)"
-                        && heroNormal.color === "rgb(24, 59, 76)"
+                    passed: heroNormal.background === "rgb(234, 241, 246)"
+                        && heroNormal.color === "rgb(23, 54, 79)"
                         && heroFocusVisible && heroFocus.outlineStyle !== "none"
                         && parseFloat(heroFocus.outlineWidth) >= 3
                         && heroFocus.outlineColor === "rgb(255, 255, 255)"
@@ -3415,16 +3426,16 @@ def main() -> int:
                 homepage_disabled_controls.get("nativeDisabled") is True
                 and homepage_disabled_controls.get("ariaDisabled") == "true"
                 and all(
-                    item["background"] == "rgb(212, 230, 163)"
-                    and item["color"] == "rgb(24, 59, 76)"
+                    item["background"] == "rgb(234, 241, 246)"
+                    and item["color"] == "rgb(23, 54, 79)"
                     and item["opacity"] == "0.58"
                     and item["cursor"] == "not-allowed"
                     and item["transitionDuration"] == "0s"
                     and item["transform"] == "none"
                     for item in [homepage_disabled_controls["native"], homepage_disabled_controls["aria"]]
                 )
-                and homepage_disabled_hover["background"] == "rgb(212, 230, 163)"
-                and homepage_disabled_hover["color"] == "rgb(24, 59, 76)"
+                and homepage_disabled_hover["background"] == "rgb(234, 241, 246)"
+                and homepage_disabled_hover["color"] == "rgb(23, 54, 79)"
                 and homepage_disabled_hover["opacity"] == "0.58"
                 and homepage_disabled_hover["cursor"] == "not-allowed"
                 and homepage_disabled_hover["transform"] == "none"
@@ -3441,8 +3452,8 @@ def main() -> int:
                 const button = document.querySelector(".hero .button");
                 if (!button || !button.matches(":hover")) return false;
                 const style = getComputedStyle(button);
-                return style.backgroundColor === "rgb(227, 240, 194)"
-                    && style.color === "rgb(16, 47, 64)";
+                return style.backgroundColor === "rgb(220, 234, 245)"
+                    && style.color === "rgb(23, 54, 79)";
             }""", timeout=1500)
             homepage_hero_hover = page.evaluate("""() => {
                 const button = document.querySelector(".hero .button");
@@ -3452,8 +3463,8 @@ def main() -> int:
                     color: style.color,
                     hovered: button.matches(":hover"),
                     passed: button.matches(":hover")
-                        && style.backgroundColor === "rgb(227, 240, 194)"
-                        && style.color === "rgb(16, 47, 64)"
+                        && style.backgroundColor === "rgb(220, 234, 245)"
+                        && style.color === "rgb(23, 54, 79)"
                 };
             }""")
             homepage_hero_contrast = page.evaluate("""() => {
@@ -3658,20 +3669,20 @@ def main() -> int:
 
             page.emulate_media(reduced_motion="reduce")
             homepage_motion = page.evaluate("""() => {
-                const dot = document.querySelector(".mappindot");
-                const pulse = dot ? getComputedStyle(dot, "::before") : null;
+                const reveal = document.querySelector("[data-reveal]");
+                const revealStyle = reveal ? getComputedStyle(reveal) : null;
                 const rootStyle = getComputedStyle(document.documentElement);
                 return {
-                    pulseDuration: pulse?.animationDuration || "",
-                    pulseIterations: pulse?.animationIterationCount || "",
+                    revealTransition: revealStyle?.transitionDuration || "",
+                    revealVisible: !!reveal && reveal.hasAttribute("data-reveal-visible"),
                     scrollBehavior: rootStyle.scrollBehavior,
                     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches
                 };
             }""")
             homepage_motion["passed"] = (
                 homepage_motion["reducedMotion"]
-                and float(homepage_motion["pulseDuration"].removesuffix("s")) <= 0.001
-                and homepage_motion["pulseIterations"] == "1"
+                and homepage_motion["revealVisible"]
+                and float(homepage_motion["revealTransition"].split(",")[0].removesuffix("s")) <= 0.001
                 and homepage_motion["scrollBehavior"] == "auto"
             )
             page.emulate_media(reduced_motion="no-preference")
@@ -3894,24 +3905,18 @@ def main() -> int:
                     or item["mainCount"] != 1
                     or item["headingCount"] != 1
                     or not item["stylesheetLoaded"]
+                    or not item["rtlStylesheetLoaded"]
                     or not item["scriptPresent"]
                     or not item["coreReady"]
                     or not item["menusValid"]
                     or (
                         item["fixture"] == "/theme/1-new.html"
                         and (
-                            "dana" not in item["headingFont"]
-                            or item["headingSize"] > 41
+                            "yekan bakh" not in item["headingFont"]
+                            or item["headingSize"] > 29
                             or item["cardColumns"] != 1
-                            or item["mapPins"] != [
-                                {"name": "turkey", "x": 16, "y": 42},
-                                {"name": "iraq", "x": 32, "y": 73},
-                                {"name": "georgia", "x": 36, "y": 27},
-                                {"name": "armenia", "x": 49, "y": 50},
-                                {"name": "turkmenistan", "x": 74, "y": 52},
-                                {"name": "afghanistan", "x": 86, "y": 77},
-                                {"name": "russia", "x": 77, "y": 20},
-                            ]
+                            or item["countryFlags"] != 7
+                            or item["mapPins"] != []
                         )
                     )
                     for item in smoke_results
@@ -3919,11 +3924,11 @@ def main() -> int:
                 or not wide_response
                 or not wide_homepage["performance"]["heroImageLoaded"]
                 or bool(wide_homepage["performance"]["brokenImages"])
-                or wide_homepage["performance"]["resourceCount"] > 12
+                or wide_homepage["performance"]["resourceCount"] > 24
                 or bool(wide_homepage["performance"]["externalResources"])
                 or wide_homepage["status"] != "complete"
-                or "dana" not in wide_homepage["headingFont"]
-                or wide_homepage["headingSize"] > 41
+                or "yekan bakh" not in wide_homepage["headingFont"]
+                or wide_homepage["headingSize"] > 29
                 or wide_homepage["cardColumns"] != 3
                 or wide_homepage["cardCount"] != 3
                 or wide_homepage["contentWidthToken"] != "1300px"
@@ -3943,15 +3948,7 @@ def main() -> int:
                 or mobile_homepage["imageboxPadding"] != [0, 0]
                 or mobile_homepage["imageboxColumns"] != 1
                 or mobile_homepage["cardColumns"] != 1
-                or wide_homepage["mapPins"] != [
-                    {"name": "turkey", "x": 16, "y": 42},
-                    {"name": "iraq", "x": 32, "y": 73},
-                    {"name": "georgia", "x": 36, "y": 27},
-                    {"name": "armenia", "x": 49, "y": 50},
-                    {"name": "turkmenistan", "x": 74, "y": 52},
-                    {"name": "afghanistan", "x": 86, "y": 77},
-                    {"name": "russia", "x": 77, "y": 20},
-                ]
+                or wide_homepage["mapPins"] != []
                 or not homepage_keyboard["passed"]
                 or not homepage_navigation["passed"]
                 or not homepage_names["passed"]
