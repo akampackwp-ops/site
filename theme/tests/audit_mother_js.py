@@ -11,7 +11,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = ("/theme/1-new.html", "/theme/2-new.html")
+PAGES = ("/theme/1-new.html", "/theme/2-new.html", "/theme/50.html")
 ENGINES = ("chromium", "firefox", "webkit")
 
 
