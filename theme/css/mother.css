@@ -2240,7 +2240,7 @@ body.radius5 .mappindot::after {
 .site-layout .quality-point { padding:18px; border:1px solid #e7eef4; }
 .site-layout .quality-point b { display:block; margin-bottom:4px; color:#0a8293; font-size:13px; }
 .site-layout .quality-point span { color:#687b8d; font-size:11px; }
-.site-layout .feature { display:grid; grid-template-columns:1fr 1fr; min-height:540px; overflow:hidden; padding:0; background:#eaf3f7; }
+.site-layout .feature { display:grid; grid-template-columns:1fr 1fr; min-height:540px; overflow:hidden; padding:0; }
 .site-layout .featuremedia { min-height:540px; overflow:hidden; background:#dce8ed; }
 .site-layout .featuremedia img { width:100%; height:100%; min-height:540px; object-fit:cover; }
 .site-layout .featurecopy { align-self:center; padding:60px clamp(28px,6vw,88px); }
