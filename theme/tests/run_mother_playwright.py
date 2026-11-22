@@ -4137,7 +4137,24 @@ def main() -> int:
                         ),
                         brokenImages: images.filter(image =>
                             image.complete && image.naturalWidth === 0
-                        ).map(image => image.getAttribute("src") || "")
+                        ).map(image => image.getAttribute("src") || ""),
+                        brokenAnchorLinks: [...document.querySelectorAll('a[href^="#"]')].filter(link => {
+                            const target = decodeURIComponent(link.getAttribute("href").slice(1));
+                            return target && !document.getElementById(target);
+                        }).map(link => link.getAttribute("href")),
+                        mailtoLinks: [...document.querySelectorAll('a[href^="mailto:"]')].map(link => link.getAttribute("href")),
+                        invalidMailtoLinks: [...document.querySelectorAll('a[href^="mailto:"]')].filter(link =>
+                            !/^mailto:[^\\s@]+@[^\\s@]+\\.[^\\s@?]+(?:\\?.*)?$/i.test(link.getAttribute("href") || "")
+                        ).map(link => link.getAttribute("href")),
+                        visibleHeroTitle: !!hero?.querySelector("h1") &&
+                            hero.querySelector("h1").getBoundingClientRect().width > 0 &&
+                            getComputedStyle(hero.querySelector("h1")).visibility !== "hidden",
+                        visibleHeroContent: !!hero?.querySelector(".content") &&
+                            hero.querySelector(".content").getBoundingClientRect().height > 0,
+                        visibleSectionCount: sections.filter(section =>
+                            section.getBoundingClientRect().height > 0 &&
+                            getComputedStyle(section).display !== "none"
+                        ).length
                     };
                 }""")
                 responsive = []
@@ -4166,6 +4183,16 @@ def main() -> int:
                         not demo_structure["missingImageAlt"]
                         and demo_structure["localImageSources"]
                         and not demo_structure["brokenImages"]
+                    ),
+                    "internalLinksResolve": not demo_structure["brokenAnchorLinks"],
+                    "contactEmailLinksValid": (
+                        bool(demo_structure["mailtoLinks"])
+                        and not demo_structure["invalidMailtoLinks"]
+                    ),
+                    "renderedVisualHierarchy": (
+                        demo_structure["visibleHeroTitle"]
+                        and demo_structure["visibleHeroContent"]
+                        and demo_structure["visibleSectionCount"] >= 3
                     ),
                     "singleProductImageFamily": not (uses_environment_product_set and uses_gray_product_set),
                     "responsiveAtMobileTabletDesktop": (
