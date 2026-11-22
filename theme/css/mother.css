@@ -465,6 +465,42 @@ h4 { font-size: var(--font-size-lg); }
   background: var(--theme-page);
 }
 
+/* Reusable section surfaces — use semantic palette tokens, not one-off colors. */
+.surface-page {
+  background: var(--surface-page);
+}
+
+.surface-default {
+  background: var(--surface-default);
+}
+
+.surface-subtle {
+  background: var(--surface-subtle);
+}
+
+.surface-brand {
+  color: var(--color-ink);
+  background: var(--color-brand-soft);
+}
+
+.surface-accent {
+  color: var(--color-text);
+  background: var(--color-accent-soft);
+}
+
+.surface-inverse {
+  color: var(--color-white);
+  background: var(--surface-inverse);
+}
+
+.surface-inverse :where(h1, h2, h3, h4) {
+  color: var(--color-white);
+}
+
+.surface-inverse .muted {
+  color: var(--color-on-dark-muted);
+}
+
 .dark {
   color: var(--color-white);
   background: var(--theme-ink);
