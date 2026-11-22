@@ -67,7 +67,7 @@ def audit() -> dict[str, object]:
     results = []
     for path in pages:
         source = path.read_text(encoding="utf-8")
-        root = re.search(r"<html\\b[^>]*>", source, re.I)
+        root = re.search(r"<html\b[^>]*>", source, re.I)
         root_tag = root.group(0) if root else ""
         visible, headings = parse(path)
         tokens = LATIN_WORD.findall(visible)
@@ -77,7 +77,7 @@ def audit() -> dict[str, object]:
         placeholders = [pattern for pattern in PLACEHOLDER_PATTERNS
                         if re.search(pattern, visible, re.I)]
         component_names = sorted(set(re.findall(
-            r"(?:id|class)=['\\"]([^'\\"]*)['\\"]", source, re.I
+            r"(?:id|class)=['\"]([^'\"]*)['\"]", source, re.I
         )))
         headers = sorted({name for value in component_names for name in value.split()
                           if re.fullmatch(r"header[0-9]+", name, re.I)})
@@ -86,8 +86,8 @@ def audit() -> dict[str, object]:
         expected_header = f"header{path.stem.split('-')[0]}" if path.name in {"1-new.html", "2-new.html"} else None
         results.append({
             "page": path.name,
-            "languageFa": bool(re.search(r"\\blang=['\\"]fa['\\"]", root_tag, re.I)),
-            "directionRtl": bool(re.search(r"\\bdir=['\\"]rtl['\\"]", root_tag, re.I)),
+            "languageFa": bool(re.search(r"\blang=['\"]fa['\"]", root_tag, re.I)),
+            "directionRtl": bool(re.search(r"\bdir=['\"]rtl['\"]", root_tag, re.I)),
             "visibleLatinCandidates": latin,
             "placeholderCandidates": placeholders,
             "headings": headings,
@@ -100,7 +100,7 @@ def audit() -> dict[str, object]:
     demos = [item for item in results if item["page"] in {"1-new.html", "2-new.html"}]
     return {
         "htmlPagesScanned": len(results),
-        "legacyPageCount": sum(bool(re.fullmatch(r"[0-9]+\\.html", item["page"])) for item in results),
+        "legacyPageCount": sum(bool(re.fullmatch(r"[0-9]+\.html", item["page"])) for item in results),
         "allPagesFaRtl": bool(results) and all(item["languageFa"] and item["directionRtl"] for item in results),
         "newDemoHeadersValid": len(demos) == 2 and all(item["demoHeaderValid"] for item in demos),
         "pages": results,
