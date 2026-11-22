@@ -1866,7 +1866,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
     padding: 10px 18px;
     border: 1px solid var(--border-on-dark-mobile);
     background: var(--color-hero);
-    box-shadow: 0 12px 24px var(--shadow-mobile-nav);
+    box-shadow: var(--shadow-mobile-nav);
   }
   .theme .nav[data-ui-open="true"] { display: flex; }
   .theme .nav a { padding: 10px 0; }
