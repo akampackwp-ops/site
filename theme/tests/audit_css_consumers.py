@@ -157,7 +157,7 @@ def main() -> int:
         for rules in button_variant_rules
     )
     button_variants_only_color_border_background = bool(button_variant_rules) and all(
-        set(re.findall(r"(?m)^\\s*([a-z-]+)\\s*:", rules, re.I))
+        set(re.findall(r"(?m)^\s*([a-z-]+)\s*:", rules, re.I))
         <= {"border", "border-color", "border-width", "border-style", "background", "color"}
         for rules in button_variant_rules
     )
