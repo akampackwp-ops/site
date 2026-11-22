@@ -3735,9 +3735,10 @@ def main() -> int:
                 and homepage_navigation["desktop"]["navVisible"]
             )
 
-            page.evaluate("() => document.activeElement?.blur()")
-            page.keyboard.press("Tab")
-            homepage_keyboard = page.evaluate("""() => {
+            homepage_keyboard_page = browser.new_page(viewport={"width": 1024, "height": 900})
+            homepage_keyboard_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
+            homepage_keyboard_page.keyboard.press("Tab")
+            homepage_keyboard = homepage_keyboard_page.evaluate("""() => {
                 const active = document.activeElement;
                 const style = active ? getComputedStyle(active) : null;
                 const rect = active ? active.getBoundingClientRect() : null;
@@ -3758,6 +3759,7 @@ def main() -> int:
                 and homepage_keyboard["outlineStyle"] != "none"
                 and homepage_keyboard["visible"]
             )
+            homepage_keyboard_page.close()
 
             page.emulate_media(reduced_motion="reduce")
             page.wait_for_function("""() => [...document.querySelectorAll("[data-reveal]")]
