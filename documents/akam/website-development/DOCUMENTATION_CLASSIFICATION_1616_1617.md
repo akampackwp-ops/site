@@ -1699,3 +1699,9 @@
 - regression fixture مستقل برای escape هگزادسیمال شش‌رقمی نویسهٔ U+1F600 در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: e443d857f9ecb061812bef1f4026ab8de803aeb4.
 - commit ثبت مرحله: 80a67d84fa06b6ffd93d2fd6d567d6a00c752727.
+
+
+## مرحلهٔ 1931 — single-quoted CSS URL six-digit emoji escape CRLF terminator
+- regression fixture مستقل برای escape هگزادسیمال شش‌رقمی نویسهٔ U+1F600 در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 2806252afdb9365008bf9ea631547ea2f7f0009e.
+- commit ثبت مرحله: b26eff4b102be16521ca690381bd72de1b36d809.
