@@ -58,11 +58,15 @@ def main() -> int:
     unused_tokens = sorted(name for name in declarations if name not in references)
     token_blocks = [match.span() for match in re.finditer(r":root\s*\{[^{}]*\}", css, re.S)]
     non_token_colors = []
-    for match in re.finditer(r"#[0-9a-fA-F]{3,8}\b", css):
-        if not any(start <= match.start() < end for start, end in token_blocks):
+    css_without_comments = re.sub(r"/\*.*?\*/", lambda match: "\n" * match.group(0).count("\n"), css, flags=re.S)
+    token_blocks_without_comments = [
+        match.span() for match in re.finditer(r":root\s*\{[^{}]*\}", css_without_comments, re.S)
+    ]
+    for match in re.finditer(r"#[0-9a-fA-F]{3,8}\b", css_without_comments):
+        if not any(start <= match.start() < end for start, end in token_blocks_without_comments):
             non_token_colors.append({
                 "color": match.group(0),
-                "line": css.count("\n", 0, match.start()) + 1,
+                "line": css_without_comments.count("\n", 0, match.start()) + 1,
             })
 
     class_names: set[str] = set()
