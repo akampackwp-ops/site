@@ -434,9 +434,9 @@ h4 { font-size: var(--font-size-heading-4); }
   gap: 12px;
 }
 
-.grade.grade2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.grade.grade3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.grade.grade4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grade2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grade3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grade4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 .stack {
   display: flex;
@@ -875,16 +875,16 @@ h4 { font-size: var(--font-size-heading-4); }
 
 /* Responsive layout */
 @media (max-width: 991.98px) {
-  .grade.grade4,
-  .grade.grade3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grade4,
+  .grade3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split { gap: 28px; }
 }
 
 @media (max-width: 767.98px) {
   .grade,
-  .grade.grade2,
-  .grade.grade3,
-  .grade.grade4 { grid-template-columns: minmax(0, 1fr); }
+  .grade2,
+  .grade3,
+  .grade4 { grid-template-columns: minmax(0, 1fr); }
 
   .split {
     grid-template-columns: minmax(0, 1fr);
@@ -967,7 +967,7 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   .headerinner { gap: 10px; }
   .nav > a { width: 100%; padding: 8px 10px; }
   .media { border-radius: var(--page-radius); }
-  .grade.gradecompact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gradecompact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .button { max-width: 100%; white-space: normal; }
 }
 @media (max-width: 479.98px) {
@@ -977,7 +977,7 @@ button, a, input, select, textarea{ touch-action: manipulation; }
 @media (max-width: 359.98px) {
   body { font-size: var(--font-size-sm); }
   :root { --theme-gutter: 12px; }
-  .grade.gradecompact { grid-template-columns: minmax(0, 1fr); }
+  .gradecompact { grid-template-columns: minmax(0, 1fr); }
   .button { width: 100%; padding-inline: 12px; }
 }
 @media (min-width: 1600px) {
@@ -1327,9 +1327,9 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   object-fit: contain;
 }
 
-.ratio.ratiosquare { aspect-ratio: 1 / 1; }
-.ratio.ratioportrait { aspect-ratio: 4 / 5; }
-.ratio.ratiowide { aspect-ratio: 21 / 9; }
+.ratiosquare { aspect-ratio: 1 / 1; }
+.ratioportrait { aspect-ratio: 4 / 5; }
+.ratiowide { aspect-ratio: 21 / 9; }
 
 .contain img {
   object-fit: contain;
@@ -1381,9 +1381,9 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 12px;
 }
-.grid.gridcompact { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
-.grid.gridstandard { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-.grid.gridwide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.gridcompact { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+.gridstandard { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.gridwide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 
 /* Button sizes */
 .largebutton { min-height: 54px; padding: 13px 28px; }
