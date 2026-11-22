@@ -3184,7 +3184,7 @@ def main() -> int:
                                 ? getComputedStyle(document.querySelector(".cardgrid.card-style1")).gridTemplateColumns.split(" ").length
                                 : 0,
                             countryFlags: document.querySelectorAll(".mapboxtags img").length,
-                            productCards: document.querySelectorAll(".productgallery .productcard").length,
+                            productCards: document.querySelectorAll("#specifications .card").length,
                             mapPins: [...document.querySelectorAll(".mappin")].map(node => ({
                                 name: node.dataset.country || "",
                                 x: Math.round(parseFloat(getComputedStyle(node).left) /
@@ -4439,7 +4439,7 @@ def main() -> int:
                         and (
                             "yekan bakh" not in item["headingFont"]
                             or item["headingSize"] > 29
-                            or item["productCards"] != 4
+                            or item["productCards"] != 3
                             or item["mapPins"] != []
                         )
                     )
