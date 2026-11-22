@@ -82,7 +82,7 @@ def decode_sitemap_payload(payload: bytes, source_url: str = "") -> bytes:
     """Decode optional gzip content while bounding both compressed and expanded bytes."""
     if len(payload) > MAX_SITEMAP_BYTES:
         raise ValueError(f"Sitemap exceeds {MAX_SITEMAP_BYTES // 1_000_000} MB: {source_url}")
-    if payload[:2] == b"\\x1f\\x8b":
+    if payload[:2] == b"\x1f\x8b":
         with gzip.GzipFile(fileobj=io.BytesIO(payload)) as compressed:
             payload = compressed.read(MAX_SITEMAP_BYTES + 1)
         if len(payload) > MAX_SITEMAP_BYTES:
