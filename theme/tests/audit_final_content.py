@@ -76,7 +76,7 @@ class VisibleText(HTMLParser):
         if tag in {"script", "style", "noscript", "template"}:
             self.hidden += 1
         attr_map = {name.lower(): value for name, value in attrs if value is not None}
-        for name in ("alt", "title", "aria-label", "placeholder", "value"):
+        for name in ("alt", "title", "aria-label", "aria-description", "aria-placeholder", "placeholder", "value"):
             value = attr_map.get(name)
             if value:
                 self.public_attributes.append(" ".join(value.split()))
