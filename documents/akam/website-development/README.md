@@ -114,3 +114,4 @@
 
 - [استانداردهای عمومی توسعه وب](../../website-development/DEVELOPMENT_STANDARDS.md) — مرجع عمومی شناسه‌گذاری سکشن‌ها و قالب‌بندی HTML.
 - [ماتریس آزمون واکنش‌گرایی نمایشگرها — 2026-11-22](RESPONSIVE_VIEWPORT_AUDIT_2026-11-22.md)
+- [ممیزی سه موتور مرورگر، جهت، ناوبری و دارایی‌ها — 2026-11-22](CROSS_BROWSER_LOCALE_ASSET_AUDIT_2026-11-22.md)
