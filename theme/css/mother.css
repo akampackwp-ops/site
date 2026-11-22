@@ -2215,7 +2215,7 @@ body.radius5 .mappindot::after {
 }
 .hero.hero-split .cluster { gap: 13px; }
 .hero.hero-split .media-feature {
-  overflow: hidden;
+  overflow: visible;
   border-radius: 12px 90px 12px 12px;
 }
 .hero.hero-split .media-feature img {
