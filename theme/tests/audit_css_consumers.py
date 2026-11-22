@@ -37,7 +37,7 @@ def main() -> int:
                               if not (ROOT / "theme/css" / value).resolve().is_file()]
     new_page_direction_mismatches = []
     theme_color_mismatches = []
-    surface_page_match = re.search(r"--surface-page\\s*:\\s*([^;]+);", css)
+    surface_page_match = re.search(r"--surface-page\s*:\s*([^;]+);", css)
     expected_theme_color = surface_page_match.group(1).strip() if surface_page_match else None
     for page_name in ("1-new.html", "2-new.html", "50.html"):
         page = (ROOT / "theme" / page_name).read_text(encoding="utf-8")
@@ -46,7 +46,7 @@ def main() -> int:
         has_rtl_link = bool(re.search(r'href="[^"]*css/rtl\.css"', page, re.I))
         if not direction or (direction.group(1).lower() == "rtl") != has_rtl_link:
             new_page_direction_mismatches.append(page_name)
-        theme_color = re.search(r'<meta\\s+name="theme-color"\\s+content="([^"]+)"', page, re.I)
+        theme_color = re.search(r'<meta\s+name="theme-color"\s+content="([^"]+)"', page, re.I)
         if not expected_theme_color or not theme_color or theme_color.group(1).strip().lower() != expected_theme_color.lower():
             theme_color_mismatches.append(page_name)
     forbidden_rtl_properties = sorted(set(re.findall(
