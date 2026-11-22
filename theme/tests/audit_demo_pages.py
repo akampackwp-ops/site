@@ -113,6 +113,15 @@ def audit_static(page_path: str) -> dict:
     )
     visible_text = re.sub(r"<!--.*?-->", " ", source, flags=re.S)
     visible_text = re.sub(r"<(?:script|style)\b[\s\S]*?</(?:script|style)\s*>", " ", visible_text, flags=re.I)
+    ui_attribute_text = " ".join(
+        match.group(2)
+        for match in re.finditer(
+            r"\b(?:aria-label|title|alt|placeholder|value)\s*=\s*(['\"])(.*?)\1",
+            visible_text,
+            flags=re.I | re.S,
+        )
+    )
+    visible_text = f"{visible_text} {ui_attribute_text}"
     visible_text = re.sub(r"<[^>]+>", " ", visible_text)
     visible_text = re.sub(r"&(?:[a-z]+|#\d+|#x[0-9a-f]+);", " ", visible_text, flags=re.I)
     latin_visible_words = sorted(set(re.findall(r"\b[A-Za-z]{2,}\b", visible_text)))
