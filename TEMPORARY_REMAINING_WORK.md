@@ -1701,3 +1701,8 @@
 ## مرحله 1902: single-quoted CSS URL six-digit slash escape tab terminator
 - fixture مستقل برای escape هگزادسیمال شش‌رقمی در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 5713d287bc40495c4320745d4adf2721f54a5243.
+
+
+## مرحله 1903: single-quoted CSS URL six-digit slash escape LF terminator
+- fixture مستقل برای escape هگزادسیمال شش‌رقمی در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 2821b08a588bc1655028b77bf138cbb233abb9f2.
