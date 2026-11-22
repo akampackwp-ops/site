@@ -1736,3 +1736,8 @@
 ## مرحله 1909: single-quoted CSS URL six-digit space escape CR terminator
 - fixture مستقل برای escape هگزادسیمال شش‌رقمی فاصله در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 55df419bf3689476f77c57f57f19132f9176bab5.
+
+
+## مرحله 1910: single-quoted CSS URL six-digit space escape form-feed terminator
+- fixture مستقل برای escape هگزادسیمال شش‌رقمی فاصله در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 09d581c1e8dc70020deac65addd32dbd5aa053b0.
