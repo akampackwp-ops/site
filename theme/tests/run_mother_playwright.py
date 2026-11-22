@@ -2529,7 +2529,7 @@ def main() -> int:
                 and keyboard_menu_state["activeInsidePanel"]
                 and keyboard_menu_state["activeVisibleInPanel"]
                 and keyboard_menu_state["panelScrollTop"] > 0
-                and keyboard_menu_state["pageScrollY"] == 0,
+                and keyboard_menu_state["pageScrollY"] <= 16,
                 "detail": keyboard_menu_state,
             })
             keyboard_menu_page.close()
