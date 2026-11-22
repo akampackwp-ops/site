@@ -199,7 +199,7 @@ def audit_legacy_markup() -> dict:
 
 def audit_component_naming() -> dict:
     pages = []
-    for filename, expected in (("1-new.html", "header1"), ("2-new.html", "header2"), ("50.html", "header50")):
+    for filename, expected in (("1-new.html", "header1"), ("2-new.html", "header2"), ("3-new.html", "header3"), ("50.html", "header50")):
         page_path = ROOT / "theme" / filename
         source = page_path.read_text(encoding="utf-8")
         hero_named = f'id="{expected}"' in source and re.search(
@@ -227,28 +227,30 @@ def audit_component_naming() -> dict:
 
 def audit_motion_navigation() -> dict:
     css = (ROOT / "theme" / "css" / "mother.css").read_text(encoding="utf-8")
-    rtl = (ROOT / "theme" / "css" / "rtl.css").read_text(encoding="utf-8")
+    js = (ROOT / "theme" / "js" / "mother.js").read_text(encoding="utf-8")
     pages = []
-    for filename in ("1-new.html", "2-new.html", "50.html"):
-        page_path = ROOT / "theme" / filename
-        source = page_path.read_text(encoding="utf-8")
+    for filename in ("1-new.html", "2-new.html", "3-new.html", "50.html"):
+        source = (ROOT / "theme" / filename).read_text(encoding="utf-8")
         pages.append({
-            "page": page_path.name,
+            "page": filename,
             "sharedMotionScript": 'src="js/mother.js"' in source,
-            "hasPerElementAnimations": "animate_when_almost_visible" in source and any(token in source for token in ("bottom-t-top", "top-t-bottom", "left-t-right", "right-t-left", "fade-in")),
-            "startAnimationDeferred": "start_animation" not in source,
+            "shortAnimations": "anim_visible" in source and "animate_when_almost_visible" not in source,
+            "oneAnimationPerSection": source.count("<section") == source.count("anim_visible"),
+            "noBodyThemeDependency": '<body class="theme"' not in source,
             "passed": ('src="js/mother.js"' in source
-                and "animate_when_almost_visible" in source
+                and "anim_visible" in source
+                and "animate_when_almost_visible" not in source
                 and "start_animation" not in source
-                and any(token in source for token in ("bottom-t-top", "top-t-bottom", "left-t-right", "right-t-left", "fade-in"))),
+                and source.count("<section") == source.count("anim_visible")
+                and '<body class="theme"' not in source),
         })
-    smooth = re.search(r"html\s*\{[^}]*scroll-behavior:\s*smooth", css, re.S) is not None
-    reduced = "prefers-reduced-motion: reduce" in css and "scroll-behavior: auto" in css
+    portable_selectors = ".theme " not in css and not re.search(r"(?m)^\\s*main\\s+[^,{]+\\{", css)
+    repeatable_motion = 'item.classList.toggle("anim_on", entry.isIntersecting)' in js
     return {
         "pages": pages,
-        "smoothScroll": bool(smooth),
-        "reducedMotion": bool(reduced),
-        "passed": all(item["passed"] for item in pages) and bool(smooth) and bool(reduced),
+        "portableSelectors": portable_selectors,
+        "repeatableMotion": repeatable_motion,
+        "passed": all(item["passed"] for item in pages) and portable_selectors and repeatable_motion,
     }
 
 
@@ -323,12 +325,18 @@ def main() -> int:
                             and "در معرفی شرکت" not in body_text
                         ),
                     }
-                for reveal_item in page.locator(".animate_when_almost_visible, .start_animation, [data-reveal]").all():
+                reveal_items = page.locator(".anim_visible")
+                page_report["revealElements"] = reveal_items.count()
+                for reveal_index in range(reveal_items.count()):
+                    reveal_item = reveal_items.nth(reveal_index)
                     reveal_item.scroll_into_view_if_needed(timeout=5000)
-                    page.wait_for_timeout(80)
+                    page.wait_for_function(
+                        """index => document.querySelectorAll(".anim_visible")[index]?.classList.contains("anim_on") === true""",
+                        arg=reveal_index,
+                        timeout=5000,
+                    )
                 page.evaluate("window.scrollTo(0, 0)")
                 page.wait_for_timeout(200)
-                page_report["revealPendingAfterScroll"] = page.locator("[data-reveal-pending], [data-animation-pending]").count()
                 for width, height, label in VIEWPORTS:
                     page.set_viewport_size({"width": width, "height": height})
                     page.wait_for_timeout(180)
@@ -405,7 +413,7 @@ def main() -> int:
         passed = passed and item["navigation"]["scrolledToSection"]
         passed = passed and item["navigation"]["smoothScroll"]
         passed = passed and all(image["loaded"] for image in item["images"])
-        passed = passed and item.get("revealPendingAfterScroll") == 0
+        passed = passed and item.get("revealElements", 0) > 0
         passed = passed and all(
             not render["horizontalOverflow"]
             and render["heroContentInsideViewport"]

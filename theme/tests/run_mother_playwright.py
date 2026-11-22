@@ -1385,13 +1385,13 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "shared CSS class selectors use neutral names",
-            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation|animate_when_almost_visible|bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in|site-header", token) for token in class_tokens),
-            "detail": [token for token in class_tokens if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation|animate_when_almost_visible|bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in", token)],
+            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|back-(?:page|white|soft|brand|accent|dark)|box-(?:soft|brand|accent|dark)|anim_visible|anim_on|anim_up|anim_left|anim_right|anim_fade|start_animation|animate_when_almost_visible|bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in|site-header", token) for token in class_tokens),
+            "detail": [token for token in class_tokens if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|back-(?:page|white|soft|brand|accent|dark)|box-(?:soft|brand|accent|dark)|anim_visible|anim_on|anim_up|anim_left|anim_right|anim_fade|start_animation|animate_when_almost_visible|bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in", token)],
         },
         {
             "test": "new page class tokens use neutral names except documented style presets",
-            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation|animate_when_almost_visible|bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in", token) for token in page_classes),
-            "detail": [token for token in page_classes if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation|animate_when_almost_visible|bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in", token)],
+            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|back-(?:page|white|soft|brand|accent|dark)|box-(?:soft|brand|accent|dark)|anim_visible|anim_on|anim_up|anim_left|anim_right|anim_fade|start_animation|animate_when_almost_visible|bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in", token) for token in page_classes),
+            "detail": [token for token in page_classes if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|back-(?:page|white|soft|brand|accent|dark)|box-(?:soft|brand|accent|dark)|anim_visible|anim_on|anim_up|anim_left|anim_right|anim_fade|start_animation|animate_when_almost_visible|bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in", token)],
         },
         {
             "test": "shared browser fixtures use neutral class names",
@@ -1400,7 +1400,7 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "shared JavaScript avoids presentation-class APIs",
-            "passed": len(re.findall(r"\bclassList\b", js)) == 1 and 'item.classList.add("start_animation")' in js and not re.search(r"\bclassName\b", js)
+            "passed": 'item.classList.toggle("anim_on", entry.isIntersecting)' in js and 'root.setAttribute("data-anim-ready", "")' in js and 'root.removeAttribute("data-anim-ready")' in js and 'item.classList.add("start_animation")' in js and not re.search(r"\bclassName\b", js)
                 and not re.search(r"""(?:querySelector|closest)\(\s*["'][^"']*\.[A-Za-z_]""", js),
             "detail": {
                 "classList": len(re.findall(r"\bclassList\b", js)),
@@ -1430,24 +1430,35 @@ continued.webp)""": ["foldercontinued.webp"],
             },
         },
         {
-            "test": "per-element scroll animations use explicit type, delay and viewport observer",
-            "passed": ".animate_when_almost_visible[data-animation-pending]" in css
-                and ".start_animation[data-animation-visible]" in css
-                and 'querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")' in js
-                and 'classList.add("start_animation")' in js
+            "test": "short section animations replay on every viewport entry",
+            "passed": ".anim_visible.anim_on" in css
+                and "[data-anim-ready] .anim_visible:not(.anim_on)" in css
+                and 'querySelectorAll(".anim_visible")' in js
+                and 'item.classList.toggle("anim_on", entry.isIntersecting)' in js
                 and "IntersectionObserver" in js
-                and "observer.unobserve(entry.target)" in js
-                and 'item.setAttribute("data-animation-pending", "")' in js
-                and 'if (motionPreference?.matches || !("IntersectionObserver" in window))' in js
                 and 'getAttribute("data-delay")' in js
                 and "prefers-reduced-motion: reduce" in js
-                and all("animate_when_almost_visible" in (ROOT / "theme" / page).read_text(encoding="utf-8")
-                    and "start_animation" not in (ROOT / "theme" / page).read_text(encoding="utf-8")
-                    for page in ("1-new.html", "2-new.html", "50.html")),
-            "detail": {"viewportObserver": "IntersectionObserver" in js, "millisecondDelay": 'getAttribute("data-delay")' in js},
+                and all(
+                    (lambda page_source: "anim_visible" in page_source
+                        and "animate_when_almost_visible" not in page_source
+                        and "start_animation" not in page_source
+                        and page_source.count("<section") == page_source.count("anim_visible")
+                    )((ROOT / "theme" / page).read_text(encoding="utf-8"))
+                    for page in ("1-new.html", "2-new.html", "3-new.html", "50.html")
+                ),
+            "detail": {"viewportObserver": "IntersectionObserver" in js, "replaysOnReentry": 'classList.toggle("anim_on", entry.isIntersecting)' in js},
         },
         {
-            "test": "header, navigation and footer components have explicit identifiers",
+            "test": "page components do not depend on body or main selectors",
+            "passed": ".theme " not in css
+                and not re.search(r"(?m)^\\s*main\\s+[^,{]+\\{", css)
+                and "background: var(--color-white);" in css
+                and all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))
+                and all("back-white" not in (ROOT / "theme" / page).read_text(encoding="utf-8")
+                    for page in ("1-new.html", "2-new.html", "3-new.html", "50.html")),
+            "detail": {"bodyIndependent": ".theme " not in css, "boundedPanels": all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))},
+        },
+                    "test": "header, navigation and footer components have explicit identifiers",
             "passed": "<!-- component: header | style: overlay -->" in html
                 and '<header class="header overlay">' in html
                 and "<!-- component: primary-nav -->" in html
@@ -1463,32 +1474,32 @@ continued.webp)""": ["foldercontinued.webp"],
             "test": "primary navigation has an accessible responsive menu control",
             "passed": '<button class="button outline menutoggle" type="button" data-ui-menu-toggle aria-controls="primary-nav" aria-expanded="false">فهرست</button>' in html
                 and '<nav class="nav" id="primary-nav" data-ui-menu-panel aria-label="ناوبری اصلی">' in html
-                and '.theme .nav[data-ui-open="true"] { display: flex; }' in css
-                and '.theme .menutoggle { display: inline-flex; }' in css
+                and '.nav[data-ui-open="true"] { display: flex; }' in css
+                and '.menutoggle { display: inline-flex; }' in css
                 and 'aria-controls="primary-nav"' in html,
             "detail": {
                 "menuButton": "data-ui-menu-toggle",
                 "panel": "primary-nav",
-                "mobileOpenState": '.theme .nav[data-ui-open="true"] { display: flex; }' in css,
+                "mobileOpenState": '.nav[data-ui-open="true"] { display: flex; }' in css,
             },
         },
         {
             "test": "tablet navigation restores the desktop layout above the menu breakpoint",
             "passed": "@media (min-width: 768px) and (max-width: 850px)" in css
-                and ".theme .menutoggle { display: none; }" in css
-                and ".theme .nav {\n    position: static;\n    display: flex;" in css,
+                and ".menutoggle { display: none; }" in css
+                and ".nav {\n    position: static;\n    display: flex;" in css,
             "detail": {
                 "tabletRange": "768px–850px",
                 "menuButtonHidden": "@media (min-width: 768px) and (max-width: 850px)" in css
-                    and ".theme .menutoggle { display: none; }" in css,
-                "navVisible": ".theme .nav {\n    position: static;\n    display: flex;" in css,
+                    and ".menutoggle { display: none; }" in css,
+                "navVisible": ".nav {\n    position: static;\n    display: flex;" in css,
             },
         },
         {
             "test": "footer navigation remains visible and wraps on narrow screens",
             "passed": '<nav class="footernav" aria-label="ناوبری پایین صفحه">' in html
-                and ".theme .footernav { display: flex; flex-wrap: wrap;" in css
-                and ".theme .footernav { gap: 10px 16px;" in css,
+                and ".footernav { display: flex; flex-wrap: wrap;" in css
+                and ".footernav { gap: 10px 16px;" in css,
             "detail": {
                 "footerNavClass": "footernav",
                 "mobileWrap": "flex-wrap" in css,
@@ -3281,7 +3292,7 @@ def main() -> int:
             )
             no_script_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
             no_script_reveal = no_script_page.evaluate("""() => {
-                const items = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")];
+                const items = [...document.querySelectorAll(".anim_visible")];
                 return {
                     count: items.length,
                     visible: items.every(item => {
@@ -3296,22 +3307,21 @@ def main() -> int:
             reduced_motion_page = browser.new_page(viewport={"width": 390, "height": 844})
             reduced_motion_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
             reduced_motion_page.wait_for_function("""() =>
-                [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")].some(item => item.hasAttribute("data-animation-pending") || item.hasAttribute("data-reveal-pending"))
+                document.documentElement.hasAttribute("data-anim-ready")
             """, timeout=5000)
             reduced_motion_page.emulate_media(reduced_motion="reduce")
             reduced_motion_page.wait_for_function("""() =>
-                [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")].every(item =>
-                    item.hasAttribute("data-animation-visible") && !item.hasAttribute("data-animation-pending") && !item.hasAttribute("data-reveal-pending")
-                )
+                !document.documentElement.hasAttribute("data-anim-ready") &&
+                [...document.querySelectorAll(".anim_visible")].every(item => Number(getComputedStyle(item).opacity) > 0.99)
             """, timeout=5000)
             reduced_motion_runtime = reduced_motion_page.evaluate("""() => {
-                const items = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")];
+                const items = [...document.querySelectorAll(".anim_visible")];
                 const root = getComputedStyle(document.documentElement);
                 return {
                     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
                     count: items.length,
-                    visible: items.every(item => item.hasAttribute("data-animation-visible")),
-                    pending: items.filter(item => (item.hasAttribute("data-animation-pending") || item.hasAttribute("data-reveal-pending"))).length,
+                    visible: items.every(item => Number(getComputedStyle(item).opacity) > 0.99),
+                    pending: document.documentElement.hasAttribute("data-anim-ready") ? 1 : 0,
                     transitions: items.map(item => getComputedStyle(item).transitionDuration),
                     scrollBehavior: root.scrollBehavior
                 };
@@ -3327,34 +3337,44 @@ def main() -> int:
             reveal_page = browser.new_page(viewport={"width": 390, "height": 844})
             reveal_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
             reveal_page.evaluate("() => document.fonts.ready")
-            reveal_items = reveal_page.locator(".animate_when_almost_visible, .start_animation, [data-reveal]")
+            reveal_items = reveal_page.locator(".anim_visible")
             reveal_count = reveal_items.count()
-            reveal_image_count = reveal_page.locator(".animate_when_almost_visible, .start_animation, [data-reveal]").evaluate_all(
-                "items => items.filter(item => item.querySelector('img')).length"
-            )
+            reveal_image_count = reveal_items.evaluate_all("items => items.filter(item => item.querySelector('img')).length")
             for reveal_index in range(reveal_count):
-                reveal_items.nth(reveal_index).scroll_into_view_if_needed()
+                reveal_item = reveal_items.nth(reveal_index)
+                reveal_item.scroll_into_view_if_needed()
                 reveal_page.wait_for_function("""index => {
-                    const items = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")];
-                    return items[index]?.hasAttribute("data-animation-visible") === true;
+                    const items = [...document.querySelectorAll(".anim_visible")];
+                    return items[index]?.classList.contains("anim_on") === true;
                 }""", arg=reveal_index, timeout=5000)
+            replay_target = reveal_items.nth(reveal_count - 1)
+            replay_target.scroll_into_view_if_needed()
+            reveal_page.wait_for_function("""() => document.querySelector(".anim_visible:last-of-type")?.classList.contains("anim_on") === true""", timeout=5000)
+            reveal_page.evaluate("() => window.scrollTo(0, 0)")
+            reveal_page.wait_for_function("""() => {
+                const items = [...document.querySelectorAll(".anim_visible")];
+                return items.at(-1)?.classList.contains("anim_on") === false;
+            }""", timeout=5000)
+            replay_target.scroll_into_view_if_needed()
+            reveal_page.wait_for_function("""() => {
+                const items = [...document.querySelectorAll(".anim_visible")];
+                return items.at(-1)?.classList.contains("anim_on") === true;
+            }""", timeout=5000)
             reveal_progressive = reveal_page.evaluate("""() => {
-                const items = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")];
+                const items = [...document.querySelectorAll(".anim_visible")];
                 return {
                     count: items.length,
                     images: items.filter(item => item.querySelector("img")).length,
-                    allVisible: items.every(item => item.hasAttribute("data-animation-visible")),
-                    allReleased: items.every(item => !(item.hasAttribute("data-animation-pending") || item.hasAttribute("data-reveal-pending"))),
+                    lastActive: items.at(-1)?.classList.contains("anim_on") === true,
+                    ready: document.documentElement.hasAttribute("data-anim-ready"),
                     transitions: items.map(item => getComputedStyle(item).transitionDuration)
                 };
             }""")
             reveal_progressive["passed"] = (
-                reveal_count > 0
-                and reveal_image_count > 0
+                reveal_count > 0 and reveal_image_count > 0
                 and reveal_progressive["count"] == reveal_count
                 and reveal_progressive["images"] == reveal_image_count
-                and reveal_progressive["allVisible"]
-                and reveal_progressive["allReleased"]
+                and reveal_progressive["lastActive"] and reveal_progressive["ready"]
                 and all(value != "0s" for value in reveal_progressive["transitions"])
             )
             reveal_page.close()
@@ -4052,7 +4072,7 @@ def main() -> int:
                             layoutShiftEntries: shiftEntries.length
                         };
                     })(),
-                    contentWidthToken: getComputedStyle(document.querySelector(".theme"))
+                    contentWidthToken: getComputedStyle(document.body)
                         .getPropertyValue("--theme-content-width").trim(),
                     containerWidth: container ? container.getBoundingClientRect().width : 0,
                     imageboxWidth: imagebox ? imagebox.getBoundingClientRect().width : 0,
@@ -4084,7 +4104,7 @@ def main() -> int:
                 const container = document.querySelector(".container");
                 const imagebox = document.querySelector(".imagebox");
                 return {
-                    contentWidthToken: getComputedStyle(document.querySelector(".theme"))
+                    contentWidthToken: getComputedStyle(document.body)
                         .getPropertyValue("--theme-content-width").trim(),
                     containerWidth: container ? container.getBoundingClientRect().width : 0,
                     imageboxWidth: imagebox ? imagebox.getBoundingClientRect().width : 0
@@ -4155,13 +4175,11 @@ def main() -> int:
                         heroImageLoaded: !!hero?.querySelector("img")?.naturalWidth,
                         sectionCount: sections.length,
                         sectionsRevealed: sections.length > 0 && sections.every(node =>
-                            (node.getAttribute("class") || "").includes("animate_when_almost_visible")
-                            || !!node.querySelector('[class*="animate_when_almost_visible"], [class*="start_animation"], [data-reveal]')
+                            (node.getAttribute("class") || "").includes("anim_visible")
                         ),
                         cardsCount: cards.length,
                         cardsHaveRevealPath: cards.every(node =>
-                            (node.getAttribute("class") || "").includes("animate_when_almost_visible")
-                            || !!node.closest('[class*="animate_when_almost_visible"], [class*="start_animation"], [data-reveal]')
+                            !!node.closest("section.anim_visible")
                         ),
                         imageCount: images.length,
                         missingImageAlt: images.filter(image =>
@@ -4240,12 +4258,12 @@ def main() -> int:
                     }"""))
                 demo_page.emulate_media(reduced_motion="reduce")
                 demo_page.wait_for_function("""() => {
-                    const nodes = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation")];
+                    const nodes = [...document.querySelectorAll(".anim_visible, .animate_when_almost_visible, .start_animation")];
                     return !document.querySelector("[data-reveal-pending], [data-animation-pending]") &&
                         nodes.every(node => Number(getComputedStyle(node).opacity) > 0.99);
                 }""", timeout=5000)
                 reduced_motion_audit = demo_page.evaluate("""() => {
-                    const nodes = [...document.querySelectorAll("[data-reveal], .start_animation")];
+                    const nodes = [...document.querySelectorAll(".anim_visible, [data-reveal], .start_animation")];
                     const durations = nodes.map(node => getComputedStyle(node).transitionDuration
                         .split(",").map(value => parseFloat(value) || 0)).flat();
                     return {

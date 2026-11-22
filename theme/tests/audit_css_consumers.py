@@ -119,6 +119,9 @@ def main() -> int:
             selector = selector.strip()
             if re.match(r"^(?:html|body)(?:\b|[.#:[>+~ ])", selector, re.I):
                 global_motion_selectors.append(selector)
+    component_scope_violations = re.findall(r"(?m)^\s*(?:\.theme\s+|main\s+)[^{]*\{", css_without_comments)
+    white_body_default = bool(re.search(r"body\s*\{[^{}]*background:\s*var\(--color-white\)", css, re.S))
+    bounded_panel_classes = all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))
     declarations = dict(re.findall(r"(--[a-zA-Z0-9_-]+)\s*:\s*([^;{}]+)", css))
     references = set(re.findall(r"var\(\s*(--[a-zA-Z0-9_-]+)", css))
     unused_tokens = sorted(name for name in declarations if name not in references)
@@ -177,6 +180,10 @@ def main() -> int:
         "noForcedRtlInBaseCss": not forced_rtl_layout,
         "forcedRtlSelectorsInBaseCss": forced_rtl_layout,
         "globalMotionSelectors": sorted(set(global_motion_selectors)),
+        "componentsIndependentOfBodyAndMain": not component_scope_violations,
+        "componentScopeViolations": component_scope_violations,
+        "whiteBodyDefault": white_body_default,
+        "boundedBackgroundClasses": bounded_panel_classes,
         "noGlobalPageMotion": not global_motion_selectors,
         "rtlFontFaceCount": font_face_count,
         "fontFacesMissingSwap": invalid_font_faces,
@@ -209,7 +216,7 @@ def main() -> int:
     return 1 if (physical_rtl_declarations or forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
                   or font_face_count != 19 or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or non_token_colors or not skiplink_motion_accessible
-                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or literal_font_sizes) else 0
+                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or literal_font_sizes or component_scope_violations or not white_body_default or not bounded_panel_classes) else 0
 
 
 if __name__ == "__main__":
