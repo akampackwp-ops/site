@@ -956,7 +956,7 @@
       /\.dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\],\s*\.footer\s+:where\(input, select, textarea\)\[aria-invalid="true"\]\s*\{[^}]*border-color:\s*var\(--color-error-on-dark\);[^}]*outline-color:\s*var\(--color-error-on-dark\);/s.test(cssText) &&
       /\.dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\]:focus-visible,[\s\S]*?\.footer\s+:where\(input, select, textarea\)\[aria-invalid="true"\]:focus-visible\s*\{[^}]*outline-color:\s*var\(--color-error-on-dark\);/s.test(cssText));
     record("محدود بودن hover دکمه به کنترل فعال",
-      /\.button:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-primary-dark\)/s.test(cssText) &&
+      /\.button:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--button-primary-hover-bg\)/s.test(cssText) &&
       /\.secondary:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\)/s.test(cssText));
     const buttonDisabledRule = cssText.match(/\.button:disabled\s*,\s*\.button\[aria-disabled="true"\]\s*\{([^}]*)\}/s)?.[1] || "";
     const genericDisabledRule = cssText.match(/input:disabled,\s*select:disabled,\s*textarea:disabled,\s*button\[disabled\],\s*button\[aria-disabled="true"\]\s*\{([^}]*)\}/s)?.[1] || "";
