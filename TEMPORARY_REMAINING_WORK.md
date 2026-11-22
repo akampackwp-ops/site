@@ -1776,3 +1776,8 @@
 ## مرحله 1917: single-quoted CSS URL six-digit backslash escape tab terminator
 - fixture مستقل برای escape هگزادسیمال شش‌رقمی بک‌اسلش در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: cbe9b453b7e7dcfa500517989e115c5502967892.
+
+
+## مرحله 1918: single-quoted CSS URL six-digit backslash escape LF terminator
+- fixture مستقل برای escape هگزادسیمال شش‌رقمی بک‌اسلش در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: b6fd73ac33e733d9a14144688c8529823e3ef50e.
