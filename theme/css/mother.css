@@ -288,10 +288,10 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
   gap: 8px;
   padding: 10px 22px;
   border: 1px solid transparent;
-  
   background: #0756a5;
   color: #ffffff;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.4;
   text-align: center;
   transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
@@ -633,14 +633,11 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 }
 
 .smallbutton {
-  min-height: 44px;
-  padding: 7px 16px;
-  font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .textbutton {
-  min-height: 44px;
-  padding-inline: 4px;
   border-color: transparent;
   background: transparent;
   color: #0756a5;
@@ -1232,8 +1229,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .gridstandard { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .gridwide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 
-/* Button sizes */
-.largebutton { min-height: 54px; padding: 13px 28px; }
+/* Button variants retain the shared 12px / 600 typography and dimensions. */
+.largebutton { font-size: 12px; font-weight: 600; }
 
 /* Interactive cards */
 .interactive {
@@ -1470,8 +1467,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .footernav a { color: inherit; }
 
 .button.outline {
-  min-height: 0;
-  padding: 9px 17px;
   border-color: rgb(255 255 255 / 61%);
   
   background: transparent;
@@ -1479,14 +1474,10 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 .button.light {
-  min-height: 0;
   margin-top: 16px;
-  padding: 14px 22px;
   border: 0;
-  
   background: #d3e7a2;
   color: #17364f;
-  font-size: 11px;
 }
 
 .button.light:hover:not(:disabled):not([aria-disabled="true"]) {
@@ -1519,11 +1510,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 .button.blue {
-  min-height: 0;
   margin-top: 10px;
-  padding: 14px 22px;
   border: 0;
-  
   background: #0756a5;
   color: #ffffff;
 }
