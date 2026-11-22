@@ -14,15 +14,22 @@ HTML_FILES = tuple((ROOT / "theme").glob("*.html"))
 
 def main() -> int:
     css = "\n".join(path.read_text(encoding="utf-8") for path in CSS_FILES)
-    consumers = "\n".join(
-        path.read_text(encoding="utf-8") for path in (*HTML_FILES, *JS_FILES)
-    )
-    declarations = dict(re.findall(r"(--[a-zA-Z0-9_-]+)\\s*:\\s*([^;{}]+)", css))
-    references = set(re.findall(r"var\\(\\s*(--[a-zA-Z0-9_-]+)", css))
+    html_sources = [path.read_text(encoding="utf-8") for path in HTML_FILES]
+    js_sources = [path.read_text(encoding="utf-8") for path in JS_FILES]
+    consumers = "\n".join((*html_sources, *js_sources))
+    declarations = dict(re.findall(r"(--[a-zA-Z0-9_-]+)\s*:\s*([^;{}]+)", css))
+    references = set(re.findall(r"var\(\s*(--[a-zA-Z0-9_-]+)", css))
     unused_tokens = sorted(name for name in declarations if name not in references)
 
+    class_names: set[str] = set()
+    id_names: set[str] = set()
+    for source in html_sources:
+        for value in re.findall(r"\bclass\s*=\s*['\"]([^'\"]*)['\"]", source):
+            class_names.update(value.split())
+        id_names.update(re.findall(r"\bid\s*=\s*['\"]([^'\"]+)['\"]", source))
+    js_text = "\n".join(js_sources)
     selector_candidates: set[str] = set()
-    for match in re.finditer(r"([^{}]+)\\{", css):
+    for match in re.finditer(r"([^{}]+)\{", css):
         selector_group = match.group(1).strip()
         if selector_group.startswith("@") or selector_group.startswith("/*"):
             continue
@@ -30,15 +37,15 @@ def main() -> int:
             selector = selector.strip()
             if not selector or selector.startswith("@"):
                 continue
-            classes = re.findall(r"\\.([a-zA-Z_][\\w-]*)", selector)
-            ids = re.findall(r"#([a-zA-Z_][\\w-]*)", selector)
-            for name in classes:
-                if not re.search(r"class\\s*=\\s*['\"][^'\"]*(?:^|\\s)" + re.escape(name) + r"(?:\\s|$)", consumers):
-                    # Include a broader token check to catch class names assembled in JS.
-                    if not re.search(r"['\"]" + re.escape(name) + r"['\"]", consumers):
-                        selector_candidates.add("." + name)
-            for name in ids:
-                if not re.search(r"id\\s*=\\s*['\"]" + re.escape(name) + r"['\"]", consumers):
+            for name in re.findall(r"\.([a-zA-Z_][\w-]*)", selector):
+                if name not in class_names and not re.search(
+                    r"['\"]" + re.escape(name) + r"['\"]", js_text
+                ):
+                    selector_candidates.add("." + name)
+            for name in re.findall(r"#([a-zA-Z_][\w-]*)", selector):
+                if name not in id_names and not re.search(
+                    r"['\"]" + re.escape(name) + r"['\"]", consumers
+                ):
                     selector_candidates.add("#" + name)
 
     report = {
