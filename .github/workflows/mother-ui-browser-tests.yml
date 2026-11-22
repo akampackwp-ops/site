@@ -12,6 +12,7 @@ on:
       - "theme/1-new.html"
       - "theme/2-new.html"
       - "theme/50.html"
+      - "theme/*.html"
       - ".github/workflows/mother-ui-browser-tests.yml"
   pull_request:
     paths:
@@ -56,6 +57,9 @@ jobs:
       - name: Audit demo links, content assets and responsive renders
         run: python theme/tests/audit_demo_pages.py
 
+      - name: Inventory all 40 legacy HTML demos (static review)
+        run: python theme/tests/audit_legacy_demo_inventory.py
+
       - name: Run Chromium, Firefox and WebKit locale, accessibility and motion audit
         run: python theme/tests/run_cross_browser_audit.py
 
@@ -73,5 +77,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: akampack-demo-audit
-          path: artifacts/demo-audit/
+          path: |
+            artifacts/demo-audit/
+            artifacts/legacy-demo-audit/
           if-no-files-found: warn
