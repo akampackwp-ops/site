@@ -173,71 +173,40 @@
       });
     });
 
-    /* Modern reveals replay whenever an element re-enters the viewport. */
-    const modernItems = [...document.querySelectorAll(".anim_visible")];
-    const legacyItems = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")];
+    /* Shared reveal animation, matching the proven theme/4.html behavior. */
+    const revealItems = document.querySelectorAll(".reveal");
     const motionPreference = typeof window.matchMedia === "function"
       ? window.matchMedia("(prefers-reduced-motion: reduce)")
       : null;
-    let revealObserver = null;
-    const activateLegacy = (item) => {
-      item.classList.add("start_animation");
-      item.removeAttribute("data-animation-pending");
-      item.removeAttribute("data-reveal-pending");
-      item.setAttribute("data-animation-visible", "");
-      item.setAttribute("data-reveal-visible", "");
-    };
-    const setRevealDelay = (item, modern) => {
-      const explicitDelay = item.getAttribute("data-delay");
-      const legacyDelay = item.getAttribute("data-reveal-delay");
-      let delay = explicitDelay !== null ? Number(explicitDelay) : NaN;
-      if (!Number.isFinite(delay) && legacyDelay !== null) {
-        const step = Number(legacyDelay);
-        delay = Number.isFinite(step) ? step * 90 : 0;
-      }
-      if (Number.isFinite(delay)) {
-        const property = modern ? "--anim-delay" : "--animation-delay";
-        item.style.setProperty(property, String(Math.min(2000, Math.max(0, delay))) + "ms");
-      }
-    };
-    if (modernItems.length || legacyItems.length) {
-      const showLegacy = () => legacyItems.forEach(activateLegacy);
+
+    if (revealItems.length) {
+      const showAll = () => revealItems.forEach((item) => item.classList.add("visible"));
+
       if (motionPreference?.matches || !("IntersectionObserver" in window)) {
-        showLegacy();
+        showAll();
       } else {
-        root.setAttribute("data-anim-ready", "");
-        revealObserver = new IntersectionObserver((entries, observer) => {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
           entries.forEach((entry) => {
-            const item = entry.target;
-            if (item.classList.contains("anim_visible")) {
-              item.classList.toggle("anim_on", entry.isIntersecting);
-              return;
-            }
             if (!entry.isIntersecting) return;
-            activateLegacy(item);
-            observer.unobserve(item);
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
           });
-        }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
-        modernItems.forEach((item) => {
-          setRevealDelay(item, true);
-          revealObserver.observe(item);
-        });
-        legacyItems.forEach((item) => {
-          setRevealDelay(item, false);
-          item.setAttribute("data-animation-pending", "");
-          if (item.hasAttribute("data-reveal")) item.setAttribute("data-reveal-pending", "");
-          revealObserver.observe(item);
-        });
-      }
-      if (motionPreference) {
-        const respectNewPreference = (event) => {
-          if (!event.matches) return;
-          revealObserver?.disconnect();
-          root.removeAttribute("data-anim-ready");
-          showLegacy();
-        };
-        if (typeof motionPreference.addEventListener === "function") motionPreference.addEventListener("change", respectNewPreference);
-        else if (typeof motionPreference.addListener === "function") motionPreference.addListener(respectNewPreference);
+        }, { threshold: 0.12 });
+
+        revealItems.forEach((item) => revealObserver.observe(item));
+
+        if (motionPreference) {
+          const respectMotionPreference = (event) => {
+            if (!event.matches) return;
+            revealObserver.disconnect();
+            showAll();
+          };
+          if (typeof motionPreference.addEventListener === "function") {
+            motionPreference.addEventListener("change", respectMotionPreference);
+          } else if (typeof motionPreference.addListener === "function") {
+            motionPreference.addListener(respectMotionPreference);
+          }
+        }
       }
     }
   };
