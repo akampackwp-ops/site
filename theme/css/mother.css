@@ -1478,7 +1478,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   opacity: .78;
 }
 
-.header.overlayheader .menutoggle:hover:not(:disabled) {
+.header.overlayheader .button.outline:hover:not(:disabled):not([aria-disabled="true"]) {
   border-color: rgb(211 231 162 / 82%);
   color: rgb(211 231 162 / 82%);
   opacity: 1;
