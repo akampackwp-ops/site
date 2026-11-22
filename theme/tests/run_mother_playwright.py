@@ -1431,8 +1431,10 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "per-element scroll animations use explicit type, delay and viewport observer",
-            "passed": ".start_animation[data-animation-pending]" in css
+            "passed": ".animate_when_almost_visible[data-animation-pending]" in css
                 and ".start_animation[data-animation-visible]" in css
+                and 'querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")' in js
+                and 'classList.add("start_animation")' in js
                 and "IntersectionObserver" in js
                 and 'getAttribute("data-delay")' in js
                 and "prefers-reduced-motion: reduce" in js
