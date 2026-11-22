@@ -1841,7 +1841,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .mappin[data-country="turkmenistan"] { left: 74%; top: 52%; }
 .mappin[data-country="afghanistan"] { left: 86%; top: 77%; }
 .mappin[data-country="russia"] { left: 77%; top: 20%; }
-.mappin { position: absolute; z-index: 2; left: var(--pin-x); top: var(--pin-y); display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
+.mappin { position: absolute; z-index: 2; left: 50%; top: 50%; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
 .mappindot { position: relative; z-index: 2; width: var(--mapbox-marker-size, 19px); height: var(--mapbox-marker-size, 19px); border: 3px solid var(--color-white); border-radius: 50%; background: var(--color-map-marker); box-shadow: var(--shadow-map-dot); }
 .mappindot::before,
 .mappindot::after { position: absolute; z-index: -1; inset: -7px; border-radius: 50%; background: var(--color-map-marker); content: ""; opacity: .3; animation: mappulse 2.6s ease-out infinite; }
