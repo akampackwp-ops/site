@@ -405,6 +405,11 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 }
 
 /* Header and footer */
+.header.is-sticky {
+  position: sticky;
+  top: 0;
+}
+
 .header {
   position: relative;
   z-index: 20;
