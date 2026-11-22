@@ -434,6 +434,9 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 
 .menutoggle {
   display: none;
+  border: 0;
+  background: #eef5fa;
+  color: #0756a5;
 }
 
 .headerinner {
