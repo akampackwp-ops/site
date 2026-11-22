@@ -1586,26 +1586,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   color: var(--color-white);
 }
 
-/* Stable light header for pages that should not overlay the hero. */
-.header.stableheader {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  border: 0;
-  border-bottom: 1px solid var(--border-default);
-  background: rgba(255,255,255,.97);
-  color: var(--color-deep);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-.header.stableheader .container { border-bottom: 0; }
-.header.stableheader .brand { color: var(--color-deep); }
-.header.stableheader .brand img { filter: none; opacity: 1; }
-.header.stableheader .nav a { color: var(--color-deep); }
-.header.stableheader .button.outline {
-  border-color: var(--border-default);
-  color: var(--color-deep);
-}
 
 .header .container {
   display: flex;
