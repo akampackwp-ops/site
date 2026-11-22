@@ -1,4 +1,4 @@
-# HTML Demo and Asset Inventory — 2026-11-21
+# HTML Demo and Asset Inventory — 2026-11-22
 
 ## Scope
 
@@ -12,9 +12,9 @@ Inventory from the `main` Git tree. This is a file-presence inventory, not a vis
 
 | File | Size (bytes) |
 |---|---:|
-| `theme/1-new.html` | 12921 |
-| `theme/2-new.html` | 10058 |
-| `theme/50.html` | 11629 |
+| `theme/1-new.html` | 13489 |
+| `theme/2-new.html` | 9664 |
+| `theme/50.html` | 12551 |
 | `theme/1.html` | 16913 |
 | `theme/2.html` | 11195 |
 | `theme/3.html` | 19248 |
