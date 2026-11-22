@@ -1638,13 +1638,13 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   font-size: clamp(1.3125rem, 2.1vw, 1.625rem)!important;
 }
 
-.card h3 {
+.cardgrid > .card h3 {
   margin: 9px 0;
   color: #193342;
   font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem)!important;
 }
 
-.card p {
+.cardgrid > .card p {
   color: #5f707d;
   font-size: clamp(0.71rem, 0.73rem + 0.08vw, 0.77rem);
 }
@@ -2132,9 +2132,9 @@ body.radius5 .mappindot::after {
   color: #174d63;
   font-size: 1.25rem;
 }
-.card > small { color: #087a7d; font-size: .68rem; font-weight: 700; }
-.card h3 { margin: 8px 0; font-size: 1.125rem; line-height: 1.5; }
-.card p { font-size: .8125rem; line-height: 1.8; }
+.cardgrid > .card > small { color: #087a7d; font-size: .68rem; font-weight: 700; }
+.cardgrid > .card h3 { margin: 8px 0; font-size: 1.125rem; line-height: 1.5; }
+.cardgrid > .card p { font-size: .8125rem; line-height: 1.8; }
 .endcap {
   width: min(calc(100% - 32px), 1300px);
   margin: 0 auto clamp(48px, 6vw, 76px);
@@ -2157,8 +2157,8 @@ body.radius5 .mappindot::after {
   .galleryitem:last-child { grid-column: span 2; }
   .gallerylabel { inset-inline-start: 14px; bottom: 14px; }
   .grade4 { gap: 8px; }
-  .card { min-height: 210px; padding: 17px 13px; }
-  .card h3 { font-size: 1rem; }
+  .cardgrid > .card { min-height: 210px; padding: 17px 13px; }
+  .cardgrid > .cardgrid > .card h3 { font-size: 1rem; }
   .endcap { display: block; margin-bottom: 55px; padding: 28px 22px; }
   .endcap .button { margin-top: 16px; }
 }
