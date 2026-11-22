@@ -1509,3 +1509,8 @@
 ## مرحلهٔ 1899 — single-quoted CSS import url() six-digit space escape CR terminator
 - regression fixture مستقل برای escape شش‌رقمی در هدف تک‌کوتیشن `url()` مربوط به CSS import افزوده شد.
 - commit آزمون: 443c3fa61ab0c6b3b97750028868cb7b2a6f4d1c.
+
+
+## مرحلهٔ 1900 — single-quoted CSS import url() six-digit space escape form-feed terminator
+- regression fixture مستقل برای escape شش‌رقمی در هدف تک‌کوتیشن `url()` مربوط به CSS import افزوده شد.
+- commit آزمون: eeb1bbd46799717f5e2231c0ba3e3a637edc7727.
