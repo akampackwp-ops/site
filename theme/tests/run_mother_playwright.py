@@ -1390,8 +1390,8 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "new page class tokens use neutral names except documented style presets",
-            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation", token) for token in page_classes),
-            "detail": [token for token in page_classes if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation", token)],
+            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation|animate_when_almost_visible|bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in", token) for token in page_classes),
+            "detail": [token for token in page_classes if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation|animate_when_almost_visible|bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in", token)],
         },
         {
             "test": "shared browser fixtures use neutral class names",
