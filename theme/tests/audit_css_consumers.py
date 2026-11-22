@@ -21,6 +21,7 @@ def main() -> int:
     # @font-face is intentionally hosted by rtl.css because these files are
     # Persian/Arabic faces. Strip those blocks before checking layout rules.
     rtl_without_font_faces = re.sub(r"@font-face\s*\{[^{}]*\}", "", rtl_css)
+    rtl_without_font_faces = re.sub(r"/\*.*?\*/", "", rtl_without_font_faces, flags=re.S)
     font_face_count = len(re.findall(r"@font-face\s*\{", rtl_css))
     rtl_allowed_properties = {"direction", "text-align", "padding-left", "padding-right", "unicode-bidi"}
     rtl_layout_properties = sorted(set(re.findall(
