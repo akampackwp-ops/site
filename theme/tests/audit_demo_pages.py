@@ -67,6 +67,12 @@ def audit_static(page_path: str) -> dict:
         src for src in image_srcs
         if not (ROOT / "theme" / unquote(src)).is_file()
     ]
+    map_markers = re.findall(r"<(?:span|button|a)\\b([^>]*\\bclass=['\"][^'\"]*\\bmappin\\b[^'\"]*['\"][^>]*)>", source, re.I)
+    map_markers_accessible = all(
+        re.search(r"\\brole=['\"]img['\"]", tag, re.I)
+        and re.search(r"\\baria-label=['\"][^'\"]+['\"]", tag, re.I)
+        for tag in map_markers
+    )
     used_families = [
         name for name, files in PRODUCT_FAMILIES.items()
         if any(src.removeprefix("img/") in files for src in image_srcs)
@@ -96,6 +102,8 @@ def audit_static(page_path: str) -> dict:
         "productImageFamily": used_families,
         "singleProductImageFamily": len(used_families) <= 1,
         "animationDirectionsUseClassAttribute": not invalid_motion_attributes,
+        "mapMarkersAccessible": map_markers_accessible,
+        "mapMarkerCount": len(map_markers),
         "invalidAnimationAttributes": invalid_motion_attributes,
     }
 
@@ -338,7 +346,7 @@ def main() -> int:
         passed = passed and all(static[key] for key in (
             "idsUnique", "internalAnchorsValid", "contactEmailValid", "imageAltPresent",
             "assetsInsideApprovedDirectory", "allAssetsExist", "singleProductImageFamily",
-            "animationDirectionsUseClassAttribute"
+            "animationDirectionsUseClassAttribute", "mapMarkersAccessible"
         ))
         passed = passed and item["httpStatus"] == 200
         passed = passed and doc["lang"] == "fa" and doc["dir"] == "rtl"
