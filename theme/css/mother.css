@@ -1923,6 +1923,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   }
   .theme .nav[data-ui-open="true"] { display: flex; }
   .theme .nav a { padding: 10px 0; }
+  .theme .split { grid-template-columns: minmax(0, 1fr); }
+  .theme .grade3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero { height: 600px; }
   .splitbox.split-style1 > .container.grid,
   .imagebox { grid-template-columns: 1fr; }
@@ -1969,7 +1971,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   .splitbox,
   .mapbox { padding-block: 55px; }
   .cardgrid.card-style1,
-  .cards { grid-template-columns: 1fr; }
+  .cards,
+  .theme .grade3 { grid-template-columns: minmax(0, 1fr); }
   .imagebox { padding-block: 48px; }
   .imageboxmedia,
   .imageboxmedia img { min-height: 245px; }
