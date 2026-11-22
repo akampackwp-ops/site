@@ -3297,81 +3297,67 @@ def main() -> int:
             )
             no_script_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
             no_script_reveal = no_script_page.evaluate("""() => {
-                const items = [...document.querySelectorAll(".anim_visible")];
+                const items = [...document.querySelectorAll(".reveal")];
                 return {
                     count: items.length,
                     visible: items.every(item => {
                         const style = getComputedStyle(item);
                         return style.opacity === "1" && style.visibility !== "hidden";
                     }),
-                    pending: items.filter(item => item.hasAttribute("data-animation-pending") || item.hasAttribute("data-reveal-pending")).length
+                    pending: document.documentElement.hasAttribute("data-reveal-ready") ? 1 : 0
                 };
             }""")
             no_script_reveal["passed"] = no_script_reveal["count"] > 0 and no_script_reveal["visible"] and no_script_reveal["pending"] == 0
             no_script_page.close()
             reduced_motion_page = browser.new_page(viewport={"width": 390, "height": 844})
+            reduced_motion_page.emulate_media(reduced_motion="reduce")
             reduced_motion_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
             reduced_motion_page.wait_for_function("""() =>
-                document.documentElement.hasAttribute("data-anim-ready")
-            """, timeout=5000)
-            reduced_motion_page.emulate_media(reduced_motion="reduce")
-            reduced_motion_page.wait_for_function("""() =>
-                !document.documentElement.hasAttribute("data-anim-ready") &&
-                [...document.querySelectorAll(".anim_visible")].every(item => Number(getComputedStyle(item).opacity) > 0.99)
+                document.documentElement.hasAttribute("data-reveal-ready") &&
+                [...document.querySelectorAll(".reveal")].length > 0 &&
+                [...document.querySelectorAll(".reveal")].every(item => item.classList.contains("visible"))
             """, timeout=5000)
             reduced_motion_runtime = reduced_motion_page.evaluate("""() => {
-                const items = [...document.querySelectorAll(".anim_visible")];
+                const items = [...document.querySelectorAll(".reveal")];
                 const root = getComputedStyle(document.documentElement);
                 return {
                     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
                     count: items.length,
                     visible: items.every(item => Number(getComputedStyle(item).opacity) > 0.99),
-                    pending: document.documentElement.hasAttribute("data-anim-ready") ? 1 : 0,
+                    ready: document.documentElement.hasAttribute("data-reveal-ready"),
                     transitions: items.map(item => getComputedStyle(item).transitionDuration),
                     scrollBehavior: root.scrollBehavior
                 };
             }""")
             reduced_motion_runtime["passed"] = (
                 reduced_motion_runtime["reduced"] and reduced_motion_runtime["count"] > 0
-                and reduced_motion_runtime["visible"] and reduced_motion_runtime["pending"] == 0
-                and all(float(value.split(",")[0].removesuffix("s")) <= 0.001
-                    for value in reduced_motion_runtime["transitions"])
+                and reduced_motion_runtime["visible"] and reduced_motion_runtime["ready"]
+                and all(all(float(part.strip().removesuffix("s")) <= 0.001
+                    for part in value.split(",")) for value in reduced_motion_runtime["transitions"])
                 and reduced_motion_runtime["scrollBehavior"] == "auto"
             )
             reduced_motion_page.close()
             reveal_page = browser.new_page(viewport={"width": 390, "height": 844})
             reveal_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
             reveal_page.evaluate("() => document.fonts.ready")
-            reveal_items = reveal_page.locator(".anim_visible")
+            reveal_items = reveal_page.locator(".reveal")
             reveal_count = reveal_items.count()
             reveal_image_count = reveal_items.evaluate_all("items => items.filter(item => item.querySelector('img')).length")
             for reveal_index in range(reveal_count):
                 reveal_item = reveal_items.nth(reveal_index)
                 reveal_item.scroll_into_view_if_needed()
                 reveal_page.wait_for_function("""index => {
-                    const items = [...document.querySelectorAll(".anim_visible")];
-                    return items[index]?.classList.contains("anim_on") === true;
+                    const items = [...document.querySelectorAll(".reveal")];
+                    return items[index]?.classList.contains("visible") === true;
                 }""", arg=reveal_index, timeout=5000)
-            replay_target = reveal_items.nth(reveal_count - 1)
-            replay_target.scroll_into_view_if_needed()
-            reveal_page.wait_for_function("""() => document.querySelectorAll(".anim_visible").item(document.querySelectorAll(".anim_visible").length - 1)?.classList.contains("anim_on") === true""", timeout=5000)
-            reveal_page.evaluate("() => window.scrollTo(0, 0)")
-            reveal_page.wait_for_function("""() => {
-                const items = [...document.querySelectorAll(".anim_visible")];
-                return items.at(-1)?.classList.contains("anim_on") === false;
-            }""", timeout=5000)
-            replay_target.scroll_into_view_if_needed()
-            reveal_page.wait_for_function("""() => {
-                const items = [...document.querySelectorAll(".anim_visible")];
-                return items.at(-1)?.classList.contains("anim_on") === true;
-            }""", timeout=5000)
             reveal_progressive = reveal_page.evaluate("""() => {
-                const items = [...document.querySelectorAll(".anim_visible")];
+                const items = [...document.querySelectorAll(".reveal")];
                 return {
                     count: items.length,
                     images: items.filter(item => item.querySelector("img")).length,
-                    lastActive: items.at(-1)?.classList.contains("anim_on") === true,
-                    ready: document.documentElement.hasAttribute("data-anim-ready"),
+                    allVisible: items.every(item => item.classList.contains("visible")
+                        && Number(getComputedStyle(item).opacity) > 0.99),
+                    ready: document.documentElement.hasAttribute("data-reveal-ready"),
                     transitions: items.map(item => getComputedStyle(item).transitionDuration)
                 };
             }""")
@@ -3379,7 +3365,7 @@ def main() -> int:
                 reveal_count > 0 and reveal_image_count > 0
                 and reveal_progressive["count"] == reveal_count
                 and reveal_progressive["images"] == reveal_image_count
-                and reveal_progressive["lastActive"] and reveal_progressive["ready"]
+                and reveal_progressive["allVisible"] and reveal_progressive["ready"]
                 and all(value != "0s" for value in reveal_progressive["transitions"])
             )
             reveal_page.close()
