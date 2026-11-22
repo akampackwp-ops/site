@@ -1723,3 +1723,9 @@
 - regression fixture مستقل برای توالی دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: b98f668b65d3370e75fb3469711b0bb1a1265fd0.
 - commit ثبت مرحله: 3f2c080c24dff5270604707ce887784788fd5a81.
+
+
+## مرحلهٔ 1935 — mixed-width B and A escapes
+- regression fixture مستقل برای توالی دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: d7c70c0aea07f4f8059de6058e7bfadf76863e06.
+- commit ثبت مرحله: 31b1fd36215ebb068cdef1ae53790e1950a2cd4a.
