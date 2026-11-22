@@ -944,7 +944,7 @@
     record("پوشش رنگ kicker در هر سه سطح تیره",
       /\.dark\s+\.kicker,\s*\.footer\s+\.kicker\s*\{[^}]*color:\s*var\(--color-focus-on-dark\)/i.test(cssText));
     record("حفظ رنگ و زمینه خوانای حالت hover اقدام متنی روی سطح تیره",
-      /\.dark\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,\s*\.footer\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\);[^}]*color:\s*var\(--button-primary-hover-bg\);/i.test(cssText));
+      /\.dark\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,\s*\.footer\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\);[^}]*color:\s*var\(--theme-primary-dark\);/i.test(cssText));
 
     record("پوشش رنگ اقدام متنی در هر سه سطح تیره",
       /\.dark\s+\.textbutton,\s*\.footer\s+\.textbutton\s*\{[^}]*color:\s*var\(--color-focus-on-dark\)/i.test(cssText));
