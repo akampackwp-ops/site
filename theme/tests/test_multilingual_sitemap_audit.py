@@ -74,6 +74,10 @@ class MultilingualSitemapAuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             handler.redirect_request(None, None, 302, "Found", {}, "https://evil.example/steal.xml")
 
+    def test_gzip_payload_is_decoded(self):
+        original = b"<urlset></urlset>"
+        self.assertEqual(audit.decode_sitemap_payload(gzip.compress(original), "fixture.xml"), original)
+
     def test_gzip_expansion_is_bounded(self):
         compressed = gzip.compress(b"x" * (audit.MAX_SITEMAP_BYTES + 1))
         with self.assertRaisesRegex(ValueError, "Expanded sitemap exceeds"):
