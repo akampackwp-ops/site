@@ -22,6 +22,26 @@ def main() -> int:
     # Persian/Arabic faces. Strip those blocks before checking layout rules.
     rtl_without_font_faces = re.sub(r"@font-face\s*\{[^{}]*\}", "", rtl_css)
     font_face_count = len(re.findall(r"@font-face\s*\{", rtl_css))
+    rtl_allowed_properties = {"direction", "text-align", "padding-left", "padding-right", "unicode-bidi"}
+    rtl_layout_properties = sorted(set(re.findall(
+        r"(?im)^\s*([a-z-]+)\s*:", rtl_without_font_faces
+    )))
+    unexpected_rtl_properties = sorted(set(rtl_layout_properties) - rtl_allowed_properties)
+    rtl_selectors = [selector.strip() for selector in re.findall(r"([^{}]+)\{", rtl_without_font_faces)
+                     if selector.strip() and not selector.strip().startswith("@")]
+    unscoped_rtl_selectors = [selector for selector in rtl_selectors
+                              if not re.search(r'html\s*\[dir\s*=\s*["\']rtl["\']\s*\]', selector, re.I)]
+    rtl_font_files = re.findall(r"url\(\s*["']?([^"')]+)["']?\s*\)", rtl_css)
+    missing_rtl_font_files = [path for path in rtl_font_files
+                              if not (ROOT / "theme/css" / path).resolve().is_file()]
+    new_page_direction_mismatches = []
+    for page_name in ("1-new.html", "2-new.html", "50.html"):
+        page = (ROOT / "theme" / page_name).read_text(encoding="utf-8")
+        root_tag = re.search(r"<html\b[^>]*>", page, re.I)
+        direction = re.search(r"\bdir=["']([^"']+)["']", root_tag.group(0), re.I) if root_tag else None
+        has_rtl_link = bool(re.search(r"<link\b[^>]*href=["'][^"']*css/rtl\.css["']", page, re.I))
+        if not direction or (direction.group(1).lower() == "rtl") != has_rtl_link:
+            new_page_direction_mismatches.append(page_name)
     forbidden_rtl_properties = sorted(set(re.findall(
         r"(?im)^\s*(font-family|font-size|font-weight|font-style|font-feature-settings|line-height|letter-spacing|height|min-height|max-height|width|min-width|max-width|block-size|min-block-size|max-block-size|inline-size|min-inline-size|max-inline-size)\s*:",
         rtl_without_font_faces,
@@ -73,11 +93,15 @@ def main() -> int:
 
     report = {
         "cssFiles": [str(path.relative_to(ROOT)) for path in CSS_FILES],
-        "rtlDirectionOnly": not forbidden_rtl_properties and not rtl_has_motion_query and font_face_count == 19,
+        "rtlDirectionOnly": not forbidden_rtl_properties and not unexpected_rtl_properties and not unscoped_rtl_selectors and not missing_rtl_font_files and not rtl_has_motion_query and font_face_count == 19,
         "noForcedRtlInBaseCss": not forced_rtl_layout,
         "forcedRtlSelectorsInBaseCss": forced_rtl_layout,
         "rtlFontFaceCount": font_face_count,
         "forbiddenRtlProperties": forbidden_rtl_properties,
+        "unexpectedRtlProperties": unexpected_rtl_properties,
+        "unscopedRtlSelectors": unscoped_rtl_selectors,
+        "missingRtlFontFiles": missing_rtl_font_files,
+        "newPageDirectionStylesheetMismatches": new_page_direction_mismatches,
         "rtlContainsReducedMotionRules": rtl_has_motion_query,
         "htmlConsumersScanned": len(HTML_FILES),
         "javascriptConsumersScanned": len(JS_FILES),
@@ -88,7 +112,9 @@ def main() -> int:
         "deletionPolicy": "Candidates are advisory only; no CSS is deleted without manual review of legacy, generated, and runtime consumers.",
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 1 if forbidden_rtl_properties or rtl_has_motion_query or font_face_count != 19 or forced_rtl_layout else 0
+    return 1 if (forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
+                  or missing_rtl_font_files or new_page_direction_mismatches or rtl_has_motion_query
+                  or font_face_count != 19 or forced_rtl_layout) else 0
 
 
 if __name__ == "__main__":
