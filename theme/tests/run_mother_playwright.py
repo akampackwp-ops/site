@@ -1410,7 +1410,7 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "container max width is defined directly on its class",
-            "passed": container_width_is_class_local and not re.search(r"\bvar\s*\(|(?m)^\s*:root\s*\{", css),
+            "passed": container_width_is_class_local and not re.search(r"\bvar\s*\(|(?:^|\n)\s*:root\s*\{", css),
             "detail": {"classLocalWidth": container_width_is_class_local},
         },
         {
@@ -1455,7 +1455,7 @@ continued.webp)""": ["foldercontinued.webp"],
             "passed": ".theme " not in css
                 and not any(line.lstrip().startswith("main ") for line in css.splitlines())
                 and bool(re.search(r"(?m)^body\s*\{[^{}]*background:\s*#(?:fff|ffffff)\s*;", css, re.I))
-                and not re.search(r"\bvar\s*\(|(?m)^\s*:root\s*\{", css)
+                and not re.search(r"\bvar\s*\(|(?:^|\n)\s*:root\s*\{", css)
                 and all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))
                 and all("back-white" not in (ROOT / "theme" / page).read_text(encoding="utf-8")
                     for page in ("1-new.html", "2-new.html", "3-new.html", "50.html")
