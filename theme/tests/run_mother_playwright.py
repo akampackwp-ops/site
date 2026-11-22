@@ -3256,6 +3256,37 @@ def main() -> int:
             }""")
             no_script_reveal["passed"] = no_script_reveal["count"] > 0 and no_script_reveal["visible"] and no_script_reveal["pending"] == 0
             no_script_page.close()
+            reveal_page = browser.new_page(viewport={"width": 390, "height": 844})
+            reveal_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
+            reveal_page.evaluate("() => document.fonts.ready")
+            reveal_items = reveal_page.locator("[data-reveal]")
+            reveal_count = reveal_items.count()
+            reveal_image_count = reveal_page.locator("[data-reveal] img").count()
+            reveal_page.evaluate("""() => {
+                document.querySelectorAll("[data-reveal]").forEach(item => item.scrollIntoView({ block: "center" }));
+            }""")
+            reveal_page.wait_for_function("""() => [...document.querySelectorAll("[data-reveal]")]
+                .every(item => item.hasAttribute("data-reveal-visible"))""", timeout=10000)
+            reveal_progressive = reveal_page.evaluate("""() => {
+                const items = [...document.querySelectorAll("[data-reveal]")];
+                return {
+                    count: items.length,
+                    images: items.filter(item => item.querySelector("img")).length,
+                    allVisible: items.every(item => item.hasAttribute("data-reveal-visible")),
+                    allReleased: items.every(item => !item.hasAttribute("data-reveal-pending")),
+                    transitions: items.map(item => getComputedStyle(item).transitionDuration)
+                };
+            }""")
+            reveal_progressive["passed"] = (
+                reveal_count > 0
+                and reveal_image_count > 0
+                and reveal_progressive["count"] == reveal_count
+                and reveal_progressive["images"] == reveal_image_count
+                and reveal_progressive["allVisible"]
+                and reveal_progressive["allReleased"]
+                and all(value != "0s" for value in reveal_progressive["transitions"])
+            )
+            reveal_page.close()
             homepage_controls = page.evaluate("""() => {
                 const controls = [...document.querySelectorAll(
                     'a[href], button, input:not([type="hidden"]), select, textarea, summary'
