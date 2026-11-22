@@ -173,16 +173,28 @@
       });
     });
 
-    /* Accessible, lightweight scroll reveal for explicitly marked content. */
-    const revealItems = document.querySelectorAll("[data-reveal]");
+    /* Per-element, viewport-triggered reveal motion. No element is hidden until JS is ready. */
+    const revealItems = document.querySelectorAll(".start_animation, [data-reveal]");
     const motionPreference = typeof window.matchMedia === "function"
       ? window.matchMedia("(prefers-reduced-motion: reduce)")
       : null;
     let revealObserver = null;
     const revealAll = () => revealItems.forEach((item) => {
+      item.removeAttribute("data-animation-pending");
       item.removeAttribute("data-reveal-pending");
+      item.setAttribute("data-animation-visible", "");
       item.setAttribute("data-reveal-visible", "");
     });
+    const setRevealDelay = (item) => {
+      const explicitDelay = item.getAttribute("data-delay");
+      const legacyDelay = item.getAttribute("data-reveal-delay");
+      let delay = explicitDelay !== null ? Number(explicitDelay) : NaN;
+      if (!Number.isFinite(delay) && legacyDelay !== null) {
+        const step = Number(legacyDelay);
+        delay = Number.isFinite(step) ? step * 90 : 0;
+      }
+      if (Number.isFinite(delay)) item.style.setProperty("--animation-delay", String(Math.min(2000, Math.max(0, delay))) + "ms");
+    };
     if (revealItems.length) {
       if (motionPreference?.matches || !("IntersectionObserver" in window)) {
         revealAll();
@@ -190,13 +202,17 @@
         revealObserver = new IntersectionObserver((entries, observer) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
+            entry.target.removeAttribute("data-animation-pending");
             entry.target.removeAttribute("data-reveal-pending");
+            entry.target.setAttribute("data-animation-visible", "");
             entry.target.setAttribute("data-reveal-visible", "");
             observer.unobserve(entry.target);
           });
         }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
         revealItems.forEach((item) => {
-          item.setAttribute("data-reveal-pending", "");
+          setRevealDelay(item);
+          item.setAttribute("data-animation-pending", "");
+          if (item.hasAttribute("data-reveal")) item.setAttribute("data-reveal-pending", "");
           revealObserver.observe(item);
         });
       }
@@ -206,11 +222,8 @@
           revealObserver?.disconnect();
           revealAll();
         };
-        if (typeof motionPreference.addEventListener === "function") {
-          motionPreference.addEventListener("change", respectNewPreference);
-        } else if (typeof motionPreference.addListener === "function") {
-          motionPreference.addListener(respectNewPreference);
-        }
+        if (typeof motionPreference.addEventListener === "function") motionPreference.addEventListener("change", respectNewPreference);
+        else if (typeof motionPreference.addListener === "function") motionPreference.addListener(respectNewPreference);
       }
     }
   };

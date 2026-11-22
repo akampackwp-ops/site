@@ -28,7 +28,7 @@
 </header>
 <main id="main-content">
 <!-- component: header1 | type: hero | style: hero-style1 -->
-<section id="header1" class="hero hero-style1 header1" data-reveal="fade">
+<section id="header1" class="hero hero-style1 header1 start_animation" data-reveal="fade" data-animation="fade">
   <img class="media" src="img/6.webp" alt="نمای بیرونی ساختمان و ورودی آکام‌پک" loading="eager" fetchpriority="high" decoding="async">
   <div class="container content">
     <small class="eyebrow">فیلم‌های بسته‌بندی | از ۱۴۰۰</small>
@@ -39,29 +39,29 @@
 </section>
 
 <!-- section: splitbox | style: split-style1 | layout: lead-cardgrid -->
-<section class="section splitbox split-style1 bgwhite" id="story" data-reveal="up" data-reveal-visible="">
+<section class="section splitbox split-style1 bgwhite" id="story">
   <div class="container grid">
-    <div class="splitboxlead" data-reveal="right" data-reveal-visible="">
+    <div class="splitboxlead start_animation" data-reveal="right" data-animation="left-to-right">
       <span class="eyebrow">درباره آکام‌پک</span>
       <h2>از ۱۴۰۰، همراه صنعت بسته‌بندی</h2>
       <p>گروه شرکت وطن گسترایرانیان پارسیان با برند آکام‌پک، از سال ۱۴۰۰ در صنعت تولید فیلم‌های بسته‌بندی فعالیت می‌کند. هدف ما تسهیل بسته‌بندی نهایی کالا و ارائه محصولاتی متناسب با نیاز صنایع غذایی، دارویی، نوشیدنی و صنعتی است.</p>
     </div>
     <!-- component: cardgrid | style: card-style1 | columns: 3 -->
-    <div class="cardgrid card-style1" data-reveal="up">
-      <article class="card" data-reveal="up"><b>۰۱</b><h3>کیفیت</h3><p>توجه به کشش، چسبندگی، ضخامت و ویژگی‌های موردنیاز</p></article>
-      <article class="card" data-reveal="up" data-reveal-delay="1"><b>۰۲</b><h3>توان تولید</h3><p>توسعه خانواده‌های متنوع فیلم برای پاسخ‌گویی به نیاز بازار</p></article>
-      <article class="card" data-reveal="up" data-reveal-delay="2"><b>۰۳</b><h3>همراهی</h3><p>بررسی مشخصات سفارش با توجه به شرایط مصرف</p></article>
+    <div class="cardgrid card-style1">
+      <article class="card start_animation" data-reveal="up" data-animation="bottom-to-top"><b>۰۱</b><h3>کیفیت</h3><p>توجه به کشش، چسبندگی، ضخامت و ویژگی‌های موردنیاز</p></article>
+      <article class="card start_animation" data-reveal="up" data-animation="bottom-to-top" data-delay="90"><b>۰۲</b><h3>توان تولید</h3><p>توسعه خانواده‌های متنوع فیلم برای پاسخ‌گویی به نیاز بازار</p></article>
+      <article class="card start_animation" data-reveal="up" data-animation="bottom-to-top" data-delay="180"><b>۰۳</b><h3>همراهی</h3><p>بررسی مشخصات سفارش با توجه به شرایط مصرف</p></article>
     </div>
   </div>
 </section>
 
 <!-- section: imagebox | variant: imageleft | media: pair | content: text-list-button -->
-<section class="imagebox img-style2" id="imagebox-01" data-reveal="left">
-  <div class="imageboxmedia imageboxpair">
+<section class="imagebox img-style2" id="imagebox-01">
+  <div class="imageboxmedia imageboxpair start_animation" data-animation="fade">
     <img src="img/10.webp" alt="رول‌های فیلم بسته‌بندی آکام‌پک" loading="lazy">
     <img src="img/2.webp" alt="فیلم استرچ برای بسته‌بندی و تثبیت بار" loading="lazy">
   </div>
-  <div class="imageboxcontent" data-reveal="up">
+  <div class="imageboxcontent start_animation" data-reveal="up" data-animation="bottom-to-top">
     <small class="eyebrow">سبد محصولات</small>
     <h2>چهار خانواده برای بسته‌بندی</h2>
     <p>از تثبیت بارهای پالت‌شده تا بسته‌بندی حرارتی و کاربردهای کشاورزی، محصولات آکام‌پک چهار گروه اصلی فیلم را دربرمی‌گیرند: استرچ، شرینک، پلی‌اتیلن و استرچ سیلاژ.</p>
@@ -78,14 +78,14 @@
 </section>
 
 <!-- section: mapbox | style: map-style1 | content: heading-map-tags-note -->
-<section class="mapbox map-style1 bgpage" id="mapbox-01" data-reveal="up" aria-labelledby="mapbox-title">
+<section class="mapbox map-style1 bgpage" id="mapbox-01" aria-labelledby="mapbox-title">
   <div class="mapboxinner">
-    <header class="mapboxhead" data-reveal="up">
+    <header class="mapboxhead start_animation" data-reveal="up" data-animation="bottom-to-top">
       <span class="eyebrow">مشتریان بین‌المللی آکام‌پک</span>
       <h2 id="mapbox-title">همراه صنایع، در بازارهای منطقه</h2>
       <p>محصولات آکام‌پک به بازارهای عراق، ترکیه، گرجستان، ارمنستان، ترکمنستان، افغانستان و روسیه راه یافته‌اند.</p>
     </header>
-    <div class="mapboxmap" role="group" aria-label="نشانگرهای بازارهای منطقه‌ای آکام‌پک">
+    <div class="mapboxmap start_animation" role="group" aria-label="نشانگرهای بازارهای منطقه‌ای آکام‌پک" data-animation="fade">
       <img class="mapboximage" src="img/map.webp" width="1774" height="900" alt="نقشه بازارهای منطقه‌ای آکام‌پک" loading="lazy">
       <span class="mappin" data-country="turkey" aria-label="ترکیه"><span class="mappindot"></span><span class="mappinlabel">ترکیه</span></span>
       <span class="mappin" data-country="iraq" aria-label="عراق"><span class="mappindot"></span><span class="mappinlabel">عراق</span></span>
@@ -108,11 +108,11 @@
 </section>
 
 <!-- section: imagebox | variant: imageleft | media: single | content: richtext-note -->
-<section class="imagebox img-style1" id="imagebox-02" data-reveal="right">
-  <div class="imageboxmedia">
+<section class="imagebox img-style1" id="imagebox-02">
+  <div class="imageboxmedia start_animation" data-animation="fade">
     <img src="img/6.webp" alt="نمای کارخانه آکام‌پک" loading="lazy">
   </div>
-  <div class="imageboxcontent">
+  <div class="imageboxcontent start_animation" data-animation="bottom-to-top">
     <span class="eyebrow">توانمندی‌های فنی</span>
     <h2>توسعه محصول و فناوری تولید</h2>
     <p>آکام‌پک با بهره‌گیری از دو خط تولید فیلم استرچ، ظرفیت تولید این محصول را توسعه داده و در سال ۱۴۰۴ نیز خط تولید فیلم شرینک را به مجموعه خود افزوده است.</p>
@@ -122,11 +122,11 @@
 </section>
 
 <!-- section: imagebox | variant: imageright | media: single | content: richtext-specs -->
-<section class="imagebox img-style3" id="imagebox-03" data-reveal="left">
-  <div class="imageboxmedia">
+<section class="imagebox img-style3" id="imagebox-03">
+  <div class="imageboxmedia start_animation" data-animation="fade">
     <img src="img/5.webp" alt="رول فیلم بسته‌بندی آکام‌پک" loading="lazy">
   </div>
-  <div class="imageboxcontent">
+  <div class="imageboxcontent start_animation" data-animation="bottom-to-top">
     <span class="eyebrow">ویژگی‌های فیلم استرچ</span>
     <h2>کشش بالا برای تثبیت بار</h2>
     <p>فیلم استرچ پنج‌لایه آکام‌پک با ازدیاد طول بیش از ۲۵۰ درصد، برای پیچش دور کالا و تثبیت بار روی پالت به کار می‌رود. انتخاب ضخامت و میزان کشش مناسب، به وزن و ابعاد بار و شرایط حمل‌ونقل بستگی دارد.</p>
@@ -141,13 +141,13 @@
 
 <!-- component: site-footer | style: standard -->
 <footer class="footer">
-  <div class="container footerinner" data-reveal="up">
-    <div class="footerbrand" data-reveal="up">
+  <div class="container footerinner">
+    <div class="footerbrand start_animation" data-reveal="up" data-animation="bottom-to-top">
       <a class="brand" href="#top" aria-label="آکام‌پک، صفحه اصلی"><img src="img/logo.webp" alt="" loading="lazy">آکام‌پک</a>
       <p class="footerlead">تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی.</p>
       <p class="footersub">گروه شرکت وطن گسترایرانیان پارسیان</p>
     </div>
-    <div class="footerlinks" data-reveal="up" data-reveal-delay="1">
+    <div class="footerlinks start_animation" data-reveal="up" data-animation="bottom-to-top" data-delay="90">
       <span class="footerlabel">دسترسی سریع</span>
       <nav class="footernav" aria-label="ناوبری پایین صفحه">
         <a href="#story">درباره آکام‌پک</a>
@@ -156,13 +156,13 @@
         <a href="#imagebox-02">فناوری تولید</a>
       </nav>
     </div>
-    <div class="footercontact" data-reveal="up" data-reveal-delay="2">
+    <div class="footercontact start_animation" data-reveal="up" data-animation="bottom-to-top" data-delay="180">
       <span class="footerlabel">ارتباط با آکام‌پک</span>
       <a href="mailto:info@akampack.com" aria-label="ارسال ایمیل به آکام‌پک">ارسال ایمیل به آکام‌پک</a>
       <a class="footerback" href="#top">بازگشت به ابتدای صفحه ↑</a>
     </div>
   </div>
-  <div class="footerbottom" data-reveal="fade">
+  <div class="footerbottom start_animation" data-reveal="fade" data-animation="fade">
     <div class="container"><span>آکام‌پک | تولیدکننده فیلم‌های بسته‌بندی</span><span>گروه شرکت وطن گسترایرانیان پارسیان</span></div>
   </div>
 </footer>

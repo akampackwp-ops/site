@@ -348,6 +348,8 @@ def css_url_urls(value: str):
 def audit_shared_assets() -> list[dict[str, object]]:
     """Guard shared CSS/JS conventions without changing page markup."""
     css = (ROOT / "theme/css/mother.css").read_text(encoding="utf-8")
+    rtl_css = (ROOT / "theme/css/rtl.css").read_text(encoding="utf-8")
+    css = css + "\n" + rtl_css
     js = (ROOT / "theme/js/mother.js").read_text(encoding="utf-8")
     fixture_js = (ROOT / "theme/tests/mother-browser-test.js").read_text(encoding="utf-8")
     html = (ROOT / "theme/1-new.html").read_text(encoding="utf-8")
@@ -1427,6 +1429,17 @@ continued.webp)""": ["foldercontinued.webp"],
             },
         },
         {
+            "test": "per-element scroll animations use explicit type, delay and viewport observer",
+            "passed": ".start_animation[data-animation-pending]" in css
+                and ".start_animation[data-animation-visible]" in css
+                and "IntersectionObserver" in js
+                and 'getAttribute("data-delay")' in js
+                and "prefers-reduced-motion: reduce" in js
+                and all("start_animation" in (ROOT / "theme" / page).read_text(encoding="utf-8")
+                    for page in ("1-new.html", "2-new.html", "50.html")),
+            "detail": {"viewportObserver": "IntersectionObserver" in js, "millisecondDelay": 'getAttribute("data-delay")' in js},
+        },
+        {
             "test": "header, navigation and footer components have explicit identifiers",
             "passed": "<!-- component: site-header | style: overlay -->" in html
                 and "<!-- component: primary-nav -->" in html
@@ -1520,7 +1533,7 @@ continued.webp)""": ["foldercontinued.webp"],
         {
             "test": "feature cards use a reusable cardgrid component and named preset",
             "passed": 'class="cardgrid card-style1"' in html
-                and html.count('class="card">') == 3
+                and len(re.findall(r'<article\b(?=[^>]*\bclass="card")[^>]*>', html)) == 3
                 and ".cardgrid {" in css
                 and ".cardgrid.card-style1" in css
                 and ".intro .grid.cards" not in css,
@@ -4203,23 +4216,24 @@ def main() -> int:
                         };
                     }"""))
                 demo_page.emulate_media(reduced_motion="reduce")
-                demo_page.wait_for_function(
-                    "document.querySelectorAll('[data-reveal-pending]').length === 0",
-                    timeout=5000
-                )
+                demo_page.wait_for_function("""() => {
+                    const nodes = [...document.querySelectorAll("[data-reveal], .start_animation")];
+                    return !document.querySelector("[data-reveal-pending], [data-animation-pending]") &&
+                        nodes.every(node => Number(getComputedStyle(node).opacity) > 0.99);
+                }""", timeout=5000)
                 reduced_motion_audit = demo_page.evaluate("""() => {
-                    const nodes = [...document.querySelectorAll("[data-reveal]")];
+                    const nodes = [...document.querySelectorAll("[data-reveal], .start_animation")];
                     const durations = nodes.map(node => getComputedStyle(node).transitionDuration
                         .split(",").map(value => parseFloat(value) || 0)).flat();
                     return {
                         preference: matchMedia("(prefers-reduced-motion: reduce)").matches,
-                        pendingCount: document.querySelectorAll("[data-reveal-pending]").length,
-                        invisibleCount: nodes.filter(node => getComputedStyle(node).opacity === "0").length,
+                        pendingCount: document.querySelectorAll("[data-reveal-pending], [data-animation-pending]").length,
+                        invisibleCount: nodes.filter(node => Number(getComputedStyle(node).opacity) <= 0.99).length,
                         scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
                         maxTransitionDuration: Math.max(0, ...durations),
                         passed: matchMedia("(prefers-reduced-motion: reduce)").matches &&
-                            document.querySelectorAll("[data-reveal-pending]").length === 0 &&
-                            nodes.every(node => getComputedStyle(node).opacity !== "0") &&
+                            document.querySelectorAll("[data-reveal-pending], [data-animation-pending]").length === 0 &&
+                            nodes.every(node => Number(getComputedStyle(node).opacity) > 0.99) &&
                             getComputedStyle(document.documentElement).scrollBehavior === "auto" &&
                             Math.max(0, ...durations) <= 0.00002
                     };
