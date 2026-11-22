@@ -847,22 +847,21 @@ h4 { font-size: var(--font-size-heading-4); }
 
 .skiplink {
   position: fixed;
-  transition: transform .18s ease;
   z-index: 1000;
-  inset-block-start: 8px;
+  inset-block-start: -200vh;
   inset-inline-start: 8px;
   max-inline-size: calc(100vw - 32px);
   padding: 10px 16px;
   overflow-wrap: anywhere;
-  transform: translateY(-160%);
   border-radius: var(--theme-radiusmd);
   background: var(--theme-ink);
   color: var(--color-white);
   text-decoration: none;
+  transition: inset-block-start .18s ease;
 }
 
 .skiplink:focus {
-  transform: translateY(0);
+  inset-block-start: 8px;
 }
 
 .card.interactive {
