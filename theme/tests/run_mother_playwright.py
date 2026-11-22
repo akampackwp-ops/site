@@ -1364,10 +1364,10 @@ continued.webp)""": ["foldercontinued.webp"],
                 and re.search(r"font-weight:\s*700", heading_base) is not None
                 and re.search(r"line-height:\s*1\.5", heading_base) is not None
                 and all(re.search(pattern, css) for pattern in (
-                    r"h1\s*\{[^}]*font-size:\s*clamp\(28px,\s*3\.2vw,\s*32px\)",
-                    r"h2\s*\{[^}]*font-size:\s*clamp\(21px,\s*2\.5vw,\s*28px\)",
-                    r"h3\s*\{[^}]*font-size:\s*clamp\(19px,\s*1\.8vw,\s*24px\)",
-                    r"h4\s*\{[^}]*font-size:\s*20px",
+                    r"h1\s*\{[^}]*font-size:\s*var\(--font-size-4xl\)",
+                    r"h2\s*\{[^}]*font-size:\s*var\(--font-size-2xl\)",
+                    r"h3\s*\{[^}]*font-size:\s*var\(--font-size-xl\)",
+                    r"h4\s*\{[^}]*font-size:\s*var\(--font-size-lg\)",
                 )),
             "detail": {"baselineFound": bool(heading_base)},
         },
@@ -3165,7 +3165,7 @@ def main() -> int:
                                 ? getComputedStyle(document.querySelector(".cardgrid.card-style1")).gridTemplateColumns.split(" ").length
                                 : 0,
                             countryFlags: document.querySelectorAll(".mapboxtags img").length,
-                            productCards: document.querySelectorAll(".product-gallery .productcard").length,
+                            productCards: document.querySelectorAll(".productgallery .productcard").length,
                             mapPins: [...document.querySelectorAll(".mappin")].map(node => ({
                                 name: node.dataset.country || "",
                                 x: Math.round(parseFloat(getComputedStyle(node).left) /
@@ -3639,6 +3639,10 @@ def main() -> int:
             footer_product_link.scroll_into_view_if_needed()
             footer_product_link.click()
             page.wait_for_function("() => location.hash === '#imagebox-01'", timeout=3000)
+            page.wait_for_function("""() => {
+                const rect = document.getElementById("imagebox-01")?.getBoundingClientRect();
+                return !!rect && rect.top < innerHeight && rect.bottom > 0;
+            }""", timeout=5000)
             homepage_navigation_real["footerFragmentScrolls"] = page.evaluate("""() => {
                 const target = document.getElementById("imagebox-01");
                 const rect = target?.getBoundingClientRect();
