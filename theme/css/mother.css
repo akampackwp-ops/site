@@ -1700,7 +1700,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 .button.light:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: var(--color-brand-soft);
+  background: var(--color-brand-soft-hover);
   color: var(--color-ink);
 }
 
