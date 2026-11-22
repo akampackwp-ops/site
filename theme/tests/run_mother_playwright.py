@@ -3291,13 +3291,13 @@ def main() -> int:
                 )
             """, timeout=5000)
             reduced_motion_runtime = reduced_motion_page.evaluate("""() => {
-                const items = [...document.querySelectorAll("[data-reveal]")];
+                const items = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")];
                 const root = getComputedStyle(document.documentElement);
                 return {
                     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
                     count: items.length,
-                    visible: items.every(item => item.hasAttribute("data-reveal-visible")),
-                    pending: items.filter(item => item.hasAttribute("data-reveal-pending")).length,
+                    visible: items.every(item => item.hasAttribute("data-animation-visible")),
+                    pending: items.filter(item => item.(item.hasAttribute("data-animation-pending") || item.hasAttribute("data-reveal-pending"))).length,
                     transitions: items.map(item => getComputedStyle(item).transitionDuration),
                     scrollBehavior: root.scrollBehavior
                 };
@@ -3313,23 +3313,23 @@ def main() -> int:
             reveal_page = browser.new_page(viewport={"width": 390, "height": 844})
             reveal_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
             reveal_page.evaluate("() => document.fonts.ready")
-            reveal_items = reveal_page.locator("[data-reveal]")
+            reveal_items = reveal_page.locator(".animate_when_almost_visible, .start_animation, [data-reveal]")
             reveal_count = reveal_items.count()
-            reveal_image_count = reveal_page.locator("[data-reveal]").evaluate_all(
+            reveal_image_count = reveal_page.locator(".animate_when_almost_visible, .start_animation, [data-reveal]").evaluate_all(
                 "items => items.filter(item => item.querySelector('img')).length"
             )
             reveal_page.evaluate("""() => {
-                document.querySelectorAll("[data-reveal]").forEach(item => item.scrollIntoView({ block: "center" }));
+                document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]").forEach(item => item.scrollIntoView({ block: "center" }));
             }""")
-            reveal_page.wait_for_function("""() => [...document.querySelectorAll("[data-reveal]")]
-                .every(item => item.hasAttribute("data-reveal-visible"))""", timeout=10000)
+            reveal_page.wait_for_function("""() => [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")]
+                .every(item => item.hasAttribute("data-animation-visible"))""", timeout=10000)
             reveal_progressive = reveal_page.evaluate("""() => {
-                const items = [...document.querySelectorAll("[data-reveal]")];
+                const items = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")];
                 return {
                     count: items.length,
                     images: items.filter(item => item.querySelector("img")).length,
-                    allVisible: items.every(item => item.hasAttribute("data-reveal-visible")),
-                    allReleased: items.every(item => !item.hasAttribute("data-reveal-pending")),
+                    allVisible: items.every(item => item.hasAttribute("data-animation-visible")),
+                    allReleased: items.every(item => !(item.hasAttribute("data-animation-pending") || item.hasAttribute("data-reveal-pending"))),
                     transitions: items.map(item => getComputedStyle(item).transitionDuration)
                 };
             }""")
