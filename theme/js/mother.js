@@ -173,18 +173,21 @@
       });
     });
 
-    /* Per-element, viewport-triggered reveal motion. No element is hidden until JS is ready. */
-    const revealItems = document.querySelectorAll(".start_animation, [data-reveal]");
+    /* Per-element Uncode-style reveal: start_animation is added only when
+       that individual element enters the viewport, never to body/html. */
+    const revealItems = document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]");
     const motionPreference = typeof window.matchMedia === "function"
       ? window.matchMedia("(prefers-reduced-motion: reduce)")
       : null;
     let revealObserver = null;
-    const revealAll = () => revealItems.forEach((item) => {
+    const activateReveal = (item) => {
+      item.classList.add("start_animation");
       item.removeAttribute("data-animation-pending");
       item.removeAttribute("data-reveal-pending");
       item.setAttribute("data-animation-visible", "");
       item.setAttribute("data-reveal-visible", "");
-    });
+    };
+    const revealAll = () => revealItems.forEach(activateReveal);
     const setRevealDelay = (item) => {
       const explicitDelay = item.getAttribute("data-delay");
       const legacyDelay = item.getAttribute("data-reveal-delay");
@@ -202,10 +205,7 @@
         revealObserver = new IntersectionObserver((entries, observer) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
-            entry.target.removeAttribute("data-animation-pending");
-            entry.target.removeAttribute("data-reveal-pending");
-            entry.target.setAttribute("data-animation-visible", "");
-            entry.target.setAttribute("data-reveal-visible", "");
+            activateReveal(entry.target);
             observer.unobserve(entry.target);
           });
         }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
