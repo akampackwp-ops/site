@@ -36,6 +36,7 @@ class MultilingualSitemapAuditTests(unittest.TestCase):
         posts = b"""<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
           <url><loc>https://akampack.com/products/?ref=duplicate</loc></url>
           <url><loc>https://akampack.com/ar/products/</loc></url>
+          <url><loc>https://external.example/products/</loc></url>
         </urlset>"""
         payloads = {
             audit.DEFAULT_SITEMAP: index,
