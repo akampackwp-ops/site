@@ -959,7 +959,17 @@ p, li, dd, blockquote, a, button, label, .card, .productbody{ overflow-wrap: any
 input, select, textarea{ min-inline-size: 0; max-inline-size: 100%; }
 button, a, input, select, textarea{ touch-action: manipulation; }
 @media (max-width: 767.98px) {
-  :root { --theme-gutter: clamp(14px, 4vw, 22px); --theme-section-space: clamp(40px, 8vw, 60px); --theme-grid-gap: 14px; --theme-stack-gap: 14px; }
+  .container,
+  .imagebox,
+  .mapboxinner { inline-size: min(calc(100% - (clamp(14px, 4vw, 22px) * 2)), 1300px); }
+  .section { padding-block: clamp(40px, 8vw, 60px); }
+  .grade,
+  .grid,
+  .formrow,
+  .cardgrid,
+  .productgallery { gap: 14px; }
+  .stack { gap: 14px; }
+  .tablewrap { scroll-padding-inline: clamp(14px, 4vw, 22px); }
   .headerinner { gap: 10px; }
   .nav > a { width: 100%; padding: 8px 10px; }
   .media { border-radius: 0; }
@@ -967,25 +977,53 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   .button { max-width: 100%; white-space: normal; }
 }
 @media (max-width: 479.98px) {
-  :root { --theme-gutter: 14px; --theme-section-space: 40px; --theme-grid-gap: 12px; }
+  .container,
+  .imagebox,
+  .mapboxinner { inline-size: min(calc(100% - 28px), 1300px); }
+  .section { padding-block: 40px; }
+  .grade,
+  .grid,
+  .formrow,
+  .cardgrid,
+  .productgallery { gap: 12px; }
+  .tablewrap { scroll-padding-inline: 14px; }
   .card { padding: 16px; }
 }
 @media (max-width: 359.98px) {
   body { font-size: var(--font-size-sm); }
-  :root { --theme-gutter: 12px; }
+  .container,
+  .imagebox,
+  .mapboxinner { inline-size: min(calc(100% - 24px), 1300px); }
+  .tablewrap { scroll-padding-inline: 12px; }
   .gradecompact { grid-template-columns: minmax(0, 1fr); }
   .button { width: 100%; padding-inline: 12px; }
 }
 @media (min-width: 1600px) {
-  :root {--theme-gutter: clamp(40px, 3vw, 64px);--theme-grid-gap: 15px;--theme-section-space: clamp(76px, 5vw, 104px);}
+  .container,
+  .imagebox,
+  .mapboxinner { inline-size: min(calc(100% - (clamp(40px, 3vw, 64px) * 2)), 1300px); }
+  .section { padding-block: clamp(76px, 5vw, 104px); }
+  .grade,
+  .grid,
+  .formrow,
+  .cardgrid,
+  .productgallery { gap: 15px; }
 }
 @media (min-width: 2560px) {
-  :root { --theme-gutter: clamp(64px, 4vw, 112px); --theme-grid-gap: 28px; --theme-section-space: clamp(88px, 5vw, 128px); }
+  .container,
+  .imagebox,
+  .mapboxinner { inline-size: min(calc(100% - (clamp(64px, 4vw, 112px) * 2)), 1300px); }
+  .section { padding-block: clamp(88px, 5vw, 128px); }
+  .grade,
+  .grid,
+  .formrow,
+  .cardgrid,
+  .productgallery { gap: 28px; }
   body { font-size: var(--font-size-lg); }
   .card { padding: 32px; }
-  .gradeauto { --theme-grid-gap: 28px; }
+  .gradeauto { gap: 28px; }
 }
-@media (max-width: 767.98px) and (orientation: landscape) { :root { --theme-section-space: 36px; } }
+@media (max-width: 767.98px) and (orientation: landscape) { .section { padding-block: 36px; } }
 @supports (padding: max(0px)) {
   body {
     padding-left: max(0px, env(safe-area-inset-left));
@@ -1925,7 +1963,10 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 @media (max-width: 560px) {
-  :root { --theme-gutter: 15px; }
+  .container,
+  .imagebox,
+  .mapboxinner { inline-size: min(calc(100% - 30px), 1300px); }
+  .tablewrap { scroll-padding-inline: 15px; }
   .header .container { height: 70px; }
   .footernav { gap: 10px 16px; font-size: var(--font-size-xs); }
   .mappindot { width: 15px; height: 15px; }
