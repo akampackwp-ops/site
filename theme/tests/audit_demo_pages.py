@@ -114,6 +114,7 @@ def main() -> int:
                     lang: document.documentElement.lang,
                     dir: document.documentElement.dir,
                     title: document.title,
+                    description: document.querySelector('meta[name="description"]')?.content ?? "",
                     h1Count: document.querySelectorAll('h1').length,
                     mainCount: document.querySelectorAll('main').length,
                     scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
@@ -133,6 +134,11 @@ def main() -> int:
                     loaded: image.complete && image.naturalWidth > 0,
                     alt: image.getAttribute('alt')
                 }))""")
+                page_report["seo"] = {
+                    "titlePresent": 20 <= len(page_report["document"]["title"]) <= 60,
+                    "descriptionLength": len(page_report["document"]["description"]),
+                    "descriptionValid": 70 <= len(page_report["document"]["description"]) <= 160,
+                }
                 if path.endswith("2-new.html"):
                     body_text = page.locator("body").inner_text()
                     page_report["stretchClaims"] = {
@@ -161,6 +167,25 @@ def main() -> int:
                     shot = output / f"{Path(path).stem}-{label}.png"
                     page.screenshot(path=str(shot), full_page=True, animations="disabled")
                     report["screenshots"].append(str(shot.relative_to(ROOT)).replace("\\", "/"))
+                page.set_viewport_size({"width": 390, "height": 844})
+                menu_button = page.locator("[data-ui-menu-toggle]")
+                menu_button.click()
+                page.wait_for_function("document.querySelector('[data-ui-menu-toggle]')?.getAttribute('aria-expanded') === 'true'")
+                menu_panel_id = menu_button.get_attribute("aria-controls")
+                menu_panel = page.locator(f"#{menu_panel_id}")
+                menu_open = menu_panel.get_attribute("data-ui-open") == "true"
+                first_anchor = menu_panel.locator("a[href^='#']").first
+                first_href = first_anchor.get_attribute("href")
+                first_anchor.click()
+                page.wait_for_function("document.querySelector('[data-ui-menu-toggle]')?.getAttribute('aria-expanded') === 'false'")
+                page.wait_for_function("window.scrollY > 0", timeout=3000)
+                page_report["navigation"] = {
+                    "menuOpened": menu_open,
+                    "menuClosedAfterSelection": menu_button.get_attribute("aria-expanded") == "false",
+                    "selectedAnchor": first_href,
+                    "scrolledToSection": page.evaluate("window.scrollY > 0"),
+                    "smoothScroll": page.evaluate("getComputedStyle(document.documentElement).scrollBehavior === 'smooth'"),
+                }
                 report["pages"].append(page_report)
                 page.close()
             browser.close()
@@ -180,6 +205,11 @@ def main() -> int:
         passed = passed and item["httpStatus"] == 200
         passed = passed and doc["lang"] == "fa" and doc["dir"] == "rtl"
         passed = passed and doc["h1Count"] == 1 and doc["mainCount"] == 1
+        passed = passed and all(item["seo"].values())
+        passed = passed and item["navigation"]["menuOpened"]
+        passed = passed and item["navigation"]["menuClosedAfterSelection"]
+        passed = passed and item["navigation"]["scrolledToSection"]
+        passed = passed and item["navigation"]["smoothScroll"]
         passed = passed and all(image["loaded"] for image in item["images"])
         passed = passed and item.get("revealPendingAfterScroll") == 0
         passed = passed and all(not render["horizontalOverflow"] for render in item["renders"])
