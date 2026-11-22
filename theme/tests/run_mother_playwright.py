@@ -4096,12 +4096,105 @@ def main() -> int:
                 }""")
                 homepage_overflow.append({"width": width, **overflow})
 
+            demo_quality_audits = []
+            for demo_path, header_name in (
+                ("/theme/1-new.html", "header1"),
+                ("/theme/2-new.html", "header2"),
+            ):
+                demo_page = browser.new_page(viewport={"width": 390, "height": 844})
+                response = demo_page.goto(base_url + demo_path, wait_until="load", timeout=30000)
+                demo_page.evaluate("() => document.fonts.ready")
+                demo_html = (ROOT / demo_path.lstrip("/")).read_text(encoding="utf-8")
+                demo_structure = demo_page.evaluate("""() => {
+                    const main = document.querySelector("main");
+                    const hero = main?.querySelector(".hero");
+                    const sections = [...(main?.querySelectorAll("section") || [])];
+                    const images = [...(main?.querySelectorAll("img") || [])];
+                    const cards = [...(main?.querySelectorAll(".card, .productcard, .product-card") || [])];
+                    return {
+                        lang: document.documentElement.lang,
+                        dir: document.documentElement.dir,
+                        mainCount: document.querySelectorAll("main").length,
+                        headingCount: main?.querySelectorAll("h1").length || 0,
+                        heroPresent: !!hero,
+                        heroImageLoaded: !!hero?.querySelector("img")?.naturalWidth,
+                        sectionCount: sections.length,
+                        sectionsRevealed: sections.length > 0 && sections.every(node => node.hasAttribute("data-reveal")),
+                        cardsCount: cards.length,
+                        cardsHaveRevealPath: cards.every(node => node.hasAttribute("data-reveal") || !!node.closest("[data-reveal]")),
+                        imageCount: images.length,
+                        missingImageAlt: images.filter(image =>
+                            !image.hasAttribute("alt") ||
+                            (!image.alt.trim() && !image.closest(".brand"))
+                        ).map(image => image.getAttribute("src") || ""),
+                        localImageSources: images.every(image =>
+                            (image.getAttribute("src") || "").startsWith("img/")
+                        ),
+                        brokenImages: images.filter(image =>
+                            image.complete && image.naturalWidth === 0
+                        ).map(image => image.getAttribute("src") || "")
+                    };
+                }""")
+                responsive = []
+                for width in (320, 390, 768, 1024, 1440):
+                    demo_page.set_viewport_size({"width": width, "height": 900})
+                    responsive.append(demo_page.evaluate("""() => ({
+                        width: innerWidth,
+                        documentWidth: document.documentElement.scrollWidth,
+                        horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
+                        heroWidth: Math.round(document.querySelector("main .hero")?.getBoundingClientRect().width || 0),
+                        viewportWidth: innerWidth
+                    })"""))
+                image_sources = re.findall(r'<img\\b[^>]*\\bsrc=["\\']([^"\\']+)', demo_html)
+                uses_environment_product_set = any(re.search(r"/[2-5]\\.webp$", "/" + src) for src in image_sources)
+                uses_gray_product_set = any(re.search(r"/[2-5]-2\\.webp$", "/" + src) for src in image_sources)
+                checks = {
+                    "headerComponentCommentAndClass": (
+                        f"<!-- component: {header_name} " in demo_html
+                        and f"class=\\"hero hero-style1 {header_name}\\"" in demo_html
+                    ),
+                    "sectionsAndCardsHaveReveal": (
+                        demo_structure["sectionsRevealed"]
+                        and demo_structure["cardsHaveRevealPath"]
+                    ),
+                    "imagesHaveAlternativesAndLocalSources": (
+                        not demo_structure["missingImageAlt"]
+                        and demo_structure["localImageSources"]
+                        and not demo_structure["brokenImages"]
+                    ),
+                    "singleProductImageFamily": not (uses_environment_product_set and uses_gray_product_set),
+                    "responsiveAtMobileTabletDesktop": (
+                        len(responsive) == 5
+                        and all(not item["horizontalOverflow"] for item in responsive)
+                        and all(item["heroWidth"] > 0 for item in responsive)
+                    ),
+                    "documentAndHeroStructure": (
+                        response is not None and response.status == 200
+                        and demo_structure["lang"] == "fa"
+                        and demo_structure["dir"] == "rtl"
+                        and demo_structure["mainCount"] == 1
+                        and demo_structure["headingCount"] == 1
+                        and demo_structure["heroPresent"]
+                        and demo_structure["heroImageLoaded"]
+                    )
+                }
+                demo_quality_audits.append({
+                    "page": demo_path,
+                    "header": header_name,
+                    "structure": demo_structure,
+                    "responsive": responsive,
+                    "checks": checks,
+                    "passed": all(checks.values())
+                })
+                demo_page.close()
+
             external_requests = [
                 url for url in request_urls
                 if not url.startswith(base_url + "/")
             ]
             architecture_checks = audit_shared_assets()
             print(json.dumps({
+                "demoQualityAudits": demo_quality_audits,
                 "architectureChecks": architecture_checks,
                 "fixture": FIXTURE,
                 "viewports": results,
@@ -4156,6 +4249,7 @@ def main() -> int:
                 or not homepage_hero_contrast["passed"]
                 or not homepage_navigation_real["passed"]
                 or not homepage_content_audit["passed"]
+                or any(not item["passed"] for item in demo_quality_audits)
                 or not homepage_control_states["passed"]
                 or not homepage_hero_hover["passed"]
                 or not homepage_disabled_controls["passed"]
