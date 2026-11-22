@@ -4145,9 +4145,9 @@ def main() -> int:
                         heroWidth: Math.round(document.querySelector("main .hero")?.getBoundingClientRect().width || 0),
                         viewportWidth: innerWidth
                     })"""))
-                image_sources = re.findall(r'<img\\b[^>]*\\bsrc=["\\']([^"\\']+)', demo_html)
-                uses_environment_product_set = any(re.search(r"/[2-5]\\.webp$", "/" + src) for src in image_sources)
-                uses_gray_product_set = any(re.search(r"/[2-5]-2\\.webp$", "/" + src) for src in image_sources)
+                image_sources = re.findall(r'<img\b[^>]*\bsrc=["\']([^"\']+)', demo_html)
+                uses_environment_product_set = any(re.search(r"/[2-5]\.webp$", "/" + src) for src in image_sources)
+                uses_gray_product_set = any(re.search(r"/[2-5]-2\.webp$", "/" + src) for src in image_sources)
                 checks = {
                     "headerComponentCommentAndClass": (
                         f"<!-- component: {header_name} " in demo_html
