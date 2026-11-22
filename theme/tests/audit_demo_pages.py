@@ -13,7 +13,7 @@ from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = ("/theme/1-new.html", "/theme/2-new.html")
+PAGES = ("/theme/1-new.html", "/theme/2-new.html", "/theme/50.html")
 VIEWPORTS = (
     (320, 740, "small-320"),
     (360, 800, "small-360"),
@@ -137,10 +137,9 @@ def audit_legacy_markup() -> dict:
 
 def audit_component_naming() -> dict:
     pages = []
-    for number in (1, 2):
-        page_path = ROOT / "theme" / f"{number}-new.html"
+    for filename, expected in (("1-new.html", "header1"), ("2-new.html", "header2"), ("50.html", "header50")):
+        page_path = ROOT / "theme" / filename
         source = page_path.read_text(encoding="utf-8")
-        expected = f"header{number}"
         hero_named = f'id="{expected}"' in source and re.search(
             r'<section[^>]*class="[^"]*' + expected + r'[^"]*"',
             source,
@@ -168,8 +167,8 @@ def audit_motion_navigation() -> dict:
     css = (ROOT / "theme" / "css" / "mother.css").read_text(encoding="utf-8")
     rtl = (ROOT / "theme" / "css" / "rtl.css").read_text(encoding="utf-8")
     pages = []
-    for number in (1, 2):
-        page_path = ROOT / "theme" / f"{number}-new.html"
+    for filename in ("1-new.html", "2-new.html", "50.html"):
+        page_path = ROOT / "theme" / filename
         source = page_path.read_text(encoding="utf-8")
         pages.append({
             "page": page_path.name,
