@@ -4225,6 +4225,8 @@ def main() -> int:
                 "homepageTypography": {"viewports": homepage_typography, "passed": homepage_typography_passed},
                 "homepageFontCoverage": homepage_font_coverage,
                 "homepageNoScriptReveal": no_script_reveal,
+                "homepageRevealProgressive": reveal_progressive,
+                "homepageDisabledHover": homepage_disabled_hover,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
                 "failedResponses": failed_responses,
