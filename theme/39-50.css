@@ -1,0 +1,150 @@
+/* Integration styles for demo 39-50 only; original mother.css and mother.js remain unchanged. */
+.p97-quality {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  background: #153e5e;
+  color: #fff;
+}
+.p97-quality-image {
+  min-width: 0;
+  min-height: 440px;
+  max-height: 540px;
+  overflow: hidden;
+}
+.p97-quality-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 440px;
+  object-fit: cover;
+}
+.p97-quality-copy {
+  align-self: center;
+  padding: 58px clamp(32px, 6.5vw, 92px);
+}
+.p97-quality-copy small {
+  color: #7ed5ef;
+  font-size: 12px;
+  font-weight: 800;
+}
+.p97-quality-copy h2 {
+  margin: 14px 0;
+  color: #fff;
+  font-size: clamp(27px, 2.8vw, 36px);
+  line-height: 1.7;
+}
+.p97-quality-copy h2 em {
+  color: #7ed5ef;
+  font-style: normal;
+}
+.p97-quality-copy p {
+  max-width: 560px;
+  color: #e0edf5;
+  font-size: 13px;
+  line-height: 2.35;
+}
+.p97-quality-copy > a {
+  display: inline-block;
+  margin-top: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #75d4f0;
+  color: #fff;
+  font-size: 12px;
+  text-decoration: none;
+}
+.p96-development {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 86px);
+  width: min(1280px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 82px 0;
+  background: #fff;
+}
+.p96-dev-intro small {
+  color: #087db4;
+  font-size: 12px;
+  font-weight: 800;
+}
+.p96-dev-intro h2 {
+  margin: 12px 0;
+  color: #102f48;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.55;
+}
+.p96-dev-intro h2 em {
+  color: #087fb8;
+  font-style: normal;
+}
+.p96-dev-intro p {
+  color: #5c7483;
+  font-size: 13px;
+  line-height: 2.25;
+}
+.p96-dev-steps {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+.p96-dev-steps article {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-right: 3px solid #0d9dd5;
+  background: #f1f6f9;
+}
+.p96-dev-steps article > span {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  background: #075b91;
+  color: #fff;
+}
+.p96-dev-steps article svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p96-dev-steps b {
+  color: #153f58;
+  font-size: 13px;
+}
+.p96-dev-steps p {
+  margin: 5px 0 0;
+  color: #607987;
+  font-size: 11px;
+  line-height: 2;
+}
+@media (max-width: 900px) {
+  .p97-quality-copy { padding: 38px 30px; }
+  .p97-quality-image,
+  .p97-quality-image img { min-height: 390px; }
+  .p96-development { gap: 30px; }
+}
+@media (max-width: 680px) {
+  .p97-quality { grid-template-columns: 1fr; }
+  .p97-quality-image,
+  .p97-quality-image img {
+    min-height: 0;
+    height: 270px;
+    max-height: none;
+  }
+  .p97-quality-copy { padding: 34px 24px 40px; }
+  .p97-quality-copy h2 { font-size: 27px; }
+  .p96-development {
+    grid-template-columns: 1fr;
+    width: calc(100% - 40px);
+    gap: 24px;
+    padding: 54px 0;
+  }
+  .p96-dev-steps article { padding: 14px; }
+}
