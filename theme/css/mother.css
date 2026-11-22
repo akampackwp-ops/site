@@ -1998,6 +1998,40 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   .reveal { opacity: 1; transform: none; transition: none; }
 }
 
+/* Compatibility for archived demos; rebuilt pages use .reveal above. */
+.animate_when_almost_visible,
+.start_animation,
+[data-reveal] {
+  transition-property: opacity, transform;
+  transition-duration: 620ms, 620ms;
+  transition-timing-function: ease, cubic-bezier(.2,.7,.2,1);
+  transition-delay: var(--animation-delay, 0ms), var(--animation-delay, 0ms);
+}
+.animate_when_almost_visible[data-animation-pending],
+.start_animation[data-animation-pending],
+[data-reveal-pending] { opacity: 0; transform: translate3d(0, 20px, 0); }
+.animate_when_almost_visible.bottom-t-top[data-animation-pending],
+.start_animation.bottom-t-top[data-animation-pending],
+.start_animation[data-animation="bottom-to-top"][data-animation-pending],
+[data-reveal="up"][data-reveal-pending] { transform: translate3d(0, 20px, 0); }
+.animate_when_almost_visible.top-t-bottom[data-animation-pending],
+.start_animation.top-t-bottom[data-animation-pending],
+.start_animation[data-animation="top-to-bottom"][data-animation-pending] { transform: translate3d(0, -20px, 0); }
+.animate_when_almost_visible.left-t-right[data-animation-pending],
+.start_animation.left-t-right[data-animation-pending],
+.start_animation[data-animation="left-to-right"][data-animation-pending],
+[data-reveal="right"][data-reveal-pending] { transform: translate3d(-16px, 0, 0); }
+.animate_when_almost_visible.right-t-left[data-animation-pending],
+.start_animation.right-t-left[data-animation-pending],
+.start_animation[data-animation="right-to-left"][data-animation-pending],
+[data-reveal="left"][data-reveal-pending] { transform: translate3d(16px, 0, 0); }
+.animate_when_almost_visible.fade-in[data-animation-pending],
+.start_animation.fade-in[data-animation-pending],
+.start_animation[data-animation="fade"][data-animation-pending],
+[data-reveal="fade"][data-reveal-pending] { transform: none; }
+.start_animation[data-animation-visible],
+[data-reveal-visible] { opacity: 1; transform: none; }
+
 .productgallery {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
