@@ -157,7 +157,7 @@ def audit() -> dict[str, object]:
     page_sources = {item["page"]: (THEME / item["page"]).read_text(encoding="utf-8") for item in demos}
     map_source = page_sources.get("1-new.html", "")
     css_source = (THEME / "css" / "mother.css").read_text(encoding="utf-8")
-    map_countries = set(re.findall(r'data-country=["\\']([a-z]+)["\\']', map_source))
+    map_countries = set(re.findall(r"data-country=['\\"]([a-z]+)['\\"]", map_source))
     map_pins_present = EXPECTED_MAP_COUNTRIES.issubset(map_countries)
     map_flags_present = all(f'img/k{index}.webp' in map_source for index in range(1, 8))
     footer_present = all(
