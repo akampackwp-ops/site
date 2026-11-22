@@ -22,6 +22,17 @@ def main() -> int:
         if forbidden_font_pattern.search(path.read_text(encoding="utf-8"))
     }
     no_removed_font_references = not removed_font_references
+    duplicate_dana_stack_pattern = re.compile(r'(?:(?:"Dana"|'Dana'|Dana)\s*,\s*){2,}', re.I)
+    duplicate_dana_font_stacks = {
+        str(path.relative_to(ROOT)): [
+            source_line.strip()
+            for source_line in path.read_text(encoding="utf-8").splitlines()
+            if duplicate_dana_stack_pattern.search(source_line)
+        ]
+        for path in FONT_SCAN_FILES
+        if any(duplicate_dana_stack_pattern.search(source_line) for source_line in path.read_text(encoding="utf-8").splitlines())
+    }
+    no_duplicate_dana_font_stacks = not duplicate_dana_font_stacks
     html_sources = [path.read_text(encoding="utf-8") for path in HTML_FILES]
     js_sources = [path.read_text(encoding="utf-8") for path in JS_FILES]
     consumers = "\n".join((*html_sources, *js_sources))
@@ -247,6 +258,8 @@ def main() -> int:
         "cssFiles": [str(path.relative_to(ROOT)) for path in CSS_FILES],
         "noRemovedFontReferences": no_removed_font_references,
         "removedFontReferences": removed_font_references,
+        "noDuplicateDanaFontStacks": no_duplicate_dana_font_stacks,
+        "duplicateDanaFontStacks": duplicate_dana_font_stacks,
         "noCommentedOutCssDeclarations": not commented_out_declarations,
         "commentedOutCssDeclarations": commented_out_declarations,
         "noEmptyCssRules": not empty_css_rules,
@@ -305,7 +318,7 @@ def main() -> int:
     return 1 if (physical_rtl_declarations or forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
                   or font_face_count != 10 or not only_dana_font_faces or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or not no_centralized_design_tokens or not skiplink_motion_accessible
-                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or component_scope_violations or not white_body_default or not bounded_panel_classes or not no_component_zero_radius or not radius5_rule_valid or not map_marker_radius_valid or not radius_values_valid or not button_base_font_size_12 or not button_base_weight_600 or not button_variants_keep_shared_dimensions or not button_variants_keep_shared_typography or not button_variants_only_color_border_background or not clean_css_source or not no_removed_font_references) else 0
+                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or component_scope_violations or not white_body_default or not bounded_panel_classes or not no_component_zero_radius or not radius5_rule_valid or not map_marker_radius_valid or not radius_values_valid or not button_base_font_size_12 or not button_base_weight_600 or not button_variants_keep_shared_dimensions or not button_variants_keep_shared_typography or not button_variants_only_color_border_background or not clean_css_source or not no_removed_font_references or not no_duplicate_dana_font_stacks) else 0
 
 
 if __name__ == "__main__":
