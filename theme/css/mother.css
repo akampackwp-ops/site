@@ -2203,7 +2203,7 @@ body.radius5 .mappindot::after {
 .site-layout .section-head h2,
 .site-layout .about-copy h2,
 .site-layout .quality-copy h2,
-.site-layout .customers h2 { margin:5px 0 0; color:#153d62; font-size:26px; font-weight:700; line-height:1.55; }
+.site-layout .customers h2 { margin:5px 0 0; color:#153d62; font-size:23px; font-weight:700; line-height:1.55; }
 .site-layout .section-head p { max-width:430px; margin:0; color:#687b8d; font-size:12px; }
 .site-layout .text-link { color:#0a8293; font-size:12px; font-weight:800; white-space:nowrap; }
 .site-layout .product-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:17px; }
@@ -2244,7 +2244,7 @@ body.radius5 .mappindot::after {
 .site-layout .featuremedia img { width:100%; height:100%; min-height:540px; object-fit:cover; }
 .site-layout .featurecopy { align-self:center; padding:60px clamp(28px,6vw,88px); }
 .site-layout .featuretag { display:inline-block; margin-bottom:10px; color:#0a8293; font-size:11px; font-weight:800; }
-.site-layout .featurecopy h2 { margin:8px 0 16px; color:#17324d; font-size:26px; line-height:1.5; }
+.site-layout .featurecopy h2 { margin:8px 0 16px; color:#17324d; font-size:23px; line-height:1.5; }
 .site-layout .featurecopy>p { margin:0; color:#536b79; font-size:12px; line-height:2; }
 .site-layout .featurecopy>p:last-child { margin-top:20px; color:#718496; font-size:10px; }
 .site-layout .metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 26px; margin:32px 0 22px; }
@@ -2254,7 +2254,7 @@ body.radius5 .mappindot::after {
 .site-layout .fineprint { margin-top:24px; font-size:11px; }
 .site-layout .gallerysection { padding-bottom:82px; }
 .site-layout .galleryhead { display:flex; width:min(1280px,calc(100% - 44px)); align-items:end; justify-content:space-between; gap:24px; margin:0 auto 30px; }
-.site-layout .galleryhead h2 { margin:5px 0 0; color:#153d62; font-size:26px; line-height:1.5; }
+.site-layout .galleryhead h2 { margin:5px 0 0; color:#153d62; font-size:23px; line-height:1.5; }
 .site-layout .galleryhead p { max-width:420px; margin:0; color:#687b8d; font-size:12px; line-height:1.9; }
 .site-layout .gallery { display:grid; width:min(1280px,calc(100% - 44px)); grid-template-columns:1.2fr .8fr .8fr; grid-template-rows:250px 230px; grid-auto-rows:auto; gap:14px; margin:auto; }
 .site-layout .gallery img { width:100%; height:100%; min-width:0; object-fit:cover; background:#edf3f6; }
