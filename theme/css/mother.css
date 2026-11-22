@@ -2219,3 +2219,20 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
     gap: 6px;
   }
 }
+
+/* Language-aware typography belongs to the shared design layer, not rtl.css. */
+html[dir="rtl"] body {
+  font-family: var(--font-family-rtl);
+  font-feature-settings: "ss01";
+}
+html[dir="rtl"] :where(h1,h2,h3,h4,.heading) {
+  font-family: "Yekan Bakh", "Dana", Tahoma, sans-serif;
+  letter-spacing: 0;
+}
+html[dir="ltr"] body {
+  font-family: var(--font-family-ltr);
+}
+html[dir="ltr"] :where(h1,h2,h3,h4,.heading) {
+  font-family: var(--font-family-ltr);
+  letter-spacing: var(--letter-spacing-tight);
+}
