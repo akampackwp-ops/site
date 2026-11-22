@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Browser audit for the two approved AkamPack demo pages.
+
+Checks internal navigation, contact mail links, local media, source-backed
+stretch-film claims, RTL metadata and responsive rendering. Screenshots and a
+JSON report are written to artifacts/demo-audit for CI review.
+"""
+from __future__ import annotations
+
+import json
+import re
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from functools import partial
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+PAGES = ("/theme/1-new.html", "/theme/2-new.html")
+VIEWPORTS = ((1440, 1000, "desktop"), (768, 1024, "tablet"), (390, 844, "mobile"))
+EXPECTED_EMAIL = "info@akampack.com"
+PRODUCT_FAMILIES = {
+    "environment": {"2.webp", "3.webp", "4.webp", "5.webp"},
+    "gray": {"2-2.webp", "3-2.webp", "4-2.webp", "5-2.webp"},
+}
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
+
+
+def audit_static(page_path: str) -> dict:
+    source = (ROOT / page_path.lstrip("/")).read_text(encoding="utf-8")
+    ids = re.findall(r'\\bid=["\\']([^"\\']+)["\\']', source)
+    hrefs = re.findall(r'\\bhref=["\\']([^"\\']+)["\\']', source)
+    image_srcs = re.findall(r'<img\\b[^>]*?\\bsrc=["\\']([^"\\']+)["\\']', source, re.I)
+    image_alts = re.findall(r'<img\\b([^>]*?)>', source, re.I)
+    duplicate_ids = sorted({item for item in ids if ids.count(item) > 1})
+    broken_anchors = sorted({
+        href for href in hrefs
+        if href.startswith("#") and (not href[1:] or href[1:] not in ids)
+    })
+    invalid_mailto = sorted({
+        href for href in hrefs
+        if href.lower().startswith("mailto:")
+        and unquote(href[7:].split("?", 1)[0]).lower() != EXPECTED_EMAIL
+    })
+    missing_alt = [
+        tag for tag in image_alts
+        if not re.search(r'\\balt=["\\'][^"\\']*["\\']', tag, re.I)
+    ]
+    outside_assets = [
+        src for src in image_srcs
+        if not src.startswith("img/") or src.startswith(("http:", "https:", "//", "data:"))
+    ]
+    missing_assets = [
+        src for src in image_srcs
+        if not (ROOT / "theme" / unquote(src)).is_file()
+    ]
+    selected = set(image_srcs)
+    used_families = [
+        name for name, files in PRODUCT_FAMILIES.items()
+        if any(src.removeprefix("img/") in files for src in selected)
+    ]
+    return {
+        "page": page_path,
+        "idsUnique": not duplicate_ids,
+        "duplicateIds": duplicate_ids,
+        "internalAnchorsValid": not broken_anchors,
+        "brokenAnchors": broken_anchors,
+        "contactEmailValid": any(
+            unquote(href[7:].split("?", 1)[0]).lower() == EXPECTED_EMAIL
+            for href in hrefs if href.lower().startswith("mailto:")
+        ) and not invalid_mailto,
+        "invalidMailto": invalid_mailto,
+        "imageAltPresent": not missing_alt,
+        "missingAltCount": len(missing_alt),
+        "assetsInsideApprovedDirectory": not outside_assets,
+        "outsideAssets": outside_assets,
+        "allAssetsExist": not missing_assets,
+        "missingAssets": missing_assets,
+        "productImageFamily": used_families,
+        "singleProductImageFamily": len(used_families) <= 1,
+    }
+
+
+def main() -> int:
+    output = ROOT / "artifacts" / "demo-audit"
+    output.mkdir(parents=True, exist_ok=True)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base_url = f"http://127.0.0.1:{server.server_port}"
+    report = {"pages": [], "screenshots": [], "passed": False}
+
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            for path in PAGES:
+                static = audit_static(path)
+                page_report = {"static": static, "renders": [], "pageErrors": [], "failedResponses": []}
+                page = browser.new_page()
+                page.on("pageerror", lambda error, target=page_report: target["pageErrors"].append(str(error)))
+                page.on(
+                    "response",
+                    lambda response, target=page_report: target["failedResponses"].append(
+                        {"url": response.url, "status": response.status}
+                    ) if response.status >= 400 else None,
+                )
+                response = page.goto(base_url + path, wait_until="networkidle", timeout=30000)
+                page_report["httpStatus"] = response.status if response else None
+                page_report["document"] = page.evaluate("""() => ({
+                    lang: document.documentElement.lang,
+                    dir: document.documentElement.dir,
+                    title: document.title,
+                    h1Count: document.querySelectorAll('h1').length,
+                    mainCount: document.querySelectorAll('main').length,
+                    scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
+                })""")
+                page.evaluate("""async () => {
+                    const images = [...document.images];
+                    images.forEach(image => { image.loading = 'eager'; });
+                    await Promise.all(images.map(image => new Promise(resolve => {
+                        if (image.complete) return resolve();
+                        image.addEventListener('load', resolve, {once:true});
+                        image.addEventListener('error', resolve, {once:true});
+                        setTimeout(resolve, 8000);
+                    })));
+                }""")
+                page_report["images"] = page.locator("img").evaluate_all("""images => images.map(image => ({
+                    src: image.getAttribute('src'),
+                    loaded: image.complete && image.naturalWidth > 0,
+                    alt: image.getAttribute('alt')
+                }))""")
+                for width, height, label in VIEWPORTS:
+                    page.set_viewport_size({"width": width, "height": height})
+                    page.wait_for_timeout(180)
+                    layout = page.evaluate("""() => ({
+                        width: innerWidth,
+                        documentWidth: document.documentElement.scrollWidth,
+                        bodyWidth: document.body.scrollWidth,
+                        horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
+                        heroWidth: document.querySelector('.hero')?.getBoundingClientRect().width ?? null,
+                        mainVisible: !!document.querySelector('main')?.getClientRects().length
+                    })""")
+                    page_report["renders"].append({"viewport": label, **layout})
+                    shot = output / f"{Path(path).stem}-{label}.png"
+                    page.screenshot(path=str(shot), full_page=True, animations="disabled")
+                    report["screenshots"].append(str(shot.relative_to(ROOT)).replace("\\", "/"))
+                if path.endswith("2-new.html"):
+                    body_text = page.locator("body").inner_text()
+                    page_report["stretchClaims"] = {
+                        "fiveLayer": bool(re.search(r"۵\\s*لایه", body_text)),
+                        "elongationAbove250": bool(re.search(r"۲۵۰\\s*درصد", body_text)),
+                        "coverage5_5m": bool(re.search(r"۵٫۵\\s*متر", body_text)),
+                        "sourceContext": "وب‌سایت رسمی آکام‌پک" in body_text,
+                    }
+                report["pages"].append(page_report)
+                page.close()
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+    passed = True
+    for item in report["pages"]:
+        static = item["static"]
+        doc = item["document"]
+        passed = passed and all(static[key] for key in (
+            "idsUnique", "internalAnchorsValid", "contactEmailValid", "imageAltPresent",
+            "assetsInsideApprovedDirectory", "allAssetsExist", "singleProductImageFamily"
+        ))
+        passed = passed and item["httpStatus"] == 200
+        passed = passed and doc["lang"] == "fa" and doc["dir"] == "rtl"
+        passed = passed and doc["h1Count"] == 1 and doc["mainCount"] == 1
+        passed = passed and all(image["loaded"] for image in item["images"])
+        passed = passed and all(not render["horizontalOverflow"] for render in item["renders"])
+        passed = passed and not item["pageErrors"] and not item["failedResponses"]
+        if "stretchClaims" in item:
+            passed = passed and all(item["stretchClaims"].values())
+    report["passed"] = bool(passed)
+    (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
