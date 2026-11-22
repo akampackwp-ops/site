@@ -99,6 +99,15 @@ def main() -> int:
     )
     forced_rtl_layout = [selector.strip() for selector in forced_rtl_layout
         if not re.search(r"html\s*\[dir\s*=\s*['\"]?rtl", selector, re.I)]
+    global_motion_selectors = []
+    for match in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
+        selector_group, rule_body = match.groups()
+        if not re.search(r"\b(?:animation|transform|opacity)\s*:", rule_body, re.I):
+            continue
+        for selector in selector_group.split(","):
+            selector = selector.strip()
+            if re.match(r"^(?:html|body)(?:\b|[.#:[>+~ ])", selector, re.I):
+                global_motion_selectors.append(selector)
     declarations = dict(re.findall(r"(--[a-zA-Z0-9_-]+)\s*:\s*([^;{}]+)", css))
     references = set(re.findall(r"var\(\s*(--[a-zA-Z0-9_-]+)", css))
     unused_tokens = sorted(name for name in declarations if name not in references)
@@ -149,6 +158,8 @@ def main() -> int:
         "rtlDirectionOnly": not forbidden_rtl_properties and not unexpected_rtl_properties and not unscoped_rtl_selectors and not missing_rtl_font_files and not rtl_has_motion_query and font_face_count == 19,
         "noForcedRtlInBaseCss": not forced_rtl_layout,
         "forcedRtlSelectorsInBaseCss": forced_rtl_layout,
+        "globalMotionSelectors": sorted(set(global_motion_selectors)),
+        "noGlobalPageMotion": not global_motion_selectors,
         "rtlFontFaceCount": font_face_count,
         "fontFacesMissingSwap": invalid_font_faces,
         "duplicateFontFaceFamilyWeights": duplicate_font_faces,
@@ -175,7 +186,7 @@ def main() -> int:
     return 1 if (forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
                   or font_face_count != 19 or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or non_token_colors or not skiplink_motion_accessible
-                  or not map_pin_fallback_valid or not map_country_positions_valid) else 0
+                  or not map_pin_fallback_valid or not map_country_positions_valid or global_motion_selectors) else 0
 
 
 if __name__ == "__main__":
