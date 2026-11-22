@@ -78,6 +78,8 @@
   --font-size-4xl: clamp(1.5625rem, 1.45rem + 0.35vw, 1.8125rem);
   --font-size-5xl: clamp(1.75rem, 1.62rem + 0.55vw, 2rem);
   --font-size-6xl: clamp(2rem, 1.82rem + 0.7vw, 2.25rem);
+  --font-size-3xs: 10px;
+  --font-size-display: clamp(1.7rem, 3vw, 2.5rem);
   --font-size-heading-1: clamp(1.5625rem, 2.35vw, 1.8125rem);
   --font-size-heading-2: clamp(1.3125rem, 2.1vw, 1.625rem);
   --font-size-heading-3: clamp(1.125rem, 1.7vw, 1.375rem);
@@ -422,7 +424,7 @@ h4 { font-size: var(--font-size-heading-4); }
 
 .kicker {
   color: var(--theme-primary);
-  font-size: .82rem;
+  font-size: var(--font-size-xs);
   font-weight: 700;
   letter-spacing: .02em;
 }
@@ -589,7 +591,7 @@ h4 { font-size: var(--font-size-heading-4); }
 
 .statvalue {
   color: var(--theme-primary);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  font-size: var(--font-size-display);
   font-weight: 800;
   line-height: 1.3;
 }
@@ -823,13 +825,13 @@ h4 { font-size: var(--font-size-heading-4); }
   border: 1px solid var(--theme-line);
   border-radius: 50%;
   color: var(--theme-primary);
-  font-size: 1.25rem;
+  font-size: var(--font-size-2xl);
 }
 
 .smallbutton {
   min-height: 44px;
   padding: 7px 16px;
-  font-size: .9rem;
+  font-size: var(--font-size-sm);
 }
 
 .textbutton {
@@ -928,7 +930,7 @@ h4 { font-size: var(--font-size-heading-4); }
 
 @media (max-width: 479.98px) {
   body {
-    font-size: 15px;
+    font-size: var(--font-size-md);
   }
 
   .button {
@@ -980,7 +982,7 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   .card { padding: 16px; }
 }
 @media (max-width: 359.98px) {
-  body { font-size: 14px; --theme-gutter: 12px; }
+  body { font-size: var(--font-size-sm); --theme-gutter: 12px; }
   .gradecompact { --theme-columns: 1; }
   .button { width: 100%; padding-inline: 12px; }
 }
@@ -988,7 +990,7 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   body { --theme-gutter: clamp(40px, 3vw, 64px); --theme-grid-gap: 24px; --theme-section-space: clamp(76px, 5vw, 104px); }
 }
 @media (min-width: 2560px) {
-  body { --theme-gutter: clamp(64px, 4vw, 112px); --theme-grid-gap: 28px; --theme-section-space: clamp(88px, 5vw, 128px); font-size: 17px; }
+  body { --theme-gutter: clamp(64px, 4vw, 112px); --theme-grid-gap: 28px; --theme-section-space: clamp(88px, 5vw, 128px); font-size: var(--font-size-lg); }
   .card { padding: 32px; }
   .gradeauto { --theme-grid-gap: 28px; }
 }
@@ -1216,7 +1218,7 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
   border-radius: var(--theme-radius-pill);
   background: var(--theme-soft);
   color: var(--theme-ink);
-  font-size: .82rem;
+  font-size: var(--font-size-xs);
   font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -1402,8 +1404,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 
 /* Field messages */
-.field .hint { color: var(--theme-muted); font-size: .875rem; line-height: 1.7; }
-.field .error { color: var(--theme-danger); font-size: .875rem; line-height: 1.7; }
+.field .hint { color: var(--theme-muted); font-size: var(--font-size-sm); line-height: 1.7; }
+.field .error { color: var(--theme-danger); font-size: var(--font-size-sm); line-height: 1.7; }
 
 /* Disclosure */
 [data-ui-disclosure-panel][hidden] { display: none !important; }
@@ -1423,7 +1425,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 .field .required {
   color: var(--theme-danger);
-  font-size: .9em;
+  font-size: var(--font-size-sm);
 }
 .inputgroup {
   display: flex;
@@ -1612,7 +1614,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   align-items: center;
   gap: 10px;
   color: var(--color-white);
-  font-size: 22px;
+  font-size: var(--font-size-2xl);
   font-weight: 700;
 }
 
@@ -1628,11 +1630,11 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   display: flex;
   align-items: center;
   gap: 24px;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 
 .theme .menutoggle { display: none; }
-.theme .footernav { display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: 14px; }
+.theme .footernav { display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: var(--font-size-sm); }
 .theme .footernav a { color: inherit; }
 
 .button.outline {
@@ -1731,7 +1733,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 .eyebrow {
   color: var(--color-accent-text);
-  font-size: .82rem;
+  font-size: var(--font-size-xs);
   font-weight: 700;
 }
 
@@ -1845,10 +1847,10 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .mappindot::before,
 .mappindot::after { position: absolute; z-index: -1; inset: -7px; border-radius: 50%; background: var(--color-map-marker); content: ""; opacity: .3; animation: mappulse 2.6s ease-out infinite; }
 .mappindot::after { animation-delay: 1.3s; }
-.mappinlabel { position: absolute; bottom: 27px; left: 50%; padding: 6px 12px; transform: translateX(-50%); border: 1px solid var(--border-default); border-radius: 999px; background: var(--color-white); color: var(--color-map-label); box-shadow: var(--shadow-map-label); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.mappinlabel { position: absolute; bottom: 27px; left: 50%; padding: 6px 12px; transform: translateX(-50%); border: 1px solid var(--border-default); border-radius: 999px; background: var(--color-white); color: var(--color-map-label); box-shadow: var(--shadow-map-label); font-size: var(--font-size-xs); font-weight: 700; white-space: nowrap; }
 @keyframes mappulse { 0% { transform: scale(.55); opacity: .5; } 80%, 100% { transform: scale(2.1); opacity: 0; } }
 .mapboxtags { display: flex; max-width: 960px; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 24px auto 0; }
-.mapboxtags li { display: inline-flex; min-height: 38px; align-items: center; gap: 8px; padding: 8px 15px; border: 1px solid var(--border-default); border-radius: 999px; background: var(--color-white); color: var(--color-deep-muted); font-size: 13px; }
+.mapboxtags li { display: inline-flex; min-height: 38px; align-items: center; gap: 8px; padding: 8px 15px; border: 1px solid var(--border-default); border-radius: 999px; background: var(--color-white); color: var(--color-deep-muted); font-size: var(--font-size-xs); }
 .mapboxnote { max-width: 760px; margin: 20px auto 0; color: var(--color-muted-caption); line-height: 1.9; text-align: center; }
 
 @media (max-width: 850px) {
@@ -1904,15 +1906,15 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   .mapbox { padding: 45px 12px 50px; }
   .head { margin-bottom: 18px; }
   .tags { gap: 6px; }
-  .tags li { padding: 6px 10px; font-size: 10px; }
+  .tags li { padding: 6px 10px; font-size: var(--font-size-3xs); }
 }
 
 @media (max-width: 560px) {
   .theme { --theme-gutter: 15px; }
   .header .container { height: 70px; }
-  .theme .footernav { gap: 10px 16px; font-size: 12px; }
+  .theme .footernav { gap: 10px 16px; font-size: var(--font-size-xs); }
   .mappindot { width: 15px; height: 15px; }
-  .mappinlabel { bottom: 21px; padding: 4px 8px; font-size: 10px; }
+  .mappinlabel { bottom: 21px; padding: 4px 8px; font-size: var(--font-size-3xs); }
   .hero { height: 580px; }
   .hero .content { margin-bottom: 45px; }
   .splitbox,
@@ -2071,20 +2073,20 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .theme .footersub {
   margin-top: 10px;
   color: var(--color-on-dark-muted);
-  font-size: 13px;
+  font-size: var(--font-size-xs);
 }
 .theme .footerlabel {
   display: block;
   margin-bottom: 16px;
   color: var(--color-accent-light);
-  font-size: 13px;
+  font-size: var(--font-size-xs);
   font-weight: 700;
 }
 .theme .footer .footernav {
   display: grid;
   justify-items: start;
   gap: 12px;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 .theme .footer .footernav a,
 .theme .footercontact a {
@@ -2105,7 +2107,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .theme .footercontact .footerback {
   margin-top: 9px;
   color: var(--color-on-dark-muted);
-  font-size: 13px;
+  font-size: var(--font-size-xs);
 }
 .theme .footerbottom {
   border-top: 1px solid var(--border-footer-divider);
@@ -2116,7 +2118,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   gap: 16px;
   padding-block: 17px;
   color: var(--color-on-dark-muted);
-  font-size: 12px;
+  font-size: var(--font-size-xs);
 }
 @media (max-width: 850px) {
   .theme .footerinner {
