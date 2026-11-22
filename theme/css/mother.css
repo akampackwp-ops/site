@@ -2209,6 +2209,26 @@ body.radius5 .mappindot::after {
 .iconmark svg { width: 23px; height: 23px; }
 .media-gallery { aspect-ratio: 4 / 3; }
 .media-gallery img { display: block; }
+.gallery-layout {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(150px, 1fr));
+}
+.gallery-layout .media-gallery:nth-child(1) { grid-column: 3; grid-row: 1; }
+.gallery-layout .media-gallery:nth-child(2) { grid-column: 4; grid-row: 1; }
+.gallery-layout .media-gallery:nth-child(3) {
+  grid-column: 1 / span 2;
+  grid-row: 1 / span 2;
+  aspect-ratio: auto;
+}
+.gallery-layout .media-gallery:nth-child(4) {
+  grid-column: 3 / span 2;
+  grid-row: 2;
+  aspect-ratio: auto;
+}
+@media (max-width: 850px) {
+  .gallery-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+  .gallery-layout .media-gallery:nth-child(n) { grid-column: auto; grid-row: auto; aspect-ratio: 4 / 3; }
+}
 
 
 /* Shared topbar and introductory hero layout. */
