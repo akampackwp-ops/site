@@ -1790,7 +1790,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .imagebox.back-soft,
 .imagebox.back-brand,
 .imagebox.back-accent,
-.imagebox.back-dark {
+.imagebox.back-dark,
+.imagebox.back-greenlight {
   position: relative;
   isolation: isolate;
   background: transparent;
@@ -1798,7 +1799,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .imagebox.back-soft::before,
 .imagebox.back-brand::before,
 .imagebox.back-accent::before,
-.imagebox.back-dark::before {
+.imagebox.back-dark::before,
+.imagebox.back-greenlight::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -1810,6 +1812,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .imagebox.back-brand::before { background: var(--color-brand-soft); box-shadow: 0 0 0 100vmax var(--color-brand-soft); }
 .imagebox.back-accent::before { background: var(--color-accent-soft); box-shadow: 0 0 0 100vmax var(--color-accent-soft); }
 .imagebox.back-dark::before { background: var(--surface-inverse); box-shadow: 0 0 0 100vmax var(--surface-inverse); }
+.imagebox.back-greenlight::before { background: #f5f7f5; box-shadow: 0 0 0 100vmax #f5f7f5; }
 
 .imagebox { display: grid; inline-size: min(calc(100% - (var(--theme-gutter) * 2)), var(--theme-content-width)); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 64px); margin-inline: auto; padding-block: 78px; }
 .imagebox.img-style1 .imageboxmedia,
