@@ -1841,3 +1841,8 @@
 ## مرحله 1929: single-quoted CSS URL six-digit emoji escape CR terminator
 - fixture مستقل برای escape هگزادسیمال شش‌رقمی نویسهٔ U+1F600 در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: dce0517aab169f0fd37c92c4c25f6196e864d330.
+
+
+## مرحله 1930: single-quoted CSS URL six-digit emoji escape form-feed terminator
+- fixture مستقل برای escape هگزادسیمال شش‌رقمی نویسهٔ U+1F600 در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: e443d857f9ecb061812bef1f4026ab8de803aeb4.
