@@ -1751,3 +1751,8 @@
 ## مرحله 1912: single-quoted CSS URL six-digit apostrophe escape tab terminator
 - fixture مستقل برای escape هگزادسیمال شش‌رقمی کاراکتر ویژه در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 6b048731e96a1db77d32bb6b3cdfd9f09a75399c.
+
+
+## مرحله 1913: single-quoted CSS URL six-digit double-quote escape LF terminator
+- fixture مستقل برای escape هگزادسیمال شش‌رقمی کاراکتر ویژه در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 71b0296527be6bda3cacfe71443834ba88a99beb.
