@@ -2,6 +2,7 @@
 """Offline regression tests for the multilingual sitemap inventory utility."""
 from __future__ import annotations
 
+import gzip
 import sys
 import unittest
 from pathlib import Path
@@ -56,6 +57,31 @@ class MultilingualSitemapAuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit.fetch_xml("https://example.com/sitemap.xml")
 
+    def test_sitemap_urls_require_https_official_host_and_default_port(self):
+        for url in (
+            "http://akampack.com/sitemap.xml",
+            "https://evil.example/sitemap.xml",
+            "https://akampack.com.evil.example/sitemap.xml",
+            "https://user@akampack.com/sitemap.xml",
+            "https://akampack.com:8443/sitemap.xml",
+        ):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                audit.validate_sitemap_url(url)
+        audit.validate_sitemap_url("https://www.akampack.com/sitemap.xml")
+
+    def test_redirect_handler_rejects_external_redirect_target(self):
+        handler = audit.SameHostRedirectHandler()
+        with self.assertRaises(ValueError):
+            handler.redirect_request(None, None, 302, "Found", {}, "https://evil.example/steal.xml")
+
+    def test_gzip_expansion_is_bounded(self):
+        compressed = gzip.compress(b"x" * (audit.MAX_SITEMAP_BYTES + 1))
+        with self.assertRaisesRegex(ValueError, "Expanded sitemap exceeds"):
+            audit.decode_sitemap_payload(compressed, "fixture.xml")
+
+    def test_raw_sitemap_payload_is_bounded(self):
+        with self.assertRaisesRegex(ValueError, "Sitemap exceeds"):
+            audit.decode_sitemap_payload(b"x" * (audit.MAX_SITEMAP_BYTES + 1), "fixture.xml")
 
     def test_content_and_media_fields_are_validated_per_locale(self):
         record = {
