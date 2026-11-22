@@ -1896,3 +1896,8 @@
 ## مرحله 1940: adjacent question-mark and hash escapes
 - fixture مستقل برای دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 50a6591e5e21576a9b02044dd8223040ffb7dc21.
+
+
+## مرحله 1941: adjacent square-bracket escapes
+- fixture مستقل برای دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 24830a05431421f682bad0b9d1577c5b1d0db21e.
