@@ -1876,3 +1876,8 @@
 ## مرحله 1936: adjacent slash escapes
 - fixture مستقل برای توالی دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 189c49890f111fbd0b83075c42212f883ea1337d.
+
+
+## مرحله 1937: adjacent repeated space escapes
+- fixture مستقل برای دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 4129dc88f4a0e4d474a23721ec8567370538179e.
