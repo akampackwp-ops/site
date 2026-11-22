@@ -3660,7 +3660,7 @@ def main() -> int:
                 const button = document.querySelector(".hero .button");
                 if (!button || !button.matches(":hover")) return false;
                 const style = getComputedStyle(button);
-                return style.backgroundColor === "rgb(220, 234, 245)"
+                return style.backgroundColor === "rgb(141, 187, 98)"
                     && style.color === "rgb(23, 54, 79)";
             }""", timeout=1500)
             homepage_hero_hover = page.evaluate("""() => {
@@ -3671,7 +3671,7 @@ def main() -> int:
                     color: style.color,
                     hovered: button.matches(":hover"),
                     passed: button.matches(":hover")
-                        && style.backgroundColor === "rgb(220, 234, 245)"
+                        && style.backgroundColor === "rgb(141, 187, 98)"
                         && style.color === "rgb(23, 54, 79)"
                 };
             }""")
