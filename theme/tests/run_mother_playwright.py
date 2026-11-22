@@ -1364,10 +1364,10 @@ continued.webp)""": ["foldercontinued.webp"],
                 and re.search(r"font-weight:\s*700", heading_base) is not None
                 and re.search(r"line-height:\s*1\.5", heading_base) is not None
                 and all(re.search(pattern, css) for pattern in (
-                    r"h1\s*\{[^}]*font-size:\s*var\(--font-size-4xl\)",
-                    r"h2\s*\{[^}]*font-size:\s*var\(--font-size-2xl\)",
-                    r"h3\s*\{[^}]*font-size:\s*var\(--font-size-xl\)",
-                    r"h4\s*\{[^}]*font-size:\s*var\(--font-size-lg\)",
+                    r"h1\s*\{[^}]*font-size:\s*var\(--font-size-heading-1\)",
+                    r"h2\s*\{[^}]*font-size:\s*var\(--font-size-heading-2\)",
+                    r"h3\s*\{[^}]*font-size:\s*var\(--font-size-heading-3\)",
+                    r"h4\s*\{[^}]*font-size:\s*var\(--font-size-heading-4\)",
                 )),
             "detail": {"baselineFound": bool(heading_base)},
         },
