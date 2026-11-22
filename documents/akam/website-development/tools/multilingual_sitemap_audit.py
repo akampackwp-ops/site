@@ -29,7 +29,7 @@ def local_name(tag: str) -> str:
 
 def is_site_url(url: str) -> bool:
     host = (urllib.parse.urlsplit(url).hostname or "").lower()
-    return host == SITE_HOST or host.endswith("." + SITE_HOST)
+    return host in {SITE_HOST, "www." + SITE_HOST}
 
 
 def normalize_url(url: str) -> str:
@@ -55,7 +55,7 @@ def classify_url(url: str) -> tuple[str, str]:
 
 def fetch_xml(url: str, timeout: int = 20) -> bytes:
     host = (urllib.parse.urlsplit(url).hostname or "").lower()
-    if host != SITE_HOST and not host.endswith("." + SITE_HOST):
+    if host not in {SITE_HOST, "www." + SITE_HOST}:
         raise ValueError(f"Refusing sitemap outside {SITE_HOST}: {url}")
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/xml,text/xml,*/*"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
