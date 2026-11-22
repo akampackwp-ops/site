@@ -163,6 +163,7 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 .splitbox.split-style1 > .container.grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: .85fr 1.15fr;
 }
 
 .limit {
@@ -2300,6 +2301,9 @@ body.radius5 .mappindot::after {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: center;
   gap: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
 }
 .feature-point {
   display: flex;
@@ -2309,12 +2313,15 @@ body.radius5 .mappindot::after {
   gap: 5px;
   padding: 13px 18px;
   border-block-end: 1px solid #e6edf1;
+  padding: 18px;
+  border: 1px solid #e7eef4;
+  /* border-radius: 12px; */
 }
 .feature-point:nth-child(odd) {
   border-inline-end: 1px solid #e6edf1;
 }
 .feature-point b {
-  color: #17364f;
+  color: #0a8293;
   font-size: 13px;
 }
 .feature-point span {
