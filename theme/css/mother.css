@@ -1665,10 +1665,11 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .imagebox.back-greenlight::before {
   position: absolute;
   z-index: -1;
-  inset: 0;
-  width: auto;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
   content: "";
-  clip-path: inset(0 -100vmax);
+  transform: translateX(-50%);
 }
 .imagebox.back-soft::before { background: #eef3f6;  }
 .imagebox.back-brand::before { background: #eaf1f6;  }
