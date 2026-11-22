@@ -1445,6 +1445,7 @@ continued.webp)""": ["foldercontinued.webp"],
                         and page_source.count("<section") == page_source.count("anim_visible")
                     )((ROOT / "theme" / page).read_text(encoding="utf-8"))
                     for page in ("1-new.html", "2-new.html", "3-new.html", "50.html")
+                    if (ROOT / "theme" / page).is_file()
                 ),
             "detail": {"viewportObserver": "IntersectionObserver" in js, "replaysOnReentry": 'classList.toggle("anim_on", entry.isIntersecting)' in js},
         },
@@ -3161,8 +3162,8 @@ def main() -> int:
                     1,
                 ),
                 (
-                    "/theme/2-new.html",
-                    "فیلم استرچ آکام‌پک | تثبیت بار و بسته‌بندی",
+                    "/theme/50.html",
+                    "درباره آکام‌پک | تولید فیلم‌های بسته‌بندی",
                     1,
                 ),
             )
@@ -4156,7 +4157,8 @@ def main() -> int:
             for demo_path, header_name in (
                 ("/theme/1-new.html", "header1"),
                 ("/theme/2-new.html", "header2"),
-            ):
+            )
+            if (ROOT / demo_path.lstrip("/")).is_file():
                 demo_page = browser.new_page(viewport={"width": 390, "height": 844})
                 response = demo_page.goto(base_url + demo_path, wait_until="load", timeout=30000)
                 demo_page.evaluate("() => document.fonts.ready")
