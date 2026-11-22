@@ -1493,16 +1493,26 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 .button.light {
-  background: #d3e7a2;
+  background: #f2f5f7;
   color: #17364f;
 }
 
 .button.light:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #e4ebef;
+  color: #17364f;
+}
+
+.button.greenlight {
+  background: #d3e7a2;
+  color: #17364f;
+}
+
+.button.greenlight:hover:not(:disabled):not([aria-disabled="true"]) {
   background: #8dbb62;
   color: #17364f;
 }
 
-.hero .button.light:focus-visible {
+.hero .button.greenlight:focus-visible {
   outline-color: #ffffff;
   outline-offset: 4px;
   box-shadow: 0 0 0 2px #173c4d;
