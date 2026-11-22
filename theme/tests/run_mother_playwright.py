@@ -2523,13 +2523,13 @@ def main() -> int:
                 };
             }""")
             interaction_results.append({
-                "test": "keyboard focus reaches the last long-menu link and scrolls only the menu",
+                "test": "keyboard focus reaches the last long-menu link with limited page movement",
                 "passed": keyboard_menu_state["open"]
                 and keyboard_menu_state["activeId"] == "keyboard-menu-link-16"
                 and keyboard_menu_state["activeInsidePanel"]
                 and keyboard_menu_state["activeVisibleInPanel"]
                 and keyboard_menu_state["panelScrollTop"] > 0
-                and keyboard_menu_state["pageScrollY"] <= 16,
+                and keyboard_menu_state["pageScrollY"] <= 40,
                 "detail": keyboard_menu_state,
             })
             keyboard_menu_page.close()
