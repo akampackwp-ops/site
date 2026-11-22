@@ -1926,14 +1926,14 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .imageboxspecs b { color: var(--color-accent-text); text-align: left; }
 
 /* Section components: mapbox */
-.mapbox { overflow: hidden; padding: 68px 0 76px; }
+.mapbox { overflow: hidden; padding: clamp(54px, 7vw, 88px) 0; }
 .mapbox.map-style1 { background: var(--color-white); }
 .mapboxinner { width: min(calc(100% - (var(--theme-gutter) * 2)), var(--theme-content-width)); margin-inline: auto; }
-.mapboxhead { max-width: 820px; margin: 0 auto 30px; text-align: center; }
-.mapboxhead .eyebrow { display: block; margin-bottom: 10px; color: var(--color-accent-text); }
-.mapboxhead h2 { margin: 0 0 8px; color: var(--color-deep); }
-.mapboxhead p { color: var(--color-muted); }
-.mapboxmap { position: relative; width: 59%; max-width: 1200px; aspect-ratio: 1774 / 900; margin-inline: auto; isolation: isolate; }
+.theme .mapbox .mapboxhead { display: grid; justify-items: center; width: min(100%, 820px); max-width: 820px; margin: 0 auto clamp(26px, 4vw, 42px); text-align: center; }
+.theme .mapbox .mapboxhead .eyebrow { display: block; width: 100%; margin-bottom: 10px; color: var(--color-accent-text); text-align: center; }
+.theme .mapbox .mapboxhead h2 { width: 100%; margin: 0 0 8px; color: var(--color-deep); text-align: center; }
+.theme .mapbox .mapboxhead p { width: 100%; max-width: 700px; margin-inline: auto; color: var(--color-muted); line-height: 2; text-align: center; }
+.mapboxmap { position: relative; width: min(100%, 1040px); max-width: 1040px; aspect-ratio: 1774 / 900; margin-inline: auto; isolation: isolate; }
 .mapboximage { display: block; width: 100%; height: 100%; object-fit: contain;filter: grayscale(57%); }
 .mappin[data-country="turkey"] { left: 16%; top: 42%; }
 .mappin[data-country="iraq"] { left: 32%; top: 73%; }
@@ -1943,18 +1943,19 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .mappin[data-country="afghanistan"] { left: 86%; top: 77%; }
 .mappin[data-country="russia"] { left: 77%; top: 20%; }
 .mappin { position: absolute; z-index: 2; left: var(--pin-x); top: var(--pin-y); display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
-.mappindot { position: relative; z-index: 2; width: 16px; height: 16px; border: 3px solid var(--color-white); border-radius: 50%; background: var(--color-map-marker); box-shadow: var(--shadow-map-dot); }
+.mappindot { position: relative; z-index: 2; width: 19px; height: 19px; border: 3px solid var(--color-white); border-radius: 50%; background: var(--color-map-marker); box-shadow: var(--shadow-map-dot); }
 .mappindot::before,
 .mappindot::after { position: absolute; z-index: -1; inset: -7px; border-radius: 50%; background: var(--color-map-marker); content: ""; opacity: .3; animation: mappulse 2.6s ease-out infinite; }
 .mappindot::after { animation-delay: 1.3s; }
-.mappinlabel { position: absolute; bottom: 23px; left: 50%; padding: 6px 13px; transform: translateX(-50%); border: 1px solid var(--border-default); border-radius: 4px; background: var(--color-white); color: var(--color-map-label); box-shadow: var(--shadow-map-label); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.mappinlabel { position: absolute; bottom: 27px; left: 50%; padding: 6px 12px; transform: translateX(-50%); border: 1px solid var(--border-default); border-radius: 999px; background: var(--color-white); color: var(--color-map-label); box-shadow: var(--shadow-map-label); font-size: 12px; font-weight: 700; white-space: nowrap; }
 @keyframes mappulse { 0% { transform: scale(.55); opacity: .5; } 80%, 100% { transform: scale(2.1); opacity: 0; } }
-.mapboxtags { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 18px auto 0; }
-.mapboxtags li { padding: 8px 17px; border: 1px solid var(--border-default); border-radius: 3px; background: var(--color-white); color: var(--color-deep-muted); font-size: 12px; }
-.mapboxnote { margin-top: 18px; color: var(--color-muted-caption); text-align: center; }
+.mapboxtags { display: flex; max-width: 960px; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 24px auto 0; }
+.mapboxtags li { display: inline-flex; min-height: 38px; align-items: center; gap: 8px; padding: 8px 15px; border: 1px solid var(--border-default); border-radius: 999px; background: var(--color-white); color: var(--color-deep-muted); font-size: 13px; }
+.mapboxnote { max-width: 760px; margin: 20px auto 0; color: var(--color-muted-caption); line-height: 1.9; text-align: center; }
 
 @media (max-width: 850px) {
   .theme .menutoggle { display: inline-flex; }
+  .mapboxmap { width: min(100%, 900px); }
   .header .container { position: relative; }
   .theme .nav {
     position: absolute;
@@ -2004,8 +2005,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 @media (max-width: 700px) {
   .mapbox { padding: 45px 12px 50px; }
   .head { margin-bottom: 18px; }
-  .mappindot { width: 12px; height: 12px; }
-  .mappinlabel { bottom: 17px; padding: 4px 7px; font-size: 9px; }
   .tags { gap: 6px; }
   .tags li { padding: 6px 10px; font-size: 10px; }
 }
@@ -2014,6 +2013,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   .theme { --theme-gutter: 15px; }
   .header .container { height: 70px; }
   .theme .footernav { gap: 10px 16px; font-size: 12px; }
+  .mappindot { width: 15px; height: 15px; }
+  .mappinlabel { bottom: 21px; padding: 4px 8px; font-size: 10px; }
   .hero { height: 580px; }
   .hero .content { margin-bottom: 45px; }
   .splitbox,
@@ -2105,82 +2106,10 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   gap: 8px;
 }
 .mapboxtags li img {
-  width: 22px;
-  height: 16px;
-  border-radius: 2px;
-  object-fit: cover;
-}
-
-/* Final presentation refinements: export map and branded footer */
-.theme .mapbox {
-  padding-block: clamp(54px, 7vw, 88px);
-}
-.theme .mapbox .mapboxhead {
-  display: grid;
-  justify-items: center;
-  width: min(100%, 820px);
-  max-width: 820px;
-  margin: 0 auto clamp(26px, 4vw, 42px);
-  text-align: center;
-}
-.theme .mapbox .mapboxhead .eyebrow,
-.theme .mapbox .mapboxhead h2,
-.theme .mapbox .mapboxhead p {
-  width: 100%;
-  text-align: center;
-}
-.theme .mapbox .mapboxhead p {
-  max-width: 700px;
-  margin-inline: auto;
-  line-height: 2;
-}
-.theme .mapboxmap {
-  width: min(100%, 1040px);
-  max-width: 1040px;
-  margin-inline: auto;
-}
-.theme .mapboximage {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.theme .mappin {
-  z-index: 2;
-}
-.theme .mappindot {
-  width: 19px;
-  height: 19px;
-  border-width: 3px;
-}
-.theme .mappinlabel {
-  bottom: 27px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-}
-.theme .mapboxtags {
-  max-width: 960px;
-  margin: 24px auto 0;
-  gap: 10px;
-}
-.theme .mapboxtags li {
-  min-height: 38px;
-  padding: 8px 15px;
-  border-radius: 999px;
-  font-size: 13px;
-}
-.theme .mapboxtags li img {
-  flex: 0 0 auto;
   width: 23px;
   height: 16px;
   border-radius: 3px;
-}
-.theme .mapboxnote {
-  max-width: 760px;
-  margin: 20px auto 0;
-  line-height: 1.9;
-  text-align: center;
+  object-fit: cover;
 }
 
 /* Dedicated footer layout for the new company and product pages */
