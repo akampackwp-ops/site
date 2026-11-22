@@ -1871,3 +1871,8 @@
 ## مرحله 1935: mixed-width B and A escapes
 - fixture مستقل برای توالی دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: d7c70c0aea07f4f8059de6058e7bfadf76863e06.
+
+
+## مرحله 1936: adjacent slash escapes
+- fixture مستقل برای توالی دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 189c49890f111fbd0b83075c42212f883ea1337d.
