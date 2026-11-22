@@ -4028,6 +4028,7 @@ def main() -> int:
                 or not homepage_typography_passed
                 or not homepage_font_coverage["passed"]
                 or not no_script_reveal["passed"]
+                or not reveal_progressive["passed"]
                 or not homepage_image_layout["passed"]
                 or not homepage_image_priority["passed"]
                 or not homepage_image_responsive_passed
