@@ -136,6 +136,14 @@ def main() -> int:
                 "line": css_without_comments.count("\n", 0, match.start()) + 1,
             })
 
+    literal_font_sizes = [
+        {"value": match.group(1).strip(),
+         "line": css_without_comments.count("\\n", 0, match.start()) + 1}
+        for match in re.finditer(r"(?im)^\\s*font-size\\s*:\\s*(?!var\\()[^;]+;", css_without_comments)
+        for _ in [None]
+        if match
+    ]
+
     class_names: set[str] = set()
     id_names: set[str] = set()
     for source in html_sources:
@@ -192,6 +200,8 @@ def main() -> int:
         "declaredTokens": len(declarations),
         "tokensWithoutVarReferences": unused_tokens,
         "hardcodedColorsOutsideRootTokens": non_token_colors,
+        "literalFontSizesOutsideTypographyTokens": literal_font_sizes,
+        "typographyTokenPolicy": "All font-size declarations must reference a shared --font-size-* token.",
         "paletteTokenPolicy": "All literal color values must be declared in the root design-token blocks.",
         "unreferencedSelectorCandidates": sorted(selector_candidates),
         "deletionPolicy": "Candidates are advisory only; no CSS is deleted without manual review of legacy, generated, and runtime consumers.",
@@ -200,7 +210,7 @@ def main() -> int:
     return 1 if (physical_rtl_declarations or forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
                   or font_face_count != 19 or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or non_token_colors or not skiplink_motion_accessible
-                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors) else 0
+                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or literal_font_sizes) else 0
 
 
 if __name__ == "__main__":
