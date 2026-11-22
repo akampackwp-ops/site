@@ -172,6 +172,29 @@
         button.setAttribute("aria-label", visible ? "پنهان کردن رمز عبور" : "نمایش رمز عبور");
       });
     });
+
+    /* Accessible, lightweight scroll reveal for explicitly marked content. */
+    const revealItems = document.querySelectorAll("[data-reveal]");
+    const reduceMotion = typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (revealItems.length) {
+      if (reduceMotion || !("IntersectionObserver" in window)) {
+        revealItems.forEach((item) => item.setAttribute("data-reveal-visible", ""));
+      } else {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.removeAttribute("data-reveal-pending");
+            entry.target.setAttribute("data-reveal-visible", "");
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
+        revealItems.forEach((item) => {
+          item.setAttribute("data-reveal-pending", "");
+          revealObserver.observe(item);
+        });
+      }
+    }
   };
 
   if (document.readyState === "loading") {
