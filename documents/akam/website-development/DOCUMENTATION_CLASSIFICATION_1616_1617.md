@@ -1488,3 +1488,9 @@
 - regression fixture مستقل برای escape شش‌رقمی در هدف تک‌کوتیشن `url()` مربوط به CSS import افزوده شد.
 - commit آزمون: 0b70110f15395f0abd63c706781bcfa20a965c41.
 - commit ثبت مرحله: 8a8376610598cc01b769e18427c3dad035b9af48.
+
+
+## مرحلهٔ 1896 — single-quoted CSS import url() six-digit slash escape CRLF terminator
+- regression fixture مستقل برای escape شش‌رقمی در هدف تک‌کوتیشن `url()` مربوط به CSS import افزوده شد.
+- commit آزمون: 0d80333ddb827fceda30513796025aa1cea0deeb.
+- commit ثبت مرحله: 1019c33c77b067f8eabcdbf73e4ec79749223982.
