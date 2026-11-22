@@ -1691,3 +1691,8 @@
 ## مرحله 1900: single-quoted CSS import url() six-digit space escape form-feed terminator
 - fixture مستقل برای escape شش‌رقمی در هدف تک‌کوتیشن `url()` مربوط به CSS import افزوده شد.
 - commit آزمون: eeb1bbd46799717f5e2231c0ba3e3a637edc7727.
+
+
+## مرحله 1901: single-quoted CSS import url() six-digit space escape CRLF terminator
+- fixture مستقل برای escape شش‌رقمی در هدف تک‌کوتیشن `url()` مربوط به CSS import افزوده شد.
+- commit آزمون: f3f5996dcfd808f444e272e9bac9122eca3e8b2a.
