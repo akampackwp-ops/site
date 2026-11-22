@@ -280,7 +280,7 @@ def main() -> int:
                             mainVisible: !!document.querySelector('main')?.getClientRects().length,
                             menuToggleVisible,
                             navVisible,
-                            menuModeValid: innerWidth <= 850
+                            menuModeValid: innerWidth <= 767.98
                                 ? menuToggleVisible && !navVisible
                                 : !menuToggleVisible && navVisible
                         };
