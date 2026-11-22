@@ -138,8 +138,8 @@ def main() -> int:
 
     literal_font_sizes = [
         {"value": match.group(1).strip(),
-         "line": css_without_comments.count("\\n", 0, match.start()) + 1}
-        for match in re.finditer(r"(?im)^\\s*font-size\\s*:\\s*(?!var\\()[^;]+;", css_without_comments)
+         "line": css_without_comments.count("\n", 0, match.start()) + 1}
+        for match in re.finditer(r"(?im)^\s*font-size\s*:\s*(?!var\()[^;]+;", css_without_comments)
         for _ in [None]
         if match
     ]
