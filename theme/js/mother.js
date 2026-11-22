@@ -4,6 +4,34 @@
 
   let booted = false;
 
+  /* Scroll reveal: same bottom-to-top animation and observer as theme/4.html. */
+  const startReveal = () => {
+    const items = document.querySelectorAll(".reveal");
+    if (!items.length) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        typeof window.IntersectionObserver !== "function") {
+      items.forEach((item) => item.classList.add("visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries, activeObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("visible");
+        activeObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+
+    items.forEach((item) => observer.observe(item));
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startReveal, { once: true });
+  } else {
+    startReveal();
+  }
+
   const boot = () => {
     if (booted) return;
     booted = true;
@@ -178,20 +206,7 @@
       });
     });
 
-    /* Shared scroll reveal — same observer behavior as theme/4.html. */
-    if (typeof window.IntersectionObserver === "function") {
-      const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        });
-      }, { threshold: 0.12 });
 
-      document.querySelectorAll(".reveal").forEach((item) => revealObserver.observe(item));
-    } else {
-      document.querySelectorAll(".reveal").forEach((item) => item.classList.add("visible"));
-    }
 
   };
 
