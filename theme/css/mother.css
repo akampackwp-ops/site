@@ -1903,6 +1903,11 @@ html[dir="ltr"] :where(h1,h2,h3,h4,.heading) {
 /* Optional page corner style */
 body.radius5 :where(img, button, a, input, select, textarea, .card, .media, .box-soft, .box-brand, .box-accent, .box-dark, .input, .imageboxmedia, .mappinlabel, .mapboxtags li, .productfamilyimage) { border-radius: 5px; }
 
+/* Explicit column variants */
+.grade2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grade3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grade4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
 /* Responsive layout values written directly in the relevant classes */
 @media (max-width: 991.98px) { .grade3, .grade4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767.98px) {
