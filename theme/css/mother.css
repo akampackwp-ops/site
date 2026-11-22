@@ -111,14 +111,14 @@
   --color-map-label: #243b4a;
   --shadow-map-dot: 0 2px 8px rgb(8 118 155 / 44%);
   --shadow-map-label: 0 4px 14px rgb(36 54 77 / 9%);
-  --border-on-dark-subtle: var(--border-on-dark-subtle);
-  --border-on-dark-medium: var(--border-on-dark-medium);
-  --border-on-dark-strong: var(--border-on-dark-strong);
-  --border-on-dark-mobile: var(--border-on-dark-mobile);
-  --border-footer-divider: var(--border-footer-divider);
-  --surface-hero-gradient-start: var(--surface-hero-gradient-start);
-  --surface-hero-gradient-mid: var(--surface-hero-gradient-mid);
-  --shadow-mobile-nav: 0 12px 24px var(--shadow-mobile-nav);
+  --border-on-dark-subtle: rgb(255 255 255 / 22%);
+  --border-on-dark-medium: rgb(255 255 255 / 33%);
+  --border-on-dark-strong: rgb(255 255 255 / 61%);
+  --border-on-dark-mobile: rgb(255 255 255 / 24%);
+  --border-footer-divider: rgb(255 255 255 / 13%);
+  --surface-hero-gradient-start: rgb(7 34 46 / 98%);
+  --surface-hero-gradient-mid: rgb(7 34 46 / 47%);
+  --shadow-mobile-nav: 0 12px 24px rgb(9 31 43 / 18%);
 
   /* Semantic aliases: one source of truth for color, surface and component tokens. */
   --text-primary: var(--color-text);
