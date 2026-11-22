@@ -2685,13 +2685,13 @@ def main() -> int:
                 const node = document.querySelector(".skiplink");
                 const rect = node?.getBoundingClientRect();
                 return !!node && !!rect && rect.top >= 0
-                    && getComputedStyle(node).transform === "matrix(1, 0, 0, 1, 0, 0)";
+                    && getComputedStyle(node).insetBlockStart === "8px";
             }""", timeout=3000)
             skip_link_focused = keyboard_page.evaluate(
                 "() => document.activeElement?.classList.contains('skiplink')"
             )
             skip_link_visible = keyboard_page.locator(".skiplink").evaluate(
-                "(node) => node.getBoundingClientRect().top >= 0 && getComputedStyle(node).transform === 'matrix(1, 0, 0, 1, 0, 0)'"
+                "(node) => node.getBoundingClientRect().top >= 0 && getComputedStyle(node).insetBlockStart === '8px'"
             )
             interaction_results.append({
                 "test": "skip link stays visually hidden until keyboard focus",
@@ -2723,7 +2723,7 @@ def main() -> int:
                 const node = document.querySelector(".skiplink");
                 const rect = node?.getBoundingClientRect();
                 return !!node && !!rect && rect.top >= 0
-                    && getComputedStyle(node).transform === "matrix(1, 0, 0, 1, 0, 0)";
+                    && getComputedStyle(node).insetBlockStart === "8px";
             }""", timeout=3000)
             keyboard_page.locator(".skiplink").evaluate(
                 "(node) => { if (document.activeElement !== node) throw new Error('Skip link did not receive keyboard focus'); }"
@@ -2871,7 +2871,7 @@ def main() -> int:
             keyboard_page.wait_for_function(
                 """() => {
                     const node = document.querySelector(".skiplink");
-                    return node && getComputedStyle(node).transform === "matrix(1, 0, 0, 1, 0, 0)";
+                    return node && getComputedStyle(node).insetBlockStart === "8px";
                 }""",
                 timeout=3000,
             )
