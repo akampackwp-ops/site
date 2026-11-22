@@ -2013,3 +2013,16 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 @media (max-width: 560px) {
   .product-gallery { grid-template-columns: 1fr; }
 }
+
+/* Country flag labels in the market section */
+.mapboxtags li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mapboxtags li img {
+  width: 22px;
+  height: 16px;
+  border-radius: 2px;
+  object-fit: cover;
+}
