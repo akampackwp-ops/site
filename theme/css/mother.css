@@ -2189,3 +2189,23 @@ body.radius5 .mappindot::after {
 @media (max-width: 560px) {
   .media-feature { min-height: 280px; }
 }
+
+
+/* Reusable icon-led information card and editorial gallery media. */
+.iconcard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.iconmark {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: #087a7d;
+  background: #eaf1f6;
+}
+.iconmark svg { width: 23px; height: 23px; }
+.media-gallery { aspect-ratio: 4 / 3; }
+.media-gallery img { display: block; }
