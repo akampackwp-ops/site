@@ -60,15 +60,15 @@ def main() -> int:
         css,
         re.S,
     )
-    map_pin_block = re.search(r"\.mappin\\s*\\{([^{}]*)\\}", css, re.S)
+    map_pin_block = re.search(r"\.mappin\s*\{([^{}]*)\}", css, re.S)
     map_pin_fallback_valid = bool(
         map_pin_block
-        and re.search(r"left\\s*:\\s*50%", map_pin_block.group(1))
-        and re.search(r"top\\s*:\\s*50%", map_pin_block.group(1))
+        and re.search(r"left\s*:\s*50%", map_pin_block.group(1))
+        and re.search(r"top\s*:\s*50%", map_pin_block.group(1))
     )
     map_countries = ("turkey", "iraq", "georgia", "armenia", "turkmenistan", "afghanistan", "russia")
     map_country_positions_valid = all(
-        re.search(r'\\.mappin\\[data-country=["\\']' + re.escape(country) + r'["\\']\\]\\s*\\{[^{}]*left\\s*:\\s*\\d+%[^{}]*top\\s*:\\s*\\d+%', css)
+        re.search(r'\.mappin\[data-country=["\']' + re.escape(country) + r'["\']\]\s*\{[^{}]*left\s*:\s*\d+%[^{}]*top\s*:\s*\d+%', css)
         for country in map_countries
     )
     skiplink_motion_accessible = bool(
