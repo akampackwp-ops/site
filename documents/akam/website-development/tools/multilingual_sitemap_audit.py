@@ -27,6 +27,11 @@ def local_name(tag: str) -> str:
     return tag.rsplit("}", 1)[-1].lower()
 
 
+def is_site_url(url: str) -> bool:
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    return host == SITE_HOST or host.endswith("." + SITE_HOST)
+
+
 def normalize_url(url: str) -> str:
     parts = urllib.parse.urlsplit(url.strip())
     path = re.sub(r"/{2,}", "/", parts.path or "/")
@@ -97,6 +102,8 @@ def collect_sitemaps(start_url: str, fetcher=fetch_xml) -> tuple[list[dict[str, 
                 if kind == "sitemapindex":
                     pending.append(loc)
                 else:
+                    if not is_site_url(loc):
+                        continue
                     normalized = normalize_url(loc)
                     urls.setdefault(normalized, {
                         "url": normalized,
