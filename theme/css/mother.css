@@ -261,7 +261,7 @@ html {
   scroll-behavior: smooth;
 }
 
-:where([id]) {
+main :where([id]) {
   scroll-margin-block-start: 16px;
 }
 
