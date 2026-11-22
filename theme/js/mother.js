@@ -175,13 +175,19 @@
 
     /* Accessible, lightweight scroll reveal for explicitly marked content. */
     const revealItems = document.querySelectorAll("[data-reveal]");
-    const reduceMotion = typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motionPreference = typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+    let revealObserver = null;
+    const revealAll = () => revealItems.forEach((item) => {
+      item.removeAttribute("data-reveal-pending");
+      item.setAttribute("data-reveal-visible", "");
+    });
     if (revealItems.length) {
-      if (reduceMotion || !("IntersectionObserver" in window)) {
-        revealItems.forEach((item) => item.setAttribute("data-reveal-visible", ""));
+      if (motionPreference?.matches || !("IntersectionObserver" in window)) {
+        revealAll();
       } else {
-        const revealObserver = new IntersectionObserver((entries, observer) => {
+        revealObserver = new IntersectionObserver((entries, observer) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
             entry.target.removeAttribute("data-reveal-pending");
@@ -193,6 +199,18 @@
           item.setAttribute("data-reveal-pending", "");
           revealObserver.observe(item);
         });
+      }
+      if (motionPreference) {
+        const respectNewPreference = (event) => {
+          if (!event.matches) return;
+          revealObserver?.disconnect();
+          revealAll();
+        };
+        if (typeof motionPreference.addEventListener === "function") {
+          motionPreference.addEventListener("change", respectNewPreference);
+        } else if (typeof motionPreference.addListener === "function") {
+          motionPreference.addListener(respectNewPreference);
+        }
       }
     }
   };
