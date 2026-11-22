@@ -19,6 +19,9 @@ html[dir="rtl"] .hero .title {
 }
 html[dir="rtl"] h2 { font-size: clamp(21px, 2.1vw, 26px); line-height: 1.7; }
 html[dir="rtl"] h3 { font-size: clamp(18px, 1.7vw, 22px); line-height: 1.7; }
+html[dir="rtl"] :where(.text-4xl,.text-5xl) {
+  font-size: min(var(--font-size-4xl), 29px);
+}
 html[dir="rtl"] :where(p,li) { line-height: 2; }
 html[dir="rtl"] :where(.ltr,bdi[dir="ltr"],[dir="ltr"]) {
   direction: ltr;
