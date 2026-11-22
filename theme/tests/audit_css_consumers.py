@@ -17,6 +17,12 @@ def main() -> int:
     html_sources = [path.read_text(encoding="utf-8") for path in HTML_FILES]
     js_sources = [path.read_text(encoding="utf-8") for path in JS_FILES]
     consumers = "\n".join((*html_sources, *js_sources))
+    rtl_css = (ROOT / "theme/css/rtl.css").read_text(encoding="utf-8")
+    forbidden_rtl_properties = sorted(set(re.findall(
+        r"(?im)^\s*(font-family|font-size|font-weight|font-feature-settings|line-height|letter-spacing|height|min-height|max-height|width|min-width|max-width|block-size|min-block-size|max-block-size|inline-size|min-inline-size|max-inline-size)\s*:",
+        rtl_css,
+    )))
+    rtl_has_motion_query = "prefers-reduced-motion" in rtl_css
     declarations = dict(re.findall(r"(--[a-zA-Z0-9_-]+)\s*:\s*([^;{}]+)", css))
     references = set(re.findall(r"var\(\s*(--[a-zA-Z0-9_-]+)", css))
     unused_tokens = sorted(name for name in declarations if name not in references)
@@ -70,7 +76,7 @@ def main() -> int:
         "deletionPolicy": "Candidates are advisory only; no CSS is deleted without manual review of legacy, generated, and runtime consumers.",
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 0
+    return 1 if forbidden_rtl_properties or rtl_has_motion_query else 0
 
 
 if __name__ == "__main__":
