@@ -114,6 +114,7 @@
 
       const close = (restoreFocus = false) => {
         openState = false;
+        button.setAttribute("aria-expanded", "false");
         panel.hidden = media ? media.matches : false;
         if (restoreFocus) button.focus();
       };
@@ -121,6 +122,7 @@
       const open = () => {
         panel.hidden = false;
         openState = true;
+        button.setAttribute("aria-expanded", "true");
       };
 
       menus.push({ button, panel, isOpen, close });
