@@ -1510,6 +1510,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .button.greenlight {
   background: #d3e7a2;
   color: #17364f;
+  margin-top: 16px;
 }
 
 .button.greenlight:hover:not(:disabled):not([aria-disabled="true"]) {
