@@ -144,12 +144,16 @@ def main() -> int:
     button_base_weight_600 = bool(re.search(r"(?m)^\s*font-weight\s*:\s*600\s*;", button_base_rules))
     button_variant_rules = [
         match.group(1) for match in re.finditer(
-            r"(?ms)^\.(?:button\.(?:outline|light|blue)|smallbutton|largebutton|textbutton)\s*\{([^{}]*)\}",
+            r"(?ms)^\\.(?:button\\.(?:outline|light|blue)|outlinebutton|secondary|textbutton)\\s*\\{([^{}]*)\\}",
             css
         )
     ]
     button_variants_keep_shared_dimensions = bool(button_variant_rules) and all(
-        not re.search(r"(?m)^\s*(?:min-height|padding(?:-inline|-block)?)\s*:", rules)
+        not re.search(r"(?m)^\\s*(?:min-height|padding(?:-inline|-block)?)\\s*:", rules)
+        for rules in button_variant_rules
+    )
+    button_variants_keep_shared_typography = bool(button_variant_rules) and all(
+        not re.search(r"(?m)^\\s*(?:font-size|font-weight)\\s*:", rules)
         for rules in button_variant_rules
     )
     css_without_comments = re.sub(r"/\*.*?\*/", lambda match: "\n" * match.group(0).count("\n"), css, flags=re.S)
@@ -209,6 +213,7 @@ def main() -> int:
         "buttonBaseFontSize12px": button_base_font_size_12,
         "buttonBaseFontWeight600": button_base_weight_600,
         "buttonVariantsKeepSharedDimensions": button_variants_keep_shared_dimensions,
+        "buttonVariantsKeepSharedTypography": button_variants_keep_shared_typography,
         "noGlobalPageMotion": not global_motion_selectors,
         "rtlFontFaceCount": font_face_count,
         "fontFacesMissingSwap": invalid_font_faces,
@@ -242,7 +247,7 @@ def main() -> int:
     return 1 if (physical_rtl_declarations or forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
                   or font_face_count != 19 or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or not no_centralized_design_tokens or not skiplink_motion_accessible
-                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or component_scope_violations or not white_body_default or not bounded_panel_classes or not no_component_zero_radius or not radius5_rule_valid or not map_marker_radius_valid or not radius_values_valid or not button_base_font_size_12 or not button_base_weight_600 or not button_variants_keep_shared_dimensions) else 0
+                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or component_scope_violations or not white_body_default or not bounded_panel_classes or not no_component_zero_radius or not radius5_rule_valid or not map_marker_radius_valid or not radius_values_valid or not button_base_font_size_12 or not button_base_weight_600 or not button_variants_keep_shared_dimensions or not button_variants_keep_shared_typography) else 0
 
 
 if __name__ == "__main__":
