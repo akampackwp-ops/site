@@ -56,7 +56,7 @@ def main() -> int:
     theme_color_mismatches = []
     surface_page_match = re.search(r"--surface-page\s*:\s*([^;]+);", css)
     expected_theme_color = surface_page_match.group(1).strip() if surface_page_match else None
-    for page_name in ("1-new.html", "2-new.html", "50.html"):
+    for page_name in ("1-new.html", "2-new.html", "3-new.html", "50.html"):
         page = (ROOT / "theme" / page_name).read_text(encoding="utf-8")
         root_tag = re.search(r"<html\b[^>]*>", page, re.I)
         direction = re.search(r'dir="([^"]+)"', root_tag.group(0), re.I) if root_tag else None

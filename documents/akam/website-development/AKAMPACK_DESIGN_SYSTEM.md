@@ -15,7 +15,7 @@
 - سطوح: `--surface-default`، `--surface-page`، `--surface-subtle`، `--surface-soft`، `--background-default`، `--background-subtle` و `--surface-inverse`.
 - مرزها: `--border-default`، `--border-strong`، `--border-active` و `--border-focus`.
 - فاصله‌ها: `--space-0` تا `--space-24`؛ نام‌های سازگار `--spacing-0` تا `--spacing-24` نیز به همان مقادیر متصل‌اند.
-- اندازه فونت: `--font-size-2xs` تا `--font-size-6xl` و کلاس‌های `text2xs`، `textxs`، `textsm`، `textmd`، `textlg`، `textxl`، `text2xl`، `text3xl`، `text4xl`، `text5xl` و `text6xl`.
+- اندازه فونت: `--font-size-3xs` تا `--font-size-6xl` به‌همراه `--font-size-display` برای تیترهای نمایشی، و کلاس‌های `text2xs`، `textxs`، `textsm`، `textmd`، `textlg`، `textxl`، `text2xl`، `text3xl`، `text4xl`، `text5xl` و `text6xl`.
 - شعاع‌ها: `--radiussm`، `--radiusmd`، `--radiuslg` و `--radiusfull`؛ نام‌های معنایی `--radius-sm`، `--radius-md`، `--radius-lg` و `--radius-full` به همان مقادیر متصل‌اند.
 - پس‌زمینه‌های آماده: `bgwhite`، `bgpage`، `bgsubtle`، `bgsoft`، `bgbrandsoft`، `bgaccentsoft`، `bgbrand`، `bgink`، `bgcanvas`، `bgneutral`، `bgblue` و `bgteal`.
 
