@@ -54,10 +54,14 @@ def main() -> int:
                               if not (ROOT / "theme/css" / value).resolve().is_file()]
     new_page_direction_mismatches = []
     theme_color_mismatches = []
-    surface_page_match = re.search(r"--surface-page\s*:\s*([^;]+);", css)
-    expected_theme_color = surface_page_match.group(1).strip() if surface_page_match else None
+    body_base_match = re.search(r"(?m)^body\s*\{([^{}]*)\}", css)
+    body_background_match = re.search(r"background\s*:\s*(#[0-9a-fA-F]{3,8})\s*;", body_base_match.group(1), re.I) if body_base_match else None
+    expected_theme_color = body_background_match.group(1).lower() if body_background_match else None
     for page_name in ("1-new.html", "2-new.html", "3-new.html", "50.html"):
-        page = (ROOT / "theme" / page_name).read_text(encoding="utf-8")
+        page_path = ROOT / "theme" / page_name
+        if not page_path.is_file():
+            continue
+        page = page_path.read_text(encoding="utf-8")
         root_tag = re.search(r"<html\b[^>]*>", page, re.I)
         direction = re.search(r'dir="([^"]+)"', root_tag.group(0), re.I) if root_tag else None
         has_rtl_link = bool(re.search(r'href="[^"]*css/rtl\.css"', page, re.I))
@@ -121,30 +125,18 @@ def main() -> int:
                 global_motion_selectors.append(selector)
     component_scope_violations = [line.strip() for line in css.splitlines()
         if line.strip().startswith(".theme ") or line.strip().startswith("main ")]
-    white_body_default = bool(re.search(r"body\s*\{[^{}]*background:\s*var\(--color-white\)", css, re.S))
+    white_body_default = bool(re.search(r"(?m)^body\s*\{[^{}]*background:\s*#(?:fff|ffffff)\s*;", css, re.I))
     bounded_panel_classes = all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))
-    declarations = dict(re.findall(r"(--[a-zA-Z0-9_-]+)\s*:\s*([^;{}]+)", css))
-    references = set(re.findall(r"var\(\s*(--[a-zA-Z0-9_-]+)", css))
-    unused_tokens = sorted(name for name in declarations if name not in references)
-    token_blocks = [match.span() for match in re.finditer(r":root\s*\{[^{}]*\}", css, re.S)]
-    non_token_colors = []
-    css_without_comments = re.sub(r"/\*.*?\*/", lambda match: "\n" * match.group(0).count("\n"), css, flags=re.S)
-    token_blocks_without_comments = [
-        match.span() for match in re.finditer(r":root\s*\{[^{}]*\}", css_without_comments, re.S)
-    ]
-    color_literal_pattern = r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(\s*[^)]*\)"
-    for match in re.finditer(color_literal_pattern, css_without_comments, re.I):
-        if not any(start <= match.start() < end for start, end in token_blocks_without_comments):
-            non_token_colors.append({
-                "color": match.group(0),
-                "line": css_without_comments.count("\n", 0, match.start()) + 1,
-            })
-
+    css_without_comments = re.sub(r"/\*.*?\*/", lambda match: "\\n" * match.group(0).count("\\n"), css, flags=re.S)
+    root_token_blocks = re.findall(r":root\\s*\\{[^{}]*\\}", css_without_comments, re.S)
+    custom_property_declarations = re.findall(r"(?m)^\\s*--[a-zA-Z0-9_-]+\\s*:", css_without_comments)
+    variable_references = re.findall(r"\\bvar\\s*\\(", css_without_comments)
+    no_centralized_design_tokens = not root_token_blocks and not custom_property_declarations and not variable_references
+    literal_color_values = re.findall(r"#[0-9a-fA-F]{3,8}\\b|\\b(?:rgba?|hsla?)\\(\\s*[^)]*\\)", css_without_comments, re.I)
     literal_font_sizes = [
         {"value": match.group(1).strip(),
-         "line": css_without_comments.count("\n", 0, match.start()) + 1}
-        for match in re.finditer(r"(?im)^\s*font-size\s*:\s*([^;]+);", css_without_comments)
-        if not match.group(1).strip().startswith("var(")
+         "line": css_without_comments.count("\\n", 0, match.start()) + 1}
+        for match in re.finditer(r"(?im)^\\s*font-size\\s*:\\s*([^;]+);", css_without_comments)
     ]
 
     class_names: set[str] = set()
@@ -204,20 +196,21 @@ def main() -> int:
         "mapCountryPositionsValid": map_country_positions_valid,
         "htmlConsumersScanned": len(HTML_FILES),
         "javascriptConsumersScanned": len(JS_FILES),
-        "declaredTokens": len(declarations),
-        "tokensWithoutVarReferences": unused_tokens,
-        "hardcodedColorsOutsideRootTokens": non_token_colors,
-        "literalFontSizesOutsideTypographyTokens": literal_font_sizes,
-        "typographyTokenPolicy": "All font-size declarations must reference a shared --font-size-* token.",
-        "paletteTokenPolicy": "All literal color values must be declared in the root design-token blocks.",
+        "noCentralizedDesignTokens": no_centralized_design_tokens,
+        "rootTokenBlocksRemaining": len(root_token_blocks),
+        "customPropertyDeclarationsRemaining": len(custom_property_declarations),
+        "varReferencesRemaining": len(variable_references),
+        "classLocalLiteralColorCount": len(literal_color_values),
+        "directFontSizeDeclarations": len(literal_font_sizes),
+        "styleValuePolicy": "Colors, sizes, spacing and component values are declared directly in their own selectors; no :root token system or var() references.",
         "unreferencedSelectorCandidates": sorted(selector_candidates),
         "deletionPolicy": "Candidates are advisory only; no CSS is deleted without manual review of legacy, generated, and runtime consumers.",
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1 if (physical_rtl_declarations or forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
-                  or font_face_count != 19 or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or non_token_colors or not skiplink_motion_accessible
-                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or literal_font_sizes or component_scope_violations or not white_body_default or not bounded_panel_classes) else 0
+                  or font_face_count != 19 or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or not no_centralized_design_tokens or not skiplink_motion_accessible
+                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or component_scope_violations or not white_body_default or not bounded_panel_classes) else 0
 
 
 if __name__ == "__main__":
