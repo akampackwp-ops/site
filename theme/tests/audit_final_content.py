@@ -147,6 +147,18 @@ def audit() -> dict[str, object]:
             for item in heading_lengths
             if item["level"] == "2"
         )
+        label_heading_pairs = re.findall(
+            r'<(?:span|small)[^>]*class="[^"]*(?:eyebrow|kicker)[^"]*"[^>]*>(.*?)</(?:span|small)>[\s\S]{0,600}?<h[12][^>]*>(.*?)</h[12]>',
+            source,
+            re.I,
+        )
+        ignored_heading_words = {"در", "از", "و", "با", "برای", "به", "تا", "همراه", "این", "آن", "های"}
+        repeated_label_words = []
+        for label, heading in label_heading_pairs:
+            label_words = set(re.findall(r"[\u0600-\u06FF]+", re.sub(r"<[^>]+>", " ", label))) - ignored_heading_words
+            heading_words = set(re.findall(r"[\u0600-\u06FF]+", re.sub(r"<[^>]+>", " ", heading))) - ignored_heading_words
+            repeated_label_words.extend(sorted(label_words & heading_words))
+        labelsAndHeadingsDistinct = not repeated_label_words
         map_heading = re.search(
             r'<header class="mapboxhead">([\s\S]*?)</header>', source, re.I
         )
@@ -173,6 +185,8 @@ def audit() -> dict[str, object]:
             "headings": headings,
             "headingCharacterCounts": heading_lengths,
             "sectionHeadingsConcise": section_headings_concise,
+            "labelsAndHeadingsDistinct": labelsAndHeadingsDistinct,
+            "repeatedLabelWords": sorted(set(repeated_label_words)),
             "mapHeadingDistinct": map_heading_distinct,
             "h1Count": sum(item["level"] == "1" for item in headings),
             "headerNames": headers,
@@ -186,6 +200,7 @@ def audit() -> dict[str, object]:
         and not item["internalCopyCandidates"]
         and not item["publicAttributeCopyCandidates"]
         and item["sectionHeadingsConcise"]
+        and item["labelsAndHeadingsDistinct"]
         and item["mapHeadingDistinct"]
         for item in demos
     )
