@@ -16,6 +16,7 @@
   --surface-default: #ffffff;
   --surface-page: #ffffff;
   --surface-subtle: #eef3f6;
+  --surface-greenlight: #f5f7f5;
   --surface-soft: #eaf1f6;
   --surface-overlay: rgb(23 54 79 / 72%);
   --shadow-sm: 0 4px 16px rgb(23 54 79 / 6%);
@@ -1672,7 +1673,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   margin-top: 10px;
   padding: 14px 22px;
   border: 0;
-  border-radius: 40px;
+  border-radius: 0;
   background: var(--color-brand);
   color: var(--color-white);
 }
@@ -1783,7 +1784,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 /* Section components: cardgrid */
 .cardgrid { display: grid; min-width: 0; gap: var(--theme-grid-gap, 20px); }
 .cardgrid.card-style1 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cardgrid.card-style1 > .card { padding: 22px; border: 0; border-radius: 0; background: var(--surface-subtle); box-shadow: none; }
+.cardgrid.card-style1 > .card { padding: 22px; border: 0; border-radius: 0; background: var(--surface-greenlight); box-shadow: none; }
 
 /* Section components: imagebox */
 /* Full-bleed backgrounds for width-constrained imagebox sections. */
