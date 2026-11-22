@@ -1346,10 +1346,8 @@ continued.webp)""": ["foldercontinued.webp"],
                 hidden = "hidden" in target["attrs"]
                 if hidden == (expected == "true"):
                     issues.append({"control": control_id, "issue": "hidden state conflicts with aria-expanded"})
-            else:
-                panel_open = target["attrs"].get("data-ui-open")
-                if panel_open is not None and panel_open != expected:
-                    issues.append({"control": control_id, "issue": "data-ui-open conflicts with aria-expanded"})
+            elif "data-ui-open" in target["attrs"]:
+                issues.append({"control": control_id, "issue": "menu panel must not duplicate aria-expanded state"})
         if issues:
             disclosure_state_issues.append({"page": str(path.relative_to(ROOT)), "issues": issues})
     disclosure_state_check = {
@@ -1471,13 +1469,13 @@ continued.webp)""": ["foldercontinued.webp"],
             "test": "primary navigation has an accessible responsive menu control",
             "passed": '<button class="button outline menutoggle" type="button" data-ui-menu-toggle aria-controls="primary-nav" aria-expanded="false">فهرست</button>' in html
                 and '<nav class="nav" id="primary-nav" data-ui-menu-panel aria-label="ناوبری اصلی">' in html
-                and '.nav[data-ui-open="true"] { display: flex; }' in css
+                and ".js .nav[data-ui-menu-panel]:not([hidden])" in css
                 and '.menutoggle { display: inline-flex; }' in css
                 and 'aria-controls="primary-nav"' in html,
             "detail": {
                 "menuButton": "data-ui-menu-toggle",
                 "panel": "primary-nav",
-                "mobileOpenState": '.nav[data-ui-open="true"] { display: flex; }' in css,
+                "mobileOpenState": ".js .nav[data-ui-menu-panel]:not([hidden])" in css,
             },
         },
         {
@@ -1909,16 +1907,16 @@ def main() -> int:
                 const child = document.getElementById("menu-child-toggle");
                 return parent?.getAttribute("aria-expanded") === "false"
                     && child?.getAttribute("aria-expanded") === "false"
-                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "false"
-                    && document.getElementById("menu-child-panel")?.getAttribute("data-ui-open") === "false";
+                    && document.getElementById("menu-one")?.hidden === true
+                    && document.getElementById("menu-child-panel")?.hidden === true;
             }""", timeout=3000)
             disclosure_real["outsideClickClosesNestedMenus"] = page.evaluate("""() => {
                 const parent = document.getElementById("menu-one-toggle");
                 const child = document.getElementById("menu-child-toggle");
                 return parent?.getAttribute("aria-expanded") === "false"
                     && child?.getAttribute("aria-expanded") === "false"
-                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "false"
-                    && document.getElementById("menu-child-panel")?.getAttribute("data-ui-open") === "false"
+                    && document.getElementById("menu-one")?.hidden === true
+                    && document.getElementById("menu-child-panel")?.hidden === true
                     && document.activeElement === document.getElementById("form-name");
             }""")
             for key, description in (
@@ -1961,8 +1959,8 @@ def main() -> int:
                 return document.activeElement === child
                     && parent?.getAttribute("aria-expanded") === "true"
                     && child?.getAttribute("aria-expanded") === "true"
-                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "true"
-                    && document.getElementById("menu-child-panel")?.getAttribute("data-ui-open") === "true";
+                    && document.getElementById("menu-one")?.hidden === false
+                    && document.getElementById("menu-child-panel")?.hidden === false;
             }""")
             page.keyboard.press("Tab")
             disclosure_real["tabReturnsToChildMenuLink"] = page.evaluate("""() => {
@@ -1980,8 +1978,8 @@ def main() -> int:
                 const child = document.getElementById("menu-child-toggle");
                 return parent?.getAttribute("aria-expanded") === "false"
                     && child?.getAttribute("aria-expanded") === "false"
-                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "false"
-                    && document.getElementById("menu-child-panel")?.getAttribute("data-ui-open") === "false"
+                    && document.getElementById("menu-one")?.hidden === true
+                    && document.getElementById("menu-child-panel")?.hidden === true
                     && !document.getElementById("menu-one")?.contains(document.activeElement);
             }""")
             for key, description in (
@@ -2003,7 +2001,7 @@ def main() -> int:
                 const disclosure = document.getElementById("menu-nested-toggle");
                 return menu?.getAttribute("aria-expanded") === "true"
                     && disclosure?.getAttribute("aria-expanded") === "false"
-                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "true"
+                    && document.getElementById("menu-one")?.hidden === false
                     && document.getElementById("menu-nested-panel")?.hidden
                     && document.activeElement === disclosure;
             }""")
@@ -2015,7 +2013,7 @@ def main() -> int:
                 const disclosure = document.getElementById("menu-nested-toggle");
                 return menu?.getAttribute("aria-expanded") === "false"
                     && disclosure?.getAttribute("aria-expanded") === "false"
-                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "false"
+                    && document.getElementById("menu-one")?.hidden === true
                     && document.activeElement === menu;
             }""")
 
@@ -2030,8 +2028,8 @@ def main() -> int:
                 const child = document.getElementById("menu-child-toggle");
                 return parent?.getAttribute("aria-expanded") === "true"
                     && child?.getAttribute("aria-expanded") === "false"
-                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "true"
-                    && document.getElementById("menu-child-panel")?.getAttribute("data-ui-open") === "false"
+                    && document.getElementById("menu-one")?.hidden === false
+                    && document.getElementById("menu-child-panel")?.hidden === true
                     && document.activeElement === child;
             }""")
             page.keyboard.press("Escape")
@@ -2042,7 +2040,7 @@ def main() -> int:
                 const child = document.getElementById("menu-child-toggle");
                 return parent?.getAttribute("aria-expanded") === "false"
                     && child?.getAttribute("aria-expanded") === "false"
-                    && document.getElementById("menu-one")?.getAttribute("data-ui-open") === "false"
+                    && document.getElementById("menu-one")?.hidden === true
                     && document.activeElement === parent;
             }""")
             for key, description in (
@@ -2255,7 +2253,7 @@ def main() -> int:
                     menuTargets: count('duplicate-panel'),
                     disclosureTargets: count('duplicate-disclosure-panel'),
                     passwordTargets: count('duplicate-password-input'),
-                    menuRejected: !!menu && menu.getAttribute('data-ui-menu-ready') !== 'true',
+                    menuRejected: !!menu && menu.hidden,
                     disclosureRejected: !!disclosure && disclosure.getAttribute('aria-expanded') === 'false'
                         && !!disclosurePanel && disclosurePanel.hidden,
                     passwordRejected: !!passwordToggle && !passwordToggle.hasAttribute('aria-pressed')
@@ -2331,7 +2329,7 @@ def main() -> int:
             keyboard_link_toggle = keyboard_link_page.locator("#menu-one-toggle")
             keyboard_link_toggle.click()
             keyboard_link_page.wait_for_function(
-                "() => document.querySelector('#menu-one')?.getAttribute('data-ui-open') === 'true'",
+                "() => document.querySelector('#menu-one')?.hidden === false",
                 timeout=3000,
             )
             keyboard_link_page.locator("#menu-one a").first.focus()
@@ -2586,7 +2584,7 @@ def main() -> int:
                 "passed": child_opened
                 and menu_one.get_attribute("aria-expanded") == "true"
                 and child_toggle.get_attribute("aria-expanded") == "false"
-                and child_panel.get_attribute("data-ui-open") == "false",
+                and child_panel.is_hidden(),
             })
 
             child_toggle.click()
@@ -3174,7 +3172,7 @@ def main() -> int:
                                 [...document.styleSheets].some(sheet => sheet.href === link.href));
                         const script = [...document.querySelectorAll("script[src]")]
                             .some(node => new URL(node.src).pathname.endsWith("/mother.js"));
-                        const readyMenus = document.querySelectorAll('[data-ui-menu-toggle][data-ui-menu-ready="true"]').length;
+                        const readyMenus = document.querySelectorAll('[data-ui-menu-toggle]:not([hidden])').length;
                         return {
                             fixture: expected.path,
                             httpStatus: expected.status,
@@ -3189,7 +3187,7 @@ def main() -> int:
                             stylesheetLoaded: stylesheet,
                             rtlStylesheetLoaded: rtlStylesheet,
                             scriptPresent: script,
-                            coreReady: document.documentElement.getAttribute("data-ui-core-ready") === "true",
+                            coreReady: document.documentElement.classList.contains("js"),
                             readyMenus,
                             expectedMenus: expected.menus,
                             menusValid: readyMenus === expected.menus,
@@ -3756,7 +3754,7 @@ def main() -> int:
             )
             homepage_navigation_real["mobileOpen"] = (
                 real_menu_toggle.get_attribute("aria-expanded") == "true"
-                and real_menu_panel.get_attribute("data-ui-open") == "true"
+                and real_menu_panel.is_visible()
             )
             page.keyboard.press("Escape")
             page.wait_for_function(
@@ -3768,7 +3766,7 @@ def main() -> int:
                 const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
                 const panel = document.getElementById("primary-nav");
                 return button?.getAttribute("aria-expanded") === "false"
-                    && panel?.getAttribute("data-ui-open") === "false"
+                    && panel?.hidden === true
                     && document.activeElement === button;
             }""")
             real_menu_toggle.click()
@@ -3791,7 +3789,7 @@ def main() -> int:
                     const rect = target?.getBoundingClientRect();
                     return location.hash === "#story"
                         && button?.getAttribute("aria-expanded") === "false"
-                        && panel?.getAttribute("data-ui-open") === "false"
+                        && panel?.hidden === true
                         && !!rect && rect.top < innerHeight && rect.bottom > 0;
                 }""")
             )
@@ -3834,7 +3832,7 @@ def main() -> int:
                 const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
                 const panel = document.getElementById("primary-nav");
                 return button?.getAttribute("aria-expanded") === "false"
-                    && panel?.getAttribute("data-ui-open") === "false"
+                    && panel?.hidden === true
                     && getComputedStyle(panel).display !== "none";
             }""")
             homepage_navigation_real["passed"] = all(homepage_navigation_real.values())
@@ -3876,22 +3874,22 @@ def main() -> int:
                     && footer.getBoundingClientRect().height > 0;
                 button.click();
                 const opens = button.getAttribute("aria-expanded") === "true"
-                    && panel.getAttribute("data-ui-open") === "true"
+                    && panel.hidden === false
                     && getComputedStyle(panel).display !== "none";
                 button.focus();
                 document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
                 const escapeCloses = button.getAttribute("aria-expanded") === "false"
-                    && panel.getAttribute("data-ui-open") === "false"
+                    && panel.hidden === true
                     && document.activeElement === button;
                 button.click();
                 const link = panel.querySelector('a[href="#story"]');
                 link?.click();
                 const linkCloses = button.getAttribute("aria-expanded") === "false"
-                    && panel.getAttribute("data-ui-open") === "false";
+                    && panel.hidden === true;
                 button.click();
                 document.querySelector("main")?.click();
                 const outsideCloses = button.getAttribute("aria-expanded") === "false"
-                    && panel.getAttribute("data-ui-open") === "false";
+                    && panel.hidden === true;
                 return {
                     passed: footerVisible && opens && linkCloses && outsideCloses,
                     mobileButtonVisible, footerVisible, opens, escapeCloses, linkCloses, outsideCloses
