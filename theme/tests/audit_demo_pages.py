@@ -141,6 +141,12 @@ def main() -> int:
                         "coverage5_5m": bool(re.search(r"۵٫۵\s*متر", body_text)),
                         "sourceContext": "وب‌سایت رسمی آکام‌پک" in body_text,
                     }
+                for reveal_item in page.locator("[data-reveal]").all():
+                    reveal_item.scroll_into_view_if_needed(timeout=5000)
+                    page.wait_for_timeout(80)
+                page.evaluate("window.scrollTo(0, 0)")
+                page.wait_for_timeout(200)
+                page_report["revealPendingAfterScroll"] = page.locator("[data-reveal-pending]").count()
                 for width, height, label in VIEWPORTS:
                     page.set_viewport_size({"width": width, "height": height})
                     page.wait_for_timeout(180)
@@ -175,6 +181,7 @@ def main() -> int:
         passed = passed and doc["lang"] == "fa" and doc["dir"] == "rtl"
         passed = passed and doc["h1Count"] == 1 and doc["mainCount"] == 1
         passed = passed and all(image["loaded"] for image in item["images"])
+        passed = passed and item.get("revealPendingAfterScroll") == 0
         passed = passed and all(not render["horizontalOverflow"] for render in item["renders"])
         passed = passed and not item["pageErrors"] and not item["failedResponses"]
         if "stretchClaims" in item:
