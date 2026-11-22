@@ -11,6 +11,7 @@ on:
       - "documents/akam/website-development/tools/**"
       - "theme/1-new.html"
       - "theme/2-new.html"
+      - "theme/50.html"
       - ".github/workflows/mother-ui-browser-tests.yml"
   pull_request:
     paths:
