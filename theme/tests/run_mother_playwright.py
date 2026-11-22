@@ -1493,8 +1493,8 @@ continued.webp)""": ["foldercontinued.webp"],
         {
             "test": "splitbox uses a generic type and an explicit layout preset",
             "passed": '<!-- section: splitbox | style: split-style1 | layout: lead-cardgrid -->' in html
-                and '<section class="section splitbox split-style1" id="story">' in html
-                and '<div class="splitboxlead">' in html
+                and bool(re.search(r'<section class="section splitbox split-style1 [^"]+" id="story"', html))
+                and bool(re.search(r'<div class="splitboxlead"(?:\s|>)', html))
                 and ".splitbox.split-style1 > .container.grid" in css
                 and ".splitboxlead h2" in css
                 and ".intro" not in css
@@ -1508,12 +1508,12 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "hero uses a reusable type with an explicit visual preset",
-            "passed": '<section class="hero hero-style1">' in html
-                and "<!-- section: hero | style: hero-style1 | layout: image-overlay-bottom -->" in html
+            "passed": '<section class="hero hero-style1 header1"' in html
+                and "<!-- component: header1 | type: hero | style: hero-style1 -->" in html
                 and ".hero.hero-style1::after" in css
                 and ".hero::after" not in css,
             "detail": {
-                "heroInstances": html.count('class="hero hero-style1"'),
+                "heroInstances": html.count('class="hero hero-style1 header1"'),
                 "presetRule": ".hero.hero-style1::after" in css,
             },
         },
@@ -1561,17 +1561,18 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "map section uses a reusable mapbox type and style preset",
-            "passed": 'class="mapbox map-style1"' in html
+            "passed": 'class="mapbox map-style1 bgpage"' in html
                 and 'id="mapbox-01"' in html
-                and html.count('class="mappin"') == 7
-                and 'data-country="turkey"' in html
-                and 'data-country="afghanistan"' in html
+                and 'class="mapboxmap"' in html
+                and 'class="mapboxtags"' in html
+                and html.count('class="mapboxtags"') == 1
                 and not re.search(r'class=["\'][^"\']*\bexport\b', html)
                 and not re.search(r'<[^>]+\sstyle=', html)
                 and all(f'.mappin[data-country="{country}"]' in css for country in ("turkey", "iraq", "georgia", "armenia", "turkmenistan", "afghanistan", "russia")),
             "detail": {
-                "mapbox": html.count('class="mapbox map-style1"'),
+                "mapbox": html.count('class="mapbox map-style1 bgpage"'),
                 "markers": html.count('class="mappin"'),
+                "countryFlags": html.count('class="mapboxtags"'),
                 "legacyExportClass": bool(re.search(r'class=["\'][^"\']*\bexport\b', html)),
             },
         },
@@ -3160,7 +3161,7 @@ def main() -> int:
                                 status: face.status
                             })),
                             scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
-                            scrollPaddingBlockStart: parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart),
+                            anchorTargetScrollMargin: parseFloat(getComputedStyle(document.querySelector("main h1")).scrollMarginBlockStart),
                             cardColumns: document.querySelector(".cardgrid.card-style1")
                                 ? getComputedStyle(document.querySelector(".cardgrid.card-style1")).gridTemplateColumns.split(" ").length
                                 : 0,
@@ -4003,7 +4004,7 @@ def main() -> int:
                     or item["headingCount"] != 1
                     or not item["stylesheetLoaded"]
                     or item["scrollBehavior"] != "smooth"
-                    or item["scrollPaddingBlockStart"] < 16
+                    or item["anchorTargetScrollMargin"] < 16
                     or (
                         item["fixture"] in ("/theme/1-new.html", "/theme/2-new.html")
                         and not item["rtlStylesheetLoaded"]
