@@ -26,7 +26,7 @@ def main() -> int:
     font_face_blocks = re.findall(r"@font-face\s*\{([^{}]*)\}", rtl_css)
     font_face_keys = [
         (
-            re.search(r"font-family\s*:\s*([^;]+);", block, re.I).group(1).strip().strip('"\\'')
+            re.search(r"font-family\s*:\s*([^;]+);", block, re.I).group(1).strip().strip('"').strip("'")
             if re.search(r"font-family\s*:\s*([^;]+);", block, re.I) else "",
             re.search(r"font-weight\s*:\s*([^;]+);", block, re.I).group(1).strip()
             if re.search(r"font-weight\s*:\s*([^;]+);", block, re.I) else "",
