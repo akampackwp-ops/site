@@ -145,7 +145,7 @@ def main() -> int:
                         "fiveLayer": bool(re.search(r"۵\s*لایه", body_text)),
                         "elongationAbove250": bool(re.search(r"۲۵۰\s*درصد", body_text)),
                         "coverage5_5m": bool(re.search(r"۵٫۵\s*متر", body_text)),
-                        "sourceContext": "وب‌سایت رسمی آکام‌پک" in body_text,
+                        "sourceContext": "در معرفی فنی آکام‌پک" in body_text and "در معرفی شرکت" in body_text,
                     }
                 for reveal_item in page.locator("[data-reveal]").all():
                     reveal_item.scroll_into_view_if_needed(timeout=5000)
