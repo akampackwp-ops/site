@@ -1569,7 +1569,7 @@ continued.webp)""": ["foldercontinued.webp"],
             "test": "new page uses a reusable imagebox type with presentation-only variants",
             "passed": len(re.findall(r'class="(?=[^"]*imagebox)(?=[^"]*img-style[1-3])[^"]*"', html)) == 3
                 and all(f'id="imagebox-0{index}"' in html for index in (1, 2, 3))
-                and re.search(r'class="[^"]*\bimagebox\b[^"]*\breveal\b', html)
+                and re.search(r'class="imagebox(?:media|content)[^"]*\breveal\b', html)
                 and not re.search(r"class=['\"][^'\"]*\b(?:about|factory|production|gallery)\b", html),
             "detail": {
                 "imageboxCount": len(re.findall(r'class="(?=[^"]*imagebox)(?=[^"]*img-style[1-3])[^"]*"', html)),
