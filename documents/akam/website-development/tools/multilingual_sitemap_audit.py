@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import io
 import json
 import re
 import sys
@@ -21,6 +22,8 @@ LANGUAGES = {"fa": "rtl", "en": "ltr", "ar": "rtl"}
 PREFIX_LANGUAGES = {"en": "en", "ar": "ar", "fa": "fa"}
 USER_AGENT = "AkamPack-Multilingual-Audit/1.0"
 MAX_SITEMAPS = 200
+MAX_SITEMAP_BYTES = 20_000_000
+ALLOWED_HOSTS = {SITE_HOST, "www." + SITE_HOST}
 
 
 def local_name(tag: str) -> str:
@@ -53,18 +56,47 @@ def classify_url(url: str) -> tuple[str, str]:
     return language, route_key
 
 
+def validate_sitemap_url(url: str) -> None:
+    """Allow only HTTPS sitemap URLs on the official host and default port."""
+    parts = urllib.parse.urlsplit(url)
+    host = (parts.hostname or "").lower()
+    if (
+        parts.scheme.lower() != "https"
+        or host not in ALLOWED_HOSTS
+        or parts.username is not None
+        or parts.password is not None
+        or parts.port not in (None, 443)
+    ):
+        raise ValueError(f"Refusing sitemap URL outside the HTTPS {SITE_HOST} allowlist: {url}")
+
+
+class SameHostRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Prevent urllib from following sitemap redirects to untrusted hosts."""
+
+    def redirect_request(self, request, response, code, message, headers, new_url):
+        validate_sitemap_url(new_url)
+        return super().redirect_request(request, response, code, message, headers, new_url)
+
+
+def decode_sitemap_payload(payload: bytes, source_url: str = "") -> bytes:
+    """Decode optional gzip content while bounding both compressed and expanded bytes."""
+    if len(payload) > MAX_SITEMAP_BYTES:
+        raise ValueError(f"Sitemap exceeds {MAX_SITEMAP_BYTES // 1_000_000} MB: {source_url}")
+    if payload[:2] == b"\\x1f\\x8b":
+        with gzip.GzipFile(fileobj=io.BytesIO(payload)) as compressed:
+            payload = compressed.read(MAX_SITEMAP_BYTES + 1)
+        if len(payload) > MAX_SITEMAP_BYTES:
+            raise ValueError(f"Expanded sitemap exceeds {MAX_SITEMAP_BYTES // 1_000_000} MB: {source_url}")
+    return payload
+
+
 def fetch_xml(url: str, timeout: int = 20) -> bytes:
-    host = (urllib.parse.urlsplit(url).hostname or "").lower()
-    if host not in {SITE_HOST, "www." + SITE_HOST}:
-        raise ValueError(f"Refusing sitemap outside {SITE_HOST}: {url}")
+    validate_sitemap_url(url)
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/xml,text/xml,*/*"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        payload = response.read(20_000_001)
-        if len(payload) > 20_000_000:
-            raise ValueError(f"Sitemap exceeds 20 MB: {url}")
-        if payload[:2] == b"\x1f\x8b":
-            payload = gzip.decompress(payload)
-        return payload
+    opener = urllib.request.build_opener(SameHostRedirectHandler())
+    with opener.open(request, timeout=timeout) as response:
+        payload = response.read(MAX_SITEMAP_BYTES + 1)
+        return decode_sitemap_payload(payload, url)
 
 
 def parse_sitemap(xml_bytes: bytes) -> tuple[str, list[dict[str, str]]]:
