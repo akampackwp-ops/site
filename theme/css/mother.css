@@ -28,7 +28,6 @@
   --feedback-warning: #b7791f;
   --feedback-success: #16734a;
   --feedback-error: #b42318;
-
   --button-primary-bg: var(--color-brand);
   --button-primary-hover-bg: var(--color-brand-strong);
   --button-primary-text: var(--color-white);
@@ -36,7 +35,6 @@
   --button-secondary-text: var(--color-ink);
   --button-border: var(--border-default);
   --button-focus: var(--border-focus);
-
   --space-0: 0px;
   --space-1: 4px;
   --space-2: 8px;
@@ -50,27 +48,24 @@
   --space-16: 64px;
   --space-20: 80px;
   --space-24: 96px;
-
   --radiussm: 6px;
   --radiusmd: 12px;
   --radiuslg: 18px;
   --radiusfull: 999px;
   --border-width-thin: 1px;
   --border-width-medium: 2px;
-
   --layout-content-max: 1300px;
   --layout-reading: 72ch;
   --layout-gutter: clamp(15px, 3.2vw, 36px);
   --layout-column-gap: 20px;
-
   --font-family-rtl: "Dana", Tahoma, sans-serif;
-  --font-family-rtl-heading: "Yekan Bakh", "Dana", Tahoma, sans-serif;
+  --font-family-rtl-heading: "Dana", Tahoma, sans-serif;
   --font-family-ltr: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-family-ltr-heading: var(--font-family-ltr);
   --font-size-2xs: 11px;
-  --font-size-xs: clamp(0.75rem, 0.73rem + 0.08vw, 0.8125rem);
+  --font-size-xs: clamp(0.71rem, 0.73rem + 0.08vw, 0.77rem);
   --font-size-sm: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem);
-  --font-size-md: clamp(0.9375rem, 0.91rem + 0.14vw, 1rem);
+  --font-size-md: clamp(0.8rem, 0.91rem + 0.14vw, .88rem);
   --font-size-lg: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem);
   --font-size-xl: clamp(1.125rem, 1.07rem + 0.22vw, 1.25rem);
   --font-size-2xl: clamp(1.25rem, 1.16rem + 0.38vw, 1.5rem);
@@ -94,7 +89,6 @@
   --letter-spacing-normal: 0;
   --letter-spacing-wide: 0.2px;
   --opacity-muted: 0.72;
-
   --color-deep: #193342;
   --color-hero: #173c4d;
   --color-footer-text: #e8f0f5;
@@ -211,7 +205,7 @@ body {
   background: var(--color-white);
   direction: inherit;
   font-family: var(--font-family-ltr);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight400);
   line-height: 1.85;
   text-align: start;
@@ -219,7 +213,7 @@ body {
  p {
     font-size: var(--font-size-md);
     color: var(--color-muted-strong);
-    line-height: 2.2;
+    line-height: 1.8;
 }
 *,
 *::before,
@@ -983,7 +977,7 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   .button { width: 100%; padding-inline: 12px; }
 }
 @media (min-width: 1600px) {
-  :root { --theme-gutter: clamp(40px, 3vw, 64px); --theme-grid-gap: 24px; --theme-section-space: clamp(76px, 5vw, 104px); }
+  :root {--theme-gutter: clamp(40px, 3vw, 64px);--theme-grid-gap: 15px;--theme-section-space: clamp(76px, 5vw, 104px);}
 }
 @media (min-width: 2560px) {
   :root { --theme-gutter: clamp(64px, 4vw, 112px); --theme-grid-gap: 28px; --theme-section-space: clamp(88px, 5vw, 128px); }
@@ -1626,7 +1620,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 .button.outline {
   min-height: 0;
-  padding: 9px 39px;
+  padding: 9px 17px;
   border-color: var(--border-on-dark-strong);
   border-radius: 0;
   background: transparent;
@@ -1699,7 +1693,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(354deg, var(--surface-hero-gradient-start) 0%, var(--surface-hero-gradient-mid) 42%, transparent 92%);
+  background: linear-gradient(0deg, rgba(7, 34, 46, .9), rgb(7 34 46 / 0%) 55%);
   content: "";
 }
 
@@ -1734,8 +1728,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   margin: 15px 0;
   color: var(--color-white);
   font-family: var(--font-family-rtl-heading);
-  font-size: clamp(2.875rem, 7vw, 5.5rem);
-  font-weight: var(--font-weight800);
+  /* font-size: clamp(2.875rem, 7vw, 5.5rem); */
+  font-weight: var(--font-weight700);
   line-height: 1.22;
 }
 
@@ -1758,10 +1752,11 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .splitboxlead h2 {
   margin: 8px 0;
   color: var(--color-deep);
+  font-weight: 800;
 }
 
 .splitboxlead p {
-  color: var(--color-muted-strong);
+  color: #848b90;
 }
 
 .cards {
