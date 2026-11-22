@@ -939,22 +939,22 @@
       footerFixtureRatios.length >= 12 && footerFixtureRatios.every((ratio) => ratio >= 4.5),
       footerFixtureRatios.map((ratio) => ratio.toFixed(2) + ":1").join("، "));
     record("قانون روشن راهنمای فرم در سطوح تیره",
-      /\.dark\s+\.field\s+\.hint,\s*\.footer\s+\.field\s+\.hint\s*\{[^}]*color:\s*#d0dce5/i.test(cssText));
+      /\.dark\s+\.field\s+\.hint,\s*\.footer\s+\.field\s+\.hint\s*\{[^}]*color:\s*var\(--color-on-dark-muted\)/i.test(cssText));
 
     record("پوشش رنگ kicker در هر سه سطح تیره",
-      /\.dark\s+\.kicker,\s*\.footer\s+\.kicker\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
+      /\.dark\s+\.kicker,\s*\.footer\s+\.kicker\s*\{[^}]*color:\s*var\(--color-focus-on-dark\)/i.test(cssText));
     record("حفظ رنگ و زمینه خوانای حالت hover اقدام متنی روی سطح تیره",
       /\.dark\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover,\s*\.footer\s+\.textbutton:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\);[^}]*color:\s*var\(--theme-primary-dark\);/i.test(cssText));
 
     record("پوشش رنگ اقدام متنی در هر سه سطح تیره",
-      /\.dark\s+\.textbutton,\s*\.footer\s+\.textbutton\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
+      /\.dark\s+\.textbutton,\s*\.footer\s+\.textbutton\s*\{[^}]*color:\s*var\(--color-focus-on-dark\)/i.test(cssText));
 
     record("پوشش رنگ دکمه outline در هر سه سطح تیره",
-      /\.dark\s+\.outlinebutton,\s*\.footer\s+\.outlinebutton\s*\{[^}]*color:\s*#8fd6d4/i.test(cssText));
+      /\.dark\s+\.outlinebutton,\s*\.footer\s+\.outlinebutton\s*\{[^}]*color:\s*var\(--color-focus-on-dark\)/i.test(cssText));
 
     record("مرز و حلقه فوکوس فیلد نامعتبر در سطوح تیره",
-      /\.dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\],\s*\.footer\s+:where\(input, select, textarea\)\[aria-invalid="true"\]\s*\{[^}]*border-color:\s*#ffb4a9;[^}]*outline-color:\s*#ffb4a9;/s.test(cssText) &&
-      /\.dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\]:focus-visible,[\s\S]*?\.footer\s+:where\(input, select, textarea\)\[aria-invalid="true"\]:focus-visible\s*\{[^}]*outline-color:\s*#ffb4a9;/s.test(cssText));
+      /\.dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\],\s*\.footer\s+:where\(input, select, textarea\)\[aria-invalid="true"\]\s*\{[^}]*border-color:\s*var\(--color-error-on-dark\);[^}]*outline-color:\s*var\(--color-error-on-dark\);/s.test(cssText) &&
+      /\.dark\s+:where\(input, select, textarea\)\[aria-invalid="true"\]:focus-visible,[\s\S]*?\.footer\s+:where\(input, select, textarea\)\[aria-invalid="true"\]:focus-visible\s*\{[^}]*outline-color:\s*var\(--color-error-on-dark\);/s.test(cssText));
     record("محدود بودن hover دکمه به کنترل فعال",
       /\.button:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-primary-dark\)/s.test(cssText) &&
       /\.secondary:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--theme-soft\)/s.test(cssText));
@@ -989,7 +989,7 @@
       cssText.lastIndexOf("@media (forced-colors: active)") >
         cssText.lastIndexOf(".inputaction:focus-visible", cssText.lastIndexOf("@media (forced-colors: active)") - 1));
     record("حفظ رنگ حلقه فوکوس فرم روی سطوح تیره",
-      /\.dark \.formactions > :where\(button, \.button\):focus-visible,\s*\.footer \.formactions > :where\(button, \.button\):focus-visible\s*\{\s*outline-color:\s*#8fd6d4;/s.test(cssText));
+      /\.dark \.formactions > :where\(button, \.button\):focus-visible,\s*\.footer \.formactions > :where\(button, \.button\):focus-visible\s*\{\s*outline-color:\s*var\(--color-focus-on-dark\);/s.test(cssText));
     record("محدود بودن حالت فشرده دکمه به کنترل فعال",
       /\.button:active:not\(:disabled\):not\(\[aria-disabled="true"\]\)\s*\{[^}]*transform:\s*translateY\(1px\)/s.test(cssText));
     record("محدود بودن hover اقدام متنی به کنترل فعال",
@@ -998,7 +998,7 @@
       !!el("dark-disabled-text-hover-fixture")?.disabled &&
       el("footer-disabled-text-hover-fixture")?.getAttribute("aria-disabled") === "true");
     record("کنتراست حلقه فوکوس دکمه و اقدام گروه ورودی در زمینه تیره",
-      /\.dark\s+\.button:focus-visible,\s*\.footer\s+\.button:focus-visible,\s*\.dark\s+\.inputaction:focus-visible,\s*\.footer\s+\.inputaction:focus-visible\s*\{[^}]*outline-color:\s*#8fd6d4/i.test(cssText));
+      /\.dark\s+\.button:focus-visible,\s*\.footer\s+\.button:focus-visible,\s*\.dark\s+\.inputaction:focus-visible,\s*\.footer\s+\.inputaction:focus-visible\s*\{[^}]*outline-color:\s*var\(--color-focus-on-dark\)/i.test(cssText));
 
 
     // 141: Nested overflow
