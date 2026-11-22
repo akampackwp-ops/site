@@ -2090,9 +2090,9 @@ body.radius5 .mappindot::after {
 .product-family-selector__heading h2 {
   margin: 12px 0 0;
   color: #17364f;
-  font-size: clamp(2rem, 4.8vw, 3.5rem);
+  font-size: clamp(24px, 2.1vw, 29px);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.35;
 }
 .product-catalog__heading p,
 .product-family-selector__heading p {
@@ -2224,7 +2224,7 @@ body.radius5 .mappindot::after {
 .product-contact-endcap__copy h2 {
   margin: 0;
   color: #17364f;
-  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  font-size: clamp(20px, 1.7vw, 24px);
   line-height: 1.5;
 }
 .product-contact-endcap__copy p {
