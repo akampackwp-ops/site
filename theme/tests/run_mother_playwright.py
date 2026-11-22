@@ -3161,7 +3161,7 @@ def main() -> int:
                                 status: face.status
                             })),
                             scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
-                            anchorTargetScrollMargin: parseFloat(getComputedStyle(document.querySelector("main h1")).scrollMarginBlockStart),
+                            anchorTargetScrollMargin: parseFloat(getComputedStyle(document.querySelector("main [id]")).scrollMarginBlockStart),
                             cardColumns: document.querySelector(".cardgrid.card-style1")
                                 ? getComputedStyle(document.querySelector(".cardgrid.card-style1")).gridTemplateColumns.split(" ").length
                                 : 0,
@@ -3735,6 +3735,7 @@ def main() -> int:
                 and homepage_navigation["desktop"]["navVisible"]
             )
 
+            page.evaluate("() => document.activeElement?.blur()")
             page.keyboard.press("Tab")
             homepage_keyboard = page.evaluate("""() => {
                 const active = document.activeElement;
@@ -3752,7 +3753,8 @@ def main() -> int:
                 };
             }""")
             homepage_keyboard["passed"] = (
-                homepage_keyboard["focusVisible"]
+                homepage_keyboard["isSkipLink"]
+                and homepage_keyboard["focusVisible"]
                 and homepage_keyboard["outlineStyle"] != "none"
                 and homepage_keyboard["visible"]
             )
