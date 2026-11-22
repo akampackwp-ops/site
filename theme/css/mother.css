@@ -2242,26 +2242,27 @@ body.radius5 .mappindot::after {
 .site-layout .quality-point { padding:18px; border:1px solid #e7eef4; }
 .site-layout .quality-point b { display:block; margin-bottom:4px; color:#0a8293; font-size:13px; }
 .site-layout .quality-point span { color:#687b8d; font-size:11px; }
-.site-layout .merge-engineering { display:grid; grid-template-columns:1fr 1fr; min-height:540px; overflow:hidden; padding:0; background:#eaf3f7; }
-.site-layout .merge-engineering__image { min-height:540px; overflow:hidden; background:#dce8ed; }
-.site-layout .merge-engineering__image img { width:100%; height:100%; min-height:540px; object-fit:cover; }
-.site-layout .merge-engineering__copy { align-self:center; padding:60px clamp(28px,6vw,88px); }
-.site-layout .merge-kicker { display:inline-block; margin-bottom:10px; color:#0a8293; font-size:11px; font-weight:800; }
-.site-layout .merge-engineering__copy h2 { margin:8px 0 16px; color:#17324d; font-size:26px; line-height:1.5; }
-.site-layout .merge-engineering__copy>p { margin:0; color:#536b79; font-size:12px; line-height:2; }
-.site-layout .merge-engineering__copy>p:last-child { margin-top:20px; color:#718496; font-size:10px; }
-.site-layout .merge-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 26px; margin:32px 0 22px; }
-.site-layout .merge-metric { min-width:0; padding-top:11px; border-top:2px solid #0a8293; }
-.site-layout .merge-metric strong { display:block; color:#17324d; font-size:28px; line-height:1.35; direction:ltr; text-align:right; }
-.site-layout .merge-metric span { color:#637681; font-size:11px; line-height:1.7; }
-.site-layout .merge-gallery { padding:76px 0 82px; background:#fff; }
-.site-layout .merge-section-head { display:flex; width:min(1280px,calc(100% - 44px)); align-items:end; justify-content:space-between; gap:24px; margin:0 auto 30px; }
-.site-layout .merge-section-head h2 { margin:5px 0 0; color:#153d62; font-size:26px; line-height:1.5; }
-.site-layout .merge-section-head p { max-width:420px; margin:0; color:#687b8d; font-size:12px; line-height:1.9; }
-.site-layout .merge-gallery-grid { display:grid; width:min(1280px,calc(100% - 44px)); grid-template-columns:1.2fr .8fr .8fr; grid-template-rows:250px 230px; grid-auto-rows:auto; gap:14px; margin:auto; }
-.site-layout .merge-gallery-grid img { width:100%; height:100%; min-width:0; object-fit:cover; background:#edf3f6; }
-.site-layout .merge-gallery-grid .merge-tall { grid-column:1; grid-row:1 / span 2; }
-.site-layout .merge-gallery-grid .merge-wide { grid-column:2 / span 2; grid-row:2; }
+.site-layout .feature { display:grid; grid-template-columns:1fr 1fr; min-height:540px; overflow:hidden; padding:0; background:#eaf3f7; }
+.site-layout .featuremedia { min-height:540px; overflow:hidden; background:#dce8ed; }
+.site-layout .featuremedia img { width:100%; height:100%; min-height:540px; object-fit:cover; }
+.site-layout .featurecopy { align-self:center; padding:60px clamp(28px,6vw,88px); }
+.site-layout .featuretag { display:inline-block; margin-bottom:10px; color:#0a8293; font-size:11px; font-weight:800; }
+.site-layout .featurecopy h2 { margin:8px 0 16px; color:#17324d; font-size:26px; line-height:1.5; }
+.site-layout .featurecopy>p { margin:0; color:#536b79; font-size:12px; line-height:2; }
+.site-layout .featurecopy>p:last-child { margin-top:20px; color:#718496; font-size:10px; }
+.site-layout .metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 26px; margin:32px 0 22px; }
+.site-layout .metric { min-width:0; padding-top:11px; border-top:2px solid #0a8293; }
+.site-layout .metric strong { display:block; color:#17324d; font-size:28px; line-height:1.35; direction:ltr; text-align:right; }
+.site-layout .metric span { color:#637681; font-size:11px; line-height:1.7; }
+.site-layout .fineprint { margin-top:24px; font-size:11px; }
+.site-layout .gallerysection { padding:76px 0 82px; background:#fff; }
+.site-layout .galleryhead { display:flex; width:min(1280px,calc(100% - 44px)); align-items:end; justify-content:space-between; gap:24px; margin:0 auto 30px; }
+.site-layout .galleryhead h2 { margin:5px 0 0; color:#153d62; font-size:26px; line-height:1.5; }
+.site-layout .galleryhead p { max-width:420px; margin:0; color:#687b8d; font-size:12px; line-height:1.9; }
+.site-layout .gallery { display:grid; width:min(1280px,calc(100% - 44px)); grid-template-columns:1.2fr .8fr .8fr; grid-template-rows:250px 230px; grid-auto-rows:auto; gap:14px; margin:auto; }
+.site-layout .gallery img { width:100%; height:100%; min-width:0; object-fit:cover; background:#edf3f6; }
+.site-layout .gallery .tall { grid-column:1; grid-row:1 / span 2; }
+.site-layout .gallery .wide { grid-column:2 / span 2; grid-row:2; }
 .site-layout .customers { padding:76px 5%; border-top:1px solid #e8eef4; text-align:center; }
 .site-layout .customers-inner { max-width:1240px; margin:0 auto; }
 .site-layout .customers .eyebrow { display:block; margin-bottom:12px; color:#1683c7; font-size:11px; font-weight:700; letter-spacing:.16em; }
@@ -2299,15 +2300,15 @@ body.radius5 .mappindot::after {
   .site-layout .hero-grid { grid-template-columns:1fr; gap:30px; }
   .site-layout .hero-visual { min-height:360px; }
   .site-layout .hero-img { height:360px; }
-  .site-layout .merge-engineering { grid-template-columns:1fr; }
-  .site-layout .merge-engineering__image,
-  .site-layout .merge-engineering__image img { min-height:340px; height:340px; }
-  .site-layout .merge-engineering__copy { padding:48px 7vw 54px; }
-  .site-layout .merge-section-head { display:block; }
-  .site-layout .merge-section-head p { margin-top:10px; }
-  .site-layout .merge-gallery-grid { grid-template-rows:220px 190px 190px; }
-  .site-layout .merge-gallery-grid .merge-tall { grid-column:1; grid-row:1 / span 2; }
-  .site-layout .merge-gallery-grid .merge-wide { grid-column:1 / span 2; grid-row:3; }
+  .site-layout .feature { grid-template-columns:1fr; }
+  .site-layout .featuremedia,
+  .site-layout .featuremedia img { min-height:340px; height:340px; }
+  .site-layout .featurecopy { padding:48px 7vw 54px; }
+  .site-layout .galleryhead { display:block; }
+  .site-layout .galleryhead p { margin-top:10px; }
+  .site-layout .gallery { grid-template-rows:220px 190px 190px; }
+  .site-layout .gallery .tall { grid-column:1; grid-row:1 / span 2; }
+  .site-layout .gallery .wide { grid-column:1 / span 2; grid-row:3; }
   .site-layout .industry-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .site-layout .customer-logos { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
@@ -2352,17 +2353,17 @@ body.radius5 .mappindot::after {
   .site-layout .industry span { font-size:9px; }
   .site-layout .quality-points { gap:9px; }
   .site-layout .quality-point { padding:13px; }
-  .site-layout .merge-engineering__image,
-  .site-layout .merge-engineering__image img { min-height:260px; height:260px; }
-  .site-layout .merge-engineering__copy { padding:38px 20px 44px; }
-  .site-layout .merge-metrics { gap:17px 14px; margin:25px 0 18px; }
-  .site-layout .merge-metric strong { font-size:25px; }
-  .site-layout .merge-gallery { padding:54px 0; }
-  .site-layout .merge-section-head,
-  .site-layout .merge-gallery-grid { width:calc(100% - 30px); }
-  .site-layout .merge-gallery-grid { grid-template-columns:1fr 1fr; grid-template-rows:170px 150px 150px; gap:9px; }
-  .site-layout .merge-gallery-grid .merge-tall { grid-column:1; grid-row:1 / span 2; }
-  .site-layout .merge-gallery-grid .merge-wide { grid-column:1 / span 2; grid-row:3; }
+  .site-layout .featuremedia,
+  .site-layout .featuremedia img { min-height:260px; height:260px; }
+  .site-layout .featurecopy { padding:38px 20px 44px; }
+  .site-layout .metrics { gap:17px 14px; margin:25px 0 18px; }
+  .site-layout .metric strong { font-size:25px; }
+  .site-layout .gallerysection { padding:54px 0; }
+  .site-layout .galleryhead,
+  .site-layout .gallery { width:calc(100% - 30px); }
+  .site-layout .gallery { grid-template-columns:1fr 1fr; grid-template-rows:170px 150px 150px; gap:9px; }
+  .site-layout .gallery .tall { grid-column:1; grid-row:1 / span 2; }
+  .site-layout .gallery .wide { grid-column:1 / span 2; grid-row:3; }
   .site-layout .customers { padding:54px 5%; }
   .site-layout .customer-logos { gap:12px; }
   .site-layout .customer-logo { min-height:100px; padding:14px; }
