@@ -1579,7 +1579,7 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "map section uses a reusable mapbox type and style preset",
-            "passed": 'class="mapbox map-style1 surface-page"' in html
+            "passed": bool(re.search(r'<section\\b(?=[^>]*\\bclass="[^"]*\\bmapbox\\b[^"]*\\bmap-style1\\b[^"]*")', html))
                 and 'id="mapbox-01"' in html
                 and bool(re.search(r'<div\b(?=[^>]*\bclass="mapboxmap(?:\s|"))', html))
                 and 'class="mapboxtags"' in html
@@ -1588,7 +1588,7 @@ continued.webp)""": ["foldercontinued.webp"],
                 and not re.search(r'<[^>]+\sstyle=', html)
                 and all(f'.mappin[data-country="{country}"]' in css for country in ("turkey", "iraq", "georgia", "armenia", "turkmenistan", "afghanistan", "russia")),
             "detail": {
-                "mapbox": html.count('class="mapbox map-style1 surface-page"'),
+                "mapbox": len(re.findall(r'class="[^"]*\\bmapbox\\b[^"]*\\bmap-style1\\b[^"]*"', html)),
                 "markers": html.count('class="mappin"'),
                 "countryFlags": html.count('class="mapboxtags"'),
                 "legacyExportClass": bool(re.search(r'class=["\'][^"\']*\bexport\b', html)),
