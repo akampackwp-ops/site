@@ -60,6 +60,17 @@ def main() -> int:
         css,
         re.S,
     )
+    map_pin_block = re.search(r"\.mappin\\s*\\{([^{}]*)\\}", css, re.S)
+    map_pin_fallback_valid = bool(
+        map_pin_block
+        and re.search(r"left\\s*:\\s*50%", map_pin_block.group(1))
+        and re.search(r"top\\s*:\\s*50%", map_pin_block.group(1))
+    )
+    map_countries = ("turkey", "iraq", "georgia", "armenia", "turkmenistan", "afghanistan", "russia")
+    map_country_positions_valid = all(
+        re.search(r'\\.mappin\\[data-country=["\\']' + re.escape(country) + r'["\\']\\]\\s*\\{[^{}]*left\\s*:\\s*\\d+%[^{}]*top\\s*:\\s*\\d+%', css)
+        for country in map_countries
+    )
     skiplink_motion_accessible = bool(
         skiplink_block
         and re.search(r"transition\s*:\s*[^;]*transform", skiplink_block.group(1))
@@ -129,6 +140,8 @@ def main() -> int:
         "newPageThemeColorMismatches": theme_color_mismatches,
         "rtlContainsReducedMotionRules": rtl_has_motion_query,
         "skipLinkMotionRespectsReducedMotion": skiplink_motion_accessible,
+        "mapPinFallbackValid": map_pin_fallback_valid,
+        "mapCountryPositionsValid": map_country_positions_valid,
         "htmlConsumersScanned": len(HTML_FILES),
         "javascriptConsumersScanned": len(JS_FILES),
         "declaredTokens": len(declarations),
@@ -141,7 +154,8 @@ def main() -> int:
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1 if (forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
-                  or font_face_count != 19 or forced_rtl_layout or non_token_colors or not skiplink_motion_accessible) else 0
+                  or font_face_count != 19 or forced_rtl_layout or non_token_colors or not skiplink_motion_accessible
+                  or not map_pin_fallback_valid or not map_country_positions_valid) else 0
 
 
 if __name__ == "__main__":
