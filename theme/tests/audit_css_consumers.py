@@ -15,7 +15,7 @@ HTML_FILES = tuple((ROOT / "theme").glob("*.html"))
 
 def main() -> int:
     css = "\n".join(path.read_text(encoding="utf-8") for path in CSS_FILES)
-    forbidden_font_pattern = re.compile(r"Yekan(?:\s*Bakh|Bakh)?|Estedad|Vazirmatn|IRANSansX", re.I)
+    forbidden_font_pattern = re.compile(r"Yekan(?:\s*Bakh|Bakh)?|Estedad|Vazirmatn|IRANSans(?:X)?", re.I)
     removed_font_references = {
         str(path.relative_to(ROOT)): sorted(set(forbidden_font_pattern.findall(path.read_text(encoding="utf-8"))))
         for path in FONT_SCAN_FILES
