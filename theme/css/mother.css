@@ -2508,6 +2508,72 @@ body.radius9 .mappindot::after {
   .productgallery .productbody { padding: 12px 13px 14px; }
 }
 
+
+/* Light footer layout shared by all page demos. */
+.footer {
+  padding-block: 48px 20px;
+  border-top: 1px solid #e1eaf1;
+  background: #f4f8fb;
+  color: #718496;
+}
+.footer .grade4 { align-items: start; gap: 35px; }
+.footer .brand { color: #214968; }
+.footer .brand-mark {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  background: #0756a5;
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 700;
+}
+.footer .brand small {
+  display: block;
+  color: #718496;
+  font-size: 10px;
+  font-weight: 400;
+}
+.footer .footer-about p {
+  max-width: 290px;
+  margin: 0;
+  color: #718496;
+  font-size: 11px;
+  line-height: 2;
+}
+.footer .footer-col { gap: 8px; }
+.footer .footer-col h4 {
+  margin: 0 0 5px;
+  color: #214968;
+  font-size: 13px;
+}
+.footer .footer-col a,
+.footer .footer-col span {
+  color: #718496;
+  font-size: 11px;
+  line-height: 1.9;
+}
+.footer .footer-col a:hover { color: #0756a5; }
+.footer .footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 35px;
+  padding-top: 16px;
+  border-top: 1px solid #e1eaf1;
+  color: #91a0ad;
+  font-size: 10px;
+}
+@media (max-width: 767.98px) {
+  .footer .grade4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer .footer-bottom { flex-direction: column; }
+}
+@media (max-width: 480px) {
+  .footer .grade4 { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Reusable contact callout matching the reference CTA treatment. */
 .cta {
   padding: 0 0 82px;
