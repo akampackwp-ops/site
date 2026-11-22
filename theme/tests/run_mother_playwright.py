@@ -1400,7 +1400,7 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "shared JavaScript avoids presentation-class APIs",
-            "passed": 'item.classList.toggle("anim_on", entry.isIntersecting)' in js and 'root.setAttribute("data-anim-ready", "")' in js and 'root.removeAttribute("data-anim-ready")' in js and 'item.classList.add("start_animation")' in js and not re.search(r"\bclassName\b", js)
+            "passed": 'querySelectorAll(".reveal")' in js and 'classList.add("visible")' in js and 'root.setAttribute("data-reveal-ready", "true")' in js and not re.search(r"\bclassName\b", js)
                 and not re.search(r"""(?:querySelector|closest)\(\s*["'][^"']*\.[A-Za-z_]""", js),
             "detail": {
                 "classList": len(re.findall(r"\bclassList\b", js)),
@@ -1430,27 +1430,25 @@ continued.webp)""": ["foldercontinued.webp"],
             },
         },
         {
-            "test": "short section animations replay on every viewport entry",
-            "passed": ".anim_visible.anim_on" in css
-                and "[data-anim-ready] .anim_visible:not(.anim_on)" in css
-                and 'querySelectorAll(".anim_visible")' in js
-                and 'item.classList.toggle("anim_on", entry.isIntersecting)' in js
-                and "IntersectionObserver" in js
-                and 'getAttribute("data-delay")' in js
+            "test": "shared reveal animation is progressive and triggers once on viewport entry",
+            "passed": ".reveal {" in css
+                and "html[data-reveal-ready] .reveal:not(.visible)" in css
+                and ".reveal.visible" in css
+                and 'querySelectorAll(".reveal")' in js
+                and 'entry.target.classList.add("visible")' in js
+                and "observer.unobserve(entry.target)" in js
+                and 'root.setAttribute("data-reveal-ready", "true")' in js
                 and "prefers-reduced-motion: reduce" in js
                 and all(
-                    (lambda page_source: "anim_visible" in page_source
-                        and "animate_when_almost_visible" not in page_source
-                        and "start_animation" not in page_source
-                        and page_source.count("<section") == page_source.count("anim_visible")
+                    (lambda page_source: "reveal" in page_source
+                        and "anim_visible" not in page_source
                     )((ROOT / "theme" / page).read_text(encoding="utf-8"))
                     for page in ("1-new.html", "2-new.html", "3-new.html", "50.html")
                 if (ROOT / "theme" / page).is_file()
-                    if (ROOT / "theme" / page).is_file()
                 ),
-            "detail": {"viewportObserver": "IntersectionObserver" in js, "replaysOnReentry": 'classList.toggle("anim_on", entry.isIntersecting)' in js},
+            "detail": {"viewportObserver": "IntersectionObserver" in js, "oneShotReveal": "observer.unobserve(entry.target)" in js},
         },
-        {
+                {
             "test": "page components do not depend on body or main selectors",
             "passed": ".theme " not in css
                 and not any(line.lstrip().startswith("main ") for line in css.splitlines())
@@ -1571,7 +1569,7 @@ continued.webp)""": ["foldercontinued.webp"],
             "test": "new page uses a reusable imagebox type with presentation-only variants",
             "passed": len(re.findall(r'class="(?=[^"]*imagebox)(?=[^"]*img-style[1-3])[^"]*"', html)) == 3
                 and all(f'id="imagebox-0{index}"' in html for index in (1, 2, 3))
-                and 'imagebox img-style2 anim_visible' in html
+                and re.search(r'class="[^"]*\bimagebox\b[^"]*\breveal\b', html)
                 and not re.search(r"class=['\"][^'\"]*\b(?:about|factory|production|gallery)\b", html),
             "detail": {
                 "imageboxCount": len(re.findall(r'class="(?=[^"]*imagebox)(?=[^"]*img-style[1-3])[^"]*"', html)),
@@ -4167,7 +4165,7 @@ def main() -> int:
                         ),
                         cardsCount: cards.length,
                         cardsHaveRevealPath: cards.every(node =>
-                            !!node.closest("section.anim_visible")
+                            !!node.closest(".reveal")
                         ),
                         imageCount: images.length,
                         missingImageAlt: images.filter(image =>
@@ -4246,7 +4244,7 @@ def main() -> int:
                     }"""))
                 demo_page.emulate_media(reduced_motion="reduce")
                 demo_page.wait_for_function("""() => {
-                    const nodes = [...document.querySelectorAll(".anim_visible, .animate_when_almost_visible, .start_animation")];
+                    const nodes = [...document.querySelectorAll(".anim_visible, .animate_when_almost_visible, .start_animation, .reveal")];
                     return !document.querySelector("[data-reveal-pending], [data-animation-pending]") &&
                         nodes.every(node => Number(getComputedStyle(node).opacity) > 0.99);
                 }""", timeout=5000)
