@@ -2209,3 +2209,129 @@ body.radius5 .mappindot::after {
 .iconmark svg { width: 23px; height: 23px; }
 .media-gallery { aspect-ratio: 4 / 3; }
 .media-gallery img { display: block; }
+
+
+/* Shared topbar and introductory hero layout. */
+.topbar {
+  background: #f4f8fb;
+  color: #597086;
+  font-size: 12px;
+}
+.topbar > .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 8px;
+}
+.feature-intro {
+  padding-block: 48px;
+}
+.feature-intro > .container.split {
+  grid-template-columns: .8fr .98fr;
+  gap: 48px;
+}
+@media (max-width: 900px) {
+  .feature-intro > .container.split { gap: 25px; }
+}
+@media (max-width: 767.98px) {
+  .topbar > .container { justify-content: center; }
+  .topbar .cluster { display: none; }
+  .feature-intro { padding-block: 35px 45px; }
+  .feature-intro > .container.split { gap: 30px; }
+}
+
+
+/* Standard light header proportions and brand navigation. */
+.header:not(.overlayheader):not(.overlay) .headerinner {
+  min-height: 86px;
+  padding-block: 0;
+}
+.header:not(.overlayheader):not(.overlay) .brand {
+  flex: 0 0 auto;
+  gap: 9px;
+  color: #0a8293;
+  font-size: 21px;
+  font-weight: 800;
+}
+.header:not(.overlayheader):not(.overlay) .brand img {
+  width: 43px;
+  height: 43px;
+  object-fit: contain;
+}
+.header:not(.overlayheader):not(.overlay) .brand .stack {
+  gap: 1px;
+  line-height: 1.35;
+}
+.header:not(.overlayheader):not(.overlay) .brand .stack span {
+  color: #8295a6;
+  font-size: 10px;
+  font-weight: 500;
+}
+.header:not(.overlayheader):not(.overlay) .nav {
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: clamp(10px, 1.45vw, 22px);
+  font-size: 12px;
+  font-weight: 600;
+}
+.header:not(.overlayheader):not(.overlay) .nav a {
+  white-space: nowrap;
+}
+@media (max-width: 1100px) and (min-width: 851px) {
+  .header:not(.overlayheader):not(.overlay) .headerinner { gap: 12px; }
+  .header:not(.overlayheader):not(.overlay) .nav { gap: 10px; font-size: 11px; }
+  .header:not(.overlayheader):not(.overlay) .headerinner > .button { padding-inline: 13px; }
+}
+@media (max-width: 850px) {
+  .header:not(.overlayheader):not(.overlay) .headerinner { min-height: 70px; }
+  .header:not(.overlayheader):not(.overlay) .nav {
+    flex: initial;
+    justify-content: stretch;
+  }
+  .header:not(.overlayheader):not(.overlay) .nav a { white-space: normal; }
+}
+
+
+/* Shared product cards: consistent image and content rhythm. */
+.productgallery {
+  align-items: stretch;
+}
+.productgallery > .productcard {
+  min-height: 100%;
+  gap: 0;
+  border: 1px solid #dce5eb;
+  background: #ffffff;
+}
+.productgallery .productmedia {
+  aspect-ratio: 1.18 / 1;
+  background: #f3f6f8;
+}
+.productgallery .productmedia img {
+  object-fit: contain;
+  padding: 8px;
+}
+.productgallery .productbody {
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 9px;
+  padding: 18px 18px 20px;
+}
+.productgallery .productbody h3 {
+  margin: 0;
+  color: #17364f;
+  font-size: clamp(1rem, .94rem + .25vw, 1.15rem);
+  line-height: 1.7;
+}
+.productgallery .productbody p {
+  margin: 0;
+  color: #5f707d;
+  line-height: 1.9;
+}
+.productgallery .productbody .textbutton {
+  margin-top: auto;
+  padding-top: 5px;
+}
+@media (max-width: 560px) {
+  .productgallery .productmedia { aspect-ratio: 1.45 / 1; }
+}
