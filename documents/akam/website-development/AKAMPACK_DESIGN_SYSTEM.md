@@ -5,17 +5,18 @@
 
 ## فایل‌های مشترک
 - `theme/css/mother.css`: توکن‌های رنگ، سطح، تایپوگرافی، فاصله، شعاع گوشه، چیدمان و اجزای عمومی.
-- `theme/css/rtl.css`: فونت‌های فارسی/عربی، جهت نوشتار و قواعد وابسته به RTL/LTR.
+- `theme/css/rtl.css`: تعریف فونت‌های فارسی/عربی و overrideهای ضروری RTL؛ این فایل فقط در سندهای `dir="rtl"` بارگذاری می‌شود. لایه LTR در `mother.css` پایه است.
 - `theme/js/mother.js`: منوی مشترک، کنترل‌های تعاملی و ورود تدریجی عناصر هنگام اسکرول.
 
 صفحه فارسی/عربی باید `lang` و `dir="rtl"` صحیح داشته باشد و پس از `mother.css` فایل `rtl.css` را بارگذاری کند. صفحه انگلیسی یا زبان چپ‌به‌راست باید `dir="ltr"` داشته باشد و از فونت و قواعد LTR لایه پایه استفاده کند. متن ایمیل، شماره تلفن و عبارت ضروری لاتین در صفحه RTL باید با `dir="ltr"` یا `bdi` ایزوله شود.
 
 ## توکن‌ها و کلاس‌های آماده
-- رنگ متن: `--text-primary`، `--text-secondary`، `--text-inverse` و `--text-link`.
-- سطوح: `--surface-default`، `--background-default`، `--background-subtle` و `--surface-inverse`.
-- مرزها: `--border-default`، `--border-strong` و `--border-active`.
-- فاصله‌ها: `--spacing-0` تا `--spacing-24`.
+- رنگ متن: `--text-primary`، `--text-secondary`، `--text-inverse`، `--text-link` و `--text-link-hover`؛ این نام‌های معنایی به رنگ‌های اصلی آکام‌پک ارجاع می‌دهند.
+- سطوح: `--surface-default`، `--surface-page`، `--surface-subtle`، `--surface-soft`، `--background-default`، `--background-subtle` و `--surface-inverse`.
+- مرزها: `--border-default`، `--border-strong`، `--border-active` و `--border-focus`.
+- فاصله‌ها: `--space-0` تا `--space-24`؛ نام‌های سازگار `--spacing-0` تا `--spacing-24` نیز به همان مقادیر متصل‌اند.
 - اندازه فونت: `--font-size-2xs` تا `--font-size-6xl` و کلاس‌های `text2xs`، `textxs`، `textsm`، `textmd`، `textlg`، `textxl`، `text2xl`، `text3xl`، `text4xl`، `text5xl` و `text6xl`.
+- شعاع‌ها: `--radiussm`، `--radiusmd`، `--radiuslg` و `--radiusfull`؛ نام‌های معنایی `--radius-sm`، `--radius-md`، `--radius-lg` و `--radius-full` به همان مقادیر متصل‌اند.
 - پس‌زمینه‌های آماده: `bgwhite`، `bgpage`، `bgsubtle`، `bgsoft`، `bgbrandsoft`، `bgaccentsoft`، `bgbrand`، `bgink`، `bgcanvas`، `bgneutral`، `bgblue` و `bgteal`.
 
 برای تغییر پس‌زمینه سکشن، کلاس پالت را به خود سکشن بدهید؛ از تکرار کد رنگ در selectorهای مستقل پرهیز کنید. رنگ جدید فقط پس از تأیید هویت بصری به ریشه توکن‌ها افزوده شود.
@@ -57,7 +58,7 @@
 
 > این بخش تکمیل‌کننده قواعد چندزبانه بالاست و بر هر برداشت کلی از «قواعد RTL» اولویت دارد.
 
-- `rtl.css` فقط شامل تعریف فونت‌های فارسی/عربی (`@font-face`) و overrideهای واقعاً وابسته به جهت باشد.
+- `rtl.css` فقط شامل تعریف فونت‌های فارسی/عربی (`@font-face`) و overrideهای واقعاً وابسته به جهت باشد؛ selectorهای آن باید به `html[dir="rtl"]` محدود شوند. ویژگی‌های مجاز فعلی خارج از `@font-face` عبارت‌اند از `direction`، `text-align`، `unicode-bidi` و قرینه‌سازی safe-area با `padding-left/right`.
 - اندازه فونت، وزن، line-height، ارتفاع، عرض، فاصله عمودی، رنگ، پس‌زمینه، شعاع عمومی و سایر مشخصات غیرجهتی در `mother.css` یا لایه پایه تعریف شوند؛ صرف RTL بودن مجوز انتقال آن‌ها به `rtl.css` نیست.
 - استایل LTR حالت پایه است. `rtl.css` فقط برای صفحات با `dir="rtl"` بارگذاری/اعمال شود؛ در این حالت فونت فارسی/عربی فعال و جهت‌های افقی معکوس شوند.
 - نمونه تبدیل دقیق: قاعده LTR با `margin-left: 20px` در RTL معادل `margin-left: 0; margin-right: 20px;` است. همین منطق برای padding، موقعیت، مرزهای جهت‌دار، تراز متن، آیکون‌ها و ترتیب عناصر اعمال شود.
