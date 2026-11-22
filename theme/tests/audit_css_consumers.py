@@ -78,8 +78,8 @@ def main() -> int:
         )
     ]
     rtl_safe_area_logical_valid = bool(
-        re.search(r"padding-inline-start\\s*:\\s*max\\(\\s*0px\\s*,\\s*env\\(safe-area-inset-right\\)\\s*\\)", rtl_without_font_faces, re.I)
-        and re.search(r"padding-inline-end\\s*:\\s*max\\(\\s*0px\\s*,\\s*env\\(safe-area-inset-left\\)\\s*\\)", rtl_without_font_faces, re.I)
+        re.search(r"padding-inline-start\s*:\s*max\(\s*0px\s*,\s*env\(safe-area-inset-right\)\s*\)", rtl_without_font_faces, re.I)
+        and re.search(r"padding-inline-end\s*:\s*max\(\s*0px\s*,\s*env\(safe-area-inset-left\)\s*\)", rtl_without_font_faces, re.I)
     )
     rtl_has_motion_query = "prefers-reduced-motion" in rtl_css
     skiplink_block = re.search(r"\.skiplink\s*\{([^{}]*)\}", css, re.S)
