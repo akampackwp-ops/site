@@ -1851,3 +1851,8 @@
 ## مرحله 1931: single-quoted CSS URL six-digit emoji escape CRLF terminator
 - fixture مستقل برای escape هگزادسیمال شش‌رقمی نویسهٔ U+1F600 در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 2806252afdb9365008bf9ea631547ea2f7f0009e.
+
+
+## مرحله 1932: adjacent two-digit A and B escapes
+- fixture مستقل برای توالی دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 638132afdc15b2d99cfb29b5206ac4ec8b041b75.
