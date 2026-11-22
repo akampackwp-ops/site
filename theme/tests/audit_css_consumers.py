@@ -23,6 +23,23 @@ def main() -> int:
     rtl_without_font_faces = re.sub(r"@font-face\s*\{[^{}]*\}", "", rtl_css)
     rtl_without_font_faces = re.sub(r"/\*.*?\*/", "", rtl_without_font_faces, flags=re.S)
     font_face_count = len(re.findall(r"@font-face\s*\{", rtl_css))
+    font_face_blocks = re.findall(r"@font-face\s*\{([^{}]*)\}", rtl_css)
+    font_face_keys = [
+        (
+            re.search(r"font-family\s*:\s*([^;]+);", block, re.I).group(1).strip().strip('"\\'')
+            if re.search(r"font-family\s*:\s*([^;]+);", block, re.I) else "",
+            re.search(r"font-weight\s*:\s*([^;]+);", block, re.I).group(1).strip()
+            if re.search(r"font-weight\s*:\s*([^;]+);", block, re.I) else "",
+        )
+        for block in font_face_blocks
+    ]
+    invalid_font_faces = [
+        index + 1 for index, block in enumerate(font_face_blocks)
+        if not re.search(r"font-display\s*:\s*swap\s*;", block, re.I)
+    ]
+    duplicate_font_faces = sorted({
+        key for key in font_face_keys if key != ("", "") and font_face_keys.count(key) > 1
+    })
     rtl_allowed_properties = {"direction", "text-align", "padding-left", "padding-right", "unicode-bidi"}
     rtl_layout_properties = sorted(set(re.findall(
         r"(?im)^\s*([a-z-]+)\s*:", rtl_without_font_faces
@@ -128,10 +145,10 @@ def main() -> int:
 
     report = {
         "cssFiles": [str(path.relative_to(ROOT)) for path in CSS_FILES],
-        "rtlDirectionOnly": not forbidden_rtl_properties and not unexpected_rtl_properties and not unscoped_rtl_selectors and not missing_rtl_font_files and not rtl_has_motion_query and font_face_count == 19,
+        "fontFacesUseSwapAndUniqueWeights": not invalid_font_faces and not duplicate_font_faces,\n        "rtlDirectionOnly": not forbidden_rtl_properties and not unexpected_rtl_properties and not unscoped_rtl_selectors and not missing_rtl_font_files and not rtl_has_motion_query and font_face_count == 19,
         "noForcedRtlInBaseCss": not forced_rtl_layout,
         "forcedRtlSelectorsInBaseCss": forced_rtl_layout,
-        "rtlFontFaceCount": font_face_count,
+        "rtlFontFaceCount": font_face_count,\n        "fontFacesMissingSwap": invalid_font_faces,\n        "duplicateFontFaceFamilyWeights": duplicate_font_faces,
         "forbiddenRtlProperties": forbidden_rtl_properties,
         "unexpectedRtlProperties": unexpected_rtl_properties,
         "unscopedRtlSelectors": unscoped_rtl_selectors,
@@ -154,7 +171,7 @@ def main() -> int:
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1 if (forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
-                  or font_face_count != 19 or forced_rtl_layout or non_token_colors or not skiplink_motion_accessible
+                  or font_face_count != 19 or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or non_token_colors or not skiplink_motion_accessible
                   or not map_pin_fallback_valid or not map_country_positions_valid) else 0
 
 
