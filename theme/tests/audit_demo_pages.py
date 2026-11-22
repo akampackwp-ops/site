@@ -90,7 +90,9 @@ def audit_legacy_markup() -> dict:
         source = page_path.read_text(encoding="utf-8")
         root = re.search(r"<html\b[^>]*>", source, re.I)
         root_tag = root.group(0) if root else ""
-        ids = set(re.findall(r"\bid=['\"]([^'\"]+)['\"]", source))
+        id_list = re.findall(r"\bid=['\"]([^'\"]+)['\"]", source)
+        ids = set(id_list)
+        duplicate_ids = sorted({item for item in id_list if id_list.count(item) > 1})
         anchors = re.findall(r"\bhref=['\"]#([^'\"]*)['\"]", source, re.I)
         broken = sorted({target for target in anchors if not target or target not in ids})
         pages.append({
@@ -98,9 +100,10 @@ def audit_legacy_markup() -> dict:
             "languageFa": bool(re.search(r"\blang=['\"]fa['\"]", root_tag, re.I)),
             "directionRtl": bool(re.search(r"\bdir=['\"]rtl['\"]", root_tag, re.I)),
             "brokenAnchors": broken,
+            "duplicateIds": duplicate_ids,
             "passed": bool(re.search(r"\blang=['\"]fa['\"]", root_tag, re.I))
                 and bool(re.search(r"\bdir=['\"]rtl['\"]", root_tag, re.I))
-                and not broken,
+                and not broken and not duplicate_ids,
         })
     groups = []
     for label, first, last in (("group-3", 1, 14), ("group-4", 15, 27), ("group-5", 28, 40)):
