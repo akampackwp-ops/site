@@ -68,7 +68,8 @@ def main() -> int:
     token_blocks_without_comments = [
         match.span() for match in re.finditer(r":root\s*\{[^{}]*\}", css_without_comments, re.S)
     ]
-    for match in re.finditer(r"#[0-9a-fA-F]{3,8}\b", css_without_comments):
+    color_literal_pattern = r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(\s*[^)]*\)"
+    for match in re.finditer(color_literal_pattern, css_without_comments, re.I):
         if not any(start <= match.start() < end for start, end in token_blocks_without_comments):
             non_token_colors.append({
                 "color": match.group(0),
@@ -120,7 +121,7 @@ def main() -> int:
         "declaredTokens": len(declarations),
         "tokensWithoutVarReferences": unused_tokens,
         "hardcodedColorsOutsideRootTokens": non_token_colors,
-        "paletteTokenPolicy": "All literal hex colors must be declared in the root design-token blocks.",
+        "paletteTokenPolicy": "All literal color values must be declared in the root design-token blocks.",
         "unreferencedSelectorCandidates": sorted(selector_candidates),
         "deletionPolicy": "Candidates are advisory only; no CSS is deleted without manual review of legacy, generated, and runtime consumers.",
     }
