@@ -4412,10 +4412,7 @@ def main() -> int:
                     or not item["stylesheetLoaded"]
                     or item["scrollBehavior"] != "smooth"
                     or item["anchorTargetScrollMargin"] < 16
-                    or (
-                        item["fixture"] in ("/theme/1-new.html", "/theme/2-new.html")
-                        and not item["rtlStylesheetLoaded"]
-                    )
+                    or not item["rtlStylesheetLoaded"]
                     or not item["scriptPresent"]
                     or not item["coreReady"]
                     or not item["menusValid"]
