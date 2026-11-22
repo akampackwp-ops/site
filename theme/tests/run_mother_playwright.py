@@ -1442,12 +1442,13 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "header, navigation and footer components have explicit identifiers",
-            "passed": "<!-- component: site-header | style: overlay -->" in html
+            "passed": "<!-- component: header | style: overlay -->" in html
+                and '<header class="header overlay">' in html
                 and "<!-- component: primary-nav -->" in html
                 and "<!-- component: site-footer | style: standard -->" in html
                 and '<footer class="footer">' in html,
             "detail": {
-                "header": "<!-- component: site-header | style: overlay -->" in html,
+                "header": "<!-- component: header | style: overlay -->" in html,
                 "navigation": "<!-- component: primary-nav -->" in html,
                 "footer": "<!-- component: site-footer | style: standard -->" in html,
             },
