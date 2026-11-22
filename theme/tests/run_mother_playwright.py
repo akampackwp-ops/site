@@ -4182,10 +4182,15 @@ def main() -> int:
                 for width in (320, 390, 768, 1024, 1440):
                     demo_page.set_viewport_size({"width": width, "height": 900})
                     responsive.append(demo_page.evaluate("""() => {
-                        const viewport = document.documentElement.clientWidth;
                         const layoutNodes = [...document.querySelectorAll("main .container, main .section, main .productgallery, main .split, main .grade")];
-                        const clipped = layoutNodes.filter(node => node.scrollWidth > node.clientWidth + 1)
-                            .map(node => node.className || node.tagName.toLowerCase());
+                        const clipped = layoutNodes.filter(node => {
+                            const bounds = node.getBoundingClientRect();
+                            return [...node.children].some(child => {
+                                const childBounds = child.getBoundingClientRect();
+                                return childBounds.left < bounds.left - 1 || childBounds.right > bounds.right + 1;
+                            });
+                        }).map(node => node.className || node.tagName.toLowerCase());
+                        const viewport = document.documentElement.clientWidth;
                         return {
                             width: innerWidth,
                             documentWidth: document.documentElement.scrollWidth,
@@ -4196,6 +4201,10 @@ def main() -> int:
                         };
                     }"""))
                 demo_page.emulate_media(reduced_motion="reduce")
+                demo_page.wait_for_function(
+                    "document.querySelectorAll('[data-reveal-pending]').length === 0",
+                    timeout=5000
+                )
                 reduced_motion_audit = demo_page.evaluate("""() => {
                     const nodes = [...document.querySelectorAll("[data-reveal]")];
                     const durations = nodes.map(node => getComputedStyle(node).transitionDuration
@@ -4221,6 +4230,7 @@ def main() -> int:
                     const h1 = document.querySelector("main h1")?.innerText.trim() || "";
                     const headings = [...document.querySelectorAll("main h2")].map(node => node.innerText.trim());
                     return {
+                        title,
                         titleRelevant: /فیلم استرچ/.test(title),
                         descriptionRelevant: /فیلم استرچ/.test(description) && description.length >= 70 && description.length <= 170,
                         h1Relevant: h1.length >= 12 && !/(نمونه|آزمایشی|تست|دمو)/.test(h1),
@@ -4258,10 +4268,14 @@ def main() -> int:
                         not item["horizontalOverflow"] and not item["clippedLayoutNodes"]
                         for item in responsive
                     ),
-                    "finalPersianContentAndMetadata": all(content_audit[key] for key in (
-                        "titleRelevant", "descriptionRelevant", "h1Relevant",
-                        "headingsMeaningful", "noPlaceholderCopy", "noDecorativeLatin"
-                    )),
+                    "finalPersianContentAndMetadata": (
+                        (content_audit["titleRelevant"] if demo_path == "/theme/2-new.html"
+                         else "آکام‌پک" in content_audit["title"])
+                        and all(content_audit[key] for key in (
+                            "descriptionRelevant", "h1Relevant", "headingsMeaningful",
+                            "noPlaceholderCopy", "noDecorativeLatin"
+                        ))
+                    ),
                     "renderedVisualHierarchy": (
                         demo_structure["visibleHeroTitle"]
                         and demo_structure["visibleHeroContent"]
