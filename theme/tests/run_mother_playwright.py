@@ -3332,11 +3332,12 @@ def main() -> int:
             reveal_image_count = reveal_page.locator(".animate_when_almost_visible, .start_animation, [data-reveal]").evaluate_all(
                 "items => items.filter(item => item.querySelector('img')).length"
             )
-            reveal_page.evaluate("""() => {
-                document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]").forEach(item => item.scrollIntoView({ block: "center" }));
-            }""")
-            reveal_page.wait_for_function("""() => [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")]
-                .every(item => item.hasAttribute("data-animation-visible"))""", timeout=10000)
+            for reveal_index in range(reveal_count):
+                reveal_items.nth(reveal_index).scroll_into_view_if_needed()
+                reveal_page.wait_for_function("""index => {
+                    const items = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")];
+                    return items[index]?.hasAttribute("data-animation-visible") === true;
+                }""", arg=reveal_index, timeout=5000)
             reveal_progressive = reveal_page.evaluate("""() => {
                 const items = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")];
                 return {
