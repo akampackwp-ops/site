@@ -73,16 +73,8 @@ def main() -> int:
     physical_rtl_declarations = [
         f"{match.group(1).strip()}: {match.group(2).strip()}"
         for match in re.finditer(
-            r"(?im)^\s*((?:margin|padding|border|inset)(?:-(?:left|right))?|left|right)\s*:\s*([^;]+);",
+            r"(?im)^\s*((?:margin|padding|border)(?:-(?:left|right)(?:-[a-z-]+)?)?|inset(?:-(?:left|right))?|left|right)\s*:\s*([^;]+);",
             rtl_without_font_faces,
-        )
-        if not (
-            match.group(1).strip().lower() == "padding-left"
-            and "safe-area-inset-right" in match.group(2)
-        )
-        and not (
-            match.group(1).strip().lower() == "padding-right"
-            and "safe-area-inset-left" in match.group(2)
         )
     ]
     rtl_has_motion_query = "prefers-reduced-motion" in rtl_css
