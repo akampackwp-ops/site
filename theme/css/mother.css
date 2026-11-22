@@ -1887,6 +1887,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .card h3 {
   margin: 9px 0;
   color: var(--color-deep);
+  font-size: var(--font-size-lg)!important;
 }
 
 .card p {
