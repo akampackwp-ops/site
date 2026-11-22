@@ -2099,12 +2099,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   .productgallery { grid-template-columns: 1fr; }
 }
 
-/* Country flag labels in the market section */
-.mapboxtags li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
+/* Country flag image sizing in the market section */
 .mapboxtags li img {
   width: 23px;
   height: 16px;
