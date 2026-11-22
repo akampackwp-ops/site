@@ -101,7 +101,7 @@ def main() -> int:
     )
     skiplink_motion_accessible = bool(
         skiplink_block
-        and re.search(r"transition\s*:\s*[^;]*transform", skiplink_block.group(1))
+        and re.search(r"transition\s*:\s*[^;]*inset-block-start", skiplink_block.group(1))
         and reduced_motion_block
         and re.search(r"transition-duration\s*:\s*\.01ms\s*!important", reduced_motion_block.group(1))
     )
