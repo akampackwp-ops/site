@@ -119,6 +119,59 @@ def audit_legacy_markup() -> dict:
     }
 
 
+
+def audit_component_naming() -> dict:
+    pages = []
+    for number in (1, 2):
+        page_path = ROOT / "theme" / f"{number}-new.html"
+        source = page_path.read_text(encoding="utf-8")
+        expected = f"header{number}"
+        hero_named = f'id="{expected}"' in source and re.search(
+            r'<section[^>]*class="[^"]*' + expected + r'[^"]*"',
+            source,
+            re.I,
+        ) is not None
+        slider_markers = re.findall(r'(?:id|class)="([^"]*slider[^"]*)"', source, re.I)
+        slider_names_valid = all(
+            token.lower() == f"slider{index}"
+            for value in slider_markers
+            for token in value.split()
+            for index in [int(re.search(r"[0-9]+$", token).group()) if re.search(r"[0-9]+$", token) else -1]
+        )
+        pages.append({
+            "page": page_path.name,
+            "heroName": expected,
+            "heroNamed": bool(hero_named),
+            "sliderNames": slider_markers,
+            "slidersNamed": slider_names_valid,
+            "passed": bool(hero_named) and slider_names_valid,
+        })
+    return {"pages": pages, "passed": all(item["passed"] for item in pages)}
+
+
+def audit_motion_navigation() -> dict:
+    css = (ROOT / "theme" / "css" / "mother.css").read_text(encoding="utf-8")
+    rtl = (ROOT / "theme" / "css" / "rtl.css").read_text(encoding="utf-8")
+    pages = []
+    for number in (1, 2):
+        page_path = ROOT / "theme" / f"{number}-new.html"
+        source = page_path.read_text(encoding="utf-8")
+        pages.append({
+            "page": page_path.name,
+            "sharedMotionScript": 'src="js/mother.js"' in source,
+            "hasRevealSections": "data-reveal=" in source,
+            "passed": 'src="js/mother.js"' in source and "data-reveal=" in source,
+        })
+    smooth = re.search(r"html\\s*\\{[^}]*scroll-behavior:\\s*smooth", css, re.S) is not None
+    reduced = "prefers-reduced-motion: reduce" in rtl and "scroll-behavior: auto" in rtl
+    return {
+        "pages": pages,
+        "smoothScroll": bool(smooth),
+        "reducedMotion": bool(reduced),
+        "passed": all(item["passed"] for item in pages) and bool(smooth) and bool(reduced),
+    }
+
+
 def main() -> int:
     output = ROOT / "artifacts" / "demo-audit"
     output.mkdir(parents=True, exist_ok=True)
@@ -126,7 +179,7 @@ def main() -> int:
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     base_url = f"http://127.0.0.1:{server.server_port}"
-    report = {"pages": [], "screenshots": [], "legacyMarkup": audit_legacy_markup(), "passed": False}
+    report = {"pages": [], "screenshots": [], "legacyMarkup": audit_legacy_markup(), "componentNaming": audit_component_naming(), "motionNavigation": audit_motion_navigation(), "passed": False}
 
     try:
         with sync_playwright() as playwright:
@@ -232,7 +285,7 @@ def main() -> int:
         server.server_close()
         thread.join(timeout=2)
 
-    passed = bool(report["legacyMarkup"]["passed"])
+    passed = bool(report["legacyMarkup"]["passed"] and report["componentNaming"]["passed"] and report["motionNavigation"]["passed"])
     for item in report["pages"]:
         static = item["static"]
         doc = item["document"]
