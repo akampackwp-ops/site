@@ -99,6 +99,41 @@
   --color-map-label: #243b4a;
   --shadow-map-dot: 0 2px 8px rgb(8 118 155 / 44%);
   --shadow-map-label: 0 4px 14px rgb(36 54 77 / 9%);
+
+  /* Semantic aliases: one source of truth for color, surface and component tokens. */
+  --text-primary: var(--color-text);
+  --text-secondary: var(--color-muted-contrast);
+  --text-inverse: var(--color-white);
+  --text-disabled: var(--border-strong);
+  --text-link: var(--color-brand);
+  --text-link-hover: var(--color-brand-strong);
+  --background-default: var(--surface-page);
+  --background-subtle: var(--surface-subtle);
+  --background-inverse: var(--surface-inverse);
+  --border-active: var(--border-strong);
+  --border-inverse: var(--color-deep);
+  --spacing-0: var(--space-0);
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-5: var(--space-5);
+  --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8);
+  --spacing-10: var(--space-10);
+  --spacing-12: var(--space-12);
+  --spacing-16: var(--space-16);
+  --spacing-20: var(--space-20);
+  --spacing-24: var(--space-24);
+  --radius-sm: var(--radiussm);
+  --radius-md: var(--radiusmd);
+  --radius-lg: var(--radiuslg);
+  --radius-full: var(--radiusfull);
+  --font-weight-400: var(--font-weight400);
+  --font-weight-500: var(--font-weight500);
+  --font-weight-600: var(--font-weight600);
+  --font-weight-700: var(--font-weight700);
+  --font-weight-800: var(--font-weight800);
 }
 
 /* Smooth in-page navigation; reduced-motion preference is honored below. */
@@ -1882,6 +1917,12 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 /* Reusable palette, typography and spacing utilities */
 .bgwhite { background-color: var(--surface-default); }
+.text2xs { font-size: var(--font-size-2xs); }
+.text6xl { font-size: var(--font-size-6xl); }
+.bgcanvas { background-color: var(--background-default); }
+.bgneutral { background-color: var(--background-subtle); }
+.bgblue { background-color: var(--color-brand-soft); }
+.bgteal { background-color: var(--color-accent-soft); }
 .bgpage { background-color: var(--surface-page); }
 .bgsubtle { background-color: var(--surface-subtle); }
 .bgsoft { background-color: var(--surface-soft); }
