@@ -1360,18 +1360,12 @@ continued.webp)""": ["foldercontinued.webp"],
 
     return [
         {
-            "test": "global heading typography uses language-aware font tokens",
+            "test": "RTL headings use Dana and shared heading metrics",
             "passed": bool(heading_base)
-                and re.search(r"font-family:\s*var\(--font-family-ltr-heading\)", heading_base) is not None
-                and re.search(r'html\[dir="rtl"\][^{]*\{[^}]*font-family:\s*var\(--font-family-rtl-heading\)', css) is not None
+                and re.search(r"font-family:\s*system-ui", heading_base) is not None
+                and re.search(r'html\[dir="rtl"\] :where\(h1,h2,h3,h4,\.heading\)\s*\{[^}]*font-family:\s*"Dana"', css) is not None
                 and re.search(r"font-weight:\s*700", heading_base) is not None
-                and re.search(r"line-height:\s*1\.5", heading_base) is not None
-                and all(re.search(pattern, css) for pattern in (
-                    r"h1\s*\{[^}]*font-size:\s*var\(--font-size-heading-1\)",
-                    r"h2\s*\{[^}]*font-size:\s*var\(--font-size-heading-2\)",
-                    r"h3\s*\{[^}]*font-size:\s*var\(--font-size-heading-3\)",
-                    r"h4\s*\{[^}]*font-size:\s*var\(--font-size-heading-4\)",
-                )),
+                and re.search(r"line-height:\s*1\.5", heading_base) is not None,
             "detail": {"baselineFound": bool(heading_base)},
         },
         {
@@ -3239,9 +3233,9 @@ def main() -> int:
             page.evaluate("""async () => {
                 await Promise.allSettled([
                     document.fonts.load('400 16px "Dana"', "بسته‌بندی آکام‌پک"),
-                    document.fonts.load('700 29px "Yekan Bakh"', "بسته‌بندی آکام‌پک"),
+                    document.fonts.load('700 29px "Dana"', "بسته‌بندی آکام‌پک"),
                     document.fonts.load('400 16px "Dana"', "تغليف المنتجات"),
-                    document.fonts.load('700 29px "Yekan Bakh"', "تغليف المنتجات")
+                    document.fonts.load('700 29px "Dana"', "تغليف المنتجات")
                 ]);
             }""")
             homepage_typography = []
@@ -3267,7 +3261,7 @@ def main() -> int:
                     25 <= item["h1"] <= 29
                     and 21 <= item["h2"] <= 26
                     and 15 <= item["body"] <= 16
-                    and "yekan bakh" in item["headingFont"]
+                    and "dana" in item["headingFont"]
                     and "dana" in item["bodyFont"]
                     and not item["horizontalOverflow"]
                     for item in homepage_typography
@@ -3318,11 +3312,11 @@ def main() -> int:
                 );
                 return {
                     danaLoaded: loaded("Dana"),
-                    yekanLoaded: loaded("Yekan Bakh"),
                     danaCheck: document.fonts.check('400 16px "Dana"', "بسته‌بندی آکام‌پک"),
-                    yekanCheck: document.fonts.check('700 29px "Yekan Bakh"', "بسته‌بندی آکام‌پک"),
                     danaArabicCheck: document.fonts.check('400 16px "Dana"', "تغليف المنتجات"),
-                    yekanArabicCheck: document.fonts.check('700 29px "Yekan Bakh"', "تغليف المنتجات")
+                    danaBoldCheck: document.fonts.check('700 29px "Dana"', "بسته‌بندی آکام‌پک"),
+                    danaArabicBoldCheck: document.fonts.check('700 29px "Dana"', "تغليف المنتجات"),
+                    onlyDanaFaces: faces.every(face => face.family.replaceAll('"', "").toLowerCase() === "dana")
                 };
             }""")
             homepage_font_coverage["passed"] = all(homepage_font_coverage.values())
@@ -4481,7 +4475,7 @@ def main() -> int:
                     or (
                         item["fixture"] == "/theme/1-new.html"
                         and (
-                            "yekan bakh" not in item["headingFont"]
+                            "dana" not in item["headingFont"]
                             or item["headingSize"] > 29
                             or item["cardColumns"] != 1
                             or item["countryFlags"] != 7
@@ -4499,7 +4493,7 @@ def main() -> int:
                     or (
                         item["fixture"] == "/theme/2-new.html"
                         and (
-                            "yekan bakh" not in item["headingFont"]
+                            "dana" not in item["headingFont"]
                             or item["headingSize"] > 29
                             or item["featureCards"] != 3
                             or item["mapPins"] != []
@@ -4513,7 +4507,7 @@ def main() -> int:
                 or wide_homepage["performance"]["resourceCount"] > 24
                 or bool(wide_homepage["performance"]["externalResources"])
                 or wide_homepage["status"] != "complete"
-                or "yekan bakh" not in wide_homepage["headingFont"]
+                or "dana" not in wide_homepage["headingFont"]
                 or wide_homepage["headingSize"] > 29
                 or wide_homepage["cardColumns"] != 3
                 or wide_homepage["cardCount"] != 3
