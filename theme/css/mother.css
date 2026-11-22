@@ -1987,10 +1987,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .weight600 { font-weight: var(--font-weight600); }
 .weight700 { font-weight: var(--font-weight700); }
 .weight800 { font-weight: var(--font-weight800); }
-.radiussm { border-radius: var(--page-radius); }
-.radiusmd { border-radius: var(--page-radius); }
-.radiuslg { border-radius: var(--page-radius); }
-.radiusfull { border-radius: var(--page-radius); }
 
 /* Shared scroll reveal: same reveal/visible behavior used by theme/4.html. */
 .reveal {
