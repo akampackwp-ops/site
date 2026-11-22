@@ -3267,14 +3267,14 @@ def main() -> int:
             )
             no_script_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
             no_script_reveal = no_script_page.evaluate("""() => {
-                const items = [...document.querySelectorAll("[data-reveal]")];
+                const items = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")];
                 return {
                     count: items.length,
                     visible: items.every(item => {
                         const style = getComputedStyle(item);
                         return style.opacity === "1" && style.visibility !== "hidden";
                     }),
-                    pending: items.filter(item => item.hasAttribute("data-reveal-pending")).length
+                    pending: items.filter(item => item.hasAttribute("data-animation-pending") || item.hasAttribute("data-reveal-pending")).length
                 };
             }""")
             no_script_reveal["passed"] = no_script_reveal["count"] > 0 and no_script_reveal["visible"] and no_script_reveal["pending"] == 0
@@ -3282,12 +3282,12 @@ def main() -> int:
             reduced_motion_page = browser.new_page(viewport={"width": 390, "height": 844})
             reduced_motion_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
             reduced_motion_page.wait_for_function("""() =>
-                [...document.querySelectorAll("[data-reveal]")].some(item => item.hasAttribute("data-reveal-pending"))
+                [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")].some(item => item.hasAttribute("data-animation-pending") || item.hasAttribute("data-reveal-pending"))
             """, timeout=5000)
             reduced_motion_page.emulate_media(reduced_motion="reduce")
             reduced_motion_page.wait_for_function("""() =>
-                [...document.querySelectorAll("[data-reveal]")].every(item =>
-                    item.hasAttribute("data-reveal-visible") && !item.hasAttribute("data-reveal-pending")
+                [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")].every(item =>
+                    item.hasAttribute("data-animation-visible") && !item.hasAttribute("data-animation-pending") && !item.hasAttribute("data-reveal-pending")
                 )
             """, timeout=5000)
             reduced_motion_runtime = reduced_motion_page.evaluate("""() => {
