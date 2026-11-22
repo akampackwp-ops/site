@@ -1142,6 +1142,10 @@ input[type="checkbox"], input[type="radio"]{
 
 @media (max-width: 767.98px) and (orientation: landscape) {
   .nav[data-ui-menu-panel][data-ui-open="true"] {
+    position: absolute;
+    z-index: 30;
+    inset-block-start: calc(100% + 1px);
+    inset-inline: 0;
     max-height: min(70vh, 520px);
     max-height: min(70svh, 520px);
     overflow-y: auto;
