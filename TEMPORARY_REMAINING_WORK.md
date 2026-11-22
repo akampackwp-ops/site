@@ -1956,3 +1956,8 @@
 ## مرحله 1950: single-quoted CSS URL escaped opening curly brace
 - fixture مستقل برای escape نویسهٔ ویژه در رشتهٔ تک‌کوتیشن CSS URL افزوده شد.
 - commit آزمون: 794bd32ce897ee93bb13e03f4e9d3b840a36d09e.
+
+
+## مرحله 1951: single-quoted CSS URL escaped closing curly brace
+- fixture مستقل برای escape آکولاد بسته در رشتهٔ تک‌کوتیشن CSS URL افزوده شد.
+- commit آزمون: e7739c9ea6ad795db880d7a1b639e8ba98882487.
