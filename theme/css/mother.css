@@ -2313,34 +2313,34 @@ body.radius5 .mappindot::after {
 }
 
 
-/* Shared product cards: consistent image and content rhythm. */
+/* Shared product cards: landscape media with compact, aligned content. */
 .productgallery {
   align-items: stretch;
 }
 .productgallery > .productcard {
   min-height: 100%;
   gap: 0;
-  border: 1px solid #dce5eb;
+  border: 1px solid #e1e9ee;
   background: #ffffff;
 }
 .productgallery .productmedia {
-  aspect-ratio: 1.18 / 1;
+  aspect-ratio: 1.45 / 1;
   background: #f3f6f8;
 }
 .productgallery .productmedia img {
-  object-fit: contain;
-  padding: 8px;
+  object-fit: cover;
+  padding: 0;
 }
 .productgallery .productbody {
   flex: 1 1 auto;
   align-content: start;
-  gap: 9px;
-  padding: 18px 18px 20px;
+  gap: 7px;
+  padding: 13px 15px 16px;
 }
 .productgallery .productbody h3 {
   margin: 0;
   color: #17364f;
-  font-size: clamp(1rem, .94rem + .25vw, 1.15rem);
+  font-size: clamp(.92rem, .88rem + .18vw, 1.05rem);
   line-height: 1.7;
 }
 .productgallery .productbody p {
@@ -2350,8 +2350,9 @@ body.radius5 .mappindot::after {
 }
 .productgallery .productbody .textbutton {
   margin-top: auto;
-  padding-top: 5px;
+  padding-top: 4px;
 }
 @media (max-width: 560px) {
   .productgallery .productmedia { aspect-ratio: 1.45 / 1; }
+  .productgallery .productbody { padding: 12px 13px 14px; }
 }
