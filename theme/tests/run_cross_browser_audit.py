@@ -190,14 +190,14 @@ def main() -> int:
                         reduced_page.goto(base + path, wait_until="networkidle", timeout=30000)
                         reduced_motion = reduced_page.evaluate("""() => {
                             const rootStyle = getComputedStyle(document.documentElement);
-                            const reveal = document.querySelector('[data-reveal]');
+                            const reveal = document.querySelector('.start_animation, [data-reveal]');
                             const revealStyle = reveal ? getComputedStyle(reveal) : null;
                             return {
                                 preference: matchMedia('(prefers-reduced-motion: reduce)').matches,
                                 scrollBehavior: rootStyle.scrollBehavior,
                                 revealOpacity: revealStyle?.opacity ?? '1',
                                 revealTransform: revealStyle?.transform ?? 'none',
-                                revealPending: !!document.querySelector('[data-reveal-pending]')
+                                revealPending: !!document.querySelector('[data-reveal-pending], [data-animation-pending]')
                             };
                         }""")
                         reduced_page.close()

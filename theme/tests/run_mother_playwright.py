@@ -4137,9 +4137,13 @@ def main() -> int:
                         heroPresent: !!hero,
                         heroImageLoaded: !!hero?.querySelector("img")?.naturalWidth,
                         sectionCount: sections.length,
-                        sectionsRevealed: sections.length > 0 && sections.every(node => node.hasAttribute("data-reveal")),
+                        sectionsRevealed: sections.length > 0 && sections.every(node =>
+                            node.hasAttribute("data-reveal") || !!node.querySelector(".start_animation, [data-reveal]")
+                        ),
                         cardsCount: cards.length,
-                        cardsHaveRevealPath: cards.every(node => node.hasAttribute("data-reveal") || !!node.closest("[data-reveal]")),
+                        cardsHaveRevealPath: cards.every(node =>
+                            node.matches(".start_animation, [data-reveal]") || !!node.closest(".start_animation, [data-reveal]")
+                        ),
                         imageCount: images.length,
                         missingImageAlt: images.filter(image =>
                             !image.hasAttribute("alt") ||
@@ -4262,7 +4266,11 @@ def main() -> int:
                 checks = {
                     "headerComponentCommentAndClass": (
                         f"<!-- component: {header_name} " in demo_html
-                        and f'class="hero hero-style1 {header_name}"' in demo_html
+                        and bool(re.search(
+                            r'<section\b(?=[^>]*\bclass="[^"]*\bhero-style1\b[^"]*\b' + re.escape(header_name) + r'\b[^"]*")',
+                            demo_html,
+                            re.I,
+                        ))
                     ),
                     "sectionsAndCardsHaveReveal": (
                         demo_structure["sectionsRevealed"]

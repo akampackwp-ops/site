@@ -173,11 +173,12 @@ def audit_motion_navigation() -> dict:
         pages.append({
             "page": page_path.name,
             "sharedMotionScript": 'src="js/mother.js"' in source,
-            "hasRevealSections": "data-reveal=" in source,
-            "passed": 'src="js/mother.js"' in source and "data-reveal=" in source,
+            "hasPerElementAnimations": "start_animation" in source and "data-animation=" in source,
+            "passed": ('src="js/mother.js"' in source
+                and "start_animation" in source and "data-animation=" in source),
         })
     smooth = re.search(r"html\s*\{[^}]*scroll-behavior:\s*smooth", css, re.S) is not None
-    reduced = "prefers-reduced-motion: reduce" in rtl and "scroll-behavior: auto" in rtl
+    reduced = "prefers-reduced-motion: reduce" in css and "scroll-behavior: auto" in css
     return {
         "pages": pages,
         "smoothScroll": bool(smooth),
@@ -257,12 +258,12 @@ def main() -> int:
                             and "در معرفی شرکت" not in body_text
                         ),
                     }
-                for reveal_item in page.locator("[data-reveal]").all():
+                for reveal_item in page.locator(".start_animation, [data-reveal]").all():
                     reveal_item.scroll_into_view_if_needed(timeout=5000)
                     page.wait_for_timeout(80)
                 page.evaluate("window.scrollTo(0, 0)")
                 page.wait_for_timeout(200)
-                page_report["revealPendingAfterScroll"] = page.locator("[data-reveal-pending]").count()
+                page_report["revealPendingAfterScroll"] = page.locator("[data-reveal-pending], [data-animation-pending]").count()
                 for width, height, label in VIEWPORTS:
                     page.set_viewport_size({"width": width, "height": height})
                     page.wait_for_timeout(180)
