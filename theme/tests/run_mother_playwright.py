@@ -3759,6 +3759,33 @@ def main() -> int:
             }""")
             homepage_navigation_real["passed"] = all(homepage_navigation_real.values())
 
+            homepage_content_audit = page.evaluate("""() => {
+                const main = document.querySelector("main");
+                const nav = document.querySelector("#primary-nav");
+                if (!main || !nav) return { passed: false, reason: "missing main or primary navigation" };
+                const visibleCopy = document.body.cloneNode(true);
+                visibleCopy.querySelectorAll("script, style, noscript").forEach(node => node.remove());
+                const text = (visibleCopy.innerText || "").replace(/\\s+/g, " ").trim();
+                const navLinks = [...nav.querySelectorAll("a[href^='#']")].map(link => ({
+                    label: link.innerText.trim(),
+                    href: link.getAttribute("href"),
+                    targetExists: !!document.getElementById(link.getAttribute("href").slice(1))
+                }));
+                const productCopy = document.querySelector("#imagebox-01")?.innerText || "";
+                const checks = {
+                    noDecorativeLatin: !/[A-Za-z]/.test(text),
+                    officialCompanyName: text.includes("گروه شرکت وطن گسترایرانیان پارسیان"),
+                    productionStartYear: text.includes("۱۴۰۰"),
+                    exactBrandTagline: text.includes("تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی"),
+                    fourOfficialProductFamilies: ["فیلم استرچ", "فیلم شرینک", "فیلم پلی‌اتیلن", "فیلم استرچ سیلاژ"]
+                        .every(name => productCopy.includes(name)),
+                    polyethylenePrintabilityIsAnOption: productCopy.includes("قابلیت چاپ‌پذیری فیلم پلی‌اتیلن بر اساس سفارش"),
+                    navigationTargetsExist: navLinks.length >= 4 && navLinks.every(link => link.targetExists),
+                    productsNavigationPresent: navLinks.some(link => link.href === "#imagebox-01")
+                };
+                return { checks, navLinks, passed: Object.values(checks).every(Boolean) };
+            }""")
+
             homepage_navigation = page.evaluate("""() => {
                 const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
                 const panel = document.getElementById("primary-nav");
@@ -4085,6 +4112,7 @@ def main() -> int:
                 "homepageKeyboardFocus": homepage_keyboard,
                 "homepageResponsiveNavigation": homepage_navigation,
                 "homepageNavigationReal": homepage_navigation_real,
+                "homepageContentAudit": homepage_content_audit,
                 "homepageAccessibleNames": homepage_names,
                 "homepageImageAlternatives": homepage_images,
                 "homepageImageLayout": homepage_image_layout,
@@ -4125,6 +4153,7 @@ def main() -> int:
                 or not homepage_image_responsive_passed
                 or not homepage_hero_contrast["passed"]
                 or not homepage_navigation_real["passed"]
+                or not homepage_content_audit["passed"]
                 or not homepage_control_states["passed"]
                 or not homepage_hero_hover["passed"]
                 or not homepage_disabled_controls["passed"]
