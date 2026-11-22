@@ -222,6 +222,11 @@
   --font-size-4xl: clamp(1.5625rem, 1.45rem + 0.35vw, 1.8125rem);
   --font-size-5xl: clamp(1.75rem, 1.62rem + 0.55vw, 2rem);
   --font-size-6xl: clamp(2rem, 1.82rem + 0.7vw, 2.25rem);
+  --font-size-heading-1: clamp(1.5625rem, 2.35vw, 1.8125rem);
+  --font-size-heading-2: clamp(1.3125rem, 2.1vw, 1.625rem);
+  --font-size-heading-3: clamp(1.125rem, 1.7vw, 1.375rem);
+  --font-size-heading-4: var(--font-size-lg);
+  --font-size-lead: clamp(1rem, 1.5vw, 1.15rem);
   --font-weight400: 400;
   --font-weight500: 500;
   --font-weight600: 600;
@@ -417,14 +422,14 @@ h1, h2, h3, h4, .heading {
   text-wrap: balance;
 }
 
-h1 { font-size: var(--font-size-4xl); }
-h2 { font-size: var(--font-size-2xl); }
-h3 { font-size: var(--font-size-xl); }
-h4 { font-size: var(--font-size-lg); }
+h1 { font-size: var(--font-size-heading-1); }
+h2 { font-size: var(--font-size-heading-2); }
+h3 { font-size: var(--font-size-heading-3); }
+h4 { font-size: var(--font-size-heading-4); }
 
 .lead {
   color: var(--theme-muted);
-  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  font-size: var(--font-size-lead);
   line-height: 2;
   max-width: 68ch;
 }
