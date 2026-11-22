@@ -847,6 +847,7 @@ h4 { font-size: var(--font-size-heading-4); }
 
 .skiplink {
   position: absolute;
+  transition: transform .18s ease;
   z-index: 1000;
   inset-block-start: 8px;
   inset-inline-start: 8px;
