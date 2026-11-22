@@ -2683,8 +2683,7 @@ def main() -> int:
             keyboard_page.keyboard.press("Tab")
             keyboard_page.wait_for_function("""() => {
                 const node = document.querySelector(".skiplink");
-                const rect = node?.getBoundingClientRect();
-                return !!node && !!rect && rect.top >= 0
+                return !!node && document.activeElement === node
                     && getComputedStyle(node).insetBlockStart === "8px";
             }""", timeout=3000)
             skip_link_focused = keyboard_page.evaluate(
