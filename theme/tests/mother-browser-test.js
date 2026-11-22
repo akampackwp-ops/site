@@ -782,12 +782,12 @@
       try {
         const [bodyFaces, headingFaces] = await Promise.all([
           document.fonts.load('400 16px "Dana"', "نمونه متن"),
-          document.fonts.load('700 24px "Yekan Bakh"', "نمونه عنوان")
+          document.fonts.load('700 24px "Dana"', "نمونه عنوان")
         ]);
         const fontsOk = bodyFaces.length > 0 && headingFaces.length > 0 &&
-          document.fonts.check('400 16px "Dana"') && document.fonts.check('700 24px "Yekan Bakh"');
+          document.fonts.check('400 16px "Dana"') && document.fonts.check('700 24px "Dana"');
         record("بارگذاری واقعی فونت‌های متن و تیتر", fontsOk,
-          "Dana: " + bodyFaces.length + "، Yekan Bakh: " + headingFaces.length);
+          "Dana regular: " + bodyFaces.length + "، Dana bold: " + headingFaces.length);
       } catch (error) {
         record("بارگذاری واقعی فونت‌های متن و تیتر", false, error.message);
       }
