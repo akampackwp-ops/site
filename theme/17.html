@@ -177,6 +177,31 @@ h2{font:800 clamp(27px,3vw,37px)/1.48 Dana;margin:10px 0 14px;color:var(--ink)}
 .p56-moment p{font-size:10px;line-height:2.3;color:#728187;margin:0}
 @media(max-width:950px){.p56-story{grid-template-columns:1fr;gap:25px}.p56-story-aside{position:static}}
 @media(max-width:650px){.p56-timeline{padding:56px 0}.p56-timeline .wrap{width:calc(100% - 34px)}.p56-story{gap:20px}.p56-story-aside h2{font-size:29px}.p56-timeline-list{padding-right:23px}.p56-moment:before{right:-29px}}
+
+
+.hero {
+ position: relative;
+ overflow: hidden;
+ isolation: isolate;
+}
+
+.hero-video {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ z-index: -2;
+}
+
+.hero::before {
+ content: "";
+ position: absolute;
+ inset: 0;
+ background: linear-gradient(90deg, rgba(5,25,43,.82), rgba(5,25,43,.35));
+ z-index: -1;
+}
+
 </style>
 
 </head>
@@ -184,7 +209,9 @@ h2{font:800 clamp(27px,3vw,37px)/1.48 Dana;margin:10px 0 14px;color:var(--ink)}
 
 <main>
 <section class="hero">
- <img src="img/6.webp" alt="نمای سالن و زیرساخت تولید آکام‌پک">
+ <video class="hero-video" autoplay muted loop playsinline poster="img/6.webp">
+  <source src="../eraee/img/2.mp4" type="video/mp4">
+ </video>
  <div class="wrap hero-in">
   <div>
    <span class="kicker">AKAMPACK / PACKAGING CONNECTIONS</span>
@@ -195,6 +222,8 @@ h2{font:800 clamp(27px,3vw,37px)/1.48 Dana;margin:10px 0 14px;color:var(--ink)}
   <div class="hero-side"><b>از ۱۴۰۰</b><span>آغاز فعالیت تولیدی آکام‌پک<br>بر اساس معرفی رسمی شرکت</span></div>
  </div>
 </section>
+
+
 <section class="intro">
  <div class="wrap intro-grid">
   <div class="intro-copy">
@@ -232,10 +261,8 @@ h2{font:800 clamp(27px,3vw,37px)/1.48 Dana;margin:10px 0 14px;color:var(--ink)}
  
 </div>
 </section>
-<section class="p56-events akam-review-target" id="events"><div class="wrap"><div class="section-title"><div><span class="eyebrow">رویدادها و دانش</span><h2>حضور در نمایشگاه؛ ارتباط با بازار</h2></div><p>آرشیو رسمی شرکت رویدادهای زیر را ثبت کرده است. این ثبت، گزارش منتشرشده از سوی شرکت است و به‌تنهایی نوع مشارکت یا جزئیات قراردادهای حاصل از نمایشگاه را مشخص نمی‌کند.</p></div><div class="p56-event-grid"><article class="p56-event"><time>شهریور ۱۴۰۳</time><h3>ایران‌پلاست</h3><p>آرشیو رسمی، هجدهمین نمایشگاه بین‌المللی ایران‌پلاست را با یک ویدیوی معرفی ثبت کرده است.</p></article><article class="p56-event"><time>دی ۱۴۰۳</time><h3>نمایشگاه چاپ و بسته‌بندی</h3><p>صفحه نمایشگاه شرکت، سی‌ویکمین نمایشگاه بین‌المللی چاپ، بسته‌بندی و ماشین‌آلات وابسته را ثبت کرده است.</p></article><article class="p56-event"><time>۱۴۰۴</time><h3>آرشیو ایران‌پلاست</h3><p>صفحه رسمی شرکت پنج ویدیوی مرتبط با ایران‌پلاست ۱۴۰۴ را در آرشیو نمایش می‌دهد.</p></article></div>
-    
- 
-</div></section>
+
+
 
 </main>
 
