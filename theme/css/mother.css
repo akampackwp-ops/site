@@ -2364,13 +2364,13 @@ body.radius9 .mappindot::after {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(150px, 1fr));
 }
-.gallery-layout .media-gallery:nth-child(1) { grid-column: 3; grid-row: 1; }
-.gallery-layout .media-gallery:nth-child(2) { grid-column: 4; grid-row: 1; }
-.gallery-layout .media-gallery:nth-child(3) {
+.gallery-layout .media-gallery:nth-child(1) {
   grid-column: 1 / span 2;
   grid-row: 1 / span 2;
   aspect-ratio: auto;
 }
+.gallery-layout .media-gallery:nth-child(2) { grid-column: 3; grid-row: 1; }
+.gallery-layout .media-gallery:nth-child(3) { grid-column: 4; grid-row: 1; }
 .gallery-layout .media-gallery:nth-child(4) {
   grid-column: 3 / span 2;
   grid-row: 2;
