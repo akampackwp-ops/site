@@ -174,6 +174,8 @@
     // Disclosure dismissal
     const disclosure = el("disclosure-toggle");
     const disclosurePanel = el("disclosure-panel");
+    record("وضعیت اولیه بسته برای disclosure",
+      disclosure.getAttribute("aria-expanded") === "false" && disclosurePanel.hidden);
     click(disclosure);
     record("باز شدن پنل افشاسازی", disclosure.getAttribute("aria-expanded") === "true" && !disclosurePanel.hidden,
       "expanded=" + disclosure.getAttribute("aria-expanded") + "، hidden=" + disclosurePanel.hidden + "، controls=" + JSON.stringify(disclosure.getAttribute("aria-controls")));
