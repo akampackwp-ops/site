@@ -219,12 +219,9 @@
   --font-size-xl: clamp(1.125rem, 1.07rem + 0.22vw, 1.25rem);
   --font-size-2xl: clamp(1.25rem, 1.16rem + 0.38vw, 1.5rem);
   --font-size-3xl: clamp(1.5rem, 1.34rem + 0.55vw, 1.75rem);
-  --font-size-4xl: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);
-  --font-size-5xl: clamp(2rem, 1.65rem + 1.35vw, 2.75rem);
-  --font-size-6xl: clamp(2.25rem, 1.8rem + 1.8vw, 3.25rem);
-  --font-size-4xl: 36px;
-  --font-size-5xl: 44px;
-  --font-size-6xl: 52px;
+  --font-size-4xl: clamp(1.5625rem, 1.45rem + 0.35vw, 1.8125rem);
+  --font-size-5xl: clamp(1.75rem, 1.62rem + 0.55vw, 2rem);
+  --font-size-6xl: clamp(2rem, 1.82rem + 0.7vw, 2.25rem);
   --font-weight400: 400;
   --font-weight500: 500;
   --font-weight600: 600;
