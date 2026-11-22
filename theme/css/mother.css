@@ -1123,7 +1123,8 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
     border-color: #0756a5;
   }
   .interactive:hover { transform: translateY(-2px); }
-  .button:not(.outline):not(:disabled):not([aria-disabled="true"]):hover { background: #123e68; }
+  .button:not(:disabled):not([aria-disabled="true"]):hover { transform: translateY(-2px); }
+  .button:not(.outlinebutton):not(.secondary):not(.light):not(:disabled):not([aria-disabled="true"]):hover { background: #064582; }
   .secondary:not(:disabled):not([aria-disabled="true"]):hover {
     border-color: #0756a5;
     background: #eaf1f6;
