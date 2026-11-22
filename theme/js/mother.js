@@ -9,8 +9,9 @@
     const items = document.querySelectorAll(".reveal");
     if (!items.length) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        typeof window.IntersectionObserver !== "function") {
+    const reduceMotion = typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || typeof window.IntersectionObserver !== "function") {
       items.forEach((item) => item.classList.add("visible"));
       return;
     }
