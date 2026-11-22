@@ -13,13 +13,49 @@
 <body id="top">
 <a class="skiplink" href="#main-content">پرش به محتوای اصلی</a>
 <!-- component: header | style: overlay -->
-
+<header class="header overlay">
+  <div class="container">
+    <a class="brand" href="#top" aria-label="آکام‌پک، صفحه اصلی"><img src="img/logo.webp" alt="">آکام‌پک</a>
+    <button class="button outline menutoggle" type="button" data-ui-menu-toggle aria-controls="primary-nav" aria-expanded="false">فهرست</button>
+    <!-- component: primary-nav -->
+    <nav class="nav" id="primary-nav" data-ui-menu-panel aria-label="ناوبری اصلی">
+      <a href="#story">درباره ما</a>
+      <a href="#products">خانواده محصولات</a>
+      <a href="#production">تولید و فناوری</a>
+      <a href="#quality">نگاه به کیفیت</a>
+      <a href="#industries">زمینه‌های کاربرد</a>
+    </nav>
+    <a class="button outline" href="mailto:info@akampack.com">ارتباط با آکام‌پک</a>
+  </div>
+</header>
 
 <main id="main-content">
 <!-- component: header50 | type: hero | style: hero-style1 -->
+<section id="header50" class="hero hero-style1 header50 reveal ">
+  <img class="media" src="img/6.webp" alt="نمای بیرونی ساختمان و ورودی آکام‌پک" loading="eager" fetchpriority="high" decoding="async">
+  <div class="container content">
+    <small class="eyebrow">گروه شرکت وطن گسترایرانیان پارسیان</small>
+    <h1 class="title">فیلم‌های بسته‌بندی آکام‌پک</h1>
+    <p class="text">آکام‌پک با تمرکز بر تولید فیلم‌های بسته‌بندی، راهکارهایی متناسب با نیاز صنایع و فرایندهای گوناگون ارائه می‌کند.</p>
+    <a class="button greenlight" href="#story">آشنایی با آکام‌پک　↗</a>
+  </div>
+</section>
 
-
-
+<!-- section: company-intro | style: split-story -->
+<section class="section reveal" id="story">
+  <div class="container split">
+    <div class="stack">
+      <span class="kicker">درباره آکام‌پک</span>
+      <h2>آغاز تولید در ۱۴۰۰</h2>
+      <p>گروه شرکت وطن گسترایرانیان پارسیان با برند آکام‌پک، فعالیت تولیدی خود را از سال ۱۴۰۰ آغاز کرده است. هدف ما تسهیل بسته‌بندی نهایی کالا و تولید فیلم‌هایی متناسب با نیازهای متنوع صنایع است.</p>
+      <p>در هر سفارش، ساختار و ویژگی‌های فیلم را با نوع محصول، دستگاه و شرایط مصرف هماهنگ می‌کنیم.</p>
+      <a class="button" href="#products">آشنایی با خانواده محصولات</a>
+    </div>
+    <figure class="media">
+      <img src="img/21.webp" alt="رول‌های فیلم شفاف در تصویر استودیویی محصول" loading="lazy" decoding="async">
+    </figure>
+  </div>
+</section>
 
 <!-- section: quality-in-use | adapted from demo 39 -->
 <section class="p97-quality" id="quality">
@@ -88,13 +124,7 @@
   </div>
 </section>
 
-
-
-</main>
-
-<script src="js/mother.js" defer></script>
-</body>
-</html><!-- section: product-development | adapted from demo 39 -->
+<!-- section: product-development | adapted from demo 39 -->
 <section class="p96-development" id="development">
   <div class="p96-dev-intro">
     <small>توسعه محصول</small>
@@ -108,4 +138,81 @@
   </div>
 </section>
 
+<!-- section: product-development | style: editorial-panel -->
+<section class="section back-brand reveal">
+  <div class="container split">
+    <div class="stack">
+      <span class="kicker">تحقیق‌وتوسعه</span>
+      <h2>فرمولاسیون متناسب با سفارش</h2>
+      <p>ترکیب مواد و افزودنی‌های تخصصی با توجه به نیاز بسته‌بندی بررسی می‌شود؛ از جمله راهکارهایی برای تنظیم کشش، شفافیت و مقاومت فیلم در برابر سوراخ‌شدگی.</p>
+      <p>ما نوع محصول، دستگاه بسته‌بندی و شرایط مصرف را برای پیشنهاد مشخصات مناسب بررسی می‌کنیم.</p>
+      <a class="button" href="mailto:info@akampack.com">گفت‌وگو با کارشناسان آکام‌پک</a>
+    </div>
+    <figure class="media">
+      <img src="img/40.webp" alt="چند رول فیلم شفاف در نمای محصول" loading="lazy" decoding="async">
+    </figure>
+  </div>
+</section>
 
+<!-- section: application-industries | style: four-column-cards -->
+<section class="section reveal" id="industries">
+  <div class="container">
+    <header class="sectionhead">
+      <span class="kicker">کاربردهای بسته‌بندی</span>
+      <h2>کاربرد در صنایع گوناگون</h2>
+      <p class="lead">انتخاب نوع فیلم با توجه به ویژگی کالا، روش بسته‌بندی و شرایط نگهداری و جابه‌جایی انجام می‌شود.</p>
+    </header>
+    <div class="grade grade4">
+      <article class="card"><h3>آب و نوشیدنی</h3><p>بسته‌بندی گروهی و تثبیت محصولات برای آماده‌سازی و حمل.</p></article>
+      <article class="card"><h3>غذایی و بهداشتی</h3><p>بررسی نیازهای بسته‌بندی ثانویه و چیدمان محموله‌ها.</p></article>
+      <article class="card"><h3>صنعت و لجستیک</h3><p>یکپارچه‌سازی بار و کمک به حفظ نظم پالت در انبار و جابه‌جایی.</p></article>
+      <article class="card"><h3>کشاورزی و دامداری</h3><p>استفاده از فیلم استرچ سیلاژ برای بسته‌بندی علوفه.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- section: contact-cta | style: centered-call-to-action -->
+<section class="section back-soft reveal">
+  <div class="container limit stack">
+    <span class="kicker">ارتباط با آکام‌پک</span>
+    <h2>انتخاب فیلم با مشاوره تخصصی</h2>
+    <p>مشخصات محصول و شرایط بسته‌بندی خود را با کارشناسان ما در میان بگذارید تا گزینه‌های مناسب سفارش بررسی شوند.</p>
+    <div class="cluster">
+      <a class="button" href="mailto:info@akampack.com">ارسال درخواست مشاوره</a>
+      <a class="button secondary" href="#top">بازگشت به ابتدای صفحه ↑</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- component: site-footer | style: standard -->
+<footer class="footer">
+  <div class="container footerinner">
+    <div class="footerbrand">
+      <a class="brand" href="#top" aria-label="آکام‌پک، صفحه اصلی"><img src="img/logo.webp" alt="" loading="lazy">آکام‌پک</a>
+      <p class="footerlead">تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی.</p>
+      <p class="footersub">گروه شرکت وطن گسترایرانیان پارسیان</p>
+    </div>
+    <div class="footerlinks"  data-delay="90">
+      <span class="footerlabel">دسترسی سریع</span>
+      <nav class="footernav" aria-label="ناوبری پایین صفحه">
+        <a href="#story">درباره ما</a>
+        <a href="#products">محصولات</a>
+        <a href="#production">فناوری تولید</a>
+        <a href="#development">توسعه محصول</a>
+        <a href="#industries">زمینه‌های کاربرد</a>
+      </nav>
+    </div>
+    <div class="footercontact"  data-delay="180">
+      <span class="footerlabel">راه ارتباطی</span>
+      <a href="mailto:info@akampack.com" aria-label="ارسال ایمیل به آکام‌پک">ارسال ایمیل به آکام‌پک</a>
+      <a class="footerback" href="#top">بازگشت به ابتدای صفحه ↑</a>
+    </div>
+  </div>
+  <div class="footerbottom">
+    <div class="container"><span>آکام‌پک | تولید فیلم‌های بسته‌بندی</span><span>گروه شرکت وطن گسترایرانیان پارسیان</span></div>
+  </div>
+</footer>
+<script src="js/mother.js" defer></script>
+</body>
+</html>
