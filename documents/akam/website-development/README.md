@@ -42,6 +42,7 @@
 - [بهبود حلقه فوکوس روی زمینه‌های تیره — مراحل ۱۳۶۶ تا ۱۳۷۰](./DOCUMENTATION_CLASSIFICATION_1366_1370.md)
 - [معماری چندزبانه و مهاجرت زبان‌ها](./MULTILINGUAL.md)
 - [ممیزی URL و قرارداد چندزبانه](./MULTILINGUAL_URL_INVENTORY_2026-11-22.md)
+- [ممیزی امنیت ابزار sitemap چندزبانه — 2026-11-22](./MULTILINGUAL_SITEMAP_SECURITY_AUDIT_2026-11-22.md)
 - [مشخصات مدیریت ترجمه در CMS آینده](./TRANSLATION_CMS_SPEC_2026-11-22.md)
 - [نمونه آزمایشی محتوای فارسی، انگلیسی و عربی](./LOCALE_SAMPLE_CONTENT_2026-11-22.md)
 - [ممیزی آمادگی محتوا و تصاویر](./PRE_HTML_READINESS_AUDIT_2026-11-18.md)
