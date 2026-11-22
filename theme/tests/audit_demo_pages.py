@@ -14,7 +14,19 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGES = ("/theme/1-new.html", "/theme/2-new.html")
-VIEWPORTS = ((1440, 1000, "desktop"), (768, 1024, "tablet"), (390, 844, "mobile"))
+VIEWPORTS = (
+    (320, 740, "small-320"),
+    (360, 800, "small-360"),
+    (390, 844, "mobile-portrait"),
+    (844, 390, "mobile-landscape"),
+    (740, 360, "compact-landscape"),
+    (768, 1024, "tablet-portrait"),
+    (1024, 768, "tablet-landscape"),
+    (1280, 800, "desktop"),
+    (1440, 1000, "desktop-wide"),
+    (1920, 1080, "desktop-fullhd"),
+    (2560, 1440, "desktop-ultrawide"),
+)
 EXPECTED_EMAIL = "info@akampack.com"
 PRODUCT_FAMILIES = {
     "environment": {"2.webp", "3.webp", "4.webp", "5.webp"},
@@ -250,13 +262,29 @@ def main() -> int:
                 for width, height, label in VIEWPORTS:
                     page.set_viewport_size({"width": width, "height": height})
                     page.wait_for_timeout(180)
-                    layout = page.evaluate("""() => ({
-                        width: innerWidth,
-                        documentWidth: document.documentElement.scrollWidth,
-                        horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
-                        heroWidth: document.querySelector('.hero')?.getBoundingClientRect().width ?? null,
-                        mainVisible: !!document.querySelector('main')?.getClientRects().length
-                    })""")
+                    layout = page.evaluate("""() => {
+                        const hero = document.querySelector('.hero');
+                        const heroContent = hero?.querySelector('.content');
+                        const toggle = document.querySelector('.menutoggle');
+                        const nav = document.querySelector('.header .nav');
+                        const heroRect = heroContent?.getBoundingClientRect();
+                        const menuToggleVisible = !!toggle && getComputedStyle(toggle).display !== 'none';
+                        const navVisible = !!nav && getComputedStyle(nav).display !== 'none';
+                        return {
+                            width: innerWidth,
+                            height: innerHeight,
+                            documentWidth: document.documentElement.scrollWidth,
+                            horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
+                            heroWidth: hero?.getBoundingClientRect().width ?? null,
+                            heroContentInsideViewport: !heroRect || (heroRect.left >= -1 && heroRect.right <= innerWidth + 1),
+                            mainVisible: !!document.querySelector('main')?.getClientRects().length,
+                            menuToggleVisible,
+                            navVisible,
+                            menuModeValid: innerWidth <= 850
+                                ? menuToggleVisible && !navVisible
+                                : !menuToggleVisible && navVisible
+                        };
+                    }""")
                     page_report["renders"].append({"viewport": label, **layout})
                     shot = output / f"{Path(path).stem}-{label}.png"
                     page.screenshot(path=str(shot), full_page=True, animations="disabled")
@@ -306,7 +334,12 @@ def main() -> int:
         passed = passed and item["navigation"]["smoothScroll"]
         passed = passed and all(image["loaded"] for image in item["images"])
         passed = passed and item.get("revealPendingAfterScroll") == 0
-        passed = passed and all(not render["horizontalOverflow"] for render in item["renders"])
+        passed = passed and all(
+            not render["horizontalOverflow"]
+            and render["heroContentInsideViewport"]
+            and render["menuModeValid"]
+            for render in item["renders"]
+        )
         passed = passed and not item["pageErrors"] and not item["failedResponses"]
         if "stretchClaims" in item:
             passed = passed and all(item["stretchClaims"].values())
