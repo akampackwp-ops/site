@@ -1458,7 +1458,8 @@ continued.webp)""": ["foldercontinued.webp"],
                     for page in ("1-new.html", "2-new.html", "3-new.html", "50.html")),
             "detail": {"bodyIndependent": ".theme " not in css, "boundedPanels": all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))},
         },
-                    "test": "header, navigation and footer components have explicit identifiers",
+        {
+            "test": "header, navigation and footer components have explicit identifiers",
             "passed": "<!-- component: header | style: overlay -->" in html
                 and '<header class="header overlay">' in html
                 and "<!-- component: primary-nav -->" in html
