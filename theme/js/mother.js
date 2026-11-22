@@ -30,7 +30,7 @@
     const disclosures = [];
 
     /* Shared event listeners */
-    if (document.querySelector("[data-ui-menu-toggle], [data-ui-disclosure]")) {
+    if (document.querySelector(".menutoggle, [data-ui-menu-toggle], [data-ui-disclosure]")) {
       document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
         const active = document.activeElement;
@@ -57,7 +57,7 @@
 
       document.addEventListener("click", (event) => {
         const target = event.target;
-        const clickedMenuToggle = target?.closest?.("[data-ui-menu-toggle]");
+        const clickedMenuToggle = target?.closest?.(".menutoggle, [data-ui-menu-toggle]");
         menus.forEach((menu) => {
           if (menu.isOpen() && !menu.button.contains(target) &&
               !menu.panel.contains(target) && !clickedMenuToggle) menu.close();
@@ -71,14 +71,14 @@
       });
     }
 
-    const menuButtons = document.querySelectorAll("[data-ui-menu-toggle]");
+    const menuButtons = document.querySelectorAll(".menutoggle, [data-ui-menu-toggle]");
     menuButtons.forEach((button) => { button.hidden = true; });
 
     menuButtons.forEach((button) => {
       const panelId = button.getAttribute("aria-controls");
       const panel = getUniqueTarget(panelId);
 
-      if (button.tagName !== "BUTTON" || !panel || !panel.matches("[data-ui-menu-panel]")) return;
+      if (button.tagName !== "BUTTON" || !panel || !panel.matches("[data-ui-menu-panel], .nav")) return;
 
       button.hidden = false;
       const isOpen = () => button.getAttribute("aria-expanded") === "true";
@@ -210,7 +210,6 @@
           }
         }
       }
-      root.setAttribute("data-reveal-ready", "true");
     }
 
   };
