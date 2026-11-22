@@ -1,0 +1,54 @@
+/* AkamPack RTL/LTR language layer
+   Load after mother.css. Direction follows the document language, not visual guesses. */
+html[dir="rtl"] body {
+  direction: rtl;
+  text-align: start;
+  font-family: var(--font-family-rtl);
+  font-feature-settings: "ss01";
+}
+html[dir="rtl"] :where(h1,h2,h3,h4,.heading) {
+  font-family: "Yekan Bakh", "Dana", Tahoma, sans-serif;
+  letter-spacing: 0;
+  text-align: start;
+}
+html[dir="rtl"] h1,
+html[dir="rtl"] .hero .title {
+  max-width: 100%;
+  font-size: clamp(25px, 2.35vw, 29px);
+  line-height: 1.65;
+}
+html[dir="rtl"] h2 { font-size: clamp(21px, 2.1vw, 26px); line-height: 1.7; }
+html[dir="rtl"] h3 { font-size: clamp(18px, 1.7vw, 22px); line-height: 1.7; }
+html[dir="rtl"] :where(p,li) { line-height: 2; }
+html[dir="rtl"] :where(.ltr,bdi[dir="ltr"],[dir="ltr"]) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+html[dir="rtl"] :where(input[type="email"],input[type="tel"],input[type="url"],input[type="number"]) {
+  direction: ltr;
+  text-align: left;
+}
+html[dir="ltr"] body {
+  direction: ltr;
+  text-align: start;
+  font-family: var(--font-family-ltr);
+}
+html[dir="ltr"] :where(h1,h2,h3,h4,.heading) {
+  font-family: var(--font-family-ltr);
+  letter-spacing: var(--letter-spacing-tight);
+}
+html[dir="ltr"] :where(.ltr,bdi[dir="ltr"],[dir="ltr"]) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+html[dir="ltr"] .header .container { direction: ltr; }
+html[dir="rtl"] .header .container { direction: rtl; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  [data-reveal-pending] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
