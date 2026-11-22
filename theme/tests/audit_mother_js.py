@@ -49,7 +49,7 @@ def main() -> int:
                                 and panel.get_attribute("data-ui-open") == "false"
                             )
                             toggle.click()
-                            page.locator('.header a[href^="mailto:"]').click(force=True)
+                            page.locator("body").click(position={"x": 4, "y": 4}, force=True)
                             outside = toggle.get_attribute("aria-expanded") == "false"
                             toggle.click()
                             page.set_viewport_size({"width": 1024, "height": 768})
