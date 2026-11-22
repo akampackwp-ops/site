@@ -1721,3 +1721,8 @@
 ## مرحله 1906: single-quoted CSS URL six-digit slash escape CRLF terminator
 - fixture مستقل برای escape هگزادسیمال شش‌رقمی در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 66fa6861941988eaea2e3b5719b49b2e015f4e2c.
+
+
+## مرحله 1907: single-quoted CSS URL six-digit space escape tab terminator
+- fixture مستقل برای escape هگزادسیمال شش‌رقمی فاصله در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: d65bce3502a5f2d76144d922a2f0d4c0826407e7.
