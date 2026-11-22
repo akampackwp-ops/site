@@ -2030,3 +2030,44 @@ body.radius5 .mappindot::before,
 body.radius5 .mappindot::after {
   border-radius: 50%;
 }
+
+/* CTA section */
+.topline {
+  height: 5px;
+  background: linear-gradient(90deg, #0756a5 0 72%, #d3e7a2 72% 100%);
+}
+.cta {
+  padding-block: clamp(60px, 7vw, 90px);
+  background: #ffffff;
+}
+.cta .panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: clamp(30px, 4.5vw, 55px) clamp(24px, 6vw, 78px);
+  background: #0879b9;
+  color: #ffffff;
+}
+.cta .panel h2 {
+  max-width: 700px;
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1.875rem, 4vw, 3.125rem);
+  line-height: 1.45;
+}
+.cta .panel .button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .cta .panel {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+    padding: 30px 24px;
+  }
+  .cta .panel h2 {
+    font-size: clamp(1.6rem, 7vw, 2rem);
+  }
+}
