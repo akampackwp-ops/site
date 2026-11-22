@@ -3188,7 +3188,9 @@ def main() -> int:
             page.evaluate("""async () => {
                 await Promise.all([
                     document.fonts.load('400 16px "Dana"', "بسته‌بندی آکام‌پک"),
-                    document.fonts.load('700 29px "Yekan Bakh"', "بسته‌بندی آکام‌پک")
+                    document.fonts.load('700 29px "Yekan Bakh"', "بسته‌بندی آکام‌پک"),
+                    document.fonts.load('400 16px "Dana"', "تغليف المنتجات"),
+                    document.fonts.load('700 29px "Yekan Bakh"', "تغليف المنتجات")
                 ]);
             }""")
             homepage_typography = []
@@ -3230,7 +3232,9 @@ def main() -> int:
                     danaLoaded: loaded("Dana"),
                     yekanLoaded: loaded("Yekan Bakh"),
                     danaCheck: document.fonts.check('400 16px "Dana"', "بسته‌بندی آکام‌پک"),
-                    yekanCheck: document.fonts.check('700 29px "Yekan Bakh"', "بسته‌بندی آکام‌پک")
+                    yekanCheck: document.fonts.check('700 29px "Yekan Bakh"', "بسته‌بندی آکام‌پک"),
+                    danaArabicCheck: document.fonts.check('400 16px "Dana"', "تغليف المنتجات"),
+                    yekanArabicCheck: document.fonts.check('700 29px "Yekan Bakh"', "تغليف المنتجات")
                 };
             }""")
             homepage_font_coverage["passed"] = all(homepage_font_coverage.values())
