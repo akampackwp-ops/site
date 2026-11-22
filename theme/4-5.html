@@ -190,6 +190,30 @@ a.logo .logo-copy {
 @media(max-width:680px){.p13-market{grid-template-columns:1fr;gap:25px;padding:65px 0}.p13-market .market-image{min-height:270px}}
 @media(max-width:540px){.p13-market{padding:58px 0}.p13-market .market-copy h2{font-size:30px}.p13-cta{margin:0 auto 60px;display:block;padding:35px 7%}.p13-cta a{display:inline-block;margin-top:20px}}
 </style>
+<style id="export-overview-layout">
+.export-overview{padding:86px 0 92px;background:#f4f8fb}
+.export-overview .export-heading{display:grid;grid-template-columns:1fr .9fr;gap:55px;align-items:end;margin-bottom:34px}
+.export-overview .export-heading h2{font-size:clamp(28px,3.2vw,42px);line-height:1.5;margin:8px 0 0;color:#153d62;font-weight:900}
+.export-overview .export-heading>p{max-width:500px;margin:0;color:#687b8d;font-size:13px;line-height:2}
+.export-overview .export-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:stretch}
+.export-overview .export-visual{position:relative;min-height:350px;overflow:hidden;border-radius:16px;background:#dce8ef}
+.export-overview .export-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.export-overview .export-visual:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(13,42,62,.65))}
+.export-overview .export-visual-caption{position:absolute;z-index:1;right:24px;bottom:22px;color:#fff;display:flex;flex-direction:column;gap:3px}
+.export-overview .export-visual-caption strong{font-size:22px}
+.export-overview .export-visual-caption span{font-size:11px;color:#e2edf4}
+.export-overview .export-details{padding:28px 30px;background:#fff;border:1px solid #e5edf3;border-radius:16px;display:flex;flex-direction:column;justify-content:center}
+.export-overview .export-detail-title{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:19px;border-bottom:1px solid #e7eef4;color:#5e7487;font-size:12px}
+.export-overview .export-detail-title strong{color:#0a8293;font-size:13px;white-space:nowrap}
+.export-overview .export-destinations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 25px}
+.export-overview .export-destinations span{padding:12px 10px;text-align:center;background:#f3f7fa;border:1px solid #e8eef3;border-radius:8px;color:#31536f;font-size:12px;font-weight:700}
+.export-overview .export-industries{padding-top:18px;border-top:1px solid #e7eef4}
+.export-overview .export-industries>span{font-size:11px;color:#0a8293;font-weight:800}
+.export-overview .export-industries p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;color:#536b79;font-size:11px;line-height:1.9}
+.export-overview .export-industries i{width:4px;height:4px;border-radius:50%;background:#78ad3b}
+@media(max-width:900px){.export-overview .export-heading{grid-template-columns:1fr;gap:12px}.export-overview .export-layout{grid-template-columns:1fr 1fr}.export-overview .export-details{padding:22px 18px}}
+@media(max-width:650px){.export-overview{padding:62px 0 68px}.export-overview .export-heading h2{font-size:27px}.export-overview .export-layout{grid-template-columns:1fr;gap:13px}.export-overview .export-visual{min-height:250px}.export-overview .export-details{padding:22px 17px}.export-overview .export-destinations{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.export-overview .export-detail-title{align-items:flex-start;flex-direction:column}}
+</style>
 </head>
 <body id="top">
   <div class="topbar"><div class="container"><span>تولید و تأمین راهکارهای فیلم بسته‌بندی</span><div class="topbar-links"><span>02156869626</span><span>info@akampack.com</span></div></div></div>
@@ -258,10 +282,38 @@ a.logo .logo-copy {
 
 
 <section class="customers" id="customers"><div class="customers-inner"><span class="eyebrow">برخی از برندهای معرفی‌شده</span><h2>برندهای همراه آکام‌پک</h2><p>لوگوهای برندهایی که آکام‌پک معرفی کرده است.</p><div class="customer-logos"><div class="customer-logo"><img src="img/b1.webp" alt="نشان تجاری کاله" loading="lazy"></div><div class="customer-logo"><img src="img/b2.webp" alt="نشان تجاری الیس" loading="lazy"></div><div class="customer-logo"><img src="img/b3.webp" alt="نشان تجاری زمزم" loading="lazy"></div><div class="customer-logo"><img src="img/b4.webp" alt="نشان تجاری سایپا" loading="lazy"></div><div class="customer-logo"><img src="img/b5.webp" alt="نشان تجاری دماوند" loading="lazy"></div><div class="customer-logo"><img src="img/b6.webp" alt="نشان تجاری بهنوش ایران" loading="lazy"></div><div class="customer-logo"><img src="img/b7.webp" alt="نشان تجاری نستله واترز" loading="lazy"></div><div class="customer-logo"><img src="img/b8.webp" alt="نشان تجاری دارو" loading="lazy"></div></div></div></section>
-<section class="p13-market akam-review-target" id="markets"><div class="market-image"><img src="img/6.webp" alt="تصویر نمونه از کاربرد فیلم بسته‌بندی"><div class="hero-stamp">بازارهای منطقه‌ای</div></div><div class="market-copy"><span class="eyebrow">۰۵ / صنایع و صادرات</span><h2>برای صنایع گوناگون؛ متصل به بازارهای منطقه‌ای.</h2><p>اطلاعات شرکت آکام پک به صنایع غذایی و نوشیدنی، دارویی و بهداشتی، خودروسازی و مشتریان صنعتی، در کنار بازارهای صادراتی کشورهای همسایه و منطقه اشاره دارد.</p><div class="pills"><span>عراق</span><span>افغانستان</span><span>روسیه</span><span>گرجستان</span><span>ارمنستان</span><span>ترکمنستان</span><span>ترکیه</span></div></div></section>
+<section class="export-overview" id="markets">
+  <div class="container">
+    <div class="export-heading">
+      <div>
+        <span class="section-kicker">بازارهای آکام‌پک</span>
+        <h2>از تولید داخلی تا همراهی با بازارهای منطقه</h2>
+      </div>
+      <p>فیلم‌های بسته‌بندی آکام‌پک در صنایع غذایی و نوشیدنی، دارویی و بهداشتی، خودروسازی و بخش‌های صنعتی کاربرد دارند؛ دامنه فعالیت صادراتی شرکت نیز بازارهای منطقه را دربرمی‌گیرد.</p>
+    </div>
+    <div class="export-layout">
+      <div class="export-visual">
+        <img src="img/6.webp" alt="نمای کارخانه آکام‌پک" loading="lazy">
+        <div class="export-visual-caption"><strong>آکام‌پک</strong><span>تولید فیلم‌های بسته‌بندی</span></div>
+      </div>
+      <div class="export-details">
+        <div class="export-detail-title">
+          <span>حضور در بازارهای منطقه‌ای</span>
+          <strong>۷ مقصد صادراتی</strong>
+        </div>
+        <div class="export-destinations">
+          <span>عراق</span><span>افغانستان</span><span>روسیه</span><span>گرجستان</span><span>ارمنستان</span><span>ترکمنستان</span><span>ترکیه</span>
+        </div>
+        <div class="export-industries">
+          <span>حوزه‌های کاربرد</span>
+          <p>غذایی و نوشیدنی <i></i> دارویی و بهداشتی <i></i> خودروسازی <i></i> صنایع عمومی</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-<div class="p13-cta" aria-label="دعوت به همکاری">
-  <div><h2>بیایید فیلم متناسب با فرایند شما را پیدا کنیم.</h2><p>محصول، روش بسته‌بندی و قالب موردنظر خود را با آکام‌پک در میان بگذارید.</p></div>
+
   <a href="mailto:info@akampack.com">تماس آکام‌پک ↗</a>
 </div>
 
