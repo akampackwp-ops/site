@@ -365,3 +365,8 @@ CSS صفحات با scopeهای body.p88، body.p89 و body.p90 در فایل م
 - HTML must contain no inline CSS or JavaScript: no `style` attributes, `<style>` blocks, inline script bodies, or inline event handlers.
 - Final website output uses only `mother.css` and `mother.js`. Migrate and test every dependency before deleting extra CSS/JS files. Keep `fa-refinements.css` until the Font Awesome cleanup is fully complete, then remove it.
 - Do not delete old selectors or assets until all consuming pages and test fixtures have been migrated and verified.
+
+
+- [1-new.html](1-new.html) — نسخه بازطراحی‌شده معرفی هویت، محصولات و بازارهای آکام‌پک؛ متن فارسی و لایه راست‌چین مستقل.
+- [2-new.html](2-new.html) — صفحه موضوعی فیلم استرچ با تصاویر مجموعه زمینه طوسی، اطلاعات فنی منبع‌دار و کاربردهای صنعتی.
+- استانداردهای زبان، پالت، تایپوگرافی، پس‌زمینه، نام‌گذاری header/slider و حرکت در `../documents/akam/website-development/DESIGN_SYSTEM_MULTILINGUAL.md` ثبت شده‌اند.
