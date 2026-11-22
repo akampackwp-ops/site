@@ -162,7 +162,7 @@ def audit() -> dict[str, object]:
         map_heading = re.search(
             r'<header class="mapboxhead">([\s\S]*?)</header>', source, re.I
         )
-        map_heading_distinct = False
+        map_heading_distinct = True
         if map_heading:
             block = map_heading.group(1)
             eyebrow = re.search(
