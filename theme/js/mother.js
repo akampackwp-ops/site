@@ -116,6 +116,7 @@
       const close = (restoreFocus = false) => {
         openState = false;
         button.setAttribute("aria-expanded", "false");
+        button.setAttribute("aria-label", "باز کردن منو");
         panel.hidden = media ? media.matches : false;
         if (restoreFocus) button.focus();
       };
@@ -124,6 +125,7 @@
         panel.hidden = false;
         openState = true;
         button.setAttribute("aria-expanded", "true");
+        button.setAttribute("aria-label", "بستن منو");
       };
 
       menus.push({ button, panel, isOpen, close });
