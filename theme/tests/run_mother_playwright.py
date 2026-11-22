@@ -1436,6 +1436,9 @@ continued.webp)""": ["foldercontinued.webp"],
                 and 'querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")' in js
                 and 'classList.add("start_animation")' in js
                 and "IntersectionObserver" in js
+                and "observer.unobserve(entry.target)" in js
+                and 'item.setAttribute("data-animation-pending", "")' in js
+                and 'if (motionPreference?.matches || !("IntersectionObserver" in window))' in js
                 and 'getAttribute("data-delay")' in js
                 and "prefers-reduced-motion: reduce" in js
                 and all("animate_when_almost_visible" in (ROOT / "theme" / page).read_text(encoding="utf-8")
