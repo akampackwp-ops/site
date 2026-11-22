@@ -1747,3 +1747,9 @@
 - regression fixture مستقل برای دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 24abf7facc3ad6405a40ce0e24c3d0b287e3991f.
 - commit ثبت مرحله: 8869b554d5ec1d861cee47b74d546f2f53c4074c.
+
+
+## مرحلهٔ 1939 — adjacent period escapes
+- regression fixture مستقل برای دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: c64152b976879516b792fe9cae743dd819d300e3.
+- commit ثبت مرحله: 00fe71efa424d655da25d1036f8a83c0e3879108.
