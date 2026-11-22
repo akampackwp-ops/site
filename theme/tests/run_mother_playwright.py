@@ -3894,8 +3894,8 @@ def main() -> int:
             homepage_keyboard_page.wait_for_function("""() => {
                 const node = document.querySelector(".skiplink");
                 const rect = node?.getBoundingClientRect();
-                return !!node && !!rect && rect.bottom > 0
-                    && getComputedStyle(node).transform === "matrix(1, 0, 0, 1, 0, 0)";
+                return !!node && !!rect && rect.top >= 0
+                    && getComputedStyle(node).insetBlockStart === "8px";
             }""", timeout=3000)
             homepage_keyboard = homepage_keyboard_page.evaluate("""() => {
                 const active = document.activeElement;
