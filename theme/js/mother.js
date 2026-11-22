@@ -2,11 +2,14 @@
 (() => {
   "use strict";
 
-  const boot = () => {
-    const root = document.documentElement;
+  let booted = false;
 
-    if (root.hasAttribute("data-ui-core-ready")) return;
-    root.setAttribute("data-ui-core-ready", "true");
+  const boot = () => {
+    if (booted) return;
+    booted = true;
+
+    const root = document.documentElement;
+    root.classList.add("js");
 
     const media = typeof window.matchMedia === "function"
       ? window.matchMedia("(max-width: 767.98px)")
@@ -69,6 +72,7 @@
     }
 
     const menuButtons = document.querySelectorAll("[data-ui-menu-toggle]");
+    menuButtons.forEach((button) => { button.hidden = true; });
 
     menuButtons.forEach((button) => {
       const panelId = button.getAttribute("aria-controls");
@@ -76,19 +80,17 @@
 
       if (button.tagName !== "BUTTON" || !panel || !panel.matches("[data-ui-menu-panel]")) return;
 
-      button.setAttribute("data-ui-menu-ready", "true");
-      panel.setAttribute("data-ui-menu-ready", "true");
-
+      button.hidden = false;
       const isOpen = () => button.getAttribute("aria-expanded") === "true";
 
       const close = (restoreFocus = false) => {
         button.setAttribute("aria-expanded", "false");
-        panel.setAttribute("data-ui-open", "false");
+        panel.hidden = media ? media.matches : false;
         if (restoreFocus) button.focus();
       };
 
       const open = () => {
-        panel.setAttribute("data-ui-open", "true");
+        panel.hidden = false;
         button.setAttribute("aria-expanded", "true");
       };
 
