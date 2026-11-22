@@ -1657,3 +1657,9 @@
 - regression fixture مستقل برای escape هگزادسیمال شش‌رقمی نویسهٔ é در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 7f1bd1b770b91b6d3f3df1c580e7ddbd2855b73d.
 - commit ثبت مرحله: 9d4e64bd2b807f3b1ecfd26a262eb7fa720c7326.
+
+
+## مرحلهٔ 1924 — single-quoted CSS URL six-digit e-acute escape CR terminator
+- regression fixture مستقل برای escape هگزادسیمال شش‌رقمی نویسهٔ é در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: fe93a7b782efef77d720cc520618e2216bf43c75.
+- commit ثبت مرحله: d05444492b387d02984ffff97c94b3ec3d41e819.
