@@ -3208,14 +3208,17 @@ def main() -> int:
                         horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
                     };
                 }"""))
-            homepage_typography_passed = all(
-                25 <= item["h1"] <= 29
-                and 21 <= item["h2"] <= 26
-                and 15 <= item["body"] <= 16
-                and "yekan bakh" in item["headingFont"]
-                and "dana" in item["bodyFont"]
-                and not item["horizontalOverflow"]
-                for item in homepage_typography
+            homepage_typography_passed = (
+                [item["width"] for item in homepage_typography] == [360, 768, 1024, 1440]
+                and all(
+                    25 <= item["h1"] <= 29
+                    and 21 <= item["h2"] <= 26
+                    and 15 <= item["body"] <= 16
+                    and "yekan bakh" in item["headingFont"]
+                    and "dana" in item["bodyFont"]
+                    and not item["horizontalOverflow"]
+                    for item in homepage_typography
+                )
             )
             homepage_font_coverage = page.evaluate("""() => {
                 const faces = [...document.fonts];
