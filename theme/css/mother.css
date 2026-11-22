@@ -2020,8 +2020,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   transform: translate3d(0, 22px, 0);
   transition: opacity 650ms ease, transform 650ms cubic-bezier(.2,.7,.2,1);
 }
-[data-reveal="left"][data-reveal-pending] { transform: translate3d(24px, 0, 0); }
-[data-reveal="right"][data-reveal-pending] { transform: translate3d(-24px, 0, 0); }
+[data-reveal="left"][data-reveal-pending] { transform: translate3d(12px, 0, 0); }
+[data-reveal="right"][data-reveal-pending] { transform: translate3d(-12px, 0, 0); }
 [data-reveal="fade"][data-reveal-pending] { transform: none; }
 [data-reveal-visible] { opacity: 1; transform: none; }
 [data-reveal-delay="1"] { transition-delay: 90ms; }
