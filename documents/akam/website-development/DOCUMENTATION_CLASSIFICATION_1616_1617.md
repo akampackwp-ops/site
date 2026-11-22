@@ -1645,3 +1645,9 @@
 - مقدار مورد انتظار پنج fixture بک‌اسلش شش‌رقمی اصلاح شد تا هر escape دقیقاً یک بک‌اسلش decoded تولید کند.
 - commit اصلاح آزمون: 6d21f3e9c9c5b2304ba139eddaf06fb67bc7a8c6.
 - commit ثبت اصلاح: f3746d2dca95f8a15ac9492c593669427c75e705.
+
+
+## مرحلهٔ 1922 — single-quoted CSS URL six-digit e-acute escape tab terminator
+- regression fixture مستقل برای escape هگزادسیمال شش‌رقمی نویسهٔ é در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 844fe917c7543f71fe4195144c117a70a0f86f71.
+- commit ثبت مرحله: 0d6fde77d8ddeb11c2d09cec10b6a517325bbc0e.
