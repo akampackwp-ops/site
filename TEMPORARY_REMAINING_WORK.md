@@ -1891,3 +1891,8 @@
 ## مرحله 1939: adjacent period escapes
 - fixture مستقل برای دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: c64152b976879516b792fe9cae743dd819d300e3.
+
+
+## مرحله 1940: adjacent question-mark and hash escapes
+- fixture مستقل برای دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 50a6591e5e21576a9b02044dd8223040ffb7dc21.
