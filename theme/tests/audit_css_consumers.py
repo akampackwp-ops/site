@@ -127,15 +127,15 @@ def main() -> int:
         if line.strip().startswith(".theme ") or line.strip().startswith("main ")]
     white_body_default = bool(re.search(r"(?m)^body\s*\{[^{}]*background:\s*#(?:fff|ffffff)\s*;", css, re.I))
     bounded_panel_classes = all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))
-    radius_values = [match.group(1).strip() for match in re.finditer(r"border-radius\\s*:\\s*([^;]+);", css)]
-    no_component_zero_radius = not re.search(r"border-radius\\s*:\\s*0(?:px)?\\s*;", css)
+    radius_values = [match.group(1).strip() for match in re.finditer(r"border-radius\s*:\s*([^;]+);", css)]
+    no_component_zero_radius = not re.search(r"border-radius\s*:\s*0(?:px)?\s*;", css)
     radius5_rule_valid = bool(re.search(
-        r"body\\.radius5\\s+:where\\(\\*\\)\\s*\\{[^{}]*border-radius\\s*:\\s*5px\\s*;",
+        r"body\.radius5\s+:where\(\*\)\s*\{[^{}]*border-radius\s*:\s*5px\s*;",
         css, re.S
     ))
     map_marker_radius_valid = bool(
-        re.search(r"\\.mappindot\\s*\\{[^{}]*border-radius\\s*:\\s*50%\\s*;", css, re.S)
-        and re.search(r"\\.mappindot::after\\s*\\{[^{}]*border-radius\\s*:\\s*50%\\s*;", css, re.S)
+        re.search(r"\.mappindot\s*\{[^{}]*border-radius\s*:\s*50%\s*;", css, re.S)
+        and re.search(r"\.mappindot::after\s*\{[^{}]*border-radius\s*:\s*50%\s*;", css, re.S)
     )
     radius_values_valid = all(value in {"5px", "50%"} for value in radius_values)
     css_without_comments = re.sub(r"/\*.*?\*/", lambda match: "\n" * match.group(0).count("\n"), css, flags=re.S)
