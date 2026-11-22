@@ -20,13 +20,13 @@ def main() -> int:
     declarations = dict(re.findall(r"(--[a-zA-Z0-9_-]+)\s*:\s*([^;{}]+)", css))
     references = set(re.findall(r"var\(\s*(--[a-zA-Z0-9_-]+)", css))
     unused_tokens = sorted(name for name in declarations if name not in references)
-    token_blocks = [match.span() for match in re.finditer(r":root\\s*\\{[^{}]*\\}", css, re.S)]
+    token_blocks = [match.span() for match in re.finditer(r":root\s*\{[^{}]*\}", css, re.S)]
     non_token_colors = []
-    for match in re.finditer(r"#[0-9a-fA-F]{3,8}\\b", css):
+    for match in re.finditer(r"#[0-9a-fA-F]{3,8}\b", css):
         if not any(start <= match.start() < end for start, end in token_blocks):
             non_token_colors.append({
                 "color": match.group(0),
-                "line": css.count("\\n", 0, match.start()) + 1,
+                "line": css.count("\n", 0, match.start()) + 1,
             })
 
     class_names: set[str] = set()
