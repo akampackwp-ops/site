@@ -1761,3 +1761,8 @@
 ## مرحله 1914: single-quoted CSS URL six-digit opening-parenthesis escape CR terminator
 - fixture مستقل برای escape هگزادسیمال شش‌رقمی کاراکتر ویژه در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 86af34f39b492ef15ee69c664f4d155ff1f45e02.
+
+
+## مرحله 1915: single-quoted CSS URL six-digit closing-parenthesis escape form-feed terminator
+- fixture مستقل برای escape هگزادسیمال شش‌رقمی کاراکتر ویژه در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 388da6f66245746d06d63c0e10a8d8d6a95372b9.
