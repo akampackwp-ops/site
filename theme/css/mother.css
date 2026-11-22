@@ -2026,14 +2026,20 @@ html[dir="ltr"] :where(h1,h2,h3,h4,.heading) {
 }
 
 
-/* Page-wide corner system: sharp by default; radius5 rounds all page elements. */
+/* Page-wide corner system: sharp by default; radius5 and radius9 are reusable variants. */
 body.radius5 :where(*) {
   border-radius: 5px;
 }
-/* Map pulse markers remain circular in radius5 pages. */
+body.radius9 :where(*) {
+  border-radius: 9px;
+}
+/* Map pulse markers remain circular in rounded pages. */
 body.radius5 .mappindot,
 body.radius5 .mappindot::before,
-body.radius5 .mappindot::after {
+body.radius5 .mappindot::after,
+body.radius9 .mappindot,
+body.radius9 .mappindot::before,
+body.radius9 .mappindot::after {
   border-radius: 50%;
 }
 
