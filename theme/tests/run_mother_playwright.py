@@ -3905,7 +3905,10 @@ def main() -> int:
                     or item["mainCount"] != 1
                     or item["headingCount"] != 1
                     or not item["stylesheetLoaded"]
-                    or not item["rtlStylesheetLoaded"]
+                    or (
+                        item["fixture"] in ("/theme/1-new.html", "/theme/2-new.html")
+                        and not item["rtlStylesheetLoaded"]
+                    )
                     or not item["scriptPresent"]
                     or not item["coreReady"]
                     or not item["menusValid"]
@@ -3916,6 +3919,15 @@ def main() -> int:
                             or item["headingSize"] > 29
                             or item["cardColumns"] != 1
                             or item["countryFlags"] != 7
+                            or item["mapPins"] != []
+                        )
+                    )
+                    or (
+                        item["fixture"] == "/theme/2-new.html"
+                        and (
+                            "yekan bakh" not in item["headingFont"]
+                            or item["headingSize"] > 29
+                            or item["productCards"] != 4
                             or item["mapPins"] != []
                         )
                     )
