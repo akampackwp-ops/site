@@ -1820,6 +1820,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .theme .mapbox .mapboxhead .eyebrow { display: block; width: 100%; margin-bottom: 10px; color: var(--color-accent-text); text-align: center; }
 .theme .mapbox .mapboxhead h2 { width: 100%; margin: 0 0 8px; color: var(--color-deep); text-align: center; }
 .theme .mapbox .mapboxhead p { width: 100%; max-width: 700px; margin-inline: auto; color: var(--color-muted); line-height: 2; text-align: center; }
+.mapbox.map-style1 { --mapbox-marker-size: 19px; }
 .mapboxmap { position: relative; width: min(100%, 796px); max-width: 1040px; aspect-ratio: 1774 / 900; margin-inline: auto; isolation: isolate; }
 .mapboximage { display: block; width: 100%; height: 100%; object-fit: contain;filter: grayscale(57%); }
 .mappin[data-country="turkey"] { left: 16%; top: 42%; }
@@ -1830,7 +1831,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .mappin[data-country="afghanistan"] { left: 86%; top: 77%; }
 .mappin[data-country="russia"] { left: 77%; top: 20%; }
 .mappin { position: absolute; z-index: 2; left: var(--pin-x); top: var(--pin-y); display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
-.mappindot { position: relative; z-index: 2; width: 19px; height: 19px; border: 3px solid var(--color-white); border-radius: 50%; background: var(--color-map-marker); box-shadow: var(--shadow-map-dot); }
+.mappindot { position: relative; z-index: 2; width: var(--mapbox-marker-size, 19px); height: var(--mapbox-marker-size, 19px); border: 3px solid var(--color-white); border-radius: 50%; background: var(--color-map-marker); box-shadow: var(--shadow-map-dot); }
 .mappindot::before,
 .mappindot::after { position: absolute; z-index: -1; inset: -7px; border-radius: 50%; background: var(--color-map-marker); content: ""; opacity: .3; animation: mappulse 2.6s ease-out infinite; }
 .mappindot::after { animation-delay: 1.3s; }

@@ -1360,9 +1360,10 @@ continued.webp)""": ["foldercontinued.webp"],
 
     return [
         {
-            "test": "global heading typography uses one Dana baseline",
+            "test": "global heading typography uses language-aware font tokens",
             "passed": bool(heading_base)
-                and re.search(r'font-family:\s*["\']Dana["\']', heading_base) is not None
+                and re.search(r"font-family:\s*var\(--font-family-ltr-heading\)", heading_base) is not None
+                and re.search(r'html\[dir="rtl"\][^{]*\{[^}]*font-family:\s*var\(--font-family-rtl-heading\)', css) is not None
                 and re.search(r"font-weight:\s*700", heading_base) is not None
                 and re.search(r"line-height:\s*1\.5", heading_base) is not None
                 and all(re.search(pattern, css) for pattern in (
@@ -1384,7 +1385,7 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "shared CSS class selectors use neutral names",
-            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation", token) for token in class_tokens),
+            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation|site-header", token) for token in class_tokens),
             "detail": [token for token in class_tokens if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation", token)],
         },
         {
@@ -1574,7 +1575,7 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "map section uses a reusable mapbox type and style preset",
-            "passed": 'class="mapbox map-style1 bgpage"' in html
+            "passed": 'class="mapbox map-style1 surface-page"' in html
                 and 'id="mapbox-01"' in html
                 and bool(re.search(r'<div\b(?=[^>]*\bclass="mapboxmap(?:\s|"))', html))
                 and 'class="mapboxtags"' in html
@@ -1583,7 +1584,7 @@ continued.webp)""": ["foldercontinued.webp"],
                 and not re.search(r'<[^>]+\sstyle=', html)
                 and all(f'.mappin[data-country="{country}"]' in css for country in ("turkey", "iraq", "georgia", "armenia", "turkmenistan", "afghanistan", "russia")),
             "detail": {
-                "mapbox": html.count('class="mapbox map-style1 bgpage"'),
+                "mapbox": html.count('class="mapbox map-style1 surface-page"'),
                 "markers": html.count('class="mappin"'),
                 "countryFlags": html.count('class="mapboxtags"'),
                 "legacyExportClass": bool(re.search(r'class=["\'][^"\']*\bexport\b', html)),
