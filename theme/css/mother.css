@@ -1639,12 +1639,13 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   padding: 14px 22px;
   border: 0;
   border-radius: 0;
-  background: var(--color-brand-soft);
+  background: var(--color-accent-light);
   color: var(--color-ink);
+  font-size: var(--font-size-2xs);
 }
 
 .button.light:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: var(--color-brand-soft-hover);
+  background: var(--color-map-marker);
   color: var(--color-ink);
 }
 
@@ -1732,6 +1733,10 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   max-width: 800px;
   margin: 15px 0;
   color: var(--color-white);
+  font-family: var(--font-family-rtl-heading);
+  font-size: clamp(2.875rem, 7vw, 5.5rem);
+  font-weight: var(--font-weight800);
+  line-height: 1.22;
 }
 
 .hero .text {
