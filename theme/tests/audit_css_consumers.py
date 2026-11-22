@@ -119,7 +119,8 @@ def main() -> int:
             selector = selector.strip()
             if re.match(r"^(?:html|body)(?:\b|[.#:[>+~ ])", selector, re.I):
                 global_motion_selectors.append(selector)
-    component_scope_violations = re.findall(r"(?m)^\s*(?:\.theme\s+|main\s+)[^{]*\{", css_without_comments)
+    component_scope_violations = [line.strip() for line in css.splitlines()
+        if line.strip().startswith(".theme ") or line.strip().startswith("main ")]
     white_body_default = bool(re.search(r"body\s*\{[^{}]*background:\s*var\(--color-white\)", css, re.S))
     bounded_panel_classes = all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))
     declarations = dict(re.findall(r"(--[a-zA-Z0-9_-]+)\s*:\s*([^;{}]+)", css))
