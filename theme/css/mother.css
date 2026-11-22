@@ -1429,6 +1429,13 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   color: #ffffff;
 }
 
+.header.overlay .nav {
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  box-shadow: none;
+}
+
 
 .header .container {
   display: flex;
@@ -1478,7 +1485,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   opacity: .78;
 }
 
-.header.overlayheader .button.outline:hover:not(:disabled):not([aria-disabled="true"]) {
+.header.overlayheader .button.outline:hover:not(:disabled):not([aria-disabled="true"]),
+.header.overlay .button.outline:hover:not(:disabled):not([aria-disabled="true"]) {
   border-color: rgb(211 231 162 / 82%);
   color: rgb(211 231 162 / 82%);
   opacity: 1;
@@ -1509,7 +1517,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   text-decoration: none;
 }
 
-.header.overlayheader .nav a:hover {
+.header.overlayheader .nav a:hover,
+.header.overlay .nav a:hover {
   color: rgb(211 231 162 / 82%);
 }
 
