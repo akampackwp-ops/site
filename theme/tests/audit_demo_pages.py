@@ -68,7 +68,7 @@ def audit_static(page_path: str) -> dict:
         if not (ROOT / "theme" / unquote(src)).is_file()
     ]
     map_markers = re.findall(r"<(?:span|button|a)\b([^>]*\bclass=['\"][^'\"]*\bmappin\b[^'\"]*['\"][^>]*)>", source, re.I)
-    map_section_present = bool(re.search(r"<section\b[^>]*\bclass=['"][^'"]*\bmapbox\b", source, re.I))
+    map_section_present = bool(re.search(r'<section\b[^>]*\bclass=[\'"][^\'"]*\bmapbox\b', source, re.I))
     map_markers_accessible = (
         (not map_section_present and not map_markers)
         or (
