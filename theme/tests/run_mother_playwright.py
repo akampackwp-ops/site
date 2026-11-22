@@ -3573,6 +3573,8 @@ def main() -> int:
                 "mobileOpen": False,
                 "escapeClosesAndRestoresFocus": False,
                 "fragmentNavigationClosesMenu": False,
+                "fragmentOffsetRespected": False,
+                "smoothScroll": False,
                 "footerFragmentScrolls": False,
                 "brandReturnsToTop": False,
                 "resizeClosesMenu": False,
@@ -3610,6 +3612,10 @@ def main() -> int:
                     ?.getAttribute("aria-expanded") === "false" """,
                 timeout=3000,
             )
+            page.wait_for_function("""() => {
+                const rect = document.getElementById("story")?.getBoundingClientRect();
+                return !!rect && rect.top >= 14 && rect.top <= 48;
+            }""", timeout=5000)
             homepage_navigation_real["fragmentNavigationClosesMenu"] = (
                 page.evaluate("""() => {
                     const button = document.querySelector('[data-ui-menu-toggle][aria-controls="primary-nav"]');
@@ -3621,6 +3627,13 @@ def main() -> int:
                         && panel?.getAttribute("data-ui-open") === "false"
                         && !!rect && rect.top < innerHeight && rect.bottom > 0;
                 }""")
+            )
+            homepage_navigation_real["fragmentOffsetRespected"] = page.evaluate("""() => {
+                const rect = document.getElementById("story")?.getBoundingClientRect();
+                return !!rect && rect.top >= 14 && rect.top <= 48;
+            }""")
+            homepage_navigation_real["smoothScroll"] = page.evaluate(
+                "() => getComputedStyle(document.documentElement).scrollBehavior === 'smooth'"
             )
             footer_product_link = page.locator('.footernav a[href="#imagebox-01"]')
             footer_product_link.scroll_into_view_if_needed()
