@@ -4144,7 +4144,7 @@ def main() -> int:
                         }).map(link => link.getAttribute("href")),
                         mailtoLinks: [...document.querySelectorAll('a[href^="mailto:"]')].map(link => link.getAttribute("href")),
                         invalidMailtoLinks: [...document.querySelectorAll('a[href^="mailto:"]')].filter(link =>
-                            !/^mailto:[^\\s@]+@[^\\s@]+\\.[^\\s@?]+(?:\\?.*)?$/i.test(link.getAttribute("href") || "")
+                            !/^mailto:[^\s@]+@[^\s@]+\.[^\s@?]+(?:\?.*)?$/i.test(link.getAttribute("href") || "")
                         ).map(link => link.getAttribute("href")),
                         visibleHeroTitle: !!hero?.querySelector("h1") &&
                             hero.querySelector("h1").getBoundingClientRect().width > 0 &&
