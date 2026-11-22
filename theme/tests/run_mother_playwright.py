@@ -2696,7 +2696,7 @@ def main() -> int:
             interaction_results.append({
                 "test": "skip link stays visually hidden until keyboard focus",
                 "passed": skip_link_initial["bottom"] <= 0
-                and parseFloat(skip_link_initial["insetBlockStart"]) < 0
+                and float(skip_link_initial["insetBlockStart"].replace("px", "")) < 0
                 and skip_link_focused
                 and skip_link_visible,
             })
