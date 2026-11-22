@@ -151,6 +151,82 @@ def build_inventory(url_rows: list[dict[str, str]]) -> dict:
     }
 
 
+CONTENT_FIELDS = ("title", "excerpt", "body", "media_alt")
+SEO_FIELDS = ("seo_title", "meta_description", "focus_keyword", "social_title", "social_description", "og_image")
+
+
+def validate_locale_content(record: dict) -> list[str]:
+    """Validate one language-specific content record."""
+    errors = []
+    locale = record.get("locale")
+    if locale not in LANGUAGES:
+        errors.append("locale must be fa, en, or ar")
+    if not isinstance(record.get("translation_group_id"), str) or not record.get("translation_group_id", "").strip():
+        errors.append("translation_group_id is required")
+    for field in CONTENT_FIELDS:
+        if field in record and not isinstance(record[field], str):
+            errors.append(f"{field} must be a string")
+    media = record.get("media", [])
+    if not isinstance(media, list):
+        errors.append("media must be a list")
+    else:
+        for item in media:
+            if not isinstance(item, dict) or not isinstance(item.get("asset_id"), str):
+                errors.append("each media item requires an asset_id")
+                continue
+            for key in ("alt", "caption", "credit"):
+                if key in item and not isinstance(item[key], str):
+                    errors.append(f"media.{key} must be a string")
+    seo = record.get("seo", {})
+    if not isinstance(seo, dict):
+        errors.append("seo must be an object")
+    else:
+        for field in SEO_FIELDS:
+            if field in seo and not isinstance(seo[field], str):
+                errors.append(f"seo.{field} must be a string")
+    return errors
+
+
+def select_locale_content(records: list[dict], requested_locale: str) -> dict | None:
+    """Never return another language as a silent fallback."""
+    if requested_locale not in LANGUAGES:
+        return None
+    candidates = [
+        item for item in records
+        if item.get("locale") == requested_locale
+        and item.get("translation_status") == "published"
+        and not validate_locale_content(item)
+    ]
+    if not candidates:
+        return None
+    return sorted(candidates, key=lambda item: item.get("verified_at", ""), reverse=True)[0]
+
+
+def build_hreflang_links(records: list[dict], requested_group: str) -> list[dict[str, str]]:
+    """Emit only verified, published, same-group URLs on the official host."""
+    valid = {}
+    for item in records:
+        locale = item.get("locale")
+        url = item.get("canonical_url", "")
+        if (
+            item.get("translation_group_id") == requested_group
+            and item.get("translation_status") == "published"
+            and item.get("equivalence_verified") is True
+            and locale in LANGUAGES
+            and is_site_url(url)
+            and urllib.parse.urlsplit(url).scheme == "https"
+            and locale not in valid
+        ):
+            valid[locale] = normalize_url(url)
+    links = [
+        {"hreflang": locale, "href": valid[locale]}
+        for locale in ("fa", "en", "ar") if locale in valid
+    ]
+    if "fa" in valid:
+        links.append({"hreflang": "x-default", "href": valid["fa"]})
+    return links
+
+
 def write_outputs(result: dict, output_dir: Path, sitemap_records: list[dict[str, str]]) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     result["sitemap_and_errors"] = sitemap_records
