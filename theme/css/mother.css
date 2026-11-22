@@ -2253,7 +2253,7 @@ body.radius5 .mappindot::after {
 .site-layout .metric strong { display:block; color:#17324d; font-size:28px; line-height:1.35; direction:ltr; text-align:right; }
 .site-layout .metric span { color:#637681; font-size:11px; line-height:1.7; }
 .site-layout .fineprint { margin-top:24px; font-size:11px; }
-.site-layout .gallerysection { padding:76px 0 82px; background:#fff; }
+.site-layout .gallerysection { padding-bottom:82px; }
 .site-layout .galleryhead { display:flex; width:min(1280px,calc(100% - 44px)); align-items:end; justify-content:space-between; gap:24px; margin:0 auto 30px; }
 .site-layout .galleryhead h2 { margin:5px 0 0; color:#153d62; font-size:26px; line-height:1.5; }
 .site-layout .galleryhead p { max-width:420px; margin:0; color:#687b8d; font-size:12px; line-height:1.9; }
@@ -2261,7 +2261,7 @@ body.radius5 .mappindot::after {
 .site-layout .gallery img { width:100%; height:100%; min-width:0; object-fit:cover; background:#edf3f6; }
 .site-layout .gallery .tall { grid-column:1; grid-row:1 / span 2; }
 .site-layout .gallery .wide { grid-column:2 / span 2; grid-row:2; }
-.site-layout .customers { padding:76px 5%; border-top:1px solid #e8eef4; text-align:center; }
+.site-layout .customers { border-top:1px solid #e8eef4; text-align:center; }
 .site-layout .customers-inner { max-width:1240px; margin:0 auto; }
 .site-layout .customers .eyebrow { display:block; margin-bottom:12px; color:#1683c7; font-size:11px; font-weight:700; letter-spacing:.16em; }
 .site-layout .customers .eyebrow::before { display:none; }
@@ -2278,7 +2278,7 @@ body.radius5 .mappindot::after {
 .site-layout .cta-panel h2 { position:relative; z-index:1; margin:0 0 6px; color:#fff; font-size:25px; }
 .site-layout .cta-panel p { position:relative; z-index:1; margin:0; color:#d7e9f8; font-size:12px; }
 .site-layout .cta-panel .btn { position:relative; z-index:1; flex:none; background:#fff; color:#0a8293; white-space:nowrap; }
-.site-layout .page4-footer { padding:48px 0 20px; border-top:1px solid #e7eef4; background:#f4f8fb; }
+.site-layout .page4-footer { padding:48px 0 20px; border-top:1px solid #e7eef4; }
 .site-layout .footer-grid { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:35px; }
 .site-layout .footer-about p { max-width:290px; color:#687b8d; font-size:11px; }
 .site-layout .footer-col h4 { margin:0 0 13px; color:#214968; font-size:13px; }
