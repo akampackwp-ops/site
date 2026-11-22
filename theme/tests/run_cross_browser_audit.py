@@ -136,7 +136,7 @@ def main() -> int:
                         accessibility = page.evaluate("""() => {
                             const nameOf = element => (
                                 element.getAttribute('aria-label') ||
-                                (element.getAttribute('aria-labelledby') || '').split(/\\s+/)
+                                (element.getAttribute('aria-labelledby') || '').split(/\s+/)
                                     .filter(Boolean).map(id => document.getElementById(id)?.textContent || '').join(' ') ||
                                 element.innerText || element.textContent || ''
                             ).trim();
