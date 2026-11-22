@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 THEME = ROOT / "theme"
-NEW_PAGES = (THEME / "1-new.html", THEME / "2-new.html", THEME / "50.html")
+NEW_PAGES = (THEME / "1-new.html", THEME / "2-new.html", THEME / "3-new.html", THEME / "50.html")
 LATIN_ALLOWLIST = {
     "akam", "akampack", "info", "com", "mailto", "http", "https",
     "astm", "d882", "d5458", "pe", "uv", "seo", "html", "css", "js",
@@ -137,7 +137,7 @@ def audit() -> dict[str, object]:
                           if re.fullmatch(r"header[0-9]+", name, re.I)})
         sliders = sorted({name for value in component_names for name in value.split()
                           if "slider" in name.lower()})
-        expected_header = {"1-new.html": "header1", "2-new.html": "header2", "50.html": "header50"}.get(path.name)
+        expected_header = {"1-new.html": "header1", "2-new.html": "header2", "3-new.html": "header3", "50.html": "header50"}.get(path.name)
         heading_lengths = [
             {"level": item["level"], "text": item["text"], "characters": len(item["text"])}
             for item in headings
@@ -194,7 +194,7 @@ def audit() -> dict[str, object]:
             "expectedDemoHeader": expected_header,
             "demoHeaderValid": expected_header is None or expected_header in headers,
         })
-    demos = [item for item in results if item["page"] in {"1-new.html", "2-new.html", "50.html"}]
+    demos = [item for item in results if item["page"] in {"1-new.html", "2-new.html", "3-new.html", "50.html"}]
     website_copy_clean = len(demos) == 3 and all(
         not item["placeholderCandidates"]
         and not item["internalCopyCandidates"]
@@ -216,8 +216,8 @@ def audit() -> dict[str, object]:
         and bool(re.search(r'class="[^"]*\bfootercontact\b', source))
         for source in page_sources.values()
     )
-    map_heading_centered = ".theme .mapbox .mapboxhead" in css_source and "text-align: center;" in css_source
-    footer_styles_present = ".theme .footerinner" in css_source and ".theme .footerbottom" in css_source
+    map_heading_centered = ".mapbox .mapboxhead" in css_source and "text-align: center;" in css_source
+    footer_styles_present = ".footerinner" in css_source and ".footerbottom" in css_source
     return {
         "htmlPagesScanned": len(results),
         "newDemoWebsiteCopyClean": website_copy_clean,
