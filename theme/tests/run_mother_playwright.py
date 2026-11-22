@@ -391,7 +391,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
         for token in value.split()
     })
     hooks = sorted(set(re.findall(r"data-ui-[a-z0-9-]+", js)))
-    content_width_definitions = len(re.findall(r"--theme-content-width\s*:", css))
+    container_width_is_class_local = bool(re.search(r"\.container\s*\{[^{}]*inline-size\s*:\s*min\([^;]*1300px", css, re.S))
     css_urls = re.findall(r"""url\(\s*(["']?)(.*?)\1\s*\)""", font_css, re.IGNORECASE)
     font_urls = [value for _, value in css_urls if value.lower().endswith((".woff", ".woff2", ".ttf", ".otf"))]
     font_paths = [ROOT / "theme/css" / value for value in font_urls]
@@ -1409,9 +1409,9 @@ continued.webp)""": ["foldercontinued.webp"],
             },
         },
         {
-            "test": "shared content width has one source of truth",
-            "passed": content_width_definitions == 1,
-            "detail": {"definitions": content_width_definitions},
+            "test": "container max width is defined directly on its class",
+            "passed": container_width_is_class_local and not re.search(r"\bvar\s*\(|(?m)^\s*:root\s*\{", css),
+            "detail": {"classLocalWidth": container_width_is_class_local},
         },
         {
             "test": "shared CSS font assets exist locally and use swap",
@@ -1445,6 +1445,7 @@ continued.webp)""": ["foldercontinued.webp"],
                         and page_source.count("<section") == page_source.count("anim_visible")
                     )((ROOT / "theme" / page).read_text(encoding="utf-8"))
                     for page in ("1-new.html", "2-new.html", "3-new.html", "50.html")
+                if (ROOT / "theme" / page).is_file()
                     if (ROOT / "theme" / page).is_file()
                 ),
             "detail": {"viewportObserver": "IntersectionObserver" in js, "replaysOnReentry": 'classList.toggle("anim_on", entry.isIntersecting)' in js},
@@ -1453,10 +1454,12 @@ continued.webp)""": ["foldercontinued.webp"],
             "test": "page components do not depend on body or main selectors",
             "passed": ".theme " not in css
                 and not any(line.lstrip().startswith("main ") for line in css.splitlines())
-                and "background: var(--color-white);" in css
+                and bool(re.search(r"(?m)^body\s*\{[^{}]*background:\s*#(?:fff|ffffff)\s*;", css, re.I))
+                and not re.search(r"\bvar\s*\(|(?m)^\s*:root\s*\{", css)
                 and all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))
                 and all("back-white" not in (ROOT / "theme" / page).read_text(encoding="utf-8")
-                    for page in ("1-new.html", "2-new.html", "3-new.html", "50.html")),
+                    for page in ("1-new.html", "2-new.html", "3-new.html", "50.html")
+                    if (ROOT / "theme" / page).is_file()),
             "detail": {"bodyIndependent": ".theme " not in css, "boundedPanels": all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))},
         },
         {
@@ -4074,8 +4077,6 @@ def main() -> int:
                             layoutShiftEntries: shiftEntries.length
                         };
                     })(),
-                    contentWidthToken: getComputedStyle(document.body)
-                        .getPropertyValue("--theme-content-width").trim(),
                     containerWidth: container ? container.getBoundingClientRect().width : 0,
                     imageboxWidth: imagebox ? imagebox.getBoundingClientRect().width : 0,
                     imageboxPadding: imageboxStyle
@@ -4106,8 +4107,6 @@ def main() -> int:
                 const container = document.querySelector(".container");
                 const imagebox = document.querySelector(".imagebox");
                 return {
-                    contentWidthToken: getComputedStyle(document.body)
-                        .getPropertyValue("--theme-content-width").trim(),
                     containerWidth: container ? container.getBoundingClientRect().width : 0,
                     imageboxWidth: imagebox ? imagebox.getBoundingClientRect().width : 0
                 };
@@ -4495,7 +4494,6 @@ def main() -> int:
                 or wide_homepage["headingSize"] > 29
                 or wide_homepage["cardColumns"] != 3
                 or wide_homepage["cardCount"] != 3
-                or wide_homepage["contentWidthToken"] != "1300px"
                 or abs(wide_homepage["containerWidth"] - 1300) > 1
                 or abs(wide_homepage["imageboxWidth"] - 1300) > 1
                 or wide_homepage["imageboxPadding"] != [0, 0]
@@ -4505,7 +4503,6 @@ def main() -> int:
                 or wide_homepage["imageboxLayouts"][2]["variant"] != "img-style3"
                 or wide_homepage["imageboxLayouts"][2]["mediaOrder"] != "2"
                 or wide_homepage["imageboxLayouts"][2]["contentOrder"] != "1"
-                or ultra_homepage["contentWidthToken"] != "1300px"
                 or abs(ultra_homepage["containerWidth"] - 1300) > 1
                 or abs(ultra_homepage["imageboxWidth"] - 1300) > 1
                 or abs(mobile_homepage["imageboxWidth"] - 360) > 1
