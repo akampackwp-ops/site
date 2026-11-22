@@ -1891,6 +1891,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 .card p {
   color: var(--color-muted-strong);
+  font-size: var(--font-size-xs);
 }
 
 /* Section components: cardgrid */
