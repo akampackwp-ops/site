@@ -1428,3 +1428,9 @@
 - regression fixture مستقل برای پایان‌دهندهٔ escape هگزادسیمال شش‌رقمی در import تک‌کوتیشن افزوده شد.
 - commit آزمون: d01cedddd403f525f4ece6dd45812cb5755d9713.
 - commit ثبت مرحله: 800df05b0b8d8727a50b3bf07e3ca85b5b2a691d.
+
+
+## مرحلهٔ 1886 — single-quoted CSS import six-digit slash escape CRLF terminator
+- regression fixture مستقل برای پایان‌دهندهٔ escape هگزادسیمال شش‌رقمی در import تک‌کوتیشن افزوده شد.
+- commit آزمون: c043a24084e20a537b8139c0fb6fd6c74101e486.
+- commit ثبت مرحله: 25c6ae8b264262edc480c0b0f0633027f89bf5ab.
