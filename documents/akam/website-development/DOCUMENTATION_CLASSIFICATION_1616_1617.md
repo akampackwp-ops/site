@@ -1771,3 +1771,9 @@
 - regression fixture مستقل برای escape نویسهٔ ویژه در رشتهٔ تک‌کوتیشن CSS URL افزوده شد.
 - commit آزمون: 445cf260dd2b40d105def08f5c9ae23154502e7b.
 - commit ثبت مرحله: 2f445abe47083f95d9796911fb9dd58fec5477cb.
+
+
+## مرحلهٔ 1943 — single-quoted CSS URL escaped closing parenthesis
+- regression fixture مستقل برای escape نویسهٔ ویژه در رشتهٔ تک‌کوتیشن CSS URL افزوده شد.
+- commit آزمون: already present.
+- commit ثبت مرحله: fee05c8826f34a6861157271fd56f57d53a406f6.
