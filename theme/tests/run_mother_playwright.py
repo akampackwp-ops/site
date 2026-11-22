@@ -3294,7 +3294,9 @@ def main() -> int:
             reveal_page.evaluate("() => document.fonts.ready")
             reveal_items = reveal_page.locator("[data-reveal]")
             reveal_count = reveal_items.count()
-            reveal_image_count = reveal_page.locator("[data-reveal] img").count()
+            reveal_image_count = reveal_page.locator("[data-reveal]").evaluate_all(
+                "items => items.filter(item => item.querySelector('img')).length"
+            )
             reveal_page.evaluate("""() => {
                 document.querySelectorAll("[data-reveal]").forEach(item => item.scrollIntoView({ block: "center" }));
             }""")
