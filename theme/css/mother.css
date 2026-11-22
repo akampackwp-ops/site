@@ -160,11 +160,12 @@
 :root {
   --color-ink: #17364f;
   --color-text: #263746;
-  --color-muted: #667887;
+  --color-muted: var(--color-muted-contrast);
   --color-brand: #0756a5;
   --color-brand-strong: #123e68;
   --color-brand-soft: #eaf1f6;
   --color-accent: #0b8f91;
+  --color-accent-text: #087a7d;
   --color-accent-soft: #e7f3f3;
   --color-white: #ffffff;
   --surface-default: #ffffff;
@@ -236,11 +237,11 @@
   --color-on-dark-muted: #d0dce5;
   --color-focus-on-dark: #8fd6d4;
   --color-error-on-dark: #ffb4a9;
-  --color-muted-strong: #6c7e84;
+  --color-muted-strong: var(--color-muted-contrast);
   --color-muted-contrast: #5f707d;
   --color-black: #000000;
-  --color-muted-soft: #6d8292;
-  --color-muted-caption: #8b999d;
+  --color-muted-soft: var(--color-muted-contrast);
+  --color-muted-caption: var(--color-muted-contrast);
   --color-accent-light: #d3e7a2;
   --color-map-marker: #8dbb62;
   --color-map-marker-border: #f4f9ee;
@@ -1773,7 +1774,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 .eyebrow {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-size: .82rem;
   font-weight: 700;
 }
@@ -1822,7 +1823,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 .card b {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: 700;
 }
 
@@ -1865,14 +1866,14 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .imageboxcontent li { margin-inline: 1.2em 0; list-style: disc; }
 .imageboxspecs { margin-top: 27px; border-top: 1px solid var(--border-default); }
 .imageboxspecs > div { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--border-default); }
-.imageboxspecs b { color: var(--theme-accent); text-align: left; }
+.imageboxspecs b { color: var(--color-accent-text); text-align: left; }
 
 /* Section components: mapbox */
 .mapbox { overflow: hidden; padding: 68px 0 76px; }
 .mapbox.map-style1 { background: var(--color-white); }
 .mapboxinner { width: min(100% - (var(--theme-gutter) * 2), var(--theme-content-width)); margin-inline: auto; }
 .mapboxhead { max-width: 820px; margin: 0 auto 30px; text-align: center; }
-.mapboxhead .eyebrow { display: block; margin-bottom: 10px; color: var(--color-accent); }
+.mapboxhead .eyebrow { display: block; margin-bottom: 10px; color: var(--color-accent-text); }
 .mapboxhead h2 { margin: 0 0 8px; color: var(--color-deep); }
 .mapboxhead p { color: var(--color-muted); }
 .mapboxmap { position: relative; width: 59%; max-width: 1200px; aspect-ratio: 1774 / 900; margin-inline: auto; isolation: isolate; }
@@ -1984,7 +1985,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .text-body { color: var(--color-text); }
 .text-muted { color: var(--color-muted); }
 .text-brand { color: var(--color-brand); }
-.text-accent { color: var(--color-accent); }
+.text-accent { color: var(--color-accent-text); }
 .text-xs { font-size: var(--font-size-xs); }
 .text-sm { font-size: var(--font-size-sm); }
 .text-md { font-size: var(--font-size-md); }
