@@ -1626,3 +1626,8 @@
 ## مرحله 1887: single-quoted CSS import six-digit space escape tab terminator
 - fixture مستقل برای escape هگزادسیمال شش‌رقمی در import تک‌کوتیشن به `css_import_cases` افزوده شد.
 - commit آزمون: 949a1ac0a755d697475d2c6700d97ea3dfa76b11.
+
+
+## مرحله 1888: single-quoted CSS import six-digit space escape LF terminator
+- fixture مستقل برای escape هگزادسیمال شش‌رقمی در import تک‌کوتیشن به `css_import_cases` افزوده شد.
+- commit آزمون: ecaae50b965813de060b515a49b34260b7ed463f.
