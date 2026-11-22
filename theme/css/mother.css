@@ -1982,12 +1982,12 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .start_animation[data-animation="top-to-bottom"][data-animation-pending] { transform: translate3d(0, -20px, 0); }
 .animate_when_almost_visible.left-t-right[data-animation-pending],
 .start_animation.left-t-right[data-animation-pending],
-.start_animation[data-animation="right-to-left"][data-animation-pending],
-[data-reveal="left"][data-reveal-pending] { transform: translate3d(16px, 0, 0); }
-.animate_when_almost_visible.right-t-left[data-animation-pending],
-.start_animation.right-t-left[data-animation-pending],
 .start_animation[data-animation="left-to-right"][data-animation-pending],
 [data-reveal="right"][data-reveal-pending] { transform: translate3d(-16px, 0, 0); }
+.animate_when_almost_visible.right-t-left[data-animation-pending],
+.start_animation.right-t-left[data-animation-pending],
+.start_animation[data-animation="right-to-left"][data-animation-pending],
+[data-reveal="left"][data-reveal-pending] { transform: translate3d(16px, 0, 0); }
 .animate_when_almost_visible.fade-in[data-animation-pending],
 .start_animation.fade-in[data-animation-pending],
 .start_animation[data-animation="fade"][data-animation-pending],
