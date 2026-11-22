@@ -1832,27 +1832,27 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 
 
-/* Scroll reveal â€” elements rise into place as they enter the viewport. */
-.reveal {
+/* Scroll reveal â€” keep content visible if JavaScript is unavailable. */
+.js .reveal {
   opacity: 0;
   transform: translateY(22px);
   transition: opacity .7s ease, transform .7s ease;
 }
-.reveal.visible {
+.js .reveal.visible {
   opacity: 1;
   transform: none;
 }
 
 /* Make the large image movement in imagebox-03 easier to notice. */
-#imagebox-03 .imageboxmedia.reveal {
+.js #imagebox-03 .imageboxmedia.reveal {
   transform: translateY(40px);
 }
-#imagebox-03 .imageboxmedia.reveal.visible {
+.js #imagebox-03 .imageboxmedia.reveal.visible {
   transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .reveal.visible {
+  .js .reveal,
+  .js .reveal.visible {
     opacity: 1;
     transform: none;
     transition: none;
