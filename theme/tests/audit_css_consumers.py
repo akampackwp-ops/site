@@ -36,6 +36,9 @@ def main() -> int:
     missing_rtl_font_files = [value for value in rtl_font_files
                               if not (ROOT / "theme/css" / value).resolve().is_file()]
     new_page_direction_mismatches = []
+    theme_color_mismatches = []
+    surface_page_match = re.search(r"--surface-page\\s*:\\s*([^;]+);", css)
+    expected_theme_color = surface_page_match.group(1).strip() if surface_page_match else None
     for page_name in ("1-new.html", "2-new.html", "50.html"):
         page = (ROOT / "theme" / page_name).read_text(encoding="utf-8")
         root_tag = re.search(r"<html\b[^>]*>", page, re.I)
@@ -43,6 +46,9 @@ def main() -> int:
         has_rtl_link = bool(re.search(r'href="[^"]*css/rtl\.css"', page, re.I))
         if not direction or (direction.group(1).lower() == "rtl") != has_rtl_link:
             new_page_direction_mismatches.append(page_name)
+        theme_color = re.search(r'<meta\\s+name="theme-color"\\s+content="([^"]+)"', page, re.I)
+        if not expected_theme_color or not theme_color or theme_color.group(1).strip().lower() != expected_theme_color.lower():
+            theme_color_mismatches.append(page_name)
     forbidden_rtl_properties = sorted(set(re.findall(
         r"(?im)^\s*(font-family|font-size|font-weight|font-style|font-feature-settings|line-height|letter-spacing|height|min-height|max-height|width|min-width|max-width|block-size|min-block-size|max-block-size|inline-size|min-inline-size|max-inline-size)\s*:",
         rtl_without_font_faces,
@@ -107,6 +113,7 @@ def main() -> int:
         "unscopedRtlSelectors": unscoped_rtl_selectors,
         "missingRtlFontFiles": missing_rtl_font_files,
         "newPageDirectionStylesheetMismatches": new_page_direction_mismatches,
+        "newPageThemeColorMismatches": theme_color_mismatches,
         "rtlContainsReducedMotionRules": rtl_has_motion_query,
         "htmlConsumersScanned": len(HTML_FILES),
         "javascriptConsumersScanned": len(JS_FILES),
@@ -119,7 +126,7 @@ def main() -> int:
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1 if (forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
-                  or missing_rtl_font_files or new_page_direction_mismatches or rtl_has_motion_query
+                  or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
                   or font_face_count != 19 or forced_rtl_layout or non_token_colors) else 0
 
 
