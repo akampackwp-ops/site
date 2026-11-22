@@ -1,6 +1,6 @@
 # ممیزی سه موتور مرورگر، جهت نوشتار، ناوبری و دارایی‌ها
 
-تاریخ: ۱۴۰۵/۰۸/۰۱
+تاریخ: 2026-11-22
 صفحات: `theme/1-new.html` و `theme/2-new.html`
 ابزار: Playwright Python؛ Chromium، Firefox و WebKit
 
