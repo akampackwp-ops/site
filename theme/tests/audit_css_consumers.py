@@ -40,7 +40,7 @@ def main() -> int:
     duplicate_font_faces = sorted({
         key for key in font_face_keys if key != ("", "") and font_face_keys.count(key) > 1
     })
-    rtl_allowed_properties = {"direction", "text-align", "padding-left", "padding-right", "unicode-bidi"}
+    rtl_allowed_properties = {"direction", "text-align", "padding-inline-start", "padding-inline-end", "unicode-bidi"}
     rtl_layout_properties = sorted(set(re.findall(
         r"(?im)^\s*([a-z-]+)\s*:", rtl_without_font_faces
     )))
