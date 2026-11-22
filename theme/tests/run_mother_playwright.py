@@ -1385,8 +1385,8 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "shared CSS class selectors use neutral names",
-            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation|site-header", token) for token in class_tokens),
-            "detail": [token for token in class_tokens if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation", token)],
+            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation|animate_when_almost_visible|bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in|site-header", token) for token in class_tokens),
+            "detail": [token for token in class_tokens if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation|animate_when_almost_visible|bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in", token)],
         },
         {
             "test": "new page class tokens use neutral names except documented style presets",
@@ -1438,7 +1438,8 @@ continued.webp)""": ["foldercontinued.webp"],
                 and "IntersectionObserver" in js
                 and 'getAttribute("data-delay")' in js
                 and "prefers-reduced-motion: reduce" in js
-                and all("start_animation" in (ROOT / "theme" / page).read_text(encoding="utf-8")
+                and all("animate_when_almost_visible" in (ROOT / "theme" / page).read_text(encoding="utf-8")
+                    and "start_animation" not in (ROOT / "theme" / page).read_text(encoding="utf-8")
                     for page in ("1-new.html", "2-new.html", "50.html")),
             "detail": {"viewportObserver": "IntersectionObserver" in js, "millisecondDelay": 'getAttribute("data-delay")' in js},
         },
@@ -4225,7 +4226,7 @@ def main() -> int:
                     }"""))
                 demo_page.emulate_media(reduced_motion="reduce")
                 demo_page.wait_for_function("""() => {
-                    const nodes = [...document.querySelectorAll("[data-reveal], .start_animation")];
+                    const nodes = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation")];
                     return !document.querySelector("[data-reveal-pending], [data-animation-pending]") &&
                         nodes.every(node => Number(getComputedStyle(node).opacity) > 0.99);
                 }""", timeout=5000)
