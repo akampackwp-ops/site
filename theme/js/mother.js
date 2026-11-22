@@ -36,7 +36,7 @@
         const active = document.activeElement;
         let activeDisclosure = null;
         for (const disclosure of disclosures) {
-          if (disclosure.button.getAttribute("aria-expanded") !== "true") continue;
+          if (!disclosure.isOpen()) continue;
           if (!disclosure.button.contains(active) && !disclosure.panel.contains(active)) continue;
           if (!activeDisclosure || activeDisclosure.panel.contains(disclosure.button)) {
             activeDisclosure = disclosure;
@@ -63,7 +63,7 @@
               !menu.panel.contains(target) && !clickedMenuToggle) menu.close();
         });
         disclosures.forEach((disclosure) => {
-          const isOpen = disclosure.button.getAttribute("aria-expanded") === "true";
+          const isOpen = disclosure.isOpen();
           if (isOpen && !disclosure.button.contains(target) && !disclosure.panel.contains(target)) {
             disclosure.setExpanded(false);
           }
@@ -81,17 +81,18 @@
       if (button.tagName !== "BUTTON" || !panel || !panel.matches("[data-ui-menu-panel], .nav")) return;
 
       button.hidden = false;
-      const isOpen = () => button.getAttribute("aria-expanded") === "true";
+      let openState = false;
+      const isOpen = () => openState;
 
       const close = (restoreFocus = false) => {
-        button.setAttribute("aria-expanded", "false");
+        openState = false;
         panel.hidden = media ? media.matches : false;
         if (restoreFocus) button.focus();
       };
 
       const open = () => {
         panel.hidden = false;
-        button.setAttribute("aria-expanded", "true");
+        openState = true;
       };
 
       menus.push({ button, panel, isOpen, close });
@@ -147,14 +148,16 @@
       const panel = getUniqueTarget(panelId);
       if (button.tagName !== "BUTTON" || !panel) return;
       if (!panel.matches("[data-ui-disclosure-panel]")) return;
+      let openState = false;
       const setExpanded = (expanded) => {
-        button.setAttribute("aria-expanded", String(expanded));
+        openState = expanded;
         panel.hidden = !expanded;
       };
-      disclosures.push({ button, panel, setExpanded });
-      setExpanded(button.getAttribute("aria-expanded") === "true");
+      const isOpen = () => openState;
+      disclosures.push({ button, panel, setExpanded, isOpen });
+      setExpanded(false);
       button.addEventListener("click", () => {
-        setExpanded(button.getAttribute("aria-expanded") !== "true");
+        setExpanded(!isOpen());
       });
     });
 
