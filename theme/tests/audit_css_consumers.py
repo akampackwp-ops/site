@@ -144,16 +144,16 @@ def main() -> int:
     button_base_weight_600 = bool(re.search(r"(?m)^\s*font-weight\s*:\s*600\s*;", button_base_rules))
     button_variant_rules = [
         match.group(1) for match in re.finditer(
-            r"(?ms)^\\.(?:button\\.(?:outline|light|blue)|outlinebutton|secondary|textbutton)\\s*\\{([^{}]*)\\}",
+            r"(?ms)^\.(?:button\.(?:outline|light|blue)|outlinebutton|secondary|textbutton)\s*\{([^{}]*)\}",
             css
         )
     ]
     button_variants_keep_shared_dimensions = bool(button_variant_rules) and all(
-        not re.search(r"(?m)^\\s*(?:min-height|padding(?:-inline|-block)?)\\s*:", rules)
+        not re.search(r"(?m)^\s*(?:min-height|padding(?:-inline|-block)?)\s*:", rules)
         for rules in button_variant_rules
     )
     button_variants_keep_shared_typography = bool(button_variant_rules) and all(
-        not re.search(r"(?m)^\\s*(?:font-size|font-weight)\\s*:", rules)
+        not re.search(r"(?m)^\s*(?:font-size|font-weight)\s*:", rules)
         for rules in button_variant_rules
     )
     button_variants_only_color_border_background = bool(button_variant_rules) and all(
