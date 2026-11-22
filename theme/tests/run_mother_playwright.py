@@ -1508,7 +1508,7 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "hero uses a reusable type with an explicit visual preset",
-            "passed": re.search(r'<section\\b(?=[^>]*\\bclass="hero hero-style1 header1")', html) is not None
+            "passed": re.search(r'<section\b(?=[^>]*\bclass="hero hero-style1 header1")', html) is not None
                 and "<!-- component: header1 | type: hero | style: hero-style1 -->" in html
                 and ".hero.hero-style1::after" in css
                 and ".hero::after" not in css,
