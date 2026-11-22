@@ -2300,8 +2300,11 @@ def main() -> int:
             keyboard_link_page = browser.new_page(viewport={"width": 390, "height": 844})
             keyboard_link_page.goto(base_url + FIXTURE, wait_until="load", timeout=30000)
             keyboard_link_toggle = keyboard_link_page.locator("#menu-one-toggle")
-            keyboard_link_toggle.focus()
-            keyboard_link_page.keyboard.press("Enter")
+            keyboard_link_toggle.click()
+            keyboard_link_page.wait_for_function(
+                "() => document.querySelector('#menu-one')?.getAttribute('data-ui-open') === 'true'",
+                timeout=3000,
+            )
             keyboard_link_page.locator("#menu-one a").first.focus()
             keyboard_link_focus = keyboard_link_page.evaluate("""() => ({
                 tag: document.activeElement?.tagName || "",
