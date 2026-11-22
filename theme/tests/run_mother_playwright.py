@@ -3676,7 +3676,7 @@ def main() -> int:
                     const foreground = luminance(value);
                     return [key, (Math.max(base, foreground) + 0.05) / (Math.min(base, foreground) + 0.05)];
                 }));
-                const overlayStrength = overlay.includes("linear-gradient") && /rgba?\([^)]*,\s*0\.9[0-9]\)/.test(overlay) && /transparent\s+9[0-9]%/.test(overlay);
+                const overlayStrength = overlay.includes("linear-gradient") && /rgba?\([^)]*,\s*0\.9[0-9]\)/.test(overlay) && /rgba?\(0,\s*0,\s*0,\s*0\)\s+9[0-9]%/.test(overlay);
                 const readable = Object.values(ratios).every(ratio => ratio >= 4.5);
                 return { overlay, colors, ratios, overlayStrength, readable, passed: overlayStrength && readable };
             }""")
