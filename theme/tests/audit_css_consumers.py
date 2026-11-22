@@ -70,6 +70,21 @@ def main() -> int:
         r"(?im)^\s*(font-family|font-size|font-weight|font-style|font-feature-settings|line-height|letter-spacing|height|min-height|max-height|width|min-width|max-width|block-size|min-block-size|max-block-size|inline-size|min-inline-size|max-inline-size)\s*:",
         rtl_without_font_faces,
     )))
+    physical_rtl_declarations = [
+        f"{match.group(1).strip()}: {match.group(2).strip()}"
+        for match in re.finditer(
+            r"(?im)^\s*((?:margin|padding|border|inset)(?:-(?:left|right))?|left|right)\s*:\s*([^;]+);",
+            rtl_without_font_faces,
+        )
+        if not (
+            match.group(1).strip().lower() == "padding-left"
+            and "safe-area-inset-right" in match.group(2)
+        )
+        and not (
+            match.group(1).strip().lower() == "padding-right"
+            and "safe-area-inset-left" in match.group(2)
+        )
+    ]
     rtl_has_motion_query = "prefers-reduced-motion" in rtl_css
     skiplink_block = re.search(r"\.skiplink\s*\{([^{}]*)\}", css, re.S)
     reduced_motion_block = re.search(
@@ -164,6 +179,8 @@ def main() -> int:
         "fontFacesMissingSwap": invalid_font_faces,
         "duplicateFontFaceFamilyWeights": duplicate_font_faces,
         "forbiddenRtlProperties": forbidden_rtl_properties,
+        "physicalRtlDeclarations": physical_rtl_declarations,
+        "rtlUsesLogicalLayoutProperties": not physical_rtl_declarations,
         "unexpectedRtlProperties": unexpected_rtl_properties,
         "unscopedRtlSelectors": unscoped_rtl_selectors,
         "missingRtlFontFiles": missing_rtl_font_files,
@@ -183,7 +200,7 @@ def main() -> int:
         "deletionPolicy": "Candidates are advisory only; no CSS is deleted without manual review of legacy, generated, and runtime consumers.",
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 1 if (forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
+    return 1 if (physical_rtl_declarations or forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
                   or font_face_count != 19 or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or non_token_colors or not skiplink_motion_accessible
                   or not map_pin_fallback_valid or not map_country_positions_valid or global_motion_selectors) else 0
