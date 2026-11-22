@@ -2209,3 +2209,34 @@ body.radius5 .mappindot::after {
 .iconmark svg { width: 23px; height: 23px; }
 .media-gallery { aspect-ratio: 4 / 3; }
 .media-gallery img { display: block; }
+
+
+/* Shared topbar and introductory hero layout. */
+.topbar {
+  background: #f4f8fb;
+  color: #597086;
+  font-size: 12px;
+}
+.topbar > .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 8px;
+}
+.feature-intro {
+  padding-block: 48px;
+}
+.feature-intro > .container.split {
+  grid-template-columns: .8fr .98fr;
+  gap: 48px;
+}
+@media (max-width: 900px) {
+  .feature-intro > .container.split { gap: 25px; }
+}
+@media (max-width: 767.98px) {
+  .topbar > .container { justify-content: center; }
+  .topbar .cluster { display: none; }
+  .feature-intro { padding-block: 35px 45px; }
+  .feature-intro > .container.split { gap: 30px; }
+}
