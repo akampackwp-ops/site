@@ -88,18 +88,18 @@ def audit_legacy_markup() -> dict:
     for number in range(1, 41):
         page_path = ROOT / "theme" / f"{number}.html"
         source = page_path.read_text(encoding="utf-8")
-        root = re.search(r"<html\\b[^>]*>", source, re.I)
+        root = re.search(r"<html\b[^>]*>", source, re.I)
         root_tag = root.group(0) if root else ""
-        ids = set(re.findall(r"\\bid=['\\"]([^'\\"]+)['\\"]", source))
-        anchors = re.findall(r"\\bhref=['\\"]#([^'\\"]*)['\\"]", source, re.I)
+        ids = set(re.findall(r"\bid=['\"]([^'\"]+)['\"]", source))
+        anchors = re.findall(r"\bhref=['\"]#([^'\"]*)['\"]", source, re.I)
         broken = sorted({target for target in anchors if not target or target not in ids})
         pages.append({
             "page": number,
-            "languageFa": bool(re.search(r"\\blang=['\\"]fa['\\"]", root_tag, re.I)),
-            "directionRtl": bool(re.search(r"\\bdir=['\\"]rtl['\\"]", root_tag, re.I)),
+            "languageFa": bool(re.search(r"\blang=['\"]fa['\"]", root_tag, re.I)),
+            "directionRtl": bool(re.search(r"\bdir=['\"]rtl['\"]", root_tag, re.I)),
             "brokenAnchors": broken,
-            "passed": bool(re.search(r"\\blang=['\\"]fa['\\"]", root_tag, re.I))
-                and bool(re.search(r"\\bdir=['\\"]rtl['\\"]", root_tag, re.I))
+            "passed": bool(re.search(r"\blang=['\"]fa['\"]", root_tag, re.I))
+                and bool(re.search(r"\bdir=['\"]rtl['\"]", root_tag, re.I))
                 and not broken,
         })
     groups = []
