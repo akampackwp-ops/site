@@ -2167,6 +2167,10 @@ body.page4 .topbar-links { display:flex; gap:20px; }
 body.page4 header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,.96); border-bottom:1px solid #e2ebf3; }
 body.page4 header .container.nav { display:flex; height:82px; align-items:center; justify-content:space-between; gap:26px; }
 body.page4 .brand { display:flex; align-items:center; gap:10px; color:#0a8293; font-size:22px; font-weight:800; white-space:nowrap; }
+body.page4 a.logo { display:inline-flex; flex-direction:row; align-items:center; gap:9px; color:#0a8293; font-weight:800; white-space:nowrap; }
+body.page4 a.logo .logo-mark { display:block; width:43px; height:43px; flex:0 0 43px; object-fit:contain; }
+body.page4 a.logo .logo-copy { display:flex; flex-direction:column; align-items:flex-start; gap:2px; color:#0a8293; font-size:21px; font-weight:800; line-height:1.2; }
+body.page4 a.logo .logo-copy > span { display:block; color:#8295a6; font-size:10px; font-weight:500; line-height:1.4; }
 body.page4 .brand-mark { display:grid; width:42px; height:42px; place-items:center; background:#0a8293; color:#fff; font-size:20px; }
 body.page4 .brand small { display:block; color:#8295a6; font-size:9px; font-weight:600; line-height:1.4; }
 body.page4 .menu { display:flex; align-items:center; gap:clamp(12px,2vw,27px); color:#425d75; font-size:12px; font-weight:600; white-space:nowrap; }
