@@ -132,6 +132,83 @@ def main() -> int:
                         )
                         direction_page.close()
 
+                        # Accessibility smoke checks: landmarks, accessible names, headings and keyboard focus.
+                        accessibility = page.evaluate("""() => {
+                            const nameOf = element => (
+                                element.getAttribute('aria-label') ||
+                                (element.getAttribute('aria-labelledby') || '').split(/\\s+/)
+                                    .filter(Boolean).map(id => document.getElementById(id)?.textContent || '').join(' ') ||
+                                element.innerText || element.textContent || ''
+                            ).trim();
+                            const unnamedLinks = [...document.querySelectorAll('a[href]')]
+                                .filter(element => !nameOf(element)).map(element => element.outerHTML.slice(0, 180));
+                            const unnamedButtons = [...document.querySelectorAll('button')]
+                                .filter(element => !nameOf(element)).map(element => element.outerHTML.slice(0, 180));
+                            const unnamedFields = [...document.querySelectorAll('input,select,textarea')]
+                                .filter(element => {
+                                    const id = element.id;
+                                    return !element.getAttribute('aria-label') &&
+                                        !element.getAttribute('aria-labelledby') &&
+                                        !(id && document.querySelector('label[for="' + CSS.escape(id) + '"]')) &&
+                                        !element.closest('label');
+                                }).map(element => element.outerHTML.slice(0, 180));
+                            const imagesWithoutAlt = [...document.images]
+                                .filter(image => !image.hasAttribute('alt')).map(image => image.src);
+                            const headingLevels = [...document.querySelectorAll('main h1,main h2,main h3,main h4')]
+                                .map(element => Number(element.tagName.slice(1)));
+                            const skippedHeadingLevels = headingLevels.some((level, index) =>
+                                index > 0 && level > headingLevels[index - 1] + 1);
+                            return {
+                                header: !!document.querySelector('body > header, body header.header'),
+                                main: document.querySelectorAll('main').length === 1,
+                                footer: !!document.querySelector('body > footer, body footer.footer'),
+                                unnamedLinks, unnamedButtons, unnamedFields, imagesWithoutAlt,
+                                skippedHeadingLevels, headingLevels
+                            };
+                        }""")
+                        page.keyboard.press("Tab")
+                        keyboard_focus = page.evaluate("""() => {
+                            const element = document.activeElement;
+                            const style = element ? getComputedStyle(element) : null;
+                            return {
+                                target: element?.tagName || '',
+                                visible: !!style && style.outlineStyle !== 'none' &&
+                                    parseFloat(style.outlineWidth) >= 2
+                            };
+                        }""")
+                        accessibility_passed = (
+                            accessibility["header"] and accessibility["main"] and accessibility["footer"]
+                            and not accessibility["unnamedLinks"] and not accessibility["unnamedButtons"]
+                            and not accessibility["unnamedFields"] and not accessibility["imagesWithoutAlt"]
+                            and not accessibility["skippedHeadingLevels"] and keyboard_focus["visible"]
+                        )
+
+                        # Reduced-motion preference must reveal content and disable smooth movement.
+                        reduced_page = browser.new_page(
+                            viewport={"width": 390, "height": 844}, reduced_motion="reduce"
+                        )
+                        reduced_page.goto(base + path, wait_until="networkidle", timeout=30000)
+                        reduced_motion = reduced_page.evaluate("""() => {
+                            const rootStyle = getComputedStyle(document.documentElement);
+                            const reveal = document.querySelector('[data-reveal]');
+                            const revealStyle = reveal ? getComputedStyle(reveal) : null;
+                            return {
+                                preference: matchMedia('(prefers-reduced-motion: reduce)').matches,
+                                scrollBehavior: rootStyle.scrollBehavior,
+                                revealOpacity: revealStyle?.opacity ?? '1',
+                                revealTransform: revealStyle?.transform ?? 'none',
+                                revealPending: !!document.querySelector('[data-reveal-pending]')
+                            };
+                        }""")
+                        reduced_page.close()
+                        reduced_motion_passed = (
+                            reduced_motion["preference"]
+                            and reduced_motion["scrollBehavior"] == "auto"
+                            and reduced_motion["revealOpacity"] == "1"
+                            and reduced_motion["revealTransform"] == "none"
+                            and not reduced_motion["revealPending"]
+                        )
+
                         checks = {
                             "http200": bool(response and response.status == 200),
                             "rtlDocument": rtl_passed,
@@ -141,6 +218,8 @@ def main() -> int:
                             "singleMainHeading": initial["headingCount"] == 1,
                             "noPageErrors": not errors,
                             "noFailedRequests": not failed,
+                            "accessibilityLandmarksNamesAndKeyboard": accessibility_passed,
+                            "reducedMotionPreference": reduced_motion_passed,
                         }
                         report.append({
                             "engine": engine_name,
@@ -154,6 +233,9 @@ def main() -> int:
                                 "rtlDirectionAfterSwitch": rtl_direction,
                                 "pageErrors": errors,
                                 "failedResponses": failed,
+                                "accessibility": accessibility,
+                                "keyboardFocus": keyboard_focus,
+                                "reducedMotion": reduced_motion,
                             },
                         })
                         page.close()
