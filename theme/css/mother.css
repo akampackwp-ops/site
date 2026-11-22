@@ -2291,3 +2291,47 @@ body.radius5 .mappindot::after {
   }
   .header:not(.overlayheader):not(.overlay) .nav a { white-space: normal; }
 }
+
+
+/* Shared product cards: consistent image and content rhythm. */
+.productgallery {
+  align-items: stretch;
+}
+.productgallery > .productcard {
+  min-height: 100%;
+  gap: 0;
+  border: 1px solid #dce5eb;
+  background: #ffffff;
+}
+.productgallery .productmedia {
+  aspect-ratio: 1.18 / 1;
+  background: #f3f6f8;
+}
+.productgallery .productmedia img {
+  object-fit: contain;
+  padding: 8px;
+}
+.productgallery .productbody {
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 9px;
+  padding: 18px 18px 20px;
+}
+.productgallery .productbody h3 {
+  margin: 0;
+  color: #17364f;
+  font-size: clamp(1rem, .94rem + .25vw, 1.15rem);
+  line-height: 1.7;
+}
+.productgallery .productbody p {
+  margin: 0;
+  color: #5f707d;
+  line-height: 1.9;
+}
+.productgallery .productbody .textbutton {
+  margin-top: auto;
+  padding-top: 5px;
+}
+@media (max-width: 560px) {
+  .productgallery .productmedia { aspect-ratio: 1.45 / 1; }
+}
