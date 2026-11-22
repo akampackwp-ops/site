@@ -190,6 +190,7 @@
       if (motionPreference?.matches || !("IntersectionObserver" in window)) {
         showAll();
       } else {
+        root.setAttribute("data-reveal-ready", "");
         const revealObserver = new IntersectionObserver((entries, observer) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
