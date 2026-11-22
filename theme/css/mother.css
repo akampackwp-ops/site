@@ -206,6 +206,7 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 
 }
 .box-soft { background: #eef3f6; }
+.box-soft.limit { inline-size: min(100%, 760px); }
 .box-brand { color: #17364f; background: #eaf1f6; }
 .box-accent { color: #263746; background: #e7f3f3; }
 .box-dark { color: #ffffff; background: #17364f; }
