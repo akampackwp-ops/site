@@ -210,6 +210,7 @@
       }
     }
     
+      root.setAttribute("data-reveal-ready", "true");
 
   };
 
