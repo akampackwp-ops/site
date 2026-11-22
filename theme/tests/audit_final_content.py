@@ -213,7 +213,7 @@ def audit() -> dict[str, object]:
     footer_present = all(
         'class="footer"' in source
         and 'class="container footerinner"' in source
-        and 'class="footercontact"' in source
+        and bool(re.search(r'class="[^"]*\bfootercontact\b', source))
         for source in page_sources.values()
     )
     map_heading_centered = ".theme .mapbox .mapboxhead" in css_source and "text-align: center;" in css_source
