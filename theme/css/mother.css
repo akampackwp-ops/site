@@ -1847,6 +1847,14 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   opacity: 1;
   transform: none;
 }
+
+/* Make the large image movement in imagebox-03 easier to notice. */
+#imagebox-03 .imageboxmedia.reveal {
+  transform: translateY(40px);
+}
+#imagebox-03 .imageboxmedia.reveal.visible {
+  transform: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .reveal.visible {
