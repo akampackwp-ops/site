@@ -18,6 +18,8 @@
   --surface-subtle: #eef3f6;
   --surface-soft: #eaf1f6;
   --surface-overlay: rgb(23 54 79 / 72%);
+  --shadow-sm: 0 4px 16px rgb(23 54 79 / 6%);
+  --shadow-md: 0 12px 32px rgb(23 54 79 / 9%);
   --surface-inverse: #17364f;
   --border-default: #dce5eb;
   --border-strong: #b9c9d4;
@@ -189,8 +191,8 @@ body {
   --theme-radiuslg: var(--radiuslg);
   --theme-radius-pill: var(--radiusfull);
 
-  --theme-shadow-sm: 0 4px 16px rgb(23 54 79 / 6%);
-  --theme-shadow-md: 0 12px 32px rgb(23 54 79 / 9%);
+  --theme-shadow-sm: var(--shadow-sm);
+  --theme-shadow-md: var(--shadow-md);
 
   --theme-content-width: var(--layout-content-max);
   --theme-gutter: var(--layout-gutter);
