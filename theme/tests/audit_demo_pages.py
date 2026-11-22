@@ -268,7 +268,7 @@ def main() -> int:
                             and "در معرفی شرکت" not in body_text
                         ),
                     }
-                for reveal_item in page.locator(".start_animation, [data-reveal]").all():
+                for reveal_item in page.locator(".animate_when_almost_visible, .start_animation, [data-reveal]").all():
                     reveal_item.scroll_into_view_if_needed(timeout=5000)
                     page.wait_for_timeout(80)
                 page.evaluate("window.scrollTo(0, 0)")
