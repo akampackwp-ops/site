@@ -31,9 +31,9 @@ def main() -> int:
                      if selector.strip() and not selector.strip().startswith("@")]
     unscoped_rtl_selectors = [selector for selector in rtl_selectors
                               if not re.search(r'html\s*\[dir\s*=\s*["\']rtl["\']\s*\]', selector, re.I)]
-    rtl_font_files = [value.strip().strip("'\"") for value in re.findall(r"url\(\s*([^)]+)\s*\)", rtl_css)]
-    rtl_font_files = [value.strip().strip("'\"") for value in re.findall(r"url\(\s*([^)]+)\s*\)", rtl_css)]
-                              if not (ROOT / "theme/css" / path).resolve().is_file()]
+    rtl_font_files = [value.strip().strip("\'\\\"") for value in re.findall(r"url\(\s*([^)]+)\s*\)", rtl_css)]
+    missing_rtl_font_files = [value for value in rtl_font_files
+                              if not (ROOT / "theme/css" / value).resolve().is_file()]
     new_page_direction_mismatches = []
     for page_name in ("1-new.html", "2-new.html", "50.html"):
         page = (ROOT / "theme" / page_name).read_text(encoding="utf-8")
