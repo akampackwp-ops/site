@@ -2036,6 +2036,14 @@ body.radius5 :where(*) {
 body.radius9 :where(*) {
   border-radius: 9px;
 }
+
+/* Product images meet the text panel with a straight lower edge. */
+body.radius5 .productgallery .productmedia,
+body.radius9 .productgallery .productmedia,
+body.radius5 .productgallery .productmedia img,
+body.radius9 .productgallery .productmedia img {
+  border-radius: 5px 5px 0 0;
+}
 /* Map pulse markers remain circular in rounded pages. */
 body.radius5 .mappindot,
 body.radius5 .mappindot::before,
