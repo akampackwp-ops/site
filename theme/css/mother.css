@@ -2226,6 +2226,16 @@ body.radius5 .mappindot::after {
   border-left: 4px solid #78ad3b;
   font-size: 13px;
 }
+@media (max-width: 850px) {
+  .hero.hero-split { padding-block: 52px; }
+  .hero.hero-split > .container.split { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .hero.hero-split .media-feature { min-height: 360px; }
+}
+@media (max-width: 560px) {
+  .hero.hero-split { padding-block: 38px; }
+  .hero.hero-split .media-feature { min-height: 280px; }
+  .hero.hero-split .media-caption { left: 10px; bottom: 10px; padding: 11px 14px; }
+}
 
 /* Reusable featured media treatment for split hero and editorial sections. */
 .media-feature {
