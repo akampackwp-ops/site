@@ -127,16 +127,16 @@ def main() -> int:
         if line.strip().startswith(".theme ") or line.strip().startswith("main ")]
     white_body_default = bool(re.search(r"(?m)^body\s*\{[^{}]*background:\s*#(?:fff|ffffff)\s*;", css, re.I))
     bounded_panel_classes = all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))
-    css_without_comments = re.sub(r"/\*.*?\*/", lambda match: "\\n" * match.group(0).count("\\n"), css, flags=re.S)
-    root_token_blocks = re.findall(r":root\\s*\\{[^{}]*\\}", css_without_comments, re.S)
-    custom_property_declarations = re.findall(r"(?m)^\\s*--[a-zA-Z0-9_-]+\\s*:", css_without_comments)
-    variable_references = re.findall(r"\\bvar\\s*\\(", css_without_comments)
+    css_without_comments = re.sub(r"/\*.*?\*/", lambda match: "\n" * match.group(0).count("\n"), css, flags=re.S)
+    root_token_blocks = re.findall(r":root\s*\{[^{}]*\}", css_without_comments, re.S)
+    custom_property_declarations = re.findall(r"(?m)^\s*--[a-zA-Z0-9_-]+\s*:", css_without_comments)
+    variable_references = re.findall(r"\bvar\s*\(", css_without_comments)
     no_centralized_design_tokens = not root_token_blocks and not custom_property_declarations and not variable_references
-    literal_color_values = re.findall(r"#[0-9a-fA-F]{3,8}\\b|\\b(?:rgba?|hsla?)\\(\\s*[^)]*\\)", css_without_comments, re.I)
+    literal_color_values = re.findall(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(\s*[^)]*\)", css_without_comments, re.I)
     literal_font_sizes = [
         {"value": match.group(1).strip(),
-         "line": css_without_comments.count("\\n", 0, match.start()) + 1}
-        for match in re.finditer(r"(?im)^\\s*font-size\\s*:\\s*([^;]+);", css_without_comments)
+         "line": css_without_comments.count("\n", 0, match.start()) + 1}
+        for match in re.finditer(r"(?im)^\s*font-size\s*:\s*([^;]+);", css_without_comments)
     ]
 
     class_names: set[str] = set()
