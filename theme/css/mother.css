@@ -2162,13 +2162,13 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   gap: 12px;
   font-size: 14px;
 }
-.theme .footer.footer-style1 .footernav a,
+.theme .footer .footernav a,
 .theme .footercontact a {
   color: var(--color-footer-text);
   text-decoration: none;
   transition: color .18s ease;
 }
-.theme .footer.footer-style1 .footernav a:hover,
+.theme .footer .footernav a:hover,
 .theme .footercontact a:hover {
   color: var(--color-accent-light);
 }
@@ -2177,10 +2177,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 .theme .footercontact .footerlabel {
   margin-bottom: 3px;
-}
-.theme .footercontact > a:not(.footerback) {
-  direction: ltr;
-  unicode-bidi: isolate;
 }
 .theme .footercontact .footerback {
   margin-top: 9px;
@@ -2205,9 +2201,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   .theme .footerbrand {
     grid-column: 1 / -1;
   }
-  .theme .mapboxmap {
-    width: min(100%, 900px);
-  }
 }
 @media (max-width: 560px) {
   .theme .footerinner {
@@ -2221,14 +2214,5 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
     align-items: flex-start;
     flex-direction: column;
     gap: 6px;
-  }
-  .theme .mappindot {
-    width: 15px;
-    height: 15px;
-  }
-  .theme .mappinlabel {
-    bottom: 21px;
-    padding: 4px 8px;
-    font-size: 10px;
   }
 }
