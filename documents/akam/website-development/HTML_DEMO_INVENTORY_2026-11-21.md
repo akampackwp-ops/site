@@ -6,13 +6,15 @@ Inventory from the `main` Git tree. This is a file-presence inventory, not a vis
 
 ## HTML demos
 
-- Numeric demo pages: 40 (1–40).
-- Additional protected/new page: 1 (`theme/1-new.html`).
-- Total in this naming set: 41.
+- Numeric legacy demo pages: 40 (1–40).
+- New-generation pages: 3 (`theme/1-new.html`, `theme/2-new.html`, and `theme/50.html`).
+- Total content pages in `theme/`: 43.
 
 | File | Size (bytes) |
 |---|---:|
-| `theme/1-new.html` | 8690 |
+| `theme/1-new.html` | 12921 |
+| `theme/2-new.html` | 10058 |
+| `theme/50.html` |  (current file) |
 | `theme/1.html` | 16913 |
 | `theme/2.html` | 11195 |
 | `theme/3.html` | 19248 |
@@ -53,6 +55,13 @@ Inventory from the `main` Git tree. This is a file-presence inventory, not a vis
 | `theme/38.html` | 6966 |
 | `theme/39.html` | 15899 |
 | `theme/40.html` | 6684 |
+
+## New-generation page status
+
+- `theme/1-new.html`: homepage-style page.
+- `theme/2-new.html`: stretch-film product page.
+- `theme/50.html`: company introduction page; created 2026-11-22 from the shared mother CSS/RTL/JS system. Its review is documented in `PAGE_50_REVIEW_2026-11-22.md`.
+- These pages have automated coverage; this does not replace physical-device visual approval or management approval.
 
 ## Selected theme image directory
 
