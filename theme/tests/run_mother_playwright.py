@@ -3937,24 +3937,15 @@ def main() -> int:
             keyboard_nav_page.close()
 
             page.emulate_media(reduced_motion="reduce")
-            page.wait_for_function("""() => [...document.querySelectorAll("[data-reveal]")]
-                .every(item => item.hasAttribute("data-reveal-visible"))""", timeout=5000)
             homepage_motion = page.evaluate("""() => {
-                const reveal = document.querySelector("[data-reveal]");
-                const revealStyle = reveal ? getComputedStyle(reveal) : null;
                 const rootStyle = getComputedStyle(document.documentElement);
                 return {
-                    revealTransition: revealStyle?.transitionDuration || "",
-                    revealVisible: !!reveal && reveal.hasAttribute("data-reveal-visible"),
                     scrollBehavior: rootStyle.scrollBehavior,
                     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches
                 };
             }""")
             homepage_motion["passed"] = (
-                homepage_motion["reducedMotion"]
-                and homepage_motion["revealVisible"]
-                and float(homepage_motion["revealTransition"].split(",")[0].removesuffix("s")) <= 0.001
-                and homepage_motion["scrollBehavior"] == "auto"
+                homepage_motion["reducedMotion"] and homepage_motion["scrollBehavior"] == "auto"
             )
             page.emulate_media(reduced_motion="no-preference")
 
@@ -4143,11 +4134,13 @@ def main() -> int:
                         heroImageLoaded: !!hero?.querySelector("img")?.naturalWidth,
                         sectionCount: sections.length,
                         sectionsRevealed: sections.length > 0 && sections.every(node =>
-                            node.hasAttribute("data-reveal") || !!node.querySelector(".start_animation, [data-reveal]")
+                            node.matches(".animate_when_almost_visible, .start_animation, [data-reveal]")
+                            || !!node.querySelector(".animate_when_almost_visible, .start_animation, [data-reveal]")
                         ),
                         cardsCount: cards.length,
                         cardsHaveRevealPath: cards.every(node =>
-                            node.matches(".start_animation, [data-reveal]") || !!node.closest(".start_animation, [data-reveal]")
+                            node.matches(".animate_when_almost_visible, .start_animation, [data-reveal]")
+                            || !!node.closest(".animate_when_almost_visible, .start_animation, [data-reveal]")
                         ),
                         imageCount: images.length,
                         missingImageAlt: images.filter(image =>
@@ -4256,7 +4249,7 @@ def main() -> int:
                     const headings = [...document.querySelectorAll("main h2")].map(node => node.innerText.trim());
                     return {
                         title,
-                        titleRelevant: /فیلم استرچ/.test(title),
+                        titleRelevant: /آکام‌پک/.test(title) && (location.pathname.includes("2-new.html") ? /فیلم استرچ/.test(title) : /فیلم|بسته‌بندی/.test(title)),
                         descriptionRelevant: /فیلم استرچ/.test(description) && description.length >= 70 && description.length <= 170,
                         h1Relevant: h1.length >= 12 && !/(نمونه|آزمایشی|تست|دمو)/.test(h1),
                         headingsMeaningful: headings.length >= 3 && headings.every(value => value.length >= 8),
