@@ -1,7 +1,6 @@
 /* Mother CSS — Shared UI */
 
-/* AkamPack design tokens — centralized palette and scale */
-
+/* AkamPack shared styles — component values live in their own selectors. */
 
 /* Smooth in-page navigation; reduced-motion preference is honored below. */
 html {
@@ -13,7 +12,7 @@ html {
   scroll-margin-block-start: 16px;
 }
 
-/* Design tokens */
+/* Base document styles */
 body {
   margin: 0;
   color: #263746;
@@ -176,7 +175,7 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
   background: #ffffff;
 }
 
-/* Reusable section surfaces — use semantic palette tokens, not one-off colors. */
+/* Reusable section surface variants. */
 .back-page, .surface-page { background: #ffffff; }
 .back-white, .surface-default { background: #ffffff; }
 .back-soft, .surface-subtle { background: #eef3f6; }
