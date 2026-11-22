@@ -1756,3 +1756,8 @@
 ## مرحله 1913: single-quoted CSS URL six-digit double-quote escape LF terminator
 - fixture مستقل برای escape هگزادسیمال شش‌رقمی کاراکتر ویژه در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 71b0296527be6bda3cacfe71443834ba88a99beb.
+
+
+## مرحله 1914: single-quoted CSS URL six-digit opening-parenthesis escape CR terminator
+- fixture مستقل برای escape هگزادسیمال شش‌رقمی کاراکتر ویژه در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 86af34f39b492ef15ee69c664f4d155ff1f45e02.
