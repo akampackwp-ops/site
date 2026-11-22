@@ -22,7 +22,7 @@ def main() -> int:
         if forbidden_font_pattern.search(path.read_text(encoding="utf-8"))
     }
     no_removed_font_references = not removed_font_references
-    duplicate_dana_stack_pattern = re.compile(r'(?:(?:"Dana"|'Dana'|Dana)\s*,\s*){2,}', re.I)
+    duplicate_dana_stack_pattern = re.compile(r"""(?:(?:"Dana"|'Dana'|Dana)\s*,\s*){2,}""", re.I)
     duplicate_dana_font_stacks = {
         str(path.relative_to(ROOT)): [
             source_line.strip()
