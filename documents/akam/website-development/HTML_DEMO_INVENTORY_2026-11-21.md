@@ -91,9 +91,17 @@ Inventory from the `main` Git tree. This is a file-presence inventory, not a vis
 
 Counts include all paths matching the extensions across the repository, not just the shared production bundle.
 
+## Legacy review update — 2026-11-22
+
+- All 40 legacy source pages received a four-stage static review covering pages 1–10, 11–20, 21–30, and 31–40.
+- Detailed findings and overlap groups: `LEGACY_DEMO_REVIEW_2026-11-22.md`.
+- Repeatable source inventory script: `theme/tests/audit_legacy_demo_inventory.py`.
+- CI artifact paths: `artifacts/legacy-demo-audit/legacy-demo-inventory.md` and `legacy-demo-inventory.json`.
+- Static review does not count as visual/browser approval; do not delete or merge legacy pages based on this inventory alone.
+
 ## Next review
 
-1. Open each HTML demo in a real browser and record its section order, visual quality, responsive behavior, and unique useful components.
+1. Open selected HTML demos in a real browser and record their visual quality, responsive behavior, and unique useful components.
 2. Compare repeated sections and preserve the strongest implementation when creating a consolidated version.
 3. Verify image subject and dimensions before assigning it to a section; only use files under `theme/img/` as website assets.
 4. Do not delete source demos or `theme/1-new.html` during consolidation without explicit approval.
