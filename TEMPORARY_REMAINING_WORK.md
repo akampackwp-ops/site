@@ -1886,3 +1886,8 @@
 ## مرحله 1938: adjacent hyphen escapes
 - fixture مستقل برای دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 24abf7facc3ad6405a40ce0e24c3d0b287e3991f.
+
+
+## مرحله 1939: adjacent period escapes
+- fixture مستقل برای دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: c64152b976879516b792fe9cae743dd819d300e3.
