@@ -1064,6 +1064,7 @@ continued.webp)""": ["foldercontinued.webp"],
         "background: url('folder" + "\\3F\\23" + "name.webp')": ["folder?#name.webp"],
         "background: url('folder" + "\\5B\\5D" + "name.webp')": ["folder[]name.webp"],
         r"""background: url('folder\"name.webp')""": ["folder\"name.webp"],
+        r"""background: url('folder\(name.webp')""": ["folder(name.webp"],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
