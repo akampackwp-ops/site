@@ -2207,8 +2207,6 @@ body.radius5 .mappindot::after {
 .site-layout .customers h2 { margin:5px 0 0; color:#153d62; font-size:26px; font-weight:700; line-height:1.55; }
 .site-layout .section-head p { max-width:430px; margin:0; color:#687b8d; font-size:12px; }
 .site-layout .text-link { color:#0a8293; font-size:12px; font-weight:800; white-space:nowrap; }
-.site-layout .products,
-.site-layout .industries { background:#f4f8fb; }
 .site-layout .product-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:17px; }
 .site-layout .product-card { min-width:0; overflow:hidden; border:1px solid #e9f0f5; background:#fff; transition:transform .25s; }
 .site-layout .product-card:hover { transform:translateY(-4px); }
