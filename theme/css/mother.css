@@ -1,6 +1,6 @@
-/* Mother CSS — Shared UI */
+/* Mother CSS â€” Shared UI */
 
-/* AkamPack shared styles — component values live in their own selectors. */
+/* AkamPack shared styles â€” component values live in their own selectors. */
 
 /* Smooth in-page navigation; reduced-motion preference is honored below. */
 html {
@@ -294,7 +294,7 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
   background: #0756a5;
   color: #ffffff;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.4;
   text-align: center;
   transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
@@ -1837,7 +1837,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 
 
-/* Scroll reveal — elements rise into place as they enter the viewport. */
+/* Scroll reveal â€” elements rise into place as they enter the viewport. */
 .reveal {
   opacity: 0;
   transform: translateY(22px);
@@ -2053,7 +2053,7 @@ body.radius5 .mappindot::after {
   max-width: 700px;
   margin: 0;
   color: #ffffff;
-  font-size: clamp(1.875rem, 4vw, 3.125rem);
+  font-size: clamp(1.2rem, 4vw, 1.5rem);
   line-height: 1.45;
 }
 .cta .panel .button {
