@@ -2004,6 +2004,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .productgallery .productmedia { aspect-ratio: 4 / 3; }
 .productgallery .productbody { padding: 14px 16px 18px; }
 .productgallery .productbody p { color: var(--theme-muted); }
+.productfamilyimage { display: block; width: 100%; aspect-ratio: 4 / 3; margin: 0 0 16px; border-radius: var(--radius-md); background: var(--surface-default); object-fit: contain; }
 
 @media (max-width: 850px) {
   .productgallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
