@@ -1760,11 +1760,12 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
     flex-direction: column;
     gap: 0;
     padding: 10px 18px;
-    border: 1px solid rgb(255 255 255 / 24%);
-    background: #173c4d;
+    border: 1px solid #dce5eb;
+    background: #ffffff;
+    color: #425d75;
   }
-  .nav { display: flex; }
-  .nav a { padding: 10px 0; }
+  .header .nav:not([hidden]) { display: flex; }
+  .header .nav a { padding: 10px 0; color: #425d75; }
   .split { grid-template-columns: minmax(0, 1fr); }
   .grade3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero { height: 600px; }
@@ -2121,4 +2122,30 @@ body.radius5 .mappindot::after {
     inset-inline: 14px;
     bottom: 14px;
   }
+}
+
+
+/* Light header treatment for standard pages. */
+.header:not(.overlayheader) .container { border-bottom-color: #dce5eb; }
+.header:not(.overlayheader) .brand { color: #0a8293; }
+.header:not(.overlayheader) .brand img { filter: none; opacity: 1; }
+.header:not(.overlayheader) .nav a { color: #425d75; }
+.header:not(.overlayheader) .nav a:hover { color: #0a8293; }
+
+@media (max-width: 850px) {
+  .header:not(.overlayheader) .nav {
+    border-color: #dce5eb;
+    background: #ffffff;
+    color: #425d75;
+  }
+  .header:not(.overlayheader) .nav:not([hidden]) { display: flex; }
+  .header:not(.overlayheader) .nav a { color: #425d75; }
+}
+
+@media (max-width: 560px) {
+  #home.imagebox.img-style3 .imageboxcontent { order: 1; }
+  #home.imagebox.img-style3 .imageboxmedia { order: 2; }
+  #products .productgallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #application-gallery .cardgrid.grade4,
+  #customers .cardgrid.grade4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
