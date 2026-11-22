@@ -634,11 +634,6 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
   font-size: clamp(1.25rem, 1.16rem + 0.38vw, 1.5rem);
 }
 
-.smallbutton {
-  font-size: 12px;
-  font-weight: 600;
-}
-
 .textbutton {
   border-color: transparent;
   background: transparent;
@@ -1230,9 +1225,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .gridcompact { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
 .gridstandard { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .gridwide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-
-/* Button variants retain the shared 12px / 600 typography and dimensions. */
-.largebutton { font-size: 12px; font-weight: 600; }
 
 /* Interactive cards */
 .interactive {
