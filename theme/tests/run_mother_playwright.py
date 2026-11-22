@@ -3113,12 +3113,12 @@ def main() -> int:
                 ),
                 (
                     "/theme/1-new.html",
-                    "آکام‌پک | هویت، محصولات و توان تولید",
+                    "آکام‌پک | فیلم استرچ و راهکارهای بسته‌بندی",
                     1,
                 ),
                 (
                     "/theme/2-new.html",
-                    "فیلم استرچ آکام‌پک | ویژگی‌ها و کاربردها",
+                    "فیلم استرچ آکام‌پک | کشش، چسبندگی و تثبیت پالت",
                     1,
                 ),
             )
@@ -4404,7 +4404,15 @@ def main() -> int:
                             or item["headingSize"] > 29
                             or item["cardColumns"] != 1
                             or item["countryFlags"] != 7
-                            or item["mapPins"] != []
+                            or item["mapPins"] != [
+                                {"name": "turkey", "x": 16, "y": 42},
+                                {"name": "iraq", "x": 32, "y": 73},
+                                {"name": "georgia", "x": 36, "y": 27},
+                                {"name": "armenia", "x": 49, "y": 50},
+                                {"name": "turkmenistan", "x": 74, "y": 52},
+                                {"name": "afghanistan", "x": 86, "y": 77},
+                                {"name": "russia", "x": 77, "y": 20},
+                            ]
                         )
                     )
                     or (
