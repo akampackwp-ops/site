@@ -3273,6 +3273,43 @@ def main() -> int:
                     for item in homepage_typography
                 )
             )
+            homepage_button_consistency = []
+            for width in (390, 1440):
+                page.set_viewport_size({"width": width, "height": 900})
+                homepage_button_consistency.append(page.evaluate("""() => {
+                    const buttons = [...document.querySelectorAll("main .button, header .button")];
+                    const values = buttons.map(button => {
+                        const style = getComputedStyle(button);
+                        return {
+                            fontSize: style.fontSize,
+                            fontWeight: style.fontWeight,
+                            minHeight: style.minHeight,
+                            paddingTop: style.paddingTop,
+                            paddingBottom: style.paddingBottom,
+                            paddingLeft: style.paddingLeft,
+                            paddingRight: style.paddingRight
+                        };
+                    });
+                    const same = values.length > 0 && values.every(value =>
+                        Object.keys(values[0]).every(key => value[key] === values[0][key])
+                    );
+                    return {
+                        width: document.documentElement.clientWidth,
+                        count: buttons.length,
+                        values,
+                        same,
+                        typographyValid: values.length > 0 && values.every(value =>
+                            value.fontSize === "12px" && value.fontWeight === "600"
+                        ),
+                        passed: same && values.every(value =>
+                            value.fontSize === "12px" && value.fontWeight === "600"
+                        )
+                    };
+                }"""))
+            homepage_button_consistency_passed = (
+                [item["width"] for item in homepage_button_consistency] == [390, 1440]
+                and all(item["passed"] for item in homepage_button_consistency)
+            )
             homepage_font_coverage = page.evaluate("""() => {
                 const faces = [...document.fonts];
                 const loaded = family => faces.some(face =>
@@ -4392,6 +4429,7 @@ def main() -> int:
                 "homepageDisabledHover": homepage_disabled_hover,
                 "homepageReducedMotion": homepage_motion,
                 "homepageTypography": {"viewports": homepage_typography, "passed": homepage_typography_passed},
+                "homepageButtonConsistency": {"viewports": homepage_button_consistency, "passed": homepage_button_consistency_passed},
                 "homepageFontCoverage": homepage_font_coverage,
                 "homepageNoScriptReveal": no_script_reveal,
                 "homepageRevealProgressive": reveal_progressive,
@@ -4408,6 +4446,7 @@ def main() -> int:
                 or any(item["status"] != "passed" or item["responsiveStatus"] != "passed" for item in results)
                 or any(not item["passed"] for item in interaction_results)
                 or not homepage_typography_passed
+                or not homepage_button_consistency_passed
                 or not homepage_font_coverage["passed"]
                 or not no_script_reveal["passed"]
                 or not reveal_progressive["passed"]
