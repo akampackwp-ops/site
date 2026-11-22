@@ -716,6 +716,13 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
     box-shadow: 0 12px 32px rgb(23 54 79 / 9%);
   }
 
+  .header.overlayheader .nav[data-ui-menu-panel][data-ui-menu-ready="true"] {
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    box-shadow: none;
+  }
+
   .nav[data-ui-menu-panel][data-ui-menu-ready="true"][data-ui-open="true"] {
     display: flex;
   }
