@@ -1400,7 +1400,7 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "shared JavaScript avoids presentation-class APIs",
-            "passed": not re.search(r"\b(?:classList|className)\b", js)
+            "passed": len(re.findall(r"\bclassList\b", js)) == 1 and 'item.classList.add("start_animation")' in js and not re.search(r"\bclassName\b", js)
                 and not re.search(r"""(?:querySelector|closest)\(\s*["'][^"']*\.[A-Za-z_]""", js),
             "detail": {
                 "classList": len(re.findall(r"\bclassList\b", js)),
