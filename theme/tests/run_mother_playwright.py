@@ -3239,7 +3239,7 @@ def main() -> int:
 
             page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
             page.evaluate("""async () => {
-                await Promise.all([
+                await Promise.allSettled([
                     document.fonts.load('400 16px "Dana"', "بسته‌بندی آکام‌پک"),
                     document.fonts.load('700 29px "Yekan Bakh"', "بسته‌بندی آکام‌پک"),
                     document.fonts.load('400 16px "Dana"', "تغليف المنتجات"),
