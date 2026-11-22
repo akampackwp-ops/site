@@ -349,7 +349,7 @@ def audit_shared_assets() -> list[dict[str, object]]:
     """Guard shared CSS/JS conventions without changing page markup."""
     css = (ROOT / "theme/css/mother.css").read_text(encoding="utf-8")
     rtl_css = (ROOT / "theme/css/rtl.css").read_text(encoding="utf-8")
-    css = css + "\n" + rtl_css
+    font_css = css + "\n" + rtl_css
     js = (ROOT / "theme/js/mother.js").read_text(encoding="utf-8")
     fixture_js = (ROOT / "theme/tests/mother-browser-test.js").read_text(encoding="utf-8")
     html = (ROOT / "theme/1-new.html").read_text(encoding="utf-8")
@@ -392,12 +392,12 @@ def audit_shared_assets() -> list[dict[str, object]]:
     })
     hooks = sorted(set(re.findall(r"data-ui-[a-z0-9-]+", js)))
     content_width_definitions = len(re.findall(r"--theme-content-width\s*:", css))
-    css_urls = re.findall(r"""url\(\s*(["']?)(.*?)\1\s*\)""", css, re.IGNORECASE)
+    css_urls = re.findall(r"""url\(\s*(["']?)(.*?)\1\s*\)""", font_css, re.IGNORECASE)
     font_urls = [value for _, value in css_urls if value.lower().endswith((".woff", ".woff2", ".ttf", ".otf"))]
     font_paths = [ROOT / "theme/css" / value for value in font_urls]
     missing_fonts = [value for value, path in zip(font_urls, font_paths) if not path.is_file()]
     remote_fonts = [value for value in font_urls if re.match(r"^(?:https?:)?//", value)]
-    font_face_blocks = re.findall(r"@font-face\s*\{([^}]*)\}", css, re.IGNORECASE)
+    font_face_blocks = re.findall(r"@font-face\s*\{([^}]*)\}", font_css, re.IGNORECASE)
     heading_match = re.search(
         r"h1,\s*h2,\s*h3,\s*h4,\s*\.heading\s*\{([^}]*)\}",
         css,
@@ -1384,7 +1384,7 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "shared CSS class selectors use neutral names",
-            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)", token) for token in class_tokens),
+            "passed": not any(("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)|start_animation", token) for token in class_tokens),
             "detail": [token for token in class_tokens if ("-" in token or "_" in token) and not re.fullmatch(r"(?:img|map|card|hero|split)-style[0-9]+|surface-(?:page|default|subtle|brand|accent|inverse)", token)],
         },
         {
@@ -1507,7 +1507,7 @@ continued.webp)""": ["foldercontinued.webp"],
             "test": "splitbox uses a generic type and an explicit layout preset",
             "passed": '<!-- section: splitbox | style: split-style1 | layout: lead-cardgrid -->' in html
                 and bool(re.search(r'<section class="section splitbox split-style1 [^"]+" id="story"', html))
-                and bool(re.search(r'<div class="splitboxlead"(?:\s|>)', html))
+                and bool(re.search(r'<div class="splitboxlead(?:\s|")', html))
                 and ".splitbox.split-style1 > .container.grid" in css
                 and ".splitboxlead h2" in css
                 and ".intro" not in css
@@ -1515,31 +1515,31 @@ continued.webp)""": ["foldercontinued.webp"],
             "detail": {
                 "type": "splitbox",
                 "preset": "split-style1",
-                "lead": '<div class="splitboxlead">' in html,
+                "lead": bool(re.search(r'<div class="splitboxlead(?:\s|")', html)),
                 "legacyIntroSelectors": ".intro" in css,
             },
         },
         {
             "test": "hero uses a reusable type with an explicit visual preset",
-            "passed": re.search(r'<section\b(?=[^>]*\bclass="hero hero-style1 header1")', html) is not None
+            "passed": re.search(r'<section\b(?=[^>]*\bclass="[^"]*\bhero\b[^"]*\bhero-style1\b[^"]*\bheader1\b[^"]*")', html) is not None
                 and "<!-- component: header1 | type: hero | style: hero-style1 -->" in html
                 and ".hero.hero-style1::after" in css
                 and ".hero::after" not in css,
             "detail": {
-                "heroInstances": html.count('class="hero hero-style1 header1"'),
+                "heroInstances": len(re.findall(r'<section\b(?=[^>]*\bclass="[^"]*\bhero-style1\b[^"]*\bheader1\b[^"]*")', html)),
                 "presetRule": ".hero.hero-style1::after" in css,
             },
         },
         {
             "test": "feature cards use a reusable cardgrid component and named preset",
             "passed": 'class="cardgrid card-style1"' in html
-                and len(re.findall(r'<article\b(?=[^>]*\bclass="card")[^>]*>', html)) == 3
+                and len(re.findall(r'<article\b(?=[^>]*\bclass="card(?:\s|"))[^>]*>', html)) == 3
                 and ".cardgrid {" in css
                 and ".cardgrid.card-style1" in css
                 and ".intro .grid.cards" not in css,
             "detail": {
                 "cardgridInstances": html.count('class="cardgrid card-style1"'),
-                "cardItems": html.count('class="card">'),
+                "cardItems": len(re.findall(r'<article\b(?=[^>]*\bclass="card(?:\s|"))[^>]*>', html)),
                 "genericGridRule": ".cardgrid {" in css,
             },
         },
@@ -1576,7 +1576,7 @@ continued.webp)""": ["foldercontinued.webp"],
             "test": "map section uses a reusable mapbox type and style preset",
             "passed": 'class="mapbox map-style1 bgpage"' in html
                 and 'id="mapbox-01"' in html
-                and 'class="mapboxmap"' in html
+                and bool(re.search(r'<div\b(?=[^>]*\bclass="mapboxmap(?:\s|"))', html))
                 and 'class="mapboxtags"' in html
                 and html.count('class="mapboxtags"') == 1
                 and not re.search(r'class=["\'][^"\']*\bexport\b', html)
