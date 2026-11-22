@@ -1072,6 +1072,7 @@ continued.webp)""": ["foldercontinued.webp"],
         r"""background: url('assets/folder\[name.webp')""": ["assets/folder[name.webp"],
         r"""background: url('assets/folder\]name.webp')""": ["assets/folder]name.webp"],
         r"""background: url('assets/folder\{name.webp')""": ["assets/folder{name.webp"],
+        r"""background: url('assets/folder\}name.webp')""": ["assets/folder}name.webp"],
     }
     css_url_parser_check = {
         "test": "CSS url parser respects comments, strings, escapes, query strings and fragments",
