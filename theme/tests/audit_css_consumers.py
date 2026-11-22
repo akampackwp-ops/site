@@ -20,14 +20,14 @@ def main() -> int:
     rtl_css = (ROOT / "theme/css/rtl.css").read_text(encoding="utf-8")
     css_sources = {path: path.read_text(encoding="utf-8") for path in CSS_FILES}
     css_without_comments_all = {
-        path: re.sub(r"/\\*.*?\\*/", lambda match: "\\n" * match.group(0).count("\\n"), source, flags=re.S)
+        path: re.sub(r"/\*.*?\*/", lambda match: "\n" * match.group(0).count("\n"), source, flags=re.S)
         for path, source in css_sources.items()
     }
     commented_out_declarations = {
         str(path.relative_to(ROOT)): [
             match.group(1).strip()
-            for match in re.finditer(r"/\\*([\\s\\S]*?)\\*/", source)
-            if re.search(r"(?m)^\\s*(?:[-a-z]+)\\s*:", match.group(1), re.I)
+            for match in re.finditer(r"/\*([\s\S]*?)\*/", source)
+            if re.search(r"(?m)^\s*(?:[-a-z]+)\s*:", match.group(1), re.I)
         ]
         for path, source in css_sources.items()
     }
@@ -36,8 +36,8 @@ def main() -> int:
     }
     empty_css_rules = {
         str(path.relative_to(ROOT)): [
-            css.count("\\n", 0, match.start()) + 1
-            for match in re.finditer(r"(?:^|})\\s*[^{}@]+\\{\\s*\\}", source)
+            source.count("\n", 0, match.start()) + 1
+            for match in re.finditer(r"(?:^|})\s*[^{}@]+\{\s*\}", source)
         ]
         for path, source in css_without_comments_all.items()
     }
