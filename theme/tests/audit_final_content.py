@@ -22,6 +22,10 @@ PLACEHOLDER_PATTERNS = (
 # Internal editorial notes must never leak into visitor-facing copy.
 INTERNAL_COPY_PATTERNS = (
     r"مبنای این راهنما",
+    r"طبق اطلاعات منتشرشده",
+    r"در محتوای منتشرشده",
+    r"در وب.?سایت رسمی آکام.?پک",
+    r"این اعداد ادعاهای منتشرشده",
     r"در منابع عمومی بررسی.?شده",
     r"در معرفی (?:شرکت|آکام.?پک|محصول)",
     r"جایگزین دیتاشیت",
@@ -131,6 +135,29 @@ def audit() -> dict[str, object]:
         sliders = sorted({name for value in component_names for name in value.split()
                           if "slider" in name.lower()})
         expected_header = f"header{path.stem.split('-')[0]}" if path.name in {"1-new.html", "2-new.html"} else None
+        heading_lengths = [
+            {"level": item["level"], "text": item["text"], "characters": len(item["text"])}
+            for item in headings
+        ]
+        section_headings_concise = all(
+            item["characters"] <= 34
+            for item in heading_lengths
+            if item["level"] == "2"
+        )
+        map_heading = re.search(
+            r'<header class="mapboxhead">([\s\S]*?)</header>', source, re.I
+        )
+        map_heading_distinct = False
+        if map_heading:
+            block = map_heading.group(1)
+            eyebrow = re.search(
+                r'<span class="eyebrow">([\s\S]*?)</span>', block, re.I
+            )
+            title = re.search(r'<h2[^>]*>([\s\S]*?)</h2>', block, re.I)
+            if eyebrow and title:
+                eyebrow_words = set(re.findall(r"[\u0600-\u06FF]+", re.sub(r"<[^>]+>", " ", eyebrow.group(1))))
+                title_words = set(re.findall(r"[\u0600-\u06FF]+", re.sub(r"<[^>]+>", " ", title.group(1))))
+                map_heading_distinct = not (eyebrow_words & title_words)
         results.append({
             "page": path.name,
             "languageFa": bool(re.search(r"\blang=['\"]fa['\"]", root_tag, re.I)),
@@ -141,6 +168,9 @@ def audit() -> dict[str, object]:
             "publicAttributeCopyCandidates": attribute_copy,
             "publicAttributes": public_attributes,
             "headings": headings,
+            "headingCharacterCounts": heading_lengths,
+            "sectionHeadingsConcise": section_headings_concise,
+            "mapHeadingDistinct": map_heading_distinct,
             "h1Count": sum(item["level"] == "1" for item in headings),
             "headerNames": headers,
             "sliderNames": sliders,
@@ -152,6 +182,8 @@ def audit() -> dict[str, object]:
         not item["placeholderCandidates"]
         and not item["internalCopyCandidates"]
         and not item["publicAttributeCopyCandidates"]
+        and item["sectionHeadingsConcise"]
+        and item["mapHeadingDistinct"]
         for item in demos
     )
     page_sources = {item["page"]: (THEME / item["page"]).read_text(encoding="utf-8") for item in demos}
