@@ -35,7 +35,23 @@ INTERNAL_COPY_PATTERNS = (
     r"نسخه آزمایشی",
     r"دکمه‌ها را انتخاب کنید",
     r"ظرفیت‌های اعلام‌شده در منابع عمومی",
+    r"نمونه تصویری",
+    r"نمونه فیلم",
+    r"نمای محصول برای",
+    r"متن موقت",
+    r"تیتر آزمایشی",
 )
+ATTRIBUTE_COPY_PATTERNS = (
+    r"نمونه تصویری",
+    r"نمونه فیلم",
+    r"تصویر نمونه",
+    r"placeholder",
+    r"coming soon",
+    r"your text here",
+    r"متن آزمایشی",
+    r"نسخه دمو",
+)
+EXPECTED_MAP_COUNTRIES = {"turkey", "iraq", "georgia", "armenia", "turkmenistan", "afghanistan", "russia"}
 LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z0-9._@+/-]*")
 
 
@@ -47,10 +63,20 @@ class VisibleText(HTMLParser):
         self.in_heading = 0
         self.headings: list[dict[str, str]] = []
         self.current_heading = ""
+        self.public_attributes: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag in {"script", "style", "noscript", "template"}:
             self.hidden += 1
+        attr_map = {name.lower(): value for name, value in attrs if value is not None}
+        for name in ("alt", "title", "aria-label"):
+            value = attr_map.get(name)
+            if value:
+                self.public_attributes.append(" ".join(value.split()))
+        if tag.lower() == "meta" and attr_map.get("name", "").lower() in {"description", "og:title", "og:description"}:
+            value = attr_map.get("content")
+            if value:
+                self.public_attributes.append(" ".join(value.split()))
         if re.fullmatch(r"h[1-6]", tag):
             self.in_heading = int(tag[1])
             self.current_heading = ""
@@ -73,10 +99,10 @@ class VisibleText(HTMLParser):
                 self.current_heading += " " + clean
 
 
-def parse(path: Path) -> tuple[str, list[dict[str, str]]]:
+def parse(path: Path) -> tuple[str, list[dict[str, str]], list[str]]:
     parser = VisibleText()
     parser.feed(path.read_text(encoding="utf-8"))
-    return " ".join(parser.parts), parser.headings
+    return " ".join(parser.parts), parser.headings, parser.public_attributes
 
 
 def audit() -> dict[str, object]:
@@ -86,7 +112,7 @@ def audit() -> dict[str, object]:
         source = path.read_text(encoding="utf-8")
         root = re.search(r"<html\b[^>]*>", source, re.I)
         root_tag = root.group(0) if root else ""
-        visible, headings = parse(path)
+        visible, headings, public_attributes = parse(path)
         tokens = LATIN_WORD.findall(visible)
         latin = sorted({token for token in tokens if token.lower() not in LATIN_ALLOWLIST
                         and not token.lower().endswith((".webp", ".png", ".jpg", ".svg"))
@@ -95,6 +121,8 @@ def audit() -> dict[str, object]:
                         if re.search(pattern, visible, re.I)]
         internal_copy = [pattern for pattern in INTERNAL_COPY_PATTERNS
                          if re.search(pattern, visible)]
+        attribute_copy = [pattern for pattern in ATTRIBUTE_COPY_PATTERNS
+                          if re.search(pattern, " ".join(public_attributes), re.I)]
         component_names = sorted(set(re.findall(
             r"(?:id|class)=['\"]([^'\"]*)['\"]", source, re.I
         )))
@@ -110,6 +138,8 @@ def audit() -> dict[str, object]:
             "visibleLatinCandidates": latin,
             "placeholderCandidates": placeholders,
             "internalCopyCandidates": internal_copy,
+            "publicAttributeCopyCandidates": attribute_copy,
+            "publicAttributes": public_attributes,
             "headings": headings,
             "h1Count": sum(item["level"] == "1" for item in headings),
             "headerNames": headers,
@@ -119,12 +149,33 @@ def audit() -> dict[str, object]:
         })
     demos = [item for item in results if item["page"] in {"1-new.html", "2-new.html"}]
     website_copy_clean = len(demos) == 2 and all(
-        not item["placeholderCandidates"] and not item["internalCopyCandidates"]
+        not item["placeholderCandidates"]
+        and not item["internalCopyCandidates"]
+        and not item["publicAttributeCopyCandidates"]
         for item in demos
     )
+    page_sources = {item["page"]: (THEME / item["page"]).read_text(encoding="utf-8") for item in demos}
+    map_source = page_sources.get("1-new.html", "")
+    css_source = (THEME / "css" / "mother.css").read_text(encoding="utf-8")
+    map_countries = set(re.findall(r'data-country=["\\']([a-z]+)["\\']', map_source))
+    map_pins_present = EXPECTED_MAP_COUNTRIES.issubset(map_countries)
+    map_flags_present = all(f'img/k{index}.webp' in map_source for index in range(1, 8))
+    footer_present = all(
+        'class="footer footer-style1"' in source
+        and 'class="container footerinner"' in source
+        and 'class="footercontact"' in source
+        for source in page_sources.values()
+    )
+    map_heading_centered = ".theme .mapbox .mapboxhead" in css_source and "text-align: center;" in css_source
+    footer_styles_present = ".theme .footerinner" in css_source and ".theme .footerbottom" in css_source
     return {
         "htmlPagesScanned": len(results),
         "newDemoWebsiteCopyClean": website_copy_clean,
+        "newDemoMapPinsPresent": map_pins_present,
+        "newDemoMapFlagsPresent": map_flags_present,
+        "newDemoMapHeadingCentered": map_heading_centered,
+        "newDemoFooterStructurePresent": footer_present,
+        "newDemoFooterStylesPresent": footer_styles_present,
         "legacyPageCount": sum(bool(re.fullmatch(r"[0-9]+\.html", item["page"])) for item in results),
         "allPagesFaRtl": bool(results) and all(item["languageFa"] and item["directionRtl"] for item in results),
         "newDemoHeadersValid": len(demos) == 2 and all(item["demoHeaderValid"] for item in demos),
@@ -141,6 +192,11 @@ def main() -> int:
         and report["allPagesFaRtl"]
         and report["newDemoHeadersValid"]
         and report["newDemoWebsiteCopyClean"]
+        and report["newDemoMapPinsPresent"]
+        and report["newDemoMapFlagsPresent"]
+        and report["newDemoMapHeadingCentered"]
+        and report["newDemoFooterStructurePresent"]
+        and report["newDemoFooterStylesPresent"]
     ) else 1
 
 
