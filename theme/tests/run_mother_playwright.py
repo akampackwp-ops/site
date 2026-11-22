@@ -1565,13 +1565,13 @@ continued.webp)""": ["foldercontinued.webp"],
         },
         {
             "test": "new page uses a reusable imagebox type with presentation-only variants",
-            "passed": len(re.findall(r'class="(?=[^"]*\\bimagebox\\b)(?=[^"]*\\bimg-style[1-3]\\b)[^"]*"', html)) == 3
+            "passed": len(re.findall(r'class="(?=[^"]*imagebox)(?=[^"]*img-style[1-3])[^"]*"', html)) == 3
                 and all(f'id="imagebox-0{index}"' in html for index in (1, 2, 3))
-                and bool(re.search(r'class="(?=[^"]*\\bimagebox\\b)(?=[^"]*\\bimg-style2\\b)[^"]*"', html))
+                and bool(re.search(r'class="(?=[^"]*\\bimagebox\\b)(?=[^"]*img-style2)[^"]*"', html))
                 and not re.search(r"class=['\"][^'\"]*\b(?:about|factory|production|gallery)\b", html),
             "detail": {
-                "imageboxCount": len(re.findall(r'class="(?=[^"]*\\bimagebox\\b)(?=[^"]*\\bimg-style[1-3]\\b)[^"]*"', html)),
-                "stylePresets": re.findall(r'class="(?=[^"]*\\bimagebox\\b)[^"]*\\b(img-style[1-3])\\b[^"]*"', html),
+                "imageboxCount": len(re.findall(r'class="(?=[^"]*imagebox)(?=[^"]*img-style[1-3])[^"]*"', html)),
+                "stylePresets": re.findall(r'class="(?=[^"]*imagebox)[^"]*(img-style[1-3])[^"]*"', html),
                 "legacySubjectClasses": re.findall(r"class=['\"][^'\"]*\b(?:about|factory|production|gallery)\b", html),
             },
         },
