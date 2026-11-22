@@ -1802,8 +1802,13 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 
 
-/* Shared scroll reveal: same reveal/visible behavior used by theme/4.html. */
+/* Shared scroll reveal: visible without JavaScript, animated after observer setup. */
 .reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+html[data-reveal-ready] .reveal:not(.visible) {
   opacity: 0;
   transform: translateY(22px);
   transition: opacity .7s ease, transform .7s ease;
@@ -1811,9 +1816,15 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .reveal.visible {
   opacity: 1;
   transform: none;
+  transition: opacity .7s ease, transform .7s ease;
 }
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
+  .reveal,
+  html[data-reveal-ready] .reveal:not(.visible) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 
