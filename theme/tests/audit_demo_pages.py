@@ -232,7 +232,7 @@ def main() -> int:
         server.server_close()
         thread.join(timeout=2)
 
-    passed = True
+    passed = bool(report["legacyMarkup"]["passed"])
     for item in report["pages"]:
         static = item["static"]
         doc = item["document"]
