@@ -2110,3 +2110,201 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   border-radius: 2px;
   object-fit: cover;
 }
+
+/* Final presentation refinements: export map and branded footer */
+.theme .mapbox {
+  padding-block: clamp(54px, 7vw, 88px);
+}
+.theme .mapbox .mapboxhead {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 820px);
+  max-width: 820px;
+  margin: 0 auto clamp(26px, 4vw, 42px);
+  text-align: center;
+}
+.theme .mapbox .mapboxhead .eyebrow,
+.theme .mapbox .mapboxhead h2,
+.theme .mapbox .mapboxhead p {
+  width: 100%;
+  text-align: center;
+}
+.theme .mapbox .mapboxhead p {
+  max-width: 700px;
+  margin-inline: auto;
+  line-height: 2;
+}
+.theme .mapboxmap {
+  width: min(100%, 1040px);
+  max-width: 1040px;
+  margin-inline: auto;
+}
+.theme .mapboximage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.theme .mappin {
+  z-index: 2;
+}
+.theme .mappindot {
+  width: 19px;
+  height: 19px;
+  border-width: 3px;
+}
+.theme .mappinlabel {
+  bottom: 27px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.theme .mapboxtags {
+  max-width: 960px;
+  margin: 24px auto 0;
+  gap: 10px;
+}
+.theme .mapboxtags li {
+  min-height: 38px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.theme .mapboxtags li img {
+  flex: 0 0 auto;
+  width: 23px;
+  height: 16px;
+  border-radius: 3px;
+}
+.theme .mapboxnote {
+  max-width: 760px;
+  margin: 20px auto 0;
+  line-height: 1.9;
+  text-align: center;
+}
+
+/* Dedicated footer layout for the new company and product pages */
+.theme .footer.footer-style1 {
+  padding: clamp(42px, 6vw, 70px) 0 0;
+  background: var(--color-ink);
+  color: var(--color-footer-text);
+}
+.theme .footerinner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(150px, .8fr) minmax(180px, .8fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 56px);
+  padding-bottom: clamp(30px, 4vw, 48px);
+}
+.theme .footerbrand,
+.theme .footerlinks,
+.theme .footercontact {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0;
+  min-width: 0;
+}
+.theme .footerbrand .brand {
+  width: max-content;
+  max-width: 100%;
+  color: var(--color-white);
+}
+.theme .footerbrand .brand img {
+  width: 48px;
+  height: 48px;
+}
+.theme .footerlead {
+  max-width: 420px;
+  margin-top: 17px;
+  color: var(--color-on-dark-muted);
+  line-height: 2;
+}
+.theme .footersub {
+  margin-top: 10px;
+  color: var(--color-on-dark-muted);
+  font-size: 13px;
+}
+.theme .footerlabel {
+  display: block;
+  margin-bottom: 16px;
+  color: var(--color-accent-light);
+  font-size: 13px;
+  font-weight: 700;
+}
+.theme .footer.footer-style1 .footernav {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  font-size: 14px;
+}
+.theme .footer.footer-style1 .footernav a,
+.theme .footercontact a {
+  color: var(--color-footer-text);
+  text-decoration: none;
+  transition: color .18s ease;
+}
+.theme .footer.footer-style1 .footernav a:hover,
+.theme .footercontact a:hover {
+  color: var(--color-accent-light);
+}
+.theme .footercontact {
+  gap: 13px;
+}
+.theme .footercontact .footerlabel {
+  margin-bottom: 3px;
+}
+.theme .footercontact > a:not(.footerback) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.theme .footercontact .footerback {
+  margin-top: 9px;
+  color: var(--color-on-dark-muted);
+  font-size: 13px;
+}
+.theme .footerbottom {
+  border-top: 1px solid rgb(255 255 255 / 13%);
+}
+.theme .footerbottom .container {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 17px;
+  color: var(--color-on-dark-muted);
+  font-size: 12px;
+}
+@media (max-width: 850px) {
+  .theme .footerinner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .theme .footerbrand {
+    grid-column: 1 / -1;
+  }
+  .theme .mapboxmap {
+    width: min(100%, 900px);
+  }
+}
+@media (max-width: 560px) {
+  .theme .footerinner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .theme .footerbrand {
+    grid-column: auto;
+  }
+  .theme .footerbottom .container {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .theme .mappindot {
+    width: 15px;
+    height: 15px;
+  }
+  .theme .mappinlabel {
+    bottom: 21px;
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+}
