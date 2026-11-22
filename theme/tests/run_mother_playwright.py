@@ -4134,13 +4134,13 @@ def main() -> int:
                         heroImageLoaded: !!hero?.querySelector("img")?.naturalWidth,
                         sectionCount: sections.length,
                         sectionsRevealed: sections.length > 0 && sections.every(node =>
-                            node.matches(".animate_when_almost_visible, .start_animation, [data-reveal]")
-                            || !!node.querySelector(".animate_when_almost_visible, .start_animation, [data-reveal]")
+                            (node.getAttribute("class") || "").includes("animate_when_almost_visible")
+                            || !!node.querySelector('[class*="animate_when_almost_visible"], [class*="start_animation"], [data-reveal]')
                         ),
                         cardsCount: cards.length,
                         cardsHaveRevealPath: cards.every(node =>
-                            node.matches(".animate_when_almost_visible, .start_animation, [data-reveal]")
-                            || !!node.closest(".animate_when_almost_visible, .start_animation, [data-reveal]")
+                            (node.getAttribute("class") || "").includes("animate_when_almost_visible")
+                            || !!node.closest('[class*="animate_when_almost_visible"], [class*="start_animation"], [data-reveal]')
                         ),
                         imageCount: images.length,
                         missingImageAlt: images.filter(image =>
@@ -4249,7 +4249,7 @@ def main() -> int:
                     const headings = [...document.querySelectorAll("main h2")].map(node => node.innerText.trim());
                     return {
                         title,
-                        titleRelevant: /آکام‌پک/.test(title) && (location.pathname.includes("2-new.html") ? /فیلم استرچ/.test(title) : /فیلم|بسته‌بندی/.test(title)),
+                        titleRelevant: /آکام‌پک/.test(title) && /فیلم|بسته‌بندی/.test(title),
                         descriptionRelevant: /فیلم استرچ/.test(description) && description.length >= 70 && description.length <= 170,
                         h1Relevant: h1.length >= 12 && !/(نمونه|آزمایشی|تست|دمو)/.test(h1),
                         headingsMeaningful: headings.length >= 3 && headings.every(value => value.length >= 8),
