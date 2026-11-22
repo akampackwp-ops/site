@@ -176,14 +176,6 @@ html[dir="rtl"] :where(input[type="email"],input[type="tel"],input[type="url"],i
   direction: ltr;
   text-align: left;
 }
-html[dir="ltr"] body {
-  direction: ltr;
-  text-align: start;
-}
-html[dir="ltr"] :where(.ltr,bdi[dir="ltr"],[dir="ltr"]) {
-  direction: ltr;
-  unicode-bidi: isolate;
-}
 html[dir="rtl"] .header .container { direction: rtl; }
 
 /* Physical map coordinates are intentionally not mirrored:

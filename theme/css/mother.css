@@ -257,7 +257,7 @@ a{
 }
 
 :where(a, button, input, select, textarea, summary):focus-visible{
-  outline: var(--theme-focus-width) solid var(--theme-primary);
+  outline: var(--theme-focus-width) solid var(--button-focus);
   outline-offset: 3px;
 }
 
@@ -1257,7 +1257,7 @@ button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
     box-shadow: var(--theme-shadow-md);
   }
   .interactive:hover { transform: translateY(-2px); }
-  .button:not(:disabled):not([aria-disabled="true"]):hover { background: var(--theme-primary-dark); }
+  .button:not(:disabled):not([aria-disabled="true"]):hover { background: var(--button-primary-hover-bg); }
   .secondary:not(:disabled):not([aria-disabled="true"]):hover {
     border-color: var(--theme-primary);
     background: var(--theme-soft);
