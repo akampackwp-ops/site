@@ -106,6 +106,11 @@ def audit_static(page_path: str) -> dict:
         source,
         re.I,
     )
+    visible_text = re.sub(r"<!--.*?-->", " ", source, flags=re.S)
+    visible_text = re.sub(r"<(?:script|style)\b[\s\S]*?</(?:script|style)\s*>", " ", visible_text, flags=re.I)
+    visible_text = re.sub(r"<[^>]+>", " ", visible_text)
+    visible_text = re.sub(r"&(?:[a-z]+|#\d+|#x[0-9a-f]+);", " ", visible_text, flags=re.I)
+    latin_visible_words = sorted(set(re.findall(r"\b[A-Za-z]{2,}\b", visible_text)))
     return {
         "page": page_path,
         "idsUnique": not duplicate_ids,
@@ -131,6 +136,8 @@ def audit_static(page_path: str) -> dict:
         "mapCountryKeyCount": len(map_country_keys),
         "mapAccessibleLabelCount": len(map_accessible_labels),
         "invalidAnimationAttributes": invalid_motion_attributes,
+        "visibleTextUsesPersianScript": not latin_visible_words,
+        "latinVisibleWords": latin_visible_words,
     }
 
 
@@ -372,7 +379,8 @@ def main() -> int:
         passed = passed and all(static[key] for key in (
             "idsUnique", "internalAnchorsValid", "contactEmailValid", "imageAltPresent",
             "assetsInsideApprovedDirectory", "allAssetsExist", "singleProductImageFamily",
-            "animationDirectionsUseClassAttribute", "mapMarkersAccessible"
+            "animationDirectionsUseClassAttribute", "mapMarkersAccessible",
+            "visibleTextUsesPersianScript"
         ))
         passed = passed and item["httpStatus"] == 200
         passed = passed and doc["lang"] == "fa" and doc["dir"] == "rtl"
