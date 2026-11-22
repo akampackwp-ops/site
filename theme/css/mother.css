@@ -2126,20 +2126,20 @@ body.radius5 .mappindot::after {
 
 
 /* Light header treatment for standard pages. */
-.header:not(.overlayheader) .container { border-bottom-color: #dce5eb; }
-.header:not(.overlayheader) .brand { color: #0a8293; }
-.header:not(.overlayheader) .brand img { filter: none; opacity: 1; }
-.header:not(.overlayheader) .nav a { color: #425d75; }
-.header:not(.overlayheader) .nav a:hover { color: #0a8293; }
+.header:not(.overlayheader):not(.overlay) .container { border-bottom-color: #dce5eb; }
+.header:not(.overlayheader):not(.overlay) .brand { color: #0a8293; }
+.header:not(.overlayheader):not(.overlay) .brand img { filter: none; opacity: 1; }
+.header:not(.overlayheader):not(.overlay) .nav a { color: #425d75; }
+.header:not(.overlayheader):not(.overlay) .nav a:hover { color: #0a8293; }
 
 @media (max-width: 850px) {
-  .header:not(.overlayheader) .nav {
+  .header:not(.overlayheader):not(.overlay) .nav {
     border-color: #dce5eb;
     background: #ffffff;
     color: #425d75;
   }
-  .header:not(.overlayheader) .nav:not([hidden]) { display: flex; }
-  .header:not(.overlayheader) .nav a { color: #425d75; }
+  .header:not(.overlayheader):not(.overlay) .nav:not([hidden]) { display: flex; }
+  .header:not(.overlayheader):not(.overlay) .nav a { color: #425d75; }
 }
 
 @media (max-width: 850px) {
