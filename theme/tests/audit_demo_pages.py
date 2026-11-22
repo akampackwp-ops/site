@@ -85,7 +85,10 @@ def audit_static(page_path: str) -> dict:
             map_section_present
             and len(map_markers) == 7
             and len(map_country_keys) == 7
-            and len(set(map_country_keys)) == 7
+            and set(map_country_keys) == {
+                "turkey", "iraq", "georgia", "armenia",
+                "turkmenistan", "afghanistan", "russia",
+            }
             and len(map_accessible_labels) == 7
             and len(set(map_accessible_labels)) == 7
             and all(
