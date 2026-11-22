@@ -317,7 +317,7 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 }
 
 .outlinebutton {
-  border: 1px solid currentColor;
+  border: 1px solid rgb(144 182 220);
   background: transparent;
   color: #0756a5;
 }
@@ -2148,7 +2148,7 @@ body.radius9 .mappindot::after {
 
 
 /* Light header treatment for standard pages. */
-.header:not(.overlayheader):not(.overlay) .container { border-bottom-color: #dce5eb; }
+.header:not(.overlayheader):not(.overlay) .container {/* border-bottom-color: #dce5eb; */}
 .header:not(.overlayheader):not(.overlay) .brand { color: #0a8293; }
 .header:not(.overlayheader):not(.overlay) .brand img { filter: none; opacity: 1; }
 .header:not(.overlayheader):not(.overlay) .nav a { color: #425d75; }
@@ -2273,7 +2273,7 @@ body.radius9 .mappindot::after {
   min-height: 460px;
   align-self: stretch;
   overflow: hidden;
-  border-radius: 18px 18px 70px 18px;
+  border-radius: 18px 18px 70px 18px!important;
 }
 .media-feature img {
   position: absolute;
