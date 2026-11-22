@@ -72,7 +72,7 @@ def audit_static(page_path: str) -> dict:
         if any(src.removeprefix("img/") in files for src in image_srcs)
     ]
     invalid_motion_attributes = re.findall(
-        r"<[a-z][^<>]*?\\s(?:bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in)(?=\\s|>)",
+        r"<[a-z][^<>]*?\s(?:bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in)(?=\s|>)",
         source,
         re.I,
     )
