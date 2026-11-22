@@ -2134,7 +2134,7 @@ body.radius5 .mappindot::after {
 .product-selector__heading h2 {
   margin: 9px 0 12px;
   color: #17364f;
-  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+  font-size: clamp(1.25rem, 2vw, 1.5625rem);
   line-height: 1.5;
 }
 .product-selector__grid {
