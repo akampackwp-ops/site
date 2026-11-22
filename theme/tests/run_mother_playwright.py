@@ -4453,7 +4453,15 @@ def main() -> int:
                 or mobile_homepage["imageboxPadding"] != [0, 0]
                 or mobile_homepage["imageboxColumns"] != 1
                 or mobile_homepage["cardColumns"] != 1
-                or wide_homepage["mapPins"] != []
+                or wide_homepage["mapPins"] != [
+                    {"name": "turkey", "x": 16, "y": 42},
+                    {"name": "iraq", "x": 32, "y": 73},
+                    {"name": "georgia", "x": 36, "y": 27},
+                    {"name": "armenia", "x": 49, "y": 50},
+                    {"name": "turkmenistan", "x": 74, "y": 52},
+                    {"name": "afghanistan", "x": 86, "y": 77},
+                    {"name": "russia", "x": 77, "y": 20},
+                ]
                 or not homepage_keyboard["passed"]
                 or not homepage_navigation["passed"]
                 or not homepage_names["passed"]
