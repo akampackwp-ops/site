@@ -68,15 +68,28 @@ def audit_static(page_path: str) -> dict:
         if not (ROOT / "theme" / unquote(src)).is_file()
     ]
     map_markers = re.findall(r"<(?:span|button|a)\b([^>]*\bclass=['\"][^'\"]*\bmappin\b[^'\"]*['\"][^>]*)>", source, re.I)
-    map_section_present = bool(re.search(r'<section\b[^>]*\bclass=[\'"][^\'"]*\bmapbox\b', source, re.I))
+    map_section_present = bool(re.search(r'<section\\b[^>]*\\bclass=[\\'"][^\\'"]*\\bmapbox\\b', source, re.I))
+    map_country_keys = [
+        match.group(1).lower()
+        for tag in map_markers
+        if (match := re.search(r"\\bdata-country=['\\"]([^'\\"]+)['\\"]", tag, re.I))
+    ]
+    map_accessible_labels = [
+        match.group(1).strip()
+        for tag in map_markers
+        if (match := re.search(r"\\baria-label=['\\"]([^'\\"]+)['\\"]", tag, re.I))
+    ]
     map_markers_accessible = (
         (not map_section_present and not map_markers)
         or (
             map_section_present
             and len(map_markers) == 7
+            and len(map_country_keys) == 7
+            and len(set(map_country_keys)) == 7
+            and len(map_accessible_labels) == 7
+            and len(set(map_accessible_labels)) == 7
             and all(
-                re.search(r"\brole=['\"]img['\"]", tag, re.I)
-                and re.search(r"\baria-label=['\"][^'\"]+['\"]", tag, re.I)
+                re.search(r"\\brole=['\\"]img['\\"]", tag, re.I)
                 for tag in map_markers
             )
         )
@@ -112,6 +125,8 @@ def audit_static(page_path: str) -> dict:
         "animationDirectionsUseClassAttribute": not invalid_motion_attributes,
         "mapMarkersAccessible": map_markers_accessible,
         "mapMarkerCount": len(map_markers),
+        "mapCountryKeyCount": len(map_country_keys),
+        "mapAccessibleLabelCount": len(map_accessible_labels),
         "invalidAnimationAttributes": invalid_motion_attributes,
     }
 
