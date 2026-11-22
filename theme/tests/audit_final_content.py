@@ -19,6 +19,23 @@ PLACEHOLDER_PATTERNS = (
     r"lorem ipsum", r"placeholder", r"coming soon", r"your text here",
     r"sample text", r"dummy text", r"test content",
 )
+# Internal editorial notes must never leak into visitor-facing copy.
+INTERNAL_COPY_PATTERNS = (
+    r"مبنای این راهنما",
+    r"در منابع عمومی بررسی.?شده",
+    r"در معرفی (?:شرکت|آکام.?پک|محصول)",
+    r"جایگزین دیتاشیت",
+    r"گزارش آزمون بچ",
+    r"تا زمان تطبیق نهایی",
+    r"در این صفحه درج نمی",
+    r"نیازمند تأیید (?:مدیریت|مالک)",
+    r"نمای محصول برای معرفی",
+    r"نمونه تصویری",
+    r"متن آزمایشی",
+    r"نسخه آزمایشی",
+    r"دکمه‌ها را انتخاب کنید",
+    r"ظرفیت‌های اعلام‌شده در منابع عمومی",
+)
 LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z0-9._@+/-]*")
 
 
@@ -76,6 +93,8 @@ def audit() -> dict[str, object]:
                         and not re.fullmatch(r"[A-Fa-f0-9]{6,}", token)})
         placeholders = [pattern for pattern in PLACEHOLDER_PATTERNS
                         if re.search(pattern, visible, re.I)]
+        internal_copy = [pattern for pattern in INTERNAL_COPY_PATTERNS
+                         if re.search(pattern, visible)]
         component_names = sorted(set(re.findall(
             r"(?:id|class)=['\"]([^'\"]*)['\"]", source, re.I
         )))
@@ -90,6 +109,7 @@ def audit() -> dict[str, object]:
             "directionRtl": bool(re.search(r"\bdir=['\"]rtl['\"]", root_tag, re.I)),
             "visibleLatinCandidates": latin,
             "placeholderCandidates": placeholders,
+            "internalCopyCandidates": internal_copy,
             "headings": headings,
             "h1Count": sum(item["level"] == "1" for item in headings),
             "headerNames": headers,
@@ -98,8 +118,13 @@ def audit() -> dict[str, object]:
             "demoHeaderValid": expected_header is None or expected_header in headers,
         })
     demos = [item for item in results if item["page"] in {"1-new.html", "2-new.html"}]
+    website_copy_clean = len(demos) == 2 and all(
+        not item["placeholderCandidates"] and not item["internalCopyCandidates"]
+        for item in demos
+    )
     return {
         "htmlPagesScanned": len(results),
+        "newDemoWebsiteCopyClean": website_copy_clean,
         "legacyPageCount": sum(bool(re.fullmatch(r"[0-9]+\.html", item["page"])) for item in results),
         "allPagesFaRtl": bool(results) and all(item["languageFa"] and item["directionRtl"] for item in results),
         "newDemoHeadersValid": len(demos) == 2 and all(item["demoHeaderValid"] for item in demos),
@@ -111,7 +136,12 @@ def audit() -> dict[str, object]:
 def main() -> int:
     report = audit()
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 0 if report["htmlPagesScanned"] >= 42 and report["allPagesFaRtl"] and report["newDemoHeadersValid"] else 1
+    return 0 if (
+        report["htmlPagesScanned"] >= 42
+        and report["allPagesFaRtl"]
+        and report["newDemoHeadersValid"]
+        and report["newDemoWebsiteCopyClean"]
+    ) else 1
 
 
 if __name__ == "__main__":
