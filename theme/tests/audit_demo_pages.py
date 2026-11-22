@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser audit for the two approved AkamPack demo pages."""
+"""Browser audit for current and future AkamPack demo pages."""
 from __future__ import annotations
 
 import json
@@ -13,7 +13,12 @@ from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = ("/theme/1-new.html", "/theme/2-new.html", "/theme/50.html")
+# Automatically include every newly named demo so language and responsive
+# checks cover future pages without requiring another manual allowlist update.
+PAGES = tuple(
+    f"/theme/{path.name}"
+    for path in sorted((ROOT / "theme").glob("*-new.html"))
+) + ("/theme/50.html",)
 VIEWPORTS = (
     (320, 740, "small-320"),
     (360, 800, "small-360"),
