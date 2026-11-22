@@ -1741,3 +1741,9 @@
 - regression fixture مستقل برای دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 4129dc88f4a0e4d474a23721ec8567370538179e.
 - commit ثبت مرحله: 3bb634c55162d7aa079e83c20524e86fc1befc79.
+
+
+## مرحلهٔ 1938 — adjacent hyphen escapes
+- regression fixture مستقل برای دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 24abf7facc3ad6405a40ce0e24c3d0b287e3991f.
+- commit ثبت مرحله: 8869b554d5ec1d861cee47b74d546f2f53c4074c.
