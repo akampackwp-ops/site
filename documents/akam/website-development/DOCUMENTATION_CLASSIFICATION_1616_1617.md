@@ -1464,3 +1464,9 @@
 - regression fixture مستقل برای پایان‌دهندهٔ escape هگزادسیمال شش‌رقمی در import تک‌کوتیشن افزوده شد.
 - commit آزمون: 937ba3b08f41f73179fd3bcce3280ecfd4218c63.
 - commit ثبت مرحله: 1d4fc9afdef481dc002f09cf6fb7fad5ff76718c.
+
+
+## مرحلهٔ 1892 — single-quoted CSS import url() six-digit slash escape tab terminator
+- regression fixture مستقل برای escape شش‌رقمی در هدف تک‌کوتیشن `url()` مربوط به CSS import افزوده شد.
+- commit آزمون: 3faf0d64ad9dd4d55bfd83f2fcd9a405fe46f8a4.
+- commit ثبت مرحله: fdb8644be55a40787ce0a67c825ed295a69fd413.
