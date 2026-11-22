@@ -2031,16 +2031,12 @@ body.radius5 .mappindot::after {
   border-radius: 50%;
 }
 
-/* CTA section */
-.topline {
-  height: 5px;
-  background: linear-gradient(90deg, #0756a5 0 72%, #d3e7a2 72% 100%);
-}
-.cta {
+/* Shared CTA section component — isolated namespace for safe reuse across pages. */
+.section-cta {
   padding-block: clamp(60px, 7vw, 90px);
   background: #ffffff;
 }
-.cta .panel {
+.section-cta__panel {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2049,25 +2045,30 @@ body.radius5 .mappindot::after {
   background: #0879b9;
   color: #ffffff;
 }
-.cta .panel h2 {
+.section-cta__title {
   max-width: 700px;
   margin: 0;
   color: #ffffff;
   font-size: clamp(1.2rem, 4vw, 1.5rem);
   line-height: 1.45;
 }
-.cta .panel .button {
+.section-cta__button {
   flex: 0 0 auto;
   white-space: nowrap;
 }
+.section-cta__icon {
+  display: inline-block;
+  margin-inline-start: 8px;
+  line-height: 1;
+}
 @media (max-width: 560px) {
-  .cta .panel {
+  .section-cta__panel {
     align-items: flex-start;
     flex-direction: column;
     gap: 22px;
     padding: 30px 24px;
   }
-  .cta .panel h2 {
+  .section-cta__title {
     font-size: clamp(1.6rem, 7vw, 2rem);
   }
 }
