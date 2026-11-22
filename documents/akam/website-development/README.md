@@ -113,3 +113,4 @@
 - [آزمون تعامل لمسی منو و disclosure — مراحل ۱۶۱۱ تا ۱۶۱۵](./DOCUMENTATION_CLASSIFICATION_1611_1615.md)
 
 - [استانداردهای عمومی توسعه وب](../../website-development/DEVELOPMENT_STANDARDS.md) — مرجع عمومی شناسه‌گذاری سکشن‌ها و قالب‌بندی HTML.
+- [ماتریس آزمون واکنش‌گرایی نمایشگرها — 2026-11-22](RESPONSIVE_VIEWPORT_AUDIT_2026-11-22.md)
