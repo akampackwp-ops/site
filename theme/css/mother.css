@@ -1882,6 +1882,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .card b {
   color: var(--color-accent-text);
   font-weight: 700;
+  font-size: var(--font-size-heading-2)!important;
 }
 
 .card h3 {
