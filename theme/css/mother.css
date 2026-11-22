@@ -1837,26 +1837,19 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 
 
-/* Shared scroll reveal: visible without JavaScript, animated after observer setup. */
-.reveal {
-  opacity: 1;
-  transform: none;
-  transition: none;
-}
-html[data-reveal-ready] .reveal:not(.visible) {
+/* Scroll reveal — same behavior as the proven theme/4.html animation. */
+.js .reveal {
   opacity: 0;
   transform: translateY(22px);
   transition: opacity .7s ease, transform .7s ease;
 }
-.reveal.visible {
+.js .reveal.visible {
   opacity: 1;
   transform: none;
-  transition: opacity .7s ease, transform .7s ease;
 }
 @media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .reveal.visible,
-  html[data-reveal-ready] .reveal:not(.visible) {
+  .js .reveal,
+  .js .reveal.visible {
     opacity: 1;
     transform: none;
     transition: none;
