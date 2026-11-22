@@ -68,10 +68,18 @@ def audit_static(page_path: str) -> dict:
         if not (ROOT / "theme" / unquote(src)).is_file()
     ]
     map_markers = re.findall(r"<(?:span|button|a)\b([^>]*\bclass=['\"][^'\"]*\bmappin\b[^'\"]*['\"][^>]*)>", source, re.I)
-    map_markers_accessible = all(
-        re.search(r"\brole=['\"]img['\"]", tag, re.I)
-        and re.search(r"\baria-label=['\"][^'\"]+['\"]", tag, re.I)
-        for tag in map_markers
+    map_section_present = bool(re.search(r"<section\b[^>]*\bclass=['"][^'"]*\bmapbox\b", source, re.I))
+    map_markers_accessible = (
+        (not map_section_present and not map_markers)
+        or (
+            map_section_present
+            and len(map_markers) == 7
+            and all(
+                re.search(r"\brole=['\"]img['\"]", tag, re.I)
+                and re.search(r"\baria-label=['\"][^'\"]+['\"]", tag, re.I)
+                for tag in map_markers
+            )
+        )
     )
     used_families = [
         name for name, files in PRODUCT_FAMILIES.items()
