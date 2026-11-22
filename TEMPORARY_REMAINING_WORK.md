@@ -1816,3 +1816,8 @@
 ## مرحله 1924: single-quoted CSS URL six-digit e-acute escape CR terminator
 - fixture مستقل برای escape هگزادسیمال شش‌رقمی نویسهٔ é در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: fe93a7b782efef77d720cc520618e2216bf43c75.
+
+
+## مرحله 1925: single-quoted CSS URL six-digit e-acute escape form-feed terminator
+- fixture مستقل برای escape هگزادسیمال شش‌رقمی نویسهٔ é در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 0332700b3b30560a5bbccad26e26c8c675fb6891.
