@@ -173,21 +173,21 @@
       });
     });
 
-    /* Reveal each element when it enters the viewport. */
-    const revealItems = document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]");
+    /* Modern reveals replay whenever an element re-enters the viewport. */
+    const modernItems = [...document.querySelectorAll(".anim_visible")];
+    const legacyItems = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")];
     const motionPreference = typeof window.matchMedia === "function"
       ? window.matchMedia("(prefers-reduced-motion: reduce)")
       : null;
     let revealObserver = null;
-    const activateReveal = (item) => {
+    const activateLegacy = (item) => {
       item.classList.add("start_animation");
       item.removeAttribute("data-animation-pending");
       item.removeAttribute("data-reveal-pending");
       item.setAttribute("data-animation-visible", "");
       item.setAttribute("data-reveal-visible", "");
     };
-    const revealAll = () => revealItems.forEach(activateReveal);
-    const setRevealDelay = (item) => {
+    const setRevealDelay = (item, modern) => {
       const explicitDelay = item.getAttribute("data-delay");
       const legacyDelay = item.getAttribute("data-reveal-delay");
       let delay = explicitDelay !== null ? Number(explicitDelay) : NaN;
@@ -195,21 +195,35 @@
         const step = Number(legacyDelay);
         delay = Number.isFinite(step) ? step * 90 : 0;
       }
-      if (Number.isFinite(delay)) item.style.setProperty("--animation-delay", String(Math.min(2000, Math.max(0, delay))) + "ms");
+      if (Number.isFinite(delay)) {
+        const property = modern ? "--anim-delay" : "--animation-delay";
+        item.style.setProperty(property, String(Math.min(2000, Math.max(0, delay))) + "ms");
+      }
     };
-    if (revealItems.length) {
+    if (modernItems.length || legacyItems.length) {
+      const showLegacy = () => legacyItems.forEach(activateLegacy);
       if (motionPreference?.matches || !("IntersectionObserver" in window)) {
-        revealAll();
+        showLegacy();
       } else {
+        root.setAttribute("data-anim-ready", "");
         revealObserver = new IntersectionObserver((entries, observer) => {
           entries.forEach((entry) => {
+            const item = entry.target;
+            if (item.classList.contains("anim_visible")) {
+              item.classList.toggle("anim_on", entry.isIntersecting);
+              return;
+            }
             if (!entry.isIntersecting) return;
-            activateReveal(entry.target);
-            observer.unobserve(entry.target);
+            activateLegacy(item);
+            observer.unobserve(item);
           });
         }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
-        revealItems.forEach((item) => {
-          setRevealDelay(item);
+        modernItems.forEach((item) => {
+          setRevealDelay(item, true);
+          revealObserver.observe(item);
+        });
+        legacyItems.forEach((item) => {
+          setRevealDelay(item, false);
           item.setAttribute("data-animation-pending", "");
           if (item.hasAttribute("data-reveal")) item.setAttribute("data-reveal-pending", "");
           revealObserver.observe(item);
@@ -219,7 +233,8 @@
         const respectNewPreference = (event) => {
           if (!event.matches) return;
           revealObserver?.disconnect();
-          revealAll();
+          root.removeAttribute("data-anim-ready");
+          showLegacy();
         };
         if (typeof motionPreference.addEventListener === "function") motionPreference.addEventListener("change", respectNewPreference);
         else if (typeof motionPreference.addListener === "function") motionPreference.addListener(respectNewPreference);
