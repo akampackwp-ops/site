@@ -1699,7 +1699,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(0deg, rgb(7 34 46 / 96%) 0%, rgb(7 34 46 / 82%) 42%, transparent 72%);
+  background: linear-gradient(354deg, rgb(7 34 46 / 98%) 0%, rgb(7 34 46 / 47%) 42%, transparent 92%);
   content: "";
 }
 
