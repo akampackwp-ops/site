@@ -81,6 +81,44 @@ def audit_static(page_path: str) -> dict:
     }
 
 
+
+def audit_legacy_markup() -> dict:
+    """Check language, direction and in-page targets across all 40 reference demos."""
+    pages = []
+    for number in range(1, 41):
+        page_path = ROOT / "theme" / f"{number}.html"
+        source = page_path.read_text(encoding="utf-8")
+        root = re.search(r"<html\\b[^>]*>", source, re.I)
+        root_tag = root.group(0) if root else ""
+        ids = set(re.findall(r"\\bid=['\\"]([^'\\"]+)['\\"]", source))
+        anchors = re.findall(r"\\bhref=['\\"]#([^'\\"]*)['\\"]", source, re.I)
+        broken = sorted({target for target in anchors if not target or target not in ids})
+        pages.append({
+            "page": number,
+            "languageFa": bool(re.search(r"\\blang=['\\"]fa['\\"]", root_tag, re.I)),
+            "directionRtl": bool(re.search(r"\\bdir=['\\"]rtl['\\"]", root_tag, re.I)),
+            "brokenAnchors": broken,
+            "passed": bool(re.search(r"\\blang=['\\"]fa['\\"]", root_tag, re.I))
+                and bool(re.search(r"\\bdir=['\\"]rtl['\\"]", root_tag, re.I))
+                and not broken,
+        })
+    groups = []
+    for label, first, last in (("group-3", 1, 14), ("group-4", 15, 27), ("group-5", 28, 40)):
+        subset = [item for item in pages if first <= item["page"] <= last]
+        groups.append({
+            "group": label,
+            "range": f"{first}-{last}",
+            "pages": len(subset),
+            "passed": all(item["passed"] for item in subset),
+        })
+    return {
+        "pagesChecked": len(pages),
+        "groups": groups,
+        "brokenPages": [item for item in pages if not item["passed"]],
+        "passed": len(pages) == 40 and all(item["passed"] for item in pages),
+    }
+
+
 def main() -> int:
     output = ROOT / "artifacts" / "demo-audit"
     output.mkdir(parents=True, exist_ok=True)
@@ -88,7 +126,7 @@ def main() -> int:
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     base_url = f"http://127.0.0.1:{server.server_port}"
-    report = {"pages": [], "screenshots": [], "passed": False}
+    report = {"pages": [], "screenshots": [], "legacyMarkup": audit_legacy_markup(), "passed": False}
 
     try:
         with sync_playwright() as playwright:
