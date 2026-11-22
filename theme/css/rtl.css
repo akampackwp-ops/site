@@ -1,9 +1,168 @@
-/* AkamPack RTL/LTR direction layer
-   Load after mother.css. This file handles direction only, not typography or sizing. */
+/* AkamPack RTL/LTR layer
+   Load after mother.css.
+   Persian/Arabic font files live here; physical side offsets are mirrored here.
+   Shared font sizing, line-height, component heights and spacing scales stay in mother.css. */
 
+/* RTL language font files */
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Medium.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Bold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-DemiBold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-ExtraBold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Black.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Light.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Thin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 200;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-Hairline.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Dana";
+    src: url("../fonts/DanaFaNum-UltraLight.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 250;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-Thin.woff2") format("woff2");
+    font-weight: 100;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-ExtraLight.woff2") format("woff2");
+    font-weight: 200;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-Light.woff2") format("woff2");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-Medium.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-ExtraBold.woff2") format("woff2");
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Estedad";
+    src: url("../fonts/Estedad-FD-Black.woff2") format("woff2");
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+  font-family: "Yekan Bakh";
+  src: url("../fonts/YekanBakhFaNum-VF.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Direction and bidirectional text */
 html[dir="rtl"] body {
   direction: rtl;
   text-align: start;
+  /* Mirror the physical safe-area insets used by the shared LTR base. */
+  padding-left: max(0px, env(safe-area-inset-right));
+  padding-right: max(0px, env(safe-area-inset-left));
 }
 html[dir="rtl"] :where(h1,h2,h3,h4,.heading) {
   text-align: start;
@@ -27,3 +186,6 @@ html[dir="ltr"] :where(.ltr,bdi[dir="ltr"],[dir="ltr"]) {
 }
 html[dir="ltr"] .header .container { direction: ltr; }
 html[dir="rtl"] .header .container { direction: rtl; }
+
+/* Physical map coordinates are intentionally not mirrored:
+   they are measured against the fixed map image, not text flow. */
