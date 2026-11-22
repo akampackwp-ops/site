@@ -212,13 +212,16 @@
   --font-family-rtl: "Dana", Tahoma, sans-serif;
   --font-family-ltr: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-size-2xs: 11px;
-  --font-size-xs: 12px;
-  --font-size-sm: 14px;
-  --font-size-md: 16px;
-  --font-size-lg: 18px;
-  --font-size-xl: 20px;
-  --font-size-2xl: 24px;
-  --font-size-3xl: 28px;
+  --font-size-xs: clamp(0.75rem, 0.73rem + 0.08vw, 0.8125rem);
+  --font-size-sm: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem);
+  --font-size-md: clamp(0.9375rem, 0.91rem + 0.14vw, 1rem);
+  --font-size-lg: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem);
+  --font-size-xl: clamp(1.125rem, 1.07rem + 0.22vw, 1.25rem);
+  --font-size-2xl: clamp(1.25rem, 1.16rem + 0.38vw, 1.5rem);
+  --font-size-3xl: clamp(1.5rem, 1.34rem + 0.55vw, 1.75rem);
+  --font-size-4xl: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);
+  --font-size-5xl: clamp(2rem, 1.65rem + 1.35vw, 2.75rem);
+  --font-size-6xl: clamp(2.25rem, 1.8rem + 1.8vw, 3.25rem);
   --font-size-4xl: 36px;
   --font-size-5xl: 44px;
   --font-size-6xl: 52px;
@@ -255,7 +258,11 @@
 /* Smooth in-page navigation; reduced-motion preference is honored below. */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 24px;
+  scroll-padding-block-start: clamp(16px, 3vw, 32px);
+}
+
+:where([id]) {
+  scroll-margin-block-start: 16px;
 }
 
 /* Design tokens */
@@ -413,10 +420,10 @@ h1, h2, h3, h4, .heading {
   text-wrap: balance;
 }
 
-h1 {font-size: clamp(28px, 3.2vw, 32px);}
-h2 {font-size: clamp(21px, 2.5vw, 28px);}
-h3 { font-size: clamp(19px, 1.8vw, 24px); }
-h4 { font-size: 20px; }
+h1 { font-size: var(--font-size-4xl); }
+h2 { font-size: var(--font-size-2xl); }
+h3 { font-size: var(--font-size-xl); }
+h4 { font-size: var(--font-size-lg); }
 
 .lead {
   color: var(--theme-muted);
@@ -1994,6 +2001,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .text-xl { font-size: var(--font-size-xl); }
 .text-2xl { font-size: var(--font-size-2xl); }
 .text-3xl { font-size: var(--font-size-3xl); }
+.text-4xl { font-size: var(--font-size-4xl); }
+.text-5xl { font-size: var(--font-size-5xl); }
 .weight-400 { font-weight: var(--font-weight-400); }
 .weight-500 { font-weight: var(--font-weight-500); }
 .weight-600 { font-weight: var(--font-weight-600); }
