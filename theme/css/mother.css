@@ -1558,10 +1558,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   max-width: 800px;
   margin: 15px 0;
   color: #ffffff;
-  font-family: "Dana", Tahoma, sans-serif;
-  /* font-size: clamp(2.875rem, 7vw, 5.5rem); */
-  font-weight: 700;
-  line-height: 1.22;
 }
 
 .hero .text {
