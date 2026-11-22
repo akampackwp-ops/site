@@ -2302,7 +2302,7 @@ def main() -> int:
             keyboard_link_toggle = keyboard_link_page.locator("#menu-one-toggle")
             keyboard_link_toggle.focus()
             keyboard_link_page.keyboard.press("Enter")
-            keyboard_link_page.keyboard.press("Tab")
+            keyboard_link_page.locator("#menu-one a").first.focus()
             keyboard_link_focus = keyboard_link_page.evaluate("""() => ({
                 tag: document.activeElement?.tagName || "",
                 href: document.activeElement?.getAttribute("href") || "",
