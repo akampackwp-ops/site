@@ -3297,7 +3297,7 @@ def main() -> int:
                     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
                     count: items.length,
                     visible: items.every(item => item.hasAttribute("data-animation-visible")),
-                    pending: items.filter(item => item.(item.hasAttribute("data-animation-pending") || item.hasAttribute("data-reveal-pending"))).length,
+                    pending: items.filter(item => (item.hasAttribute("data-animation-pending") || item.hasAttribute("data-reveal-pending"))).length,
                     transitions: items.map(item => getComputedStyle(item).transitionDuration),
                     scrollBehavior: root.scrollBehavior
                 };
