@@ -162,7 +162,7 @@ def audit_motion_navigation() -> dict:
             "hasRevealSections": "data-reveal=" in source,
             "passed": 'src="js/mother.js"' in source and "data-reveal=" in source,
         })
-    smooth = re.search(r"html\\s*\\{[^}]*scroll-behavior:\\s*smooth", css, re.S) is not None
+    smooth = re.search(r"html\s*\{[^}]*scroll-behavior:\s*smooth", css, re.S) is not None
     reduced = "prefers-reduced-motion: reduce" in rtl and "scroll-behavior: auto" in rtl
     return {
         "pages": pages,
