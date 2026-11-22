@@ -178,57 +178,19 @@
       });
     });
 
-    /* Shared scroll reveal */
-    const revealItems = Array.from(document.querySelectorAll(".reveal"));
-    const motionPreference = typeof window.matchMedia === "function"
-      ? window.matchMedia("(prefers-reduced-motion: reduce)")
-      : null;
+    /* Shared scroll reveal — same observer behavior as theme/4.html. */
+    if (typeof window.IntersectionObserver === "function") {
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.12 });
 
-    if (revealItems.length) {
-      const showAll = () => revealItems.forEach((item) => item.classList.add("visible"));
-
-      if (motionPreference?.matches || typeof window.IntersectionObserver !== "function") {
-        showAll();
-      } else {
-        const revealObserver = new IntersectionObserver((entries, observer) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
-          });
-        }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
-
-        revealItems.forEach((item) => revealObserver.observe(item));
-        root.setAttribute("data-reveal-ready", "");
-
-        const revealVisibleOnLoad = () => {
-          revealItems.forEach((item) => {
-            if (item.classList.contains("visible")) return;
-            if (item.getBoundingClientRect().top >= window.innerHeight * 0.92) return;
-            item.classList.add("visible");
-            revealObserver.unobserve(item);
-          });
-        };
-
-        if (typeof window.requestAnimationFrame === "function") {
-          window.requestAnimationFrame(revealVisibleOnLoad);
-        } else {
-          revealVisibleOnLoad();
-        }
-
-        if (motionPreference) {
-          const respectMotionPreference = (event) => {
-            if (!event.matches) return;
-            revealObserver.disconnect();
-            showAll();
-          };
-          if (typeof motionPreference.addEventListener === "function") {
-            motionPreference.addEventListener("change", respectMotionPreference);
-          } else if (typeof motionPreference.addListener === "function") {
-            motionPreference.addListener(respectMotionPreference);
-          }
-        }
-      }
+      document.querySelectorAll(".reveal").forEach((item) => revealObserver.observe(item));
+    } else {
+      document.querySelectorAll(".reveal").forEach((item) => item.classList.add("visible"));
     }
 
   };
