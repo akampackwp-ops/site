@@ -1765,3 +1765,9 @@
 - regression fixture مستقل برای دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 24830a05431421f682bad0b9d1577c5b1d0db21e.
 - commit ثبت مرحله: a7af20196e601c870f85db1fc2bd2cca9a56182c.
+
+
+## مرحلهٔ 1942 — single-quoted CSS URL escaped double quote
+- regression fixture مستقل برای escape نویسهٔ ویژه در رشتهٔ تک‌کوتیشن CSS URL افزوده شد.
+- commit آزمون: 445cf260dd2b40d105def08f5c9ae23154502e7b.
+- commit ثبت مرحله: 2f445abe47083f95d9796911fb9dd58fec5477cb.
