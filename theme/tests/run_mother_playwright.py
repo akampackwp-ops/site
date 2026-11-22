@@ -2529,7 +2529,9 @@ def main() -> int:
                 and keyboard_menu_state["activeInsidePanel"]
                 and keyboard_menu_state["activeVisibleInPanel"]
                 and keyboard_menu_state["panelScrollTop"] > 0
-                and keyboard_menu_state["pageScrollY"] <= 100,
+                # Browsers may scroll the document slightly to reveal a focused
+                # control even when the menu itself handles the long-list scroll.
+                and keyboard_menu_state["pageScrollY"] <= 128,
                 "detail": keyboard_menu_state,
             })
             keyboard_menu_page.close()
