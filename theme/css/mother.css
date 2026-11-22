@@ -2201,12 +2201,26 @@ body.radius5 .mappindot::after {
 .hero.hero-split .title span { color: #0756a5; }
 .hero.hero-split .text {
   max-width: 550px;
-  margin: 0 0 20px;
+  margin: 0 0 24px;
   color: #5f707d;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 2;
 }
 .hero.hero-split .cluster { gap: 13px; }
+.hero.hero-split .media-feature {
+  overflow: hidden;
+  border-radius: 12px 90px 12px 12px;
+}
+.hero.hero-split .media-feature img {
+  border-radius: inherit;
+}
+.hero.hero-split .media-caption {
+  left: -25px;
+  bottom: 22px;
+  padding: 18px 22px;
+  border-left-width: 4px;
+  font-size: 13px;
+}
 .hero.hero-split .cluster.muted {
   margin-top: 10px;
   color: #8293a2;
