@@ -1468,7 +1468,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 .button.light {
-  margin-top: 16px;
   border: 0;
   background: #d3e7a2;
   color: #17364f;
@@ -1504,7 +1503,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 .button.blue {
-  margin-top: 10px;
   border: 0;
   background: #0756a5;
   color: #ffffff;
