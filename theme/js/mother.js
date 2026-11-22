@@ -173,8 +173,7 @@
       });
     });
 
-    /* Per-element Uncode-style reveal: start_animation is added only when
-       that individual element enters the viewport, never to body/html. */
+    /* Reveal each element when it enters the viewport. */
     const revealItems = document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]");
     const motionPreference = typeof window.matchMedia === "function"
       ? window.matchMedia("(prefers-reduced-motion: reduce)")
