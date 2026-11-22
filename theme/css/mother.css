@@ -2507,3 +2507,61 @@ body.radius9 .mappindot::after {
   .productgallery .productmedia { aspect-ratio: 1.45 / 1; }
   .productgallery .productbody { padding: 12px 13px 14px; }
 }
+
+/* Reusable contact callout matching the reference CTA treatment. */
+.cta {
+  padding: 0 0 82px;
+}
+.cta-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  overflow: hidden;
+  padding: 38px 44px;
+  color: #ffffff;
+  background: linear-gradient(110deg, #064a8e, #0875c7);
+}
+.cta-panel > div,
+.cta-panel > a {
+  position: relative;
+  z-index: 1;
+}
+.cta-panel::after {
+  content: "";
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  left: 22%;
+  top: -150px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 48%, rgb(255 255 255 / 5%) 49%, transparent 50%);
+  pointer-events: none;
+}
+.cta-panel h2 {
+  margin: 0 0 6px;
+  color: #ffffff;
+  font-size: 25px;
+}
+.cta-panel p {
+  margin: 0;
+  color: #d7e9f8;
+  font-size: 12px;
+}
+.cta-panel .button.light {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  background: #ffffff;
+  color: #0756a5;
+}
+@media (max-width: 650px) {
+  .cta { padding-bottom: 54px; }
+  .cta-panel {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 30px 24px;
+  }
+}
+
