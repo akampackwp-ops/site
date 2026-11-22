@@ -4110,7 +4110,7 @@ def main() -> int:
                 response = demo_page.goto(base_url + demo_path, wait_until="load", timeout=30000)
                 demo_page.evaluate("() => document.fonts.ready")
                 demo_html = (ROOT / demo_path.lstrip("/")).read_text(encoding="utf-8")
-                demo_structure = demo_page.evaluate("""() => {
+                demo_structure = demo_page.evaluate(r"""() => {
                     const main = document.querySelector("main");
                     const hero = main?.querySelector(".hero");
                     const sections = [...(main?.querySelectorAll("section") || [])];
@@ -4157,16 +4157,79 @@ def main() -> int:
                         ).length
                     };
                 }""")
+                cta_audit = demo_page.evaluate("""() => {
+                    const links = [...document.querySelectorAll("main a.button, header a.button, footer a.button")];
+                    const invalid = links.filter(link => {
+                        const href = (link.getAttribute("href") || "").trim();
+                        if (!href || href === "#") return true;
+                        if (href.startsWith("#")) {
+                            const target = decodeURIComponent(href.slice(1));
+                            return !target || !document.getElementById(target);
+                        }
+                        if (href.startsWith("mailto:")) return !/^mailto:[^\\s@]+@[^\\s@]+\\.[^\\s@?]+(?:\\?.*)?$/i.test(href);
+                        if (href.startsWith("tel:")) return !/^tel:\\+?[0-9(). -]{7,}$/i.test(href);
+                        return !/^(https?:\\/\\/|\\/)/i.test(href);
+                    });
+                    return {
+                        count: links.length,
+                        missingAccessibleName: links.filter(link => !link.innerText.trim() && !link.getAttribute("aria-label")).length,
+                        invalidTargets: invalid.map(link => link.getAttribute("href") || ""),
+                        passed: links.length > 0 && !invalid.length &&
+                            links.every(link => link.innerText.trim() || link.getAttribute("aria-label"))
+                    };
+                }""")
                 responsive = []
                 for width in (320, 390, 768, 1024, 1440):
                     demo_page.set_viewport_size({"width": width, "height": 900})
-                    responsive.append(demo_page.evaluate("""() => ({
-                        width: innerWidth,
-                        documentWidth: document.documentElement.scrollWidth,
-                        horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
-                        heroWidth: Math.round(document.querySelector("main .hero")?.getBoundingClientRect().width || 0),
-                        viewportWidth: innerWidth
-                    })"""))
+                    responsive.append(demo_page.evaluate("""() => {
+                        const viewport = document.documentElement.clientWidth;
+                        const layoutNodes = [...document.querySelectorAll("main .container, main .section, main .productgallery, main .split, main .grade")];
+                        const clipped = layoutNodes.filter(node => node.scrollWidth > node.clientWidth + 1)
+                            .map(node => node.className || node.tagName.toLowerCase());
+                        return {
+                            width: innerWidth,
+                            documentWidth: document.documentElement.scrollWidth,
+                            horizontalOverflow: document.documentElement.scrollWidth > viewport + 1,
+                            heroWidth: Math.round(document.querySelector("main .hero")?.getBoundingClientRect().width || 0),
+                            viewportWidth: viewport,
+                            clippedLayoutNodes: clipped
+                        };
+                    }"""))
+                demo_page.emulate_media(reduced_motion="reduce")
+                reduced_motion_audit = demo_page.evaluate("""() => {
+                    const nodes = [...document.querySelectorAll("[data-reveal]")];
+                    const durations = nodes.map(node => getComputedStyle(node).transitionDuration
+                        .split(",").map(value => parseFloat(value) || 0)).flat();
+                    return {
+                        preference: matchMedia("(prefers-reduced-motion: reduce)").matches,
+                        pendingCount: document.querySelectorAll("[data-reveal-pending]").length,
+                        invisibleCount: nodes.filter(node => getComputedStyle(node).opacity === "0").length,
+                        scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+                        maxTransitionDuration: Math.max(0, ...durations),
+                        passed: matchMedia("(prefers-reduced-motion: reduce)").matches &&
+                            document.querySelectorAll("[data-reveal-pending]").length === 0 &&
+                            nodes.every(node => getComputedStyle(node).opacity !== "0") &&
+                            getComputedStyle(document.documentElement).scrollBehavior === "auto" &&
+                            Math.max(0, ...durations) <= 0.00002
+                    };
+                }""")
+                demo_page.emulate_media(reduced_motion="no-preference")
+                content_audit = demo_page.evaluate("""() => {
+                    const visibleText = document.body.innerText || "";
+                    const title = document.title || "";
+                    const description = document.querySelector('meta[name="description"]')?.content || "";
+                    const h1 = document.querySelector("main h1")?.innerText.trim() || "";
+                    const headings = [...document.querySelectorAll("main h2")].map(node => node.innerText.trim());
+                    return {
+                        titleRelevant: /فیلم استرچ/.test(title),
+                        descriptionRelevant: /فیلم استرچ/.test(description) && description.length >= 70 && description.length <= 170,
+                        h1Relevant: h1.length >= 12 && !/(نمونه|آزمایشی|تست|دمو)/.test(h1),
+                        headingsMeaningful: headings.length >= 3 && headings.every(value => value.length >= 8),
+                        noPlaceholderCopy: !/(متن آزمایشی|عنوان آزمایشی|نمونه صفحه|دموی تست)/.test(visibleText),
+                        noDecorativeLatin: !/[A-Za-z]/.test(visibleText),
+                        headingCount: headings.length
+                    };
+                }""")
                 image_sources = re.findall(r'<img\b[^>]*\bsrc=["\']([^"\']+)', demo_html)
                 uses_environment_product_set = any(re.search(r"/[2-5]\.webp$", "/" + src) for src in image_sources)
                 uses_gray_product_set = any(re.search(r"/[2-5]-2\.webp$", "/" + src) for src in image_sources)
@@ -4189,6 +4252,16 @@ def main() -> int:
                         bool(demo_structure["mailtoLinks"])
                         and not demo_structure["invalidMailtoLinks"]
                     ),
+                    "callToActionTargetsAndNames": cta_audit["passed"],
+                    "reducedMotionBehavior": reduced_motion_audit["passed"],
+                    "responsiveLayoutHasNoClipping": all(
+                        not item["horizontalOverflow"] and not item["clippedLayoutNodes"]
+                        for item in responsive
+                    ),
+                    "finalPersianContentAndMetadata": all(content_audit[key] for key in (
+                        "titleRelevant", "descriptionRelevant", "h1Relevant",
+                        "headingsMeaningful", "noPlaceholderCopy", "noDecorativeLatin"
+                    )),
                     "renderedVisualHierarchy": (
                         demo_structure["visibleHeroTitle"]
                         and demo_structure["visibleHeroContent"]
@@ -4215,6 +4288,9 @@ def main() -> int:
                     "header": header_name,
                     "structure": demo_structure,
                     "responsive": responsive,
+                    "callToActionAudit": cta_audit,
+                    "reducedMotionAudit": reduced_motion_audit,
+                    "contentAudit": content_audit,
                     "checks": checks,
                     "passed": all(checks.values())
                 })
