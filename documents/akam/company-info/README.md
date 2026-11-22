@@ -14,6 +14,7 @@
 - [پرونده ۷۰گانه اطلاعات اصلی شرکت](knowledge/company-core/README.md) — اطلاعات رسمی شرکت، صفحات و وبلاگ تأییدشده، سبد محصولات، اظهارات مدیر فروش و موارد نیازمند تأیید.
 - [سبد محصولات](knowledge/products/README.md) — چهار خانواده محصول و وضعیت داده‌های هرکدام.
 - [معرفی و هویت شرکت](knowledge/company-profile.md)
+- [بازبینی هویت شرکت و چهار خانواده محصول — 2026-11-22](knowledge/content-review-company-products-2026-11-22.md)
 - [زیرساخت و تولید](knowledge/production.md)
 - [بازارها و صنایع](knowledge/markets-and-industries.md)
 - [راهنمای نیازسنجی و فروش](knowledge/sales-guidance.md)
