@@ -246,7 +246,7 @@ def audit_motion_navigation() -> dict:
         })
     portable_selectors = ".theme " not in css and not any(line.lstrip().startswith("main ") for line in css.splitlines())
     repeatable_motion = 'item.classList.toggle("anim_on", entry.isIntersecting)' in js
-    smooth = re.search(r"html\\s*\\{[^}]*scroll-behavior:\\s*smooth", css, re.S) is not None
+    smooth = "scroll-behavior: smooth" in css and "html {" in css
     reduced = "prefers-reduced-motion: reduce" in css and "scroll-behavior: auto" in css
     return {
         "pages": pages,
