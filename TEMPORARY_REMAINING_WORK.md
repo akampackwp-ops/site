@@ -1856,3 +1856,8 @@
 ## مرحله 1932: adjacent two-digit A and B escapes
 - fixture مستقل برای توالی دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 638132afdc15b2d99cfb29b5206ac4ec8b041b75.
+
+
+## مرحله 1933: adjacent six-digit A and B escapes
+- fixture مستقل برای توالی دو escape هگزادسیمال مجاور در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: d275179850f8ea5e1189f395192a0605d066a329.
