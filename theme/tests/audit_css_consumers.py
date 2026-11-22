@@ -9,11 +9,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CSS_FILES = (ROOT / "theme/css/mother.css", ROOT / "theme/css/rtl.css")
 JS_FILES = tuple((ROOT / "theme/js").glob("*.js"))
+FONT_SCAN_FILES = tuple(path for path in (ROOT / "theme").rglob("*") if path.is_file() and path.suffix.lower() in {".html", ".css", ".js", ".py"} and path.name != "audit_css_consumers.py")
 HTML_FILES = tuple((ROOT / "theme").glob("*.html"))
 
 
 def main() -> int:
     css = "\n".join(path.read_text(encoding="utf-8") for path in CSS_FILES)
+    forbidden_font_pattern = re.compile(r"Yekan(?:\s*Bakh|Bakh)?|Estedad|Vazirmatn|IRANSansX", re.I)
+    removed_font_references = {
+        str(path.relative_to(ROOT)): sorted(set(forbidden_font_pattern.findall(path.read_text(encoding="utf-8"))))
+        for path in FONT_SCAN_FILES
+        if forbidden_font_pattern.search(path.read_text(encoding="utf-8"))
+    }
+    no_removed_font_references = not removed_font_references
     html_sources = [path.read_text(encoding="utf-8") for path in HTML_FILES]
     js_sources = [path.read_text(encoding="utf-8") for path in JS_FILES]
     consumers = "\n".join((*html_sources, *js_sources))
@@ -237,6 +245,8 @@ def main() -> int:
 
     report = {
         "cssFiles": [str(path.relative_to(ROOT)) for path in CSS_FILES],
+        "noRemovedFontReferences": no_removed_font_references,
+        "removedFontReferences": removed_font_references,
         "noCommentedOutCssDeclarations": not commented_out_declarations,
         "commentedOutCssDeclarations": commented_out_declarations,
         "noEmptyCssRules": not empty_css_rules,
@@ -295,7 +305,7 @@ def main() -> int:
     return 1 if (physical_rtl_declarations or forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
                   or font_face_count != 9 or not only_dana_font_faces or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or not no_centralized_design_tokens or not skiplink_motion_accessible
-                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or component_scope_violations or not white_body_default or not bounded_panel_classes or not no_component_zero_radius or not radius5_rule_valid or not map_marker_radius_valid or not radius_values_valid or not button_base_font_size_12 or not button_base_weight_600 or not button_variants_keep_shared_dimensions or not button_variants_keep_shared_typography or not button_variants_only_color_border_background or not clean_css_source) else 0
+                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or component_scope_violations or not white_body_default or not bounded_panel_classes or not no_component_zero_radius or not radius5_rule_valid or not map_marker_radius_valid or not radius_values_valid or not button_base_font_size_12 or not button_base_weight_600 or not button_variants_keep_shared_dimensions or not button_variants_keep_shared_typography or not button_variants_only_color_border_background or not clean_css_source or not no_removed_font_references) else 0
 
 
 if __name__ == "__main__":
