@@ -2108,7 +2108,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 /* Dedicated footer layout for the new company and product pages */
-.theme .footer.footer-style1 {
+.theme .footer {
   padding: clamp(42px, 6vw, 70px) 0 0;
   background: var(--color-ink);
   color: var(--color-footer-text);
@@ -2156,7 +2156,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   font-size: 13px;
   font-weight: 700;
 }
-.theme .footer.footer-style1 .footernav {
+.theme .footer .footernav {
   display: grid;
   justify-items: start;
   gap: 12px;
