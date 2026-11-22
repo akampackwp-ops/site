@@ -6,6 +6,7 @@
 - [معماری هسته مادر استخراج‌شده از ۴۰ صفحه آکام‌پک](./MOTHER_CSS_JS_ARCHITECTURE.md)
 - [برنامه بازسازی و آزمون هسته مادر در پروژه آکام‌پک](./MASTER_CSS_JS_REBUILD_PLAN.md)
 - [گردش کار ساخت دموهای HTML](./DEMO_PAGE_WORKFLOW.md)
+- [استاندارد متن نهایی و مشتری‌محور وب‌سایت](./PUBLIC_WEBSITE_COPY_STANDARDS.md) — جلوگیری از متن آزمایشی، گزارش‌گونه و ادعاهای بدون منبع در محتوای قابل مشاهده.
 - [قرارداد نام‌گذاری سکشن‌ها و مسیر آینده صفحه‌ساز](./SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md) — نام‌گذاری سکشن‌ها داخل همان HTML و مسیر تبدیل آینده به بلوک‌های PHP.
 - [گزارش بازبینی هسته مادر و آزمون گرید — مراحل ۱۱۵۱ تا ۱۱۶۰](./DOCUMENTATION_CLASSIFICATION_1151_1160.md)
 - [گزارش اصلاح شمار معیارهای responsive — مراحل ۱۱۶۱ تا ۱۱۷۰](./DOCUMENTATION_CLASSIFICATION_1161_1170.md)
