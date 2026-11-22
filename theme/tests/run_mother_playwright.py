@@ -4151,7 +4151,7 @@ def main() -> int:
                 checks = {
                     "headerComponentCommentAndClass": (
                         f"<!-- component: {header_name} " in demo_html
-                        and f"class=\\"hero hero-style1 {header_name}\\"" in demo_html
+                        and f'class="hero hero-style1 {header_name}"' in demo_html
                     ),
                     "sectionsAndCardsHaveReveal": (
                         demo_structure["sectionsRevealed"]
