@@ -199,11 +199,13 @@ def main() -> int:
     button_base_borderless = bool(re.search(r"(?m)^\s*border\s*:\s*0\s*;", button_base_rules))
     outline_button_has_border = bool(re.search(r"(?ms)^\.button\.outline\s*\{[^{}]*border\s*:\s*1px solid", css))
     light_button_does_not_control_border = bool(re.search(r"(?ms)^\.button\.light\s*\{([^{}]*)\}", css)) and not re.search(r"(?ms)^\.button\.light\s*\{[^{}]*border\s*:", css)
+    greenlight_button_uses_green_fill = bool(re.search(r"(?ms)^\.button\.greenlight\s*\{[^{}]*background\s*:\s*#d3e7a2", css))
+    light_button_uses_neutral_fill = bool(re.search(r"(?ms)^\.button\.light\s*\{[^{}]*background\s*:\s*#f2f5f7", css))
     outline_hover_stays_transparent = bool(re.search(r"(?ms)^\.button\.outline:hover[^{}]*\{[^{}]*background\s*:\s*transparent", css))
     nav_hover_has_no_underline = bool(re.search(r"(?ms)^\.header \.nav a:hover\s*\{([^{}]*)\}", css)) and not re.search(r"(?ms)^\.header \.nav a:hover\s*\{[^{}]*text-decoration\s*:\s*underline", css)
     button_variant_rules = [
         match.group(1) for match in re.finditer(
-            r"(?ms)^\.(?:button\.(?:outline|light|blue)|outlinebutton|secondary|textbutton)\s*\{([^{}]*)\}",
+            r"(?ms)^\.(?:button\.(?:outline|light|greenlight|blue)|outlinebutton|secondary|textbutton)\s*\{([^{}]*)\}",
             css
         )
     ]
@@ -290,6 +292,8 @@ def main() -> int:
         "buttonBaseBorderless": button_base_borderless,
         "outlineButtonHasBorder": outline_button_has_border,
         "lightButtonDoesNotControlBorder": light_button_does_not_control_border,
+        "greenlightButtonUsesGreenFill": greenlight_button_uses_green_fill,
+        "lightButtonUsesNeutralFill": light_button_uses_neutral_fill,
         "outlineHoverStaysTransparent": outline_hover_stays_transparent,
         "navHoverHasNoUnderline": nav_hover_has_no_underline,
         "buttonVariantsKeepSharedDimensions": button_variants_keep_shared_dimensions,
@@ -328,7 +332,7 @@ def main() -> int:
     return 1 if (physical_rtl_declarations or forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
                   or font_face_count != 10 or not only_dana_font_faces or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or not no_centralized_design_tokens or not skiplink_motion_accessible
-                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or component_scope_violations or not white_body_default or not bounded_panel_classes or not no_component_zero_radius or not radius5_rule_valid or not map_marker_radius_valid or not radius_values_valid or not button_base_font_size_12 or not button_base_weight_600 or not button_base_borderless or not outline_button_has_border or not light_button_does_not_control_border or not outline_hover_stays_transparent or not nav_hover_has_no_underline or not button_variants_keep_shared_dimensions or not button_variants_keep_shared_typography or not button_variants_only_color_border_background or not clean_css_source or not no_removed_font_references or not no_duplicate_dana_font_stacks) else 0
+                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or component_scope_violations or not white_body_default or not bounded_panel_classes or not no_component_zero_radius or not radius5_rule_valid or not map_marker_radius_valid or not radius_values_valid or not button_base_font_size_12 or not button_base_weight_600 or not button_base_borderless or not outline_button_has_border or not light_button_does_not_control_border or not greenlight_button_uses_green_fill or not light_button_uses_neutral_fill or not outline_hover_stays_transparent or not nav_hover_has_no_underline or not button_variants_keep_shared_dimensions or not button_variants_keep_shared_typography or not button_variants_only_color_border_background or not clean_css_source or not no_removed_font_references or not no_duplicate_dana_font_stacks) else 0
 
 
 if __name__ == "__main__":
