@@ -57,5 +57,56 @@ class MultilingualSitemapAuditTests(unittest.TestCase):
             audit.fetch_xml("https://example.com/sitemap.xml")
 
 
+    def test_content_and_media_fields_are_validated_per_locale(self):
+        record = {
+            "locale": "fa",
+            "translation_group_id": "group-1",
+            "title": "عنوان فارسی",
+            "excerpt": "خلاصه",
+            "body": "متن",
+            "media": [{"asset_id": "asset-1", "alt": "تصویر محصول", "caption": "محصول"}],
+            "seo": {"seo_title": "عنوان سئو", "meta_description": "توضیح متا"},
+        }
+        self.assertEqual(audit.validate_locale_content(record), [])
+        record["media"] = [{"alt": "missing asset id"}]
+        self.assertTrue(audit.validate_locale_content(record))
+
+    def test_seo_fields_are_independent_and_type_checked(self):
+        record = {
+            "locale": "en",
+            "translation_group_id": "group-2",
+            "seo": {"seo_title": "Stretch Film", "meta_description": "Packaging film", "focus_keyword": "stretch film"},
+        }
+        self.assertEqual(audit.validate_locale_content(record), [])
+        record["seo"]["meta_description"] = ["not", "a", "string"]
+        self.assertIn("seo.meta_description must be a string", audit.validate_locale_content(record))
+
+    def test_fallback_never_serves_a_different_language(self):
+        records = [
+            {"locale": "fa", "translation_group_id": "g", "translation_status": "published", "title": "فارسی"},
+            {"locale": "en", "translation_group_id": "g", "translation_status": "published", "title": "English"},
+            {"locale": "ar", "translation_group_id": "g", "translation_status": "draft", "title": "عربي"},
+        ]
+        self.assertEqual(audit.select_locale_content(records, "ar"), None)
+        self.assertEqual(audit.select_locale_content(records, "en")["title"], "English")
+        self.assertEqual(audit.select_locale_content(records, "de"), None)
+
+    def test_hreflang_requires_verified_published_same_group_urls(self):
+        records = [
+            {"translation_group_id": "g", "locale": "fa", "translation_status": "published", "equivalence_verified": True, "canonical_url": "https://akampack.com/products/"},
+            {"translation_group_id": "g", "locale": "en", "translation_status": "published", "equivalence_verified": True, "canonical_url": "https://akampack.com/en/products/"},
+            {"translation_group_id": "g", "locale": "ar", "translation_status": "draft", "equivalence_verified": True, "canonical_url": "https://akampack.com/ar/products/"},
+            {"translation_group_id": "other", "locale": "ar", "translation_status": "published", "equivalence_verified": True, "canonical_url": "https://akampack.com/ar/other/"},
+            {"translation_group_id": "g", "locale": "ar", "translation_status": "published", "equivalence_verified": False, "canonical_url": "https://akampack.com/ar/products/"},
+            {"translation_group_id": "g", "locale": "ar", "translation_status": "published", "equivalence_verified": True, "canonical_url": "https://evil.example/ar/products/"},
+        ]
+        links = audit.build_hreflang_links(records, "g")
+        self.assertEqual(links, [
+            {"hreflang": "fa", "href": "https://akampack.com/products/"},
+            {"hreflang": "en", "href": "https://akampack.com/en/products/"},
+            {"hreflang": "x-default", "href": "https://akampack.com/products/"},
+        ])
+
+
 if __name__ == "__main__":
     unittest.main()
