@@ -1953,41 +1953,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 
 
-/* Reusable palette, typography and spacing utilities */
-.bgwhite { background-color: var(--surface-default); }
-.text2xs { font-size: var(--font-size-2xs); }
-.text6xl { font-size: var(--font-size-6xl); }
-.bgcanvas { background-color: var(--background-default); }
-.bgneutral { background-color: var(--background-subtle); }
-.bgblue { background-color: var(--color-brand-soft); }
-.bgteal { background-color: var(--color-accent-soft); }
-.bgpage { background-color: var(--surface-page); }
-.bgsubtle { background-color: var(--surface-subtle); }
-.bgsoft { background-color: var(--surface-soft); }
-.bgbrandsoft { background-color: var(--color-brand-soft); }
-.bgaccentsoft { background-color: var(--color-accent-soft); }
-.bgbrand { background-color: var(--color-brand); color: var(--color-white); }
-.bgink { background-color: var(--color-ink); color: var(--color-white); }
-.textink { color: var(--color-ink); }
-.textbody { color: var(--color-text); }
-.textmuted { color: var(--color-muted); }
-.textbrand { color: var(--color-brand); }
-.textaccent { color: var(--color-accent-text); }
-.textxs { font-size: var(--font-size-xs); }
-.textsm { font-size: var(--font-size-sm); }
-.textmd { font-size: var(--font-size-md); }
-.textlg { font-size: var(--font-size-lg); }
-.textxl { font-size: var(--font-size-xl); }
-.text2xl { font-size: var(--font-size-2xl); }
-.text3xl { font-size: var(--font-size-3xl); }
-.text4xl { font-size: var(--font-size-4xl); }
-.text5xl { font-size: var(--font-size-5xl); }
-.weight400 { font-weight: var(--font-weight400); }
-.weight500 { font-weight: var(--font-weight500); }
-.weight600 { font-weight: var(--font-weight600); }
-.weight700 { font-weight: var(--font-weight700); }
-.weight800 { font-weight: var(--font-weight800); }
-
 /* Shared scroll reveal: same reveal/visible behavior used by theme/4.html. */
 .reveal {
   opacity: 0;
