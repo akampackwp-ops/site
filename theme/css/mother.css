@@ -1586,6 +1586,27 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   color: var(--color-white);
 }
 
+/* Stable light header for pages that should not overlay the hero. */
+.header.stableheader {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border: 0;
+  border-bottom: 1px solid var(--border-default);
+  background: rgba(255,255,255,.97);
+  color: var(--color-deep);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.header.stableheader .container { border-bottom: 0; }
+.header.stableheader .brand { color: var(--color-deep); }
+.header.stableheader .brand img { filter: none; opacity: 1; }
+.header.stableheader .nav a { color: var(--color-deep); }
+.header.stableheader .button.outline {
+  border-color: var(--border-default);
+  color: var(--color-deep);
+}
+
 .header .container {
   display: flex;
   height: 86px;
@@ -1800,16 +1821,15 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 .imagebox.back-dark::before {
   position: absolute;
   z-index: -1;
-  inset-block: 0;
-  left: 50%;
-  width: 100vw;
-  transform: translateX(-50%);
+  inset: 0;
+  width: auto;
   content: "";
+  clip-path: inset(0 -100vmax);
 }
-.imagebox.back-soft::before { background: var(--surface-subtle); }
-.imagebox.back-brand::before { background: var(--color-brand-soft); }
-.imagebox.back-accent::before { background: var(--color-accent-soft); }
-.imagebox.back-dark::before { background: var(--surface-inverse); }
+.imagebox.back-soft::before { background: var(--surface-subtle); box-shadow: 0 0 0 100vmax var(--surface-subtle); }
+.imagebox.back-brand::before { background: var(--color-brand-soft); box-shadow: 0 0 0 100vmax var(--color-brand-soft); }
+.imagebox.back-accent::before { background: var(--color-accent-soft); box-shadow: 0 0 0 100vmax var(--color-accent-soft); }
+.imagebox.back-dark::before { background: var(--surface-inverse); box-shadow: 0 0 0 100vmax var(--surface-inverse); }
 
 .imagebox { display: grid; inline-size: min(calc(100% - (var(--theme-gutter) * 2)), var(--theme-content-width)); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 64px); margin-inline: auto; padding-block: 78px; }
 .imagebox.img-style1 .imageboxmedia,
