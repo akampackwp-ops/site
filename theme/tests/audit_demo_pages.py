@@ -1,19 +1,14 @@
 #!/usr/bin/env python3
-"""Browser audit for the two approved AkamPack demo pages.
-
-Checks internal navigation, contact mail links, local media, source-backed
-stretch-film claims, RTL metadata and responsive rendering. Screenshots and a
-JSON report are written to artifacts/demo-audit for CI review.
-"""
+"""Browser audit for the two approved AkamPack demo pages."""
 from __future__ import annotations
 
 import json
 import re
 import threading
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote
 
 from playwright.sync_api import sync_playwright
 
@@ -34,10 +29,10 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 def audit_static(page_path: str) -> dict:
     source = (ROOT / page_path.lstrip("/")).read_text(encoding="utf-8")
-    ids = re.findall(r'\\bid=["\\']([^"\\']+)["\\']', source)
-    hrefs = re.findall(r'\\bhref=["\\']([^"\\']+)["\\']', source)
-    image_srcs = re.findall(r'<img\\b[^>]*?\\bsrc=["\\']([^"\\']+)["\\']', source, re.I)
-    image_alts = re.findall(r'<img\\b([^>]*?)>', source, re.I)
+    ids = re.findall(r"\bid=['\"]([^'\"]+)['\"]", source)
+    hrefs = re.findall(r"\bhref=['\"]([^'\"]+)['\"]", source)
+    image_srcs = re.findall(r"<img\b[^>]*?\bsrc=['\"]([^'\"]+)['\"]", source, re.I)
+    image_tags = re.findall(r"<img\b([^>]*)>", source, re.I)
     duplicate_ids = sorted({item for item in ids if ids.count(item) > 1})
     broken_anchors = sorted({
         href for href in hrefs
@@ -49,8 +44,8 @@ def audit_static(page_path: str) -> dict:
         and unquote(href[7:].split("?", 1)[0]).lower() != EXPECTED_EMAIL
     })
     missing_alt = [
-        tag for tag in image_alts
-        if not re.search(r'\\balt=["\\'][^"\\']*["\\']', tag, re.I)
+        tag for tag in image_tags
+        if not re.search(r"\balt=['\"][^'\"]*['\"]", tag, re.I)
     ]
     outside_assets = [
         src for src in image_srcs
@@ -60,10 +55,9 @@ def audit_static(page_path: str) -> dict:
         src for src in image_srcs
         if not (ROOT / "theme" / unquote(src)).is_file()
     ]
-    selected = set(image_srcs)
     used_families = [
         name for name, files in PRODUCT_FAMILIES.items()
-        if any(src.removeprefix("img/") in files for src in selected)
+        if any(src.removeprefix("img/") in files for src in image_srcs)
     ]
     return {
         "page": page_path,
@@ -100,8 +94,12 @@ def main() -> int:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
             for path in PAGES:
-                static = audit_static(path)
-                page_report = {"static": static, "renders": [], "pageErrors": [], "failedResponses": []}
+                page_report = {
+                    "static": audit_static(path),
+                    "renders": [],
+                    "pageErrors": [],
+                    "failedResponses": [],
+                }
                 page = browser.new_page()
                 page.on("pageerror", lambda error, target=page_report: target["pageErrors"].append(str(error)))
                 page.on(
@@ -135,13 +133,20 @@ def main() -> int:
                     loaded: image.complete && image.naturalWidth > 0,
                     alt: image.getAttribute('alt')
                 }))""")
+                if path.endswith("2-new.html"):
+                    body_text = page.locator("body").inner_text()
+                    page_report["stretchClaims"] = {
+                        "fiveLayer": bool(re.search(r"۵\s*لایه", body_text)),
+                        "elongationAbove250": bool(re.search(r"۲۵۰\s*درصد", body_text)),
+                        "coverage5_5m": bool(re.search(r"۵٫۵\s*متر", body_text)),
+                        "sourceContext": "وب‌سایت رسمی آکام‌پک" in body_text,
+                    }
                 for width, height, label in VIEWPORTS:
                     page.set_viewport_size({"width": width, "height": height})
                     page.wait_for_timeout(180)
                     layout = page.evaluate("""() => ({
                         width: innerWidth,
                         documentWidth: document.documentElement.scrollWidth,
-                        bodyWidth: document.body.scrollWidth,
                         horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
                         heroWidth: document.querySelector('.hero')?.getBoundingClientRect().width ?? null,
                         mainVisible: !!document.querySelector('main')?.getClientRects().length
@@ -150,14 +155,6 @@ def main() -> int:
                     shot = output / f"{Path(path).stem}-{label}.png"
                     page.screenshot(path=str(shot), full_page=True, animations="disabled")
                     report["screenshots"].append(str(shot.relative_to(ROOT)).replace("\\", "/"))
-                if path.endswith("2-new.html"):
-                    body_text = page.locator("body").inner_text()
-                    page_report["stretchClaims"] = {
-                        "fiveLayer": bool(re.search(r"۵\\s*لایه", body_text)),
-                        "elongationAbove250": bool(re.search(r"۲۵۰\\s*درصد", body_text)),
-                        "coverage5_5m": bool(re.search(r"۵٫۵\\s*متر", body_text)),
-                        "sourceContext": "وب‌سایت رسمی آکام‌پک" in body_text,
-                    }
                 report["pages"].append(page_report)
                 page.close()
             browser.close()
