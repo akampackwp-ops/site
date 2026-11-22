@@ -209,6 +209,60 @@
         }
       }
     }
+    
+    /* Legacy animation compatibility for archived demo pages only. */
+    const legacyItems = [...document.querySelectorAll(".animate_when_almost_visible, .start_animation, [data-reveal]")];
+    const activateLegacy = (item) => {
+      item.classList.add("start_animation");
+      item.removeAttribute("data-animation-pending");
+      item.removeAttribute("data-reveal-pending");
+      item.setAttribute("data-animation-visible", "");
+      item.setAttribute("data-reveal-visible", "");
+    };
+    const setLegacyDelay = (item) => {
+      const explicitDelay = item.getAttribute("data-delay");
+      const legacyDelay = item.getAttribute("data-reveal-delay");
+      let delay = explicitDelay !== null ? Number(explicitDelay) : NaN;
+      if (!Number.isFinite(delay) && legacyDelay !== null) {
+        const step = Number(legacyDelay);
+        delay = Number.isFinite(step) ? step * 90 : 0;
+      }
+      if (Number.isFinite(delay)) {
+        item.style.setProperty("--animation-delay", String(Math.min(2000, Math.max(0, delay))) + "ms");
+      }
+    };
+    if (legacyItems.length) {
+      const showLegacy = () => legacyItems.forEach(activateLegacy);
+      if (motionPreference?.matches || !("IntersectionObserver" in window)) {
+        showLegacy();
+      } else {
+        const legacyObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            activateLegacy(entry.target);
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
+        legacyItems.forEach((item) => {
+          setLegacyDelay(item);
+          item.setAttribute("data-animation-pending", "");
+          if (item.hasAttribute("data-reveal")) item.setAttribute("data-reveal-pending", "");
+          legacyObserver.observe(item);
+        });
+        if (motionPreference) {
+          const respectLegacyMotionPreference = (event) => {
+            if (!event.matches) return;
+            legacyObserver.disconnect();
+            showLegacy();
+          };
+          if (typeof motionPreference.addEventListener === "function") {
+            motionPreference.addEventListener("change", respectLegacyMotionPreference);
+          } else if (typeof motionPreference.addListener === "function") {
+            motionPreference.addListener(respectLegacyMotionPreference);
+          }
+        }
+      }
+    }
   };
 
   if (document.readyState === "loading") {
