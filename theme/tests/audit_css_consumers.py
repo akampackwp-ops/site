@@ -109,13 +109,14 @@ def main() -> int:
         "declaredTokens": len(declarations),
         "tokensWithoutVarReferences": unused_tokens,
         "hardcodedColorsOutsideRootTokens": non_token_colors,
+        "paletteTokenPolicy": "All literal hex colors must be declared in the root design-token blocks.",
         "unreferencedSelectorCandidates": sorted(selector_candidates),
         "deletionPolicy": "Candidates are advisory only; no CSS is deleted without manual review of legacy, generated, and runtime consumers.",
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1 if (forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or rtl_has_motion_query
-                  or font_face_count != 19 or forced_rtl_layout) else 0
+                  or font_face_count != 19 or forced_rtl_layout or non_token_colors) else 0
 
 
 if __name__ == "__main__":
