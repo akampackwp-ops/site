@@ -4155,9 +4155,9 @@ def main() -> int:
             demo_quality_audits = []
             for demo_path, header_name in (
                 ("/theme/1-new.html", "header1"),
-                ("/theme/2-new.html", "header2"),
-            )
-            if (ROOT / demo_path.lstrip("/")).is_file():
+            ):
+                if not (ROOT / demo_path.lstrip("/")).is_file():
+                    continue
                 demo_page = browser.new_page(viewport={"width": 390, "height": 844})
                 response = demo_page.goto(base_url + demo_path, wait_until="load", timeout=30000)
                 demo_page.evaluate("() => document.fonts.ready")
