@@ -3153,6 +3153,14 @@ def main() -> int:
                             headingSize: document.querySelector("main h1")
                                 ? parseFloat(getComputedStyle(document.querySelector("main h1")).fontSize)
                                 : 0,
+                            bodyFont: getComputedStyle(document.body).fontFamily.toLowerCase(),
+                            fontFaces: [...document.fonts].map(face => ({
+                                family: face.family.replaceAll('"', "").toLowerCase(),
+                                weight: face.weight,
+                                status: face.status
+                            })),
+                            scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+                            scrollPaddingBlockStart: parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart),
                             cardColumns: document.querySelector(".cardgrid.card-style1")
                                 ? getComputedStyle(document.querySelector(".cardgrid.card-style1")).gridTemplateColumns.split(" ").length
                                 : 0,
@@ -3176,6 +3184,70 @@ def main() -> int:
                 ))
 
             page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
+            page.evaluate("""async () => {
+                await Promise.all([
+                    document.fonts.load('400 16px "Dana"', "بسته‌بندی آکام‌پک"),
+                    document.fonts.load('700 29px "Yekan Bakh"', "بسته‌بندی آکام‌پک")
+                ]);
+            }""")
+            homepage_typography = []
+            for width in (360, 768, 1024, 1440):
+                page.set_viewport_size({"width": width, "height": 900})
+                homepage_typography.append(page.evaluate("""() => {
+                    const h1 = document.querySelector("main h1");
+                    const h2 = document.querySelector("main h2");
+                    const body = document.body;
+                    return {
+                        width: document.documentElement.clientWidth,
+                        h1: h1 ? parseFloat(getComputedStyle(h1).fontSize) : 0,
+                        h2: h2 ? parseFloat(getComputedStyle(h2).fontSize) : 0,
+                        body: parseFloat(getComputedStyle(body).fontSize),
+                        headingFont: h1 ? getComputedStyle(h1).fontFamily.toLowerCase() : "",
+                        bodyFont: getComputedStyle(body).fontFamily.toLowerCase(),
+                        horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+                    };
+                }"""))
+            homepage_typography_passed = all(
+                25 <= item["h1"] <= 29
+                and 21 <= item["h2"] <= 26
+                and 15 <= item["body"] <= 16
+                and "yekan bakh" in item["headingFont"]
+                and "dana" in item["bodyFont"]
+                and not item["horizontalOverflow"]
+                for item in homepage_typography
+            )
+            homepage_font_coverage = page.evaluate("""() => {
+                const faces = [...document.fonts];
+                const loaded = family => faces.some(face =>
+                    face.family.replaceAll('"', "").toLowerCase() === family.toLowerCase()
+                    && face.status === "loaded"
+                );
+                return {
+                    danaLoaded: loaded("Dana"),
+                    yekanLoaded: loaded("Yekan Bakh"),
+                    danaCheck: document.fonts.check('400 16px "Dana"', "بسته‌بندی آکام‌پک"),
+                    yekanCheck: document.fonts.check('700 29px "Yekan Bakh"', "بسته‌بندی آکام‌پک")
+                };
+            }""")
+            homepage_font_coverage["passed"] = all(homepage_font_coverage.values())
+            no_script_page = browser.new_page(
+                viewport={"width": 390, "height": 844},
+                java_script_enabled=False,
+            )
+            no_script_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
+            no_script_reveal = no_script_page.evaluate("""() => {
+                const items = [...document.querySelectorAll("[data-reveal]")];
+                return {
+                    count: items.length,
+                    visible: items.every(item => {
+                        const style = getComputedStyle(item);
+                        return style.opacity === "1" && style.visibility !== "hidden";
+                    }),
+                    pending: items.filter(item => item.hasAttribute("data-reveal-pending")).length
+                };
+            }""")
+            no_script_reveal["passed"] = no_script_reveal["count"] > 0 and no_script_reveal["visible"] and no_script_reveal["pending"] == 0
+            no_script_page.close()
             homepage_controls = page.evaluate("""() => {
                 const controls = [...document.querySelectorAll(
                     'a[href], button, input:not([type="hidden"]), select, textarea, summary'
@@ -3668,6 +3740,8 @@ def main() -> int:
             )
 
             page.emulate_media(reduced_motion="reduce")
+            page.wait_for_function("""() => [...document.querySelectorAll("[data-reveal]")]
+                .every(item => item.hasAttribute("data-reveal-visible"))""", timeout=5000)
             homepage_motion = page.evaluate("""() => {
                 const reveal = document.querySelector("[data-reveal]");
                 const revealStyle = reveal ? getComputedStyle(reveal) : null;
@@ -3877,6 +3951,9 @@ def main() -> int:
                 "homepageDisabledControls": homepage_disabled_controls,
                 "homepageDisabledHover": homepage_disabled_hover,
                 "homepageReducedMotion": homepage_motion,
+                "homepageTypography": {"viewports": homepage_typography, "passed": homepage_typography_passed},
+                "homepageFontCoverage": homepage_font_coverage,
+                "homepageNoScriptReveal": no_script_reveal,
                 "requestCount": len(request_urls),
                 "externalRequests": external_requests,
                 "failedResponses": failed_responses,
@@ -3888,6 +3965,9 @@ def main() -> int:
                 any(not item["passed"] for item in architecture_checks)
                 or any(item["status"] != "passed" or item["responsiveStatus"] != "passed" for item in results)
                 or any(not item["passed"] for item in interaction_results)
+                or not homepage_typography_passed
+                or not homepage_font_coverage["passed"]
+                or not no_script_reveal["passed"]
                 or not homepage_image_layout["passed"]
                 or not homepage_image_priority["passed"]
                 or not homepage_image_responsive_passed
@@ -3905,6 +3985,8 @@ def main() -> int:
                     or item["mainCount"] != 1
                     or item["headingCount"] != 1
                     or not item["stylesheetLoaded"]
+                    or item["scrollBehavior"] != "smooth"
+                    or item["scrollPaddingBlockStart"] < 16
                     or (
                         item["fixture"] in ("/theme/1-new.html", "/theme/2-new.html")
                         and not item["rtlStylesheetLoaded"]
