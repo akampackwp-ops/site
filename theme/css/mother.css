@@ -1766,6 +1766,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   }
   .header .nav:not([hidden]) { display: flex; }
   .header .nav a { padding: 10px 0; color: #425d75; }
+  .header.overlay .nav { border-color: transparent; background: transparent; color: #ffffff; }
+  .header.overlay .nav a { color: #ffffff; }
   .split { grid-template-columns: minmax(0, 1fr); }
   .grade3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero { height: 600px; }
