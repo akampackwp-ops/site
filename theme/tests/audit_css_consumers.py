@@ -255,7 +255,7 @@ def main() -> int:
         "trailingCssWhitespace": trailing_css_whitespace,
         "fontFacesUseSwapAndUniqueWeights": not invalid_font_faces and not duplicate_font_faces,
         "onlyDanaFontFaces": only_dana_font_faces,
-        "rtlDirectionOnly": not forbidden_rtl_properties and not unexpected_rtl_properties and not unscoped_rtl_selectors and not missing_rtl_font_files and not rtl_has_motion_query and font_face_count == 9,
+        "rtlDirectionOnly": not forbidden_rtl_properties and not unexpected_rtl_properties and not unscoped_rtl_selectors and not missing_rtl_font_files and not rtl_has_motion_query and font_face_count == 10,
         "noForcedRtlInBaseCss": not forced_rtl_layout,
         "forcedRtlSelectorsInBaseCss": forced_rtl_layout,
         "globalMotionSelectors": sorted(set(global_motion_selectors)),
@@ -304,7 +304,7 @@ def main() -> int:
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1 if (physical_rtl_declarations or forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
-                  or font_face_count != 9 or not only_dana_font_faces or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or not no_centralized_design_tokens or not skiplink_motion_accessible
+                  or font_face_count != 10 or not only_dana_font_faces or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or not no_centralized_design_tokens or not skiplink_motion_accessible
                   or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or component_scope_violations or not white_body_default or not bounded_panel_classes or not no_component_zero_radius or not radius5_rule_valid or not map_marker_radius_valid or not radius_values_valid or not button_base_font_size_12 or not button_base_weight_600 or not button_variants_keep_shared_dimensions or not button_variants_keep_shared_typography or not button_variants_only_color_border_background or not clean_css_source or not no_removed_font_references) else 0
 
 
