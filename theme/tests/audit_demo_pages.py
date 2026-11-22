@@ -244,7 +244,7 @@ def audit_motion_navigation() -> dict:
                 and source.count("<section") == source.count("anim_visible")
                 and '<body class="theme"' not in source),
         })
-    portable_selectors = ".theme " not in css and not re.search(r"(?m)^\\s*main\\s+[^,{]+\\{", css)
+    portable_selectors = ".theme " not in css and not any(line.lstrip().startswith("main ") for line in css.splitlines())
     repeatable_motion = 'item.classList.toggle("anim_on", entry.isIntersecting)' in js
     return {
         "pages": pages,

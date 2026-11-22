@@ -1451,7 +1451,7 @@ continued.webp)""": ["foldercontinued.webp"],
         {
             "test": "page components do not depend on body or main selectors",
             "passed": ".theme " not in css
-                and not re.search(r"(?m)^\\s*main\\s+[^,{]+\\{", css)
+                and not any(line.lstrip().startswith("main ") for line in css.splitlines())
                 and "background: var(--color-white);" in css
                 and all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))
                 and all("back-white" not in (ROOT / "theme" / page).read_text(encoding="utf-8")
@@ -3349,7 +3349,7 @@ def main() -> int:
                 }""", arg=reveal_index, timeout=5000)
             replay_target = reveal_items.nth(reveal_count - 1)
             replay_target.scroll_into_view_if_needed()
-            reveal_page.wait_for_function("""() => document.querySelector(".anim_visible:last-of-type")?.classList.contains("anim_on") === true""", timeout=5000)
+            reveal_page.wait_for_function("""() => document.querySelectorAll(".anim_visible").item(document.querySelectorAll(".anim_visible").length - 1)?.classList.contains("anim_on") === true""", timeout=5000)
             reveal_page.evaluate("() => window.scrollTo(0, 0)")
             reveal_page.wait_for_function("""() => {
                 const items = [...document.querySelectorAll(".anim_visible")];
