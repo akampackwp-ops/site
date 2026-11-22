@@ -57,7 +57,10 @@ def main() -> int:
                     selector_candidates.add("#" + name)
 
     report = {
-        "cssFiles": [str(path.relative_to(ROOT)) for path in CSS_FILES],\n        "rtlDirectionOnly": not forbidden_rtl_properties and not rtl_has_motion_query,\n        "forbiddenRtlProperties": forbidden_rtl_properties,\n        "rtlContainsReducedMotionRules": rtl_has_motion_query,
+        "cssFiles": [str(path.relative_to(ROOT)) for path in CSS_FILES],
+        "rtlDirectionOnly": not forbidden_rtl_properties and not rtl_has_motion_query,
+        "forbiddenRtlProperties": forbidden_rtl_properties,
+        "rtlContainsReducedMotionRules": rtl_has_motion_query,
         "htmlConsumersScanned": len(HTML_FILES),
         "javascriptConsumersScanned": len(JS_FILES),
         "declaredTokens": len(declarations),
