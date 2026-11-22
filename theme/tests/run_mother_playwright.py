@@ -2681,6 +2681,12 @@ def main() -> int:
                 "(node) => ({ top: node.getBoundingClientRect().top, bottom: node.getBoundingClientRect().bottom, transform: getComputedStyle(node).transform })"
             )
             keyboard_page.keyboard.press("Tab")
+            keyboard_page.wait_for_function("""() => {
+                const node = document.querySelector(".skiplink");
+                const rect = node?.getBoundingClientRect();
+                return !!node && !!rect && rect.top >= 0
+                    && getComputedStyle(node).transform === "matrix(1, 0, 0, 1, 0, 0)";
+            }""", timeout=3000)
             skip_link_focused = keyboard_page.evaluate(
                 "() => document.activeElement?.classList.contains('skiplink')"
             )
@@ -2713,6 +2719,12 @@ def main() -> int:
                 timeout=30000,
             )
             keyboard_page.keyboard.press("Tab")
+            keyboard_page.wait_for_function("""() => {
+                const node = document.querySelector(".skiplink");
+                const rect = node?.getBoundingClientRect();
+                return !!node && !!rect && rect.top >= 0
+                    && getComputedStyle(node).transform === "matrix(1, 0, 0, 1, 0, 0)";
+            }""", timeout=3000)
             keyboard_page.locator(".skiplink").evaluate(
                 "(node) => { if (document.activeElement !== node) throw new Error('Skip link did not receive keyboard focus'); }"
             )
@@ -3879,6 +3891,12 @@ def main() -> int:
             homepage_keyboard_page = browser.new_page(viewport={"width": 1024, "height": 900})
             homepage_keyboard_page.goto(base_url + "/theme/1-new.html", wait_until="load", timeout=30000)
             homepage_keyboard_page.keyboard.press("Tab")
+            homepage_keyboard_page.wait_for_function("""() => {
+                const node = document.querySelector(".skiplink");
+                const rect = node?.getBoundingClientRect();
+                return !!node && !!rect && rect.bottom > 0
+                    && getComputedStyle(node).transform === "matrix(1, 0, 0, 1, 0, 0)";
+            }""", timeout=3000)
             homepage_keyboard = homepage_keyboard_page.evaluate("""() => {
                 const active = document.activeElement;
                 const style = active ? getComputedStyle(active) : null;
