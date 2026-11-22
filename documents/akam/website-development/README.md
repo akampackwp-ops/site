@@ -117,3 +117,4 @@
 - [ممیزی سه موتور مرورگر، جهت، ناوبری و دارایی‌ها — 2026-11-22](CROSS_BROWSER_LOCALE_ASSET_AUDIT_2026-11-22.md)
 - [ممیزی دسترس‌پذیری، کاهش حرکت و CSS مادر — 2026-11-22](ACCESSIBILITY_CSS_FINAL_AUDIT_2026-11-22.md)
 - [ممیزی نهایی JavaScript، زبان، متن و نام‌گذاری اجزا — 2026-11-22](FINAL_JS_LANGUAGE_COPY_COMPONENT_AUDIT_2026-11-22.md)
+- [بسته تحویل نهایی و آمادگی انتقال به CMS — 2026-11-22](FINAL_HANDOVER_CMS_READINESS_2026-11-22.md)
