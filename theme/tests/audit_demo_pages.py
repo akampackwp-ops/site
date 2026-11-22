@@ -71,6 +71,11 @@ def audit_static(page_path: str) -> dict:
         name for name, files in PRODUCT_FAMILIES.items()
         if any(src.removeprefix("img/") in files for src in image_srcs)
     ]
+    invalid_motion_attributes = re.findall(
+        r"<[a-z][^<>]*?\\s(?:bottom-t-top|top-t-bottom|left-t-right|right-t-left|fade-in)(?=\\s|>)",
+        source,
+        re.I,
+    )
     return {
         "page": page_path,
         "idsUnique": not duplicate_ids,
@@ -90,6 +95,8 @@ def audit_static(page_path: str) -> dict:
         "missingAssets": missing_assets,
         "productImageFamily": used_families,
         "singleProductImageFamily": len(used_families) <= 1,
+        "animationDirectionsUseClassAttribute": not invalid_motion_attributes,
+        "invalidAnimationAttributes": invalid_motion_attributes,
     }
 
 
@@ -330,7 +337,8 @@ def main() -> int:
         doc = item["document"]
         passed = passed and all(static[key] for key in (
             "idsUnique", "internalAnchorsValid", "contactEmailValid", "imageAltPresent",
-            "assetsInsideApprovedDirectory", "allAssetsExist", "singleProductImageFamily"
+            "assetsInsideApprovedDirectory", "allAssetsExist", "singleProductImageFamily",
+            "animationDirectionsUseClassAttribute"
         ))
         passed = passed and item["httpStatus"] == 200
         passed = passed and doc["lang"] == "fa" and doc["dir"] == "rtl"
