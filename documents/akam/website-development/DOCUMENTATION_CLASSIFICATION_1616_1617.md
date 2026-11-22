@@ -1597,3 +1597,9 @@
 - regression fixture مستقل برای escape هگزادسیمال شش‌رقمی کاراکتر ویژه در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 86af34f39b492ef15ee69c664f4d155ff1f45e02.
 - commit ثبت مرحله: c60e1c22c12d83fa381330ad447b8cc7e2777bc6.
+
+
+## مرحلهٔ 1915 — single-quoted CSS URL six-digit closing-parenthesis escape form-feed terminator
+- regression fixture مستقل برای escape هگزادسیمال شش‌رقمی کاراکتر ویژه در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 388da6f66245746d06d63c0e10a8d8d6a95372b9.
+- commit ثبت مرحله: 786c9f93c0a3dd2e7a77a2af3af17c6b157de129.
