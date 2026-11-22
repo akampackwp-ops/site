@@ -41,7 +41,12 @@ def main() -> int:
                             f"{response.status} {response.url}"
                         ) if response.status >= 400 else None)
                         response = page.goto(base + path, wait_until="networkidle", timeout=30000)
-                        page.evaluate("document.fonts.ready")
+                        page.evaluate("""async () => {
+                            await document.fonts.ready;
+                            const images = [...document.images];
+                            images.forEach(image => { image.loading = 'eager'; });
+                            await Promise.all(images.map(image => image.decode().catch(() => null)));
+                        }""")
                         initial = page.evaluate("""() => {
                             const images = [...document.images];
                             const fonts = [...document.styleSheets].map(sheet => sheet.href).filter(Boolean);
@@ -62,7 +67,10 @@ def main() -> int:
                                 loadedFontFaces: [...document.fonts].map(font => ({
                                     family: font.family,
                                     status: font.status
-                                }))
+                                })),
+                                danaFontReady: document.fonts.check('400 16px "Dana"'),
+                                yekanFontReady: document.fonts.check('400 16px "Yekan Bakh"'),
+                                headingFont: getComputedStyle(document.querySelector("main h1")).fontFamily
                             };
                         }""")
                         rtl_passed = (
@@ -75,6 +83,8 @@ def main() -> int:
                                     for img in initial["images"])
                             and any(url.endswith("/mother.css") for url in initial["stylesheetUrls"])
                             and any(url.endswith("/rtl.css") for url in initial["stylesheetUrls"])
+                            and initial["danaFontReady"] and initial["yekanFontReady"]
+                            and "yekan bakh" in initial["headingFont"].lower()
                             and not failed
                         )
 
