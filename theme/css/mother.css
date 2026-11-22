@@ -1820,6 +1820,7 @@ html[data-reveal-ready] .reveal:not(.visible) {
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal,
+  .reveal.visible,
   html[data-reveal-ready] .reveal:not(.visible) {
     opacity: 1;
     transform: none;
