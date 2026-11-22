@@ -195,7 +195,7 @@ def audit() -> dict[str, object]:
             "demoHeaderValid": expected_header is None or expected_header in headers,
         })
     demos = [item for item in results if item["page"] in {"1-new.html", "2-new.html", "3-new.html", "50.html"}]
-    website_copy_clean = len(demos) == 3 and all(
+    website_copy_clean = len(demos) == 4 and all(
         not item["placeholderCandidates"]
         and not item["internalCopyCandidates"]
         and not item["publicAttributeCopyCandidates"]
@@ -228,7 +228,7 @@ def audit() -> dict[str, object]:
         "newDemoFooterStylesPresent": footer_styles_present,
         "legacyPageCount": sum(bool(re.fullmatch(r"[0-9]+\.html", item["page"])) for item in results),
         "allPagesFaRtl": bool(results) and all(item["languageFa"] and item["directionRtl"] for item in results),
-        "newDemoHeadersValid": len(demos) == 3 and all(item["demoHeaderValid"] for item in demos),
+        "newDemoHeadersValid": len(demos) == 4 and all(item["demoHeaderValid"] for item in demos),
         "pages": results,
         "reviewPolicy": "Latin candidates are flagged for human review, not automatically removed; approved names, technical terms, email, URLs and code identifiers may remain where context requires.",
     }
