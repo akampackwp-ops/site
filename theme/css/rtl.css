@@ -1,6 +1,6 @@
 /* AkamPack RTL/LTR layer
    Load after mother.css.
-   Persian/Arabic font files live here; physical side offsets are mirrored here.
+   Persian/Arabic font files live here; direction-sensitive spacing uses logical edges.
    Shared font sizing, line-height, component heights and spacing scales stay in mother.css. */
 
 /* RTL language font files */
