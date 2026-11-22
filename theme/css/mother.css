@@ -2161,6 +2161,72 @@ body.radius5 .mappindot::after {
 }
 
 
+/* Shared light split hero variant. Reuses the common split, stack, media and button components. */
+.hero.hero-split {
+  display: block;
+  height: auto;
+  min-height: 0;
+  align-items: initial;
+  overflow: visible;
+  isolation: auto;
+  padding-block: clamp(54px, 7vw, 92px);
+  background: #ffffff;
+  color: #17364f;
+}
+.hero.hero-split > .container.split {
+  grid-template-columns: minmax(0, .8fr) minmax(0, .98fr);
+  align-items: center;
+  gap: 48px;
+}
+.hero.hero-split .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 8px;
+  color: #78a83b;
+}
+.hero.hero-split .eyebrow::before {
+  width: 27px;
+  height: 2px;
+  background: currentColor;
+  content: "";
+}
+.hero.hero-split .title {
+  max-width: 100%;
+  margin: 0 0 14px;
+  color: #123b63;
+  font-size: clamp(1.5rem, 2.5vw, 1.8125rem);
+  line-height: 1.55;
+}
+.hero.hero-split .title span { color: #0756a5; }
+.hero.hero-split .text {
+  max-width: 550px;
+  margin: 0 0 20px;
+  color: #5f707d;
+  font-size: 14px;
+  line-height: 2;
+}
+.hero.hero-split .cluster { gap: 13px; }
+.hero.hero-split .cluster.muted {
+  margin-top: 10px;
+  color: #8293a2;
+  font-size: 11px;
+}
+.hero.hero-split .cluster.muted b { color: #48677f; }
+.hero.hero-split .media-feature {
+  min-height: 520px;
+  background: #eaf1f6;
+}
+.hero.hero-split .media-caption {
+  inset-inline-start: auto;
+  left: -18px;
+  bottom: 22px;
+  padding: 15px 20px;
+  border-inline-start: 0;
+  border-left: 4px solid #78ad3b;
+  font-size: 13px;
+}
+
 /* Reusable featured media treatment for split hero and editorial sections. */
 .media-feature {
   position: relative;
