@@ -108,5 +108,30 @@ class MultilingualSitemapAuditTests(unittest.TestCase):
         ])
 
 
+    def test_synthetic_fa_en_ar_records_validate_and_have_independent_seo(self):
+        records = audit.localized_demo_records()
+        self.assertEqual([item["locale"] for item in records], ["fa", "en", "ar"])
+        self.assertEqual(audit.validate_translation_group(records), [])
+        self.assertEqual(len({item["seo"]["seo_title"] for item in records}), 3)
+        self.assertEqual(len({item["media"][0]["alt"] for item in records}), 3)
+        self.assertEqual(
+            [item["href"] for item in audit.build_hreflang_links(records, "demo-product-01")],
+            [
+                "https://akampack.com/demo-product/",
+                "https://akampack.com/en/demo-product/",
+                "https://akampack.com/ar/demo-product/",
+                "https://akampack.com/demo-product/",
+            ],
+        )
+
+    def test_translation_group_rejects_duplicate_locale_and_unverified_publish(self):
+        records = audit.localized_demo_records()
+        records.append(dict(records[0], page_id="duplicate-fa"))
+        records[1]["equivalence_verified"] = False
+        errors = audit.validate_translation_group(records)
+        self.assertIn("duplicate locale in translation group: fa", errors)
+        self.assertIn("published translation requires verified equivalence: en", errors)
+
+
 if __name__ == "__main__":
     unittest.main()
