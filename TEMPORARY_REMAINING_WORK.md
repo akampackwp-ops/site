@@ -1926,3 +1926,8 @@
 ## مرحله 1946: single-quoted CSS URL escaped question mark
 - fixture مستقل برای escape نویسهٔ ویژه در رشتهٔ تک‌کوتیشن CSS URL افزوده شد.
 - commit آزمون: bb6894c6141008666d4967668102fa07a783c60b.
+
+
+## مرحله 1943: single-quoted CSS URL escaped closing parenthesis
+- fixture مستقل برای escape نویسهٔ ویژه در رشتهٔ تک‌کوتیشن CSS URL افزوده شد.
+- commit آزمون: 23cc7fe8b635f3e8073fb103a13075e9eceb4f03.
