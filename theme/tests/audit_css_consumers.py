@@ -127,6 +127,17 @@ def main() -> int:
         if line.strip().startswith(".theme ") or line.strip().startswith("main ")]
     white_body_default = bool(re.search(r"(?m)^body\s*\{[^{}]*background:\s*#(?:fff|ffffff)\s*;", css, re.I))
     bounded_panel_classes = all(f".box-{name}" in css for name in ("soft", "brand", "accent", "dark"))
+    radius_values = [match.group(1).strip() for match in re.finditer(r"border-radius\\s*:\\s*([^;]+);", css)]
+    no_component_zero_radius = not re.search(r"border-radius\\s*:\\s*0(?:px)?\\s*;", css)
+    radius5_rule_valid = bool(re.search(
+        r"body\\.radius5\\s+:where\\(\\*\\)\\s*\\{[^{}]*border-radius\\s*:\\s*5px\\s*;",
+        css, re.S
+    ))
+    map_marker_radius_valid = bool(
+        re.search(r"\\.mappindot\\s*\\{[^{}]*border-radius\\s*:\\s*50%\\s*;", css, re.S)
+        and re.search(r"\\.mappindot::after\\s*\\{[^{}]*border-radius\\s*:\\s*50%\\s*;", css, re.S)
+    )
+    radius_values_valid = all(value in {"5px", "50%"} for value in radius_values)
     css_without_comments = re.sub(r"/\*.*?\*/", lambda match: "\n" * match.group(0).count("\n"), css, flags=re.S)
     root_token_blocks = re.findall(r":root\s*\{[^{}]*\}", css_without_comments, re.S)
     custom_property_declarations = re.findall(r"(?m)^\s*--[a-zA-Z0-9_-]+\s*:", css_without_comments)
@@ -177,6 +188,10 @@ def main() -> int:
         "componentScopeViolations": component_scope_violations,
         "whiteBodyDefault": white_body_default,
         "boundedBackgroundClasses": bounded_panel_classes,
+        "noPerComponentZeroRadius": no_component_zero_radius,
+        "radius5UsesOneGlobalClass": radius5_rule_valid,
+        "mapMarkersStayCircular": map_marker_radius_valid,
+        "radiusValuesValid": radius_values_valid,
         "noGlobalPageMotion": not global_motion_selectors,
         "rtlFontFaceCount": font_face_count,
         "fontFacesMissingSwap": invalid_font_faces,
@@ -210,7 +225,7 @@ def main() -> int:
     return 1 if (physical_rtl_declarations or forbidden_rtl_properties or unexpected_rtl_properties or unscoped_rtl_selectors
                   or missing_rtl_font_files or new_page_direction_mismatches or theme_color_mismatches or rtl_has_motion_query
                   or font_face_count != 19 or invalid_font_faces or duplicate_font_faces or forced_rtl_layout or not no_centralized_design_tokens or not skiplink_motion_accessible
-                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or component_scope_violations or not white_body_default or not bounded_panel_classes) else 0
+                  or not map_pin_fallback_valid or not map_country_positions_valid or not rtl_safe_area_logical_valid or global_motion_selectors or component_scope_violations or not white_body_default or not bounded_panel_classes or not no_component_zero_radius or not radius5_rule_valid or not map_marker_radius_valid or not radius_values_valid) else 0
 
 
 if __name__ == "__main__":
