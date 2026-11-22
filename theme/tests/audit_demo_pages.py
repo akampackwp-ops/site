@@ -173,9 +173,12 @@ def audit_motion_navigation() -> dict:
         pages.append({
             "page": page_path.name,
             "sharedMotionScript": 'src="js/mother.js"' in source,
-            "hasPerElementAnimations": "start_animation" in source and "data-animation=" in source,
+            "hasPerElementAnimations": "animate_when_almost_visible" in source and any(token in source for token in ("bottom-t-top", "top-t-bottom", "left-t-right", "right-t-left", "fade-in")),
+            "startAnimationDeferred": "start_animation" not in source,
             "passed": ('src="js/mother.js"' in source
-                and "start_animation" in source and "data-animation=" in source),
+                and "animate_when_almost_visible" in source
+                and "start_animation" not in source
+                and any(token in source for token in ("bottom-t-top", "top-t-bottom", "left-t-right", "right-t-left", "fade-in"))),
         })
     smooth = re.search(r"html\s*\{[^}]*scroll-behavior:\s*smooth", css, re.S) is not None
     reduced = "prefers-reduced-motion: reduce" in css and "scroll-behavior: auto" in css
