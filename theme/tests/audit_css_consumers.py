@@ -20,10 +20,10 @@ def main() -> int:
     rtl_css = (ROOT / "theme/css/rtl.css").read_text(encoding="utf-8")
     # @font-face is intentionally hosted by rtl.css because these files are
     # Persian/Arabic faces. Strip those blocks before checking layout rules.
-    rtl_without_font_faces = re.sub(r"@font-face\\s*\\{[^{}]*\\}", "", rtl_css)
-    font_face_count = len(re.findall(r"@font-face\\s*\\{", rtl_css))
+    rtl_without_font_faces = re.sub(r"@font-face\s*\{[^{}]*\}", "", rtl_css)
+    font_face_count = len(re.findall(r"@font-face\s*\{", rtl_css))
     forbidden_rtl_properties = sorted(set(re.findall(
-        r"(?im)^\\s*(font-family|font-size|font-weight|font-style|font-feature-settings|line-height|letter-spacing|height|min-height|max-height|width|min-width|max-width|block-size|min-block-size|max-block-size|inline-size|min-inline-size|max-inline-size)\\s*:",
+        r"(?im)^\s*(font-family|font-size|font-weight|font-style|font-feature-settings|line-height|letter-spacing|height|min-height|max-height|width|min-width|max-width|block-size|min-block-size|max-block-size|inline-size|min-inline-size|max-inline-size)\s*:",
         rtl_without_font_faces,
     )))
     rtl_has_motion_query = "prefers-reduced-motion" in rtl_css
