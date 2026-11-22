@@ -181,6 +181,7 @@
       let openState = false;
       const setExpanded = (expanded) => {
         openState = expanded;
+        button.setAttribute("aria-expanded", String(expanded));
         panel.hidden = !expanded;
       };
       const isOpen = () => openState;
