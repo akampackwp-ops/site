@@ -187,9 +187,9 @@
   --theme-shadow-sm: var(--shadow-sm);
   --theme-shadow-md: var(--shadow-md);
   --theme-content-width: var(--layout-content-max);
-  --theme-gutter: var(--layout-gutter);
-  --theme-section-space: clamp(48px, 7vw, 88px);
-  --theme-grid-gap: 20px;
+  --theme-gutter: 26px;
+  --theme-section-space: 72px;
+  --theme-grid-gap: 12px;
   --theme-stack-gap: 16px;
   --theme-cluster-gap: 12px;
 }
