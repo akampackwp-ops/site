@@ -161,7 +161,7 @@ def audit() -> dict[str, object]:
     map_pins_present = EXPECTED_MAP_COUNTRIES.issubset(map_countries)
     map_flags_present = all(f'img/k{index}.webp' in map_source for index in range(1, 8))
     footer_present = all(
-        'class="footer footer-style1"' in source
+        'class="footer"' in source
         and 'class="container footerinner"' in source
         and 'class="footercontact"' in source
         for source in page_sources.values()
