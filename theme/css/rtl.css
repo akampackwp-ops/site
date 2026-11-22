@@ -1,28 +1,13 @@
-/* AkamPack RTL/LTR language layer
-   Load after mother.css. Direction follows the document language, not visual guesses. */
+/* AkamPack RTL/LTR direction layer
+   Load after mother.css. This file handles direction only, not typography or sizing. */
+
 html[dir="rtl"] body {
   direction: rtl;
   text-align: start;
-  font-family: var(--font-family-rtl);
-  font-feature-settings: "ss01";
 }
 html[dir="rtl"] :where(h1,h2,h3,h4,.heading) {
-  font-family: "Yekan Bakh", "Dana", Tahoma, sans-serif;
-  letter-spacing: 0;
   text-align: start;
 }
-html[dir="rtl"] h1,
-html[dir="rtl"] .hero .title {
-  max-width: 100%;
-  font-size: var(--font-size-heading-1);
-  line-height: 1.65;
-}
-html[dir="rtl"] h2 { font-size: var(--font-size-heading-2); line-height: 1.7; }
-html[dir="rtl"] h3 { font-size: var(--font-size-heading-3); line-height: 1.7; }
-html[dir="rtl"] :where(.text4xl,.text5xl) {
-  font-size: var(--font-size-heading-1);
-}
-html[dir="rtl"] :where(p,li) { line-height: 2; }
 html[dir="rtl"] :where(.ltr,bdi[dir="ltr"],[dir="ltr"]) {
   direction: ltr;
   unicode-bidi: isolate;
@@ -35,11 +20,6 @@ html[dir="rtl"] :where(input[type="email"],input[type="tel"],input[type="url"],i
 html[dir="ltr"] body {
   direction: ltr;
   text-align: start;
-  font-family: var(--font-family-ltr);
-}
-html[dir="ltr"] :where(h1,h2,h3,h4,.heading) {
-  font-family: var(--font-family-ltr);
-  letter-spacing: var(--letter-spacing-tight);
 }
 html[dir="ltr"] :where(.ltr,bdi[dir="ltr"],[dir="ltr"]) {
   direction: ltr;
@@ -47,18 +27,3 @@ html[dir="ltr"] :where(.ltr,bdi[dir="ltr"],[dir="ltr"]) {
 }
 html[dir="ltr"] .header .container { direction: ltr; }
 html[dir="rtl"] .header .container { direction: rtl; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto !important; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  [data-reveal],
-  [data-reveal-pending] {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-}
