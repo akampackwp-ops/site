@@ -1404,3 +1404,9 @@
 - regression fixture مستقل به آزمون CSS import افزوده شد.
 - commit آزمون: c88f6fdb6411719b6e9b600913bd6b2d02ef58c0.
 - commit ثبت مرحله: 5716dc1a92750eb2dd00c68f2aa023dc6bf36040.
+
+
+## مرحلهٔ 1882 — single-quoted CSS import six-digit slash escape tab terminator
+- regression fixture مستقل برای پایان‌دهندهٔ escape هگزادسیمال شش‌رقمی در import تک‌کوتیشن افزوده شد.
+- commit آزمون: 4dc7dc3bb93c8fbcc1ce871a2cd666d058a1f17c.
+- commit ثبت مرحله: 2cac8b0809e34477d82f5fdf62a01a2a876e5d28.
