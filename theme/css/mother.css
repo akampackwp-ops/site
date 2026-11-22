@@ -1022,7 +1022,7 @@ h4 { font-size: var(--font-size-lg); }
 p, li, dd, blockquote, a, button, label, .card, .productbody{ overflow-wrap: anywhere; }
 .nav > a { display: inline-flex; min-height: 44px; align-items: center; }
 input, select, textarea{ min-inline-size: 0; max-inline-size: 100%; }
-button, a, input, select, textarea{ touch-action: manipulation; scroll-margin-block: 16px; }
+button, a, input, select, textarea{ touch-action: manipulation; }
 @media (max-width: 767.98px) {
   body { --theme-gutter: clamp(14px, 4vw, 22px); --theme-section-space: clamp(40px, 8vw, 60px); --theme-grid-gap: 14px; --theme-stack-gap: 14px; }
   .headerinner { gap: 10px; }
