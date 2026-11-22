@@ -253,7 +253,7 @@ def main() -> int:
                         "coverage5_5m": bool(re.search(r"۵٫۵\s*متر", body_text)),
                         "visitorFacingProductCopy": (
                             "فیلم استرچ آکام‌پک" in body_text
-                            and "تیم تحقیق‌وتوسعه آکام‌پک" in body_text
+                            and "در آکام‌پک، ترکیب مواد و افزودنی‌های تخصصی" in body_text
                             and "در معرفی فنی آکام‌پک" not in body_text
                             and "در معرفی شرکت" not in body_text
                         ),
