@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 THEME = ROOT / "theme"
-NEW_PAGES = (THEME / "1-new.html", THEME / "2-new.html")
+NEW_PAGES = (THEME / "1-new.html", THEME / "2-new.html", THEME / "50.html")
 LATIN_ALLOWLIST = {
     "akam", "akampack", "info", "com", "mailto", "http", "https",
     "astm", "d882", "d5458", "pe", "uv", "seo", "html", "css", "js",
@@ -137,7 +137,7 @@ def audit() -> dict[str, object]:
                           if re.fullmatch(r"header[0-9]+", name, re.I)})
         sliders = sorted({name for value in component_names for name in value.split()
                           if "slider" in name.lower()})
-        expected_header = f"header{path.stem.split('-')[0]}" if path.name in {"1-new.html", "2-new.html"} else None
+        expected_header = {"1-new.html": "header1", "2-new.html": "header2", "50.html": "header50"}.get(path.name)
         heading_lengths = [
             {"level": item["level"], "text": item["text"], "characters": len(item["text"])}
             for item in headings
@@ -194,8 +194,8 @@ def audit() -> dict[str, object]:
             "expectedDemoHeader": expected_header,
             "demoHeaderValid": expected_header is None or expected_header in headers,
         })
-    demos = [item for item in results if item["page"] in {"1-new.html", "2-new.html"}]
-    website_copy_clean = len(demos) == 2 and all(
+    demos = [item for item in results if item["page"] in {"1-new.html", "2-new.html", "50.html"}]
+    website_copy_clean = len(demos) == 3 and all(
         not item["placeholderCandidates"]
         and not item["internalCopyCandidates"]
         and not item["publicAttributeCopyCandidates"]
@@ -228,7 +228,7 @@ def audit() -> dict[str, object]:
         "newDemoFooterStylesPresent": footer_styles_present,
         "legacyPageCount": sum(bool(re.fullmatch(r"[0-9]+\.html", item["page"])) for item in results),
         "allPagesFaRtl": bool(results) and all(item["languageFa"] and item["directionRtl"] for item in results),
-        "newDemoHeadersValid": len(demos) == 2 and all(item["demoHeaderValid"] for item in demos),
+        "newDemoHeadersValid": len(demos) == 3 and all(item["demoHeaderValid"] for item in demos),
         "pages": results,
         "reviewPolicy": "Latin candidates are flagged for human review, not automatically removed; approved names, technical terms, email, URLs and code identifiers may remain where context requires.",
     }
