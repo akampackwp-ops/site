@@ -2142,10 +2142,14 @@ body.radius5 .mappindot::after {
   .header:not(.overlayheader) .nav a { color: #425d75; }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 850px) {
   #home.imagebox.img-style3 .imageboxcontent { order: 1; }
   #home.imagebox.img-style3 .imageboxmedia { order: 2; }
+}
+
+@media (max-width: 560px) {
   #products .productgallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #industries .cardgrid.card-style1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #application-gallery .cardgrid.grade4,
   #customers .cardgrid.grade4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
