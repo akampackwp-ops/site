@@ -2678,7 +2678,7 @@ def main() -> int:
                 timeout=30000,
             )
             skip_link_initial = keyboard_page.locator(".skiplink").evaluate(
-                "(node) => ({ top: node.getBoundingClientRect().top, bottom: node.getBoundingClientRect().bottom, transform: getComputedStyle(node).transform })"
+                "(node) => ({ top: node.getBoundingClientRect().top, bottom: node.getBoundingClientRect().bottom, insetBlockStart: getComputedStyle(node).insetBlockStart })"
             )
             keyboard_page.keyboard.press("Tab")
             keyboard_page.wait_for_function("""() => {
@@ -2696,7 +2696,7 @@ def main() -> int:
             interaction_results.append({
                 "test": "skip link stays visually hidden until keyboard focus",
                 "passed": skip_link_initial["bottom"] <= 0
-                and skip_link_initial["transform"] != "matrix(1, 0, 0, 1, 0, 0)"
+                and parseFloat(skip_link_initial["insetBlockStart"]) < 0
                 and skip_link_focused
                 and skip_link_visible,
             })
