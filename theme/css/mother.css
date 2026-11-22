@@ -2272,11 +2272,6 @@ body.radius5 .mappindot::after {
 .site-layout .customer-logo:nth-child(4) img,
 .site-layout .customer-logo:nth-child(6) img,
 .site-layout .customer-logo:nth-child(8) img { max-height:88px; }
-.site-layout .cta { padding:0 0 82px; }
-.site-layout .cta-panel { position:relative; display:flex; align-items:center; justify-content:space-between; gap:30px; overflow:hidden; padding:38px 44px; background:linear-gradient(110deg,#064a8e,#0875c7); color:#fff; }
-.site-layout .cta-panel h2 { position:relative; z-index:1; margin:0 0 6px; color:#fff; font-size:25px; }
-.site-layout .cta-panel p { position:relative; z-index:1; margin:0; color:#d7e9f8; font-size:12px; }
-.site-layout .cta-panel .btn { position:relative; z-index:1; flex:none; background:#fff; color:#0a8293; white-space:nowrap; }
 .site-layout .page4-footer { padding:48px 0 20px; border-top:1px solid #e7eef4; }
 .site-layout .footer-grid { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:35px; }
 .site-layout .footer-about p { max-width:290px; color:#687b8d; font-size:11px; }
@@ -2364,10 +2359,6 @@ body.radius5 .mappindot::after {
   .site-layout .customer-logos { gap:12px; }
   .site-layout .customer-logo { min-height:100px; padding:14px; }
   .site-layout .customer-logo img { max-height:66px; }
-  .site-layout .cta { padding-bottom:58px; }
-  .site-layout .cta-panel { display:block; padding:27px 22px; }
-  .site-layout .cta-panel h2 { font-size:21px; }
-  .site-layout .cta-panel .btn { margin-top:18px; }
   .site-layout .footer-grid { grid-template-columns:1fr 1fr; gap:24px; }
   .site-layout .footer-bottom { display:block; line-height:2.2; }
 }
