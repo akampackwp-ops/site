@@ -1567,3 +1567,9 @@
 - regression fixture مستقل برای escape هگزادسیمال شش‌رقمی فاصله در URL تک‌کوتیشن CSS افزوده شد.
 - commit آزمون: 55df419bf3689476f77c57f57f19132f9176bab5.
 - commit ثبت مرحله: b69145d531c6b2775d1846185a1c95c7d2cd5b62.
+
+
+## مرحلهٔ 1910 — single-quoted CSS URL six-digit space escape form-feed terminator
+- regression fixture مستقل برای escape هگزادسیمال شش‌رقمی فاصله در URL تک‌کوتیشن CSS افزوده شد.
+- commit آزمون: 09d581c1e8dc70020deac65addd32dbd5aa053b0.
+- commit ثبت مرحله: 176c9cad47d6de99816b24d7535dd4aedbc8d7f7.
