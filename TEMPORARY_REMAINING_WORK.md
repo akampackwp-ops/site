@@ -1931,3 +1931,8 @@
 ## مرحله 1943: single-quoted CSS URL escaped closing parenthesis
 - fixture مستقل برای escape نویسهٔ ویژه در رشتهٔ تک‌کوتیشن CSS URL افزوده شد.
 - commit آزمون: 23cc7fe8b635f3e8073fb103a13075e9eceb4f03.
+
+
+## مرحله 1945: single-quoted CSS URL escaped semicolon
+- fixture مستقل برای escape نویسهٔ ویژه در رشتهٔ تک‌کوتیشن CSS URL افزوده شد.
+- commit آزمون: 9dea3146b07abbea7445df7f7cb4f11cc43e6ba2.
