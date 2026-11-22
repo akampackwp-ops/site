@@ -227,6 +227,60 @@ def build_hreflang_links(records: list[dict], requested_group: str) -> list[dict
     return links
 
 
+
+def validate_translation_group(records: list[dict]) -> list[str]:
+    """Validate CMS translation-group uniqueness and publication constraints."""
+    errors = []
+    seen_locales = set()
+    for record in records:
+        locale = record.get("locale")
+        if locale not in LANGUAGES:
+            errors.append("invalid locale in translation group")
+            continue
+        if locale in seen_locales:
+            errors.append(f"duplicate locale in translation group: {locale}")
+        seen_locales.add(locale)
+        errors.extend(validate_locale_content(record))
+        if record.get("translation_status") == "published" and record.get("equivalence_verified") is not True:
+            errors.append(f"published translation requires verified equivalence: {locale}")
+        if record.get("translation_status") == "published" and not record.get("canonical_url"):
+            errors.append(f"published translation requires canonical_url: {locale}")
+    return errors
+
+
+def localized_demo_records() -> list[dict]:
+    """Small synthetic fixtures; not live company copy or production records."""
+    return [
+        {
+            "page_id": "demo-fa-01", "translation_group_id": "demo-product-01",
+            "locale": "fa", "translation_status": "published", "equivalence_verified": True,
+            "canonical_url": "https://akampack.com/demo-product/",
+            "title": "نمونه معرفی محصول", "excerpt": "متن آزمایشی فارسی",
+            "body": "این متن صرفاً برای آزمون چندزبانه است.",
+            "media": [{"asset_id": "demo-asset-01", "alt": "تصویر آزمایشی محصول"}],
+            "seo": {"seo_title": "نمونه محصول | آکام‌پک", "meta_description": "توضیح آزمایشی فارسی"},
+        },
+        {
+            "page_id": "demo-en-01", "translation_group_id": "demo-product-01",
+            "locale": "en", "translation_status": "published", "equivalence_verified": True,
+            "canonical_url": "https://akampack.com/en/demo-product/",
+            "title": "Sample product overview", "excerpt": "Synthetic English test copy",
+            "body": "This content is synthetic and used only for locale validation.",
+            "media": [{"asset_id": "demo-asset-01", "alt": "Sample product image"}],
+            "seo": {"seo_title": "Sample product | AkamPack", "meta_description": "Synthetic English description"},
+        },
+        {
+            "page_id": "demo-ar-01", "translation_group_id": "demo-product-01",
+            "locale": "ar", "translation_status": "published", "equivalence_verified": True,
+            "canonical_url": "https://akampack.com/ar/demo-product/",
+            "title": "نموذج تعريف بالمنتج", "excerpt": "نص تجريبي باللغة العربية",
+            "body": "هذا محتوى اصطناعي لاختبار تعدد اللغات فقط.",
+            "media": [{"asset_id": "demo-asset-01", "alt": "صورة منتج تجريبية"}],
+            "seo": {"seo_title": "منتج تجريبي | أكام باك", "meta_description": "وصف عربي تجريبي"},
+        },
+    ]
+
+
 def write_outputs(result: dict, output_dir: Path, sitemap_records: list[dict[str, str]]) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     result["sitemap_and_errors"] = sitemap_records
