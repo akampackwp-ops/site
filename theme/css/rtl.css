@@ -160,9 +160,9 @@
 html[dir="rtl"] body {
   direction: rtl;
   text-align: start;
-  /* Mirror the physical safe-area insets used by the shared LTR base. */
-  padding-left: max(0px, env(safe-area-inset-right));
-  padding-right: max(0px, env(safe-area-inset-left));
+  /* Mirror safe-area insets through logical edges in RTL. */
+  padding-inline-start: max(0px, env(safe-area-inset-right));
+  padding-inline-end: max(0px, env(safe-area-inset-left));
 }
 html[dir="rtl"] :where(h1,h2,h3,h4,.heading) {
   text-align: start;
