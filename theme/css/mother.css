@@ -1837,19 +1837,19 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 
 
-/* Scroll reveal — same behavior as the proven theme/4.html animation. */
-.js .reveal {
+/* Scroll reveal — elements rise into place as they enter the viewport. */
+.reveal {
   opacity: 0;
   transform: translateY(22px);
   transition: opacity .7s ease, transform .7s ease;
 }
-.js .reveal.visible {
+.reveal.visible {
   opacity: 1;
   transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .js .reveal,
-  .js .reveal.visible {
+  .reveal,
+  .reveal.visible {
     opacity: 1;
     transform: none;
     transition: none;
