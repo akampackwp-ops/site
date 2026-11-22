@@ -145,10 +145,12 @@ def main() -> int:
 
     report = {
         "cssFiles": [str(path.relative_to(ROOT)) for path in CSS_FILES],
-        "fontFacesUseSwapAndUniqueWeights": not invalid_font_faces and not duplicate_font_faces,\n        "rtlDirectionOnly": not forbidden_rtl_properties and not unexpected_rtl_properties and not unscoped_rtl_selectors and not missing_rtl_font_files and not rtl_has_motion_query and font_face_count == 19,
+        "fontFacesUseSwapAndUniqueWeights": not invalid_font_faces and not duplicate_font_faces,
+        "rtlDirectionOnly": not forbidden_rtl_properties and not unexpected_rtl_properties and not unscoped_rtl_selectors and not missing_rtl_font_files and not rtl_has_motion_query and font_face_count == 19,
         "noForcedRtlInBaseCss": not forced_rtl_layout,
         "forcedRtlSelectorsInBaseCss": forced_rtl_layout,
-        "rtlFontFaceCount": font_face_count,\n        "fontFacesMissingSwap": invalid_font_faces,\n        "duplicateFontFaceFamilyWeights": duplicate_font_faces,
+        "rtlFontFaceCount": font_face_count,
+        "fontFacesMissingSwap": invalid_font_faces,\n        "duplicateFontFaceFamilyWeights": duplicate_font_faces,
         "forbiddenRtlProperties": forbidden_rtl_properties,
         "unexpectedRtlProperties": unexpected_rtl_properties,
         "unscopedRtlSelectors": unscoped_rtl_selectors,
