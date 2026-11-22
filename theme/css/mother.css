@@ -2191,6 +2191,38 @@ body.radius5 .mappindot::after {
 }
 
 
+/* Reusable compact feature points for editorial and service sections. */
+.feature-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 0;
+}
+.feature-point {
+  display: flex;
+  min-height: 76px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 13px 18px;
+  border-block-end: 1px solid #e6edf1;
+}
+.feature-point:nth-child(odd) {
+  border-inline-end: 1px solid #e6edf1;
+}
+.feature-point b {
+  color: #17364f;
+  font-size: 13px;
+}
+.feature-point span {
+  color: #71818d;
+  font-size: 11px;
+  line-height: 1.8;
+}
+@media (max-width: 560px) {
+  .feature-point { min-height: 70px; padding: 11px 12px; }
+}
+
 /* Reusable icon-led information card and editorial gallery media. */
 .iconcard {
   display: flex;
