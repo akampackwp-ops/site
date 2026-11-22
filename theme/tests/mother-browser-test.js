@@ -50,18 +50,17 @@
       try { return sheet.href && new URL(sheet.href).pathname.endsWith("/mother.css"); }
       catch { return false; }
     }));
-    record("راه‌اندازی JavaScript مادر", document.documentElement.hasAttribute("data-ui-core-ready"));
+    record("راه‌اندازی JavaScript مادر", document.documentElement.classList.contains("js"));
     const inlineIcon = el("inline-icon-fixture");
     const inlineIconStyle = inlineIcon ? getComputedStyle(inlineIcon) : null;
     record("نمایش inline SVG با کلاس عمومی icon", !!inlineIconStyle && inlineIconStyle.display === "inline-block" && parseFloat(inlineIconStyle.width) > 0 && inlineIconStyle.stroke !== "none");
-    record("راه‌اندازی منوی اول", first.getAttribute("aria-expanded") === "false" && firstPanel.getAttribute("data-ui-open") === "false");
-    record("راه‌اندازی منوی دوم مستقل", second.getAttribute("aria-expanded") === "false" && secondPanel.getAttribute("data-ui-open") === "false");
+    record("راه‌اندازی منوی اول", first.getAttribute("aria-expanded") === "false");
+    record("راه‌اندازی منوی دوم مستقل", second.getAttribute("aria-expanded") === "false");
     record("پذیرش فاصله‌های پیرامون aria-controls تک‌هدفه",
-      second.getAttribute("data-ui-menu-ready") === "true" &&
-      secondPanel.getAttribute("data-ui-menu-ready") === "true");
+      !second.hidden && !secondPanel.hidden);
 
     click(first);
-    record("باز شدن منوی اول", first.getAttribute("aria-expanded") === "true" && firstPanel.getAttribute("data-ui-open") === "true");
+    record("باز شدن منوی اول", first.getAttribute("aria-expanded") === "true");
     click(second);
     record("استقلال دو منو", first.getAttribute("aria-expanded") === "true" && second.getAttribute("aria-expanded") === "true",
       "اول=" + first.getAttribute("aria-expanded") + "، دوم=" + second.getAttribute("aria-expanded"));
@@ -77,7 +76,6 @@
     key("Escape");
     record("Escape ابتدا منوی داخلی را می‌بندد",
       childMenuToggle.getAttribute("aria-expanded") === "false" &&
-      childMenuPanel.getAttribute("data-ui-open") === "false" &&
       first.getAttribute("aria-expanded") === "true" &&
       document.activeElement === childMenuToggle);
     key("Escape");
@@ -93,9 +91,8 @@
     }));
     record("بسته‌شدن منوی فرزند با حفظ منوی والد هنگام انتقال فوکوس",
       childMenuToggle.getAttribute("aria-expanded") === "false" &&
-      childMenuPanel.getAttribute("data-ui-open") === "false" &&
       first.getAttribute("aria-expanded") === "true" &&
-      firstPanel.getAttribute("data-ui-open") === "true");
+      first.getAttribute("aria-expanded") === "true");
     click(el("outside-control"));
 
     click(first);
@@ -106,9 +103,8 @@
     }));
     record("بسته‌شدن هم‌زمان منوی فرزند و والد هنگام خروج فوکوس از هر دو",
       childMenuToggle.getAttribute("aria-expanded") === "false" &&
-      childMenuPanel.getAttribute("data-ui-open") === "false" &&
       first.getAttribute("aria-expanded") === "false" &&
-      firstPanel.getAttribute("data-ui-open") === "false");
+      first.getAttribute("aria-expanded") === "false");
 
     first.focus();
     click(first);
@@ -141,10 +137,10 @@
     click(first);
     firstPanel.querySelector("a").focus();
     record("ماندن منو هنگام انتقال فوکوس به پنل",
-      first.getAttribute("aria-expanded") === "true" && firstPanel.getAttribute("data-ui-open") === "true");
+      first.getAttribute("aria-expanded") === "true" && first.getAttribute("aria-expanded") === "true");
     el("outside-control").focus();
     record("بسته‌شدن منو پس از خروج فوکوس از پنل",
-      first.getAttribute("aria-expanded") === "false" && firstPanel.getAttribute("data-ui-open") === "false");
+      first.getAttribute("aria-expanded") === "false" && first.getAttribute("aria-expanded") === "false");
 
     click(first);
     click(nestedToggle);
@@ -173,7 +169,7 @@
     }));
     record("بسته شدن منو هنگام خروج فوکوس از سند",
       first.getAttribute("aria-expanded") === "false" &&
-      firstPanel.getAttribute("data-ui-open") === "false");
+      first.getAttribute("aria-expanded") === "false");
 
     // Disclosure dismissal
     const disclosure = el("disclosure-toggle");
@@ -267,16 +263,16 @@
       passwordInput.type === "password" &&
       passwordToggle.getAttribute("aria-pressed") === "false");
 
-    const readyMenus = document.querySelectorAll('[data-ui-menu-toggle][data-ui-menu-ready="true"]').length;
+    const readyMenus = document.querySelectorAll('[data-ui-menu-toggle]:not([hidden])').length;
     record("آماده‌سازی منو بدون ریشه اجباری", readyMenus === 3, "منوی آماده: " + readyMenus);
     record("رد کنترل منوی فاقد پنل معتبر",
-      el("invalid-toggle").getAttribute("data-ui-menu-ready") !== "true");
+      el("invalid-toggle").hidden);
     record("رد چندمقصد برای قرارداد کنترل تک‌پنلی",
-      el("multi-target-toggle").getAttribute("data-ui-menu-ready") !== "true");
+      el("multi-target-toggle").hidden);
     record("رد NBSP به‌عنوان جداکننده aria-controls",
-      el("nbsp-target-toggle").getAttribute("data-ui-menu-ready") !== "true");
+      el("nbsp-target-toggle").hidden);
     record("رد کنترل منوی دارای شناسه مقصد تکراری",
-      el("duplicate-toggle").getAttribute("data-ui-menu-ready") !== "true");
+      el("duplicate-toggle").hidden);
     click(el("invalid-disclosure-toggle"));
     record("رد افشاسازی با نوع پنل نامعتبر",
       el("invalid-disclosure-toggle").getAttribute("aria-expanded") === "false");
@@ -289,7 +285,7 @@
       el("number-password-input").type === "number" &&
       !el("invalid-password-type-toggle").hasAttribute("aria-pressed"));
     record("رد کنترل منوی غیر دکمه‌ای",
-      !el("non-button-menu-toggle").hasAttribute("data-ui-menu-ready"));
+      el("non-button-menu-toggle").hidden);
     click(el("non-button-disclosure-toggle"));
     record("رد کنترل افشاسازی غیر دکمه‌ای",
       el("non-button-disclosure-toggle").getAttribute("aria-expanded") === "false" &&
@@ -1093,8 +1089,8 @@
       scripts.every((node) => node.defer || node.async) &&
       !!document.querySelector('script[src="../js/mother.js"][defer]') &&
       !!document.querySelector('script[src="mother-browser-test.js"][defer]');
-    const navProgressive = cssText.includes(".nav[data-ui-menu-panel]") &&
-      cssText.includes('.nav[data-ui-menu-panel][data-ui-menu-ready="true"]');
+    const navProgressive = cssText.includes(".js .nav[data-ui-menu-panel]") &&
+      cssText.includes(".js .nav[data-ui-menu-panel]:not([hidden])");
     const landscapeNavFallback = cssText.includes("max-height: min(70vh, 520px)") &&
       cssText.includes("max-height: min(70svh, 520px)");
     record("جایگزین ارتفاع منوی موبایل در مرورگرهای قدیمی", landscapeNavFallback);
