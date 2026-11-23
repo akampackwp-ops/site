@@ -61,8 +61,9 @@ const demos=[
 {id:27,title:"مصرف بهینه و پایداری",desc:"سکشن مستقل درباره مصرف بهینه و حفظ عملکرد بسته‌بندی.",cat:"کیفیت و توسعه",kind:"single",style:"light",tags:["سکشن مستقل","پایداری","مصرف بهینه"]},
 {id:28,title:"چهار خانواده برای بسته‌بندی",desc:"سکشن مستقل معرفی چهار خانواده اصلی فیلم‌های آکام‌پک.",cat:"محصول و مهندسی",kind:"single",style:"light",tags:["سکشن مستقل","چهار محصول","محصول‌محور"]}
 ];
+[3,9,11,15,22].forEach(id=>{const item=demos.find(d=>d.id===id);if(item)item.creative=true});
 const categoryNames=["همه دسته‌ها","محصول و مهندسی","راهنمای انتخاب و کاربرد","معرفی و تولید","بازار و مشتریان","کیفیت و توسعه","رویداد و ارتباطات"];
-const styleNames=[["همه سبک‌ها",""],["روشن و خنثی","light"],["سبز و فیروزه‌ای","green"],["آبی و سرمه‌ای","blue"],["کنتراست بالا","dark"],["خنثی / محتوایی","neutral"]];
+const styleNames=[["همه سبک‌ها",""],["روشن و خنثی","light"],["سبز و فیروزه‌ای","green"],["آبی و سرمه‌ای","blue"],["کنتراست بالا","dark"],["تصویرمحور و خلاقانه","creative"],["خنثی / محتوایی","neutral"]];
 const stateNames={keep:"پسندیده شد",maybe:"برای بررسی بیشتر",reject:"رد شد",none:"بدون نظر"};
 let state={},category="",style="",current=0;
 const $=id=>document.getElementById(id),fa=n=>new Intl.NumberFormat("fa-IR").format(n);
@@ -78,7 +79,7 @@ function buildChips(){
 }
 function filtered(){
  const q=$("search").value.trim().toLowerCase(),kind=$("kindFilter").value,st=$("statusFilter").value;
- return demos.filter(d=>(!category||d.cat===category)&&(!style||d.style===style)&&(!kind||d.kind===kind)&&(!st||(st==="none"?status(d.id)==="none":status(d.id)===st))&&(!q||(d.id+" "+d.title+" "+d.desc+" "+d.cat+" "+d.tags.join(" ")).toLowerCase().includes(q)));
+ return demos.filter(d=>(!category||d.cat===category)&&(!style||(style==="creative"?d.creative===true:d.style===style))&&(!kind||d.kind===kind)&&(!st||(st==="none"?status(d.id)==="none":status(d.id)===st))&&(!q||(d.id+" "+d.title+" "+d.desc+" "+d.cat+" "+d.tags.join(" ")).toLowerCase().includes(q)));
 }
 function render(){
  const list=filtered();$("resultsTitle").textContent=category||"همه نمونه‌ها";$("resultCount").textContent=fa(list.length)+" مورد";
