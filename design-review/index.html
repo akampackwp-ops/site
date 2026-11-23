@@ -445,7 +445,7 @@ function installAnnotationLayer(){
   if(!annotationSvg){
    annotationSvg=doc.createElementNS("http://www.w3.org/2000/svg","svg");
    annotationSvg.setAttribute("id","akam-review-annotations");
-   annotationSvg.style.cssText="position:absolute!important;top:0!important;left:0!important;z-index:2147483647!important;overflow:visible!important;pointer-events:none!important;touch-action:none!important;";
+   annotationSvg.style.cssText="position:absolute!important;top:0!important;left:0!important;z-index:2147483647!important;overflow:visible;pointer-events:none;touch-action:none;";
    root.appendChild(annotationSvg);
   }
   sizeAnnotationLayer();drawSavedAnnotations();setAnnotationMode("none");
@@ -489,10 +489,16 @@ function installAnnotationLayer(){
   win.addEventListener("pointercancel",cancel,true);
   win.addEventListener("resize",sizeAnnotationLayer);
   win.addEventListener("scroll",sizeAnnotationLayer,true);
+  doc.addEventListener("load",e=>{if(e.target&&/^(IMG|VIDEO|IFRAME)$/.test(e.target.tagName))sizeAnnotationLayer()},true);
+  if(win.ResizeObserver){
+   const resizeObserver=new win.ResizeObserver(()=>sizeAnnotationLayer());
+   resizeObserver.observe(doc.documentElement);resizeObserver.observe(doc.body);
+   frame._annotationResizeObserver=resizeObserver;
+  }
   if(win.MutationObserver){
    const observer=new win.MutationObserver(()=>sizeAnnotationLayer());
-   observer.observe(doc.body,{childList:true,subtree:true,attributes:true});
-   frame.dataset.annotationObserver="active";
+   observer.observe(doc.body,{childList:true,subtree:true});
+   frame._annotationMutationObserver=observer;
   }
  }catch(e){console.error("Annotation setup failed",e);toast("ابزار قلم در این دمو فعال نشد")}
 }
@@ -504,7 +510,7 @@ function openDemo(id){
  $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();
 }
 function syncModal(){const v=state[current]||{};$("sectionName").value=v.section||"";$("noteText").value=v.note||"";$("noteHeading").textContent="ثبت بازخورد";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState));$("noteEditor").hidden=!(v.section||v.note);$("saveHint").textContent=(v.note||v.section)?"یادداشت ثبت‌شده":"یادداشتی ثبت نشده"}
-function closeModal(){setAnnotationMode("none");closeAnnotationEditor();$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");$("demoFrame").onload=null;$("demoFrame").src="about:blank";render()}
+function closeModal(){setAnnotationMode("none");closeAnnotationEditor();const frame=$("demoFrame");frame._annotationResizeObserver?.disconnect();frame._annotationMutationObserver?.disconnect();frame._annotationResizeObserver=null;frame._annotationMutationObserver=null;$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");$("demoFrame").onload=null;$("demoFrame").src="about:blank";render()}
 $("closeModal").onclick=closeModal;
 function reviewShortcut(e){if(e.key==="Escape"){if(!$("annotationEditor").hidden){closeAnnotationEditor();e.preventDefault()}else if($("modal").classList.contains("show"))setAnnotationMode("none")}}
 document.addEventListener("keydown",reviewShortcut);
