@@ -512,23 +512,32 @@ function installAnnotationLayer(){
   win.addEventListener("scroll",sizeAnnotationLayer,true);
   doc.addEventListener("load",e=>{if(e.target&&/^(IMG|VIDEO|IFRAME)$/.test(e.target.tagName))sizeAnnotationLayer()},true);
   if(win.ResizeObserver){
-   const resizeObserver=new win.ResizeObserver(()=>sizeAnnotationLayer());
-   resizeObserver.observe(doc.documentElement);resizeObserver.observe(doc.body);
-   frame._annotationResizeObserver=resizeObserver;
+   try{
+    const resizeObserver=new win.ResizeObserver(()=>sizeAnnotationLayer());
+    resizeObserver.observe(doc.documentElement);resizeObserver.observe(doc.body);
+    frame._annotationResizeObserver=resizeObserver;
+   }catch(observerError){console.warn("Annotation resize observer unavailable",observerError)}
   }
   if(win.MutationObserver){
-   const observer=new win.MutationObserver(()=>sizeAnnotationLayer());
-   observer.observe(doc.body,{childList:true,subtree:true});
-   frame._annotationMutationObserver=observer;
+   try{
+    const observer=new win.MutationObserver(()=>sizeAnnotationLayer());
+    observer.observe(doc.body,{childList:true,subtree:true});
+    frame._annotationMutationObserver=observer;
+   }catch(observerError){console.warn("Annotation mutation observer unavailable",observerError)}
   }
- }catch(e){console.error("Annotation setup failed",e);toast("ابزار قلم در این دمو فعال نشد")}
+ }catch(e){
+  annotationDoc=null;annotationSvg=null;
+  console.error("Annotation setup failed",e);
+  const detail=e?.name==="SecurityError"?"؛ صفحه دمو از مبدأ دیگری باز شده است":e?.message?": "+String(e.message).slice(0,100):"";
+  toast("ابزار قلم فعال نشد"+detail);
+ }
 }
 let modalReturnFocus=null;
 function openDemo(id){
  if(!$("modal").classList.contains("show"))modalReturnFocus=document.activeElement;
  current=id;annotationDoc=null;annotationSvg=null;activeStroke=null;closeAnnotationEditor();setAnnotationMode("none");
  const path="../theme/"+id+".html",frame=$("demoFrame");
- $("frameWrap").scrollTop=0;frame.onload=()=>{installAnnotationLayer();setTimeout(()=>{sizeAnnotationLayer();drawSavedAnnotations()},300)};
+ $("frameWrap").scrollTop=0;frame.onerror=()=>toast("بارگذاری فایل دمو ناموفق بود؛ مسیر theme بررسی شود");frame.onload=()=>{installAnnotationLayer();setTimeout(()=>{sizeAnnotationLayer();drawSavedAnnotations()},300)};
  frame.setAttribute("scrolling","yes");frame.style.height="100%";frame.src=path;
  $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();setTimeout(()=>$("closeModal").focus(),0);
 }
