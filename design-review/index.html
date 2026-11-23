@@ -656,18 +656,23 @@ function withPortableBase(html){
  return base+html;
 }
 function readPortableFolder(fileList){
- const found=new Map();
- for(const file of Array.from(fileList||[])){
-  const match=file.name.match(/^(\d+)\.html$/i);
-  if(match&&Number(match[1])>=1&&Number(match[1])<=28)found.set(match[1],file);
+ const files=Array.from(fileList||[]),found=new Map();
+ for(const file of files){
+  const match=String(file.name||"").match(/^(\d+)\.html$/i);
+  if(match&&Number(match[1])>=1&&Number(match[1])<=28)found.set(String(Number(match[1])),file);
  }
- if(found.size!==28){toast("پوشه انتخاب‌شده کامل نیست؛ باید فایل‌های ۱ تا ۲۸ با پسوند html داخل آن باشند",0);return}
+ const missing=Array.from({length:28},(_,i)=>String(i+1)).filter(id=>!found.has(id));
+ if(missing.length){toast("پوشه انتخاب‌شده کامل نیست. تعداد دموهای عددی پیدا شده: "+found.size+" از ۲۸؛ فایل‌های جاافتاده: "+missing.slice(0,8).join("، "),0);return}
+ toast("۲۸ فایل دمو پیدا شد؛ در حال آماده‌سازی…",0);
  portableDemos.clear();
- Promise.all([...found].map(async([id,file])=>portableDemos.set(id,await file.text()))).then(()=>{
-  toast("۲۸ دمو آماده نمایش آفلاین شدند");
+ Promise.all([...found].map(async([id,file])=>[id,await file.text()])).then(entries=>{
+  entries.forEach(([id,html])=>portableDemos.set(id,html));
   $("portableHint").textContent="پوشه دموها آماده است؛ می‌توانی ارائه را شروع کنی.";
-  $("startScreen").hidden=true;openDemo(1);
- }).catch(()=>toast("خواندن فایل‌های دمو از فلش ناموفق بود"));
+  $("dashboard").hidden=false;
+  $("startScreen").hidden=true;
+  openDemo(1);
+  toast("دموها آماده شدند؛ دمو شماره ۱ باز شد");
+ }).catch(err=>{console.error("Portable demo read failed",err);toast("خواندن فایل‌های دمو ناموفق بود؛ پوشه theme را دوباره انتخاب کن",0)});
 }
 $("demoFolder").addEventListener("change",e=>{if(e.target.files?.length)readPortableFolder(e.target.files);e.target.value=""});
 $("loadDemosBtn").addEventListener("click",()=>$("demoFolder").click());
