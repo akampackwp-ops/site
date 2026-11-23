@@ -436,20 +436,23 @@ function saveAnnotationDraft(){
 }
 function installAnnotationLayer(){
  try{
-  const doc=$("demoFrame").contentDocument;if(!doc||!doc.documentElement||!doc.body)return;
-  annotationDoc=doc;doc.documentElement.style.overflowY="auto";
+  const frame=$("demoFrame"),doc=frame.contentDocument,win=frame.contentWindow;
+  if(!doc||!doc.documentElement||!doc.body||!win)throw new Error("Demo document unavailable");
+  annotationDoc=doc;
+  const root=doc.documentElement;
+  root.style.overflowY="auto";
   annotationSvg=doc.getElementById("akam-review-annotations");
   if(!annotationSvg){
    annotationSvg=doc.createElementNS("http://www.w3.org/2000/svg","svg");
    annotationSvg.setAttribute("id","akam-review-annotations");
-   annotationSvg.style.cssText="position:absolute;top:0;left:0;z-index:2147483647;overflow:visible;pointer-events:none;touch-action:none;";
-   doc.documentElement.appendChild(annotationSvg);
+   annotationSvg.style.cssText="position:absolute!important;top:0!important;left:0!important;z-index:2147483647!important;overflow:visible!important;pointer-events:none!important;touch-action:none!important;";
+   root.appendChild(annotationSvg);
   }
   sizeAnnotationLayer();drawSavedAnnotations();setAnnotationMode("none");
   const point=e=>({x:e.pageX,y:e.pageY});
-  doc.addEventListener("pointerdown",e=>{
-   if(annotationMode==="none")return;
-   const target=e.target.closest?.("[data-annotation-index]");
+  const onDown=e=>{
+   if(annotationMode==="none"||e.button!==0)return;
+   const target=e.target?.closest?.("[data-annotation-index]");
    if(annotationMode==="edit"){
     if(target){e.preventDefault();e.stopPropagation();const index=Number(target.dataset.annotationIndex),item=annotationList()[index];if(item)openAnnotationEditor({...item},index)}
     return;
@@ -460,27 +463,38 @@ function installAnnotationLayer(){
     openAnnotationEditor({type:"pin",x:p.x,y:p.y,color:$("annotationColor").value,created:new Date().toISOString()});return;
    }
    activeStroke={type:"stroke",points:[p],color:$("annotationColor").value,width:Number($("annotationWidth").value)||5,created:new Date().toISOString()};
-   try{doc.documentElement.setPointerCapture(e.pointerId)}catch(_){}
    const path=doc.createElementNS("http://www.w3.org/2000/svg","path");
-   path.setAttribute("fill","none");path.setAttribute("stroke",activeStroke.color);path.setAttribute("stroke-width",activeStroke.width);path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");path.setAttribute("pointer-events","none");path.setAttribute("d","M"+p.x+" "+p.y);annotationSvg.appendChild(path);activeStroke.element=path;
-  },true);
-  doc.addEventListener("pointermove",e=>{
-   if(!activeStroke)return;e.preventDefault();e.stopPropagation();
+   path.setAttribute("fill","none");path.setAttribute("stroke",activeStroke.color);path.setAttribute("stroke-width",activeStroke.width);path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");path.setAttribute("pointer-events","none");path.setAttribute("d","M"+p.x+" "+p.y);
+   annotationSvg.appendChild(path);activeStroke.element=path;
+   try{if(e.target?.setPointerCapture)e.target.setPointerCapture(e.pointerId)}catch(_){}
+  };
+  const onMove=e=>{
+   if(!activeStroke)return;
+   e.preventDefault();e.stopPropagation();
    const p=point(e),last=activeStroke.points[activeStroke.points.length-1];
    if(Math.hypot(p.x-last.x,p.y-last.y)<1)return;
    activeStroke.points.push(p);
    activeStroke.element.setAttribute("d",activeStroke.points.map((q,i)=>(i?"L":"M")+q.x+" "+q.y).join(" "));
-  },true);
+  };
   const finish=()=>{
-   if(!activeStroke)return;const item=activeStroke;delete item.element;activeStroke=null;
+   if(!activeStroke)return;
+   const item=activeStroke;delete item.element;activeStroke=null;
    if(item.points.length===1)item.points.push({...item.points[0],x:item.points[0].x+0.1});
    openAnnotationEditor(item);
   };
-  doc.addEventListener("pointerup",finish,true);
-  doc.addEventListener("pointercancel",()=>{activeStroke=null;drawSavedAnnotations()},true);
-  doc.defaultView.addEventListener("resize",sizeAnnotationLayer);
-  doc.defaultView.addEventListener("load",()=>{sizeAnnotationLayer();drawSavedAnnotations()});
- }catch(e){console.error("Annotation setup failed",e);toast("ابزار علامت‌گذاری در این دمو فعال نشد")}
+  const cancel=()=>{if(!activeStroke)return;activeStroke=null;drawSavedAnnotations()};
+  doc.addEventListener("pointerdown",onDown,true);
+  win.addEventListener("pointermove",onMove,true);
+  win.addEventListener("pointerup",finish,true);
+  win.addEventListener("pointercancel",cancel,true);
+  win.addEventListener("resize",sizeAnnotationLayer);
+  win.addEventListener("scroll",sizeAnnotationLayer,true);
+  if(win.MutationObserver){
+   const observer=new win.MutationObserver(()=>sizeAnnotationLayer());
+   observer.observe(doc.body,{childList:true,subtree:true,attributes:true});
+   frame.dataset.annotationObserver="active";
+  }
+ }catch(e){console.error("Annotation setup failed",e);toast("ابزار قلم در این دمو فعال نشد")}
 }
 function openDemo(id){
  current=id;annotationDoc=null;annotationSvg=null;activeStroke=null;closeAnnotationEditor();setAnnotationMode("none");
