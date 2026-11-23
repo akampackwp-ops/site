@@ -406,10 +406,13 @@ function drawSavedAnnotations(){
  annotationSvg.replaceChildren();
  annotationList().forEach((item,index)=>{
   if(item.type==="stroke"&&item.points?.length){
+   const d=item.points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ");
+   const group=annotationDoc.createElementNS("http://www.w3.org/2000/svg","g");group.dataset.annotationIndex=index;
+   const hit=annotationDoc.createElementNS("http://www.w3.org/2000/svg","path");
+   hit.setAttribute("d",d);hit.setAttribute("fill","none");hit.setAttribute("stroke","transparent");hit.setAttribute("stroke-width",Math.max(18,(item.width||5)+12));hit.setAttribute("stroke-linecap","round");hit.setAttribute("stroke-linejoin","round");hit.setAttribute("pointer-events","stroke");
    const path=annotationDoc.createElementNS("http://www.w3.org/2000/svg","path");
-   path.setAttribute("d",item.points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "));
-   path.setAttribute("fill","none");path.setAttribute("stroke",item.color||"#f04462");path.setAttribute("stroke-width",item.width||5);path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");path.setAttribute("vector-effect","non-scaling-stroke");path.setAttribute("pointer-events","stroke");path.dataset.annotationIndex=index;
-   annotationSvg.appendChild(path);
+   path.setAttribute("d",d);path.setAttribute("fill","none");path.setAttribute("stroke",item.color||"#f04462");path.setAttribute("stroke-width",item.width||5);path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");path.setAttribute("vector-effect","non-scaling-stroke");path.setAttribute("pointer-events","none");
+   group.append(hit,path);annotationSvg.appendChild(group);
   }else if(item.type==="pin"){
    const group=annotationDoc.createElementNS("http://www.w3.org/2000/svg","g");group.setAttribute("pointer-events","visiblePainted");group.dataset.annotationIndex=index;
    const c=annotationDoc.createElementNS("http://www.w3.org/2000/svg","circle");
