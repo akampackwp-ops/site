@@ -567,11 +567,29 @@ $("closeNoteEditor").onclick=()=>{$("noteEditor").hidden=true};
 $("saveNote").onclick=()=>{state[current]=state[current]||{};state[current].section=$("sectionName").value.trim();state[current].note=$("noteText").value.trim();state[current].updated=new Date().toISOString();save();$("saveHint").textContent="ذخیره شد";$("noteEditor").hidden=true;render();toast("یادداشت ذخیره شد")};
 $("search").addEventListener("input",render);$("kindFilter").onchange=render;$("statusFilter").onchange=render;
 function report(){
- const lines=["گزارش بازخورد طراحی آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),"","خلاصه وضعیت:"];
- [["keep","پسندیده شده"],["maybe","برای بررسی بیشتر"],["reject","رد شده"]].forEach(x=>{const arr=demos.filter(d=>status(d.id)===x[0]);lines.push(x[1]+": "+(arr.length?arr.map(d=>"دمو "+d.id).join("، "):"—"))});
- lines.push("","جزئیات:");
- demos.forEach(d=>{const v=state[d.id];if(v&&((v.status&&v.status!=="none")||v.note||v.section||(v.annotations&&v.annotations.length))){lines.push("","دمو "+d.id+": "+d.title,"وضعیت: "+stateNames[v.status||"none"]);if(v.section)lines.push("سکشن: "+v.section);if(v.note)lines.push("یادداشت: "+v.note);if(v.annotations?.length){lines.push("علامت‌گذاری‌ها: "+v.annotations.length);v.annotations.forEach((a,i)=>lines.push("  "+(i+1)+". "+(a.type==="pin"?"نقطه‌گذاری":"خط‌کشی")+" — "+(a.label?a.label+" — ":"")+(a.note||"بدون توضیح")+" — رنگ: "+a.color))}}});
- return lines.join("\n");
+ const lines=["گزارش بازخورد طراحی آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),"تعداد کل دموها: "+fa(demos.length),"","خلاصه وضعیت:"];
+ [["keep","پسندیده شده"],["maybe","برای بررسی بیشتر"],["reject","رد شده"],["none","بدون نظر"]].forEach(x=>{const arr=demos.filter(d=>status(d.id)===x[0]);lines.push(x[1]+": "+fa(arr.length)+(arr.length?" — "+arr.map(d=>"دمو "+d.id).join("، "):""))});
+ const noted=demos.filter(d=>state[d.id]&&(state[d.id].note||state[d.id].section));
+ const marked=demos.filter(d=>state[d.id]?.annotations?.length);
+ lines.push("دموهای دارای یادداشت: "+fa(noted.length),"دموهای دارای علامت‌گذاری: "+fa(marked.length),"","جزئیات:");
+ demos.forEach(d=>{
+  const v=state[d.id];
+  if(v&&((v.status&&v.status!=="none")||v.note||v.section||(v.annotations&&v.annotations.length))){
+   lines.push("","دمو "+d.id+": "+d.title,"وضعیت: "+stateNames[v.status||"none"]);
+   if(v.section)lines.push("سکشن: "+v.section);
+   if(v.note)lines.push("یادداشت: "+v.note);
+   if(v.annotations?.length){
+    lines.push("علامت‌گذاری‌ها: "+fa(v.annotations.length));
+    v.annotations.forEach((a,i)=>{
+     let detail=(i+1)+". "+(a.type==="pin"?"نقطه‌گذاری":"خط‌کشی")+" — "+(a.label?a.label+" — ":"")+(a.note||"بدون توضیح")+" — رنگ: "+a.color;
+     if(a.type==="pin")detail+=" — مختصات: "+Math.round(a.x)+", "+Math.round(a.y);
+     else if(a.type==="stroke")detail+=" — تعداد نقاط مسیر: "+fa(a.points?.length||0);
+     lines.push("  "+detail);
+    });
+   }
+  }
+ });
+ return lines.join("\\n");
 }
 function download(name,content,type){const blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $("exportJson").onclick=()=>{download("AkamPack-Review-Feedback.json",JSON.stringify({app:"AkamPack Design Review",version:2,exportedAt:new Date().toISOString(),feedback:state},null,2),"application/json");toast("فایل بازخورد آماده ذخیره روی فلش است")};
