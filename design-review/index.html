@@ -200,10 +200,43 @@ html,body{background:#0b1115!important;color:#e7edef!important}
 .toast{background:#dce9ec!important;color:#111b20!important;border-radius:2px!important;box-shadow:none!important}
 @media(max-width:700px){.shell{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px}.noteside{padding:7px 10px!important}.review-tools{gap:10px}.note-editor{right:10px;bottom:48px}}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.start-brand{top:20px;right:20px}}
+
+/* Reference palette: charcoal slate with restrained violet accent */
+:root{color-scheme:dark;--ink:#eeeef3;--muted:#a0a0ad;--line:transparent;--paper:#303039;--blue:#a997ff;--green:#83c9aa;--red:#e38d9a;--amber:#e2c27a;--shadow:none}
+html,body{background:#303039!important;color:#eeeef3!important}
+.start-screen{background:#303039!important;color:#eeeef3!important}
+.start-brand{color:#c2c1cc!important}
+.start-mark{background:#8c70f4!important;color:#fff!important}
+.start-kicker{color:#aaa5c4!important}
+.start-center h1{color:#f0eff5!important}
+.start-center p{color:#a5a4b0!important}
+.start-button{background:#8c70f4!important;color:#fff!important;border:0!important;border-radius:5px!important;box-shadow:none!important}
+.start-button:hover{background:#9b83fa!important;transform:none}
+.start-foot{color:#777783!important}
+#dashboard{display:none!important}
+.modal{background:#25252dcc!important}
+.modalbox{background:#303039!important}
+.framewrap{background:#303039!important}
+.noteside{background:#292932!important;color:#efeff4!important}
+.review-tools{color:#efeff4}
+.iconbtn{color:#c9c7d3!important}
+.iconbtn:hover{background:#3a3947!important;color:#fff!important}
+.iconbtn:focus-visible,.mark:focus-visible,.start-button:focus-visible{outline:2px solid #a18aff!important;outline-offset:2px}
+.mark.icon-mark{color:#aaa8b7!important}
+.mark.icon-mark.selected{color:#a38bff!important}
+.mark.icon-mark[data-modal-state="keep"].selected{color:#86d0ae!important}
+.mark.icon-mark[data-modal-state="reject"].selected{color:#ed929d!important}
+.note-editor{background:#383842!important;color:#f0eff4!important}
+.note-editor-head{color:#f0eff4!important}
+.field span{color:#b6b4c2!important}
+.field input,.field textarea{background:#292932!important;color:#f0eff4!important;border:0!important}
+#saveNote{background:#8c70f4!important;color:#fff!important}
+#saveHint{color:#aaa8b5!important}
+.toast{background:#8c70f4!important;color:#fff!important}
 </style>
 </head>
 <body>
-<section class="start-screen" id="startScreen"><div class="start-brand"><span class="start-mark">A</span><span>AKAMPACK</span></div><div class="start-center"><span class="start-kicker">DESIGN REVIEW</span><h1>ارائه طرح‌ها</h1><p>۲۸ نمونه برای بررسی و انتخاب</p><button class="start-button" id="startButton"><span>شروع ارائه</span><b>←</b></button></div><span class="start-foot">AKAMPACK · DESIGN PRESENTATION</span></section>
+<section class="start-screen" id="startScreen"><div class="start-brand"><span class="start-mark">A</span><span>AKAMPACK</span></div><div class="start-center"><span class="start-kicker">DESIGN REVIEW</span><h1>ارائه طرح‌ها</h1><p>۲۸ نمونه برای بررسی و انتخاب</p><button class="start-button" id="startButton"><span>ارائه طرح‌ها</span><b>←</b></button></div><span class="start-foot">AKAMPACK · DESIGN PRESENTATION</span></section>
 <div class="shell" id="dashboard" hidden>
 <header class="topbar">
  <div class="brand"><div class="brandmark">A</div><div><small>AKAMPACK / DESIGN REVIEW</small><strong>گالری بررسی و انتخاب طراحی</strong></div></div>
@@ -314,7 +347,7 @@ $("exportTxt").onclick=()=>{const r=report();download("AkamPack-Review-Report.tx
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text()),incoming=data.feedback||data;state={...state,...incoming};save();render();toast("بازخوردها وارد شدند")}catch(err){toast("فایل بازخورد معتبر نیست")}e.target.value=""};
 load();buildChips();render();
-$("startButton").addEventListener("click",()=>{$("startScreen").hidden=true;$("dashboard").hidden=false;window.scrollTo(0,0);});
+$("startButton").addEventListener("click",()=>{$("startScreen").hidden=true;openDemo(1);});
 
 </script>
 </body></html>
