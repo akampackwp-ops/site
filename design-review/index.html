@@ -301,7 +301,7 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
 <div class="shell" id="dashboard" hidden>
 <header class="topbar">
  <div class="brand"><div class="brandmark">A</div><div><small>AKAMPACK / DESIGN REVIEW</small><strong>گالری بررسی و انتخاب طراحی</strong></div></div>
- <div class="top-actions"><button class="btn" id="importBtn">واردکردن بازخورد</button><button class="btn" id="exportTxt">گزارش متنی</button><button class="btn primary" id="exportJson">ذخیره فایل بازخورد</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+ <div class="top-actions"><button class="btn" id="importBtn">واردکردن بازخورد</button><button class="btn" id="exportTxt">گزارش متنی</button><button class="btn primary" id="exportJson">دانلود فایل بازخورد (JSON)</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
 </header>
 <div class="toolbar"><label class="search"><input id="search" type="search" placeholder="جست‌وجوی شماره، عنوان یا موضوع دمو..."></label><select class="select" id="kindFilter"><option value="">همه نوع نمونه‌ها</option><option value="multi">نمونه چندبخشی</option><option value="limited">ترکیب محدود</option><option value="single">سکشن مستقل</option></select><select class="select" id="statusFilter"><option value="">همه وضعیت‌ها</option><option value="keep">منتخب</option><option value="reject">ردشده</option><option value="none">بدون نظر</option></select></div>
 <div class="sectionline"><h2 id="resultsTitle">همه نمونه‌ها</h2><span id="resultCount">۲۸ مورد</span></div><div class="grid" id="cards"></div>
@@ -401,7 +401,7 @@ function openDemo(id){
  $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();setTimeout(()=>$("closeModal").focus(),0);
 }
 function syncModal(){const v=state[current]||{};$("noteText").value=v.note||"";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState))}
-function closeModal(){const frame=$("demoFrame");$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");frame.onload=null;frame.src="about:blank";$("dashboard").hidden=true;$("startScreen").hidden=false;modalReturnFocus=null;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}
+function closeModal(){const frame=$("demoFrame");$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");frame.onload=null;frame.src="about:blank";$("dashboard").hidden=true;$("startScreen").hidden=false;modalReturnFocus=null;}
 $("closeModal").onclick=closeModal;
 function reviewShortcut(e){
  if(!$("modal").classList.contains("show"))return;
@@ -444,7 +444,7 @@ function report(){
  return lines.join("\n");
 }
 function download(name,content,type){const blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-$("exportJson").onclick=()=>{download("AkamPack-Review-Feedback.json",JSON.stringify({app:"AkamPack Design Review",version:2,exportedAt:new Date().toISOString(),feedback:state},null,2),"application/json");toast("فایل بازخورد آماده ذخیره روی فلش است")};
+$("exportJson").onclick=()=>{download("AkamPack-Review-Feedback.json",JSON.stringify({app:"AkamPack Design Review",version:2,exportedAt:new Date().toISOString(),feedback:state},null,2),"application/json");toast("دانلود فایل JSON آغاز شد؛ پوشه Downloads را بررسی کن")};
 $("exportTxt").onclick=()=>{const r=report();download("AkamPack-Review-Report.txt","\uFEFF"+r,"text/plain;charset=utf-8");$("summaryText").textContent=r;$("summary").classList.add("show");toast("گزارش متنی آماده شد")};
 $("importBtn").onclick=()=>$("importFile").click();
 function normalizeImportedFeedback(raw){
@@ -486,8 +486,6 @@ $("importFile").onchange=async e=>{
 };
 load();buildChips();render();
 $("startButton").addEventListener("click",()=>{
- const enterFullscreen=document.documentElement.requestFullscreen;
- if(enterFullscreen){const result=enterFullscreen.call(document.documentElement);if(result&&typeof result.catch==="function")result.catch(()=>{});}
  $("startScreen").hidden=true;
  $("dashboard").hidden=false;
  openDemo(1);
