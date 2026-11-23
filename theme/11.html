@@ -5,11 +5,74 @@
 @media(max-width:850px){.p51-intro-grid{grid-template-columns:1fr;gap:22px}.p51-route-grid{grid-template-columns:repeat(2,1fr)}.p51-route-step:nth-child(2){border-left:0}.p51-route-step:nth-child(-n+2){border-bottom:1px solid #dfe8e3}}
 @media(max-width:520px){.p51-intro,.p51-route{padding:55px 0}.p51-section-head{display:block}.p51-section-head .p51-lead{margin-top:12px}.p51-route-grid{grid-template-columns:1fr 1fr}.p51-route-step{padding:18px 15px;min-height:190px}.p51-route-step h3{font-size:16px}.p51-route-step p{font-size:9px}}
 @media(max-width:380px){.p51-route-grid{grid-template-columns:1fr}.p51-route-step{min-height:0;border-left:0!important;border-bottom:1px solid #dfe8e3}.p51-route-step:last-child{border-bottom:0}}
+
+
+html { direction: rtl; }
+body { direction: rtl; text-align: right; font-family: Dana, Tahoma, sans-serif; }
+
+:root { --blue: #174d75; --green: #8bb64b; --ink: #17364f; --muted: #657b8d; --pale: #f2f6f8; --radius: 5px; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+body { margin: 0px; color: var(--ink); font-family: "DM Sans", sans-serif; background: white; }
+a { color: inherit; text-decoration: none; }
+.btn { display: inline-flex; align-items: center; gap: 18px; background: var(--blue); color: white; padding: 15px 21px; border-radius: var(--radius); font-size: 12px; font-weight: 800; transition: 0.25s; }
+.btn:hover { background: var(--green); transform: translateY(-2px); }
+.eyebrow { font-size: 10px; font-weight: 900; letter-spacing: 2px; color: rgb(79, 110, 164); text-transform: uppercase; }
+.hero { position: relative; overflow: hidden; }
+.hero h1 { font-size: clamp(44px, 6vw, 76px); line-height: 1.02; letter-spacing: -3px; margin: 18px 0px; }
+.hero h1 em { font-style: normal; color: var(--green); }
+.hero p { font-size: 14px; line-height: 1.9; color: var(--muted); max-width: 510px; }
+.gallery {padding: 65px max(24px, 50% - 659px);display: grid;grid-template-columns: 0.8fr 1.2fr;gap: 45px;align-items: center;}
+.gallery-copy { padding: 20px 0px; }
+.gallery-images { height: 490px; display: grid; grid-template-columns: 1.2fr 0.8fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+.gallery-images img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); }
+.gallery-images img:first-child { grid-row: 1 / 3; }
+@media (max-width: 850px) {
+.split, .gallery, .about-grid, .sustain-grid { grid-template-columns: 1fr; }
+.split, .gallery { padding-top: 48px; }
+.gallery-images { height: 390px; }
+}
+@media (max-width: 540px) {
+.hero h1 { font-size: 44px; letter-spacing: -2px; }
+.split, .gallery, .overlap { padding-left: 18px; padding-right: 18px; }
+.gallery-images { height: 300px; gap: 7px; }
+}
+
+.hero h1, .wide h1, .split h1, .overlap h1, .banner h1, .hero-copy h1, .hero-top h1, .banner-content h1 { max-width: 100%; text-wrap: balance; font-family: Dana, Tahoma, sans-serif !important; font-size: clamp(24px, 5vw, 26px) !important; line-height: 1.55 !important; letter-spacing: 0px !important; font-weight: 800 !important; }
+.hero p, .hero-copy p, .banner-content p { font-family: Dana, Tahoma, sans-serif !important; font-size: 15px !important; line-height: 2.15 !important; letter-spacing: 0px !important; }
+@media (max-width: 700px) {
+.hero h1, .wide h1, .split h1, .overlap h1, .banner h1 { font-size: clamp(30px, 8vw, 43px) !important; line-height: 1.6 !important; }
+}
+.p65-hero-note { display: flex; gap: 14px; align-items: center; border-right: 3px solid rgb(146, 182, 79); padding: 9px 14px; margin-top: 34px; color: rgb(108, 123, 113); font-size: 10px; }
+
+:root { font-family: Dana, Tahoma, sans-serif; }
+html { direction: rtl; scroll-behavior: smooth; }
+body { direction: rtl; text-align: right; font-family: Dana, Tahoma, sans-serif; }
+body, button, input, select, textarea { font-family: Dana, Tahoma, sans-serif; }
+h1, h2, h3, h4 { font-family: inherit; text-align: inherit; line-height: 1.55; }
+h1 { max-width: 22ch; text-wrap: balance; }
+p, li, a, small, label { font-family: inherit; }
+h1 { max-width: 38ch; font-size: clamp(2rem, 4.2vw, 4.4rem); line-height: 1.38; text-wrap: balance; }
+h1, h2, .section-head h2, .about-copy h2, .quality-copy h2, .cta-panel h2, .customers h2 { font-family: Dana, Tahoma, sans-serif !important; font-size: 26px !important; font-weight: 700 !important; }
+
+
+
+
+
+
 </style></head><body class="p43 p51" id="top">
 <div class="top"><div class="wrap"><span>تولید تخصصی فیلم‌های بسته‌بندی</span><span>از ۱۴۰۰ · همراه صنایع تولیدی</span></div></div><header class="head"><div class="wrap"><a class="brand" href="#top"><img src="img/logo.webp" alt="نشان آکام‌پک">آکام‌پک</a><nav class="nav"><a href="#products">محصولات</a><a href="#about">درباره ما</a><a href="#contact">توان تولید</a><a href="#markets">بازارها</a></nav><a class="contactbtn" href="#contact">درخواست مشاوره</a></div></header>
 
-<main><section class="hero akam-review-target" id="about"><div class="wrap"><div class="hero-copy"><span class="eyebrow">PACKAGING FILM / PRODUCT RANGE</span><h1>هر محصول،<br>یک راهکار دقیق.</h1><p>از بسته‌بندی پالت تا حفاظت و گروه‌بندی محصولات؛ آکام‌پک سبدی از فیلم‌های بسته‌بندی را برای نیازهای متنوع صنایع معرفی می‌کند.</p><a class="contactbtn" href="#products">آشنایی با محصولات　←</a></div><div class="hero-photo"><img src="img/1.webp" alt="تصویر منتخب از مجموعه تصاویر آکام‌پک"></div></div></section>
+<main><section class="hero gallery akam-review-target" id="home"><div class="gallery-copy"><span class="eyebrow">بسته‌بندی برای صنایع مختلف</span>
 
+<h1>انتخاب درست،<br><em>از شناخت جزئیات آغاز می‌شود.</em></h1>
+
+<p>گروه‌های متنوع فیلم بسته‌بندی برای کاربردهای محصولی، لجستیکی و کشاورزی.</p><a class="btn" href="#about">مشاهده محصولات <b>↗</b></a>
+
+<div class="p65-hero-note"><b>از نشانه شروع کنید</b><span>مسئله را دقیق توصیف کنید، شرایط را ثبت کنید و سپس نمونه را ارزیابی کنید.</span></div>
+
+
+</div><div class="gallery-images"><img src="img/1.webp" alt="تصویر نمونه از فیلم بسته‌بندی" loading="eager"><img src="img/2.webp" alt="تصویر نمونه از فیلم بسته‌بندی" loading="lazy"><img src="img/3.webp" alt="تصویر نمونه از فیلم بسته‌بندی" loading="lazy"></div></section>
 <section class="p51-intro akam-review-target">
  <div class="wrap p51-intro-grid">
   <div><span class="p51-eyebrow">ABOUT AKAMPACK / ۱۴۰۰</span><h2>همراهی از شناخت نیاز تا انتخاب راهکار</h2></div>
