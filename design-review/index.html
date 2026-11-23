@@ -448,11 +448,13 @@ function report(){
  const lines=["ارائه سایت آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),""];
  demos.forEach(d=>{
   const v=state[d.id];
-  if(v&&((v.status&&v.status!=="none")||v.note)){
-   lines.push("",d.id+".html");
-   if(v.status&&stateNames[v.status])lines.push(stateNames[v.status]);
-   if(v.note)lines.push(v.note);
-  }
+  if(!v)return;
+  const status=v.status==="keep"?"تایید":v.status==="reject"?"رد شد":"";
+  const note=typeof v.note==="string"?v.note.trim():"";
+  if(!status&&!note)return;
+  lines.push("",d.id+".html");
+  if(status)lines.push(status);
+  if(note)lines.push(note);
  });
  return lines.join("\n");
 }
