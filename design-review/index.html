@@ -368,8 +368,21 @@ const stateNames={keep:"پسندیده شد",maybe:"برای بررسی بیشت
 let state={},current=0;
 const $=id=>document.getElementById(id),fa=n=>new Intl.NumberFormat("fa-IR").format(n);
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2100)}
-function load(){try{state=JSON.parse(localStorage.getItem("akam-design-review-v1")||"{}")}catch(e){state={}}}
-function save(){try{localStorage.setItem("akam-design-review-v1",JSON.stringify(state))}catch(e){}updateStats()}
+function load(){
+ try{
+  const parsed=JSON.parse(localStorage.getItem("akam-design-review-v1")||"{}");
+  state=parsed&&typeof parsed==="object"&&!Array.isArray(parsed)?parsed:{};
+ }catch(e){state={};toast("اطلاعات ذخیره‌شده قابل خواندن نبود؛ پیش از ادامه خروجی پشتیبان بگیر")}
+}
+function save(){
+ try{
+  localStorage.setItem("akam-design-review-v1",JSON.stringify(state));
+  updateStats();return true;
+ }catch(e){
+  updateStats();toast("ذخیره خودکار انجام نشد؛ فضای مرورگر کافی نیست. همین حالا خروجی JSON بگیر");
+  return false;
+ }
+}
 function status(id){return state[id]?.status||"none"}
 function buildChips(){}
 function filtered(){
