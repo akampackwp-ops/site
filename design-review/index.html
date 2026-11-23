@@ -658,7 +658,7 @@ function withPortableBase(html){
 function readPortableFolder(fileList){
  const found=new Map();
  for(const file of Array.from(fileList||[])){
-  const match=(file.webkitRelativePath||file.name).match(/(?:^|\\/)(\\d+)\\.html$/i);
+  const match=file.name.match(/^(\d+)\.html$/i);
   if(match&&Number(match[1])>=1&&Number(match[1])<=28)found.set(match[1],file);
  }
  if(found.size!==28){toast("پوشه انتخاب‌شده کامل نیست؛ باید فایل‌های ۱ تا ۲۸ با پسوند html داخل آن باشند",0);return}
