@@ -181,24 +181,24 @@ html,body{background:#0b1115!important;color:#e7edef!important}
 .modalbody{display:flex;flex-direction:column;min-height:0;flex:1}
 .framewrap{padding:0!important;overflow:auto;flex:1;min-height:0}
 .framewrap iframe{border:0!important;border-radius:0!important}
-.noteside{position:relative;display:flex!important;align-items:center;gap:16px;flex:none;max-height:none;overflow:visible;background:#10191e!important;border:0!important;padding:8px 18px!important;color:#e7edef!important}
+.noteside{position:relative;display:flex!important;flex-direction:column;align-items:stretch;gap:8px;flex:none;max-height:none;overflow:visible;background:#10191e!important;border:0!important;padding:8px 18px!important;color:#e7edef!important}
 .review-tools{width:100%;display:flex;align-items:center;gap:18px;min-height:38px}
 .modalnav,.statusrow{display:flex;align-items:center;gap:8px}
 .iconbtn{width:30px;height:30px;background:transparent!important;color:#c3d0d4!important;border:0!important;border-radius:2px!important;font-size:19px}
 .iconbtn:hover{background:#1b292f!important;color:#fff!important}
 .mark.icon-mark{background:transparent!important;border:0!important}
 .note-toggle{margin-right:auto;font-size:20px}
-.note-editor{position:absolute;z-index:30;right:18px;bottom:54px;width:min(390px,calc(100vw - 36px));padding:16px;background:#131f25;border:0;box-shadow:none}
-.note-editor-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#e7edef;font-size:12px}
-.field{display:block;margin:10px 0}
-.field span{display:block;color:#9eacb1;font-size:10px;margin-bottom:6px}
-.field input,.field textarea{width:100%;background:#0b1419!important;color:#e7edef!important;border:0!important;border-radius:2px!important;padding:10px;font:11px Dana,sans-serif}
-.field textarea{height:92px;min-height:92px;resize:vertical}
+.note-editor{position:static;z-index:auto;width:100%;padding:8px 12px;background:#383842;border:0;box-shadow:none}
+.note-editor-head{display:none}
+.field{display:block;margin:5px 0}
+.field span{display:none}
+.field input,.field textarea{width:100%;background:#454550!important;color:#f0eff4!important;border:0!important;border-radius:0!important;padding:10px;font:11px Dana,sans-serif}
+.field textarea{height:54px;min-height:54px;resize:vertical}
 #saveNote{background:#dce9ec!important;color:#111b20!important;border:0!important;border-radius:2px!important}
 #saveHint{display:block!important;font-size:10px;margin-right:auto}
 .footer{display:none}
 .toast{background:#dce9ec!important;color:#111b20!important;border-radius:2px!important;box-shadow:none!important}
-@media(max-width:700px){.shell{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px}.noteside{padding:7px 10px!important}.review-tools{gap:10px}.note-editor{right:10px;bottom:48px}}
+@media(max-width:700px){.shell{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px}.noteside{padding:7px 10px!important}.review-tools{gap:10px}.note-editor{width:100%;padding:7px 9px}}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.start-brand{top:20px;right:20px}}
 
 /* Reference palette: charcoal slate with restrained violet accent */
@@ -291,7 +291,7 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
  <div class="brand"><div class="brandmark">A</div><div><small>AKAMPACK / DESIGN REVIEW</small><strong>گالری بررسی و انتخاب طراحی</strong></div></div>
  <div class="top-actions"><button class="btn" id="importBtn">واردکردن بازخورد</button><button class="btn" id="exportTxt">گزارش متنی</button><button class="btn primary" id="exportJson">ذخیره فایل بازخورد</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
 </header>
-<div class="toolbar"><label class="search"><input id="search" type="search" placeholder="جست‌وجوی شماره، عنوان یا موضوع دمو..."></label><select class="select" id="kindFilter"><option value="">همه نوع نمونه‌ها</option><option value="multi">نمونه چندبخشی</option><option value="limited">ترکیب محدود</option><option value="single">سکشن مستقل</option></select><select class="select" id="statusFilter"><option value="">همه وضعیت‌ها</option><option value="keep">منتخب</option><option value="maybe">بررسی بیشتر</option><option value="reject">ردشده</option><option value="none">بدون نظر</option></select></div>
+<div class="toolbar"><label class="search"><input id="search" type="search" placeholder="جست‌وجوی شماره، عنوان یا موضوع دمو..."></label><select class="select" id="kindFilter"><option value="">همه نوع نمونه‌ها</option><option value="multi">نمونه چندبخشی</option><option value="limited">ترکیب محدود</option><option value="single">سکشن مستقل</option></select><select class="select" id="statusFilter"><option value="">همه وضعیت‌ها</option><option value="keep">منتخب</option><option value="reject">ردشده</option><option value="none">بدون نظر</option></select></div>
 <div class="sectionline"><h2 id="resultsTitle">همه نمونه‌ها</h2><span id="resultCount">۲۸ مورد</span></div><div class="grid" id="cards"></div>
 <div class="summary" id="summary"><h3>خلاصه بازخوردهای ثبت‌شده</h3><pre id="summaryText"></pre></div>
 
@@ -306,17 +306,15 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
   <button class="iconbtn" id="closeModal" title="بستن" aria-label="بستن">×</button>
  </div>
  <div class="statusrow" aria-label="وضعیت دمو">
-  <button class="mark icon-mark" data-modal-state="keep" title="پسندیدم" aria-label="پسندیدم">♥</button>
-  <button class="mark icon-mark" data-modal-state="maybe" title="بررسی بیشتر" aria-label="بررسی بیشتر">◷</button>
-  <button class="mark icon-mark" data-modal-state="reject" title="نپسندیدم" aria-label="نپسندیدم">×</button>
+  <button class="mark icon-mark" data-modal-state="keep" title="پسندیدم" aria-label="پسندیدم">👍</button>
+  <button class="mark icon-mark" data-modal-state="reject" title="نپسندیدم" aria-label="نپسندیدم">👎</button>
  </div>
  <button class="iconbtn note-toggle" id="noteEditorToggle" title="نوشتن یادداشت" aria-label="نوشتن یادداشت">✎</button>
  <span class="savedhint" id="saveHint">یادداشت ذخیره نشده</span>
 </div>
 <div class="note-editor" id="noteEditor" hidden>
  <div class="note-editor-head"><strong id="noteHeading">یادداشت این دمو</strong><button class="iconbtn" id="closeNoteEditor" title="بستن یادداشت" aria-label="بستن یادداشت">×</button></div>
- <label class="field"><span>نام سکشن (اختیاری)</span><input id="sectionName" placeholder="مثلاً معرفی محصولات"></label>
- <label class="field"><span>یادداشت</span><textarea id="noteText" placeholder="نظر یا تغییر موردنظر را بنویسید..."></textarea></label>
+ <label class="field"><textarea id="noteText" placeholder="یادداشت یا تغییر موردنظر را اینجا بنویسید..."></textarea></label>
  <button class="btn primary" id="saveNote">ذخیره یادداشت</button>
 </div>
 </aside></div></div>
@@ -353,7 +351,7 @@ const demos=[
 {id:28,title:"چهار خانواده برای بسته‌بندی",desc:"سکشن مستقل معرفی چهار خانواده اصلی فیلم‌های آکام‌پک.",cat:"محصول و مهندسی",kind:"single",style:"light",tags:["سکشن مستقل","چهار محصول","محصول‌محور"]}
 ];
 [3,9,11,15,22].forEach(id=>{const item=demos.find(d=>d.id===id);if(item)item.creative=true});
-const stateNames={keep:"پسندیده شد",maybe:"برای بررسی بیشتر",reject:"رد شد",none:"بدون نظر"};
+const stateNames={keep:"پسندیده شد",reject:"نپسندیده شد",none:"بدون نظر"};
 let state={},current=0;
 const $=id=>document.getElementById(id),fa=n=>new Intl.NumberFormat("fa-IR").format(n);
 let toastTimer=null;function toast(t,duration=2100){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastTimer);if(duration>0)toastTimer=setTimeout(()=>el.classList.remove("show"),duration)}
@@ -372,7 +370,7 @@ function save(){
   return false;
  }
 }
-function status(id){return state[id]?.status||"none"}
+function status(id){const s=state[id]?.status||"none";return s==="maybe"?"none":s}
 function buildChips(){}
 function filtered(){
  const q=$("search").value.trim().toLowerCase(),kind=$("kindFilter").value,st=$("statusFilter").value;
@@ -380,7 +378,7 @@ function filtered(){
 }
 function render(){
  const list=filtered();$("resultsTitle").textContent="همه طرح‌ها";$("resultCount").textContent=fa(list.length)+" مورد";
- $("cards").innerHTML=list.length?list.map(d=>'<article class="card"><div class="cardtop"><span class="num">DEMO / '+String(d.id).padStart(2,"0")+'</span><span class="kind">'+(d.kind==="multi"?"چندبخشی":d.kind==="limited"?"ترکیب محدود":"سکشن مستقل")+'</span></div><div class="preview '+d.style+'"><span class="previewlabel">AKAMPACK / CONCEPT '+String(d.id).padStart(2,"0")+'</span></div><div class="cardbody"><h3>'+d.title+'</h3><p class="desc">'+d.desc+'</p><div class="cardactions"><button class="mark" data-state="keep" data-set="'+d.id+'">✓ پسندیدم</button><button class="mark" data-state="maybe" data-set="'+d.id+'">◇ بررسی</button><button class="mark" data-state="reject" data-set="'+d.id+'">× رد</button></div><div class="cardfoot"><button class="open" data-open="'+d.id+'">مشاهده دمو ←</button><span class="savedhint">'+(state[d.id]?.note?"یادداشت دارد":state[d.id]?.status?stateNames[state[d.id].status]:"هنوز بررسی نشده")+'</span></div></div></article>').join(""):'<div class="empty">موردی با این فیلتر پیدا نشد.</div>';
+ $("cards").innerHTML=list.length?list.map(d=>'<article class="card"><div class="cardtop"><span class="num">DEMO / '+String(d.id).padStart(2,"0")+'</span><span class="kind">'+(d.kind==="multi"?"چندبخشی":d.kind==="limited"?"ترکیب محدود":"سکشن مستقل")+'</span></div><div class="preview '+d.style+'"><span class="previewlabel">AKAMPACK / CONCEPT '+String(d.id).padStart(2,"0")+'</span></div><div class="cardbody"><h3>'+d.title+'</h3><p class="desc">'+d.desc+'</p><div class="cardactions"><button class="mark icon-mark" data-state="keep" data-set="'+d.id+'" title="پسندیدم" aria-label="پسندیدم">👍</button><button class="mark icon-mark" data-state="reject" data-set="'+d.id+'" title="نپسندیدم" aria-label="نپسندیدم">👎</button></div><div class="cardfoot"><button class="open" data-open="'+d.id+'">مشاهده دمو ←</button><span class="savedhint">'+(state[d.id]?.note?"یادداشت دارد":state[d.id]?.status?stateNames[state[d.id].status]:"هنوز بررسی نشده")+'</span></div></div></article>').join(""):'<div class="empty">موردی با این فیلتر پیدا نشد.</div>';
  document.querySelectorAll("[data-set]").forEach(b=>{b.classList.toggle("selected",status(+b.dataset.set)===b.dataset.state);b.onclick=()=>setStatus(+b.dataset.set,b.dataset.state)});
  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDemo(+b.dataset.open));updateStats();
 }
@@ -396,7 +394,7 @@ function openDemo(id){
  frame.src=path;
  $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();setTimeout(()=>$("closeModal").focus(),0);
 }
-function syncModal(){const v=state[current]||{};$("sectionName").value=v.section||"";$("noteText").value=v.note||"";$("noteHeading").textContent="ثبت بازخورد";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState));$("noteEditor").hidden=!(v.section||v.note);$("saveHint").textContent=(v.note||v.section)?"یادداشت ثبت‌شده":"یادداشتی ثبت نشده"}
+function syncModal(){const v=state[current]||{};$("noteText").value=v.note||"";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState));$("noteEditor").hidden=!(v.note);$("saveHint").textContent=v.note?"یادداشت ثبت‌شده":"یادداشتی ثبت نشده"}
 function closeModal(){const frame=$("demoFrame");$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");$("demoFrame").onload=null;$("demoFrame").src="about:blank";render();const target=modalReturnFocus;modalReturnFocus=null;if(target?.isConnected)target.focus()}
 $("closeModal").onclick=closeModal;
 function reviewShortcut(e){
@@ -424,29 +422,19 @@ document.querySelectorAll("[data-modal-state]").forEach(b=>b.onclick=()=>{state[
 
 $("noteEditorToggle").onclick=()=>{$("noteEditor").hidden=!$("noteEditor").hidden;if(!$("noteEditor").hidden)$("noteText").focus()};
 $("closeNoteEditor").onclick=()=>{$("noteEditor").hidden=true};
-$("saveNote").onclick=()=>{state[current]=state[current]||{};state[current].section=$("sectionName").value.trim();state[current].note=$("noteText").value.trim();state[current].updated=new Date().toISOString();save();$("saveHint").textContent="ذخیره شد";$("noteEditor").hidden=true;render();toast("یادداشت ذخیره شد")};
+$("saveNote").onclick=()=>{state[current]=state[current]||{};state[current].note=$("noteText").value.trim();state[current].updated=new Date().toISOString();save();$("saveHint").textContent="ذخیره شد";$("noteEditor").hidden=true;render();toast("یادداشت ذخیره شد")};
 $("search").addEventListener("input",render);$("kindFilter").onchange=render;$("statusFilter").onchange=render;
 function report(){
  const lines=["گزارش بازخورد طراحی آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),"تعداد کل دموها: "+fa(demos.length),"","خلاصه وضعیت:"];
- [["keep","پسندیده شده"],["maybe","برای بررسی بیشتر"],["reject","رد شده"],["none","بدون نظر"]].forEach(x=>{const arr=demos.filter(d=>status(d.id)===x[0]);lines.push(x[1]+": "+fa(arr.length)+(arr.length?" — "+arr.map(d=>"دمو "+d.id).join("، "):""))});
+ [["keep","پسندیده شده"],["reject","نپسندیده شده"],["none","بدون نظر"]].forEach(x=>{const arr=demos.filter(d=>status(d.id)===x[0]);lines.push(x[1]+": "+fa(arr.length)+(arr.length?" — "+arr.map(d=>"دمو "+d.id).join("، "):""))});
  const noted=demos.filter(d=>state[d.id]&&(state[d.id].note||state[d.id].section));
- const marked=demos.filter(d=>state[d.id]?.annotations?.length);
- lines.push("دموهای دارای یادداشت: "+fa(noted.length),"دموهای دارای علامت‌گذاری: "+fa(marked.length),"","جزئیات:");
+ 
+ lines.push("دموهای دارای یادداشت: "+fa(noted.length),"","جزئیات:");
  demos.forEach(d=>{
   const v=state[d.id];
-  if(v&&((v.status&&v.status!=="none")||v.note||v.section||(v.annotations&&v.annotations.length))){
+  if(v&&((v.status&&v.status!=="none")||v.note)){
    lines.push("","دمو "+d.id+": "+d.title,"وضعیت: "+stateNames[v.status||"none"]);
-   if(v.section)lines.push("سکشن: "+v.section);
    if(v.note)lines.push("یادداشت: "+v.note);
-   if(v.annotations?.length){
-    lines.push("علامت‌گذاری‌ها: "+fa(v.annotations.length));
-    v.annotations.forEach((a,i)=>{
-     let detail=(i+1)+". "+(a.type==="pin"?"نقطه‌گذاری":"خط‌کشی")+" — "+(a.label?a.label+" — ":"")+(a.note||"بدون توضیح")+" — رنگ: "+a.color;
-     if(a.type==="pin")detail+=" — مختصات: "+Math.round(a.x)+", "+Math.round(a.y);
-     else if(a.type==="stroke")detail+=" — تعداد نقاط مسیر: "+fa(a.points?.length||0);
-     lines.push("  "+detail);
-    });
-   }
   }
  });
  return lines.join("\n");
@@ -461,8 +449,8 @@ function normalizeImportedFeedback(raw){
  Object.entries(raw).forEach(([id,value])=>{
   if(!allowed.has(String(id))||!value||typeof value!=="object"||Array.isArray(value))return;
   const item={};
-  if(["keep","maybe","reject","none"].includes(value.status))item.status=value.status;
-  if(typeof value.section==="string")item.section=value.section.slice(0,160);
+  if(["keep","reject","none"].includes(value.status))item.status=value.status;else if(value.status==="maybe")item.status="none";
+  
   if(typeof value.note==="string")item.note=value.note.slice(0,5000);
   if(typeof value.updated==="string"&&value.updated.length<50)item.updated=value.updated;
   if(Array.isArray(value.annotations)){
