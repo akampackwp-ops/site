@@ -400,6 +400,10 @@ function updateStats(){const vals=demos.map(d=>status(d.id));const k=$("countKee
 let annotationMode="none",annotationDoc=null,annotationSvg=null,activeStroke=null,annotationDraft=null,editingAnnotation=-1;
 function annotationList(){state[current]=state[current]||{};state[current].annotations=state[current].annotations||[];return state[current].annotations}
 function setAnnotationMode(mode){
+ if(activeStroke&&mode!=="brush"){
+  activeStroke=null;
+  if(annotationSvg)drawSavedAnnotations();
+ }
  annotationMode=mode;
  const ids={brushTool:"brush",pinTool:"pin",editAnnotationTool:"edit",selectTool:"none"};
  Object.entries(ids).forEach(([id,value])=>$(id).classList.toggle("active",mode===value));
