@@ -317,7 +317,6 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
   <button class="iconbtn" id="prevDemo" title="دموی قبلی" aria-label="دموی قبلی">‹</button>
   <button class="iconbtn" id="nextDemo" title="دموی بعدی" aria-label="دموی بعدی">›</button>
   <a class="iconbtn" id="newTab" target="_blank" rel="noopener" title="بازکردن در زبانه جدید" aria-label="بازکردن در زبانه جدید">↗</a>
-  <button class="btn modal-export" id="modalExportTxt" type="button">گزارش TXT</button>
   <button class="iconbtn" id="closeModal" title="بستن" aria-label="بستن">×</button>
  </div>
  <div class="statusrow" aria-label="وضعیت دمو">
@@ -451,7 +450,6 @@ const exportJsonFile=()=>{download("AkamPack-Review-Feedback.json",JSON.stringif
 if($("exportJson"))$("exportJson").onclick=exportJsonFile;
 $("exportTxt").onclick=()=>{const r=report();download("AkamPack-Review-Report.txt","\uFEFF"+r,"text/plain;charset=utf-8");$("summaryText").textContent=r;$("summary").classList.add("show");toast("گزارش متنی آماده شد")};
 $("exportTxtStart").onclick=()=>$("exportTxt").click();
-$("modalExportTxt").onclick=()=>$("exportTxt").click();
 $("importBtn").onclick=()=>$("importFile").click();
 function normalizeImportedFeedback(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))throw new Error("invalid feedback");
