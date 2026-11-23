@@ -545,7 +545,43 @@ function download(name,content,type){const blob=new Blob([content],{type:type}),
 $("exportJson").onclick=()=>{download("AkamPack-Review-Feedback.json",JSON.stringify({app:"AkamPack Design Review",version:2,exportedAt:new Date().toISOString(),feedback:state},null,2),"application/json");toast("فایل بازخورد آماده ذخیره روی فلش است")};
 $("exportTxt").onclick=()=>{const r=report();download("AkamPack-Review-Report.txt","\uFEFF"+r,"text/plain;charset=utf-8");$("summaryText").textContent=r;$("summary").classList.add("show");toast("گزارش متنی آماده شد")};
 $("importBtn").onclick=()=>$("importFile").click();
-$("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text()),incoming=data.feedback||data;state={...state,...incoming};save();render();toast("بازخوردها وارد شدند")}catch(err){toast("فایل بازخورد معتبر نیست")}e.target.value=""};
+function normalizeImportedFeedback(raw){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))throw new Error("invalid feedback");
+ const allowed=new Set(demos.map(d=>String(d.id))),clean={};
+ Object.entries(raw).forEach(([id,value])=>{
+  if(!allowed.has(String(id))||!value||typeof value!=="object"||Array.isArray(value))return;
+  const item={};
+  if(["keep","maybe","reject","none"].includes(value.status))item.status=value.status;
+  if(typeof value.section==="string")item.section=value.section.slice(0,160);
+  if(typeof value.note==="string")item.note=value.note.slice(0,5000);
+  if(typeof value.updated==="string"&&value.updated.length<50)item.updated=value.updated;
+  if(Array.isArray(value.annotations)){
+   item.annotations=value.annotations.slice(0,300).filter(a=>a&&typeof a==="object"&&["pin","stroke"].includes(a.type)).map(a=>{
+    const color=["#f04462","#f5a623","#2f9e77","#4387d7","#9b6bd3"].includes(a.color)?a.color:"#f04462";
+    const base={type:a.type,color,label:typeof a.label==="string"?a.label.slice(0,70):"",note:typeof a.note==="string"?a.note.slice(0,1200):""};
+    if(a.type==="pin"&&Number.isFinite(a.x)&&Number.isFinite(a.y))return {...base,x:a.x,y:a.y};
+    if(a.type==="stroke"&&Array.isArray(a.points)){
+     const points=a.points.slice(0,10000).filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)).map(p=>({x:p.x,y:p.y}));
+     if(points.length)return {...base,width:Number.isFinite(a.width)?Math.max(1,Math.min(30,a.width)):5,points};
+    }
+    return null;
+   }).filter(Boolean);
+  }
+  if(Object.keys(item).length)clean[id]=item;
+ });
+ if(!Object.keys(clean).length)throw new Error("no recognized entries");
+ return clean;
+}
+$("importFile").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const data=JSON.parse(await f.text()),incoming=normalizeImportedFeedback(data.feedback||data);
+  const count=Object.keys(incoming).length;
+  if(!confirm("«"+count+"» مورد بازخورد از فایل وارد شود؟ اطلاعات دموهای موجود با داده‌های همین فایل جایگزین می‌شوند؛ سایر دموها حفظ می‌شوند."))return;
+  state={...state,...incoming};save();render();toast("بازخوردها با موفقیت وارد شدند");
+ }catch(err){toast("فایل نامعتبر است یا بازخورد قابل‌شناسایی ندارد")}
+ finally{e.target.value=""}
+};
 load();buildChips();render();
 $("startButton").addEventListener("click",()=>{$("startScreen").hidden=true;openDemo(1);});
 
