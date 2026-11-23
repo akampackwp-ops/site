@@ -435,7 +435,8 @@ function report(){
  demos.forEach(d=>{
   const v=state[d.id];
   if(v&&((v.status&&v.status!=="none")||v.note)){
-   lines.push("",d.id+".html",stateNames[v.status||"none"]);
+   lines.push("",d.id+".html");
+   if(v.status&&stateNames[v.status])lines.push(stateNames[v.status]);
    if(v.note)lines.push(v.note);
   }
  });
