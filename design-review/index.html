@@ -233,6 +233,25 @@ html,body{background:#303039!important;color:#eeeef3!important}
 #saveNote{background:#8c70f4!important;color:#fff!important}
 #saveHint{color:#aaa8b5!important}
 .toast{background:#8c70f4!important;color:#fff!important}
+
+/* Keep scrolling fully usable; only refine the scrollbar appearance */
+html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
+.framewrap{overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8174b6 #292932}
+.framewrap::-webkit-scrollbar,html::-webkit-scrollbar,body::-webkit-scrollbar{width:10px;height:10px}
+.framewrap::-webkit-scrollbar-track,html::-webkit-scrollbar-track,body::-webkit-scrollbar-track{background:#292932}
+.framewrap::-webkit-scrollbar-thumb,html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{background:#77718f;border:2px solid #292932;border-radius:8px}
+.framewrap::-webkit-scrollbar-thumb:hover,html::-webkit-scrollbar-thumb:hover,body::-webkit-scrollbar-thumb:hover{background:#a18aff}
+/* Larger, clearer touch targets for the demo controls */
+.review-tools{min-height:58px;gap:20px}
+.iconbtn{width:46px!important;height:46px!important;min-width:46px;min-height:46px;font-size:26px!important;background:#383744!important;color:#e6e2f2!important;border-radius:10px!important;transition:background .16s,transform .16s,color .16s}
+.iconbtn:hover{background:#51466f!important;color:#fff!important;transform:translateY(-1px)}
+.statusrow{gap:12px}
+.mark.icon-mark{width:46px!important;height:46px!important;min-width:46px;padding:0!important;display:grid;place-items:center;font-size:25px!important;background:#383744!important;border-radius:10px!important;transition:background .16s,transform .16s}
+.mark.icon-mark:hover{background:#51466f!important;transform:translateY(-1px)}
+.mark.icon-mark.selected{background:#51466f!important;box-shadow:inset 0 0 0 1px #a18aff!important}
+.note-toggle{margin-right:auto}
+.note-editor{bottom:68px}
+@media(max-width:700px){.review-tools{min-height:54px;gap:8px}.iconbtn,.mark.icon-mark{width:44px!important;height:44px!important;min-width:44px;min-height:44px}.statusrow{gap:7px}}
 </style>
 </head>
 <body>
