@@ -372,7 +372,7 @@ function save(){
   localStorage.setItem("akam-design-review-v1",JSON.stringify(state));
   updateStats();return true;
  }catch(e){
-  updateStats();toast("ذخیره خودکار انجام نشد؛ فضای مرورگر کافی نیست. همین حالا خروجی JSON بگیر");
+  updateStats();toast("ذخیره انجام نشد؛ فضای مرورگر کافی نیست. همین حالا خروجی JSON بگیر");
   return false;
  }
 }
