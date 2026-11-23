@@ -390,7 +390,8 @@ function setAnnotationMode(mode){
  annotationMode=mode;
  const ids={brushTool:"brush",pinTool:"pin",editAnnotationTool:"edit",selectTool:"none"};
  Object.entries(ids).forEach(([id,value])=>$(id).classList.toggle("active",mode===value));
- if(annotationSvg)annotationSvg.style.pointerEvents=mode==="edit"?"all":"none";
+ if(annotationSvg)annotationSvg.style.pointerEvents="none";
+ if(annotationDoc?.documentElement){const root=annotationDoc.documentElement;if(root.dataset.reviewTouchAction===undefined)root.dataset.reviewTouchAction=root.style.touchAction||"";root.style.touchAction=mode==="brush"?"none":root.dataset.reviewTouchAction;}
  const frame=$("demoFrame");if(frame)frame.style.cursor=mode==="brush"?"crosshair":mode==="pin"?"copy":mode==="edit"?"pointer":"auto";
 }
 function sizeAnnotationLayer(){
@@ -407,12 +408,12 @@ function drawSavedAnnotations(){
   if(item.type==="stroke"&&item.points?.length){
    const path=annotationDoc.createElementNS("http://www.w3.org/2000/svg","path");
    path.setAttribute("d",item.points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "));
-   path.setAttribute("fill","none");path.setAttribute("stroke",item.color||"#f04462");path.setAttribute("stroke-width",item.width||5);path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");path.setAttribute("vector-effect","non-scaling-stroke");path.dataset.annotationIndex=index;
+   path.setAttribute("fill","none");path.setAttribute("stroke",item.color||"#f04462");path.setAttribute("stroke-width",item.width||5);path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");path.setAttribute("vector-effect","non-scaling-stroke");path.setAttribute("pointer-events","stroke");path.dataset.annotationIndex=index;
    annotationSvg.appendChild(path);
   }else if(item.type==="pin"){
-   const group=annotationDoc.createElementNS("http://www.w3.org/2000/svg","g");group.dataset.annotationIndex=index;
+   const group=annotationDoc.createElementNS("http://www.w3.org/2000/svg","g");group.setAttribute("pointer-events","visiblePainted");group.dataset.annotationIndex=index;
    const c=annotationDoc.createElementNS("http://www.w3.org/2000/svg","circle");
-   c.setAttribute("cx",item.x);c.setAttribute("cy",item.y);c.setAttribute("r","14");c.setAttribute("fill",item.color||"#f04462");c.setAttribute("stroke","#fff");c.setAttribute("stroke-width","3");
+   c.setAttribute("cx",item.x);c.setAttribute("cy",item.y);c.setAttribute("r","14");c.setAttribute("fill",item.color||"#f04462");c.setAttribute("stroke","#fff");c.setAttribute("stroke-width","3");c.setAttribute("pointer-events","visiblePainted");
    const t=annotationDoc.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",item.x);t.setAttribute("y",item.y+5);t.setAttribute("text-anchor","middle");t.setAttribute("font-size","13");t.setAttribute("font-weight","800");t.setAttribute("fill","#fff");t.textContent="!";
    group.append(c,t);annotationSvg.appendChild(group);
   }
