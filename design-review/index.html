@@ -431,11 +431,7 @@ document.querySelectorAll("[data-modal-state]").forEach(b=>b.onclick=()=>{state[
 $("noteText").addEventListener("input",()=>{state[current]=state[current]||{};state[current].note=$("noteText").value;state[current].updated=new Date().toISOString();save();});
 $("search").addEventListener("input",render);$("kindFilter").onchange=render;$("statusFilter").onchange=render;
 function report(){
- const lines=["گزارش بازخورد طراحی آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),"تعداد کل دموها: "+fa(demos.length),"","خلاصه وضعیت:"];
- [["keep","پسندیده شده"],["reject","نپسندیده شده"],["none","بدون نظر"]].forEach(x=>{const arr=demos.filter(d=>status(d.id)===x[0]);lines.push(x[1]+": "+fa(arr.length)+(arr.length?" — "+arr.map(d=>"دمو "+d.id).join("، "):""))});
- const noted=demos.filter(d=>state[d.id]&&(state[d.id].note||state[d.id].section));
- 
- lines.push("دموهای دارای یادداشت: "+fa(noted.length),"","جزئیات:");
+ const lines=["ارائه سایت آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),""];
  demos.forEach(d=>{
   const v=state[d.id];
   if(v&&((v.status&&v.status!=="none")||v.note)){
