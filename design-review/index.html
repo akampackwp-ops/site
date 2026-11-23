@@ -286,6 +286,7 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
 .noteside{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important}
 .review-tools{display:contents!important}
 .modalnav,.statusrow{display:flex;align-items:center;gap:8px;flex:none}
+.modal-export{padding:7px 10px!important;font-size:10px!important;white-space:nowrap;min-height:32px}
 #noteText{display:block;flex:1 1 auto;min-width:80px;height:46px;min-height:46px;max-height:46px;resize:none;overflow-y:auto;padding:13px 14px;background:#383842!important;color:#f0eff4!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;font:12px Dana,sans-serif;line-height:20px}
 #noteText:focus{outline:0!important;border:0!important;box-shadow:none!important}
 #noteText::placeholder{color:#aaa8b7;opacity:1}
@@ -315,6 +316,8 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
   <button class="iconbtn" id="prevDemo" title="دموی قبلی" aria-label="دموی قبلی">‹</button>
   <button class="iconbtn" id="nextDemo" title="دموی بعدی" aria-label="دموی بعدی">›</button>
   <a class="iconbtn" id="newTab" target="_blank" rel="noopener" title="بازکردن در زبانه جدید" aria-label="بازکردن در زبانه جدید">↗</a>
+  <button class="btn modal-export" id="modalExportTxt" type="button">گزارش TXT</button>
+  <button class="btn primary modal-export" id="modalExportJson" type="button">ذخیره فایل</button>
   <button class="iconbtn" id="closeModal" title="بستن" aria-label="بستن">×</button>
  </div>
  <div class="statusrow" aria-label="وضعیت دمو">
@@ -446,6 +449,8 @@ function report(){
 function download(name,content,type){const blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $("exportJson").onclick=()=>{download("AkamPack-Review-Feedback.json",JSON.stringify({app:"AkamPack Design Review",version:2,exportedAt:new Date().toISOString(),feedback:state},null,2),"application/json");toast("دانلود فایل JSON آغاز شد؛ پوشه Downloads را بررسی کن")};
 $("exportTxt").onclick=()=>{const r=report();download("AkamPack-Review-Report.txt","\uFEFF"+r,"text/plain;charset=utf-8");$("summaryText").textContent=r;$("summary").classList.add("show");toast("گزارش متنی آماده شد")};
+$("modalExportJson").onclick=()=>$("exportJson").click();
+$("modalExportTxt").onclick=()=>$("exportTxt").click();
 $("importBtn").onclick=()=>$("importFile").click();
 function normalizeImportedFeedback(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))throw new Error("invalid feedback");
