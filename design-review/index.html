@@ -257,31 +257,31 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
 .framewrap{overflow:hidden!important;touch-action:auto!important;padding:0!important}
 .framewrap iframe{height:100%!important;min-height:0!important;overflow:auto!important}
 .review-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.annotation-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.annotation-tools .iconbtn{width:39px;height:38px;min-width:39px;min-height:38px;font-size:17px}
-.annotation-tools .iconbtn.active{background:#51466f!important;border-color:#a18aff!important;color:#fff!important;box-shadow:inset 0 0 0 1px #a18aff}
-.annotation-tools .tool-label{font-size:9px;color:#aaa8b5;white-space:nowrap}
-.annotation-tools select{height:34px;max-width:86px;background:#292932;color:#eee;border:1px solid #514f5c;border-radius:7px;font:10px Dana;padding:4px}
-@media(max-width:700px){.review-tools{gap:6px}.annotation-tools{width:100%;order:5}.annotation-tools .iconbtn{width:42px;height:42px;min-width:42px;min-height:42px}}
+
+
+
+
+
+@media(max-width:700px){.review-tools{gap:6px}}
 
 /* Review workspace refinements */
 .modalbox{position:relative}
 .review-tools{grid-column:1/-1;width:100%}
-.annotation-tools{gap:6px;padding:5px 7px;border:1px solid #3b3a47;border-radius:10px;background:#25252f}
-.annotation-tools .tool-label{font-size:10px;color:#c3c0cf}
-.annotation-tools .iconbtn{width:40px;height:40px;min-width:40px;min-height:40px;border-radius:9px;font-size:18px}
-.annotation-tools .iconbtn.active{background:#62518f!important;border-color:#b5a1ff!important;color:#fff!important;box-shadow:0 0 0 2px #a18aff33}
-.annotation-tools select{height:36px;max-width:88px;background:#30303b;color:#f4f2fa;border:1px solid #555261;border-radius:8px;font:10px Dana;padding:4px}
-.annotation-editor{position:absolute;z-index:80;top:66px;right:16px;width:min(340px,calc(100vw - 32px));padding:14px;background:#292932;border:1px solid #514e5d;border-radius:13px;box-shadow:0 18px 50px #0008;color:#f4f2fa}
-.annotation-editor[hidden]{display:none!important}
-.annotation-editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:12px;font-weight:800}
-.annotation-editor label{display:block;font-size:10px;color:#c3c0cf;margin:8px 0}
-.annotation-editor input,.annotation-editor textarea{width:100%;margin-top:5px;padding:9px;border:1px solid #514e5d;border-radius:8px;background:#1d1d25;color:#f5f3fa;font:11px Dana;outline:none}
-.annotation-editor textarea{height:72px;resize:vertical;line-height:1.8}
-.annotation-editor-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.annotation-editor-actions .btn{font-size:10px;padding:8px 11px}
-.annotation-help{font-size:9px;color:#aaa7b7;line-height:1.8;margin:5px 0 0}
-@media(max-width:700px){.annotation-tools{width:100%;order:6;justify-content:space-between}.annotation-tools .iconbtn{width:42px;height:42px;min-width:42px;min-height:42px}.annotation-editor{top:70px;right:8px}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media(max-width:700px){}
 </style>
 </head>
 <body>
@@ -305,17 +305,6 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
   <a class="iconbtn" id="newTab" target="_blank" rel="noopener" title="بازکردن در زبانه جدید" aria-label="بازکردن در زبانه جدید">↗</a>
   <button class="iconbtn" id="closeModal" title="بستن" aria-label="بستن">×</button>
  </div>
- <div class="annotation-tools" aria-label="ابزارهای علامت‌گذاری">
-  <span class="tool-label">روی طرح:</span>
-  <button class="iconbtn" id="brushTool" title="قلم؛ برای کشیدن روی طرح" aria-label="قلم">✎</button>
-  <button class="iconbtn" id="pinTool" title="نقطه‌گذاری روی طرح" aria-label="نقطه‌گذاری">●</button>
-  <button class="iconbtn" id="editAnnotationTool" title="ویرایش علامت‌های قبلی" aria-label="ویرایش علامت‌ها">✥</button>
-  <button class="iconbtn" id="selectTool" title="حالت عادی؛ اسکرول و کلیک" aria-label="حالت عادی">↖</button>
-  <select id="annotationWidth" title="ضخامت قلم"><option value="3">نازک</option><option value="5" selected>معمولی</option><option value="9">ضخیم</option></select>
-  <select id="annotationColor" title="رنگ علامت"><option value="#f04462">قرمز</option><option value="#ffb020">نارنجی</option><option value="#7c5cff">بنفش</option><option value="#168bff">آبی</option><option value="#18a875">سبز</option></select>
-  <button class="iconbtn" id="undoAnnotation" title="حذف آخرین علامت" aria-label="حذف آخرین علامت">↶</button>
-  <button class="iconbtn" id="clearAnnotations" title="پاک‌کردن همه علامت‌های این دمو" aria-label="پاک‌کردن همه علامت‌ها">⌫</button>
- </div>
  <div class="statusrow" aria-label="وضعیت دمو">
   <button class="mark icon-mark" data-modal-state="keep" title="پسندیدم" aria-label="پسندیدم">♥</button>
   <button class="mark icon-mark" data-modal-state="maybe" title="بررسی بیشتر" aria-label="بررسی بیشتر">◷</button>
@@ -330,7 +319,7 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
  <label class="field"><span>یادداشت</span><textarea id="noteText" placeholder="نظر یا تغییر موردنظر را بنویسید..."></textarea></label>
  <button class="btn primary" id="saveNote">ذخیره یادداشت</button>
 </div>
-</aside><div class="annotation-editor" id="annotationEditor" hidden><div class="annotation-editor-head"><span id="annotationEditorTitle">ثبت توضیح علامت</span><button class="iconbtn" id="cancelAnnotation" title="بستن">×</button></div><label>عنوان کوتاه (اختیاری)<input id="annotationLabel" maxlength="70" placeholder="مثلاً فاصله تیتر از تصویر"></label><label>توضیح یا درخواست اصلاح<textarea id="annotationNote" maxlength="1200" placeholder="دقیقاً چه چیزی باید تغییر کند؟"></textarea></label><p class="annotation-help">می‌توانی توضیح را خالی بگذاری و فقط علامت را ثبت کنی.</p><div class="annotation-editor-actions"><button class="btn primary" id="saveAnnotation">ثبت علامت</button><button class="btn" id="deleteAnnotation" hidden>حذف این علامت</button><button class="btn" id="cancelAnnotation2">انصراف</button></div></div></div>
+</aside></div></div>
 </div></div><div class="toast" id="toast"></div>
 <script>
 const demos=[
@@ -397,163 +386,22 @@ function render(){
 }
 function setStatus(id,s){state[id]=state[id]||{};state[id].status=state[id].status===s?"none":s;save();render();if($("modal").classList.contains("show")&&current===id)syncModal()}
 function updateStats(){const vals=demos.map(d=>status(d.id));const k=$("countKeep"),m=$("countMaybe"),r=$("countReject");if(k)k.textContent=fa(vals.filter(x=>x==="keep").length);if(m)m.textContent=fa(vals.filter(x=>x==="maybe").length);if(r)r.textContent=fa(vals.filter(x=>x==="reject").length)}
-let annotationMode="none",annotationDoc=null,annotationSvg=null,activeStroke=null,annotationDraft=null,editingAnnotation=-1;
-function annotationList(){state[current]=state[current]&&typeof state[current]==="object"&&!Array.isArray(state[current])?state[current]:{};if(!Array.isArray(state[current].annotations))state[current].annotations=[];return state[current].annotations}
-function setAnnotationMode(mode){
- if(activeStroke&&mode!=="brush"){
-  activeStroke=null;
-  if(annotationSvg)drawSavedAnnotations();
- }
- annotationMode=mode;
- const ids={brushTool:"brush",pinTool:"pin",editAnnotationTool:"edit",selectTool:"none"};
- Object.entries(ids).forEach(([id,value])=>$(id).classList.toggle("active",mode===value));
- if(annotationSvg)annotationSvg.style.pointerEvents="none";
- if(annotationDoc?.documentElement){const root=annotationDoc.documentElement;if(root.dataset.reviewTouchAction===undefined)root.dataset.reviewTouchAction=root.style.touchAction||"";root.style.touchAction=mode==="brush"?"none":root.dataset.reviewTouchAction;}
- const frame=$("demoFrame");if(frame)frame.style.cursor=mode==="brush"?"crosshair":mode==="pin"?"copy":mode==="edit"?"pointer":"auto";
-}
-function sizeAnnotationLayer(){
- if(!annotationDoc||!annotationSvg)return;
- const root=annotationDoc.documentElement;
- const w=Math.max(root.scrollWidth,root.clientWidth,annotationDoc.body?.scrollWidth||0);
- const h=Math.max(root.scrollHeight,root.clientHeight,annotationDoc.body?.scrollHeight||0);
- annotationSvg.setAttribute("width",w);annotationSvg.setAttribute("height",h);annotationSvg.setAttribute("viewBox","0 0 "+w+" "+h);
-}
-function drawSavedAnnotations(){
- if(!annotationDoc||!annotationSvg)return;
- annotationSvg.replaceChildren();
- annotationList().forEach((item,index)=>{
-  if(item.type==="stroke"&&item.points?.length){
-   const d=item.points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ");
-   const group=annotationDoc.createElementNS("http://www.w3.org/2000/svg","g");group.dataset.annotationIndex=index;
-   const hit=annotationDoc.createElementNS("http://www.w3.org/2000/svg","path");
-   hit.setAttribute("d",d);hit.setAttribute("fill","none");hit.setAttribute("stroke","transparent");hit.setAttribute("stroke-width",Math.max(18,(item.width||5)+12));hit.setAttribute("stroke-linecap","round");hit.setAttribute("stroke-linejoin","round");hit.setAttribute("pointer-events","stroke");
-   const path=annotationDoc.createElementNS("http://www.w3.org/2000/svg","path");
-   path.setAttribute("d",d);path.setAttribute("fill","none");path.setAttribute("stroke",item.color||"#f04462");path.setAttribute("stroke-width",item.width||5);path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");path.setAttribute("vector-effect","non-scaling-stroke");path.setAttribute("pointer-events","none");
-   group.append(hit,path);annotationSvg.appendChild(group);
-  }else if(item.type==="pin"){
-   const group=annotationDoc.createElementNS("http://www.w3.org/2000/svg","g");group.setAttribute("pointer-events","visiblePainted");group.dataset.annotationIndex=index;
-   const c=annotationDoc.createElementNS("http://www.w3.org/2000/svg","circle");
-   c.setAttribute("cx",item.x);c.setAttribute("cy",item.y);c.setAttribute("r","14");c.setAttribute("fill",item.color||"#f04462");c.setAttribute("stroke","#fff");c.setAttribute("stroke-width","3");c.setAttribute("pointer-events","visiblePainted");
-   const t=annotationDoc.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",item.x);t.setAttribute("y",item.y+5);t.setAttribute("text-anchor","middle");t.setAttribute("font-size","13");t.setAttribute("font-weight","800");t.setAttribute("fill","#fff");t.textContent="!";
-   group.append(c,t);annotationSvg.appendChild(group);
-  }
- });
-}
-function openAnnotationEditor(draft,index=-1){
- annotationDraft=draft;editingAnnotation=index;
- $("annotationLabel").value=draft.label||"";$("annotationNote").value=draft.note||"";
- $("annotationEditorTitle").textContent=index>=0?"ویرایش علامت ثبت‌شده":"توضیح علامت جدید";
- $("saveAnnotation").textContent=index>=0?"ذخیره تغییرات":"ثبت علامت";
- $("deleteAnnotation").hidden=index<0;$("annotationEditor").hidden=false;
- $("annotationLabel").focus();
-}
-function closeAnnotationEditor(){annotationDraft=null;editingAnnotation=-1;$("annotationEditor").hidden=true;if(annotationSvg)drawSavedAnnotations()}
-function saveAnnotationDraft(){
- if(!annotationDraft)return;
- annotationDraft.label=$("annotationLabel").value.trim();annotationDraft.note=$("annotationNote").value.trim();
- if(editingAnnotation>=0)annotationList()[editingAnnotation]=annotationDraft;
- else annotationList().push(annotationDraft);
- save();drawSavedAnnotations();closeAnnotationEditor();toast("بازخورد تصویری ذخیره شد");
-}
-function installAnnotationLayer(){
- let stage="دریافت سند دمو";
- try{
-  const frame=$("demoFrame"),doc=frame.contentDocument,win=frame.contentWindow;
-  if(!doc||!doc.documentElement||!doc.body||!win)throw new Error("Demo document unavailable");
-  annotationDoc=doc;stage="آماده‌سازی لایه قلم";
-  const root=doc.documentElement;
-  root.style.overflowY="auto";
-  annotationSvg=doc.getElementById("akam-review-annotations");
-  if(!annotationSvg){
-   annotationSvg=doc.createElementNS("http://www.w3.org/2000/svg","svg");
-   annotationSvg.setAttribute("id","akam-review-annotations");
-   annotationSvg.style.cssText="position:absolute!important;top:0!important;left:0!important;z-index:2147483647!important;overflow:visible;pointer-events:none;touch-action:none;";
-   root.appendChild(annotationSvg);
-  }
-  stage="نمایش علامت‌های ذخیره‌شده";sizeAnnotationLayer();drawSavedAnnotations();stage="فعال‌سازی ابزارها";setAnnotationMode("none");
-  stage="نصب رویدادهای قلم";const point=e=>({x:e.pageX,y:e.pageY});
-  const onDown=e=>{
-   if(annotationMode==="none"||e.button!==0)return;
-   const target=e.target?.closest?.("[data-annotation-index]");
-   if(annotationMode==="edit"){
-    if(target){e.preventDefault();e.stopPropagation();const index=Number(target.dataset.annotationIndex),item=annotationList()[index];if(item)openAnnotationEditor({...item},index)}
-    return;
-   }
-   e.preventDefault();e.stopPropagation();
-   const p=point(e);
-   if(annotationMode==="pin"){
-    openAnnotationEditor({type:"pin",x:p.x,y:p.y,color:$("annotationColor").value,created:new Date().toISOString()});return;
-   }
-   activeStroke={type:"stroke",points:[p],color:$("annotationColor").value,width:Number($("annotationWidth").value)||5,created:new Date().toISOString()};
-   const path=doc.createElementNS("http://www.w3.org/2000/svg","path");
-   path.setAttribute("fill","none");path.setAttribute("stroke",activeStroke.color);path.setAttribute("stroke-width",activeStroke.width);path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");path.setAttribute("pointer-events","none");path.setAttribute("d","M"+p.x+" "+p.y);
-   annotationSvg.appendChild(path);activeStroke.element=path;
-   try{if(e.target?.setPointerCapture)e.target.setPointerCapture(e.pointerId)}catch(_){}
-  };
-  const onMove=e=>{
-   if(!activeStroke)return;
-   e.preventDefault();e.stopPropagation();
-   const p=point(e),last=activeStroke.points[activeStroke.points.length-1];
-   if(Math.hypot(p.x-last.x,p.y-last.y)<1)return;
-   activeStroke.points.push(p);
-   activeStroke.element.setAttribute("d",activeStroke.points.map((q,i)=>(i?"L":"M")+q.x+" "+q.y).join(" "));
-  };
-  const finish=()=>{
-   if(!activeStroke)return;
-   const item=activeStroke;delete item.element;activeStroke=null;
-   if(item.points.length===1)item.points.push({...item.points[0],x:item.points[0].x+0.1});
-   openAnnotationEditor(item);
-  };
-  const cancel=()=>{if(!activeStroke)return;activeStroke=null;drawSavedAnnotations()};
-  doc.addEventListener("pointerdown",onDown,true);
-  win.addEventListener("pointermove",onMove,true);
-  win.addEventListener("pointerup",finish,true);
-  win.addEventListener("pointercancel",cancel,true);
-  win.addEventListener("resize",sizeAnnotationLayer);
-  win.addEventListener("scroll",sizeAnnotationLayer,true);
-  doc.addEventListener("load",e=>{if(e.target&&/^(IMG|VIDEO|IFRAME)$/.test(e.target.tagName))sizeAnnotationLayer()},true);
-  if(win.ResizeObserver){
-   try{
-    const resizeObserver=new win.ResizeObserver(()=>sizeAnnotationLayer());
-    resizeObserver.observe(doc.documentElement);resizeObserver.observe(doc.body);
-    frame._annotationResizeObserver=resizeObserver;
-   }catch(observerError){console.warn("Annotation resize observer unavailable",observerError)}
-  }
-  if(win.MutationObserver){
-   try{
-    const observer=new win.MutationObserver(()=>sizeAnnotationLayer());
-    observer.observe(doc.body,{childList:true,subtree:true});
-    frame._annotationMutationObserver=observer;
-   }catch(observerError){console.warn("Annotation mutation observer unavailable",observerError)}
-  }
- }catch(e){
-  annotationDoc=null;annotationSvg=null;activeStroke=null;annotationMode="none";
-  console.error("Annotation setup failed at "+stage,e);
-  const detail=e?.name==="SecurityError"?"؛ دسترسی مرورگر به سند دمو مسدود شده":e?.message?": "+String(e.message).slice(0,220):"";
-  toast("خطای قلم در مرحله «"+stage+"»"+detail+" — برای بستن پیام کلیک کن",0);
-  const el=$("toast");el.style.cursor="pointer";el.title="برای بستن پیام کلیک کنید";el.onclick=()=>{el.classList.remove("show");el.style.cursor="";el.title="";el.onclick=null};
- }
-}
 let modalReturnFocus=null;
 function openDemo(id){
  if(!$("modal").classList.contains("show"))modalReturnFocus=document.activeElement;
- current=id;annotationDoc=null;annotationSvg=null;activeStroke=null;closeAnnotationEditor();setAnnotationMode("none");
+ current=id;
  const path="../theme/"+id+".html",frame=$("demoFrame");
- $("frameWrap").scrollTop=0;frame.onerror=()=>toast("بارگذاری فایل دمو ناموفق بود؛ پوشه theme را دوباره انتخاب کن");frame.onload=()=>{installAnnotationLayer();setTimeout(()=>{sizeAnnotationLayer();drawSavedAnnotations()},300)};
+ $("frameWrap").scrollTop=0;frame.onerror=()=>toast("بارگذاری فایل دمو ناموفق بود؛ مسیر پوشه theme را بررسی کن");frame.onload=null;
  frame.setAttribute("scrolling","yes");frame.style.height="100%";
  frame.src=path;
  $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();setTimeout(()=>$("closeModal").focus(),0);
 }
 function syncModal(){const v=state[current]||{};$("sectionName").value=v.section||"";$("noteText").value=v.note||"";$("noteHeading").textContent="ثبت بازخورد";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState));$("noteEditor").hidden=!(v.section||v.note);$("saveHint").textContent=(v.note||v.section)?"یادداشت ثبت‌شده":"یادداشتی ثبت نشده"}
-function closeModal(){setAnnotationMode("none");closeAnnotationEditor();const frame=$("demoFrame");frame._annotationResizeObserver?.disconnect();frame._annotationMutationObserver?.disconnect();frame._annotationResizeObserver=null;frame._annotationMutationObserver=null;$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");$("demoFrame").onload=null;$("demoFrame").src="about:blank";render();const target=modalReturnFocus;modalReturnFocus=null;if(target?.isConnected)target.focus()}
+function closeModal(){const frame=$("demoFrame");$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");$("demoFrame").onload=null;$("demoFrame").src="about:blank";render();const target=modalReturnFocus;modalReturnFocus=null;if(target?.isConnected)target.focus()}
 $("closeModal").onclick=closeModal;
 function reviewShortcut(e){
  if(!$("modal").classList.contains("show"))return;
- if(e.key==="Escape"){
-  if(!$("annotationEditor").hidden)closeAnnotationEditor();
-  else setAnnotationMode("none");
-  e.preventDefault();return;
- }
+ if(e.key==="Escape"){closeModal();e.preventDefault();return;}
  if(e.key!=="Tab")return;
  const modal=$("modal"),items=[...modal.querySelectorAll('button:not([disabled]):not([hidden]),a[href],input:not([disabled]):not([hidden]),select:not([disabled]):not([hidden]),textarea:not([disabled]):not([hidden]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden");
  if(!items.length){e.preventDefault();modal.focus();return}
@@ -565,15 +413,15 @@ document.addEventListener("keydown",reviewShortcut);
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
 $("prevDemo").onclick=()=>openDemo(current>1?current-1:28);$("nextDemo").onclick=()=>openDemo(current<28?current+1:1);
 document.querySelectorAll("[data-modal-state]").forEach(b=>b.onclick=()=>{state[current]=state[current]||{};state[current].status=b.dataset.modalState;save();syncModal();render()});
-$("brushTool").onclick=()=>setAnnotationMode(annotationMode==="brush"?"none":"brush");
-$("pinTool").onclick=()=>setAnnotationMode(annotationMode==="pin"?"none":"pin");
-$("editAnnotationTool").onclick=()=>setAnnotationMode(annotationMode==="edit"?"none":"edit");
-$("selectTool").onclick=()=>setAnnotationMode("none");
-$("undoAnnotation").onclick=()=>{const a=annotationList();if(a.length){a.pop();save();drawSavedAnnotations();toast("آخرین علامت حذف شد")}else toast("علامتی برای حذف وجود ندارد")};
-$("clearAnnotations").onclick=()=>{if(annotationList().length&&confirm("همه علامت‌های این دمو پاک شوند؟")){state[current].annotations=[];save();drawSavedAnnotations();toast("علامت‌های این دمو پاک شدند")}};
-$("saveAnnotation").onclick=saveAnnotationDraft;
-$("cancelAnnotation").onclick=closeAnnotationEditor;$("cancelAnnotation2").onclick=closeAnnotationEditor;
-$("deleteAnnotation").onclick=()=>{if(editingAnnotation>=0){annotationList().splice(editingAnnotation,1);save();drawSavedAnnotations();closeAnnotationEditor();toast("علامت حذف شد")}};
+
+
+
+
+
+
+
+
+
 $("noteEditorToggle").onclick=()=>{$("noteEditor").hidden=!$("noteEditor").hidden;if(!$("noteEditor").hidden)$("noteText").focus()};
 $("closeNoteEditor").onclick=()=>{$("noteEditor").hidden=true};
 $("saveNote").onclick=()=>{state[current]=state[current]||{};state[current].section=$("sectionName").value.trim();state[current].note=$("noteText").value.trim();state[current].updated=new Date().toISOString();save();$("saveHint").textContent="ذخیره شد";$("noteEditor").hidden=true;render();toast("یادداشت ذخیره شد")};
