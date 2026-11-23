@@ -330,7 +330,7 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
  <button class="btn primary" id="saveNote">ذخیره یادداشت</button>
 </div>
 </aside><div class="annotation-editor" id="annotationEditor" hidden><div class="annotation-editor-head"><span id="annotationEditorTitle">ثبت توضیح علامت</span><button class="iconbtn" id="cancelAnnotation" title="بستن">×</button></div><label>عنوان کوتاه (اختیاری)<input id="annotationLabel" maxlength="70" placeholder="مثلاً فاصله تیتر از تصویر"></label><label>توضیح یا درخواست اصلاح<textarea id="annotationNote" maxlength="1200" placeholder="دقیقاً چه چیزی باید تغییر کند؟"></textarea></label><p class="annotation-help">می‌توانی توضیح را خالی بگذاری و فقط علامت را ثبت کنی.</p><div class="annotation-editor-actions"><button class="btn primary" id="saveAnnotation">ثبت علامت</button><button class="btn" id="deleteAnnotation" hidden>حذف این علامت</button><button class="btn" id="cancelAnnotation2">انصراف</button></div></div></div>
-</div></div><div class="toast" id="toast" id="toast"></div>
+</div></div><div class="toast" id="toast"></div>
 <script>
 const demos=[
 {id:1,title:"حضور در بازارهای منطقه‌ای",desc:"تمرکز بر توان تولید، صادرات و همکاری با بازارهای بین‌المللی؛ ترکیبی کوتاه و بازارمحور.",cat:"بازار و مشتریان",kind:"limited",style:"neutral",tags:["صادرات","بازارمحور","محتوامحور"]},
@@ -425,7 +425,7 @@ function openAnnotationEditor(draft,index=-1){
  $("deleteAnnotation").hidden=index<0;$("annotationEditor").hidden=false;
  $("annotationLabel").focus();
 }
-function closeAnnotationEditor(){annotationDraft=null;editingAnnotation=-1;$("annotationEditor").hidden=true}
+function closeAnnotationEditor(){annotationDraft=null;editingAnnotation=-1;$("annotationEditor").hidden=true;if(annotationSvg)drawSavedAnnotations()}
 function saveAnnotationDraft(){
  if(!annotationDraft)return;
  annotationDraft.label=$("annotationLabel").value.trim();annotationDraft.note=$("annotationNote").value.trim();
@@ -474,7 +474,7 @@ function installAnnotationLayer(){
    if(item.points.length===1)item.points.push({...item.points[0],x:item.points[0].x+0.1});
    openAnnotationEditor(item);
   };
-  annotationSvg.addEventListener("pointerup",finish);annotationSvg.addEventListener("pointercancel",finish);
+  annotationSvg.addEventListener("pointerup",finish);annotationSvg.addEventListener("pointercancel",()=>{activeStroke=null;drawSavedAnnotations()});
   doc.defaultView.addEventListener("resize",sizeAnnotationLayer);
   doc.defaultView.addEventListener("load",()=>{sizeAnnotationLayer();drawSavedAnnotations()});
  }catch(e){console.error("Annotation setup failed",e);toast("ابزار علامت‌گذاری در این دمو فعال نشد")}
@@ -487,7 +487,7 @@ function openDemo(id){
  $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();
 }
 function syncModal(){const v=state[current]||{};$("sectionName").value=v.section||"";$("noteText").value=v.note||"";$("noteHeading").textContent="ثبت بازخورد";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState));$("noteEditor").hidden=!(v.section||v.note);$("saveHint").textContent=(v.note||v.section)?"یادداشت ثبت‌شده":"یادداشتی ثبت نشده"}
-function closeModal(){$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");$("demoFrame").onload=null;$("demoFrame").src="about:blank";render()}
+function closeModal(){setAnnotationMode("none");closeAnnotationEditor();$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");$("demoFrame").onload=null;$("demoFrame").src="about:blank";render()}
 $("closeModal").onclick=closeModal;
 function reviewShortcut(e){if(e.key==="Escape"){if(!$("annotationEditor").hidden){closeAnnotationEditor();e.preventDefault()}else if($("modal").classList.contains("show"))setAnnotationMode("none")}}
 document.addEventListener("keydown",reviewShortcut);
