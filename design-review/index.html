@@ -506,17 +506,32 @@ function installAnnotationLayer(){
   }
  }catch(e){console.error("Annotation setup failed",e);toast("ابزار قلم در این دمو فعال نشد")}
 }
+let modalReturnFocus=null;
 function openDemo(id){
+ if(!$("modal").classList.contains("show"))modalReturnFocus=document.activeElement;
  current=id;annotationDoc=null;annotationSvg=null;activeStroke=null;closeAnnotationEditor();setAnnotationMode("none");
  const path="../theme/"+id+".html",frame=$("demoFrame");
  $("frameWrap").scrollTop=0;frame.onload=()=>{installAnnotationLayer();setTimeout(()=>{sizeAnnotationLayer();drawSavedAnnotations()},300)};
  frame.setAttribute("scrolling","yes");frame.style.height="100%";frame.src=path;
- $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();
+ $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();setTimeout(()=>$("closeModal").focus(),0);
 }
 function syncModal(){const v=state[current]||{};$("sectionName").value=v.section||"";$("noteText").value=v.note||"";$("noteHeading").textContent="ثبت بازخورد";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState));$("noteEditor").hidden=!(v.section||v.note);$("saveHint").textContent=(v.note||v.section)?"یادداشت ثبت‌شده":"یادداشتی ثبت نشده"}
-function closeModal(){setAnnotationMode("none");closeAnnotationEditor();const frame=$("demoFrame");frame._annotationResizeObserver?.disconnect();frame._annotationMutationObserver?.disconnect();frame._annotationResizeObserver=null;frame._annotationMutationObserver=null;$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");$("demoFrame").onload=null;$("demoFrame").src="about:blank";render()}
+function closeModal(){setAnnotationMode("none");closeAnnotationEditor();const frame=$("demoFrame");frame._annotationResizeObserver?.disconnect();frame._annotationMutationObserver?.disconnect();frame._annotationResizeObserver=null;frame._annotationMutationObserver=null;$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");$("demoFrame").onload=null;$("demoFrame").src="about:blank";render();const target=modalReturnFocus;modalReturnFocus=null;if(target?.isConnected)target.focus()}
 $("closeModal").onclick=closeModal;
-function reviewShortcut(e){if(e.key==="Escape"){if(!$("annotationEditor").hidden){closeAnnotationEditor();e.preventDefault()}else if($("modal").classList.contains("show"))setAnnotationMode("none")}}
+function reviewShortcut(e){
+ if(!$("modal").classList.contains("show"))return;
+ if(e.key==="Escape"){
+  if(!$("annotationEditor").hidden)closeAnnotationEditor();
+  else setAnnotationMode("none");
+  e.preventDefault();return;
+ }
+ if(e.key!=="Tab")return;
+ const modal=$("modal"),items=[...modal.querySelectorAll('button:not([disabled]):not([hidden]),a[href],input:not([disabled]):not([hidden]),select:not([disabled]):not([hidden]),textarea:not([disabled]):not([hidden]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden");
+ if(!items.length){e.preventDefault();modal.focus();return}
+ const first=items[0],last=items[items.length-1],active=document.activeElement;
+ if(e.shiftKey&&(active===first||!modal.contains(active))){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&(active===last||!modal.contains(active))){e.preventDefault();first.focus()}
+}
 document.addEventListener("keydown",reviewShortcut);
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
 $("prevDemo").onclick=()=>openDemo(current>1?current-1:28);$("nextDemo").onclick=()=>openDemo(current<28?current+1:1);
