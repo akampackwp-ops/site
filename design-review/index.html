@@ -390,7 +390,7 @@ function setAnnotationMode(mode){
  annotationMode=mode;
  const ids={brushTool:"brush",pinTool:"pin",editAnnotationTool:"edit",selectTool:"none"};
  Object.entries(ids).forEach(([id,value])=>$(id).classList.toggle("active",mode===value));
- if(annotationSvg)annotationSvg.style.pointerEvents="none";
+ if(annotationSvg)annotationSvg.style.pointerEvents=mode==="edit"?"all":"none";
  const frame=$("demoFrame");if(frame)frame.style.cursor=mode==="brush"?"crosshair":mode==="pin"?"copy":mode==="edit"?"pointer":"auto";
 }
 function sizeAnnotationLayer(){
