@@ -171,7 +171,7 @@ h1 {
 /* Unified large-heading typography */
 h1,h2,.section-head h2,.about-copy h2,.quality-copy h2,.cta-panel h2,.customers h2 {
     font-family: "Dana",Tahoma,sans-serif!important;
-    font-size: 26px!important;
+    font-size: 25px!important;
     font-weight: 700!important;
 }
 
@@ -308,7 +308,7 @@ body.p49 .p49-kicker:before {
 }
 
 body.p49 .p49-hero h1 {
-    font: 800 clamp(38px,4.6vw,58px)/1.32 "Dana",sans-serif!important;
+    font: 800 clamp(38px,4.6vw,44px)/1.32 "Dana",sans-serif!important;
     max-width: 800px;
     margin: 18px 0 14px;
     color: #fff
@@ -350,7 +350,7 @@ body.p49 .p49-intro-grid {
 }
 
 body.p49 .p49-intro h2,body.p49 .p49-section-title h2,body.p49 .p49-story-copy h2,body.p49 .p49-contact h2 {
-    font: 800 clamp(27px,3vw,38px)/1.45 "Dana",sans-serif!important;
+    font: 800 clamp(27px,3vw,27px)/1.45 "Dana",sans-serif!important;
     margin: 12px 0 16px;
     color: var(--p49-ink)
 }
@@ -17432,7 +17432,7 @@ body.p81 .p81-hero-number i {
 
 body.p81 h1 {
     font-size: clamp(44px,5vw,66px);
-    line-height: 1.25;
+    line-height: 1.5;
     margin: 18px 0;
     font-weight: 900
 }
@@ -26442,11 +26442,12 @@ body.p102 {
     align-items: center;
     justify-content: center;
     gap: 12px;
-    min-height: 50px;
-    padding: 0 22px;
+    min-height: 42px;
+    padding: 0 20px;
     border-radius: 8px;
-    background: var(--blue);
-    color: #fff;
+    /* background: var(--blue); */
+    border: 1px solid #70a6d4;
+    color: #357bb7;
     font-weight: 700;
     font-size: 13px;
     transition: .2s
