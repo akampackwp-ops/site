@@ -252,7 +252,18 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
 .note-toggle{margin-right:auto}
 .note-editor{bottom:68px}
 @media(max-width:700px){.review-tools{min-height:54px;gap:8px}.iconbtn,.mark.icon-mark{width:44px!important;height:44px!important;min-width:44px;min-height:44px}.statusrow{gap:7px}}
-\n/* Reliable outer scrolling for embedded demo pages */\n.modal{overflow:hidden!important}\n.modalbox{height:100%;min-height:0}\n.modalbody{height:0;min-height:0;overflow:hidden}\n.framewrap{display:block!important;flex:1 1 0!important;height:0!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y!important;-webkit-overflow-scrolling:touch}\n.framewrap iframe{display:block!important;width:100%!important;min-height:100%!important;border:0!important}\n@media(max-width:700px){.modalbody{height:0}.framewrap{flex:1 1 0!important;height:0!important;min-height:0!important}}\n</style>
+\n/* Reliable outer scrolling for embedded demo pages */\n.modal{overflow:hidden!important}\n.modalbox{height:100%;min-height:0}\n.modalbody{height:0;min-height:0;overflow:hidden}\n.framewrap{display:block!important;flex:1 1 0!important;height:0!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y!important;-webkit-overflow-scrolling:touch}\n.framewrap iframe{display:block!important;width:100%!important;min-height:100%!important;border:0!important}\n@media(max-width:700px){.modalbody{height:0}.framewrap{flex:1 1 0!important;height:0!important;min-height:0!important}}\n
+/* Native iframe scrolling + visual feedback tools */
+.framewrap{overflow:hidden!important;touch-action:auto!important;padding:0!important}
+.framewrap iframe{height:100%!important;min-height:0!important;overflow:auto!important}
+.review-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.annotation-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.annotation-tools .iconbtn{width:39px;height:38px;min-width:39px;min-height:38px;font-size:17px}
+.annotation-tools .iconbtn.active{background:#51466f!important;border-color:#a18aff!important;color:#fff!important;box-shadow:inset 0 0 0 1px #a18aff}
+.annotation-tools .tool-label{font-size:9px;color:#aaa8b5;white-space:nowrap}
+.annotation-tools select{height:34px;max-width:86px;background:#292932;color:#eee;border:1px solid #514f5c;border-radius:7px;font:10px Dana;padding:4px}
+@media(max-width:700px){.review-tools{gap:6px}.annotation-tools{width:100%;order:5}.annotation-tools .iconbtn{width:42px;height:42px;min-width:42px;min-height:42px}}
+</style>
 </head>
 <body>
 <section class="start-screen" id="startScreen"><div class="start-brand"><span class="start-mark">A</span><span>AKAMPACK</span></div><div class="start-center"><span class="start-kicker">DESIGN REVIEW</span><h1>ارائه طرح‌ها</h1><p>۲۸ نمونه برای بررسی و انتخاب</p><button class="start-button" id="startButton"><span>ارائه طرح‌ها</span><b>←</b></button></div><span class="start-foot">AKAMPACK · DESIGN PRESENTATION</span></section>
@@ -274,6 +285,15 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
   <button class="iconbtn" id="nextDemo" title="دموی بعدی" aria-label="دموی بعدی">›</button>
   <a class="iconbtn" id="newTab" target="_blank" rel="noopener" title="بازکردن در زبانه جدید" aria-label="بازکردن در زبانه جدید">↗</a>
   <button class="iconbtn" id="closeModal" title="بستن" aria-label="بستن">×</button>
+ </div>
+ <div class="annotation-tools" aria-label="ابزارهای علامت‌گذاری">
+  <span class="tool-label">روی طرح:</span>
+  <button class="iconbtn" id="brushTool" title="قلم؛ برای کشیدن روی طرح" aria-label="قلم">✎</button>
+  <button class="iconbtn" id="pinTool" title="نقطه‌گذاری روی طرح" aria-label="نقطه‌گذاری">●</button>
+  <button class="iconbtn" id="selectTool" title="حالت عادی؛ اسکرول و کلیک" aria-label="حالت عادی">↖</button>
+  <select id="annotationColor" title="رنگ علامت"><option value="#f04462">قرمز</option><option value="#ffb020">نارنجی</option><option value="#7c5cff">بنفش</option><option value="#168bff">آبی</option><option value="#18a875">سبز</option></select>
+  <button class="iconbtn" id="undoAnnotation" title="حذف آخرین علامت" aria-label="حذف آخرین علامت">↶</button>
+  <button class="iconbtn" id="clearAnnotations" title="پاک‌کردن همه علامت‌های این دمو" aria-label="پاک‌کردن همه علامت‌ها">⌫</button>
  </div>
  <div class="statusrow" aria-label="وضعیت دمو">
   <button class="mark icon-mark" data-modal-state="keep" title="پسندیدم" aria-label="پسندیدم">♥</button>
@@ -343,12 +363,86 @@ function render(){
 }
 function setStatus(id,s){state[id]=state[id]||{};state[id].status=state[id].status===s?"none":s;save();render();if($("modal").classList.contains("show")&&current===id)syncModal()}
 function updateStats(){const vals=demos.map(d=>status(d.id));const k=$("countKeep"),m=$("countMaybe"),r=$("countReject");if(k)k.textContent=fa(vals.filter(x=>x==="keep").length);if(m)m.textContent=fa(vals.filter(x=>x==="maybe").length);if(r)r.textContent=fa(vals.filter(x=>x==="reject").length)}
-function openDemo(id){current=id;const d=demos.find(x=>x.id===id);const path="../theme/"+id+".html";const frame=$("demoFrame"),wrap=$("frameWrap");wrap.scrollTop=0;frame.onload=()=>{try{const doc=frame.contentDocument,body=doc.body,html=doc.documentElement;const resize=()=>{body.style.overflow="hidden";html.style.overflow="hidden";const h=Math.max(body.scrollHeight,html.scrollHeight,body.offsetHeight,html.offsetHeight,body.getBoundingClientRect().height,html.getBoundingClientRect().height);frame.style.height=Math.max(h,wrap.clientHeight)+"px"};resize();setTimeout(resize,250);setTimeout(resize,900);const wheel=e=>{if(Math.abs(e.deltaY)>0){wrap.scrollTop+=e.deltaY;e.preventDefault();e.stopPropagation()}};doc.addEventListener("wheel",wheel,{passive:false,capture:true});doc.addEventListener("keydown",e=>{const step=Math.max(100,wrap.clientHeight*.72);if(["ArrowDown","PageDown"," ","ArrowUp","PageUp","Home","End"].includes(e.key)){let delta=0;if(e.key==="ArrowDown")delta=step*.35;else if(e.key==="PageDown"||e.key===" ")delta=step;else if(e.key==="ArrowUp")delta=-step*.35;else if(e.key==="PageUp")delta=-step;else if(e.key==="Home")wrap.scrollTop=0;else if(e.key==="End")wrap.scrollTop=wrap.scrollHeight; if(delta){wrap.scrollTop+=delta;e.preventDefault()}}},true);if(window.ResizeObserver){const ro=new ResizeObserver(resize);ro.observe(body);ro.observe(html)}}catch(e){console.error("Demo scroll setup failed",e)}};frame.style.height="100%";frame.src=path;$("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal()}
+let annotationMode="none",annotationDoc=null,annotationSvg=null,activeStroke=null;
+function annotationList(){state[current]=state[current]||{};state[current].annotations=state[current].annotations||[];return state[current].annotations}
+function setAnnotationMode(mode){
+ annotationMode=mode;
+ ["brushTool","pinTool","selectTool"].forEach(id=>$(id).classList.toggle("active",(id==="brushTool"&&mode==="brush")||(id==="pinTool"&&mode==="pin")||(id==="selectTool"&&mode==="none")));
+ if(annotationSvg)annotationSvg.style.pointerEvents=mode==="none"?"none":"auto";
+ const frame=$("demoFrame");if(frame)frame.style.cursor=mode==="brush"?"crosshair":mode==="pin"?"copy":"auto";
+}
+function drawSavedAnnotations(){
+ if(!annotationDoc||!annotationSvg)return;
+ annotationSvg.replaceChildren();
+ const items=annotationList();
+ items.forEach(item=>{
+  if(item.type==="stroke"&&item.points?.length){
+   const path=annotationDoc.createElementNS("http://www.w3.org/2000/svg","path");
+   path.setAttribute("d",item.points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "));
+   path.setAttribute("fill","none");path.setAttribute("stroke",item.color||"#f04462");path.setAttribute("stroke-width",item.width||5);path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");
+   annotationSvg.appendChild(path);
+  }else if(item.type==="pin"){
+   const c=annotationDoc.createElementNS("http://www.w3.org/2000/svg","circle");
+   c.setAttribute("cx",item.x);c.setAttribute("cy",item.y);c.setAttribute("r","13");c.setAttribute("fill",item.color||"#f04462");c.setAttribute("stroke","#fff");c.setAttribute("stroke-width","3");annotationSvg.appendChild(c);
+   const t=annotationDoc.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",item.x);t.setAttribute("y",item.y+5);t.setAttribute("text-anchor","middle");t.setAttribute("font-size","13");t.setAttribute("font-weight","800");t.setAttribute("fill","#fff");t.textContent="!";annotationSvg.appendChild(t);
+  }
+ });
+}
+function sizeAnnotationLayer(){
+ if(!annotationDoc||!annotationSvg)return;
+ const w=Math.max(annotationDoc.documentElement.scrollWidth,annotationDoc.body.scrollWidth,annotationDoc.documentElement.clientWidth);
+ const h=Math.max(annotationDoc.documentElement.scrollHeight,annotationDoc.body.scrollHeight,annotationDoc.documentElement.clientHeight);
+ annotationSvg.setAttribute("width",w);annotationSvg.setAttribute("height",h);annotationSvg.setAttribute("viewBox","0 0 "+w+" "+h);
+}
+function addPin(x,y){
+ const note=prompt("توضیح این علامت را بنویسید (اختیاری):","");if(note===null)return;
+ annotationList().push({type:"pin",x,y,color:$("annotationColor").value,note:note.trim(),created:new Date().toISOString()});
+ save();drawSavedAnnotations();toast("علامت روی طرح ثبت شد");
+}
+function installAnnotationLayer(){
+ try{
+  const doc=$("demoFrame").contentDocument;if(!doc||!doc.body)return;
+  annotationDoc=doc;doc.documentElement.style.overflowY="auto";doc.body.style.overflowY="visible";
+  annotationSvg=doc.getElementById("akam-review-annotations");
+  if(!annotationSvg){annotationSvg=doc.createElementNS("http://www.w3.org/2000/svg","svg");annotationSvg.setAttribute("id","akam-review-annotations");annotationSvg.style.cssText="position:absolute;top:0;left:0;z-index:2147483000;overflow:visible;pointer-events:none;touch-action:none;";doc.body.appendChild(annotationSvg)}
+  sizeAnnotationLayer();drawSavedAnnotations();setAnnotationMode("none");
+  annotationSvg.addEventListener("pointerdown",e=>{
+   if(annotationMode==="none")return;
+   e.preventDefault();e.stopPropagation();const x=e.pageX,y=e.pageY;
+   if(annotationMode==="pin"){addPin(x,y);return}
+   activeStroke={type:"stroke",points:[{x,y}],color:$("annotationColor").value,width:5,created:new Date().toISOString()};
+   annotationSvg.setPointerCapture?.(e.pointerId);
+   const p=doc.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("fill","none");p.setAttribute("stroke",activeStroke.color);p.setAttribute("stroke-width",activeStroke.width);p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");p.setAttribute("d","M"+x+" "+y);annotationSvg.appendChild(p);activeStroke.element=p;
+  });
+  annotationSvg.addEventListener("pointermove",e=>{
+   if(!activeStroke)return;e.preventDefault();e.stopPropagation();activeStroke.points.push({x:e.pageX,y:e.pageY});
+   activeStroke.element.setAttribute("d",activeStroke.points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "));
+  });
+  const finish=()=>{
+   if(!activeStroke)return;const item=activeStroke;delete item.element;activeStroke=null;
+   const note=prompt("توضیح این علامت را بنویسید (اختیاری):","");if(note!==null){item.note=note.trim();annotationList().push(item);save();toast("علامت و توضیح ذخیره شد")}drawSavedAnnotations();
+  };
+  annotationSvg.addEventListener("pointerup",finish);annotationSvg.addEventListener("pointercancel",finish);
+  doc.defaultView.addEventListener("resize",()=>{sizeAnnotationLayer();drawSavedAnnotations()});
+ }catch(e){console.error("Annotation setup failed",e);toast("ابزار علامت‌گذاری در این دمو فعال نشد")}
+}
+function openDemo(id){
+ current=id;annotationDoc=null;annotationSvg=null;activeStroke=null;setAnnotationMode("none");
+ const path="../theme/"+id+".html",frame=$("demoFrame");
+ $("frameWrap").scrollTop=0;frame.onload=()=>{installAnnotationLayer();setTimeout(()=>{sizeAnnotationLayer();drawSavedAnnotations()},350)};
+ frame.setAttribute("scrolling","yes");frame.style.height="100%";frame.src=path;
+ $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();
+}
 function syncModal(){const v=state[current]||{};$("sectionName").value=v.section||"";$("noteText").value=v.note||"";$("noteHeading").textContent="ثبت بازخورد";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState));$("noteEditor").hidden=!(v.section||v.note);$("saveHint").textContent=(v.note||v.section)?"یادداشت ثبت‌شده":"یادداشتی ثبت نشده"}
 function closeModal(){$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");$("demoFrame").onload=null;$("demoFrame").src="about:blank";render()}
 $("closeModal").onclick=closeModal;$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
 $("prevDemo").onclick=()=>openDemo(current>1?current-1:28);$("nextDemo").onclick=()=>openDemo(current<28?current+1:1);
 document.querySelectorAll("[data-modal-state]").forEach(b=>b.onclick=()=>{state[current]=state[current]||{};state[current].status=b.dataset.modalState;save();syncModal();render()});
+$("brushTool").onclick=()=>setAnnotationMode(annotationMode==="brush"?"none":"brush");
+$("pinTool").onclick=()=>setAnnotationMode(annotationMode==="pin"?"none":"pin");
+$("selectTool").onclick=()=>setAnnotationMode("none");
+$("undoAnnotation").onclick=()=>{const a=annotationList();if(a.length){a.pop();save();drawSavedAnnotations();toast("آخرین علامت حذف شد")}else toast("علامتی برای حذف وجود ندارد")};
+$("clearAnnotations").onclick=()=>{if(annotationList().length&&confirm("همه علامت‌های این دمو پاک شوند؟")){state[current].annotations=[];save();drawSavedAnnotations();toast("علامت‌های این دمو پاک شدند")}};
 $("noteEditorToggle").onclick=()=>{$("noteEditor").hidden=!$("noteEditor").hidden;if(!$("noteEditor").hidden)$("noteText").focus()};
 $("closeNoteEditor").onclick=()=>{$("noteEditor").hidden=true};
 $("saveNote").onclick=()=>{state[current]=state[current]||{};state[current].section=$("sectionName").value.trim();state[current].note=$("noteText").value.trim();state[current].updated=new Date().toISOString();save();$("saveHint").textContent="ذخیره شد";$("noteEditor").hidden=true;render();toast("یادداشت ذخیره شد")};
@@ -357,11 +451,11 @@ function report(){
  const lines=["گزارش بازخورد طراحی آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),"","خلاصه وضعیت:"];
  [["keep","پسندیده شده"],["maybe","برای بررسی بیشتر"],["reject","رد شده"]].forEach(x=>{const arr=demos.filter(d=>status(d.id)===x[0]);lines.push(x[1]+": "+(arr.length?arr.map(d=>"دمو "+d.id).join("، "):"—"))});
  lines.push("","جزئیات:");
- demos.forEach(d=>{const v=state[d.id];if(v&&((v.status&&v.status!=="none")||v.note||v.section)){lines.push("","دمو "+d.id+": "+d.title,"وضعیت: "+stateNames[v.status||"none"]);if(v.section)lines.push("سکشن: "+v.section);if(v.note)lines.push("یادداشت: "+v.note)}});
+ demos.forEach(d=>{const v=state[d.id];if(v&&((v.status&&v.status!=="none")||v.note||v.section)){lines.push("","دمو "+d.id+": "+d.title,"وضعیت: "+stateNames[v.status||"none"]);if(v.section)lines.push("سکشن: "+v.section);if(v.note)lines.push("یادداشت: "+v.note);if(v.annotations?.length){lines.push("علامت‌گذاری‌ها: "+v.annotations.length);v.annotations.forEach((a,i)=>lines.push("  "+(i+1)+". "+(a.type==="pin"?"نقطه‌گذاری":"خط‌کشی")+" — "+(a.note||"بدون توضیح")+" — رنگ: "+a.color))}}});
  return lines.join("\n");
 }
 function download(name,content,type){const blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-$("exportJson").onclick=()=>{download("AkamPack-Review-Feedback.json",JSON.stringify({app:"AkamPack Design Review",version:1,exportedAt:new Date().toISOString(),feedback:state},null,2),"application/json");toast("فایل بازخورد آماده ذخیره روی فلش است")};
+$("exportJson").onclick=()=>{download("AkamPack-Review-Feedback.json",JSON.stringify({app:"AkamPack Design Review",version:2,exportedAt:new Date().toISOString(),feedback:state},null,2),"application/json");toast("فایل بازخورد آماده ذخیره روی فلش است")};
 $("exportTxt").onclick=()=>{const r=report();download("AkamPack-Review-Report.txt","\uFEFF"+r,"text/plain;charset=utf-8");$("summaryText").textContent=r;$("summary").classList.add("show");toast("گزارش متنی آماده شد")};
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text()),incoming=data.feedback||data;state={...state,...incoming};save();render();toast("بازخوردها وارد شدند")}catch(err){toast("فایل بازخورد معتبر نیست")}e.target.value=""};
