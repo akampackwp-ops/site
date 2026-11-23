@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light"><title>AkamPack | Design Review</title>
+<meta name="color-scheme" content="dark"><title>AkamPack | Design Review</title>
 <style>
 @font-face{font-family:Dana;src:url("../theme/fonts/DanaFaNum-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Dana;src:url("../theme/fonts/DanaFaNum-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
@@ -140,6 +140,66 @@ body{font-family:Dana,"Segoe UI",sans-serif;background:#f4f6f7;color:#26363d}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.shell{padding:14px}.topbar{align-items:center;flex-direction:row}.top-actions{flex-wrap:wrap}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.noteside{grid-template-columns:auto auto auto 1fr 1fr;max-height:190px}.noteside h3{display:none}.statusrow{grid-column:1/-1}.modalnav{grid-column:1/-1}.field textarea{height:42px}.start-brand{top:20px;right:20px}}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.toolbar{flex-wrap:wrap}.search{min-width:100%}.noteside{grid-template-columns:1fr 1fr;max-height:250px}.noteside .modalnav,.noteside .statusrow{grid-column:1/-1}.noteside .field{grid-column:span 1}}
+
+/* Final dark, flat presentation UI */
+:root{color-scheme:dark;--ink:#e7edef;--muted:#87969c;--line:transparent;--paper:#0b1115;--blue:#9bc8d5;--green:#86c9a9;--red:#e18f8f;--amber:#d9bb7a;--shadow:none}
+html,body{background:#0b1115!important;color:#e7edef!important}
+.shell{max-width:none;padding:24px clamp(18px,3vw,46px) 42px}
+.topbar{border:0;padding:5px 0 22px}
+.brandmark,.start-mark{background:#dce9ec;color:#111b20;border-radius:2px}
+.brand strong{color:#edf3f4}.brand small{color:#74868e}
+.btn,.search input,.select,.chip,.card,.empty,.summary{background:#111b20!important;color:#dce6e9!important;border:0!important;border-radius:2px!important;box-shadow:none!important}
+.btn{padding:10px 13px}.btn.primary{background:#dce9ec!important;color:#111b20!important}
+.btn:hover,.chip:hover{transform:none;box-shadow:none;background:#1b2a31!important}
+.hero h1,.sectionline h2,.card h3{color:#edf3f4}
+.hero-count b{color:#edf3f4}
+.toolbar{margin:20px 0 16px}.search input,.select{background:#111b20!important;color:#e7edef!important}
+.search input:focus,.select:focus{outline:1px solid #66828c;border-color:transparent}
+.chip{padding:8px 12px;color:#9cabb0!important}.chip.active{background:#dce9ec!important;color:#111b20!important}
+.grid{gap:2px;background:#26343a}
+.card{background:#10191e!important;overflow:hidden}
+.card:hover{transform:none;border:0!important;background:#152128!important}
+.cardtop{padding:13px 15px 8px}.kind,.tag{background:#1b292f!important;color:#93a3a9!important;border-radius:2px}
+.preview{margin:0 14px;height:62px;border-radius:0!important;opacity:.85}
+.cardbody{padding:10px 15px 13px}.card h3{font-size:13px}
+.cardactions{gap:12px;padding-top:10px}
+.mark{background:transparent!important;border:0!important;border-radius:0!important;padding:4px 3px;color:#9aa9ae!important;font-size:17px;min-width:27px}
+.mark.selected{outline:0!important;color:#fff!important}
+.mark[data-state="keep"].selected,.mark[data-modal-state="keep"].selected{color:#82c9a8!important}
+.mark[data-state="maybe"].selected,.mark[data-modal-state="maybe"].selected{color:#dfbd78!important}
+.mark[data-state="reject"].selected,.mark[data-modal-state="reject"].selected{color:#e18f8f!important}
+.icon-mark{font-size:19px;width:30px;height:30px}
+.open{color:#a3cbd7}.savedhint{color:#71848b}
+.start-screen{background:#0b1115!important;color:#e7edef!important}
+.start-brand{color:#9cabb0}.start-kicker{color:#748990}
+.start-center h1{color:#edf3f4}.start-center p{color:#84949b}
+.start-button{background:#dce9ec!important;color:#111b20!important;border-radius:2px!important;box-shadow:none!important}
+.start-button:hover{background:#fff!important;transform:none}
+.start-foot{color:#52636a}
+.modal{background:#070c0fee!important;padding:0}
+.modalbox{background:#0b1115!important;border-radius:0!important;box-shadow:none!important}
+.modalbody{display:flex;flex-direction:column;min-height:0;flex:1}
+.framewrap{padding:0!important;overflow:auto;flex:1;min-height:0}
+.framewrap iframe{border:0!important;border-radius:0!important}
+.noteside{position:relative;display:flex!important;align-items:center;gap:16px;flex:none;max-height:none;overflow:visible;background:#10191e!important;border:0!important;padding:8px 18px!important;color:#e7edef!important}
+.review-tools{width:100%;display:flex;align-items:center;gap:18px;min-height:38px}
+.modalnav,.statusrow{display:flex;align-items:center;gap:8px}
+.iconbtn{width:30px;height:30px;background:transparent!important;color:#c3d0d4!important;border:0!important;border-radius:2px!important;font-size:19px}
+.iconbtn:hover{background:#1b292f!important;color:#fff!important}
+.mark.icon-mark{background:transparent!important;border:0!important}
+.note-toggle{margin-right:auto;font-size:20px}
+.note-editor{position:absolute;z-index:30;right:18px;bottom:54px;width:min(390px,calc(100vw - 36px));padding:16px;background:#131f25;border:0;box-shadow:none}
+.note-editor-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#e7edef;font-size:12px}
+.field{display:block;margin:10px 0}
+.field span{display:block;color:#9eacb1;font-size:10px;margin-bottom:6px}
+.field input,.field textarea{width:100%;background:#0b1419!important;color:#e7edef!important;border:0!important;border-radius:2px!important;padding:10px;font:11px Dana,sans-serif}
+.field textarea{height:92px;min-height:92px;resize:vertical}
+#saveNote{background:#dce9ec!important;color:#111b20!important;border:0!important;border-radius:2px!important}
+#saveHint{display:block!important;font-size:10px;margin-right:auto}
+.footer{display:none}
+.toast{background:#dce9ec!important;color:#111b20!important;border-radius:2px!important;box-shadow:none!important}
+@media(max-width:700px){.shell{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px}.noteside{padding:7px 10px!important}.review-tools{gap:10px}.note-editor{right:10px;bottom:48px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.start-brand{top:20px;right:20px}}
 </style>
 </head>
 <body>
@@ -155,8 +215,29 @@ body{font-family:Dana,"Segoe UI",sans-serif;background:#f4f6f7;color:#26363d}
 
 </div>
 <div class="modal" id="modal" aria-hidden="true"><div class="modalbox">
-<div class="modalbody"><div class="framewrap" id="frameWrap"><iframe id="demoFrame" title="پیش‌نمایش دمو" scrolling="no"></iframe></div><aside class="noteside"><div class="modalnav"><button class="iconbtn" id="prevDemo" title="دموی قبلی" aria-label="دموی قبلی">‹</button><button class="iconbtn" id="nextDemo" title="دموی بعدی" aria-label="دموی بعدی">›</button><a class="iconbtn" id="newTab" target="_blank" rel="noopener" title="بازکردن در زبانه جدید" aria-label="بازکردن در زبانه جدید">↗</a><button class="iconbtn" id="closeModal" title="بستن" aria-label="بستن">×</button></div><h3 id="noteHeading">نظر درباره دمو</h3><p>وضعیت و یادداشت‌ها برای همین شماره ذخیره می‌شوند. برای نظر درباره یک قسمت خاص، نام سکشن را در کادر اول بنویسید.</p><div class="statusrow"><button class="mark" data-modal-state="keep">✓ پسندیده شد</button><button class="mark" data-modal-state="maybe">◇ بررسی بیشتر</button><button class="mark" data-modal-state="reject">× رد شود</button><button class="mark" data-modal-state="none">پاک‌کردن وضعیت</button></div>
-<label class="field"><span>نام سکشن یا بخش موردنظر</span><input id="sectionName" placeholder="مثلاً هدر، معرفی محصولات، مشتریان..."></label><label class="field"><span>یادداشت و پیشنهاد</span><textarea id="noteText" placeholder="مثلاً ترکیب‌بندی این قسمت خوب است؛ تصویر یا رنگ تغییر کند..."></textarea></label><button class="btn primary" id="saveNote" style="width:100%">ثبت یادداشت</button><div class="savedhint" id="saveHint" style="margin-top:10px">تغییرات در مرورگر ذخیره می‌شوند.</div></aside></div>
+<div class="modalbody"><div class="framewrap" id="frameWrap"><iframe id="demoFrame" title="پیش‌نمایش دمو" scrolling="no"></iframe></div><aside class="noteside">
+<div class="review-tools">
+ <div class="modalnav">
+  <button class="iconbtn" id="prevDemo" title="دموی قبلی" aria-label="دموی قبلی">‹</button>
+  <button class="iconbtn" id="nextDemo" title="دموی بعدی" aria-label="دموی بعدی">›</button>
+  <a class="iconbtn" id="newTab" target="_blank" rel="noopener" title="بازکردن در زبانه جدید" aria-label="بازکردن در زبانه جدید">↗</a>
+  <button class="iconbtn" id="closeModal" title="بستن" aria-label="بستن">×</button>
+ </div>
+ <div class="statusrow" aria-label="وضعیت دمو">
+  <button class="mark icon-mark" data-modal-state="keep" title="پسندیدم" aria-label="پسندیدم">♥</button>
+  <button class="mark icon-mark" data-modal-state="maybe" title="بررسی بیشتر" aria-label="بررسی بیشتر">◷</button>
+  <button class="mark icon-mark" data-modal-state="reject" title="نپسندیدم" aria-label="نپسندیدم">×</button>
+ </div>
+ <button class="iconbtn note-toggle" id="noteEditorToggle" title="نوشتن یادداشت" aria-label="نوشتن یادداشت">✎</button>
+ <span class="savedhint" id="saveHint">یادداشت ذخیره نشده</span>
+</div>
+<div class="note-editor" id="noteEditor" hidden>
+ <div class="note-editor-head"><strong>یادداشت این دمو</strong><button class="iconbtn" id="closeNoteEditor" title="بستن یادداشت" aria-label="بستن یادداشت">×</button></div>
+ <label class="field"><span>نام سکشن (اختیاری)</span><input id="sectionName" placeholder="مثلاً معرفی محصولات"></label>
+ <label class="field"><span>یادداشت</span><textarea id="noteText" placeholder="نظر یا تغییر موردنظر را بنویسید..."></textarea></label>
+ <button class="btn primary" id="saveNote">ذخیره یادداشت</button>
+</div>
+</aside></div>
 </div></div><div class="toast" id="toast"></div>
 <script>
 const demos=[
@@ -209,14 +290,16 @@ function render(){
  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDemo(+b.dataset.open));updateStats();
 }
 function setStatus(id,s){state[id]=state[id]||{};state[id].status=state[id].status===s?"none":s;save();render();if($("modal").classList.contains("show")&&current===id)syncModal()}
-function updateStats(){const vals=demos.map(d=>status(d.id));$("countKeep").textContent=fa(vals.filter(x=>x==="keep").length);$("countMaybe").textContent=fa(vals.filter(x=>x==="maybe").length);$("countReject").textContent=fa(vals.filter(x=>x==="reject").length)}
+function updateStats(){const vals=demos.map(d=>status(d.id));const k=$("countKeep"),m=$("countMaybe"),r=$("countReject");if(k)k.textContent=fa(vals.filter(x=>x==="keep").length);if(m)m.textContent=fa(vals.filter(x=>x==="maybe").length);if(r)r.textContent=fa(vals.filter(x=>x==="reject").length)}
 function openDemo(id){current=id;const d=demos.find(x=>x.id===id);const path="../theme/"+id+".html";const frame=$("demoFrame");frame.onload=()=>{try{const doc=frame.contentDocument,body=doc.body,html=doc.documentElement;const resize=()=>{const h=Math.max(body.scrollHeight,html.scrollHeight,body.offsetHeight,html.offsetHeight);frame.style.height=h+"px"};resize();setTimeout(resize,250);setTimeout(resize,900);doc.addEventListener("wheel",e=>{const wrap=$("frameWrap");wrap.scrollTop+=e.deltaY;e.preventDefault()},{passive:false});}catch(e){}};frame.style.height="100%";frame.src=path;$("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal()}
-function syncModal(){const v=state[current]||{};$("sectionName").value=v.section||"";$("noteText").value=v.note||"";$("noteHeading").textContent="ثبت بازخورد";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState))}
+function syncModal(){const v=state[current]||{};$("sectionName").value=v.section||"";$("noteText").value=v.note||"";$("noteHeading").textContent="ثبت بازخورد";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState));$("noteEditor").hidden=!(v.section||v.note);$("saveHint").textContent=(v.note||v.section)?"یادداشت ثبت‌شده":"یادداشتی ثبت نشده"}
 function closeModal(){$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");$("demoFrame").onload=null;$("demoFrame").src="about:blank";render()}
 $("closeModal").onclick=closeModal;$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
 $("prevDemo").onclick=()=>openDemo(current>1?current-1:28);$("nextDemo").onclick=()=>openDemo(current<28?current+1:1);
 document.querySelectorAll("[data-modal-state]").forEach(b=>b.onclick=()=>{state[current]=state[current]||{};state[current].status=b.dataset.modalState;save();syncModal();render()});
-$("saveNote").onclick=()=>{state[current]=state[current]||{};state[current].section=$("sectionName").value.trim();state[current].note=$("noteText").value.trim();state[current].updated=new Date().toISOString();save();$("saveHint").textContent="یادداشت ثبت شد.";render();toast("بازخورد ذخیره شد")};
+$("noteEditorToggle").onclick=()=>{$("noteEditor").hidden=!$("noteEditor").hidden;if(!$("noteEditor").hidden)$("noteText").focus()};
+$("closeNoteEditor").onclick=()=>{$("noteEditor").hidden=true};
+$("saveNote").onclick=()=>{state[current]=state[current]||{};state[current].section=$("sectionName").value.trim();state[current].note=$("noteText").value.trim();state[current].updated=new Date().toISOString();save();$("saveHint").textContent="ذخیره شد";$("noteEditor").hidden=true;render();toast("یادداشت ذخیره شد")};
 $("search").addEventListener("input",render);$("kindFilter").onchange=render;$("statusFilter").onchange=render;
 function report(){
  const lines=["گزارش بازخورد طراحی آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),"","خلاصه وضعیت:"];
@@ -230,6 +313,8 @@ $("exportJson").onclick=()=>{download("AkamPack-Review-Feedback.json",JSON.strin
 $("exportTxt").onclick=()=>{const r=report();download("AkamPack-Review-Report.txt","\uFEFF"+r,"text/plain;charset=utf-8");$("summaryText").textContent=r;$("summary").classList.add("show");toast("گزارش متنی آماده شد")};
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text()),incoming=data.feedback||data;state={...state,...incoming};save();render();toast("بازخوردها وارد شدند")}catch(err){toast("فایل بازخورد معتبر نیست")}e.target.value=""};
-load();buildChips();render();$("startButton").onclick=()=>{$("startScreen").hidden=true;$("dashboard").hidden=false;};
+load();buildChips();render();
+$("startButton").addEventListener("click",()=>{$("startScreen").hidden=true;$("dashboard").hidden=false;window.scrollTo(0,0);});
+
 </script>
 </body></html>
