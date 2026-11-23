@@ -234,6 +234,11 @@ footer {background: rgb(23, 55, 70);color: rgb(198, 211, 211);padding: 19px 0;fo
 @media(max-width:370px){.p19-content .product-layout{grid-template-columns:1fr}.p19-content .p-card img{height:220px}.p19-content .strip-in{grid-template-columns:1fr 1fr}.p19-content .logo-grid{grid-template-columns:repeat(2,1fr)}.p19-content .wall{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.p19-content{scroll-behavior:auto}}
 
+
+/* Footer of page 19 — independent from the imported content wrapper */
+.p19-footer{background:#173746;color:#c6d3d3;padding:19px 0;font-size:9px}
+.p19-footer .foot{display:flex;justify-content:space-between;gap:20px}
+@media(max-width:620px){.p19-footer .foot{display:block;line-height:2.2}.p19-footer .foot span{display:block}}
 </style>
 
 </head>
@@ -309,6 +314,6 @@ footer {background: rgb(23, 55, 70);color: rgb(198, 211, 211);padding: 19px 0;fo
 </div>
 </main>
 
-<footer><div class="wrap foot"><span>آکام‌پک | گروه شرکت وطن گستر ایرانیان پارسیان</span><span>تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی</span><span>© تمامی حقوق محفوظ است.</span></div></footer>
+<footer class="p19-footer"><div class="wrap foot"><span>آکام‌پک | گروه شرکت وطن گستر ایرانیان پارسیان</span><span>تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی</span><span>© تمامی حقوق محفوظ است.</span></div></footer>
 </body>
 </html>
