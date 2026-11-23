@@ -12316,7 +12316,7 @@ body.p72 img {
 }
 
 body.p72 .p72-wrap {
-    width: min(1200px,calc(100% - 64px));
+    width: min(1277px,calc(100% - 64px));
     margin: auto
 }
 
@@ -12709,11 +12709,12 @@ body.p72 .p72-markets-grid {
 body.p72 .p72-map {
     height: 390px;
     position: relative;
-    background: #e9eee7;
+    background: #ffffffe3;
     padding: 25px;
     display: flex;
     align-items: center;
-    justify-content: center
+    justify-content: center;
+    border-radius: 12px;
 }
 
 body.p72 .p72-map img {
@@ -15204,7 +15205,7 @@ body.p77 .p77-grid {
 body.p77 .p77-item {
     background: #fff;
     border: 1px solid #d8e1ed;
-    padding: 18px;
+    padding: 31px;
     min-height: 455px;
     display: flex;
     flex-direction: column;
@@ -20200,7 +20201,7 @@ body.p85 {
 .p85-section-head h2,.p85-industries h2,.p85-cta h2 {
     font-size: clamp(30px,3.2vw,44px);
     line-height: 1.5;
-    margin: 14px 0
+    margin: 0px 0;
 }
 
 .p85-section-head>p {
@@ -20220,7 +20221,7 @@ body.p85 {
     justify-content: space-between;
     align-items: end;
     gap: 30px;
-    margin-bottom: 38px
+    margin-bottom: 24px;
 }
 
 .p85-section-head span,.p85-industries span {
