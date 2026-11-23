@@ -451,7 +451,7 @@ function report(){
  const lines=["گزارش بازخورد طراحی آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),"","خلاصه وضعیت:"];
  [["keep","پسندیده شده"],["maybe","برای بررسی بیشتر"],["reject","رد شده"]].forEach(x=>{const arr=demos.filter(d=>status(d.id)===x[0]);lines.push(x[1]+": "+(arr.length?arr.map(d=>"دمو "+d.id).join("، "):"—"))});
  lines.push("","جزئیات:");
- demos.forEach(d=>{const v=state[d.id];if(v&&((v.status&&v.status!=="none")||v.note||v.section)){lines.push("","دمو "+d.id+": "+d.title,"وضعیت: "+stateNames[v.status||"none"]);if(v.section)lines.push("سکشن: "+v.section);if(v.note)lines.push("یادداشت: "+v.note);if(v.annotations?.length){lines.push("علامت‌گذاری‌ها: "+v.annotations.length);v.annotations.forEach((a,i)=>lines.push("  "+(i+1)+". "+(a.type==="pin"?"نقطه‌گذاری":"خط‌کشی")+" — "+(a.note||"بدون توضیح")+" — رنگ: "+a.color))}}});
+ demos.forEach(d=>{const v=state[d.id];if(v&&((v.status&&v.status!=="none")||v.note||v.section||(v.annotations&&v.annotations.length))){lines.push("","دمو "+d.id+": "+d.title,"وضعیت: "+stateNames[v.status||"none"]);if(v.section)lines.push("سکشن: "+v.section);if(v.note)lines.push("یادداشت: "+v.note);if(v.annotations?.length){lines.push("علامت‌گذاری‌ها: "+v.annotations.length);v.annotations.forEach((a,i)=>lines.push("  "+(i+1)+". "+(a.type==="pin"?"نقطه‌گذاری":"خط‌کشی")+" — "+(a.note||"بدون توضیح")+" — رنگ: "+a.color))}}});
  return lines.join("\n");
 }
 function download(name,content,type){const blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
