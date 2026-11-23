@@ -367,7 +367,7 @@ const demos=[
 const stateNames={keep:"پسندیده شد",maybe:"برای بررسی بیشتر",reject:"رد شد",none:"بدون نظر"};
 let state={},current=0;
 const $=id=>document.getElementById(id),fa=n=>new Intl.NumberFormat("fa-IR").format(n);
-function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2100)}
+let toastTimer=null;function toast(t,duration=2100){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastTimer);if(duration>0)toastTimer=setTimeout(()=>el.classList.remove("show"),duration)}
 function load(){
  try{
   const parsed=JSON.parse(localStorage.getItem("akam-design-review-v1")||"{}");
@@ -398,7 +398,7 @@ function render(){
 function setStatus(id,s){state[id]=state[id]||{};state[id].status=state[id].status===s?"none":s;save();render();if($("modal").classList.contains("show")&&current===id)syncModal()}
 function updateStats(){const vals=demos.map(d=>status(d.id));const k=$("countKeep"),m=$("countMaybe"),r=$("countReject");if(k)k.textContent=fa(vals.filter(x=>x==="keep").length);if(m)m.textContent=fa(vals.filter(x=>x==="maybe").length);if(r)r.textContent=fa(vals.filter(x=>x==="reject").length)}
 let annotationMode="none",annotationDoc=null,annotationSvg=null,activeStroke=null,annotationDraft=null,editingAnnotation=-1;
-function annotationList(){state[current]=state[current]||{};state[current].annotations=state[current].annotations||[];return state[current].annotations}
+function annotationList(){state[current]=state[current]&&typeof state[current]==="object"&&!Array.isArray(state[current])?state[current]:{};if(!Array.isArray(state[current].annotations))state[current].annotations=[];return state[current].annotations}
 function setAnnotationMode(mode){
  if(activeStroke&&mode!=="brush"){
   activeStroke=null;
@@ -456,10 +456,11 @@ function saveAnnotationDraft(){
  save();drawSavedAnnotations();closeAnnotationEditor();toast("بازخورد تصویری ذخیره شد");
 }
 function installAnnotationLayer(){
+ let stage="دریافت سند دمو";
  try{
   const frame=$("demoFrame"),doc=frame.contentDocument,win=frame.contentWindow;
   if(!doc||!doc.documentElement||!doc.body||!win)throw new Error("Demo document unavailable");
-  annotationDoc=doc;
+  annotationDoc=doc;stage="آماده‌سازی لایه قلم";
   const root=doc.documentElement;
   root.style.overflowY="auto";
   annotationSvg=doc.getElementById("akam-review-annotations");
@@ -469,8 +470,8 @@ function installAnnotationLayer(){
    annotationSvg.style.cssText="position:absolute!important;top:0!important;left:0!important;z-index:2147483647!important;overflow:visible;pointer-events:none;touch-action:none;";
    root.appendChild(annotationSvg);
   }
-  sizeAnnotationLayer();drawSavedAnnotations();setAnnotationMode("none");
-  const point=e=>({x:e.pageX,y:e.pageY});
+  stage="نمایش علامت‌های ذخیره‌شده";sizeAnnotationLayer();drawSavedAnnotations();stage="فعال‌سازی ابزارها";setAnnotationMode("none");
+  stage="نصب رویدادهای قلم";const point=e=>({x:e.pageX,y:e.pageY});
   const onDown=e=>{
    if(annotationMode==="none"||e.button!==0)return;
    const target=e.target?.closest?.("[data-annotation-index]");
@@ -526,10 +527,11 @@ function installAnnotationLayer(){
    }catch(observerError){console.warn("Annotation mutation observer unavailable",observerError)}
   }
  }catch(e){
-  annotationDoc=null;annotationSvg=null;
-  console.error("Annotation setup failed",e);
-  const detail=e?.name==="SecurityError"?"؛ صفحه دمو از مبدأ دیگری باز شده است":e?.message?": "+String(e.message).slice(0,100):"";
-  toast("ابزار قلم فعال نشد"+detail);
+  annotationDoc=null;annotationSvg=null;activeStroke=null;annotationMode="none";
+  console.error("Annotation setup failed at "+stage,e);
+  const detail=e?.name==="SecurityError"?"؛ دسترسی مرورگر به سند دمو مسدود شده":e?.message?": "+String(e.message).slice(0,220):"";
+  toast("خطای قلم در مرحله «"+stage+"»"+detail+" — برای بستن پیام کلیک کن",0);
+  const el=$("toast");el.style.cursor="pointer";el.title="برای بستن پیام کلیک کنید";el.onclick=()=>{el.classList.remove("show");el.style.cursor="";el.title="";el.onclick=null};
  }
 }
 let modalReturnFocus=null;
