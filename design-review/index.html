@@ -285,11 +285,11 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
 </style>
 </head>
 <body>
-<section class="start-screen" id="startScreen"><div class="start-brand"><span class="start-mark">A</span><span>AKAMPACK</span></div><div class="start-center"><span class="start-kicker">DESIGN REVIEW</span><h1>ارائه طرح‌ها</h1><p>۲۸ نمونه برای بررسی و انتخاب</p><button class="start-button" id="startButton"><span>ارائه طرح‌ها</span><b>←</b></button></div><span class="start-foot">AKAMPACK · DESIGN PRESENTATION</span></section>
+<section class="start-screen" id="startScreen"><div class="start-brand"><span class="start-mark">A</span><span>AKAMPACK</span></div><div class="start-center"><span class="start-kicker">DESIGN REVIEW</span><h1>ارائه طرح‌ها</h1><p>۲۸ نمونه برای بررسی و انتخاب</p><button class="start-button" id="startButton"><span>ارائه طرح‌ها</span><b>←</b></button><small id="portableHint" style="display:block;margin-top:13px;color:#89979d;font:10px/1.9 Dana,sans-serif">برای اجرای مستقیم از فلش، یک‌بار پوشه theme را انتخاب کن.</small></div><span class="start-foot">AKAMPACK · DESIGN PRESENTATION</span></section>
 <div class="shell" id="dashboard" hidden>
 <header class="topbar">
  <div class="brand"><div class="brandmark">A</div><div><small>AKAMPACK / DESIGN REVIEW</small><strong>گالری بررسی و انتخاب طراحی</strong></div></div>
- <div class="top-actions"><button class="btn" id="importBtn">واردکردن بازخورد</button><button class="btn" id="exportTxt">گزارش متنی</button><button class="btn primary" id="exportJson">ذخیره فایل بازخورد</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+ <div class="top-actions"><button class="btn" id="loadDemosBtn">انتخاب پوشه دموها</button><button class="btn" id="importBtn">واردکردن بازخورد</button><button class="btn" id="exportTxt">گزارش متنی</button><button class="btn primary" id="exportJson">ذخیره فایل بازخورد</button><input type="file" id="importFile" accept=".json,application/json" hidden><input type="file" id="demoFolder" webkitdirectory directory multiple hidden></div>
 </header>
 <div class="toolbar"><label class="search"><input id="search" type="search" placeholder="جست‌وجوی شماره، عنوان یا موضوع دمو..."></label><select class="select" id="kindFilter"><option value="">همه نوع نمونه‌ها</option><option value="multi">نمونه چندبخشی</option><option value="limited">ترکیب محدود</option><option value="single">سکشن مستقل</option></select><select class="select" id="statusFilter"><option value="">همه وضعیت‌ها</option><option value="keep">منتخب</option><option value="maybe">بررسی بیشتر</option><option value="reject">ردشده</option><option value="none">بدون نظر</option></select></div>
 <div class="sectionline"><h2 id="resultsTitle">همه نمونه‌ها</h2><span id="resultCount">۲۸ مورد</span></div><div class="grid" id="cards"></div>
@@ -539,8 +539,13 @@ function openDemo(id){
  if(!$("modal").classList.contains("show"))modalReturnFocus=document.activeElement;
  current=id;annotationDoc=null;annotationSvg=null;activeStroke=null;closeAnnotationEditor();setAnnotationMode("none");
  const path="../theme/"+id+".html",frame=$("demoFrame");
- $("frameWrap").scrollTop=0;frame.onerror=()=>toast("بارگذاری فایل دمو ناموفق بود؛ مسیر theme بررسی شود");frame.onload=()=>{installAnnotationLayer();setTimeout(()=>{sizeAnnotationLayer();drawSavedAnnotations()},300)};
- frame.setAttribute("scrolling","yes");frame.style.height="100%";frame.src=path;
+ $("frameWrap").scrollTop=0;frame.onerror=()=>toast("بارگذاری فایل دمو ناموفق بود؛ پوشه theme را دوباره انتخاب کن");frame.onload=()=>{installAnnotationLayer();setTimeout(()=>{sizeAnnotationLayer();drawSavedAnnotations()},300)};
+ frame.setAttribute("scrolling","yes");frame.style.height="100%";
+ if(location.protocol==="file:"){
+  const html=portableDemos.get(String(id));
+  if(!html){toast("ابتدا پوشه theme را با دکمه «انتخاب پوشه دموها» انتخاب کن",0);return}
+  frame.srcdoc=withPortableBase(html);
+ }else frame.src=path;
  $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();setTimeout(()=>$("closeModal").focus(),0);
 }
 function syncModal(){const v=state[current]||{};$("sectionName").value=v.section||"";$("noteText").value=v.note||"";$("noteHeading").textContent="ثبت بازخورد";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState));$("noteEditor").hidden=!(v.section||v.note);$("saveHint").textContent=(v.note||v.section)?"یادداشت ثبت‌شده":"یادداشتی ثبت نشده"}
@@ -644,7 +649,32 @@ $("importFile").onchange=async e=>{
  finally{e.target.value=""}
 };
 load();buildChips();render();
-$("startButton").addEventListener("click",()=>{$("startScreen").hidden=true;openDemo(1);});
+const portableDemos=new Map();
+function withPortableBase(html){
+ const base="<base href=\"../theme/\">";
+ if(/<head[^>]*>/i.test(html))return html.replace(/<head([^>]*)>/i,"<head$1>"+base);
+ return base+html;
+}
+function readPortableFolder(fileList){
+ const found=new Map();
+ for(const file of Array.from(fileList||[])){
+  const match=(file.webkitRelativePath||file.name).match(/(?:^|\\/)(\\d+)\\.html$/i);
+  if(match&&Number(match[1])>=1&&Number(match[1])<=28)found.set(match[1],file);
+ }
+ if(found.size!==28){toast("پوشه انتخاب‌شده کامل نیست؛ باید فایل‌های ۱ تا ۲۸ با پسوند html داخل آن باشند",0);return}
+ portableDemos.clear();
+ Promise.all([...found].map(async([id,file])=>portableDemos.set(id,await file.text()))).then(()=>{
+  toast("۲۸ دمو آماده نمایش آفلاین شدند");
+  $("portableHint").textContent="پوشه دموها آماده است؛ می‌توانی ارائه را شروع کنی.";
+  $("startScreen").hidden=true;openDemo(1);
+ }).catch(()=>toast("خواندن فایل‌های دمو از فلش ناموفق بود"));
+}
+$("demoFolder").addEventListener("change",e=>{if(e.target.files?.length)readPortableFolder(e.target.files);e.target.value=""});
+$("loadDemosBtn").addEventListener("click",()=>$("demoFolder").click());
+$("startButton").addEventListener("click",()=>{
+ if(location.protocol==="file:"&&!portableDemos.size){$("demoFolder").click();return}
+ $("startScreen").hidden=true;openDemo(1);
+});
 
 </script>
 </body></html>
