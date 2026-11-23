@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f6fa">
+<meta name="description" content="نگاهی به زیرساخت تولید فیلم‌های بسته‌بندی آکام‌پک، مسیر تبدیل مواد به رول فیلم و کاربرد محصولات در زنجیره‌های صنعتی و بسته‌بندی.">
+<title>زیرساخت تولید و کاربرد فیلم‌های بسته‌بندی | آکام‌پک</title>
+<link rel="stylesheet" href="fa-refinements.css">
+<style>
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Regular.woff2') format('woff2');font-weight:400 900;font-display:swap}
+body.p23{margin:0;background:#f3f6fa;color:#152f4d;font-family:Dana,Tahoma,sans-serif;line-height:1.9}
+.p23 *{box-sizing:border-box}.p23 a{color:inherit;text-decoration:none}.p23 img{display:block;max-width:100%}
+.p23-wrap{width:min(1230px,calc(100% - 56px));margin-inline:auto}
+.p23-top{background:#092b60;color:#d9e5f7;font-size:9px}.p23-top-in{min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.p23-top a{color:#fff;font-weight:700}
+.p23-header{background:#fff;border-bottom:1px solid #e0e7f0}
+.p23-nav{height:80px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.p23-brand{display:flex;align-items:center;gap:10px;color:#123b79;font-size:20px;font-weight:900;white-space:nowrap}
+.p23-brand img{width:43px;height:43px;object-fit:contain}.p23-brand small{display:block;font-size:9px;font-weight:500;color:#8392a6}
+.p23-menu{display:flex;gap:clamp(14px,2vw,27px);font-size:10px;color:#5d7089}.p23-menu a:hover{color:#075bd8}
+.p23-cta{padding:12px 17px;background:#075bd8;color:#fff!important;font-size:10px;font-weight:700}
+.p23-hero{padding:24px 0 72px;background:#fff}
+.p23-hero-grid{display:grid;grid-template-columns:.88fr 1.12fr;min-height:570px;background:#092d68;overflow:hidden}
+.p23-hero-copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(35px,5.8vw,76px);color:#fff}
+.p23-kicker{display:flex;align-items:center;gap:10px;color:#a9c6ee;font-size:9px;font-weight:700;letter-spacing:.03em}
+.p23-kicker:before{content:"";width:24px;height:2px;background:#9fc45f}
+.p23-hero h1{margin:20px 0 16px;font-size:clamp(36px,4.5vw,59px);font-weight:900;line-height:1.5;letter-spacing:-.035em;color:#fff}
+.p23-hero h1 em{font-style:normal;color:#a9c8fa}
+.p23-hero-copy p{margin:0;max-width:460px;color:#d0ddef;font-size:11px;line-height:2.4}
+.p23-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:28px}
+.p23-actions a:first-child{padding:12px 17px;background:#fff;color:#10427f;font-size:10px;font-weight:800}
+.p23-actions a:last-child{font-size:10px;color:#d4e1f2;border-bottom:1px solid #9eb4d0;padding-bottom:5px}
+.p23-hero-image{position:relative;min-height:570px}
+.p23-hero-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.p23-hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#092d6840,transparent 70%)}
+.p23-image-caption{position:absolute;z-index:1;right:20px;bottom:20px;padding:10px 14px;background:#fff;color:#24486f;font-size:9px}
+.p23-intro{padding:78px 0 62px}
+.p23-heading{display:grid;grid-template-columns:1fr .72fr;gap:55px;align-items:end;margin-bottom:34px}
+.p23-eyebrow{font-size:9px;font-weight:800;color:#075bd8;letter-spacing:.06em}
+.p23-heading h2{margin:10px 0 0;font-size:clamp(29px,3.2vw,42px);line-height:1.55;font-weight:900;color:#12366c}
+.p23-heading p{margin:0 0 5px;color:#6d7f96;font-size:11px;line-height:2.35}
+.p23-process{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.p23-step{background:#fff;border:1px solid #e0e8f2;min-width:0}
+.p23-step-media{height:230px;overflow:hidden;background:#e9eff6}
+.p23-step-media img{width:100%;height:100%;object-fit:cover;transition:transform .45s}
+.p23-step:hover .p23-step-media img{transform:scale(1.035)}
+.p23-step-copy{padding:20px 20px 23px}
+.p23-step-copy small{color:#075bd8;font-size:9px;font-weight:800}
+.p23-step-copy h3{margin:6px 0 7px;font-size:17px;font-weight:800;color:#1b3d6b}
+.p23-step-copy p{margin:0;color:#72829a;font-size:9px;line-height:2.2}
+.p23-capacity{padding:75px 0;background:#e8eef7}
+.p23-capacity-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:65px;align-items:center}
+.p23-capacity-copy h2{margin:10px 0 14px;font-size:clamp(29px,3vw,40px);line-height:1.55;font-weight:900;color:#12366c}
+.p23-capacity-copy p{margin:0;color:#647994;font-size:11px;line-height:2.35}
+.p23-capacity-note{margin-top:20px;padding:14px 16px;background:#fff;border-right:3px solid #075bd8;color:#73839a;font-size:9px;line-height:2.2}
+.p23-capacity-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.p23-cap-card{padding:26px 23px;background:#fff;border:1px solid #dce5f1;min-height:190px}
+.p23-cap-card b{display:block;font-size:19px;color:#075bd8;font-weight:900}
+.p23-cap-card h3{margin:9px 0 6px;font-size:15px;color:#1d416f}
+.p23-cap-card p{margin:0;color:#74849a;font-size:9px;line-height:2.2}
+.p23-apps{padding:78px 0;background:#fff}
+.p23-app-grid{display:grid;grid-template-columns:1.15fr .85fr .85fr;grid-template-rows:210px 210px;gap:12px}
+.p23-app{position:relative;overflow:hidden;background:#173b6d;margin:0}
+.p23-app img{width:100%;height:100%;object-fit:cover;transition:transform .45s}
+.p23-app:hover img{transform:scale(1.035)}
+.p23-app:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#071e42d9)}
+.p23-app figcaption{position:absolute;z-index:1;right:17px;bottom:15px;display:grid;gap:3px;color:#fff}
+.p23-app figcaption b{font-size:15px}.p23-app figcaption span{font-size:9px;color:#d7e4f7}
+.p23-app-large{grid-row:span 2}
+.p23-contact{padding:45px 0;background:#075bd8;color:#fff}
+.p23-contact-in{display:flex;align-items:center;justify-content:space-between;gap:28px}
+.p23-contact h2{margin:8px 0;font-size:29px;font-weight:900}
+.p23-contact p{margin:0;color:#d8e6fb;font-size:10px;line-height:2.2}
+.p23-contact a{flex:0 0 auto;padding:15px 20px;background:#fff;color:#075bd8;font-size:10px;font-weight:800}
+.p23-footer{padding:23px 0;background:#071f4a;color:#d3e0f3}
+.p23-footer-in{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.p23-footer .p23-brand{color:#fff}.p23-footer .p23-brand small{color:#9fb3d1}
+.p23-footer p{margin:0;color:#9fb3d1;font-size:8px}.p23-footer nav{display:flex;gap:15px;flex-wrap:wrap;font-size:8px}
+@media(max-width:900px){.p23-capacity-grid{grid-template-columns:1fr;gap:28px}.p23-process{grid-template-columns:repeat(2,minmax(0,1fr))}.p23-app-grid{grid-template-rows:190px 190px}}
+@media(max-width:760px){.p23-wrap{width:calc(100% - 38px)}.p23-menu,.p23-nav>.p23-cta{display:none}.p23-nav{height:70px}.p23-hero{padding:12px 0 52px}.p23-hero-grid{grid-template-columns:1fr}.p23-hero-copy{padding:34px 25px 38px;min-height:360px}.p23-hero h1{font-size:clamp(35px,8vw,46px)}.p23-hero-image{height:330px;min-height:330px}.p23-heading{grid-template-columns:1fr;gap:12px}.p23-intro,.p23-capacity,.p23-apps{padding:58px 0}.p23-contact-in{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.p23-wrap{width:calc(100% - 28px)}.p23-top-in{font-size:7px}.p23-process{grid-template-columns:1fr}.p23-step-media{height:210px}.p23-capacity-cards{grid-template-columns:1fr}.p23-app-grid{grid-template-columns:1fr 1fr;grid-template-rows:175px 175px 175px}.p23-app-large{grid-column:span 2;grid-row:auto}.p23-app figcaption b{font-size:12px}.p23-footer-in{display:grid;grid-template-columns:1fr 1fr}.p23-footer p{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.p23-step-media img,.p23-app img{transition:none}.p23-step:hover .p23-step-media img,.p23-app:hover img{transform:none}}
+</style>
+</head>
+<body class="p23">
+<div class="p23-top"><div class="p23-wrap p23-top-in"><span>گروه شرکت وطن گسترایرانیان پارسیان · برند آکام‌پک</span><a href="tel:02156869626">۰۲۱-۵۶۸۶۹۶۲۶</a></div></div>
+<header class="p23-header"><div class="p23-wrap p23-nav">
+<a class="p23-brand" href="#top"><img src="img/logo.webp" alt="لوگوی آکام‌پک"><span>آکام‌پک<small>تجلی کیفیت، قدرت تولید</small></span></a>
+<nav class="p23-menu" aria-label="ناوبری اصلی"><a href="#process">مسیر تولید</a><a href="#capabilities">توانمندی‌ها</a><a href="#applications">کاربردها</a></nav>
+<a class="p23-cta" href="https://akampack.com/contact-us/">ارتباط با واحد فروش ↗</a>
+</div></header>
+<main id="top">
+<section class="p23-hero"><div class="p23-wrap"><div class="p23-hero-grid">
+<div class="p23-hero-copy"><span class="p23-kicker">زیرساخت تولید و راهکارهای بسته‌بندی</span><h1>از دلِ تولید،<br><em>تا کارکرد در صنعت</em></h1><p>فیلم بسته‌بندی زمانی ارزش می‌آفریند که ساختار و ویژگی‌های آن با کاربرد نهایی هماهنگ باشد؛ از فرایند تولید و کنترل رول تا پوشش کالا و تثبیت بار.</p><div class="p23-actions"><a href="#process">مسیر تولید را ببینید ↓</a><a href="#applications">آشنایی با کاربردها</a></div></div>
+<div class="p23-hero-image"><img src="img/24.webp" alt="نمای خط تولید آکام‌پک و رول‌های فیلم در پیش‌زمینه" fetchpriority="high"><span class="p23-image-caption">خط تولید فیلم‌های بسته‌بندی</span></div>
+</div></div></section>
+
+<section class="p23-intro" id="process"><div class="p23-wrap"><div class="p23-heading"><div><span class="p23-eyebrow">از فرایند تا محصول</span><h2>کیفیت، در امتدادِ<br>هر مرحله از تولید</h2></div><p>تولید فیلم بسته‌بندی، زنجیره‌ای از مراحل فنی است؛ از شکل‌گیری فیلم تا پیچش رول و بررسی محصول. هر مرحله در آماده‌سازی محصول برای کاربرد موردنظر نقش دارد.</p></div>
+<div class="p23-process">
+<article class="p23-step"><div class="p23-step-media"><img src="img/23.webp" alt="نمای دستگاه تولید فیلم و رول در حال پیچش" loading="lazy"></div><div class="p23-step-copy"><small>گام نخست / فرایند تولید</small><h3>شکل‌گیری فیلم</h3><p>فیلم در خط تولید شکل می‌گیرد و ساختار آن متناسب با نوع محصول و کارکرد موردنظر تعریف می‌شود.</p></div></article>
+<article class="p23-step"><div class="p23-step-media"><img src="img/22.webp" alt="نمای نزدیک رول و محور دستگاه تولید فیلم" loading="lazy"></div><div class="p23-step-copy"><small>گام دوم / پیچش رول</small><h3>آماده‌سازی رول</h3><p>فیلم تولیدشده روی محور جمع‌آوری می‌شود تا در قالب رول برای مراحل بعدی آماده باشد.</p></div></article>
+<article class="p23-step"><div class="p23-step-media"><img src="img/19.webp" alt="اپراتور در حال کنترل رول روی دستگاه تولید فیلم" loading="lazy"></div><div class="p23-step-copy"><small>گام سوم / بررسی محصول</small><h3>کنترل در جریان تولید</h3><p>بررسی وضعیت رول و ظاهر فیلم، بخشی از توجه به کیفیت محصول در محیط تولید است.</p></div></article>
+</div></div></section>
+
+<section class="p23-capacity" id="capabilities"><div class="p23-wrap p23-capacity-grid">
+<div class="p23-capacity-copy"><span class="p23-eyebrow">توانمندی‌های تولید</span><h2>زیرساختِ متنوع،<br>برای نیازهای متفاوت</h2><p>سبد محصولات آکام‌پک چهار خانواده اصلی فیلم بسته‌بندی را در بر می‌گیرد. تنوع محصول، امکان بررسی راهکارهای متفاوت برای پوشش، بسته‌بندی حرارتی، تثبیت بار و نگهداری علوفه را فراهم می‌کند.</p><div class="p23-capacity-note">ظرفیت اسمی خطوط، میزان تولید واقعی و امکان تخصیص ظرفیت به هر سفارش، با توجه به برنامه تولید و مشخصات سفارش باید جداگانه استعلام شود.</div></div>
+<div class="p23-capacity-cards">
+<article class="p23-cap-card"><b>01 / استرچ</b><h3>تثبیت بار و پالت</h3><p>فیلم کششی برای یکپارچه‌سازی بار و کمک به پایداری محموله در انبارداری و حمل.</p></article>
+<article class="p23-cap-card"><b>02 / شرینک</b><h3>بسته‌بندی حرارتی</h3><p>فیلم جمع‌شونده برای پوشش و بسته‌بندی گروهی محصولات با فرایند حرارتی.</p></article>
+<article class="p23-cap-card"><b>03 / پلی‌اتیلن</b><h3>پوشش و بسته‌بندی</h3><p>فیلم پلی‌اتیلن در گونه‌های شفاف و رنگی؛ قابلیت چاپ نیز بر اساس سفارش قابل بررسی است.</p></article>
+<article class="p23-cap-card"><b>04 / استرچ سیلاژ</b><h3>بسته‌بندی علوفه</h3><p>فیلم ویژه پیچش و بسته‌بندی رول علوفه در فرایند نگهداری محصولات کشاورزی.</p></article>
+</div></div></section>
+
+<section class="p23-apps" id="applications"><div class="p23-wrap"><div class="p23-heading"><div><span class="p23-eyebrow">کاربرد در زنجیره صنعت</span><h2>یک ماده،<br>کارکردهای گوناگون</h2></div><p>نوع کالا و شیوه جابه‌جایی، شکل استفاده از فیلم را تعیین می‌کند. نمونه‌های زیر کاربردهای متنوع فیلم در بسته‌بندی و محافظت از کالا را نشان می‌دهند.</p></div>
+<div class="p23-app-grid">
+<figure class="p23-app p23-app-large"><img src="img/28.webp" alt="بسته‌بندی بطری‌های آب با فیلم شرینک روی نوار نقاله" loading="lazy"><figcaption><b>نوشیدنی‌ها</b><span>بسته‌بندی گروهی بطری‌ها</span></figcaption></figure>
+<figure class="p23-app"><img src="img/7.webp" alt="کارمند در حال استرچ‌پیچی پالت با فیلم رنگی" loading="lazy"><figcaption><b>پالت و انبار</b><span>تثبیت بار برای جابه‌جایی</span></figcaption></figure>
+<figure class="p23-app"><img src="img/8.webp" alt="کارمند در حال پیچیدن فیلم رنگی دور کارتن‌ها" loading="lazy"><figcaption><b>کارتن و کالا</b><span>پوشش پیرامونی محموله</span></figcaption></figure>
+<figure class="p23-app"><img src="img/16.webp" alt="کاربرد فیلم استرچ برای محافظت از مبلمان" loading="lazy"><figcaption><b>مبلمان</b><span>محافظت سطحی هنگام حمل</span></figcaption></figure>
+<figure class="p23-app"><img src="img/27.webp" alt="دستگاه اتوماتیک استرچ‌پیچی تایرها" loading="lazy"><figcaption><b>قطعات صنعتی</b><span>پوشش و آماده‌سازی تایر</span></figcaption></figure>
+</div></div></section>
+<section class="p23-contact"><div class="p23-wrap p23-contact-in"><div><span class="p23-kicker">AKAMPACK / SALES & SUPPORT</span><h2>هر سفارش، با شناخت نیاز آغاز می‌شود</h2><p>برای بررسی نوع فیلم، مشخصات فنی و شرایط تأمین، با واحد فروش آکام‌پک در ارتباط باشید.</p></div><a href="https://akampack.com/contact-us/">گفت‌وگو با کارشناسان ↗</a></div></section>
+</main>
+<footer class="p23-footer"><div class="p23-wrap p23-footer-in"><a class="p23-brand" href="https://akampack.com/"><img src="img/logo.webp" alt="لوگوی آکام‌پک"><span>آکام‌پک<small>قدرت تولید، کیفیت ماندگار</small></span></a><p>گروه شرکت وطن گسترایرانیان پارسیان · آغاز فعالیت تولیدی از ۱۴۰۰</p><nav aria-label="پیوندهای پایانی"><a href="https://akampack.com/">خانه</a><a href="https://akampack.com/blog/">وبلاگ</a><a href="https://akampack.com/exhibition/">نمایشگاه</a><a href="https://akampack.com/contact-us/">تماس</a></nav></div></footer>
+</body>
+</html>
