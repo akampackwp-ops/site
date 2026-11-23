@@ -296,10 +296,24 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
 .savedhint{flex:none}
 @media(max-width:700px){.noteside{flex-wrap:wrap!important;gap:7px!important}.review-tools{display:contents!important}#noteText{order:3;flex-basis:100%;height:44px;min-height:44px;max-height:44px}.savedhint{font-size:9px}}
 
-.start-export{position:absolute!important;top:30px!important;left:36px!important;right:auto!important;bottom:auto!important;z-index:5;width:30px;height:30px;display:grid;place-items:center;border:1px solid #e5eaec;border-radius:8px;background:transparent;color:#9aa8ad;opacity:.62;transition:opacity .18s,color .18s,border-color .18s;cursor:pointer}.start-export:hover{opacity:1;color:#385967;border-color:#cbd8dc}.start-export svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}@media(max-width:700px){.start-export{top:20px!important;left:20px!important}}\n</style>
+.start-export{position:absolute!important;top:30px!important;left:36px!important;right:auto!important;bottom:auto!important;z-index:5;width:30px;height:30px;display:grid;place-items:center;border:1px solid #e5eaec;border-radius:8px;background:transparent;color:#9aa8ad;opacity:.62;transition:opacity .18s,color .18s,border-color .18s;cursor:pointer}.start-export:hover{opacity:1;color:#385967;border-color:#cbd8dc}.start-export svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}@media(max-width:700px){.start-export{top:20px!important;left:20px!important}}
+.start-export-wrap{position:absolute;top:30px;left:36px;z-index:6;display:flex;gap:8px}
+.start-export-wrap .start-export{position:static!important}
+.report-backup{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(10,20,25,.72)}
+.report-backup.show{display:flex}
+.report-backup-box{width:min(620px,100%);max-height:90vh;display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid #40545c;border-radius:16px;background:#17262d;color:#edf3f5;box-shadow:0 24px 80px #0008}
+.report-backup-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.report-backup-head strong{font-size:15px}
+.report-backup-close{width:34px;height:34px;border:1px solid #40545c;border-radius:8px;background:#22343c;color:#fff;font-size:22px;cursor:pointer}
+#backupReportText{width:100%;min-height:260px;max-height:55vh;resize:vertical;padding:14px;border:1px solid #40545c;border-radius:10px;background:#101b20;color:#f0f4f5;font:13px/2 Tahoma;white-space:pre-wrap}
+.report-backup-actions{display:flex;gap:8px;flex-wrap:wrap}
+.report-backup-actions button{padding:10px 16px;border:1px solid #526b75;border-radius:9px;background:#29414b;color:#fff;font:12px Tahoma;cursor:pointer}
+.report-backup-hint{margin:0;color:#aab9bf;font:11px/1.9 Tahoma}
+@media(max-width:700px){.start-export-wrap{top:20px;left:20px}.report-backup-box{padding:14px}#backupReportText{min-height:220px}}
+\n</style>
 </head>
 <body>
-<section class="start-screen" id="startScreen"><div class="start-brand"><span class="start-mark">A</span><span>AKAMPACK</span></div><button class="start-export" id="exportTxtStart" type="button" title="دانلود گزارش متنی" aria-label="دانلود گزارش متنی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/></svg></button><div class="start-center"><span class="start-kicker">DESIGN REVIEW</span><h1>ارائه طرح‌ها</h1><p>۲۸ نمونه برای بررسی و انتخاب</p><button class="start-button" id="startButton"><span>ارائه طرح‌ها</span><b>←</b></button></div><span class="start-foot">AKAMPACK · DESIGN PRESENTATION</span></section>
+<section class="start-screen" id="startScreen"><div class="start-brand"><span class="start-mark">A</span><span>AKAMPACK</span></div><div class="start-export-wrap"><button class="start-export" id="exportTxtStart" type="button" title="دانلود گزارش متنی" aria-label="دانلود گزارش متنی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/></svg></button><button class="start-export" id="showReportBackup" type="button" title="نمایش گزارش برای کپی یا عکس" aria-label="نمایش گزارش برای کپی یا عکس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg></button></div><div class="start-center"><span class="start-kicker">DESIGN REVIEW</span><h1>ارائه طرح‌ها</h1><p>۲۸ نمونه برای بررسی و انتخاب</p><button class="start-button" id="startButton"><span>ارائه طرح‌ها</span><b>←</b></button></div><span class="start-foot">AKAMPACK · DESIGN PRESENTATION</span></section>
 <div class="shell" id="dashboard" hidden>
 <header class="topbar">
  <div class="brand"><div class="brandmark">A</div><div><small>AKAMPACK / DESIGN REVIEW</small><strong>گالری بررسی و انتخاب طراحی</strong></div></div>
@@ -326,7 +340,7 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
  <textarea id="noteText" placeholder="یادداشت یا تغییر موردنظر را اینجا بنویسید..." aria-label="یادداشت این دمو"></textarea>
 </div>
 </aside></div></div>
-</div></div><div class="toast" id="toast"></div>
+</div></div><div class="report-backup" id="reportBackup" aria-hidden="true"><section class="report-backup-box" role="dialog" aria-modal="true" aria-labelledby="reportBackupTitle"><div class="report-backup-head"><strong id="reportBackupTitle">گزارش بازخوردها</strong><button class="report-backup-close" id="closeReportBackup" type="button" aria-label="بستن">×</button></div><textarea id="backupReportText" readonly aria-label="متن کامل گزارش"></textarea><div class="report-backup-actions"><button id="copyBackupReport" type="button">کپی گزارش</button><button id="selectBackupReport" type="button">انتخاب همه متن</button></div><p class="report-backup-hint">اگر دانلود فایل انجام نشد، می‌توانی از این متن عکس بگیری یا آن را انتخاب و در پیام‌رسان/یادداشت‌ها کپی کنی.</p></section></div><div class="toast" id="toast"></div>
 <script>
 const demos=[
 {id:1,title:"حضور در بازارهای منطقه‌ای",desc:"تمرکز بر توان تولید، صادرات و همکاری با بازارهای بین‌المللی؛ ترکیبی کوتاه و بازارمحور.",cat:"بازار و مشتریان",kind:"limited",style:"neutral",tags:["صادرات","بازارمحور","محتوامحور"]},
@@ -447,6 +461,14 @@ const exportJsonFile=()=>{download("AkamPack-Review-Feedback.json",JSON.stringif
 if($("exportJson"))$("exportJson").onclick=exportJsonFile;
 $("exportTxt").onclick=()=>{const r=report();download("AkamPack-Review-Report.txt","\uFEFF"+r,"text/plain;charset=utf-8");$("summaryText").textContent=r;$("summary").classList.add("show");toast("گزارش متنی آماده شد")};
 $("exportTxtStart").onclick=()=>$("exportTxt").click();
+$("showReportBackup").onclick=()=>{$("backupReportText").value=report();$("reportBackup").classList.add("show");$("reportBackup").setAttribute("aria-hidden","false");$("backupReportText").focus();};
+const closeReportBackup=()=>{$("reportBackup").classList.remove("show");$("reportBackup").setAttribute("aria-hidden","true");};
+$("closeReportBackup").onclick=closeReportBackup;
+$("reportBackup").addEventListener("click",e=>{if(e.target===$("reportBackup"))closeReportBackup()});
+$("selectBackupReport").onclick=()=>{$("backupReportText").focus();$("backupReportText").select();toast("متن گزارش انتخاب شد؛ می‌توانی کپی کنی")};
+$("copyBackupReport").onclick=async()=>{const field=$("backupReportText");field.focus();field.select();try{await navigator.clipboard.writeText(field.value);toast("گزارش کپی شد")}catch(e){try{document.execCommand("copy");toast("گزارش کپی شد")}catch(err){toast("متن انتخاب شد؛ از صفحه‌کلید کپی کن")}}};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("reportBackup").classList.contains("show"))closeReportBackup()});
+
 $("importBtn").onclick=()=>$("importFile").click();
 function normalizeImportedFeedback(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))throw new Error("invalid feedback");
