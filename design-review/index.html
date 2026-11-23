@@ -440,7 +440,7 @@ function report(){
  demos.forEach(d=>{
   const v=state[d.id];
   if(v&&((v.status&&v.status!=="none")||v.note)){
-   lines.push("","دمو "+d.id+": "+d.title,"وضعیت: "+stateNames[v.status||"none"]);
+   lines.push("","دمو: "+d.id+".html","وضعیت: "+stateNames[v.status||"none"]);
    if(v.note)lines.push("یادداشت: "+v.note);
   }
  });
