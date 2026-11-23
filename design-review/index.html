@@ -289,9 +289,9 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
 #noteText{display:block;flex:1 1 auto;min-width:80px;height:46px;min-height:46px;max-height:46px;resize:none;overflow-y:auto;padding:13px 14px;background:#383842!important;color:#f0eff4!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;font:12px Dana,sans-serif;line-height:20px}
 #noteText:focus{outline:0!important;border:0!important;box-shadow:none!important}
 #noteText::placeholder{color:#aaa8b7;opacity:1}
-.review-icon{display:block;width:22px;height:22px;background:currentColor}
-.like-icon{-webkit-mask:url("../theme/fonts/lucide-icons-1.75.0/icons/thumbs-up.svg") center/contain no-repeat;mask:url("../theme/fonts/lucide-icons-1.75.0/icons/thumbs-up.svg") center/contain no-repeat}
-.dislike-icon{-webkit-mask:url("../theme/fonts/lucide-icons-1.75.0/icons/thumbs-down.svg") center/contain no-repeat;mask:url("../theme/fonts/lucide-icons-1.75.0/icons/thumbs-down.svg") center/contain no-repeat}
+.review-icon{display:block;width:22px;height:22px;object-fit:contain;filter:brightness(0) saturate(100%) invert(43%) sepia(8%) saturate(560%) hue-rotate(151deg)}
+.icon-mark[data-state="keep"] .review-icon,.icon-mark[data-modal-state="keep"] .review-icon{filter:brightness(0) saturate(100%) invert(47%) sepia(22%) saturate(1020%) hue-rotate(108deg)}
+.icon-mark[data-state="reject"] .review-icon,.icon-mark[data-modal-state="reject"] .review-icon{filter:brightness(0) saturate(100%) invert(48%) sepia(21%) saturate(1160%) hue-rotate(314deg)}
 .savedhint{flex:none}
 @media(max-width:700px){.noteside{flex-wrap:wrap!important;gap:7px!important}.review-tools{display:contents!important}#noteText{order:3;flex-basis:100%;height:44px;min-height:44px;max-height:44px}.savedhint{font-size:9px}}
 </style>
@@ -318,11 +318,10 @@ html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
   <button class="iconbtn" id="closeModal" title="بستن" aria-label="بستن">×</button>
  </div>
  <div class="statusrow" aria-label="وضعیت دمو">
-  <button class="mark icon-mark" data-modal-state="keep" title="پسندیدم" aria-label="پسندیدم"><span class="review-icon like-icon"></span></button>
-  <button class="mark icon-mark" data-modal-state="reject" title="نپسندیدم" aria-label="نپسندیدم"><span class="review-icon dislike-icon"></span></button>
+  <button class="mark icon-mark" data-modal-state="keep" title="پسندیدم" aria-label="پسندیدم"><img class="review-icon like-icon" src="../theme/fonts/lucide-icons-1.75.0/icons/thumbs-up.svg" alt=""></button>
+  <button class="mark icon-mark" data-modal-state="reject" title="نپسندیدم" aria-label="نپسندیدم"><img class="review-icon dislike-icon" src="../theme/fonts/lucide-icons-1.75.0/icons/thumbs-down.svg" alt=""></button>
  </div>
  <textarea id="noteText" placeholder="یادداشت یا تغییر موردنظر را اینجا بنویسید..." aria-label="یادداشت این دمو"></textarea>
- <span class="savedhint" id="saveHint">یادداشتی ثبت نشده</span>
 </div>
 </aside></div></div>
 </div></div><div class="toast" id="toast"></div>
@@ -401,8 +400,8 @@ function openDemo(id){
  frame.src=path;
  $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();setTimeout(()=>$("closeModal").focus(),0);
 }
-function syncModal(){const v=state[current]||{};$("noteText").value=v.note||"";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState));$("saveHint").textContent=v.note?"ذخیره‌شده":"ذخیره خودکار"}
-function closeModal(){const frame=$("demoFrame");$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");$("demoFrame").onload=null;$("demoFrame").src="about:blank";render();const target=modalReturnFocus;modalReturnFocus=null;if(target?.isConnected)target.focus()}
+function syncModal(){const v=state[current]||{};$("noteText").value=v.note||"";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState))}
+function closeModal(){const frame=$("demoFrame");$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");frame.onload=null;frame.src="about:blank";$("dashboard").hidden=true;$("startScreen").hidden=false;modalReturnFocus=null;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}
 $("closeModal").onclick=closeModal;
 function reviewShortcut(e){
  if(!$("modal").classList.contains("show"))return;
@@ -427,7 +426,7 @@ document.querySelectorAll("[data-modal-state]").forEach(b=>b.onclick=()=>{state[
 
 
 
-$("noteText").addEventListener("input",()=>{state[current]=state[current]||{};state[current].note=$("noteText").value;state[current].updated=new Date().toISOString();save();$("saveHint").textContent="ذخیره شد";});
+$("noteText").addEventListener("input",()=>{state[current]=state[current]||{};state[current].note=$("noteText").value;state[current].updated=new Date().toISOString();save();});
 $("search").addEventListener("input",render);$("kindFilter").onchange=render;$("statusFilter").onchange=render;
 function report(){
  const lines=["گزارش بازخورد طراحی آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),"تعداد کل دموها: "+fa(demos.length),"","خلاصه وضعیت:"];
@@ -487,6 +486,8 @@ $("importFile").onchange=async e=>{
 };
 load();buildChips();render();
 $("startButton").addEventListener("click",()=>{
+ const enterFullscreen=document.documentElement.requestFullscreen;
+ if(enterFullscreen){const result=enterFullscreen.call(document.documentElement);if(result&&typeof result.catch==="function")result.catch(()=>{});}
  $("startScreen").hidden=true;
  $("dashboard").hidden=false;
  openDemo(1);
