@@ -106,7 +106,7 @@ iframe{display:block;width:100%;height:100%;border:0;background:#fff;flex:1}
   const lines=["ارائه تصویر","تاریخ: "+date,""];
   feedback.images.forEach(x=>{
    if(!x||typeof x.name!=="string")return;
-   const status=x.deleted?"حذف":x.star?"پسندیدم":x.dislike?"نپسندیدم":"";
+   const status=x.deleted?"حذف":x.star?"تایید شد":x.dislike?"رد شد":"";
    const note=typeof x.note==="string"?x.note.trim():"";
    if(!status&&!note)return;
    lines.push(x.name);if(status)lines.push(status);if(note)lines.push(note);lines.push("");
@@ -114,7 +114,7 @@ iframe{display:block;width:100%;height:100%;border:0;background:#fff;flex:1}
   lines.push("------------------------------","","ارائه سایت","تاریخ: "+date,"");
   for(let i=1;i<=28;i++){
    const v=feedback.site[String(i)];if(!v||typeof v!=="object")continue;
-   const status=v.status==="keep"?"تایید":v.status==="reject"?"رد شد":"";
+   const status=v.status==="keep"?"تایید شد":v.status==="reject"?"رد شد":"";
    const note=typeof v.note==="string"?v.note.trim():"";
    if(!status&&!note)continue;
    lines.push(i+".html");if(status)lines.push(status);if(note)lines.push(note);lines.push("");
