@@ -481,7 +481,7 @@ function report(){
  demos.forEach(d=>{
   const v=state[d.id];
   if(!v)return;
-  const status=v.status==="keep"?"تایید":v.status==="reject"?"رد شد":"";
+  const status=v.status==="keep"?"تایید شد":v.status==="reject"?"رد شد":"";
   const note=typeof v.note==="string"?v.note.trim():"";
   if(!status&&!note)return;
   lines.push("",d.id+".html");
