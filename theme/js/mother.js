@@ -13,6 +13,7 @@
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion || typeof window.IntersectionObserver !== "function") {
       items.forEach((item) => item.classList.add("visible"));
+      document.documentElement.setAttribute("data-reveal-ready", "true");
       return;
     }
 
@@ -25,6 +26,7 @@
     }, { threshold: 0.12 });
 
     items.forEach((item) => observer.observe(item));
+    document.documentElement.setAttribute("data-reveal-ready", "true");
   };
 
   if (document.readyState === "loading") {
