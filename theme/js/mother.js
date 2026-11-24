@@ -369,6 +369,130 @@
       });
     });
 
+    /* Customer complaint and corrective action record */
+    document.querySelectorAll("[data-ui-customer-case]").forEach((root) => {
+      const form = root.querySelector("[data-case-form]");
+      const result = root.querySelector("[data-case-result]");
+      const printButton = root.querySelector("[data-case-print]");
+      const status = root.querySelector("[data-case-status]");
+      if (!form || !result || !printButton || !status) return;
+
+      const fields = [
+        ["caseId", "شناسه شکایت"],
+        ["receivedDate", "تاریخ دریافت"],
+        ["channel", "مسیر دریافت"],
+        ["customer", "مشتری یا واحد گزارش‌دهنده"],
+        ["contact", "راه ارتباطی یا ارجاع تماس"],
+        ["product", "خانواده محصول"],
+        ["specification", "مشخصات یا کد محصول"],
+        ["orderNo", "شماره سفارش یا محموله"],
+        ["batchNo", "شناسه بچ یا رول"],
+        ["issueType", "موضوع شکایت"],
+        ["description", "شرح مشاهده مشتری"],
+        ["impact", "اثر یا دامنه احتمالی"],
+        ["containment", "اقدام فوری و مهار اولیه"],
+        ["cause", "علت ریشه‌ای یا فرضیه بررسی"],
+        ["evidence", "شواهد و مدارک بررسی"],
+        ["action", "اقدام اصلاحی پیشنهادی"],
+        ["owner", "مسئول پیگیری"],
+        ["dueDate", "موعد اقدام"],
+        ["verification", "روش بررسی اثربخشی"],
+        ["reviewDate", "تاریخ بازبینی اثربخشی"],
+        ["outcome", "نتیجه بازبینی و وضعیت پرونده"]
+      ];
+      let currentRecord = null;
+      const valueOf = (name) => {
+        const field = form.elements.namedItem(name);
+        return field ? String(field.value || "").trim() : "";
+      };
+      const printRecord = (record) => {
+        const printWindow = window.open("", "_blank");
+        if (!printWindow) {
+          status.textContent = "پنجره چاپ باز نشد؛ اجازه بازشدن پنجره جدید را در مرورگر بررسی کنید.";
+          return;
+        }
+        const doc = printWindow.document;
+        doc.open();
+        doc.write("<!doctype html><html lang=\\"fa\\" dir=\\"rtl\\"><head><meta charset=\\"utf-8\\"><meta name=\\"viewport\\" content=\\"width=device-width,initial-scale=1\\"><title>گزارش رسیدگی به شکایت</title></head><body></body></html>");
+        doc.close();
+        let loaded = 0;
+        const ready = () => { loaded += 1; if (loaded === 2) printWindow.print(); };
+        [["css/mother.css"], ["css/rtl.css"]].forEach(([href]) => {
+          const link = doc.createElement("link");
+          link.rel = "stylesheet";
+          link.href = new URL(href, window.location.href).href;
+          link.addEventListener("load", ready, { once: true });
+          link.addEventListener("error", ready, { once: true });
+          doc.head.appendChild(link);
+        });
+        const main = doc.createElement("main");
+        main.className = "container section";
+        const heading = doc.createElement("h1");
+        heading.textContent = "گزارش رسیدگی به شکایت مشتری و اقدام اصلاحی";
+        main.appendChild(heading);
+        const intro = doc.createElement("p");
+        intro.textContent = "گزارش بر اساس اطلاعات ثبت‌شده؛ تصمیم نهایی باید با شواهد و سوابق واقعی تطبیق داده شود.";
+        main.appendChild(intro);
+        const list = doc.createElement("div");
+        list.className = "grade grade2";
+        record.forEach(([label, value]) => {
+          if (!value) return;
+          const item = doc.createElement("section");
+          item.className = "card stack";
+          const term = doc.createElement("strong");
+          term.textContent = label;
+          const description = doc.createElement("p");
+          description.textContent = value;
+          item.append(term, description);
+          list.appendChild(item);
+        });
+        main.appendChild(list);
+        const note = doc.createElement("p");
+        note.textContent = "این گزارش به‌تنهایی اثبات علت، پذیرش مسئولیت یا تأیید اثربخشی اقدام نیست؛ مدارک پشتیبان باید جداگانه نگهداری شوند.";
+        main.appendChild(note);
+        doc.body.appendChild(main);
+        status.textContent = "گزارش چاپی در پنجره جداگانه آماده می‌شود.";
+      };
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const record = fields.map(([name, label]) => [label, valueOf(name)]);
+        record.push(["زمان تهیه گزارش", new Intl.DateTimeFormat("fa-IR", {
+          dateStyle: "medium", timeStyle: "short"
+        }).format(new Date())]);
+        currentRecord = record;
+        result.replaceChildren();
+        const list = document.createElement("div");
+        list.className = "grade grade2";
+        record.forEach(([label, value]) => {
+          if (!value) return;
+          const item = document.createElement("section");
+          item.className = "card stack";
+          const term = document.createElement("strong");
+          term.textContent = label;
+          const description = document.createElement("p");
+          description.textContent = value;
+          item.append(term, description);
+          list.appendChild(item);
+        });
+        result.appendChild(list);
+        result.hidden = false;
+        printButton.disabled = false;
+        status.textContent = "گزارش ساخته شد؛ پیش از ارسال یا بستن پرونده، شواهد و مسئولیت‌ها را بازبینی کنید.";
+      });
+      form.addEventListener("reset", () => {
+        currentRecord = null;
+        result.replaceChildren();
+        result.hidden = true;
+        printButton.disabled = true;
+        status.textContent = "فرم پاک شد؛ اطلاعات در این صفحه ذخیره نمی‌شوند.";
+      });
+      printButton.addEventListener("click", () => {
+        if (currentRecord) printRecord(currentRecord);
+      });
+    });
+
     /* Disclosure control */
     document.querySelectorAll("[data-ui-disclosure]").forEach((button) => {
       const panelId = button.getAttribute("aria-controls");
