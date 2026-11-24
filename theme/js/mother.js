@@ -415,7 +415,7 @@
         }
         const doc = printWindow.document;
         doc.open();
-        doc.write("<!doctype html><html lang=\\"fa\\" dir=\\"rtl\\"><head><meta charset=\\"utf-8\\"><meta name=\\"viewport\\" content=\\"width=device-width,initial-scale=1\\"><title></title></head><body></body></html>");
+        doc.write("<!doctype html><html lang=\"fa\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title></title></head><body></body></html>");
         doc.close();
         doc.title = title;
         let loaded = 0;
