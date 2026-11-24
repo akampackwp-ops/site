@@ -384,7 +384,8 @@ const demos=[
 {id:28,title:"چهار خانواده برای بسته‌بندی",desc:"سکشن مستقل معرفی چهار خانواده اصلی فیلم‌های آکام‌پک.",cat:"محصول و مهندسی",kind:"single",style:"light",tags:["سکشن مستقل","چهار محصول","محصول‌محور"]},
 {id:29,file:"a1-b1-راهنمای-انتخاب-فیلم.html",title:"راهنمای انتخاب فیلم بر اساس کاربرد",desc:"راهنمای کامل از شناخت کاربرد تا چهار معیار انتخاب و معرفی خانواده‌های فیلم؛ با ساختار مستقل و کامل.",cat:"راهنمای انتخاب و کاربرد",kind:"multi",style:"light",tags:["راهنمای انتخاب","کاربردمحور","چهار محصول"]},
 {id:30,file:"a2-b2-صنایع-و-همکاری-مشتریان.html",title:"صنایع هدف و همکاری‌های مشتریان",desc:"روایت صنایع مصرف‌کننده فیلم‌های بسته‌بندی، کاربردهای واقعی و برندهای مشتری آکام‌پک؛ با صفحه کامل و مستقل.",cat:"صنایع و مشتریان",kind:"multi",style:"blue",tags:["صنایع هدف","مشتریان","تصویرمحور"]},
-{id:31,file:"a4-b3-بازارهای-صادراتی-و-بهره‌وری-مواد.html",title:"بازارهای صادراتی و بهره‌وری مواد",desc:"معرفی بازارهای منطقه‌ای و رویکرد بهینه‌سازی مصرف مواد با حفظ عملکرد بسته‌بندی؛ طراحی مستقل و کامل.",cat:"بازار و توسعه",kind:"multi",style:"green",tags:["بازارهای صادراتی","بهره‌وری مواد","پایداری عملکرد"]}
+{id:31,file:"a4-b3-بازارهای-صادراتی-و-بهره‌وری-مواد.html",title:"بازارهای صادراتی و بهره‌وری مواد",desc:"معرفی بازارهای منطقه‌ای و رویکرد بهینه‌سازی مصرف مواد با حفظ عملکرد بسته‌بندی؛ طراحی مستقل و کامل.",cat:"بازار و توسعه",kind:"multi",style:"green",tags:["بازارهای صادراتی","بهره‌وری مواد","پایداری عملکرد"]},
+{id:32,file:"a5-b4-مهندسی-محصول-و-خانواده-فیلم‌ها.html",title:"مهندسی محصول و خانواده فیلم‌ها",desc:"معرفی ساختار پنج‌لایه فیلم استرچ، ویژگی‌های عملکردی و چهار خانواده محصول در یک صفحه مستقل.",cat:"محصول و مهندسی",kind:"multi",style:"blue",tags:["مهندسی محصول","ساختار پنج‌لایه","خانواده محصولات"]}
 ];
 [3,9,11,15,22].forEach(id=>{const item=demos.find(d=>d.id===id);if(item)item.creative=true});
 const stateNames={keep:"پسندیده شد",reject:"نپسندیده شد",none:"بدون نظر"};
@@ -559,7 +560,7 @@ $("startButton").addEventListener("click",()=>{
 });
 $("startScreen").hidden=true;
 $("dashboard").hidden=false;
-let savedDemo=1;try{const n=Number(localStorage.getItem("akam-design-review-current-demo"));if(Number.isInteger(n)&&n>=1&&n<=31)savedDemo=n}catch(e){}
+let savedDemo=1;try{const n=Number(localStorage.getItem("akam-design-review-current-demo"));if(Number.isInteger(n)&&n>=1&&n<=32)savedDemo=n}catch(e){}
 openDemo(savedDemo);
 
 </script>
