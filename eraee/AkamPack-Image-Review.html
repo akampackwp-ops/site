@@ -73,13 +73,13 @@ async function scan(){
  for(let start=1;start<=3000&&misses<18;start+=12){
   const batch=await Promise.all(Array.from({length:Math.min(12,3001-start)},(_,i)=>start+i).map(async n=>{
    const videoResults=await Promise.all(videoExts.map(async ext=>{
-    const src='img/'+n+'.'+ext;
+    const src='../theme/img/'+n+'.'+ext;
     return await probeVideo(src)?{number:n,name:n+'.'+ext,src,type:'video',deleted:false,star:false,approved:false,note:''}:null;
    }));
    let found=videoResults.filter(Boolean);
    if(!found.length){
     const imageResults=await Promise.all(exts.map(async ext=>{
-     const src='img/'+n+'.'+ext;
+     const src='../theme/img/'+n+'.'+ext;
      return await probe(src)?{number:n,name:n+'.'+ext,src,type:'image',deleted:false,star:false,approved:false,note:''}:null;
     }));
     found=imageResults.filter(Boolean);
