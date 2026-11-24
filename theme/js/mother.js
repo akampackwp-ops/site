@@ -369,47 +369,39 @@
       });
     });
 
-    /* Customer complaint and corrective action record */
-    document.querySelectorAll("[data-ui-customer-case]").forEach((root) => {
-      const form = root.querySelector("[data-case-form]");
-      const result = root.querySelector("[data-case-result]");
-      const printButton = root.querySelector("[data-case-print]");
-      const status = root.querySelector("[data-case-status]");
+    /* Generic form record builder */
+    document.querySelectorAll("[data-ui-record-builder]").forEach((root) => {
+      const form = root.querySelector("[data-record-form]");
+      const result = root.querySelector("[data-record-result]");
+      const printButton = root.querySelector("[data-record-print]");
+      const status = root.querySelector("[data-record-status]");
       if (!form || !result || !printButton || !status) return;
 
-      const fields = [
-        ["caseId", "شناسه شکایت"],
-        ["receivedDate", "تاریخ دریافت"],
-        ["channel", "مسیر دریافت"],
-        ["customer", "مشتری یا واحد گزارش‌دهنده"],
-        ["contact", "راه ارتباطی یا ارجاع تماس"],
-        ["product", "خانواده محصول"],
-        ["specification", "مشخصات یا کد محصول"],
-        ["orderNo", "شماره سفارش یا محموله"],
-        ["batchNo", "شناسه بچ یا رول"],
-        ["issueType", "موضوع شکایت"],
-        ["description", "شرح مشاهده مشتری"],
-        ["impact", "اثر یا دامنه احتمالی"],
-        ["containment", "اقدام فوری و مهار اولیه"],
-        ["why1", "چرا ۱"],
-        ["why2", "چرا ۲"],
-        ["why3", "چرا ۳"],
-        ["why4", "چرا ۴"],
-        ["why5", "چرا ۵"],
-        ["cause", "علت ریشه‌ای یا فرضیه بررسی"],
-        ["evidence", "شواهد و مدارک بررسی"],
-        ["action", "اقدام اصلاحی پیشنهادی"],
-        ["owner", "مسئول پیگیری"],
-        ["dueDate", "موعد اقدام"],
-        ["verification", "روش بررسی اثربخشی"],
-        ["reviewDate", "تاریخ بازبینی اثربخشی"],
-        ["outcome", "نتیجه بازبینی و وضعیت پرونده"]
-      ];
+      const title = root.getAttribute("data-record-title") || "گزارش ثبت اطلاعات";
+      const introText = root.getAttribute("data-record-intro") || "این گزارش از اطلاعات واردشده در فرم تهیه شده است.";
+      const noteText = root.getAttribute("data-record-note") || "اطلاعات گزارش باید با اسناد مرجع تطبیق داده شوند.";
       let currentRecord = null;
-      const valueOf = (name) => {
-        const field = form.elements.namedItem(name);
-        return field ? String(field.value || "").trim() : "";
+
+      const collectRecord = () => {
+        const rows = [];
+        Array.from(form.elements).forEach((field) => {
+          if (!field.name || field.disabled || ["button", "submit", "reset", "hidden"].includes(field.type)) return;
+          if ((field.type === "checkbox" || field.type === "radio") && !field.checked) return;
+          const label = field.labels && field.labels.length
+            ? field.labels[0].textContent.trim()
+            : field.name;
+          let value = String(field.value || "").trim();
+          if (field.tagName === "SELECT" && field.selectedOptions.length) {
+            value = field.selectedOptions[0].textContent.trim();
+          }
+          if (value) rows.push([label, value]);
+        });
+        rows.push(["زمان تهیه گزارش", new Intl.DateTimeFormat("fa-IR", {
+          dateStyle: "medium", timeStyle: "short"
+        }).format(new Date())]);
+        return rows;
       };
+
       const printRecord = (record) => {
         const printWindow = window.open("", "_blank");
         if (!printWindow) {
@@ -418,11 +410,12 @@
         }
         const doc = printWindow.document;
         doc.open();
-        doc.write("<!doctype html><html lang=\\"fa\\" dir=\\"rtl\\"><head><meta charset=\\"utf-8\\"><meta name=\\"viewport\\" content=\\"width=device-width,initial-scale=1\\"><title>گزارش رسیدگی به شکایت</title></head><body></body></html>");
+        doc.write("<!doctype html><html lang=\\"fa\\" dir=\\"rtl\\"><head><meta charset=\\"utf-8\\"><meta name=\\"viewport\\" content=\\"width=device-width,initial-scale=1\\"><title></title></head><body></body></html>");
         doc.close();
+        doc.title = title;
         let loaded = 0;
         const ready = () => { loaded += 1; if (loaded === 2) printWindow.print(); };
-        [["css/mother.css"], ["css/rtl.css"]].forEach(([href]) => {
+        ["css/mother.css", "css/rtl.css"].forEach((href) => {
           const link = doc.createElement("link");
           link.rel = "stylesheet";
           link.href = new URL(href, window.location.href).href;
@@ -433,10 +426,10 @@
         const main = doc.createElement("main");
         main.className = "container section";
         const heading = doc.createElement("h1");
-        heading.textContent = "گزارش رسیدگی به شکایت مشتری و اقدام اصلاحی";
+        heading.textContent = title;
         main.appendChild(heading);
         const intro = doc.createElement("p");
-        intro.textContent = "گزارش بر اساس اطلاعات ثبت‌شده؛ تصمیم نهایی باید با شواهد و سوابق واقعی تطبیق داده شود.";
+        intro.textContent = introText;
         main.appendChild(intro);
         const list = doc.createElement("div");
         list.className = "grade grade2";
@@ -453,7 +446,7 @@
         });
         main.appendChild(list);
         const note = doc.createElement("p");
-        note.textContent = "این گزارش به‌تنهایی اثبات علت، پذیرش مسئولیت یا تأیید اثربخشی اقدام نیست؛ مدارک پشتیبان باید جداگانه نگهداری شوند.";
+        note.textContent = noteText;
         main.appendChild(note);
         doc.body.appendChild(main);
         status.textContent = "گزارش چاپی در پنجره جداگانه آماده می‌شود.";
@@ -462,16 +455,11 @@
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         if (!form.reportValidity()) return;
-        const record = fields.map(([name, label]) => [label, valueOf(name)]);
-        record.push(["زمان تهیه گزارش", new Intl.DateTimeFormat("fa-IR", {
-          dateStyle: "medium", timeStyle: "short"
-        }).format(new Date())]);
-        currentRecord = record;
+        currentRecord = collectRecord();
         result.replaceChildren();
         const list = document.createElement("div");
         list.className = "grade grade2";
-        record.forEach(([label, value]) => {
-          if (!value) return;
+        currentRecord.forEach(([label, value]) => {
           const item = document.createElement("section");
           item.className = "card stack";
           const term = document.createElement("strong");
@@ -484,7 +472,7 @@
         result.appendChild(list);
         result.hidden = false;
         printButton.disabled = false;
-        status.textContent = "گزارش ساخته شد؛ پیش از ارسال یا بستن پرونده، شواهد و مسئولیت‌ها را بازبینی کنید.";
+        status.textContent = "گزارش ساخته شد؛ پیش از ارسال یا بستن پرونده، اطلاعات و مدارک را بازبینی کنید.";
       });
       form.addEventListener("reset", () => {
         currentRecord = null;
