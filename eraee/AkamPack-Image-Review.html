@@ -135,8 +135,8 @@ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('modal').onclick=
   return;
  }
  if(!$('modal').classList.contains('open'))return;
- if(e.key==='ArrowLeft')step(1);
- if(e.key==='ArrowRight')step(-1);
+ if(e.key==='ArrowRight')step(1);
+ if(e.key==='ArrowLeft')step(-1);
 });
 function report(){const del=items.filter(x=>x.deleted),pending=items.filter(x=>!x.deleted),likes=items.filter(x=>x.star&&!x.deleted),dislikes=items.filter(x=>x.dislike&&!x.deleted),notes=items.filter(x=>x.note.trim());const names=a=>a.length?a.map(x=>x.name).join(', '):'—';const noteText=notes.length?notes.map(x=>x.name+': '+x.note).join('\n'):'—';return 'AkamPack '+items.length+' Files\n\nRemoved '+del.length+' Files\n'+names(del)+'\n\nPending '+pending.length+' Files\n'+names(pending)+'\n\nLiked '+likes.length+' Files\n'+names(likes)+'\n\nDisliked '+dislikes.length+' Files\n'+names(dislikes)+'\n\nNotes\n'+noteText+'\n'}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
