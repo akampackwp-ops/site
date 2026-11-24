@@ -309,6 +309,16 @@ html,body{background:#303039!important;color:#eeeef3!important}
 .report-backup-actions{display:flex;gap:8px;flex-wrap:wrap}
 .report-backup-actions button{padding:10px 16px;border:1px solid #526b75;border-radius:9px;background:#29414b;color:#fff;font:12px Tahoma;cursor:pointer}
 .report-backup-hint{margin:0;color:#aab9bf;font:11px/1.9 Tahoma}
+#reset-confirm{display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:20px;background:#02060bd9;backdrop-filter:blur(10px)}
+#reset-confirm.open{display:flex;animation:modalIn .2s ease}
+.reset-card{width:min(390px,92vw);padding:25px 24px 20px;text-align:center;border:1px solid #ffffff18;border-radius:18px;background:linear-gradient(145deg,#1a293b,#0c1420);box-shadow:0 24px 80px #000b}
+.reset-symbol{width:48px;height:48px;margin:0 auto 14px;border-radius:14px;display:grid;place-items:center;background:#ffffff0c;color:#8fc7ff;font-size:28px}
+.reset-card #reset-title{font-size:17px;font-weight:600}
+.reset-card p{margin:10px 0 22px;color:#aebed0;font-size:13px;line-height:1.9}
+.reset-actions{display:flex;justify-content:center;gap:10px}
+.reset-actions button{border:1px solid #ffffff1c;border-radius:10px;padding:10px 18px;font:13px Dana,Arial;cursor:pointer;color:#e8f0fa;background:#ffffff0b}
+.reset-actions #reset-accept{background:#b94b59;border-color:#b94b59;color:white}
+.reset-actions button:hover{filter:brightness(1.12)}
 @media(max-width:700px){.start-export-wrap{top:20px;left:20px}.report-backup-box{padding:14px}#backupReportText{min-height:220px}}
 \n</style>
 </head>
@@ -331,6 +341,7 @@ html,body{background:#303039!important;color:#eeeef3!important}
   <button class="iconbtn" id="prevDemo" title="دموی قبلی" aria-label="دموی قبلی">‹</button>
   <button class="iconbtn" id="nextDemo" title="دموی بعدی" aria-label="دموی بعدی">›</button>
   <a class="iconbtn" id="newTab" target="_blank" rel="noopener" title="بازکردن در زبانه جدید" aria-label="بازکردن در زبانه جدید">↗</a>
+  <button class="iconbtn" id="refreshReview" title="پاک کردن همه بازخوردها" aria-label="پاک کردن همه بازخوردها"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg></button>
   <button class="iconbtn" id="closeModal" title="بستن" aria-label="بستن">×</button>
  </div>
  <div class="statusrow" aria-label="وضعیت دمو">
@@ -340,7 +351,7 @@ html,body{background:#303039!important;color:#eeeef3!important}
  <textarea id="noteText" placeholder="یادداشت یا تغییر موردنظر را اینجا بنویسید..." aria-label="یادداشت این دمو"></textarea>
 </div>
 </aside></div></div>
-</div></div><div class="report-backup" id="reportBackup" aria-hidden="true"><section class="report-backup-box" role="dialog" aria-modal="true" aria-labelledby="reportBackupTitle"><div class="report-backup-head"><strong id="reportBackupTitle">گزارش بازخوردها</strong><button class="report-backup-close" id="closeReportBackup" type="button" aria-label="بستن">×</button></div><textarea id="backupReportText" readonly aria-label="متن کامل گزارش"></textarea><div class="report-backup-actions"><button id="copyBackupReport" type="button">کپی گزارش</button><button id="selectBackupReport" type="button">انتخاب همه متن</button></div><p class="report-backup-hint">اگر دانلود فایل انجام نشد، می‌توانی از این متن عکس بگیری یا آن را انتخاب و در پیام‌رسان/یادداشت‌ها کپی کنی.</p></section></div><div class="toast" id="toast"></div>
+</div></div><div id="reset-confirm" role="dialog" aria-modal="true" aria-labelledby="reset-title"><div class="reset-card"><div class="reset-symbol">↻</div><div id="reset-title">پاک کردن تغییرات؟</div><p>همه پسندیدن‌ها، نپسندیدن‌ها و یادداشت‌های ثبت‌شده برای دموهای سایت پاک می‌شوند و همه طرح‌ها به حالت اولیه برمی‌گردند.</p><div class="reset-actions"><button id="reset-cancel" type="button">انصراف</button><button id="reset-accept" type="button">بله، پاک کن</button></div></div></div><div class="report-backup" id="reportBackup" aria-hidden="true"><section class="report-backup-box" role="dialog" aria-modal="true" aria-labelledby="reportBackupTitle"><div class="report-backup-head"><strong id="reportBackupTitle">گزارش بازخوردها</strong><button class="report-backup-close" id="closeReportBackup" type="button" aria-label="بستن">×</button></div><textarea id="backupReportText" readonly aria-label="متن کامل گزارش"></textarea><div class="report-backup-actions"><button id="copyBackupReport" type="button">کپی گزارش</button><button id="selectBackupReport" type="button">انتخاب همه متن</button></div><p class="report-backup-hint">اگر دانلود فایل انجام نشد، می‌توانی از این متن عکس بگیری یا آن را انتخاب و در پیام‌رسان/یادداشت‌ها کپی کنی.</p></section></div><div class="toast" id="toast"></div>
 <script>
 const demos=[
 {id:1,title:"حضور در بازارهای منطقه‌ای",desc:"تمرکز بر توان تولید، صادرات و همکاری با بازارهای بین‌المللی؛ ترکیبی کوتاه و بازارمحور.",cat:"بازار و مشتریان",kind:"limited",style:"neutral",tags:["صادرات","بازارمحور","محتوامحور"]},
@@ -420,9 +431,23 @@ function openDemo(id){
 function syncModal(){const v=state[current]||{};$("noteText").value=v.note||"";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState))}
 function closeModal(){try{localStorage.removeItem("akam-design-review-current-demo")}catch(e){}const frame=$("demoFrame");$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");frame.onload=null;frame.src="about:blank";modalReturnFocus=null;if(window.parent!==window){window.parent.postMessage({type:"AKAMPACK_REVIEW_GO_HOME"},"*");return;} $("dashboard").hidden=true;$("startScreen").hidden=false;}
 $("closeModal").onclick=closeModal;
+const resetDialog=$("reset-confirm");
+$("refreshReview").onclick=()=>{resetDialog.classList.add("open");$("reset-cancel").focus()};
+$("reset-cancel").onclick=()=>resetDialog.classList.remove("open");
+resetDialog.addEventListener("click",e=>{if(e.target===resetDialog)resetDialog.classList.remove("open")});
+$("reset-accept").onclick=()=>{
+ state={};
+ try{localStorage.removeItem("akam-design-review-v1")}catch(e){}
+ save();render();syncModal();
+ resetDialog.classList.remove("open");
+ toast("همه بازخوردهای سایت پاک شدند");
+};
 function reviewShortcut(e){
  if(!$("modal").classList.contains("show"))return;
- if(e.key==="Escape"){closeModal();e.preventDefault();return;}
+ if(e.key==="Escape"){
+  if(resetDialog.classList.contains("open")){resetDialog.classList.remove("open");e.preventDefault();return;}
+  closeModal();e.preventDefault();return;
+ }
  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
   const target=e.target;
   if(target&&target.closest&&target.closest("input,textarea,select,[contenteditable='true'],[contenteditable='']"))return;
