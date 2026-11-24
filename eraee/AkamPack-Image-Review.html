@@ -150,7 +150,7 @@ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('modal').onclick=
   step(e.key==='ArrowRight'?1:-1);
  }
 },true);
-function report(){const lines=["ارائه تصاویر آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),""];items.forEach(x=>{if(x.deleted)return;const status=x.star?"تایید":x.dislike?"رد شد":"";const note=typeof x.note==="string"?x.note.trim():"";if(!status&&!note)return;lines.push("",x.name);if(status)lines.push(status);if(note)lines.push(note)});return lines.join("\n")}
+function report(){const lines=["ارائه تصاویر آکام‌پک","تاریخ: "+new Date().toLocaleString("fa-IR"),""];items.forEach(x=>{if(x.deleted)return;const status=x.star?"تایید شد":x.dislike?"رد شد":"";const note=typeof x.note==="string"?x.note.trim():"";if(!status&&!note)return;lines.push("",x.name);if(status)lines.push(status);if(note)lines.push(note)});return lines.join("\n")}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 const FOLDER_DB='akampack-review-folder-db',FOLDER_STORE='settings',FOLDER_KEY='report-folder';let rememberedFolder=null;
 function openFolderDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(FOLDER_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(FOLDER_STORE))req.result.createObjectStore(FOLDER_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
