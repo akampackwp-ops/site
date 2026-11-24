@@ -9,12 +9,12 @@
 body{padding:22px 22px 28px}
 #gallery{display:flex;align-items:flex-start;gap:16px;max-width:1900px;margin:auto}.masonry-column{display:flex;flex:1 1 0;flex-direction:column;gap:16px;min-width:0}.tile{display:block;width:100%;margin:0;break-inside:avoid;vertical-align:top}
 .tile{position:relative;display:inline-block;width:100%;break-inside:avoid;background:#34383d;overflow:hidden;border-radius:8px;box-shadow:0 8px 28px #0007;transform:translateY(18px) scale(.985);opacity:0;animation:tileIn .65s cubic-bezier(.2,.75,.25,1) forwards;transition:box-shadow .3s,transform .3s}.tile:hover{box-shadow:0 16px 42px #000b;transform:translateY(-3px)}@keyframes tileIn{to{opacity:1;transform:translateY(0) scale(1)}}
-.photo{position:relative;cursor:pointer;background:#34383d;min-height:80px;overflow:hidden}.photo:after{content:none!important}.tile:hover .photo:after{opacity:0!important}
-.photo img,.photo video{display:block;width:100%;height:auto;max-height:none;object-fit:initial;background:#34383d;transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .35s}.tile:hover .photo img,.tile:hover .photo video{transform:scale(1.035)}
+.photo{position:relative;isolation:isolate;cursor:pointer;background:#34383d;min-height:80px;overflow:hidden}.photo:after{content:none!important}.tile:hover .photo:after{opacity:0!important}
+.photo img,.photo video{position:relative;z-index:0;display:block;width:100%;height:auto;max-height:none;object-fit:initial;background:transparent;transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .35s}.tile:hover .photo img,.tile:hover .photo video{transform:scale(1.035)}
 .tile.deleted .photo img,.tile.deleted .photo video{opacity:.78;filter:grayscale(1) brightness(.28)}
 .tile.deleted .photo{background:#34383d}
 .tile.deleted .video-placeholder{opacity:.78;filter:grayscale(1) brightness(.28)}
-.controls{position:absolute;top:9px;right:9px;left:auto;display:flex;direction:rtl;justify-content:flex-start;align-items:flex-start;gap:7px;z-index:2;pointer-events:none;opacity:1;transition:opacity .25s,transform .3s;transform:translateY(0);padding:5px 7px;border-radius:9px;background:#02060bd1;backdrop-filter:blur(10px);box-shadow:0 4px 16px #0008}.tile:hover .controls,.tile:focus-within .controls{opacity:1;transform:translateY(0)}
+.controls{position:absolute;top:9px;right:9px;left:auto;display:flex;direction:rtl;justify-content:flex-start;align-items:flex-start;gap:7px;z-index:3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s,transform .3s,visibility .25s;transform:translateY(-5px);padding:0;border-radius:0;background:transparent;backdrop-filter:none;box-shadow:none}.tile:hover .controls{opacity:1;visibility:visible;transform:translateY(0)}
 .group{display:flex;gap:5px;pointer-events:auto}
 .ibtn{width:27px;height:27px;border:0;border-radius:0;display:grid;place-items:center;background:transparent;color:#fff;cursor:pointer;padding:0;opacity:.82;transition:opacity .18s,transform .18s;text-shadow:0 1px 5px #000}
 .ibtn:hover{background:transparent;opacity:1;transform:scale(1.12)}
