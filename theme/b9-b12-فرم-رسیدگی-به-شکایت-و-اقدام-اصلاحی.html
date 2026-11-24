@@ -113,8 +113,8 @@
           <div><span class="kicker">ساخت پرونده</span><h2>فرم رسیدگی به شکایت مشتری</h2></div>
           <p>شناسه‌ها را از اسناد واقعی بردارید. برای اطلاعاتی که هنوز بررسی نشده‌اند، به‌جای حدس‌زدن، فیلد را خالی بگذارید یا وضعیت آن را به‌عنوان فرضیه توضیح دهید.</p>
         </header>
-        <div data-ui-customer-case>
-          <form class="card stack" data-case-form>
+        <div data-ui-record-builder data-record-title="گزارش رسیدگی به شکایت مشتری و اقدام اصلاحی" data-record-intro="گزارش بر اساس اطلاعات ثبت‌شده؛ تصمیم نهایی باید با شواهد و سوابق واقعی تطبیق داده شود." data-record-note="این گزارش به‌تنهایی اثبات علت، پذیرش مسئولیت یا تأیید اثربخشی اقدام نیست؛ مدارک پشتیبان باید جداگانه نگهداری شوند.">
+          <form class="card stack" data-record-form>
             <section class="stack">
               <h3>۱. دریافت و شناسایی پرونده</h3>
               <div class="grade grade2">
@@ -254,7 +254,7 @@
               <button class="button" type="submit">ساخت گزارش رسیدگی</button>
               <button class="button secondary" type="reset">پاک‌کردن فرم</button>
             </div>
-            <p class="muted" data-case-status role="status" aria-live="polite">فیلدهای ستاره‌دار برای ساخت گزارش الزامی‌اند. اطلاعات محرمانه یا داده شخصی غیرضروری وارد نکنید؛ این فرم ذخیره‌سازی یا ارسال ندارد.</p>
+            <p class="muted" data-record-status role="status" aria-live="polite">فیلدهای ستاره‌دار برای ساخت گزارش الزامی‌اند. اطلاعات محرمانه یا داده شخصی غیرضروری وارد نکنید؛ این فرم ذخیره‌سازی یا ارسال ندارد.</p>
           </form>
 
           <section class="section" aria-labelledby="case-result-title">
@@ -263,9 +263,9 @@
               <h3 id="case-result-title">پیش‌نمایش گزارش</h3>
               <p class="muted">پس از تکمیل فیلدهای ضروری، خلاصه پرونده در این بخش ساخته می‌شود.</p>
             </div>
-            <div class="card stack" data-case-result hidden aria-live="polite"></div>
+            <div class="card stack" data-record-result hidden aria-live="polite"></div>
             <div class="cluster">
-              <button class="button secondary" type="button" data-case-print disabled>چاپ یا ذخیره گزارش به فایل</button>
+              <button class="button secondary" type="button" data-record-print disabled>چاپ یا ذخیره گزارش به فایل</button>
             </div>
           </section>
         </div>
