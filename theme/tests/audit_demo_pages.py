@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGES = tuple(
     f"/theme/{path.name}"
     for path in sorted((ROOT / "theme").glob("*-new.html"))
-) + ("/theme/50.html",)
+) + ("/theme/50.html", "/theme/b9-b12-فرم-رسیدگی-به-شکایت-و-اقدام-اصلاحی.html")
 VIEWPORTS = (
     (320, 740, "small-320"),
     (360, 800, "small-360"),
