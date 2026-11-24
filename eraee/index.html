@@ -99,7 +99,7 @@ iframe{display:block;width:100%;height:calc(100% - 43px);border:0;background:#ff
   $("viewTitle").textContent=app==="images"?"ارائه تصویر":"ارائه سایت";
   const path=app==="images"?"AkamPack-Image-Review.html":"../design-review/index.html";
   if($("appFrame").getAttribute("src")!==path)$("appFrame").src=path;
-  else requestSnapshot();
+  else{requestSnapshot();sendImport();}
  }
  function goHome(){activeApp="";$("view").classList.remove("active");$("home").style.display="flex";$("homeBtn").hidden=true}
  function requestSnapshot(){try{$("appFrame").contentWindow.postMessage({type:"AKAMPACK_REVIEW_GET"},"*")}catch(e){}}
