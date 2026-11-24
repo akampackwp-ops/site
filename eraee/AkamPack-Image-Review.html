@@ -19,6 +19,9 @@ body{padding:22px 22px 28px}
 .ibtn{width:27px;height:27px;border:0;border-radius:0;display:grid;place-items:center;background:transparent;color:#fff;cursor:pointer;padding:0;opacity:.82;transition:opacity .18s,transform .18s;text-shadow:0 1px 5px #000}
 .ibtn:hover{background:transparent;opacity:1;transform:scale(1.12)}
 .ibtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ibtn img{display:block;width:17px;height:17px;filter:brightness(0) invert(1)}
+.ibtn.active.like img{filter:brightness(0) saturate(100%) invert(78%) sepia(32%) saturate(720%) hue-rotate(91deg)}
+.ibtn.active.dislike img{filter:brightness(0) saturate(100%) invert(68%) sepia(31%) saturate(1300%) hue-rotate(310deg)}
 .ibtn.active.like{color:#62e6a0;background:transparent}\n.ibtn.active.dislike{color:#ff737b;background:transparent}
 .ibtn.active.approve{color:#62e6a0;background:transparent}
 .ibtn.active.delete{color:#ff737b;background:transparent}
