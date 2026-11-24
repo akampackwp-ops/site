@@ -382,7 +382,8 @@ const demos=[
 {id:26,title:"کاربرد صنایع و معیارهای انتخاب",desc:"ترکیب سکشن معرفی صنایع با چهار پرسش راهنمای انتخاب فیلم.",cat:"راهنمای انتخاب و کاربرد",kind:"multi",style:"light",tags:["راهنمایی","صنایع","روشن"]},
 {id:27,title:"مصرف بهینه و پایداری",desc:"سکشن مستقل درباره مصرف بهینه و حفظ عملکرد بسته‌بندی.",cat:"کیفیت و توسعه",kind:"single",style:"light",tags:["سکشن مستقل","پایداری","مصرف بهینه"]},
 {id:28,title:"چهار خانواده برای بسته‌بندی",desc:"سکشن مستقل معرفی چهار خانواده اصلی فیلم‌های آکام‌پک.",cat:"محصول و مهندسی",kind:"single",style:"light",tags:["سکشن مستقل","چهار محصول","محصول‌محور"]},
-{id:29,file:"a1-b1-راهنمای-انتخاب-فیلم.html",title:"راهنمای انتخاب فیلم بر اساس کاربرد",desc:"راهنمای کامل از شناخت کاربرد تا چهار معیار انتخاب و معرفی خانواده‌های فیلم؛ با ساختار مستقل و کامل.",cat:"راهنمای انتخاب و کاربرد",kind:"multi",style:"light",tags:["راهنمای انتخاب","کاربردمحور","چهار محصول"]}
+{id:29,file:"a1-b1-راهنمای-انتخاب-فیلم.html",title:"راهنمای انتخاب فیلم بر اساس کاربرد",desc:"راهنمای کامل از شناخت کاربرد تا چهار معیار انتخاب و معرفی خانواده‌های فیلم؛ با ساختار مستقل و کامل.",cat:"راهنمای انتخاب و کاربرد",kind:"multi",style:"light",tags:["راهنمای انتخاب","کاربردمحور","چهار محصول"]},
+{id:30,file:"a2-b2-صنایع-و-همکاری-مشتریان.html",title:"صنایع هدف و همکاری‌های مشتریان",desc:"روایت صنایع مصرف‌کننده فیلم‌های بسته‌بندی، کاربردهای واقعی و برندهای مشتری آکام‌پک؛ با صفحه کامل و مستقل.",cat:"صنایع و مشتریان",kind:"multi",style:"blue",tags:["صنایع هدف","مشتریان","تصویرمحور"]}
 ];
 [3,9,11,15,22].forEach(id=>{const item=demos.find(d=>d.id===id);if(item)item.creative=true});
 const stateNames={keep:"پسندیده شد",reject:"نپسندیده شد",none:"بدون نظر"};
@@ -557,7 +558,7 @@ $("startButton").addEventListener("click",()=>{
 });
 $("startScreen").hidden=true;
 $("dashboard").hidden=false;
-let savedDemo=1;try{const n=Number(localStorage.getItem("akam-design-review-current-demo"));if(Number.isInteger(n)&&n>=1&&n<=29)savedDemo=n}catch(e){}
+let savedDemo=1;try{const n=Number(localStorage.getItem("akam-design-review-current-demo"));if(Number.isInteger(n)&&n>=1&&n<=30)savedDemo=n}catch(e){}
 openDemo(savedDemo);
 
 </script>
