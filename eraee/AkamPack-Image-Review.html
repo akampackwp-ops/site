@@ -87,8 +87,8 @@ async function scan(){
    const images=imageResults.filter(Boolean);
    let found;
    if(videos.length){
-    const cover=images[0]?.src||'';
-    found=videos.map(video=>({...video,poster:cover}));
+    const cover=images[0]||null;
+    found=videos.map(video=>({...video,poster:cover?.src||'',posterWidth:cover?.width||0,posterHeight:cover?.height||0}));
    }else found=images;
    return {number:n,found};
   }));
