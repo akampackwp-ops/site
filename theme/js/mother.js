@@ -13,6 +13,7 @@
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion || typeof window.IntersectionObserver !== "function") {
       items.forEach((item) => item.classList.add("visible"));
+      document.documentElement.setAttribute("data-reveal-ready", "true");
       return;
     }
 
@@ -25,6 +26,7 @@
     }, { threshold: 0.12 });
 
     items.forEach((item) => observer.observe(item));
+    document.documentElement.setAttribute("data-reveal-ready", "true");
   };
 
   if (document.readyState === "loading") {
@@ -391,8 +393,13 @@
             ? field.labels[0].textContent.trim()
             : field.name;
           let value = String(field.value || "").trim();
-          if (field.tagName === "SELECT" && field.selectedOptions.length) {
-            value = field.selectedOptions[0].textContent.trim();
+          if (field.tagName === "SELECT") {
+            value = field.value && field.selectedOptions.length
+              ? field.selectedOptions[0].textContent.trim()
+              : "";
+          }
+          if ((field.type === "checkbox" || field.type === "radio") && value === "on") {
+            value = "انتخاب شده";
           }
           if (value) rows.push([label, value]);
         });
@@ -410,7 +417,7 @@
         }
         const doc = printWindow.document;
         doc.open();
-        doc.write("<!doctype html><html lang=\\"fa\\" dir=\\"rtl\\"><head><meta charset=\\"utf-8\\"><meta name=\\"viewport\\" content=\\"width=device-width,initial-scale=1\\"><title></title></head><body></body></html>");
+        doc.write("<!doctype html><html lang=\"fa\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title></title></head><body></body></html>");
         doc.close();
         doc.title = title;
         let loaded = 0;

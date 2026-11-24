@@ -27890,17 +27890,9 @@ body.p72 .p72-pin>b {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-body .hero h1,body h1 {
-    font-size: 2em!important;
+/* Persian hero headings across scoped demo layouts: compact scale. */
+body[dir="rtl"] .hero h1,
+body[dir="rtl"] [class*="hero"] h1 {
+  font-size: clamp(28px, 5.2vw, 31px) !important;
+  line-height: 1.55;
 }

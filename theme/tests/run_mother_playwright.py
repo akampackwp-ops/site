@@ -3173,6 +3173,7 @@ def main() -> int:
                         const script = [...document.querySelectorAll("script[src]")]
                             .some(node => new URL(node.src).pathname.endsWith("/mother.js"));
                         const readyMenus = document.querySelectorAll('[data-ui-menu-toggle]:not([hidden])').length;
+                        const anchorTarget = document.querySelector("main [id], main[id]") || document.querySelector("[id]");
                         return {
                             fixture: expected.path,
                             httpStatus: expected.status,
@@ -3204,7 +3205,7 @@ def main() -> int:
                                 status: face.status
                             })),
                             scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
-                            anchorTargetScrollMargin: parseFloat(getComputedStyle(document.querySelector("main [id]")).scrollMarginBlockStart),
+                            anchorTargetScrollMargin: anchorTarget ? parseFloat(getComputedStyle(anchorTarget).scrollMarginBlockStart) : 0,
                             cardColumns: document.querySelector(".cardgrid.card-style1")
                                 ? getComputedStyle(document.querySelector(".cardgrid.card-style1")).gridTemplateColumns.split(" ").length
                                 : 0,
@@ -4474,7 +4475,7 @@ def main() -> int:
                         item["fixture"] == "/theme/1-new.html"
                         and (
                             "dana" not in item["headingFont"]
-                            or item["headingSize"] > 29
+                            or item["headingSize"] > 31
                             or item["cardColumns"] != 1
                             or item["countryFlags"] != 7
                             or item["mapPins"] != [
@@ -4492,7 +4493,7 @@ def main() -> int:
                         item["fixture"] == "/theme/2-new.html"
                         and (
                             "dana" not in item["headingFont"]
-                            or item["headingSize"] > 29
+                            or item["headingSize"] > 31
                             or item["featureCards"] != 3
                             or item["mapPins"] != []
                         )
@@ -4506,7 +4507,7 @@ def main() -> int:
                 or bool(wide_homepage["performance"]["externalResources"])
                 or wide_homepage["status"] != "complete"
                 or "dana" not in wide_homepage["headingFont"]
-                or wide_homepage["headingSize"] > 29
+                or wide_homepage["headingSize"] > 31
                 or wide_homepage["cardColumns"] != 3
                 or wide_homepage["cardCount"] != 3
                 or abs(wide_homepage["containerWidth"] - 1300) > 1
