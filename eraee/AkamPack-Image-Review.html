@@ -22,7 +22,8 @@ body{padding:22px 22px 28px}
 .ibtn img{display:block;width:17px;height:17px;filter:brightness(0) invert(1)}
 .ibtn.active.like img{filter:brightness(0) saturate(100%) invert(78%) sepia(32%) saturate(720%) hue-rotate(91deg)}
 .ibtn.active.dislike img{filter:brightness(0) saturate(100%) invert(68%) sepia(31%) saturate(1300%) hue-rotate(310deg)}
-.ibtn.active.like{color:#62e6a0;background:transparent}\n.ibtn.active.dislike{color:#ff737b;background:transparent}
+.ibtn.active.like{color:#62e6a0;background:transparent}
+.ibtn.active.dislike{color:#ff737b;background:transparent}
 .ibtn.active.approve{color:#62e6a0;background:transparent}
 .ibtn.active.delete{color:#ff737b;background:transparent}
 .note-toggle{position:static;z-index:3}
@@ -59,7 +60,8 @@ body{padding:22px 22px 28px}
 function persistState(){try{localStorage.setItem(STATE_KEY,JSON.stringify(items.map(x=>({name:x.name,deleted:x.deleted,star:x.star,note:x.note}))))}catch(e){}notifyParent()}
 const icons={
 trash:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>',
-like:'<img src="../theme/fonts/lucide-icons-1.75.0/icons/thumbs-up.svg" alt="">',\ndislike:'<img src="../theme/fonts/lucide-icons-1.75.0/icons/thumbs-down.svg" alt="">',
+like:'<img src="../theme/fonts/lucide-icons-1.75.0/icons/thumbs-up.svg" alt="">',
+dislike:'<img src="../theme/fonts/lucide-icons-1.75.0/icons/thumbs-down.svg" alt="">',
 check:'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>',
 note:'<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg>',
 
