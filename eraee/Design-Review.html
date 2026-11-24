@@ -410,7 +410,7 @@ function updateStats(){const vals=demos.map(d=>status(d.id));const k=$("countKee
 let modalReturnFocus=null;
 function openDemo(id){
  if(!$("modal").classList.contains("show"))modalReturnFocus=document.activeElement;
- current=id;
+ current=id;try{localStorage.setItem("akam-design-review-current-demo",String(id))}catch(e){}
  const path="../theme/"+id+".html",frame=$("demoFrame");
  $("frameWrap").scrollTop=0;frame.onerror=()=>toast("بارگذاری فایل دمو ناموفق بود؛ مسیر پوشه theme را بررسی کن");frame.onload=()=>{try{const doc=frame.contentDocument;if(doc&&!doc.getElementById("akampack-subtle-scrollbar")){const style=doc.createElement("style");style.id="akampack-subtle-scrollbar";style.textContent="*{scrollbar-width:thin!important;scrollbar-color:#4b4b52 #242429!important}*::-webkit-scrollbar{width:3px!important;height:3px!important}*::-webkit-scrollbar-track{background:#242429!important}*::-webkit-scrollbar-thumb{background:#4b4b52!important;border:1px solid #242429!important;border-radius:8px!important}*::-webkit-scrollbar-thumb:hover{background:#65656d!important}";(doc.head||doc.documentElement).appendChild(style)}}catch(e){}};
  frame.setAttribute("scrolling","yes");frame.style.height="100%";
@@ -418,7 +418,7 @@ function openDemo(id){
  $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();setTimeout(()=>$("closeModal").focus(),0);
 }
 function syncModal(){const v=state[current]||{};$("noteText").value=v.note||"";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState))}
-function closeModal(){const frame=$("demoFrame");$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");frame.onload=null;frame.src="about:blank";modalReturnFocus=null;if(window.parent!==window){window.parent.postMessage({type:"AKAMPACK_REVIEW_GO_HOME"},"*");return;} $("dashboard").hidden=true;$("startScreen").hidden=false;}
+function closeModal(){try{localStorage.removeItem("akam-design-review-current-demo")}catch(e){}const frame=$("demoFrame");$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");frame.onload=null;frame.src="about:blank";modalReturnFocus=null;if(window.parent!==window){window.parent.postMessage({type:"AKAMPACK_REVIEW_GO_HOME"},"*");return;} $("dashboard").hidden=true;$("startScreen").hidden=false;}
 $("closeModal").onclick=closeModal;
 function reviewShortcut(e){
  if(!$("modal").classList.contains("show"))return;
@@ -525,7 +525,8 @@ $("startButton").addEventListener("click",()=>{
 });
 $("startScreen").hidden=true;
 $("dashboard").hidden=false;
-openDemo(1);
+let savedDemo=1;try{const n=Number(localStorage.getItem("akam-design-review-current-demo"));if(Number.isInteger(n)&&n>=1&&n<=28)savedDemo=n}catch(e){}
+openDemo(savedDemo);
 
 </script>
 </body></html>
