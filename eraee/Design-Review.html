@@ -449,8 +449,6 @@ function reviewShortcut(e){
   closeModal();e.preventDefault();return;
  }
  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
-  const target=e.target;
-  if(target&&target.closest&&target.closest("input,textarea,select,[contenteditable='true'],[contenteditable='']"))return;
   e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
   if(e.repeat)return;
   (e.key==="ArrowRight"?$("nextDemo"):$("prevDemo")).click();
