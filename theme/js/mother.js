@@ -241,6 +241,128 @@
       calculate();
     });
 
+    /* Batch traceability record */
+    document.querySelectorAll("[data-ui-traceability]").forEach((root) => {
+      const form = root.querySelector("[data-trace-form]");
+      const result = root.querySelector("[data-trace-result]");
+      const printButton = root.querySelector("[data-trace-print]");
+      const status = root.querySelector("[data-trace-status]");
+      if (!form || !result || !printButton || !status) return;
+
+      const fields = [
+        ["supplier", "تأمین‌کننده"],
+        ["supplierLot", "شماره بچ تأمین‌کننده"],
+        ["internalLot", "شناسه بچ ورودی"],
+        ["family", "خانواده محصول"],
+        ["specification", "مشخصات فیلم"],
+        ["quantity", "تعداد رول"],
+        ["receivedDate", "تاریخ دریافت"],
+        ["location", "محل نگهداری"],
+        ["productionLot", "شناسه بچ تولید"],
+        ["productionDate", "تاریخ تولید"],
+        ["line", "خط تولید"],
+        ["customer", "مشتری یا مقصد"],
+        ["orderNo", "شماره سفارش"],
+        ["dispatchNo", "شناسه محموله خروجی"],
+        ["dispatchDate", "تاریخ ارسال"],
+        ["notes", "یادداشت و ارجاع مدارک"]
+      ];
+      let currentRecord = null;
+      const getValue = (name) => {
+        const field = form.elements.namedItem(name);
+        return field ? String(field.value || "").trim() : "";
+      };
+      const createPrintDocument = (record) => {
+        const printWindow = window.open("", "_blank");
+        if (!printWindow) {
+          status.textContent = "پنجره چاپ باز نشد؛ اجازه بازشدن پنجره جدید را در مرورگر بررسی کنید.";
+          return;
+        }
+        const doc = printWindow.document;
+        doc.open();
+        doc.write("<!doctype html><html lang=\"fa\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>شناسنامه ردیابی بچ</title></head><body></body></html>");
+        doc.close();
+        const style = doc.createElement("link");
+        style.rel = "stylesheet";
+        style.href = new URL("css/mother.css", window.location.href).href;
+        doc.head.appendChild(style);
+        const rtl = doc.createElement("link");
+        rtl.rel = "stylesheet";
+        rtl.href = new URL("css/rtl.css", window.location.href).href;
+        doc.head.appendChild(rtl);
+        const container = doc.createElement("main");
+        container.className = "container section";
+        const heading = doc.createElement("h1");
+        heading.textContent = "شناسنامه ردیابی بچ فیلم بسته‌بندی";
+        container.appendChild(heading);
+        const intro = doc.createElement("p");
+        intro.textContent = "گزارش تهیه‌شده از اطلاعات ثبت‌شده در فرم؛ صحت و کامل‌بودن داده‌ها باید با اسناد واقعی تطبیق داده شود.";
+        container.appendChild(intro);
+        const table = doc.createElement("table");
+        table.className = "table";
+        const body = doc.createElement("tbody");
+        record.forEach(([label, value]) => {
+          if (!value) return;
+          const row = doc.createElement("tr");
+          const head = doc.createElement("th");
+          head.scope = "row";
+          head.textContent = label;
+          const cell = doc.createElement("td");
+          cell.textContent = value;
+          row.append(head, cell);
+          body.appendChild(row);
+        });
+        table.appendChild(body);
+        container.appendChild(table);
+        const foot = doc.createElement("p");
+        foot.textContent = "این برگه به‌تنهایی گواهی کیفیت یا تأیید انطباق محصول نیست؛ اسناد ورودی، سوابق تولید و مدارک ارسال باید جداگانه نگهداری شوند.";
+        container.appendChild(foot);
+        doc.body.appendChild(container);
+        printWindow.addEventListener("load", () => printWindow.print(), { once: true });
+        status.textContent = "نسخه چاپی در پنجره جداگانه آماده می‌شود.";
+      };
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const record = fields.map(([name, label]) => [label, getValue(name)]);
+        const generatedAt = new Intl.DateTimeFormat("fa-IR", {
+          dateStyle: "medium", timeStyle: "short"
+        }).format(new Date());
+        record.push(["زمان تهیه برگه", generatedAt]);
+        currentRecord = record;
+        result.replaceChildren();
+        const list = document.createElement("dl");
+        list.className = "grade grade2";
+        record.forEach(([label, value]) => {
+          if (!value) return;
+          const item = document.createElement("div");
+          item.className = "card stack";
+          const term = document.createElement("dt");
+          term.textContent = label;
+          const description = document.createElement("dd");
+          description.textContent = value;
+          item.append(term, description);
+          list.appendChild(item);
+        });
+        result.appendChild(list);
+        result.hidden = false;
+        printButton.disabled = false;
+        status.textContent = "شناسنامه از اطلاعات واردشده ساخته شد. پیش از استفاده، شناسه‌ها و مدارک مرجع را تطبیق دهید.";
+      });
+
+      form.addEventListener("reset", () => {
+        currentRecord = null;
+        result.replaceChildren();
+        result.hidden = true;
+        printButton.disabled = true;
+        status.textContent = "فرم پاک شد؛ اطلاعات در این صفحه ذخیره نمی‌شوند.";
+      });
+      printButton.addEventListener("click", () => {
+        if (currentRecord) createPrintDocument(currentRecord);
+      });
+    });
+
     /* Disclosure control */
     document.querySelectorAll("[data-ui-disclosure]").forEach((button) => {
       const panelId = button.getAttribute("aria-controls");
