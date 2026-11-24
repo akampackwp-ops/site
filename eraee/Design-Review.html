@@ -403,7 +403,8 @@ const demos=[
 {id:47,file:"b4-b7-فرم-صورت‌جلسه-تأیید-نمونه-بسته‌بندی.html",title:"فرم صورت‌جلسه تأیید نمونه بسته‌بندی",desc:"فرم تعاملی ثبت شناسه نمونه، معیارهای بازبینی، موارد اصلاحی، نتیجه جلسه و مسئول پیگیری با پیش‌نمایش قابل چاپ.",cat:"ابزارهای کاربردی",kind:"multi",style:"blue",tags:["تأیید نمونه","صورت‌جلسه","پیگیری اصلاحات"]},
 {id:48,file:"b5-b8-راهنمای-دریافت-و-تطبیق-محموله-رول.html",title:"راهنمای دریافت و تطبیق محموله رول فیلم",desc:"چارچوب عمومی کنترل اسناد، شمارش رول‌ها، ثبت شناسه و وضعیت ظاهری، چک‌لیست دریافت و مستندسازی مغایرت‌های محموله.",cat:"راهنمای دریافت و لجستیک",kind:"multi",style:"light",tags:["دریافت محموله","ردیابی رول","کنترل مغایرت"]},
 {id:49,file:"b6-b9-راهنمای-مهار-بار-پالت-با-فیلم-استرچ.html",title:"راهنمای مهار بار پالت با فیلم استرچ",desc:"راهنمای عمومی آماده‌سازی و یکپارچه‌سازی بار پالت؛ از چیدمان و محافظت گوشه‌ها تا ترتیب پیچش فیلم استرچ و کنترل نهایی پیش از حمل.",cat:"راهنمای کاربرد محصول",kind:"multi",style:"blue",tags:["فیلم استرچ","مهار بار پالت","بسته‌بندی صنعتی"]},
-{id:50,file:"b7-b10-برنامه‌ریز-موجودی-رول-فیلم.html",title:"برنامه‌ریز موجودی رول فیلم",desc:"ابزار محاسبه پوشش موجودی، نقطه سفارش و مقدار پیشنهادی سفارش رول بر پایه مصرف روزانه، زمان تأمین، موجودی اطمینان و موجودی قابل استفاده.",cat:"ابزارهای کاربردی",kind:"multi",style:"light",tags:["برنامه‌ریزی موجودی","نقطه سفارش","مدیریت رول"]}
+{id:50,file:"b7-b10-برنامه‌ریز-موجودی-رول-فیلم.html",title:"برنامه‌ریز موجودی رول فیلم",desc:"ابزار محاسبه پوشش موجودی، نقطه سفارش و مقدار پیشنهادی سفارش رول بر پایه مصرف روزانه، زمان تأمین، موجودی اطمینان و موجودی قابل استفاده.",cat:"ابزارهای کاربردی",kind:"multi",style:"light",tags:["برنامه‌ریزی موجودی","نقطه سفارش","مدیریت رول"]},
+{id:51,file:"b8-b11-شناسنامه-ردیابی-بچ-فیلم.html",title:"شناسنامه ردیابی بچ فیلم",desc:"فرم پیوند شناسه بچ تأمین‌کننده و ورودی انبار به سوابق تولید، سفارش و محموله خروجی؛ همراه با پیش‌نمایش و برگه قابل چاپ.",cat:"ابزارهای کاربردی",kind:"multi",style:"light",tags:["ردیابی بچ","شناسنامه محصول","رهگیری محموله"]}
 ];
 [3,9,11,15,22].forEach(id=>{const item=demos.find(d=>d.id===id);if(item)item.creative=true});
 const stateNames={keep:"پسندیده شد",reject:"نپسندیده شد",none:"بدون نظر"};
@@ -485,7 +486,7 @@ function reviewShortcut(e){
 }
 document.addEventListener("keydown",reviewShortcut,true);
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
-$("prevDemo").onclick=()=>openDemo(current>1?current-1:50);$("nextDemo").onclick=()=>openDemo(current<50?current+1:1);
+$("prevDemo").onclick=()=>openDemo(current>1?current-1:51);$("nextDemo").onclick=()=>openDemo(current<51?current+1:1);
 document.querySelectorAll("[data-modal-state]").forEach(b=>b.onclick=()=>{state[current]=state[current]||{};state[current].status=b.dataset.modalState;save();syncModal();updateStats();const card=document.querySelector("[data-set=\""+current+"\"]")?.closest(".card");if(card){const hint=card.querySelector(".savedhint");if(hint)hint.textContent=state[current]?.note?"یادداشت دارد":state[current]?.status?stateNames[state[current].status]:"هنوز بررسی نشده"}});
 
 
@@ -578,7 +579,7 @@ $("startButton").addEventListener("click",()=>{
 });
 $("startScreen").hidden=true;
 $("dashboard").hidden=false;
-let savedDemo=1;try{const n=Number(localStorage.getItem("akam-design-review-current-demo"));if(Number.isInteger(n)&&n>=1&&n<=50)savedDemo=n}catch(e){}
+let savedDemo=1;try{const n=Number(localStorage.getItem("akam-design-review-current-demo"));if(Number.isInteger(n)&&n>=1&&n<=51)savedDemo=n}catch(e){}
 openDemo(savedDemo);
 
 </script>
