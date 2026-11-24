@@ -316,7 +316,8 @@
         foot.textContent = "این برگه به‌تنهایی گواهی کیفیت یا تأیید انطباق محصول نیست؛ اسناد ورودی، سوابق تولید و مدارک ارسال باید جداگانه نگهداری شوند.";
         container.appendChild(foot);
         doc.body.appendChild(container);
-        if (doc.readyState === "complete") printWindow.print();\n        else printWindow.addEventListener("load", () => printWindow.print(), { once: true });
+        if (doc.readyState === "complete") printWindow.print();
+        else printWindow.addEventListener("load", () => printWindow.print(), { once: true });
         status.textContent = "نسخه چاپی در پنجره جداگانه آماده می‌شود.";
       };
 
