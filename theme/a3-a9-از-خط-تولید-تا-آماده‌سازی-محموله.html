@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f6f3">
+<title>از خط تولید تا آماده‌سازی محموله | آکام‌پک</title>
+<meta name="description" content="نگاهی تصویری به محیط تولید فیلم‌های بسته‌بندی، بررسی رول‌ها، فرایندهای بسته‌بندی و آماده‌سازی محموله در آکام‌پک.">
+<style>
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-ExtraBold.woff2') format('woff2');font-weight:800;font-display:swap}
+:root{--ink:#203b3e;--deep:#16343a;--teal:#197b73;--mint:#c9d9c9;--paper:#f4f6f3;--line:#dce5df;--muted:#71817b;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Dana,Tahoma,sans-serif}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1180px,calc(100% - 56px));margin:auto}
+.kicker{display:inline-flex;align-items:center;gap:9px;color:var(--teal);font-size:10px;font-weight:800;letter-spacing:.06em}
+.kicker:before{content:"";width:22px;height:2px;background:#a9bd91}
+.topline{height:32px;background:var(--deep);color:#cbd8d1;font-size:9px}
+.topline .wrap{height:100%;display:flex;align-items:center;justify-content:space-between}
+.header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.header-in{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--teal)}
+.brand img{width:43px;height:43px;object-fit:contain}
+.brand b{font-size:18px;font-weight:800}
+.brand small{display:block;font-size:9px;color:#7a8982;font-weight:400}
+.nav{display:flex;align-items:center;gap:23px;color:#63766e;font-size:11px}
+.nav a:hover{color:var(--teal)}
+.head-cta{padding:12px 17px;background:var(--teal);color:white;border-radius:3px;font-size:10px}
+.menu-toggle{display:none;width:40px;height:40px;border:1px solid var(--line);background:#fff;color:var(--deep);border-radius:3px;font-size:19px}
+.hero{background:#e6ece6}
+.hero-in{display:grid;grid-template-columns:.88fr 1.12fr;gap:42px;align-items:center;padding-block:40px;min-height:530px}
+.hero-copy h1{font-size:clamp(38px,5.3vw,64px);line-height:1.4;color:var(--deep);margin:16px 0}
+.hero-copy p{max-width:420px;font-size:12px;line-height:2.5;color:#687b72;margin:0}
+.hero-link{display:inline-flex;gap:14px;align-items:center;margin-top:25px;background:var(--teal);color:#fff;padding:14px 18px;font-size:10px;border-radius:3px}
+.hero-visual{height:430px;position:relative;overflow:hidden;background:#cbd8cf}
+.hero-visual img{width:100%;height:100%;object-fit:cover}
+.hero-visual:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#102f32a6)}
+.hero-caption{position:absolute;z-index:1;bottom:18px;right:20px;color:#fff;font-size:10px}
+.intro{padding:68px 0}
+.intro-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:58px;align-items:start}
+.intro h2{font-size:30px;line-height:1.6;color:var(--deep);margin:10px 0 0}
+.intro p{font-size:12px;line-height:2.5;color:var(--muted);margin:8px 0 0}
+.sequence{background:#fff;padding:72px 0}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:30px}
+.section-head h2{font-size:clamp(28px,3.4vw,40px);line-height:1.5;color:var(--deep);margin:9px 0 0}
+.section-head p{max-width:440px;font-size:11px;line-height:2.3;color:var(--muted);margin:0}
+.stage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.stage{background:#f4f7f3;border:1px solid #e8eee8;overflow:hidden}
+.stage-image{height:225px;overflow:hidden;background:#dbe4dd}
+.stage-image img{width:100%;height:100%;object-fit:cover;transition:transform .55s}
+.stage:hover .stage-image img{transform:scale(1.035)}
+.stage-copy{padding:18px 19px 20px}
+.stage-index{font-size:10px;color:var(--teal);font-weight:800}
+.stage h3{font-size:15px;color:var(--deep);margin:8px 0}
+.stage p{font-size:10px;line-height:2.2;color:var(--muted);margin:0}
+.production{padding:74px 0;background:var(--deep);color:#fff}
+.production .kicker{color:#c9d9b6}
+.production .section-head h2{color:#fff}
+.production .section-head p{color:#c0d0c8}
+.production-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center}
+.production-image{height:420px;overflow:hidden;background:#27484a}
+.production-image img{width:100%;height:100%;object-fit:cover}
+.production-copy h3{font-size:23px;line-height:1.6;margin:0 0 12px}
+.production-copy>p{font-size:11px;line-height:2.4;color:#c1d0c8;margin:0}
+.production-points{display:grid;gap:0;margin-top:18px}
+.production-point{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:13px 0;border-top:1px solid #ffffff25}
+.production-point b{color:#c9d9b6;font-size:15px}
+.production-point span{font-size:10px;line-height:2.2;color:#d0ddd6}
+.logistics{padding:76px 0}
+.logistics-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.logistics-image{height:390px;overflow:hidden;background:#dbe4dc}
+.logistics-image img{width:100%;height:100%;object-fit:cover}
+.logistics-copy h2{font-size:clamp(29px,3.4vw,39px);line-height:1.55;color:var(--deep);margin:10px 0}
+.logistics-copy>p{font-size:11px;line-height:2.4;color:var(--muted);margin:0}
+.logistics-list{display:grid;gap:0;margin-top:16px}
+.logistics-item{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:115px 1fr;gap:12px;font-size:10px;line-height:2.1}
+.logistics-item b{color:var(--teal)}
+.logistics-item span{color:var(--muted)}
+.note{background:#e6ece6;padding:48px 0}
+.note-in{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center}
+.note h2{font-size:26px;line-height:1.6;color:var(--deep);margin:9px 0}
+.note p{font-size:11px;line-height:2.4;color:var(--muted);margin:0}
+.note-card{background:#fff;border-right:3px solid var(--teal);padding:19px 22px}
+.note-card b{display:block;color:var(--deep);font-size:12px;margin-bottom:7px}
+.note-card span{font-size:10px;line-height:2.25;color:var(--muted)}
+.cta{padding:40px 0;background:#d1dfd4}
+.cta-in{display:flex;justify-content:space-between;align-items:center;gap:24px}
+.cta h2{font-size:24px;color:var(--deep);margin:0 0 5px}
+.cta p{font-size:10px;color:var(--muted);margin:0;line-height:2}
+.cta a{background:var(--teal);color:#fff;padding:13px 18px;border-radius:3px;font-size:10px;white-space:nowrap}
+.footer{background:#102d33;color:#e0e9e3;padding:40px 0 16px}
+.footer-grid{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:34px;padding-bottom:25px}
+.footer-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.footer-brand img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
+.footer-brand b{font-size:18px}
+.footer p{max-width:360px;color:#b2c3b9;font-size:10px;line-height:2.3;margin:0}
+.footer h3{font-size:11px;color:#fff;margin:3px 0 13px}
+.footer-links{display:grid;gap:10px;color:#bdcdc4;font-size:10px}
+.footer-links a:hover{color:#fff}
+.footer-bottom{border-top:1px solid #ffffff20;padding-top:14px;display:flex;justify-content:space-between;gap:14px;color:#a8bbb0;font-size:9px}
+.reveal{opacity:0;transform:translateY(13px);transition:opacity .5s,transform .5s}
+.reveal.visible{opacity:1;transform:none}
+@media(max-width:900px){.wrap{width:calc(100% - 42px)}.nav{gap:13px}.hero-in{gap:25px}.hero-visual{height:360px}.stage-image{height:185px}.production-image{height:370px}.logistics-grid{gap:24px}}
+@media(max-width:640px){
+ .topline .wrap{font-size:8px}.header-in{height:66px}.menu-toggle{display:block}.head-cta{display:none}
+ .nav{display:none;position:absolute;top:66px;right:0;left:0;background:#fff;padding:8px 22px 14px;box-shadow:0 12px 20px #102d3418;flex-direction:column;align-items:stretch;gap:0}
+ .nav.open{display:flex}.nav a{padding:12px 0;border-bottom:1px solid var(--line)}
+ .hero-in{grid-template-columns:1fr;gap:20px;padding-block:30px}.hero-copy h1{font-size:40px;margin:12px 0}.hero-copy p{font-size:11px}.hero-visual{height:250px}
+ .intro{padding:45px 0}.intro-grid{grid-template-columns:1fr;gap:8px}.intro h2{font-size:25px}.intro p{font-size:11px}
+ .sequence,.production,.logistics{padding:52px 0}.section-head{display:block}.section-head p{margin-top:10px}
+ .stage-grid{grid-template-columns:1fr;gap:12px}.stage{display:grid;grid-template-columns:.9fr 1.1fr}.stage-image{height:100%;min-height:180px}.stage-copy{padding:15px 13px}.stage h3{font-size:13px}
+ .production-grid{grid-template-columns:1fr;gap:20px}.production-image{height:245px}.production-copy h3{font-size:21px}
+ .logistics-grid{grid-template-columns:1fr;gap:22px}.logistics-image{height:245px}.logistics-copy h2{font-size:29px}.logistics-item{grid-template-columns:100px 1fr}
+ .note{padding:40px 0}.note-in{grid-template-columns:1fr;gap:12px}.note h2{font-size:23px}
+ .cta{padding:34px 0}.cta-in{display:block}.cta h2{font-size:21px}.cta a{display:inline-block;margin-top:16px}
+ .footer-grid{grid-template-columns:1fr 1fr;gap:22px 16px}.footer-grid>div:first-child{grid-column:1/-1}.footer-bottom{display:block;line-height:2.2}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.stage-image img{transition:none}}
+</style>
+</head>
+<body>
+<div class="topline"><div class="wrap"><span>گروه شرکت وطن گستر ایرانیان پارسیان · برند آکام‌پک</span><span>محیط تولید و آماده‌سازی محموله</span></div></div>
+<header class="header"><div class="wrap header-in">
+ <a class="brand" href="#top"><img src="img/logo.webp" alt="نشان آکام‌پک"><span><b>آکام‌پک</b><small>فیلم‌های بسته‌بندی صنعتی</small></span></a>
+ <button class="menu-toggle" id="menuToggle" type="button" aria-label="باز کردن منو" aria-expanded="false">☰</button>
+ <nav class="nav" id="mainNav" aria-label="منوی اصلی"><a href="#sequence">مراحل کار</a><a href="#production">محیط تولید</a><a href="#logistics">آماده‌سازی محموله</a><a href="#contact">ارتباط</a></nav>
+ <a class="head-cta" href="#contact">درخواست همکاری</a>
+</div></header>
+<main id="top">
+ <section class="hero"><div class="wrap hero-in">
+  <div class="hero-copy reveal"><span class="kicker">PRODUCTION / PACKAGING / DELIVERY</span><h1>از خط تولید<br>تا مقصد نهایی</h1><p>فیلم بسته‌بندی بخشی از زنجیره تأمین صنایع است؛ از تولید و بررسی رول تا استفاده در بسته‌بندی و آماده‌سازی بار. در این صفحه، نگاهی تصویری به بخش‌هایی از محیط تولید و کاربرد محصولات آکام‌پک داریم.</p><a class="hero-link" href="#sequence">مرور مسیر کار <span>←</span></a></div>
+  <div class="hero-visual reveal"><img src="img/6.webp" alt="نمای بیرونی کارخانه آکام‌پک" fetchpriority="high"><span class="hero-caption">آکام‌پک · محیط تولید</span></div>
+ </div></section>
+ <section class="intro"><div class="wrap intro-grid reveal"><div><span class="kicker">01 / PRODUCTION IN CONTEXT</span><h2>تولید، بخشی از یک مسیر پیوسته است.</h2></div><p>شناخت محصول و مشخصات سفارش، تولید فیلم متناسب با نیاز، بررسی رول‌ها و انتخاب شیوه مناسب بسته‌بندی، هرکدام در آماده‌شدن محصول برای مصرف نقش دارند. تصاویر این صفحه بخش‌هایی از محیط کارخانه و کاربرد فیلم در بسته‌بندی را نشان می‌دهند.</p></div></section>
+ <section class="sequence" id="sequence"><div class="wrap">
+  <div class="section-head reveal"><div><span class="kicker">02 / WORKFLOW IN VIEW</span><h2>چند ایستگاه در مسیر بسته‌بندی</h2></div><p>این نماها، نمونه‌هایی از تجهیزات تولید، بررسی رول، بسته‌بندی حرارتی و تثبیت بار را نمایش می‌دهند؛ نه یک دستورالعمل عملیاتی یا ترتیب اجباری برای همه سفارش‌ها.</p></div>
+  <div class="stage-grid">
+   <article class="stage reveal"><div class="stage-image"><img src="img/13.webp" alt="اپراتور در حال بررسی رول روی دستگاه تولید" loading="lazy"></div><div class="stage-copy"><span class="stage-index">01 / PRODUCTION</span><h3>خط تولید و رول فیلم</h3><p>رول فیلم در کنار تجهیزات تولید و اپراتور؛ بخشی از محیط صنعتی ساخت محصولات بسته‌بندی.</p></div></article>
+   <article class="stage reveal"><div class="stage-image"><img src="img/12.webp" alt="سرپرست و کارمند در حال بررسی رول‌ها در کارخانه" loading="lazy"></div><div class="stage-copy"><span class="stage-index">02 / REVIEW</span><h3>بررسی محصول</h3><p>بازبینی رول‌ها و توجه به مشخصات محصول پیش از استفاده در فرایند بسته‌بندی.</p></div></article>
+   <article class="stage reveal"><div class="stage-image"><img src="img/22.webp" alt="نمای نزدیک رول و محور دستگاه تولید فیلم" loading="lazy"></div><div class="stage-copy"><span class="stage-index">03 / EQUIPMENT</span><h3>تجهیزات و جزئیات</h3><p>نمای نزدیک از رول و محور دستگاه؛ اجزایی که در فرایند تولید و جابه‌جایی رول دیده می‌شوند.</p></div></article>
+  </div>
+ </div></section>
+ <section class="production" id="production"><div class="wrap">
+  <div class="section-head reveal"><div><span class="kicker">03 / PACKAGING APPLICATIONS</span><h2>فیلم، در کاربرد واقعی</h2></div><p>نوع فیلم و روش بسته‌بندی بر اساس شکل کالا، نوع محموله و تجهیزات مورد استفاده انتخاب می‌شود.</p></div>
+  <div class="production-grid">
+   <div class="production-image reveal"><img src="img/10.webp" alt="دستگاه تونلی بسته‌بندی شرینک در حال عبور کارتن‌ها زیر فیلم" loading="lazy"></div>
+   <div class="production-copy reveal"><h3>از بسته‌بندی حرارتی تا تثبیت بار</h3><p>فیلم شرینک برای ایجاد پوشش حرارتی پیرامون کالا و پک‌های گروهی به‌کار می‌رود؛ فیلم استرچ نیز برای پیچش و تثبیت محموله روی پالت استفاده می‌شود. انتخاب میان این راهکارها به نیاز بسته‌بندی وابسته است.</p>
+    <div class="production-points"><div class="production-point"><b>۰۱</b><span>فیلم شرینک؛ پوشش منسجم پیرامون محصولات و بسته‌های گروهی.</span></div><div class="production-point"><b>۰۲</b><span>فیلم استرچ؛ پیچش و مهار بار برای جابه‌جایی و انبارداری.</span></div><div class="production-point"><b>۰۳</b><span>فیلم پلی‌اتیلن؛ پوشش و بسته‌بندی در کاربردهای متنوع، با مشخصات قابل بررسی بر اساس سفارش.</span></div></div>
+   </div>
+  </div>
+ </div></section>
+ <section class="logistics" id="logistics"><div class="wrap logistics-grid">
+  <div class="logistics-image reveal"><img src="img/34.webp" alt="لیفتراک در حال جابه‌جایی پالت کارتن مقابل سالن کارخانه" loading="lazy"></div>
+  <div class="logistics-copy reveal"><span class="kicker">04 / HANDLING & MOVEMENT</span><h2>آماده‌سازی بار برای جابه‌جایی</h2><p>پس از بسته‌بندی، نحوه چیدمان و انتقال محموله نیز اهمیت دارد. یکپارچگی بار، انتخاب روش مناسب مهار و تناسب بسته‌بندی با مسیر حمل، به مدیریت بهتر جابه‌جایی کمک می‌کند.</p>
+   <div class="logistics-list"><div class="logistics-item"><b>تثبیت بار</b><span>استفاده از فیلم استرچ برای نگه‌داشتن اقلام روی پالت.</span></div><div class="logistics-item"><b>بسته‌بندی گروهی</b><span>استفاده از فیلم شرینک برای ایجاد پوشش پیرامون پک‌ها.</span></div><div class="logistics-item"><b>انتقال محموله</b><span>توجه به ابعاد، وزن و شرایط جابه‌جایی و انبارداری.</span></div></div>
+  </div>
+ </div></section>
+ <section class="note"><div class="wrap note-in"><div><span class="kicker">05 / THE RIGHT SPECIFICATION</span><h2>مشخصات محصول را با شرایط مصرف هماهنگ کنید.</h2></div><div class="note-card"><b>برای تعریف سفارش چه چیزهایی مهم است؟</b><span>نوع کالا، وزن و ابعاد محموله، روش بسته‌بندی، تجهیزات مصرف و شرایط حمل را مشخص کنید. این اطلاعات به انتخاب خانواده فیلم و ویژگی‌های موردنیاز کمک می‌کند.</span></div></div></section>
+ <section class="cta" id="contact"><div class="wrap cta-in"><div><h2>برای انتخاب فیلم مناسب، از کاربرد شروع کنید.</h2><p>نیاز بسته‌بندی و شرایط مصرف را با کارشناسان آکام‌پک در میان بگذارید.</p></div><a href="#top">بازگشت به ابتدای صفحه ↑</a></div></section>
+</main>
+<footer class="footer"><div class="wrap">
+ <div class="footer-grid">
+  <div><div class="footer-brand"><img src="img/logo.webp" alt=""><b>آکام‌پک</b></div><p>گروه شرکت وطن گستر ایرانیان پارسیان با برند آکام‌پک از سال ۱۴۰۰ در زمینه تولید فیلم‌های بسته‌بندی فعالیت می‌کند.</p></div>
+  <div><h3>در این صفحه</h3><div class="footer-links"><a href="#sequence">مراحل کار</a><a href="#production">کاربرد فیلم</a><a href="#logistics">آماده‌سازی محموله</a></div></div>
+  <div><h3>محصولات</h3><div class="footer-links"><a href="#contact">فیلم پلی‌اتیلن</a><a href="#contact">فیلم استرچ</a><a href="#contact">فیلم شرینک</a></div></div>
+ </div>
+ <div class="footer-bottom"><span>تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی</span><span>© تمامی حقوق برای آکام‌پک محفوظ است.</span></div>
+</div></footer>
+<script>
+(()=>{
+ const btn=document.getElementById('menuToggle'),nav=document.getElementById('mainNav');
+ btn.addEventListener('click',()=>{const open=nav.classList.toggle('open');btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'×':'☰'});
+ nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.textContent='☰'}));
+ const items=document.querySelectorAll('.reveal');
+ if('IntersectionObserver'in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.12});items.forEach(x=>io.observe(x))}
+ else items.forEach(x=>x.classList.add('visible'));
+})();
+</script>
+</body>
+</html>
