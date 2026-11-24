@@ -97,7 +97,7 @@ const file=await folder.getFileHandle('AkamPack-Review-Report.txt',{create:true}
 $('reset-cancel').onclick=()=>{$('reset-confirm').classList.remove('open')};
 $('reset-confirm').onclick=e=>{if(e.target===$('reset-confirm'))$('reset-confirm').classList.remove('open')};
 $('reset-accept').onclick=()=>{localStorage.removeItem(STATE_KEY);items.forEach(x=>{x.deleted=false;x.star=false;x.note=''});document.querySelectorAll('#gallery .tile').forEach(tile=>{tile.classList.remove('deleted');const buttons=tile.querySelectorAll('.controls .ibtn');if(buttons[0])buttons[0].classList.remove('active','delete');if(buttons[1])buttons[1].classList.remove('active','star');const note=tile.querySelector('.note-box');if(note){note.classList.remove('open');const ta=note.querySelector('textarea');if(ta)ta.value=''}});$('light-note').classList.remove('open');if($('modal').classList.contains('open'))syncModalActions();$('reset-confirm').classList.remove('open');persistState()}
-$('report').onclick=()=>saveReportToFolder().catch(err=>{if(err&&err.name==='AbortError')return;console.error(err);alert('گزارش ذخیره نشد. پوشه را بررسی کنید و دوباره تلاش کنید.')});
+$('report').onclick=()=>{if(window.parent!==window){window.parent.postMessage({type:'AKAMPACK_REVIEW_SHOW_REPORT'},'*');return}saveReportToFolder().catch(err=>{if(err&&err.name==='AbortError')return;console.error(err);alert('گزارش ذخیره نشد. پوشه را بررسی کنید و دوباره تلاش کنید.')})};
 
 window.addEventListener('message',e=>{
  const m=e.data;if(!m||typeof m!=='object')return;
