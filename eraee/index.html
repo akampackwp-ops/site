@@ -90,7 +90,7 @@ iframe{display:block;width:100%;height:calc(100% - 43px);border:0;background:#ff
 <script>
 (()=>{
  const $=id=>document.getElementById(id),KEY="akampack-unified-review-v1";
- let feedback={images:[],site:{}},activeApp="",toastTimer;
+ let feedback={images:[],site:{}},activeApp="",toastTimer,pendingImports={images:false,site:false},importingApps={images:false,site:false};
  function toast(s){const el=$("toast");el.textContent=s;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2200)}
  function save(){try{localStorage.setItem(KEY,JSON.stringify(feedback))}catch(e){}}
  function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"{}");if(v&&typeof v==="object"){feedback.images=Array.isArray(v.images)?v.images:[];feedback.site=v.site&&typeof v.site==="object"?v.site:{}}}catch(e){}}
@@ -106,6 +106,8 @@ iframe{display:block;width:100%;height:calc(100% - 43px);border:0;background:#ff
  window.addEventListener("message",e=>{
   if(e.source!==$("appFrame").contentWindow)return;
   const m=e.data;if(!m||m.type!=="AKAMPACK_REVIEW_DATA")return;
+  if(importingApps[m.app]){importingApps[m.app]=false;pendingImports[m.app]=false}
+  else if(pendingImports[m.app])return;
   if(m.app==="images"&&Array.isArray(m.data))feedback.images=m.data;
   if(m.app==="site"&&m.data&&typeof m.data==="object"&&!Array.isArray(m.data))feedback.site=m.data;
   save();
@@ -132,8 +134,9 @@ iframe{display:block;width:100%;height:calc(100% - 43px);border:0;background:#ff
  }
  function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200)}
  function sendImport(){
-  if(!activeApp)return;
+  if(!activeApp||!pendingImports[activeApp])return;
   const data=activeApp==="images"?feedback.images:feedback.site;
+  importingApps[activeApp]=true;
   $("appFrame").contentWindow.postMessage({type:"AKAMPACK_REVIEW_IMPORT",app:activeApp,data},"*");
  }
  $("imageBtn").onclick=()=>openApp("images");$("siteBtn").onclick=()=>openApp("site");
@@ -150,11 +153,15 @@ iframe{display:block;width:100%;height:calc(100% - 43px);border:0;background:#ff
  $("importFile").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
-   const raw=JSON.parse(await f.text()),data=raw.feedback||raw;
+   const raw=JSON.parse(await f.text());
+   const data=raw.feedback||raw;
    if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("invalid");
-   if(Array.isArray(data.images))feedback.images=data.images.filter(x=>x&&typeof x.name==="string").map(x=>({name:x.name,deleted:!!x.deleted,star:!!x.star,note:typeof x.note==="string"?x.note.slice(0,5000):""}));
-   if(data.site&&typeof data.site==="object"&&!Array.isArray(data.site))feedback.site=data.site;
-   else if(data.app==="AkamPack Design Review"&&data.feedback)feedback.site=data.feedback;
+   if(raw.app==="AkamPack Design Review"&&raw.feedback&&typeof raw.feedback==="object"){
+    feedback.site=raw.feedback;pendingImports.site=true;
+   }else{
+    if(Array.isArray(data.images)){feedback.images=data.images.filter(x=>x&&typeof x.name==="string").map(x=>({name:x.name,deleted:!!x.deleted,star:!!x.star,note:typeof x.note==="string"?x.note.slice(0,5000):""}));pendingImports.images=true}
+    if(data.site&&typeof data.site==="object"&&!Array.isArray(data.site)){feedback.site=data.site;pendingImports.site=true}
+   }
    save();sendImport();toast("اطلاعات پشتیبان بازیابی شد");
   }catch(err){toast("فایل JSON معتبر نیست")}
   finally{e.target.value=""}
