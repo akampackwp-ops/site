@@ -30,10 +30,7 @@ h1{font-size:clamp(25px,4vw,39px);margin:12px 0 8px;color:#1d333d}
 .home-actions .action{min-width:125px;padding:10px 16px;font-size:11px}
 .view{display:none;height:100vh;flex-direction:column;background:#111b20}
 .view.active{display:flex}
-.viewbar{height:43px;flex:none;padding:0 14px;display:flex;align-items:center;justify-content:space-between;background:#18272e;color:#e8f0f2;border-bottom:1px solid #304149}
-.viewbar strong{font-size:11px}
-.viewbar button{border:1px solid #40545d;border-radius:7px;background:#22343c;color:#e5eef0;padding:6px 11px;font-size:10px}
-iframe{display:block;width:100%;height:calc(100% - 43px);border:0;background:#fff;flex:1}
+iframe{display:block;width:100%;height:100%;border:0;background:#fff;flex:1}
 .modal{display:none;position:fixed;inset:0;z-index:20;background:#08151bd9;align-items:center;justify-content:center;padding:18px}
 .modal.open{display:flex}
 .panel{width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 20px 70px #0005}
@@ -71,7 +68,6 @@ iframe{display:block;width:100%;height:calc(100% - 43px);border:0;background:#ff
  </div>
 </main>
 <section class="view" id="view">
- <div class="viewbar"><strong id="viewTitle">ارائه</strong><button id="backBtn" type="button">بازگشت به صفحه اول</button></div>
  <iframe id="appFrame" title="AkamPack review app"></iframe>
 </section>
 <div class="modal" id="reportModal" role="dialog" aria-modal="true" aria-label="گزارش ارائه">
@@ -135,7 +131,7 @@ iframe{display:block;width:100%;height:calc(100% - 43px);border:0;background:#ff
   $("appFrame").contentWindow.postMessage({type:"AKAMPACK_REVIEW_IMPORT",app:activeApp,data},"*");
  }
  $("imageBtn").onclick=()=>openApp("images");$("siteBtn").onclick=()=>openApp("site");
- $("backBtn").onclick=goHome;
+ 
  $("appFrame").addEventListener("load",()=>{requestSnapshot();setTimeout(sendImport,250)});
  $("reportBtn").onclick=()=>{$("reportText").value=report();$("reportModal").classList.add("open")};
  $("closeReport").onclick=()=>$("reportModal").classList.remove("open");
