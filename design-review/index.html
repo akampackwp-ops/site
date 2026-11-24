@@ -235,12 +235,12 @@ html,body{background:#303039!important;color:#eeeef3!important}
 .toast{background:#8c70f4!important;color:#fff!important}
 
 /* Keep scrolling fully usable; only refine the scrollbar appearance */
-html,body{scrollbar-width:thin;scrollbar-color:#77718f #292932}
-.framewrap{overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8174b6 #292932}
-.framewrap::-webkit-scrollbar,html::-webkit-scrollbar,body::-webkit-scrollbar{width:10px;height:10px}
-.framewrap::-webkit-scrollbar-track,html::-webkit-scrollbar-track,body::-webkit-scrollbar-track{background:#292932}
-.framewrap::-webkit-scrollbar-thumb,html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{background:#77718f;border:2px solid #292932;border-radius:8px}
-.framewrap::-webkit-scrollbar-thumb:hover,html::-webkit-scrollbar-thumb:hover,body::-webkit-scrollbar-thumb:hover{background:#a18aff}
+html,body{scrollbar-width:thin;scrollbar-color:#55545d #303039}
+.framewrap{overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#55545d #303039}
+.framewrap::-webkit-scrollbar,html::-webkit-scrollbar,body::-webkit-scrollbar{width:5px;height:5px}
+.framewrap::-webkit-scrollbar-track,html::-webkit-scrollbar-track,body::-webkit-scrollbar-track{background:#303039}
+.framewrap::-webkit-scrollbar-thumb,html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{background:#55545d;border:1px solid #303039;border-radius:8px}
+.framewrap::-webkit-scrollbar-thumb:hover,html::-webkit-scrollbar-thumb:hover,body::-webkit-scrollbar-thumb:hover{background:#777680}
 /* Larger, clearer touch targets for the demo controls */
 .review-tools{min-height:58px;gap:20px}
 .iconbtn{width:46px!important;height:46px!important;min-width:46px;min-height:46px;font-size:26px!important;background:#383744!important;color:#e6e2f2!important;border-radius:10px!important;transition:background .16s,transform .16s,color .16s}
@@ -412,7 +412,7 @@ function openDemo(id){
  if(!$("modal").classList.contains("show"))modalReturnFocus=document.activeElement;
  current=id;
  const path="../theme/"+id+".html",frame=$("demoFrame");
- $("frameWrap").scrollTop=0;frame.onerror=()=>toast("بارگذاری فایل دمو ناموفق بود؛ مسیر پوشه theme را بررسی کن");frame.onload=null;
+ $("frameWrap").scrollTop=0;frame.onerror=()=>toast("بارگذاری فایل دمو ناموفق بود؛ مسیر پوشه theme را بررسی کن");frame.onload=()=>{try{const doc=frame.contentDocument;if(doc&&!doc.getElementById("akampack-subtle-scrollbar")){const style=doc.createElement("style");style.id="akampack-subtle-scrollbar";style.textContent="html,body{scrollbar-width:thin!important;scrollbar-color:#55545d #303039!important}::-webkit-scrollbar{width:5px!important;height:5px!important}::-webkit-scrollbar-track{background:#303039!important}::-webkit-scrollbar-thumb{background:#55545d!important;border:1px solid #303039!important;border-radius:8px!important}::-webkit-scrollbar-thumb:hover{background:#777680!important}";(doc.head||doc.documentElement).appendChild(style)}}catch(e){}};
  frame.setAttribute("scrolling","yes");frame.style.height="100%";
  frame.src=path;
  $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();setTimeout(()=>$("closeModal").focus(),0);
