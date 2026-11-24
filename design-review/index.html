@@ -432,7 +432,7 @@ function reviewShortcut(e){
 }
 document.addEventListener("keydown",reviewShortcut);
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
-$("prevDemo").onclick=()=>openDemo(current>1?current-1:28);$("nextDemo").onclick=()=>openDemo(current<28?current+1:1);
+$("prevDemo").onclick=()=>openDemo(current<28?current+1:1);$("nextDemo").onclick=()=>openDemo(current>1?current-1:28);
 document.querySelectorAll("[data-modal-state]").forEach(b=>b.onclick=()=>{state[current]=state[current]||{};state[current].status=b.dataset.modalState;save();syncModal();render()});
 
 
