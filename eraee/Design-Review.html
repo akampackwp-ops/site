@@ -416,7 +416,7 @@ function render(){
  document.querySelectorAll("[data-set]").forEach(b=>{b.classList.toggle("selected",status(+b.dataset.set)===b.dataset.state);b.onclick=()=>setStatus(+b.dataset.set,b.dataset.state)});
  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDemo(+b.dataset.open));updateStats();
 }
-function setStatus(id,s){state[id]=state[id]||{};state[id].status=state[id].status===s?"none":s;save();render();if($("modal").classList.contains("show")&&current===id)syncModal()}
+function setStatus(id,s){state[id]=state[id]||{};state[id].status=state[id].status===s?"none":s;save();updateStats();const card=document.querySelector("[data-set=\""+id+"\"]")?.closest(".card");if(card){const hint=card.querySelector(".savedhint");if(hint)hint.textContent=state[id]?.note?"یادداشت دارد":state[id]?.status?stateNames[state[id].status]:"هنوز بررسی نشده"}if($("modal").classList.contains("show")&&current===id)syncModal()}
 function updateStats(){const vals=demos.map(d=>status(d.id));const k=$("countKeep"),m=$("countMaybe"),r=$("countReject");if(k)k.textContent=fa(vals.filter(x=>x==="keep").length);if(m)m.textContent=fa(vals.filter(x=>x==="maybe").length);if(r)r.textContent=fa(vals.filter(x=>x==="reject").length)}
 let modalReturnFocus=null;
 function openDemo(id){
@@ -464,7 +464,7 @@ function reviewShortcut(e){
 document.addEventListener("keydown",reviewShortcut,true);
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
 $("prevDemo").onclick=()=>openDemo(current<28?current+1:1);$("nextDemo").onclick=()=>openDemo(current>1?current-1:28);
-document.querySelectorAll("[data-modal-state]").forEach(b=>b.onclick=()=>{state[current]=state[current]||{};state[current].status=b.dataset.modalState;save();syncModal();render()});
+document.querySelectorAll("[data-modal-state]").forEach(b=>b.onclick=()=>{state[current]=state[current]||{};state[current].status=b.dataset.modalState;save();syncModal();updateStats();const card=document.querySelector("[data-set=\""+current+"\"]")?.closest(".card");if(card){const hint=card.querySelector(".savedhint");if(hint)hint.textContent=state[current]?.note?"یادداشت دارد":state[current]?.status?stateNames[state[current].status]:"هنوز بررسی نشده"}});
 
 
 
