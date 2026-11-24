@@ -105,7 +105,9 @@ iframe{display:block;width:100%;height:calc(100% - 43px);border:0;background:#ff
  function requestSnapshot(){try{$("appFrame").contentWindow.postMessage({type:"AKAMPACK_REVIEW_GET"},"*")}catch(e){}}
  window.addEventListener("message",e=>{
   if(e.source!==$("appFrame").contentWindow)return;
-  const m=e.data;if(!m||m.type!=="AKAMPACK_REVIEW_DATA")return;
+  const m=e.data;if(!m||typeof m!=="object")return;
+  if(m.type==="AKAMPACK_REVIEW_SHOW_REPORT"){$("reportText").value=report();$("reportModal").classList.add("open");return}
+  if(m.type!=="AKAMPACK_REVIEW_DATA")return;
   if(importingApps[m.app]){importingApps[m.app]=false;pendingImports[m.app]=false}
   else if(pendingImports[m.app])return;
   if(m.app==="images"&&Array.isArray(m.data))feedback.images=m.data;
