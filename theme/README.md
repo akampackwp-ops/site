@@ -312,6 +312,7 @@ CSS صفحات با scopeهای body.p88، body.p89 و body.p90 در فایل م
 - `js/mother.js` رفتارهای عمومی منوی واکنش‌گرا، disclosure و نمایش/پنهان‌سازی رمز عبور را بدون کتابخانه خارجی فراهم می‌کند؛ قابلیت صفحه‌محور را به آن اضافه نکنید.
 - برای رفتار یا ظاهر موجود، کلاس و API فعلی را بازاستفاده کنید. قابلیت جدید فقط وقتی وارد هسته شود که عمومی و قابل استفاده در چند صفحه باشد؛ بقیه در محدوده همان صفحه بماند.
 - fixtureهای بررسی: `tests/mother-css-test.html`، `tests/mother-browser-test.html`، `tests/mother-page-integration.html` و اسکریپت `tests/mother-browser-test.js`.
+- رفتار عمومی ساخت گزارش از فرم: ریشه `[data-ui-record-builder]`، فرم `[data-record-form]`، پیش‌نمایش `[data-record-result]`، دکمه چاپ `[data-record-print]` و پیام وضعیت `[data-record-status]` است. عنوان و متن‌های گزارش از ویژگی‌های `data-record-title`، `data-record-intro` و `data-record-note` روی ریشه خوانده می‌شوند. برچسب هر فیلد از `<label>` مرتبط با کنترل گرفته می‌شود؛ بنابراین این رفتار به نام فیلد یا موضوع یک صفحه وابسته نیست و می‌تواند در فرم‌های مستقل دیگر هم استفاده شود. داده‌ها ذخیره یا ارسال نمی‌شوند.
 - اجرای خودکار ماتریس viewport با Playwright (در صورت نصب بودن Python Playwright و Chrome/Chromium): `py -3 theme/tests/run_mother_playwright.py --browser chrome`؛ راهنمای کامل در `tests/RESPONSIVE-QUALITY-CHECKLIST.md`.
 - CI مرورگر: `.github/workflows/mother-ui-browser-tests.yml` آزمون viewport و smoke test fixtureها را در GitHub Actions اجرا می‌کند؛ وضعیت موفق فقط از نتیجه job همان commit قابل تأیید است.
 
