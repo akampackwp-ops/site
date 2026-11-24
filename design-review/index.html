@@ -515,7 +515,7 @@ window.addEventListener("message",e=>{
  const m=e.data;if(!m||typeof m!=="object")return;
  if(m.type==="AKAMPACK_REVIEW_GET"&&e.source)e.source.postMessage({type:"AKAMPACK_REVIEW_DATA",app:"site",data:state},"*");
  if(m.type==="AKAMPACK_REVIEW_IMPORT"&&m.app==="site"&&m.data&&typeof m.data==="object"&&!Array.isArray(m.data)){
-  try{state=normalizeImportedFeedback(m.data);save();render();toast("بازخوردهای سایت بازیابی شدند")}catch(err){toast("داده بازخورد سایت معتبر نیست")}
+  try{state=Object.keys(m.data).length?normalizeImportedFeedback(m.data):{};save();render();toast("بازخوردهای سایت بازیابی شدند")}catch(err){toast("داده بازخورد سایت معتبر نیست")}
  }
 });
 $("startButton").addEventListener("click",()=>{
