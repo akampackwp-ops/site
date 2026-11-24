@@ -383,12 +383,13 @@ function load(){
   state=parsed&&typeof parsed==="object"&&!Array.isArray(parsed)?parsed:{};
  }catch(e){state={};toast("اطلاعات ذخیره‌شده قابل خواندن نبود؛ پیش از ادامه خروجی پشتیبان بگیر")}
 }
+function notifyParent(){try{if(window.parent!==window)window.parent.postMessage({type:"AKAMPACK_REVIEW_DATA",app:"site",data:state},"*")}catch(e){}}
 function save(){
  try{
   localStorage.setItem("akam-design-review-v1",JSON.stringify(state));
-  updateStats();return true;
+  updateStats();notifyParent();return true;
  }catch(e){
-  updateStats();toast("ذخیره انجام نشد؛ فضای مرورگر کافی نیست. همین حالا خروجی JSON بگیر");
+  updateStats();notifyParent();toast("ذخیره انجام نشد؛ فضای مرورگر کافی نیست. همین حالا خروجی JSON بگیر");
   return false;
  }
 }
@@ -509,7 +510,14 @@ $("importFile").onchange=async e=>{
  }catch(err){toast("فایل نامعتبر است یا بازخورد قابل‌شناسایی ندارد")}
  finally{e.target.value=""}
 };
-load();buildChips();render();
+load();buildChips();render();notifyParent();
+window.addEventListener("message",e=>{
+ const m=e.data;if(!m||typeof m!=="object")return;
+ if(m.type==="AKAMPACK_REVIEW_GET"&&e.source)e.source.postMessage({type:"AKAMPACK_REVIEW_DATA",app:"site",data:state},"*");
+ if(m.type==="AKAMPACK_REVIEW_IMPORT"&&m.app==="site"&&m.data&&typeof m.data==="object"&&!Array.isArray(m.data)){
+  try{state=normalizeImportedFeedback(m.data);save();render();toast("بازخوردهای سایت بازیابی شدند")}catch(err){toast("داده بازخورد سایت معتبر نیست")}
+ }
+});
 $("startButton").addEventListener("click",()=>{
  $("startScreen").hidden=true;
  $("dashboard").hidden=false;
