@@ -33,6 +33,8 @@ body{padding:22px 22px 28px}
 .dockbtn:hover{background:#ffffff15;color:#fff;transform:translateY(-1px);box-shadow:0 3px 10px #0004}
 #refresh{color:#8fc7ff}
 #refresh:hover{background:#2875b52b;color:#b9ddff}
+#go-home{color:#aab5c2}
+#go-home:hover{background:#ffffff18;color:#fff}
 .dockbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #modal{display:none;position:fixed;inset:0;background:#34383d;backdrop-filter:none;z-index:30;align-items:center;justify-content:center;padding:64px 5vw 40px;opacity:0}#modal.open{opacity:1;animation:modalIn .28s ease forwards}@keyframes modalIn{to{opacity:1}}
 #modal.open{display:flex}#big{max-width:90vw;max-height:84vh;object-fit:contain;border-radius:8px;background:#34383d;box-shadow:0 12px 36px #3d1c16a8;animation:bigIn .35s cubic-bezier(.2,.75,.25,1)}@keyframes bigIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
@@ -46,7 +48,7 @@ body{padding:22px 22px 28px}
 <div id="reset-confirm" role="dialog" aria-modal="true" aria-labelledby="reset-title"><div class="reset-card"><div class="reset-symbol">↻</div><div id="reset-title">پاک کردن تغییرات؟</div><p>همه حذف‌ها، ستاره‌ها و یادداشت‌ها پاک می‌شوند و تصاویر به حالت اولیه برمی‌گردند.</p><div class="reset-actions"><button id="reset-cancel" type="button">انصراف</button><button id="reset-accept" type="button">بله، پاک کن</button></div></div></div>
 <div id="dock">
 <button class="dockbtn" id="refresh" aria-label="Refresh" title="Reset changes"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg></button>
-
+<button class="dockbtn" id="go-home" aria-label="Back to start" title="بازگشت به صفحه اول"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
 </div>
 <div id="modal"><div class="modal-tools"><div class="modal-actions"><button class="ibtn" id="m-delete" aria-label="Remove" title="Remove"></button><button class="ibtn" id="m-star" aria-label="Favorite" title="Favorite"></button><button class="ibtn" id="m-note" aria-label="Note" title="Note"></button></div><div><button class="ibtn" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button class="ibtn" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div></div><div class="light-note" id="light-note"><textarea id="light-note-text" placeholder=""></textarea></div><img id="big"><video id="big-video" controls playsinline preload="metadata" style="display:none;max-width:90vw;max-height:84vh;border-radius:8px;background:#34383d;box-shadow:0 12px 36px #3d1c16a8"></video></div>
 <script>
@@ -127,6 +129,7 @@ if(permission!=='granted'){alert('اجازه نوشتن در پوشه داده �
 const file=await folder.getFileHandle('AkamPack-Review-Report.txt',{create:true});const writable=await file.createWritable();await writable.write(blob);await writable.close();
 }
  $('refresh').onclick=()=>{$('reset-confirm').classList.add('open')};
+$('go-home').onclick=()=>{if(window.parent!==window)window.parent.postMessage({type:"AKAMPACK_REVIEW_GO_HOME"},"*");else window.location.href="index.html"};
 $('reset-cancel').onclick=()=>{$('reset-confirm').classList.remove('open')};
 $('reset-confirm').onclick=e=>{if(e.target===$('reset-confirm'))$('reset-confirm').classList.remove('open')};
 $('reset-accept').onclick=()=>{localStorage.removeItem(STATE_KEY);items.forEach(x=>{x.deleted=false;x.star=false;x.note=''});document.querySelectorAll('#gallery .tile').forEach(tile=>{tile.classList.remove('deleted');const buttons=tile.querySelectorAll('.controls .ibtn');if(buttons[0])buttons[0].classList.remove('active','delete');if(buttons[1])buttons[1].classList.remove('active','star');const note=tile.querySelector('.note-box');if(note){note.classList.remove('open');const ta=note.querySelector('textarea');if(ta)ta.value=''}});$('light-note').classList.remove('open');if($('modal').classList.contains('open'))syncModalActions();$('reset-confirm').classList.remove('open');persistState()}
