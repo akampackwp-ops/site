@@ -393,7 +393,8 @@ const demos=[
 {id:37,file:"a11-b2-واژه‌نامه-مشخصات-فیلم-بسته‌بندی.html",title:"واژه‌نامه مشخصات فیلم بسته‌بندی",desc:"راهنمای آموزشی اصطلاحات پرکاربرد در مشخصات رول، ویژگی‌های عملکردی و اطلاعات لازم برای تعریف دقیق‌تر سفارش.",cat:"دانش فنی و راهنمای سفارش",kind:"multi",style:"light",tags:["واژه‌نامه فنی","مشخصات رول","راهنمای سفارش"]},
 {id:38,file:"a7-b4-مسیر-رشد-و-توسعه-تولید.html",title:"مسیر رشد و توسعه تولید",desc:"روایت تصویری از آغاز فعالیت تولیدی آکام‌پک در سال ۱۴۰۰ تا راه‌اندازی خط فیلم شرینک در سال ۱۴۰۴ و گسترش خانواده محصولات.",cat:"درباره آکام‌پک و تولید",kind:"multi",style:"green",tags:["تاریخچه تولید","نقاط عطف","توسعه محصولات"]},
 {id:39,file:"b3-a10-راهنمای-بازبینی-مصرف-فیلم.html",title:"راهنمای بازبینی مصرف فیلم بسته‌بندی",desc:"چک‌لیست تعاملی برای مرور شرایط بار، تنظیمات دستگاه، کیفیت بسته و ثبت مقدار مصرف؛ بدون امتیازدهی یا ادعای تضمین کاهش مواد.",cat:"بهره‌وری و فرایند مصرف",kind:"multi",style:"light",tags:["بازبینی مصرف","چک‌لیست تعاملی","بهره‌وری مواد"]},
-{id:40,file:"b4-a11-راهنمای-نگهداری-و-جابجایی-فیلم.html",title:"راهنمای نگهداری و جابه‌جایی فیلم",desc:"راهنمای عمومی مراقبت از رول‌ها در دریافت، بازرسی، انبارش و انتقال به خط همراه با چک‌لیست پیش از مصرف.",cat:"راهنمای نگهداری و لجستیک",kind:"multi",style:"green",tags:["نگهداری رول","جابجایی محموله","چک‌لیست انبار"]}
+{id:40,file:"b4-a11-راهنمای-نگهداری-و-جابجایی-فیلم.html",title:"راهنمای نگهداری و جابه‌جایی فیلم",desc:"راهنمای عمومی مراقبت از رول‌ها در دریافت، بازرسی، انبارش و انتقال به خط همراه با چک‌لیست پیش از مصرف.",cat:"راهنمای نگهداری و لجستیک",kind:"multi",style:"green",tags:["نگهداری رول","جابجایی محموله","چک‌لیست انبار"]},
+{id:41,file:"a9-b1-راهنمای-بسته‌بندی-بطری-با-فیلم-شیرینک.html",title:"راهنمای بسته‌بندی بطری با فیلم شیرینک",desc:"مرور تصویری مراحل عمومی چیدمان بطری، تغذیه فیلم، جمع‌شدن حرارتی و کنترل بسته نهایی با تأکید بر هماهنگی فیلم و خط.",cat:"کاربرد محصولات و صنایع",kind:"multi",style:"blue",tags:["فیلم شیرینک","صنعت نوشیدنی","بسته‌بندی بطری"]}
 ];
 [3,9,11,15,22].forEach(id=>{const item=demos.find(d=>d.id===id);if(item)item.creative=true});
 const stateNames={keep:"پسندیده شد",reject:"نپسندیده شد",none:"بدون نظر"};
@@ -475,7 +476,7 @@ function reviewShortcut(e){
 }
 document.addEventListener("keydown",reviewShortcut,true);
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
-$("prevDemo").onclick=()=>openDemo(current>1?current-1:40);$("nextDemo").onclick=()=>openDemo(current<40?current+1:1);
+$("prevDemo").onclick=()=>openDemo(current>1?current-1:41);$("nextDemo").onclick=()=>openDemo(current<41?current+1:1);
 document.querySelectorAll("[data-modal-state]").forEach(b=>b.onclick=()=>{state[current]=state[current]||{};state[current].status=b.dataset.modalState;save();syncModal();updateStats();const card=document.querySelector("[data-set=\""+current+"\"]")?.closest(".card");if(card){const hint=card.querySelector(".savedhint");if(hint)hint.textContent=state[current]?.note?"یادداشت دارد":state[current]?.status?stateNames[state[current].status]:"هنوز بررسی نشده"}});
 
 
@@ -568,7 +569,7 @@ $("startButton").addEventListener("click",()=>{
 });
 $("startScreen").hidden=true;
 $("dashboard").hidden=false;
-let savedDemo=1;try{const n=Number(localStorage.getItem("akam-design-review-current-demo"));if(Number.isInteger(n)&&n>=1&&n<=40)savedDemo=n}catch(e){}
+let savedDemo=1;try{const n=Number(localStorage.getItem("akam-design-review-current-demo"));if(Number.isInteger(n)&&n>=1&&n<=41)savedDemo=n}catch(e){}
 openDemo(savedDemo);
 
 </script>
