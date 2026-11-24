@@ -2215,6 +2215,12 @@ body.radius9 .mappindot::after {
   background: currentColor;
   content: "";
 }
+/* Persian hero headings: keep the visual scale compact. */
+body[dir="rtl"] .hero h1 {
+  font-size: clamp(28px, 5.2vw, 31px);
+  line-height: 1.55;
+}
+
 .hero.hero-split .title {
   max-width: 100%;
   margin: 0 0 14px;
