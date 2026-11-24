@@ -175,6 +175,72 @@
       }
     }
 
+    /* Roll inventory planning */
+    document.querySelectorAll("[data-ui-stock-planner]").forEach((planner) => {
+      const fields = Object.fromEntries(
+        ["usage", "lead", "safety", "current"].map((name) => [
+          name,
+          planner.querySelector('[data-stock-input="' + name + '"]')
+        ])
+      );
+      const output = Object.fromEntries(
+        ["coverage", "threshold", "order", "message"].map((name) => [
+          name,
+          planner.querySelector('[data-stock-result="' + name + '"]')
+        ])
+      );
+      if (Object.values(fields).some((field) => !field) ||
+          Object.values(output).some((element) => !element)) return;
+
+      const parseNumber = (value) => {
+        const normalized = String(value ?? "")
+          .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+          .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+          .replace(/[٬,]/g, "")
+          .replace(/٫/g, ".");
+        if (!normalized.trim()) return NaN;
+        return Number(normalized);
+      };
+      const format = (value, maximumFractionDigits = 1) =>
+        new Intl.NumberFormat("fa-IR", { maximumFractionDigits }).format(value);
+      const clear = () => {
+        output.coverage.textContent = "—";
+        output.threshold.textContent = "—";
+        output.order.textContent = "—";
+      };
+      const calculate = () => {
+        const values = Object.fromEntries(
+          Object.entries(fields).map(([name, field]) => [name, parseNumber(field.value)])
+        );
+        const invalid = Object.entries(values).some(([name, value]) =>
+          !Number.isFinite(value) || value < 0 || (name === "usage" && value === 0)
+        );
+        if (invalid) {
+          clear();
+          output.message.textContent = "مصرف روزانه باید بیشتر از صفر باشد و سایر مقادیر باید عددی نامنفی باشند.";
+          return;
+        }
+        const threshold = values.usage * values.lead + values.safety;
+        const order = Math.max(0, Math.ceil(threshold - values.current));
+        const coverage = values.current / values.usage;
+        output.coverage.textContent = format(coverage, 2) + " روز";
+        output.threshold.textContent = format(threshold, 2) + " رول";
+        output.order.textContent = format(order, 0) + " رول";
+        output.message.textContent = order > 0
+          ? "موجودی فعلی از نقطه سفارش محاسبه‌شده پایین‌تر است؛ مقدار پیشنهادی، کسری تا نقطه سفارش با گردکردن به رول کامل است."
+          : "موجودی فعلی به نقطه سفارش محاسبه‌شده رسیده یا از آن بیشتر است.";
+      };
+      Object.values(fields).forEach((field) => {
+        field.addEventListener("input", calculate);
+        field.addEventListener("change", calculate);
+      });
+      const reset = planner.querySelector("[data-stock-reset]");
+      if (reset) reset.addEventListener("click", () => {
+        window.setTimeout(calculate, 0);
+      });
+      calculate();
+    });
+
     /* Disclosure control */
     document.querySelectorAll("[data-ui-disclosure]").forEach((button) => {
       const panelId = button.getAttribute("aria-controls");
