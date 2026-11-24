@@ -395,7 +395,8 @@ const demos=[
 {id:39,file:"b3-a10-راهنمای-بازبینی-مصرف-فیلم.html",title:"راهنمای بازبینی مصرف فیلم بسته‌بندی",desc:"چک‌لیست تعاملی برای مرور شرایط بار، تنظیمات دستگاه، کیفیت بسته و ثبت مقدار مصرف؛ بدون امتیازدهی یا ادعای تضمین کاهش مواد.",cat:"بهره‌وری و فرایند مصرف",kind:"multi",style:"light",tags:["بازبینی مصرف","چک‌لیست تعاملی","بهره‌وری مواد"]},
 {id:40,file:"b4-a11-راهنمای-نگهداری-و-جابجایی-فیلم.html",title:"راهنمای نگهداری و جابه‌جایی فیلم",desc:"راهنمای عمومی مراقبت از رول‌ها در دریافت، بازرسی، انبارش و انتقال به خط همراه با چک‌لیست پیش از مصرف.",cat:"راهنمای نگهداری و لجستیک",kind:"multi",style:"green",tags:["نگهداری رول","جابجایی محموله","چک‌لیست انبار"]},
 {id:41,file:"a9-b1-راهنمای-بسته‌بندی-بطری-با-فیلم-شیرینک.html",title:"راهنمای بسته‌بندی بطری با فیلم شیرینک",desc:"مرور تصویری مراحل عمومی چیدمان بطری، تغذیه فیلم، جمع‌شدن حرارتی و کنترل بسته نهایی با تأکید بر هماهنگی فیلم و خط.",cat:"کاربرد محصولات و صنایع",kind:"multi",style:"blue",tags:["فیلم شیرینک","صنعت نوشیدنی","بسته‌بندی بطری"]},
-{id:42,file:"a10-b2-راهنمای-بسته‌بندی-مبلمان-با-فیلم-استرچ.html",title:"راهنمای بسته‌بندی مبلمان با فیلم استرچ",desc:"راهنمای کاربردی آماده‌سازی سطح، محافظت از لبه‌ها، پیچیدن فیلم و بازبینی بسته مبلمان برای انبارش و جابه‌جایی.",cat:"کاربرد محصولات و صنایع",kind:"multi",style:"green",tags:["فیلم استرچ","صنعت مبلمان","بسته‌بندی و حمل"]}
+{id:42,file:"a10-b2-راهنمای-بسته‌بندی-مبلمان-با-فیلم-استرچ.html",title:"راهنمای بسته‌بندی مبلمان با فیلم استرچ",desc:"راهنمای کاربردی آماده‌سازی سطح، محافظت از لبه‌ها، پیچیدن فیلم و بازبینی بسته مبلمان برای انبارش و جابه‌جایی.",cat:"کاربرد محصولات و صنایع",kind:"multi",style:"green",tags:["فیلم استرچ","صنعت مبلمان","بسته‌بندی و حمل"]},
+{id:43,file:"a11-b3-راهنمای-آماده‌سازی-سفارش-فیلم-چاپ‌پذیر.html",title:"راهنمای آماده‌سازی سفارش فیلم چاپ‌پذیر",desc:"راهنمای آماده‌سازی فایل طرح، محتوای چاپ، ابعاد بسته و اطلاعات کاربرد برای بررسی سفارش فیلم پلی‌اتیلن چاپ‌پذیر.",cat:"محصولات و راهنمای سفارش",kind:"multi",style:"blue",tags:["فیلم پلی‌اتیلن","چاپ‌پذیری","آماده‌سازی سفارش"]}
 ];
 [3,9,11,15,22].forEach(id=>{const item=demos.find(d=>d.id===id);if(item)item.creative=true});
 const stateNames={keep:"پسندیده شد",reject:"نپسندیده شد",none:"بدون نظر"};
@@ -477,7 +478,7 @@ function reviewShortcut(e){
 }
 document.addEventListener("keydown",reviewShortcut,true);
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
-$("prevDemo").onclick=()=>openDemo(current>1?current-1:42);$("nextDemo").onclick=()=>openDemo(current<42?current+1:1);
+$("prevDemo").onclick=()=>openDemo(current>1?current-1:43);$("nextDemo").onclick=()=>openDemo(current<43?current+1:1);
 document.querySelectorAll("[data-modal-state]").forEach(b=>b.onclick=()=>{state[current]=state[current]||{};state[current].status=b.dataset.modalState;save();syncModal();updateStats();const card=document.querySelector("[data-set=\""+current+"\"]")?.closest(".card");if(card){const hint=card.querySelector(".savedhint");if(hint)hint.textContent=state[current]?.note?"یادداشت دارد":state[current]?.status?stateNames[state[current].status]:"هنوز بررسی نشده"}});
 
 
@@ -570,7 +571,7 @@ $("startButton").addEventListener("click",()=>{
 });
 $("startScreen").hidden=true;
 $("dashboard").hidden=false;
-let savedDemo=1;try{const n=Number(localStorage.getItem("akam-design-review-current-demo"));if(Number.isInteger(n)&&n>=1&&n<=42)savedDemo=n}catch(e){}
+let savedDemo=1;try{const n=Number(localStorage.getItem("akam-design-review-current-demo"));if(Number.isInteger(n)&&n>=1&&n<=43)savedDemo=n}catch(e){}
 openDemo(savedDemo);
 
 </script>
