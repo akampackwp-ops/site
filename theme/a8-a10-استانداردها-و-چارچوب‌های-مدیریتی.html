@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f6f2">
+<title>استانداردها و چارچوب‌های مدیریتی | آکام‌پک</title>
+<meta name="description" content="مروری بر گواهی‌های ثبت‌شده در مجموعه مدارک آکام‌پک در حوزه کیفیت، رسیدگی به شکایت مشتریان، ایمنی و محیط زیست.">
+<style>
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-ExtraBold.woff2') format('woff2');font-weight:800;font-display:swap}
+:root{--ink:#273b38;--deep:#173b38;--green:#3f7769;--sage:#dce6d9;--paper:#f5f6f2;--line:#e0e6de;--muted:#77837b;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Dana,Tahoma,sans-serif}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1160px,calc(100% - 56px));margin:auto}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--green);font-size:10px;font-weight:800;letter-spacing:.05em}
+.eyebrow:before{content:"";width:24px;height:2px;background:#a9b995}
+.utility{height:32px;background:var(--deep);color:#d5e0d6;font-size:9px}
+.utility .wrap{height:100%;display:flex;justify-content:space-between;align-items:center}
+.header{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
+.header-in{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--deep)}
+.brand img{width:43px;height:43px;object-fit:contain}
+.brand b{font-size:18px;font-weight:800}
+.brand small{display:block;font-size:9px;color:var(--muted);font-weight:400}
+.nav{display:flex;align-items:center;gap:24px;color:#69776f;font-size:11px}
+.nav a:hover{color:var(--green)}
+.nav-cta{padding:12px 17px;background:var(--deep);color:#fff;border-radius:3px;font-size:10px}
+.menu-toggle{display:none;width:40px;height:40px;border:1px solid var(--line);background:#fff;color:var(--deep);border-radius:3px;font-size:19px}
+.hero{padding:50px 0 58px;background:#e8ede5;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1fr .92fr;gap:55px;align-items:center}
+.hero-copy h1{font-size:clamp(38px,5.2vw,62px);line-height:1.42;color:var(--deep);margin:16px 0}
+.hero-copy p{font-size:12px;line-height:2.5;color:#6c7a71;max-width:500px;margin:0}
+.hero-actions{display:flex;align-items:center;gap:20px;margin-top:26px}
+.primary-link{background:var(--green);color:#fff;padding:13px 18px;border-radius:3px;font-size:10px}
+.text-link{font-size:10px;color:var(--deep)}
+.hero-art{position:relative;min-height:365px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+.hero-art:before{content:"";position:absolute;width:260px;height:260px;border:1px solid #b6c7b5;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
+.hero-paper{position:relative;z-index:1;background:#fff;padding:9px;box-shadow:0 18px 45px #1a3c3212;border:1px solid #e4e9e2}
+.hero-paper:first-child{transform:translateY(-20px) rotate(-2deg)}
+.hero-paper:last-child{transform:translateY(22px) rotate(2deg)}
+.hero-paper img{width:100%;height:230px;object-fit:contain;background:#fafbf8}
+.hero-paper span{display:block;text-align:center;font-size:9px;color:#758279;padding:10px 2px 4px}
+.hero-stamp{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;background:var(--deep);color:#fff;border:5px solid #e8ede5;display:grid;place-items:center;font-size:10px;font-weight:800}
+.intro{padding:70px 0}
+.intro-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:55px;align-items:start}
+.intro h2{font-size:30px;line-height:1.6;color:var(--deep);margin:10px 0 0}
+.intro p{font-size:12px;line-height:2.5;color:var(--muted);margin:7px 0 0}
+.certificates{padding:70px 0 78px;background:#fff}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:32px}
+.section-head h2{font-size:clamp(28px,3.4vw,39px);line-height:1.5;color:var(--deep);margin:9px 0 0}
+.section-head p{max-width:420px;font-size:11px;line-height:2.3;color:var(--muted);margin:0}
+.cert-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cert-card{background:#f7f8f5;border:1px solid #e7ece5;padding:12px;transition:transform .25s,border-color .25s}
+.cert-card:hover{transform:translateY(-4px);border-color:#a8c0ad}
+.cert-image{height:245px;background:#fff;display:grid;place-items:center;padding:10px;border:1px solid #edf0eb}
+.cert-image img{width:100%;height:100%;object-fit:contain}
+.cert-meta{padding:15px 4px 5px}
+.cert-number{font-size:9px;color:var(--green);font-weight:800}
+.cert-meta h3{font-size:14px;color:var(--deep);margin:7px 0 4px}
+.cert-meta p{font-size:10px;color:var(--muted);line-height:2;margin:0}
+.pillars{padding:74px 0}
+.pillar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#dce5dc;border:1px solid #dce5dc;margin-top:30px}
+.pillar{background:var(--paper);padding:25px 20px;min-height:180px}
+.pillar-index{font-size:11px;color:var(--green);font-weight:800}
+.pillar h3{font-size:15px;color:var(--deep);margin:16px 0 7px}
+.pillar p{font-size:10px;line-height:2.25;color:var(--muted);margin:0}
+.approach{padding:70px 0;background:var(--deep);color:#fff}
+.approach .eyebrow{color:#c8d8bd}
+.approach h2{font-size:clamp(28px,3.5vw,40px);line-height:1.5;margin:10px 0;color:#fff}
+.approach-intro{max-width:650px;color:#c6d3ca;font-size:11px;line-height:2.4;margin:0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin-top:38px}
+.step{border-top:1px solid #ffffff4a;padding-top:16px}
+.step b{font-size:24px;color:#c5d6b8;font-weight:500}
+.step h3{font-size:13px;margin:9px 0;color:#fff}
+.step p{font-size:10px;line-height:2.25;color:#c4d1c8;margin:0}
+.disclaimer{padding:36px 0;background:#e5ebe2}
+.disclaimer-in{display:flex;align-items:flex-start;gap:18px}
+.disclaimer-mark{flex:0 0 34px;height:34px;border:1px solid #9aaf9b;border-radius:50%;display:grid;place-items:center;color:var(--green);font-size:15px}
+.disclaimer p{font-size:10px;line-height:2.3;color:#68776e;margin:0}
+.cta{padding:40px 0;background:#d4e0d2}
+.cta-in{display:flex;align-items:center;justify-content:space-between;gap:25px}
+.cta h2{font-size:23px;color:var(--deep);margin:0 0 6px}
+.cta p{font-size:10px;color:var(--muted);margin:0;line-height:2}
+.cta a{background:var(--green);color:#fff;padding:13px 18px;border-radius:3px;font-size:10px;white-space:nowrap}
+.footer{background:#102f30;color:#e1e9e1;padding:40px 0 16px}
+.footer-grid{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:35px;padding-bottom:25px}
+.footer-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.footer-brand img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
+.footer-brand b{font-size:18px}
+.footer p{max-width:360px;color:#b6c5b8;font-size:10px;line-height:2.3;margin:0}
+.footer h3{font-size:11px;color:#fff;margin:3px 0 13px}
+.footer-links{display:grid;gap:10px;color:#bdcbbf;font-size:10px}
+.footer-links a:hover{color:#fff}
+.footer-bottom{border-top:1px solid #ffffff22;padding-top:14px;display:flex;justify-content:space-between;gap:14px;color:#aabdaf;font-size:9px}
+.reveal{opacity:0;transform:translateY(13px);transition:opacity .5s,transform .5s}
+.reveal.visible{opacity:1;transform:none}
+@media(max-width:900px){.wrap{width:calc(100% - 42px)}.nav{gap:13px}.hero-grid{gap:28px}.hero-art{min-height:310px}.hero-paper img{height:190px}.cert-grid{grid-template-columns:repeat(2,1fr)}.cert-image{height:280px}.pillar-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){
+ .utility .wrap{font-size:8px}.header-in{height:66px}.menu-toggle{display:block}.nav-cta{display:none}
+ .nav{display:none;position:absolute;top:66px;right:0;left:0;background:#fff;padding:8px 22px 14px;box-shadow:0 12px 20px #102f3018;flex-direction:column;align-items:stretch;gap:0}
+ .nav.open{display:flex}.nav a{padding:12px 0;border-bottom:1px solid var(--line)}
+ .hero{padding:35px 0 40px}.hero-grid{grid-template-columns:1fr;gap:20px}.hero-copy h1{font-size:39px;margin:12px 0}.hero-copy p{font-size:11px}.hero-art{min-height:250px;max-width:420px;width:100%;margin:auto}.hero-paper img{height:170px}.hero-stamp{width:58px;height:58px;font-size:9px}
+ .intro{padding:48px 0}.intro-grid{grid-template-columns:1fr;gap:10px}.intro h2{font-size:25px}.intro p{font-size:11px}
+ .certificates,.pillars,.approach{padding:52px 0}.section-head{display:block}.section-head p{margin-top:10px}.cert-grid{grid-template-columns:1fr 1fr;gap:9px}.cert-card{padding:8px}.cert-image{height:190px;padding:6px}.cert-meta{padding:12px 3px 4px}.cert-meta h3{font-size:12px}.cert-meta p{font-size:9px}
+ .pillar-grid{grid-template-columns:1fr 1fr}.pillar{padding:18px 13px;min-height:170px}.pillar h3{font-size:13px}
+ .steps{grid-template-columns:1fr;gap:20px;margin-top:28px}.step{padding-top:12px}.approach-intro{font-size:10px}
+ .disclaimer-in{gap:12px}.disclaimer p{font-size:9px}
+ .cta{padding:32px 0}.cta-in{display:block}.cta h2{font-size:20px}.cta a{display:inline-block;margin-top:15px}
+ .footer-grid{grid-template-columns:1fr 1fr;gap:22px 16px}.footer-grid>div:first-child{grid-column:1/-1}.footer-bottom{display:block;line-height:2.2}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.cert-card{transition:none}}
+</style>
+</head>
+<body>
+<div class="utility"><div class="wrap"><span>گروه شرکت وطن گستر ایرانیان پارسیان · برند آکام‌پک</span><span>کیفیت · مشتریان · ایمنی · محیط زیست</span></div></div>
+<header class="header"><div class="wrap header-in">
+ <a class="brand" href="#top"><img src="img/logo.webp" alt="نشان آکام‌پک"><span><b>آکام‌پک</b><small>فیلم‌های بسته‌بندی صنعتی</small></span></a>
+ <button class="menu-toggle" id="menuToggle" type="button" aria-label="باز کردن منو" aria-expanded="false">☰</button>
+ <nav class="nav" id="mainNav" aria-label="منوی اصلی"><a href="#certificates">گواهی‌ها</a><a href="#pillars">حوزه‌ها</a><a href="#approach">رویکرد</a><a href="#contact">ارتباط</a></nav>
+ <a class="nav-cta" href="#contact">ارتباط با آکام‌پک</a>
+</div></header>
+<main id="top">
+ <section class="hero"><div class="wrap hero-grid">
+  <div class="hero-copy reveal"><span class="eyebrow">MANAGEMENT FRAMEWORKS / AKAMPACK</span><h1>کیفیت، در کنار مسئولیت</h1><p>نگاه به تولید صنعتی تنها به محصول محدود نمی‌شود. کیفیت، پاسخ‌گویی به مشتریان، ایمنی محیط کار و توجه به محیط زیست، چهار موضوع مهم در چارچوب‌های مدیریتی هستند. در این صفحه، گواهی‌های ثبت‌شده در مجموعه مدارک آکام‌پک را مرور می‌کنیم.</p><div class="hero-actions"><a class="primary-link" href="#certificates">مشاهده گواهی‌ها <span>←</span></a><a class="text-link" href="#pillars">چهار حوزه مدیریتی</a></div></div>
+  <div class="hero-art reveal"><div class="hero-paper"><img src="img/t1.webp" alt="گواهی G-CERTI استاندارد ISO 9001:2015" fetchpriority="high"><span>ISO 9001:2015</span></div><div class="hero-paper"><img src="img/t3.webp" alt="گواهی G-CERTI استاندارد ISO 45001:2018"><span>ISO 45001:2018</span></div><div class="hero-stamp">۴ محور</div></div>
+ </div></section>
+ <section class="intro"><div class="wrap intro-grid reveal"><div><span class="eyebrow">01 / MANAGEMENT VIEW</span><h2>چارچوب‌های روشن، برای نگاه منسجم‌تر</h2></div><p>استانداردهای مدیریتی، برای تعریف و سامان‌دهی موضوعاتی مانند کنترل کیفیت، رسیدگی به بازخورد مشتریان، ایمنی شغلی و مدیریت زیست‌محیطی به‌کار می‌روند. هر کدام از این حوزه‌ها، زاویه‌ای متفاوت از مسئولیت یک مجموعه تولیدی را نشان می‌دهد.</p></div></section>
+ <section class="certificates" id="certificates"><div class="wrap">
+  <div class="section-head reveal"><div><span class="eyebrow">02 / CERTIFICATE ARCHIVE</span><h2>گواهی‌های ثبت‌شده در مجموعه مدارک</h2></div><p>چهار تصویر گواهی G-CERTI در آرشیو تصویری آکام‌پک، به چهار استاندارد مدیریتی زیر مربوط هستند.</p></div>
+  <div class="cert-grid">
+   <article class="cert-card reveal"><div class="cert-image"><img src="img/t1.webp" alt="تصویر گواهی G-CERTI استاندارد ISO 9001:2015" loading="lazy"></div><div class="cert-meta"><span class="cert-number">01 / QUALITY</span><h3>ISO 9001:2015</h3><p>سیستم مدیریت کیفیت</p></div></article>
+   <article class="cert-card reveal"><div class="cert-image"><img src="img/t2.webp" alt="تصویر گواهی G-CERTI استاندارد ISO 10002:2018" loading="lazy"></div><div class="cert-meta"><span class="cert-number">02 / CUSTOMER</span><h3>ISO 10002:2018</h3><p>راهنمای رسیدگی به شکایت مشتریان</p></div></article>
+   <article class="cert-card reveal"><div class="cert-image"><img src="img/t3.webp" alt="تصویر گواهی G-CERTI استاندارد ISO 45001:2018" loading="lazy"></div><div class="cert-meta"><span class="cert-number">03 / SAFETY</span><h3>ISO 45001:2018</h3><p>سیستم مدیریت ایمنی و بهداشت شغلی</p></div></article>
+   <article class="cert-card reveal"><div class="cert-image"><img src="img/t4.webp" alt="تصویر گواهی G-CERTI استاندارد ISO 14001:2015" loading="lazy"></div><div class="cert-meta"><span class="cert-number">04 / ENVIRONMENT</span><h3>ISO 14001:2015</h3><p>سیستم مدیریت زیست‌محیطی</p></div></article>
+  </div>
+ </div></section>
+ <section class="pillars" id="pillars"><div class="wrap">
+  <div class="section-head reveal"><div><span class="eyebrow">03 / FOUR AREAS</span><h2>چهار حوزه، چهار زاویه نگاه</h2></div><p>هر استاندارد، موضوع مدیریتی مشخصی را پوشش می‌دهد و در کنار سایر حوزه‌ها، تصویری گسترده‌تر از رویکرد سازمانی ارائه می‌کند.</p></div>
+  <div class="pillar-grid">
+   <article class="pillar reveal"><span class="pillar-index">01</span><h3>کیفیت محصول و فرایند</h3><p>تمرکز بر مدیریت کیفیت و هماهنگی فرایندها با الزامات تعریف‌شده.</p></article>
+   <article class="pillar reveal"><span class="pillar-index">02</span><h3>صدای مشتری</h3><p>اهمیت دریافت، بررسی و رسیدگی ساختارمند به شکایت‌ها و بازخوردهای مشتریان.</p></article>
+   <article class="pillar reveal"><span class="pillar-index">03</span><h3>ایمنی و سلامت شغلی</h3><p>توجه مدیریتی به شناسایی و کنترل ریسک‌های مرتبط با محیط کار.</p></article>
+   <article class="pillar reveal"><span class="pillar-index">04</span><h3>مدیریت محیط زیست</h3><p>چارچوبی برای شناسایی و مدیریت جنبه‌های زیست‌محیطی فعالیت سازمان.</p></article>
+  </div>
+ </div></section>
+ <section class="approach" id="approach"><div class="wrap">
+  <span class="eyebrow">04 / CONTINUOUS ATTENTION</span><h2>استاندارد، نقطه شروع توجه مستمر است.</h2><p class="approach-intro">شناخت الزامات، تعریف مسئولیت‌ها و بازنگری منظم، از مفاهیم پایه در چارچوب‌های مدیریتی هستند. ارزش این چارچوب‌ها زمانی روشن‌تر می‌شود که در فعالیت روزمره سازمان معنا پیدا کنند.</p>
+  <div class="steps"><article class="step reveal"><b>01</b><h3>شناخت الزامات</h3><p>موضوع و دامنه هر استاندارد باید به‌درستی شناخته و مستند شود.</p></article><article class="step reveal"><b>02</b><h3>تعریف مسئولیت</h3><p>نقش‌ها، فرایندها و مسیرهای پیگیری در هر حوزه مشخص می‌شوند.</p></article><article class="step reveal"><b>03</b><h3>بازنگری و بهبود</h3><p>بازبینی عملکرد و توجه به فرصت‌های اصلاح، بخشی از رویکرد مدیریتی است.</p></article></div>
+ </div></section>
+ <section class="disclaimer"><div class="wrap disclaimer-in"><span class="disclaimer-mark">i</span><p>یادداشت انتشار: این طرح بر پایه تصاویر گواهی‌های موجود در آرشیو دارایی‌های وب‌سایت تهیه شده است. پیش از انتشار نسخه نهایی، اصالت، دامنه شمول، نام دارنده و تاریخ اعتبار هر مدرک باید با نسخه رسمی آن تطبیق داده شود.</p></div></section>
+ <section class="cta" id="contact"><div class="wrap cta-in"><div><h2>آکام‌پک؛ تولید فیلم‌های بسته‌بندی از سال ۱۴۰۰</h2><p>برای آشنایی با محصولات و زمینه‌های همکاری، با مجموعه در ارتباط باشید.</p></div><a href="#top">بازگشت به ابتدای صفحه ↑</a></div></section>
+</main>
+<footer class="footer"><div class="wrap">
+ <div class="footer-grid">
+  <div><div class="footer-brand"><img src="img/logo.webp" alt=""><b>آکام‌پک</b></div><p>گروه شرکت وطن گستر ایرانیان پارسیان با برند آکام‌پک از سال ۱۴۰۰ در زمینه تولید فیلم‌های بسته‌بندی فعالیت می‌کند.</p></div>
+  <div><h3>بخش‌های صفحه</h3><div class="footer-links"><a href="#certificates">گواهی‌ها</a><a href="#pillars">حوزه‌های مدیریتی</a><a href="#approach">رویکرد مدیریتی</a></div></div>
+  <div><h3>محصولات</h3><div class="footer-links"><a href="#contact">فیلم پلی‌اتیلن</a><a href="#contact">فیلم استرچ</a><a href="#contact">فیلم شرینک</a></div></div>
+ </div>
+ <div class="footer-bottom"><span>تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی</span><span>© تمامی حقوق برای آکام‌پک محفوظ است.</span></div>
+</div></footer>
+<script>
+(()=>{
+ const btn=document.getElementById('menuToggle'),nav=document.getElementById('mainNav');
+ btn.addEventListener('click',()=>{const open=nav.classList.toggle('open');btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'×':'☰'});
+ nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.textContent='☰'}));
+ const items=document.querySelectorAll('.reveal');
+ if('IntersectionObserver'in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.12});items.forEach(x=>io.observe(x))}
+ else items.forEach(x=>x.classList.add('visible'));
+})();
+</script>
+</body>
+</html>
