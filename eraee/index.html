@@ -61,10 +61,8 @@ iframe{display:block;width:100%;height:100%;border:0;background:#fff;flex:1}
   </button>
  </div>
  <div class="home-actions">
-  <button class="action" id="reportBtn" type="button">گزارش TXT</button>
-  <button class="action primary" id="jsonBtn" type="button">پشتیبان JSON</button>
-  <button class="action" id="importBtn" type="button">بازیابی JSON</button>
-  <input id="importFile" type="file" accept=".json,application/json" hidden>
+  <button class="action primary" id="downloadReportHome" type="button">دانلود گزارش TXT</button>
+  <button class="action" id="showReportHome" type="button">نمایش گزارش برای کپی</button>
  </div>
 </main>
 <section class="view" id="view">
@@ -73,7 +71,7 @@ iframe{display:block;width:100%;height:100%;border:0;background:#fff;flex:1}
 <div class="modal" id="reportModal" role="dialog" aria-modal="true" aria-label="گزارش ارائه">
  <div class="panel"><div class="panelhead"><strong>گزارش یکپارچه ارائه آکام‌پک</strong><button id="closeReport" type="button">بستن</button></div>
  <textarea id="reportText" readonly></textarea>
- <div class="panelactions"><button id="copyReport" type="button">کپی گزارش</button><button id="selectReport" type="button">انتخاب همه متن</button><button id="downloadReport" type="button">دانلود TXT</button></div></div>
+ <div class="panelactions"><button id="selectReport" type="button">انتخاب همه متن برای کپی دستی</button></div></div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -133,30 +131,11 @@ iframe{display:block;width:100%;height:100%;border:0;background:#fff;flex:1}
  $("imageBtn").onclick=()=>openApp("images");$("siteBtn").onclick=()=>openApp("site");
  
  $("appFrame").addEventListener("load",()=>{requestSnapshot();setTimeout(sendImport,250)});
- $("reportBtn").onclick=()=>{$("reportText").value=report();$("reportModal").classList.add("open")};
+ $("showReportHome").onclick=()=>{$("reportText").value=report();$("reportModal").classList.add("open");$("reportText").focus()};
  $("closeReport").onclick=()=>$("reportModal").classList.remove("open");
  $("reportModal").onclick=e=>{if(e.target===$("reportModal"))$("reportModal").classList.remove("open")};
- $("copyReport").onclick=async()=>{const f=$("reportText");f.focus();f.select();try{await navigator.clipboard.writeText(f.value);toast("گزارش کپی شد")}catch(e){try{document.execCommand("copy");toast("گزارش کپی شد")}catch(err){toast("متن انتخاب شد؛ کپی کنید")}}};
  $("selectReport").onclick=()=>{$("reportText").focus();$("reportText").select()};
- $("downloadReport").onclick=()=>download("AkamPack-Review-Report.txt","\uFEFF"+report(),"text/plain;charset=utf-8");
- $("jsonBtn").onclick=()=>{download("AkamPack-Review-Backup.json",JSON.stringify({app:"AkamPack Unified Review",version:1,exportedAt:new Date().toISOString(),feedback},null,2),"application/json")};
- $("importBtn").onclick=()=>$("importFile").click();
- $("importFile").onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  try{
-   const raw=JSON.parse(await f.text());
-   const data=raw.feedback||raw;
-   if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("invalid");
-   if(raw.app==="AkamPack Design Review"&&raw.feedback&&typeof raw.feedback==="object"){
-    feedback.site=raw.feedback;pendingImports.site=true;
-   }else{
-    if(Array.isArray(data.images)){feedback.images=data.images.filter(x=>x&&typeof x.name==="string").map(x=>({name:x.name,deleted:!!x.deleted,star:!!x.star,dislike:!!x.dislike,note:typeof x.note==="string"?x.note.slice(0,5000):""}));pendingImports.images=true}
-    if(data.site&&typeof data.site==="object"&&!Array.isArray(data.site)){feedback.site=data.site;pendingImports.site=true}
-   }
-   save();sendImport();toast("اطلاعات پشتیبان بازیابی شد");
-  }catch(err){toast("فایل JSON معتبر نیست")}
-  finally{e.target.value=""}
- };
+ $("downloadReportHome").onclick=()=>download("AkamPack-Review-Report.txt","\uFEFF"+report(),"text/plain;charset=utf-8");
  load();
 })();
 </script>
