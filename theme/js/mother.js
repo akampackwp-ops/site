@@ -391,8 +391,13 @@
             ? field.labels[0].textContent.trim()
             : field.name;
           let value = String(field.value || "").trim();
-          if (field.tagName === "SELECT" && field.selectedOptions.length) {
-            value = field.selectedOptions[0].textContent.trim();
+          if (field.tagName === "SELECT") {
+            value = field.value && field.selectedOptions.length
+              ? field.selectedOptions[0].textContent.trim()
+              : "";
+          }
+          if ((field.type === "checkbox" || field.type === "radio") && value === "on") {
+            value = "انتخاب شده";
           }
           if (value) rows.push([label, value]);
         });
