@@ -20568,7 +20568,7 @@ body.p86 {
 }
 
 .p86-development {
-    padding: 100px 6%;
+    padding: 100px 13%;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8%;
@@ -20652,7 +20652,7 @@ body.p86 {
 }
 
 .p86-brands {
-    padding: 90px 6%;
+    padding: 90px 13%;
     display: grid;
     grid-template-columns: .7fr 1.3fr;
     gap: 7%;
@@ -20681,7 +20681,7 @@ body.p87 {
     height: 82px;
     background: #061e43;
     color: #fff;
-    padding: 0 6%;
+    padding: 0 13%;
     display: flex;
     align-items: center;
     justify-content: space-between
@@ -20730,7 +20730,7 @@ body.p87 {
 .p87-hero {
     background: #082653;
     color: #fff;
-    padding: 0px 6% 20px;
+    padding: 0px 13% 20px;
     min-height: 645px;
 }
 
