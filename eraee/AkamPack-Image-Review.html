@@ -55,7 +55,15 @@ body{padding:22px 22px 28px}
 <button class="dockbtn" id="refresh" aria-label="Refresh" title="Reset changes"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg></button>
 <button class="dockbtn" id="go-home" aria-label="Back to start" title="بازگشت به صفحه اول"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
 </div>
-<div id="modal"><div class="modal-tools"><div class="modal-actions"><button class="ibtn" id="m-delete" aria-label="Remove" title="Remove"></button><button class="ibtn" id="m-like" aria-label="پسندیدم" title="پسندیدم"></button><button class="ibtn" id="m-dislike" aria-label="نپسندیدم" title="نپسندیدم"></button><button class="ibtn" id="m-note" aria-label="Note" title="Note"></button></div><div><button class="ibtn" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="ibtn" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></div><div class="light-note" id="light-note"><textarea id="light-note-text" placeholder=""></textarea></div><img id="big"><video id="big-video" controls playsinline preload="metadata" style="display:none;max-width:90vw;max-height:84vh;border-radius:8px;background:#34383d;box-shadow:0 12px 36px #3d1c16a8"></video></div>
+<div id="modal"><div class="modal-tools"><div class="modal-actions"><button class="ibtn" id="m-delete" aria-label="Remove" title="Remove"></button><button class="ibtn" id="m-like" aria-label="پسندیدم" title="پسندیدم"></button><button class="ibtn" id="m-dislike" aria-label="نپسندیدم" title="نپسندیدم"></button><button class="ibtn" id="m-note" aria-label="Note" title="Note"></button></div><div>
+    
+    <button class="ibtn" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+    
+    <button class="ibtn" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    
+    
+
+</div></div><div class="light-note" id="light-note"><textarea id="light-note-text" placeholder=""></textarea></div><img id="big"><video id="big-video" controls playsinline preload="metadata" style="display:none;max-width:90vw;max-height:84vh;border-radius:8px;background:#34383d;box-shadow:0 12px 36px #3d1c16a8"></video></div>
 <script>
 (()=>{const $=id=>document.getElementById(id),exts=['jpg','jpeg','png','webp','gif','avif'],videoExts=['mp4'];let items=[],current=0,scanComplete=false,queuedImport=null;const STATE_KEY='akampack-image-review-v1';function notifyParent(){try{if(window.parent!==window)window.parent.postMessage({type:'AKAMPACK_REVIEW_DATA',app:'images',data:items.map(x=>({name:x.name,deleted:!!x.deleted,star:!!x.star,dislike:!!x.dislike,note:typeof x.note==='string'?x.note:''}))},'*')}catch(e){}}
 function persistState(){try{localStorage.setItem(STATE_KEY,JSON.stringify(items.map(x=>({name:x.name,deleted:x.deleted,star:x.star,note:x.note}))))}catch(e){}notifyParent()}
