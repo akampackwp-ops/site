@@ -282,13 +282,22 @@
         doc.open();
         doc.write("<!doctype html><html lang=\"fa\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>شناسنامه ردیابی بچ</title></head><body></body></html>");
         doc.close();
+        let loadedStyles = 0;
+        const printWhenReady = () => {
+          loadedStyles += 1;
+          if (loadedStyles === 2) printWindow.print();
+        };
         const style = doc.createElement("link");
         style.rel = "stylesheet";
         style.href = new URL("css/mother.css", window.location.href).href;
+        style.addEventListener("load", printWhenReady, { once: true });
+        style.addEventListener("error", printWhenReady, { once: true });
         doc.head.appendChild(style);
         const rtl = doc.createElement("link");
         rtl.rel = "stylesheet";
         rtl.href = new URL("css/rtl.css", window.location.href).href;
+        rtl.addEventListener("load", printWhenReady, { once: true });
+        rtl.addEventListener("error", printWhenReady, { once: true });
         doc.head.appendChild(rtl);
         const container = doc.createElement("main");
         container.className = "container section";
@@ -316,8 +325,6 @@
         foot.textContent = "این برگه به‌تنهایی گواهی کیفیت یا تأیید انطباق محصول نیست؛ اسناد ورودی، سوابق تولید و مدارک ارسال باید جداگانه نگهداری شوند.";
         container.appendChild(foot);
         doc.body.appendChild(container);
-        if (doc.readyState === "complete") printWindow.print();
-        else printWindow.addEventListener("load", () => printWindow.print(), { once: true });
         status.textContent = "نسخه چاپی در پنجره جداگانه آماده می‌شود.";
       };
 
