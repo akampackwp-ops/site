@@ -213,7 +213,7 @@ html,body{background:#303039!important;color:#eeeef3!important}
 .start-button{background:#8c70f4!important;color:#fff!important;border:0!important;border-radius:5px!important;box-shadow:none!important}
 .start-button:hover{background:#9b83fa!important;transform:none}
 .start-foot{color:#777783!important}
-#dashboard{display:none!important}
+.topbar{display:none!important}
 .modal{background:#25252dcc!important}
 .modalbox{background:#303039!important}
 .framewrap{background:#303039!important}
@@ -418,7 +418,7 @@ function openDemo(id){
  $("newTab").href=path;$("modal").classList.add("show");$("modal").setAttribute("aria-hidden","false");syncModal();setTimeout(()=>$("closeModal").focus(),0);
 }
 function syncModal(){const v=state[current]||{};$("noteText").value=v.note||"";document.querySelectorAll("[data-modal-state]").forEach(b=>b.classList.toggle("selected",(v.status||"none")===b.dataset.modalState))}
-function closeModal(){const frame=$("demoFrame");$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");frame.onload=null;frame.src="about:blank";$("dashboard").hidden=true;$("startScreen").hidden=false;modalReturnFocus=null;}
+function closeModal(){const frame=$("demoFrame");$("modal").classList.remove("show");$("modal").setAttribute("aria-hidden","true");frame.onload=null;frame.src="about:blank";$("dashboard").hidden=false;$("startScreen").hidden=true;modalReturnFocus=null;}
 $("closeModal").onclick=closeModal;
 function reviewShortcut(e){
  if(!$("modal").classList.contains("show"))return;
@@ -521,8 +521,9 @@ window.addEventListener("message",e=>{
 $("startButton").addEventListener("click",()=>{
  $("startScreen").hidden=true;
  $("dashboard").hidden=false;
- openDemo(1);
 });
+$("startScreen").hidden=true;
+$("dashboard").hidden=false;
 
 </script>
 </body></html>
