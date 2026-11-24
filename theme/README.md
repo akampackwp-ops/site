@@ -375,6 +375,7 @@ CSS صفحات با scopeهای body.p88، body.p89 و body.p90 در فایل م
 - Do not delete old selectors or assets until all consuming pages and test fixtures have been migrated and verified.
 
 
+- [b10-b13-فرم-کنترل-تغییرات-محصول-و-فرایند.html](b10-b13-فرم-کنترل-تغییرات-محصول-و-فرایند.html) — فرم مستندسازی تغییر مشخصات فیلم، مواد اولیه، فرایند تولید، چاپ یا بسته‌بندی؛ همراه ارزیابی اثر، آزمون، تأیید پیش از اجرا و بازبینی نتیجه.
 - [1-new.html](1-new.html) — نسخه بازطراحی‌شده معرفی هویت، محصولات و بازارهای آکام‌پک؛ متن فارسی و لایه راست‌چین مستقل.
 - [2-new.html](2-new.html) — صفحه موضوعی فیلم استرچ با تصاویر مجموعه زمینه طوسی، اطلاعات فنی منبع‌دار و کاربردهای صنعتی.
 - استانداردهای زبان، پالت، تایپوگرافی، پس‌زمینه، نام‌گذاری header/slider و حرکت در `../documents/akam/website-development/DESIGN_SYSTEM_MULTILINGUAL.md` ثبت شده‌اند.
