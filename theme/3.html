@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#075b9b">
+<meta name="description" content="آکام‌پک؛ تولیدکننده فیلم‌های بسته‌بندی با آغاز فعالیت تولیدی از سال ۱۴۰۰، سبد متنوع محصولات و بازارهای منطقه‌ای.">
+<title>آکام‌پک | بسته‌بندی، با کیفیتی که دیده می‌شود</title>
+<style>
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-ExtraBold.woff2') format('woff2');font-weight:800;font-display:swap}
+:root{--d3-blue:#075b9b;--d3-blue2:#0878bd;--d3-sky:#eaf5fc;--d3-ink:#18374d;--d3-muted:#657b8c;--d3-line:#dce8f0;--d3-paper:#f6f9fb;--d3-white:#fff;--d3-green:#b9d8c8;--d3-shadow:0 18px 55px rgba(20,66,100,.12)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:#fff;color:var(--d3-ink);font-family:Dana,Tahoma,sans-serif}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font:inherit}
+.d3-wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.d3-topline{height:34px;background:#064b80;color:#eaf5fc;font-size:10px}
+.d3-topline .d3-wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.d3-topline span{opacity:.9}
+.d3-topline a{font-weight:700}
+.d3-header{position:absolute;z-index:10;inset:34px 0 auto;color:#fff}
+.d3-header-inner{height:82px;display:flex;align-items:center;justify-content:space-between;gap:25px;border-bottom:1px solid rgba(255,255,255,.28)}
+.d3-brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;white-space:nowrap}
+.d3-brand img{width:43px;height:43px;object-fit:contain}
+.d3-nav{display:flex;align-items:center;gap:clamp(14px,2vw,28px);font-size:12px;font-weight:500}
+.d3-nav a{color:rgba(255,255,255,.94);transition:color .2s}
+.d3-nav a:hover{color:#c7e9ff}
+.d3-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:45px;padding:0 21px;border-radius:7px;background:var(--d3-blue2);color:#fff;font-size:12px;font-weight:700;border:1px solid var(--d3-blue2);box-shadow:0 7px 20px rgba(0,91,155,.18);transition:transform .2s,background .2s}
+.d3-btn:hover{background:#05649f;transform:translateY(-2px)}
+.d3-btn-light{background:#fff;color:var(--d3-blue);border-color:#fff;box-shadow:none}
+.d3-btn-outline{background:transparent;color:#fff;border-color:rgba(255,255,255,.75);box-shadow:none}
+.d3-menu-toggle{display:none;background:transparent;color:#fff;border:1px solid #ffffff80;border-radius:6px;padding:8px 12px}
+.d3-hero{position:relative;min-height:690px;display:flex;align-items:center;overflow:hidden;background:#174c70}
+.d3-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+.d3-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,69,116,.76),rgba(6,87,143,.42) 54%,rgba(5,63,105,.18));}
+.d3-hero-inner{position:relative;z-index:1;padding-top:115px;padding-bottom:62px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(270px,.62fr);align-items:end;gap:55px}
+.d3-hero-copy{color:#fff;max-width:710px}
+.d3-eyebrow{display:inline-flex;align-items:center;gap:10px;color:#bfe4fb;font-size:11px;font-weight:700}
+.d3-eyebrow:before{content:"";width:27px;height:2px;background:#8fd0f5;border-radius:4px}
+.d3-hero h1{font-size:clamp(38px,5vw,66px);line-height:1.35;font-weight:800;letter-spacing:-1.4px;margin:18px 0 17px;color:#fff}
+.d3-hero-copy p{max-width:590px;font-size:14px;line-height:2.25;color:#eff8ff;margin:0}
+.d3-hero-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:27px}
+.d3-hero-card{justify-self:end;width:min(100%,310px);padding:24px 24px 22px;background:rgba(255,255,255,.94);color:var(--d3-ink);border:1px solid rgba(255,255,255,.8);border-radius:12px;box-shadow:var(--d3-shadow);backdrop-filter:blur(8px)}
+.d3-hero-card small{display:block;color:var(--d3-blue);font-size:11px;font-weight:700;margin-bottom:12px}
+.d3-hero-card strong{display:block;font-size:26px;line-height:1.55;font-weight:800}
+.d3-hero-card p{font-size:11px;line-height:2.1;color:var(--d3-muted);margin:8px 0 0}
+.d3-section{padding:88px 0}
+.d3-section-soft{background:var(--d3-paper)}
+.d3-section-blue{background:#eaf5fc}
+.d3-section-head{display:flex;justify-content:space-between;align-items:end;gap:28px;margin-bottom:34px}
+.d3-section-head h2{font-size:clamp(27px,3vw,39px);line-height:1.45;font-weight:800;margin:8px 0 0;color:var(--d3-ink)}
+.d3-section-head p{max-width:460px;margin:0;color:var(--d3-muted);font-size:12px;line-height:2.2}
+.d3-label{color:var(--d3-blue);font-size:11px;font-weight:700}
+.d3-about-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:65px;align-items:center}
+.d3-about-media{position:relative;min-height:390px}
+.d3-about-media>img{width:100%;height:390px;object-fit:cover;border-radius:13px}
+.d3-about-stamp{position:absolute;bottom:22px;right:-20px;background:var(--d3-blue);color:#fff;padding:19px 24px;border-radius:9px;box-shadow:var(--d3-shadow)}
+.d3-about-stamp b{display:block;font-size:28px;line-height:1.4}
+.d3-about-stamp span{font-size:10px;color:#d9efff}
+.d3-about-copy h2{font-size:clamp(28px,3vw,40px);line-height:1.5;margin:9px 0 16px;font-weight:800}
+.d3-about-copy>p{font-size:13px;line-height:2.35;color:var(--d3-muted);margin:0}
+.d3-about-points{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:25px}
+.d3-about-point{display:flex;gap:11px;align-items:flex-start;padding:13px;background:#f4f9fc;border:1px solid var(--d3-line);border-radius:8px}
+.d3-point-mark{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;background:#d9effd;color:var(--d3-blue);border-radius:7px;font-size:14px;font-weight:800}
+.d3-about-point b{display:block;font-size:12px;margin:1px 0 4px}
+.d3-about-point span{display:block;font-size:10px;color:var(--d3-muted);line-height:1.8}
+.d3-products{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.d3-product{background:#fff;border:1px solid var(--d3-line);border-radius:11px;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.d3-product:hover{transform:translateY(-5px);box-shadow:var(--d3-shadow)}
+.d3-product-img{height:230px;background:#eef4f7;overflow:hidden}
+.d3-product-img img{width:100%;height:100%;object-fit:cover;transition:transform .45s}
+.d3-product:hover .d3-product-img img{transform:scale(1.045)}
+.d3-product-body{padding:19px 18px 20px}
+.d3-product-no{font-size:10px;color:var(--d3-blue);font-weight:700}
+.d3-product h3{font-size:18px;font-weight:800;margin:7px 0 8px}
+.d3-product p{font-size:10px;line-height:2.1;color:var(--d3-muted);margin:0;min-height:44px}
+.d3-product-link{display:inline-flex;align-items:center;gap:7px;margin-top:15px;color:var(--d3-blue);font-size:11px;font-weight:700}
+.d3-cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:58px;align-items:center}
+.d3-cap-photo{position:relative}
+.d3-cap-photo img{width:100%;height:450px;object-fit:cover;border-radius:13px}
+.d3-cap-photo:after{content:"";position:absolute;inset:14px -14px -14px 14px;border:1px solid #9bcbe8;border-radius:13px;z-index:-1}
+.d3-cap-copy h2{font-size:clamp(28px,3vw,39px);line-height:1.5;margin:9px 0 14px;font-weight:800}
+.d3-cap-copy>p{font-size:12px;line-height:2.3;color:var(--d3-muted);margin:0}
+.d3-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:25px}
+.d3-stat{padding:18px 17px;background:#fff;border:1px solid var(--d3-line);border-radius:9px}
+.d3-stat b{display:block;font-size:29px;color:var(--d3-blue);font-weight:800}
+.d3-stat span{display:block;margin-top:4px;font-size:10px;color:var(--d3-muted);line-height:1.9}
+.d3-footnote{font-size:9px!important;color:#8294a0!important;margin-top:12px!important}
+.d3-customers{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:26px 0 0;border-top:1px solid var(--d3-line);flex-wrap:wrap}
+.d3-customer{font-size:16px;font-weight:800;color:#557083;white-space:nowrap}
+.d3-customer:nth-child(2n){color:var(--d3-blue)}
+.d3-market-layout{display:grid;grid-template-columns:.78fr 1.22fr;gap:60px;align-items:center}
+.d3-market-copy h2{font-size:clamp(27px,3vw,38px);line-height:1.5;margin:9px 0 14px;font-weight:800}
+.d3-market-copy p{font-size:12px;line-height:2.3;color:var(--d3-muted);margin:0}
+.d3-market-list{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.d3-country{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--d3-line);border-radius:8px;padding:13px 12px;font-size:12px;font-weight:700}
+.d3-country img{width:30px;height:22px;object-fit:cover;border-radius:3px;box-shadow:0 1px 4px #18374d1a}
+.d3-sustain{display:grid;grid-template-columns:1fr 1fr;min-height:350px;border-radius:14px;overflow:hidden;background:#e8f4fa}
+.d3-sustain-media{min-height:350px}
+.d3-sustain-media img{width:100%;height:100%;object-fit:cover}
+.d3-sustain-copy{padding:46px;align-self:center}
+.d3-sustain-copy h2{font-size:clamp(26px,3vw,37px);line-height:1.5;margin:9px 0 14px;font-weight:800}
+.d3-sustain-copy p{font-size:12px;line-height:2.35;color:var(--d3-muted);margin:0}
+.d3-feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.d3-feature{background:#fff;border:1px solid var(--d3-line);border-radius:10px;padding:22px 21px;min-height:155px}
+.d3-feature-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:9px;background:#e2f2fc;color:var(--d3-blue);font-size:17px;font-weight:800}
+.d3-feature h3{font-size:14px;margin:13px 0 7px;font-weight:800}
+.d3-feature p{font-size:10px;line-height:2;color:var(--d3-muted);margin:0}
+.d3-cta{padding:55px 0;background:#075b9b;color:#fff}
+.d3-cta-inner{display:flex;align-items:center;justify-content:space-between;gap:30px}
+.d3-cta h2{font-size:clamp(24px,3vw,34px);line-height:1.5;margin:0 0 7px;color:#fff;font-weight:800}
+.d3-cta p{font-size:11px;line-height:2;color:#dcefff;margin:0}
+.d3-footer{background:#103d5d;color:#e8f4fc;padding:55px 0 0}
+.d3-footer-grid{display:grid;grid-template-columns:1.2fr .8fr .9fr;gap:50px;padding-bottom:40px}
+.d3-footer .d3-brand{color:#fff}
+.d3-footer p{font-size:11px;line-height:2.2;color:#c1d5e2;max-width:360px}
+.d3-footer h3{font-size:13px;margin:4px 0 17px;color:#fff}
+.d3-footer-links{display:grid;gap:11px;font-size:11px;color:#c1d5e2}
+.d3-footer-contact{display:grid;gap:12px;font-size:11px;color:#c1d5e2}
+.d3-footer-bottom{border-top:1px solid #ffffff26;padding:16px 0;font-size:10px;color:#b6cad8}
+.d3-footer-bottom .d3-wrap{display:flex;justify-content:space-between;gap:15px}
+@media(max-width:980px){
+ .d3-nav{gap:12px;font-size:11px}.d3-header-inner{gap:15px}.d3-products{grid-template-columns:repeat(2,1fr)}
+ .d3-hero-inner{grid-template-columns:1fr .55fr;gap:25px}.d3-about-grid,.d3-cap-grid{gap:35px}
+ .d3-market-list{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:720px){
+ .d3-wrap{width:min(100% - 32px,560px)}
+ .d3-topline{display:none}.d3-header{inset:0 0 auto}.d3-header-inner{height:72px}
+ .d3-brand{font-size:19px}.d3-brand img{width:38px;height:38px}
+ .d3-menu-toggle{display:block}.d3-header-cta{display:none}
+ .d3-nav{display:none;position:absolute;top:72px;right:16px;left:16px;padding:16px;background:#fff;color:var(--d3-ink);border-radius:10px;box-shadow:var(--d3-shadow);align-items:stretch;flex-direction:column;gap:0}
+ .d3-nav.is-open{display:flex}.d3-nav a{color:var(--d3-ink);padding:12px 8px;border-bottom:1px solid var(--d3-line)}
+ .d3-nav a:last-child{border:0}
+ .d3-hero{min-height:730px;align-items:end}.d3-hero:before{background:linear-gradient(0deg,rgba(5,69,116,.88),rgba(6,87,143,.48) 65%,rgba(5,63,105,.2))}
+ .d3-hero-inner{grid-template-columns:1fr;padding-top:130px;padding-bottom:32px;gap:24px}
+ .d3-hero h1{font-size:39px}.d3-hero-copy p{font-size:12px}
+ .d3-hero-card{justify-self:start;width:100%;max-width:390px;padding:17px 19px}
+ .d3-hero-card strong{font-size:21px}.d3-section{padding:64px 0}
+ .d3-section-head{display:block}.d3-section-head p{margin-top:12px}
+ .d3-about-grid,.d3-cap-grid,.d3-market-layout{grid-template-columns:1fr;gap:32px}
+ .d3-about-media{min-height:300px}.d3-about-media>img{height:300px}.d3-about-stamp{right:12px;bottom:12px}
+ .d3-about-points{gap:8px}.d3-product-img{height:190px}
+ .d3-cap-photo img{height:310px}.d3-cap-photo:after{inset:9px -8px -9px 8px}
+ .d3-customers{justify-content:center;gap:18px 26px}.d3-customer{font-size:14px}
+ .d3-sustain{grid-template-columns:1fr}.d3-sustain-media{min-height:230px;height:230px}.d3-sustain-copy{padding:28px}
+ .d3-feature-grid{grid-template-columns:repeat(2,1fr)}
+ .d3-cta-inner{align-items:flex-start;flex-direction:column}
+ .d3-footer-grid{grid-template-columns:1fr 1fr;gap:28px}.d3-footer-grid>div:first-child{grid-column:1/-1}
+}
+@media(max-width:440px){
+ .d3-products{gap:9px}.d3-product-img{height:150px}.d3-product-body{padding:13px}
+ .d3-product h3{font-size:15px}.d3-product p{font-size:9px;min-height:55px}
+ .d3-about-points{grid-template-columns:1fr}
+ .d3-market-list{gap:8px}.d3-country{padding:10px 9px;font-size:11px}
+ .d3-feature-grid{grid-template-columns:1fr}.d3-feature{min-height:auto}
+ .d3-footer-grid{grid-template-columns:1fr}.d3-footer-grid>div:first-child{grid-column:auto}
+ .d3-footer-bottom .d3-wrap{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="d3-topline"><div class="d3-wrap"><span>گروه شرکت وطن گستر ایرانیان پارسیان | آغاز فعالیت تولیدی از سال ۱۴۰۰</span><a href="mailto:info@akampack.com">info@akampack.com</a></div></div>
+<header class="d3-header">
+ <div class="d3-wrap d3-header-inner">
+  <a class="d3-brand" href="#top" aria-label="آکام‌پک، صفحه اصلی"><img src="img/logo.webp" alt="">آکام‌پک</a>
+  <nav class="d3-nav" id="d3-nav" aria-label="ناوبری اصلی">
+   <a href="#products">محصولات</a><a href="#about">درباره ما</a><a href="#capabilities">توان تولید</a><a href="#markets">بازارها</a><a href="#sustainability">توسعه پایدار</a><a href="#contact">تماس با ما</a>
+  </nav>
+  <a class="d3-btn d3-header-cta" href="#contact">درخواست مشاوره <span>↗</span></a>
+  <button class="d3-menu-toggle" id="d3-menu-toggle" type="button" aria-controls="d3-nav" aria-expanded="false">فهرست</button>
+ </div>
+</header>
+<main id="top">
+<section class="d3-hero" aria-labelledby="d3-hero-title">
+ <img class="d3-hero-bg" src="img/13.webp" alt="نمایی از بررسی رول فیلم در فضای تولید" fetchpriority="high">
+ <div class="d3-wrap d3-hero-inner">
+  <div class="d3-hero-copy">
+   <span class="d3-eyebrow">تولید فیلم‌های بسته‌بندی | از ۱۴۰۰</span>
+   <h1 id="d3-hero-title">بسته‌بندی،<br>با کیفیتی که دیده می‌شود</h1>
+   <p>آکام‌پک با تکیه بر دانش تولید و توسعه مستمر، فیلم‌های بسته‌بندی را برای پاسخ‌گویی به نیاز صنایع مختلف و زنجیره تأمین عرضه می‌کند.</p>
+   <div class="d3-hero-actions"><a class="d3-btn d3-btn-light" href="#products">آشنایی با محصولات <span>↙</span></a><a class="d3-btn d3-btn-outline" href="#about">درباره آکام‌پک</a></div>
+  </div>
+  <aside class="d3-hero-card"><small>نگاه آکام‌پک</small><strong>از انتخاب مواد اولیه تا بسته‌بندی نهایی</strong><p>توجه به نیاز خط مصرف، ویژگی‌های فیلم و کیفیت فرایند بسته‌بندی</p></aside>
+ </div>
+</section>
+
+<section class="d3-section" id="about">
+ <div class="d3-wrap d3-about-grid">
+  <div class="d3-about-media"><img src="img/6.webp" alt="نمای بیرونی مجموعه صنعتی" loading="lazy"><div class="d3-about-stamp"><b>۱۴۰۰</b><span>آغاز فعالیت تولیدی آکام‌پک</span></div></div>
+  <div class="d3-about-copy"><span class="d3-label">درباره آکام‌پک</span><h2>تولید با نگاه رو به آینده</h2><p>گروه شرکت وطن گستر ایرانیان پارسیان با برند آکام‌پک، فعالیت تولیدی خود را از سال ۱۴۰۰ آغاز کرده است. هدف ما تسهیل بسته‌بندی نهایی کالا و ارائه فیلم‌هایی متناسب با نیاز صنایع غذایی، دارویی، نوشیدنی و صنعتی است.</p>
+   <div class="d3-about-points">
+    <div class="d3-about-point"><span class="d3-point-mark">✓</span><div><b>توجه به نیاز مصرف</b><span>انتخاب ویژگی‌های فیلم متناسب با کاربرد</span></div></div>
+    <div class="d3-about-point"><span class="d3-point-mark">✓</span><div><b>توسعه محصول</b><span>بهبود مستمر فرمولاسیون و فرایند تولید</span></div></div>
+    <div class="d3-about-point"><span class="d3-point-mark">✓</span><div><b>تنوع محصولات</b><span>پاسخ‌گویی به نیازهای گوناگون بسته‌بندی</span></div></div>
+    <div class="d3-about-point"><span class="d3-point-mark">✓</span><div><b>همراهی فنی</b><span>بررسی شرایط خط و انتخاب محصول مناسب</span></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="d3-section d3-section-soft" id="products">
+ <div class="d3-wrap">
+  <div class="d3-section-head"><div><span class="d3-label">سبد محصولات</span><h2>راهکارهای فیلم بسته‌بندی</h2></div><p>چهار گروه محصول برای کاربردهای متنوع؛ از لفاف‌پیچی و تثبیت بار تا بسته‌بندی حرارتی و مصارف صنعتی.</p></div>
+  <div class="d3-products">
+   <article class="d3-product"><div class="d3-product-img"><img src="img/2.webp" alt="رول فیلم بسته‌بندی در فضای انبار" loading="lazy"></div><div class="d3-product-body"><span class="d3-product-no">۰۱ / فیلم پلی‌اتیلن</span><h3>فیلم پلی‌اتیلن</h3><p>برای کاربردهای متنوع بسته‌بندی و تولید لفاف‌های موردنیاز صنایع.</p><a class="d3-product-link" href="#contact">اطلاعات بیشتر <span>←</span></a></div></article>
+   <article class="d3-product"><div class="d3-product-img"><img src="img/3.webp" alt="رول فیلم رنگی" loading="lazy"></div><div class="d3-product-body"><span class="d3-product-no">۰۲ / فیلم استرچ</span><h3>فیلم استرچ</h3><p>برای پیچش و تثبیت کالا و پالت در فرایندهای انبارداری و حمل‌ونقل.</p><a class="d3-product-link" href="#contact">اطلاعات بیشتر <span>←</span></a></div></article>
+   <article class="d3-product"><div class="d3-product-img"><img src="img/4.webp" alt="رول‌های فیلم شفاف" loading="lazy"></div><div class="d3-product-body"><span class="d3-product-no">۰۳ / فیلم شرینک</span><h3>فیلم شرینک</h3><p>برای بسته‌بندی حرارتی کالاها و ایجاد پوشش منسجم پیرامون محصول.</p><a class="d3-product-link" href="#contact">اطلاعات بیشتر <span>←</span></a></div></article>
+   <article class="d3-product"><div class="d3-product-img"><img src="img/5.webp" alt="رول‌های فیلم بسته‌بندی" loading="lazy"></div><div class="d3-product-body"><span class="d3-product-no">۰۴ / فیلم استرچ سیلاژ</span><h3>فیلم استرچ سیلاژ</h3><p>راهکاری برای بسته‌بندی و نگهداری علوفه در کاربردهای کشاورزی.</p><a class="d3-product-link" href="#contact">اطلاعات بیشتر <span>←</span></a></div></article>
+  </div>
+ </div>
+</section>
+
+<section class="d3-section" id="capabilities">
+ <div class="d3-wrap d3-cap-grid">
+  <div class="d3-cap-photo"><img src="img/15.webp" alt="کاربرد فیلم استرچ برای تثبیت بار روی پالت" loading="lazy"></div>
+  <div class="d3-cap-copy"><span class="d3-label">زیرساخت و توان تولید</span><h2>توسعه ظرفیت،<br>تکامل محصول</h2><p>آکام‌پک با بهره‌گیری از دو خط تولید فیلم استرچ، ظرفیت این محصول را توسعه داده و در سال ۱۴۰۴ خط تولید فیلم شرینک را نیز به مجموعه افزوده است. تیم تحقیق‌وتوسعه، ویژگی‌های فیلم را متناسب با نیاز و شرایط مصرف بررسی می‌کند.</p>
+   <div class="d3-stats"><div class="d3-stat"><b>۲۰ تن</b><span>ظرفیت اعلام‌شده روزانه مجموع خطوط استرچ</span></div><div class="d3-stat"><b>۱۵ تن</b><span>ظرفیت اعلام‌شده روزانه خط شرینک</span></div></div>
+   <p class="d3-footnote">ظرفیت‌ها بر اساس اطلاعات اعلام‌شده شرکت درج شده‌اند و به‌معنای ظرفیت تضمین‌شده برای هر سفارش نیستند.</p>
+  </div>
+ </div>
+</section>
+
+<section class="d3-section d3-section-soft">
+ <div class="d3-wrap">
+  <div class="d3-section-head"><div><span class="d3-label">برندهای شناخته‌شده</span><h2>نام‌هایی در مسیر همکاری</h2></div><p>برخی از نام‌های درج‌شده در سوابق معرفی و محتوای شرکت.</p></div>
+  <div class="d3-customers"><span class="d3-customer">زمزم</span><span class="d3-customer">دماوند</span><span class="d3-customer">کاله</span><span class="d3-customer">نستله واترز</span><span class="d3-customer">بهنوش</span><span class="d3-customer">عالیس</span></div>
+ </div>
+</section>
+
+<section class="d3-section" id="markets">
+ <div class="d3-wrap d3-market-layout">
+  <div class="d3-market-copy"><span class="d3-label">بازارهای منطقه‌ای</span><h2>گسترش ارتباطات،<br>فراتر از مرزها</h2><p>بازارهای منطقه‌ای نام‌برده‌شده در سوابق آکام‌پک شامل کشورهای همسایه و بازارهای پیرامونی است. حضور در هر بازار و حجم همکاری، متناسب با سفارش‌ها و شرایط تجاری بررسی می‌شود.</p></div>
+  <div class="d3-market-list">
+   <div class="d3-country"><img src="img/k1.webp" alt="" loading="lazy">عراق</div><div class="d3-country"><img src="img/k2.webp" alt="" loading="lazy">افغانستان</div><div class="d3-country"><img src="img/k3.webp" alt="" loading="lazy">روسیه</div><div class="d3-country"><img src="img/k4.webp" alt="" loading="lazy">گرجستان</div><div class="d3-country"><img src="img/k5.webp" alt="" loading="lazy">ارمنستان</div><div class="d3-country"><img src="img/k6.webp" alt="" loading="lazy">ترکمنستان</div><div class="d3-country"><img src="img/k7.webp" alt="" loading="lazy">ترکیه</div>
+  </div>
+ </div>
+</section>
+
+<section class="d3-section d3-section-soft" id="sustainability">
+ <div class="d3-wrap d3-sustain">
+  <div class="d3-sustain-media"><img src="img/29.webp" alt="تصویر مفهومی رول فیلم و نماد بازیافت" loading="lazy"></div>
+  <div class="d3-sustain-copy"><span class="d3-label">توسعه پایدار</span><h2>مصرف بهینه،<br>نگاه مسئولانه‌تر</h2><p>آکام‌پک در مسیر توسعه محصول، به کاهش ضخامت و بهینه‌سازی مصرف فیلم استرچ توجه دارد؛ رویکردی برای کمک به مدیریت مصرف مواد و حرکت به‌سوی بسته‌بندی کارآمدتر.</p></div>
+ </div>
+</section>
+
+<section class="d3-section">
+ <div class="d3-wrap">
+  <div class="d3-section-head"><div><span class="d3-label">ویژگی‌های محصول</span><h2>عملکرد، در جزئیات شکل می‌گیرد</h2></div><p>انتخاب فیلم مناسب به نوع کالا، روش بسته‌بندی، شرایط نگهداری و مسیر حمل‌ونقل بستگی دارد.</p></div>
+  <div class="d3-feature-grid">
+   <article class="d3-feature"><span class="d3-feature-icon">↗</span><h3>تثبیت بار</h3><p>کمک به یکپارچگی و مهار کالا روی پالت در زمان جابه‌جایی.</p></article>
+   <article class="d3-feature"><span class="d3-feature-icon">◇</span><h3>مقاومت مکانیکی</h3><p>توجه به کشش، پارگی و مقاومت در برابر سوراخ‌شدگی متناسب با کاربرد.</p></article>
+   <article class="d3-feature"><span class="d3-feature-icon">⌁</span><h3>شفافیت و ظاهر</h3><p>انتخاب ظاهر و رنگ فیلم متناسب با نیاز بسته‌بندی و نمایش کالا.</p></article>
+   <article class="d3-feature"><span class="d3-feature-icon">◎</span><h3>تنوع کاربرد</h3><p>قابلیت استفاده در فرایندهای گوناگون بسته‌بندی صنعتی و تجاری.</p></article>
+   <article class="d3-feature"><span class="d3-feature-icon">⌂</span><h3>حفاظت در انبار</h3><p>کمک به کاهش تماس مستقیم کالا با گردوغبار و آلودگی محیطی.</p></article>
+   <article class="d3-feature"><span class="d3-feature-icon">＋</span><h3>توسعه فرمولاسیون</h3><p>بررسی افزودنی‌ها و ویژگی‌های تخصصی بر اساس نیاز خط مصرف.</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="d3-cta" id="contact"><div class="d3-wrap d3-cta-inner"><div><h2>برای انتخاب فیلم مناسب، گفت‌وگو را آغاز کنیم</h2><p>نیاز خط بسته‌بندی و شرایط مصرف خود را با کارشناسان آکام‌پک مطرح کنید.</p></div><a class="d3-btn d3-btn-light" href="mailto:info@akampack.com">ارتباط با آکام‌پک <span>↗</span></a></div></section>
+</main>
+<footer class="d3-footer">
+ <div class="d3-wrap d3-footer-grid">
+  <div><a class="d3-brand" href="#top"><img src="img/logo.webp" alt="">آکام‌پک</a><p>تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی.</p><p>گروه شرکت وطن گستر ایرانیان پارسیان</p></div>
+  <div><h3>دسترسی سریع</h3><nav class="d3-footer-links"><a href="#products">محصولات</a><a href="#about">درباره آکام‌پک</a><a href="#capabilities">توان تولید</a><a href="#markets">بازارهای منطقه‌ای</a></nav></div>
+  <div><h3>ارتباط با آکام‌پک</h3><div class="d3-footer-contact"><a href="mailto:info@akampack.com">info@akampack.com</a><a href="tel:02156869626">۰۲۱-۵۶۸۶۹۶۲۶</a><span>شهرک صنعتی قلعه‌میر، بهارستان، تهران</span></div></div>
+ </div>
+ <div class="d3-footer-bottom"><div class="d3-wrap"><span>آکام‌پک | تولیدکننده فیلم‌های بسته‌بندی</span><a href="#top">بازگشت به ابتدای صفحه ↑</a></div></div>
+</footer>
+<script>
+(()=>{const button=document.getElementById('d3-menu-toggle');const nav=document.getElementById('d3-nav');if(!button||!nav)return;button.addEventListener('click',()=>{const open=nav.classList.toggle('is-open');button.setAttribute('aria-expanded',String(open));});nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('is-open');button.setAttribute('aria-expanded','false');}));})();
+</script>
+</body>
+</html>
