@@ -7383,9 +7383,9 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 
 /* Demo 24 — editorial industrial product atlas */
 .page-twentyfour{background:#fff;color:#263746}
-.page-twentyfour .header .button.outline{background:#0756a5;border-color:#0756a5;color:#fff}
+.page-twentyfour .header .container > a.button.outline{background:#0756a5;border-color:#0756a5;color:#fff}
 .page-twentyfour .hero .greenlight{background:#0756a5;border-color:#0756a5;color:#fff}
-.page-twentyfour .hero .greenlight:hover,.page-twentyfour .header .button.outline:hover{background:#064681}
+.page-twentyfour .hero .greenlight:hover,.page-twentyfour .header .container > a.button.outline:hover{background:#064681}
 .page-twentyfour .p24-kicker{display:inline-block;color:#0756a5;font-size:12px;font-weight:800;margin-bottom:12px}
 .page-twentyfour :where(h2,h3){font-weight:800}
 .page-twentyfour .p24-products{padding:86px 0 92px;background:#f5f8fb}
