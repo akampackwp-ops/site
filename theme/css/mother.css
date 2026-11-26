@@ -3870,7 +3870,6 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 
 
 
-/* Demo 18 — from roll to shipment */
 .page-eighteen { --e18-ink:#102c43; --e18-blue:#0878bd; --e18-deep:#062c4d; --e18-sky:#e8f5fc; --e18-muted:#64798a; color:var(--e18-ink); background:#fff; }
 .page-eighteen .e18-section-head { margin:0 0 23px; }
 .page-eighteen .e18-section-head > span,.page-eighteen .e18-kicker { display:block; margin-bottom:7px; color:var(--e18-blue); font-size:10px; font-weight:800; }
@@ -3996,3 +3995,10 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
  .page-eighteen .e18-footer-brand { grid-column:auto; }
  .page-eighteen .e18-footer-bottom { flex-direction:column; }
 }
+
+.page-eighteen .e18-markets { padding:42px 0; background:#f4f8fb; }
+.page-eighteen .e18-market-list { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:9px; }
+.page-eighteen .e18-market-list > div { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-width:0; padding:13px 6px; border:1px solid #d6e3eb; background:#fff; }
+.page-eighteen .e18-market-list img { width:48px; height:32px; object-fit:cover; box-shadow:0 1px 4px rgba(0,0,0,.12); }
+.page-eighteen .e18-market-list span { color:#173d5b; font-size:10px; font-weight:800; }
+@media(max-width:640px) { .page-eighteen .e18-market-list { grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; } }
