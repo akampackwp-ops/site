@@ -4375,28 +4375,10 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 
 
 /* Demo 20 — contrast-forward blue header and amber hover accent */
-.page-twenty .header.overlay{background:rgba(5,20,48,.96);color:#8dbaff;border-bottom:3px solid #f3b63f;box-shadow:0 8px 28px #06152d55;backdrop-filter:blur(12px)}
-.page-twenty .header.overlay .container{border-bottom:1px solid #ffffff2b}
-.page-twenty .header.overlay .brand{color:#8dbaff;font-weight:900}
-.page-twenty .header.overlay .brand img{filter:brightness(0) saturate(100%) invert(71%) sepia(26%) saturate(1377%) hue-rotate(185deg) brightness(101%) contrast(101%);opacity:1}
-.page-twenty .header.overlay .nav a{color:#dce9ff;font-weight:700}
-.page-twenty .header.overlay .nav a:hover{color:#f3b63f}
-.page-twenty .header.overlay .button.outline{border:1px solid #0756c8;background:#0756c8;color:#fff;font-weight:800;box-shadow:0 5px 15px #0756c855}
-.page-twenty .header.overlay .button.outline:hover{border-color:#f3b63f;background:#f3b63f;color:#14294a}
-.page-twenty .header.overlay .menutoggle{color:#fff;border-color:#8dbaff}
 
 
 /* Demo 22 — industrial editorial / blue-only accent */
 .page-twentytwo{--n22-ink:#12243b;--n22-blue:#0756c8;--n22-blue-deep:#071a38;--n22-accent:#0756c8;--n22-paper:#f3f6fa;--n22-muted:#586a80;color:var(--n22-ink);background:#fff}
-.page-twentytwo .header.overlay{background:rgba(5,20,48,.96);color:#8dbaff;border-bottom:3px solid var(--n22-accent);box-shadow:0 8px 28px #06152d55;backdrop-filter:blur(12px)}
-.page-twentytwo .header.overlay .container{border-bottom:1px solid #ffffff2b}
-.page-twentytwo .header.overlay .brand{color:#8dbaff;font-weight:900}
-.page-twentytwo .header.overlay .brand img{filter:brightness(0) saturate(100%) invert(71%) sepia(26%) saturate(1377%) hue-rotate(185deg) brightness(101%) contrast(101%);opacity:1}
-.page-twentytwo .header.overlay .nav a{color:#dce9ff;font-weight:700}
-.page-twentytwo .header.overlay .nav a:hover{color:var(--n22-accent)}
-.page-twentytwo .header.overlay .button.outline{border:1px solid var(--n22-blue);background:var(--n22-blue);color:#fff;font-weight:800;box-shadow:0 5px 15px #0756c855}
-.page-twentytwo .header.overlay .button.outline:hover{border-color:var(--n22-accent);background:var(--n22-accent);color:#14294a}
-.page-twentytwo .header.overlay .menutoggle{color:#fff;border-color:#8dbaff}
 .page-twentytwo .n22-kicker{display:block;margin-bottom:8px;color:var(--n22-blue);font-size:11px;font-weight:900}
 .page-twentytwo .n22-products{padding:64px 0 72px;background:var(--n22-paper)}
 .page-twentytwo .n22-heading-row{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:26px}
@@ -4502,16 +4484,10 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 @media(max-width:380px){.page-twentytwo .n22-product-visual{height:125px}.page-twentytwo .n22-product-title h3{font-size:11px}.page-twentytwo .n22-product-title>span{font-size:7px}.page-twentytwo .n22-country-list{grid-template-columns:1fr}.page-twentytwo .n22-trophy-frame img{max-height:245px}}
 
 /* Owner correction: blue-only palette, brand marks and strong headings */
-.page-twenty .header.overlay{border-bottom:2px solid #0756c8}
-.page-twenty .header.overlay .nav a:hover{color:#8dbaff}
-.page-twenty .header.overlay .button.outline:hover{border-color:#8dbaff;background:#8dbaff;color:#071a38}
 .page-twenty .n20-brand-wall{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:center}
 .page-twenty .n20-brand-wall>div{display:grid;place-items:center;min-height:100px;padding:14px;background:#fff;border:1px solid #dce5f0;box-shadow:0 8px 20px #102c4a0a}
 .page-twenty .n20-brand-wall img{display:block;width:100%;height:62px;object-fit:contain}
 .page-twentytwo{--n22-accent:#0756c8}
-.page-twentytwo .header.overlay{border-bottom:2px solid var(--n22-blue)}
-.page-twentytwo .header.overlay .nav a:hover{color:#8dbaff}
-.page-twentytwo .header.overlay .button.outline:hover{border-color:#8dbaff;background:#8dbaff;color:#071a38}
 .page-twentytwo .n22-about-copy>a{border-bottom-color:var(--n22-blue)}
 .page-twentytwo .n22-brand-ribbon{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:center;border-top:3px solid var(--n22-blue)}
 .page-twentytwo .n22-brand-ribbon>div{display:grid;place-items:center;min-height:95px;padding:13px;background:#fff;border:1px solid #dce5f0}
@@ -4532,3 +4508,10 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-twentyone h1,.page-twentyone h2{font-weight:800}
 @media(max-width:920px){.page-twenty .n20-brand-wall{grid-template-columns:repeat(3,minmax(0,1fr))}.page-twentytwo .n22-brand-ribbon{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.page-twenty .n20-brand-wall{grid-template-columns:repeat(2,minmax(0,1fr))}.page-twentytwo .n22-brand-ribbon{grid-template-columns:repeat(2,minmax(0,1fr))}.page-twenty .n20-brand-wall>div,.page-twentytwo .n22-brand-ribbon>div{min-height:82px}.page-twenty .n20-brand-wall img,.page-twentytwo .n22-brand-ribbon img{height:52px}}
+
+
+/* Header approval: preserve the original header and menu; only color the main CTA blue */
+.page-twenty .header.overlay .container>a.button.outline,
+.page-twentytwo .header.overlay .container>a.button.outline{border-color:#0756c8;color:#0756c8;background:transparent}
+.page-twenty .header.overlay .container>a.button.outline:hover,
+.page-twentytwo .header.overlay .container>a.button.outline:hover{border-color:#0756c8;color:#0756c8;background:transparent;opacity:.82}
