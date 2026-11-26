@@ -2878,7 +2878,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
   .page-twelve .product-atlas,
   .page-twelve .story-layout,
   .page-twelve .sustain-layout { grid-template-columns: 1fr; }
-  .page-twelve .product-mosaic { grid-template-rows: 205px 145px; }
+  .page-twelve .product-mosaic { grid-template-rows: 205px 145px 82px; }
   .page-twelve .story-photo,
   .page-twelve .story-photo img { min-height: 0; height: 320px; }
   .page-twelve .story-content { order: -1; }
@@ -2900,7 +2900,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
   .page-twelve .twelve-products-head,
   .page-twelve .market-heading { align-items: start; }
   .page-twelve .twelve-product-count { gap: 6px; padding-left: 10px; }
-  .page-twelve .product-mosaic { grid-template-rows: 185px 125px; gap: 7px; }
+  .page-twelve .product-mosaic { grid-template-rows: 185px 125px 75px; gap: 7px; }
   .page-twelve .product-index-row { min-height: 58px; }
   .page-twelve .story-photo,
   .page-twelve .story-photo img { height: 255px; }
