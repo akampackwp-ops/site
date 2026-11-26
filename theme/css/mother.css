@@ -4958,7 +4958,6 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-twentyseven .header.overlay .container>a.button.outline:hover{color:var(--n27-blue);border-color:var(--n27-blue);background:transparent}
 .page-twentyseven .n27-index{display:block;color:var(--n27-blue);font-size:9px;font-weight:900;letter-spacing:.13em;direction:ltr;text-align:right}
 .page-twentyseven .n27-section-head{max-width:690px;margin-bottom:27px}
-.page-twentys even .n27-section-head h2{font-weight:800}
 .page-twentyseven .n27-section-head h2,.page-twentyseven .n27-company-copy h2,.page-twentyseven .n27-market-intro h2,.page-twentyseven .n27-capacity-head h2,.page-twentyseven .n27-material-copy h2{margin:8px 0;color:var(--n27-ink);font-size:clamp(25px,3vw,39px);line-height:1.5;font-weight:800}
 .page-twentyseven .n27-section-head>p,.page-twentyseven .n27-capacity-head>p{margin:0;color:var(--n27-muted);font-size:11px;line-height:2}
 .page-twentyseven .n27-products{padding:76px 0 82px;background:#f3f7fc}
