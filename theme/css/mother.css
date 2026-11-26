@@ -6353,3 +6353,6 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-thirtyseven .n37-brand-wall{grid-template-columns:repeat(2,minmax(0,1fr))}
 .page-thirtyseven .n37-cert-wall img{height:155px}
 }
+
+.page-thirtyseven .n37-meter .n37-meter-stretch{width:57%}
+.page-thirtyseven .n37-meter .n37-meter-shrink{width:43%}
