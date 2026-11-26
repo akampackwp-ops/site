@@ -4386,8 +4386,8 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-twenty .header.overlay .menutoggle{color:#fff;border-color:#8dbaff}
 
 
-/* Demo 22 — industrial editorial / high-contrast blue and amber */
-.page-twentytwo{--n22-ink:#12243b;--n22-blue:#0756c8;--n22-blue-deep:#071a38;--n22-accent:#f3bd42;--n22-paper:#f3f6fa;--n22-muted:#586a80;color:var(--n22-ink);background:#fff}
+/* Demo 22 — industrial editorial / blue-only accent */
+.page-twentytwo{--n22-ink:#12243b;--n22-blue:#0756c8;--n22-blue-deep:#071a38;--n22-accent:#0756c8;--n22-paper:#f3f6fa;--n22-muted:#586a80;color:var(--n22-ink);background:#fff}
 .page-twentytwo .header.overlay{background:rgba(5,20,48,.96);color:#8dbaff;border-bottom:3px solid var(--n22-accent);box-shadow:0 8px 28px #06152d55;backdrop-filter:blur(12px)}
 .page-twentytwo .header.overlay .container{border-bottom:1px solid #ffffff2b}
 .page-twentytwo .header.overlay .brand{color:#8dbaff;font-weight:900}
