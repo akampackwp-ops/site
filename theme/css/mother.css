@@ -2703,3 +2703,5 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-home .catalog-accordion details[open] .catalog-chevron .home-icon-svg { transform: rotate(180deg); }
 .page-home .catalog-link .home-icon-svg,
 .page-home .home-contact .button .home-icon-svg { width: 15px; height: 15px; }
+
+.page-home .home-contact-mark .home-icon-svg { filter: brightness(0) invert(1); }
