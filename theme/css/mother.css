@@ -2859,3 +2859,10 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 @media (prefers-reduced-motion: reduce) {
   .catalog-accordion details, .catalog-chevron .icon, .industry-item { transition: none; }
 }
+
+/* External Lucide SVG assets used by the product-led homepage. */
+.page-home .home-icon-svg { display: block; width: 22px; height: 22px; max-width: none; object-fit: contain; }
+.page-home .catalog-chevron .home-icon-svg { width: 16px; height: 16px; transition: transform .2s; }
+.page-home .catalog-accordion details[open] .catalog-chevron .home-icon-svg { transform: rotate(180deg); }
+.page-home .catalog-link .home-icon-svg,
+.page-home .home-contact .button .home-icon-svg { width: 15px; height: 15px; }
