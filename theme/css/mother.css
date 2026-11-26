@@ -3056,9 +3056,6 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-thirteen .spec-main > strong { margin-top: 3px; color: #fff; font-family: "YekanBakh", sans-serif; font-size: clamp(54px, 6vw, 78px); font-weight: 800; line-height: 1.25; }
 .page-thirteen .spec-main sup { color: #a9d2ee; font-size: .45em; }
 .page-thirteen .spec-main p { max-width: 340px; margin: 4px 0 0; color: #d0dfe8; font-size: 10px; }
-.page-thirteen .spec-scale { display: flex; gap: 5px; margin-top: 21px; }
-.page-thirteen .spec-scale i { width: 25px; height: 3px; background: #a9d2ee; opacity: .8; }
-.page-thirteen .spec-scale b { width: 9px; height: 3px; background: #fff; }
 .page-thirteen .spec-side { display: grid; align-content: center; padding: 15px 25px; }
 .page-thirteen .spec-item { display: flex; align-items: center; gap: 13px; min-height: 69px; }
 .page-thirteen .spec-item + .spec-item { border-top: 1px solid var(--thirteen-line); }
