@@ -3752,7 +3752,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-seventeen .s17-capacity-track p { margin:0; color:var(--s17-muted); font-size:9px; }
 .page-seventeen .s17-sustainability { padding:clamp(38px,5vw,58px) 0; background:#fff; }
 .page-seventeen .s17-sustainability-inner { display:grid; grid-template-columns:100px 1fr; gap:30px; align-items:center; max-width:900px; }
-.page-seventeen .s17-sustainability-mark { display:grid; place-items:center; width:92px; height:92px; border:1px solid #b9ccc7; border-radius:50%; color:var(--s17-mint); font-size:43px; font-weight:300; }
+.page-seventeen .s17-sustainability-mark { display:grid; place-items:center; width:92px; height:92px; border:1px solid #b9ccc7; border-radius:50%; color:var(--s17-mint); font-size:18px; font-weight:800; }
 .page-seventeen .s17-sustainability-inner h2 { max-width:570px; }
 .page-seventeen .s17-sustainability-inner p { max-width:670px; margin:0; color:var(--s17-muted); }
 .page-seventeen .s17-technical { padding:clamp(42px,6vw,70px) 0; background:#17374b; color:#fff; }
