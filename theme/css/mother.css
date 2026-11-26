@@ -4604,3 +4604,108 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 @media(max-width:920px){.page-twentythree .n23-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-twentythree .n23-brand-wall{grid-template-columns:repeat(3,minmax(0,1fr))}.page-twentythree .n23-market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-twentythree .n23-trophy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.page-twentythree .n23-products,.page-twentythree .n23-about,.page-twentythree .n23-markets,.page-twentythree .n23-features,.page-twentythree .n23-trophies{padding-block:48px}.page-twentythree .n23-products-head,.page-twentythree .n23-market-heading,.page-twentythree .n23-feature-heading{align-items:flex-start;flex-direction:column;gap:8px}.page-twentythree .n23-products-head>p,.page-twentythree .n23-market-heading>p,.page-twentythree .n23-feature-heading>p{max-width:none}.page-twentythree .n23-product-grid{gap:8px}.page-twentythree .n23-product-grid article>a{padding:7px}.page-twentythree .n23-product-image{height:140px}.page-twentythree .n23-product-grid h3{font-size:12px}.page-twentythree .n23-product-grid small{font-size:7px}.page-twentythree .n23-about-main,.page-twentythree .n23-responsible-layout{grid-template-columns:1fr;gap:25px}.page-twentythree .n23-about-image img{height:245px}.page-twentythree .n23-about-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:30px}.page-twentythree .n23-about-stats>div{padding:13px;border-bottom:1px solid var(--n23-line)}.page-twentythree .n23-about-stats>div:nth-child(2){border-left:0}.page-twentythree .n23-about-stats b{font-size:21px}.page-twentythree .n23-brand-wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.page-twentythree .n23-brand-wall>div{min-height:84px;padding:9px}.page-twentythree .n23-brand-wall img{height:50px}.page-twentythree .n23-market-grid{gap:7px}.page-twentythree .n23-market-grid article{min-height:76px;gap:8px;padding:9px}.page-twentythree .n23-market-grid article>img{width:38px;height:27px}.page-twentythree .n23-market-grid h3{font-size:11px}.page-twentythree .n23-market-grid article span{font-size:9px}.page-twentythree .n23-responsible{padding:50px 0}.page-twentythree .n23-responsible-visual img{height:220px}.page-twentythree .n23-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.page-twentythree .n23-feature-grid article{min-height:205px;padding:14px}.page-twentythree .n23-feature-grid h3{font-size:12px}.page-twentythree .n23-feature-grid p{font-size:9px}.page-twentythree .n23-trophy-heading{align-items:flex-start;flex-wrap:wrap}.page-twentythree .n23-trophy-heading h2{width:100%;order:2}.page-twentythree .n23-trophy-heading>p{margin-right:auto}.page-twentythree .n23-trophy-grid{gap:13px 8px}.page-twentythree .n23-trophy-frame{padding:7px;border-width:7px}.page-twentythree .n23-trophy-frame img{max-width:min(100%,175px);max-height:270px}.page-twentythree .n23-footer-top{grid-template-columns:1fr 1fr;gap:25px 15px}.page-twentythree .n23-footer-brand,.page-twentythree .n23-footer-contact{grid-column:1/-1}.page-twentythree .n23-footer-bottom{align-items:flex-start;flex-direction:column;gap:8px}}
 @media(max-width:380px){.page-twentythree .n23-product-image{height:120px}.page-twentythree .n23-feature-grid{grid-template-columns:1fr}.page-twentythree .n23-feature-grid article{min-height:0}.page-twentythree .n23-market-grid{grid-template-columns:1fr}.page-twentythree .n23-trophy-frame img{max-height:235px}}
+
+
+/* Demo 24 — application-led blue industrial layout */
+.page-twentyfour{--n24-blue:#0757c8;--n24-deep:#082b5c;--n24-ink:#102b4b;--n24-muted:#64768d;--n24-line:#dce5ef;--n24-pale:#f2f6fb;color:var(--n24-ink);background:#fff}
+.page-twentyfour h1,.page-twentyfour h2{font-weight:800}
+.page-twentyfour .header.overlay .container>a.button.outline{border-color:var(--n24-blue);color:var(--n24-blue);background:transparent}
+.page-twentyfour .header.overlay .container>a.button.outline:hover{border-color:var(--n24-blue);color:var(--n24-blue);background:transparent;opacity:.82}
+.page-twentyfour .n24-kicker{display:block;margin-bottom:10px;color:var(--n24-blue);font-size:10px;font-weight:900;letter-spacing:.05em}
+.page-twentyfour .n24-products{padding:72px 0 76px;background:#f2f6fb}
+.page-twentyfour .n24-products-intro{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:25px;margin-bottom:25px}
+.page-twentyfour .n24-products-intro .n24-kicker{grid-column:1/-1}
+.page-twentyfour .n24-products-intro h2,.page-twentyfour .n24-about-copy h2,.page-twentyfour .n24-brands-head h2,.page-twentyfour .n24-app-heading h2,.page-twentyfour .n24-market-head h2,.page-twentyfour .n24-responsible-copy h2,.page-twentyfour .n24-cap-head h2,.page-twentyfour .n24-trophy-head h2{margin:0;color:var(--n24-ink);font-size:clamp(24px,3vw,37px);line-height:1.5;font-weight:800}
+.page-twentyfour .n24-products-intro>p,.page-twentyfour .n24-app-heading>p,.page-twentyfour .n24-market-head>p,.page-twentyfour .n24-cap-head>p{max-width:360px;color:var(--n24-muted);font-size:11px;line-height:2}
+.page-twentyfour .n24-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.page-twentyfour .n24-product-grid article{min-width:0;background:#fff;border:1px solid var(--n24-line);transition:transform .2s ease,box-shadow .2s ease}
+.page-twentyfour .n24-product-grid article:hover{transform:translateY(-4px);box-shadow:0 14px 28px #0a2d5517}
+.page-twentyfour .n24-product-grid article>a{display:block;padding:9px;color:inherit}
+.page-twentyfour .n24-product-photo{position:relative;height:clamp(150px,17vw,215px);overflow:hidden;background:#e7edf5}
+.page-twentyfour .n24-product-photo img{width:100%;height:100%;object-fit:contain}
+.page-twentyfour .n24-product-photo>span{position:absolute;top:9px;right:11px;display:grid;place-items:center;width:27px;height:27px;color:#fff;background:var(--n24-blue);border-radius:50%;font-size:9px;font-weight:900}
+.page-twentyfour .n24-product-grid h3{margin:13px 5px 2px;color:var(--n24-ink);font-size:14px;font-weight:800}
+.page-twentyfour .n24-product-grid p{margin:0 5px 7px;color:#7e8fa3;font-size:8px;letter-spacing:.09em;direction:ltr;text-align:right}
+.page-twentyfour .n24-about{padding:83px 0 0;background:#fff}
+.page-twentyfour .n24-about-top{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);align-items:center;gap:clamp(35px,7vw,95px)}
+.page-twentyfour .n24-about-photo{position:relative;min-width:0}
+.page-twentyfour .n24-about-photo:before{position:absolute;top:-13px;right:-13px;width:45%;height:45%;border-top:6px solid var(--n24-blue);border-right:6px solid var(--n24-blue);content:""}
+.page-twentyfour .n24-about-photo img{position:relative;display:block;width:100%;height:355px;object-fit:cover}
+.page-twentyfour .n24-about-photo>span{position:absolute;bottom:0;left:0;padding:12px 16px;color:#fff;background:var(--n24-deep);font-size:10px;font-weight:900;letter-spacing:.1em;direction:ltr}
+.page-twentyfour .n24-about-copy{max-width:560px}
+.page-twentyfour .n24-about-copy p,.page-twentyfour .n24-responsible-copy p{margin-top:15px;color:var(--n24-muted);font-size:13px;line-height:2.25}
+.page-twentyfour .n24-about-copy>a,.page-twentyfour .n24-responsible-copy>a{display:inline-flex;align-items:center;gap:14px;margin-top:22px;padding-bottom:9px;color:var(--n24-blue);border-bottom:2px solid var(--n24-blue);font-size:11px;font-weight:900}
+.page-twentyfour .n24-about-band{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:64px;background:var(--n24-deep)}
+.page-twentyfour .n24-about-band>div{display:flex;flex-direction:column;gap:5px;padding:23px 20px;border-left:1px solid #ffffff30}
+.page-twentyfour .n24-about-band>div:last-child{border-left:0}
+.page-twentyfour .n24-about-band b{color:#fff;font-size:27px;font-weight:900}
+.page-twentyfour .n24-about-band span{color:#c4d6ee;font-size:10px;line-height:1.8}
+.page-twentyfour .n24-brands{padding:66px 0 58px;background:#eaf1fa}
+.page-twentyfour .n24-brands-head{max-width:700px;margin-bottom:25px}
+.page-twentyfour .n24-brands-head>p{margin-top:8px;color:var(--n24-muted);font-size:11px}
+.page-twentyfour .n24-brand-rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.page-twentyfour .n24-brand-rail>div{display:grid;place-items:center;min-height:105px;padding:14px;background:#fff;border-bottom:4px solid var(--n24-blue);box-shadow:0 7px 20px #09264d0b}
+.page-twentyfour .n24-brand-rail img{display:block;width:100%;height:58px;object-fit:contain}
+.page-twentyfour .n24-brand-disclaimer,.page-twentyfour .n24-app-note,.page-twentyfour .n24-market-note,.page-twentyfour .n24-cap-note{margin-top:13px;color:#78899d;font-size:9px;line-height:1.9}
+.page-twentyfour .n24-applications{padding:78px 0 82px;background:#fff}
+.page-twentyfour .n24-app-heading{display:grid;grid-template-columns:1fr auto;align-items:end;gap:5px 20px;margin-bottom:25px}
+.page-twentyfour .n24-app-heading .n24-kicker{grid-column:1/-1}
+.page-twentyfour .n24-app-grid{display:grid;grid-template-columns:1.2fr .8fr;grid-template-rows:repeat(2,minmax(160px,1fr));gap:13px}
+.page-twentyfour .n24-app-grid article{position:relative;min-width:0;min-height:190px;overflow:hidden;background:var(--n24-deep)}
+.page-twentyfour .n24-app-grid article:after{position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#061b38df);content:""}
+.page-twentyfour .n24-app-grid article img{display:block;width:100%;height:100%;min-height:190px;object-fit:cover;transition:transform .35s ease}
+.page-twentyfour .n24-app-grid article:hover img{transform:scale(1.035)}
+.page-twentyfour .n24-app-grid .n24-app-large{grid-row:1/3}
+.page-twentyfour .n24-app-grid .n24-app-large img{min-height:400px}
+.page-twentyfour .n24-app-grid article>div{position:absolute;z-index:1;right:20px;bottom:17px;left:20px;color:#fff}
+.page-twentyfour .n24-app-grid article span{display:block;margin-bottom:5px;color:#a9ccff;font-size:9px;font-weight:900}
+.page-twentyfour .n24-app-grid article h3{margin:0;color:#fff;font-size:16px;font-weight:800}
+.page-twentyfour .n24-app-card h3{font-size:13px!important}
+.page-twentyfour .n24-markets{padding:74px 0 78px;background:#f2f6fb}
+.page-twentyfour .n24-market-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:24px}
+.page-twentyfour .n24-market-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.page-twentyfour .n24-market-strip article{display:flex;flex-direction:column;align-items:center;min-width:0;padding:15px 7px 13px;background:#fff;border:1px solid var(--n24-line);text-align:center}
+.page-twentyfour .n24-market-strip img{width:48px;height:33px;object-fit:contain;margin-bottom:9px;box-shadow:0 2px 6px #09264d17}
+.page-twentyfour .n24-market-strip h3{margin:0;color:var(--n24-ink);font-size:11px;font-weight:800;white-space:nowrap}
+.page-twentyfour .n24-market-strip b{margin-top:9px;color:var(--n24-blue);font-size:24px;font-weight:900;line-height:1.25}
+.page-twentyfour .n24-market-strip span{color:var(--n24-muted);font-size:9px}
+.page-twentyfour .n24-responsible{padding:76px 0;background:#fff}
+.page-twentyfour .n24-responsible-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(35px,7vw,85px)}
+.page-twentyfour .n24-responsible-copy{max-width:520px}
+.page-twentyfour .n24-responsible-image{position:relative;padding:12px;background:#eaf1fa;border:1px solid #d4e1f1}
+.page-twentyfour .n24-responsible-image img{display:block;width:100%;height:300px;object-fit:cover}
+.page-twentyfour .n24-responsible-image>span{position:absolute;right:0;bottom:28px;padding:11px 18px;color:#fff;background:var(--n24-blue);font-size:10px;font-weight:800}
+.page-twentyfour .n24-capabilities{padding:78px 0 82px;background:#edf3fa}
+.page-twentyfour .n24-cap-head{margin-bottom:24px}
+.page-twentyfour .n24-cap-head>p{margin-top:5px}
+.page-twentyfour .n24-cap-list{border-top:1px solid #cbd9e9}
+.page-twentyfour .n24-cap-list article{display:grid;grid-template-columns:54px 45px minmax(0,1fr) 125px;align-items:center;gap:17px;padding:17px 8px;border-bottom:1px solid #cbd9e9}
+.page-twentyfour .n24-cap-icon{display:grid;place-items:center;width:43px;height:43px;background:#fff;border:1px solid #c8d8ed;border-radius:50%}
+.page-twentyfour .n24-cap-icon img{width:20px;height:20px}
+.page-twentyfour .n24-cap-number{color:#91a3ba;font-size:11px;font-weight:900}
+.page-twentyfour .n24-cap-list h3{margin:0 0 3px;color:var(--n24-ink);font-size:14px;font-weight:800}
+.page-twentyfour .n24-cap-list p{color:var(--n24-muted);font-size:10px;line-height:1.9}
+.page-twentyfour .n24-cap-list article>b{justify-self:end;color:var(--n24-blue);font-size:14px;font-weight:900;white-space:nowrap}
+.page-twentyfour .n24-trophies{padding:76px 0 85px;background:#fff}
+.page-twentyfour .n24-trophy-head{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:26px}
+.page-twentyfour .n24-trophy-head>div{min-width:0}
+.page-twentyfour .n24-trophy-head>p{color:var(--n24-muted);font-size:10px}
+.page-twentyfour .n24-trophy-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:18px}
+.page-twentyfour .n24-trophy-gallery figure{min-width:0;text-align:center}
+.page-twentyfour .n24-trophy-shell{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:9px;border:8px double #0b397b;background:#071c3a;box-shadow:0 10px 25px #0a2c551c}
+.page-twentyfour .n24-trophy-shell img{display:block;width:auto;height:auto;max-width:min(100%,225px);max-height:350px;object-fit:contain}
+.page-twentyfour .n24-trophy-gallery figcaption{margin-top:9px;color:var(--n24-blue);font-size:10px;font-weight:900}
+.page-twentyfour .n24-footer{background:#fff}
+.page-twentyfour .n24-footer-blue{padding:34px 0;background:#082b5c}
+.page-twentyfour .n24-footer-blue .container{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:25px}
+.page-twentyfour .n24-footer-blue span{color:#8ebaff;font-size:11px;font-weight:900;letter-spacing:.12em;direction:ltr}
+.page-twentyfour .n24-footer-blue strong{color:#fff;font-size:17px;font-weight:800}
+.page-twentyfour .n24-footer-blue>a{padding:11px 17px;color:#fff;border:1px solid #a8c9f4;font-size:10px;font-weight:800;white-space:nowrap}
+.page-twentyfour .n24-footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:20px;padding-bottom:20px}
+.page-twentyfour .n24-footer-logo{display:flex;align-items:center;gap:9px;color:var(--n24-ink);font-size:17px}
+.page-twentyfour .n24-footer-logo img{width:36px;height:36px;object-fit:contain}
+.page-twentyfour .n24-footer-bottom>div{display:flex;flex-wrap:wrap;gap:17px}
+.page-twentyfour .n24-footer-bottom>div a,.page-twentyfour .n24-footer-bottom>span{color:var(--n24-muted);font-size:10px}
+@media(max-width:980px){.page-twentyfour .n24-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-twentyfour .n24-brand-rail{grid-template-columns:repeat(3,minmax(0,1fr))}.page-twentyfour .n24-market-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.page-twentyfour .n24-trophy-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.page-twentyfour .n24-products,.page-twentyfour .n24-applications,.page-twentyfour .n24-markets,.page-twentyfour .n24-capabilities,.page-twentyfour .n24-trophies{padding-block:48px}.page-twentyfour .n24-products-intro,.page-twentyfour .n24-app-heading{grid-template-columns:1fr;gap:8px}.page-twentyfour .n24-products-intro>p,.page-twentyfour .n24-app-heading>p{max-width:none}.page-twentyfour .n24-product-grid{gap:8px}.page-twentyfour .n24-product-grid article>a{padding:7px}.page-twentyfour .n24-product-photo{height:140px}.page-twentyfour .n24-product-grid h3{font-size:12px}.page-twentyfour .n24-product-grid p{font-size:7px}.page-twentyfour .n24-about{padding-top:53px}.page-twentyfour .n24-about-top,.page-twentyfour .n24-responsible-layout{grid-template-columns:1fr;gap:27px}.page-twentyfour .n24-about-photo img{height:255px}.page-twentyfour .n24-about-band{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:38px}.page-twentyfour .n24-about-band>div{padding:15px 12px;border-bottom:1px solid #ffffff30}.page-twentyfour .n24-about-band>div:nth-child(2){border-left:0}.page-twentyfour .n24-about-band b{font-size:22px}.page-twentyfour .n24-brands{padding:48px 0}.page-twentyfour .n24-brand-rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.page-twentyfour .n24-brand-rail>div{min-height:85px;padding:9px}.page-twentyfour .n24-brand-rail img{height:50px}.page-twentyfour .n24-app-grid{grid-template-columns:1fr;grid-template-rows:auto;gap:9px}.page-twentyfour .n24-app-grid .n24-app-large{grid-row:auto}.page-twentyfour .n24-app-grid .n24-app-large img{min-height:250px;height:250px}.page-twentyfour .n24-app-grid article img{height:190px;min-height:190px}.page-twentyfour .n24-market-head,.page-twentyfour .n24-trophy-head{align-items:flex-start;flex-direction:column;gap:8px}.page-twentyfour .n24-market-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.page-twentyfour .n24-market-strip article{padding:12px 6px}.page-twentyfour .n24-responsible{padding:50px 0}.page-twentyfour .n24-responsible-image img{height:220px}.page-twentyfour .n24-cap-head>p{max-width:none}.page-twentyfour .n24-cap-list article{grid-template-columns:42px 27px minmax(0,1fr);gap:8px;padding:13px 3px}.page-twentyfour .n24-cap-icon{width:36px;height:36px}.page-twentyfour .n24-cap-icon img{width:18px;height:18px}.page-twentyfour .n24-cap-list article>b{grid-column:3;justify-self:start;margin-top:2px;font-size:12px}.page-twentyfour .n24-cap-list h3{font-size:12px}.page-twentyfour .n24-cap-list p{font-size:9px}.page-twentyfour .n24-trophy-gallery{gap:13px 8px}.page-twentyfour .n24-trophy-shell{padding:7px;border-width:7px}.page-twentyfour .n24-trophy-shell img{max-width:min(100%,175px);max-height:270px}.page-twentyfour .n24-footer-blue .container{grid-template-columns:1fr;gap:12px}.page-twentyfour .n24-footer-blue strong{font-size:14px}.page-twentyfour .n24-footer-blue>a{justify-self:start}.page-twentyfour .n24-footer-bottom{align-items:flex-start;flex-direction:column;gap:15px}.page-twentyfour .n24-footer-bottom>div{gap:11px 16px}}
+@media(max-width:380px){.page-twentyfour .n24-product-photo{height:120px}.page-twentyfour .n24-market-strip{grid-template-columns:1fr 1fr}.page-twentyfour .n24-trophy-shell img{max-height:235px}}
