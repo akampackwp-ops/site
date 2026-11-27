@@ -10202,3 +10202,173 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-forty .p40-footer-main{grid-template-columns:1fr}
 .page-forty .p40-footer-main>div:first-child{grid-column:auto}
 }
+
+/* Demo 41 — product field guide / editorial technical catalogue */
+.page-fortyone{background:#f5f7fa;color:#142536}
+.page-fortyone .header .container>a.button.outline:last-child{color:#fff;background:#1760bd;border-color:#1760bd}
+.page-fortyone .p41-shell{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.page-fortyone .p41-manifesto{padding:82px 0 54px;background:#f5f7fa}
+.page-fortyone .p41-manifesto-meta,.page-fortyone .p41-production-top{display:flex;justify-content:space-between;gap:20px;color:#607486;font-size:11px;letter-spacing:.12em}
+.page-fortyone .p41-manifesto-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:9%;align-items:end;padding:54px 0 44px}
+.page-fortyone .p41-manifesto-grid small,.page-fortyone .p41-product-copy>span,.page-fortyone .p41-spec-title>span,.page-fortyone .p41-production-copy small,.page-fortyone .p41-company-copy>span,.page-fortyone .p41-section-heading>div>span,.page-fortyone .p41-brands-heading>span,.page-fortyone .p41-cert-head>div>span{color:#1764ad;font-size:12px;font-weight:800}
+.page-fortyone .p41-manifesto h2{font-size:clamp(38px,5.2vw,68px);line-height:1.3;letter-spacing:-.045em;margin:15px 0 0;font-weight:800;color:#142536}
+.page-fortyone .p41-manifesto h2 em{font-style:normal;color:#668096}
+.page-fortyone .p41-manifesto-side p{font-size:15px;line-height:2.1;color:#526678;margin:0 0 22px}
+.page-fortyone .p41-manifesto-side a,.page-fortyone .p41-company-copy>a{display:inline-flex;align-items:center;gap:18px;color:#155eaa;font-weight:800;text-decoration:none;border-bottom:1px solid #9eb5c9;padding-bottom:9px}
+.page-fortyone .p41-manifesto-rule{display:flex;justify-content:space-between;border-top:1px solid #d5dfe7;padding-top:16px;color:#718394;font-size:10px;letter-spacing:.13em}
+.page-fortyone .p41-product-guide{padding:78px 0 96px;background:#fff}
+.page-fortyone .p41-section-heading{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:42px}
+.page-fortyone .p41-section-heading h2,.page-fortyone .p41-brands-heading h2,.page-fortyone .p41-cert-head h2{font-size:clamp(27px,3vw,40px);font-weight:800;line-height:1.4;margin:8px 0 0;color:#142536}
+.page-fortyone .p41-section-heading>p{max-width:390px;color:#647789;font-size:13px;line-height:2;margin:0}
+.page-fortyone .p41-product-list{border-top:1px solid #dce4ea}
+.page-fortyone .p41-product{display:grid;grid-template-columns:52px minmax(250px,.82fr) 1fr;gap:34px;align-items:center;padding:30px 0;border-bottom:1px solid #dce4ea;min-height:280px}
+.page-fortyone .p41-product-number{align-self:start;padding-top:8px;color:#8b9baa;font-size:14px;font-weight:800}
+.page-fortyone .p41-product-image{height:230px;overflow:hidden;background:#f1f4f6}
+.page-fortyone .p41-product-image img{width:100%;height:100%;object-fit:cover;display:block}
+.page-fortyone .p41-product-copy{padding:10px 0}
+.page-fortyone .p41-product-copy>span{font-size:10px;letter-spacing:.14em;color:#6d8192}
+.page-fortyone .p41-product-copy h3{font-size:29px;font-weight:800;margin:9px 0 10px;color:#172b3d}
+.page-fortyone .p41-product-copy p{max-width:550px;color:#596d7e;font-size:14px;line-height:2.15;margin:0}
+.page-fortyone .p41-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.page-fortyone .p41-tags b{font-size:10px;font-weight:700;color:#315c7b;background:#edf3f7;border:1px solid #dce6ed;padding:7px 11px;border-radius:2px}
+.page-fortyone .p41-product-b,.page-fortyone .p41-product-d{background:#f8fafb}
+.page-fortyone .p41-spec-band{padding:84px 0;background:#12283c;color:#fff}
+.page-fortyone .p41-spec-layout{display:grid;grid-template-columns:.7fr 1.3fr;gap:8%}
+.page-fortyone .p41-spec-title>span{color:#8ebbe0}
+.page-fortyone .p41-spec-title h2{font-size:39px;line-height:1.45;font-weight:800;margin:14px 0}
+.page-fortyone .p41-spec-title p{color:#b8c7d2;font-size:12px;line-height:2.1;max-width:290px}
+.page-fortyone .p41-spec-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #3a5062;border-right:1px solid #3a5062}
+.page-fortyone .p41-spec-grid>div{min-height:150px;padding:24px;border-left:1px solid #3a5062;border-bottom:1px solid #3a5062;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.page-fortyone .p41-spec-grid b{font-size:32px;line-height:1.2;color:#fff;font-weight:800}
+.page-fortyone .p41-spec-grid span{font-size:11px;line-height:1.8;color:#bdcbd5}
+.page-fortyone .p41-production{padding:84px 0;background:#edf2f5}
+.page-fortyone .p41-production-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:55px;align-items:center;margin-top:32px}
+.page-fortyone .p41-production-photo{position:relative;height:480px;background:#dbe3e9;overflow:hidden}
+.page-fortyone .p41-production-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.page-fortyone .p41-production-photo>span{position:absolute;bottom:18px;right:18px;background:#fff;color:#24394b;padding:10px 14px;font-size:10px}
+.page-fortyone .p41-production-copy h2,.page-fortyone .p41-company-copy h2{font-size:clamp(31px,4vw,48px);line-height:1.45;font-weight:800;margin:12px 0 18px;color:#172b3d}
+.page-fortyone .p41-production-copy p,.page-fortyone .p41-company-copy p{color:#596e7e;font-size:14px;line-height:2.2}
+.page-fortyone .p41-production-facts{display:flex;gap:40px;margin-top:28px;padding-top:20px;border-top:1px solid #cbd6de}
+.page-fortyone .p41-production-facts div{display:flex;flex-direction:column;gap:5px}
+.page-fortyone .p41-production-facts b{font-size:22px;color:#1764ad}
+.page-fortyone .p41-production-facts span{font-size:11px;color:#607486}
+.page-fortyone .p41-production-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;align-items:center;margin-top:20px}
+.page-fortyone .p41-production-bottom img{width:100%;height:155px;object-fit:cover;display:block}
+.page-fortyone .p41-production-bottom p{font-size:11px;line-height:2;color:#607486;margin:0}
+.page-fortyone .p41-use-cases{padding:86px 0;background:#fff}
+.page-fortyone .p41-use-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:18px}
+.page-fortyone .p41-use-grid figure{margin:0;background:#f3f6f8}
+.page-fortyone .p41-use-grid img{display:block;width:100%;height:260px;object-fit:cover}
+.page-fortyone .p41-use-grid .p41-use-large img{height:330px}
+.page-fortyone .p41-use-grid figcaption{display:flex;flex-direction:column;gap:5px;padding:16px}
+.page-fortyone .p41-use-grid figcaption b{font-size:14px;color:#1d3447}
+.page-fortyone .p41-use-grid figcaption span{font-size:10px;color:#758697}
+.page-fortyone .p41-company{padding:90px 0;background:#e9eff3}
+.page-fortyone .p41-company-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:8%;align-items:center}
+.page-fortyone .p41-company-image{position:relative;height:390px}
+.page-fortyone .p41-company-image img{width:100%;height:100%;object-fit:cover;display:block}
+.page-fortyone .p41-company-image span{position:absolute;bottom:0;left:0;background:#132a3e;color:#fff;padding:13px 18px;font-size:10px;letter-spacing:.16em}
+.page-fortyone .p41-company-copy>a{margin-top:16px}
+.page-fortyone .p41-markets{padding:84px 0;background:#fff}
+.page-fortyone .p41-market-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid #dce4ea;border-bottom:1px solid #dce4ea}
+.page-fortyone .p41-market-grid>div{min-height:190px;padding:20px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;border-left:1px solid #dce4ea}
+.page-fortyone .p41-market-grid>div:last-child{border-left:0}
+.page-fortyone .p41-market-grid img{width:48px;height:32px;object-fit:cover;box-shadow:0 2px 7px #182b3b18}
+.page-fortyone .p41-market-grid b{font-size:13px;color:#31495c}
+.page-fortyone .p41-market-grid strong{font-size:20px;color:#1764ad}
+.page-fortyone .p41-market-grid strong small{font-size:9px;font-weight:500;color:#7b8c9a}
+.page-fortyone .p41-market-note{font-size:10px;color:#7b8b99;margin:16px 0 0}
+.page-fortyone .p41-brands{padding:72px 0;background:#f1f5f7}
+.page-fortyone .p41-brands-heading{text-align:center;max-width:620px;margin:0 auto 34px}
+.page-fortyone .p41-brands-heading p{font-size:12px;line-height:2;color:#687b8b}
+.page-fortyone .p41-brand-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.page-fortyone .p41-brand-row img{width:100%;height:92px;object-fit:contain;padding:15px;background:#fff;border:1px solid #e1e8ed}
+.page-fortyone .p41-certificates{padding:82px 0;background:#142a3d;color:#fff}
+.page-fortyone .p41-cert-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:32px}
+.page-fortyone .p41-cert-head>div>span{color:#91bde0}
+.page-fortyone .p41-cert-head h2{color:#fff}
+.page-fortyone .p41-cert-head>p{max-width:390px;color:#b9c8d3;font-size:12px;line-height:2}
+.page-fortyone .p41-cert-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.page-fortyone .p41-cert-grid figure{margin:0;padding:13px;background:#20394e;border:1px solid #476074}
+.page-fortyone .p41-cert-grid img{width:100%;height:250px;object-fit:contain;background:#fff;display:block}
+.page-fortyone .p41-cert-grid figcaption{display:flex;flex-direction:column;gap:5px;padding:13px 4px 3px}
+.page-fortyone .p41-cert-grid figcaption b{font-size:13px;color:#fff}
+.page-fortyone .p41-cert-grid figcaption span{font-size:10px;color:#b7c7d2}
+.page-fortyone .p41-cert-note{font-size:10px;line-height:2;color:#bdcbd5;margin:18px 0 0}
+.page-fortyone .p41-contact{padding:45px 0;background:#e7eef3}
+.page-fortyone .p41-contact>.p41-shell{display:flex;align-items:center;justify-content:space-between;gap:30px}
+.page-fortyone .p41-contact span{font-size:11px;color:#1764ad;font-weight:800}
+.page-fortyone .p41-contact h2{font-size:25px;font-weight:800;color:#1a3043;margin:8px 0}
+.page-fortyone .p41-contact p{font-size:12px;color:#66798a;margin:0}
+.page-fortyone .p41-contact a{background:#1760bd;color:#fff;padding:15px 22px;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.page-fortyone .p41-footer{background:#10263a;color:#fff;padding:55px 0 18px}
+.page-fortyone .p41-footer-main{display:grid;grid-template-columns:1.4fr .8fr .8fr;gap:45px;padding-bottom:35px}
+.page-fortyone .p41-footer-main>div{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.page-fortyone .p41-footer-brand>a{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:23px;font-weight:800}
+.page-fortyone .p41-footer-brand>a img{width:42px;height:42px;object-fit:contain}
+.page-fortyone .p41-footer-brand p{color:#d5e0e8;font-size:12px;margin:5px 0 0}
+.page-fortyone .p41-footer-brand small,.page-fortyone .p41-footer-main span{font-size:10px;color:#9eb1c0}
+.page-fortyone .p41-footer-main>div>b{font-size:12px;color:#fff;margin-bottom:4px}
+.page-fortyone .p41-footer-main>div>a:not(.p41-footer-brand>a){font-size:11px;color:#c2d0da;text-decoration:none}
+.page-fortyone .p41-footer-bottom{display:flex;justify-content:space-between;gap:20px;border-top:1px solid #344b5e;padding-top:17px;color:#91a5b5;font-size:10px}
+.page-fortyone .p41-footer-bottom a{color:#d5e1e9;text-decoration:none}
+@media(max-width:980px){
+.page-fortyone .p41-manifesto-grid,.page-fortyone .p41-spec-layout,.page-fortyone .p41-production-grid,.page-fortyone .p41-company-grid{grid-template-columns:1fr;gap:28px}
+.page-fortyone .p41-product{grid-template-columns:38px minmax(220px,.9fr) 1fr;gap:20px}
+.page-fortyone .p41-market-grid{grid-template-columns:repeat(4,1fr)}
+.page-fortyone .p41-market-grid>div:nth-child(4){border-left:0}
+.page-fortyone .p41-market-grid>div:nth-child(n+5){border-top:1px solid #dce4ea}
+.page-fortyone .p41-brand-row{grid-template-columns:repeat(3,1fr)}
+.page-fortyone .p41-cert-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:680px){
+.page-fortyone .p41-shell{width:min(100% - 30px,1240px)}
+.page-fortyone .p41-manifesto{padding:54px 0 38px}
+.page-fortyone .p41-manifesto-grid{padding:35px 0 28px}
+.page-fortyone .p41-manifesto h2{font-size:37px}
+.page-fortyone .p41-manifesto-rule{font-size:8px;gap:8px}
+.page-fortyone .p41-product-guide,.page-fortyone .p41-use-cases,.page-fortyone .p41-markets,.page-fortyone .p41-production,.page-fortyone .p41-certificates{padding:55px 0}
+.page-fortyone .p41-section-heading,.page-fortyone .p41-cert-head{display:block}
+.page-fortyone .p41-section-heading>p,.page-fortyone .p41-cert-head>p{margin-top:12px}
+.page-fortyone .p41-product{grid-template-columns:28px 1fr;gap:12px;padding:22px 0}
+.page-fortyone .p41-product-image{grid-column:2;height:205px}
+.page-fortyone .p41-product-copy{grid-column:2}
+.page-fortyone .p41-product-number{grid-row:1/3}
+.page-fortyone .p41-product-copy h3{font-size:24px}
+.page-fortyone .p41-spec-grid{grid-template-columns:repeat(2,1fr)}
+.page-fortyone .p41-spec-grid>div{min-height:120px;padding:15px}
+.page-fortyone .p41-spec-grid b{font-size:26px}
+.page-fortyone .p41-production-photo{height:300px}
+.page-fortyone .p41-production-bottom{grid-template-columns:1fr 1fr}
+.page-fortyone .p41-production-bottom p{grid-column:1/-1;grid-row:2}
+.page-fortyone .p41-use-grid{grid-template-columns:1fr 1fr;gap:10px}
+.page-fortyone .p41-use-grid .p41-use-large{grid-column:1/-1}
+.page-fortyone .p41-use-grid img,.page-fortyone .p41-use-grid .p41-use-large img{height:190px}
+.page-fortyone .p41-company-image{height:270px}
+.page-fortyone .p41-market-grid{grid-template-columns:repeat(2,1fr)}
+.page-fortyone .p41-market-grid>div{min-height:145px;border-top:1px solid #dce4ea}
+.page-fortyone .p41-market-grid>div:nth-child(odd){border-left:1px solid #dce4ea}
+.page-fortyone .p41-market-grid>div:nth-child(even){border-left:0}
+.page-fortyone .p41-market-grid>div:last-child{grid-column:1/-1;border-left:0}
+.page-fortyone .p41-brand-row{gap:7px}
+.page-fortyone .p41-brand-row img{height:72px;padding:8px}
+.page-fortyone .p41-cert-grid{gap:9px}
+.page-fortyone .p41-cert-grid figure{padding:7px}
+.page-fortyone .p41-cert-grid img{height:170px}
+.page-fortyone .p41-contact>.p41-shell{display:block}
+.page-fortyone .p41-contact h2{font-size:21px}
+.page-fortyone .p41-contact a{display:inline-block;margin-top:18px}
+.page-fortyone .p41-footer-main{grid-template-columns:1fr 1fr;gap:25px}
+.page-fortyone .p41-footer-brand{grid-column:1/-1}
+.page-fortyone .p41-footer-bottom{flex-wrap:wrap}
+}
+@media(max-width:380px){
+.page-fortyone .p41-manifesto h2{font-size:31px}
+.page-fortyone .p41-product-image{height:165px}
+.page-fortyone .p41-product-copy h3{font-size:21px}
+.page-fortyone .p41-spec-grid b{font-size:22px}
+.page-fortyone .p41-use-grid img,.page-fortyone .p41-use-grid .p41-use-large img{height:150px}
+.page-fortyone .p41-cert-grid img{height:140px}
+.page-fortyone .p41-footer-main{grid-template-columns:1fr}
+.page-fortyone .p41-footer-brand{grid-column:auto}
+}
