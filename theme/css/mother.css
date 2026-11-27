@@ -11511,3 +11511,60 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-fortyseven .p47-matrix-row>div>img{width:58px;height:50px;object-fit:cover;background:#eef2f5;flex:none}
 .page-fortyseven .p47-matrix-row>div>span{display:flex;flex-direction:column;gap:4px}
 @media(max-width:680px){.page-fortyseven .p47-matrix-row>div>img{width:52px;height:45px}}
+
+
+/* Demo 20 refinement — image-led brand wall, readable blue CTA band, responsive polish */
+.page-twenty h1,
+.page-twenty h2,
+.page-twenty h3 { font-weight:800; }
+
+.page-twenty .n20-brand-wall {
+  grid-template-columns:repeat(6,minmax(0,1fr));
+}
+.page-twenty .n20-brand-wall > div {
+  display:grid;
+  place-items:center;
+  min-width:0;
+  min-height:104px;
+  padding:14px 12px;
+  border-left:1px solid #ffffff2b;
+}
+.page-twenty .n20-brand-wall > div:last-child { border-left:0; }
+.page-twenty .n20-brand-wall img {
+  display:block;
+  width:100%;
+  max-width:150px;
+  height:62px;
+  object-fit:contain;
+  filter:grayscale(1) brightness(0) invert(1);
+  opacity:.92;
+}
+.page-twenty .n20-brand-wall > div:hover img {
+  filter:none;
+  opacity:1;
+}
+.page-twenty .n20-contact-inner > div > span { color:#d7e7ff; }
+.page-twenty .n20-contact-inner h2 { color:#fff; }
+.page-twenty .n20-contact-inner p { color:#e5efff; }
+.page-twenty .n20-contact-inner > a {
+  color:#fff;
+  background:#082b63;
+  border:1px solid #ffffff55;
+}
+.page-twenty .n20-contact-inner > a:hover {
+  color:#082b63;
+  background:#fff;
+}
+.page-twenty .n20-cert-note { border-right-color:var(--n20-blue); }
+
+@media(max-width:900px) {
+  .page-twenty .n20-brand-wall { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .page-twenty .n20-brand-wall > div:nth-child(3n) { border-left:0; }
+}
+@media(max-width:640px) {
+  .page-twenty .n20-brand-wall { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .page-twenty .n20-brand-wall > div { min-height:86px; }
+  .page-twenty .n20-brand-wall > div:nth-child(3n) { border-left:1px solid #ffffff2b; }
+  .page-twenty .n20-brand-wall > div:nth-child(2n) { border-left:0; }
+  .page-twenty .n20-brand-wall img { height:52px; }
+}
