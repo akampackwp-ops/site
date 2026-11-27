@@ -12108,7 +12108,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-fiftyone .p51-index nav a:hover{color:#9bc8e4}
 .page-fiftyone .p51-opening{padding:66px 0 72px;background:#fff}
 .page-fiftyone .p51-opening-top{display:grid;grid-template-columns:1fr .8fr;gap:70px;align-items:end;margin-bottom:30px}
-.page-fiftyone .p51-opening-top h2{font-size:27px;line-height:1.7;font-weight:800;color:#183c54;margin:7px 0 0}
+.page-fiftyone .p51-opening-top h2{font-size:25px;line-height:1.7;font-weight:800;color:#183c54;margin:7px 0 0}
 .page-fiftyone .p51-opening-top h2 em{font-style:normal;color:#2879b7}
 .page-fiftyone .p51-opening-note{max-width:420px;border-right:2px solid #2879b7;padding:4px 17px 4px 0}
 .page-fiftyone .p51-opening-note b{font-size:12px;font-weight:800;color:#274b63}
