@@ -12333,7 +12333,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-fiftytwo .p52-intro-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:80px;padding:34px 0 27px}
 .page-fiftytwo .p52-intro-title{position:relative}
 .page-fiftytwo .p52-intro-title small{font-size:10px;color:#7c8d98}
-.page-fiftytwo .p52-intro-title h2{font-size:26px;line-height:1.8;font-weight:800;color:#183c54;margin:9px 0}
+.page-fiftytwo .p52-intro-title h2{font-size:25px;line-height:1.8;font-weight:800;color:#183c54;margin:9px 0}
 .page-fiftytwo .p52-intro-title h2 em{font-style:normal;color:#2879b7}
 .page-fiftytwo .p52-side-number{position:absolute;left:0;bottom:0;font-size:46px;line-height:1;color:#edf2f5;font-weight:800;direction:ltr}
 .page-fiftytwo .p52-intro-copy{align-self:center;border-right:2px solid #2879b7;padding:2px 18px 2px 0}
