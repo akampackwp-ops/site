@@ -11054,3 +11054,243 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-fortyfive .p45-footer-main{grid-template-columns:1fr}
 .page-fortyfive .p45-footer-main>div:first-child{grid-column:auto}
 }
+
+/* Demo 46 — technical dossier / material specification editorial */
+.page-fortysix{background:#f5f7f9;color:#183247}
+.page-fortysix .header .container>a.button.outline:last-child{color:#fff;background:#1760bd;border-color:#1760bd}
+.page-fortysix .p46-wrap{width:min(1220px,calc(100% - 56px));margin-inline:auto}
+.page-fortysix .p46-eyebrow{font-size:9px;font-weight:800;letter-spacing:.13em;color:#3279aa}
+.page-fortysix .p46-cover{padding:64px 0 42px;background:#f5f7f9}
+.page-fortysix .p46-cover-meta,.page-fortysix .p46-cover-bottom{display:flex;justify-content:space-between;gap:15px;color:#8999a5;font-size:8px;letter-spacing:.15em}
+.page-fortysix .p46-cover-title{display:grid;grid-template-columns:1.1fr .65fr;gap:10%;align-items:end;padding:54px 0 38px}
+.page-fortysix .p46-cover-title h2{font-size:clamp(58px,8.5vw,108px);line-height:1.13;font-weight:800;letter-spacing:-.06em;color:#183247;margin:12px 0 0}
+.page-fortysix .p46-cover-title h2 em{font-style:normal;color:#8296a5}
+.page-fortysix .p46-cover-title>p{font-size:12px;line-height:2.25;color:#667e8f;margin:0 0 8px;max-width:400px}
+.page-fortysix .p46-cover-visual{display:grid;grid-template-columns:1fr 165px;min-height:380px;background:#e6edf2}
+.page-fortysix .p46-cover-image{position:relative;min-height:380px;overflow:hidden}
+.page-fortysix .p46-cover-image img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.page-fortysix .p46-cover-image>span{position:absolute;bottom:15px;right:16px;background:#fff;padding:10px 13px;color:#536d7f;font-size:8px;letter-spacing:.12em}
+.page-fortysix .p46-cover-aside{display:flex;flex-direction:column;justify-content:space-between;padding:25px 20px;background:#17364d;color:#fff}
+.page-fortysix .p46-cover-aside>b{font-size:44px;font-weight:800;letter-spacing:-.06em}
+.page-fortysix .p46-cover-aside>span{font-size:10px;line-height:1.9;letter-spacing:.16em;color:#c5d5df}
+.page-fortysix .p46-cover-aside>i{font-style:normal;font-size:9px;line-height:2;letter-spacing:.2em;color:#8fb4ce}
+.page-fortysix .p46-cover-bottom{padding-top:15px}
+.page-fortysix .p46-index{background:#17364d;color:#fff}
+.page-fortysix .p46-index>.p46-wrap{display:grid;grid-template-columns:1.1fr repeat(4,1fr);align-items:center;min-height:76px}
+.page-fortysix .p46-index-label{display:flex;flex-direction:column;gap:4px}
+.page-fortysix .p46-index-label .p46-eyebrow{color:#94bdd8}
+.page-fortysix .p46-index-label b{font-size:10px}
+.page-fortysix .p46-index a{height:100%;display:flex;align-items:center;gap:11px;padding:0 14px;border-right:1px solid #496477;color:#d9e3ea;font-size:9px;text-decoration:none}
+.page-fortysix .p46-index a span{font-size:12px;color:#8eb8d4}
+.page-fortysix .p46-structure{padding:90px 0 82px;background:#fff}
+.page-fortysix .p46-section-head{display:grid;grid-template-columns:1fr .7fr;gap:10%;align-items:end;margin-bottom:42px}
+.page-fortysix .p46-section-head h2,.page-fortysix .p46-families-top h2,.page-fortysix .p46-production-copy h2,.page-fortysix .p46-quality-title h2,.page-fortysix .p46-industries-head h2,.page-fortysix .p46-company-copy h2,.page-fortysix .p46-export-heading h2,.page-fortysix .p46-iso-head h2{font-size:clamp(39px,4.8vw,63px);line-height:1.35;font-weight:800;color:#183247;margin:12px 0}
+.page-fortysix .p46-section-head>p,.page-fortysix .p46-families-top>p,.page-fortysix .p46-export-heading>p,.page-fortysix .p46-iso-head>p{font-size:11px;line-height:2.25;color:#6b8190;margin:0}
+.page-fortysix .p46-structure-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:28px;align-items:stretch}
+.page-fortysix .p46-structure-visual{position:relative;min-height:520px;background:#e9eef2;overflow:hidden}
+.page-fortysix .p46-structure-visual img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.page-fortysix .p46-visual-note{position:absolute;right:0;bottom:0;left:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#17364d;color:#fff}
+.page-fortysix .p46-visual-note b{font-size:10px;letter-spacing:.12em}
+.page-fortysix .p46-visual-note span{font-size:7px;letter-spacing:.13em;color:#c0d0dc}
+.page-fortysix .p46-spec-list{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #dce4e9;border-right:1px solid #dce4e9}
+.page-fortysix .p46-spec-list article{padding:25px 22px;border-left:1px solid #dce4e9;border-bottom:1px solid #dce4e9;display:flex;flex-direction:column;justify-content:center;min-height:245px}
+.page-fortysix .p46-spec-list article>span{font-size:8px;letter-spacing:.12em;color:#3279aa}
+.page-fortysix .p46-spec-list article>strong{font-size:clamp(26px,3vw,39px);font-weight:800;color:#17364d;margin:13px 0}
+.page-fortysix .p46-spec-list article>p{font-size:10px;line-height:2;color:#708594;margin:0}
+.page-fortysix .p46-spec-disclaimer{margin-top:15px;font-size:8px;color:#8b9ba6}
+.page-fortysix .p46-families{padding:86px 0 95px;background:#edf2f5}
+.page-fortysix .p46-families-top{display:grid;grid-template-columns:1fr .7fr;column-gap:10%;align-items:end;margin-bottom:36px}
+.page-fortysix .p46-families-top>.p46-eyebrow{grid-column:1/-1}
+.page-fortysix .p46-families-top h2{grid-column:1;margin-bottom:0}
+.page-fortysix .p46-families-top>p{grid-column:2;grid-row:2}
+.page-fortysix .p46-family-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.page-fortysix .p46-family{background:#fff;min-width:0}
+.page-fortysix .p46-family-photo{height:220px;position:relative;background:#e3e9ee;overflow:hidden}
+.page-fortysix .p46-family-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.page-fortysix .p46-family-photo>span{position:absolute;right:10px;top:10px;padding:7px 9px;background:#17364d;color:#fff;font-size:7px;letter-spacing:.12em}
+.page-fortysix .p46-family-copy{padding:18px 17px 22px;min-height:145px}
+.page-fortysix .p46-family-copy small{font-size:7px;letter-spacing:.12em;color:#3279aa}
+.page-fortysix .p46-family-copy h3{font-size:17px;font-weight:800;color:#17364d;margin:8px 0}
+.page-fortysix .p46-family-copy p{font-size:9px;line-height:2;color:#708594;margin:0}
+.page-fortysix .p46-production{display:grid;grid-template-columns:1fr 1fr;background:#17364d;color:#fff}
+.page-fortysix .p46-production-image{position:relative;min-height:590px;background:#dce5eb}
+.page-fortysix .p46-production-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.page-fortysix .p46-production-image>span{position:absolute;bottom:16px;right:16px;padding:10px 13px;background:#fff;color:#536d7f;font-size:8px;letter-spacing:.12em}
+.page-fortysix .p46-production-copy{align-self:center;padding:65px clamp(28px,6vw,85px)}
+.page-fortysix .p46-production-copy .p46-eyebrow,.page-fortysix .p46-quality-title .p46-eyebrow,.page-fortysix .p46-industries-head .p46-eyebrow,.page-fortysix .p46-export-heading .p46-eyebrow,.page-fortysix .p46-iso-head .p46-eyebrow{color:#8fb9d5}
+.page-fortysix .p46-production-copy h2{color:#fff}
+.page-fortysix .p46-production-copy>p{font-size:11px;line-height:2.2;color:#c6d3dc}
+.page-fortysix .p46-capacity-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #496477;border-right:1px solid #496477;margin-top:27px}
+.page-fortysix .p46-capacity-grid>div{padding:16px 14px;border-left:1px solid #496477;border-bottom:1px solid #496477;display:flex;flex-direction:column;gap:6px}
+.page-fortysix .p46-capacity-grid strong{font-size:31px;font-weight:800;color:#fff}
+.page-fortysix .p46-capacity-grid strong small{font-size:9px;font-weight:500;color:#a9c5d7}
+.page-fortysix .p46-capacity-grid span{font-size:9px;color:#c1d0da}
+.page-fortysix .p46-production-copy>small{display:block;font-size:8px;line-height:1.9;color:#a9bdcb;margin-top:14px}
+.page-fortysix .p46-quality{padding:83px 0;background:#fff}
+.page-fortysix .p46-quality-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px}
+.page-fortysix .p46-quality-title h2{font-size:clamp(37px,4vw,54px);margin-bottom:0}
+.page-fortysix .p46-quality-body{display:grid;grid-template-columns:1.1fr .9fr;gap:7%;align-items:center}
+.page-fortysix .p46-quality-body>img{width:100%;height:390px;object-fit:cover;display:block}
+.page-fortysix .p46-quality-body>div>span{font-size:8px;letter-spacing:.14em;color:#3279aa}
+.page-fortysix .p46-quality-body>div>p{font-size:11px;line-height:2.25;color:#687f8e}
+.page-fortysix .p46-industries{padding:86px 0;background:#edf2f5}
+.page-fortysix .p46-industries-head{display:grid;grid-template-columns:1fr .7fr;gap:0 10%;align-items:end;margin-bottom:36px}
+.page-fortysix .p46-industries-head>.p46-eyebrow{grid-column:1/-1}
+.page-fortysix .p46-industries-head h2{grid-column:1}
+.page-fortysix .p46-industries-head>p{grid-column:2;grid-row:2;font-size:11px;line-height:2.2;color:#6b8190}
+.page-fortysix .p46-industry-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+.page-fortysix .p46-industry-image{position:relative;min-height:360px;overflow:hidden;background:#dbe4ea}
+.page-fortysix .p46-industry-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.page-fortysix .p46-industry-image>span{position:absolute;bottom:14px;right:14px;padding:9px 12px;background:#fff;color:#536d7f;font-size:7px;letter-spacing:.12em}
+.page-fortysix .p46-industry-list{background:#fff;display:flex;flex-direction:column;justify-content:center;padding:12px 28px}
+.page-fortysix .p46-industry-list>div{display:flex;align-items:center;gap:18px;padding:18px 0;border-bottom:1px solid #e0e7eb}
+.page-fortysix .p46-industry-list>div:last-child{border-bottom:0}
+.page-fortysix .p46-industry-list b{font-size:12px;color:#3279aa}
+.page-fortysix .p46-industry-list span{font-size:12px;font-weight:700;color:#28485e}
+.page-fortysix .p46-industry-note{font-size:8px;color:#8798a4;margin-top:12px}
+.page-fortysix .p46-company{padding:84px 0;background:#fff}
+.page-fortysix .p46-company>.p46-wrap{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center}
+.page-fortysix .p46-company-mark{height:410px;position:relative;overflow:hidden;background:#e2e9ee}
+.page-fortysix .p46-company-mark>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.page-fortysix .p46-company-mark>div{position:absolute;right:0;bottom:0;padding:17px 20px;background:#17364d;color:#fff;display:flex;flex-direction:column;gap:8px}
+.page-fortysix .p46-company-mark>div .p46-eyebrow{color:#a7c7dc}
+.page-fortysix .p46-company-mark>div b{font-size:11px;letter-spacing:.12em;line-height:1.8}
+.page-fortysix .p46-company-copy h2{font-size:clamp(38px,4.3vw,56px)}
+.page-fortysix .p46-company-copy>p{font-size:11px;line-height:2.25;color:#6b8190}
+.page-fortysix .p46-export{padding:82px 0;background:#17364d;color:#fff}
+.page-fortysix .p46-export-heading{display:grid;grid-template-columns:1fr .7fr;gap:0 10%;align-items:end;margin-bottom:32px}
+.page-fortysix .p46-export-heading>.p46-eyebrow{grid-column:1/-1}
+.page-fortysix .p46-export-heading h2{color:#fff;grid-column:1}
+.page-fortysix .p46-export-heading>p{grid-column:2;grid-row:2;color:#c4d2dc}
+.page-fortysix .p46-export-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid #496477;border-bottom:1px solid #496477}
+.page-fortysix .p46-export-grid>div{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:17px 11px;border-left:1px solid #496477}
+.page-fortysix .p46-export-grid>div:first-child{border-right:1px solid #496477}
+.page-fortysix .p46-export-grid img{width:36px;height:24px;object-fit:cover}
+.page-fortysix .p46-export-grid b{font-size:9px;color:#dce6ec}
+.page-fortysix .p46-export-grid strong{font-size:20px;color:#fff}
+.page-fortysix .p46-export-grid small{font-size:7px;font-weight:400;color:#aec4d2}
+.page-fortysix .p46-export-note{font-size:8px;color:#a9bdcb;margin-top:13px}
+.page-fortysix .p46-brands{padding:66px 0;background:#fff}
+.page-fortysix .p46-brand-head{text-align:center;max-width:680px;margin:0 auto 27px}
+.page-fortysix .p46-brand-head h2{font-size:25px;font-weight:800;color:#183247;margin:10px 0}
+.page-fortysix .p46-brand-head p{font-size:9px;line-height:2;color:#7b8e9b}
+.page-fortysix .p46-brand-logos{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.page-fortysix .p46-brand-logos img{width:100%;height:75px;object-fit:contain;padding:11px;background:#f3f6f8;border:1px solid #dce4e9}
+.page-fortysix .p46-iso{padding:78px 0;background:#edf2f5}
+.page-fortysix .p46-iso-head{display:grid;grid-template-columns:1fr .7fr;gap:0 10%;align-items:end;margin-bottom:30px}
+.page-fortysix .p46-iso-head>.p46-eyebrow{grid-column:1/-1}
+.page-fortysix .p46-iso-head h2{grid-column:1}
+.page-fortysix .p46-iso-head>p{grid-column:2;grid-row:2}
+.page-fortysix .p46-iso-docs{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.page-fortysix .p46-iso-docs figure{margin:0;padding:12px;background:#fff;border:1px solid #cbd8e0}
+.page-fortysix .p46-iso-docs img{display:block;width:100%;height:225px;object-fit:contain;background:#fff}
+.page-fortysix .p46-iso-docs figcaption{padding:10px 2px 0;font-size:9px;font-weight:800;color:#28485e}
+.page-fortysix .p46-iso-note{font-size:8px;color:#81929e;margin-top:13px}
+.page-fortysix .p46-contact{padding:36px 0;background:#dce8ef}
+.page-fortysix .p46-contact>.p46-wrap{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.page-fortysix .p46-contact h2{font-size:clamp(21px,2.7vw,31px);font-weight:800;color:#183247;margin:8px 0}
+.page-fortysix .p46-contact p{font-size:10px;color:#667e8f;margin:0}
+.page-fortysix .p46-contact a{flex:none;padding:15px 22px;background:#1760bd;color:#fff;font-size:10px;font-weight:800;text-decoration:none}
+.page-fortysix .p46-footer{padding:43px 0 16px;background:#10283b;color:#fff}
+.page-fortysix .p46-footer-main{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:35px;padding-bottom:26px}
+.page-fortysix .p46-footer-main>div{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.page-fortysix .p46-footer-logo{display:flex;align-items:center;gap:10px;color:#fff;font-size:20px;font-weight:800;text-decoration:none}
+.page-fortysix .p46-footer-logo img{width:38px;height:38px;object-fit:contain}
+.page-fortysix .p46-footer-main p{font-size:9px;color:#b9c8d2}
+.page-fortysix .p46-footer-main b{font-size:10px}
+.page-fortysix .p46-footer-main a:not(.p46-footer-logo){font-size:9px;color:#c4d0d9;text-decoration:none}
+.page-fortysix .p46-footer-main span{font-size:9px;color:#9fb1bf}
+.page-fortysix .p46-footer-bottom{display:flex;justify-content:space-between;gap:15px;border-top:1px solid #344d60;padding-top:14px;font-size:8px;color:#91a6b5}
+.page-fortysix .p46-footer-bottom a{color:#d2dde5;text-decoration:none}
+@media(max-width:980px){
+.page-fortysix .p46-cover-visual{grid-template-columns:1fr 130px}
+.page-fortysix .p46-structure-grid{grid-template-columns:1fr}
+.page-fortysix .p46-structure-visual{min-height:390px}
+.page-fortysix .p46-family-grid{grid-template-columns:repeat(2,1fr)}
+.page-fortysix .p46-family-photo{height:240px}
+.page-fortysix .p46-export-grid{grid-template-columns:repeat(4,1fr)}
+.page-fortysix .p46-export-grid>div{border-bottom:1px solid #496477}
+.page-fortysix .p46-brand-logos{grid-template-columns:repeat(3,1fr)}
+.page-fortysix .p46-iso-docs{grid-template-columns:repeat(2,1fr)}
+.page-fortysix .p46-production-image{min-height:560px}
+}
+@media(max-width:680px){
+.page-fortysix .p46-wrap{width:calc(100% - 30px)}
+.page-fortysix .p46-cover{padding:42px 0 28px}
+.page-fortysix .p46-cover-title{grid-template-columns:1fr;gap:18px;padding:35px 0 28px}
+.page-fortysix .p46-cover-title h2{font-size:56px}
+.page-fortysix .p46-cover-visual{grid-template-columns:1fr 82px;min-height:270px}
+.page-fortysix .p46-cover-image{min-height:270px}
+.page-fortysix .p46-cover-aside{padding:16px 10px}
+.page-fortysix .p46-cover-aside>b{font-size:31px}
+.page-fortysix .p46-cover-aside>span,.page-fortysix .p46-cover-aside>i{font-size:7px}
+.page-fortysix .p46-cover-meta,.page-fortysix .p46-cover-bottom{font-size:6px}
+.page-fortysix .p46-index>.p46-wrap{grid-template-columns:1fr 1fr;padding:12px 0}
+.page-fortysix .p46-index-label{grid-column:1/-1;padding:7px 0 13px}
+.page-fortysix .p46-index a{min-height:39px;padding:0 7px;font-size:8px}
+.page-fortysix .p46-structure,.page-fortysix .p46-families,.page-fortysix .p46-quality,.page-fortysix .p46-industries,.page-fortysix .p46-export,.page-fortysix .p46-iso{padding:55px 0}
+.page-fortysix .p46-section-head{grid-template-columns:1fr;gap:12px;margin-bottom:25px}
+.page-fortysix .p46-section-head h2,.page-fortysix .p46-families-top h2,.page-fortysix .p46-production-copy h2,.page-fortysix .p46-quality-title h2,.page-fortysix .p46-industries-head h2,.page-fortysix .p46-company-copy h2,.page-fortysix .p46-export-heading h2,.page-fortysix .p46-iso-head h2{font-size:42px}
+.page-fortysix .p46-structure-visual{min-height:270px}
+.page-fortysix .p46-spec-list article{padding:17px 12px;min-height:185px}
+.page-fortysix .p46-spec-list article>strong{font-size:25px}
+.page-fortysix .p46-spec-list article>p{font-size:8px}
+.page-fortysix .p46-families-top{display:block;margin-bottom:24px}
+.page-fortysix .p46-families-top>p{margin-top:12px}
+.page-fortysix .p46-family-grid{gap:8px}
+.page-fortysix .p46-family-photo{height:165px}
+.page-fortysix .p46-family-copy{padding:13px 11px;min-height:136px}
+.page-fortysix .p46-family-copy h3{font-size:15px}
+.page-fortysix .p46-family-copy p{font-size:8px}
+.page-fortysix .p46-production{grid-template-columns:1fr}
+.page-fortysix .p46-production-image{min-height:300px;height:300px}
+.page-fortysix .p46-production-copy{padding:38px 24px}
+.page-fortysix .p46-capacity-grid>div{padding:12px 10px}
+.page-fortysix .p46-capacity-grid strong{font-size:25px}
+.page-fortysix .p46-quality-title{display:block;margin-bottom:20px}
+.page-fortysix .p46-quality-body{grid-template-columns:1fr;gap:15px}
+.page-fortysix .p46-quality-body>img{height:280px}
+.page-fortysix .p46-industries-head{display:block;margin-bottom:22px}
+.page-fortysix .p46-industries-head>p{margin-top:10px}
+.page-fortysix .p46-industry-layout{grid-template-columns:1fr;gap:9px}
+.page-fortysix .p46-industry-image{min-height:250px}
+.page-fortysix .p46-industry-list{padding:8px 17px}
+.page-fortysix .p46-industry-list>div{padding:13px 0}
+.page-fortysix .p46-industry-list span{font-size:10px}
+.page-fortysix .p46-company{padding:54px 0}
+.page-fortysix .p46-company>.p46-wrap{grid-template-columns:1fr;gap:23px}
+.page-fortysix .p46-company-mark{height:280px}
+.page-fortysix .p46-export-heading,.page-fortysix .p46-iso-head{display:block;margin-bottom:23px}
+.page-fortysix .p46-export-heading>p,.page-fortysix .p46-iso-head>p{margin-top:10px}
+.page-fortysix .p46-export-grid{grid-template-columns:repeat(2,1fr)}
+.page-fortysix .p46-export-grid>div{padding:13px 10px}
+.page-fortysix .p46-brand-logos{grid-template-columns:repeat(3,1fr);gap:7px}
+.page-fortysix .p46-brand-logos img{height:62px;padding:7px}
+.page-fortysix .p46-iso-docs{gap:8px}
+.page-fortysix .p46-iso-docs figure{padding:7px}
+.page-fortysix .p46-iso-docs img{height:155px}
+.page-fortysix .p46-contact>.p46-wrap{display:block}
+.page-fortysix .p46-contact a{display:inline-block;margin-top:15px}
+.page-fortysix .p46-footer-main{grid-template-columns:1fr 1fr;gap:20px}
+.page-fortysix .p46-footer-main>div:first-child{grid-column:1/-1}
+.page-fortysix .p46-footer-bottom{flex-wrap:wrap}
+}
+@media(max-width:380px){
+.page-fortysix .p46-cover-meta,.page-fortysix .p46-cover-bottom{font-size:5px}
+.page-fortysix .p46-cover-title h2{font-size:47px}
+.page-fortysix .p46-cover-visual{grid-template-columns:1fr 68px;min-height:225px}
+.page-fortysix .p46-cover-image{min-height:225px}
+.page-fortysix .p46-cover-aside>b{font-size:25px}
+.page-fortysix .p46-index a{font-size:7px;gap:6px}
+.page-fortysix .p46-spec-list article{min-height:170px;padding:13px 9px}
+.page-fortysix .p46-spec-list article>strong{font-size:22px}
+.page-fortysix .p46-family-photo{height:135px}
+.page-fortysix .p46-family-copy h3{font-size:13px}
+.page-fortysix .p46-family-copy p{font-size:7px}
+.page-fortysix .p46-capacity-grid strong{font-size:21px}
+.page-fortysix .p46-industry-list{padding:5px 12px}
+.page-fortysix .p46-brand-logos{grid-template-columns:repeat(2,1fr)}
+.page-fortysix .p46-iso-docs img{height:130px}
+.page-fortysix .p46-footer-main{grid-template-columns:1fr}
+.page-fortysix .p46-footer-main>div:first-child{grid-column:auto}
+}
