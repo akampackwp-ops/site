@@ -13450,7 +13450,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-fiftyeight .f58-kicker{display:inline-block;margin-bottom:8px;color:#1760bd;font-size:10px;font-weight:800}
 .page-fiftyeight .f58-cover{padding:48px 0 54px;background:#f1f5f7}
 .page-fiftyeight .f58-cover-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:42px;align-items:center}
-.page-fiftyeight .f58-cover-copy h2{max-width:510px;margin:0 0 11px;font-size:27px}
+.page-fiftyeight .f58-cover-copy h2{max-width:510px;margin:0 0 11px;font-size:25px}
 .page-fiftyeight .f58-cover-copy p{max-width:500px;margin:0 0 15px}
 .page-fiftyeight .f58-cover-copy>a{display:inline-flex;align-items:center;gap:9px;color:#1760bd;font-size:10px;font-weight:800}
 .page-fiftyeight .f58-cover-copy>a b{font-size:15px}
