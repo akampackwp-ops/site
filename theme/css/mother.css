@@ -11506,3 +11506,8 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-fortyseven .p47-footer-main{grid-template-columns:1fr}
 .page-fortyseven .p47-footer-main>div:first-child{grid-column:auto}
 }
+
+.page-fortyseven .p47-matrix-row>div{flex-direction:row;align-items:center;gap:12px}
+.page-fortyseven .p47-matrix-row>div>img{width:58px;height:50px;object-fit:cover;background:#eef2f5;flex:none}
+.page-fortyseven .p47-matrix-row>div>span{display:flex;flex-direction:column;gap:4px}
+@media(max-width:680px){.page-fortyseven .p47-matrix-row>div>img{width:52px;height:45px}}
