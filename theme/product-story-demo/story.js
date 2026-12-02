@@ -94,6 +94,7 @@
   }
   function restoreImage(){
     if(!movingImage || !imageOrigin || flightDirection==="back")return;
+    if(returnFallback!==null){clearTimeout(returnFallback);returnFallback=null;}
     flightToken++;
     const token=flightToken;
     stopFlightAtCurrentPosition();
