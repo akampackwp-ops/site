@@ -163,8 +163,8 @@
 
     if(stage>=5 && stage<=7)moveImageToWorld();
     else if(stage===0 || stage===1 || stage===2 || stage===3 || stage===4 || stage===8 || stage===9)restoreImage();
-    if(stage===0 || stage===1 || stage===2 || stage===3 || stage===4)flight.style.opacity="0";
-    else if(movingImage)flight.style.opacity="1";
+    if(movingImage)flight.style.opacity="1";
+    else flight.style.opacity="0";
 
     document.getElementById("world-copy").classList.toggle("is-visible",stage>=6 && stage<=7);
     document.getElementById("world-story").classList.toggle("is-visible",stage===7);
