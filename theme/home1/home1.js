@@ -295,6 +295,16 @@
     sceneAnimations = [];
   }
 
+  function animateProductCardsOut() {
+    const productCards = Array.from(document.querySelectorAll('#products .product'));
+    if (!productCards.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+    const animations = productCards.map((card, index) => card.animate([
+      {opacity: 1, filter: 'blur(0px)', transform: 'translate3d(0,0,0) scale(1)'},
+      {opacity: 0, filter: 'blur(5px)', transform: 'translate3d(0,78px,0) scale(.97)'}
+    ], {duration: 660, delay: index * 145, easing: 'cubic-bezier(.55,0,.8,.35)', fill: 'forwards'}));
+    return Promise.all(animations.map((animation) => animation.finished.catch(() => {})));
+  }
+
   function animateSceneOut() {
     clearSceneAnimations();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
@@ -302,10 +312,32 @@
       const isHeader = el === header;
       return el.animate([
         {opacity: 1, filter: 'blur(0px)', transform: 'translate3d(0,0,0) scale(1)'},
-        {opacity: 0, filter: 'blur(' + (isHeader ? 11 : 8) + 'px)', transform: isHeader ? 'translate3d(0,-15px,0) scale(1.055)' : 'translate3d(0,10px,0) scale(1.018)'}
-      ], {duration: isHeader ? 720 : 790, delay: isHeader ? 0 : Math.min(index * 45, 180), easing: 'cubic-bezier(.2,.72,.2,1)', fill: 'forwards'});
+        {opacity: 0, filter: 'blur(' + (isHeader ? 11 : 8) + 'px)', transform: isHeader ? 'translate3d(0,-15px,0) scale(1.055)' : 'translate3d(0,18px,0) scale(1.018)'}
+      ], {duration: isHeader ? 580 : 650, delay: isHeader ? 0 : Math.min(index * 35, 140), easing: 'cubic-bezier(.2,.72,.2,1)', fill: 'forwards'});
     });
     sceneAnimations = animations;
+    return Promise.all(animations.map((animation) => animation.finished.catch(() => {})));
+  }
+
+  function animateDetailIn() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      detail.style.opacity = '1';
+      return Promise.resolve();
+    }
+    const sequence = [
+      detail.querySelector('.home1-detail-topbar'),
+      detail.querySelector('.home1-detail-copy'),
+      detail.querySelector('.home1-detail-scroll'),
+      detail.querySelector('.home1-story'),
+      detail.querySelector('.home1-detail-use'),
+      detail.querySelector('.home1-spec-section'),
+      detail.querySelector('.home1-detail-final')
+    ].filter(Boolean);
+    detail.style.opacity = '1';
+    const animations = sequence.map((el, index) => el.animate([
+      {opacity: 0, filter: 'blur(7px)', transform: 'translate3d(0,58px,0)'},
+      {opacity: 1, filter: 'blur(0)', transform: 'translate3d(0,0,0)'}
+    ], {duration: 720, delay: index * 125, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both'}));
     return Promise.all(animations.map((animation) => animation.finished.catch(() => {})));
   }
 
@@ -351,6 +383,7 @@
     detail.hidden = false;
     detail.setAttribute('aria-hidden', 'false');
     detail.classList.add('is-entered');
+    detail.style.opacity = '0';
 
     moveImageToStage(source, card);
     setInert(true);
@@ -359,9 +392,12 @@
 
     const targetRect = source.getBoundingClientRect();
     const movePromise = animateFlip(source, sourceRect, targetRect, 1180);
-    const fadePromise = animateSceneOut();
-    await Promise.all([movePromise, fadePromise]);
+    await animateProductCardsOut();
+    await animateSceneOut();
+    await movePromise;
+    await new Promise((resolve) => setTimeout(resolve, 180));
     document.body.classList.add('home1-product-mode');
+    await animateDetailIn();
 
     active = true;
     busy = false;
@@ -405,6 +441,8 @@
     active = false;
     busy = false;
   }
+
+  document.body.classList.add('home1-gallery-ready');
 
   cards.forEach((card) => {
     card.addEventListener('click', () => open(card));
