@@ -284,18 +284,57 @@
     placeholder = null;
   }
 
+  let sceneAnimations = [];
+
+  function sceneElements() {
+    return [header, ...Array.from(document.querySelectorAll('main > :not(#home1-detail)'))].filter(Boolean);
+  }
+
+  function clearSceneAnimations() {
+    sceneAnimations.forEach((animation) => animation.cancel());
+    sceneAnimations = [];
+  }
+
+  function animateSceneOut() {
+    clearSceneAnimations();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+    const animations = sceneElements().map((el, index) => {
+      const isHeader = el === header;
+      return el.animate([
+        {opacity: 1, filter: 'blur(0px)', transform: 'translate3d(0,0,0) scale(1)'},
+        {opacity: 0, filter: 'blur(' + (isHeader ? 11 : 8) + 'px)', transform: isHeader ? 'translate3d(0,-15px,0) scale(1.055)' : 'translate3d(0,10px,0) scale(1.018)'}
+      ], {duration: isHeader ? 720 : 790, delay: isHeader ? 0 : Math.min(index * 45, 180), easing: 'cubic-bezier(.2,.72,.2,1)', fill: 'forwards'});
+    });
+    sceneAnimations = animations;
+    return Promise.all(animations.map((animation) => animation.finished.catch(() => {})));
+  }
+
+  function animateSceneIn() {
+    clearSceneAnimations();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+    const animations = sceneElements().map((el, index) => {
+      const isHeader = el === header;
+      return el.animate([
+        {opacity: 0, filter: 'blur(' + (isHeader ? 11 : 8) + 'px)', transform: isHeader ? 'translate3d(0,-15px,0) scale(1.055)' : 'translate3d(0,10px,0) scale(1.018)'},
+        {opacity: 1, filter: 'blur(0px)', transform: 'translate3d(0,0,0) scale(1)'}
+      ], {duration: isHeader ? 760 : 830, delay: isHeader ? 0 : Math.min(index * 48, 190), easing: 'cubic-bezier(.18,.75,.2,1)', fill: 'forwards'});
+    });
+    sceneAnimations = animations;
+    return Promise.all(animations.map((animation) => animation.finished.catch(() => {})));
+  }
+
   function animateFlip(element, from, to, duration) {
     if (!element || !from || !to || !element.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
     const sx = from.width / Math.max(1, to.width);
     const sy = from.height / Math.max(1, to.height);
     const dx = from.left - to.left;
     const dy = from.top - to.top;
-    const transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')';
+    const transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sx + ',' + sy + ')';
     const animation = element.animate([
       {transformOrigin: 'top left', transform: transform},
-      {transformOrigin: 'top left', transform: 'none'}
+      {transformOrigin: 'top left', transform: 'translate3d(0,0,0) scale(1,1)'}
     ], {duration, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both'});
-    return animation.finished.catch(() => {});
+    return animation.finished.catch(() => {}).then(() => animation.cancel());
   }
 
   async function open(card) {
@@ -309,37 +348,21 @@
     savedScroll = window.scrollY;
     const sourceRect = source.getBoundingClientRect();
     fill(key);
-    source.style.viewTransitionName = 'home1-product-image';
-    if (header) header.style.viewTransitionName = 'home1-header';
-    let didUpdate = false;
+    detail.hidden = false;
+    detail.setAttribute('aria-hidden', 'false');
+    detail.classList.add('is-entered');
 
-    const update = () => {
-      detail.hidden = false;
-      detail.setAttribute('aria-hidden', 'false');
-      detail.classList.add('is-entered');
-      moveImageToStage(source, card);
-      document.body.classList.add('home1-product-mode');
-      setInert(true);
-      preserveScrollTo(0);
-      watchReveals();
-      didUpdate = true;
-    };
+    moveImageToStage(source, card);
+    document.body.classList.add('home1-product-mode');
+    setInert(true);
+    preserveScrollTo(0);
+    watchReveals();
 
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      try {
-        const transition = document.startViewTransition(update);
-        await transition.finished;
-      } catch (error) {
-        if (!didUpdate) update();
-        await animateFlip(source, sourceRect, source.getBoundingClientRect(), 900);
-      }
-    } else {
-      update();
-      await animateFlip(source, sourceRect, source.getBoundingClientRect(), 850);
-    }
+    const targetRect = source.getBoundingClientRect();
+    const movePromise = animateFlip(source, sourceRect, targetRect, 1180);
+    const fadePromise = animateSceneOut();
+    await Promise.all([movePromise, fadePromise]);
 
-    source.style.removeProperty('view-transition-name');
-    if (header) header.style.removeProperty('view-transition-name');
     active = true;
     busy = false;
   }
@@ -350,38 +373,35 @@
     const source = activeImage;
     const sourceRect = source.getBoundingClientRect();
 
-    source.style.viewTransitionName = 'home1-product-image';
-    if (header) header.style.viewTransitionName = 'home1-header';
-    let didUpdate = false;
+    document.body.classList.remove('home1-product-mode');
+    setInert(false);
+    clearSceneAnimations();
 
-    const update = () => {
-      restoreImage();
-      document.body.classList.remove('home1-product-mode');
-      setInert(false);
-      detail.classList.remove('is-entered');
-      detail.setAttribute('aria-hidden', 'true');
-      detail.hidden = true;
-      if (revealObserver) revealObserver.disconnect();
-      revealObserver = null;
-      preserveScrollTo(savedScroll);
-      didUpdate = true;
-    };
+    restoreImage();
+    detail.classList.remove('is-entered');
+    detail.setAttribute('aria-hidden', 'true');
+    if (revealObserver) revealObserver.disconnect();
+    revealObserver = null;
+    preserveScrollTo(savedScroll);
 
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      try {
-        const transition = document.startViewTransition(update);
-        await transition.finished;
-      } catch (error) {
-        if (!didUpdate) update();
-        await animateFlip(source, sourceRect, source.getBoundingClientRect(), 900);
-      }
-    } else {
-      update();
-      await animateFlip(source, sourceRect, source.getBoundingClientRect(), 850);
-    }
+    const targetRect = source.getBoundingClientRect();
+    const movePromise = animateFlip(source, sourceRect, targetRect, 1180);
+    const fadePromise = animateSceneIn();
+    const detailFade = detail.animate([
+      {opacity: 1, transform: 'translateY(0)'},
+      {opacity: 0, transform: 'translateY(14px)'}
+    ], {duration: 620, easing: 'cubic-bezier(.3,0,.7,1)', fill: 'forwards'});
 
-    source.style.removeProperty('view-transition-name');
-    if (header) header.style.removeProperty('view-transition-name');
+    await Promise.all([
+      movePromise,
+      fadePromise,
+      detailFade.finished.catch(() => {})
+    ]);
+
+    detailFade.cancel();
+    detail.hidden = true;
+    detail.style.removeProperty('opacity');
+    detail.style.removeProperty('transform');
     active = false;
     busy = false;
   }
