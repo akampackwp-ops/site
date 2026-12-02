@@ -1,44 +1,365 @@
 (() => {
- const cards=[...document.querySelectorAll('#products [data-product]')];
- const detail=document.getElementById('home1-detail');
- if(!cards.length||!detail)return;
- const image=document.getElementById('home1-detail-image');
- const title=document.getElementById('home1-detail-title');
- const description=document.getElementById('home1-detail-description');
- const points=document.getElementById('home1-detail-points');
- const index=document.getElementById('home1-detail-index');
- const back=detail.querySelector('.home1-back');
- const products={
-  poly:{title:'فیلم پلی‌اتیلن',image:'img/5.webp',description:'فیلم پلی‌اتیلن برای پوشش و بسته‌بندی محصولات در کاربردهای گوناگون تولید می‌شود. رنگ، ضخامت و امکان چاپ می‌تواند بر اساس نیاز سفارش تعریف شود.',items:[['انتخاب رنگ','مشکی، آبی، قرمز، زرد و سبز'],['چاپ','امکان چاپ سفارشی بر اساس سفارش'],['کاربرد','پوشش و بسته‌بندی محصولات'],['سفارش','تعریف مشخصات متناسب با نوع مصرف']]},
-  'stretch-clear':{title:'فیلم استرچ شفاف',image:'img/4.webp',description:'فیلم استرچ شفاف برای مهار و تثبیت بار روی پالت به کار می‌رود. ساختار چندلایه و ویژگی‌های کشسانی آن به حفظ یکپارچگی محموله در انبارداری و حمل کمک می‌کند.',items:[['ساختار','ساختار پنج‌لایه اعلام‌شده'],['میزان کشش','بیش از ۲۵۰٪ بر اساس مشخصات اعلام‌شده'],['کاربرد','تثبیت و مهار بار روی پالت'],['عملکرد','کمک به یکپارچگی محموله در جابه‌جایی']]},
-  'stretch-color':{title:'فیلم استرچ رنگی',image:'img/3.webp',description:'فیلم استرچ رنگی برای بسته‌بندی و تثبیت بار با پوشش رنگی استفاده می‌شود و می‌تواند به تفکیک و شناسایی محموله‌ها در انبار و مسیر توزیع کمک کند.',items:[['رنگ‌بندی','رنگ‌های قابل انتخاب بر اساس سفارش'],['کاربرد','تثبیت و بسته‌بندی بار'],['تفکیک محموله','کمک به شناسایی و دسته‌بندی بارها'],['سفارش','انتخاب مشخصات متناسب با کاربرد']]},
-  shrink:{title:'فیلم شیرینک',image:'img/2.webp',description:'فیلم شیرینک با اعمال حرارت جمع می‌شود و پوششی پیرامون محصول ایجاد می‌کند. انتخاب مشخصات آن باید با نوع کالا و تجهیزات بسته‌بندی هماهنگ باشد.',items:[['روش عملکرد','جمع‌شوندگی در اثر حرارت'],['کاربرد','ایجاد پوشش پیرامون محصولات'],['تجهیزات','متناسب با دستگاه و تونل حرارتی'],['تولید','خط تولید شیرینک راه‌اندازی‌شده در سال ۱۴۰۴']]}
- };
- let active=false;
- function fill(key){
-  const p=products[key];if(!p)return;
-  title.textContent=p.title;description.textContent=p.description;image.src=p.image;image.alt=p.title;index.textContent=String(Object.keys(products).indexOf(key)+1).padStart(2,'0')+' / 04';
-  points.replaceChildren(...p.items.map(([a,b])=>{const el=document.createElement('div');el.className='home1-detail-point';const strong=document.createElement('b');strong.textContent=a;const span=document.createElement('span');span.textContent=b;el.append(strong,span);return el;}));
- }
- function open(card){
-  const key=card.dataset.product;if(!products[key])return;
-  fill(key);
-  const source=card.querySelector('img');const start=source.getBoundingClientRect();
-  detail.classList.add('is-visible');detail.setAttribute('aria-hidden','false');
-  document.body.classList.add('home1-product-mode');active=true;
-  const target=image.getBoundingClientRect();
-  const flight=source.cloneNode();flight.className='home1-flight';flight.style.top=start.top+'px';flight.style.left=start.left+'px';flight.style.width=start.width+'px';flight.style.height=start.height+'px';flight.style.borderRadius='0';document.body.append(flight);
-  image.style.visibility='hidden';
-  requestAnimationFrame(()=>{flight.style.top=target.top+'px';flight.style.left=target.left+'px';flight.style.width=target.width+'px';flight.style.height=target.height+'px';flight.style.borderRadius='0';});
-  const finish=()=>{flight.remove();image.style.visibility='';detail.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
-  flight.addEventListener('transitionend',finish,{once:true});setTimeout(()=>{if(flight.isConnected)finish();},750);
- }
- function close(){
-  if(!active)return;active=false;
-  detail.classList.remove('is-visible');detail.setAttribute('aria-hidden','true');document.body.classList.remove('home1-product-mode');
-  window.scrollTo({top:document.getElementById('products').offsetTop-20,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
- }
- cards.forEach(card=>{card.addEventListener('click',()=>open(card));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(card);}})});
- back.addEventListener('click',close);
- document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  const cards = Array.from(document.querySelectorAll('#products [data-product]'));
+  const detail = document.getElementById('home1-detail');
+  const visual = document.getElementById('home1-detail-visual');
+  if (!cards.length || !detail || !visual) return;
+
+  const imageIndex = document.getElementById('home1-detail-index');
+  const title = document.getElementById('home1-detail-title');
+  const kicker = document.getElementById('home1-detail-kicker');
+  const description = document.getElementById('home1-detail-description');
+  const meta = document.getElementById('home1-detail-meta');
+  const storyTitle = document.getElementById('home1-detail-story-title');
+  const story = document.getElementById('home1-detail-story');
+  const features = document.getElementById('home1-detail-features');
+  const useTitle = document.getElementById('home1-detail-use-title');
+  const useIntro = document.getElementById('home1-detail-use-intro');
+  const uses = document.getElementById('home1-detail-uses');
+  const specs = document.getElementById('home1-detail-specs');
+  const finalTitle = document.getElementById('home1-detail-final-title');
+  const finalCopy = document.getElementById('home1-detail-final-copy');
+  const back = detail.querySelector('.home1-back');
+  const header = document.querySelector('body > .header');
+
+  const products = {
+    poly: {
+      title: 'فیلم پلی‌اتیلن',
+      kicker: 'POLYETHYLENE FILM / 01',
+      image: 'img/5.webp',
+      description: 'راهکاری برای پوشش و بسته‌بندی محصولات با امکان تعریف رنگ، ضخامت و قابلیت چاپ متناسب با نوع مصرف و نیاز سفارش.',
+      facts: [
+        ['رنگ‌بندی', 'مشکی، آبی، قرمز، زرد و سبز'],
+        ['چاپ سفارشی', 'قابل تعریف بر اساس سفارش'],
+        ['فیلم مالچ', 'رنگ مشکی و نقره‌ای'],
+        ['انتخاب مشخصات', 'متناسب با نوع کاربرد']
+      ],
+      storyTitle: 'پوششی متناسب با هویت و نیاز محصول',
+      story: 'فیلم پلی‌اتیلن در طیفی از کاربردهای پوششی و بسته‌بندی به کار می‌رود. امکان انتخاب رنگ و تعریف چاپ سفارشی کمک می‌کند مشخصات سفارش با نوع محصول، شیوه عرضه و نیاز مصرف‌کننده هماهنگ شود.',
+      features: [
+        ['01', 'تنوع رنگ', 'انتخاب رنگ از میان گزینه‌های قابل تولید بر اساس سفارش'],
+        ['02', 'امکان چاپ', 'قابلیت تعریف چاپ سفارشی برای سفارش‌های موردنیاز'],
+        ['03', 'انتخاب کاربرد', 'تعیین مشخصات متناسب با نوع پوشش و مصرف']
+      ],
+      useTitle: 'از بسته‌بندی تا کاربردهای پوششی',
+      useIntro: 'با توجه به نوع سفارش، فیلم پلی‌اتیلن می‌تواند در کاربردهای گوناگون پوششی و بسته‌بندی مورد استفاده قرار گیرد.',
+      uses: ['صنایع غذایی', 'آب و نوشیدنی', 'بهداشتی و دارویی', 'کاربردهای کشاورزی'],
+      specs: [
+        ['01 / COLOR', 'رنگ‌های متنوع', 'مشکی، آبی، قرمز، زرد و سبز'],
+        ['02 / PRINT', 'چاپ سفارشی', 'امکان چاپ بر اساس سفارش'],
+        ['03 / MULCH', 'فیلم مالچ', 'رنگ مشکی و نقره‌ای'],
+        ['04 / ORDER', 'سفارش‌سازی', 'تعریف مشخصات متناسب با مصرف']
+      ],
+      finalTitle: 'پوشش مناسب، از انتخاب درست آغاز می‌شود.',
+      finalCopy: 'برای بررسی رنگ، ضخامت و قابلیت‌های قابل ارائه متناسب با سفارش خود، با کارشناسان آکام‌پک گفت‌وگو کنید.'
+    },
+    'stretch-clear': {
+      title: 'فیلم استرچ شفاف',
+      kicker: 'CLEAR STRETCH FILM / 02',
+      image: 'img/4.webp',
+      description: 'برای مهار و تثبیت بار روی پالت؛ با ویژگی‌های کشسانی و ساختار چندلایه برای کمک به حفظ یکپارچگی محموله در جابه‌جایی.',
+      facts: [
+        ['ساختار', 'پنج‌لایه، بر اساس مشخصات اعلام‌شده'],
+        ['ازدیاد طول', 'بیش از ۲۵۰٪، اعلام‌شده'],
+        ['پوشش‌دهی', 'تا ۵٫۵ متر با یک متر فیلم، اعلام‌شده'],
+        ['کاربرد', 'تثبیت بار روی پالت']
+      ],
+      storyTitle: 'کشش مهندسی‌شده برای تثبیت مطمئن‌تر بار',
+      story: 'فیلم استرچ شفاف برای پیچش پیرامون محموله و تثبیت آن روی پالت طراحی می‌شود. انتخاب ضخامت و میزان کشش مناسب باید با وزن و ابعاد بار، روش بسته‌بندی و شرایط حمل‌ونقل هماهنگ باشد.',
+      features: [
+        ['01', 'ساختار چندلایه', 'ساختار پنج‌لایه بر اساس مشخصات اعلام‌شده شرکت'],
+        ['02', 'کشش بالا', 'ازدیاد طول بیش از ۲۵۰ درصد بر اساس مشخصات اعلام‌شده'],
+        ['03', 'تثبیت پالت', 'کمک به یکپارچگی بار در انبارداری و حمل']
+      ],
+      useTitle: 'همراه محموله در مسیر انبار تا مقصد',
+      useIntro: 'این محصول برای بسته‌بندی و تثبیت بارهایی کاربرد دارد که یکپارچگی آن‌ها در انبارداری، جابه‌جایی و توزیع اهمیت دارد.',
+      uses: ['آب و نوشیدنی', 'صنایع غذایی', 'دارویی و بهداشتی', 'قطعات و کالاهای صنعتی'],
+      specs: [
+        ['01 / LAYERS', 'ساختار پنج‌لایه', 'بر اساس مشخصات اعلام‌شده شرکت'],
+        ['02 / ELONGATION', 'بیش از ۲۵۰٪', 'ازدیاد طول اعلام‌شده'],
+        ['03 / COVERAGE', 'تا ۵٫۵ متر', 'پوشش سطح پالت با یک متر فیلم، اعلام‌شده'],
+        ['04 / FUNCTION', 'تثبیت بار', 'برای بسته‌بندی و مهار محموله روی پالت']
+      ],
+      finalTitle: 'تثبیت بار، با انتخاب مشخصات درست شروع می‌شود.',
+      finalCopy: 'برای انتخاب ضخامت و مشخصات متناسب با وزن بار، ابعاد پالت و شرایط حمل، با کارشناسان آکام‌پک مشورت کنید.'
+    },
+    'stretch-color': {
+      title: 'فیلم استرچ رنگی',
+      kicker: 'COLORED STRETCH FILM / 03',
+      image: 'img/3.webp',
+      description: 'فیلمی برای بسته‌بندی و تثبیت بار با پوشش رنگی؛ مناسب کمک به تفکیک، شناسایی و دسته‌بندی محموله‌ها در انبار و مسیر توزیع.',
+      facts: [
+        ['پوشش', 'رنگی و قابل انتخاب بر اساس سفارش'],
+        ['کاربرد', 'بسته‌بندی و تثبیت بار'],
+        ['مدیریت محموله', 'کمک به تفکیک و شناسایی'],
+        ['سفارش', 'تعریف مشخصات متناسب با مصرف']
+      ],
+      storyTitle: 'وقتی رنگ، بخشی از نظم بسته‌بندی است',
+      story: 'در بعضی فرایندهای انبارداری و توزیع، تشخیص سریع محموله‌ها اهمیت دارد. فیلم استرچ رنگی در کنار وظیفه بسته‌بندی و تثبیت بار، می‌تواند به تفکیک بصری و شناسایی آسان‌تر بسته‌ها کمک کند.',
+      features: [
+        ['01', 'تفکیک بصری', 'کمک به دسته‌بندی و شناسایی محموله‌ها'],
+        ['02', 'تثبیت بار', 'برای پیچش و مهار محموله روی پالت'],
+        ['03', 'انتخاب سفارش', 'تعریف رنگ و مشخصات متناسب با نیاز مصرف']
+      ],
+      useTitle: 'برای نظم بیشتر در انبار و توزیع',
+      useIntro: 'در خطوط تولید، انبارها و شبکه‌های توزیع، رنگ می‌تواند به‌عنوان یک نشانه بصری برای تشخیص و دسته‌بندی محموله‌ها استفاده شود.',
+      uses: ['انبارداری', 'شبکه توزیع', 'صنایع غذایی', 'کالاهای صنعتی'],
+      specs: [
+        ['01 / COLOR', 'پوشش رنگی', 'انتخاب رنگ بر اساس گزینه‌های سفارش'],
+        ['02 / FUNCTION', 'تثبیت بار', 'برای بسته‌بندی محموله روی پالت'],
+        ['03 / IDENTIFY', 'شناسایی آسان‌تر', 'کمک به تفکیک بصری بسته‌ها'],
+        ['04 / ORDER', 'مشخصات سفارشی', 'هماهنگ با نوع مصرف و سفارش']
+      ],
+      finalTitle: 'بسته‌بندی منظم‌تر، با انتخابی هماهنگ با فرایند شما.',
+      finalCopy: 'برای بررسی رنگ و مشخصات قابل ارائه متناسب با روش انبارداری و توزیع خود، با کارشناسان آکام‌پک در ارتباط باشید.'
+    },
+    shrink: {
+      title: 'فیلم شیرینک',
+      kicker: 'SHRINK FILM / 04',
+      image: 'img/2.webp',
+      description: 'فیلم حرارتی برای ایجاد پوششی پیرامون محصولات؛ با مشخصاتی که باید با نوع کالا و تجهیزات بسته‌بندی هماهنگ باشد.',
+      facts: [
+        ['عملکرد', 'جمع‌شوندگی در اثر حرارت'],
+        ['کاربرد', 'ایجاد پوشش پیرامون محصول'],
+        ['خط تولید', 'راه‌اندازی‌شده در سال ۱۴۰۴'],
+        ['ظرفیت اعلام‌شده', '۱۵ تن در روز']
+      ],
+      storyTitle: 'پوششی که با فرم محصول هماهنگ می‌شود',
+      story: 'فیلم شیرینک با اعمال حرارت جمع می‌شود و پوششی پیرامون محصول ایجاد می‌کند. انتخاب نوع فیلم و تنظیمات فرایند باید با ابعاد و جنس کالا و همچنین دستگاه و تونل حرارتی مورد استفاده هماهنگ باشد.',
+      features: [
+        ['01', 'جمع‌شوندگی حرارتی', 'ایجاد پوشش پیرامون محصول با اعمال حرارت'],
+        ['02', 'هماهنگی با تجهیزات', 'انتخاب مشخصات متناسب با دستگاه بسته‌بندی'],
+        ['03', 'توسعه تولید', 'راه‌اندازی خط تولید شیرینک در سال ۱۴۰۴']
+      ],
+      useTitle: 'برای بسته‌بندی گروهی و پوشش محصولات',
+      useIntro: 'فیلم شیرینک در بسته‌بندی محصولاتی کاربرد دارد که به پوشش حرارتی پیرامون کالا یا بسته‌های چندتایی نیاز دارند.',
+      uses: ['آب و نوشیدنی', 'صنایع غذایی', 'محصولات بهداشتی', 'بسته‌های چندتایی'],
+      specs: [
+        ['01 / PROCESS', 'حرارتی', 'جمع‌شوندگی با اعمال حرارت'],
+        ['02 / APPLICATION', 'پوشش محصول', 'ایجاد پوشش پیرامون کالا'],
+        ['03 / LAUNCH', 'سال ۱۴۰۴', 'زمان راه‌اندازی خط تولید شیرینک'],
+        ['04 / CAPACITY', '۱۵ تن در روز', 'ظرفیت اعلام‌شده شرکت']
+      ],
+      finalTitle: 'فیلم مناسب، با شناخت محصول و تجهیزات انتخاب می‌شود.',
+      finalCopy: 'برای بررسی مشخصات متناسب با نوع کالا، ابعاد بسته و تجهیزات حرارتی، با کارشناسان آکام‌پک مشورت کنید.'
+    }
+  };
+
+  let active = false;
+  let busy = false;
+  let activeImage = null;
+  let placeholder = null;
+  let savedScroll = 0;
+  let headerInert = false;
+  let siblingInert = [];
+
+  function node(tag, className, value) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (value !== undefined) el.textContent = value;
+    return el;
+  }
+
+  function renderList(target, items, className, tagName) {
+    target.replaceChildren();
+    items.forEach((item) => {
+      const el = node(tagName || 'div', className);
+      if (Array.isArray(item)) {
+        const small = node('small', '', item[0]);
+        const strong = node('b', '', item[1]);
+        const span = node('span', '', item[2]);
+        el.append(small, strong);
+        if (item[2]) el.append(span);
+      } else {
+        el.textContent = item;
+      }
+      target.append(el);
+    });
+  }
+
+  function fill(key) {
+    const p = products[key];
+    if (!p) return;
+    title.textContent = p.title;
+    kicker.textContent = p.kicker;
+    description.textContent = p.description;
+    imageIndex.textContent = String(Object.keys(products).indexOf(key) + 1).padStart(2, '0') + ' / 04';
+    storyTitle.textContent = p.storyTitle;
+    story.textContent = p.story;
+    useTitle.textContent = p.useTitle;
+    useIntro.textContent = p.useIntro;
+    finalTitle.textContent = p.finalTitle;
+    finalCopy.textContent = p.finalCopy;
+    renderList(meta, p.facts, 'home1-detail-metric');
+    renderList(features, p.features, 'home1-detail-feature');
+    renderList(uses, p.uses, 'home1-use-tag', 'span');
+    renderList(specs, p.specs, 'home1-detail-spec');
+  }
+
+  function preserveScrollTo(top) {
+    const root = document.documentElement;
+    const old = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, top);
+    root.style.scrollBehavior = old;
+  }
+
+  function makePlaceholder(source) {
+    const rect = source.getBoundingClientRect();
+    const style = getComputedStyle(source);
+    const el = document.createElement('span');
+    el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = [
+      'display:block',
+      'flex:none',
+      'width:' + rect.width + 'px',
+      'height:' + rect.height + 'px',
+      'margin-top:' + style.marginTop,
+      'margin-right:' + style.marginRight,
+      'margin-bottom:' + style.marginBottom,
+      'margin-left:' + style.marginLeft
+    ].join(';');
+    return el;
+  }
+
+  function setInert(value) {
+    if (header) {
+      if (!value) header.inert = headerInert;
+      else {
+        headerInert = header.inert;
+        header.inert = true;
+      }
+    }
+    const siblings = Array.from(document.querySelectorAll('main > :not(#home1-detail)'));
+    if (!value) {
+      siblingInert.forEach((item) => { item.el.inert = item.inert; });
+      siblingInert = [];
+    } else {
+      siblingInert = siblings.map((el) => ({el, inert: el.inert}));
+      siblings.forEach((el) => { el.inert = true; });
+    }
+  }
+
+  function moveImageToStage(source, card) {
+    placeholder = makePlaceholder(source);
+    source.parentNode.insertBefore(placeholder, source);
+    source.classList.add('home1-moving-image');
+    source.style.viewTransitionName = 'home1-product-image';
+    visual.append(source);
+    activeImage = source;
+  }
+
+  function restoreImage() {
+    if (!activeImage || !placeholder || !placeholder.parentNode) return;
+    placeholder.parentNode.insertBefore(activeImage, placeholder);
+    placeholder.remove();
+    activeImage.classList.remove('home1-moving-image');
+    activeImage.style.removeProperty('view-transition-name');
+    activeImage = null;
+    placeholder = null;
+  }
+
+  function animateFlip(element, from, to, duration) {
+    if (!element || !from || !to || !element.animate) return Promise.resolve();
+    const sx = from.width / Math.max(1, to.width);
+    const sy = from.height / Math.max(1, to.height);
+    const dx = from.left - to.left;
+    const dy = from.top - to.top;
+    const transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')';
+    const animation = element.animate([
+      {transformOrigin: 'top left', transform: transform},
+      {transformOrigin: 'top left', transform: 'none'}
+    ], {duration, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both'});
+    return animation.finished.catch(() => {});
+  }
+
+  async function open(card) {
+    if (active || busy) return;
+    const key = card.dataset.product;
+    const product = products[key];
+    const source = card.querySelector('img');
+    if (!product || !source) return;
+
+    busy = true;
+    savedScroll = window.scrollY;
+    const sourceRect = source.getBoundingClientRect();
+    fill(key);
+    moveImageToStage(source, card);
+    detail.hidden = false;
+    detail.setAttribute('aria-hidden', 'false');
+    detail.classList.add('is-entered');
+
+    const update = () => {
+      document.body.classList.add('home1-product-mode');
+      setInert(true);
+      preserveScrollTo(0);
+    };
+
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      try {
+        const transition = document.startViewTransition(update);
+        await transition.finished;
+      } catch (error) {
+        update();
+        await animateFlip(source, sourceRect, source.getBoundingClientRect(), 900);
+      }
+    } else {
+      update();
+      await animateFlip(source, sourceRect, source.getBoundingClientRect(), 850);
+    }
+
+    source.style.removeProperty('view-transition-name');
+    active = true;
+    busy = false;
+  }
+
+  async function close() {
+    if (!active || busy || !activeImage) return;
+    busy = true;
+    const source = activeImage;
+    const sourceRect = source.getBoundingClientRect();
+
+    const update = () => {
+      restoreImage();
+      document.body.classList.remove('home1-product-mode');
+      setInert(false);
+      detail.classList.remove('is-entered');
+      detail.setAttribute('aria-hidden', 'true');
+      detail.hidden = true;
+      preserveScrollTo(savedScroll);
+    };
+
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      source.style.viewTransitionName = 'home1-product-image';
+      if (header) header.style.viewTransitionName = 'home1-header';
+      try {
+        const transition = document.startViewTransition(update);
+        await transition.finished;
+      } catch (error) {
+        update();
+        await animateFlip(source, sourceRect, source.getBoundingClientRect(), 900);
+      }
+    } else {
+      update();
+      await animateFlip(source, sourceRect, source.getBoundingClientRect(), 850);
+    }
+
+    if (header) header.style.removeProperty('view-transition-name');
+    active = false;
+    busy = false;
+  }
+
+  cards.forEach((card) => {
+    card.addEventListener('click', () => open(card));
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        open(card);
+      }
+    });
+  });
+
+  back.addEventListener('click', close);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+  });
 })();
