@@ -150,8 +150,10 @@
     if(stage>=1 && stage<=8)updateFrame();
     else frame.style.opacity="0";
 
-    if(stage>=4 && stage<=8)world.classList.add("is-open");
-    else world.classList.remove("is-open");
+    if(stage>=4 && stage<=8){
+      world.classList.add("is-open");
+      if(stage===4 && old!==4)world.scrollTop=0;
+    }else world.classList.remove("is-open");
 
     if(stage>=5 && stage<=7)moveImageToWorld();
     else restoreImage();
@@ -188,6 +190,7 @@
   next.addEventListener("click",()=>setStage(stage+1));
   reset.addEventListener("click",()=>{
     if(movingImage)putImageBackNow();
+    world.scrollTop=0;
     stage=0;selected=null;
     world.classList.remove("is-open");
     frame.style.opacity="0";
