@@ -285,7 +285,7 @@
   }
 
   function animateFlip(element, from, to, duration) {
-    if (!element || !from || !to || !element.animate) return Promise.resolve();
+    if (!element || !from || !to || !element.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
     const sx = from.width / Math.max(1, to.width);
     const sy = from.height / Math.max(1, to.height);
     const dx = from.left - to.left;
