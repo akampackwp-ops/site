@@ -118,3 +118,12 @@ body.home1-gallery-ready #products .products .product:nth-child(4){animation-del
 .home1-detail{will-change:opacity}
 .home1-detail-topbar,.home1-detail-copy,.home1-detail-scroll,.home1-story,.home1-detail-use,.home1-spec-section,.home1-detail-final{will-change:transform,opacity,filter}
 @media(prefers-reduced-motion:reduce){body.home1-gallery-ready #products .products .product{animation:none!important}}
+
+.home1-detail-preparing .home1-detail-topbar,
+.home1-detail-preparing .home1-detail-copy,
+.home1-detail-preparing .home1-detail-scroll,
+.home1-detail-preparing .home1-story,
+.home1-detail-preparing .home1-detail-use,
+.home1-detail-preparing .home1-spec-section,
+.home1-detail-preparing .home1-detail-final{opacity:0!important;visibility:hidden!important}
+.home1-detail-preparing .home1-detail-visual{opacity:1!important;visibility:visible!important}
