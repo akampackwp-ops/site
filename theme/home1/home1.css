@@ -1,7 +1,13 @@
 /* AkamPack — immersive product experience */
 .home1-detail[hidden]{display:none!important}
 .home1-detail{position:relative;z-index:1;display:block;background:#fff;color:#122b43;overflow:hidden;opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .75s cubic-bezier(.2,.75,.2,1)}
+.home1-detail{opacity:1;transform:none;transition:none}
 .home1-detail.is-entered{opacity:1;transform:none}
+.home1-detail-copy{opacity:0;transform:translateX(-22px);transition:opacity .82s ease .22s,transform .92s cubic-bezier(.18,.75,.2,1) .22s}
+.home1-detail.is-entered .home1-detail-copy{opacity:1;transform:translateX(0)}
+.home1-detail-visual{opacity:0;animation:home1-stage-arrive .9s cubic-bezier(.2,.75,.2,1) .12s forwards}
+@keyframes home1-stage-arrive{to{opacity:1}}
+
 .home1-detail-top{position:relative;min-height:100svh;padding:20px 0 30px;background:radial-gradient(ellipse at 76% 43%,rgba(40,117,190,.12),transparent 36%),linear-gradient(135deg,#f7faff 0%,#edf4fa 55%,#fff 100%);isolation:isolate}
 .home1-detail-top:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.34;background-image:linear-gradient(rgba(29,78,119,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(29,78,119,.055) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(90deg,transparent,#000 45%,#000)}
 .home1-detail-wrap{width:min(1300px,calc(100% - 64px));margin-inline:auto}
