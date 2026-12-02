@@ -1,147 +1,192 @@
 (() => {
-  const cards = [...document.querySelectorAll(".product-card")];
-  const frame = document.getElementById("story-frame");
-  const flight = document.getElementById("image-flight");
-  const world = document.getElementById("product-world");
-  const visual = document.getElementById("world-visual");
-  const title = document.getElementById("world-title");
-  const kicker = document.getElementById("world-kicker");
-  const description = document.getElementById("world-description");
-  const number = document.getElementById("world-number");
-  const stageName = document.getElementById("stage-name");
-  const stageCount = document.getElementById("stage-count");
-  const dots = [...document.querySelectorAll(".stage-dot")];
-  const previous = document.getElementById("prev-stage");
-  const next = document.getElementById("next-stage");
-  const reset = document.getElementById("reset-stage");
-  const names = ["انتخاب محصول","بیدارشدن قاب کارت","گسترش قاب تا مرز صحنه","حرکت پیوسته تصویر","ورود عنوان و توضیحات","کشف لایه‌های محصول","آماده‌شدن برای بازگشت","بازگشت به نقطه شروع"];
-  const products = {
-    poly:{title:"فیلم پلی‌اتیلن",kicker:"POLY FILM / 01",description:"راهکاری برای پوشش و بسته‌بندی محصولات با امکان انتخاب رنگ و قابلیت چاپ متناسب با سفارش.",image:"../img/5.webp"},
-    clear:{title:"فیلم استرچ شفاف",kicker:"CLEAR STRETCH / 02",description:"برای مهار و تثبیت بار روی پالت؛ با ویژگی‌های کشسانی و ساختار چندلایه.",image:"../img/4.webp"},
-    color:{title:"فیلم استرچ رنگی",kicker:"COLOR STRETCH / 03",description:"پوشش رنگی برای بسته‌بندی، تفکیک و شناسایی محموله‌ها در فرایند انبارداری.",image:"../img/3.webp"},
-    shrink:{title:"فیلم شیرینک",kicker:"SHRINK FILM / 04",description:"فیلم حرارتی برای ایجاد پوششی پیرامون محصولات با مشخصاتی متناسب با نوع کالا و دستگاه.",image:"../img/2.webp"}
+  const cards=[...document.querySelectorAll(".product-card")];
+  const frame=document.getElementById("story-frame");
+  const flight=document.getElementById("image-flight");
+  const world=document.getElementById("product-world");
+  const visual=document.getElementById("world-visual");
+  const title=document.getElementById("world-title");
+  const kicker=document.getElementById("world-kicker");
+  const description=document.getElementById("world-description");
+  const number=document.getElementById("world-number");
+  const stageName=document.getElementById("stage-name");
+  const stageCount=document.getElementById("stage-count");
+  const dots=[...document.querySelectorAll(".stage-dot")];
+  const previous=document.getElementById("prev-stage");
+  const next=document.getElementById("next-stage");
+  const reset=document.getElementById("reset-stage");
+  const names=[
+    "انتخاب محصول",
+    "قاب دور کارت شکل می‌گیرد",
+    "قاب از مرز کارت عبور می‌کند",
+    "قاب به اندازه صحنه می‌رسد",
+    "فضای اختصاصی محصول آشکار می‌شود",
+    "تصویر محصول وارد صحنه می‌شود",
+    "عنوان و معرفی همراه تصویر می‌آیند",
+    "لایه‌های داستان محصول نمایان می‌شوند",
+    "مسیر بازگشت آغاز می‌شود",
+    "بازگشت به نقطه شروع کامل می‌شود"
+  ];
+  const products={
+    poly:{title:"فیلم پلی‌اتیلن",kicker:"POLY FILM / 01",description:"راهکاری برای پوشش و بسته‌بندی محصولات با امکان انتخاب رنگ و قابلیت چاپ متناسب با سفارش."},
+    clear:{title:"فیلم استرچ شفاف",kicker:"CLEAR STRETCH / 02",description:"برای مهار و تثبیت بار روی پالت؛ با ویژگی‌های کشسانی و ساختار چندلایه."},
+    color:{title:"فیلم استرچ رنگی",kicker:"COLOR STRETCH / 03",description:"پوشش رنگی برای بسته‌بندی، تفکیک و شناسایی محموله‌ها در فرایند انبارداری."},
+    shrink:{title:"فیلم شیرینک",kicker:"SHRINK FILM / 04",description:"فیلم حرارتی برای ایجاد پوششی پیرامون محصولات با مشخصاتی متناسب با نوع کالا و دستگاه."}
   };
-  let selected = null;
-  let stage = 0;
-  let movingImage = null;
-  let flightReturnRect = null;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let selected=null,stage=0,movingImage=null,imageOrigin=null,flightDirection="";
 
-  function setRect(element, rect) {
+  function cardImage(card){return card.querySelector(".card-image img");}
+  function setRect(element,rect){
     Object.assign(element.style,{top:rect.top+"px",left:rect.left+"px",width:rect.width+"px",height:rect.height+"px"});
   }
-  function cardImage(card){return card.querySelector("img");}
-  function selectProduct(card) {
-    if(selected && selected!==card) restoreImage();
+  function stopFlightAtCurrentPosition(){
+    const rect=flight.getBoundingClientRect();
+    flight.style.transition="none";
+    setRect(flight,rect);
+    flight.offsetWidth;
+    flight.style.transition="";
+    if(flightDirection==="back" && movingImage){
+      flight.removeEventListener("transitionend",finishReturn);
+    }
+  }
+  function finishReturn(event){
+    if(event && (event.target!==flight || event.propertyName!=="height"))return;
+    if(!movingImage || !imageOrigin || flightDirection!=="back")return;
+    imageOrigin.parent.insertBefore(movingImage,imageOrigin.next);
+    movingImage.style.cssText="";
+    movingImage=null;
+    imageOrigin=null;
+    flightDirection="";
+    flight.style.opacity="0";
+    flight.replaceChildren();
+    flight.removeEventListener("transitionend",finishReturn);
+  }
+  function moveImageToWorld(){
+    if(!selected)return;
+    if(!movingImage){
+      const image=cardImage(selected);
+      const start=image.getBoundingClientRect();
+      imageOrigin={parent:image.parentElement,next:image.nextSibling};
+      movingImage=image;
+      setRect(flight,start);
+      flight.replaceChildren(image);
+      image.style.width="100%";
+      image.style.height="100%";
+      image.style.objectFit="contain";
+      image.style.maxWidth="none";
+      flight.style.opacity="1";
+    }else{
+      stopFlightAtCurrentPosition();
+      flight.removeEventListener("transitionend",finishReturn);
+    }
+    flightDirection="out";
+    const target=visual.getBoundingClientRect();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>setRect(flight,target)));
+    if(reduced)setRect(flight,target);
+  }
+  function restoreImage(){
+    if(!movingImage || !imageOrigin)return;
+    stopFlightAtCurrentPosition();
+    flightDirection="back";
+    const target=imageOrigin.parent.getBoundingClientRect();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>setRect(flight,target)));
+    flight.addEventListener("transitionend",finishReturn);
+    if(reduced)finishReturn();
+  }
+  function selectProduct(card){
+    if(selected && selected!==card && movingImage)restoreImage();
     selected=card;
     cards.forEach(item=>item.classList.toggle("is-selected",item===card));
     const data=products[card.dataset.product];
-    title.textContent=data.title;kicker.textContent=data.kicker;description.textContent=data.description;
+    title.textContent=data.title;
+    kicker.textContent=data.kicker;
+    description.textContent=data.description;
     number.textContent=String(cards.indexOf(card)+1).padStart(2,"0")+" — 04";
-    if(stage===0) setStage(1);
+    if(stage===0)setStage(1);
   }
-  let imageOrigin = null;
-  function moveImageToWorld() {
-    if(!selected || movingImage) return;
-    const image=cardImage(selected);
-    const start=image.getBoundingClientRect();
-    imageOrigin={parent:image.parentElement,next:image.nextSibling,rect:start};
-    movingImage=image;
-    setRect(flight,start);
-    flight.replaceChildren(image);
-    flight.style.opacity="1";
-    image.style.width="100%";
-    image.style.height="100%";
-    image.style.objectFit="contain";
-    image.style.maxWidth="none";
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      const target=visual.getBoundingClientRect();
-      setRect(flight,target);
-    }));
-  }
-  function restoreImage() {
-    if(!selected || !movingImage || !imageOrigin) return;
-    const image=movingImage;
-    const target=imageOrigin.parent.getBoundingClientRect();
-    setRect(flight,visual.getBoundingClientRect());
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      setRect(flight,target);
-    }));
-    const done=()=>{
-      imageOrigin.parent.insertBefore(image,imageOrigin.next);
-      image.style.cssText="";
-      flight.style.opacity="0";
-      movingImage=null;
-      imageOrigin=null;
-      flight.removeEventListener("transitionend",onEnd);
-    };
-    const onEnd=event=>{if(event.target===flight && event.propertyName==="height")done();};
-    flight.addEventListener("transitionend",onEnd);
-    if(reduced) done();
-  }
-  function updateFrame() {
-    if(!selected) return;
+  function updateFrame(){
+    if(!selected)return;
     const card=selected.getBoundingClientRect();
-    const main=document.getElementById("story-main").getBoundingClientRect();
-    const target=stage<3?card:{top:16,left:16,width:innerWidth-32,height:innerHeight-32};
+    const full={top:16,left:16,width:innerWidth-32,height:innerHeight-32};
+    let target=card;
+    if(stage===2){
+      const p=.58;
+      target={top:card.top+(full.top-card.top)*p,left:card.left+(full.left-card.left)*p,width:card.width+(full.width-card.width)*p,height:card.height+(full.height-card.height)*p};
+    }else if(stage>=3)target=full;
     setRect(frame,target);
-    frame.style.opacity=stage>=1?"1":"0";
-    if(stage>=2) {
-      frame.style.top="16px";frame.style.left="16px";frame.style.width=(innerWidth-32)+"px";frame.style.height=(innerHeight-32)+"px";
-    }
-    if(stage>=3) {
-      const mainTop=Math.max(0,main.top);
-      frame.style.top="16px";frame.style.left="16px";frame.style.width=(innerWidth-32)+"px";frame.style.height=(innerHeight-32)+"px";
-      frame.style.opacity="1";
-    }
+    frame.style.opacity=stage>=1 && stage<=8?"1":"0";
   }
-  function setStage(value) {
-    const nextStage=Math.max(0,Math.min(7,value));
-    if(nextStage>0 && !selected) selectProduct(cards[0]);
+  function setStage(value){
     const old=stage;
-    stage=nextStage;
-    document.body.className=document.body.className.replace(/\bstage-\d\b/g,"").trim();
-    if(stage>0) document.body.classList.add("stage-"+stage);
+    stage=Math.max(0,Math.min(9,value));
+    if(stage>0 && !selected){
+      selected=cards[0];
+      cards[0].classList.add("is-selected");
+      const data=products[cards[0].dataset.product];
+      title.textContent=data.title;kicker.textContent=data.kicker;description.textContent=data.description;
+      number.textContent="01 — 04";
+    }
+    document.body.className=document.body.className.replace(/\bstage-\d+\b/g,"").trim();
+    if(stage>0)document.body.classList.add("stage-"+stage);
     stageName.textContent=String(stage+1).padStart(2,"0")+" · "+names[stage];
-    stageCount.textContent=String(stage+1).padStart(2,"0")+" / 08";
+    stageCount.textContent=String(stage+1).padStart(2,"0")+" / 10";
     dots.forEach((dot,index)=>dot.classList.toggle("active",index===stage));
     previous.disabled=stage===0;
-    next.disabled=stage===7;
-    next.textContent=stage===7?"پایان مسیر":"مرحله بعد ←";
-    if(stage>=1) updateFrame(); else {frame.style.opacity="0";}
-    if(stage>=3 && (old<3 || old===7)) {
-      world.classList.add("is-open");
-      moveImageToWorld();
+    next.disabled=stage===9;
+    next.textContent=stage===9?"پایان مسیر":"مرحله بعد ←";
+
+    if(stage>=1 && stage<=8)updateFrame();
+    else frame.style.opacity="0";
+
+    if(stage>=4 && stage<=8)world.classList.add("is-open");
+    else world.classList.remove("is-open");
+
+    if(stage>=5 && stage<=7)moveImageToWorld();
+    else restoreImage();
+
+    document.getElementById("world-copy").classList.toggle("is-visible",stage>=6 && stage<=7);
+    document.getElementById("world-story").classList.toggle("is-visible",stage===7);
+
+    if(stage===8){
+      document.getElementById("world-copy").classList.remove("is-visible");
+      document.getElementById("world-story").classList.remove("is-visible");
     }
-    if(stage<=2 && old>=3) {
-      restoreImage();
-      world.classList.remove("is-open");
-    }
-    if(stage>=4) document.getElementById("world-copy").classList.add("is-visible");
-    else document.getElementById("world-copy").classList.remove("is-visible");
-    if(stage>=5) document.getElementById("world-story").classList.add("is-visible");
-    else document.getElementById("world-story").classList.remove("is-visible");
-    if(stage===7) {
-      restoreImage();
-      world.classList.remove("is-open");
+    if(stage===9){
       frame.style.opacity="0";
-      document.body.className=document.body.className.replace(/\bstage-\d\b/g,"").trim();
-      window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
+      cards.forEach(card=>card.classList.remove("is-selected"));
+    }
+    if(old===9 && stage<9 && selected){
+      selected.classList.add("is-selected");
+      updateFrame();
     }
   }
+
   cards.forEach(card=>{
-    card.addEventListener("click",()=>{if(stage===7)setStage(0);if(selected!==card){selectProduct(card);}});
-    card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();selectProduct(card);}});
+    card.addEventListener("click",()=>selectProduct(card));
+    card.addEventListener("keydown",event=>{
+      if(event.key==="Enter" || event.key===" "){event.preventDefault();selectProduct(card);}
+    });
   });
   previous.addEventListener("click",()=>setStage(stage-1));
   next.addEventListener("click",()=>setStage(stage+1));
-  reset.addEventListener("click",()=>{if(stage>=3)restoreImage();stage=0;selected=null;world.classList.remove("is-open");frame.style.opacity="0";flight.style.opacity="0";cards.forEach(card=>{card.classList.remove("is-selected");cardImage(card).style.opacity="";});document.body.className=document.body.className.replace(/\bstage-\d\b/g,"").trim();setStage(0);window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});});
+  reset.addEventListener("click",()=>{
+    if(movingImage)restoreImage();
+    stage=0;selected=null;
+    world.classList.remove("is-open");
+    frame.style.opacity="0";
+    cards.forEach(card=>card.classList.remove("is-selected"));
+    document.body.className=document.body.className.replace(/\bstage-\d+\b/g,"").trim();
+    setStage(0);
+    window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
+  });
   dots.forEach(dot=>dot.addEventListener("click",()=>setStage(Number(dot.dataset.stage))));
   window.addEventListener("keydown",event=>{
-    if(["ArrowRight","ArrowLeft"].includes(event.key) && !event.altKey&&!event.ctrlKey&&!event.metaKey){event.preventDefault();setStage(stage+(event.key==="ArrowLeft"?1:-1));}
+    if(["ArrowRight","ArrowLeft"].includes(event.key) && !event.altKey&&!event.ctrlKey&&!event.metaKey){
+      event.preventDefault();setStage(stage+(event.key==="ArrowLeft"?1:-1));
+    }
     if(event.key==="Home"){event.preventDefault();reset.click();}
-    if(event.key==="Escape" && stage>0){event.preventDefault();setStage(7);}
+    if(event.key==="Escape" && stage>0){event.preventDefault();setStage(9);}
   });
-  window.addEventListener("resize",()=>{if(stage>=2)updateFrame();});
+  window.addEventListener("resize",()=>{if(stage>=1 && stage<=8)updateFrame();});
   setStage(0);
 })();
