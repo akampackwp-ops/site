@@ -243,7 +243,6 @@
     placeholder = makePlaceholder(source);
     source.parentNode.insertBefore(placeholder, source);
     source.classList.add('home1-moving-image');
-    source.style.viewTransitionName = 'home1-product-image';
     visual.append(source);
     activeImage = source;
   }
@@ -253,7 +252,6 @@
     placeholder.parentNode.insertBefore(activeImage, placeholder);
     placeholder.remove();
     activeImage.classList.remove('home1-moving-image');
-    activeImage.style.removeProperty('view-transition-name');
     activeImage = null;
     placeholder = null;
   }
@@ -283,15 +281,19 @@
     savedScroll = window.scrollY;
     const sourceRect = source.getBoundingClientRect();
     fill(key);
-    moveImageToStage(source, card);
-    detail.hidden = false;
-    detail.setAttribute('aria-hidden', 'false');
-    detail.classList.add('is-entered');
+    source.style.viewTransitionName = 'home1-product-image';
+    if (header) header.style.viewTransitionName = 'home1-header';
+    let didUpdate = false;
 
     const update = () => {
+      detail.hidden = false;
+      detail.setAttribute('aria-hidden', 'false');
+      detail.classList.add('is-entered');
+      moveImageToStage(source, card);
       document.body.classList.add('home1-product-mode');
       setInert(true);
       preserveScrollTo(0);
+      didUpdate = true;
     };
 
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -299,7 +301,7 @@
         const transition = document.startViewTransition(update);
         await transition.finished;
       } catch (error) {
-        update();
+        if (!didUpdate) update();
         await animateFlip(source, sourceRect, source.getBoundingClientRect(), 900);
       }
     } else {
@@ -308,6 +310,7 @@
     }
 
     source.style.removeProperty('view-transition-name');
+    if (header) header.style.removeProperty('view-transition-name');
     active = true;
     busy = false;
   }
@@ -318,6 +321,10 @@
     const source = activeImage;
     const sourceRect = source.getBoundingClientRect();
 
+    source.style.viewTransitionName = 'home1-product-image';
+    if (header) header.style.viewTransitionName = 'home1-header';
+    let didUpdate = false;
+
     const update = () => {
       restoreImage();
       document.body.classList.remove('home1-product-mode');
@@ -326,16 +333,15 @@
       detail.setAttribute('aria-hidden', 'true');
       detail.hidden = true;
       preserveScrollTo(savedScroll);
+      didUpdate = true;
     };
 
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      source.style.viewTransitionName = 'home1-product-image';
-      if (header) header.style.viewTransitionName = 'home1-header';
       try {
         const transition = document.startViewTransition(update);
         await transition.finished;
       } catch (error) {
-        update();
+        if (!didUpdate) update();
         await animateFlip(source, sourceRect, source.getBoundingClientRect(), 900);
       }
     } else {
@@ -343,6 +349,7 @@
       await animateFlip(source, sourceRect, source.getBoundingClientRect(), 850);
     }
 
+    source.style.removeProperty('view-transition-name');
     if (header) header.style.removeProperty('view-transition-name');
     active = false;
     busy = false;
