@@ -151,6 +151,33 @@
   let savedScroll = 0;
   let headerInert = false;
   let siblingInert = [];
+  let revealObserver = null;
+  const revealTargets = Array.from(detail.querySelectorAll('.home1-story, .home1-detail-use, .home1-spec-section, .home1-detail-final'));
+
+  function resetReveals() {
+    if (revealObserver) revealObserver.disconnect();
+    revealObserver = null;
+    revealTargets.forEach((el) => {
+      el.classList.add('home1-reveal');
+      el.classList.remove('is-visible');
+    });
+  }
+
+  function watchReveals() {
+    if (!('IntersectionObserver' in window)) {
+      revealTargets.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+    revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {threshold: 0.14});
+    revealTargets.forEach((el) => revealObserver.observe(el));
+  }
 
   function node(tag, className, value) {
     const el = document.createElement(tag);
@@ -189,6 +216,7 @@
     useIntro.textContent = p.useIntro;
     finalTitle.textContent = p.finalTitle;
     finalCopy.textContent = p.finalCopy;
+    resetReveals();
     renderList(meta, p.facts, 'home1-detail-metric');
     renderList(features, p.features, 'home1-detail-feature');
     renderList(uses, p.uses, 'home1-use-tag', 'span');
@@ -293,6 +321,7 @@
       document.body.classList.add('home1-product-mode');
       setInert(true);
       preserveScrollTo(0);
+      watchReveals();
       didUpdate = true;
     };
 
@@ -332,6 +361,8 @@
       detail.classList.remove('is-entered');
       detail.setAttribute('aria-hidden', 'true');
       detail.hidden = true;
+      if (revealObserver) revealObserver.disconnect();
+      revealObserver = null;
       preserveScrollTo(savedScroll);
       didUpdate = true;
     };
