@@ -51,6 +51,7 @@
   }
   function putImageBackNow(){
     if(!movingImage || !imageOrigin)return;
+    flightToken++;
     if(returnFallback!==null){clearTimeout(returnFallback);returnFallback=null;}
     imageOrigin.parent.insertBefore(movingImage,imageOrigin.next);
     movingImage.style.cssText="";
