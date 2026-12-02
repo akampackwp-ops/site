@@ -111,7 +111,6 @@
     if(stage>=2) updateFrame(); else {frame.style.opacity="0";}
     if(stage>=3 && old<3) {
       world.classList.add("is-open");
-      window.scrollTo({top:Math.max(0,document.getElementById("product-stage").offsetTop-20),behavior:reduced?"auto":"smooth"});
       moveImageToWorld();
     }
     if(stage<=2 && old>=3) {
