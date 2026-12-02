@@ -135,8 +135,9 @@
     document.body.className=document.body.className.replace(/\bstage-\d+\b/g,"").trim();
     if(stage>0)document.body.classList.add("stage-"+stage);
     stageName.textContent=String(stage+1).padStart(2,"0")+" · "+names[stage];
+    document.querySelector(".stage-console").setAttribute("aria-label","کنترل انیمیشن؛ "+names[stage]);
     stageCount.textContent=String(stage+1).padStart(2,"0")+" / 10";
-    dots.forEach((dot,index)=>dot.classList.toggle("active",index===stage));
+    dots.forEach((dot,index)=>{dot.classList.toggle("active",index===stage);if(index===stage)dot.setAttribute("aria-current","step");else dot.removeAttribute("aria-current");});
     previous.disabled=stage===0;
     next.disabled=stage===9;
     next.textContent=stage===9?"پایان مسیر":"مرحله بعد ←";
