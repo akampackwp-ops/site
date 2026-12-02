@@ -18,9 +18,9 @@
     "انتخاب محصول",
     "قاب دور کارت شکل می‌گیرد",
     "قاب از مرز کارت عبور می‌کند",
-    "قاب به اندازه صحنه می‌رسد",
-    "فضای اختصاصی محصول آشکار می‌شود",
-    "تصویر محصول وارد صحنه می‌شود",
+    "محصول‌ها یکی‌یکی از صحنه خارج می‌شوند",
+    "مکث سفید میان دو صحنه",
+    "صحنه محصول از پایین شکل می‌گیرد",
     "عنوان و معرفی همراه تصویر می‌آیند",
     "لایه‌های داستان محصول نمایان می‌شوند",
     "مسیر بازگشت آغاز می‌شود",
@@ -156,9 +156,9 @@
     if(stage>=1 && stage<=8)updateFrame();
     else frame.style.opacity="0";
 
-    if(stage>=4 && stage<=8){
+    if(stage>=5 && stage<=8){
       world.classList.add("is-open");
-      if(stage===4 && old!==4){world.scrollTop=0;requestAnimationFrame(()=>world.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"}));}
+      if(stage===5 && old!==5){world.scrollTop=0;requestAnimationFrame(()=>world.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"}));}
     }else world.classList.remove("is-open");
 
     if(stage>=5 && stage<=7)moveImageToWorld();
@@ -218,5 +218,6 @@
     const target=flightDirection==="back" && imageOrigin?imageOrigin.parent.getBoundingClientRect():visual.getBoundingClientRect();
     setRect(flight,target);
   });
+  document.body.classList.add("gallery-ready");
   setStage(0);
 })();
