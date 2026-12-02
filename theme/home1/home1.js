@@ -382,8 +382,8 @@
     fill(key);
     detail.hidden = false;
     detail.setAttribute('aria-hidden', 'false');
-    detail.classList.add('is-entered');
-    detail.style.opacity = '0';
+    detail.classList.add('is-entered', 'home1-detail-preparing');
+    detail.style.opacity = '1';
 
     moveImageToStage(source, card);
     setInert(true);
@@ -414,7 +414,7 @@
     clearSceneAnimations();
 
     restoreImage();
-    detail.classList.remove('is-entered');
+    detail.classList.remove('is-entered', 'home1-detail-preparing');
     detail.setAttribute('aria-hidden', 'true');
     if (revealObserver) revealObserver.disconnect();
     revealObserver = null;
