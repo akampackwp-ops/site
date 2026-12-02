@@ -23,7 +23,25 @@
 </main>
 <footer class="wrap foot">AkamPack · Circular transition prototype · HTML 01</footer>
 <script>
-(()=>{const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const radius=()=>Math.hypot(Math.max(innerWidth,innerHeight),Math.max(innerWidth,innerHeight))+80;const point=e=>({x:e.clientX,y:e.clientY});document.addEventListener('click',async e=>{const a=e.target.closest('a[href]');if(!a)return;e.preventDefault();const p=point(e),r=radius();const layer=document.createElement('div');layer.className='circle-layer';layer.style.setProperty('--x',p.x+'px');layer.style.setProperty('--y',p.y+'px');document.body.append(layer);if(!reduce)await layer.animate([{clipPath:'circle(0px at '+p.x+'px '+p.y+'px)'},{clipPath:'circle('+r+'px at '+p.x+'px '+p.y+'px)'}],{duration:900,easing:'cubic-bezier(.76,0,.24,1)',fill:'forwards'}).finished.catch(()=>{});location.href='page2.html?x='+encodeURIComponent(p.x)+'&y='+encodeURIComponent(p.y)+'&enter=1';});})();
+(()=>{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const radius=(x,y)=>Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+80;
+const params=new URLSearchParams(location.search);
+if(params.get('enter')==='1'){
+ const x=Math.max(0,Math.min(innerWidth,Number(params.get('x'))||innerWidth/2));
+ const y=Math.max(0,Math.min(innerHeight,Number(params.get('y'))||innerHeight/2));
+ const r=radius(x,y),layer=document.createElement('div');layer.className='circle-layer';
+ layer.style.setProperty('--x',x+'px');layer.style.setProperty('--y',y+'px');layer.style.setProperty('--radius',r+'px');document.body.append(layer);
+ requestAnimationFrame(()=>{if(reduce){layer.remove();return;}layer.animate([{clipPath:'circle('+r+'px at '+x+'px '+y+'px)'},{clipPath:'circle(0px at '+x+'px '+y+'px)'}],{duration:1050,easing:'cubic-bezier(.76,0,.24,1)',fill:'forwards'}).finished.then(()=>layer.remove()).catch(()=>layer.remove());});
+}
+document.addEventListener('click',async e=>{
+ const a=e.target.closest('a[href]');if(!a)return;e.preventDefault();
+ const x=e.clientX||innerWidth/2,y=e.clientY||innerHeight/2,r=radius(x,y);
+ const layer=document.createElement('div');layer.className='circle-layer';layer.style.setProperty('--x',x+'px');layer.style.setProperty('--y',y+'px');document.body.append(layer);
+ if(!reduce)await layer.animate([{clipPath:'circle(0px at '+x+'px '+y+'px)'},{clipPath:'circle('+r+'px at '+x+'px '+y+'px)'}],{duration:900,easing:'cubic-bezier(.76,0,.24,1)',fill:'forwards'}).finished.catch(()=>{});
+ location.href='page2.html?x='+encodeURIComponent(x)+'&y='+encodeURIComponent(y)+'&enter=1';
+});
+})();
 </script>
 </body>
 </html>
