@@ -32,7 +32,6 @@
   }
   function cardImage(card){return card.querySelector("img");}
   function selectProduct(card) {
-    if(stage===7) stage=0;
     if(selected && selected!==card) restoreImage();
     selected=card;
     cards.forEach(item=>item.classList.toggle("is-selected",item===card));
@@ -110,7 +109,7 @@
     next.disabled=stage===7;
     next.textContent=stage===7?"پایان مسیر":"مرحله بعد ←";
     if(stage>=1) updateFrame(); else {frame.style.opacity="0";}
-    if(stage>=3 && old<3) {
+    if(stage>=3 && (old<3 || old===7)) {
       world.classList.add("is-open");
       moveImageToWorld();
     }
@@ -126,14 +125,12 @@
       restoreImage();
       world.classList.remove("is-open");
       frame.style.opacity="0";
-      cards.forEach(item=>item.classList.remove("is-selected"));
-      selected=null;
       document.body.className=document.body.className.replace(/\bstage-\d\b/g,"").trim();
       window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
     }
   }
   cards.forEach(card=>{
-    card.addEventListener("click",()=>{if(selected!==card){selectProduct(card);}});
+    card.addEventListener("click",()=>{if(stage===7)setStage(0);if(selected!==card){selectProduct(card);}});
     card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();selectProduct(card);}});
   });
   previous.addEventListener("click",()=>setStage(stage-1));
