@@ -162,7 +162,7 @@
     }else world.classList.remove("is-open");
 
     if(stage>=5 && stage<=7)moveImageToWorld();
-    else restoreImage();
+    else if(stage===0 || stage===1 || stage===2 || stage===3 || stage===4 || stage===8 || stage===9)restoreImage();
 
     document.getElementById("world-copy").classList.toggle("is-visible",stage>=6 && stage<=7);
     document.getElementById("world-story").classList.toggle("is-visible",stage===7);
