@@ -87,8 +87,9 @@
       flight.removeEventListener("transitionend",finishReturn);
     }
     flightDirection="out";
+    const token=flightToken;
     const target=visual.getBoundingClientRect();
-    requestAnimationFrame(()=>requestAnimationFrame(()=>setRect(flight,target)));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(token===flightToken && flightDirection==="out")setRect(flight,visual.getBoundingClientRect());}));
     if(reduced)setRect(flight,target);
   }
   function restoreImage(){
