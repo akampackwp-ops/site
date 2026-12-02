@@ -70,6 +70,7 @@ body.stage-2 .product-card.is-selected{transform:scale(1.015);box-shadow:0 24px 
 body.stage-2 .story-frame{box-shadow:0 0 0 999px #0b315006,0 22px 75px #123d6824}
 body.stage-3 .product-grid,body.stage-4 .product-grid,body.stage-5 .product-grid,body.stage-6 .product-grid,body.stage-7 .product-grid,body.stage-3 .intro,body.stage-4 .intro,body.stage-5 .intro,body.stage-6 .intro,body.stage-7 .intro,body.stage-3 .section-top,body.stage-4 .section-top,body.stage-5 .section-top,body.stage-6 .section-top,body.stage-7 .section-top{opacity:0;transform:scale(.985);pointer-events:none;transition:opacity .65s ease,transform .85s cubic-bezier(.2,.8,.2,1)}
 body.stage-3 .story-frame,body.stage-4 .story-frame,body.stage-5 .story-frame,body.stage-6 .story-frame,body.stage-7 .story-frame,body.stage-8 .story-frame{opacity:1}
+body.stage-4,body.stage-5,body.stage-6,body.stage-7,body.stage-8{overflow:hidden}
 body.stage-4 .product-world,body.stage-5 .product-world,body.stage-6 .product-world,body.stage-7 .product-world,body.stage-8 .product-world{visibility:visible;opacity:1;transform:none;transition:opacity .7s ease,transform .9s ease,visibility 0s}
 body.stage-5 .world-copy,body.stage-6 .world-copy,body.stage-7 .world-copy{opacity:0;transform:translateX(-22px)}
 body.stage-6 .world-copy,body.stage-7 .world-copy{opacity:1;transform:none}
