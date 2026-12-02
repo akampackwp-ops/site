@@ -200,6 +200,8 @@
   });
   dots.forEach(dot=>dot.addEventListener("click",()=>setStage(Number(dot.dataset.stage))));
   window.addEventListener("keydown",event=>{
+    const target=event.target;
+    if(target && (target.isContentEditable || /INPUT|TEXTAREA|SELECT|BUTTON/.test(target.tagName)))return;
     if(["ArrowRight","ArrowLeft"].includes(event.key) && !event.altKey&&!event.ctrlKey&&!event.metaKey){
       event.preventDefault();setStage(stage+(event.key==="ArrowLeft"?1:-1));
     }
