@@ -353,7 +353,6 @@
     detail.classList.add('is-entered');
 
     moveImageToStage(source, card);
-    document.body.classList.add('home1-product-mode');
     setInert(true);
     preserveScrollTo(0);
     watchReveals();
@@ -362,6 +361,7 @@
     const movePromise = animateFlip(source, sourceRect, targetRect, 1180);
     const fadePromise = animateSceneOut();
     await Promise.all([movePromise, fadePromise]);
+    document.body.classList.add('home1-product-mode');
 
     active = true;
     busy = false;
