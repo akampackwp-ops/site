@@ -33,7 +33,7 @@
     shrink:{title:"فیلم شیرینک",kicker:"SHRINK FILM / 04",description:"فیلم حرارتی برای ایجاد پوششی پیرامون محصولات با مشخصاتی متناسب با نوع کالا و دستگاه."}
   };
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let selected=null,stage=0,movingImage=null,imageOrigin=null,flightDirection="",returnFallback=null;
+  let selected=null,stage=0,movingImage=null,imageOrigin=null,flightDirection="",returnFallback=null,flightToken=0;
 
   function cardImage(card){return card.querySelector(".card-image img");}
   function setRect(element,rect){
@@ -68,6 +68,8 @@
   }
   function moveImageToWorld(){
     if(!selected || (movingImage && flightDirection==="out"))return;
+    flightToken++;
+    if(returnFallback!==null){clearTimeout(returnFallback);returnFallback=null;}
     if(!movingImage){
       const image=cardImage(selected);
       const start=image.getBoundingClientRect();
@@ -91,13 +93,15 @@
   }
   function restoreImage(){
     if(!movingImage || !imageOrigin || flightDirection==="back")return;
+    flightToken++;
+    const token=flightToken;
     stopFlightAtCurrentPosition();
     flightDirection="back";
     const target=imageOrigin.parent.getBoundingClientRect();
-    requestAnimationFrame(()=>requestAnimationFrame(()=>setRect(flight,target)));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(token===flightToken && flightDirection==="back")setRect(flight,target);}));
     flight.addEventListener("transitionend",finishReturn);
     if(reduced)finishReturn();
-    else returnFallback=setTimeout(()=>finishReturn(),1600);
+    else returnFallback=setTimeout(()=>{if(token===flightToken)finishReturn();},1600);
   }
   function selectProduct(card){
     if(selected && selected!==card && movingImage)restoreImage();
