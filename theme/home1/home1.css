@@ -54,3 +54,26 @@
 @media(max-width:850px){.home1-detail-grid,.home1-story{grid-template-columns:1fr;gap:22px}.home1-detail-visual,.home1-detail-visual img{min-height:300px;max-height:430px}.home1-detail-copy{padding:0}.home1-section-head{grid-template-columns:1fr;gap:10px}.home1-gallery{grid-template-columns:1fr 1fr}.home1-gallery img:first-child{grid-column:1/-1}.home1-feature-grid{grid-template-columns:1fr 1fr}.home1-uses{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.home1-detail-wrap,.home1-section .wrap{width:calc(100% - 34px)}.home1-detail-visual,.home1-detail-visual img{min-height:250px;max-height:330px}.home1-detail-copy h2{font-size:25px}.home1-detail-points{grid-template-columns:1fr 1fr;gap:7px}.home1-detail-point{padding:11px 10px}.home1-detail-bottom{display:block}.home1-detail-bottom span{display:block;margin:4px 0}.home1-section{padding:48px 0}.home1-story img{height:240px}.home1-gallery img{height:150px}.home1-feature-grid,.home1-specs{grid-template-columns:1fr 1fr}.home1-specs{grid-template-columns:1fr}.home1-uses{grid-template-columns:1fr 1fr}.home1-end-cta{display:block;padding:25px}.home1-end-cta a{display:inline-flex;margin-top:18px}}
 @media(prefers-reduced-motion:reduce){.home1-detail,.home1-full-content,.home1-flight,.home1-collapsing{transition:none!important}}
+
+/* Immersive product transition */
+.home1-detail{position:fixed;inset:0;z-index:10020;width:100%;height:100vh;height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#f7f9fb;visibility:hidden;pointer-events:none;opacity:0;transform:translateY(20px) scale(.99);transition:opacity .55s ease,transform .72s cubic-bezier(.2,.72,.2,1),visibility .72s;scrollbar-gutter:stable}
+.home1-detail.is-visible{visibility:visible;pointer-events:auto;opacity:1;transform:none}
+.home1-detail-wrap{width:min(1320px,calc(100% - 72px));padding:24px 0 70px}
+.home1-back{position:sticky;top:14px;z-index:3;margin:0 0 24px;box-shadow:0 5px 24px #153d4b12}
+.home1-detail-grid{grid-template-columns:1.05fr .95fr;gap:clamp(35px,6vw,90px);min-height:500px;align-items:center}
+.home1-detail-visual{height:min(58vh,560px);min-height:390px;background:#edf2f6}
+.home1-detail-visual img{height:100%;min-height:0;max-height:none;object-fit:cover}
+.home1-detail-copy{max-width:560px}
+.home1-detail-copy h2{font-size:clamp(30px,3.3vw,44px)}
+.home1-flight-card{position:fixed!important;z-index:10050!important;margin:0!important;overflow:hidden!important;pointer-events:none!important;box-shadow:0 24px 70px #102f3d28!important;border:1px solid #fff!important;transform:none!important;transition:top .82s cubic-bezier(.18,.76,.2,1),left .82s cubic-bezier(.18,.76,.2,1),width .82s cubic-bezier(.18,.76,.2,1),height .82s cubic-bezier(.18,.76,.2,1),border-radius .82s ease!important;will-change:top,left,width,height}
+.home1-flight-card>img{width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important}
+.home1-flight-card .inside,.home1-flight-card .product-copy,.home1-flight-card .product-foot{display:none!important}
+body.home1-product-mode{overflow:hidden!important}
+body.home1-product-mode>header,body.home1-product-mode>main>section:not(#home1-detail),body.home1-product-mode>footer{opacity:0!important;filter:blur(5px);transform:translateY(12px);pointer-events:none;transition:opacity .55s ease,filter .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)!important}
+body.home1-product-return>header,body.home1-product-return>main>section:not(#home1-detail),body.home1-product-return>footer{opacity:1!important;filter:none;transform:none;transition:opacity .62s ease,filter .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)!important}
+.home1-detail .home1-detail-grid,.home1-detail .home1-full-content{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.home1-detail.is-ready .home1-detail-grid,.home1-detail.is-ready .home1-full-content{opacity:1;transform:none}
+.home1-detail.is-switching .home1-detail-grid,.home1-detail.is-switching .home1-full-content{opacity:0;transform:translateY(12px)}
+@media(max-width:850px){.home1-detail-wrap{width:calc(100% - 42px)}.home1-detail-grid{grid-template-columns:1fr;gap:25px;min-height:0}.home1-detail-visual{height:42vh;min-height:260px;max-height:420px}.home1-detail-copy{max-width:none}.home1-detail-copy h2{font-size:29px}}
+@media(max-width:600px){.home1-detail-wrap{width:calc(100% - 30px);padding-top:16px}.home1-back{top:8px;margin-bottom:16px}.home1-detail-visual{height:34vh;min-height:220px}.home1-detail-copy h2{font-size:25px}.home1-detail-grid{gap:18px}}
+@media(prefers-reduced-motion:reduce){.home1-detail,.home1-flight-card,body.home1-product-mode>header,body.home1-product-mode>main>section:not(#home1-detail),body.home1-product-mode>footer{transition:none!important;filter:none!important;transform:none!important}}
