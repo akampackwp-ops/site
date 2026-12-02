@@ -115,6 +115,10 @@
     number.textContent=String(cards.indexOf(card)+1).padStart(2,"0")+" — 04";
     if(stage===0)setStage(1);
   }
+  function activateCard(card){
+    if(stage===9 || (selected && selected!==card && stage>0))reset.click();
+    if(selected!==card || stage===0)selectProduct(card);
+  }
   function updateFrame(){
     if(!selected)return;
     const card=selected.getBoundingClientRect();
@@ -176,14 +180,9 @@
   }
 
   cards.forEach(card=>{
-    card.addEventListener("click",()=>{
-      if(stage===9 || (selected && selected!==card && stage>0)){
-        reset.click();
-        selectProduct(card);
-      }else if(selected!==card)selectProduct(card);
-    });
+    card.addEventListener("click",()=>activateCard(card));
     card.addEventListener("keydown",event=>{
-      if(event.key==="Enter" || event.key===" "){event.preventDefault();selectProduct(card);}
+      if(event.key==="Enter" || event.key===" "){event.preventDefault();activateCard(card);}
     });
   });
   previous.addEventListener("click",()=>setStage(stage-1));
