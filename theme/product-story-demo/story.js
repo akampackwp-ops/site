@@ -40,41 +40,43 @@
     number.textContent=String(cards.indexOf(card)+1).padStart(2,"0")+" — 04";
     if(stage===0) setStage(1);
   }
+  let imageOrigin = null;
   function moveImageToWorld() {
     if(!selected || movingImage) return;
     const image=cardImage(selected);
     const start=image.getBoundingClientRect();
+    imageOrigin={parent:image.parentElement,next:image.nextSibling,rect:start};
     movingImage=image;
-    flightReturnRect={top:start.top,left:start.left,width:start.width,height:start.height};
-    const clone=image.cloneNode(true);
-    clone.alt="";
-    flight.replaceChildren(clone);
     setRect(flight,start);
+    flight.replaceChildren(image);
     flight.style.opacity="1";
+    image.style.width="100%";
+    image.style.height="100%";
+    image.style.objectFit="contain";
+    image.style.maxWidth="none";
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       const target=visual.getBoundingClientRect();
       setRect(flight,target);
-      flight.style.borderRadius="0px";
     }));
-    image.style.opacity="0";
   }
   function restoreImage() {
-    if(!selected || !movingImage) return;
+    if(!selected || !movingImage || !imageOrigin) return;
     const image=movingImage;
-    const target=cardImage(selected).getBoundingClientRect();
+    const target=imageOrigin.parent.getBoundingClientRect();
     setRect(flight,visual.getBoundingClientRect());
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       setRect(flight,target);
-      flight.style.borderRadius="0px";
     }));
     const done=()=>{
-      image.style.opacity="";
+      imageOrigin.parent.insertBefore(image,imageOrigin.next);
+      image.style.cssText="";
       flight.style.opacity="0";
-      flight.replaceChildren();
       movingImage=null;
-      flight.removeEventListener("transitionend",done);
+      imageOrigin=null;
+      flight.removeEventListener("transitionend",onEnd);
     };
-    flight.addEventListener("transitionend",done);
+    const onEnd=event=>{if(event.target===flight && event.propertyName==="height")done();};
+    flight.addEventListener("transitionend",onEnd);
     if(reduced) done();
   }
   function updateFrame() {
