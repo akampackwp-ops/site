@@ -33,7 +33,7 @@
     shrink:{title:"فیلم شیرینک",kicker:"SHRINK FILM / 04",description:"فیلم حرارتی برای ایجاد پوششی پیرامون محصولات با مشخصاتی متناسب با نوع کالا و دستگاه."}
   };
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let selected=null,stage=0,movingImage=null,imageOrigin=null,flightDirection="";
+  let selected=null,stage=0,movingImage=null,imageOrigin=null,flightDirection="",returnFallback=null;
 
   function cardImage(card){return card.querySelector(".card-image img");}
   function setRect(element,rect){
@@ -51,6 +51,7 @@
   }
   function putImageBackNow(){
     if(!movingImage || !imageOrigin)return;
+    if(returnFallback!==null){clearTimeout(returnFallback);returnFallback=null;}
     imageOrigin.parent.insertBefore(movingImage,imageOrigin.next);
     movingImage.style.cssText="";
     movingImage=null;
@@ -96,6 +97,7 @@
     requestAnimationFrame(()=>requestAnimationFrame(()=>setRect(flight,target)));
     flight.addEventListener("transitionend",finishReturn);
     if(reduced)finishReturn();
+    else returnFallback=setTimeout(()=>finishReturn(),1600);
   }
   function selectProduct(card){
     if(selected && selected!==card && movingImage)restoreImage();
