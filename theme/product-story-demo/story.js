@@ -49,9 +49,8 @@
       flight.removeEventListener("transitionend",finishReturn);
     }
   }
-  function finishReturn(event){
-    if(event && (event.target!==flight || event.propertyName!=="height"))return;
-    if(!movingImage || !imageOrigin || flightDirection!=="back")return;
+  function putImageBackNow(){
+    if(!movingImage || !imageOrigin)return;
     imageOrigin.parent.insertBefore(movingImage,imageOrigin.next);
     movingImage.style.cssText="";
     movingImage=null;
@@ -60,6 +59,11 @@
     flight.style.opacity="0";
     flight.replaceChildren();
     flight.removeEventListener("transitionend",finishReturn);
+  }
+  function finishReturn(event){
+    if(event && (event.target!==flight || event.propertyName!=="height"))return;
+    if(flightDirection!=="back")return;
+    putImageBackNow();
   }
   function moveImageToWorld(){
     if(!selected || (movingImage && flightDirection==="out"))return;
@@ -162,7 +166,12 @@
   }
 
   cards.forEach(card=>{
-    card.addEventListener("click",()=>selectProduct(card));
+    card.addEventListener("click",()=>{
+      if(stage===9 || (selected && selected!==card && stage>0)){
+        reset.click();
+        selectProduct(card);
+      }else if(selected!==card)selectProduct(card);
+    });
     card.addEventListener("keydown",event=>{
       if(event.key==="Enter" || event.key===" "){event.preventDefault();selectProduct(card);}
     });
@@ -170,7 +179,7 @@
   previous.addEventListener("click",()=>setStage(stage-1));
   next.addEventListener("click",()=>setStage(stage+1));
   reset.addEventListener("click",()=>{
-    if(movingImage)restoreImage();
+    if(movingImage)putImageBackNow();
     stage=0;selected=null;
     world.classList.remove("is-open");
     frame.style.opacity="0";
