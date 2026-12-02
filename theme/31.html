@@ -1,10 +1,38 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7f6">
+<meta name="description" content="واژه‌نامه کاربردی مشخصات فیلم بسته‌بندی؛ شناخت ابعاد رول، ضخامت، کشش، چسبندگی، مقاومت و اطلاعات موردنیاز برای تعریف سفارش.">
+<title>واژه‌نامه مشخصات فیلم بسته‌بندی | آکام‌پک</title>
+<style>
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Dana;src:url('fonts/DanaFaNum-ExtraBold.woff2') format('woff2');font-weight:800;font-display:swap}
+:root{--ink:#203a43;--deep:#153640;--blue:#147b91;--mint:#e6f0ec;--paper:#f5f7f6;--line:#dfe8e5;--muted:#718188;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:86px}body{margin:0;background:var(--paper);color:var(--ink);font-family:Dana,Tahoma,sans-serif}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}.wrap{width:min(1200px,calc(100% - 48px));margin:auto}
+header{height:76px;background:#ffffffed;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;color:var(--deep)}.brand img{width:42px;height:42px;object-fit:contain}.links{display:flex;align-items:center;gap:25px;font-size:11px;color:#5e747b}.links a:hover{color:var(--blue)}.nav-cta{background:var(--deep);color:#fff;padding:11px 16px;font-size:10px}.menu-toggle{display:none;border:1px solid var(--line);background:#fff;padding:8px 11px;color:var(--deep)}
+.hero{background:#eaf0ed;padding:28px 0 72px}.hero-frame{height:min(620px,65vw);min-height:450px;position:relative;overflow:hidden;background:#294b54}.hero-frame>img{width:100%;height:100%;object-fit:cover}.hero-frame:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0d2732dc 0%,#0d273250 52%,#0d27320a 100%)}.hero-copy{position:absolute;z-index:1;right:clamp(24px,7vw,88px);bottom:clamp(28px,6vw,68px);max-width:700px;color:white}.eyebrow{font-size:10px;letter-spacing:1px;color:#9bd2c4;font-weight:700}.hero h1{font-size:clamp(34px,5vw,62px);line-height:1.5;margin:12px 0 10px;font-weight:800}.hero p{max-width:610px;font-size:12px;line-height:2.4;color:#e2ebea;margin:0}.hero-index{position:absolute;z-index:1;left:25px;top:24px;border:1px solid #ffffff90;color:#fff;padding:9px 12px;font-size:10px;direction:ltr}
+.intro{padding:76px 0;background:#fff}.intro-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:65px;align-items:start}.section-tag{font-size:10px;color:var(--blue);font-weight:800}.intro h2,.section-head h2{font-size:clamp(25px,3vw,37px);line-height:1.7;margin:10px 0 14px}.lead{font-size:12px;line-height:2.4;color:var(--muted);margin:0}.intro-aside{border-right:2px solid #c9ddd5;padding:4px 24px 4px 0}.intro-aside p{font-size:12px;line-height:2.5;color:#5e7279;margin:0}.note{margin-top:18px;padding:15px 17px;background:var(--mint);font-size:11px;line-height:2.2;color:#41656b}
+.glossary{padding:78px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:26px}.section-head .lead{max-width:500px}.tools{display:flex;gap:10px;align-items:center;margin-bottom:20px}.search{flex:1;max-width:460px;border:1px solid var(--line);background:#fff;padding:13px 15px;font:11px Dana;outline:none;border-radius:4px}.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #147b9118}.counter{font-size:10px;color:var(--muted)}.terms{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.term{background:#fff;border:1px solid var(--line);padding:22px 21px;min-height:174px;transition:transform .2s,border-color .2s}.term:hover{transform:translateY(-3px);border-color:#9bbdb5}.term-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.term-no{font-size:10px;color:#9aa9a7;direction:ltr}.term-type{font-size:9px;background:#edf4f1;color:#52766f;padding:5px 8px}.term h3{font-size:16px;margin:0 0 8px;color:var(--deep)}.term p{font-size:10px;line-height:2.25;color:var(--muted);margin:0}.empty{grid-column:1/-1;padding:28px;background:#fff;border:1px dashed var(--line);text-align:center;color:var(--muted);font-size:12px}
+.visual{background:var(--deep);color:#fff;padding:76px 0}.visual-grid{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center}.visual h2{font-size:clamp(26px,3vw,38px);line-height:1.7;margin:10px 0 14px}.visual .lead{color:#c0d0d1}.visual-image{height:390px;position:relative}.visual-image img{width:100%;height:100%;object-fit:cover}.visual-caption{position:absolute;right:18px;bottom:18px;background:#fff;color:var(--deep);padding:12px 15px;font-size:10px}.spec-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:22px}.spec{padding:14px;background:#ffffff10;border:1px solid #ffffff24}.spec b{display:block;font-size:12px;margin-bottom:5px}.spec span{font-size:9px;line-height:2;color:#c5d4d4}
+.steps{padding:78px 0;background:#fff}.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:30px}.step{padding:21px 18px;border-top:2px solid #9fc8bb;background:#f7f9f8;min-height:150px}.step strong{font-size:23px;color:var(--blue);font-weight:800}.step h3{font-size:13px;margin:10px 0 7px}.step p{font-size:10px;line-height:2.2;color:var(--muted);margin:0}
+.products{padding:74px 0;background:#eef3f0}.product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}.product{background:#fff;border:1px solid var(--line)}.product img{width:100%;height:210px;object-fit:contain;padding:12px;background:#f5f7f6}.product-body{padding:15px}.product h3{font-size:15px;margin:0 0 7px}.product p{font-size:10px;line-height:2.1;color:var(--muted);margin:0}
+.cta{padding:66px 0;background:#fff}.cta-inner{background:#e4efea;padding:35px 40px;display:flex;align-items:center;justify-content:space-between;gap:25px}.cta h2{font-size:clamp(22px,3vw,32px);margin:0 0 8px}.cta p{font-size:11px;line-height:2.2;color:#657b78;margin:0}.cta a{white-space:nowrap;background:var(--deep);color:#fff;padding:14px 19px;font-size:10px}
+footer{background:#132f38;color:#dbe7e6;padding:32px 0}.footer{display:flex;justify-content:space-between;align-items:center;gap:20px}.footer-brand{font-size:16px;font-weight:800}.footer small{display:block;color:#a6b9b8;font-size:9px;margin-top:5px}.footer-links{display:flex;gap:18px;font-size:10px;color:#c0d0cf}
+@media(max-width:900px){.intro-grid,.visual-grid{grid-template-columns:1fr;gap:28px}.terms{grid-template-columns:repeat(2,1fr)}.product-grid{grid-template-columns:repeat(2,1fr)}.steps-grid{grid-template-columns:repeat(2,1fr)}.visual-image{height:330px}}
+@media(max-width:640px){.wrap{width:calc(100% - 32px)}header{height:66px}.brand{font-size:16px}.brand img{width:36px;height:36px}.menu-toggle{display:block}.links{display:none;position:absolute;top:65px;right:0;left:0;background:#fff;padding:18px 20px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:17px}.links.open{display:flex}.nav-cta{display:none}.hero{padding:14px 0 45px}.hero-frame{min-height:500px;height:70vh}.hero-copy{right:20px;left:20px;bottom:26px}.hero h1{font-size:35px}.hero p{font-size:11px}.intro,.glossary,.steps,.products{padding:55px 0}.intro-grid{gap:20px}.intro-aside{padding-right:16px}.section-head{display:block}.section-head .lead{margin-top:8px}.terms{grid-template-columns:1fr}.term{min-height:0}.tools{align-items:flex-start;flex-direction:column}.search{max-width:none;width:100%}.visual{padding:55px 0}.visual-grid{gap:24px}.visual-image{height:260px}.spec-list{grid-template-columns:1fr 1fr}.steps-grid,.product-grid{grid-template-columns:1fr 1fr}.product img{height:150px}.cta{padding:45px 0}.cta-inner{display:block;padding:25px 22px}.cta a{display:inline-block;margin-top:18px}.footer{align-items:flex-start;flex-direction:column}.footer-links{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 
- 
-    
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4f7f9"><meta name="description" content="آکام‌پک؛ نگاهی به زنجیره تولید و خانواده فیلم‌های بسته‌بندی."><title>آکام‌پک | از فرآیند تا محصول</title><link rel="stylesheet" href="css/mother.css"><link rel="stylesheet" href="css/rtl.css"></head><body class="page-thirtyone" id="top"><a class="skiplink" href="#main-content">پرش به محتوای اصلی</a><main id="main-content">
+
+
+
+.cta h2 {
+    font-size: clamp(22px, 3vw, 25px);
+    margin: 0 0 8px;
+}
 
 
 
@@ -12,8 +40,222 @@
 
 
 
-<section class="p31-brands"><div class="container"><div><span>07 / BRAND ARCHIVE</span><h2>نشان‌های تجاری در آرشیو معرفی شرکت</h2><p>نمایش آرشیوی است؛ وجود نشان تجاری به‌تنهایی اثبات‌کننده همکاری جاری یا مجوز استفاده از علامت نیست.</p></div><div class="p31-brand-grid"><img src="img/b1.webp" alt="لوگوی عالیس" loading="lazy"><img src="img/b2.webp" alt="لوگوی دماوند" loading="lazy"><img src="img/b3.webp" alt="لوگوی کاله" loading="lazy"><img src="img/b4.webp" alt="لوگوی نستله واترز ایران" loading="lazy"><img src="img/b6.webp" alt="لوگوی زمزم" loading="lazy"><img src="img/b7.webp" alt="لوگوی بهنوش" loading="lazy"></div></div></section>
 
-<section class="p31-cta" id="contact"><div class="container"><div><span>AKAMPACK / CONTACT</span><h2>برای انتخاب فیلم متناسب با فرآیند بسته‌بندی خود، با ما گفت‌وگو کنید.</h2></div><a href="mailto:info@akampack.com">درخواست مشاوره ↗</a></div></section></main>
-<footer class="p31-footer"><div class="container"><div class="p31-footer-top"><a href="#top"><img src="img/logo.webp" alt="" loading="lazy"><b>آکام‌پک</b></a><p>تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی</p><nav aria-label="پیوندهای پایانی"><a href="#imagebox-01">محصولات</a><a href="#p31-stages">فرآیند</a><a href="#mapbox-01">بازارها</a><a href="mailto:info@akampack.com">تماس</a></nav></div><div class="p31-footer-bottom"><span>گروه شرکت وطن گسترایرانیان پارسیان</span><span>© آکام‌پک</span><a href="#top">بازگشت به بالا ↑</a></div></div></footer><script src="js/mother.js" defer=""></script>
-</body></html> 
+
+
+
+
+
+
+
+html { overflow-x: clip; scroll-behavior: smooth; }
+:where([id]) { scroll-margin-block-start: 16px; }
+body { margin: 0px; color: rgb(38, 55, 70); background: rgb(255, 255, 255); direction: inherit; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem); font-weight: 400; line-height: 1.85; text-align: start; }
+p { font-size: clamp(0.8rem, 0.91rem + 0.14vw, 0.88rem); color: rgb(95, 112, 125); line-height: 1.8; }
+*, ::before, ::after { box-sizing: border-box; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; }
+img { height: auto; }
+p, h1, h2, h3, h4, figure { margin: 0px; }
+h1, h2, h3, h4, .heading { color: rgb(23, 54, 79); font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-weight: 700; line-height: 1.5; text-wrap: balance; }
+h2 { font-size: clamp(1.3125rem, 2.1vw, 1.625rem); }
+.container {inline-size: min(100% - 52px, 1300px);min-width: 0px;margin-inline: auto;}
+.container > * { min-width: 0px; }
+.container.split, .splitbox.split-style1 > .container.grid { display: grid; grid-template-columns: 0.85fr 1.15fr; }
+.section { position: relative; padding-block: 72px; }
+.back-soft, .surface-subtle {background: rgb(238, 243, 246);background: #eef3f0;}
+.kicker {color: rgb(71 95 77);font-size: clamp(0.71rem, 0.73rem + 0.08vw, 0.77rem);font-weight: 700;letter-spacing: 0.02em;}
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.split { display: grid; grid-template-columns: minmax(0px, 1fr) minmax(0px, 1fr); align-items: center; gap: clamp(24px, 5vw, 64px); }
+.media { overflow: hidden; background: rgb(234, 241, 246); }
+.media img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 991.98px) {
+.split { gap: 28px; }
+}
+@media (max-width: 767.98px) {
+.split { grid-template-columns: minmax(0px, 1fr); align-items: stretch; }
+}
+@media (max-width: 479.98px) {
+body { font-size: clamp(0.8rem, 0.91rem + 0.14vw, 0.88rem); }
+}
+@media print {
+body { color: rgb(0, 0, 0); background: rgb(255, 255, 255); }
+}
+.cluster > *, .stack > * { min-inline-size: 0px; }
+p, li, dd, blockquote, a, button, label, .card, .productbody { overflow-wrap: anywhere; }
+@media (max-width: 767.98px) {
+.container, .imagebox, .mapboxinner { inline-size: min(100% - (2 * clamp(14px, 4vw, 22px)), 1300px); }
+.section { padding-block: clamp(40px, 8vw, 60px); }
+.stack { gap: 14px; }
+}
+@media (max-width: 479.98px) {
+.container, .imagebox, .mapboxinner { inline-size: min(100% - 28px, 1300px); }
+.section { padding-block: 40px; }
+}
+@media (max-width: 359.98px) {
+body { font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem); }
+.container, .imagebox, .mapboxinner { inline-size: min(100% - 24px, 1300px); }
+}
+@media (min-width: 1600px) {
+.container, .imagebox, .mapboxinner {inline-size: min(100% - (2 * clamp(40px, 3vw, 64px)), 1199px);}
+.section {/* padding-block: clamp(76px, 5vw, 104px); */}
+}
+@media (min-width: 2560px) {
+.container, .imagebox, .mapboxinner { inline-size: min(100% - (2 * clamp(64px, 4vw, 112px)), 1300px); }
+.section { padding-block: clamp(88px, 5vw, 128px); }
+body { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
+}
+@media (max-width: 767.98px) and (orientation: landscape) {
+.section { padding-block: 36px; }
+}
+@supports (padding: max(0px)) {
+body { padding-left: max(0px, env(safe-area-inset-left)); padding-right: max(0px, env(safe-area-inset-right)); }
+}
+h1, h2, h3, h4, strong, small, code, pre, td, th { overflow-wrap: anywhere; word-break: normal; }
+.media img, .media video, .media iframe { width: 100%; max-width: 100%; }
+.container, .card, .productcard, .headerinner, .footer { min-inline-size: 0px; }
+img, video, canvas, svg, iframe { max-inline-size: 100%; }
+img, video { block-size: auto; }
+.grade > *, .split > * { min-inline-size: 0px; }
+.stack, .cluster, .split { min-inline-size: 0px; }
+@media (prefers-reduced-motion: reduce) {
+*, ::before, ::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media (max-width: 850px) {
+.split { grid-template-columns: minmax(0px, 1fr); }
+}
+@media (max-width: 560px) {
+.container, .imagebox, .mapboxinner { inline-size: min(100% - 30px, 1300px); }
+}
+html[dir="rtl"] body { font-family: Dana, Tahoma, sans-serif; font-feature-settings: "ss01"; }
+html[dir="rtl"] :where(h1, h2, h3, h4, .heading) { font-family: Dana, Tahoma, sans-serif; letter-spacing: 0px; }
+
+html[dir="rtl"] body { direction: rtl; text-align: start; padding-inline-start: max(0px, env(safe-area-inset-right)); padding-inline-end: max(0px, env(safe-area-inset-left)); }
+html[dir="rtl"] :where(h1, h2, h3, h4, .heading) { text-align: start; }
+
+a.nav-cta {
+    padding: 12px 17px;
+    border-radius: 0px;
+    background: #ffffff;
+    color: #1b3e24;
+    border: 1px solid #c9d2cb;
+}
+
+.product img {
+    height: auto;
+    padding: 0;
+}
+
+
+
+.intro h2, .section-head h2 {
+    font-size: clamp(23px, 3vw, 25px);
+
+}
+
+
+
+
+
+
+
+
+
+
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="#top"><img src="img/logo.webp" alt="نشان آکام‌پک"><span>آکام‌پک</span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-links">فهرست</button>
+<nav class="links" id="main-links" aria-label="فهرست اصلی"><a href="#glossary">واژه‌نامه</a><a href="#specs">مشخصات کلیدی</a><a href="#steps">آماده‌سازی سفارش</a><a href="#products">محصولات</a></nav>
+<a class="nav-cta" href="#contact">گفت‌وگو درباره نیاز بسته‌بندی</a>
+</div></header>
+
+
+<main id="top">
+<section class="section surface-subtle" id="notes">
+      <div class="container split">
+        <div class="stack">
+          <span class="kicker">IMPORTANT LIMITATIONS</span>
+          <h2>چه زمانی این برآورد کافی نیست؟</h2>
+          <p>اگر مصرف در طول هفته یا فصل تغییر می‌کند، تأمین چندمرحله‌ای است، حداقل مقدار سفارش وجود دارد یا چند سفارش باز در راه است، مقدار پیشنهادی ساده باید با برنامه تأمین واقعی تطبیق داده شود.</p>
+          <p>برای چند نوع فیلم با مصرف یا زمان تأمین متفاوت، محاسبه را جداگانه انجام دهید. موجودی رول‌های با مشخصات متفاوت را صرفاً به دلیل شباهت ظاهری با هم جمع نکنید.</p>
+        </div>
+        <figure class="media"><img src="img/25.webp" alt="محصول فیلم بسته‌بندی آکام‌پک" loading="lazy" decoding="async"></figure>
+      </div>
+    </section>
+
+
+
+<section class="steps" id="steps"><div class="wrap">
+<div class="section-head"><div><div class="section-tag">پیش از ثبت سفارش</div><h2>چهار گام برای شفاف‌کردن نیاز</h2></div><p class="lead">با آماده‌کردن این اطلاعات، گفت‌وگو درباره نوع فیلم و مشخصات قابل بررسی ساده‌تر می‌شود.</p></div>
+<div class="steps-grid">
+<article class="step"><strong>۰۱</strong><h3>کاربرد را توضیح دهید</h3><p>چه محصولی بسته‌بندی می‌شود و فیلم در کدام مرحله از فرایند استفاده خواهد شد؟</p></article>
+<article class="step"><strong>۰۲</strong><h3>روش مصرف را مشخص کنید</h3><p>مصرف دستی است یا دستگاهی؟ اگر دستگاهی است، نوع دستگاه و شرایط اصلی آن را شرح دهید.</p></article>
+<article class="step"><strong>۰۳</strong><h3>ابعاد و مقدار را بنویسید</h3><p>عرض، ضخامت، وزن یا طول رول و مقدار تقریبی موردنیاز را در صورت اطلاع اعلام کنید.</p></article>
+<article class="step"><strong>۰۴</strong><h3>ویژگی‌های خاص را بگویید</h3><p>نیاز به رنگ، چاپ، شفافیت یا مقاومت ویژه را از ابتدا مطرح کنید تا قابل بررسی باشد.</p></article>
+</div>
+</div></section>
+
+
+<section class="products" id="products">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-tag">خانواده محصولات آکام‌پک</div>
+        <h2>چهار راهکار برای نیازهای بسته‌بندی</h2>
+      </div>
+      <p class="lead">
+        از پوشش و بسته‌بندی محصولات تا تثبیت بار و بسته‌بندی حرارتی؛
+        آشنایی با خانواده محصولات، انتخاب متناسب با نیاز هر صنعت را آسان‌تر می‌کند.
+      </p>
+    </div>
+
+    <div class="product-grid">
+      <article class="product">
+        <img src="img/5.webp" alt="فیلم پلی‌اتیلن">
+        <div class="product-body">
+          <h3>فیلم پلی‌اتیلن</h3>
+          <p>راهکاری برای پوشش و بسته‌بندی محصولات در کاربردهای متنوع صنعتی، غذایی و نوشیدنی.</p>
+        </div>
+      </article>
+
+      <article class="product">
+        <img src="img/4.webp" alt="فیلم استرچ شفاف">
+        <div class="product-body">
+          <h3>فیلم استرچ شفاف</h3>
+          <p>مناسب برای پیچش و تثبیت بار روی پالت، با حفظ قابلیت مشاهده محصول و بسته‌بندی.</p>
+        </div>
+      </article>
+
+      <article class="product">
+        <img src="img/3.webp" alt="فیلم استرچ رنگی">
+        <div class="product-body">
+          <h3>فیلم استرچ رنگی</h3>
+          <p>برای بسته‌بندی و تفکیک بصری محموله‌ها، با امکان انتخاب رنگ متناسب با نیاز سفارش.</p>
+        </div>
+      </article>
+
+      <article class="product">
+        <img src="img/2.webp" alt="فیلم شرینک">
+        <div class="product-body">
+          <h3>فیلم شرینک</h3>
+          <p>مناسب برای بسته‌بندی حرارتی و ایجاد پوششی منسجم پیرامون محصولات و مجموعه کالاها.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+
+<section class="cta" id="contact"><div class="wrap cta-inner"><div><h2>برای تعریف مشخصات سفارش آماده‌اید؟</h2><p>کاربرد، روش مصرف و ویژگی‌های مورد انتظار را شرح دهید تا مسیر بررسی فنی روشن‌تر شود.</p></div><a href="#steps">مرور اطلاعات موردنیاز</a></div></section>
+</main>
+
+
+
+<footer><div class="wrap footer"><div><div class="footer-brand">آکام‌پک</div><small>تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی</small></div><nav class="footer-links" aria-label="پیوندهای پایانی"><a href="#top">بازگشت به بالا</a><a href="#glossary">واژه‌نامه</a><a href="#products">محصولات</a></nav></div></footer>
+<script>
+(()=>{const btn=document.querySelector('.menu-toggle'),nav=document.getElementById('main-links');btn.addEventListener('click',()=>{const open=nav.classList.toggle('open');btn.setAttribute('aria-expanded',String(open))});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');btn.setAttribute('aria-expanded','false')}));const input=document.getElementById('term-search'),cards=[...document.querySelectorAll('.term')],count=document.getElementById('term-count');function filter(){const q=input.value.trim().toLocaleLowerCase('fa');let shown=0;cards.forEach(card=>{const match=card.textContent.toLocaleLowerCase('fa').includes(q);card.hidden=!match;if(match)shown++});count.textContent=new Intl.NumberFormat('fa-IR').format(shown)+' اصطلاح';let empty=document.querySelector('.empty');if(!shown&&!empty){empty=document.createElement('div');empty.className='empty';empty.textContent='واژه‌ای با این عبارت پیدا نشد.';document.getElementById('terms').append(empty)}if(shown&&empty)empty.remove()}input.addEventListener('input',filter)})();
+</script>
+</body>
+</html>
