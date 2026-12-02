@@ -568,6 +568,110 @@ article.product:hover {
    
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+html { overflow-x: clip; scroll-behavior: smooth; }
+:where([id]) { scroll-margin-block-start: 16px; }
+body { margin: 0px; color: rgb(38, 55, 70); background: rgb(255, 255, 255); direction: inherit; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem); font-weight: 400; line-height: 1.85; text-align: start; }
+p { font-size: clamp(0.8rem, 0.91rem + 0.14vw, 0.88rem); color: rgb(95, 112, 125); line-height: 1.8; }
+*, ::before, ::after { box-sizing: border-box; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; }
+img { height: auto; }
+p, h1, h2, h3, h4, figure { margin: 0px; }
+h1, h2, h3, h4, .heading { color: rgb(23, 54, 79); font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-weight: 700; line-height: 1.5; text-wrap: balance; }
+h2 { font-size: clamp(1.3125rem, 2.1vw, 1.625rem); }
+@media (max-width: 479.98px) {
+body { font-size: clamp(0.8rem, 0.91rem + 0.14vw, 0.88rem); }
+}
+@media print {
+body { color: rgb(0, 0, 0); background: rgb(255, 255, 255); }
+}
+p, li, dd, blockquote, a, button, label, .card, .productbody { overflow-wrap: anywhere; }
+@media (max-width: 767.98px) {
+.container, .imagebox, .mapboxinner { inline-size: min(100% - (2 * clamp(14px, 4vw, 22px)), 1300px); }
+}
+@media (max-width: 479.98px) {
+.container, .imagebox, .mapboxinner { inline-size: min(100% - 28px, 1300px); }
+}
+@media (max-width: 359.98px) {
+body { font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem); }
+.container, .imagebox, .mapboxinner { inline-size: min(100% - 24px, 1300px); }
+}
+@media (min-width: 1600px) {
+.container, .imagebox, .mapboxinner { inline-size: min(100% - (2 * clamp(40px, 3vw, 64px)), 1300px); }
+}
+@media (min-width: 2560px) {
+.container, .imagebox, .mapboxinner { inline-size: min(100% - (2 * clamp(64px, 4vw, 112px)), 1300px); }
+body { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
+}
+@supports (padding: max(0px)) {
+body { padding-left: max(0px, env(safe-area-inset-left)); padding-right: max(0px, env(safe-area-inset-right)); }
+}
+h1, h2, h3, h4, strong, small, code, pre, td, th { overflow-wrap: anywhere; word-break: normal; }
+img, video, canvas, svg, iframe { max-inline-size: 100%; }
+img, video { block-size: auto; }
+@media (prefers-reduced-motion: reduce) {
+*, ::before, ::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+.eyebrow { color: rgb(8, 122, 125); font-size: clamp(0.71rem, 0.73rem + 0.08vw, 0.77rem); font-weight: 700; }
+.imagebox { display: grid; inline-size: min(100% - 52px, 1300px); grid-template-columns: minmax(0px, 1fr) minmax(0px, 1fr); align-items: center; gap: clamp(28px, 5vw, 64px); margin-inline: auto; padding-block: 78px; }
+.imagebox.img-style3 .imageboxmedia { order: 2; }
+.imagebox.img-style3 .imageboxcontent { order: 1; }
+.imageboxmedia { display: grid; min-width: 0px; min-height: 400px; overflow: hidden; background: rgb(234, 241, 246); }
+.imageboxmedia img { display: block; width: 100%; height: 100%; min-height: 400px; object-fit: cover; }
+.imageboxcontent { min-width: 0px; }
+.imageboxcontent h2 { margin: 10px 0px 16px; color: rgb(25, 51, 66); }
+.imageboxcontent p, .imageboxcontent li { color: rgb(95, 112, 125); }
+.imageboxspecs { margin-top: 27px; border-top: 1px solid rgb(220, 229, 235); }
+.imageboxspecs > div { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0px; border-bottom: 1px solid rgb(220, 229, 235); }
+.imageboxspecs b { color: rgb(8, 122, 125); text-align: start; }
+@media (max-width: 850px) {
+.splitbox.split-style1 > .container.grid, .imagebox { grid-template-columns: 1fr; }
+.imagebox { padding-block: 60px; }
+.imageboxmedia, .imageboxmedia img { min-height: 340px; }
+.imagebox.img-style3 .imageboxmedia, .imagebox.img-style3 .imageboxcontent { order: initial; }
+}
+@media (max-width: 560px) {
+.container, .imagebox, .mapboxinner { inline-size: min(100% - 30px, 1300px); }
+.imagebox { padding-block: 48px; }
+.imageboxmedia, .imageboxmedia img { min-height: 245px; }
+.imageboxspecs > div { align-items: flex-start; flex-direction: column; gap: 7px; }
+}
+.js .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s, transform 0.7s; }
+.js .reveal.visible { opacity: 1; transform: none; }
+.js #imagebox-03 .imageboxmedia.reveal { transform: translateY(40px); }
+.js #imagebox-03 .imageboxmedia.reveal.visible { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+.js .reveal, .js .reveal.visible { opacity: 1; transform: none; transition: none; }
+}
+html[dir="rtl"] body { font-family: Dana, Tahoma, sans-serif; font-feature-settings: "ss01"; }
+html[dir="rtl"] :where(h1, h2, h3, h4, .heading) { font-family: Dana, Tahoma, sans-serif; letter-spacing: 0px; }
+
+html[dir="rtl"] body { direction: rtl; text-align: start; padding-inline-start: max(0px, env(safe-area-inset-right)); padding-inline-end: max(0px, env(safe-area-inset-left)); }
+html[dir="rtl"] :where(h1, h2, h3, h4, .heading) { text-align: start; }
 </style>
 
 </head>
@@ -629,61 +733,6 @@ article.product:hover {
 
 
 
-
-<!-- Transition test sections — these remain behind the product detail view -->
-<section class="home1-test-section home1-test-story" id="home1-test-story">
- <div class="wrap home1-test-story-grid">
-  <div class="home1-test-story-copy">
-   <span class="home1-test-kicker">BEYOND THE PRODUCT / 02</span>
-   <h2>هر محصول، بخشی از یک راهکار کامل</h2>
-   <p>این بخش آزمایشی برای بررسی محوشدن سکشن‌های زیر محصولات اضافه شده است. هنگام انتخاب هر محصول، این محتوا همراه با سایر بخش‌های صفحه به‌آرامی از دید خارج می‌شود.</p>
-   <a href="https://akampack.com/about-us/">آشنایی با آکام‌پک <span aria-hidden="true">↗</span></a>
-  </div>
-  <div class="home1-test-story-panel">
-   <span class="home1-test-panel-no">01</span>
-   <div><b>از شناخت نیاز تا انتخاب محصول</b><p>ساختار این بخش عمداً متفاوت از کارت‌های محصولات طراحی شده تا رفتار محوشدن در چند نوع چیدمان قابل ارزیابی باشد.</p></div>
-   <span class="home1-test-panel-line"></span>
-  </div>
- </div>
-</section>
-
-<section class="home1-test-section home1-test-industries" id="home1-test-industries">
- <div class="wrap">
-  <div class="home1-test-heading">
-   <div><span class="home1-test-kicker">APPLICATION AREAS / 03</span><h2>راهکارهایی برای صنایع گوناگون</h2></div>
-   <p>یک سکشن روشن با چند کارت محتوایی برای آزمایش محوشدن هم‌زمان عناصر و پس‌زمینه‌ها.</p>
-  </div>
-  <div class="home1-test-industry-grid">
-   <article><span>01</span><b>آب و نوشیدنی</b><p>بسته‌بندی و آماده‌سازی محصولات برای جابه‌جایی و عرضه.</p></article>
-   <article><span>02</span><b>صنایع غذایی</b><p>انتخاب فیلم متناسب با نوع محصول و فرایند بسته‌بندی.</p></article>
-   <article><span>03</span><b>صنایع دارویی</b><p>توجه به نیازهای بسته‌بندی و شرایط نگهداری کالا.</p></article>
-   <article><span>04</span><b>تولید و صنعت</b><p>راهکارهای پوشش‌دهی و تثبیت محصولات و محموله‌ها.</p></article>
-  </div>
- </div>
-</section>
-
-<section class="home1-test-section home1-test-capabilities" id="home1-test-capabilities">
- <div class="wrap">
-  <div class="home1-test-capabilities-head">
-   <span class="home1-test-kicker">A CONNECTED PROCESS / 04</span>
-   <h2>از انتخاب دقیق تا بسته‌بندی مطمئن</h2>
-   <p>این سکشن با زمینه سرمه‌ای و چیدمان افقی اضافه شده تا محوشدن بخش‌های روشن و تیره در کنار هم دیده شود.</p>
-  </div>
-  <div class="home1-test-steps">
-   <div><span>01</span><b>شناخت کاربرد</b><small>بررسی نوع کالا و شرایط مصرف</small></div>
-   <div><span>02</span><b>انتخاب مشخصات</b><small>توجه به ابعاد و ویژگی‌های موردنیاز</small></div>
-   <div><span>03</span><b>هماهنگی سفارش</b><small>تطبیق گزینه‌ها با نیاز مشتری</small></div>
-   <div><span>04</span><b>ارتباط مستمر</b><small>پیگیری و دریافت راهنمایی تخصصی</small></div>
-  </div>
-</section>
-
-<section class="home1-test-section home1-test-contact" id="home1-test-contact">
- <div class="wrap home1-test-contact-in">
-  <div><span class="home1-test-kicker">LET'S CONNECT / 05</span><h2>برای انتخاب راهکار مناسب آماده‌اید؟</h2><p>آخرین سکشن آزمایشی صفحه؛ با کادر فراخ و دکمه مستقل برای بررسی محوشدن کامل صفحه.</p></div>
-  <a href="https://akampack.com/contact-us/">ارتباط با آکام‌پک <span aria-hidden="true">↗</span></a>
- </div>
-</section>
-
 <section class="home1-detail" id="home1-detail" aria-live="polite" aria-hidden="true">
  <div class="wrap home1-detail-wrap">
   <button class="home1-back" type="button"><span aria-hidden="true">→</span> بازگشت به همه محصولات</button>
@@ -694,6 +743,31 @@ article.product:hover {
   <div class="home1-detail-bottom"><span>آکام‌پک</span><span>برای دریافت مشخصات متناسب با سفارش، با واحد فروش در ارتباط باشید.</span></div>
  </div>
 </section>
+
+
+
+
+<section class="imagebox img-style3" id="imagebox-03">
+  <div class="imageboxmedia reveal visible">
+    <img src="img/15.webp" alt="فیلم استرچ شفاف برای تثبیت بار روی پالت" loading="lazy" decoding="async">
+  </div>
+  <div class="imageboxcontent reveal visible">
+    <span class="eyebrow">ویژگی‌های فیلم استرچ</span>
+    <h2>کشش مهندسی‌شده، تثبیت مطمئن بار</h2>
+    <p>فیلم استرچ پنج‌لایه آکام‌پک با ازدیاد طول بیش از ۲۵۰ درصد، برای پیچش دور کالا و تثبیت بار روی پالت به کار می‌رود. انتخاب ضخامت و میزان کشش مناسب، به وزن و ابعاد بار و شرایط حمل‌ونقل بستگی دارد.</p>
+    <div class="imageboxspecs">
+      <div><span>ساختار فیلم</span><b>پنج لایه</b></div>
+      <div><span>ازدیاد طول</span><b>بیش از ۲۵۰٪</b></div>
+      <div><span>پوشش با یک متر فیلم</span><b>تا ۵٫۵ متر از سطح پالت</b></div>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
 </main>
 
 
