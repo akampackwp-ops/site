@@ -86,7 +86,7 @@ body.stage-9 .story-frame{opacity:0}
 .console-head>div>span{display:block;font-size:8px}
 .console-head>div>b{display:block;font-size:12px;margin-top:4px}
 .stage-count{font-variant-numeric:tabular-nums}
-.stage-track{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:13px 0}
+.stage-track{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin:13px 0}
 .stage-dot{height:4px;border:0;background:#dce5ef;padding:0;cursor:pointer;transition:background .3s,transform .3s}
 .stage-dot.active{background:var(--blue);transform:scaleY(1.8)}
 .console-actions{display:flex;gap:8px}
