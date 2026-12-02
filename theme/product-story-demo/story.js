@@ -62,7 +62,7 @@
     flight.removeEventListener("transitionend",finishReturn);
   }
   function moveImageToWorld(){
-    if(!selected)return;
+    if(!selected || (movingImage && flightDirection==="out"))return;
     if(!movingImage){
       const image=cardImage(selected);
       const start=image.getBoundingClientRect();
@@ -85,7 +85,7 @@
     if(reduced)setRect(flight,target);
   }
   function restoreImage(){
-    if(!movingImage || !imageOrigin)return;
+    if(!movingImage || !imageOrigin || flightDirection==="back")return;
     stopFlightAtCurrentPosition();
     flightDirection="back";
     const target=imageOrigin.parent.getBoundingClientRect();
