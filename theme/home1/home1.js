@@ -1,44 +1,39 @@
 (() => {
- const cards=[...document.querySelectorAll('#products [data-product]')];
- const detail=document.getElementById('home1-detail');
+ const cards=[...document.querySelectorAll('#products [data-product]')],detail=document.getElementById('home1-detail');
  if(!cards.length||!detail)return;
- const image=document.getElementById('home1-detail-image');
- const title=document.getElementById('home1-detail-title');
- const description=document.getElementById('home1-detail-description');
- const points=document.getElementById('home1-detail-points');
- const index=document.getElementById('home1-detail-index');
- const back=detail.querySelector('.home1-back');
+ const image=document.getElementById('home1-detail-image'),title=document.getElementById('home1-detail-title'),description=document.getElementById('home1-detail-description'),points=document.getElementById('home1-detail-points'),index=document.getElementById('home1-detail-index'),back=detail.querySelector('.home1-back'),wrap=detail.querySelector('.home1-detail-wrap');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const products={
-  poly:{title:'فیلم پلی‌اتیلن',image:'img/5.webp',description:'فیلم پلی‌اتیلن برای پوشش و بسته‌بندی محصولات در کاربردهای گوناگون تولید می‌شود. رنگ، ضخامت و امکان چاپ می‌تواند بر اساس نیاز سفارش تعریف شود.',items:[['انتخاب رنگ','مشکی، آبی، قرمز، زرد و سبز'],['چاپ','امکان چاپ سفارشی بر اساس سفارش'],['کاربرد','پوشش و بسته‌بندی محصولات'],['سفارش','تعریف مشخصات متناسب با نوع مصرف']]},
-  'stretch-clear':{title:'فیلم استرچ شفاف',image:'img/4.webp',description:'فیلم استرچ شفاف برای مهار و تثبیت بار روی پالت به کار می‌رود. ساختار چندلایه و ویژگی‌های کشسانی آن به حفظ یکپارچگی محموله در انبارداری و حمل کمک می‌کند.',items:[['ساختار','ساختار پنج‌لایه اعلام‌شده'],['میزان کشش','بیش از ۲۵۰٪ بر اساس مشخصات اعلام‌شده'],['کاربرد','تثبیت و مهار بار روی پالت'],['عملکرد','کمک به یکپارچگی محموله در جابه‌جایی']]},
-  'stretch-color':{title:'فیلم استرچ رنگی',image:'img/3.webp',description:'فیلم استرچ رنگی برای بسته‌بندی و تثبیت بار با پوشش رنگی استفاده می‌شود و می‌تواند به تفکیک و شناسایی محموله‌ها در انبار و مسیر توزیع کمک کند.',items:[['رنگ‌بندی','رنگ‌های قابل انتخاب بر اساس سفارش'],['کاربرد','تثبیت و بسته‌بندی بار'],['تفکیک محموله','کمک به شناسایی و دسته‌بندی بارها'],['سفارش','انتخاب مشخصات متناسب با کاربرد']]},
-  shrink:{title:'فیلم شیرینک',image:'img/2.webp',description:'فیلم شیرینک با اعمال حرارت جمع می‌شود و پوششی پیرامون محصول ایجاد می‌کند. انتخاب مشخصات آن باید با نوع کالا و تجهیزات بسته‌بندی هماهنگ باشد.',items:[['روش عملکرد','جمع‌شوندگی در اثر حرارت'],['کاربرد','ایجاد پوشش پیرامون محصولات'],['تجهیزات','متناسب با دستگاه و تونل حرارتی'],['تولید','خط تولید شیرینک راه‌اندازی‌شده در سال ۱۴۰۴']]}
+  poly:{title:'فیلم پلی‌اتیلن',image:'img/5.webp',lead:'نمونه آزمایشی معرفی فیلم پلی‌اتیلن؛ محتوای این بخش صرفاً برای نمایش ساختار صفحه و انیمیشن نوشته شده است.',points:[['ساختار و ترکیب','ساختار فیلم بر اساس نیاز محصول و شرایط مصرف تعریف می‌شود.'],['رنگ‌بندی','امکان بررسی رنگ‌های مختلف و انتخاب گزینه مناسب سفارش.'],['چاپ سفارشی','قابلیت برنامه‌ریزی برای چاپ و هویت بصری بسته‌بندی.'],['موارد مصرف','پوشش، جداسازی، محافظت و بسته‌بندی محصولات متنوع.']]},
+  'stretch-clear':{title:'فیلم استرچ شفاف',image:'img/4.webp',lead:'نمونه آزمایشی صفحه فیلم استرچ شفاف با چندین بخش محتوایی، تصویر، توضیحات و مشخصات. متن‌ها برای نمایش چیدمان هستند و مشخصات قطعی محصول محسوب نمی‌شوند.',points:[['ساختار چندلایه','معرفی ساختار و لایه‌های فیلم در این قسمت قرار می‌گیرد.'],['میزان کشسانی','توضیح ویژگی‌های کششی و رفتار فیلم هنگام بسته‌بندی.'],['پایداری بار','شرح نقش فیلم در مهار و تثبیت محموله روی پالت.'],['سفارشی‌سازی','اطلاعات عرض، ضخامت، وزن رول و نوع بسته‌بندی سفارش.']]},
+  'stretch-color':{title:'فیلم استرچ رنگی',image:'img/3.webp',lead:'در این نمونه، صفحه محصول فیلم استرچ رنگی با سکشن‌های مستقل نمایش داده می‌شود. متن‌ها و توضیحات صرفاً محتوای نمایشی هستند.',points:[['تنوع رنگ','معرفی طیف رنگ‌های قابل ارائه در سفارش.'],['شناسایی محموله','توضیح کاربرد رنگ در تفکیک و شناسایی بارها.'],['تثبیت بار','شرح کاربرد فیلم در بسته‌بندی و نگهداری محموله.'],['مشخصات سفارش','فضای معرفی ابعاد، ضخامت و ویژگی‌های سفارشی.']]},
+  shrink:{title:'فیلم شیرینک',image:'img/2.webp',lead:'نمونه آزمایشی صفحه کامل فیلم شیرینک. با انتخاب محصول، محتوای بلند شامل معرفی، تصاویر، مزایا، مشخصات، کاربردها و فرایند مصرف در همین قسمت بارگذاری می‌شود.',points:[['عملکرد حرارتی','توضیح نحوه جمع‌شوندگی فیلم در اثر حرارت.'],['ظاهر بسته‌بندی','شرح نقش فیلم در ایجاد پوشش منظم پیرامون محصول.'],['سازگاری با دستگاه','اطلاعات مربوط به دستگاه، تونل حرارتی و شرایط بسته‌بندی.'],['سفارشی‌سازی','معرفی گزینه‌های قابل بررسی متناسب با نوع کالا.']]}
  };
- let active=false;
- function fill(key){
-  const p=products[key];if(!p)return;
-  title.textContent=p.title;description.textContent=p.description;image.src=p.image;image.alt=p.title;index.textContent=String(Object.keys(products).indexOf(key)+1).padStart(2,'0')+' / 04';
-  points.replaceChildren(...p.items.map(([a,b])=>{const el=document.createElement('div');el.className='home1-detail-point';const strong=document.createElement('b');strong.textContent=a;const span=document.createElement('span');span.textContent=b;el.append(strong,span);return el;}));
+ const sample='این متن نمونه برای شبیه‌سازی یک صفحه محصول طولانی نوشته شده است. در نسخه واقعی، این بخش با توضیحات تأییدشده محصول، اطلاعات فنی، مزیت‌های کاربردی و محتوای اختصاصی آکام‌پک جایگزین می‌شود. ساختار به‌گونه‌ای طراحی شده که بتوان متن‌های بلند، تیترهای متعدد و تصاویر متنوع را بدون ایجاد چند صفحه متوالی در همین فضای مشترک نمایش داد.';
+ const node=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
+ function section(kicker,heading,lead){const s=node('section','home1-section'),w=node('div','wrap'),h=node('div','home1-section-head'),left=node('div'),ey=node('span','home1-eyebrow',kicker),h2=node('h2','',heading),p=node('p','',lead||sample);left.append(ey,h2);h.append(left,p);w.append(h);s.append(w);return {s,w};}
+ function build(p){
+  const root=node('div','home1-full-content');
+  let a=section('PRODUCT OVERVIEW / 01','نگاهی کامل به '+p.title,sample),story=node('div','home1-story'),photo=node('img');photo.src=p.image;photo.alt=p.title;
+  let copy=node('div','home1-story-copy');[sample,sample,sample].forEach(t=>copy.append(node('p','',t)));story.append(photo,copy);a.w.append(story);root.append(a.s);
+  a=section('PRODUCT GALLERY / 02','تصاویر و جزئیات محصول',sample);let gallery=node('div','home1-gallery');
+  [p.image,'img/3.webp','img/4.webp'].forEach((src,i)=>{let im=node('img');im.src=src;im.alt='تصویر نمونه محصول '+(i+1);gallery.append(im);});a.w.append(gallery);root.append(a.s);
+  a=section('KEY BENEFITS / 03','ویژگی‌ها و مزیت‌های محصول',sample);let features=node('div','home1-feature-grid');
+  [['طراحی متناسب با مصرف','در این بخش درباره تناسب ویژگی‌های محصول با نوع کاربرد توضیح داده می‌شود.'],['کیفیت و یکنواختی','فضای معرفی کنترل کیفیت، یکنواختی محصول و معیارهای ارزیابی.'],['امکان سفارش‌سازی','توضیح گزینه‌های قابل تنظیم بر اساس نیاز مشتری و شرایط خط بسته‌بندی.'],['حفاظت از کالا','شرح نقش محصول در محافظت از کالا در زمان نگهداری و جابه‌جایی.'],['بهره‌وری بسته‌بندی','توضیح تأثیر انتخاب صحیح فیلم بر سرعت و نظم فرایند بسته‌بندی.'],['پشتیبانی تخصصی','معرفی خدمات مشاوره برای انتخاب مشخصات مناسب.']].forEach(x=>{let f=node('article','home1-feature');f.append(node('b','',x[0]),node('p','',x[1]));features.append(f);});a.w.append(features);root.append(a.s);
+  a=section('TECHNICAL INFORMATION / 04','مشخصات فنی',sample);let specs=node('div','home1-specs');
+  [['عنوان مشخصه','مقدار نمونه'],['ضخامت','قابل تعیین بر اساس سفارش'],['عرض رول','متناسب با کاربرد'],['نوع بسته‌بندی','رول صنعتی'],['رنگ و ظاهر','بر اساس مدل محصول'],['شرایط نگهداری','در محیط خشک و دور از تابش مستقیم']].forEach(x=>{let f=node('div','home1-spec');f.append(node('b','',x[0]),node('span','',x[1]));specs.append(f);});a.w.append(specs,node('div','home1-note','توجه: تمام مقادیر و توضیحات این نمونه نمایشی هستند و نباید به‌عنوان مشخصات فنی واقعی محصول برداشت شوند.'));root.append(a.s);
+  a=section('APPLICATIONS / 05','کاربردها و صنایع مصرف‌کننده',sample);let uses=node('div','home1-uses');
+  [['صنایع غذایی','نمونه توضیح درباره بسته‌بندی و محافظت از محصولات غذایی.'],['آب و نوشیدنی','نمونه توضیح درباره آماده‌سازی و بسته‌بندی محصولات نوشیدنی.'],['صنایع دارویی','نمونه توضیح درباره نیازهای بسته‌بندی در زنجیره تأمین.'],['صنایع تولیدی','نمونه توضیح درباره بسته‌بندی و جابه‌جایی کالاهای صنعتی.']].forEach(x=>{let f=node('div','home1-use');f.append(node('b','',x[0]),node('span','',x[1]));uses.append(f);});a.w.append(uses);root.append(a.s);
+  a=section('HOW TO CHOOSE / 06','چطور مشخصات مناسب را انتخاب کنیم؟',sample);story=node('div','home1-story');copy=node('div','home1-story-copy');[sample,sample,sample].forEach(t=>copy.append(node('p','',t)));photo=node('img');photo.src='img/5.webp';photo.alt='تصویر تکمیلی نمونه';story.append(copy,photo);a.w.append(story);root.append(a.s);
+  a=section('CONTACT / 07','برای انتخاب محصول مناسب مشاوره بگیرید','این بخش در نسخه نهایی به اطلاعات تماس و مسیر ارتباط با واحد فروش متصل می‌شود.');let cta=node('div','home1-end-cta'),ct=node('div');ct.append(node('h2','', 'گفت‌وگو با کارشناسان فروش'),node('p','',sample));let link=node('a','','درخواست مشاوره و استعلام ↗');link.href='https://akampack.com/contact-us/';cta.append(ct,link);a.w.append(cta);root.append(a.s);
+  return root;
  }
- function open(card){
-  const key=card.dataset.product;if(!products[key])return;
-  fill(key);
-  const source=card.querySelector('img');const start=source.getBoundingClientRect();
-  detail.classList.add('is-visible');detail.setAttribute('aria-hidden','false');
-  document.body.classList.add('home1-product-mode');active=true;
-  const target=image.getBoundingClientRect();
-  const flight=source.cloneNode();flight.className='home1-flight';flight.style.top=start.top+'px';flight.style.left=start.left+'px';flight.style.width=start.width+'px';flight.style.height=start.height+'px';flight.style.borderRadius='0';document.body.append(flight);
-  image.style.visibility='hidden';
-  requestAnimationFrame(()=>{flight.style.top=target.top+'px';flight.style.left=target.left+'px';flight.style.width=target.width+'px';flight.style.height=target.height+'px';flight.style.borderRadius='0';});
-  const finish=()=>{flight.remove();image.style.visibility='';detail.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
-  flight.addEventListener('transitionend',finish,{once:true});setTimeout(()=>{if(flight.isConnected)finish();},750);
+ function fill(key){const p=products[key];if(!p)return;title.textContent=p.title;description.textContent=p.lead;image.src=p.image;image.alt=p.title;index.textContent=String(Object.keys(products).indexOf(key)+1).padStart(2,'0')+' / 04';points.replaceChildren(...p.points.map(([x,y])=>{let el=node('div','home1-detail-point');el.append(node('b','',x),node('span','',y));return el;}));wrap.querySelector('.home1-full-content')?.remove();wrap.append(build(p));}
+ function collapseBelow(){[...document.querySelectorAll('main > section')].filter(s=>s!==detail&&(document.getElementById('products').compareDocumentPosition(s)&Node.DOCUMENT_POSITION_FOLLOWING)).forEach(s=>{if(s.dataset.home1Collapsed)return;s.dataset.home1Collapsed='1';let h=s.getBoundingClientRect().height;s.classList.add('home1-collapsing');s.style.height=h+'px';requestAnimationFrame(()=>{s.style.height='0px';s.style.opacity='0';s.style.paddingBlock='0';s.style.marginBlock='0';});s.addEventListener('transitionend',e=>{if(e.propertyName==='height')s.classList.add('home1-collapsed');},{once:true});setTimeout(()=>s.classList.add('home1-collapsed'),700);});}
+ let active=false,animating=false;
+ function open(card){const key=card.dataset.product;if(!products[key]||animating)return;let wasOpen=active,oldHeight=detail.getBoundingClientRect().height,source=card.querySelector('img'),start=source.getBoundingClientRect();active=true;fill(key);detail.classList.add('is-visible');detail.setAttribute('aria-hidden','false');document.body.classList.add('home1-product-mode');collapseBelow();let targetHeight=detail.scrollHeight;detail.style.height=(wasOpen?oldHeight:0)+'px';detail.style.opacity='1';requestAnimationFrame(()=>{detail.style.height=targetHeight+'px';});animating=true;const done=()=>{detail.style.height='auto';detail.classList.add('is-ready');animating=false;};if(reduce){done();}else{const onEnd=e=>{if(e.propertyName!=='height')return;detail.removeEventListener('transitionend',onEnd);done();};detail.addEventListener('transitionend',onEnd);setTimeout(()=>{if(animating){detail.removeEventListener('transitionend',onEnd);done();}},850);}
+  if(!wasOpen&&!reduce){let target=image.getBoundingClientRect(),flight=source.cloneNode();flight.className='home1-flight';flight.style.top=start.top+'px';flight.style.left=start.left+'px';flight.style.width=start.width+'px';flight.style.height=start.height+'px';document.body.append(flight);image.style.visibility='hidden';requestAnimationFrame(()=>{flight.style.top=target.top+'px';flight.style.left=target.left+'px';flight.style.width=target.width+'px';flight.style.height=target.height+'px';});const finish=()=>{flight.remove();image.style.visibility='';};flight.addEventListener('transitionend',finish,{once:true});setTimeout(()=>{if(flight.isConnected)finish();},780);detail.scrollIntoView({behavior:'smooth',block:'start'});}
  }
- function close(){
-  if(!active)return;active=false;
-  detail.classList.remove('is-visible');detail.setAttribute('aria-hidden','true');document.body.classList.remove('home1-product-mode');
-  window.scrollTo({top:document.getElementById('products').offsetTop-20,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
- }
- cards.forEach(card=>{card.addEventListener('click',()=>open(card));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(card);}})});
- back.addEventListener('click',close);
- document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ function close(){if(!active||animating)return;active=false;detail.classList.remove('is-ready');detail.setAttribute('aria-hidden','true');let h=detail.scrollHeight;detail.style.height=h+'px';detail.style.opacity='1';requestAnimationFrame(()=>{detail.style.height='0px';detail.style.opacity='0';});document.body.classList.remove('home1-product-mode');setTimeout(()=>{detail.classList.remove('is-visible');detail.style.height='0px';wrap.querySelector('.home1-full-content')?.remove();},reduce?0:760);document.querySelectorAll('[data-home1-collapsed]').forEach(s=>{s.classList.remove('home1-collapsed','home1-collapsing');s.style.height='';s.style.opacity='';s.style.paddingBlock='';s.style.marginBlock='';delete s.dataset.home1Collapsed;});document.getElementById('products').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}
+ cards.forEach(card=>{card.addEventListener('click',()=>open(card));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(card);}})});back.addEventListener('click',close);document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 })();
