@@ -203,6 +203,11 @@
     if(event.key==="Home"){event.preventDefault();reset.click();}
     if(event.key==="Escape" && stage>0){event.preventDefault();setStage(9);}
   });
-  window.addEventListener("resize",()=>{if(stage>=1 && stage<=8)updateFrame();});
+  window.addEventListener("resize",()=>{
+    if(stage>=1 && stage<=8)updateFrame();
+    if(!movingImage)return;
+    const target=flightDirection==="back" && imageOrigin?imageOrigin.parent.getBoundingClientRect():visual.getBoundingClientRect();
+    setRect(flight,target);
+  });
   setStage(0);
 })();
