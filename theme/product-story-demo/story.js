@@ -32,6 +32,7 @@
   }
   function cardImage(card){return card.querySelector("img");}
   function selectProduct(card) {
+    if(stage===7) stage=0;
     if(selected && selected!==card) restoreImage();
     selected=card;
     cards.forEach(item=>item.classList.toggle("is-selected",item===card));
@@ -108,7 +109,7 @@
     previous.disabled=stage===0;
     next.disabled=stage===7;
     next.textContent=stage===7?"پایان مسیر":"مرحله بعد ←";
-    if(stage>=2) updateFrame(); else {frame.style.opacity="0";}
+    if(stage>=1) updateFrame(); else {frame.style.opacity="0";}
     if(stage>=3 && old<3) {
       world.classList.add("is-open");
       moveImageToWorld();
