@@ -564,225 +564,117 @@ body{background:#fff;color:var(--ink)}
 }
 @media(prefers-reduced-motion:reduce){.product,.industry,.p51-process-gallery img,.p16-logos>div{transition:none!important}}
 
-/* end-22 / architectural editorial layout */
-:root{--blue:#0759c9;--navy:#061a34;--ink:#172d49;--muted:#657991;--line:#dce6f1;--pale:#f2f6fb}
-body{background:#fff}
-.hero{min-height:760px;align-items:center;background:#061a34}
-.hero .media{inset:0 0 0 auto;width:66%;height:100%;opacity:1;object-position:center}
-.hero:before{background:linear-gradient(90deg,#061a34 0%,#061a34 29%,rgba(6,26,52,.91) 43%,rgba(6,26,52,.22) 78%,rgba(6,26,52,.1) 100%)}
-.hero-in{display:block;padding:190px 0 95px}
-.hero-in>div:first-child{max-width:570px}
-.hero h1{max-width:550px;font-size:clamp(43px,5.3vw,70px);line-height:1.35}
-.hero p{max-width:490px;font-size:12px;line-height:2.35}
-.hero-actions{gap:12px}
-.btn-light,.btn-ghost{min-height:50px;border-radius:2px}
-.hero-side{display:flex;width:max-content;margin-top:45px;padding:13px 20px;background:#0d315a;border-right:3px solid #6eafff}
-.e5-highlights{padding:0 0 60px;background:#fff}
-.e5-highlights-inner{grid-template-columns:repeat(3,1fr);margin:-1px auto 0;border:1px solid var(--line);box-shadow:0 16px 42px #08274a0b}
-.e5-highlight{min-height:120px;padding:22px 24px;border:0;border-left:1px solid var(--line)}
-.e5-highlight:last-child{border-left:0}
-.e5-icon{border-radius:2px;background:#edf4fc}
-.p9-section{padding:115px 0}
+/* end-22 / architectural split direction */
+:root{--blue:#0759c9;--blue2:#2b83e8;--navy:#061a34;--navy2:#102f55;--ink:#172d49;--muted:#687b91;--line:#dce6f1;--pale:#f2f6fb;--pale2:#e7f0fb}
+.hero{min-height:690px;display:block;padding-top:86px;background:#061a34}
+.hero .media{inset:86px 0 0 auto;width:53%;height:calc(100% - 86px);opacity:1;z-index:-1;object-position:center}
+.hero:before{inset:86px 0 0;background:linear-gradient(90deg,rgba(6,26,52,0) 0%,rgba(6,26,52,.08) 36%,#061a34 54%,#061a34 100%);z-index:0}
+.hero-in{position:relative;z-index:1;display:flex;align-items:center;min-height:604px;padding:70px 0 76px}
+.hero-in>div:first-child{width:49%;max-width:570px}
+.hero h1{max-width:540px;font-size:clamp(36px,4.4vw,59px);line-height:1.45;letter-spacing:-.035em}
+.hero p{max-width:500px;font-size:12px}
+.hero-side{position:absolute;right:0;bottom:30px;display:flex;align-items:center;gap:14px;min-width:0;padding:13px 18px;border:1px solid #ffffff2b;border-right:2px solid #8fc2ff;background:#0b2a50}
+.hero-side b{font-size:23px}
+.e5-highlights{padding-bottom:10px}
+.e5-highlights-inner{margin-top:0;padding-top:24px}
+.e5-highlight{min-height:100px;border:0;border-bottom:2px solid #dce8f6;box-shadow:none;background:transparent}
+.e5-icon{border-radius:50%;background:#e5effb}
 .p9-about{background:#fff}
-.p9-about-layout{grid-template-columns:.92fr 1.08fr;gap:clamp(55px,8vw,115px)}
-.p9-about-visual{min-height:550px;padding:0 0 44px 44px}
-.p9-about-visual:before{inset:44px 44px 0 0;background:#e6eff9}
-.p9-about-visual img{height:506px;object-position:center}
-.p9-about-stamp{left:0;bottom:0;border-radius:2px;background:#0759c9}
-.p9-about-copy h2{max-width:650px;font-size:clamp(32px,3.3vw,45px);line-height:1.5}
-.p9-about-copy p{font-size:11px;line-height:2.35}
-.p9-facts{margin-top:30px;border-top:1px solid var(--line)}
-.p9-fact{padding:15px 0;border-bottom:1px solid var(--line)}
-.p9-fact b{border-radius:2px;background:#edf4fc;color:#0759c9}
-.p84-products{padding:105px 0;background:#f3f7fc}
-.sectionhead{align-items:end;margin-bottom:38px}
-.sectionhead h2{max-width:620px;font-size:clamp(31px,3.3vw,43px)}
-.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.product{display:grid;grid-template-columns:42% 1fr;min-height:260px;background:#fff;border:1px solid #e3ebf4;box-shadow:none}
-.product>img{height:100%;min-height:260px;object-fit:cover}
-.product .inside{display:flex;flex-direction:column;justify-content:center;padding:24px}
-.product h3{font-size:22px}
-.product p{font-size:10px;line-height:2.1}
-.product a{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-.product:hover{transform:translateY(-4px);box-shadow:0 16px 35px #0b315015}
-.p82-capacity{padding:105px 0;background:#061a34;color:#fff}
-.p82-capacity-wrap{grid-template-columns:.85fr 1.15fr;gap:70px}
-.p82-capacity-heading h2{color:#fff;font-size:clamp(32px,3.4vw,46px)}
-.p82-capacity-heading p{color:#c3d4e9}
-.p82-capacity-heading>a{border-color:#6eafff;color:#fff}
-.p82-capacity-data{gap:12px}
-.p82-capacity-card{min-height:230px;padding:28px;background:#0d315a;border:1px solid #ffffff20}
+.p9-about-visual:before{inset:0 45px 45px 0;background:#e8f0fa}
+.p9-about-visual img{height:455px}
+.p9-about-stamp{left:18px;bottom:10px}
+.section{padding:104px 0}
+.sectionhead{align-items:center;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.sectionhead h2{max-width:560px}
+.products{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.product{border:0;border-left:1px solid var(--line);background:#fff}
+.product:last-child{border-left:0}
+.product>img{height:220px;padding:10px;background:#f3f6fa;object-fit:contain}
+.product .inside{padding:20px 17px 24px}
+.product h3{font-size:18px}
+.product a{padding-top:12px;border-top:1px solid var(--line)}
+.p82-capacity{background:#f1f5fa;color:var(--ink)}
+.p82-capacity:after{border-color:#0b4d9720;box-shadow:0 0 0 45px #0b4d9708,0 0 0 90px #0b4d9705}
+.p82-capacity-heading h2{color:var(--navy)}
+.p82-capacity-heading p,.p82-capacity-note span{color:#60748c}
+.p82-capacity-heading>a{color:var(--blue);border-color:#8bbdff}
+.p82-capacity-card{background:#0d2b50;border:0}
 .p82-capacity-card.p82-primary{background:#0759c9}
-.p82-capacity-card>span,.p82-capacity-card small{color:#e2edfb}
-.p82-capacity-note{background:#fff;border-right:3px solid #4d94ed}
-.p82-capacity-note b{color:#061a34}
-.p82-capacity-note span{color:#657991}
-.p51-process{padding:110px 0;background:#f2f6fb}
-.p51-process-grid{grid-template-columns:.8fr 1.2fr;gap:65px}
-.p51-process-list article{padding:21px 0;border-bottom:1px solid #dce6f1}
-.p51-process-list article>span{border-radius:2px;background:#0759c9}
-.p51-process-gallery{gap:12px}
-.p51-process-gallery figure{background:#dce8f5}
-.p51-process-gallery figcaption{padding:9px 13px;background:#061a34}
-.industries{padding:100px 0;background:#fff}
-.section-head{margin-bottom:38px}
-.section-head h2{font-size:clamp(30px,3.2vw,42px)}
+.p82-capacity-note{background:#e2ebf6;border-right-color:var(--blue)}
+.p82-capacity-note b{color:var(--navy)}
+.p51-process{background:#f8fafd}
+.p51-process-list article{padding:22px 0}
+.p51-process-list article>span{border-radius:4px;background:#0b3768;color:#fff}
+.p51-process-gallery{gap:7px}
+.p51-process-gallery figure{background:#e4edf7}
+.industries{background:#fff}
 .industry-grid{grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);border-right:1px solid var(--line)}
-.industry{min-height:132px;padding:23px;border:0;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
-.industry:hover{background:#f2f6fb}
-.industry-icon{border-radius:2px;background:#edf4fc;color:#0759c9}
-.p85-features{padding:105px 0;background:#f2f6fb}
-.p85-head{max-width:740px;margin-bottom:42px}
-.p85-head h2{font-size:clamp(30px,3.3vw,43px)}
+.industry{min-height:118px;border:0;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.industry-icon{border-radius:4px}
+.p85-features{background:#f1f5fa}
 .p85-feature-grid{grid-template-columns:repeat(3,1fr);gap:1px;background:#dce6f1;border:1px solid #dce6f1}
-.p85-feature-grid article{min-height:245px;padding:28px;background:#fff;border:0}
-.p85-feature-grid article:hover{background:#fafdff;transform:none}
-.p85-symbol{border-radius:2px;background:#edf4fc;color:#0759c9}
-.p86-sustainability{padding:110px 0;background:#0b2d55}
-.p86-wrap{grid-template-columns:1fr 1fr;gap:90px}
-.p86-copy h2{font-size:clamp(32px,3.3vw,44px)}
-.p86-copy p{font-size:11px;line-height:2.3}
-.p86-eyebrow{color:#a9cefa}
+.p85-feature-grid article{min-height:210px;border:0;background:#f8fafd}
+.p85-feature-grid article:hover{background:#fff}
+.p85-symbol{border-radius:4px}
+.p86-sustainability{background:#061a34;color:#fff}
 .p86-orbit{border-color:#ffffff30}
 .p86-orbit-two{border-color:#ffffff20}
-.p86-core{border-radius:3px;box-shadow:0 20px 55px #0005}
-.p86-art>span{color:#b9d4f4}
-.p25-markets{padding:105px 0;background:#fff}
-.p52-export-head h2{font-size:clamp(30px,3.2vw,42px)}
-.p25-market-index{grid-template-columns:repeat(7,1fr);gap:8px}
-.p25-market-index>div{min-height:180px;background:#f2f6fb;border:0;border-bottom:3px solid #d9e6f5}
-.p25-market-index>div:hover{background:#e8f1fb;border-bottom-color:#0759c9}
-.p70-brands{padding:90px 0;background:#f2f6fb}
-.p70-section-head h2{font-size:clamp(30px,3.2vw,42px)}
-.p16-logos{grid-template-columns:repeat(6,1fr);gap:12px}
-.p16-logos>div{min-height:115px;background:#fff;border:1px solid var(--line)}
-.e4-film{padding:105px 0;background:#061a34}
-.e4-film-wrap{grid-template-columns:.7fr 1.3fr;gap:65px}
-.e4-film-copy h2{font-size:clamp(32px,3.3vw,44px)}
-.e4-film-frame{min-height:460px;box-shadow:0 25px 65px #0005}
-.n20-certificates{padding:95px 0;background:#f2f6fb}
-.n20-cert-grid{gap:14px}
-.n20-cert-grid figure{padding:13px;background:#fff;border:1px solid var(--line)}
-.p89-blog{padding:105px 0;background:#fff}
-.p89-blog-grid{grid-template-columns:repeat(4,1fr);gap:14px}
-.p89-article{border:1px solid var(--line);box-shadow:none}
-.p89-article-image{height:205px}
-.p89-article-body{padding:19px}
-.p89-article h3{font-size:14px}
-.p87-contact{padding:78px 0;background:#0759c9}
-.p87-contact-wrap{grid-template-columns:1.1fr .9fr;gap:30px 60px}
-.p87-contact h2{font-size:clamp(32px,3.3vw,44px)}
-.p87-phone,.p87-mail{border-radius:2px}
-.p88-company{padding:55px 0;background:#eaf2fb}
-.p88-company-wrap{grid-template-columns:105px 1fr auto}
-.p88-logo{width:105px;height:105px}
-.p88-top{border-radius:2px}
-.n27-footer{border-top:5px solid #0759c9}
-.n27-footer-main{padding:44px 0;background:#0a2b51}
-.n27-footer-main>.container{grid-template-columns:.9fr 1.2fr .8fr;gap:36px}
-@media(max-width:1000px){
-.hero{min-height:700px}.hero .media{width:76%}.hero-in{padding:160px 0 80px}
-.p82-capacity-wrap{grid-template-columns:1fr;gap:32px}
-.p51-process-grid{grid-template-columns:1fr;gap:30px}
-.p25-market-index{grid-template-columns:repeat(4,1fr)}
-.p16-logos{grid-template-columns:repeat(3,1fr)}
-.e4-film-wrap{grid-template-columns:1fr;gap:28px}
-.p89-blog-grid{grid-template-columns:repeat(2,1fr)}
+.p86-art>span{color:#b4d4fa}
+.p86-copy h2{color:#fff}
+.p86-copy p{color:#c3d2e5}
+.p86-actions a+a{color:#d9eaff;border-color:#789ac2}
+.p25-markets{background:#f1f5fa}
+.p25-market-index{grid-template-columns:repeat(7,1fr);gap:1px;background:#dce6f1;border:1px solid #dce6f1}
+.p25-market-index>div{background:#f8fafd;border:0}
+.p70-brands{background:#fff}
+.p16-logos{grid-template-columns:repeat(6,1fr);gap:0;border-top:1px solid var(--line);border-right:1px solid var(--line)}
+.p16-logos>div{min-height:112px;border:0;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.e4-film{background:#f1f5fa;color:var(--ink)}
+.e4-film-copy h2{color:var(--navy)}
+.e4-film-copy p{color:#60748c}
+.e4-film-frame{min-height:390px}
+.n20-certificates{background:#fff}
+.n20-cert-grid figure>div{box-shadow:none;background:#f7f9fc}
+.p89-blog{background:#f1f5fa}
+.p89-article{border:0;background:#fff}
+.p87-contact{background:#0759c9}
+.p88-company{background:#f1f5fa}
+.n27-footer-main{background:#061a34}
+.n27-footer-links,.n27-footer-bottom{background:#0b2545}
+@media(max-width:900px){
+ .hero{min-height:760px}
+ .hero .media{inset:86px 0 0;width:100%;height:380px;opacity:.76}
+ .hero:before{inset:86px 0 0;background:linear-gradient(180deg,rgba(6,26,52,.02) 0%,rgba(6,26,52,.35) 31%,#061a34 56%,#061a34 100%)}
+ .hero-in{min-height:674px;align-items:flex-end;padding:350px 0 80px}
+ .hero-in>div:first-child{width:100%;max-width:680px}
+ .hero-side{right:auto;left:0;bottom:22px}
+ .p25-market-index{grid-template-columns:repeat(4,1fr)}
 }
-@media(max-width:850px){
-.hero{min-height:680px}.hero .media{width:100%;opacity:.55}
-.hero:before{background:linear-gradient(90deg,rgba(6,26,52,.88),rgba(6,26,52,.5)),linear-gradient(0deg,#061a34 0%,transparent 85%)}
-.hero-in{padding:145px 0 75px}
-.e5-highlights-inner{grid-template-columns:1fr;margin-top:0}
-.e5-highlight{border-left:0;border-bottom:1px solid var(--line)}
-.e5-highlight:last-child{border-bottom:0}
-.p9-about-layout,.p86-wrap{grid-template-columns:1fr;gap:42px}
-.p9-about-visual{max-width:700px}
-.p85-feature-grid{grid-template-columns:repeat(2,1fr)}
-.p87-contact-wrap{grid-template-columns:1fr;gap:22px}
-.p88-company-wrap{grid-template-columns:85px 1fr}
-.p88-logo{width:85px;height:85px}
-.p88-top{grid-column:2;justify-self:start}
-.n27-footer-main>.container{grid-template-columns:1fr 1fr}
-.n27-footer-contact{grid-column:1/-1}
+@media(max-width:640px){
+ .hero{min-height:710px;padding-top:76px}
+ .hero .media{inset:76px 0 0;height:330px}
+ .hero:before{inset:76px 0 0;background:linear-gradient(180deg,rgba(6,26,52,.04),rgba(6,26,52,.22) 35%,#061a34 58%,#061a34)}
+ .hero-in{min-height:634px;padding:300px 0 100px}
+ .hero-in>div:first-child{width:100%}
+ .hero h1{font-size:clamp(33px,9vw,45px)}
+ .hero-side{bottom:18px;padding:10px 13px}
+ .e5-highlights-inner{grid-template-columns:1fr;padding-top:12px}
+ .e5-highlight{min-height:78px;padding:12px 4px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .product{border-bottom:1px solid var(--line)}
+ .product:nth-child(2n){border-left:0}
+ .product>img{height:170px}
+ .industry-grid{grid-template-columns:1fr 1fr}
+ .p85-feature-grid{grid-template-columns:1fr 1fr}
+ .p25-market-index{grid-template-columns:repeat(2,1fr)}
+ .p16-logos{grid-template-columns:repeat(3,1fr)}
+ .e4-film-frame{min-height:250px}
+ .n20-cert-grid{grid-template-columns:repeat(2,1fr)}
 }
-@media(max-width:650px){
-.wrap,.container,.p51-wrap,.p85-wrap,.p89-blog-wrap,.e5-highlights-inner,.p82-capacity-wrap,.p86-wrap,.e4-film-wrap,.p87-contact-wrap,.p88-company-wrap{width:calc(100% - 34px)}
-.hero{min-height:660px}.hero .media{width:100%;opacity:.45}
-.hero-in{padding:130px 0 60px}
-.hero h1{font-size:clamp(37px,9.5vw,49px)}
-.hero-side{margin-top:28px}
-.e5-highlights{padding-bottom:30px}
-.e5-highlight{min-height:90px;padding:15px}
-.p9-section,.section,.p51-process,.p85-features,.p25-markets,.p70-brands,.p89-blog,.n20-certificates{padding:65px 0}
-.p9-about-visual{min-height:350px;padding:0 0 28px 28px}
-.p9-about-visual:before{inset:28px 28px 0 0}
-.p9-about-visual img{height:320px}
-.p9-about-copy h2,.sectionhead h2,.p51-section-head h2,.p70-section-head h2,.p89-blog-head h2{font-size:28px}
-.products{grid-template-columns:1fr;gap:12px}
-.product{grid-template-columns:38% 1fr;min-height:210px}
-.product>img{min-height:210px;height:100%}
-.product .inside{padding:15px}
-.product h3{font-size:17px}
-.product p{font-size:9px}
-.p82-capacity{padding:68px 0}
-.p82-capacity-data{gap:8px}
-.p82-capacity-card{min-height:180px;padding:18px}
-.p82-capacity-card strong{font-size:53px}
-.p82-capacity-note{align-items:flex-start;flex-direction:column;gap:5px}
-.p51-process-grid{gap:23px}
-.p51-process-gallery{gap:8px}
-.p51-process-gallery .p51-process-main{min-height:280px}
-.p51-process-gallery figure{min-height:135px}
-.industries{padding:65px 0}
-.industry-grid{grid-template-columns:repeat(2,1fr)}
-.industry{min-height:105px;padding:13px;gap:10px}
-.industry-icon{width:38px;height:38px;flex-basis:38px}
-.industry strong{font-size:10px}
-.industry div span{font-size:8px}
-.p85-feature-grid{grid-template-columns:repeat(2,1fr)}
-.p85-feature-grid article{min-height:210px;padding:17px}
-.p85-feature-grid h3{font-size:12px}
-.p85-feature-grid p{font-size:9px}
-.p86-sustainability{padding:68px 0}
-.p86-art{min-height:270px}
-.p86-orbit-one{width:220px;height:220px}
-.p86-orbit-two{width:290px;height:160px}
-.p86-core{width:105px;height:105px}
-.p25-market-index{grid-template-columns:repeat(2,1fr)}
-.p25-market-index>div{min-height:140px}
-.p16-logos{grid-template-columns:repeat(3,1fr);gap:8px}
-.p16-logos>div{min-height:80px;padding:10px}
-.p16-logos img{max-height:54px}
-.e4-film{padding:68px 0}
-.e4-film-frame{min-height:260px}
-.n20-cert-grid{grid-template-columns:repeat(2,1fr);gap:9px}
-.p89-blog-grid{grid-template-columns:repeat(2,1fr);gap:9px}
-.p89-article-image{height:145px}
-.p89-article-body{padding:12px}
-.p89-article h3{font-size:11px}
-.p89-article p{font-size:8px}
-.p87-contact{padding:52px 0}
-.p87-contact h2{font-size:27px}
-.p87-phone{align-items:flex-start;flex-direction:column;gap:4px}
-.p88-company{padding:36px 0}
-.p88-company-wrap{grid-template-columns:65px 1fr;gap:14px}
-.p88-logo{width:65px;height:65px}
-.p88-copy h2{font-size:16px}
-.p88-copy p{font-size:9px}
-.p88-top{grid-column:1/-1}
-.n27-footer-main>.container{grid-template-columns:1fr;gap:18px}
-.n27-footer-contact{grid-column:auto}
-.n27-footer-links{align-items:flex-start;flex-direction:column;gap:15px}
-.n27-footer-bottom>.container{display:grid;gap:5px}
+@media(prefers-reduced-motion:reduce){
+ .hero *, .product, .industry, .p85-feature-grid article, .p16-logos>div{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
-@media(max-width:390px){
-.product{grid-template-columns:1fr}
-.product>img{height:205px;min-height:0}
-.industry-grid,.p85-feature-grid,.p89-blog-grid{grid-template-columns:1fr}
-.p25-market-index{grid-template-columns:repeat(2,1fr)}
-}
-@media(prefers-reduced-motion:reduce){.product,.industry,.p51-process-gallery img,.p16-logos>div{transition:none!important}}
+
 </style>
 </head>
 <body class="end-20">
@@ -809,8 +701,8 @@ body{background:#fff}
  <div class="wrap hero-in">
   <div>
    <span class="kicker">آکام‌پک | راهکارهای بسته‌بندی</span>
-   <h1>فیلم‌های تخصصی،<br>برای زنجیره تولید و توزیع</h1>
-   <p>از بسته‌بندی روی خط تولید تا آماده‌سازی برای حمل؛ فیلم‌های تخصصی برای پاسخ به نیازهای متنوع صنایع.</p>
+   <h1>بسته‌بندی دقیق،<br>برای مسیرهای بزرگ تولید</h1>
+   <p>از انتخاب فیلم تا تثبیت محصول نهایی؛ سبد محصولات و ظرفیت‌های تولید برای همراهی با نیازهای متنوع صنایع طراحی شده است.</p>
    <div class="hero-actions"><a class="btn-light" href="#story">داستان مجموعه</a><a class="btn-ghost" href="#capacity-focus">توان تولید آکام‌پک</a></div>
   </div>
   <div class="hero-side"><b>از ۱۴۰۰</b><span>آغاز فعالیت تولیدی آکام‌پک<br>بر اساس معرفی رسمی شرکت</span></div>
@@ -844,12 +736,12 @@ body{background:#fff}
       <p>گروه شرکت وطن گستر ایرانیان پارسیان با برند آکام‌پک، فعالیت تولیدی خود را از سال ۱۴۰۰ آغاز کرده است. این مجموعه با هدف تسهیل بسته‌بندی نهایی کالا، فیلم‌های موردنیاز صنایع غذایی، دارویی، نوشیدنی و صنعتی را تولید و عرضه می‌کند.</p>
       <p>خط تولید فیلم استرچ با ساختار پنج‌لایه طراحی شده و امکان تنظیم ویژگی‌هایی مانند ضخامت، چسبندگی و کشش متناسب با کاربرد و نیاز مشتری را فراهم می‌کند. ازدیاد طول بیش از ۲۵۰ درصد و قابلیت پوشش‌دهی تا ۵٫۵ متر پالت به‌ازای هر متر فیلم، از مشخصات اعلام‌شده این محصول است.</p>
       <p>تیم تحقیق‌وتوسعه نیز با بررسی فرمولاسیون و افزودنی‌های تخصصی، ویژگی‌هایی مانند مقاومت در برابر سوراخ‌شدگی و استحکام کششی را متناسب با نیاز سفارش بررسی می‌کند.</p>
-      <div class="p9-facts"><div class="p9-fact"><b>۵</b><span>ساختار پنج‌لایه فیلم استرچ</span></div><div class="p9-fact"><b>٪۲۵۰+</b><span>ازدیاد طول اعلام‌شده</span></div><div class="p9-fact"><b>۵٫۵</b><span>متر پوشش پالت به‌ازای یک متر فیلم</span></div><div class="p9-fact"><b>تحقیق‌وتوسعه</b><span>توسعه فرمولاسیون بر اساس نیاز</span></div></div>
+      <div class="p9-facts"><div class="p9-fact"><b>۵</b><span>ساختار پنج‌لایه فیلم استرچ</span></div><div class="p9-fact"><b>٪۲۵۰+</b><span>ازدیاد طول اعلام‌شده</span></div><div class="p9-fact"><b>۵٫۵</b><span>متر پوشش پالت به‌ازای یک متر فیلم</span></div><div class="p9-fact"><b>R&amp;D</b><span>توسعه فرمولاسیون بر اساس نیاز</span></div></div>
     </div>
   </div>
 </section>
 
-<section class="section akam-review-target p84-products" id="products" aria-labelledby="p84-products-title"><div class="wrap"><div class="sectionhead"><div><span class="eyebrow">سبد محصولات آکام‌پک</span><h2 id="p84-products-title">چهار راهکار برای نیازهای متفاوت بسته‌بندی</h2></div><p>از تثبیت بار روی پالت تا بسته‌بندی حرارتی و نگهداری علوفه؛ هر محصول برای کاربرد مشخصی طراحی شده است.</p></div><div class="products">
+<section class="section akam-review-target p84-products" id="products" aria-labelledby="p84-products-title"><div class="wrap"><div class="sectionhead"><div><span class="eyebrow">سبد محصولات آکام‌پک</span><h2 id="p84-products-title">چهار خانواده محصول، برای کاربردهای متفاوت</h2></div><p>از تثبیت بار روی پالت تا بسته‌بندی حرارتی و نگهداری علوفه؛ هر محصول برای کاربرد مشخصی طراحی شده است.</p></div><div class="products">
 <article class="product"><img src="img/3.webp" alt="رول‌های فیلم استرچ برای بسته‌بندی صنعتی"><div class="inside"><span class="p84-product-tag">۰۱ / بسته‌بندی صنعتی</span><h3>فیلم استرچ</h3><p>برای تثبیت و یکپارچه‌سازی بار روی پالت؛ با ساختار پنج‌لایه و قابلیت انتخاب مشخصات متناسب با خط بسته‌بندی.</p><a href="#capacity-focus">ویژگی‌های تولید ←</a></div></article>
 <article class="product"><img src="img/4.webp" alt="بسته‌بندی گروهی بطری‌ها با فیلم شرینک"><div class="inside"><span class="p84-product-tag">۰۲ / پوشش حرارتی</span><h3>فیلم شرینک</h3><p>برای ایجاد پوشش منسجم پیرامون کالا با استفاده از حرارت؛ مناسب بسته‌بندی تکی و گروهی محصولات.</p><a href="#process">آشنایی با فرایند ←</a></div></article>
 <article class="product"><img src="img/5.webp" alt="رول فیلم پلی‌اتیلن رنگی"><div class="inside"><span class="p84-product-tag">۰۳ / فیلم بسته‌بندی</span><h3>فیلم پلی‌اتیلن</h3><p>قابل تولید در مشخصات سفارشی از نظر ضخامت، عرض، رنگ و قابلیت چاپ، متناسب با نیاز کاربرد.</p><a href="#contact-panel">درخواست مشاوره ←</a></div></article>
