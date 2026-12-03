@@ -1,78 +1,83 @@
 (() => {
-  const params = new URLSearchParams(location.search);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pointFromParams = () => ({
-    x: Math.max(0, Math.min(innerWidth, Number(params.get('x')) || innerWidth / 2)),
-    y: Math.max(0, Math.min(innerHeight, Number(params.get('y')) || innerHeight / 2))
-  });
-  const radiusAt = (p) => Math.hypot(Math.max(p.x, innerWidth-p.x), Math.max(p.y, innerHeight-p.y)) + 24;
-  const makeLayer = (className) => {
-    const node = document.createElement('div');
-    node.className = className;
-    document.body.appendChild(node);
-    return node;
-  };
-  const circleClip = (node,p,radius) => {
-    node.style.clipPath = `circle(${radius}px at ${p.x}px ${p.y}px)`;
+  const content = document.querySelector('#page-content');
+  if (!content) return;
+
+  let activeRequest = null;
+  let navigating = false;
+
+  const isInternalPage = (url) =>
+    url.origin === location.origin &&
+    /^https?:$/.test(url.protocol) &&
+    !url.hash.startsWith('#!');
+
+  const updatePage = (html, url, addHistory) => {
+    const nextDocument = new DOMParser().parseFromString(html, 'text/html');
+    const nextContent = nextDocument.querySelector('#page-content');
+    if (!nextContent) throw new Error('Missing #page-content in destination');
+
+    document.body.className = nextDocument.body.className;
+    content.replaceWith(nextContent);
+    document.querySelector('#page-content').id = 'page-content';
+
+    const nextTitle = nextDocument.querySelector('title');
+    if (nextTitle) document.title = nextTitle.textContent;
+
+    const nextTheme = nextDocument.querySelector('meta[name="theme-color"]');
+    const currentTheme = document.querySelector('meta[name="theme-color"]');
+    if (nextTheme && currentTheme) currentTheme.content = nextTheme.content;
+
+    const destinationLink = document.body.classList.contains('stage') ? 'index.html' : 'stage.html';
+    const headerLink = document.querySelector('.topbar [data-page-link]');
+    if (headerLink) {
+      headerLink.href = destinationLink;
+      headerLink.innerHTML = document.body.classList.contains('stage')
+        ? 'بازگشت به صفحه اول <b>←</b>'
+        : 'مشاهده صفحه دوم <b>←</b>';
+    }
+
+    if (addHistory) history.pushState({ ajaxPage: true }, '', url.href);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  if (params.get('enter') === '1' && !reduced) {
-    const p = pointFromParams(), radius = radiusAt(p);
-    const cover = makeLayer('motion-cover');
-    circleClip(cover,p,radius);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      cover.animate(
-        [{clipPath:`circle(${radius}px at ${p.x}px ${p.y}px)`},{clipPath:`circle(0px at ${p.x}px ${p.y}px)`}],
-        {duration:950,easing:'cubic-bezier(.76,0,.18,1)',fill:'forwards'}
-      ).onfinish = () => cover.remove();
-    }));
-    history.replaceState(null,'',location.pathname);
-  }
+  const navigate = async (url, addHistory = true) => {
+    if (navigating) return;
+    navigating = true;
+    if (activeRequest) activeRequest.abort();
+    activeRequest = new AbortController();
+    document.body.classList.add('is-loading');
 
-  document.addEventListener('click',(event) => {
+    try {
+      const response = await fetch(url.href, {
+        signal: activeRequest.signal,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      if (!response.ok) throw new Error('Page request failed: ' + response.status);
+      const html = await response.text();
+      updatePage(html, url, addHistory);
+    } catch (error) {
+      if (error.name !== 'AbortError') location.href = url.href;
+    } finally {
+      document.body.classList.remove('is-loading');
+      activeRequest = null;
+      navigating = false;
+    }
+  };
+
+  document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href]');
-    if (!link || event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
-    const url = new URL(link.href,location.href);
-    if (url.origin!==location.origin || !['http:','https:','file:'].includes(url.protocol) ||
-        (url.pathname===location.pathname && !url.search)) return;
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        link.target || link.hasAttribute('download')) return;
+
+    const url = new URL(link.href, location.href);
+    if (!isInternalPage(url)) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+
     event.preventDefault();
-    if (reduced) { location.href=url.href; return; }
+    navigate(url, true);
+  });
 
-    const p={x:event.clientX,y:event.clientY};
-    const destination=document.body.classList.contains('stage')?'index.html':'stage.html';
-    const target=new URL(destination,location.href);
-    target.searchParams.set('enter','1');
-    target.searchParams.set('x',Math.round(p.x));
-    target.searchParams.set('y',Math.round(p.y));
-
-    const pulse=makeLayer('tap-pulse');
-    pulse.style.left=`${p.x}px`; pulse.style.top=`${p.y}px`;
-    pulse.animate(
-      [{transform:'translate(-50%,-50%) scale(.25)',opacity:1},{transform:'translate(-50%,-50%) scale(2.8)',opacity:0}],
-      {duration:360,easing:'ease-out',fill:'forwards'}
-    ).onfinish=()=>pulse.remove();
-
-    link.classList.remove('transition-flash');
-    void link.offsetWidth;
-    link.classList.add('transition-flash');
-
-    const ring=makeLayer('motion-ring'), radius=radiusAt(p);
-    ring.style.left=`${p.x-radius}px`;
-    ring.style.top=`${p.y-radius}px`;
-    ring.style.width=`${radius*2}px`;
-    ring.style.height=`${radius*2}px`;
-    ring.animate(
-      [{transform:'scale(1)',opacity:1},{transform:'scale(.012)',opacity:1}],
-      {duration:680,delay:280,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'}
-    ).onfinish=()=>{
-      ring.remove();
-      const cover=makeLayer('motion-cover');
-      circleClip(cover,p,0);
-      cover.animate(
-        [{clipPath:`circle(0px at ${p.x}px ${p.y}px)`},{clipPath:`circle(${radius}px at ${p.x}px ${p.y}px)`}],
-        {duration:780,easing:'cubic-bezier(.76,0,.18,1)',fill:'forwards'}
-      ).onfinish=()=>{location.href=target.href;};
-    };
+  window.addEventListener('popstate', () => {
+    navigate(new URL(location.href), false);
   });
 })();

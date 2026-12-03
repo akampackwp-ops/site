@@ -1,12 +1,18 @@
-# Circle Transition Pro
+# نمونه جابه‌جایی AJAX
 
-Standalone two-page premium circular transition prototype.
+در این نمونه، با کلیک روی لینک داخلی فقط محتوای داخل `#page-content` از صفحه مقصد دریافت و جایگزین می‌شود. هدر، فوتر، CSS و JavaScript مشترک دوباره بارگذاری نمی‌شوند.
 
-- Click an internal link: the clicked control flashes rapidly like a game interaction.
-- A large white circular ring collapses toward the exact click point.
-- White then expands from that point to cover the outgoing page.
-- The destination loads beneath the cover; the white layer contracts from the same point to reveal it.
-- Navigation in the second page reverses the same sequence.
-- Modified clicks, external links, keyboard navigation and reduced-motion preferences are respected.
+## اجرا
+این نمونه باید از طریق HTTP اجرا شود؛ اجرای مستقیم `index.html` با آدرس `file://` به‌دلیل محدودیت امنیتی مرورگر اجازه Fetch بین فایل‌ها را نمی‌دهد.
 
-Open `index.html` directly. No server, libraries or external assets are required.
+در VS Code می‌توان پوشه را با افزونه Live Server اجرا کرد و سپس `index.html` را از آدرس محلی Live Server باز کرد.
+
+## رفتار
+- لینک‌های داخلی با Fetch دریافت می‌شوند.
+- فقط `#page-content` جایگزین می‌شود.
+- آدرس با `history.pushState` تغییر می‌کند.
+- دکمه‌های عقب و جلو با `popstate` کار می‌کنند.
+- لینک‌های خارجی، دانلودها و لینک‌های دارای target رفتار عادی دارند.
+- در صورت خطای دریافت، مرورگر به بارگذاری عادی همان آدرس برمی‌گردد.
+
+برای استفاده در سایت واقعی، ساختار `#page-content` باید در صفحات داخلی یکسان باشد.
