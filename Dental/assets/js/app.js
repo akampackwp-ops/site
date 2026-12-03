@@ -1,15 +1,23 @@
 (() => {
   const menuButton = document.querySelector(".menu-toggle");
-  const nav = document.querySelector(".desktop-nav");
+  const nav = document.querySelector(".main-nav");
   if (menuButton && nav) {
     menuButton.addEventListener("click", () => {
       const open = nav.classList.toggle("open");
       menuButton.setAttribute("aria-expanded", String(open));
+      menuButton.setAttribute("aria-label", open ? "بستن منو" : "باز کردن منو");
     });
     nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
       nav.classList.remove("open");
       menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "باز کردن منو");
     }));
+    document.addEventListener("click", event => {
+      if (!nav.contains(event.target) && !menuButton.contains(event.target)) {
+        nav.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+    });
   }
 
   const revealItems = document.querySelectorAll(".reveal");
@@ -21,7 +29,7 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+    }, { threshold: 0.1, rootMargin: "0px 0px -30px 0px" });
     revealItems.forEach(item => observer.observe(item));
   } else {
     revealItems.forEach(item => item.classList.add("is-visible"));
@@ -31,12 +39,14 @@
   const status = document.getElementById("form-status");
   if (!form || !status) return;
 
+  const dateInput = form.elements.date;
+  if (dateInput) dateInput.min = new Date().toISOString().slice(0, 10);
+
   const setStatus = (message, type) => {
     status.textContent = message;
     status.classList.remove("is-error", "is-success");
     if (type) status.classList.add(type);
   };
-
   const toEnglishDigits = value => value.replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit)).replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit));
 
   form.addEventListener("submit", async event => {
