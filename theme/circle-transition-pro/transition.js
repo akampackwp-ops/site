@@ -34,7 +34,7 @@
     if (!link || event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey ||
         event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
     const url = new URL(link.href,location.href);
-    if (url.origin!==location.origin || !/^https?:$/.test(url.protocol) ||
+    if (url.origin!==location.origin || !['http:','https:','file:'].includes(url.protocol) ||
         (url.pathname===location.pathname && !url.search)) return;
     event.preventDefault();
     if (reduced) { location.href=url.href; return; }
