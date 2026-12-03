@@ -68,9 +68,10 @@ footer{display:flex;justify-content:space-between;color:#637994;font-size:9px;pa
 .back-card{margin-top:22px;border-radius:9px;padding:17px;background:#eff5fc;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#536981}
 .back-card b{color:#1769d2}
 .stage footer{grid-column:1/-1;color:#93a2b5;padding-top:0}
-.motion-ring,.motion-cover{position:fixed;inset:0;pointer-events:none;z-index:9999}
-.motion-ring{background:radial-gradient(circle at center,transparent 0 58%,#fff 59% 61%,transparent 62%);will-change:transform,opacity}
-.motion-cover{background:#fff;clip-path:circle(0 at 50% 50%);will-change:clip-path}
+
+.tap-pulse{position:fixed;z-index:10001;width:18px;height:18px;border:2px solid #fff;border-radius:50%;background:#fff;box-shadow:0 0 0 5px #ffffff55,0 0 28px #fff;pointer-events:none;will-change:transform,opacity}
+.motion-ring{position:fixed;z-index:10000;border:3px solid #fff;border-radius:50%;background:radial-gradient(circle,transparent 0 91%,#fff 92% 100%);box-shadow:0 0 32px #ffffff99,inset 0 0 24px #ffffff55;pointer-events:none;will-change:transform,opacity}
+.motion-cover{position:fixed;inset:0;z-index:10002;background:#fff;pointer-events:none;will-change:clip-path}
 .transition-flash{animation:tap-flash .56s steps(2,end) both}
 @keyframes tap-flash{0%,100%{filter:none;opacity:1}16%{filter:brightness(2.2);opacity:.45}32%{filter:none;opacity:1}48%{filter:brightness(2.5);opacity:.35}64%{filter:none;opacity:1}80%{filter:brightness(2);opacity:.5}}
 @media(max-width:760px){.topbar{height:72px;padding:0 20px}.shell{padding:20px}.hero{grid-template-columns:1fr;gap:0;min-height:auto}.hero-copy{padding:35px 0 0}.visual{height:270px;grid-row:1}.orbit-one{width:260px}.orbit-two{height:280px}.core{width:130px;height:130px}.core span{font-size:38px}.hero-copy h1{font-size:39px}.cards{grid-template-columns:1fr}.tile{min-height:165px}.section-head{align-items:start;gap:15px;flex-direction:column}.stage-shell{grid-template-columns:1fr;gap:15px;padding-top:35px}.stage-hero{padding:10px 0}.stage-count{font-size:76px}.stage-panel{margin-bottom:20px}.stage footer{padding-bottom:10px}}
