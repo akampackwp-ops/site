@@ -58,8 +58,14 @@ if (!preg_match('/^09\d{9}$/', $phone)) {
 if ($service === '') {
     respond(422, ['success' => false, 'message' => 'لطفاً خدمت موردنظر را انتخاب کنید.']);
 }
-if ($date !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || strtotime($date) === false)) {
-    respond(422, ['success' => false, 'message' => 'تاریخ واردشده معتبر نیست.']);
+if ($date !== '') {
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $dateParts)
+        || !checkdate((int) $dateParts[2], (int) $dateParts[3], (int) $dateParts[1])) {
+        respond(422, ['success' => false, 'message' => 'تاریخ واردشده معتبر نیست.']);
+    }
+    if ($date < date('Y-m-d')) {
+        respond(422, ['success' => false, 'message' => 'تاریخ پیشنهادی نمی‌تواند در گذشته باشد.']);
+    }
 }
 
 $storageDir = dirname(__DIR__) . '/private-data';
@@ -107,7 +113,7 @@ fclose($handle);
 // Notification is optional. A failed messenger delivery never discards the saved request.
 $token = getenv('BALE_BOT_TOKEN') ?: '';
 $chatId = getenv('BALE_CHAT_ID') ?: '';
-if ($token !== '' && $chatId !== '' && function_exists('curl_init')) {
+if ($token !== '' && $chatId !== '' && preg_match('/^\d+:[A-Za-z0-9_-]+$/', $token) && function_exists('curl_init')) {
     $message = "درخواست نوبت جدید\n"
         . "کد پیگیری: {$request['id']}\n"
         . "نام: {$name}\n"
@@ -115,7 +121,7 @@ if ($token !== '' && $chatId !== '' && function_exists('curl_init')) {
         . "خدمت: {$service}\n"
         . "تاریخ پیشنهادی: " . ($date !== '' ? $date : 'تعیین نشده') . "\n"
         . "توضیحات: " . ($note !== '' ? $note : 'ندارد');
-    $ch = curl_init('https://tapi.bale.ai/bot' . rawurlencode($token) . '/sendMessage');
+    $ch = curl_init('https://tapi.bale.ai/bot' . $token . '/sendMessage');
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
