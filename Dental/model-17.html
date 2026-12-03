@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
 });
 </script><title>دندانپزشکی دکتر سمانه رزاقپور | طرح 17</title><meta name="description" content="دندانپزشکی دکتر سمانه رزاقپور؛ خدمات دندانپزشکی و راه‌های ارتباط با مطب."></head><body>
-<header class="site-head"><div class="wrap head-grid"><a class="head-logo" href="#top" aria-label="صفحه اصلی"><img src="img/logo.webp" alt="لوگوی مطب"></a><a class="head-name" href="#top">دکتر سمانه رزاقپور</a><nav class="head-nav" aria-label="منوی اصلی"><a href="#services">خدمات</a><a href="#contact">تماس با مطب</a><a href="#contact">نشانی</a></nav></div></header>
+<header class="site-head"><div class="wrap head-grid"><a class="head-logo" href="#top" aria-label="صفحه اصلی"><img src="img/logo.webp" alt="لوگوی مطب"></a><a class="head-name" href="#top">دکتر سمانه رزاقپور</a><button class="head-menu" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="main-navigation"><img src="fonts/lucide-icons-1.75.0/icons/menu.svg" alt=""></button><nav class="head-nav" id="main-navigation" aria-label="منوی اصلی"><a href="#top">صفحه اصلی</a><a href="#services">خدمات</a><a href="#contact">تماس با مطب</a></nav></div></header>
 <main id="top"><section class="hero17"><img class="hero17-photo" src="img/header2.webp" alt="فضای دندانپزشکی"><div class="hero17-shade"></div><div class="hero17-inner wrap"><div class="hero17-copy"><img src="img/titr1.webp" alt="لبخندی زیبا، اعتماد به نفس بیشتر"><p>مراقبت از سلامت دهان و دندان، با انتخاب درمان متناسب با شرایط شما</p><button class="btn" type="button" data-open-booking>درخواست نوبت</button></div><div class="hero17-license"><span>شماره نظام پزشکی</span><strong>۱۷۷۵۱۸</strong><i></i><small>دکتر سمانه رزاقپور</small></div></div></section><section class="section wrap" id="services"><div class="section-title"><img src="img/titr2.webp" alt="خدمات ما"></div><div class="services">
 <article class="service"><img src="img/1.webp" alt="نمونه لبخند"><div><h3>کامپوزیت و لمینت</h3><p>برای اصلاح فرم، رنگ و هماهنگی دندان‌ها با توجه به وضعیت لبخند.</p></div></article>
 <article class="service"><img src="img/2.webp" alt="ایمپلنت دندان"><div><h3>ایمپلنت و کاشت دندان</h3><p>جایگزینی دندان از دست‌رفته با بررسی شرایط استخوان و لثه.</p></div></article>
@@ -142,4 +142,40 @@ document.addEventListener('DOMContentLoaded',()=>{
 .hero18-visual{min-height:215px}.hero18-info{padding:20px 16px}
 .hero19{min-height:420px}.hero19-content{padding-bottom:66px}.hero19-heading{width:67%}.hero19-credential{min-width:95px}.hero19-credential strong{font-size:20px}.hero19-bottom{font-size:8px}
 }
-</style></body></html>
+</style>
+<style>
+/* Responsive app-style navigation and slogan artwork */
+.head-grid{position:relative}
+.head-menu{display:none;align-items:center;justify-content:center;width:42px;height:42px;padding:9px;border:1px solid #6b5233;border-radius:12px;background:#17120d;cursor:pointer}
+.head-menu img{display:block;width:21px;height:21px;filter:invert(85%) sepia(22%) saturate(550%) hue-rotate(2deg)}
+.hero17-copy>img,.hero18-title,.hero19-heading>img{mix-blend-mode:screen}
+@media(max-width:760px){
+ .head-grid{grid-template-columns:auto 1fr auto;min-height:68px;gap:12px}
+ .head-logo{grid-column:1;grid-row:1}
+ .head-name{grid-column:2;grid-row:1;justify-self:center;font-size:14px}
+ .head-menu{display:flex;grid-column:3;grid-row:1;justify-self:end}
+ .head-nav{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:20;flex-direction:column;align-items:stretch;gap:0;padding:7px;border:1px solid #5a452d;border-radius:16px;background:#15110d;box-shadow:0 18px 40px #000b;font-size:13px}
+ .head-nav.is-open{display:flex}
+ .head-nav a{display:flex;align-items:center;min-height:46px;padding:8px 14px;border-bottom:1px solid #3b3023}
+ .head-nav a:last-child{border-bottom:0}
+}
+@media(max-width:430px){.head-grid{min-height:62px;gap:8px}.head-menu{width:39px;height:39px}.head-name{font-size:12px}}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const menuButton=document.querySelector('.head-menu');
+ const navigation=document.querySelector('.head-nav');
+ if(!menuButton||!navigation)return;
+ const closeMenu=()=>{navigation.classList.remove('is-open');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','باز کردن منو')};
+ menuButton.addEventListener('click',()=>{
+  const open=!navigation.classList.contains('is-open');
+  navigation.classList.toggle('is-open',open);
+  menuButton.setAttribute('aria-expanded',String(open));
+  menuButton.setAttribute('aria-label',open?'بستن منو':'باز کردن منو');
+ });
+ navigation.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));
+ document.addEventListener('click',event=>{if(!navigation.contains(event.target)&&!menuButton.contains(event.target))closeMenu()});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu()});
+});
+</script>
+</body></html>
