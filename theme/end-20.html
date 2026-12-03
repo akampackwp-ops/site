@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071b35">
 <meta name="description" content="آکام‌پک؛ تولیدکننده فیلم‌های استرچ، شرینک، پلی‌اتیلن و استرچ سیلاژ.">
-<title>آکام‌پک | طرح بیستم صفحه اصلی</title>
+<title>آکام‌پک | صفحه اصلی</title>
 <style>
 @font-face{font-family:Dana;src:url('fonts/DanaFaNum-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Dana;src:url('fonts/DanaFaNum-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
@@ -16,8 +16,11 @@
 html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip}
 body{margin:0;background:#fff;color:var(--ink);font-family:Dana,Tahoma,sans-serif;direction:rtl;text-align:right;line-height:1.85}
 a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid #7eb8ff;outline-offset:4px}
 img,video,svg{display:block;max-width:100%}
 button{font:inherit}
+.p70-wrap{width:min(1240px,calc(100% - 56px));margin-inline:auto}
+.p51-kicker{display:inline-flex;align-items:center;gap:9px;color:var(--blue);font-size:10px;font-weight:800}
 .wrap,.container,.p51-wrap,.p9-section .container{width:min(1240px,calc(100% - 56px));margin-inline:auto}
 h1,h2,h3,p,figure{margin-top:0}
 h1,h2,h3{font-family:Dana,Tahoma,sans-serif;line-height:1.55;text-wrap:balance}
@@ -274,6 +277,7 @@ p{line-height:2.2}
 }
 @media(max-width:850px){
 .header .container{height:76px}.nav{display:none}.menutoggle{display:inline-flex}
+.header .nav[hidden]{display:none}
 .header .nav:not([hidden]){position:absolute;inset:calc(100% + 1px) 28px auto;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:12px 18px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 15px 35px #001a3830}
 .header .nav:not([hidden]) a{padding:10px 0;color:var(--ink)}
 .p9-about-layout,.p86-wrap{grid-template-columns:1fr;gap:35px}
@@ -341,7 +345,7 @@ p{line-height:2.2}
 </header>
 <main>
 <section class="hero" id="top">
- <video class="media" autoplay="" muted="" loop="" playsinline="" preload="auto" aria-label="نمایی از فضای تولید آکام‌پک">
+ <video class="media" autoplay="" muted="" loop="" playsinline="" preload="metadata" poster="img/6.webp" aria-label="نمایی از فضای تولید آکام‌پک">
     <source src="../eraee/img/2.mp4" type="video/mp4">
   </video>
  <div class="wrap hero-in">
@@ -413,7 +417,7 @@ p{line-height:2.2}
       </article>
       <article class="p82-capacity-note">
         <b>۲ خط تولید استرچ</b>
-        <span>در کنار فناوری پنج‌لایه برای تولید فیلم استرچ</span>
+        <span>در کنار فناوری پنج‌لایه برای تولید فیلم استرچ؛ خط تولید شرینک در سال ۱۴۰۴ راه‌اندازی شده است.</span>
       </article>
     </div>
   </div>
@@ -435,12 +439,12 @@ p{line-height:2.2}
 </section>
 
 <section class="industries" id="industries"><div class="container"><div class="section-head reveal visible"><div><div class="section-kicker">حوزه‌های کاربرد</div><h2>کاربرد فیلم‌ها در زنجیره صنایع</h2></div><p>فیلم‌های بسته‌بندی در زنجیره تولید و توزیع، از محصولات غذایی و نوشیدنی تا کالاهای صنعتی و محصولات کشاورزی کاربرد دارند.</p></div><div class="industry-grid">
-      <div class="industry reveal visible"><span class="industry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M9 4v16M15 4v16M3 12h18" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></span><div><strong>صنایع غذایی و نوشیدنی</strong><span>بسته‌بندی و جابه‌جایی کالا</span></div></div>
-      <div class="industry reveal visible"><span class="industry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h11M4 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle cx="18" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.8"></circle></svg></span><div><strong>کارتن و کاغذ</strong><span>تثبیت بار روی پالت</span></div></div>
-      <div class="industry reveal visible"><span class="industry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle></svg></span><div><strong>تولید و قطعه‌سازی</strong><span>پوشش قطعات و محصولات</span></div></div>
-      <div class="industry reveal visible"><span class="industry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5l8 4.6 8-4.6M12 12.1V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></span><div><strong>لجستیک و انبارداری</strong><span>حفاظت در انبار و حمل</span></div></div>
-      <div class="industry reveal visible"><span class="industry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4.5-3.3-7-6.6-7-10.1A3.9 3.9 0 0 1 12 8.8a3.9 3.9 0 0 1 7 2.1C19 14.4 16.5 17.7 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M12 8.8v8.4" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg></span><div><strong>کشاورزی و گلخانه</strong><span>پوشش محصولات کشاورزی</span></div></div>
-      <div class="industry reveal visible"><span class="industry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 9-8 9-8-9 8-9Z" fill="none" stroke="currentColor" stroke-width="1.8"></path><circle cx="12" cy="12" r="2.4" fill="currentColor"></circle></svg></span><div><strong>دامداری و علوفه</strong><span>بسته‌بندی رول علوفه</span></div></div>
+      <div class="industry"><span class="industry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M9 4v16M15 4v16M3 12h18" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></span><div><strong>صنایع غذایی و نوشیدنی</strong><span>بسته‌بندی و جابه‌جایی کالا</span></div></div>
+      <div class="industry"><span class="industry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h11M4 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle cx="18" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.8"></circle></svg></span><div><strong>کارتن و کاغذ</strong><span>تثبیت بار روی پالت</span></div></div>
+      <div class="industry"><span class="industry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle></svg></span><div><strong>تولید و قطعه‌سازی</strong><span>پوشش قطعات و محصولات</span></div></div>
+      <div class="industry"><span class="industry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5l8 4.6 8-4.6M12 12.1V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></span><div><strong>لجستیک و انبارداری</strong><span>حفاظت در انبار و حمل</span></div></div>
+      <div class="industry"><span class="industry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4.5-3.3-7-6.6-7-10.1A3.9 3.9 0 0 1 12 8.8a3.9 3.9 0 0 1 7 2.1C19 14.4 16.5 17.7 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M12 8.8v8.4" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg></span><div><strong>کشاورزی و گلخانه</strong><span>پوشش محصولات کشاورزی</span></div></div>
+      <div class="industry"><span class="industry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 9-8 9-8-9 8-9Z" fill="none" stroke="currentColor" stroke-width="1.8"></path><circle cx="12" cy="12" r="2.4" fill="currentColor"></circle></svg></span><div><strong>دامداری و علوفه</strong><span>بسته‌بندی رول علوفه</span></div></div>
     </div></div></section>
 
 <section class="p85-features" id="product-features" aria-labelledby="p85-features-title">
@@ -556,29 +560,25 @@ p{line-height:2.2}
   </div>
   <div class="n27-footer-bottom"><div class="container"><span>© کلیه حقوق برای آکام‌پک محفوظ است.</span><span>گروه شرکت وطن گستر ایرانیان پارسیان</span></div></div>
 </footer>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <script>
 (function(){
  const menu=document.querySelector('.menutoggle');
  const nav=document.querySelector('#primary-nav');
  if(menu&&nav){
+  const setMenu=function(open){
+   menu.setAttribute('aria-expanded',String(open));
+   menu.setAttribute('aria-label',open?'بستن منو':'باز کردن منو');
+   menu.textContent=open?'بستن منو':'فهرست';
+   nav.hidden=!open;
+  };
   menu.addEventListener('click',function(){
-   const open=menu.getAttribute('aria-expanded')==='true';
-   menu.setAttribute('aria-expanded',String(!open));
-   nav.hidden=open;
+   setMenu(menu.getAttribute('aria-expanded')!=='true');
+  });
+  nav.addEventListener('click',function(event){
+   if(event.target.closest('a')&&window.matchMedia('(max-width: 850px)').matches)setMenu(false);
+  });
+  document.addEventListener('keydown',function(event){
+   if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true')setMenu(false);
   });
  }
  const frame=document.querySelector('.e4-film-frame');
@@ -588,7 +588,10 @@ p{line-height:2.2}
  if(!video||!play)return;
  play.addEventListener('click',function(){
   video.controls=true;
-  video.play().then(function(){play.classList.add('is-playing')}).catch(function(){video.controls=true});
+  video.play().then(function(){play.classList.add('is-playing')}).catch(function(){
+   video.controls=true;
+   play.hidden=true;
+  });
  });
  video.addEventListener('pause',function(){play.classList.remove('is-playing')});
  video.addEventListener('ended',function(){play.classList.remove('is-playing')});
