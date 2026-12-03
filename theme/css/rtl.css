@@ -1,0 +1,109 @@
+/* AkamPack RTL/LTR layer
+   Load after mother.css.
+   Persian/Arabic font files live here; direction-sensitive spacing uses logical edges.
+   Shared font sizing, line-height, component heights and spacing scales stay in mother.css. */
+
+/* RTL language font files */
+@font-face {
+  font-family: "Dana";
+  src: url("../fonts/DanaFaNum-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("../fonts/DanaFaNum-Medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("../fonts/DanaFaNum-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("../fonts/DanaFaNum-DemiBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("../fonts/DanaFaNum-ExtraBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("../fonts/DanaFaNum-Black.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("../fonts/DanaFaNum-Light.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("../fonts/DanaFaNum-Thin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("../fonts/DanaFaNum-Hairline.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("../fonts/DanaFaNum-UltraLight.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 250;
+  font-display: swap;
+}
+/* Direction and bidirectional text */
+html[dir="rtl"] body {
+  direction: rtl;
+  text-align: start;
+  /* Mirror safe-area insets through logical edges in RTL. */
+  padding-inline-start: max(0px, env(safe-area-inset-right));
+  padding-inline-end: max(0px, env(safe-area-inset-left));
+}
+html[dir="rtl"] :where(h1,h2,h3,h4,.heading) {
+  text-align: start;
+}
+html[dir="rtl"] :where(.ltr,bdi[dir="ltr"],[dir="ltr"]) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+html[dir="rtl"] :where(input[type="email"],input[type="tel"],input[type="url"],input[type="number"]) {
+  direction: ltr;
+  text-align: left;
+}
+html[dir="rtl"] .header .container { direction: rtl; }
+
+/* Physical map coordinates are intentionally not mirrored:
+   they are measured against the fixed map image, not text flow. */
