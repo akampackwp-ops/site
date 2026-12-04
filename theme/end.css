@@ -31,77 +31,6 @@
   src: url("fonts/DanaFaNum-Regular.woff2");
 }
 
-button, a, input, select, textarea {
-  touch-action: manipulation;
-}
-
-button, input, select, textarea, summary {
-  max-inline-size: 100%;
-}
-
-button, input:not([type="checkbox"]):not([type="radio"]), select, textarea {
-  min-block-size: 44px;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-h1, h2, h3 {
-  font-weight: 800;
-}
-
-:where([id]) {
-  scroll-margin-block-start: 16px;
-}
-
-h1, h2, h3, h4, .heading {
-  color: rgb(23, 54, 79);
-  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  font-weight: 700;
-  line-height: 1.5;
-  text-wrap: balance;
-}
-
-h1, h2, h3, h4, strong, small, code, pre, td, th {
-  overflow-wrap: anywhere;
-  word-break: normal;
-}
-
-img, video {
-  block-size: auto;
-}
-
-img, picture, video, canvas, svg {
-  display: block;
-  max-width: 100%;
-}
-
-*, ::before, ::after {
-  box-sizing: border-box;
-}
-
-p, h1, h2, h3, h4, figure {
-  margin: 0px;
-}
-
-p, li, dd, blockquote, a, button, label, .card, .productbody {
-  overflow-wrap: anywhere;
-}
-
-img, video, canvas, svg, iframe {
-  max-inline-size: 100%;
-}
-
-* {
-  box-sizing: border-box;
-}
 :root {
   --mint: #c8ded5;
   --deep: #174655;
@@ -131,15 +60,21 @@ img, video, canvas, svg, iframe {
   --white: #fff;
 }
 
-main {
-  background: rgb(255, 255, 255);
+* {
+  box-sizing: border-box;
 }
+
+*, ::before, ::after {
+  box-sizing: border-box;
+}
+
 html {
   overflow-x: clip;
   scroll-padding-top: 90px;
   direction: rtl;
   scroll-behavior: smooth;
 }
+
 body {
   font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem);
   font-weight: 400;
@@ -156,6 +91,31 @@ body, button, input, select, textarea {
   font-family: Dana, Tahoma, sans-serif;
 }
 
+h1, h2, h3 {
+  font-weight: 800;
+}
+
+h1, h2, h3, h4, .heading {
+  color: rgb(23, 54, 79);
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+h1, h2, h3, h4, strong, small, code, pre, td, th {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+p, h1, h2, h3, h4, figure {
+  margin: 0px;
+}
+
+p, li, dd, blockquote, a, button, label, .card, .productbody {
+  overflow-wrap: anywhere;
+}
+
 h1, h2, h3, h4 {
   font-family: inherit;
   text-align: inherit;
@@ -164,6 +124,50 @@ h1, h2, h3, h4 {
 
 p, li, a, small, label {
   font-family: inherit;
+}
+
+button, a, input, select, textarea {
+  touch-action: manipulation;
+}
+
+button, input, select, textarea, summary {
+  max-inline-size: 100%;
+}
+
+button, input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  min-block-size: 44px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+:where([id]) {
+  scroll-margin-block-start: 16px;
+}
+
+img, video {
+  block-size: auto;
+}
+
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+}
+
+img, video, canvas, svg, iframe {
+  max-inline-size: 100%;
+}
+
+main {
+  background: rgb(255, 255, 255);
 }
 
 .nav a:hover {
@@ -426,6 +430,7 @@ footer {
   padding-block: 0px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.33);
 }
+
 .brand {
   font: 800 21px Dana;
   white-space: nowrap;
@@ -444,6 +449,7 @@ footer {
   filter: brightness(0) invert(1);
   opacity: 0.8;
 }
+
 .nav {
   color: rgb(99, 117, 123);
   display: flex;
@@ -595,6 +601,7 @@ html[dir="rtl"] .header .container {
   background: linear-gradient(0deg, rgba(7, 34, 46, 0.9), rgba(7, 34, 46, 0) 55%);
   content: "";
 }
+
 .wrap {
   margin-inline: auto;
   width: min(1240px, 100% - 56px);
@@ -605,6 +612,7 @@ html[dir="rtl"] .header .container {
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
 }
+
 .product {
   display: flex;
   flex-direction: column;
@@ -625,6 +633,7 @@ html[dir="rtl"] .header .container {
   font: 800 16px Dana;
   margin: 9px 0px;
 }
+
 .product p {
   margin: 0px;
   font-size: 11px;
@@ -661,6 +670,7 @@ html[dir="rtl"] .header .container {
     height: 230px;
   }
 }
+
 .eyebrow {
   font: 500 10px Dana;
   font-size: 10px;
@@ -1073,6 +1083,7 @@ article.product:hover {
   transform: translateY(-4px);
   border-color: rgb(200, 220, 237);
 }
+
 .industry-icon {
   min-width: 62px;
   width: 48px;
@@ -1149,6 +1160,7 @@ article.product:hover {
     transition: none;
   }
 }
+
 h2 {
   font: 800 clamp(27px, 3vw, 37px) / 1.48 Dana;
   margin: 10px 0px 14px;
@@ -1789,6 +1801,7 @@ h2, h3 {
     font-size: 21px;
   }
 }
+
 .hero {
   position: relative;
   display: flex;
@@ -1800,6 +1813,7 @@ h2, h3 {
   color: rgb(255, 255, 255);
   background: rgb(13, 34, 58);
 }
+
 .btn-light {
   padding: 12px 18px;
   font-size: 11px;
@@ -1807,11 +1821,13 @@ h2, h3 {
   background: rgb(8, 103, 213);
   color: rgb(255, 255, 255);
 }
+
 .hero-side b {
   display: block;
   font: 700 25px Dana;
   color: rgb(180, 215, 255);
 }
+
 .hero-side span {
   display: block;
   line-height: 2;
@@ -1819,6 +1835,7 @@ h2, h3 {
   font-size: 13px;
   color: rgb(210, 229, 247);
 }
+
 .hero p {
   max-width: 610px;
   font-size: 13px;
@@ -1826,6 +1843,7 @@ h2, h3 {
   margin: 0px;
   color: rgb(217, 232, 248);
 }
+
 .btn-ghost {
   border: 1px solid rgba(255, 255, 255, 0.5);
   padding: 11px 17px;
@@ -1833,6 +1851,7 @@ h2, h3 {
   border-color: rgb(180, 215, 255);
   color: rgb(255, 255, 255);
 }
+
 .kicker {
   display: inline-flex;
   align-items: center;
@@ -1841,12 +1860,14 @@ h2, h3 {
   letter-spacing: 0.04em;
   color: rgb(180, 215, 255);
 }
+
 .hero-side {
   border-right: 1px solid rgba(255, 255, 255, 0.44);
   padding: 8px 18px 8px 0px;
   min-width: 131px;
   border-color: rgb(92, 156, 222);
 }
+
 .p9-about-stamp {
   position: absolute;
   left: 0px;
@@ -1881,22 +1902,26 @@ h2, h3 {
 h2, .section-head h2, .about-copy h2, .quality-copy h2, .cta-panel h2, .customers h2 {
   font-size: 23px !important;
 }
+
 .sectionhead {
   display: flex;
   justify-content: space-between;
   align-items: end;
   margin-bottom: 27px;
 }
+
 .sectionhead h2 {
   font: 800 clamp(30px, 4vw, 48px) / 1.2 Dana;
   margin: 3px 0px 0px;
 }
+
 .sectionhead p {
   max-width: 410px;
   font-size: 12px;
   line-height: 2;
   color: rgb(80, 97, 134);
 }
+
 section#products {
   padding: 63px 0px;
   background: rgb(234, 242, 251);
@@ -2080,6 +2105,7 @@ p {
 @media (max-width: 650px) {
 
 }
+
 .e5-highlights-inner {
   gap: 26px;
   margin: auto;
@@ -2088,11 +2114,13 @@ p {
   display: grid;
   grid-template-columns: repeat(3, minmax(0px, 1fr));
 }
+
 .e5-highlight:last-child {
   border-right: 2px solid rgb(220, 232, 245);
   border-left: 0px;
   border-inline-start: 0px;
 }
+
 .e5-icon {
   border: 1px solid rgba(169, 209, 255, 0.5);
   color: rgb(255, 255, 255);
@@ -2119,6 +2147,7 @@ p {
   min-width: 0px;
   padding-right: 11px;
 }
+
 .e5-highlight b {
   font: 700 15px Dana;
   color: rgb(255, 255, 255);
@@ -2130,6 +2159,7 @@ p {
   line-height: 1.7;
   margin: 0px 0px 5px;
 }
+
 .e5-highlight p {
   color: rgb(220, 236, 255);
   margin: 0px;
@@ -2180,6 +2210,7 @@ p {
 .e5-highlight:hover {
   transform: translateY(-2px);
 }
+
 .e5-highlight {
   border-inline-start: 1px solid rgba(90, 125, 160, 0.28);
   border-width: 0px 0px 0px 1px;
@@ -2195,6 +2226,7 @@ p {
   padding: 19px 25px;
   transition: background 0.25s, transform 0.25s;
 }
+
 html[dir="rtl"] body {
   font-family: Dana, Tahoma, sans-serif;
   font-feature-settings: "ss01";
@@ -2203,6 +2235,7 @@ html[dir="rtl"] body {
   padding-inline-start: max(0px, env(safe-area-inset-right));
   padding-inline-end: max(0px, env(safe-area-inset-left));
 }
+
 html[dir="rtl"] :where(h1, h2, h3, h4, .heading) {
   font-family: Dana, Tahoma, sans-serif;
   letter-spacing: 0px;
@@ -2217,6 +2250,7 @@ html[dir="rtl"] :where(h1, h2, h3, h4, .heading) {
 #certificates h2, #certificates .n20-cert-heading > span {
   color: rgb(16, 59, 105);
 }
+
 .e5-highlights {
   position: relative;
   z-index: 2;
@@ -2225,6 +2259,7 @@ html[dir="rtl"] :where(h1, h2, h3, h4, .heading) {
   color: rgb(255, 255, 255);
   border-block: 1px solid rgb(40, 87, 131);
 }
+
 article.product {
   border-bottom: 3px solid rgb(213, 228, 241);
   position: relative;
@@ -2251,6 +2286,7 @@ article.product {
   position: relative;
   top: 1px;
 }
+
 .industries {
   padding: 84px 0px;
   background: rgb(244, 247, 250);
@@ -2279,6 +2315,7 @@ article.product {
   border: 1px solid rgb(228, 236, 244);
   border-radius: 12px;
 }
+
 .industries .industry {
   background: rgb(255, 255, 255);
   border: 1px solid rgb(224, 233, 241);
@@ -2307,6 +2344,7 @@ div {
 :root {
   font-family: Dana, Tahoma, sans-serif;
 }
+
 h1 {
   font-size: 27px !important;
   max-width: 38ch;
