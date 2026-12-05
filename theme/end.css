@@ -1,8 +1,29 @@
 @font-face {
   font-family: Dana;
+  src: url("fonts/DanaFaNum-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Dana;
+  src: url("fonts/DanaFaNum-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Dana;
+  src: url("fonts/DanaFaNum-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Dana;
   src: url("fonts/DanaFaNum-ExtraBold.woff2") format("woff2");
   font-weight: 800;
-  font-display: swap
+  font-display: swap;
 }
 
 * {
@@ -1100,7 +1121,7 @@ h2, h3 {
 }
 
 .container {
-  inline-size: min(100% - 52px, 1300px);
+  inline-size: min(100% - 52px, 1240px);
   min-width: 0px;
   margin-inline: auto;
   min-inline-size: 0px
