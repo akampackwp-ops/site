@@ -1,4 +1,4 @@
-const items = document.querySelectorAll('.header, .hero h1, .product-heading, .process-heading, .export-heading, .section-head, .events-heading, .brands-heading, .certificate-heading, .about-layout h2, .feature-item, .product-card, .process-feature, .process-gallery figure, .market-grid > div, .industry-card, .events-photo, .events-list article, .brand-grid > div, .certificate-grid figure');
+const items = document.querySelectorAll('.hero-content, .feature-item, .product-heading, .product-card, .process-heading, .process-feature, .process-gallery figure, .export-heading, .market-grid > div, .section-head, .industry-card, .about-layout > div, .events-heading, .events-photo, .events-list article, .brands-heading, .brand-grid > div, .certificate-heading, .certificate-grid figure');
 const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
