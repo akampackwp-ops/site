@@ -28,6 +28,7 @@ if (lightbox && certificateButtons.length) {
   let previousFocus = null;
   let dragStartX = null;
   let dragPointerId = null;
+  let dragged = false;
 
   const showCertificate = (index, direction = 0) => {
     activeCertificate = (index + certificateButtons.length) % certificateButtons.length;
@@ -81,6 +82,7 @@ if (lightbox && certificateButtons.length) {
     dragPointerId = null;
     lightboxContent.classList.remove('is-dragging');
     if (Math.abs(distance) < 55) return;
+    dragged = true;
     if (distance < 0) showCertificate(activeCertificate + 1, 1);
     else showCertificate(activeCertificate - 1, -1);
   });
@@ -98,6 +100,10 @@ if (lightbox && certificateButtons.length) {
   });
 
   lightbox.addEventListener('click', event => {
+    if (dragged) {
+      dragged = false;
+      return;
+    }
     if (event.target === lightbox || event.target === lightboxContent) closeLightbox();
   });
 
