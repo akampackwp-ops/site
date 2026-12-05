@@ -2220,3 +2220,118 @@ button:focus:not(:focus-visible) {
     align-items: center;
   }
 }
+
+
+/* Page load motion */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.header,
+.hero-content,
+.feature-item,
+.product-heading,
+.product-card,
+.process-heading,
+.process-feature,
+.process-gallery figure,
+.export-heading,
+.market-grid > div,
+.section-head,
+.industry-card,
+.about-media,
+.about-layout > div:last-child,
+.events-heading,
+.events-photo,
+.events-list article,
+.brands-heading,
+.brand-grid > div,
+.certificate-heading,
+.certificate-grid figure,
+.footer-main,
+.footer-links,
+.footer-bottom {
+  animation: page-enter .75s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.hero-content { animation-delay: .12s; }
+.feature-item:nth-child(2),
+.product-card:nth-child(2),
+.process-gallery figure:nth-child(2),
+.market-grid > div:nth-child(2),
+.industry-card:nth-child(2),
+.events-list article:nth-child(2),
+.brand-grid > div:nth-child(2),
+.certificate-grid figure:nth-child(2) { animation-delay: .1s; }
+
+.feature-item:nth-child(3),
+.product-card:nth-child(3),
+process-gallery figure:nth-child(3),
+.market-grid > div:nth-child(3),
+.industry-card:nth-child(3),
+.events-list article:nth-child(3),
+.brand-grid > div:nth-child(3),
+.certificate-grid figure:nth-child(3) { animation-delay: .2s; }
+
+.product-card:nth-child(4),
+.process-gallery figure:nth-child(4),
+.market-grid > div:nth-child(4),
+.industry-card:nth-child(4),
+.brand-grid > div:nth-child(4),
+.certificate-grid figure:nth-child(4) { animation-delay: .3s; }
+
+.market-grid > div:nth-child(5),
+.industry-card:nth-child(5),
+.brand-grid > div:nth-child(5) { animation-delay: .4s; }
+
+.market-grid > div:nth-child(6),
+.industry-card:nth-child(6),
+.brand-grid > div:nth-child(6) { animation-delay: .5s; }
+
+.market-grid > div:nth-child(7),
+.brand-grid > div:nth-child(7) { animation-delay: .6s; }
+
+.brand-grid > div:nth-child(8) { animation-delay: .7s; }
+
+.reveal.visible {
+  animation: page-enter .75s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .hero-content,
+  .feature-item,
+  .product-heading,
+  .product-card,
+  .process-heading,
+  .process-feature,
+  .process-gallery figure,
+  .export-heading,
+  .market-grid > div,
+  .section-head,
+  .industry-card,
+  .about-media,
+  .about-layout > div:last-child,
+  .events-heading,
+  .events-photo,
+  .events-list article,
+  .brands-heading,
+  .brand-grid > div,
+  .certificate-heading,
+  .certificate-grid figure,
+  .footer-main,
+  .footer-links,
+  .footer-bottom,
+  .reveal.visible {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
