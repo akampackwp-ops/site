@@ -2157,7 +2157,7 @@ button:focus:not(:focus-visible) {
 /* Scroll reveal */
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
 .reveal.visible{opacity:1;transform:none}
-.product-card:nth-child(2){transition-delay:.12s}
-.product-card:nth-child(3){transition-delay:.24s}
-.product-card:nth-child(4){transition-delay:.36s}
+.product-card:nth-child(2),.certificate-grid figure:nth-child(2){transition-delay:.18s}
+.product-card:nth-child(3),.certificate-grid figure:nth-child(3){transition-delay:.36s}
+.product-card:nth-child(4),.certificate-grid figure:nth-child(4){transition-delay:.54s}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
