@@ -569,9 +569,6 @@ html[dir="rtl"] .header .container {
   grid-template-columns: repeat(2, 1fr)
 }
 
-  .section {
-  padding: 60px 0px
-}
 }
 
 @media (max-width: 520px) {
