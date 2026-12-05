@@ -2206,3 +2206,18 @@ button:focus:not(:focus-visible) {
 .industry-card span {
   min-height: 1.8em;
 }
+
+
+/* Fit the opening section to the viewport */
+@media (min-width: 851px) {
+  .hero {
+    height: calc(100svh - 122px);
+    min-height: 620px;
+  }
+
+  .feature-strip {
+    min-height: 122px;
+    display: flex;
+    align-items: center;
+  }
+}
