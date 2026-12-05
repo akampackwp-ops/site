@@ -601,8 +601,7 @@ html[dir="rtl"] .header .container {
   text-transform: uppercase
 }
 
-@media (max-width: 640px) {
-}
+
 
 article.product-card:hover {
   transform: translateY(-7px);
@@ -686,20 +685,15 @@ article.product-card:hover {
   min-width: 0px
 }
 
-@media (max-width: 767.98px) {
-}
 
-@media (max-width: 479.98px) {
-}
 
-@media (max-width: 359.98px) {
-}
 
-@media (min-width: 1600px) {
-}
 
-@media (min-width: 2560px) {
-}
+
+
+
+
+
 
 .certificates-section {
   padding: 80px 0px;
@@ -1153,14 +1147,11 @@ h2, h3 {
 }
 }
 
-@media (max-width: 760px) {
-}
 
-@media (max-width: 390px) {
-}
 
-@media (max-width: 560px) {
-}
+
+
+
 
 .site-footer {
   color: rgb(255, 255, 255);
@@ -2143,19 +2134,13 @@ p {
 /* Shared page width */
 .container,
 .wrap,
-.wrap,
-.wrap,
-.wrap,
-  .feature-list {
+.feature-list {
   width: min(1240px, calc(100% - 48px));
   margin-inline: auto;
 }
 
 @media (max-width: 640px) {
   .container,
-  .wrap,
-  .wrap,
-  .wrap,
   .wrap,
   .feature-list {
     width: calc(100% - 32px);
@@ -2164,9 +2149,6 @@ p {
 
 @media (max-width: 359px) {
   .container,
-  .wrap,
-  .wrap,
-  .wrap,
   .wrap,
   .feature-list {
     width: calc(100% - 24px);
