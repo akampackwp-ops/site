@@ -1165,7 +1165,7 @@ h2, h3 {
 
 .footer-main > .container {
   display: grid;
-  grid-template-columns: 1fr 1.3fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 25px
 }
@@ -1668,7 +1668,7 @@ article.product-card {
 
 .footer-main > .container > a {
   background: rgb(255, 255, 255);
-  padding: 10px 16px;
+  padding: 7px 12px;
   border-radius: 2px;
   font-weight: 900;
   font-size: 11px;
