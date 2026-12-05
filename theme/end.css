@@ -2224,14 +2224,8 @@ button:focus:not(:focus-visible) {
 
 /* Page load motion */
 @keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .header,
@@ -2257,12 +2251,13 @@ button:focus:not(:focus-visible) {
 .certificate-grid figure,
 .footer-main,
 .footer-links,
-.footer-bottom {
+.footer-bottom,
+.reveal {
   animation: page-enter .75s cubic-bezier(.2, .7, .2, 1) both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 45%;
 }
 
-.hero-content { animation-delay: .12s; }
-.feature-item:nth-child(2),
 .product-card:nth-child(2),
 .process-gallery figure:nth-child(2),
 .market-grid > div:nth-child(2),
@@ -2271,7 +2266,6 @@ button:focus:not(:focus-visible) {
 .brand-grid > div:nth-child(2),
 .certificate-grid figure:nth-child(2) { animation-delay: .1s; }
 
-.feature-item:nth-child(3),
 .product-card:nth-child(3),
 .process-gallery figure:nth-child(3),
 .market-grid > div:nth-child(3),
@@ -2287,22 +2281,19 @@ button:focus:not(:focus-visible) {
 .brand-grid > div:nth-child(4),
 .certificate-grid figure:nth-child(4) { animation-delay: .3s; }
 
-.market-grid > div:nth-child(5),
 .industry-card:nth-child(5),
-.brand-grid > div:nth-child(5) { animation-delay: .4s; }
+.market-grid > div:nth-child(5),
+.brand-grid > div:nth-child(5),
+.certificate-grid figure:nth-child(5) { animation-delay: .4s; }
 
-.market-grid > div:nth-child(6),
 .industry-card:nth-child(6),
+.market-grid > div:nth-child(6),
 .brand-grid > div:nth-child(6) { animation-delay: .5s; }
 
 .market-grid > div:nth-child(7),
 .brand-grid > div:nth-child(7) { animation-delay: .6s; }
 
 .brand-grid > div:nth-child(8) { animation-delay: .7s; }
-
-.reveal.visible {
-  animation: page-enter .75s cubic-bezier(.2, .7, .2, 1) both;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .header,
@@ -2329,7 +2320,7 @@ button:focus:not(:focus-visible) {
   .footer-main,
   .footer-links,
   .footer-bottom,
-  .reveal.visible {
+  .reveal {
     animation: none !important;
     opacity: 1;
     transform: none;
