@@ -1470,7 +1470,6 @@ section#products {
 
 .feature-list {
   gap: 45px;
-  margin: auto;
   margin-inline: auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0px, 1fr))
@@ -1566,9 +1565,6 @@ section#products {
   font-size: 14px
 }
 
-  .feature-item p {
-  font-size: 10px
-}
 }
 
 .feature-item:hover {
@@ -1867,10 +1863,6 @@ h2, .section-head h2 {
 
   .process-feature div {
   padding: 20px
-}
-
-  .process-gallery {
-  grid-template-columns: 1fr 1fr
 }
 
   .process-gallery figure, .process-gallery img {
