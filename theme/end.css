@@ -850,16 +850,6 @@ article.product-card:hover {
   color: rgb(102, 120, 134)
 }
 
-.reveal {
-  opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.7s, transform 0.7s
-}
-
-.reveal.visible {
-  opacity: 1;
-  transform: none
-}
 
 @media (max-width: 650px) {
 
@@ -900,13 +890,6 @@ article.product-card:hover {
 }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-  opacity: 1;
-  transform: none;
-  transition: none
-}
-}
 
 .export-label {
   display: inline-block;
