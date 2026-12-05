@@ -2164,7 +2164,7 @@ button:focus:not(:focus-visible) {
 .certificate-grid {
   gap: 17px;
 }
-
+.certificate-grid { display: grid; grid-template-columns: repeat(4, minmax(0px, 1fr)); gap: 133px; }
 .certificate-grid figure {
   min-width: 0;
   margin: 0;
@@ -2181,6 +2181,7 @@ button:focus:not(:focus-visible) {
   border: 8px solid rgb(10, 90, 203);
   background: rgb(7, 26, 50);
   cursor: pointer;
+  min-block-size: auto;
 }
 
 .certificate-open img {
