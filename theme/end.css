@@ -2111,3 +2111,98 @@ p {
     width: calc(100% - 24px);
   }
 }
+
+
+/* Mouse focus and video popup */
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.video-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 25, 48, 0.12);
+}
+
+.video-play span {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 50%;
+  background: rgba(7, 88, 201, .88);
+  box-shadow: 0 8px 28px rgba(0,0,0,.22);
+  transition: transform .2s, background .2s;
+}
+
+.video-play span::before {
+  content: "";
+  margin-right: 5px;
+  border-top: 12px solid transparent;
+  border-bottom: 12px solid transparent;
+  border-right: 0;
+  border-left: 18px solid #fff;
+}
+
+.video-play:hover span {
+  transform: scale(1.08);
+  background: #0758c9;
+}
+
+.video-popup {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 5vw;
+  background: rgba(3, 15, 30, .92);
+}
+
+.video-popup:target {
+  display: flex;
+}
+
+.video-popup video {
+  width: min(1100px, 100%);
+  max-height: 85vh;
+  background: #000;
+  object-fit: contain;
+}
+
+.video-close {
+  position: absolute;
+  top: 20px;
+  left: 25px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0758c9;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.industry-card > div {
+  min-width: 0;
+}
+
+.industry-card strong,
+.industry-card span {
+  line-height: 1.8;
+}
+
+.industry-card strong {
+  min-height: 2em;
+}
+
+.industry-card span {
+  min-height: 1.8em;
+}
