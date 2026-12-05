@@ -2210,7 +2210,7 @@ button:focus:not(:focus-visible) {
 /* Fit the opening section to the viewport */
 @media (min-width: 851px) {
   .hero {
-    height: calc(100svh - 122px);
+    height: calc(100svh - 135px);
     min-height: 620px;
   }
 
