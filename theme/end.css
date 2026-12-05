@@ -606,10 +606,6 @@ article.product-card:hover {
   overflow: hidden
 }
 
-.about-surface {
-  background: rgb(255, 255, 255)
-}
-
 .about-layout {
   display: grid;
   grid-template-columns: 0.95fr 1.05fr;
@@ -1109,10 +1105,6 @@ h1, h2, h3 {
   color: rgb(113, 129, 136);
   font-size: 12px;
   line-height: 2.25
-}
-
-.brands-surface {
-  background: rgb(255, 255, 255)
 }
 
 @media (max-width: 760px) {
