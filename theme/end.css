@@ -1609,6 +1609,7 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 }
 
 .feature-strip {
+  border: 0;
   position: relative;
   z-index: 2;
   padding: 22px 0px;
