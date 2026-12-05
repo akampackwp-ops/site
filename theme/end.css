@@ -207,7 +207,7 @@ main {
   font-size: 21px
 }
 
-  .product-grid, .industries-section {
+  .product-grid, .industries {
   padding: 58px 0px
 }
 
@@ -597,7 +597,7 @@ article.product-card:hover {
   border-bottom-color: rgb(10, 102, 181)
 }
 
-.about-section {
+.about {
   position: relative;
   padding: 80px 0px;
   overflow: hidden
@@ -644,7 +644,7 @@ article.product-card:hover {
 
 @media (max-width: 680px) {
 
-  .about-section {
+  .about {
   padding: 62px 0px
 }
 
@@ -1068,7 +1068,7 @@ article.product-card:hover {
   background: rgb(128, 173, 76)
 }
 
-.brands-section {
+.brands {
   padding: 80px 0px
 }
 
@@ -1097,7 +1097,7 @@ article.product-card:hover {
 }
 
 @media (max-width: 760px) {
-  .brands-section {
+  .brands {
   padding: 55px 0px
 }
 
@@ -1645,36 +1645,36 @@ article.product-card {
   top: 1px
 }
 
-.industries-section {
+.industries {
   padding: 80px 0px;
   background: rgb(235 242 251);
   color: var(--e9-ink)
 }
 
-.industries-section h2, .industries-section .section-kicker {
+.industries h2, .industries .section-kicker {
   color: #173b5b
 }
 
-.industries-section .section-head > p {
+.industries .section-head > p {
   color: rgb(113, 134, 155)
 }
 
-.industries-section .industry-card strong {
+.industries .industry-card strong {
   color: rgb(49, 93, 133)
 }
 
-.industries-section .industry-card span {
+.industries .industry-card span {
   color: #637b91
 }
 
-.industries-section .industry-icon {
+.industries .industry-icon {
   color: rgb(115, 153, 187);
   background: rgb(243, 247, 251);
   border: 1px solid rgb(228, 236, 244);
   border-radius: 12px
 }
 
-.industries-section .industry-card {
+.industries .industry-card {
   border: 1px solid rgb(224, 233, 241);
   transition: transform 0.22s, border-color 0.22s;
   background: #fff;
@@ -1682,7 +1682,7 @@ article.product-card {
   box-shadow: 2px 2px 13px rgb(18 65 108 / 6%)
 }
 
-.industries-section .industry-card:hover {
+.industries .industry-card:hover {
   transform: translateY(-3px);
   border-color: rgb(191, 210, 227)
 }
@@ -1741,7 +1741,7 @@ h2, .section-head h2 {
   background: currentcolor
 }
 
-.process-section {
+.process {
   padding: 80px 0px
 }
 
@@ -1840,7 +1840,7 @@ h2, .section-head h2 {
 
 @media (max-width: 680px) {
 
-  .process-section {
+  .process {
   padding: 56px 0px
 }
 
@@ -1930,7 +1930,7 @@ p {
   margin: 3px 0px 0px
 }
 
-.events-section {
+.events {
   background: rgb(234, 242, 251);
   padding: 80px 0px
 }
@@ -2048,7 +2048,7 @@ p {
 
 @media (max-width: 700px) {
 
-  .events-section {
+  .events {
   padding: 58px 0px
 }
 
