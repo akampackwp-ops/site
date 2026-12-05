@@ -2273,7 +2273,7 @@ button:focus:not(:focus-visible) {
 
 .feature-item:nth-child(3),
 .product-card:nth-child(3),
-process-gallery figure:nth-child(3),
+.process-gallery figure:nth-child(3),
 .market-grid > div:nth-child(3),
 .industry-card:nth-child(3),
 .events-list article:nth-child(3),
