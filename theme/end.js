@@ -19,7 +19,7 @@ const lightbox = document.querySelector('#certificate-lightbox');
 
 if (lightbox && certificateButtons.length) {
   const lightboxImage = lightbox.querySelector('.lightbox-content img');
-  const lightboxCaption = lightbox.querySelector('.lightbox-content figcaption');
+  const lightboxContent = lightbox.querySelector('.lightbox-content');
   const lightboxCount = lightbox.querySelector('.lightbox-count');
   const closeButton = lightbox.querySelector('.lightbox-close');
   const previousButton = lightbox.querySelector('.lightbox-prev');
@@ -33,7 +33,6 @@ if (lightbox && certificateButtons.length) {
     const image = button.querySelector('img');
     lightboxImage.src = image.src;
     lightboxImage.alt = image.alt;
-    lightboxCaption.textContent = button.closest('figure').querySelector('figcaption').textContent;
     lightboxCount.textContent = `${activeCertificate + 1} / ${certificateButtons.length}`;
   };
 
@@ -62,7 +61,7 @@ if (lightbox && certificateButtons.length) {
   nextButton.addEventListener('click', () => showCertificate(activeCertificate + 1));
 
   lightbox.addEventListener('click', event => {
-    if (event.target === lightbox) closeLightbox();
+    if (event.target === lightbox || event.target === lightboxContent) closeLightbox();
   });
 
   document.addEventListener('keydown', event => {
