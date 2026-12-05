@@ -2225,12 +2225,34 @@ button:focus:not(:focus-visible) {
 /* Scroll-triggered section motion */
 .reveal {
   opacity: 1;
-  transform: none;
+  translate: none;
+  scale: 1;
 }
 
 @keyframes page-enter {
-  from { opacity: 0; transform: translateY(22px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    translate: 0 52px;
+    scale: .94;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes gallery-enter {
+  from {
+    opacity: 0;
+    translate: 34px 0;
+    scale: .96;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
 }
 
 @supports (animation-timeline: view()) {
@@ -2261,10 +2283,18 @@ button:focus:not(:focus-visible) {
   .reveal {
     animation-name: page-enter;
     animation-duration: 1s;
-    animation-timing-function: ease-out;
+    animation-timing-function: cubic-bezier(.2, .7, .2, 1);
     animation-fill-mode: both;
     animation-timeline: view();
-    animation-range: entry 0% cover 35%;
+    animation-range: entry 0% cover 40%;
+  }
+
+  .process-gallery figure:nth-child(odd) {
+    animation-name: gallery-enter;
+  }
+
+  .process-gallery figure:nth-child(even) {
+    animation-name: page-enter;
   }
 }
 
@@ -2296,6 +2326,7 @@ button:focus:not(:focus-visible) {
   .reveal {
     animation: none !important;
     opacity: 1;
-    transform: none;
+    translate: none;
+    scale: 1;
   }
 }
