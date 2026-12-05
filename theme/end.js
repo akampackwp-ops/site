@@ -26,13 +26,20 @@ if (lightbox && certificateButtons.length) {
   const nextButton = lightbox.querySelector('.lightbox-next');
   let activeCertificate = 0;
   let previousFocus = null;
+  let dragStartX = null;
+  let dragPointerId = null;
 
-  const showCertificate = index => {
+  const showCertificate = (index, direction = 0) => {
     activeCertificate = (index + certificateButtons.length) % certificateButtons.length;
     const button = certificateButtons[activeCertificate];
     const image = button.querySelector('img');
+    lightboxImage.classList.remove('slide-next', 'slide-prev');
     lightboxImage.src = image.src;
     lightboxImage.alt = image.alt;
+    if (direction) {
+      void lightboxImage.offsetWidth;
+      lightboxImage.classList.add(direction > 0 ? 'slide-next' : 'slide-prev');
+    }
     lightboxCount.textContent = `${activeCertificate + 1} / ${certificateButtons.length}`;
   };
 
@@ -57,8 +64,38 @@ if (lightbox && certificateButtons.length) {
   });
 
   closeButton.addEventListener('click', closeLightbox);
-  previousButton.addEventListener('click', () => showCertificate(activeCertificate - 1));
-  nextButton.addEventListener('click', () => showCertificate(activeCertificate + 1));
+  previousButton.addEventListener('click', () => showCertificate(activeCertificate - 1, -1));
+  nextButton.addEventListener('click', () => showCertificate(activeCertificate + 1, 1));
+
+  lightboxContent.addEventListener('pointerdown', event => {
+    if (event.target !== lightboxImage || event.button > 0) return;
+    dragStartX = event.clientX;
+    dragPointerId = event.pointerId;
+    lightboxContent.setPointerCapture(event.pointerId);
+  });
+
+  lightboxContent.addEventListener('pointerup', event => {
+    if (dragStartX === null || event.pointerId !== dragPointerId) return;
+    const distance = event.clientX - dragStartX;
+    dragStartX = null;
+    dragPointerId = null;
+    lightboxContent.classList.remove('is-dragging');
+    if (Math.abs(distance) < 55) return;
+    if (distance < 0) showCertificate(activeCertificate + 1, 1);
+    else showCertificate(activeCertificate - 1, -1);
+  });
+
+  lightboxContent.addEventListener('pointercancel', () => {
+    dragStartX = null;
+    dragPointerId = null;
+    lightboxContent.classList.remove('is-dragging');
+  });
+
+  lightboxContent.addEventListener('pointermove', event => {
+    if (dragStartX !== null && event.pointerId === dragPointerId) {
+      lightboxContent.classList.add('is-dragging');
+    }
+  });
 
   lightbox.addEventListener('click', event => {
     if (event.target === lightbox || event.target === lightboxContent) closeLightbox();
@@ -67,7 +104,7 @@ if (lightbox && certificateButtons.length) {
   document.addEventListener('keydown', event => {
     if (!lightbox.classList.contains('is-open')) return;
     if (event.key === 'Escape') closeLightbox();
-    if (event.key === 'ArrowLeft') showCertificate(activeCertificate - 1);
-    if (event.key === 'ArrowRight') showCertificate(activeCertificate + 1);
+    if (event.key === 'ArrowLeft') showCertificate(activeCertificate - 1, -1);
+    if (event.key === 'ArrowRight') showCertificate(activeCertificate + 1, 1);
   });
 }
