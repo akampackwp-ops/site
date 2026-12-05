@@ -2360,3 +2360,13 @@ button:focus:not(:focus-visible) {
     left: 10px;
   }
 }
+
+
+/* Certificate image navigation */
+.lightbox-content { overflow: hidden; touch-action: pan-y; cursor: grab; }
+.lightbox-content.is-dragging { cursor: grabbing; }
+.lightbox-content img.slide-next { animation: certificate-slide-next .32s cubic-bezier(.22,1,.36,1); }
+.lightbox-content img.slide-prev { animation: certificate-slide-prev .32s cubic-bezier(.22,1,.36,1); }
+@keyframes certificate-slide-next { from { opacity: .35; transform: translateX(70px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes certificate-slide-prev { from { opacity: .35; transform: translateX(-70px); } to { opacity: 1; transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .lightbox-content img.slide-next, .lightbox-content img.slide-prev { animation: none; } }
