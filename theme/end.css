@@ -126,7 +126,7 @@ main {
   color: var(--blue)
 }
 
-.hero-in {
+.hero-content {
   padding: 80px 0px;
   display: grid;
   grid-template-columns: 1fr auto;
@@ -134,7 +134,7 @@ main {
   align-items: end
 }
 
-.kicker::before {
+.hero-kicker::before {
   content: "";
   width: 25px;
   height: 1px;
@@ -160,11 +160,11 @@ main {
   display: none
 }
 
-  .hero-in {
+  .hero-content {
   grid-template-columns: 1fr
 }
 
-  .hero-side {
+  .hero-note {
   display: flex;
   align-items: center;
   gap: 15px;
@@ -189,7 +189,7 @@ main {
   min-height: 620px
 }
 
-  .hero-in {
+  .hero-content {
   padding: 75px 0px 40px;
   gap: 26px
 }
@@ -203,15 +203,15 @@ main {
   font-size: 12px
 }
 
-  .hero-side {
+  .hero-note {
   min-width: 0px
 }
 
-  .hero-side b {
+  .hero-note b {
   font-size: 21px
 }
 
-  .products, .industries {
+  .product-grid, .industries-section {
   padding: 58px 0px
 }
 
@@ -219,15 +219,15 @@ main {
   display: block
 }
 
-  .product h3 {
+  .product-card h3 {
   font-size: 17px
 }
 
-  .product p {
+  .product-card p {
   font-size: 9px
 }
 
-  .industry {
+  .industry-card {
   min-height: 135px
 }
 }
@@ -277,7 +277,7 @@ footer {
   background: rgb(255, 255, 255)
 }
 
-.menutoggle {
+.menu-toggle {
   display: none;
   border: 0px;
   background: rgb(238, 245, 250);
@@ -398,7 +398,7 @@ footer {
   font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem)
 }
 
-.button.outline {
+.button.button-outline {
   border: 1px solid rgba(255, 255, 255, 0.61);
   background: transparent;
   color: rgb(255, 255, 255)
@@ -418,7 +418,7 @@ footer {
 }
 
 @media (max-width: 850px) {
-  .menutoggle {
+  .menu-toggle {
   display: inline-flex
 }
 
@@ -461,7 +461,7 @@ footer {
 }
 
 @media (min-width: 768px) and (max-width: 850px) {
-  .menutoggle {
+  .menu-toggle {
   display: none
 }
 
@@ -491,12 +491,12 @@ html[dir="rtl"] .header .container {
   direction: rtl
 }
 
-.media {
+.hero-media {
   overflow: hidden;
   background: rgb(234, 241, 246)
 }
 
-.hero .media {
+.hero .hero-media {
   position: absolute;
   z-index: -2;
   inset: 0px;
@@ -526,13 +526,13 @@ html[dir="rtl"] .header .container {
   content: ""
 }
 
-.products {
+.product-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px
 }
 
-.product {
+.product-card {
   display: flex;
   flex-direction: column;
   background: rgb(255, 255, 255);
@@ -540,21 +540,21 @@ html[dir="rtl"] .header .container {
   border: 1px solid rgb(203, 208, 208)
 }
 
-.product img {
+.product-card img {
   margin: 17px 17px 0px
 }
 
-.product .inside {
+.product-card .product-content {
   padding: 22px
 }
 
-.product h3 {
+.product-card h3 {
   font-weight: 800;
   font-size: 16px;
   margin: 9px 0px
 }
 
-.product p {
+.product-card p {
   margin: 0px;
   font-size: 11px;
   line-height: 2;
@@ -562,7 +562,7 @@ html[dir="rtl"] .header .container {
   min-height: 45px
 }
 
-.product a {
+.product-card a {
   display: inline-block;
   margin-top: 12px;
   color: rgb(8, 115, 155);
@@ -571,7 +571,7 @@ html[dir="rtl"] .header .container {
 }
 
 @media (max-width: 850px) {
-  .products {
+  .product-grid {
   grid-template-columns: repeat(2, 1fr)
 }
 
@@ -582,11 +582,11 @@ html[dir="rtl"] .header .container {
 
 @media (max-width: 520px) {
 
-  .products {
+  .product-grid {
   grid-template-columns: 1fr
 }
 
-  .product img {
+  .product-card img {
   height: 230px
 }
 }
@@ -604,35 +604,35 @@ html[dir="rtl"] .header .container {
 @media (max-width: 640px) {
 }
 
-article.product:hover {
+article.product-card:hover {
   transform: translateY(-7px);
   border-bottom-color: rgb(10, 102, 181)
 }
 
-.p9-section {
+.about-section {
   position: relative;
   padding: 80px 0px;
   overflow: hidden
 }
 
-.p9-about {
+.about-surface {
   background: rgb(255, 255, 255)
 }
 
-.p9-about-layout {
+.about-layout {
   display: grid;
   grid-template-columns: 0.95fr 1.05fr;
   gap: clamp(34px, 6vw, 78px);
   align-items: center
 }
 
-.p9-about-visual {
+.about-media {
   position: relative;
   min-height: 440px;
   padding: 0px 0px 38px 38px
 }
 
-.p9-about-visual::before {
+.about-media::before {
   content: "";
   position: absolute;
   inset: 38px 38px 0px 0px;
@@ -640,7 +640,7 @@ article.product:hover {
   border: 1px solid rgb(216, 232, 239)
 }
 
-.p9-about-visual img {
+.about-media img {
   position: relative;
   width: 100%;
   height: 400px;
@@ -648,36 +648,36 @@ article.product:hover {
 }
 
 @media (max-width: 980px) {
-  .p9-about-layout {
+  .about-layout {
   grid-template-columns: 1fr;
   gap: 32px
 }
 
-  .p9-about-visual {
+  .about-media {
   max-width: 650px
 }
 }
 
 @media (max-width: 680px) {
 
-  .p9-section {
+  .about-section {
   padding: 62px 0px
 }
 
-  .p9-about-layout {
+  .about-layout {
   gap: 25px
 }
 
-  .p9-about-visual {
+  .about-media {
   min-height: 330px;
   padding: 0px 0px 27px 27px
 }
 
-  .p9-about-visual::before {
+  .about-media::before {
   inset: 27px 27px 0px 0px
 }
 
-  .p9-about-visual img {
+  .about-media img {
   height: 300px
 }
 }
@@ -701,13 +701,13 @@ article.product:hover {
 @media (min-width: 2560px) {
 }
 
-.n20-certificates {
+.certificates-section {
   padding: 80px 0px;
   color: rgb(255, 255, 255);
   background: rgb(16, 36, 61)
 }
 
-.n20-cert-heading {
+.certificate-heading {
   align-items: end;
   justify-content: space-between;
   gap: 24px;
@@ -715,7 +715,7 @@ article.product:hover {
   margin-bottom: 27px
 }
 
-.n20-cert-heading > span {
+.certificate-heading > span {
   display: block;
   font-size: 11px;
   font-weight: 800;
@@ -723,23 +723,23 @@ article.product:hover {
   color: rgb(143, 186, 255)
 }
 
-.n20-cert-heading h2 {
+.certificate-heading h2 {
   font-size: clamp(20px, 2vw, 25px);
   color: rgb(255, 255, 255)
 }
 
-.n20-cert-grid {
+.certificate-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0px, 1fr));
   gap: 133px
 }
 
-.n20-cert-grid figure {
+.certificate-grid figure {
   min-width: 0px;
   text-align: center
 }
 
-.n20-cert-grid figure > div {
+.certificate-grid figure > div {
   display: grid;
   place-items: center;
   width: 100%;
@@ -751,34 +751,34 @@ article.product:hover {
   background: rgb(7, 26, 50)
 }
 
-.n20-cert-grid img {
+.certificate-grid img {
   width: 100%;
   height: 100%;
   object-fit: contain
 }
 
-.n20-cert-grid figcaption {
+.certificate-grid figcaption {
   display: grid;
   gap: 3px;
   margin-top: 13px
 }
 
-.n20-cert-grid figcaption b {
+.certificate-grid figcaption b {
   font-size: 12px
 }
 
 @media (max-width: 900px) {
-  .n20-cert-grid {
+  .certificate-grid {
   grid-template-columns: repeat(2, minmax(0px, 1fr))
 }
 }
 
 @media (max-width: 640px) {
-  .n20-cert-grid {
+  .certificate-grid {
   gap: 14px 9px
 }
 
-  .n20-cert-grid figure > div {
+  .certificate-grid figure > div {
   max-width: 160px;
   padding: 8px;
   border-width: 6px
@@ -831,7 +831,7 @@ article.product:hover {
   gap: 16px
 }
 
-.industry {
+.industry-card {
   background: white;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -842,7 +842,7 @@ article.product:hover {
   transition: 0.25s
 }
 
-.industry:hover {
+.industry-card:hover {
   transform: translateY(-4px);
   border-color: rgb(200, 220, 237)
 }
@@ -860,12 +860,12 @@ article.product:hover {
   font-size: 22px
 }
 
-.industry strong {
+.industry-card strong {
   display: block;
   font-size: 13px
 }
 
-.industry span {
+.industry-card span {
   display: block;
   font-size: 10px;
   color: rgb(102, 120, 134)
@@ -901,7 +901,7 @@ article.product:hover {
   gap: 10px
 }
 
-  .industry {
+  .industry-card {
   padding: 13px;
   gap: 10px
 }
@@ -912,11 +912,11 @@ article.product:hover {
   font-size: 18px
 }
 
-  .industry strong {
+  .industry-card strong {
   font-size: 11px
 }
 
-  .industry span {
+  .industry-card span {
   font-size: 9px
 }
 }
@@ -929,7 +929,7 @@ article.product:hover {
 }
 }
 
-.p52-overline {
+.export-label {
   display: inline-block;
   color: rgb(52, 126, 174);
   font-size: 9px;
@@ -938,7 +938,7 @@ article.product:hover {
   letter-spacing: 1px
 }
 
-.p52-export-head {
+.export-heading {
   display: flex;
   justify-content: space-between;
   align-items: end;
@@ -946,14 +946,14 @@ article.product:hover {
   margin-bottom: 27px
 }
 
-.p52-export-head h2 {
+.export-heading h2 {
   line-height: 1.7;
   color: rgb(29, 64, 88);
   font-weight: 800;
   margin: 3px 0px 0px
 }
 
-.p52-export-total {
+.export-summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -961,13 +961,13 @@ article.product:hover {
   border-right: 2px solid rgb(40, 121, 183)
 }
 
-.p52-export-total b {
+.export-summary b {
   font-size: 32px;
   color: rgb(40, 121, 183);
   font-weight: 800
 }
 
-.p52-export-total span {
+.export-summary span {
   max-width: 418px;
   font-size: 12px;
   line-height: 1.8;
@@ -975,11 +975,11 @@ article.product:hover {
 }
 
 @media (max-width: 680px) {
-  .p52-export-head {
+  .export-heading {
   align-items: flex-start
 }
 
-  .p52-export-head h2 {
+  .export-heading h2 {
   font-size: 21px
 }
 }
@@ -992,19 +992,19 @@ h2, h3 {
   font-weight: 800
 }
 
-.p25-markets {
+.markets-section {
   padding: 80px 0px;
   background: rgb(255, 255, 255)
 }
 
-.p25-market-index {
+.market-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0px, 1fr));
   border-top: 1px solid rgb(223, 231, 238);
   border-bottom: 1px solid rgb(223, 231, 238)
 }
 
-.p25-market-index > div {
+.market-grid > div {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1014,11 +1014,11 @@ h2, h3 {
   min-width: 0px
 }
 
-.p25-market-index > div:last-child {
+.market-grid > div:last-child {
   border-left: 0px
 }
 
-.p25-market-index img {
+.market-grid img {
   width: 42px;
   height: 29px;
   object-fit: cover;
@@ -1026,55 +1026,55 @@ h2, h3 {
   margin-bottom: 5px
 }
 
-.p25-market-index b {
+.market-grid b {
   font-size: 12px;
   color: rgb(38, 70, 95)
 }
 
-.p25-market-index strong {
+.market-grid strong {
   font-size: 21px;
   line-height: 1.3;
   color: rgb(7, 86, 165);
   font-weight: 800
 }
 
-.p25-market-index small {
+.market-grid small {
   font-size: 9px;
   color: rgb(135, 148, 158)
 }
 
 @media (max-width: 980px) {
-  .p25-market-index {
+  .market-grid {
   grid-template-columns: repeat(4, minmax(0px, 1fr))
 }
 
-  .p25-market-index > div:nth-child(4) {
+  .market-grid > div:nth-child(4) {
   border-left: 0px
 }
 
-  .p25-market-index > div:nth-child(-n+4) {
+  .market-grid > div:nth-child(-n+4) {
   border-bottom: 1px solid rgb(229, 235, 240)
 }
 }
 
 @media (max-width: 680px) {
-  .p25-markets {
+  .markets-section {
   padding: 56px 0px
 }
 
-  .p25-market-index {
+  .market-grid {
   grid-template-columns: repeat(2, minmax(0px, 1fr))
 }
 
-  .p25-market-index > div:nth-child(2n) {
+  .market-grid > div:nth-child(2n) {
   border-left: 0px
 }
 
-  .p25-market-index > div:nth-child(-n+6) {
+  .market-grid > div:nth-child(-n+6) {
   border-bottom: 1px solid rgb(229, 235, 240)
 }
 
-  .p25-market-index > div:nth-child(4) {
+  .market-grid > div:nth-child(4) {
   border-left: 0px
 }
 }
@@ -1084,7 +1084,7 @@ h2, h3 {
   min-inline-size: 0px
 }
 
-.p70-eyebrow {
+.brands-label {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -1094,18 +1094,18 @@ h2, h3 {
   letter-spacing: 0.02em
 }
 
-.p70-eyebrow::before {
+.brands-label::before {
   content: "";
   width: 23px;
   height: 2px;
   background: rgb(128, 173, 76)
 }
 
-.p70-section {
+.brands-section {
   padding: 80px 0px
 }
 
-.p70-section-head {
+.brands-heading {
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -1113,7 +1113,7 @@ h2, h3 {
   margin-bottom: 27px
 }
 
-.p70-section-head h2 {
+.brands-heading h2 {
   font-size: clamp(27px, 3vw, 37px);
   font-weight: 700;
   line-height: 1.5;
@@ -1121,7 +1121,7 @@ h2, h3 {
   margin: 3px 0px 0px
 }
 
-.p70-section-head > p {
+.brands-heading > p {
   max-width: 460px;
   margin: 0px;
   color: rgb(113, 129, 136);
@@ -1129,25 +1129,25 @@ h2, h3 {
   line-height: 2.25
 }
 
-.p70-brands {
+.brands-surface {
   background: rgb(255, 255, 255)
 }
 
 @media (max-width: 760px) {
-  .p70-section {
+  .brands-section {
   padding: 55px 0px
 }
 
-  .p70-section-head {
+  .brands-heading {
   display: block;
   margin-bottom: 22px
 }
 
-  .p70-section-head h2 {
+  .brands-heading h2 {
   font-size: 26px
 }
 
-  .p70-section-head > p {
+  .brands-heading > p {
   margin-top: 10px;
   font-size: 9px
 }
@@ -1162,30 +1162,30 @@ h2, h3 {
 @media (max-width: 560px) {
 }
 
-.n27-footer {
+.site-footer {
   color: rgb(255, 255, 255);
   background: rgb(7, 31, 66)
 }
 
-.n27-footer-main {
+.footer-main {
   padding: 37px 0px;
   background: rgb(7, 88, 201)
 }
 
-.n27-footer-main > .container {
+.footer-main > .container {
   display: grid;
   grid-template-columns: 1fr 1.3fr auto;
   align-items: center;
   gap: 25px
 }
 
-.n27-footer-brand {
+.footer-brand {
   display: flex;
   align-items: center;
   gap: 12px
 }
 
-.n27-footer-brand img {
+.footer-brand img {
   display: block;
   width: 50px;
   height: 50px;
@@ -1194,23 +1194,23 @@ h2, h3 {
   filter: brightness(0) invert(1)
 }
 
-.n27-footer-brand > div {
+.footer-brand > div {
   display: flex;
   flex-direction: column;
   gap: 4px
 }
 
-.n27-footer-brand b {
+.footer-brand b {
   font-size: 16px;
   font-weight: 900
 }
 
-.n27-footer-brand span {
+.footer-brand span {
   color: rgb(212, 228, 248);
   font-size: 9px
 }
 
-.n27-footer-links {
+.footer-links {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1219,28 +1219,28 @@ h2, h3 {
   padding-bottom: 22px
 }
 
-.n27-footer-links nav {
+.footer-links nav {
   display: flex;
   flex-wrap: wrap;
   gap: 19px
 }
 
-.n27-footer-links a {
+.footer-links a {
   color: rgb(193, 209, 229);
   font-size: 10px
 }
 
-.n27-footer-links > a {
+.footer-links > a {
   color: rgb(142, 184, 237);
   font-weight: 900
 }
 
-.n27-footer-bottom {
+.footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, 0.145);
   background: rgb(6, 26, 54)
 }
 
-.n27-footer-bottom > .container {
+.footer-bottom > .container {
   display: flex;
   justify-content: space-between;
   gap: 15px;
@@ -1248,47 +1248,47 @@ h2, h3 {
   padding-bottom: 12px
 }
 
-.n27-footer-bottom span {
+.footer-bottom span {
   color: rgb(145, 168, 197);
   font-size: 9px
 }
 
-.n27-footer-bottom span:last-child {
+.footer-bottom span:last-child {
   font-weight: 900;
   letter-spacing: 0.1em;
   direction: ltr
 }
 
 @media (max-width: 680px) {
-  .n27-footer-main > .container {
+  .footer-main > .container {
   grid-template-columns: 1fr;
   gap: 17px
 }
 
-  .n27-footer-links {
+  .footer-links {
   align-items: flex-start;
   flex-direction: column;
   gap: 15px
 }
 
-  .n27-footer-links nav {
+  .footer-links nav {
   gap: 12px
 }
 
-  .n27-footer-bottom > .container {
+  .footer-bottom > .container {
   flex-direction: column;
   gap: 6px
 }
 }
 
-.p16-logos {
+.brand-grid {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   border-top: 1px solid rgb(216, 228, 234);
   border-bottom: 1px solid rgb(216, 228, 234)
 }
 
-.p16-logos div {
+.brand-grid div {
   height: 120px;
   display: flex;
   align-items: center;
@@ -1297,11 +1297,11 @@ h2, h3 {
   border-left: 1px solid rgb(216, 228, 234)
 }
 
-.p16-logos div:last-child {
+.brand-grid div:last-child {
   border: 0px
 }
 
-.p16-logos img {
+.brand-grid img {
   max-width: 100%;
   max-height: 68px;
   object-fit: contain;
@@ -1309,33 +1309,33 @@ h2, h3 {
 }
 
 @media (max-width: 900px) {
-  .p16-logos {
+  .brand-grid {
   grid-template-columns: repeat(4, 1fr)
 }
 
-  .p16-logos div:nth-child(4) {
+  .brand-grid div:nth-child(4) {
   border-right: 0px
 }
 
-  .p16-logos div:nth-child(-n+4) {
+  .brand-grid div:nth-child(-n+4) {
   border-bottom: 1px solid var(--p16-line)
 }
 }
 
 @media (max-width: 640px) {
-  .p16-logos {
+  .brand-grid {
   grid-template-columns: repeat(2, 1fr)
 }
 
-  .p16-logos div {
+  .brand-grid div {
   height: 100px
 }
 
-  .p16-logos div:nth-child(2n) {
+  .brand-grid div:nth-child(2n) {
   border-right: 0px
 }
 
-  .p16-logos div:nth-child(-n+6) {
+  .brand-grid div:nth-child(-n+6) {
   border-bottom: 1px solid var(--p16-line)
 }
 }
@@ -1352,7 +1352,7 @@ h2, h3 {
   background: rgb(13, 34, 58)
 }
 
-.btn-light {
+.button-primary {
   padding: 12px 18px;
   font-size: 11px;
   font-weight: 800;
@@ -1360,14 +1360,14 @@ h2, h3 {
   color: rgb(255, 255, 255)
 }
 
-.hero-side b {
+.hero-note b {
   display: block;
   font-weight: 700;
   font-size: 25px;
   color: rgb(180, 215, 255)
 }
 
-.hero-side span {
+.hero-note span {
   display: block;
   line-height: 2;
   margin-top: 5px;
@@ -1383,7 +1383,7 @@ h2, h3 {
   color: rgb(217, 232, 248)
 }
 
-.btn-ghost {
+.button-secondary {
   border: 1px solid rgba(255, 255, 255, 0.5);
   padding: 11px 17px;
   font-size: 11px;
@@ -1391,7 +1391,7 @@ h2, h3 {
   color: rgb(255, 255, 255)
 }
 
-.kicker {
+.hero-kicker {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -1401,7 +1401,7 @@ h2, h3 {
   color: rgb(180, 215, 255)
 }
 
-.hero-side {
+.hero-note {
   border-right: 1px solid rgba(255, 255, 255, 0.44);
   padding: 8px 18px 8px 0px;
   min-width: 131px;
@@ -1409,30 +1409,30 @@ h2, h3 {
 }
 
 @media (max-width: 760px) {
-  .e5-highlights-inner {
+  .feature-list {
   grid-template-columns: 1fr
 }
 
-  .e5-highlight {
+  .feature-item {
   border: 1px solid rgb(220, 232, 245) !important
 }
 }
 
-.sectionhead {
+.product-heading {
   display: flex;
   justify-content: space-between;
   align-items: end;
   margin-bottom: 27px
 }
 
-.sectionhead h2 {
+.product-heading h2 {
   font-weight: 800;
   font-size: clamp(30px, 4vw, 48px);
   line-height: 1.2;
   margin: 3px 0px 0px
 }
 
-.sectionhead p {
+.product-heading p {
   max-width: 410px;
   font-size: 12px;
   line-height: 2;
@@ -1503,12 +1503,12 @@ section#products {
 }
 
 @media (max-width: 850px) {
-  .e5-highlight {
+  .feature-item {
   border-left: 0px
 }
 }
 
-.e5-highlights-inner {
+.feature-list {
   gap: 45px;
   margin: auto;
   margin-inline: auto;
@@ -1516,13 +1516,13 @@ section#products {
   grid-template-columns: repeat(3, minmax(0px, 1fr))
 }
 
-.e5-highlight:last-child {
+.feature-item:last-child {
   border-right: 2px solid rgb(220, 232, 245);
   border-left: 0px;
   border-inline-start: 0px
 }
 
-.e5-icon {
+.feature-icon {
   border: 1px solid rgba(169, 209, 255, 0.5);
   color: rgb(255, 255, 255);
   width: 44px;
@@ -1533,7 +1533,7 @@ section#products {
   border-radius: 50%
 }
 
-.e5-icon svg {
+.feature-icon svg {
   display: block;
   width: 23px;
   height: 23px;
@@ -1544,12 +1544,12 @@ section#products {
   stroke-linejoin: round
 }
 
-.e5-highlight > div {
+.feature-item > div {
   min-width: 0px;
   padding-right: 11px
 }
 
-.e5-highlight b {
+.feature-item b {
   font-weight: 700;
   font-size: 15px;
   color: rgb(255, 255, 255);
@@ -1561,7 +1561,7 @@ section#products {
   margin: 0px 0px 5px
 }
 
-.e5-highlight p {
+.feature-item p {
   color: rgb(220, 236, 255);
   margin: 0px;
   font-size: 10px;
@@ -1569,18 +1569,18 @@ section#products {
 }
 
 @media (max-width: 850px) {
-  .e5-highlights-inner {
+  .feature-list {
   grid-template-columns: 1fr
 }
 
-  .e5-highlight {
+  .feature-item {
   min-height: 98px;
   border-inline-start: 0px;
   border-bottom: 1px solid rgba(90, 125, 160, 0.22);
   padding: 18px 8px
 }
 
-  .e5-highlight:last-child {
+  .feature-item:last-child {
   border-bottom: 0px
 }
 }
@@ -1588,36 +1588,36 @@ section#products {
 @media (max-width: 650px) {
   
 
-  .e5-highlight {
+  .feature-item {
   grid-template-columns: 40px minmax(0px, 1fr) auto;
   gap: 12px;
   padding-inline: 4px
 }
 
-  .e5-icon {
+  .feature-icon {
   width: 38px;
   height: 38px
 }
 
-  .e5-icon svg {
+  .feature-icon svg {
   width: 21px;
   height: 21px
 }
 
-  .e5-highlight b {
+  .feature-item b {
   font-size: 14px
 }
 
-  .e5-highlight p {
+  .feature-item p {
   font-size: 10px
 }
 }
 
-.e5-highlight:hover {
+.feature-item:hover {
   transform: translateY(-2px)
 }
 
-.e5-highlight {
+.feature-item {
   border-inline-start: 1px solid rgba(90, 125, 160, 0.28);
   border-width: 0px 0px 0px 1px;
   border-style: none none none solid;
@@ -1651,11 +1651,11 @@ html[dir="rtl"] :where(h1, h2, h3, h4, .heading) {
   color: var(--e8-ink)
 }
 
-#certificates h2, #certificates .n20-cert-heading > span {
+#certificates h2, #certificates .certificate-heading > span {
   color: rgb(16, 59, 105)
 }
 
-.e5-highlights {
+.feature-strip {
   position: relative;
   z-index: 2;
   padding: 22px 0px;
@@ -1664,7 +1664,7 @@ html[dir="rtl"] :where(h1, h2, h3, h4, .heading) {
   border-block: 1px solid rgb(40, 87, 131)
 }
 
-article.product {
+article.product-card {
   border-bottom: 3px solid rgb(213, 228, 241);
   position: relative;
   transition: 0.3s;
@@ -1675,7 +1675,7 @@ article.product {
   box-shadow: rgba(13, 57, 101, 0.09) 2px 2px 9px
 }
 
-.n27-footer-main > .container > a {
+.footer-main > .container > a {
   background: rgb(255, 255, 255);
   padding: 10px 16px;
   border-radius: 2px;
@@ -1684,43 +1684,43 @@ article.product {
   color: rgb(7, 88, 201) !important
 }
 
-.n27-footer-main > .container > a b {
+.footer-main > .container > a b {
   font-size: 12px;
   margin-right: 9px;
   position: relative;
   top: 1px
 }
 
-.industries {
+.industries-section {
   padding: 80px 0px;
   background: rgb(235 242 251);
   color: var(--e9-ink)
 }
 
-.industries h2, .industries .section-kicker {
+.industries-section h2, .industries-section .section-kicker {
   color: #173b5b
 }
 
-.industries .section-head > p {
+.industries-section .section-head > p {
   color: rgb(113, 134, 155)
 }
 
-.industries .industry strong {
+.industries-section .industry-card strong {
   color: rgb(49, 93, 133)
 }
 
-.industries .industry span {
+.industries-section .industry-card span {
   color: #637b91
 }
 
-.industries .industry-icon {
+.industries-section .industry-icon {
   color: rgb(115, 153, 187);
   background: rgb(243, 247, 251);
   border: 1px solid rgb(228, 236, 244);
   border-radius: 12px
 }
 
-.industries .industry {
+.industries-section .industry-card {
   border: 1px solid rgb(224, 233, 241);
   transition: transform 0.22s, border-color 0.22s;
   background: #fff;
@@ -1728,7 +1728,7 @@ article.product {
   box-shadow: 2px 2px 13px rgb(18 65 108 / 6%)
 }
 
-.industries .industry:hover {
+.industries-section .industry-card:hover {
   transform: translateY(-3px);
   border-color: rgb(191, 210, 227)
 }
@@ -1763,14 +1763,14 @@ h2, .section-head h2 {
   font-weight: 700 !important
 }
 
-.p49-process-feature {
+.process-feature {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   min-height: 320px;
   background: rgb(29, 75, 125)
 }
 
-.p49-kicker {
+.process-label {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -1780,18 +1780,18 @@ h2, .section-head h2 {
   letter-spacing: 0.08em
 }
 
-.p49-kicker::before {
+.process-label::before {
   content: "";
   width: 26px;
   height: 1px;
   background: currentcolor
 }
 
-.p49-section {
+.process-section {
   padding: 80px 0px
 }
 
-.p49-section-head {
+.process-heading {
   display: flex;
   justify-content: space-between;
   align-items: end;
@@ -1799,13 +1799,13 @@ h2, .section-head h2 {
   margin-bottom: 27px
 }
 
-.p49-section-title h2 {
+.process-title h2 {
   margin: 3px 0px 0px;
   color: var(--p49-ink);
   margin-bottom: 0px
 }
 
-.p49-section-lead {
+.process-lead {
   font-size: 12px;
   line-height: 2.35;
   color: var(--p49-muted);
@@ -1813,52 +1813,52 @@ h2, .section-head h2 {
   max-width: 430px
 }
 
-.p49-dark .p49-section-title h2 {
+.dark-section .process-title h2 {
   color: rgb(255, 255, 255)
 }
 
-.p49-dark .p49-section-lead {
+.dark-section .process-lead {
   color: rgb(196, 213, 216)
 }
 
-.p49-process-grid {
+.process-layout {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   gap: 18px
 }
 
-.p49-process-feature img {
+.process-feature img {
   width: 100%;
   height: 100%;
   min-height: 320px;
   object-fit: cover
 }
 
-.p49-process-feature div {
+.process-feature div {
   padding: 28px;
   align-self: center
 }
 
-.p49-process-feature b {
+.process-feature b {
   font-weight: 700;
   font-size: 11px;
   color: rgb(169, 211, 204)
 }
 
-.p49-process-feature p {
+.process-feature p {
   font-size: 11px;
   line-height: 2.2;
   color: rgb(208, 223, 225);
   margin: 0px
 }
 
-.p49-process-side {
+.process-gallery {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px
 }
 
-.p49-process-side figure {
+.process-gallery figure {
   position: relative;
   min-height: 155px;
   margin: 0px;
@@ -1866,7 +1866,7 @@ h2, .section-head h2 {
   background: rgb(41, 78, 93)
 }
 
-.p49-process-side img {
+.process-gallery img {
   width: 100%;
   height: 100%;
   min-height: 155px;
@@ -1874,65 +1874,65 @@ h2, .section-head h2 {
   transition: transform 0.4s
 }
 
-.p49-process-side figure:hover img {
+.process-gallery figure:hover img {
   transform: scale(1.04)
 }
 
 @media (max-width: 1000px) {
-  .p49-process-grid {
+  .process-layout {
   grid-template-columns: 1fr
 }
 }
 
 @media (max-width: 680px) {
 
-  .p49-section {
+  .process-section {
   padding: 56px 0px
 }
 
-  .p49-section-head {
+  .process-heading {
   display: block
 }
 
-  .p49-section-lead {
+  .process-lead {
   margin-top: 15px
 }
 
-  .p49-process-feature {
+  .process-feature {
   grid-template-columns: 1fr
 }
 
-  .p49-process-feature img {
+  .process-feature img {
   height: 230px;
   min-height: 0px
 }
 
-  .p49-process-feature div {
+  .process-feature div {
   padding: 20px
 }
 
-  .p49-process-side {
+  .process-gallery {
   grid-template-columns: 1fr 1fr
 }
 
-  .p49-process-side figure, .p49-process-side img {
+  .process-gallery figure, .process-gallery img {
   min-height: 135px
 }
 }
 
-.p49-dark {
+.dark-section {
   color: #fff!important;
   background: rgb(13, 55, 101)
 }
 
-.p49-process-feature h3 {
+.process-feature h3 {
   font-weight: 700;
   font-size: 24px;
   margin: 10px 0px;
   color: #fff!important
 }
 
-.p9-about-visual~div span {
+.about-media~div span {
   font-size: 10px;
   letter-spacing: 1.3px;
   color: rgb(12, 112, 191)
@@ -1954,27 +1954,27 @@ p {
   color: rgb(100, 119, 139)
 }
 
-.p86-rd-points {
+.about-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 9px;
   margin-top: 25px
 }
 
-.p86-rd-points a.btn-ghost {
+.about-actions a.button-secondary {
   border: 0;
   font-size: 13px;
   background: rgb(7, 88, 201)
 }
 
-.p63-label {
+.events-label {
   color: rgb(95, 129, 208);
   font-weight: 700;
   font-size: 9px;
   letter-spacing: 0.13em
 }
 
-.p63-section-head h2 {
+.events-heading h2 {
   color: rgb(59, 59, 59);
   font-weight: 800;
   font-size: clamp(25px, 3vw, 35px);
@@ -1982,12 +1982,12 @@ p {
   margin: 3px 0px 0px
 }
 
-.p63-events {
+.events-section {
   background: rgb(234, 242, 251);
   padding: 80px 0px
 }
 
-.p63-section-head {
+.events-heading {
   display: flex;
   justify-content: space-between;
   align-items: end;
@@ -1995,29 +1995,29 @@ p {
   margin-bottom: 27px
 }
 
-.p63-section-head > div {
+.events-heading > div {
   max-width: 600px
 }
 
-.p63-section-head > p {
+.events-heading > p {
   font-size: 12px;
   line-height: 2.6;
   max-width: 430px
 }
 
-.p63-event-feature {
+.events-layout {
   display: grid;
   grid-template-columns: 0.8fr 1.2fr;
   background: rgb(255, 255, 255)
 }
 
-.p63-event-photo {
+.events-photo {
   position: relative;
   min-height: 403px;
   background: rgb(223, 231, 223)
 }
 
-.p63-event-photo img {
+.events-photo img {
   width: 100%;
   height: 100%;
   position: absolute;
@@ -2025,7 +2025,7 @@ p {
   object-fit: cover
 }
 
-.p63-event-photo span {
+.events-photo span {
   position: absolute;
   top: 17px;
   right: 17px;
@@ -2036,11 +2036,11 @@ p {
   font-size: 8px
 }
 
-.p63-event-list {
+.events-list {
   padding: 0px 22px
 }
 
-.p63-event-list article {
+.events-list article {
   display: grid;
   grid-template-columns: 86px 1fr;
   gap: 22px;
@@ -2048,11 +2048,11 @@ p {
   border-bottom: 1px solid rgb(232, 237, 231)
 }
 
-.p63-event-list article:last-child {
+.events-list article:last-child {
   border: 0px
 }
 
-.p63-event-date {
+.event-date {
   background: rgb(234, 242, 251);
   color: rgb(60, 111, 221);
   display: flex;
@@ -2062,30 +2062,30 @@ p {
   min-height: 86px
 }
 
-.p63-event-date b {
+.event-date b {
   font-weight: 800;
   font-size: 30px
 }
 
-.p63-event-date small {
+.event-date small {
   font-size: 8px
 }
 
-.p63-event-list article > div:last-child > span {
+.events-list article > div:last-child > span {
   color: rgb(197, 197, 197);
   font-weight: 700;
   font-size: 8px;
   letter-spacing: 0.13em
 }
 
-.p63-event-list h3 {
+.events-list h3 {
   font-weight: 700;
   font-size: 17px;
   color: rgb(49, 87, 79);
   margin: 7px 0px
 }
 
-.p63-event-list p {
+.events-list p {
   font-size: 9px;
   line-height: 2.4;
   color: rgb(123, 135, 126);
@@ -2093,49 +2093,49 @@ p {
 }
 
 @media (max-width: 1000px) {
-  .p63-event-feature {
+  .events-layout {
   grid-template-columns: 0.7fr 1.3fr
 }
 }
 
 @media (max-width: 700px) {
 
-  .p63-events {
+  .events-section {
   padding: 58px 0px
 }
 
-  .p63-section-head {
+  .events-heading {
   display: block;
   margin-bottom: 22px
 }
 
-  .p63-section-head > p {
+  .events-heading > p {
   margin-top: 10px
 }
 
-  .p63-event-feature {
+  .events-layout {
   grid-template-columns: 1fr
 }
 
-  .p63-event-photo {
+  .events-photo {
   min-height: 260px
 }
 
-  .p63-event-list {
+  .events-list {
   padding: 8px 16px
 }
 
-  .p63-event-list article {
+  .events-list article {
   grid-template-columns: 75px 1fr;
   gap: 13px;
   padding: 17px 0px
 }
 
-  .p63-event-date {
+  .event-date {
   min-height: 85px
 }
 
-  .p63-event-list h3 {
+  .events-list h3 {
   font-size: 15px
 }
 }
@@ -2143,10 +2143,10 @@ p {
 /* Shared page width */
 .container,
 .wrap,
-.p49-wrap,
-.p63-wrap,
-.p70-wrap,
-  .e5-highlights-inner {
+.wrap,
+.wrap,
+.wrap,
+  .feature-list {
   width: min(1240px, calc(100% - 48px));
   margin-inline: auto;
 }
@@ -2154,10 +2154,10 @@ p {
 @media (max-width: 640px) {
   .container,
   .wrap,
-  .p49-wrap,
-  .p63-wrap,
-  .p70-wrap,
-  .e5-highlights-inner {
+  .wrap,
+  .wrap,
+  .wrap,
+  .feature-list {
     width: calc(100% - 32px);
   }
 }
@@ -2165,10 +2165,10 @@ p {
 @media (max-width: 359px) {
   .container,
   .wrap,
-  .p49-wrap,
-  .p63-wrap,
-  .p70-wrap,
-  .e5-highlights-inner {
+  .wrap,
+  .wrap,
+  .wrap,
+  .feature-list {
     width: calc(100% - 24px);
   }
 }
