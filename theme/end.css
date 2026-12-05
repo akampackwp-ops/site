@@ -49,7 +49,8 @@ body {
   color: var(--ink);
   background: white;
   direction: rtl;
-  text-align: right
+  text-align: right;
+  font-family: Dana, sans-serif
 }
 
 h1, h2, h3 {
