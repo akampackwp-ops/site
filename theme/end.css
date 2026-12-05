@@ -1470,7 +1470,6 @@ section#products {
 
 .feature-list {
   gap: 45px;
-  margin-inline: auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0px, 1fr))
 }
