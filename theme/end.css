@@ -34,7 +34,6 @@ html {
   overflow-x: clip;
   scroll-padding-top: 90px;
   direction: rtl;
-  scroll-behavior: smooth
 }
 
 body {
@@ -255,14 +254,11 @@ footer {
   font-weight: 700;
   line-height: 1.4;
   text-align: center;
-  transition: background-color 0.18s, border-color 0.18s, color 0.18s, transform 0.18s
 }
 
 .button:disabled, .button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.58;
-  transform: none;
-  transition: none
 }
 
 .header {
@@ -399,7 +395,6 @@ footer {
 }
 
 .header .nav a {
-  transition: color 0.18s, opacity 0.18s
 }
 
 .header .nav a:hover {
@@ -593,7 +588,6 @@ html[dir="rtl"] .header .container {
 
 
 article.product-card:hover {
-  transform: translateY(-7px);
   border-bottom-color: rgb(10, 102, 181)
 }
 
@@ -818,11 +812,9 @@ article.product-card:hover {
   display: flex;
   align-items: center;
   gap: 15px;
-  transition: 0.25s
 }
 
 .industry-card:hover {
-  transform: translateY(-4px);
   border-color: rgb(200, 220, 237)
 }
 
@@ -1387,12 +1379,6 @@ section#products {
   background: rgb(234, 242, 251)
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-  transition: none !important
-}
-}
-
 @media (max-width: 479.98px) {
   body {
   font-size: clamp(0.8rem, 0.91rem + 0.14vw, 0.88rem)
@@ -1422,26 +1408,6 @@ section#products {
   body {
   padding-left: max(0px, env(safe-area-inset-left));
   padding-right: max(0px, env(safe-area-inset-right))
-}
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
-  scroll-behavior: auto !important;
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important
-}
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-  scroll-behavior: auto
-}
-
-  *, ::before, ::after {
-  transition: none !important;
-  animation: auto ease 0s 1 normal none running none !important
 }
 }
 
@@ -1549,10 +1515,6 @@ section#products {
 
 }
 
-.feature-item:hover {
-  transform: translateY(-2px)
-}
-
 .feature-item {
   border-inline-start: 1px solid rgba(90, 125, 160, 0.28);
   border-width: 0px 0px 0px 1px;
@@ -1566,7 +1528,6 @@ section#products {
   align-items: center;
   gap: 0px;
   padding: 19px 0px;
-  transition: background 0.25s, transform 0.25s
 }
 
 html[dir="rtl"] body {
@@ -1604,7 +1565,6 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 article.product-card {
   border-bottom: 3px solid rgb(213, 228, 241);
   position: relative;
-  transition: 0.3s;
   border-width: 1px 1px 3px;
   border-style: solid;
   border-color: rgb(214, 228, 242) rgb(214, 228, 242) rgb(213, 228, 241);
@@ -1659,14 +1619,12 @@ article.product-card {
 
 .industries .industry-card {
   border: 1px solid rgb(224, 233, 241);
-  transition: transform 0.22s, border-color 0.22s;
   background: #fff;
   border-color: #d6e3f0;
   box-shadow: 2px 2px 13px rgb(18 65 108 / 6%)
 }
 
 .industries .industry-card:hover {
-  transform: translateY(-3px);
   border-color: rgb(191, 210, 227)
 }
 
@@ -1808,11 +1766,6 @@ h2, .section-head h2 {
   height: 100%;
   min-height: 155px;
   object-fit: cover;
-  transition: transform 0.4s
-}
-
-.process-gallery figure:hover img {
-  transform: scale(1.04)
 }
 
 @media (max-width: 1000px) {
@@ -2119,7 +2072,6 @@ button:focus:not(:focus-visible) {
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 5px 20px rgba(0, 0, 0, .16);
-  transition: transform .2s;
 }
 
 .video-play span::before {
@@ -2129,10 +2081,6 @@ button:focus:not(:focus-visible) {
   background: #0758c9;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   transform: translateX(2px);
-}
-
-.video-play:hover span {
-  transform: scale(1.08);
 }
 
 .video-popup {
