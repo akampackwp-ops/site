@@ -81,3 +81,31 @@
     }
   });
 })();
+
+/* Responsive layout and booking interactions for index2.html */
+(()=>{
+ const body=document.body,nav=document.querySelector('#main-nav'),toggle=document.querySelector('.menu-toggle'),shade=document.querySelector('.nav-shade'),navClose=document.querySelector('.nav-close');
+ const setMenu=open=>{nav.classList.toggle('open',open);shade.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'بستن منو':'باز کردن منو');body.classList.toggle('locked',open)};
+ toggle.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));
+ navClose.addEventListener('click',()=>setMenu(false));shade.addEventListener('click',()=>setMenu(false));
+ nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>setMenu(false)));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenu(false);closeModal()}});
+ window.addEventListener('resize',()=>{if(window.innerWidth>850)setMenu(false)});
+ const modal=document.querySelector('[data-modal]'),form=document.querySelector('[data-booking-form]'),status=form.querySelector('[data-status]'),submit=form.querySelector('[type="submit"]');
+ let previousFocus=null;
+ const openModal=()=>{previousFocus=document.activeElement;modal.hidden=false;body.classList.add('locked');modal.querySelector('input[name="name"]').focus()};
+ const closeModal=()=>{if(modal.hidden)return;modal.hidden=true;body.classList.remove('locked');previousFocus?.focus()};
+ document.querySelectorAll('[data-open-booking]').forEach(button=>button.addEventListener('click',openModal));
+ modal.querySelectorAll('[data-close-booking]').forEach(button=>button.addEventListener('click',closeModal));
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();if(!form.reportValidity())return;
+  status.textContent='در حال ارسال درخواست…';submit.disabled=true;
+  try{
+   const response=await fetch('api/booking.php',{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}});
+   const result=await response.json().catch(()=>({success:false,message:'پاسخ معتبری از سرور دریافت نشد.'}));
+   if(!response.ok||result.success===false)throw new Error(result.message||'ثبت درخواست انجام نشد. لطفاً تلفنی تماس بگیرید.');
+   status.textContent=result.message||'درخواست شما ثبت شد؛ برای هماهنگی نهایی با شما تماس گرفته می‌شود.';form.reset();
+  }catch(error){status.textContent=error.message||'ارتباط برقرار نشد؛ لطفاً تلفنی تماس بگیرید.'}
+  finally{submit.disabled=false}
+ });
+})();
