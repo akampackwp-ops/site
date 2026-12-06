@@ -111,7 +111,7 @@ flock($handle, LOCK_UN);
 fclose($handle);
 
 // Load private settings from the account directory, outside public_html.
-$configFile = dirname(__DIR__, 3) . '/dental-private/bale.php';
+$configFile = dirname(__DIR__, 2) . '/dental-private/bale.php';
 $baleConfig = is_file($configFile) ? require $configFile : [];
 $token = is_array($baleConfig) ? trim((string) ($baleConfig['bale_bot_token'] ?? '')) : '';
 $chatIds = [];
