@@ -291,7 +291,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* Mobile menu icon state */
 .head-menu .menu-open-icon{display:block!important}
 .head-menu .menu-close-icon{display:none!important}
-.head-menu[aria-expanded="true"] .menu-open-icon{display:none!important}
-.head-menu[aria-expanded="true"] .menu-close-icon{display:block!important}
+.head-menu.is-open .menu-open-icon{display:none!important}
+.head-menu.is-open .menu-close-icon{display:block!important}
 .mobile-nav-close{display:none!important}
-.head-menu[aria-expanded="true"]{background:#302316;border-color:#c49a61}
+.head-menu.is-open{background:#302316;border-color:#c49a61}
