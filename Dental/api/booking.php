@@ -129,12 +129,12 @@ $chatIds = array_values(array_unique(array_filter(array_map(
 
 // Send to every configured recipient. A failed delivery never discards the saved request.
 if ($token !== '' && $chatIds !== [] && function_exists('curl_init')) {
-    $message = "درخواست نوبت جدید\\n"
-        . "کد پیگیری: {$request['id']}\\n"
-        . "نام: {$name}\\n"
-        . "موبایل: {$phone}\\n"
-        . "خدمت: {$service}\\n"
-        . "تاریخ پیشنهادی: " . ($date !== '' ? $date : 'تعیین نشده') . "\\n"
+    $message = "درخواست نوبت جدید\n"
+        . "کد پیگیری: {$request['id']}\n"
+        . "نام: {$name}\n"
+        . "موبایل: {$phone}\n"
+        . "خدمت: {$service}\n"
+        . "تاریخ پیشنهادی: " . ($date !== '' ? $date : 'تعیین نشده') . "\n"
         . "توضیحات: " . ($note !== '' ? $note : 'ندارد');
 
     foreach ($chatIds as $chatId) {
