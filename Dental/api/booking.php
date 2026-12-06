@@ -114,28 +114,42 @@ fclose($handle);
 $configFile = dirname(__DIR__, 3) . '/dental-private/bale.php';
 $baleConfig = is_file($configFile) ? require $configFile : [];
 $token = is_array($baleConfig) ? trim((string) ($baleConfig['bale_bot_token'] ?? '')) : '';
-$chatId = is_array($baleConfig) ? trim((string) ($baleConfig['bale_chat_id'] ?? '')) : '';
+$chatIds = [];
+if (is_array($baleConfig)) {
+    if (isset($baleConfig['bale_chat_ids']) && is_array($baleConfig['bale_chat_ids'])) {
+        $chatIds = $baleConfig['bale_chat_ids'];
+    } elseif (!empty($baleConfig['bale_chat_id'])) {
+        $chatIds = [$baleConfig['bale_chat_id']];
+    }
+}
+$chatIds = array_values(array_unique(array_filter(array_map(
+    static fn($id) => trim((string) $id),
+    $chatIds
+), static fn($id) => $id !== '')));
 
-// Notification is optional. A failed messenger delivery never discards the saved request.
-if ($token !== '' && $chatId !== '' && function_exists('curl_init')) {
-    $message = "درخواست نوبت جدید\n"
-        . "کد پیگیری: {$request['id']}\n"
-        . "نام: {$name}\n"
-        . "موبایل: {$phone}\n"
-        . "خدمت: {$service}\n"
-        . "تاریخ پیشنهادی: " . ($date !== '' ? $date : 'تعیین نشده') . "\n"
+// Send to every configured recipient. A failed delivery never discards the saved request.
+if ($token !== '' && $chatIds !== [] && function_exists('curl_init')) {
+    $message = "درخواست نوبت جدید\\n"
+        . "کد پیگیری: {$request['id']}\\n"
+        . "نام: {$name}\\n"
+        . "موبایل: {$phone}\\n"
+        . "خدمت: {$service}\\n"
+        . "تاریخ پیشنهادی: " . ($date !== '' ? $date : 'تعیین نشده') . "\\n"
         . "توضیحات: " . ($note !== '' ? $note : 'ندارد');
-    $ch = curl_init('https://tapi.bale.ai/bot' . rawurlencode($token) . '/sendMessage');
-    curl_setopt_array($ch, [
-        CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
-        CURLOPT_POSTFIELDS => json_encode(['chat_id' => $chatId, 'text' => $message], JSON_UNESCAPED_UNICODE),
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 4,
-        CURLOPT_TIMEOUT => 8
-    ]);
-    curl_exec($ch);
-    curl_close($ch);
+
+    foreach ($chatIds as $chatId) {
+        $ch = curl_init('https://tapi.bale.ai/bot' . rawurlencode($token) . '/sendMessage');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+            CURLOPT_POSTFIELDS => json_encode(['chat_id' => $chatId, 'text' => $message], JSON_UNESCAPED_UNICODE),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_TIMEOUT => 8
+        ]);
+        curl_exec($ch);
+        curl_close($ch);
+    }
 }
 
 respond(200, ['success' => true, 'request_id' => $request['id']]);
