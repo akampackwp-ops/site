@@ -28,8 +28,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(!button||!panel)return;
  const setOpen=value=>{
   panel.classList.toggle('is-open',value);
-  button.setAttribute('aria-expanded',String(value));
-  button.setAttribute('aria-label',value?'بستن منو':'باز کردن منو');
+  button.classList.toggle('is-open',value);
   document.body.classList.toggle('menu-open',value);
  };
  button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();setOpen(!panel.classList.contains('is-open'))});
