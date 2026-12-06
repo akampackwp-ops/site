@@ -6,17 +6,18 @@ SetTitleMatchMode 2
 CoordMode "Mouse", "Screen"
 CoordMode "Pixel", "Screen"
 
-; Mercalli Batch Analyze v12
-; F8          Start / Stop
-; F9          Immediate safe stop
+; Mercalli Batch Analyze v28
+; F8          Start / toggle stop
+; F9          Stop batch
 ; Ctrl+Alt+F8 Exit
-; Required beside this script: Analyze.png (118x38)
+; Required files beside this script:
+;   Analyze.png  (Analyze button template)
 
 global Running := false
 global TimeoutSeconds := 1800
 global AnalyzeImage := A_ScriptDir "\Analyze.png"
 
-F8::{
+$F8::{
     global Running, AnalyzeImage
 
     if Running {
@@ -33,7 +34,8 @@ F8::{
     }
 
     if !FileExist(AnalyzeImage) {
-        MsgBox "فایل Analyze.png کنار اسکریپت پیدا نشد.", "Mercalli Batch", "Icon!"
+        MsgBox("فایل Analyze.png باید کنار اسکریپت باشد.",
+            "Mercalli Batch", "Icon!")
         return
     }
 
@@ -50,10 +52,10 @@ F8::{
     SetTimer () => BatchAnalyze(hwnd, Integer(result.Value)), -100
 }
 
-F9::{
+$F9::{
     global Running
     Running := false
-    ToolTip "Mercalli: متوقف شد"
+    ToolTip "Mercalli: توقف درخواست شد"
     SetTimer () => ToolTip(), -1200
 }
 
@@ -61,6 +63,10 @@ F9::{
 
 BatchAnalyze(hwnd, total) {
     global Running, TimeoutSeconds, AnalyzeImage
+
+    completed := 0
+    analyzeClickX := 0
+    analyzeClickY := 0
 
     Loop total {
         if !Running
@@ -79,7 +85,8 @@ BatchAnalyze(hwnd, total) {
             return
         }
 
-        ; Preserve the working v8 keyboard/navigation sequence.
+        ; Prepare Premiere panels for the first clip and keep the
+        ; same panel layout for subsequent clips.
         Send "+3"
         if !WaitRunning(250)
             break
@@ -87,11 +94,30 @@ BatchAnalyze(hwnd, total) {
         if !WaitRunning(350)
             break
         Send "+5"
-        if !WaitRunning(600)
+        if !WaitRunning(650)
             break
 
-        ; Snapshot dialogs BEFORE clicking. The previous script did this
-        ; after the click, so a fast-opening dialog could be marked as old.
+        ; Find the Analyze button itself, independent of Motion/Opacity/Time Remapping.
+        ; Save its screen position and reuse it for subsequent clips.
+        if (analyzeClickX = 0) {
+            analyzeMatch := FindAnalyzeButton(hwnd, AnalyzeImage)
+            if !analyzeMatch {
+                if !Running
+                    break
+                Running := false
+                MsgBox("دکمه Analyze پیدا نشد. مطمئن شو افکت Mercalli باز است و دکمه Analyze دیده می‌شود.",
+                    "Mercalli Batch", "Icon!")
+                return
+            }
+
+            analyzeClickX := analyzeMatch.x
+            analyzeClickY := analyzeMatch.y
+
+            if !WaitRunning(100)
+                break
+        }
+
+        ; Snapshot existing progress dialogs BEFORE clicking Analyze.
         oldDialogs := Map()
         for dialogHwnd in WinGetList("ahk_class #32770") {
             if IsMercalliProgressWindow(dialogHwnd)
@@ -100,19 +126,7 @@ BatchAnalyze(hwnd, total) {
 
         if !Running
             break
-
-        if !FindAndClickAnalyze(AnalyzeImage) {
-            if !Running
-                break
-            Running := false
-            MsgBox("دکمه Analyze پیدا نشد." Chr(10) Chr(10)
-                "مطمئن شو Effect Controls باز است و دکمه Analyze دیده می‌شود.",
-                "Mercalli Batch", "Icon!")
-            return
-        }
-
-        if !Running
-            break
+        Click analyzeClickX, analyzeClickY
 
         progressHwnd := WaitForMercalliProgress(oldDialogs, 15)
         if !Running
@@ -120,8 +134,7 @@ BatchAnalyze(hwnd, total) {
 
         if !progressHwnd {
             Running := false
-            MsgBox("پنجره پیشرفت Mercalli شناسایی نشد." Chr(10) Chr(10)
-                "بررسی کن کلیک روی Analyze انجام شده باشد.",
+            MsgBox("پنجره پیشرفت Mercalli شناسایی نشد؛ بررسی کن Analyze اجرا شده باشد.",
                 "Mercalli Batch", "Icon!")
             return
         }
@@ -139,8 +152,9 @@ BatchAnalyze(hwnd, total) {
         if !Running
             break
 
-        ToolTip "Mercalli: " A_Index " / " total " complete"
-        if !WaitRunning(450)
+        completed := A_Index
+        ToolTip "Mercalli: " completed " / " total " complete"
+        if !WaitRunning(250)
             break
 
         if A_Index < total {
@@ -151,60 +165,91 @@ BatchAnalyze(hwnd, total) {
                 return
             }
 
+            ; Select the next timeline clip; do not revisit the Mercalli title.
             Send "+3"
-            if !WaitRunning(200)
+            if !WaitRunning(120)
                 break
             Send "{Down}"
-            if !WaitRunning(300)
+            if !WaitRunning(150)
                 break
         }
     }
 
+    wasStopped := !Running
     Running := false
-    ToolTip "Mercalli: finished"
-    SetTimer () => ToolTip(), -1500
+    if wasStopped {
+        ToolTip "Mercalli: stopped (" completed " complete)"
+    } else {
+        ToolTip "Mercalli: finished"
+    }
+    SetTimer () => ToolTip(), -1800
 }
 
-FindAndClickAnalyze(imagePath) {
+FindAnalyzeButton(hwnd, imagePath) {
     global Running
 
-    if !FileExist(imagePath)
+    if !Running || !FileExist(imagePath)
         return false
 
-    ; Search monitors separately, including negative virtual-screen origins.
-    ; Search the actual Analyze button, not the large header plus an offset.
-    variations := [20, 40, 60, 80]
+    WinGetPos &wx, &wy, &ww, &wh, "ahk_id " hwnd
+    windowRight := wx + ww
+    windowBottom := wy + wh
+
+    ; Search the full height of the Effect Controls column.
+    ; No interaction with Motion, Opacity, or Time Remapping.
+    searchLeft := wx
+    searchRight := Min(windowRight, wx + Round(ww * 0.35))
+
+    variations := [20, 35, 50, 70, 90, 120]
     monitorCount := MonitorGetCount()
 
-    Loop monitorCount {
+    Loop 5 {
         if !Running
             return false
 
-        try {
-            MonitorGet(A_Index, &left, &top, &right, &bottom)
-        } catch {
-            continue
-        }
-
-        for variation in variations {
+        Loop monitorCount {
             if !Running
                 return false
 
             try {
-                found := ImageSearch(&foundX, &foundY, left, top,
-                    right - 1, bottom - 1, "*" variation " " imagePath)
+                MonitorGet(A_Index, &ml, &mt, &mr, &mb)
             } catch {
-                found := false
+                continue
             }
 
-            if !Running
-                return false
+            left := Max(searchLeft, ml)
+            top := Max(wy, mt)
+            right := Min(searchRight, mr)
+            bottom := Min(windowBottom, mb)
 
-            if found {
-                Click foundX + 59, foundY + 19
-                return true
+            if right <= left || bottom <= top
+                continue
+
+            for variation in variations {
+                if !Running
+                    return false
+
+                try {
+                    found := ImageSearch(&fx, &fy, left, top, right - 1, bottom - 1,
+                        "*" variation " " imagePath)
+                } catch {
+                    found := false
+                }
+
+                if !Running
+                    return false
+
+                if found {
+                    ; Analyze.png is 143x30; click its center.
+                    clickX := fx + 71
+                    clickY := fy + 15
+                    return {x: clickX, y: clickY}
+                }
             }
         }
+
+        if !WaitRunning(200)
+            return false
     }
 
     return false
@@ -225,7 +270,6 @@ WaitForMercalliProgress(oldDialogs, timeoutSeconds) {
         }
         Sleep 100
     }
-
     return 0
 }
 
