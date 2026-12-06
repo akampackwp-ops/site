@@ -110,10 +110,14 @@ if (!flock($handle, LOCK_EX) || fwrite($handle, $line) === false) {
 flock($handle, LOCK_UN);
 fclose($handle);
 
+// Load private settings from the account directory, outside public_html.
+$configFile = dirname(__DIR__, 3) . '/dental-private/bale.php';
+$baleConfig = is_file($configFile) ? require $configFile : [];
+$token = is_array($baleConfig) ? trim((string) ($baleConfig['bale_bot_token'] ?? '')) : '';
+$chatId = is_array($baleConfig) ? trim((string) ($baleConfig['bale_chat_id'] ?? '')) : '';
+
 // Notification is optional. A failed messenger delivery never discards the saved request.
-$token = getenv('BALE_BOT_TOKEN') ?: '';
-$chatId = getenv('BALE_CHAT_ID') ?: '';
-if ($token !== '' && $chatId !== '' && preg_match('/^\d+:[A-Za-z0-9_-]+$/', $token) && function_exists('curl_init')) {
+if ($token !== '' && $chatId !== '' && function_exists('curl_init')) {
     $message = "درخواست نوبت جدید\n"
         . "کد پیگیری: {$request['id']}\n"
         . "نام: {$name}\n"
@@ -121,7 +125,7 @@ if ($token !== '' && $chatId !== '' && preg_match('/^\d+:[A-Za-z0-9_-]+$/', $tok
         . "خدمت: {$service}\n"
         . "تاریخ پیشنهادی: " . ($date !== '' ? $date : 'تعیین نشده') . "\n"
         . "توضیحات: " . ($note !== '' ? $note : 'ندارد');
-    $ch = curl_init('https://tapi.bale.ai/bot' . $token . '/sendMessage');
+    $ch = curl_init('https://tapi.bale.ai/bot' . rawurlencode($token) . '/sendMessage');
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
