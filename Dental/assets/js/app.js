@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  form.addEventListener('submit',async e=>{
   e.preventDefault();const status=form.querySelector('[data-status]'),submit=form.querySelector('button[type="submit"]');
   status.textContent='در حال ارسال درخواست…';submit.disabled=true;
-  try{const response=await fetch('api/booking.php',{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}});
+  try{const payload=Object.fromEntries(new FormData(form).entries());const response=await fetch('api/booking.php',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify(payload)});
    if(!response.ok)throw new Error('ارسال درخواست انجام نشد. لطفاً با مطب تماس بگیرید.');
    const result=await response.json();if(result.success===false)throw new Error(result.message||'ثبت درخواست انجام نشد.');
    status.textContent=result.message||'درخواست شما ارسال شد؛ برای هماهنگی نهایی با شما تماس گرفته می‌شود.';form.reset();
