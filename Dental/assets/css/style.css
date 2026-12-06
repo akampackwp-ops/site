@@ -286,3 +286,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Toggle the mobile menu icon */
+.head-menu .menu-close-icon{display:none}
+.head-menu[aria-expanded="true"] .menu-open-icon{display:none}
+.head-menu[aria-expanded="true"] .menu-close-icon{display:block}
+.head-menu[aria-expanded="true"]{background:#302316;border-color:#c49a61}
