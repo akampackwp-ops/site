@@ -37,22 +37,3 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false)});
  window.addEventListener('resize',()=>{if(window.innerWidth>760)setOpen(false)});
 });
-
-/* Improve menu accessibility */
-document.addEventListener('DOMContentLoaded',()=>{
- const menu=document.querySelector('.head-menu');
- const panel=document.querySelector('.head-nav');
- if(!menu||!panel)return;
- const closeButton=panel.querySelector('.mobile-nav-close');
- const closeMenu=()=>{
-  panel.classList.remove('is-open');
-  menu.setAttribute('aria-expanded','false');
-  menu.setAttribute('aria-label','باز کردن منو');
-  document.body.classList.remove('menu-open');
- };
- panel.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));
- closeButton?.addEventListener('click',closeMenu);
- document.addEventListener('click',event=>{
-  if(panel.classList.contains('is-open')&&!panel.contains(event.target)&&!menu.contains(event.target))closeMenu();
- });
-});
