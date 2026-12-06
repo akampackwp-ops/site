@@ -5,7 +5,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
-$configFile = dirname(__DIR__, 3) . '/dental-private/bale.php';
+$configFile = dirname(__DIR__, 2) . '/dental-private/bale.php';
 $exists = is_file($configFile);
 $config = $exists ? require $configFile : [];
 
