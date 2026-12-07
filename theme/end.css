@@ -2277,14 +2277,11 @@ button:focus:not(:focus-visible) {
   padding: 0;
   object-fit: cover;
   opacity: 0;
-  visibility: hidden;
   transform: scale(1);
-  transition: opacity .85s ease-in-out, transform .7s cubic-bezier(.2,.7,.2,1), visibility 0s linear .85s;
+  transition: opacity .85s ease-in-out, transform .7s cubic-bezier(.2,.7,.2,1);
 }
 .process-feature .process-feature-slides img.is-active {
   opacity: 1;
-  visibility: visible;
-  transition: opacity .85s ease-in-out, transform .7s cubic-bezier(.2,.7,.2,1), visibility 0s;
 }
 .process-feature .process-feature-controls {
   position: absolute;
@@ -2744,8 +2741,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 /* Soft hover motion */
 @media (hover: hover) and (pointer: fine) {
   .events-photo img,
-  .process-gallery img,
-  .process-feature-slider .process-feature-slides img {
+  .process-gallery img {
     transition: transform .7s cubic-bezier(.2,.7,.2,1);
   }
 
