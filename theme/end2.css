@@ -622,17 +622,23 @@ article.product-card:hover {
   border: 1px solid rgb(216, 232, 239)
 }
 
-.about-media img {
+.about-image-frame {
   position: relative;
   width: 100%;
   height: 400px;
+  overflow: hidden;
+}
+
+.about-image-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  clip-path: inset(0);
   transition: transform .7s cubic-bezier(.2,.7,.2,1);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .about-media:hover img {
+  .about-media:hover .about-image-frame img {
     transform: scale(1.035);
   }
 }
@@ -667,7 +673,7 @@ article.product-card:hover {
   inset: 27px 27px 0px 0px
 }
 
-  .about-media img {
+  .about-image-frame {
   height: 300px
 }
 }
@@ -2788,7 +2794,8 @@ main, section, footer, article, figure { min-width: 0; }
 @media (max-width: 980px) {
   .about-layout { grid-template-columns: minmax(0,1fr); gap: 26px; }
   .about-media { width: 100%; max-width: 100%; min-height: 0; }
-  .about-media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+  .about-image-frame { height: auto; aspect-ratio: 16 / 10; }
+  .about-image-frame img { width: 100%; height: 100%; }
 }
 @media (max-width: 520px) {
   .about-media { padding: 0 0 18px 18px; }
