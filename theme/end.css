@@ -222,28 +222,10 @@ main {
   line-height: 2.15
 }
 
-  .hero-note b {
-  font-size: 21px
-}
-
-  .product-grid, .industries {
-  padding: 58px 0px
-}
-
-  .section-head {
-  display: block
-}
-
-  .product-card h3 {
-  font-size: 17px
-}
-
-  .product-card p {
-  font-size: 9px
-}
-
   .industry-card {
-  min-height: 135px
+  min-height: 135px;
+  padding: 13px;
+  gap: 10px
 }
 }
 
@@ -1388,12 +1370,6 @@ section#products {
 }
 }
 
-@media (max-width: 850px) {
-  .feature-item {
-  border-left: 0px
-}
-}
-
 .feature-list {
   gap: 45px;
   display: grid;
@@ -2433,20 +2409,6 @@ button:focus:not(:focus-visible) {
   }
 }
 
-/* Responsive refinement 10: process layout */
-@media (max-width: 1000px) {
-  .process-layout { grid-template-columns: minmax(0,1fr); gap: 14px; }
-  .process-feature { grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); }
-  .process-feature > .process-feature-slider { min-height: 300px; }
-}
-@media (max-width: 680px) {
-  .process-feature { grid-template-columns: minmax(0,1fr); }
-  .process-feature > .process-feature-slider { height: auto; min-height: 0; aspect-ratio: 16 / 10; }
-  .process-feature > .process-feature-copy { padding: 20px 18px; }
-  .process-feature-copy h3 { font-size: 20px; line-height: 1.6; }
-  .process-feature-copy p { font-size: 12px; line-height: 2.1; }
-}
-
 /* Responsive refinement 11: process gallery */
 @media (max-width: 680px) {
   .process-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
@@ -2670,10 +2632,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
   .header .nav-label { flex: 1; }
   body.menu-open { overflow: hidden; }
-}
-
-@media (max-width: 560px) {
-  .header .container { height: 70px; }
 }
 
 @media (max-width: 380px) {
