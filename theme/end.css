@@ -2425,7 +2425,7 @@ button:focus:not(:focus-visible) {
   margin: 0;
 }
 .process-feature .process-feature-slides img {
-  display: none;
+  display: block;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2435,53 +2435,32 @@ button:focus:not(:focus-visible) {
   padding: 0;
   object-fit: cover;
   opacity: 0;
-  transition: opacity .55s ease;
+  visibility: hidden;
+  transition: opacity .85s ease-in-out, visibility 0s linear .85s;
 }
 .process-feature .process-feature-slides img.is-active {
-  display: block;
   opacity: 1;
+  visibility: visible;
+  transition: opacity .85s ease-in-out, visibility 0s;
 }
 .process-feature .process-feature-controls {
   position: absolute;
-  inset: auto 14px 14px;
+  inset: auto 0 16px;
   z-index: 5;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: auto;
+  justify-content: center;
+  width: 100%;
   height: auto;
   padding: 0;
   margin: 0;
-  direction: ltr;
   align-self: auto;
-}
-.process-feature .process-feature-controls > button {
-  appearance: none;
-  display: grid;
-  place-items: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 0;
-  margin: 0;
-  border: 1px solid rgb(255 255 255 / 65%);
-  border-radius: 50%;
-  color: #fff;
-  background: rgb(5 21 46 / 72%);
-  font-family: inherit;
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1;
-  cursor: pointer;
 }
 .process-feature .process-feature-dots {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 9px;
   width: auto;
   height: auto;
   padding: 0;
@@ -2491,21 +2470,25 @@ button:focus:not(:focus-visible) {
 .process-feature .process-feature-dots button {
   appearance: none;
   display: block;
-  width: 8px;
-  height: 8px;
-  min-width: 0;
-  min-height: 0;
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  min-height: 7px;
   padding: 0;
   margin: 0;
   border: 0;
   border-radius: 50%;
-  background: rgb(255 255 255 / 65%);
+  background: rgb(255 255 255 / 75%);
   cursor: pointer;
+  transition: background-color .25s ease;
 }
 .process-feature .process-feature-dots button.is-active {
-  width: 20px;
-  border-radius: 8px;
-  background: #fff;
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  border-radius: 50%;
+  background: #05152e;
 }
 .process-feature > .process-feature-copy {
   min-width: 0;
@@ -2540,14 +2523,10 @@ button:focus:not(:focus-visible) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .process-feature .process-feature-slides img {
+  .process-feature .process-feature-slides img,
+  .process-feature .process-feature-dots button {
     transition: none;
   }
-}
-/* Keep legacy feature styles from affecting slider layers */
-.process-feature > .process-feature-slider {
-  padding: 0;
-  align-self: stretch;
 }
 .process-feature .process-feature-slides {
   padding: 0;
