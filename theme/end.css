@@ -532,7 +532,6 @@ article.product-card:hover {
   .about-layout { grid-template-columns: minmax(0,1fr); gap: 26px; }
   .about-media { width: 100%; max-width: 100%; min-height: 0; }
   .about-image-frame { height: auto; aspect-ratio: 16 / 10; }
-  .about-image-frame img { width: 100%; height: 100%; }
 }
 
 @media (max-width: 680px) {
@@ -2316,7 +2315,7 @@ button:focus:not(:focus-visible) {
 @media (max-width: 680px) {
   .process-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
   .process-gallery figure { min-height: 0; aspect-ratio: 4 / 3; }
-  .process-gallery img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+  .process-gallery img { min-height: 0; }
 }
 
 /* Responsive refinement 13: industry cards */
@@ -2332,7 +2331,7 @@ button:focus:not(:focus-visible) {
 
 @media (max-width: 560px) {
   .brand-grid div { height: 92px; padding: 12px; }
-  .brand-grid img { max-width: 100%; max-height: 58px; }
+  .brand-grid img { max-height: 58px; }
 }
 
 /* Responsive refinement 18: footer */
