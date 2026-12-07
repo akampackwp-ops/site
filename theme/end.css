@@ -1277,7 +1277,6 @@ article.product-card:hover {
 }
 
 .product-heading h2 {
-  font-weight: 800;
   font-size: clamp(30px, 4vw, 48px);
   line-height: 1.2;
   margin: 3px 0px 0px
