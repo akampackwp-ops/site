@@ -1,12 +1,14 @@
 const menuToggle = document.querySelector('.menu-toggle');
 const primaryNav = document.querySelector('#primary-nav');
 const navBackdrop = document.querySelector('.nav-backdrop');
+const navClose = document.querySelector('.nav-close');
 const siteHeader = document.querySelector('.header');
 
 if (menuToggle && primaryNav && siteHeader) {
   const closeMenu = (restoreFocus = false) => {
     primaryNav.classList.remove('is-open');
     siteHeader.classList.remove('menu-open');
+    document.body.classList.remove('menu-open');
     menuToggle.setAttribute('aria-expanded', 'false');
     menuToggle.setAttribute('aria-label', 'باز کردن منو');
     if (restoreFocus) menuToggle.focus();
@@ -15,6 +17,7 @@ if (menuToggle && primaryNav && siteHeader) {
   const openMenu = () => {
     primaryNav.classList.add('is-open');
     siteHeader.classList.add('menu-open');
+    document.body.classList.add('menu-open');
     menuToggle.setAttribute('aria-expanded', 'true');
     menuToggle.setAttribute('aria-label', 'بستن منو');
   };
@@ -26,6 +29,7 @@ if (menuToggle && primaryNav && siteHeader) {
   });
 
   navBackdrop?.addEventListener('click', () => closeMenu(true));
+  navClose?.addEventListener('click', () => closeMenu(true));
   primaryNav.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', () => closeMenu());
   });
