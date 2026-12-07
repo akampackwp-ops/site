@@ -2024,7 +2024,7 @@ button:focus:not(:focus-visible) {
 /* Scroll reveal */
 .reveal{opacity:0;transform:translateY(16px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1)}
 .reveal.visible{opacity:1;transform:translateY(0);}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
 
 
 /* Certificate lightbox */
@@ -2892,4 +2892,5 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .process-feature .process-feature-slides img, .process-feature .process-feature-dots button { transition: none; }
   .header .nav, .header .nav-backdrop, .header .menu-toggle, .header .menu-toggle svg, .header .nav a, .product-card a { transition: none; }
   .events-photo img, .process-gallery img, a.button, button.button, .button-primary, .button-secondary, .events-photo-slides img, .events-photo-dots button, .event-video-arrow { transition: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
 }
