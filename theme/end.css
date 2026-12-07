@@ -199,7 +199,7 @@ main {
   height: 36px
 }
 
-  .industry-card {
+  .industry-grid > div {
   min-height: 135px;
   padding: 13px;
   gap: 10px
@@ -735,7 +735,7 @@ html[dir="rtl"] .header .container {
   gap: 16px
 }
 
-.industry-card {
+.industry-grid > div {
   background: white;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -745,7 +745,7 @@ html[dir="rtl"] .header .container {
   gap: 15px;
 }
 
-.industry-card:hover {
+.industry-grid > div:hover {
   border-color: rgb(200, 220, 237)
 }
 
@@ -762,14 +762,14 @@ html[dir="rtl"] .header .container {
   font-size: 22px
 }
 
-.industry-card strong {
+.industry-grid > div strong {
   display: block;
   min-height: 2em;
   font-size: 13px;
   line-height: 1.8;
 }
 
-.industry-card span {
+.industry-grid > div span {
   display: block;
   min-height: 1.8em;
   font-size: 10px;
@@ -799,11 +799,11 @@ html[dir="rtl"] .header .container {
   font-size: 18px
 }
 
-  .industry-card strong {
+  .industry-grid > div strong {
   font-size: 11px
 }
 
-  .industry-card span {
+  .industry-grid > div span {
   font-size: 9px
 }
 }
@@ -1264,7 +1264,7 @@ html[dir="rtl"] .header .container {
   grid-template-columns: 1fr
 }
 
-  .feature-item {
+  .feature-list > article {
   /* border: 1px solid rgb(220, 232, 245) !important; */
 }
 }
@@ -1327,7 +1327,7 @@ section#products {
   grid-template-columns: repeat(3, minmax(0px, 1fr))
 }
 
-.feature-item:last-child {
+.feature-list > article:last-child {
   border-right: 2px solid rgb(220, 232, 245);
   border-left: 0px;
   border-inline-start: 0px
@@ -1355,12 +1355,12 @@ section#products {
   stroke-linejoin: round
 }
 
-.feature-item > div {
+.feature-list > article > div {
   min-width: 0px;
   padding-right: 11px
 }
 
-.feature-item b {
+.feature-list > article b {
   color: rgb(255, 255, 255);
   margin-bottom: 5px;
   display: block;
@@ -1370,7 +1370,7 @@ section#products {
   margin: 0px 0px 5px
 }
 
-.feature-item p {
+.feature-list > article p {
   color: rgb(220, 236, 255);
   margin: 0px;
   font-size: 10px;
@@ -1380,7 +1380,7 @@ section#products {
 @media (max-width: 850px) {
   .feature-strip { padding: 12px 0; }
   .feature-list { grid-template-columns: 1fr; gap: 0; }
-  .feature-item {
+  .feature-list > article {
     grid-template-columns: 42px minmax(0,1fr);
     gap: 13px;
     min-height: 0;
@@ -1388,15 +1388,15 @@ section#products {
     border: 0!important;
     border-bottom: 1px solid rgba(90,125,160,.22)!important;
   }
-  .feature-item:last-child { border-bottom: 0; }
-  .feature-item > div { min-width: 0; }
-  .feature-item p { font-size: 12px; line-height: 2; }
+  .feature-list > article:last-child { border-bottom: 0; }
+  .feature-list > article > div { min-width: 0; }
+  .feature-list > article p { font-size: 12px; line-height: 2; }
 }
 
 @media (max-width: 650px) {
   
 
-  .feature-item {
+  .feature-list > article {
   grid-template-columns: 40px minmax(0px, 1fr) auto;
   gap: 12px;
   padding-inline: 4px
@@ -1412,13 +1412,13 @@ section#products {
   height: 21px
 }
 
-  .feature-item b {
+  .feature-list > article b {
   font-size: 14px
 }
 
 }
 
-.feature-item {
+.feature-list > article {
   border-inline-start: 1px solid rgba(90, 125, 160, 0.28);
   border-width: 0px 0px 0px 1px;
   border-style: none none none solid;
@@ -1434,7 +1434,7 @@ section#products {
   transition: background .3s ease, transform .3s ease;
 }
 
-.feature-item:hover {
+.feature-list > article:hover {
     transform: translateY(-3px);
 }
 
@@ -1517,11 +1517,11 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
   color: rgb(113, 134, 155)
 }
 
-.industries .industry-card strong {
+.industries .industry-grid > div strong {
   color: rgb(49, 93, 133)
 }
 
-.industries .industry-card span {
+.industries .industry-grid > div span {
   color: #637b91
 }
 
@@ -1532,14 +1532,14 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
   border-radius: 12px
 }
 
-.industries .industry-card {
+.industries .industry-grid > div {
   border: 1px solid rgb(224, 233, 241);
   background: #fff;
   border-color: #d6e3f0;
   box-shadow: 2px 2px 13px rgb(18 65 108 / 6%);
   transition: transform 0.22s, border-color 0.22s;
 }
-.industries .industry-card:hover {
+.industries .industry-grid > div:hover {
   transform: translateY(-3px);
   border-color: rgb(191, 210, 227);
 }
@@ -1983,7 +1983,7 @@ button:focus:not(:focus-visible) {
   }
 }
 
-.industry-card > div {
+.industry-grid > div > div {
   min-width: 0;
 }
 
@@ -2317,9 +2317,9 @@ button:focus:not(:focus-visible) {
 /* Responsive refinement 13: industry cards */
 @media (max-width: 850px) {
   .industry-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-  .industry-card { min-width: 0; padding: 14px; gap: 10px; }
+  .industry-grid > div { min-width: 0; padding: 14px; gap: 10px; }
   .industry-icon { min-width: 42px; width: 42px; height: 42px; }
-  .industry-card strong { font-size: 12px; }
+  .industry-grid > div strong { font-size: 12px; }
 }
 @media (max-width: 420px) {
   .industry-grid { grid-template-columns: minmax(0,1fr); }
@@ -2542,7 +2542,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .brand img { width: 32px; height: 32px; }
   .hero-actions { grid-template-columns: minmax(0,1fr); }
   .hero-actions a { width: 100%; }
-  .feature-item p { font-size: 11px; }
+  .feature-list > article p { font-size: 11px; }
 }
 
 @media (max-width: 650px) {
