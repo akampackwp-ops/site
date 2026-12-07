@@ -3200,3 +3200,36 @@ a, button { -webkit-tap-highlight-color: transparent; }
     display: none !important;
   }
 }
+
+
+/* Product links: preserve the original image inset and card layout */
+.product-card > .product-image-link {
+  display: block;
+  width: calc(100% - 34px);
+  margin: 17px 17px 0;
+  overflow: hidden;
+  line-height: 0;
+}
+.product-card > .product-image-link img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+}
+.product-card .product-content h3 a {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+.product-card .product-content > a {
+  display: inline-block;
+}
+@media (max-width: 650px) {
+  .product-card > .product-image-link {
+    width: calc(100% - 16px);
+    margin: 8px 8px 0;
+  }
+}
