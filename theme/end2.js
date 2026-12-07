@@ -243,20 +243,47 @@ document.querySelectorAll('[data-process-slider]').forEach(slider => {
     });
   };
 
-  const restart = () => {
+  const section = slider.closest('.process') || slider;
+  let inView = false;
+  let isHovered = false;
+  let isFocused = false;
+
+  const stop = () => {
     clearInterval(timer);
+    timer = null;
+  };
+
+  const restart = () => {
+    stop();
+    if (!inView || isHovered || isFocused || document.hidden) return;
     timer = setInterval(() => show(active + 1), 5000);
   };
 
-  slider.addEventListener('mouseenter', () => clearInterval(timer));
-  slider.addEventListener('mouseleave', restart);
-  slider.addEventListener('focusin', () => clearInterval(timer));
-  slider.addEventListener('focusout', restart);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) clearInterval(timer);
-    else restart();
+  slider.addEventListener('mouseenter', () => {
+    isHovered = true;
+    stop();
   });
+  slider.addEventListener('mouseleave', () => {
+    isHovered = false;
+    restart();
+  });
+  slider.addEventListener('focusin', () => {
+    isFocused = true;
+    stop();
+  });
+  slider.addEventListener('focusout', event => {
+    if (!slider.contains(event.relatedTarget)) {
+      isFocused = false;
+      restart();
+    }
+  });
+  document.addEventListener('visibilitychange', restart);
+
+  const sectionObserver = new IntersectionObserver(entries => {
+    inView = entries.some(entry => entry.isIntersecting);
+    restart();
+  }, { threshold: 0.15 });
+  sectionObserver.observe(section);
 
   show(active);
-  restart();
 });
