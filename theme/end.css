@@ -2393,3 +2393,110 @@ button:focus:not(:focus-visible) {
 @keyframes certificate-slide-next { from { opacity: .35; transform: translateX(70px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes certificate-slide-prev { from { opacity: .35; transform: translateX(-70px); } to { opacity: 1; transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .lightbox-content img.slide-next, .lightbox-content img.slide-prev { animation: none; } }
+
+
+/* Process feature image slider */
+.process-feature {
+  overflow: hidden;
+  min-width: 0;
+}
+.process-feature-slider {
+  position: relative;
+  min-width: 0;
+  min-height: 320px;
+  height: 100%;
+  overflow: hidden;
+  background: rgb(8, 25, 45);
+}
+.process-feature-slides {
+  position: absolute;
+  inset: 0;
+}
+.process-feature-slides img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .65s ease;
+}
+.process-feature-slides img.is-active {
+  opacity: 1;
+}
+.process-feature-controls {
+  position: absolute;
+  inset: auto 14px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  direction: ltr;
+  z-index: 2;
+}
+.process-feature-controls > button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(5 21 46 / 55%);
+  font: inherit;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.process-feature-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.process-feature-dots button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 55%);
+  cursor: pointer;
+}
+.process-feature-dots button.is-active {
+  width: 20px;
+  border-radius: 8px;
+  background: #fff;
+}
+.process-feature-copy {
+  padding: 28px;
+  align-self: center;
+}
+.process-feature-copy b {
+  font-weight: 700;
+  font-size: 11px;
+  color: rgb(169, 211, 204);
+}
+.process-feature-copy h3 {
+  color: #fff;
+  margin: 8px 0;
+}
+.process-feature-copy p {
+  font-size: 11px;
+  line-height: 2.2;
+  color: rgb(208, 223, 225);
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .process-feature {
+    grid-template-columns: 1fr;
+  }
+  .process-feature-slider {
+    min-height: 280px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .process-feature-slides img {
+    transition: none;
+  }
+}
