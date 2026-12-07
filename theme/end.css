@@ -2500,3 +2500,26 @@ button:focus:not(:focus-visible) {
     transition: none;
   }
 }
+
+
+/* Keep legacy feature styles from affecting slider layers */
+.process-feature > .process-feature-slider {
+  padding: 0;
+  align-self: stretch;
+}
+.process-feature .process-feature-slides {
+  padding: 0;
+}
+.process-feature .process-feature-controls {
+  padding: 0;
+  align-self: auto;
+}
+.process-feature > .process-feature-copy {
+  padding: 28px;
+  align-self: center;
+}
+@media (max-width: 680px) {
+  .process-feature > .process-feature-copy {
+    padding: 20px;
+  }
+}
