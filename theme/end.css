@@ -1699,10 +1699,8 @@ h2, .section-head h2 {
 }
 
 .process-feature h3 {
-  font-weight: 700;
   font-size: 22px;
-  margin: 10px 0px;
-  color: #fff!important
+  margin: 10px 0px
 }
 
 .about-media~div span {
@@ -2341,7 +2339,6 @@ button:focus:not(:focus-visible) {
   color: rgb(169, 211, 204);
 }
 .process-feature-copy h3 {
-  color: #fff;
   margin: 8px 0;
 }
 .process-feature-copy p {
