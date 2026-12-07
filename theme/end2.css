@@ -3250,3 +3250,45 @@ a, button { -webkit-tap-highlight-color: transparent; }
     transition: none;
   }
 }
+
+
+/* Soft hover motion */
+@media (hover: hover) and (pointer: fine) {
+  .events-photo img,
+  .process-gallery img,
+  .process-feature-slider .process-feature-slides img {
+    transition: transform .7s cubic-bezier(.2,.7,.2,1);
+  }
+
+  .events-photo:hover img,
+  .process-gallery figure:hover img,
+  .process-feature-slider:hover .process-feature-slides img.is-active {
+    transform: scale(1.035);
+  }
+
+  a.button,
+  button.button,
+  .button-primary,
+  .button-secondary {
+    transition: transform .3s ease, background-color .3s ease, border-color .3s ease, color .3s ease;
+  }
+
+  a.button:hover,
+  button.button:hover:not(:disabled),
+  .button-primary:hover,
+  .button-secondary:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .events-photo img,
+  .process-gallery img,
+  .process-feature-slider .process-feature-slides img,
+  a.button,
+  button.button,
+  .button-primary,
+  .button-secondary {
+    transition: none;
+  }
+}
