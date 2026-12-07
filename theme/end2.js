@@ -287,3 +287,41 @@ document.querySelectorAll('[data-process-slider]').forEach(slider => {
 
   show(active);
 });
+
+
+// Exhibition video popup
+const eventVideoPopup = document.querySelector('#event-video');
+if (eventVideoPopup) {
+  const eventVideo = eventVideoPopup.querySelector('video');
+  const eventVideoClose = eventVideoPopup.querySelector('.video-close');
+  const eventVideoTriggers = document.querySelectorAll('.event-play');
+  let eventVideoPreviousFocus = null;
+
+  const closeEventVideo = () => {
+    eventVideo.pause();
+    eventVideo.currentTime = 0;
+    eventVideoPopup.classList.remove('is-open');
+    eventVideoPopup.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('lightbox-open');
+    if (eventVideoPreviousFocus) eventVideoPreviousFocus.focus();
+  };
+
+  eventVideoTriggers.forEach(trigger => trigger.addEventListener('click', () => {
+    eventVideoPreviousFocus = document.activeElement;
+    eventVideoPopup.classList.add('is-open');
+    eventVideoPopup.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lightbox-open');
+    eventVideoClose.focus();
+    eventVideo.currentTime = 0;
+    const playback = eventVideo.play();
+    if (playback && typeof playback.catch === 'function') playback.catch(() => { eventVideo.controls = true; });
+  }));
+
+  eventVideoClose.addEventListener('click', closeEventVideo);
+  eventVideoPopup.addEventListener('click', event => {
+    if (event.target === eventVideoPopup) closeEventVideo();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && eventVideoPopup.classList.contains('is-open')) closeEventVideo();
+  });
+}
