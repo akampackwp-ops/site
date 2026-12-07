@@ -2903,9 +2903,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   background: #244c8a;
 }
 
-.events-photo span {
-  z-index: 4;
-}
+
 
 @media (hover: hover) and (pointer: fine) {
   .events-photo:hover .events-photo-slides img.is-active {
