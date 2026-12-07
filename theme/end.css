@@ -1188,7 +1188,7 @@ article.product-card:hover {
 }
 
   .brand-grid div:nth-child(-n+4) {
-  border-bottom: 1px solid var(--p16-line)
+  border-bottom: 1px solid rgb(216, 228, 234)
 }
 }
 
@@ -1206,7 +1206,7 @@ article.product-card:hover {
 }
 
   .brand-grid div:nth-child(-n+6) {
-  border-bottom: 1px solid var(--p16-line)
+  border-bottom: 1px solid rgb(216, 228, 234)
 }
 }
 
@@ -1481,7 +1481,7 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 
 #certificates {
   background: rgb(234, 243, 252);
-  color: var(--e8-ink)
+  color: var(--ink)
 }
 
 #certificates h2, #certificates .certificate-heading > span {
@@ -1532,7 +1532,7 @@ article.product-card {
 .industries {
   padding: 80px 0px;
   background: rgb(235 242 251);
-  color: var(--e9-ink)
+  color: var(--ink)
 }
 
 .industries h2, .industries .section-kicker {
@@ -2625,11 +2625,11 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 650px) {
-  .hero-note { display: none !important; }
+  .hero-note { display: none; }
   .product-grid {
-    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    grid-template-columns: repeat(2, minmax(0,1fr));
     gap: 12px;
-    padding: 0 !important;
+    padding: 0;
   }
   .product-card { min-width: 0; }
   .product-card img {
@@ -2651,7 +2651,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     line-height: 1.8;
   }
   .product-card a { font-size: 10px; }
-  .industries { padding-block: 34px !important; }
+  .industries { padding-block: 34px; }
   .footer-main > .container > a {
     display: inline-flex;
     align-items: center;
@@ -2686,7 +2686,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .header .nav-close,
   .header .nav-backdrop,
   .header .nav-icon {
-    display: none !important;
+    display: none;
   }
 }
 
