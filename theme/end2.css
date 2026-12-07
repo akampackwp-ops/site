@@ -2087,23 +2087,59 @@ button:focus:not(:focus-visible) {
 }
 
 .video-play span {
-  width: 80px;
-  height: 80px;
+  position: relative;
   display: grid;
   place-items: center;
-  border: 1px solid rgb(41 89 199);
+  width: 70px;
+  height: 70px;
+  border: 1px solid rgb(255 255 255 / 82%);
   border-radius: 50%;
-  background: #ffffff12;
-  box-shadow: 0 2px 12px rgb(255 255 255 / 55%);
+  background: rgb(5 29 59 / 58%);
+  box-shadow: 0 8px 28px rgb(0 20 48 / 28%), inset 0 0 0 5px rgb(255 255 255 / 7%);
+  backdrop-filter: blur(7px);
+  transition: transform .35s ease, background-color .35s ease, box-shadow .35s ease;
 }
 
 .video-play span::before {
   content: "";
-  width: 19px;
-  height: 22px;
-  background: #2c5bc8;
+  width: 16px;
+  height: 19px;
+  background: #fff;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
-  transform: translateX(2px);
+  transform: translateX(1px);
+}
+
+.video-play span::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border: 1px solid rgb(255 255 255 / 42%);
+  border-radius: inherit;
+  animation: video-ring 2.8s ease-out infinite;
+}
+
+.video-play:hover span {
+  transform: scale(1.07);
+  background: rgb(7 86 165 / 88%);
+  box-shadow: 0 10px 32px rgb(0 20 48 / 38%), inset 0 0 0 5px rgb(255 255 255 / 10%);
+}
+
+.video-play:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+
+@keyframes video-ring {
+  0% { transform: scale(.88); opacity: .8; }
+  75%, 100% { transform: scale(1.22); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-play span,
+  .video-play span::after {
+    animation: none;
+    transition: none;
+  }
 }
 
 .video-popup {
