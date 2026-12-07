@@ -289,39 +289,64 @@ document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach
 });
 
 
-// Exhibition video popup
+// Exhibition video gallery
 const eventVideoPopup = document.querySelector('#event-video');
 if (eventVideoPopup) {
-  const eventVideo = eventVideoPopup.querySelector('video');
+  const eventVideos = [...eventVideoPopup.querySelectorAll('.event-video-gallery video')];
   const eventVideoClose = eventVideoPopup.querySelector('.video-close');
+  const eventVideoPrev = eventVideoPopup.querySelector('.event-video-prev');
+  const eventVideoNext = eventVideoPopup.querySelector('.event-video-next');
   const eventVideoTriggers = document.querySelectorAll('.event-play');
   let eventVideoPreviousFocus = null;
+  let activeEventVideo = 0;
+
+  const showEventVideo = index => {
+    activeEventVideo = (index + eventVideos.length) % eventVideos.length;
+    eventVideos.forEach((video, i) => {
+      if (i === activeEventVideo) {
+        video.classList.add('is-active');
+      } else {
+        video.pause();
+        video.currentTime = 0;
+        video.classList.remove('is-active');
+      }
+    });
+    const playback = eventVideos[activeEventVideo].play();
+    if (playback && typeof playback.catch === 'function') playback.catch(() => {
+      eventVideos[activeEventVideo].controls = true;
+    });
+  };
 
   const closeEventVideo = () => {
-    eventVideo.pause();
-    eventVideo.currentTime = 0;
+    eventVideos.forEach(video => {
+      video.pause();
+      video.currentTime = 0;
+    });
     eventVideoPopup.classList.remove('is-open');
     eventVideoPopup.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('lightbox-open');
     if (eventVideoPreviousFocus) eventVideoPreviousFocus.focus();
   };
 
-  eventVideoTriggers.forEach(trigger => trigger.addEventListener('click', () => {
+  eventVideoTriggers.forEach((trigger, index) => trigger.addEventListener('click', () => {
     eventVideoPreviousFocus = document.activeElement;
     eventVideoPopup.classList.add('is-open');
     eventVideoPopup.setAttribute('aria-hidden', 'false');
     document.body.classList.add('lightbox-open');
     eventVideoClose.focus();
-    eventVideo.currentTime = 0;
-    const playback = eventVideo.play();
-    if (playback && typeof playback.catch === 'function') playback.catch(() => { eventVideo.controls = true; });
+    showEventVideo(Number(trigger.dataset.videoIndex ?? index));
   }));
 
+  eventVideoPrev.addEventListener('click', () => showEventVideo(activeEventVideo - 1));
+  eventVideoNext.addEventListener('click', () => showEventVideo(activeEventVideo + 1));
   eventVideoClose.addEventListener('click', closeEventVideo);
   eventVideoPopup.addEventListener('click', event => {
     if (event.target === eventVideoPopup) closeEventVideo();
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && eventVideoPopup.classList.contains('is-open')) closeEventVideo();
+    if (!eventVideoPopup.classList.contains('is-open')) return;
+    if (event.key === 'Escape') closeEventVideo();
+    if (event.key === 'ArrowLeft') showEventVideo(activeEventVideo - 1);
+    if (event.key === 'ArrowRight') showEventVideo(activeEventVideo + 1);
   });
 }
