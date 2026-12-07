@@ -1,3 +1,31 @@
+const menuToggle = document.querySelector('.menu-toggle');
+const primaryNav = document.querySelector('#primary-nav');
+
+if (menuToggle && primaryNav) {
+  const closeMenu = () => {
+    primaryNav.classList.remove('is-open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+  };
+
+  menuToggle.addEventListener('click', () => {
+    const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+    primaryNav.classList.toggle('is-open', !isOpen);
+    menuToggle.setAttribute('aria-expanded', String(!isOpen));
+  });
+
+  primaryNav.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', closeMenu);
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenu();
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 850) closeMenu();
+  });
+}
+
 const items = document.querySelectorAll('.hero-content, .feature-item, .product-heading, .product-grid, .process-heading, .process-feature, .process-gallery figure, .export-heading, .market-grid, .section-head, .industry-card, .about-layout > div, .events-heading, .events-layout, .brands-heading, .brand-grid, .certificate-heading, .certificate-grid');
 const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
