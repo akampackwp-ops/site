@@ -1,28 +1,43 @@
 const menuToggle = document.querySelector('.menu-toggle');
 const primaryNav = document.querySelector('#primary-nav');
+const navBackdrop = document.querySelector('.nav-backdrop');
+const siteHeader = document.querySelector('.header');
 
-if (menuToggle && primaryNav) {
-  const closeMenu = () => {
+if (menuToggle && primaryNav && siteHeader) {
+  const closeMenu = (restoreFocus = false) => {
     primaryNav.classList.remove('is-open');
+    siteHeader.classList.remove('menu-open');
     menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'باز کردن منو');
+    if (restoreFocus) menuToggle.focus();
+  };
+
+  const openMenu = () => {
+    primaryNav.classList.add('is-open');
+    siteHeader.classList.add('menu-open');
+    menuToggle.setAttribute('aria-expanded', 'true');
+    menuToggle.setAttribute('aria-label', 'بستن منو');
   };
 
   menuToggle.addEventListener('click', () => {
     const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
-    primaryNav.classList.toggle('is-open', !isOpen);
-    menuToggle.setAttribute('aria-expanded', String(!isOpen));
+    if (isOpen) closeMenu();
+    else openMenu();
   });
 
+  navBackdrop?.addEventListener('click', () => closeMenu(true));
   primaryNav.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', closeMenu);
+    link.addEventListener('click', () => closeMenu());
   });
 
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeMenu();
+    if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+      closeMenu(true);
+    }
   });
 
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 850) closeMenu();
+    if (window.innerWidth > 1000) closeMenu();
   });
 }
 
