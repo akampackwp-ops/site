@@ -3082,7 +3082,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
     position: fixed;
     z-index: 101;
     inset-block: 0;
-    inset-inline: 0 auto;
+    left: 0;
+    right: auto;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -3096,14 +3097,14 @@ a, button { -webkit-tap-highlight-color: transparent; }
     overscroll-behavior: contain;
     padding: 76px 20px 28px;
     border: 0;
-    border-radius: 20px 0 0 20px;
+    border-radius: 0 20px 20px 0;
     background: linear-gradient(160deg,#102d50 0%,#071a34 76%);
-    box-shadow: -20px 0 60px rgba(0,0,0,.3);
+    box-shadow: 20px 0 60px rgba(0,0,0,.3);
     opacity: 1;
     visibility: hidden;
     pointer-events: none;
-    transform: translateX(105%);
-    transform-origin: right center;
+    transform: translateX(-105%);
+    transform-origin: left center;
     transition: transform .32s cubic-bezier(.2,.8,.2,1), visibility .32s;
     scrollbar-width: none;
     -ms-overflow-style: none;
