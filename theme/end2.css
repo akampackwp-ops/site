@@ -3292,3 +3292,30 @@ a, button { -webkit-tap-highlight-color: transparent; }
     transition: none;
   }
 }
+
+
+/* Keep hover zoom inside image frames and preserve slider fades */
+.events-photo {
+  overflow: hidden;
+}
+
+.process-feature .process-feature-slides img {
+  transform: scale(1);
+  transition: opacity .85s ease-in-out, transform .7s cubic-bezier(.2,.7,.2,1), visibility 0s linear .85s;
+}
+
+.process-feature .process-feature-slides img.is-active {
+  transition: opacity .85s ease-in-out, transform .7s cubic-bezier(.2,.7,.2,1), visibility 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .process-feature-slider:hover .process-feature-slides img.is-active {
+    transform: scale(1.035);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-feature .process-feature-slides img {
+    transition: none;
+  }
+}
