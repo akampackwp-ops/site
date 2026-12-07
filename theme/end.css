@@ -400,18 +400,6 @@ html[dir="rtl"] .header .container {
   opacity: 0.55
 }
 
-@media (max-width: 850px) {
-  .hero {
-  height: 600px
-}
-}
-
-@media (max-width: 560px) {
-  .hero {
-  height: 580px
-}
-}
-
 .hero::before {
   position: absolute;
   z-index: -1;
@@ -553,11 +541,6 @@ article.product-card:hover {
   .about-image-frame img { width: 100%; height: 100%; }
 }
 
-@media (max-width: 520px) {
-  .about-media { padding: 0 0 18px 18px; }
-  .about-media::before { inset: 18px 18px 0 0; }
-}
-
 @media (max-width: 680px) {
 
   .about {
@@ -580,6 +563,11 @@ article.product-card:hover {
   .about-image-frame {
   height: 300px
 }
+}
+
+@media (max-width: 520px) {
+  .about-media { padding: 0 0 18px 18px; }
+  .about-media::before { inset: 18px 18px 0 0; }
 }
 
 .container > * {
@@ -1612,14 +1600,6 @@ h2, .section-head h2 {
   padding: 80px 0px
 }
 
-.process-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 30px;
-  margin-bottom: 27px
-}
-
 .process-layout {
   display: grid;
   grid-template-columns: 1.05fr 0.85fr;
@@ -1631,24 +1611,6 @@ h2, .section-head h2 {
   height: 100%;
   min-height: 320px;
   object-fit: cover
-}
-
-.process-feature div {
-  padding: 28px;
-  align-self: center
-}
-
-.process-feature b {
-  font-weight: 700;
-  font-size: 11px;
-  color: rgb(169, 211, 204)
-}
-
-.process-feature p {
-  font-size: 11px;
-  line-height: 2.2;
-  color: rgb(208, 223, 225);
-  margin: 0px
 }
 
 .process-gallery {
@@ -1680,7 +1642,6 @@ h2, .section-head h2 {
 
 @media (max-width: 680px) {
   .process { padding: 56px 0; }
-  .process-heading { display: block; }
   .process-feature { grid-template-columns: minmax(0,1fr); }
   .process-feature > .process-feature-slider {
     height: auto;
@@ -1699,8 +1660,9 @@ h2, .section-head h2 {
 }
 
 .process-feature h3 {
+  color: #fff;
   font-size: 22px;
-  margin: 10px 0px
+  margin: 10px 0;
 }
 
 .about-media~div span {
@@ -2777,18 +2739,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 
 /* Keep hover zoom inside image frames and preserve slider fades */
-@media (hover: hover) and (pointer: fine) {
-  .process-feature-slider:hover .process-feature-slides img.is-active {
-    transform: scale(1.035);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .process-feature .process-feature-slides img {
-    transition: none;
-  }
-}
-
 
 /* Exhibition video triggers */
 .event-play {
@@ -2873,12 +2823,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 
 
-
-@media (hover: hover) and (pointer: fine) {
-  .events-photo:hover .events-photo-slides img.is-active {
-    transform: scale(1.035);
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .events-photo-slides img,
