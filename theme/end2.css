@@ -1987,7 +1987,8 @@ p {
 }
 
 .event-date small {
-  font-size: 8px
+  margin-top: 5px;
+  font-size: 9px
 }
 
 .events-list article > div:last-child > span {
@@ -3306,7 +3307,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     transition: transform .7s cubic-bezier(.2,.7,.2,1);
   }
 
-  .events-photo:hover img,
+  .events-photo:hover .events-photo-slides img.is-active,
   .process-gallery figure:hover img,
   .process-feature-slider:hover .process-feature-slides img.is-active {
     transform: scale(1.035);
@@ -3396,3 +3397,72 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 .event-play:focus-visible { outline: 2px solid #1680e8; outline-offset: 3px; }
 @media (max-width: 700px) { .event-play { min-height: 70px; } }
+
+
+/* Exhibition photo slider */
+.events-photo-slides {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.events-photo-slides img {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1);
+  transition: opacity .85s ease-in-out, transform .7s cubic-bezier(.2,.7,.2,1), visibility 0s linear .85s;
+}
+
+.events-photo-slides img.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .85s ease-in-out, transform .7s cubic-bezier(.2,.7,.2,1), visibility 0s;
+}
+
+.events-photo-dots {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+}
+
+.events-photo-dots button {
+  appearance: none;
+  display: block;
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  min-height: 7px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 75%);
+  cursor: pointer;
+  transition: background-color .25s ease;
+}
+
+.events-photo-dots button.is-active {
+  background: #244c8a;
+}
+
+.events-photo span {
+  z-index: 4;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .events-photo:hover .events-photo-slides img.is-active {
+    transform: scale(1.035);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .events-photo-slides img,
+  .events-photo-dots button {
+    transition: none;
+  }
+}
