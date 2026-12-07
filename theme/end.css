@@ -152,9 +152,15 @@ main {
 }
 
 @media (max-width: 1000px) {
+  .hero { height: auto; min-height: 610px; }
   .hero-content {
-  grid-template-columns: 1fr
-}
+    grid-template-columns: minmax(0,1fr);
+    gap: 28px;
+    padding-block: 145px 48px;
+  }
+  .hero-content > div:first-child { max-width: 720px; }
+  .hero h1 { font-size: clamp(32px, 5.2vw, 46px); line-height: 1.55; }
+  .hero p { max-width: 650px; font-size: 14px; line-height: 2.15; }
 
   .hero-note {
   display: flex;
@@ -167,6 +173,26 @@ main {
 }
 
 @media (max-width: 650px) {
+  .hero { min-height: 650px; }
+  .hero-content { padding: 132px 0 34px; gap: 24px; }
+  .hero h1 { font-size: clamp(29px, 8vw, 37px); line-height: 1.55; }
+  .hero p { font-size: 13px; line-height: 2.15; }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 9px;
+    margin-top: 20px;
+  }
+  .hero-actions a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 8px;
+    font-size: 11px;
+    text-align: center;
+  }
 
   .brand {
   font-size: 18px
@@ -178,25 +204,22 @@ main {
 }
 
   .hero {
-  min-height: 620px
+  min-height: 650px
 }
 
   .hero-content {
-  padding: 75px 0px 40px;
-  gap: 26px
+  padding: 132px 0 34px;
+  gap: 24px
 }
 
   .hero h1 {
-  font-size: 36px;
-  line-height: 1.48
+  font-size: clamp(29px, 8vw, 37px);
+  line-height: 1.55
 }
 
   .hero p {
-  font-size: 12px
-}
-
-  .hero-note {
-  min-width: 0px
+  font-size: 13px;
+  line-height: 2.15
 }
 
   .hero-note b {
@@ -1437,20 +1460,19 @@ section#products {
 }
 
 @media (max-width: 850px) {
-  .feature-list {
-  grid-template-columns: 1fr
-}
-
+  .feature-strip { padding: 12px 0; }
+  .feature-list { grid-template-columns: 1fr; gap: 0; }
   .feature-item {
-  min-height: 98px;
-  border-inline-start: 0px;
-  border-bottom: 1px solid rgba(90, 125, 160, 0.22);
-  padding: 18px 8px
-}
-
-  .feature-item:last-child {
-  border-bottom: 0px
-}
+    grid-template-columns: 42px minmax(0,1fr);
+    gap: 13px;
+    min-height: 0;
+    padding: 16px 4px;
+    border: 0;
+    border-bottom: 1px solid rgba(90,125,160,.22);
+  }
+  .feature-item:last-child { border-bottom: 0; }
+  .feature-item > div { min-width: 0; }
+  .feature-item p { font-size: 12px; line-height: 2; }
 }
 
 @media (max-width: 650px) {
@@ -2425,40 +2447,6 @@ button:focus:not(:focus-visible) {
 }
 
 
-
-/* Responsive refinement 04: hero proportions */
-@media (max-width: 1000px) {
-  .hero { height: auto; min-height: 610px; }
-  .hero-content {
-    grid-template-columns: minmax(0,1fr);
-    gap: 28px;
-    padding-block: 145px 48px;
-  }
-  .hero-content > div:first-child { max-width: 720px; }
-  .hero h1 { font-size: clamp(32px, 5.2vw, 46px); line-height: 1.55; }
-  .hero p { max-width: 650px; font-size: 14px; line-height: 2.15; }
-}
-
-/* Responsive refinement 05: hero buttons */
-@media (max-width: 650px) {
-  .hero { min-height: 650px; }
-  .hero-content { padding-block: 132px 34px; gap: 24px; }
-  .hero h1 { font-size: clamp(29px, 8vw, 37px); line-height: 1.55; }
-  .hero p { font-size: 13px; line-height: 2.15; }
-  .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; margin-top: 20px; }
-  .hero-actions a { display: flex; justify-content: center; align-items: center; min-width: 0; min-height: 48px; padding: 10px 8px; font-size: 11px; text-align: center; }
-  .hero-note { min-width: 0; }
-}
-
-/* Responsive refinement 06: feature strip */
-@media (max-width: 850px) {
-  .feature-strip { padding: 12px 0; }
-  .feature-list { grid-template-columns: 1fr; gap: 0; }
-  .feature-item { grid-template-columns: 42px minmax(0,1fr); gap: 13px; min-height: 0; padding: 16px 4px; border: 0 !important; border-bottom: 1px solid rgba(90,125,160,.22) !important; }
-  .feature-item:last-child { border-bottom: 0 !important; }
-  .feature-item > div { min-width: 0; }
-  .feature-item p { font-size: 12px; line-height: 2; }
-}
 
 /* Responsive refinement 07: section rhythm */
 @media (max-width: 680px) {
