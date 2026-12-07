@@ -2411,15 +2411,6 @@ button:focus:not(:focus-visible) {
 }
 
 @media (max-width: 640px) {
-  .certificate-grid {
-    gap: 14px 9px;
-  }
-
-  .certificate-open {
-    padding: 8px;
-    border-width: 6px;
-  }
-
   .certificate-lightbox {
     padding: 58px 48px;
   }
