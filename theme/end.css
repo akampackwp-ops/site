@@ -395,9 +395,6 @@ footer {
   color: rgb(255, 255, 255)
 }
 
-.header .nav a {
-}
-
 .header .nav a:hover {
   opacity: 0.82;
   text-decoration: none
@@ -879,21 +876,21 @@ article.product-card:hover {
 
 .industry-card strong {
   display: block;
-  font-size: 13px
+  min-height: 2em;
+  font-size: 13px;
+  line-height: 1.8;
 }
 
 .industry-card span {
   display: block;
+  min-height: 1.8em;
   font-size: 10px;
+  line-height: 1.8;
   color: rgb(102, 120, 134)
 }
 
 
 @media (max-width: 650px) {
-
-  .section-head {
-  display: block
-}
 
   .section-head h2 {
   font-size: 25px
@@ -1684,11 +1681,8 @@ article.product-card {
   transition: transform 0.22s, border-color 0.22s;
 }
 .industries .industry-card:hover {
-    transform: translateY(-3px)!important;
-    border-color: rgb(191, 210, 227);
-}
-.industries .industry-card:hover {
-  border-color: rgb(191, 210, 227)
+  transform: translateY(-3px);
+  border-color: rgb(191, 210, 227);
 }
 
 /* inline style attribute: section */
@@ -1723,26 +1717,11 @@ h2, .section-head h2 {
 
 .process-feature {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: 1.05fr .85fr;
   min-height: 320px;
+  min-width: 0;
+  overflow: hidden;
   background: rgb(29, 75, 125)
-}
-
-.process-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: rgb(158, 212, 208);
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.08em
-}
-
-.process-label::before {
-  content: "";
-  width: 26px;
-  height: 1px;
-  background: currentcolor
 }
 
 .process {
@@ -1755,28 +1734,6 @@ h2, .section-head h2 {
   align-items: end;
   gap: 30px;
   margin-bottom: 27px
-}
-
-.process-title h2 {
-  margin: 3px 0px 0px;
-  color: var(--p49-ink);
-  margin-bottom: 0px
-}
-
-.process-lead {
-  font-size: 12px;
-  line-height: 2.35;
-  color: var(--p49-muted);
-  margin: 0px;
-  max-width: 430px
-}
-
-.dark-section .process-title h2 {
-  color: rgb(255, 255, 255)
-}
-
-.dark-section .process-lead {
-  color: rgb(196, 213, 216)
 }
 
 .process-layout {
@@ -1961,6 +1918,7 @@ p {
 .events-photo {
   position: relative;
   min-height: 403px;
+  overflow: hidden;
   background: rgb(223, 231, 223)
 }
 
@@ -1980,7 +1938,8 @@ p {
   background: rgb(255, 255, 255);
   color: rgb(117, 135, 122);
   font-weight: 700;
-  font-size: 8px
+  font-size: 8px;
+  z-index: 4;
 }
 
 .events-list {
@@ -2253,20 +2212,6 @@ button:focus:not(:focus-visible) {
   min-width: 0;
 }
 
-.industry-card strong,
-.industry-card span {
-  line-height: 1.8;
-}
-
-.industry-card strong {
-  min-height: 2em;
-}
-
-.industry-card span {
-  min-height: 1.8em;
-}
-
-
 /* Fit the opening section to the viewport */
 @media (min-width: 851px) {
   .hero {
@@ -2321,6 +2266,11 @@ button:focus:not(:focus-visible) {
   width: 100%;
   height: 100%;
   margin: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .lightbox-content img {
@@ -2331,6 +2281,8 @@ button:focus:not(:focus-visible) {
   max-height: 100%;
   object-fit: contain;
   box-shadow: 0 12px 45px rgba(0, 0, 0, .32);
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 .lightbox-arrow,
@@ -2445,8 +2397,6 @@ button:focus:not(:focus-visible) {
 
 
 /* Certificate image navigation */
-.lightbox-content { overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
-.lightbox-content img { -webkit-user-drag: none; user-select: none; }
 .lightbox-content.is-dragging { cursor: grabbing; }
 .lightbox-content img.slide-next { animation: certificate-slide-next .32s cubic-bezier(.22,1,.36,1); }
 .lightbox-content img.slide-prev { animation: certificate-slide-prev .32s cubic-bezier(.22,1,.36,1); }
@@ -2456,13 +2406,6 @@ button:focus:not(:focus-visible) {
 
 
 /* Process feature image slider */
-.process-feature {
-  display: grid;
-  grid-template-columns: 1.05fr .85fr;
-  min-height: 320px;
-  overflow: hidden;
-  min-width: 0;
-}
 .process-feature > .process-feature-slider {
   position: relative;
   display: block;
@@ -2496,12 +2439,13 @@ button:focus:not(:focus-visible) {
   object-fit: cover;
   opacity: 0;
   visibility: hidden;
-  transition: opacity .85s ease-in-out, visibility 0s linear .85s;
+  transform: scale(1);
+  transition: opacity .85s ease-in-out, transform .7s cubic-bezier(.2,.7,.2,1), visibility 0s linear .85s;
 }
 .process-feature .process-feature-slides img.is-active {
   opacity: 1;
   visibility: visible;
-  transition: opacity .85s ease-in-out, visibility 0s;
+  transition: opacity .85s ease-in-out, transform .7s cubic-bezier(.2,.7,.2,1), visibility 0s;
 }
 .process-feature .process-feature-controls {
   position: absolute;
@@ -3307,19 +3251,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 
 /* Keep hover zoom inside image frames and preserve slider fades */
-.events-photo {
-  overflow: hidden;
-}
-
-.process-feature .process-feature-slides img {
-  transform: scale(1);
-  transition: opacity .85s ease-in-out, transform .7s cubic-bezier(.2,.7,.2,1), visibility 0s linear .85s;
-}
-
-.process-feature .process-feature-slides img.is-active {
-  transition: opacity .85s ease-in-out, transform .7s cubic-bezier(.2,.7,.2,1), visibility 0s;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .process-feature-slider:hover .process-feature-slides img.is-active {
     transform: scale(1.035);
