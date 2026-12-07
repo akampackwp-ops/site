@@ -2488,7 +2488,7 @@ button:focus:not(:focus-visible) {
   height: 7px;
   min-width: 7px;
   border-radius: 50%;
-  background: #05152e;
+  background: #244c8a;
 }
 .process-feature > .process-feature-copy {
   min-width: 0;
