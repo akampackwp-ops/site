@@ -2087,21 +2087,21 @@ button:focus:not(:focus-visible) {
 }
 
 .video-play span {
-  width: 68px;
-  height: 68px;
+  width: 80px;
+  height: 80px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, .9);
+  border: 1px solid rgb(41 89 199);
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, .16);
+  background: #ffffff12;
+  box-shadow: 0 2px 12px rgb(255 255 255 / 55%);
 }
 
 .video-play span::before {
   content: "";
   width: 19px;
   height: 22px;
-  background: #0758c9;
+  background: #2c5bc8;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   transform: translateX(2px);
 }
