@@ -3082,7 +3082,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     position: fixed;
     z-index: 101;
     inset-block: 0;
-    inset-inline: auto 0;
+    inset-inline: 0 auto;
     display: flex;
     flex-direction: column;
     align-items: stretch;
