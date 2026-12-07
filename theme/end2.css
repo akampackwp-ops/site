@@ -2819,10 +2819,10 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .feature-item p { font-size: 11px; }
 }
 @media (min-width: 1600px) {
-  .container, .wrap, .feature-list { width: min(1360px, calc(100% - 80px)); }
+  .container, .wrap, .feature-list { width: min(1240px, calc(100% - 80px)); }
 }
 @media (min-width: 2560px) {
-  .container, .wrap, .feature-list { width: min(1480px, calc(100% - 120px)); }
+  .container, .wrap, .feature-list { width: min(1240px, calc(100% - 120px)); }
   .hero h1 { font-size: clamp(48px, 3vw, 66px); }
   .hero p { font-size: 16px; }
 }
@@ -3189,4 +3189,13 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
   .header .nav { transition: none; }
+}
+
+
+/* Keep drawer-only controls out of desktop navigation */
+@media (min-width: 1001px) {
+  .header .nav-close,
+  .header .nav-backdrop {
+    display: none !important;
+  }
 }
