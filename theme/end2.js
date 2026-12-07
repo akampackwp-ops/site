@@ -300,8 +300,12 @@ if (eventVideoPopup) {
   let eventVideoPreviousFocus = null;
   let activeEventVideo = 0;
 
+  const eventVideoDate = eventVideoPopup.querySelector('.event-video-date');
+
   const showEventVideo = index => {
     activeEventVideo = (index + eventVideos.length) % eventVideos.length;
+    const activeTriggerDate = eventVideoTriggers[activeEventVideo]?.querySelector('small')?.textContent?.trim();
+    if (eventVideoDate && activeTriggerDate) eventVideoDate.textContent = activeTriggerDate;
     eventVideos.forEach((video, i) => {
       if (i === activeEventVideo) {
         video.classList.add('is-active');
