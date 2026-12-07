@@ -3000,3 +3000,45 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .header .nav, .header .nav-backdrop, .header .menu-toggle,
   .header .menu-toggle svg, .header .nav a { transition: none; }
 }
+
+
+@media (max-width: 1000px) {
+  .header .nav a::before { display: none; }
+  .header .nav a {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .header .nav-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(151,192,232,.16);
+    border-radius: 10px;
+    background: rgba(255,255,255,.07);
+    color: #a9d2ff;
+  }
+  .header .nav-icon svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .header .nav-label { flex: 1; }
+  .header .nav a.nav-contact {
+    justify-content: center;
+    gap: 9px;
+  }
+  .header .nav a.nav-contact .nav-icon {
+    border-color: rgba(255,255,255,.22);
+    background: rgba(255,255,255,.12);
+    color: #fff;
+  }
+}
+@media (min-width: 1001px) {
+  .header .nav-icon { display: none; }
+}
