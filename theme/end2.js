@@ -213,9 +213,9 @@ if (videoTrigger && videoLightbox) {
 }
 
 // Process feature image slider
-document.querySelectorAll('[data-process-slider]').forEach(slider => {
-  const slides = [...slider.querySelectorAll('.process-feature-slides img')];
-  const dotsContainer = slider.querySelector('.process-feature-dots');
+document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach(slider => {
+  const slides = [...slider.querySelectorAll('.process-feature-slides img, .events-photo-slides img')];
+  const dotsContainer = slider.querySelector('.process-feature-dots, .events-photo-dots');
   if (slides.length < 1 || !dotsContainer) return;
 
   const dots = slides.map((slide, i) => {
@@ -243,7 +243,7 @@ document.querySelectorAll('[data-process-slider]').forEach(slider => {
     });
   };
 
-  const section = slider.closest('.process') || slider;
+  const section = slider.closest('.process') || slider.closest('.events') || slider;
   let inView = false;
   let isHovered = false;
   let isFocused = false;
