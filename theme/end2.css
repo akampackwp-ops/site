@@ -3365,3 +3365,56 @@ a, button { -webkit-tap-highlight-color: transparent; }
     transition: none;
   }
 }
+
+
+/* Exhibition video triggers */
+.event-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 86px;
+  min-height: 86px;
+  padding: 8px 4px;
+  border: 0;
+  background: rgb(234, 242, 251);
+  color: rgb(60, 111, 221);
+  cursor: pointer;
+}
+
+.event-play-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border: 1px solid rgb(255 255 255 / 95%);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff, #dcecff);
+  box-shadow: 0 5px 16px rgb(5 28 57 / 14%), inset 0 1px 0 #fff;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.event-play-icon::before {
+  content: "";
+  width: 12px;
+  height: 15px;
+  margin-left: 3px;
+  background: linear-gradient(145deg, #1680e8, #06458e);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.event-play small {
+  font-size: 8px;
+  color: rgb(60, 111, 221);
+}
+
+.event-play:hover .event-play-icon {
+  transform: scale(1.07);
+  box-shadow: 0 7px 20px rgb(5 28 57 / 20%);
+}
+
+.event-play:focus-visible { outline: 2px solid #1680e8; outline-offset: 3px; }
+@media (max-width: 700px) { .event-play { width: 66px; min-height: 76px; } }
+@media (prefers-reduced-motion: reduce) { .event-play-icon { transition: none; } }
