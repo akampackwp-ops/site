@@ -2574,7 +2574,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
     font-size: 10px;
     line-height: 1.8;
   }
-  .product-card a { font-size: 10px; }
   .industries { padding-block: 34px; }
   .footer-main > .container > a {
     display: inline-flex;
