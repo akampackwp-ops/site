@@ -1456,12 +1456,11 @@ section#products {
   align-items: center;
   gap: 0px;
   padding: 19px 0px;
-  transition: background 0.01s, transform 0.01s;
-  transition: 0.3s!important;
+  transition: background .3s ease, transform .3s ease;
 }
 
 .feature-item:hover {
-    transform: translateY(-3px)!important;
+    transform: translateY(-3px);
 }
 
 
