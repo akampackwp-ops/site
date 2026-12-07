@@ -203,25 +203,6 @@ main {
   height: 36px
 }
 
-  .hero {
-  min-height: 650px
-}
-
-  .hero-content {
-  padding: 132px 0 34px;
-  gap: 24px
-}
-
-  .hero h1 {
-  font-size: clamp(29px, 8vw, 37px);
-  line-height: 1.55
-}
-
-  .hero p {
-  font-size: 13px;
-  line-height: 2.15
-}
-
   .industry-card {
   min-height: 135px;
   padding: 13px;
@@ -828,11 +809,6 @@ article.product-card:hover {
 
   .industry-grid {
   grid-template-columns: 1fr 1fr;
-  gap: 10px
-}
-
-  .industry-card {
-  padding: 13px;
   gap: 10px
 }
 
