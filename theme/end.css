@@ -1576,15 +1576,13 @@ div {
 }
 
 h1 {
-  font-size: 27px !important;
+  font-size: 27px;
   max-width: 38ch;
-  line-height: 1.38;
-  text-wrap: balance
+  line-height: 1.38
 }
 
-h2, .section-head h2 {
-  font-size: 23px !important;
-  font-weight: 700 !important
+h2 {
+  font-size: 23px
 }
 
 .process-feature {
