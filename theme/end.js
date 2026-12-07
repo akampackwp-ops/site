@@ -114,3 +114,37 @@ if (lightbox && certificateButtons.length) {
     if (event.key === 'ArrowRight') showCertificate(activeCertificate + 1, 1);
   });
 }
+
+
+// Process feature image slider
+document.querySelectorAll('[data-process-slider]').forEach(slider => {
+  const slides = [...slider.querySelectorAll('.process-feature-slides img')];
+  const dots = [...slider.querySelectorAll('.process-feature-dots button')];
+  const previous = slider.querySelector('[data-process-prev]');
+  const next = slider.querySelector('[data-process-next]');
+  if (slides.length < 2) return;
+  let active = 0;
+  let timer;
+
+  const show = index => {
+    active = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => slide.classList.toggle('is-active', i === active));
+    dots.forEach((dot, i) => dot.classList.toggle('is-active', i === active));
+  };
+  const restart = () => {
+    clearInterval(timer);
+    timer = setInterval(() => show(active + 1), 5000);
+  };
+  previous.addEventListener('click', () => { show(active - 1); restart(); });
+  next.addEventListener('click', () => { show(active + 1); restart(); });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); restart(); }));
+  slider.addEventListener('mouseenter', () => clearInterval(timer));
+  slider.addEventListener('mouseleave', restart);
+  slider.addEventListener('focusin', () => clearInterval(timer));
+  slider.addEventListener('focusout', restart);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearInterval(timer);
+    else restart();
+  });
+  restart();
+});
