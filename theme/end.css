@@ -2653,10 +2653,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .product-card a {
   transition: color .35s ease, background-color .35s ease, border-color .35s ease, opacity .35s ease;
 }
-.header .nav a:hover,
-.header .nav a:focus-visible {
-  opacity: 1;
-}
+
 
 
 /* Soft hover motion */
