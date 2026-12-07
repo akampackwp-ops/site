@@ -2143,9 +2143,6 @@ button:focus:not(:focus-visible) {
     padding: 58px 42px;
   }
 
-  .lightbox-content {
-    width: 100%;
-  }
 
   .lightbox-arrow {
     width: 36px;
