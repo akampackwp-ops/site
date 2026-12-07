@@ -2079,7 +2079,10 @@ button:focus:not(:focus-visible) {
   inset: 0;
   display: grid;
   place-items: center;
+  padding: 0;
+  border: 0;
   background: transparent;
+  cursor: pointer;
 }
 
 .video-play span {
@@ -2104,20 +2107,25 @@ button:focus:not(:focus-visible) {
 
 .video-popup {
   position: fixed;
-  z-index: 1000;
+  z-index: 2000;
   inset: 0;
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 5vw;
-  background: rgba(3, 15, 30, .92);
+  padding: 54px 100px;
+  background: rgba(19, 23, 29, .95);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .22s ease, visibility .22s ease;
 }
 
-.video-popup:target {
-  display: flex;
+.video-popup.is-open {
+  opacity: 1;
+  visibility: visible;
 }
 
 .video-popup video {
+  display: block;
   width: min(1100px, 100%);
   max-height: 85vh;
   background: #000;
@@ -2126,17 +2134,44 @@ button:focus:not(:focus-visible) {
 
 .video-close {
   position: absolute;
-  top: 20px;
-  left: 25px;
+  top: 18px;
+  left: 22px;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  background: #fff;
-  color: #0758c9;
-  font-size: 30px;
-  line-height: 1;
+  padding: 0;
+  border: 0;
+  color: rgb(238, 242, 248);
+  background: transparent;
+  cursor: pointer;
+  transition: color .2s ease, transform .2s ease;
+}
+
+.video-close:hover {
+  color: #fff;
+  transform: scale(1.08);
+}
+
+.video-close svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 640px) {
+  .video-popup {
+    padding: 58px 48px;
+  }
+
+  .video-close {
+    top: 10px;
+    left: 10px;
+  }
 }
 
 .industry-card > div {
