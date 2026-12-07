@@ -122,6 +122,49 @@ if (lightbox && certificateButtons.length) {
 }
 
 
+// About video lightbox
+const videoTrigger = document.querySelector('.video-play');
+const videoLightbox = document.querySelector('#about-video');
+
+if (videoTrigger && videoLightbox) {
+  const video = videoLightbox.querySelector('video');
+  const closeVideoButton = videoLightbox.querySelector('.video-close');
+  let videoPreviousFocus = null;
+
+  const closeVideo = () => {
+    video.pause();
+    video.currentTime = 0;
+    videoLightbox.classList.remove('is-open');
+    videoLightbox.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('lightbox-open');
+    if (videoPreviousFocus) videoPreviousFocus.focus();
+  };
+
+  videoTrigger.addEventListener('click', () => {
+    videoPreviousFocus = document.activeElement;
+    videoLightbox.classList.add('is-open');
+    videoLightbox.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lightbox-open');
+    closeVideoButton.focus();
+    video.muted = false;
+    video.volume = 1;
+    const playback = video.play();
+    if (playback && typeof playback.catch === 'function') playback.catch(() => {
+      video.controls = true;
+    });
+  });
+
+  closeVideoButton.addEventListener('click', closeVideo);
+  videoLightbox.addEventListener('click', event => {
+    if (event.target === videoLightbox) closeVideo();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (!videoLightbox.classList.contains('is-open')) return;
+    if (event.key === 'Escape') closeVideo();
+  });
+}
+
 // Process feature image slider
 document.querySelectorAll('[data-process-slider]').forEach(slider => {
   const slides = [...slider.querySelectorAll('.process-feature-slides img')];
