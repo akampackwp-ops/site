@@ -3233,3 +3233,20 @@ a, button { -webkit-tap-highlight-color: transparent; }
     margin: 8px 8px 0;
   }
 }
+
+
+/* Smooth link hover and return */
+.header .nav a,
+.product-card a {
+  transition: color .35s ease, background-color .35s ease, border-color .35s ease, opacity .35s ease;
+}
+.header .nav a:hover,
+.header .nav a:focus-visible {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .header .nav a,
+  .product-card a {
+    transition: none;
+  }
+}
