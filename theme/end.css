@@ -2603,14 +2603,14 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 
 /* Product links: preserve the original image inset and card layout */
-.product-card > .product-image-link {
+.product-card > a:first-child {
   display: block;
   width: calc(100% - 34px);
   margin: 17px 17px 0;
   overflow: hidden;
   line-height: 0;
 }
-.product-card > .product-image-link img {
+.product-card > a:first-child img {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -2628,7 +2628,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   display: inline-block;
 }
 @media (max-width: 650px) {
-  .product-card > .product-image-link {
+  .product-card > a:first-child {
     width: calc(100% - 16px);
     margin: 8px 8px 0;
   }
