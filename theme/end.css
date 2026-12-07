@@ -589,7 +589,8 @@ html[dir="rtl"] .header .container {
 
 
 article.product-card:hover {
-  border-bottom-color: rgb(10, 102, 181)
+  border-bottom-color: rgb(10, 102, 181);
+  transform: translateY(-7px);
 }
 
 .about {
@@ -1529,7 +1530,15 @@ section#products {
   align-items: center;
   gap: 0px;
   padding: 19px 0px;
+  transition: background 0.01s, transform 0.01s;
+  transition: 0.3s!important;
 }
+
+.feature-item:hover {
+    transform: translateY(-3px)!important;
+}
+
+
 
 html[dir="rtl"] body {
   font-feature-settings: "ss01";
@@ -1568,10 +1577,15 @@ article.product-card {
   position: relative;
   border-width: 1px 1px 3px;
   border-style: solid;
+  transition: 0.3s;
   border-color: rgb(214, 228, 242) rgb(214, 228, 242) rgb(213, 228, 241);
   border-image: none;
   box-shadow: rgba(13, 57, 101, 0.09) 2px 2px 9px
 }
+
+
+
+
 
 .footer-main > .container > a {
   background: rgb(255, 255, 255);
@@ -1622,9 +1636,13 @@ article.product-card {
   border: 1px solid rgb(224, 233, 241);
   background: #fff;
   border-color: #d6e3f0;
-  box-shadow: 2px 2px 13px rgb(18 65 108 / 6%)
+  box-shadow: 2px 2px 13px rgb(18 65 108 / 6%);
+  transition: transform 0.22s, border-color 0.22s;
 }
-
+.industries .industry-card:hover {
+    transform: translateY(-3px)!important;
+    border-color: rgb(191, 210, 227);
+}
 .industries .industry-card:hover {
   border-color: rgb(191, 210, 227)
 }
@@ -2156,7 +2174,7 @@ button:focus:not(:focus-visible) {
 
 /* Scroll reveal */
 .reveal{opacity:0;transform:translateY(16px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1)}
-.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal.visible{opacity:1;transform:translateY(0);}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
 
 
@@ -2168,8 +2186,12 @@ button:focus:not(:focus-visible) {
 .certificate-grid figure {
   min-width: 0;
   margin: 0;
+  transition: 0.3s;
 }
-
+.certificate-grid figure:hover {
+    border-bottom-color: rgb(10, 102, 181);
+    transform: translateY(-7px);
+}
 .certificate-open {
   display: grid;
   place-items: center;
