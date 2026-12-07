@@ -1310,11 +1310,6 @@ section#products {
 }
 }
 
-@media (max-width: 359.98px) {
-  body {
-  font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem)
-}
-}
 
 @media (min-width: 2560px) {
   body {
