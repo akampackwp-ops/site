@@ -119,24 +119,39 @@ if (lightbox && certificateButtons.length) {
 // Process feature image slider
 document.querySelectorAll('[data-process-slider]').forEach(slider => {
   const slides = [...slider.querySelectorAll('.process-feature-slides img')];
-  const dots = [...slider.querySelectorAll('.process-feature-dots button')];
-  if (slides.length < 2) return;
+  const dotsContainer = slider.querySelector('.process-feature-dots');
+  if (slides.length < 1 || !dotsContainer) return;
+
+  const dots = slides.map((slide, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', `تصویر ${i + 1}`);
+    dot.addEventListener('click', () => {
+      show(i);
+      restart();
+    });
+    return dot;
+  });
+
+  dotsContainer.replaceChildren(...dots);
+
   let active = Math.max(0, slides.findIndex(slide => slide.classList.contains('is-active')));
   let timer;
 
   const show = index => {
     active = (index + slides.length) % slides.length;
     slides.forEach((slide, i) => slide.classList.toggle('is-active', i === active));
-    dots.forEach((dot, i) => dot.classList.toggle('is-active', i === active));
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === active);
+      dot.setAttribute('aria-current', i === active ? 'true' : 'false');
+    });
   };
+
   const restart = () => {
     clearInterval(timer);
     timer = setInterval(() => show(active + 1), 5000);
   };
-  dots.forEach((dot, i) => dot.addEventListener('click', () => {
-    show(i);
-    restart();
-  }));
+
   slider.addEventListener('mouseenter', () => clearInterval(timer));
   slider.addEventListener('mouseleave', restart);
   slider.addEventListener('focusin', () => clearInterval(timer));
@@ -145,6 +160,7 @@ document.querySelectorAll('[data-process-slider]').forEach(slider => {
     if (document.hidden) clearInterval(timer);
     else restart();
   });
+
   show(active);
   restart();
 });
