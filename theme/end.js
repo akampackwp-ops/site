@@ -120,10 +120,8 @@ if (lightbox && certificateButtons.length) {
 document.querySelectorAll('[data-process-slider]').forEach(slider => {
   const slides = [...slider.querySelectorAll('.process-feature-slides img')];
   const dots = [...slider.querySelectorAll('.process-feature-dots button')];
-  const previous = slider.querySelector('[data-process-prev]');
-  const next = slider.querySelector('[data-process-next]');
   if (slides.length < 2) return;
-  let active = 0;
+  let active = Math.max(0, slides.findIndex(slide => slide.classList.contains('is-active')));
   let timer;
 
   const show = index => {
@@ -135,9 +133,10 @@ document.querySelectorAll('[data-process-slider]').forEach(slider => {
     clearInterval(timer);
     timer = setInterval(() => show(active + 1), 5000);
   };
-  previous.addEventListener('click', () => { show(active - 1); restart(); });
-  next.addEventListener('click', () => { show(active + 1); restart(); });
-  dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); restart(); }));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => {
+    show(i);
+    restart();
+  }));
   slider.addEventListener('mouseenter', () => clearInterval(timer));
   slider.addEventListener('mouseleave', restart);
   slider.addEventListener('focusin', () => clearInterval(timer));
@@ -146,5 +145,6 @@ document.querySelectorAll('[data-process-slider]').forEach(slider => {
     if (document.hidden) clearInterval(timer);
     else restart();
   });
+  show(active);
   restart();
 });
