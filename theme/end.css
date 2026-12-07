@@ -49,10 +49,6 @@ body {
   font-family: Dana, sans-serif
 }
 
-h1, h2, h3 {
-  font-weight: 800
-}
-
 h1, h2, h3, h4, strong, small, code, pre, td, th {
   overflow-wrap: anywhere;
   word-break: normal
@@ -1579,10 +1575,6 @@ h1 {
   font-size: 27px;
   max-width: 38ch;
   line-height: 1.38
-}
-
-h2 {
-  font-size: 23px
 }
 
 .process-feature {
