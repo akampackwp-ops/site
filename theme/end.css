@@ -2484,17 +2484,7 @@ button:focus:not(:focus-visible) {
 button, a { touch-action: manipulation; }
 a, button { -webkit-tap-highlight-color: transparent; }
 
-/* Responsive refinement 20: compact phones and wide screens */
-@media (max-width: 380px) {
-  .container, .wrap, .feature-list { width: calc(100% - 24px); }
-  .header .container { gap: 8px; }
-  .brand { gap: 7px; font-size: 16px; }
-  .brand img { width: 32px; height: 32px; }
-  .menu-toggle { min-height: 40px; padding-inline: 12px; font-size: 11px; }
-  .hero-actions { grid-template-columns: minmax(0,1fr); }
-  .hero-actions a { width: 100%; }
-  .feature-item p { font-size: 11px; }
-}
+/* Wide-screen layout */
 @media (min-width: 1600px) {
   .container, .wrap, .feature-list { width: min(1240px, calc(100% - 80px)); }
 }
@@ -2691,11 +2681,11 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 380px) {
+  .container, .wrap, .feature-list { width: calc(100% - 24px); }
   .header .nav {
     width: calc(100vw - 24px);
     padding: 76px 13px 24px;
   }
-
   .header .container { gap: 8px; }
   .brand { gap: 7px; font-size: 16px; }
   .brand img { width: 32px; height: 32px; }
