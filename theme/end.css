@@ -228,7 +228,7 @@ footer {
   min-height: 46px;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
   padding: 10px 22px;
   border: 0px;
   background: rgb(7, 86, 165);
@@ -626,7 +626,7 @@ article.product-card:hover {
 .certificate-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  gap: 133px;
 }
 
 .certificate-grid figure {
@@ -1284,7 +1284,7 @@ article.product-card:hover {
 }
 
   .feature-item {
-  border: 1px solid rgb(220, 232, 245) !important
+  /* border: 1px solid rgb(220, 232, 245) !important; */
 }
 }
 
@@ -1410,8 +1410,8 @@ section#products {
     gap: 13px;
     min-height: 0;
     padding: 16px 4px;
-    border: 0;
-    border-bottom: 1px solid rgba(90,125,160,.22);
+    border: 0!important;
+    border-bottom: 1px solid rgba(90,125,160,.22)!important;
   }
   .feature-item:last-child { border-bottom: 0; }
   .feature-item > div { min-width: 0; }
@@ -1523,7 +1523,7 @@ article.product-card {
 
 .footer-main > .container > a b {
   font-size: 12px;
-  margin-right: 9px;
+  margin-right: 2px;
   position: relative;
   top: 1px
 }
@@ -1737,6 +1737,7 @@ p {
   font-size: 13px;
   background: rgb(7, 88, 201)
 }
+.about-actions a.button-secondary b{margin-right: 2px;}
 
 .events-label {
   color: rgb(95, 129, 208);
@@ -2964,4 +2965,33 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
   .event-video-arrow { transition: none; }
+}
+
+
+
+
+
+@media (max-width: 850px) {
+
+
+
+
+  .nav.is-open {
+  display: flex
+}
+
+  .header .nav a {
+  padding: 10px 0px;
+  color: rgb(66, 93, 117)
+}
+
+  .header.overlay .nav {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgb(5, 21, 46);
+  color: rgb(255, 255, 255)
+}
+
+  .header.overlay .nav a {
+  color: rgb(255, 255, 255)
+}
 }
