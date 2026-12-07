@@ -1,0 +1,172 @@
+const items = document.querySelectorAll('.hero-content, .feature-item, .product-heading, .product-grid, .process-heading, .process-feature, .process-gallery figure, .export-heading, .market-grid, .section-head, .industry-card, .about-layout > div, .events-heading, .events-layout, .brands-heading, .brand-grid, .certificate-heading, .certificate-grid');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+items.forEach(item => {
+  item.classList.add('reveal');
+  observer.observe(item);
+});
+
+
+const certificateButtons = [...document.querySelectorAll('.certificate-open')];
+const lightbox = document.querySelector('#certificate-lightbox');
+
+if (lightbox && certificateButtons.length) {
+  const lightboxImage = lightbox.querySelector('.lightbox-content img');
+  const lightboxContent = lightbox.querySelector('.lightbox-content');
+  const lightboxCount = lightbox.querySelector('.lightbox-count');
+  const closeButton = lightbox.querySelector('.lightbox-close');
+  const previousButton = lightbox.querySelector('.lightbox-prev');
+  const nextButton = lightbox.querySelector('.lightbox-next');
+  let activeCertificate = 0;
+  let previousFocus = null;
+  let dragStartX = null;
+  let dragPointerId = null;
+  let dragged = false;
+
+  const showCertificate = (index, direction = 0) => {
+    activeCertificate = (index + certificateButtons.length) % certificateButtons.length;
+    const button = certificateButtons[activeCertificate];
+    const image = button.querySelector('img');
+    lightboxImage.classList.remove('slide-next', 'slide-prev');
+    lightboxImage.src = image.src;
+    lightboxImage.alt = image.alt;
+    if (direction) {
+      void lightboxImage.offsetWidth;
+      lightboxImage.classList.add(direction > 0 ? 'slide-next' : 'slide-prev');
+    }
+    lightboxCount.textContent = `${activeCertificate + 1} / ${certificateButtons.length}`;
+  };
+
+  const openLightbox = index => {
+    previousFocus = document.activeElement;
+    showCertificate(index);
+    lightbox.classList.add('is-open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lightbox-open');
+    closeButton.focus();
+  };
+
+  const closeLightbox = () => {
+    lightbox.classList.remove('is-open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('lightbox-open');
+    if (previousFocus) previousFocus.focus();
+  };
+
+  certificateButtons.forEach((button, index) => {
+    button.addEventListener('click', () => openLightbox(index));
+  });
+
+  closeButton.addEventListener('click', closeLightbox);
+  previousButton.addEventListener('click', () => showCertificate(activeCertificate - 1, -1));
+  nextButton.addEventListener('click', () => showCertificate(activeCertificate + 1, 1));
+
+  lightboxContent.addEventListener('pointerdown', event => {
+    if (event.target !== lightboxImage || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    dragStartX = event.clientX;
+    dragPointerId = event.pointerId;
+    lightboxContent.classList.remove('is-dragging');
+    lightboxContent.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+
+  lightboxContent.addEventListener('pointermove', event => {
+    if (dragStartX === null || event.pointerId !== dragPointerId) return;
+    if (Math.abs(event.clientX - dragStartX) > 6) {
+      lightboxContent.classList.add('is-dragging');
+    }
+  });
+
+  lightboxContent.addEventListener('pointerup', event => {
+    if (dragStartX === null || event.pointerId !== dragPointerId) return;
+    const distance = event.clientX - dragStartX;
+    dragStartX = null;
+    dragPointerId = null;
+    lightboxContent.classList.remove('is-dragging');
+    if (Math.abs(distance) < 50) return;
+    dragged = true;
+    if (distance < 0) showCertificate(activeCertificate + 1, 1);
+    else showCertificate(activeCertificate - 1, -1);
+  });
+
+  const resetDrag = () => {
+    dragStartX = null;
+    dragPointerId = null;
+    lightboxContent.classList.remove('is-dragging');
+  };
+
+  lightboxContent.addEventListener('pointercancel', resetDrag);
+  lightboxContent.addEventListener('lostpointercapture', resetDrag);
+
+  lightbox.addEventListener('click', event => {
+    if (dragged) {
+      dragged = false;
+      return;
+    }
+    if (event.target === lightbox || event.target === lightboxContent) closeLightbox();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (!lightbox.classList.contains('is-open')) return;
+    if (event.key === 'Escape') closeLightbox();
+    if (event.key === 'ArrowLeft') showCertificate(activeCertificate - 1, -1);
+    if (event.key === 'ArrowRight') showCertificate(activeCertificate + 1, 1);
+  });
+}
+
+
+// Process feature image slider
+document.querySelectorAll('[data-process-slider]').forEach(slider => {
+  const slides = [...slider.querySelectorAll('.process-feature-slides img')];
+  const dotsContainer = slider.querySelector('.process-feature-dots');
+  if (slides.length < 1 || !dotsContainer) return;
+
+  const dots = slides.map((slide, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', `تصویر ${i + 1}`);
+    dot.addEventListener('click', () => {
+      show(i);
+      restart();
+    });
+    return dot;
+  });
+
+  dotsContainer.replaceChildren(...dots);
+
+  let active = Math.max(0, slides.findIndex(slide => slide.classList.contains('is-active')));
+  let timer;
+
+  const show = index => {
+    active = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => slide.classList.toggle('is-active', i === active));
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === active);
+      dot.setAttribute('aria-current', i === active ? 'true' : 'false');
+    });
+  };
+
+  const restart = () => {
+    clearInterval(timer);
+    timer = setInterval(() => show(active + 1), 5000);
+  };
+
+  slider.addEventListener('mouseenter', () => clearInterval(timer));
+  slider.addEventListener('mouseleave', restart);
+  slider.addEventListener('focusin', () => clearInterval(timer));
+  slider.addEventListener('focusout', restart);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearInterval(timer);
+    else restart();
+  });
+
+  show(active);
+  restart();
+});
