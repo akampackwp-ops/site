@@ -1,3 +1,50 @@
+const menuToggle = document.querySelector('.menu-toggle');
+const primaryNav = document.querySelector('#primary-nav');
+const navBackdrop = document.querySelector('.nav-backdrop');
+const navClose = document.querySelector('.nav-close');
+const siteHeader = document.querySelector('.header');
+
+if (menuToggle && primaryNav && siteHeader) {
+  const closeMenu = (restoreFocus = false) => {
+    primaryNav.classList.remove('is-open');
+    siteHeader.classList.remove('menu-open');
+    document.body.classList.remove('menu-open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'باز کردن منو');
+    if (restoreFocus) menuToggle.focus();
+  };
+
+  const openMenu = () => {
+    primaryNav.classList.add('is-open');
+    siteHeader.classList.add('menu-open');
+    document.body.classList.add('menu-open');
+    menuToggle.setAttribute('aria-expanded', 'true');
+    menuToggle.setAttribute('aria-label', 'بستن منو');
+  };
+
+  menuToggle.addEventListener('click', () => {
+    const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+    if (isOpen) closeMenu();
+    else openMenu();
+  });
+
+  navBackdrop?.addEventListener('click', () => closeMenu(true));
+  navClose?.addEventListener('click', () => closeMenu(true));
+  primaryNav.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => closeMenu());
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+      closeMenu(true);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 1000) closeMenu();
+  });
+}
+
 const items = document.querySelectorAll('.hero-content, .feature-item, .product-heading, .product-grid, .process-heading, .process-feature, .process-gallery figure, .export-heading, .market-grid, .section-head, .industry-card, .about-layout > div, .events-heading, .events-layout, .brands-heading, .brand-grid, .certificate-heading, .certificate-grid');
 const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
@@ -69,10 +116,19 @@ if (lightbox && certificateButtons.length) {
   nextButton.addEventListener('click', () => showCertificate(activeCertificate + 1, 1));
 
   lightboxContent.addEventListener('pointerdown', event => {
-    if (event.target !== lightboxImage || event.button > 0) return;
+    if (event.target !== lightboxImage || (event.pointerType === 'mouse' && event.button !== 0)) return;
     dragStartX = event.clientX;
     dragPointerId = event.pointerId;
+    lightboxContent.classList.remove('is-dragging');
     lightboxContent.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+
+  lightboxContent.addEventListener('pointermove', event => {
+    if (dragStartX === null || event.pointerId !== dragPointerId) return;
+    if (Math.abs(event.clientX - dragStartX) > 6) {
+      lightboxContent.classList.add('is-dragging');
+    }
   });
 
   lightboxContent.addEventListener('pointerup', event => {
@@ -81,23 +137,20 @@ if (lightbox && certificateButtons.length) {
     dragStartX = null;
     dragPointerId = null;
     lightboxContent.classList.remove('is-dragging');
-    if (Math.abs(distance) < 55) return;
+    if (Math.abs(distance) < 50) return;
     dragged = true;
     if (distance < 0) showCertificate(activeCertificate + 1, 1);
     else showCertificate(activeCertificate - 1, -1);
   });
 
-  lightboxContent.addEventListener('pointercancel', () => {
+  const resetDrag = () => {
     dragStartX = null;
     dragPointerId = null;
     lightboxContent.classList.remove('is-dragging');
-  });
+  };
 
-  lightboxContent.addEventListener('pointermove', event => {
-    if (dragStartX !== null && event.pointerId === dragPointerId) {
-      lightboxContent.classList.add('is-dragging');
-    }
-  });
+  lightboxContent.addEventListener('pointercancel', resetDrag);
+  lightboxContent.addEventListener('lostpointercapture', resetDrag);
 
   lightbox.addEventListener('click', event => {
     if (dragged) {
@@ -116,10 +169,53 @@ if (lightbox && certificateButtons.length) {
 }
 
 
+// About video lightbox
+const videoTrigger = document.querySelector('.video-play');
+const videoLightbox = document.querySelector('#about-video');
+
+if (videoTrigger && videoLightbox) {
+  const video = videoLightbox.querySelector('video');
+  const closeVideoButton = videoLightbox.querySelector('.video-close');
+  let videoPreviousFocus = null;
+
+  const closeVideo = () => {
+    video.pause();
+    video.currentTime = 0;
+    videoLightbox.classList.remove('is-open');
+    videoLightbox.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('lightbox-open');
+    if (videoPreviousFocus) videoPreviousFocus.focus();
+  };
+
+  videoTrigger.addEventListener('click', () => {
+    videoPreviousFocus = document.activeElement;
+    videoLightbox.classList.add('is-open');
+    videoLightbox.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lightbox-open');
+    closeVideoButton.focus();
+    video.muted = false;
+    video.volume = 1;
+    const playback = video.play();
+    if (playback && typeof playback.catch === 'function') playback.catch(() => {
+      video.controls = true;
+    });
+  });
+
+  closeVideoButton.addEventListener('click', closeVideo);
+  videoLightbox.addEventListener('click', event => {
+    if (event.target === videoLightbox) closeVideo();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (!videoLightbox.classList.contains('is-open')) return;
+    if (event.key === 'Escape') closeVideo();
+  });
+}
+
 // Process feature image slider
-document.querySelectorAll('[data-process-slider]').forEach(slider => {
-  const slides = [...slider.querySelectorAll('.process-feature-slides img')];
-  const dotsContainer = slider.querySelector('.process-feature-dots');
+document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach(slider => {
+  const slides = [...slider.querySelectorAll('.process-feature-slides img, .events-photo-slides img')];
+  const dotsContainer = slider.querySelector('.process-feature-dots, .events-photo-dots');
   if (slides.length < 1 || !dotsContainer) return;
 
   const dots = slides.map((slide, i) => {
@@ -147,20 +243,114 @@ document.querySelectorAll('[data-process-slider]').forEach(slider => {
     });
   };
 
-  const restart = () => {
+  const section = slider.closest('.process') || slider.closest('.events') || slider;
+  let inView = false;
+  let isHovered = false;
+  let isFocused = false;
+
+  const stop = () => {
     clearInterval(timer);
+    timer = null;
+  };
+
+  const restart = () => {
+    stop();
+    if (!inView || isHovered || isFocused || document.hidden) return;
     timer = setInterval(() => show(active + 1), 5000);
   };
 
-  slider.addEventListener('mouseenter', () => clearInterval(timer));
-  slider.addEventListener('mouseleave', restart);
-  slider.addEventListener('focusin', () => clearInterval(timer));
-  slider.addEventListener('focusout', restart);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) clearInterval(timer);
-    else restart();
+  slider.addEventListener('mouseenter', () => {
+    isHovered = true;
+    stop();
   });
+  slider.addEventListener('mouseleave', () => {
+    isHovered = false;
+    restart();
+  });
+  slider.addEventListener('focusin', () => {
+    isFocused = true;
+    stop();
+  });
+  slider.addEventListener('focusout', event => {
+    if (!slider.contains(event.relatedTarget)) {
+      isFocused = false;
+      restart();
+    }
+  });
+  document.addEventListener('visibilitychange', restart);
+
+  const sectionObserver = new IntersectionObserver(entries => {
+    inView = entries.some(entry => entry.isIntersecting);
+    restart();
+  }, { threshold: 0.15 });
+  sectionObserver.observe(section);
 
   show(active);
-  restart();
 });
+
+
+// Exhibition video gallery
+const eventVideoPopup = document.querySelector('#event-video');
+if (eventVideoPopup) {
+  const eventVideos = [...eventVideoPopup.querySelectorAll('.event-video-gallery video')];
+  const eventVideoClose = eventVideoPopup.querySelector('.video-close');
+  const eventVideoPrev = eventVideoPopup.querySelector('.event-video-prev');
+  const eventVideoNext = eventVideoPopup.querySelector('.event-video-next');
+  const eventVideoTriggers = document.querySelectorAll('.event-play');
+  let eventVideoPreviousFocus = null;
+  let activeEventVideo = 0;
+
+  const eventVideoDate = eventVideoPopup.querySelector('.event-video-date');
+
+  const showEventVideo = index => {
+    activeEventVideo = (index + eventVideos.length) % eventVideos.length;
+    const activeTriggerDate = eventVideoTriggers[activeEventVideo]?.querySelector('small')?.textContent?.trim();
+    if (eventVideoDate && activeTriggerDate) eventVideoDate.textContent = activeTriggerDate;
+    eventVideos.forEach((video, i) => {
+      if (i === activeEventVideo) {
+        video.classList.add('is-active');
+      } else {
+        video.pause();
+        video.currentTime = 0;
+        video.classList.remove('is-active');
+      }
+    });
+    const playback = eventVideos[activeEventVideo].play();
+    if (playback && typeof playback.catch === 'function') playback.catch(() => {
+      eventVideos[activeEventVideo].controls = true;
+    });
+  };
+
+  const closeEventVideo = () => {
+    eventVideos.forEach(video => {
+      video.pause();
+      video.currentTime = 0;
+    });
+    eventVideoPopup.classList.remove('is-open');
+    eventVideoPopup.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('lightbox-open');
+    if (eventVideoPreviousFocus) eventVideoPreviousFocus.focus();
+  };
+
+  eventVideoTriggers.forEach((trigger, index) => trigger.addEventListener('click', () => {
+    eventVideoPreviousFocus = document.activeElement;
+    eventVideoPopup.classList.add('is-open');
+    eventVideoPopup.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lightbox-open');
+    eventVideoClose.focus();
+    showEventVideo(Number(trigger.dataset.videoIndex ?? index));
+  }));
+
+  eventVideoPrev.addEventListener('click', () => showEventVideo(activeEventVideo - 1));
+  eventVideoNext.addEventListener('click', () => showEventVideo(activeEventVideo + 1));
+  eventVideoClose.addEventListener('click', closeEventVideo);
+  eventVideoPopup.addEventListener('click', event => {
+    if (event.target === eventVideoPopup) closeEventVideo();
+  });
+  document.addEventListener('keydown', event => {
+    if (!eventVideoPopup.classList.contains('is-open')) return;
+    if (event.key === 'Escape') closeEventVideo();
+    if (event.key === 'ArrowLeft') showEventVideo(activeEventVideo - 1);
+    if (event.key === 'ArrowRight') showEventVideo(activeEventVideo + 1);
+  });
+}
