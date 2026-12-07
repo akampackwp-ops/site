@@ -2544,3 +2544,18 @@ button:focus:not(:focus-visible) {
     padding: 20px;
   }
 }
+
+
+/* End3 process gallery staggered image changes */
+.page-end3 .process-gallery img {
+  opacity: 1;
+  transition: opacity .75s ease-in-out;
+}
+.page-end3 .process-gallery img.is-fading {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-end3 .process-gallery img {
+    transition: none;
+  }
+}
