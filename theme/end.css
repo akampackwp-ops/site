@@ -2658,7 +2658,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .events-photo {
     min-height: 0;
     aspect-ratio: 16 / 10;
-    border-radius: 16px;
+    border-radius: 0;
     box-shadow: 0 8px 24px rgba(13, 57, 101, .10);
   }
 
@@ -2707,7 +2707,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     gap: 12px;
     padding: 12px;
     border: 1px solid rgb(222, 232, 242);
-    border-radius: 14px;
+    border-radius: 0;
     background: #fff;
     box-shadow: 0 4px 14px rgba(13, 57, 101, .055);
   }
@@ -2729,7 +2729,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     gap: 5px;
     padding: 5px 3px;
     border: 1px solid rgb(218, 231, 245);
-    border-radius: 12px;
+    border-radius: 0;
     background: rgb(237, 245, 253);
     color: rgb(35, 105, 190);
     transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
