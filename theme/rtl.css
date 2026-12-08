@@ -163,20 +163,20 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 }
 
 .header .nav {
-  left: 0;
-  right: auto;
-  border-radius: 0 20px 20px 0;
-  box-shadow: 20px 0 60px rgba(0,0,0,.3);
-  transform: translateX(-105%);
-  transform-origin: left center;
+  left: auto;
+  right: 50%;
+  border-radius: 24px;
+  transform: translate(50%, -46%) scale(.97);
+  transform-origin: center;
 }
 
 .header .nav.is-open {
-  transform: translateX(0);
+  transform: translate(50%, -50%) scale(1);
 }
 
 .header .nav-close {
-  left: 17px;
+  left: auto;
+  right: 14px;
 }
 }
 
