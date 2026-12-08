@@ -2142,31 +2142,30 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .header .nav {
     position: fixed;
     z-index: 101;
-    inset-block: 0;
-    right: 0;
+    top: 50%;
+    right: 50%;
     left: auto;
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    gap: 7px;
-    width: min(360px, calc(100vw - 48px));
-    height: 100vh;
-    height: 100dvh;
-    max-height: none;
+    align-items: center;
+    gap: 6px;
+    width: min(410px, calc(100vw - 32px));
+    height: auto;
+    max-height: calc(100dvh - 32px);
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
-    padding: 76px 20px 28px;
-    border: 0;
-    border-radius: 20px 0 0 20px;
-    background: linear-gradient(160deg,#102d50 0%,#071a34 76%);
-    box-shadow: -20px 0 60px rgba(0,0,0,.3);
+    padding: 68px 18px 20px;
+    border: 1px solid #dce8f5;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(5, 28, 58, .22);
     opacity: 1;
     visibility: hidden;
     pointer-events: none;
-    transform: translateX(105%);
-    transform-origin: right center;
-    transition: transform .32s cubic-bezier(.2,.8,.2,1), visibility .32s;
+    transform: translate(50%, -46%) scale(.97);
+    transform-origin: center;
+    transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility .28s;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -2176,27 +2175,27 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .header .nav.is-open {
     visibility: visible;
     pointer-events: auto;
-    transform: translateX(0);
+    transform: translate(50%, -50%) scale(1);
   }
 
   .header .nav-close {
     position: absolute;
-    top: 17px;
-    right: 17px;
+    top: 14px;
+    right: 14px;
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     padding: 0;
-    border: 1px solid rgba(255,255,255,.16);
+    border: 1px solid #e1eaf4;
     border-radius: 12px;
-    background: rgba(255,255,255,.08);
-    color: #fff;
+    background: #f2f7fc;
+    color: #0759c9;
   }
 
   .header .nav-close svg {
-    width: 21px;
-    height: 21px;
+    width: 20px;
+    height: 20px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
@@ -2208,37 +2207,38 @@ a, button { -webkit-tap-highlight-color: transparent; }
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    justify-content: flex-start;
-    gap: 12px;
+    justify-content: center;
+    gap: 11px;
     width: 100%;
-    min-height: 49px;
-    padding: 8px 10px;
+    min-height: 48px;
+    padding: 7px 12px;
     border: 1px solid transparent;
-    border-radius: 12px;
-    color: #eaf3ff;
+    border-radius: 13px;
+    color: #173b63;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
+    text-align: center;
     transition: background .18s ease, border-color .18s ease, color .18s ease;
   }
 
   .header .nav a:hover,
   .header .nav a:focus-visible {
-    border-color: rgba(104,169,235,.25);
-    background: rgba(54,128,203,.18);
-    color: #fff;
+    border-color: #dceafb;
+    background: #f2f7fd;
+    color: #0759c9;
     outline: none;
   }
 
   .header .nav a > span:first-child {
     display: grid;
     place-items: center;
-    flex: 0 0 34px;
-    width: 34px;
-    height: 34px;
-    border: 1px solid rgba(151,192,232,.16);
+    flex: 0 0 33px;
+    width: 33px;
+    height: 33px;
+    border: 1px solid #e0ebf7;
     border-radius: 10px;
-    background: rgba(255,255,255,.07);
-    color: #a9d2ff;
+    background: #f1f7fd;
+    color: #0759c9;
   }
 
   .header .nav a > span:first-child svg {
@@ -2251,7 +2251,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     stroke-linejoin: round;
   }
 
-  .header .nav a > span:last-child { flex: 1; }
+  .header .nav a > span:last-child { flex: 0 1 auto; }
   body.menu-open { overflow: hidden; }
 }
 
@@ -2259,7 +2259,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .container, .wrap, .feature-list { width: calc(100% - 24px); }
   .header .nav {
     width: calc(100vw - 24px);
-    padding: 76px 13px 24px;
+    padding: 66px 12px 16px;
   }
   .header .container { gap: 8px; }
   .brand { gap: 7px; font-size: 16px; }
