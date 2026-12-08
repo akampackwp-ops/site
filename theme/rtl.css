@@ -94,11 +94,12 @@ html[dir="rtl"] .header .container {
 
 .hero-note {
   border-right: 1px solid rgba(255, 255, 255, 0.44);
+  border-left: 0;
   padding: 8px 18px 8px 0px;
 }
 
 .feature-list > article:last-child {
-  border-right: 2px solid rgb(220, 232, 245);
+  /* border-right: 2px solid rgb(220, 232, 245); */
   border-left: 0px;
 }
 
