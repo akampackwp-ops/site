@@ -1,8 +1,5 @@
 /* Persian and RTL overrides */
 
-html[dir="rtl"], html[dir="rtl"] body { direction: rtl; }
-html[dir="rtl"] body { text-align: right; }
-
 @font-face {
   font-family: Dana;
   src: url("fonts/DanaFaNum-Regular.woff2") format("woff2");
@@ -41,10 +38,6 @@ body {
   font-family: Dana, sans-serif;
 }
 
-h1, h2, h3, h4 {
-  text-align: inherit;
-}
-
 .button {
   text-align: center;
 }
@@ -64,10 +57,6 @@ html[dir="rtl"] .header .container {
 }
 
 .cert-grid figure {
-  text-align: center;
-}
-
-.cert-grid figcaption {
   text-align: center;
 }
 
