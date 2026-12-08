@@ -2293,10 +2293,12 @@ a, button { -webkit-tap-highlight-color: transparent; }
   }
   .product-grid article img {
     width: calc(100% - 16px);
-    aspect-ratio: 1 / 1;
+    aspect-ratio: auto;
+    object-fit: contain;
     margin: 8px 8px 0;
   }
   .product-grid article > div { padding: 11px 10px 13px; }
+  .product-grid article > div > a { margin-top: 0; }
   .product-grid article h3 { font-size: 13px; line-height: 1.65; }
   .industries { padding-block: 34px; }
   .footer-main > .container > a {
