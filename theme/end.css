@@ -905,20 +905,10 @@ html[dir="rtl"] .header .container {
   margin-bottom: 27px
 }
 
-.all-heading h2 {
-  /* font-size: clamp(27px, 3vw, 37px); */
-  /* font-weight: 700; */
-  /* line-height: 1.5; */
-  /* color: rgb(26, 60, 73); */
-  /* margin: 3px 0px 0px; */
-}
 
 .all-heading > p {
   max-width: 460px;
-  /* margin: 0px; */
-  /* color: rgb(113, 129, 136); */
   font-size: 12px;
-  /* line-height: 2.25; */
 }
 
 @media (max-width: 760px) {
@@ -1550,18 +1540,9 @@ h1 {
   margin: 10px 0;
 }
 
-.about-media~div span {
-  /* font-size: 10px; */
-  /* letter-spacing: 1.3px; */
-  /* color: rgb(12, 112, 191); */
-}
-
 h2 {
-  font-weight: 700;
-  /* color: var(--ink); */
   font-size: 22px;
   line-height: 1.2;
-  /* margin: 16px 0px; */
   margin: 3px 0px 0px;
 }
 
@@ -1664,10 +1645,7 @@ p {
 }
 
 .events-list h3 {
-  font-weight: 700;
-  font-size: 17px;
-  color: rgb(49, 87, 79);
-  margin: 7px 0px
+  color: rgb(40 59 113);
 }
 
 .events-list p {
