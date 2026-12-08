@@ -1775,14 +1775,7 @@ p {
   align-items: center;
   justify-content: center;
   min-height: 86px
-}
-
-.events-list article > button b {
-  font-weight: 800;
-  font-size: 30px
-}
-
-.events-list article > button small {
+}.events-list article > button small {
   margin-top: 5px;
   font-size: 9px
 }
@@ -1822,9 +1815,7 @@ p {
   .events-photo { min-height: 0; aspect-ratio: 16 / 9; }
   .events-list { padding: 8px 14px; }
   .events-list article { grid-template-columns: 66px minmax(0,1fr); gap: 12px; padding: 16px 0; }
-  .events-list article > button { min-height: 70px; }
-  .events-list article > button b { font-size: 25px; }
-  .events-list h3 { font-size: 15px; }
+  .events-list article > button { min-height: 70px; }.events-list h3 { font-size: 15px; }
   .events-list p { font-size: 11px; line-height: 2; }
 }
 
