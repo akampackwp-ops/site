@@ -2312,6 +2312,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 @media (max-width: 650px) {
   .hero-note { display: none; }
+  .product-grid article > div > p {
+    display: none;
+  }
   .product-grid {
     grid-template-columns: repeat(2, minmax(0,1fr));
     gap: 12px;
