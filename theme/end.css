@@ -356,7 +356,7 @@ footer {
   font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem)
 }
 
-.button.button-outline {
+.button.btn-outline {
   border: 1px solid rgba(255, 255, 255, 0.61);
   background: transparent;
   color: rgb(255, 255, 255)
@@ -1120,11 +1120,8 @@ html[dir="rtl"] .header .container {
   background: rgb(13, 34, 58)
 }
 
-.button-primary {
-  padding: 12px 18px;
-  font-size: 11px;
-  font-weight: 800;
-  background: rgb(8, 103, 213);
+ .btn-primary {
+background: rgb(8, 103, 213);
   color: rgb(255, 255, 255)
 }
 
@@ -1151,11 +1148,8 @@ html[dir="rtl"] .header .container {
   color: rgb(217, 232, 248)
 }
 
-.button-secondary {
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  padding: 11px 17px;
-  font-size: 11px;
-  border-color: rgb(180, 215, 255);
+ .btn-secondary {
+border-color: rgb(180, 215, 255);
   color: rgb(255, 255, 255)
 }
 
@@ -1554,12 +1548,11 @@ p {
   margin-top: 25px
 }
 
-.about-actions a.button-secondary {
+.about-actions a.btn-secondary {
   border: 0;
-  font-size: 13px;
-  background: rgb(7, 88, 201)
+background: rgb(7, 88, 201)
 }
-.about-actions a.button-secondary b{margin-right: 2px;}
+.about-actions a.btn-secondary b{margin-right: 2px;}
 
 
 
@@ -2494,15 +2487,15 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
   a.button,
   button.button,
-  .button-primary,
-  .button-secondary {
+  .btn-primary,
+  .btn-secondary {
     transition: transform .3s ease, background-color .3s ease, border-color .3s ease, color .3s ease;
   }
 
   a.button:hover,
   button.button:hover:not(:disabled),
-  .button-primary:hover,
-  .button-secondary:hover {
+  .btn-primary:hover,
+  .btn-secondary:hover {
     transform: translateY(-3px);
   }
 }
@@ -2700,6 +2693,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .lightbox-body img.slide-next, .lightbox-body img.slide-prev { animation: none; }
   .process-card .process-slides img, .process-card .process-dots button { transition: none; }
   .header .nav, .header .nav-backdrop, .header .menu-toggle, .header .menu-toggle svg, .header .nav a, .product-grid article a { transition: none; }
-  .events-photo img, .process-photos img, a.button, button.button, .button-primary, .button-secondary, .events-slides img, .events-dots button, .events-video > button:not(:first-child) { transition: none; }
+  .events-photo img, .process-photos img, a.button, button.button, .btn-primary, .btn-secondary, .events-slides img, .events-dots button, .events-video > button:not(:first-child) { transition: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
