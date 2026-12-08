@@ -75,10 +75,7 @@ html[dir="rtl"] .header .container {
   box-shadow: rgba(13, 57, 101, 0.09) 2px 2px 9px;
 }
 
-.export-summary {
-  padding: 0px 15px 0px 0px;
-  border-right: 2px solid rgb(40, 121, 183);
-}
+
 
 .market-grid > div {
   border-left: 1px solid rgb(229, 235, 240);
@@ -96,11 +93,6 @@ html[dir="rtl"] .header .container {
   border-right: 1px solid rgba(255, 255, 255, 0.44);
   border-left: 0;
   padding: 8px 18px 8px 0px;
-}
-
-.feature-list > article:last-child {
-  /* border-right: 2px solid rgb(220, 232, 245); */
-  border-left: 0px;
 }
 
 .feature-list > article > div {
