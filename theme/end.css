@@ -229,8 +229,8 @@ footer {
   min-height: 46px;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 10px 22px;
+  gap: 6px;
+  padding: 10px 19px;
   border: 0px;
   background: rgb(7, 86, 165);
   color: rgb(255, 255, 255);
@@ -702,13 +702,15 @@ color: rgb(255, 255, 255);
 }
 
 .industry-grid > div {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 12px;
   padding: 20px;
   display: flex;
   align-items: center;
   gap: 15px;
+  border: 1px solid rgb(224, 233, 241);
+  background: #fff;
+  border-color: #d6e3f0;
+  transition: transform 0.22s, border-color 0.22s;
+  box-shadow: rgba(13, 57, 101, 0.09) 2px 2px 9px;
 }
 
 .industry-grid > div:hover {
@@ -1138,10 +1140,7 @@ background: rgb(8, 103, 213);
   color: rgb(217, 232, 248)
 }
 
- .btn-secondary {
-border-color: rgb(180, 215, 255);
-  color: rgb(255, 255, 255)
-}
+ .btn-secondary {color: rgb(255, 255, 255);background: #ffffff00 !important;border: 1px solid rgba(255, 255, 255, 0.5);border-color: rgb(180, 215, 255);}
 
 .hero-kicker {
   display: inline-flex;
@@ -1344,9 +1343,7 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
   position: relative;
   z-index: 2;
   padding: 22px 0px;
-  background: rgb(13, 55, 101);
-  color: rgb(255, 255, 255);
-  border-block: 1px solid rgb(40, 87, 131)
+  border-block: 1px solid rgb(40, 87, 131);
 }
 
 .product-grid article {
@@ -1355,7 +1352,7 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
   border-width: 1px 1px 3px;
   border-style: solid;
   transition: 0.3s;
-  border-color: rgb(214, 228, 242) rgb(214, 228, 242) rgb(213, 228, 241);
+  border-color: rgb(214, 228, 242) rgb(214, 228, 242) rgb(191 212 237);
   border-image: none;
   box-shadow: rgba(13, 57, 101, 0.09) 2px 2px 9px
 }
@@ -1367,18 +1364,18 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 .footer-main > .container > a {
   border: 0;
   background: rgb(255, 255, 255);
-  padding: 7px 12px;
-  border-radius: 2px;
-  font-weight: 900;
-  font-size: 11px;
-  color: rgb(7, 88, 201) !important
+  /* padding: 7px 12px; */
+  /* border-radius: 2px; */
+  /* font-weight: 900; */
+  /* font-size: 11px; */
+  color: rgb(7, 88, 201) !important;
 }
 
 .footer-main > .container > a b {
-  font-size: 12px;
-  margin-right: 6px;
+  /* font-size: 12px; */
+  /* margin-right: 6px; */
   position: relative;
-  top: 1px
+  top: 1px;
 }
 
 .industries {
@@ -1403,13 +1400,6 @@ background: rgb(235 242 251);
   border-radius: 12px
 }
 
-.industries .industry-grid > div {
-  border: 1px solid rgb(224, 233, 241);
-  background: #fff;
-  border-color: #d6e3f0;
-  box-shadow: 2px 2px 13px rgb(18 65 108 / 6%);
-  transition: transform 0.22s, border-color 0.22s;
-}
 .industries .industry-grid > div:hover {
   transform: translateY(-3px);
   border-color: rgb(191, 210, 227);
@@ -1502,7 +1492,7 @@ h1 {
 
 .dark-section {
   color: #fff!important;
-  background: rgb(13, 55, 101)
+  background: rgb(13, 55, 101);
 }
 
 .process-card h3 {
@@ -1551,7 +1541,7 @@ background: rgb(7, 88, 201)
 
 .events-photo {
   position: relative;
-  min-height: 403px;
+  min-height: 397px;
   overflow: hidden;
   background: rgb(223, 231, 223)
 }
@@ -1577,7 +1567,7 @@ background: rgb(7, 88, 201)
 }
 
 .events-list {
-  padding: 0px 22px
+  padding: 0px 23px;
 }
 
 .events-list article {
