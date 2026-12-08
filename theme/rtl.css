@@ -1,0 +1,283 @@
+/* Persian and RTL overrides */
+
+html[dir="rtl"], html[dir="rtl"] body { direction: rtl; }
+html[dir="rtl"] body { text-align: right; }
+
+@font-face {
+  font-family: Dana;
+  src: url("fonts/DanaFaNum-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Dana;
+  src: url("fonts/DanaFaNum-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Dana;
+  src: url("fonts/DanaFaNum-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Dana;
+  src: url("fonts/DanaFaNum-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
+html {
+  direction: rtl;
+}
+
+body {
+  direction: rtl;
+  text-align: right;
+  font-family: Dana, sans-serif;
+}
+
+h1, h2, h3, h4 {
+  text-align: inherit;
+}
+
+.button {
+  text-align: center;
+}
+
+
+
+html[dir="rtl"] .header .container {
+  direction: rtl
+}
+
+.about-media {
+  padding: 0px 0px 38px 38px;
+}
+
+.about-media::before {
+  inset: 38px 38px 0px 0px;
+}
+
+.cert-grid figure {
+  text-align: center;
+}
+
+.cert-grid figcaption {
+  text-align: center;
+}
+
+.export-summary {
+  padding: 0px 15px 0px 0px;
+  border-right: 2px solid rgb(40, 121, 183);
+}
+
+.market-grid > div {
+  border-left: 1px solid rgb(229, 235, 240);
+}
+
+.market-grid > div:last-child {
+  border-left: 0px;
+}
+
+.brand-grid div {
+  border-left: 1px solid rgb(216, 228, 234);
+}
+
+.hero-note {
+  border-right: 1px solid rgba(255, 255, 255, 0.44);
+  padding: 8px 18px 8px 0px;
+}
+
+.feature-list > article:last-child {
+  border-right: 2px solid rgb(220, 232, 245);
+  border-left: 0px;
+}
+
+.feature-list > article > div {
+  padding-right: 11px;
+}
+
+
+
+
+
+html[dir="rtl"] body {
+  font-feature-settings: "ss01";
+  direction: rtl;
+  text-align: start;
+  padding-inline-start: max(0px, env(safe-area-inset-right));
+  padding-inline-end: max(0px, env(safe-area-inset-left))
+}
+
+
+
+html[dir="rtl"] :where(h1, h2, h3, h4) {
+  letter-spacing: 0px;
+  text-align: start;
+}
+
+.about-actions a.btn-secondary b {
+  margin-right: 2px;
+}
+
+.events-photo span {
+  right: 17px;
+}
+
+.video-play span::before {
+  margin-left: 4px;
+}
+
+.video-popup > button:first-child {
+  left: 22px;
+}
+
+.lightbox-prev {
+  left: 14px;
+}
+
+.lightbox-next {
+  right: 14px;
+}
+
+.lightbox-close {
+  left: 22px;
+}
+
+.lightbox-count {
+  left: 50%;
+}
+
+.video-prev {
+  left: 18px;
+}
+
+.video-next {
+  right: 18px;
+}
+
+@media (max-width: 1000px) {
+.hero-note {
+  border-right: 0px;
+}
+
+.header .nav {
+  left: 0;
+  right: auto;
+  border-radius: 0 20px 20px 0;
+  transform: translateX(-105%);
+}
+
+.header .nav.is-open {
+  transform: translateX(0);
+}
+
+.header .nav-close {
+  left: 17px;
+}
+}
+
+@media (max-width: 650px) {
+.hero-actions a {
+  text-align: center;
+}
+}
+
+@media (max-width: 680px) {
+.about-media {
+  padding: 0px 0px 27px 27px;
+}
+
+.about-media::before {
+  inset: 27px 27px 0px 0px;
+}
+
+.market-grid > div:nth-child(2n) {
+  border-left: 0;
+}
+}
+
+@media (max-width: 520px) {
+.about-media {
+  padding: 0 0 18px 18px;
+}
+
+.about-media::before {
+  inset: 18px 18px 0 0;
+}
+}
+
+@media (max-width: 980px) {
+.market-grid > div:nth-child(4) {
+  border-left: 0px;
+}
+}
+
+@media (max-width: 900px) {
+.brand-grid div:nth-child(4) {
+  border-right: 0px;
+}
+}
+
+@media (max-width: 640px) {
+.brand-grid div:nth-child(2n) {
+  border-right: 0px;
+}
+
+.video-popup > button:first-child {
+  left: 10px;
+}
+
+.lightbox-prev {
+  left: 0;
+}
+
+.lightbox-next {
+  right: 0;
+}
+
+.lightbox-close {
+  left: 10px;
+}
+
+.video-prev {
+  left: 0;
+}
+
+.video-next {
+  right: 0;
+}
+}
+
+@supports (padding: max(0px)) {
+body {
+  padding-left: max(0px, env(safe-area-inset-left));
+  padding-right: max(0px, env(safe-area-inset-right));
+}
+}
+
+@keyframes certificate-slide-next {
+from {
+  transform: translateX(70px);
+}
+
+to {
+  transform: translateX(0);
+}
+}
+
+@keyframes certificate-slide-prev {
+from {
+  transform: translateX(-70px);
+}
+
+to {
+  transform: translateX(0);
+}
+}
+
