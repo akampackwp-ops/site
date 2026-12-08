@@ -1214,7 +1214,7 @@ background: rgb(234, 242, 251)
     border: 0!important;
     border-bottom: 1px solid rgba(90,125,160,.22)!important;
   }
-  .feature-list > article:last-child { border-bottom: 0; }
+  .feature-list > article:last-child { border-bottom: 0 !important; }
   .feature-list > article > div { min-width: 0; }
   .feature-list > article p { font-size: 12px; line-height: 2; }
 }
@@ -1335,16 +1335,6 @@ background: rgb(235 242 251);
 .industries .industry-grid > div:hover {
   transform: translateY(-3px);
   border-color: rgb(191, 210, 227);
-}
-
-/* inline style attribute: section */
-section {
-  border: 0
-}
-
-/* inline style attribute: div */
-div {
-  border: 0
 }
 
 :root {
@@ -2899,7 +2889,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 
 /* Mobile footer alignment */
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .footer-main > .container {
     justify-items: center;
     text-align: center;
@@ -2917,6 +2907,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .footer-main > .container > a {
     justify-self: center;
     align-self: center;
+    width: auto;
+    max-width: max-content;
     margin-inline: auto;
   }
 
