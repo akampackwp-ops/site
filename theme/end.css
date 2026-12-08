@@ -2913,10 +2913,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .dock-shape {
     position: absolute;
     z-index: -1;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     width: 100%;
-    height: auto;
+    height: 100%;
     max-width: none;
     overflow: visible;
     filter: drop-shadow(0 -3px 12px rgba(15, 42, 76, .12));
