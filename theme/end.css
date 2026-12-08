@@ -114,6 +114,10 @@ main {
   background: rgb(255, 255, 255)
 }
 
+section:not(.hero):not(.feature-strip) {
+  padding: 80px 0;
+}
+
 .nav a:hover {
   color: var(--blue)
 }
@@ -481,8 +485,7 @@ html[dir="rtl"] .header .container {
 
 .about {
   position: relative;
-  padding: 80px 0px;
-  overflow: hidden
+overflow: hidden
 }
 
 .about-layout {
@@ -578,8 +581,7 @@ html[dir="rtl"] .header .container {
 
 
 .certificates {
-  padding: 80px 0px;
-  color: rgb(255, 255, 255);
+color: rgb(255, 255, 255);
   background: rgb(16, 36, 61)
 }
 
@@ -792,8 +794,7 @@ html[dir="rtl"] .header .container {
 }
 
 .markets {
-  padding: 80px 0px;
-  background: rgb(255, 255, 255)
+background: rgb(255, 255, 255)
 }
 
 .market-grid {
@@ -1178,8 +1179,7 @@ border-color: rgb(180, 215, 255);
 }
 
 section#products {
-  padding: 80px 0px;
-  background: rgb(234, 242, 251)
+background: rgb(234, 242, 251)
 }
 
 @media (max-width: 479.98px) {
@@ -1393,8 +1393,7 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 }
 
 .industries {
-  padding: 80px 0px;
-  background: rgb(235 242 251);
+background: rgb(235 242 251);
   color: var(--ink)
 }
 
@@ -2114,9 +2113,9 @@ button:focus:not(:focus-visible) {
 
 
 
-/* Responsive refinement 07: section rhythm */
+/* Responsive section spacing */
 @media (max-width: 680px) {
-  section#products, .process, .markets, .industries, .about, .events, .brands, .certificates { padding-block: 54px; }
+  section:not(.hero):not(.feature-strip) { padding-block: 54px; }
 }
 
 /* Responsive refinement 08: section headings */
