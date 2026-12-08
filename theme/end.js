@@ -45,7 +45,7 @@ if (menuToggle && primaryNav && siteHeader) {
   });
 }
 
-const items = document.querySelectorAll('.hero-content, .feature-list > article, .product-grid, .process-feature, .process-gallery figure, .market-grid, .industry-grid > div, .about-layout > div, .events-layout, .all-heading, .brand-grid, .certificate-heading, .certificate-grid');
+const items = document.querySelectorAll('.hero-content, .feature-list > article, .product-grid, .process-card, .process-photos figure, .market-grid, .industry-grid > div, .about-layout > div, .events-layout, .all-heading, .brand-grid, .cert-head, .cert-grid');
 const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -61,12 +61,12 @@ items.forEach(item => {
 });
 
 
-const certificateButtons = [...document.querySelectorAll('.certificate-grid figure > button')];
+const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button')];
 const lightbox = document.querySelector('#certificate-lightbox');
 
 if (lightbox && certificateButtons.length) {
-  const lightboxImage = lightbox.querySelector('.lightbox-content img');
-  const lightboxContent = lightbox.querySelector('.lightbox-content');
+  const lightboxImage = lightbox.querySelector('.lightbox-body img');
+  const lightboxContent = lightbox.querySelector('.lightbox-body');
   const lightboxCount = lightbox.querySelector('.lightbox-count');
   const closeButton = lightbox.querySelector('.lightbox-close');
   const previousButton = lightbox.querySelector('.lightbox-prev');
@@ -116,7 +116,7 @@ if (lightbox && certificateButtons.length) {
   nextButton.addEventListener('click', () => showCertificate(activeCertificate + 1, 1));
 
   lightboxContent.addEventListener('pointerdown', event => {
-    if (event.target !== lightboxImage || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (event.target !== lightboxImage || (event.pointerType === 'mouse' && event.btn !== 0)) return;
     dragStartX = event.clientX;
     dragPointerId = event.pointerId;
     lightboxContent.classList.remove('is-dragging');
@@ -214,8 +214,8 @@ if (videoTrigger && videoLightbox) {
 
 // Process feature image slider
 document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach(slider => {
-  const slides = [...slider.querySelectorAll('.process-feature-slides img, .events-photo-slides img')];
-  const dotsContainer = slider.querySelector('.process-feature-dots, .events-photo-dots');
+  const slides = [...slider.querySelectorAll('.process-slides img, .events-slides img')];
+  const dotsContainer = slider.querySelector('.process-dots, .events-dots');
   if (slides.length < 1 || !dotsContainer) return;
 
   const dots = slides.map((slide, i) => {
@@ -292,15 +292,15 @@ document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach
 // Exhibition video gallery
 const eventVideoPopup = document.querySelector('#event-video');
 if (eventVideoPopup) {
-  const eventVideos = [...eventVideoPopup.querySelectorAll('.event-video-gallery video')];
+  const eventVideos = [...eventVideoPopup.querySelectorAll('.video-list video')];
   const eventVideoClose = eventVideoPopup.querySelector(':scope > button:first-child');
-  const eventVideoPrev = eventVideoPopup.querySelector('.event-video-prev');
-  const eventVideoNext = eventVideoPopup.querySelector('.event-video-next');
+  const eventVideoPrev = eventVideoPopup.querySelector('.video-prev');
+  const eventVideoNext = eventVideoPopup.querySelector('.video-next');
   const eventVideoTriggers = document.querySelectorAll('.events-list article > button');
   let eventVideoPreviousFocus = null;
   let activeEventVideo = 0;
 
-  const eventVideoDate = eventVideoPopup.querySelector('.event-video-date');
+  const eventVideoDate = eventVideoPopup.querySelector('.video-date');
 
   const showEventVideo = index => {
     activeEventVideo = (index + eventVideos.length) % eventVideos.length;
