@@ -2885,3 +2885,90 @@ a, button { -webkit-tap-highlight-color: transparent; }
     align-items: center;
   }
 }
+
+/* Mobile footer */
+@media (max-width: 680px) {
+  .footer-main { padding: 22px 0; }
+
+  .footer-main > .container {
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .footer-brand { gap: 8px; min-width: 0; }
+  .footer-brand img { width: 40px; height: 40px; padding: 2px; }
+  .footer-brand b { font-size: 15px; }
+  .footer-brand span { font-size: 8px; line-height: 1.7; }
+
+  .footer-main > .container > a {
+    justify-self: end;
+    align-self: center;
+    min-height: 38px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding-top: 17px;
+    padding-bottom: 15px;
+  }
+
+  .footer-links nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 7px;
+    width: 100%;
+  }
+
+  .footer-links nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 5px 3px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 9px;
+    background: rgba(255,255,255,.045);
+    font-size: 9px;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .footer-links > a {
+    align-self: center;
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+
+  .footer-bottom > .container {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+
+  .footer-bottom span { font-size: 8px; line-height: 1.8; }
+  .footer-bottom span:last-child { white-space: nowrap; }
+}
+
+@media (max-width: 380px) {
+  .footer-main > .container { gap: 6px; }
+  .footer-brand { gap: 6px; }
+  .footer-brand img { width: 35px; height: 35px; }
+  .footer-brand b { font-size: 13px; }
+  .footer-brand span { font-size: 7px; }
+  .footer-main > .container > a { min-height: 35px; padding: 7px 8px; font-size: 9px; }
+  .footer-links nav { gap: 4px; }
+  .footer-links nav a { font-size: 8px; }
+  .footer-bottom span { font-size: 7px; }
+}
+
