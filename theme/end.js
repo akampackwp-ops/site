@@ -4,6 +4,25 @@ const navBackdrop = document.querySelector('.nav-backdrop');
 const navClose = document.querySelector('.nav-close');
 const siteHeader = document.querySelector('.header');
 
+const trapFocus = (container, event) => {
+  if (event.key !== 'Tab') return;
+  const focusable = [...container.querySelectorAll('a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])')]
+    .filter(element => element.getClientRects().length > 0);
+  if (!focusable.length) {
+    event.preventDefault();
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (document.activeElement === last || !container.contains(document.activeElement))) {
+    event.preventDefault();
+    first.focus();
+  }
+};
+
 if (menuToggle && primaryNav && siteHeader) {
   const closeMenu = (restoreFocus = false) => {
     primaryNav.classList.remove('is-open');
@@ -20,6 +39,7 @@ if (menuToggle && primaryNav && siteHeader) {
     document.body.classList.add('menu-open');
     menuToggle.setAttribute('aria-expanded', 'true');
     menuToggle.setAttribute('aria-label', 'بستن منو');
+    primaryNav.querySelector('a')?.focus();
   };
 
   menuToggle.addEventListener('click', () => {
@@ -35,6 +55,10 @@ if (menuToggle && primaryNav && siteHeader) {
   });
 
   document.addEventListener('keydown', event => {
+    if (menuToggle.getAttribute('aria-expanded') === 'true' && event.key === 'Tab') {
+      trapFocus(primaryNav, event);
+      return;
+    }
     if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
       closeMenu(true);
     }
@@ -171,6 +195,10 @@ if (lightbox && certificateButtons.length &&
 
   document.addEventListener('keydown', event => {
     if (!lightbox.classList.contains('is-open')) return;
+    if (event.key === 'Tab') {
+      trapFocus(lightbox, event);
+      return;
+    }
     if (event.key === 'Escape') closeLightbox();
     if (event.key === 'ArrowLeft') showCertificate(activeCertificate - 1, -1);
     if (event.key === 'ArrowRight') showCertificate(activeCertificate + 1, 1);
@@ -219,6 +247,10 @@ if (videoTrigger && videoLightbox &&
 
   document.addEventListener('keydown', event => {
     if (!videoLightbox.classList.contains('is-open')) return;
+    if (event.key === 'Tab') {
+      trapFocus(videoLightbox, event);
+      return;
+    }
     if (event.key === 'Escape') closeVideo();
   });
 }
@@ -374,6 +406,10 @@ if (eventVideoPopup &&
   });
   document.addEventListener('keydown', event => {
     if (!eventVideoPopup.classList.contains('is-open')) return;
+    if (event.key === 'Tab') {
+      trapFocus(eventVideoPopup, event);
+      return;
+    }
     if (event.key === 'Escape') closeEventVideo();
     if (event.key === 'ArrowLeft') showEventVideo(activeEventVideo - 1);
     if (event.key === 'ArrowRight') showEventVideo(activeEventVideo + 1);
