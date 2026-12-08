@@ -2886,144 +2886,121 @@ a, button { -webkit-tap-highlight-color: transparent; }
   }
 }
 
-/* Compact mobile footer */
+/* Light mobile footer */
 @media (max-width: 680px) {
   .site-footer {
-    padding: 0;
-    background: #071b36;
+    color: #173653;
+    background: #fff;
   }
 
   .footer-main {
-    padding: 22px 0 15px;
-    background: transparent;
+    padding: 25px 0 18px;
+    background: #fff;
   }
 
   .footer-main > .container {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
   }
 
   .footer-brand {
-    min-width: 0;
-    gap: 9px;
+    gap: 11px;
   }
 
   .footer-brand img {
-    width: 39px;
-    height: 39px;
-    flex: 0 0 39px;
-    padding: 2px;
-  }
-
-  .footer-brand > div {
-    min-width: 0;
-    gap: 1px;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 9px;
+    border-radius: 12px;
+    background: #0759c9;
+    filter: brightness(0) invert(1);
   }
 
   .footer-brand b {
-    font-size: 14px;
-    line-height: 1.6;
+    color: #102d4d;
+    font-size: 15px;
   }
 
   .footer-brand span {
-    max-width: 190px;
-    font-size: 8px;
-    line-height: 1.7;
-    color: #a9bfdc;
+    color: #71849a;
+    font-size: 9px;
+    line-height: 1.8;
   }
 
   .footer-main > .container > a {
-    display: inline-flex;
-    flex: 0 0 auto;
+    display: flex;
+    width: 100%;
+    min-height: 44px;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    width: auto;
-    min-height: 38px;
-    padding: 7px 12px;
-    border: 1px solid rgba(151,194,239,.28);
-    border-radius: 9px;
-    background: #0a63bd;
-    box-shadow: none;
-    font-size: 10px;
-    white-space: nowrap;
+    gap: 8px;
+    border-radius: 8px;
+    background: #0759c9;
+    color: #fff;
+    font-size: 11px;
   }
 
   .footer-links {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-    padding-top: 12px;
-    padding-bottom: 14px;
-    border-top: 1px solid rgba(184,207,235,.13);
+    gap: 13px;
+    padding-top: 17px;
+    padding-bottom: 17px;
+    border-top: 1px solid #e6edf4;
   }
 
   .footer-links nav {
     display: grid;
-    grid-template-columns: repeat(4,minmax(0,1fr));
-    gap: 5px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 18px;
   }
 
   .footer-links nav a {
     display: flex;
-    min-width: 0;
-    min-height: 34px;
+    min-height: 39px;
     align-items: center;
-    justify-content: center;
-    padding: 5px 3px;
-    border: 0;
-    border-radius: 7px;
-    background: rgba(255,255,255,.045);
-    color: #c4d5e9;
-    font-size: 9px;
-    line-height: 1.6;
-    text-align: center;
+    border-bottom: 1px solid #edf1f5;
+    color: #294966;
+    font-size: 10px;
   }
 
   .footer-links > a {
     align-self: flex-start;
-    display: inline-flex;
-    min-height: 28px;
-    align-items: center;
-    padding: 2px 0;
-    color: #8dbcf0;
-    font-size: 9px;
+    color: #0759c9;
+    font-size: 10px;
     font-weight: 700;
   }
 
   .footer-bottom {
-    border-top: 1px solid rgba(184,207,235,.1);
-    background: #05142a;
+    border: 0;
+    background: #071b36;
   }
 
   .footer-bottom > .container {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    gap: 4px;
+    padding-top: 13px;
+    padding-bottom: 13px;
+    text-align: center;
   }
 
-  .footer-bottom span {
-    font-size: 8px;
-    line-height: 1.7;
-    color: #91a8c4;
-  }
-
+  .footer-bottom span,
   .footer-bottom span:last-child {
-    flex: 0 0 auto;
+    color: #a9bfd5;
     font-size: 8px;
+    line-height: 1.8;
   }
 }
 
 @media (max-width: 380px) {
-  .footer-brand span { max-width: 150px; font-size: 7px; }
-  .footer-main > .container > a { padding-inline: 9px; font-size: 9px; }
-  .footer-links nav a { font-size: 8px; }
-  .footer-bottom span { font-size: 7px; }
+  .footer-main { padding-top: 21px; }
+  .footer-brand span { font-size: 8px; }
+  .footer-links nav { column-gap: 12px; }
+  .footer-links nav a { font-size: 9px; }
 }
