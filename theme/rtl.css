@@ -133,10 +133,12 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 
 .lightbox-prev {
   left: 14px;
+  right: auto;
 }
 
 .lightbox-next {
   right: 14px;
+  left: auto;
 }
 
 .lightbox-close {

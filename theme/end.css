@@ -413,7 +413,7 @@ footer {
     margin: 12px 12px 0;
   }
   .product-grid article > div { padding: 16px; }
-  .product-grid article h3 { font-size: 15px; line-height: 1.7; }
+  .product-grid article h3 {font-size: 15px;line-height: 1.7;margin: 9px 0px 0;}
   .product-grid article p { min-height: 0; font-size: 11px; line-height: 2; }
 }
 
@@ -438,7 +438,7 @@ footer {
   position: relative;
 overflow: hidden
 }
-
+.about p{margin-top:14px}
 .about-layout {
   display: grid;
   grid-template-columns: 0.95fr 1.05fr;
@@ -628,8 +628,8 @@ color: rgb(255, 255, 255);
   display: block;
   flex: 0 0 auto;
   overflow: visible;
-  position: relative;
-  top: 6px
+  /* position: relative; */
+  /* top: 6px; */
 }
 
 
@@ -753,7 +753,7 @@ background: rgb(255, 255, 255)
 }
 
 .market-grid strong {
-  font-size: 21px;
+  font-size: 13px;
   line-height: 1.3;
   color: rgb(7, 86, 165);
   font-weight: 800
@@ -899,7 +899,7 @@ background: rgb(255, 255, 255)
 .footer-brand > div {
   display: flex;
   flex-direction: column;
-  gap: 4px
+  gap: 0px;
 }
 
 .footer-brand b {
@@ -1427,13 +1427,13 @@ h1 {
 
 h2 {
   font-size: 22px;
-  line-height: 1.2;
+  line-height: 1.3;
   margin: 3px 0px 0px;
 }
 
 p {
   font-size: 14px;
-  line-height: 2.2;
+  line-height: 1.8;
   color: rgb(100, 119, 139)
 }
 
@@ -2001,7 +2001,7 @@ button:focus:not(:focus-visible) {
 }
 .process-info p {
   font-size: 11px;
-  line-height: 2.2;
+  /* line-height: 2.2; */
   color: rgb(208, 223, 225);
   margin: 0;
 }
@@ -2287,7 +2287,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   }
   .product-grid article > div { padding: 11px 10px 13px; }
   .product-grid article > div > a { margin-top: 0; }
-  .product-grid article h3 { font-size: 13px; line-height: 1.65; }
+  .product-grid article h3 {/* font-size: 13px; *//* line-height: 1.65; */}
   .industries { padding-block: 34px; }
   .footer-main > .container > a {
     display: inline-flex;
@@ -2305,7 +2305,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 380px) {
   .product-grid { gap: 9px; }
   .product-grid article > div { padding-inline: 8px; }
-  .product-grid article h3 { font-size: 12px; }
+  .product-grid article h3 {font-size: 14px;}
   .product-grid article p { font-size: 9px; }
 }
 
