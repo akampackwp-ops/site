@@ -1169,7 +1169,7 @@ background: rgb(234, 242, 251)
   grid-template-columns: repeat(3, minmax(0px, 1fr))
 }
 
-.feature-list > article:last-child {
+.feature-list > article:first-child {
   border-inline-start: 0;
 }
 
@@ -1197,7 +1197,7 @@ background: rgb(234, 242, 251)
 
 .feature-list > article > div {
   min-width: 0px;
-  padding-left: 11px
+  padding-inline-start: 11px
 }
 
 .feature-list > article b {
