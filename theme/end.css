@@ -855,8 +855,7 @@ background: rgb(255, 255, 255)
 }
 
 @media (max-width: 680px) {
-  .markets { }
-  .market-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.market-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .market-grid > div { padding: 15px 6px; }
   .market-grid > div:nth-child(2n) { border-left: 0; }
   .market-grid > div:nth-child(-n+6) { border-bottom: 1px solid rgb(229,235,240); }
@@ -1448,9 +1447,6 @@ h1 {
   overflow: hidden;
   background: rgb(29, 75, 125)
 }
-
-.process {}
-
 .process-layout {
   display: grid;
   grid-template-columns: 1.05fr 0.85fr;
@@ -1492,8 +1488,7 @@ h1 {
 }
 
 @media (max-width: 680px) {
-  .process { }
-  .process-card { grid-template-columns: minmax(0,1fr); }
+.process-card { grid-template-columns: minmax(0,1fr); }
   .process-card > .process-slider {
     height: auto;
     min-height: 0;
@@ -1544,7 +1539,8 @@ background: rgb(7, 88, 201)
 
 
 .events {
-  background: rgb(234, 242, 251);}
+  background: rgb(234, 242, 251);
+}
 
 
 .events-layout {
@@ -1635,8 +1631,7 @@ background: rgb(7, 88, 201)
 }
 
 @media (max-width: 700px) {
-  .events { }
-  .events-layout { grid-template-columns: minmax(0,1fr); }
+.events-layout { grid-template-columns: minmax(0,1fr); }
   .events-photo { min-height: 0; aspect-ratio: 16 / 9; }
   .events-list { padding: 8px 14px; }
   .events-list article { grid-template-columns: 66px minmax(0,1fr); gap: 12px; padding: 16px 0; }
