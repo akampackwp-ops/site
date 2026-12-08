@@ -2881,3 +2881,39 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .feature-list > article p { display: none; }
 }
 
+/* Compact mobile hero with feature strip in the first view */
+@media (max-width: 650px) {
+  .hero {
+    height: auto;
+    min-height: 420px;
+  }
+  .hero-content {
+    padding: 96px 0 22px;
+    gap: 12px;
+  }
+  .hero h1 {
+    margin: 10px 0;
+    font-size: clamp(25px, 7vw, 32px);
+    line-height: 1.4;
+  }
+  .hero-actions {
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .hero-actions a {
+    min-height: 42px;
+    padding: 8px 7px;
+    font-size: 11px;
+  }
+  .feature-strip { padding: 10px 0; }
+  .feature-list > article {
+    gap: 5px;
+    padding-block: 5px;
+  }
+  .feature-list > article > span:first-child {
+    width: 36px;
+    height: 36px;
+  }
+  .feature-list > article b { font-size: 11px; }
+}
+
