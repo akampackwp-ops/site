@@ -1169,8 +1169,8 @@ background: rgb(234, 242, 251)
   grid-template-columns: repeat(3, minmax(0px, 1fr))
 }
 
-.feature-list > article:first-child {
-  border-inline-start: 0;
+.feature-list > article:last-child {
+  border-inline-end: 0;
 }
 
 .feature-list > article > span:first-child {
@@ -1260,7 +1260,7 @@ background: rgb(234, 242, 251)
 
 .feature-list > article {
   border: 0;
-  border-inline-start: 1px solid rgba(255, 255, 255, 0.27);
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.27);
   min-width: 0px;
   min-height: 67px;
   display: grid;
