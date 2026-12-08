@@ -1002,15 +1002,27 @@ background: rgb(255, 255, 255)
   gap: 17px
 }
 
-  .footer-links {
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 15px
-}
-
   .footer-links nav {
-  gap: 12px
-}
+    display: none;
+  }
+
+  .footer-links {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .footer-main > .container,
+  .footer-bottom > .container {
+    justify-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .footer-brand {
+    justify-content: center;
+    text-align: center;
+  }
 
   .footer-bottom > .container {
   flex-direction: column;
