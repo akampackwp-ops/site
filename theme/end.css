@@ -2883,6 +2883,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 /* Compact mobile hero with feature strip in the first view */
 @media (max-width: 650px) {
+  .hero-content > div:first-child > p {
+    display: none;
+  }
   .hero {
     height: auto;
     min-height: 420px;
