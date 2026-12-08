@@ -2892,6 +2892,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 680px) {
   .site-footer { display: none; }
   body { padding-bottom: 82px; }
+
   .mobile-dock {
     position: fixed;
     z-index: 90;
@@ -2908,6 +2909,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     direction: rtl;
     isolation: isolate;
   }
+
   .dock-shape {
     position: absolute;
     z-index: -1;
@@ -2917,7 +2919,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
     overflow: visible;
     filter: drop-shadow(0 -3px 12px rgba(15, 42, 76, .12));
   }
+
   .dock-shape path { fill: #fff; }
+
   .mobile-dock > a:not(.dock-home) {
     display: flex;
     min-width: 0;
@@ -2931,6 +2935,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     line-height: 1.4;
     white-space: nowrap;
   }
+
   .mobile-dock > a svg {
     width: 23px;
     height: 23px;
@@ -2940,6 +2945,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+
   .mobile-dock .dock-home {
     display: grid;
     place-items: center;
@@ -2947,22 +2953,33 @@ a, button { -webkit-tap-highlight-color: transparent; }
     align-self: start;
     width: 68px;
     height: 68px;
-    margin-top: -30px;
-    border: 0;
+    margin-top: -48px;
+    border: 5px solid #fff;
     border-radius: 50%;
     background: linear-gradient(145deg, #176de0, #343bd0);
     box-shadow: 0 6px 17px rgba(38, 77, 201, .28);
   }
+
   .mobile-dock .dock-home img {
     width: 43px;
     height: 43px;
     object-fit: contain;
     filter: brightness(0) invert(1);
   }
-  .mobile-dock a:focus-visible { outline: 2px solid #0759c9; outline-offset: 3px; border-radius: 12px; }
+
+  .mobile-dock a:focus-visible {
+    outline: 2px solid #0759c9;
+    outline-offset: 3px;
+    border-radius: 12px;
+  }
 }
+
 @media (max-width: 380px) {
   .mobile-dock { height: 74px; padding-inline: 8px; }
-  .mobile-dock .dock-home { width: 62px; height: 62px; }
+  .mobile-dock .dock-home {
+    width: 62px;
+    height: 62px;
+    margin-top: -44px;
+  }
   .mobile-dock .dock-home img { width: 39px; height: 39px; }
 }
