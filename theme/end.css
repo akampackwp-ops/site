@@ -62,7 +62,7 @@ a {
 img {
   display: block;
   max-width: 100%;
-  height: auto
+  height: auto;
 }
 
 :where([id]) {
@@ -2058,7 +2058,7 @@ button:focus:not(:focus-visible) {
 
 /* Responsive section spacing */
 @media (max-width: 680px) {
-  section:not(.hero):not(.feature-strip) { padding-block: 54px; }
+  section:not(.hero):not(.feature-strip) {padding-block: 36px;}
 }
 
 /* Responsive refinement 08: section headings */
@@ -2898,7 +2898,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     min-height: 420px;
   }
   .hero-content {
-    padding: 96px 0 22px;
+    padding: 55px 0  36px;
     gap: 12px;
   }
   .hero h1 {
