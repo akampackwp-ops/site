@@ -61,7 +61,7 @@ items.forEach(item => {
 });
 
 
-const certificateButtons = [...document.querySelectorAll('.certificate-open')];
+const certificateButtons = [...document.querySelectorAll('.certificate-grid figure > button')];
 const lightbox = document.querySelector('#certificate-lightbox');
 
 if (lightbox && certificateButtons.length) {
@@ -296,7 +296,7 @@ if (eventVideoPopup) {
   const eventVideoClose = eventVideoPopup.querySelector('.video-close');
   const eventVideoPrev = eventVideoPopup.querySelector('.event-video-prev');
   const eventVideoNext = eventVideoPopup.querySelector('.event-video-next');
-  const eventVideoTriggers = document.querySelectorAll('.event-play');
+  const eventVideoTriggers = document.querySelectorAll('.events-list article > button');
   let eventVideoPreviousFocus = null;
   let activeEventVideo = 0;
 
