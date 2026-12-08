@@ -123,7 +123,7 @@ section:not(.hero):not(.feature-strip) {
 }
 
 .hero-content {
-  padding: 80px 0px;
+
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 40px;
@@ -540,7 +540,7 @@ overflow: hidden
 @media (max-width: 680px) {
 
   .about {
-  padding: 62px 0px
+
 }
 
   .about-layout {
@@ -908,7 +908,7 @@ background: rgb(255, 255, 255)
 
 @media (max-width: 760px) {
   .brands {
-  padding: 55px 0px
+
 }
 
   .all-heading {
