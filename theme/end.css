@@ -1942,7 +1942,7 @@ button:focus:not(:focus-visible) {
   object-fit: contain;
 }
 
-.video-close {
+.video-popup > button:first-child {
   position: absolute;
   top: 18px;
   left: 22px;
@@ -1958,12 +1958,12 @@ button:focus:not(:focus-visible) {
   transition: color .2s ease, transform .2s ease;
 }
 
-.video-close:hover {
+.video-popup > button:first-child:hover {
   color: #fff;
   transform: scale(1.08);
 }
 
-.video-close svg {
+.video-popup > button:first-child svg {
   width: 25px;
   height: 25px;
   fill: none;
@@ -1977,7 +1977,7 @@ button:focus:not(:focus-visible) {
   .video-popup { padding: 58px 42px; }
   .video-popup video { max-height: 72vh; }
 
-  .video-close {
+  .video-popup > button:first-child {
     top: 10px;
     left: 10px;
   }
@@ -2060,8 +2060,7 @@ button:focus:not(:focus-visible) {
   user-select: none;
 }
 
-.lightbox-arrow,
-.lightbox-close {
+.certificate-lightbox > button {
   display: grid;
   place-items: center;
   padding: 0;
@@ -2073,7 +2072,7 @@ button:focus:not(:focus-visible) {
   transition: color .2s ease, transform .2s ease;
 }
 
-.lightbox-arrow {
+.certificate-lightbox > button:not(.lightbox-close) {
   position: absolute;
   top: 50%;
   width: 60px;
@@ -2089,12 +2088,12 @@ button:focus:not(:focus-visible) {
   right: 14px;
 }
 
-.lightbox-arrow:hover {
+.certificate-lightbox > button:not(.lightbox-close):hover {
   color: #fff;
   transform: translateY(-50%) scale(1.12);
 }
 
-.lightbox-arrow svg {
+.certificate-lightbox > button:not(.lightbox-close) svg {
   width: 44px;
   height: 44px;
   fill: none;
@@ -2143,7 +2142,7 @@ button:focus:not(:focus-visible) {
   }
 
 
-  .lightbox-arrow {
+  .certificate-lightbox > button:not(.lightbox-close) {
     width: 36px;
     height: 80px;
   }
@@ -2156,7 +2155,7 @@ button:focus:not(:focus-visible) {
     right: 0;
   }
 
-  .lightbox-arrow svg {
+  .certificate-lightbox > button:not(.lightbox-close) svg {
     width: 26px;
     height: 26px;
   }
@@ -2787,7 +2786,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   font-size: 14px;
   line-height: 1.8;
 }
-.event-video-popup > button:not(.video-close) {
+.event-video-popup > button:not(.video-popup > button:first-child) {
   position: absolute;
   top: 50%;
   z-index: 2;
@@ -2803,11 +2802,11 @@ a, button { -webkit-tap-highlight-color: transparent; }
   transform: translateY(-50%);
   transition: color .2s ease, transform .2s ease;
 }
-.event-video-popup > button:not(.video-close):hover {
+.event-video-popup > button:not(.video-popup > button:first-child):hover {
   color: #fff;
   transform: translateY(-50%) scale(1.1);
 }
-.event-video-popup > button:not(.video-close) svg {
+.event-video-popup > button:not(.video-popup > button:first-child) svg {
   width: 42px;
   height: 42px;
   fill: none;
@@ -2822,8 +2821,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .event-video-popup { padding: 58px 42px; gap: 8px; }
   .event-video-gallery { width: calc(100% - 28px); gap: 12px; }
   .event-video-gallery video { max-height: 70vh; }
-  .event-video-popup > button:not(.video-close) { width: 34px; height: 64px; }
-  .event-video-popup > button:not(.video-close) svg { width: 28px; height: 28px; }
+  .event-video-popup > button:not(.video-popup > button:first-child) { width: 34px; height: 64px; }
+  .event-video-popup > button:not(.video-popup > button:first-child) svg { width: 28px; height: 28px; }
   .event-video-prev { left: 0; }
   .event-video-next { right: 0; }
   .event-video-date { font-size: 12px; }
@@ -2863,6 +2862,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .lightbox-content img.slide-next, .lightbox-content img.slide-prev { animation: none; }
   .process-feature .process-feature-slides img, .process-feature .process-feature-dots button { transition: none; }
   .header .nav, .header .nav-backdrop, .header .menu-toggle, .header .menu-toggle svg, .header .nav a, .product-grid article a { transition: none; }
-  .events-photo img, .process-gallery img, a.button, button.button, .button-primary, .button-secondary, .events-photo-slides img, .events-photo-dots button, .event-video-popup > button:not(.video-close) { transition: none; }
+  .events-photo img, .process-gallery img, a.button, button.button, .button-primary, .button-secondary, .events-photo-slides img, .events-photo-dots button, .event-video-popup > button:not(.video-popup > button:first-child) { transition: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
