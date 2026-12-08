@@ -2612,3 +2612,216 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .events-photo img, .process-photos img, a.button, button.button, .btn-primary, .btn-secondary, .events-slides img, .events-dots button, .events-video > button:not(:first-child) { transition: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+
+/* Mobile app-style industry shortcuts */
+@media (max-width: 650px) {
+  .industry-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .industry-grid > div {
+    min-width: 0;
+    min-height: 112px;
+    padding: 13px 5px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    border-radius: 13px;
+  }
+
+  .industry-grid > div > span:first-child {
+    min-width: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .industry-grid > div > span:first-child svg {
+    width: 25px;
+    height: 25px;
+    top: 0;
+  }
+
+  .industry-grid > div > div {
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+  }
+
+  .industry-grid > div strong {
+    min-height: 0;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .industry-grid > div > div > span {
+    display: none;
+  }
+}
+
+/* Mobile exhibition experience */
+@media (max-width: 700px) {
+  .events-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    background: transparent;
+  }
+
+  .events-photo {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(13, 57, 101, .10);
+  }
+
+  .events-dots {
+    inset-block-end: 8px;
+    gap: 3px;
+  }
+
+  .events-dots button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    background: transparent;
+  }
+
+  .events-dots button::before {
+    content: "";
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 75%);
+    transition: width .2s ease, border-radius .2s ease, background-color .2s ease;
+  }
+
+  .events-dots button.is-active::before {
+    width: 19px;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .events-list {
+    display: grid;
+    gap: 9px;
+    padding: 0;
+  }
+
+  .events-list article {
+    display: grid;
+    grid-template-columns: 66px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid rgb(222, 232, 242);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(13, 57, 101, .055);
+  }
+
+  .events-list article:last-child {
+    border: 1px solid rgb(222, 232, 242);
+  }
+
+  .events-list article > button {
+    display: flex;
+    flex: 0 0 66px;
+    width: 66px;
+    min-width: 66px;
+    height: 66px;
+    min-height: 66px;
+    aspect-ratio: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 3px;
+    border: 1px solid rgb(218, 231, 245);
+    border-radius: 12px;
+    background: rgb(237, 245, 253);
+    color: rgb(35, 105, 190);
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+  }
+
+  .events-list article > button > span {
+    width: 10px;
+    height: 11px;
+  }
+
+  .events-list article > button small {
+    margin: 0;
+    border: 0;
+    font-size: 9px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .events-list article > button:active {
+    transform: scale(.96);
+    background: rgb(222, 237, 252);
+  }
+
+  .events-list article > button:focus-visible {
+    outline: 2px solid #1680e8;
+    outline-offset: 3px;
+  }
+
+  .events-list article > div:last-child {
+    min-width: 0;
+  }
+
+  .events-list article > div:last-child > span {
+    display: inline-block;
+    margin-bottom: 3px;
+    color: rgb(65, 125, 190);
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+
+  .events-list h3 {
+    margin: 0 0 3px;
+    color: rgb(35, 65, 100);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .events-list p {
+    margin: 0;
+    color: rgb(105, 123, 140);
+    font-size: 10px;
+    line-height: 1.85;
+  }
+}
+
+@media (max-width: 380px) {
+  .events-list article {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .events-list article > button {
+    flex-basis: 58px;
+    width: 58px;
+    min-width: 58px;
+    height: 58px;
+    min-height: 58px;
+  }
+
+  .events-list h3 {
+    font-size: 11px;
+  }
+
+  .events-list p {
+    font-size: 9px;
+  }
+}
