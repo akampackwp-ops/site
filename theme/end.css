@@ -492,7 +492,7 @@ overflow: hidden
   .about-layout { gap: 25px; }
   .about-media {
     min-height: 0;
-    padding: 0;
+    padding: 0!important;
   }
   .about-media::before { display: none; }
   .about-frame {
@@ -589,7 +589,7 @@ color: rgb(255, 255, 255);
 @media (max-width: 900px) {
   .cert-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 14px;
+    gap: 5px 18px;
   }
 }
 
@@ -600,13 +600,13 @@ color: rgb(255, 255, 255);
   }
 
   .cert-grid {
-    gap: 14px 9px;
+    /* gap: 14px 9px; */
   }
 }
 
 @media (max-width: 420px) {
   .cert-grid {
-    gap: 14px 10px;
+    /* gap: 14px 10px; */
   }
 
   .cert-grid figure > button {
@@ -616,8 +616,9 @@ color: rgb(255, 255, 255);
   }
 
   .cert-grid figcaption {
-    font-size: 11px;
-    line-height: 1.8;
+    /* font-size: 11px; */
+    /* line-height: 1.8; */
+    margin-top: 6px;
   }
 }
 
