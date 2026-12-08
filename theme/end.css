@@ -507,26 +507,17 @@ overflow: hidden
 }
 
 @media (max-width: 680px) {
-
-  .about-layout {
-  gap: 25px
-}
-
+  .about-layout { gap: 25px; }
   .about-media {
-  min-height: 330px;
-  padding: 0px 27px 27px 0px}
-
-  .about-media::before {
-  inset: 27px 0px 0px 27px}
-
+    min-height: 0;
+    padding: 0;
+  }
+  .about-media::before { display: none; }
   .about-frame {
-  height: 300px
-}
-}
-
-@media (max-width: 520px) {
-  .about-media { padding: 0 18px 18px 0; }
-  .about-media::before { inset: 18px 0 0 18px; }
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
 }
 
 .container > * {
