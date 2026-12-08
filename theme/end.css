@@ -1,30 +1,4 @@
-@font-face {
-  font-family: Dana;
-  src: url("fonts/DanaFaNum-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
 
-@font-face {
-  font-family: Dana;
-  src: url("fonts/DanaFaNum-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Dana;
-  src: url("fonts/DanaFaNum-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Dana;
-  src: url("fonts/DanaFaNum-ExtraBold.woff2") format("woff2");
-  font-weight: 800;
-  font-display: swap;
-}
 
 *, ::before, ::after {
   box-sizing: border-box
@@ -34,7 +8,7 @@ html {
   overflow-x: clip;
   scroll-padding-top: 90px;
   scroll-behavior: smooth;
-  direction: rtl;
+  direction: ltr;
 }
 
 body {
@@ -44,10 +18,8 @@ body {
   margin: 0px;
   color: var(--ink);
   background: white;
-  direction: rtl;
-  text-align: right;
-  font-family: Dana, sans-serif
-}
+  direction: ltr;
+  text-align: left;}
 
 h1, h2, h3, h4, strong, small, code, pre, td, th {
   overflow-wrap: anywhere;
@@ -167,7 +139,7 @@ section:not(.hero):not(.feature-strip) {
   display: flex;
   align-items: center;
   gap: 15px;
-  border-right: 0px;
+  border-left: 0px;
   border-top: 1px solid rgba(255, 255, 255, 0.44);
   padding: 15px 0px 0px
 }
@@ -381,10 +353,6 @@ footer {
 }
 }
 
-html[dir="rtl"] .header .container {
-  direction: rtl
-}
-
 .hero-media {
   overflow: hidden;
   background: rgb(234, 241, 246)
@@ -499,14 +467,14 @@ overflow: hidden
 .about-media {
   position: relative;
   min-height: 440px;
-  padding: 0px 0px 38px 38px;
+  padding: 0px 38px 38px 0px;
   overflow: hidden;
 }
 
 .about-media::before {
   content: "";
   position: absolute;
-  inset: 38px 38px 0px 0px;
+  inset: 38px 0px 0px 38px;
   background: var(--p9-pale);
   border: 1px solid rgb(216, 232, 239)
 }
@@ -546,12 +514,10 @@ overflow: hidden
 
   .about-media {
   min-height: 330px;
-  padding: 0px 0px 27px 27px
-}
+  padding: 0px 27px 27px 0px}
 
   .about-media::before {
-  inset: 27px 27px 0px 0px
-}
+  inset: 27px 0px 0px 27px}
 
   .about-frame {
   height: 300px
@@ -559,8 +525,8 @@ overflow: hidden
 }
 
 @media (max-width: 520px) {
-  .about-media { padding: 0 0 18px 18px; }
-  .about-media::before { inset: 18px 18px 0 0; }
+  .about-media { padding: 0 18px 18px 0; }
+  .about-media::before { inset: 18px 0 0 18px; }
 }
 
 .container > * {
@@ -775,8 +741,8 @@ color: rgb(255, 255, 255);
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0px 15px 0px 0px;
-  border-right: 2px solid rgb(40, 121, 183)
+  padding: 0px 0px 0px 15px;
+  border-left: 2px solid rgb(40, 121, 183)
 }
 
 .export-summary b {
@@ -809,12 +775,12 @@ background: rgb(255, 255, 255)
   align-items: center;
   gap: 5px;
   padding: 18px 8px;
-  border-left: 1px solid rgb(229, 235, 240);
+  border-right: 1px solid rgb(229, 235, 240);
   min-width: 0px
 }
 
 .market-grid > div:last-child {
-  border-left: 0px
+  border-right: 0px
 }
 
 .market-grid img {
@@ -848,7 +814,7 @@ background: rgb(255, 255, 255)
 }
 
   .market-grid > div:nth-child(4) {
-  border-left: 0px
+  border-right: 0px
 }
 
   .market-grid > div:nth-child(-n+4) {
@@ -859,7 +825,7 @@ background: rgb(255, 255, 255)
 @media (max-width: 680px) {
 .market-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .market-grid > div { padding: 15px 6px; }
-  .market-grid > div:nth-child(2n) { border-left: 0; }
+  .market-grid > div:nth-child(2n) { border-right: 0; }
   .market-grid > div:nth-child(-n+6) { border-bottom: 1px solid rgb(229,235,240); }
   .market-grid img { width: 40px; height: 27px; }
 }
@@ -1055,7 +1021,7 @@ background: rgb(255, 255, 255)
   align-items: center;
   justify-content: center;
   padding: 18px;
-  border-left: 1px solid rgb(216, 228, 234)
+  border-right: 1px solid rgb(216, 228, 234)
 }
 
 .brand-grid div:last-child {
@@ -1074,7 +1040,7 @@ background: rgb(255, 255, 255)
   .brand-grid div { min-width: 0; height: 100px; padding: 12px; }
 
   .brand-grid div:nth-child(4) {
-  border-right: 0px
+  border-left: 0px
 }
 
   .brand-grid div:nth-child(-n+4) {
@@ -1092,7 +1058,7 @@ background: rgb(255, 255, 255)
 }
 
   .brand-grid div:nth-child(2n) {
-  border-right: 0px
+  border-left: 0px
 }
 
   .brand-grid div:nth-child(-n+6) {
@@ -1153,8 +1119,8 @@ background: rgb(8, 103, 213);
 }
 
 .hero-note {
-  border-right: 1px solid rgba(255, 255, 255, 0.44);
-  padding: 8px 18px 8px 0px;
+  border-left: 1px solid rgba(255, 255, 255, 0.44);
+  padding: 8px 0px 8px 18px;
   min-width: 131px;
   border-color: rgb(92, 156, 222)
 }
@@ -1192,8 +1158,8 @@ background: rgb(234, 242, 251)
 
 @supports (padding: max(0px)) {
   body {
-  padding-left: max(0px, env(safe-area-inset-left));
-  padding-right: max(0px, env(safe-area-inset-right))
+  padding-right: max(0px, env(safe-area-inset-left));
+  padding-left: max(0px, env(safe-area-inset-right))
 }
 }
 
@@ -1204,8 +1170,8 @@ background: rgb(234, 242, 251)
 }
 
 .feature-list > article:last-child {
-  border-right: 2px solid rgb(220, 232, 245);
-  border-left: 0px;
+  border-left: 2px solid rgb(220, 232, 245);
+  border-right: 0px;
   border-inline-start: 0px
 }
 
@@ -1233,7 +1199,7 @@ background: rgb(234, 242, 251)
 
 .feature-list > article > div {
   min-width: 0px;
-  padding-right: 11px
+  padding-left: 11px
 }
 
 .feature-list > article b {
@@ -1312,21 +1278,6 @@ background: rgb(234, 242, 251)
 
 .feature-list > article:hover {
     transform: translateY(-3px);
-}
-
-
-
-html[dir="rtl"] body {
-  font-feature-settings: "ss01";
-  direction: rtl;
-  text-align: start;
-  padding-inline-start: max(0px, env(safe-area-inset-right));
-  padding-inline-end: max(0px, env(safe-area-inset-left))
-}
-
-html[dir="rtl"] :where(h1, h2, h3, h4) {
-  letter-spacing: 0px;
-  text-align: start;
 }
 
 #certificates {
@@ -1524,7 +1475,7 @@ p {
   border: 0;
 background: rgb(7, 88, 201)
 }
-.about-actions a.btn-secondary b{margin-right: 2px;}
+.about-actions a.btn-secondary b{margin-left: 2px;}
 
 
 
@@ -1690,7 +1641,7 @@ button:focus:not(:focus-visible) {
   content: "";
   width: 19px;
   height: 23px;
-  margin-left: 4px;
+  margin-right: 4px;
   background: linear-gradient(145deg, #1680e8, #06458e);
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   filter: drop-shadow(0 3px 3px rgb(3 47 96 / 28%));
@@ -1972,8 +1923,8 @@ button:focus:not(:focus-visible) {
 .lightbox-body.is-dragging { cursor: grabbing; }
 .lightbox-body img.slide-next { animation: certificate-slide-next .32s cubic-bezier(.22,1,.36,1); }
 .lightbox-body img.slide-prev { animation: certificate-slide-prev .32s cubic-bezier(.22,1,.36,1); }
-@keyframes certificate-slide-next { from { opacity: .35; transform: translateX(70px); } to { opacity: 1; transform: translateX(0); } }
-@keyframes certificate-slide-prev { from { opacity: .35; transform: translateX(-70px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes certificate-slide-next { from { opacity: .35; transform: translateX(-70px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes certificate-slide-prev { from { opacity: .35; transform: translateX(70px); } to { opacity: 1; transform: translateX(0); } }
 
 
 /* Process feature image slider */
@@ -2234,13 +2185,13 @@ a, button { -webkit-tap-highlight-color: transparent; }
     overscroll-behavior: contain;
     padding: 76px 20px 28px;
     border: 0;
-    border-radius: 0 20px 20px 0;
+    border-radius: 0 0 20px 20px;
     background: linear-gradient(160deg,#102d50 0%,#071a34 76%);
     box-shadow: 20px 0 60px rgba(0,0,0,.3);
     opacity: 1;
     visibility: hidden;
     pointer-events: none;
-    transform: translateX(-105%);
+    transform: translateX(105%);
     transform-origin: left center;
     transition: transform .32s cubic-bezier(.2,.8,.2,1), visibility .32s;
     scrollbar-width: none;
