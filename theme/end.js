@@ -10,6 +10,7 @@ if (menuToggle && primaryNav && siteHeader) {
     siteHeader.classList.remove('menu-open');
     document.body.classList.remove('menu-open');
     menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'باز کردن منو');
     if (restoreFocus) menuToggle.focus();
   };
 
@@ -18,6 +19,7 @@ if (menuToggle && primaryNav && siteHeader) {
     siteHeader.classList.add('menu-open');
     document.body.classList.add('menu-open');
     menuToggle.setAttribute('aria-expanded', 'true');
+    menuToggle.setAttribute('aria-label', 'بستن منو');
   };
 
   menuToggle.addEventListener('click', () => {
@@ -44,25 +46,34 @@ if (menuToggle && primaryNav && siteHeader) {
 }
 
 const items = document.querySelectorAll('.hero-content, .feature-list > article, .product-grid, .process-card, .process-photos figure, .market-grid, .industry-grid > div, .about-layout > div, .events-layout, .all-heading, .brand-grid, .cert-head, .cert-grid');
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
-    }
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  items.forEach(item => {
+    item.classList.add('reveal');
+    observer.observe(item);
   });
-}, { threshold: 0.12 });
-
-items.forEach(item => {
-  item.classList.add('reveal');
-  observer.observe(item);
-});
+} else {
+  items.forEach(item => item.classList.add('visible'));
+}
 
 
 const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button')];
 const lightbox = document.querySelector('#certificate-lightbox');
 
-if (lightbox && certificateButtons.length) {
+if (lightbox && certificateButtons.length &&
+    lightbox.querySelector('.lightbox-body img') &&
+    lightbox.querySelector('.lightbox-body') &&
+    lightbox.querySelector('.lightbox-count') &&
+    lightbox.querySelector('.lightbox-close') &&
+    lightbox.querySelector('.lightbox-prev') &&
+    lightbox.querySelector('.lightbox-next')) {
   const lightboxImage = lightbox.querySelector('.lightbox-body img');
   const lightboxContent = lightbox.querySelector('.lightbox-body');
   const lightboxCount = lightbox.querySelector('.lightbox-count');
@@ -114,7 +125,7 @@ if (lightbox && certificateButtons.length) {
   nextButton.addEventListener('click', () => showCertificate(activeCertificate + 1, 1));
 
   lightboxContent.addEventListener('pointerdown', event => {
-    if (event.target !== lightboxImage || (event.pointerType === 'mouse' && event.btn !== 0)) return;
+    if (event.target !== lightboxImage || (event.pointerType === 'mouse' && event.button !== 0)) return;
     dragStartX = event.clientX;
     dragPointerId = event.pointerId;
     lightboxContent.classList.remove('is-dragging');
@@ -171,7 +182,9 @@ if (lightbox && certificateButtons.length) {
 const videoTrigger = document.querySelector('.video-play');
 const videoLightbox = document.querySelector('#about-video');
 
-if (videoTrigger && videoLightbox) {
+if (videoTrigger && videoLightbox &&
+    videoLightbox.querySelector('video') &&
+    videoLightbox.querySelector(':scope > button:first-child')) {
   const video = videoLightbox.querySelector('video');
   const closeVideoButton = videoLightbox.querySelector(':scope > button:first-child');
   let videoPreviousFocus = null;
@@ -219,6 +232,7 @@ document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach
   const dots = slides.map((slide, i) => {
     const dot = document.createElement('button');
     dot.type = 'button';
+    dot.setAttribute('aria-label', 'نمایش تصویر ' + (i + 1));
     dot.addEventListener('click', () => {
       show(i);
       restart();
@@ -244,6 +258,8 @@ document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach
   let inView = false;
   let isHovered = false;
   let isFocused = false;
+  const prefersReducedMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const stop = () => {
     clearInterval(timer);
@@ -252,7 +268,7 @@ document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach
 
   const restart = () => {
     stop();
-    if (!inView || isHovered || isFocused || document.hidden) return;
+    if (!inView || isHovered || isFocused || document.hidden || prefersReducedMotion) return;
     timer = setInterval(() => show(active + 1), 5000);
   };
 
@@ -276,11 +292,16 @@ document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach
   });
   document.addEventListener('visibilitychange', restart);
 
-  const sectionObserver = new IntersectionObserver(entries => {
-    inView = entries.some(entry => entry.isIntersecting);
+  if ('IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver(entries => {
+      inView = entries.some(entry => entry.isIntersecting);
+      restart();
+    }, { threshold: 0.15 });
+    sectionObserver.observe(section);
+  } else {
+    inView = true;
     restart();
-  }, { threshold: 0.15 });
-  sectionObserver.observe(section);
+  }
 
   show(active);
 });
@@ -288,7 +309,11 @@ document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach
 
 // Exhibition video gallery
 const eventVideoPopup = document.querySelector('#event-video');
-if (eventVideoPopup) {
+if (eventVideoPopup &&
+    eventVideoPopup.querySelector('.video-list video') &&
+    eventVideoPopup.querySelector(':scope > button:first-child') &&
+    eventVideoPopup.querySelector('.video-prev') &&
+    eventVideoPopup.querySelector('.video-next')) {
   const eventVideos = [...eventVideoPopup.querySelectorAll('.video-list video')];
   const eventVideoClose = eventVideoPopup.querySelector(':scope > button:first-child');
   const eventVideoPrev = eventVideoPopup.querySelector('.video-prev');
@@ -300,7 +325,10 @@ if (eventVideoPopup) {
   const eventVideoDate = eventVideoPopup.querySelector('.video-date');
 
   const showEventVideo = index => {
-    activeEventVideo = (index + eventVideos.length) % eventVideos.length;
+    const requestedIndex = Number(index);
+    activeEventVideo = Number.isFinite(requestedIndex)
+      ? ((requestedIndex % eventVideos.length) + eventVideos.length) % eventVideos.length
+      : 0;
     const activeTriggerDate = eventVideoTriggers[activeEventVideo]?.querySelector('small')?.textContent?.trim();
     if (eventVideoDate && activeTriggerDate) eventVideoDate.textContent = activeTriggerDate;
     eventVideos.forEach((video, i) => {
