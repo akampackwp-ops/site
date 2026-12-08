@@ -10,7 +10,6 @@ if (menuToggle && primaryNav && siteHeader) {
     siteHeader.classList.remove('menu-open');
     document.body.classList.remove('menu-open');
     menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', 'باز کردن منو');
     if (restoreFocus) menuToggle.focus();
   };
 
@@ -19,7 +18,6 @@ if (menuToggle && primaryNav && siteHeader) {
     siteHeader.classList.add('menu-open');
     document.body.classList.add('menu-open');
     menuToggle.setAttribute('aria-expanded', 'true');
-    menuToggle.setAttribute('aria-label', 'بستن منو');
   };
 
   menuToggle.addEventListener('click', () => {
@@ -221,7 +219,6 @@ document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach
   const dots = slides.map((slide, i) => {
     const dot = document.createElement('button');
     dot.type = 'button';
-    dot.setAttribute('aria-label', `تصویر ${i + 1}`);
     dot.addEventListener('click', () => {
       show(i);
       restart();
