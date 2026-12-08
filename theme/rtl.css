@@ -77,13 +77,7 @@ html[dir="rtl"] .header .container {
 
 
 
-.market-grid > div {
-  border-left: 1px solid rgb(229, 235, 240);
-}
 
-.market-grid > div:last-child {
-  border-left: 0px;
-}
 
 
 .hero-note {
