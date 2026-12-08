@@ -22,12 +22,12 @@
 <header class="header overlay">
   <div class="container">
     <a class="brand" href="#top"><img src="img/logo.webp" alt="">آکام‌پک</a>
-    <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false">
+    <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="باز کردن منو">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
     </button>
     <!-- component: primary-nav -->
-    <nav class="nav" id="primary-nav">
-      <button class="nav-close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+    <nav class="nav" id="primary-nav" aria-label="ناوبری اصلی">
+      <button class="nav-close" type="button" aria-label="بستن منو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
       <a href="#products"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"></path><path d="m4 7.5 8 4.6 8-4.6M12 12.1V21"></path></svg></span><span>محصولات</span></a>
       <a href="#process"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 3V8l6 4V5h6v16H3Z"></path><path d="M7 16h2m4 0h2m4 0h1"></path></svg></span><span>فرایند تولید</span></a>
       <a href="#markets"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg></span><span>بازارها</span></a>
@@ -36,7 +36,7 @@
       <a href="#events"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18m-13 4h3m-3 3h7"></path></svg></span><span>نمایشگاه‌ها</span></a>
       <a href="#contact"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4V5Z"></path><path d="M8 10h8m-8 4h5"></path></svg></span><span>ارتباط با ما</span></a>
     </nav>
-    <button class="nav-backdrop" type="button"></button>
+    <button class="nav-backdrop" type="button" aria-label="بستن منو"></button>
   
 
     <a class="button btn-outline" href="#contact">درخواست مشاوره<b>↗</b></a>
@@ -218,18 +218,18 @@
     </div>
   </div>
 </section>
-<div class="video-popup" id="about-video" aria-hidden="true"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><video controls="" playsinline="" preload="metadata"><source src="../eraee/img/5.mp4" type="video/mp4"></video></div>
+<div class="video-popup" id="about-video" role="dialog" aria-modal="true" aria-label="نمایش ویدئوی معرفی مجموعه" aria-hidden="true"><button type="button" aria-label="بستن ویدئو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><video controls="" playsinline="" preload="metadata"><source src="../eraee/img/5.mp4" type="video/mp4"></video></div>
 
-<div class="video-popup events-video" id="event-video" aria-hidden="true">
-  <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
-  <button class="video-prev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+<div class="video-popup events-video" id="event-video" role="dialog" aria-modal="true" aria-label="ویدئوهای نمایشگاه" aria-hidden="true">
+  <button type="button" aria-label="بستن ویدئو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+  <button class="video-prev" type="button" aria-label="ویدئوی قبلی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
   <div class="video-list">
     <video class="is-active" controls="" playsinline="" preload="metadata"><source src="../eraee/img/5.mp4" type="video/mp4"></video>
     <video controls="" playsinline="" preload="metadata"><source src="../eraee/img/5.mp4" type="video/mp4"></video>
     <video controls="" playsinline="" preload="metadata"><source src="../eraee/img/5.mp4" type="video/mp4"></video>
     <span class="video-date">شهریور ۱۴۰۳</span>
   </div>
-  <button class="video-next" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+  <button class="video-next" type="button" aria-label="ویدئوی بعدی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
 </div>
 
 <section class="events" id="events"><div class="wrap">
@@ -306,17 +306,17 @@
 
 
 
-<div class="cert-lightbox" id="certificate-lightbox" aria-hidden="true">
-  <button class="lightbox-close" type="button">
+<div class="cert-lightbox" id="certificate-lightbox" role="dialog" aria-modal="true" aria-label="نمایش گواهی‌نامه" aria-hidden="true">
+  <button class="lightbox-close" type="button" aria-label="بستن تصویر">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
   </button>
-  <button class="lightbox-prev" type="button">
+  <button class="lightbox-prev" type="button" aria-label="تصویر قبلی">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
   </button>
   <figure class="lightbox-body">
     <img src="" alt="">
   </figure>
-  <button class="lightbox-next" type="button">
+  <button class="lightbox-next" type="button" aria-label="تصویر بعدی">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
   </button>
   <span class="lightbox-count" aria-live="polite"></span>
