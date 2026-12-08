@@ -425,7 +425,6 @@ footer {
   .product-grid article img {
     display: block;
     width: calc(100% - 24px);
-    height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
     margin: 12px 12px 0;
@@ -2330,7 +2329,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .product-grid article img {
     width: calc(100% - 16px);
     aspect-ratio: 1 / 1;
-    height: auto;
     margin: 8px 8px 0;
   }
   .product-grid article > div { padding: 11px 10px 13px; }
@@ -2388,7 +2386,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   display: block;
   width: 100%;
   max-width: 100%;
-  height: auto;
   margin: 0;
 }
 .product-grid article > div h3 a {
