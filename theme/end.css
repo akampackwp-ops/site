@@ -219,7 +219,7 @@ footer {
   font-size: 9px
 }
 
-.btn {
+.button {
   display: inline-flex;
   min-height: 46px;
   align-items: center;
@@ -235,7 +235,7 @@ footer {
   text-align: center;
 }
 
-.btn:disabled, .btn[aria-disabled="true"] {
+.button:disabled, .button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.58;
 }
@@ -256,7 +256,7 @@ footer {
 }
 
 @media (max-width: 479.98px) {
-  .btn {
+  .button {
   min-height: 44px;
   padding-inline: 18px
 }
@@ -269,21 +269,21 @@ footer {
 }
 
 @media (max-width: 767.98px) {
-  .btn {
+  .button {
     max-width: 100%;
     white-space: normal;
   }
 }
 
 @media (max-width: 359.98px) {
-  .btn {
+  .button {
   width: 100%;
   padding-inline: 12px
 }
 }
 
 @media (forced-colors: active) {
-  .btn {
+  .button {
   border: 1px solid buttontext;
   forced-color-adjust: auto
 }
@@ -294,7 +294,7 @@ footer {
   text-underline-offset: 0.18em
 }
 
-  .btn:disabled, button:disabled, input:disabled, select:disabled, textarea:disabled {
+  .button:disabled, button:disabled, input:disabled, select:disabled, textarea:disabled {
   border-style: dashed
 }
 }
@@ -356,7 +356,7 @@ footer {
   font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem)
 }
 
-.btn.btn-outline {
+.button.button-outline {
   border: 1px solid rgba(255, 255, 255, 0.61);
   background: transparent;
   color: rgb(255, 255, 255)
@@ -1120,7 +1120,7 @@ html[dir="rtl"] .header .container {
   background: rgb(13, 34, 58)
 }
 
-.btn-primary {
+.button-primary {
   padding: 12px 18px;
   font-size: 11px;
   font-weight: 800;
@@ -1151,7 +1151,7 @@ html[dir="rtl"] .header .container {
   color: rgb(217, 232, 248)
 }
 
-.btn-secondary {
+.button-secondary {
   border: 1px solid rgba(255, 255, 255, 0.5);
   padding: 11px 17px;
   font-size: 11px;
@@ -1382,6 +1382,7 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 
 
 .footer-main > .container > a {
+  border: 0;
   background: rgb(255, 255, 255);
   padding: 7px 12px;
   border-radius: 2px;
@@ -1553,12 +1554,12 @@ p {
   margin-top: 25px
 }
 
-.about-actions a.btn-secondary {
+.about-actions a.button-secondary {
   border: 0;
   font-size: 13px;
   background: rgb(7, 88, 201)
 }
-.about-actions a.btn-secondary b{margin-right: 2px;}
+.about-actions a.button-secondary b{margin-right: 2px;}
 
 
 
@@ -2190,7 +2191,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 1000px) {
   .header.menu-open { z-index: 100; }
   .header .container { height: 72px; gap: 12px; }
-  .header .container > .btn:not(.menu-toggle) { display: none; }
+  .header .container > .button:not(.menu-toggle) { display: none; }
 
   .header .menu-toggle {
     display: grid;
@@ -2491,17 +2492,17 @@ a, button { -webkit-tap-highlight-color: transparent; }
     transform: scale(1.035);
   }
 
-  a.btn,
-  button.btn,
-  .btn-primary,
-  .btn-secondary {
+  a.button,
+  button.button,
+  .button-primary,
+  .button-secondary {
     transition: transform .3s ease, background-color .3s ease, border-color .3s ease, color .3s ease;
   }
 
-  a.btn:hover,
-  button.btn:hover:not(:disabled),
-  .btn-primary:hover,
-  .btn-secondary:hover {
+  a.button:hover,
+  button.button:hover:not(:disabled),
+  .button-primary:hover,
+  .button-secondary:hover {
     transform: translateY(-3px);
   }
 }
@@ -2699,6 +2700,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .lightbox-body img.slide-next, .lightbox-body img.slide-prev { animation: none; }
   .process-card .process-slides img, .process-card .process-dots button { transition: none; }
   .header .nav, .header .nav-backdrop, .header .menu-toggle, .header .menu-toggle svg, .header .nav a, .product-grid article a { transition: none; }
-  .events-photo img, .process-photos img, a.btn, button.btn, .btn-primary, .btn-secondary, .events-slides img, .events-dots button, .events-video > button:not(:first-child) { transition: none; }
+  .events-photo img, .process-photos img, a.button, button.button, .button-primary, .button-secondary, .events-slides img, .events-dots button, .events-video > button:not(:first-child) { transition: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
