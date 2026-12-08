@@ -175,7 +175,7 @@ const videoLightbox = document.querySelector('#about-video');
 
 if (videoTrigger && videoLightbox) {
   const video = videoLightbox.querySelector('video');
-  const closeVideoButton = videoLightbox.querySelector('.video-close');
+  const closeVideoButton = videoLightbox.querySelector(':scope > button:first-child');
   let videoPreviousFocus = null;
 
   const closeVideo = () => {
@@ -293,7 +293,7 @@ document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach
 const eventVideoPopup = document.querySelector('#event-video');
 if (eventVideoPopup) {
   const eventVideos = [...eventVideoPopup.querySelectorAll('.event-video-gallery video')];
-  const eventVideoClose = eventVideoPopup.querySelector('.video-close');
+  const eventVideoClose = eventVideoPopup.querySelector(':scope > button:first-child');
   const eventVideoPrev = eventVideoPopup.querySelector('.event-video-prev');
   const eventVideoNext = eventVideoPopup.querySelector('.event-video-next');
   const eventVideoTriggers = document.querySelectorAll('.events-list article > button');
