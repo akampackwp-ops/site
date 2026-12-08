@@ -1021,11 +1021,11 @@ background: rgb(255, 255, 255)
   align-items: center;
   justify-content: center;
   padding: 18px;
-  border-right: 1px solid rgb(216, 228, 234)
+  border-inline-end: 1px solid rgb(216, 228, 234)
 }
 
 .brand-grid div:last-child {
-  border: 0px
+  border-inline-end: 0;
 }
 
 .brand-grid img {
@@ -1040,7 +1040,7 @@ background: rgb(255, 255, 255)
   .brand-grid div { min-width: 0; height: 100px; padding: 12px; }
 
   .brand-grid div:nth-child(4) {
-  border-left: 0px
+  border-inline-end: 0;
 }
 
   .brand-grid div:nth-child(-n+4) {
@@ -1058,7 +1058,7 @@ background: rgb(255, 255, 255)
 }
 
   .brand-grid div:nth-child(2n) {
-  border-left: 0px
+  border-inline-end: 0;
 }
 
   .brand-grid div:nth-child(-n+6) {
