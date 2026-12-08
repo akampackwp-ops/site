@@ -45,7 +45,7 @@ if (menuToggle && primaryNav && siteHeader) {
   });
 }
 
-const items = document.querySelectorAll('.hero-content, .feature-list > article, .product-heading, .product-grid, .process-feature, .process-gallery figure, .export-heading, .market-grid, .section-head, .industry-grid > div, .about-layout > div, .events-heading, .events-layout, .brands-heading, .brand-grid, .certificate-heading, .certificate-grid');
+const items = document.querySelectorAll('.hero-content, .feature-list > article, .product-grid, .process-feature, .process-gallery figure, .market-grid, .industry-grid > div, .about-layout > div, .events-layout, .all-heading, .brand-grid, .certificate-heading, .certificate-grid');
 const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
