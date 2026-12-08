@@ -1508,7 +1508,7 @@ background: rgb(7, 88, 201)
 .events-photo span {
   position: absolute;
   top: 17px;
-  right: 17px;
+  left: 17px;
   padding: 8px 10px;
   background: rgb(255, 255, 255);
   color: rgb(117, 135, 122);
@@ -1697,7 +1697,7 @@ button:focus:not(:focus-visible) {
 .video-popup > button:first-child {
   position: absolute;
   top: 18px;
-  left: 22px;
+  right: 22px;
   display: grid;
   place-items: center;
   width: 44px;
@@ -1731,7 +1731,7 @@ button:focus:not(:focus-visible) {
 
   .video-popup > button:first-child {
     top: 10px;
-    left: 10px;
+    right: 10px;
   }
 }
 
@@ -1833,11 +1833,11 @@ button:focus:not(:focus-visible) {
 }
 
 .lightbox-prev {
-  left: 14px;
+  right: 14px;
 }
 
 .lightbox-next {
-  right: 14px;
+  left: 14px;
 }
 
 .cert-lightbox > button:not(.lightbox-close):hover {
@@ -1858,7 +1858,7 @@ button:focus:not(:focus-visible) {
 .lightbox-close {
   position: absolute;
   top: 18px;
-  left: 22px;
+  right: 22px;
   width: 44px;
   height: 44px;
 }
@@ -1900,11 +1900,11 @@ button:focus:not(:focus-visible) {
   }
 
   .lightbox-prev {
-    left: 0;
+    right: 0;
   }
 
   .lightbox-next {
-    right: 0;
+    left: 0;
   }
 
   .cert-lightbox > button:not(.lightbox-close) svg {
@@ -1914,7 +1914,7 @@ button:focus:not(:focus-visible) {
 
   .lightbox-close {
     top: 10px;
-    left: 10px;
+    right: 10px;
   }
 }
 
@@ -2170,8 +2170,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
     position: fixed;
     z-index: 101;
     inset-block: 0;
-    left: 0;
-    right: auto;
+    right: 0;
+    left: auto;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -2185,14 +2185,14 @@ a, button { -webkit-tap-highlight-color: transparent; }
     overscroll-behavior: contain;
     padding: 76px 20px 28px;
     border: 0;
-    border-radius: 0 0 20px 20px;
+    border-radius: 20px 0 0 20px;
     background: linear-gradient(160deg,#102d50 0%,#071a34 76%);
-    box-shadow: 20px 0 60px rgba(0,0,0,.3);
+    box-shadow: -20px 0 60px rgba(0,0,0,.3);
     opacity: 1;
     visibility: hidden;
     pointer-events: none;
     transform: translateX(105%);
-    transform-origin: left center;
+    transform-origin: right center;
     transition: transform .32s cubic-bezier(.2,.8,.2,1), visibility .32s;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -2209,7 +2209,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .header .nav-close {
     position: absolute;
     top: 17px;
-    left: 17px;
+    right: 17px;
     display: grid;
     place-items: center;
     width: 40px;
@@ -2567,16 +2567,16 @@ a, button { -webkit-tap-highlight-color: transparent; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.video-prev { left: 18px; }
-.video-next { right: 18px; }
+.video-prev { right: 18px; }
+.video-next { left: 18px; }
 @media (max-width: 640px) {
   .events-video { padding: 58px 42px; gap: 8px; }
   .video-list { width: calc(100% - 28px); gap: 12px; }
   .video-list video { max-height: 70vh; }
   .events-video > button:not(:first-child) { width: 34px; height: 64px; }
   .events-video > button:not(:first-child) svg { width: 28px; height: 28px; }
-  .video-prev { left: 0; }
-  .video-next { right: 0; }
+  .video-prev { right: 0; }
+  .video-next { left: 0; }
   .video-date { font-size: 12px; }
 }
 
