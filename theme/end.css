@@ -2923,3 +2923,22 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .feature-list > article b { font-size: 11px; }
 }
 
+/* Fit the hero and feature strip into one mobile viewport */
+@media (max-width: 650px) {
+  .hero {
+    height: calc(100dvh - 104px);
+    min-height: 0;
+  }
+
+  .feature-strip {
+    display: flex;
+    height: 104px;
+    padding: 0;
+    align-items: center;
+  }
+
+  .feature-list {
+    height: 100%;
+    align-items: center;
+  }
+}
