@@ -59,12 +59,6 @@ a {
   text-decoration: none
 }
 
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
 :where([id]) {
   scroll-margin-block-start: 16px
 }
@@ -176,17 +170,6 @@ section:not(.hero):not(.feature-strip) {
   height: 36px
 }
 
-  .industry-grid > div {
-  min-height: 135px;
-  padding: 13px;
-  gap: 10px
-}
-}
-
-@media (max-width: 380px) {
-  .industry-grid {
-  grid-template-columns: 1fr
-}
 }
 
 footer {
@@ -706,24 +689,6 @@ color: rgb(255, 255, 255);
 
 
 
-  .industry-grid {
-  grid-template-columns: 1fr 1fr;
-  gap: 10px
-}
-
-  .industry-grid > div > span:first-child {
-  width: 39px;
-  height: 39px;
-  font-size: 18px
-}
-
-  .industry-grid > div strong {
-  font-size: 11px
-}
-
-  .industry-grid > div span {
-  font-size: 9px
-}
 }
 
 
@@ -2333,16 +2298,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   }
   .product-grid article > div { padding: 11px 10px 13px; }
   .product-grid article h3 { font-size: 13px; line-height: 1.65; }
-  .product-grid article p {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    min-height: 0;
-    margin: 5px 0 8px;
-    font-size: 10px;
-    line-height: 1.8;
-  }
   .industries { padding-block: 34px; }
   .footer-main > .container > a {
     display: inline-flex;
