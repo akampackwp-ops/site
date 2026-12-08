@@ -775,12 +775,12 @@ background: rgb(255, 255, 255)
   align-items: center;
   gap: 5px;
   padding: 18px 8px;
-  border-right: 1px solid rgb(229, 235, 240);
+  border-inline-end: 1px solid rgb(229, 235, 240);
   min-width: 0px
 }
 
 .market-grid > div:last-child {
-  border-right: 0px
+  border-inline-end: 0;
 }
 
 .market-grid img {
@@ -814,7 +814,7 @@ background: rgb(255, 255, 255)
 }
 
   .market-grid > div:nth-child(4) {
-  border-right: 0px
+  border-inline-end: 0;
 }
 
   .market-grid > div:nth-child(-n+4) {
@@ -825,7 +825,7 @@ background: rgb(255, 255, 255)
 @media (max-width: 680px) {
 .market-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .market-grid > div { padding: 15px 6px; }
-  .market-grid > div:nth-child(2n) { border-right: 0; }
+  .market-grid > div:nth-child(2n) { border-inline-end: 0; }
   .market-grid > div:nth-child(-n+6) { border-bottom: 1px solid rgb(229,235,240); }
   .market-grid img { width: 40px; height: 27px; }
 }
