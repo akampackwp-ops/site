@@ -1,0 +1,76 @@
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+.contact48{--navy:#071d35;--blue:#0759c9;--ink:#19334e;--muted:#75879b;font-family:Dana,sans-serif;color:var(--ink);background:#fff}
+.contact48 *{box-sizing:border-box}
+.contact48 .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.contact48 .hero{background:var(--navy);color:#fff;overflow:hidden}
+.contact48 .hero-wrap{min-height:690px;padding:145px 0 65px;position:relative;display:grid;grid-template-columns:1fr 440px;gap:85px;align-items:center}
+.contact48 .eyebrow{font-size:11px;color:#397bc8;font-weight:700}
+.contact48 .hero .eyebrow{color:#8bb8ed}
+.contact48 .hero-copy{max-width:560px}
+.contact48 h1{font-size:39px;line-height:1.55;font-weight:500;margin:20px 0}
+.contact48 h1 strong{color:#8dbbfa}
+.contact48 .hero-copy>p{font-size:13px;line-height:2.5;color:#c1cede;max-width:490px}
+.contact48 .hero-call{display:inline-flex;align-items:center;gap:14px;margin-top:22px;padding:12px 16px;border:1px solid #45617e;color:#fff;text-decoration:none}
+.contact48 .call-icon,.contact48 .contact-icon{width:42px;height:42px;display:grid;place-items:center;background:#e8f1fb;color:#0759c9;border-radius:50%}
+.contact48 .call-icon{background:#17395d;color:#9bc5fa}
+.contact48 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.contact48 .hero-call>span:nth-child(2){display:grid;gap:4px}
+.contact48 .hero-call small{font-size:9px;color:#a9bdd3}
+.contact48 .hero-call b{font-size:15px;font-weight:500}
+.contact48 .hero-call i{font-style:normal;color:#8dbbfa;margin-right:8px}
+.contact48 .hero-image{height:430px;margin:0;padding:10px;border:1px solid #55708c;position:relative}
+.contact48 .hero-image img{width:100%;height:100%;object-fit:cover;filter:saturate(.75)}
+.contact48 .hero-image figcaption{position:absolute;bottom:10px;right:10px;left:10px;display:flex;justify-content:space-between;align-items:center;padding:30px 15px 12px;background:linear-gradient(transparent,#071d35eF);font-size:10px;color:#e5edf7}
+.contact48 .hero-image figcaption b{font-size:12px;letter-spacing:.14em;color:#9bc5fa}
+.contact48 .hero-note{position:absolute;left:0;top:50%;writing-mode:vertical-rl;display:flex;align-items:center;gap:13px;color:#91a9c2;font-size:9px}
+.contact48 .hero-note i{height:55px;width:1px;background:#49627e}
+.contact48 .hero-bottom{position:absolute;bottom:25px;right:0;left:0;border-top:1px solid #ffffff30;padding-top:13px;display:flex;justify-content:space-between;color:#a9bad0;font-size:9px}
+.contact48 .contact-info{padding:105px 0 115px;background:#f3f6fa}
+.contact48 .info-wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:90px;align-items:start}
+.contact48 .section-intro h2,.contact48 .form-heading h2{font-size:31px;line-height:1.8;font-weight:500;margin:14px 0}
+.contact48 .section-intro h2 strong,.contact48 .form-heading h2 strong{color:var(--blue)}
+.contact48 .section-intro>p,.contact48 .form-heading>p{font-size:12px;line-height:2.4;color:var(--muted)}
+.contact48 .team-photo{height:190px;margin:32px 0 0;overflow:hidden;position:relative}
+.contact48 .team-photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.7)}
+.contact48 .contact-list{border-top:1px solid #d5dee8}
+.contact48 .contact-row{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:16px;padding:17px 5px;border-bottom:1px solid #d5dee8;color:var(--ink);text-decoration:none;min-height:86px}
+.contact48 .contact-icon{width:38px;height:38px}
+.contact48 .contact-label{display:grid;gap:5px}
+.contact48 .contact-label small{font-size:9px;color:#7e91a6}
+.contact48 .contact-label>b{font-size:14px;font-weight:500;line-height:1.9}
+.contact48 .contact-row>i,.contact48 .map-link{font-size:9px;color:var(--blue);font-style:normal;white-space:nowrap}
+.contact48 .contact-row>i b{font-size:16px;margin-right:6px}
+.contact48 .address-row{grid-template-columns:46px 1fr auto}
+.contact48 .address-row .contact-label>b{font-size:11px}
+.contact48 .map-link{text-decoration:none}
+.contact48 .form-section{padding:110px 0;background:#fff}
+.contact48 .form-wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:90px;align-items:start}
+.contact48 .form-heading{padding-top:12px}
+.contact48 .form-aside{margin-top:48px;padding-top:18px;border-top:1px solid #dce4ed;display:flex;align-items:center;gap:15px;color:#8495a8;font-size:10px}
+.contact48 .form-aside b{font-size:35px;color:#0b3158;letter-spacing:-.08em}
+.contact48 .message-form{padding:35px 40px;background:#f4f7fb;border:1px solid #e0e7ef}
+.contact48 .form-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:22px;margin-bottom:20px;border-bottom:1px solid #dbe3ec}
+.contact48 .form-top span{font-size:15px;font-weight:700;color:#19334e}
+.contact48 .form-top small,.contact48 .form-hint{font-size:9px;color:#8796a8}
+.contact48 .message-form label{display:block;font-size:10px;color:#40566e;margin-bottom:17px}
+.contact48 .message-form em{font-style:normal;color:#0759c9}
+.contact48 .message-form input,.contact48 .message-form select,.contact48 .message-form textarea{display:block;width:100%;margin-top:8px;padding:13px 14px;border:1px solid #d5dee8;background:#fff;border-radius:2px;color:#19334e;font:inherit;font-size:11px;outline:none}
+.contact48 .message-form input:focus,.contact48 .message-form select:focus,.contact48 .message-form textarea:focus{border-color:#4386d5;box-shadow:0 0 0 3px #0759c914}
+.contact48 .message-form input::placeholder,.contact48 .message-form textarea::placeholder{color:#a1adbb}
+.contact48 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.contact48 .message-form textarea{resize:vertical;min-height:105px}
+.contact48 .message-form button{display:inline-flex;align-items:center;gap:35px;padding:13px 20px;border:0;background:#0759c9;color:#fff;font:inherit;font-size:11px;cursor:pointer}
+.contact48 .message-form button b{font-size:17px;font-weight:400}
+.contact48 .form-hint{margin-right:15px}
+.contact48 .visit{padding:65px 0;background:#071d35;color:#fff}
+.contact48 .visit-wrap{display:grid;grid-template-columns:1fr 190px auto;gap:30px;align-items:center}
+.contact48 .visit .eyebrow{color:#8dbbfa}
+.contact48 .visit h2{font-size:21px;font-weight:500;margin:12px 0}
+.contact48 .visit h2 strong{color:#8dbbfa;font-weight:500}
+.contact48 .visit p{font-size:10px;color:#b5c5d8}
+.contact48 .visit img{width:190px;height:110px;object-fit:cover;filter:saturate(.65)}
+.contact48 .visit a{font-size:10px;color:#a9cafa;text-decoration:none;white-space:nowrap}
+@media(max-width:900px){.contact48 .hero-wrap{grid-template-columns:1fr 350px;gap:45px}.contact48 .info-wrap,.contact48 .form-wrap{gap:45px}.contact48 .visit-wrap{grid-template-columns:1fr 150px}.contact48 .visit img{width:150px}.contact48 .visit a{grid-column:1/-1}}
+@media(max-width:650px){.contact48 .wrap{width:calc(100% - 32px)}.contact48 .hero-wrap{min-height:0;padding:115px 0 65px;grid-template-columns:1fr;gap:28px}.contact48 h1{font-size:30px;margin:14px 0}.contact48 .hero-copy>p{font-size:11px}.contact48 .hero-image{height:280px}.contact48 .hero-note{display:none}.contact48 .hero-bottom{font-size:8px;bottom:20px}.contact48 .contact-info,.contact48 .form-section{padding:60px 0}.contact48 .info-wrap,.contact48 .form-wrap{grid-template-columns:1fr;gap:28px}.contact48 .section-intro h2,.contact48 .form-heading h2{font-size:27px}.contact48 .team-photo{height:160px;margin-top:20px}.contact48 .contact-row{grid-template-columns:38px 1fr auto;gap:10px;padding:13px 0}.contact48 .contact-label>b{font-size:12px}.contact48 .contact-row>i{font-size:8px}.contact48 .contact-icon{width:34px;height:34px}.contact48 .message-form{padding:22px 17px}.contact48 .form-top{align-items:flex-start;gap:10px}.contact48 .form-top small{max-width:120px;text-align:left}.contact48 .form-grid{grid-template-columns:1fr;gap:0}.contact48 .form-hint{display:block;margin:12px 0 0}.contact48 .visit-wrap{grid-template-columns:1fr 105px;gap:15px}.contact48 .visit img{width:105px;height:90px}.contact48 .visit h2{font-size:17px}.contact48 .visit p{line-height:2}.contact48 .visit a{grid-column:1/-1}}
