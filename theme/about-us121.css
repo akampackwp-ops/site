@@ -117,7 +117,7 @@
 .about121 .market-list b{font-size:13px;color:#29425f}
 .about121 .market-list span{font-size:15px;font-weight:700;color:var(--blue)}
 .about121 .market-list i{grid-column:1/-1;height:4px;background:#edf1f6;position:relative;overflow:hidden}
-.about121 .market-list i:after{content:"";position:absolute;inset:0 auto 0 0;width:var(--value,0%);background:#4a8fe1}
+.about121 .market-list i:after{content:"";position:absolute;inset:0 auto 0 0;background:#4a8fe1}\n.about121 .market-list .market-100:after{width:100%}.about121 .market-list .market-80:after{width:80%}.about121 .market-list .market-50:after{width:50%}.about121 .market-list .market-30:after{width:30%}.about121 .market-list .market-25:after{width:25%}.about121 .market-list .market-10:after{width:10%}
 .about121 .market-list .market-unspecified:after{display:none}
 .about121 .closing{background:#06172d;color:#fff;padding:80px 0}
 .about121 .closing-wrap{display:grid;grid-template-columns:1fr 2fr 150px;align-items:center;gap:30px}
