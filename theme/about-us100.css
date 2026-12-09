@@ -64,7 +64,7 @@
 .about100 .track-label b{font-size:16px}
 .about100 .track-label span{font-size:11px;color:#9fb0c5}
 .about100 .track-bar{height:14px;background:#193451;border-radius:20px;overflow:hidden}
-.about100 .track-bar i{display:block;width:var(--level);height:100%;background:linear-gradient(90deg,#0b55a8,#6aa6ed);border-radius:20px}
+.about100 .track-bar i{display:block;height:100%;background:linear-gradient(90deg,#0b55a8,#6aa6ed);border-radius:20px}.about100 .track-bar .level-full{width:100%}.about100 .track-bar .level-75{width:75%}
 .about100 .track-row>strong{font-size:32px;color:#8dbbfa}
 .about100 .track-row>strong small{font-size:12px;color:#d2deeb}
 .about100 .capacity-note{font-size:11px;color:#9eb0c6;margin-top:30px}
