@@ -1,0 +1,60 @@
+name: Remove matching CSS when HTML is deleted
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  remove-css:
+    if: github.event.deleted == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the CSS file paired with each deleted HTML file
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const removedFiles = (context.payload.commits || [])
+              .flatMap(commit => commit.removed || []);
+
+            const htmlFiles = [...new Set(removedFiles)]
+              .filter(path => path.toLowerCase().endsWith('.html'))
+              .filter(path => path.split('/').pop().toLowerCase() !== 'end.html');
+
+            for (const htmlPath of htmlFiles) {
+              const cssPath = htmlPath.slice(0, -5) + '.css';
+
+              try {
+                const current = await github.rest.repos.getContent({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  path: cssPath,
+                  ref: context.ref.replace('refs/heads/', '')
+                });
+
+                if (Array.isArray(current.data) || !current.data.sha) {
+                  core.info(`No single CSS file found for ${htmlPath}; skipping.`);
+                  continue;
+                }
+
+                await github.rest.repos.deleteFile({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  path: cssPath,
+                  message: `Remove ${cssPath} because its HTML page was deleted`,
+                  sha: current.data.sha,
+                  branch: context.ref.replace('refs/heads/', '')
+                });
+
+                core.info(`Deleted paired stylesheet: ${cssPath}`);
+              } catch (error) {
+                if (error.status === 404) {
+                  core.info(`No paired stylesheet exists for ${htmlPath}; nothing to delete.`);
+                } else {
+                  throw error;
+                }
+              }
+            }
