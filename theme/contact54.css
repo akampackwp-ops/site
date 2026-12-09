@@ -1,0 +1,49 @@
+body.contact54{background:#fff;color:#183750}body.contact54 .wrap{width:min(1200px,calc(100% - 48px));margin:auto}
+body.contact54 .hero{padding:130px 0 58px;background:#071d35;color:#fff}
+body.contact54 .hero-top,.contact54 .hero-rule{display:flex;justify-content:space-between;align-items:center;color:#8eabc4;font-size:10px}
+body.contact54 .hero-main{display:grid;grid-template-columns:1fr .65fr;gap:70px;align-items:end;padding:65px 0 55px}
+body.contact54 .eyebrow{color:#78b3e2;font-size:10px;font-weight:700}
+body.contact54 h1{margin-top:15px;color:#fff;font-size:48px;font-weight:500;line-height:1.5}
+body.contact54 h1 strong,body.contact54 .message-intro h2 strong{color:#80b8e3}
+body.contact54 .hero-main p{max-width:360px;color:#c2d1df;font-size:13px;line-height:2.6}
+body.contact54 .hero-rule{padding-top:17px;border-top:1px solid #ffffff30}
+body.contact54 .hero-rule i{width:90px;height:1px;background:#527b9e}
+body.contact54 .quick{padding:0;background:#f2f6f9}
+body.contact54 .quick-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+body.contact54 .quick-item{display:grid;gap:8px;min-height:155px;padding:28px 25px;border-inline-start:1px solid #d8e2ea}
+body.contact54 .quick-item:first-child{border-inline-start:0}
+body.contact54 .quick-item span{color:#0c70b9;font-size:10px;font-weight:700}
+body.contact54 .quick-item a{color:#173d5e;font-size:15px;font-weight:700;direction:ltr;text-align:right}
+body.contact54 .quick-item small{color:#8292a0;font-size:10px}
+body.contact54 .message-section{padding:95px 0;background:#fff}
+body.contact54 .message-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:80px;align-items:start}
+body.contact54 .message-intro h2{margin:16px 0;color:#153a5b;font-size:30px;font-weight:600;line-height:1.8}
+body.contact54 .message-intro p{max-width:380px;color:#718396;font-size:12px;line-height:2.5}
+body.contact54 .message-intro figure{position:relative;margin:35px 0 0;padding-right:24px}
+body.contact54 .message-intro figure:before{content:"";position:absolute;inset:20px 0 0 24px;border:1px solid #9bb8d0}
+body.contact54 .message-intro figure img{position:relative;width:100%;height:205px;object-fit:cover}
+body.contact54 .message-intro figcaption{position:relative;margin-top:9px;color:#6e8295;font-size:9px}
+body.contact54 .form-side{padding:30px 34px;border:1px solid #dce5ec;background:#fbfcfd}
+body.contact54 .form-top{display:flex;justify-content:space-between;gap:15px;align-items:center;padding-bottom:19px;border-bottom:1px solid #dce5ec;color:#173b5b;font-size:17px;font-weight:700}
+body.contact54 .form-top b{color:#8b9cab;font-size:9px;font-weight:500;direction:ltr}
+body.contact54 .contact-form{display:grid;grid-template-columns:1fr 1fr;gap:15px 18px;padding-top:22px}
+body.contact54 .field{display:grid;gap:7px}body.contact54 .field:nth-child(4),body.contact54 .send{grid-column:1/-1}
+body.contact54 .field label{color:#536e84;font-size:11px}body.contact54 .field em{color:#0b6db5;font-style:normal}
+body.contact54 input,body.contact54 select,body.contact54 textarea{width:100%;padding:12px 13px;border:0;border-bottom:1px solid #cbd9e4;background:#f0f4f7;color:#193b59;font:inherit;font-size:11px;outline:none}
+body.contact54 textarea{min-height:100px;resize:vertical}
+body.contact54 :is(input,select,textarea):focus{border-color:#0a6db8;background:#fff}
+body.contact54 .send{display:flex;align-items:center;gap:15px;margin-top:5px}
+body.contact54 .send button{padding:12px 23px;border:0;background:#0a69b4;color:#fff;font:inherit;font-size:11px;cursor:pointer}
+body.contact54 .send button span{margin-right:15px}body.contact54 .send small{color:#8292a0;font-size:9px}
+body.contact54 .form-note{margin-top:17px;color:#8a99a6;font-size:9px}
+body.contact54 .visit{padding:70px 0;background:#0b2a49;color:#fff}
+body.contact54 .visit-grid{display:grid;grid-template-columns:80px .9fr 1.1fr;gap:35px;align-items:center}
+body.contact54 .visit-number{align-self:start;color:#6ea9d8;font-size:34px;font-weight:300}
+body.contact54 .visit-copy h2{margin:13px 0;color:#fff;font-size:25px;line-height:1.8}
+body.contact54 .visit-copy p{color:#c1d1df;font-size:11px;line-height:2.5}
+body.contact54 .visit-copy a{display:inline-flex;gap:12px;margin-top:16px;color:#8fc5ee;font-size:11px}
+body.contact54 .visit-photo{height:250px;overflow:hidden}
+body.contact54 .visit-photo img{width:100%;height:100%;object-fit:cover}
+@media(max-width:850px){body.contact54 .hero-main,body.contact54 .message-grid{grid-template-columns:1fr;gap:30px}body.contact54 .hero-main{padding:40px 0}body.contact54 .visit-grid{grid-template-columns:55px 1fr}body.contact54 .visit-photo{grid-column:2}}
+@media(max-width:600px){body.contact54 .wrap{width:calc(100% - 32px)}body.contact54 .hero{padding-top:95px}body.contact54 h1{font-size:37px}body.contact54 .hero-main{padding:35px 0}body.contact54 .quick-grid{grid-template-columns:1fr}body.contact54 .quick-item{min-height:0;padding:19px 4px;border-inline-start:0;border-bottom:1px solid #d8e2ea}body.contact54 .message-section{padding:55px 0}body.contact54 .message-intro h2{font-size:25px}body.contact54 .form-side{padding:22px 16px}body.contact54 .contact-form{grid-template-columns:1fr}body.contact54 .field:nth-child(4),body.contact54 .send{grid-column:auto}body.contact54 .send{align-items:flex-start;flex-direction:column}body.contact54 .visit{padding:50px 0}body.contact54 .visit-grid{grid-template-columns:1fr;gap:18px}body.contact54 .visit-number{font-size:26px}body.contact54 .visit-photo{grid-column:auto;height:210px}}
+@media(prefers-reduced-motion:reduce){body.contact54 *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
