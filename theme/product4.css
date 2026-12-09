@@ -22,6 +22,10 @@
 .product-dossier .dossier-temperature{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:20px;padding:15px 18px;background:rgba(255,255,255,.08)}
 .product-dossier .dossier-temperature span,.product-dossier .dossier-temperature small{font-size:10px;color:#c5d8eb}
 .product-dossier .dossier-temperature strong{font-size:15px;color:#fff}
+
+.product-dossier .dossier-capacity{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:10px;padding:13px 18px;border:1px solid rgba(255,255,255,.2)}
+.product-dossier .dossier-capacity span,.product-dossier .dossier-capacity small{font-size:10px;color:#c5d8eb}
+.product-dossier .dossier-capacity strong{font-size:13px;color:#fff}
 .product-dossier .dossier-format-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .product-dossier .dossier-format-grid article{padding:22px;border-inline-end:1px solid var(--line)}
 .product-dossier .dossier-format-grid article:last-child{border-inline-end:0}
