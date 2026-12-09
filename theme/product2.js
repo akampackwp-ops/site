@@ -1,6 +1,9 @@
-document.querySelectorAll('.faq-item > button').forEach(button => {
+document.querySelectorAll('.product-page .faq-item > h3 > button').forEach(button => {
+  const answerId = button.getAttribute('aria-controls');
+  const answer = answerId ? document.getElementById(answerId) : null;
+  if (!answer) return;
+
   button.addEventListener('click', () => {
-    const answer = button.nextElementSibling;
     const expanded = button.getAttribute('aria-expanded') === 'true';
     button.setAttribute('aria-expanded', String(!expanded));
     answer.hidden = expanded;
