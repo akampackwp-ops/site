@@ -5,7 +5,7 @@
 .stretch-page-6 h1{font-size:29px;line-height:1.85}
 .stretch-page-6 h2{font-size:22px;line-height:1.9}
 .stretch-page-6 h3{font-size:15px;line-height:1.9}
-.stretch-page-6 .s6-hero{padding-block:48px}
+.stretch-page-6 .s6-hero{padding-block:48px;grid-template-columns:1fr}
 .stretch-page-6 .s6-hero figure img,.stretch-page-6 .s6-export figure img,.stretch-page-6 .s6-value figure img{object-fit:contain;background:#fff;padding:12px}
 .stretch-page-6 .s6-video-grid figure{min-width:0}
 .stretch-page-6 .s6-video-grid video{object-fit:contain}
