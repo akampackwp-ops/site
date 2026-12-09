@@ -147,10 +147,12 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 
 .video-prev {
   left: 18px;
+  right: auto;
 }
 
 .video-next {
   right: 18px;
+  left: auto;
 }
 
 @media (max-width: 1000px) {
