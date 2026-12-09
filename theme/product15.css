@@ -1,0 +1,56 @@
+/* Product 15: technical specification dossier */
+.product15-page .p15-hero{position:relative;min-height:690px;background:#061b35;color:#fff;overflow:hidden}
+.product15-page .p15-hero .hero-media{opacity:.42;object-position:center}
+.product15-page .p15-shade{position:absolute;inset:0;background:linear-gradient(90deg,#061b35f2 0%,#061b35c9 55%,#061b3550 100%)}
+.product15-page .p15-hero-inner{position:relative;z-index:2;min-height:690px;display:flex;flex-direction:column;justify-content:space-between;padding-top:145px;padding-bottom:65px}
+.product15-page .p15-overline{display:flex;justify-content:space-between;color:#c7d9eb;font-size:10px}
+.product15-page .p15-hero-copy{max-width:760px}
+.product15-page .p15-kicker,.product15-page .p15-eyebrow{font-size:10px;font-weight:800;color:#9fc6ec}
+.product15-page .p15-hero h1{font-size:35px;line-height:1.75;color:#fff;margin:14px 0}
+.product15-page .p15-hero-copy p{font-size:13px;line-height:2.5;color:#e0eaf4;max-width:620px}
+.product15-page .p15-scroll{align-self:flex-start;color:#fff;font-size:11px;border-bottom:1px solid #ffffff70;padding-bottom:10px}
+.product15-page .p15-scroll b{margin-inline-start:12px}
+.product15-page .p15-spec{padding-block:80px}
+.product15-page .p15-spec-layout{display:grid;grid-template-columns:220px 1fr;gap:65px}
+.product15-page .p15-side{align-self:start;position:sticky;top:35px;display:grid;gap:12px;padding-top:8px}
+.product15-page .p15-side span{font-size:30px;color:#0b5da8}
+.product15-page .p15-side b{font-size:14px;color:#102e50}
+.product15-page .p15-side p{font-size:11px;line-height:2.3;color:#687b8f;margin:0}
+.product15-page .p15-title{margin-bottom:20px}
+.product15-page .p15-title h2,.product15-page .p15-image-grid h2,.product15-page .p15-use h2,.product15-page .p15-thermal h2,.product15-page .p15-close h2{font-size:25px;line-height:1.8;color:#102e50;margin:8px 0}
+.product15-page .p15-spec-list{border-top:1px solid #d5e0eb}
+.product15-page .p15-spec-list article{display:grid;grid-template-columns:140px 1fr 170px;gap:18px;align-items:center;padding:17px 12px;border-bottom:1px solid #d5e0eb}
+.product15-page .p15-spec-list article>span{font-size:11px;color:#62768b}
+.product15-page .p15-spec-list article>b{font-size:13px;color:#102e50}
+.product15-page .p15-spec-list article>small{font-size:10px;color:#8796a5}
+.product15-page .p15-image-band{padding-block:72px;background:#edf3f9}
+.product15-page .p15-image-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:55px;align-items:center}
+.product15-page .p15-image-grid figure{position:relative;margin:0}
+.product15-page .p15-image-grid img{display:block;width:100%;height:390px;object-fit:cover}
+.product15-page .p15-image-grid figcaption{position:absolute;bottom:0;inset-inline:0;padding:12px 15px;background:#061b35e8;color:#fff;font-size:10px}
+.product15-page .p15-image-grid p,.product15-page .p15-thermal p,.product15-page .p15-close p{font-size:12px;line-height:2.5;color:#596e82}
+.product15-page .p15-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.product15-page .p15-tags span{padding:8px 12px;background:#dce8f3;color:#17446d;font-size:10px}
+.product15-page .p15-use{padding-block:75px}
+.product15-page .p15-use-heading{margin-bottom:25px}
+.product15-page .p15-use-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #d5e0eb;border-bottom:1px solid #d5e0eb}
+.product15-page .p15-use-grid article{padding:22px 18px;border-inline-start:1px solid #d5e0eb}
+.product15-page .p15-use-grid article:last-child{border:0}
+.product15-page .p15-use-grid b{font-size:22px;color:#0b5da8}
+.product15-page .p15-use-grid h3{font-size:13px;color:#102e50;margin:13px 0 7px}
+.product15-page .p15-use-grid p{font-size:10px;line-height:2.3;color:#687b8f;margin:0}
+.product15-page .p15-thermal{padding-block:70px;background:#0b2b4d;color:#fff}
+.product15-page .p15-thermal-grid{display:grid;grid-template-columns:1fr 310px;gap:60px;align-items:center}
+.product15-page .p15-thermal h2{color:#fff}
+.product15-page .p15-thermal p{color:#d1dfed;max-width:640px}
+.product15-page .p15-temp{display:grid;gap:7px;padding:24px;border:1px solid #ffffff45;background:#12395f}
+.product15-page .p15-temp strong{font-size:36px;color:#fff;direction:ltr}
+.product15-page .p15-temp span,.product15-page .p15-temp small{font-size:10px;color:#d1dfed}
+.product15-page .p15-temp i{height:1px;background:#ffffff45;margin:6px 0}
+.product15-page .p15-close{padding-block:55px;background:#061b35;color:#fff}
+.product15-page .p15-close>.wrap{display:flex;align-items:center;justify-content:space-between;gap:25px}
+.product15-page .p15-close h2{color:#fff;max-width:760px}
+.product15-page .p15-close p{color:#d1dfed;margin:0}
+@media(max-width:850px){.product15-page .p15-spec-layout{grid-template-columns:150px 1fr;gap:30px}.product15-page .p15-image-grid,.product15-page .p15-thermal-grid{grid-template-columns:1fr;gap:25px}.product15-page .p15-use-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.product15-page .p15-hero,.product15-page .p15-hero-inner{min-height:620px}.product15-page .p15-hero-inner{padding-top:135px;padding-bottom:55px}.product15-page .p15-hero h1{font-size:27px}.product15-page .p15-spec{padding-block:52px}.product15-page .p15-spec-layout{grid-template-columns:1fr;gap:20px}.product15-page .p15-side{position:static;grid-template-columns:auto 1fr;align-items:center}.product15-page .p15-side p{grid-column:1/-1}.product15-page .p15-title h2,.product15-page .p15-image-grid h2,.product15-page .p15-use h2,.product15-page .p15-thermal h2,.product15-page .p15-close h2{font-size:22px}.product15-page .p15-spec-list article{grid-template-columns:95px 1fr;gap:7px 12px;padding:14px 5px}.product15-page .p15-spec-list article>small{grid-column:2}.product15-page .p15-image-band,.product15-page .p15-use{padding-block:52px}.product15-page .p15-image-grid img{height:270px}.product15-page .p15-use-grid article{padding:16px 10px}.product15-page .p15-close>.wrap{align-items:flex-start;flex-direction:column}}
+@media(max-width:380px){.product15-page .p15-use-grid{grid-template-columns:1fr}.product15-page .p15-overline{font-size:9px}}
