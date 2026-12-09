@@ -96,7 +96,7 @@
 .about117 .export-row>strong{font-size:17px;color:#0759c9}
 .about117 .export-row>strong small{font-size:8px;font-weight:400;color:#8195a9}
 .about117 .export-row>i{height:7px;background:#e6edf4;display:block;position:relative;border-radius:8px;overflow:hidden;font-size:7px;font-style:normal;color:#8397ab}
-.about117 .export-row>i em{display:block;height:100%;background:#5b8fc6;border-radius:8px}
+.about117 .export-row>i em{display:block;height:100%;background:#5b8fc6;border-radius:8px}\n.about117 .export-row>i .scale-100{width:100%}\n.about117 .export-row>i .scale-80{width:80%}\n.about117 .export-row>i .scale-50{width:50%}\n.about117 .export-row>i .scale-30{width:30%}\n.about117 .export-row>i .scale-25{width:25%}\n.about117 .export-row>i .scale-10{width:10%}
 .about117 .export-row>i.no-data{background:transparent;height:auto}
 .about117 .export-note{font-size:8px;color:#8296aa;margin-top:15px}
 .about117 .technology{padding:105px 0;background:#f0f4f9}
