@@ -301,8 +301,8 @@ footer {
 }
 
 .brand img {
-  width: 42px;
-  height: 42px;
+  width: 42px!important;
+  height: 42px!important;
   object-fit: contain;
   filter: brightness(0) invert(1);
   opacity: 0.8

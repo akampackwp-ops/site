@@ -12,7 +12,7 @@
 .about75 .hero-frame{position:relative}
 .about75 .hero-top{display:flex;justify-content:space-between;padding-bottom:13px;border-bottom:1px solid #ffffff25;font-size:9px;color:#a8c0cf}
 .about75 .hero-top b{font-weight:400;color:#7eb9d8}
-.about75 .hero-content{display:grid;grid-template-columns:1fr .8fr 45px;gap:55px;align-items:center;padding-top:24px}
+.about75 .hero-content{display:grid;grid-template-columns:1fr .8fr 45px;gap:55px;align-items:center;padding-top:24px;padding: 39px 0px;}
 .about75 .hero-title>small{font-size:9px;letter-spacing:2px;color:#78b5d7}
 .about75 .hero h1{font-size:30px;line-height:1.9;font-weight:500;color:#fff;margin:12px 0}
 .about75 .hero h1 strong{color:#8bc8e6;font-weight:700}
@@ -20,7 +20,7 @@
 .about75 .hero-sign{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:27px;padding-top:12px;border-top:1px solid #ffffff2a}
 .about75 .hero-sign b{font-size:10px;font-weight:500;color:#e7f1f6}
 .about75 .hero-sign span{font-size:9px;color:#88b2ca}
-.about75 .hero-image{height:365px;position:relative;border:1px solid #7ab8d855;padding:7px;background:#ffffff0b}
+.about75 .hero-image{height: 491px;position:relative;border:1px solid #7ab8d855;padding:7px;background:#ffffff0b}
 .about75 .hero-image img{object-position:center 18%;filter:saturate(.78)}
 .about75 .image-number{position:absolute;left:13px;top:10px;font-size:29px;font-weight:700;color:#eaf5fa;text-shadow:0 2px 12px #00101e}
 .about75 .image-caption{position:absolute;right:7px;bottom:7px;left:7px;display:flex;align-items:center;gap:10px;padding:27px 12px 9px;background:linear-gradient(transparent,#06172bed);font-size:9px;color:#d9e8f0}
