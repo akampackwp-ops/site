@@ -8,7 +8,6 @@
 .product-detail .detail-note{display:grid;align-content:center;gap:8px;padding:24px 28px;background:var(--p9-pale);border-inline-start:3px solid var(--blue)}
 .product-detail .detail-note b{font-size:15px}
 .product-detail .detail-note span{font-size:12px;line-height:2;color:var(--muted)}
-.product-detail .detail-specs{background:#102f54}
 .product-detail .detail-specs .all-heading h2,.product-detail .detail-specs .all-heading>p{color:#fff}
 .product-detail .detail-specs .eyebrow{color:#b9d7f5}
 .product-detail .detail-spec-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.2);border-inline-start:1px solid rgba(255,255,255,.2)}
