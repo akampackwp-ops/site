@@ -90,6 +90,12 @@
 .about112 .market-row>strong small{font-size:8px;font-weight:400;color:#879bb0}
 .about112 .market-row>i{height:5px;background:#edf2f7;display:block;direction:rtl}
 .about112 .market-row>i em{display:block;height:100%;background:#75a7dc}
+.about112 .market-row:nth-of-type(2)>i em{width:100%}
+.about112 .market-row:nth-of-type(3)>i em{width:80%}
+.about112 .market-row:nth-of-type(4)>i em{width:50%}
+.about112 .market-row:nth-of-type(5)>i em,.about112 .market-row:nth-of-type(6)>i em{width:30%}
+.about112 .market-row:nth-of-type(7)>i em{width:25%}
+.about112 .market-row:nth-of-type(8)>i em{width:10%}
 .about112 .market-other>span{font-size:9px;color:#8b9db0}
 .about112 .ledger-foot{padding:15px;color:#8498ad;font-size:8px}
 .about112 .technology{padding:110px 0;background:#f0f4f9}
