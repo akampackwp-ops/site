@@ -71,6 +71,8 @@
 .about85 .spec-info p{font-size:8px;color:#9bb6c6;margin:0 0 8px}
 .about85 .spec-track{height:5px;background:#ffffff20}
 .about85 .spec-track i{height:100%;display:block;background:linear-gradient(90deg,#4c91b4,#91cbe3)}
+.about85 .spec-track i.full{width:100%}
+.about85 .spec-track i.three-quarter{width:75%}
 .about85 .spec-item>span{font-size:9px;color:#9bc5d9;text-align:left}
 .about85 .spec-note{display:block;font-size:8px;color:#91acbd;margin-top:10px}
 .about85 .principles{padding:68px 0;background:#e9eff3;color:#193c54}
