@@ -1,0 +1,58 @@
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
+*{box-sizing:border-box}.about-page{margin:0;background:#fff;color:#18344e;font:14px/2 Dana,sans-serif}.about-page img{display:block;width:100%;height:100%;object-fit:cover}.about-page .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.about-page .header.overlay .container{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.about-page .header .brand img{width:42px;height:auto;object-fit:contain}
+.about-page .header .nav a{font-size:11px}.about-page .header .nav a span:first-child{color:#65a6d9}
+.about-page .hero{position:relative;padding:120px 0 0;overflow:hidden}
+.about-page .hero small,.about-page .section-heading small,.about-page .story-copy small,.about-page .production-grid small,.about-page .closing-inner small{font-size:11px;font-weight:700;color:#70b4e5}
+.about-page h1{font-size:clamp(30px,3.3vw,42px);line-height:1.6;font-weight:700;margin:12px 0}
+.about-page h2{font-size:26px;line-height:1.75;font-weight:700;margin:10px 0 15px}
+.about-page p{font-size:12px;line-height:2.4;color:#718397}
+.about-page .hero a{display:inline-flex;gap:12px;align-items:center;color:#fff;font-size:11px;margin-top:18px}
+.about-page .story-section{padding:85px 0}
+.about-page .story-grid{display:grid;grid-template-columns:.35fr 1.65fr;gap:55px}
+.about-page .section-mark{display:flex;flex-direction:column;gap:12px;color:#0c72b7;font-size:11px}
+.about-page .section-mark b{font-size:50px;color:#d9e7f2}
+.about-page .story-copy{max-width:850px}
+.about-page .story-copy p{color:#61778d}
+.about-page .leadership-section{padding:75px 0;background:#f0f5f9}
+.about-page .section-heading{max-width:720px;margin-bottom:28px}
+.about-page .section-heading h2{color:#143d60}
+.about-page .leadership-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.about-page .leader{position:relative;min-width:0;margin:0;overflow:hidden;background:#dce7ef}
+.about-page .leader img{transition:transform .55s ease}
+.about-page .leader:hover img{transform:scale(1.035)}
+.about-page .leader figcaption{position:absolute;inset:auto 0 0;display:grid;gap:2px;padding:12px 14px;background:linear-gradient(transparent,rgba(5,25,45,.88));color:#fff}
+.about-page .leader figcaption span{font-size:9px;color:#c3d7e8}
+.about-page .leader figcaption b{font-size:11px;font-weight:500}
+.about-page .production-section{padding:78px 0;background:#082846;color:#fff}
+.about-page .production-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:60px;align-items:center}
+.about-page .production-grid h2{color:#fff}
+.about-page .production-grid p{color:#c3d2e0}
+.about-page .production-grid .note{font-size:10px;color:#9eb6ca}
+.about-page .capacity-pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.about-page .capacity-pair>div{display:flex;flex-direction:column;padding:22px 18px;border-top:2px solid #2789cc;background:#ffffff0b}
+.about-page .capacity-pair b{font-size:48px;line-height:1.3;color:#fff}
+.about-page .capacity-pair span{font-size:12px;color:#dce9f4}
+.about-page .capacity-pair small{font-size:10px;color:#91b5d3;margin-top:8px}
+.about-page .products-section{padding:80px 0}
+.about-page .products-section h2{color:#153b5c}
+.about-page .product-list{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #dce5ed}
+.about-page .product-list article{padding:22px 20px;border-inline-start:1px solid #dce5ed}
+.about-page .product-list article:first-child{border-inline-start:0}
+.about-page .product-list span{color:#0b75bd;font-size:11px}
+.about-page .product-list h3{font-size:16px;margin:12px 0 5px}
+.about-page .product-list p{font-size:11px}
+.about-page .closing-section{padding:65px 0;background:#edf3f8}
+.about-page .closing-inner{display:grid;grid-template-columns:1fr 250px;gap:45px;align-items:center}
+.about-page .closing-inner h2{color:#143d60}
+.about-page .closing-portrait{height:220px;position:relative;overflow:hidden}
+.about-page .closing-portrait .leader{height:100%}
+.about-page .closing-portrait .leader figcaption{display:none}
+.about-page .closing-portrait>span{position:absolute;bottom:0;right:0;background:#0b69ad;color:#fff;padding:6px 12px;font-size:10px}
+@media(max-width:800px){.about-page .story-grid{grid-template-columns:1fr;gap:15px}.about-page .production-grid{grid-template-columns:1fr;gap:28px}.about-page .leadership-strip{grid-template-columns:repeat(2,1fr)}.about-page .product-list{grid-template-columns:repeat(2,1fr)}.about-page .product-list article:nth-child(3){border-inline-start:0;border-top:1px solid #dce5ed}.about-page .product-list article:nth-child(4){border-top:1px solid #dce5ed}}
+@media(max-width:560px){.about-page .wrap,.about-page .header.overlay .container{width:calc(100% - 30px)}.about-page .hero{padding-top:100px}.about-page .story-section,.about-page .leadership-section,.about-page .products-section{padding:52px 0}.about-page h2{font-size:22px}.about-page .closing-inner{grid-template-columns:1fr}.about-page .closing-portrait{width:220px;height:220px}.about-page .capacity-pair b{font-size:38px}}
+.about59 .hero59{background:#eef3f7;padding-bottom:42px}.about59 .hero59-title{padding:20px 0 25px;max-width:700px}.about59 .hero59-title h1{color:#102f4c}.about59 .hero59-title p{max-width:570px}.about59 .puzzle{height:430px;display:grid;grid-template-columns:1.15fr .85fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}.about59 .puzzle .leader{min-height:0}.about59 .puzzle .leader-1{grid-row:span 2}.about59 .puzzle .leader-4{grid-row:span 2}.about59 .puzzle .leader-5{grid-column:2;grid-row:2}.about59 .puzzle .leader-6{grid-column:3;grid-row:2}.about59 .hero59-caption{display:flex;gap:14px;align-items:center;padding-top:17px;color:#1b4668;font-size:11px}.about59 .hero59-caption b{color:#0c78bf}@media(max-width:650px){.about59 .puzzle{height:340px;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr}.about59 .puzzle .leader-1,.about59 .puzzle .leader-4{grid-row:auto}.about59 .puzzle .leader-5,.about59 .puzzle .leader-6{grid-column:auto;grid-row:auto}}
