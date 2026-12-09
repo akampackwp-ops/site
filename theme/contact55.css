@@ -1,0 +1,51 @@
+body.contact55{background:#fff;color:#183750}body.contact55 .wrap{width:min(1200px,calc(100% - 48px));margin:auto}
+body.contact55 .hero{position:relative;min-height:560px;padding:145px 0 30px;background:#071d35;color:#fff;overflow:hidden}
+body.contact55 .hero-bg,body.contact55 .hero-overlay{position:absolute;inset:0}
+body.contact55 .hero-bg img{width:100%;height:100%;object-fit:cover;opacity:.38}
+body.contact55 .hero-overlay{background:linear-gradient(90deg,rgba(4,19,36,.25),#071d35 78%),linear-gradient(0deg,#071d35,transparent 55%)}
+body.contact55 .hero-inner{position:relative;z-index:1}
+body.contact55 .eyebrow{color:#8fc2e8;font-size:10px;font-weight:700;letter-spacing:.07em}
+body.contact55 h1{margin:28px 0 15px;color:#fff;font-size:47px;font-weight:500;line-height:1.55}
+body.contact55 h1 strong{color:#91c7ed}
+body.contact55 .hero-inner>p{max-width:430px;color:#d0dce7;font-size:13px;line-height:2.5}
+body.contact55 .hero-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:85px;padding-top:17px;border-top:1px solid #ffffff38;color:#afc4d7;font-size:10px}
+body.contact55 .hero-bottom a{color:#fff}body.contact55 .hero-bottom b{margin-right:12px;color:#8fc2e8}
+body.contact55 .details{padding:82px 0;background:#f1f5f8}
+body.contact55 .details-grid{display:grid;grid-template-columns:.7fr 1.3fr;gap:80px;align-items:start}
+body.contact55 .details-title h2{margin:15px 0;color:#153b5c;font-size:28px;line-height:1.8}
+body.contact55 .details-title p{max-width:340px;color:#6e8295;font-size:12px;line-height:2.5}
+body.contact55 .detail-list{border-top:1px solid #d3dee7}
+body.contact55 .detail-list>div{display:grid;grid-template-columns:130px 1fr;gap:20px;padding:18px 8px;border-bottom:1px solid #d3dee7}
+body.contact55 .detail-list span{color:#7d8f9e;font-size:10px}
+body.contact55 .detail-list a{color:#153b5c;font-size:14px;font-weight:600;direction:ltr;text-align:right}
+body.contact55 .form-section{padding:88px 0;background:#fff}
+body.contact55 .form-head{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:32px}
+body.contact55 .form-head h2{margin-top:13px;color:#153b5c;font-size:28px}
+body.contact55 .form-head p{max-width:370px;color:#718497;font-size:11px;line-height:2.4}
+body.contact55 .form-layout{display:grid;grid-template-columns:.92fr 1.08fr;min-height:480px;background:#0b2a49}
+body.contact55 .form-image{position:relative;min-height:480px;overflow:hidden}
+body.contact55 .form-image img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+body.contact55 .form-image:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(4,22,40,.8))}
+body.contact55 .form-image>div{position:absolute;z-index:1;right:25px;bottom:25px;display:grid;gap:5px;color:#fff}
+body.contact55 .form-image b{font-size:17px}body.contact55 .form-image span{color:#d0dfeb;font-size:10px}
+body.contact55 .form-card{padding:35px 38px;background:#0b2a49;color:#fff}
+body.contact55 .contact-form{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+body.contact55 .field{display:grid;gap:7px}body.contact55 .field:nth-child(4),body.contact55 .send{grid-column:1/-1}
+body.contact55 .field label{color:#c5d5e2;font-size:11px}body.contact55 .field em{color:#8fc2e8;font-style:normal}
+body.contact55 input,body.contact55 select,body.contact55 textarea{width:100%;padding:12px 13px;border:1px solid #42617d;background:#123654;color:#fff;font:inherit;font-size:11px;outline:none}
+body.contact55 input::placeholder,body.contact55 textarea::placeholder{color:#9db1c3}
+body.contact55 textarea{min-height:110px;resize:vertical}body.contact55 :is(input,select,textarea):focus{border-color:#8fc2e8}
+body.contact55 .send{display:flex;align-items:center;gap:15px;margin-top:5px}
+body.contact55 .send button{padding:13px 22px;border:0;background:#0b70bc;color:#fff;font:inherit;font-size:11px;cursor:pointer}
+body.contact55 .send button span{margin-right:14px}body.contact55 .send small{color:#a7bacb;font-size:9px}
+body.contact55 .address{padding:65px 0;background:#071d35;color:#fff}
+body.contact55 .address-inner{display:flex;align-items:center;justify-content:space-between;gap:35px}
+body.contact55 .address-copy h2{margin:12px 0;color:#fff;font-size:25px}
+body.contact55 .address-copy p{max-width:650px;color:#c0d0de;font-size:12px;line-height:2.5}
+body.contact55 .address-copy a{display:inline-flex;gap:14px;margin-top:15px;color:#8fc2e8;font-size:11px}
+body.contact55 .address-stamp{display:grid;justify-items:center;min-width:145px;padding:20px;border:1px solid #45627e;color:#a6c8e4;line-height:1.2}
+body.contact55 .address-stamp span{font-size:22px;font-weight:800;letter-spacing:.1em}body.contact55 .address-stamp b{font-size:12px;letter-spacing:.3em}
+body.contact55 .address-stamp i{width:45px;height:1px;margin:10px;background:#5e86a8}body.contact55 .address-stamp small{font-size:8px;letter-spacing:.1em}
+@media(max-width:850px){body.contact55 .details-grid,body.contact55 .form-layout{grid-template-columns:1fr;gap:0}body.contact55 .details-grid{gap:25px}body.contact55 .form-image{min-height:260px}body.contact55 .form-layout{min-height:0}}
+@media(max-width:600px){body.contact55 .wrap{width:calc(100% - 32px)}body.contact55 .hero{min-height:500px;padding-top:110px}body.contact55 h1{font-size:36px}body.contact55 .hero-bottom{margin-top:55px}body.contact55 .details,body.contact55 .form-section{padding:55px 0}body.contact55 .details-title h2,body.contact55 .form-head h2{font-size:24px}body.contact55 .detail-list>div{grid-template-columns:1fr;gap:6px;padding:15px 4px}body.contact55 .form-head{display:block}body.contact55 .form-head p{margin-top:12px}body.contact55 .form-image{min-height:220px}body.contact55 .form-card{padding:25px 17px}body.contact55 .contact-form{grid-template-columns:1fr}body.contact55 .field:nth-child(4),body.contact55 .send{grid-column:auto}body.contact55 .send{align-items:flex-start;flex-direction:column}body.contact55 .address-inner{align-items:flex-start;flex-direction:column}body.contact55 .address-stamp{align-self:flex-end}}
+@media(prefers-reduced-motion:reduce){body.contact55 *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
