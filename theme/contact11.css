@@ -127,3 +127,94 @@
  .contact-eleven .office-image{height:205px}
 }
 @media(prefers-reduced-motion:reduce){.contact-eleven *{transition:none!important}}
+
+
+/* Contact 11 - dark header, photo-led contact and office */
+.contact-eleven{background:#071d35;color:#eaf3fa}
+.contact-eleven .header.overlay{background:#071d35!important;box-shadow:0 1px 0 #ffffff12}
+.contact-eleven .hero{background:#071d35;padding-top:100px;padding-bottom:34px}
+.contact-eleven .hero-panel{background:#0b2948;border:1px solid #ffffff12;box-shadow:0 22px 55px #020d1a55}
+.contact-eleven .contact-details{background:#f3f7fa;color:#183a56}
+.contact-eleven .contact-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;border:0;background:transparent}
+.contact-eleven .contact-item,.contact-eleven .contact-item:nth-child(odd),.contact-eleven .contact-item:nth-last-child(-n+2){position:relative;min-height:112px;padding:12px 14px;gap:13px;border:1px solid #e0eaf1;border-radius:9px;background:#fff;box-shadow:0 8px 24px #143b570a;overflow:hidden}
+.contact-eleven .contact-item:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,#0d5f9e,#72b7e5);transform:scaleX(0);transform-origin:right;transition:transform .25s}
+.contact-eleven .contact-item:hover{background:#fff;transform:translateY(-3px);box-shadow:0 14px 28px #143b5718}
+.contact-eleven .contact-item:hover:after{transform:scaleX(1)}
+.contact-eleven .contact-art{position:relative;display:block;flex:0 0 78px;width:78px;height:82px;border-radius:6px;overflow:hidden}
+.contact-eleven .contact-art img{width:100%;height:100%;object-fit:cover}
+.contact-eleven .contact-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071d35a8,transparent 70%)}
+.contact-eleven .contact-art i{position:absolute;z-index:1;right:7px;bottom:7px;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#fff;color:#1269ad}
+.contact-eleven .contact-art svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.contact-eleven .contact-text{gap:4px}
+.contact-eleven .contact-text small{font-size:9px;color:#7790a3}
+.contact-eleven .contact-text b{font-size:13px;color:#123b5b}
+.contact-eleven .contact-text em{font-size:8px;color:#a0afba;font-style:normal}
+.contact-eleven .contact-action{font-size:9px}
+.contact-eleven .message-section{position:relative;overflow:hidden;background:#eaf1f6}
+.contact-eleven .message-section:before{content:"";position:absolute;inset:0 auto 0 0;width:31%;background:linear-gradient(145deg,#092b4b,#0d5b91)}
+.contact-eleven .message-layout{position:relative;grid-template-columns:.75fr 1.25fr;gap:42px;align-items:stretch}
+.contact-eleven .message-intro{position:relative;align-self:stretch;min-height:440px;padding:32px 28px;border-radius:9px;color:#fff;background:linear-gradient(180deg,#0a2b4cdd,#092643f2),url("img/office/5.webp") center/cover}
+.contact-eleven .message-intro .eyebrow{color:#8ec9ef}
+.contact-eleven .message-intro h2{font-size:25px;color:#fff}
+.contact-eleven .message-intro h2 strong{color:#8ec9ef}
+.contact-eleven .message-intro>p{color:#d1e1ed;font-size:10px}
+.contact-eleven .response-note{border-color:#ffffff30}
+.contact-eleven .note-icon{background:#ffffff18;color:#a6d8f6}
+.contact-eleven .response-note b{color:#fff}
+.contact-eleven .response-note small{color:#c3d6e4}
+.contact-eleven .message-form{align-self:center;position:relative;padding:28px 30px;border:0;border-radius:9px;box-shadow:0 18px 45px #0a29451c}
+.contact-eleven .form-heading{margin-bottom:20px}
+.contact-eleven .form-heading h3{font-size:16px}
+.contact-eleven .field-grid{gap:15px 17px}
+.contact-eleven .field>span{font-size:10px}
+.contact-eleven .field input,.contact-eleven .field select,.contact-eleven .field textarea{border:1px solid #d5e2eb;border-radius:7px;background:#f5f8fa;font-size:11px;padding:11px 13px}
+.contact-eleven .field input,.contact-eleven .field select{height:44px}
+.contact-eleven .field textarea{min-height:96px}
+.contact-eleven .form-footer button{border-radius:6px;background:#0d65a5;box-shadow:0 7px 16px #0d65a533}
+.contact-eleven .office-section{padding:68px 0;background:#071d35;color:#fff}
+.contact-eleven .office-heading{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:22px}
+.contact-eleven .office-heading .eyebrow{color:#80bde6}
+.contact-eleven .office-heading h2{font-size:24px;color:#fff;margin:0}
+.contact-eleven .office-heading>p{max-width:310px;margin:0;color:#a9bfd0;font-size:10px;line-height:2}
+.contact-eleven .office-gallery{display:grid;grid-template-columns:1.45fr 1fr 1fr;grid-template-rows:150px 150px;gap:10px}
+.contact-eleven .office-shot{position:relative;margin:0;overflow:hidden;border-radius:7px;background:#102f4c}
+.contact-eleven .office-shot-main{grid-row:span 2}
+.contact-eleven .office-shot img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.contact-eleven .office-shot:hover img{transform:scale(1.045)}
+.contact-eleven .office-shot:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#061a2dcc)}
+.contact-eleven .office-shot figcaption{position:absolute;z-index:1;right:13px;bottom:11px;color:#fff;font-size:9px}
+.contact-eleven .location-layout{display:grid;grid-template-columns:.72fr 1.28fr;gap:25px;align-items:stretch;margin-top:27px}
+.contact-eleven .location-copy{padding:23px 24px;border:1px solid #ffffff20;border-radius:8px;background:#0b2948}
+.contact-eleven .location-copy .eyebrow{color:#8cc9ee}
+.contact-eleven .location-copy h3{font-size:19px;color:#fff;margin:0 0 18px}
+.contact-eleven .location-copy .office-address{border-color:#ffffff24}
+.contact-eleven .location-copy .office-address b{color:#e0ebf4}
+.contact-eleven .map-frame{min-height:275px;overflow:hidden;border:1px solid #ffffff25;border-radius:8px;background:#102e49}
+.contact-eleven .map-frame iframe{display:block;width:100%;height:100%;min-height:275px;border:0;filter:saturate(.88)}
+@media(max-width:950px){
+ .contact-eleven .message-layout{grid-template-columns:.65fr 1.35fr;gap:20px}
+ .contact-eleven .message-intro{padding:24px 19px}
+ .contact-eleven .office-gallery{grid-template-rows:125px 125px}
+ .contact-eleven .location-layout{grid-template-columns:1fr 1.2fr}
+}
+@media(max-width:650px){
+ .contact-eleven .header.overlay{background:#071d35!important}
+ .contact-eleven .hero{background:#071d35;padding-top:86px}
+ .contact-eleven .contact-list{grid-template-columns:1fr;gap:9px}
+ .contact-eleven .contact-item,.contact-eleven .contact-item:nth-child(odd),.contact-eleven .contact-item:nth-last-child(-n+2){min-height:90px;padding:9px}
+ .contact-eleven .contact-art{flex-basis:66px;width:66px;height:68px}
+ .contact-eleven .contact-text b{font-size:12px}
+ .contact-eleven .message-section:before{display:none}
+ .contact-eleven .message-layout{grid-template-columns:1fr;gap:14px}
+ .contact-eleven .message-intro{min-height:0;padding:22px 20px}
+ .contact-eleven .message-intro h2{font-size:22px}
+ .contact-eleven .message-form{padding:20px 15px}
+ .contact-eleven .office-heading{display:block}
+ .contact-eleven .office-heading h2{font-size:20px}
+ .contact-eleven .office-heading>p{margin-top:7px}
+ .contact-eleven .office-gallery{grid-template-columns:1fr 1fr;grid-template-rows:170px 110px 110px}
+ .contact-eleven .office-shot-main{grid-column:span 2;grid-row:auto}
+ .contact-eleven .location-layout{grid-template-columns:1fr;gap:13px}
+ .contact-eleven .location-copy{padding:18px}
+ .contact-eleven .map-frame,.contact-eleven .map-frame iframe{min-height:245px}
+}
