@@ -273,21 +273,18 @@ body.p81 .hero-rail b {
 }
 
 
-/* m2 layout refinements */
-body.p81 .header {
-  position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-}
+/* Match the shared header width and navigation layout */
 body.p81 .header .container {
-  width: 100%;
-  max-width: none;
-  padding-inline: 10vw;
+  width: min(1240px, calc(100% - 48px));
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 0;
 }
 body.p81 .header .nav {
-  flex: 1;
+  flex: 0 1 auto;
   justify-content: center;
-  margin-inline: 35px;
+  gap: 24px;
+  margin-inline: 0;
 }
 body.p81 .p81-hero {
   align-items: center;
@@ -304,7 +301,8 @@ body.p81 .p81-hero-copy h1 span {
 }
 @media (max-width: 767.98px) {
   body.p81 .header .container {
-    padding-inline: 16px;
+    width: calc(100% - 32px);
+    padding-inline: 0;
   }
   body.p81 .header .nav {
     margin: 0;
