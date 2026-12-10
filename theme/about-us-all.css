@@ -22,22 +22,22 @@
     background: #fff
 }
 
-.source-block.about-us113.about-page.about113 .about113 * {
+.source-block.about-us113.about-page.about113 * {
     box-sizing: border-box
 }
 
-.source-block.about-us113.about-page.about113 .about113 .wrap {
+.source-block.about-us113.about-page.about113 .wrap {
     width: min(1240px,calc(100% - 48px));
     margin-inline:auto}
 
-.source-block.about-us113.about-page.about113 .about113 .hero {
+.source-block.about-us113.about-page.about113 .hero {
     background: var(--navy);
     color: #fff;
     min-height: 790px;
     overflow: hidden
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-wrap {
+.source-block.about-us113.about-page.about113 .hero-wrap {
     min-height: 790px;
     position: relative;
     display: grid;
@@ -48,7 +48,7 @@
     padding-bottom: 75px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-rail {
+.source-block.about-us113.about-page.about113 .hero-rail {
     height: 420px;
     display: flex;
     flex-direction: column;
@@ -57,34 +57,34 @@
     color: #91b7df
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-rail span {
+.source-block.about-us113.about-page.about113 .hero-rail span {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     font-size: 8px;
     letter-spacing: .18em
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-rail i {
+.source-block.about-us113.about-page.about113 .hero-rail i {
     width: 1px;
     flex: 1;
     background: #36516e;
     margin: 22px 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-rail b {
+.source-block.about-us113.about-page.about113 .hero-rail b {
     font-size: 11px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-copy {
+.source-block.about-us113.about-page.about113 .hero-copy {
     max-width: 560px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .eyebrow {
+.source-block.about-us113.about-page.about113 .eyebrow {
     font-size: 10px;
     color: #6b9ed7
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-copy h1 {
+.source-block.about-us113.about-page.about113 .hero-copy h1 {
     /* font-size:clamp(48px,5.5vw,72px); */
     line-height: 1.55;
     font-size: 32px;
@@ -92,19 +92,19 @@
     margin: 20px 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-copy h1 strong {
+.source-block.about-us113.about-page.about113 .hero-copy h1 strong {
     color: #8dbbfa;
     /* font-weight:800; */
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-copy p {
+.source-block.about-us113.about-page.about113 .hero-copy p {
     font-size: 12px;
     line-height: 2.6;
     color: #c0cede;
     max-width: 440px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-slogan {
+.source-block.about-us113.about-page.about113 .hero-slogan {
     margin-top: 32px;
     padding-top: 15px;
     border-top: 1px solid #344d68;
@@ -112,7 +112,7 @@
     font-size: 12px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-portrait {
+.source-block.about-us113.about-page.about113 .hero-portrait {
     height: 500px;
     margin: 0;
     position: relative;
@@ -121,7 +121,7 @@
     padding: 10px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-portrait:before {
+.source-block.about-us113.about-page.about113 .hero-portrait:before {
     content: "";
     position: absolute;
     inset: 24px -24px -24px 24px;
@@ -129,7 +129,7 @@
     z-index: 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-portrait img {
+.source-block.about-us113.about-page.about113 .hero-portrait img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -139,7 +139,7 @@
     filter: saturate(.7)
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-portrait figcaption {
+.source-block.about-us113.about-page.about113 .hero-portrait figcaption {
     position: absolute;
     z-index: 2;
     bottom: 22px;
@@ -154,13 +154,13 @@
     color: #d4e2f1
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-portrait figcaption b {
+.source-block.about-us113.about-page.about113 .hero-portrait figcaption b {
     direction: ltr;
     letter-spacing: .15em;
     color: #8dbbfa
 }
 
-.source-block.about-us113.about-page.about113 .about113 .hero-bottom {
+.source-block.about-us113.about-page.about113 .hero-bottom {
     position: absolute;
     bottom: 24px;
     right: 0;
@@ -173,18 +173,18 @@
     font-size: 9px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto {
+.source-block.about-us113.about-page.about113 .manifesto {
     padding: 110px 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto-wrap {
+.source-block.about-us113.about-page.about113 .manifesto-wrap {
     display: grid;
     grid-template-columns: .7fr 1.15fr 1fr;
     gap: 55px;
     align-items: center
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto-index>b {
+.source-block.about-us113.about-page.about113 .manifesto-index>b {
     display: block;
     font-size: 105px;
     line-height: 1.3;
@@ -193,11 +193,11 @@
     margin-top: 25px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto-index>b span {
+.source-block.about-us113.about-page.about113 .manifesto-index>b span {
     color: #78a9dc
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto-index small {
+.source-block.about-us113.about-page.about113 .manifesto-index small {
     direction: ltr;
     display: block;
     font-size: 8px;
@@ -205,77 +205,77 @@
     color: #8ba0b6
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto-copy h2,.source-block.about-us113.about-page.about113 .about113 .section-head h2,.source-block.about-us113.about-page.about113 .about113 .production-title h2,.source-block.about-us113.about-page.about113 .about113 .exports-intro h2,.source-block.about-us113.about-page.about113 .about113 .stretch-heading h2,.source-block.about-us113.about-page.about113 .about113 .principles-heading h2 {
+.source-block.about-us113.about-page.about113 .manifesto-copy h2,.source-block.about-us113.about-page.about113 .section-head h2,.source-block.about-us113.about-page.about113 .production-title h2,.source-block.about-us113.about-page.about113 .exports-intro h2,.source-block.about-us113.about-page.about113 .stretch-heading h2,.source-block.about-us113.about-page.about113 .principles-heading h2 {
     font-size: 34px;
     line-height: 1.8;
     font-weight: 500;
     margin: 15px 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto-copy h2 strong,.source-block.about-us113.about-page.about113 .about113 .section-head h2 strong,.source-block.about-us113.about-page.about113 .about113 .production-title h2 strong,.source-block.about-us113.about-page.about113 .about113 .exports-intro h2 strong,.source-block.about-us113.about-page.about113 .about113 .stretch-heading h2 strong,.source-block.about-us113.about-page.about113 .about113 .principles-heading h2 strong {
+.source-block.about-us113.about-page.about113 .manifesto-copy h2 strong,.source-block.about-us113.about-page.about113 .section-head h2 strong,.source-block.about-us113.about-page.about113 .production-title h2 strong,.source-block.about-us113.about-page.about113 .exports-intro h2 strong,.source-block.about-us113.about-page.about113 .stretch-heading h2 strong,.source-block.about-us113.about-page.about113 .principles-heading h2 strong {
     color: var(--blue)
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto-copy p,.source-block.about-us113.about-page.about113 .about113 .production-title p,.source-block.about-us113.about-page.about113 .about113 .exports-intro p,.source-block.about-us113.about-page.about113 .about113 .stretch-heading p {
+.source-block.about-us113.about-page.about113 .manifesto-copy p,.source-block.about-us113.about-page.about113 .production-title p,.source-block.about-us113.about-page.about113 .exports-intro p,.source-block.about-us113.about-page.about113 .stretch-heading p {
     font-size: 10px;
     line-height: 2.5;
     color: var(--muted)
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto-meta {
+.source-block.about-us113.about-page.about113 .manifesto-meta {
     border-right: 2px solid #0b3158;
     padding-right: 24px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto-meta div {
+.source-block.about-us113.about-page.about113 .manifesto-meta div {
     padding: 12px 0;
     border-bottom: 1px solid #e0e8f0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto-meta div:last-child {
+.source-block.about-us113.about-page.about113 .manifesto-meta div:last-child {
     border: 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto-meta small {
+.source-block.about-us113.about-page.about113 .manifesto-meta small {
     display: block;
     font-size: 8px;
     color: #8296ab;
     margin-bottom: 6px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .manifesto-meta b {
+.source-block.about-us113.about-page.about113 .manifesto-meta b {
     font-size: 10px;
     color: #29435e
 }
 
-.source-block.about-us113.about-page.about113 .about113 .products {
+.source-block.about-us113.about-page.about113 .products {
     padding: 105px 0;
     background: #f0f4f9
 }
 
-.source-block.about-us113.about-page.about113 .about113 .section-head {
+.source-block.about-us113.about-page.about113 .section-head {
     display: flex;
     justify-content: space-between;
     align-items: end;
     margin-bottom: 40px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .section-head h2 {
+.source-block.about-us113.about-page.about113 .section-head h2 {
     margin-bottom: 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .section-head>p {
+.source-block.about-us113.about-page.about113 .section-head>p {
     font-size: 10px;
     color: #7e92a7
 }
 
-.source-block.about-us113.about-page.about113 .about113 .product-panels {
+.source-block.about-us113.about-page.about113 .product-panels {
     display: grid;
     grid-template-columns: 1.15fr .85fr;
     gap: 14px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .product-panel {
+.source-block.about-us113.about-page.about113 .product-panel {
     min-height: 260px;
     position: relative;
     display: grid;
@@ -286,11 +286,11 @@
     overflow: hidden
 }
 
-.source-block.about-us113.about-page.about113 .about113 .product-panel:nth-child(2),.source-block.about-us113.about-page.about113 .about113 .product-panel:nth-child(3) {
+.source-block.about-us113.about-page.about113 .product-panel:nth-child(2),.source-block.about-us113.about-page.about113 .product-panel:nth-child(3) {
     background: #e2ebf5
 }
 
-.source-block.about-us113.about-page.about113 .about113 .product-number {
+.source-block.about-us113.about-page.about113 .product-number {
     position: absolute;
     top: 18px;
     right: 22px;
@@ -298,7 +298,7 @@
     color: #8299b1
 }
 
-.source-block.about-us113.about-page.about113 .about113 .product-art {
+.source-block.about-us113.about-page.about113 .product-art {
     height: 190px;
     display: flex;
     align-items: center;
@@ -306,24 +306,24 @@
     position: relative
 }
 
-.source-block.about-us113.about-page.about113 .about113 .product-info {
+.source-block.about-us113.about-page.about113 .product-info {
     align-self: end;
     padding-bottom: 12px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .product-info h3 {
+.source-block.about-us113.about-page.about113 .product-info h3 {
     font-size: 19px;
     margin: 0 0 7px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .product-info p {
+.source-block.about-us113.about-page.about113 .product-info p {
     font-size: 9px;
     line-height: 2;
     color: #788da3;
     margin: 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .product-info small {
+.source-block.about-us113.about-page.about113 .product-info small {
     display: block;
     direction: ltr;
     text-align: right;
@@ -333,12 +333,12 @@
     margin-top: 15px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .art-roll {
+.source-block.about-us113.about-page.about113 .art-roll {
     gap: 5px;
     transform: rotate(-8deg)
 }
 
-.source-block.about-us113.about-page.about113 .about113 .art-roll i {
+.source-block.about-us113.about-page.about113 .art-roll i {
     width: 39px;
     height: 110px;
     border-radius: 7px;
@@ -346,12 +346,12 @@
     box-shadow: 0 7px 18px #183e651a
 }
 
-.source-block.about-us113.about-page.about113 .about113 .art-roll i:nth-child(2) {
+.source-block.about-us113.about-page.about113 .art-roll i:nth-child(2) {
     height: 145px;
     background: linear-gradient(90deg,#b8cce0,#4c7eaf,#d8e6f3)
 }
 
-.source-block.about-us113.about-page.about113 .about113 .art-fold i {
+.source-block.about-us113.about-page.about113 .art-fold i {
     width: 55px;
     height: 110px;
     border: 1px solid #90abc7;
@@ -359,29 +359,29 @@
     transform: skewY(-13deg)
 }
 
-.source-block.about-us113.about-page.about113 .about113 .art-fold i:nth-child(2) {
+.source-block.about-us113.about-page.about113 .art-fold i:nth-child(2) {
     height: 140px;
     background: linear-gradient(135deg,#dce8f4,#88a9ca)
 }
 
-.source-block.about-us113.about-page.about113 .about113 .art-sheet {
+.source-block.about-us113.about-page.about113 .art-sheet {
     align-items: center;
     gap: 3px;
     transform: rotate(-13deg)
 }
 
-.source-block.about-us113.about-page.about113 .about113 .art-sheet i {
+.source-block.about-us113.about-page.about113 .art-sheet i {
     width: 28px;
     height: 130px;
     background: linear-gradient(90deg,#c7d8e8,#fff,#b1c9df);
     border: 1px solid #b5c9dd
 }
 
-.source-block.about-us113.about-page.about113 .about113 .art-sheet i:nth-child(2) {
+.source-block.about-us113.about-page.about113 .art-sheet i:nth-child(2) {
     height: 155px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .art-bale i {
+.source-block.about-us113.about-page.about113 .art-bale i {
     width: 38px;
     height: 95px;
     border-radius: 50%;
@@ -389,108 +389,108 @@
     box-shadow: inset -8px 0 #7f9fbe
 }
 
-.source-block.about-us113.about-page.about113 .about113 .art-bale i:nth-child(2) {
+.source-block.about-us113.about-page.about113 .art-bale i:nth-child(2) {
     height: 130px;
     background: #7398bd
 }
 
-.source-block.about-us113.about-page.about113 .about113 .production {
+.source-block.about-us113.about-page.about113 .production {
     padding: 110px 0;
     background: #071b33;
     color: #fff
 }
 
-.source-block.about-us113.about-page.about113 .about113 .production-wrap {
+.source-block.about-us113.about-page.about113 .production-wrap {
     display: grid;
     grid-template-columns: .8fr 1.2fr;
     gap: 90px;
     align-items: center
 }
 
-.source-block.about-us113.about-page.about113 .about113 .production-title h2 strong {
+.source-block.about-us113.about-page.about113 .production-title h2 strong {
     color: #8dbbfa
 }
 
-.source-block.about-us113.about-page.about113 .about113 .production-title p {
+.source-block.about-us113.about-page.about113 .production-title p {
     color: #a7bad0;
     max-width: 280px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .production-numbers article {
+.source-block.about-us113.about-page.about113 .production-numbers article {
     padding: 24px 0;
     border-bottom: 1px solid #29425e
 }
 
-.source-block.about-us113.about-page.about113 .about113 .production-numbers article:first-child {
+.source-block.about-us113.about-page.about113 .production-numbers article:first-child {
     padding-top: 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .number-line {
+.source-block.about-us113.about-page.about113 .number-line {
     display: flex;
     align-items: baseline;
     gap: 14px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .number-line>b {
+.source-block.about-us113.about-page.about113 .number-line>b {
     font-size: 75px;
     line-height: 1;
     color: #8dbbfa;
     font-weight: 500
 }
 
-.source-block.about-us113.about-page.about113 .about113 .number-line>span {
+.source-block.about-us113.about-page.about113 .number-line>span {
     font-size: 10px;
     color: #b5c7da
 }
 
-.source-block.about-us113.about-page.about113 .about113 .number-line>i {
+.source-block.about-us113.about-page.about113 .number-line>i {
     height: 1px;
     flex: 1;
     background: linear-gradient(90deg,#83b5e9,transparent);
     margin-right: 20px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .number-caption {
+.source-block.about-us113.about-page.about113 .number-caption {
     display: flex;
     justify-content: space-between;
     margin-top: 10px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .number-caption strong {
+.source-block.about-us113.about-page.about113 .number-caption strong {
     font-size: 12px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .number-caption small {
+.source-block.about-us113.about-page.about113 .number-caption small {
     font-size: 8px;
     color: #91a9c2
 }
 
-.source-block.about-us113.about-page.about113 .about113 .production-numbers>p {
+.source-block.about-us113.about-page.about113 .production-numbers>p {
     font-size: 8px;
     line-height: 2;
     color: #8da5bf;
     margin: 20px 0 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .exports {
+.source-block.about-us113.about-page.about113 .exports {
     padding: 110px 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .exports-wrap {
+.source-block.about-us113.about-page.about113 .exports-wrap {
     display: grid;
     grid-template-columns: .7fr 1.3fr;
     gap: 80px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .exports-intro h2 {
+.source-block.about-us113.about-page.about113 .exports-intro h2 {
     margin-bottom: 12px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .exports-intro p {
+.source-block.about-us113.about-page.about113 .exports-intro p {
     max-width: 260px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .export-total {
+.source-block.about-us113.about-page.about113 .export-total {
     margin-top: 35px;
     display: flex;
     align-items: center;
@@ -499,23 +499,23 @@
     padding-top: 15px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .export-total b {
+.source-block.about-us113.about-page.about113 .export-total b {
     font-size: 54px;
     color: #0759c9
 }
 
-.source-block.about-us113.about-page.about113 .about113 .export-total span {
+.source-block.about-us113.about-page.about113 .export-total span {
     font-size: 9px;
     color: #7d91a6
 }
 
-.source-block.about-us113.about-page.about113 .about113 .export-columns {
+.source-block.about-us113.about-page.about113 .export-columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 35px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .export-column article {
+.source-block.about-us113.about-page.about113 .export-column article {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -523,26 +523,26 @@
     border-bottom: 1px solid #dce5ee
 }
 
-.source-block.about-us113.about-page.about113 .about113 .export-column article span {
+.source-block.about-us113.about-page.about113 .export-column article span {
     font-size: 11px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .export-column article b {
+.source-block.about-us113.about-page.about113 .export-column article b {
     font-size: 18px;
     color: #0759c9
 }
 
-.source-block.about-us113.about-page.about113 .about113 .export-column article small {
+.source-block.about-us113.about-page.about113 .export-column article small {
     font-size: 8px;
     font-weight: 400;
     color: #879bb0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .export-column .export-unspecified b {
+.source-block.about-us113.about-page.about113 .export-column .export-unspecified b {
     color: #8b9db0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .export-note {
+.source-block.about-us113.about-page.about113 .export-note {
     grid-column: 1/-1;
     font-size: 8px;
     line-height: 2;
@@ -550,23 +550,23 @@
     margin-top: 15px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .stretch-spec {
+.source-block.about-us113.about-page.about113 .stretch-spec {
     padding: 110px 0;
     background: #f0f4f9
 }
 
-.source-block.about-us113.about-page.about113 .about113 .stretch-wrap {
+.source-block.about-us113.about-page.about113 .stretch-wrap {
     display: grid;
     grid-template-columns: .7fr 1.3fr;
     gap: 75px;
     align-items: center
 }
 
-.source-block.about-us113.about-page.about113 .about113 .stretch-heading h2 strong {
+.source-block.about-us113.about-page.about113 .stretch-heading h2 strong {
     color: #0759c9
 }
 
-.source-block.about-us113.about-page.about113 .about113 .spec-layout {
+.source-block.about-us113.about-page.about113 .spec-layout {
     display: grid;
     grid-template-columns: .85fr 1.15fr;
     gap: 25px;
@@ -574,7 +574,7 @@
     padding: 30px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .spec-core {
+.source-block.about-us113.about-page.about113 .spec-core {
     background: #0a2747;
     color: #fff;
     display: flex;
@@ -586,7 +586,7 @@
     padding: 15px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .core-rings {
+.source-block.about-us113.about-page.about113 .core-rings {
     width: 125px;
     height: 125px;
     border: 1px solid #6593c1;
@@ -599,38 +599,38 @@
     margin-bottom: 20px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .core-rings:before,.source-block.about-us113.about-page.about113 .about113 .core-rings:after {
+.source-block.about-us113.about-page.about113 .core-rings:before,.source-block.about-us113.about-page.about113 .core-rings:after {
     content: "";
     position: absolute;
     border: 1px solid #3c668f;
     border-radius: 50%
 }
 
-.source-block.about-us113.about-page.about113 .about113 .core-rings:before {
+.source-block.about-us113.about-page.about113 .core-rings:before {
     inset: 9px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .core-rings:after {
+.source-block.about-us113.about-page.about113 .core-rings:after {
     inset: -9px;
     border-style: dashed
 }
 
-.source-block.about-us113.about-page.about113 .about113 .core-rings span {
+.source-block.about-us113.about-page.about113 .core-rings span {
     font-size: 52px;
     color: #a6ccf4;
     line-height: 1
 }
 
-.source-block.about-us113.about-page.about113 .about113 .core-rings small {
+.source-block.about-us113.about-page.about113 .core-rings small {
     font-size: 9px;
     color: #b5c9df
 }
 
-.source-block.about-us113.about-page.about113 .about113 .spec-core>b {
+.source-block.about-us113.about-page.about113 .spec-core>b {
     font-size: 11px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .spec-core>small {
+.source-block.about-us113.about-page.about113 .spec-core>small {
     direction: ltr;
     letter-spacing: .12em;
     font-size: 7px;
@@ -638,7 +638,7 @@
     margin-top: 8px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .spec-details article {
+.source-block.about-us113.about-page.about113 .spec-details article {
     display: flex;
     gap: 15px;
     align-items: center;
@@ -646,44 +646,44 @@
     border-bottom: 1px solid #e0e8f0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .spec-details article:last-child {
+.source-block.about-us113.about-page.about113 .spec-details article:last-child {
     border: 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .spec-details article>span {
+.source-block.about-us113.about-page.about113 .spec-details article>span {
     font-size: 9px;
     color: #8ca3ba
 }
 
-.source-block.about-us113.about-page.about113 .about113 .spec-details b {
+.source-block.about-us113.about-page.about113 .spec-details b {
     display: block;
     font-size: 15px;
     color: #0759c9;
     margin-bottom: 5px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .spec-details small {
+.source-block.about-us113.about-page.about113 .spec-details small {
     font-size: 8px;
     color: #7e92a7;
     line-height: 2
 }
 
-.source-block.about-us113.about-page.about113 .about113 .principles {
+.source-block.about-us113.about-page.about113 .principles {
     padding: 95px 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .principles-wrap {
+.source-block.about-us113.about-page.about113 .principles-wrap {
     display: grid;
     grid-template-columns: .7fr 1.3fr;
     gap: 75px;
     align-items: center
 }
 
-.source-block.about-us113.about-page.about113 .about113 .principles-heading h2 {
+.source-block.about-us113.about-page.about113 .principles-heading h2 {
     margin-bottom: 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .principle-list article {
+.source-block.about-us113.about-page.about113 .principle-list article {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -691,60 +691,60 @@
     border-bottom: 1px solid #dce5ee
 }
 
-.source-block.about-us113.about-page.about113 .about113 .principle-list article:last-child {
+.source-block.about-us113.about-page.about113 .principle-list article:last-child {
     border: 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .principle-list b {
+.source-block.about-us113.about-page.about113 .principle-list b {
     font-size: 17px
 }
 
-.source-block.about-us113.about-page.about113 .about113 .principle-list span {
+.source-block.about-us113.about-page.about113 .principle-list span {
     font-size: 11px;
     color: #0759c9
 }
 
-.source-block.about-us113.about-page.about113 .about113 .closing {
+.source-block.about-us113.about-page.about113 .closing {
     padding: 58px 0;
     background: #06172d;
     color: #fff
 }
 
-.source-block.about-us113.about-page.about113 .about113 .closing-wrap {
+.source-block.about-us113.about-page.about113 .closing-wrap {
     display: grid;
     grid-template-columns: 130px 1fr 42px;
     gap: 28px;
     align-items: center
 }
 
-.source-block.about-us113.about-page.about113 .about113 .closing-ap {
+.source-block.about-us113.about-page.about113 .closing-ap {
     font-size: 65px;
     font-weight: 800;
     letter-spacing: -.1em;
     color: #8dbbfa
 }
 
-.source-block.about-us113.about-page.about113 .about113 .closing-ap span {
+.source-block.about-us113.about-page.about113 .closing-ap span {
     color: #fff
 }
 
-.source-block.about-us113.about-page.about113 .about113 .closing-wrap small {
+.source-block.about-us113.about-page.about113 .closing-wrap small {
     font-size: 9px;
     color: #a9bfd8
 }
 
-.source-block.about-us113.about-page.about113 .about113 .closing h2 {
+.source-block.about-us113.about-page.about113 .closing h2 {
     font-size: 23px;
     line-height: 1.9;
     font-weight: 500;
     margin: 10px 0
 }
 
-.source-block.about-us113.about-page.about113 .about113 .closing h2 strong {
+.source-block.about-us113.about-page.about113 .closing h2 strong {
     color: #8dbbfa
 }
 
-.source-block.about-us113.about-page.about113 .about113 .closing-wrap>a {
+.source-block.about-us113.about-page.about113 .closing-wrap>a {
     width: 40px;
     height: 40px;
     border: 1px solid #49627e;
@@ -756,47 +756,47 @@
 }
 
 @media(max-width: 950px) {
-    .source-block.about-us113.about-page.about113 .about113 .hero-wrap {
+    .source-block.about-us113.about-page.about113 .hero-wrap {
         grid-template-columns:40px 1fr 300px;
         gap: 28px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .hero-portrait {
+    .source-block.about-us113.about-page.about113 .hero-portrait {
         height: 430px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .manifesto-wrap {
+    .source-block.about-us113.about-page.about113 .manifesto-wrap {
         grid-template-columns: .55fr 1fr;
         gap: 35px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .manifesto-meta {
+    .source-block.about-us113.about-page.about113 .manifesto-meta {
         grid-column: 2
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .production-wrap,.source-block.about-us113.about-page.about113 .about113 .exports-wrap,.source-block.about-us113.about-page.about113 .about113 .stretch-wrap,.source-block.about-us113.about-page.about113 .about113 .principles-wrap {
+    .source-block.about-us113.about-page.about113 .production-wrap,.source-block.about-us113.about-page.about113 .exports-wrap,.source-block.about-us113.about-page.about113 .stretch-wrap,.source-block.about-us113.about-page.about113 .principles-wrap {
         gap: 40px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .product-panels {
+    .source-block.about-us113.about-page.about113 .product-panels {
         grid-template-columns: 1fr 1fr
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .product-panel {
+    .source-block.about-us113.about-page.about113 .product-panel {
         padding: 20px
     }
 }
 
 @media(max-width: 650px) {
-    .source-block.about-us113.about-page.about113 .about113 .wrap {
+    .source-block.about-us113.about-page.about113 .wrap {
         width:calc(100% - 34px)
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .hero,.source-block.about-us113.about-page.about113 .about113 .hero-wrap {
+    .source-block.about-us113.about-page.about113 .hero,.source-block.about-us113.about-page.about113 .hero-wrap {
         min-height: 900px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .hero-wrap {
+    .source-block.about-us113.about-page.about113 .hero-wrap {
         display: flex;
         flex-direction: column;
         align-items: stretch;
@@ -805,44 +805,44 @@
         padding-bottom: 65px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .hero-rail {
+    .source-block.about-us113.about-page.about113 .hero-rail {
         height: auto;
         flex-direction: row;
         justify-content: flex-start;
         gap: 12px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .hero-rail span {
+    .source-block.about-us113.about-page.about113 .hero-rail span {
         writing-mode: initial;
         transform: none
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .hero-rail i {
+    .source-block.about-us113.about-page.about113 .hero-rail i {
         height: 1px;
         flex: 1;
         margin: 0
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .hero-copy {
+    .source-block.about-us113.about-page.about113 .hero-copy {
         order: 1
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .hero-copy h1 {
+    .source-block.about-us113.about-page.about113 .hero-copy h1 {
         font-size: 43px;
         margin: 12px 0
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .hero-copy p {
+    .source-block.about-us113.about-page.about113 .hero-copy p {
         font-size: 10px;
         line-height: 2.3
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .hero-slogan {
+    .source-block.about-us113.about-page.about113 .hero-slogan {
         margin-top: 15px;
         font-size: 10px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .hero-portrait {
+    .source-block.about-us113.about-page.about113 .hero-portrait {
         order: 2;
         height: 330px;
         width: 78%;
@@ -850,130 +850,130 @@
         margin-left: 10px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .hero-bottom {
+    .source-block.about-us113.about-page.about113 .hero-bottom {
         font-size: 7px;
         bottom: 17px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .manifesto,.source-block.about-us113.about-page.about113 .about113 .products,.source-block.about-us113.about-page.about113 .about113 .production,.source-block.about-us113.about-page.about113 .about113 .exports,.source-block.about-us113.about-page.about113 .about113 .stretch-spec,.source-block.about-us113.about-page.about113 .about113 .principles {
+    .source-block.about-us113.about-page.about113 .manifesto,.source-block.about-us113.about-page.about113 .products,.source-block.about-us113.about-page.about113 .production,.source-block.about-us113.about-page.about113 .exports,.source-block.about-us113.about-page.about113 .stretch-spec,.source-block.about-us113.about-page.about113 .principles {
         padding: 75px 0
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .manifesto-wrap {
+    .source-block.about-us113.about-page.about113 .manifesto-wrap {
         grid-template-columns: 1fr;
         gap: 20px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .manifesto-index>b {
+    .source-block.about-us113.about-page.about113 .manifesto-index>b {
         font-size: 65px;
         margin-top: 8px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .manifesto-copy h2,.source-block.about-us113.about-page.about113 .about113 .section-head h2,.source-block.about-us113.about-page.about113 .about113 .production-title h2,.source-block.about-us113.about-page.about113 .about113 .exports-intro h2,.source-block.about-us113.about-page.about113 .about113 .stretch-heading h2,.source-block.about-us113.about-page.about113 .about113 .principles-heading h2 {
+    .source-block.about-us113.about-page.about113 .manifesto-copy h2,.source-block.about-us113.about-page.about113 .section-head h2,.source-block.about-us113.about-page.about113 .production-title h2,.source-block.about-us113.about-page.about113 .exports-intro h2,.source-block.about-us113.about-page.about113 .stretch-heading h2,.source-block.about-us113.about-page.about113 .principles-heading h2 {
         font-size: 28px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .manifesto-meta {
+    .source-block.about-us113.about-page.about113 .manifesto-meta {
         grid-column: auto
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .section-head {
+    .source-block.about-us113.about-page.about113 .section-head {
         display: block;
         margin-bottom: 25px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .section-head>p {
+    .source-block.about-us113.about-page.about113 .section-head>p {
         font-size: 9px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .product-panels {
+    .source-block.about-us113.about-page.about113 .product-panels {
         grid-template-columns: 1fr;
         gap: 9px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .product-panel {
+    .source-block.about-us113.about-page.about113 .product-panel {
         min-height: 210px;
         padding: 18px;
         grid-template-columns: 1fr 1fr
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .product-art {
+    .source-block.about-us113.about-page.about113 .product-art {
         height: 145px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .production-wrap,.source-block.about-us113.about-page.about113 .about113 .exports-wrap,.source-block.about-us113.about-page.about113 .about113 .stretch-wrap,.source-block.about-us113.about-page.about113 .about113 .principles-wrap {
+    .source-block.about-us113.about-page.about113 .production-wrap,.source-block.about-us113.about-page.about113 .exports-wrap,.source-block.about-us113.about-page.about113 .stretch-wrap,.source-block.about-us113.about-page.about113 .principles-wrap {
         grid-template-columns: 1fr;
         gap: 25px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .number-line>b {
+    .source-block.about-us113.about-page.about113 .number-line>b {
         font-size: 60px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .exports-intro p {
+    .source-block.about-us113.about-page.about113 .exports-intro p {
         max-width: none
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .export-total {
+    .source-block.about-us113.about-page.about113 .export-total {
         margin-top: 15px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .export-columns {
+    .source-block.about-us113.about-page.about113 .export-columns {
         gap: 0 15px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .export-column article {
+    .source-block.about-us113.about-page.about113 .export-column article {
         padding: 15px 0
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .export-column article span {
+    .source-block.about-us113.about-page.about113 .export-column article span {
         font-size: 9px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .export-column article b {
+    .source-block.about-us113.about-page.about113 .export-column article b {
         font-size: 15px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .export-column article small {
+    .source-block.about-us113.about-page.about113 .export-column article small {
         font-size: 7px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .spec-layout {
+    .source-block.about-us113.about-page.about113 .spec-layout {
         grid-template-columns: 1fr;
         padding: 15px;
         gap: 15px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .spec-core {
+    .source-block.about-us113.about-page.about113 .spec-core {
         min-height: 210px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .spec-details article {
+    .source-block.about-us113.about-page.about113 .spec-details article {
         padding: 14px 0
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .principle-list b {
+    .source-block.about-us113.about-page.about113 .principle-list b {
         font-size: 15px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .closing-wrap {
+    .source-block.about-us113.about-page.about113 .closing-wrap {
         grid-template-columns: 55px 1fr 34px;
         gap: 12px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .closing-ap {
+    .source-block.about-us113.about-page.about113 .closing-ap {
         font-size: 42px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .closing h2 {
+    .source-block.about-us113.about-page.about113 .closing h2 {
         font-size: 16px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .closing-wrap small {
+    .source-block.about-us113.about-page.about113 .closing-wrap small {
         font-size: 8px
     }
 
-    .source-block.about-us113.about-page.about113 .about113 .closing-wrap>a {
+    .source-block.about-us113.about-page.about113 .closing-wrap>a {
         width: 34px;
         height: 34px
     }
@@ -985,193 +985,193 @@
 
 
 .source-block.about-us121.about-page.about121 {--navy:#06172d;--navy2:#0a2545;--blue:#0759c9;--ink:#172f49;--muted:#718096;font-family:Dana,sans-serif;color:var(--ink);background:#fff}
-.source-block.about-us121.about-page.about121 .about121 *{box-sizing:border-box}
-.source-block.about-us121.about-page.about121 .about121 .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
-.source-block.about-us121.about-page.about121 .about121 .hero{position:relative;min-height:790px;background:var(--navy);color:#fff;overflow:hidden}
-.source-block.about-us121.about-page.about121 .about121 .hero-grid{position:absolute;inset:0;background:linear-gradient(90deg,transparent 0 49.9%,#ffffff0d 50%,transparent 50.1%),linear-gradient(0deg,transparent 0 49.9%,#ffffff0a 50%,transparent 50.1%);background-size:120px 120px;opacity:.5}
-.source-block.about-us121.about-page.about121 .about121 .hero-wrap{position:relative;min-height: 915px;padding-top:150px;padding-bottom:34px;display:grid;grid-template-columns:1fr 390px 55px;gap:54px;align-items:center}
-.source-block.about-us121.about-page.about121 .about121 .hero-copy{max-width:620px;padding-bottom:48px}
-.source-block.about-us121.about-page.about121 .about121 .eyebrow{display:block;color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.04em}
-.source-block.about-us121.about-page.about121 .about121 .hero .eyebrow{color:#8fbaff}
-.source-block.about-us121.about-page.about121 .about121 .hero h1{font-size: clamp(41px,6vw,43px);line-height:1.28;font-weight: 700;margin:24px 0}
-.source-block.about-us121.about-page.about121 .about121 .hero h1 strong{color:#83b7ff;font-weight: 700;}
-.source-block.about-us121.about-page.about121 .about121 .hero-copy>p{font-size:16px;line-height:2.2;color:#d0d9e5;max-width:560px;margin:0}
-.source-block.about-us121.about-page.about121 .about121 .hero-actions{display:flex;align-items:center;gap:30px;margin-top:34px}
-.source-block.about-us121.about-page.about121 .about121 .hero-actions a{display:inline-flex;align-items:center;gap:18px;padding:13px 20px;background:#0759c9;color:#fff;text-decoration:none;font-size:13px}
-.source-block.about-us121.about-page.about121 .about121 .hero-actions a b{font-size:18px}
-.source-block.about-us121.about-page.about121 .about121 .hero-actions>span{font-size:12px;color:#a8b8cb}
-.source-block.about-us121.about-page.about121 .about121 .hero-portrait{height: 556px;margin:0;position:relative;border:1px solid #ffffff3b;padding:12px}
-.source-block.about-us121.about-page.about121 .about121 .hero-portrait:before{content:"";position:absolute;inset:26px -25px -25px 26px;border:1px solid #4f83c566;z-index:0}
-.source-block.about-us121.about-page.about121 .about121 .hero-portrait img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center 18%;filter:saturate(.72)}
-.source-block.about-us121.about-page.about121 .about121 .hero-portrait figcaption{position:absolute;z-index:2;bottom:28px;right:-28px;background:#fff;color:var(--navy);padding:14px 18px;display:flex;align-items:center;gap:12px}
-.source-block.about-us121.about-page.about121 .about121 .hero-portrait figcaption b{font-size:27px;color:var(--blue)}
-.source-block.about-us121.about-page.about121 .about121 .hero-portrait figcaption span{font-size:11px}
-.source-block.about-us121.about-page.about121 .about121 .hero-side{height:430px;display:flex;flex-direction:column;align-items:center;gap:18px;color:#a7bad1}
-.source-block.about-us121.about-page.about121 .about121 .hero-side span,.source-block.about-us121.about-page.about121 .about121 .hero-side small{writing-mode:vertical-rl;font-size:9px;letter-spacing:.14em}
-.source-block.about-us121.about-page.about121 .about121 .hero-side i{width:1px;flex:1;background:#ffffff55}
-.source-block.about-us121.about-page.about121 .about121 .hero-side b{font-size:17px;color:#fff}
-.source-block.about-us121.about-page.about121 .about121 .hero-foot{position:absolute;bottom:30px;right:0;left:0;display:flex;justify-content:space-between;border-top:1px solid #ffffff30;padding-top:17px;color:#a9b8c9;font-size:11px}
-.source-block.about-us121.about-page.about121 .about121 .hero-foot b{color:#6e9fe1}
-.source-block.about-us121.about-page.about121 .about121 .profile{padding:120px 0 100px;background:#f4f7fb}
-.source-block.about-us121.about-page.about121 .about121 .profile-wrap{display:grid;grid-template-columns:90px 1fr 1.15fr 150px;gap:35px;align-items:start}
-.source-block.about-us121.about-page.about121 .about121 .section-mark{display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:var(--blue)}
-.source-block.about-us121.about-page.about121 .about121 .section-mark span{font-size:27px;font-weight:700}
-.source-block.about-us121.about-page.about121 .about121 .section-mark i{height:58px;width:1px;background:#9ab7dc}
-.source-block.about-us121.about-page.about121 .about121 .section-mark small{font-size:10px;color:var(--muted);writing-mode:vertical-rl}
-.source-block.about-us121.about-page.about121 .about121 .profile-heading h2,.source-block.about-us121.about-page.about121 .about121 .section-head h2,.source-block.about-us121.about-page.about121 .about121 .capacity h2,.source-block.about-us121.about-page.about121 .about121 .spec-heading h2,.source-block.about-us121.about-page.about121 .about121 .markets h2{font-size:36px;line-height:1.6;font-weight:500;margin:17px 0 0;color:var(--navy)}
-.source-block.about-us121.about-page.about121 .about121 .profile-heading h2 strong,.source-block.about-us121.about-page.about121 .about121 .section-head h2 strong,.source-block.about-us121.about-page.about121 .about121 .capacity h2 strong,.source-block.about-us121.about-page.about121 .about121 .spec-heading h2 strong,.source-block.about-us121.about-page.about121 .about121 .markets h2 strong{font-weight:800;color:var(--blue)}
-.source-block.about-us121.about-page.about121 .about121 .profile-copy{padding-top:27px}
-.source-block.about-us121.about-page.about121 .about121 .profile-copy p{font-size:14px;line-height:2.2;color:#64758a;margin:0 0 16px}
-.source-block.about-us121.about-page.about121 .about121 .profile-copy .lead{font-size:16px;color:#203b58;font-weight:700}
-.source-block.about-us121.about-page.about121 .about121 .profile-stamp{border-right:1px solid #cbd6e3;padding:10px 24px;min-height:130px}
-.source-block.about-us121.about-page.about121 .about121 .profile-stamp>b{font-size:42px;color:var(--blue);letter-spacing:-.08em}
-.source-block.about-us121.about-page.about121 .about121 .profile-stamp>b span{color:var(--navy)}
-.source-block.about-us121.about-page.about121 .about121 .profile-stamp small{display:block;font-size:9px;line-height:1.8;letter-spacing:.12em;color:#8594a7}
-.source-block.about-us121.about-page.about121 .about121 .profile-facts{margin-top:76px;display:grid;grid-template-columns:1.5fr 1fr 1.3fr .8fr;border-top:1px solid #d5deea;border-bottom:1px solid #d5deea}
-.source-block.about-us121.about-page.about121 .about121 .profile-facts>div{padding:22px 18px;border-left:1px solid #d5deea}
-.source-block.about-us121.about-page.about121 .about121 .profile-facts>div:last-child{border:0}
-.source-block.about-us121.about-page.about121 .about121 .profile-facts small{display:block;color:#8391a3;font-size:10px;margin-bottom:9px}
-.source-block.about-us121.about-page.about121 .about121 .profile-facts b{font-size:13px;color:var(--navy)}
-.source-block.about-us121.about-page.about121 .about121 .products{padding:115px 0 125px;background:#fff}
-.source-block.about-us121.about-page.about121 .about121 .section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:52px}
-.source-block.about-us121.about-page.about121 .about121 .section-head h2{margin-bottom:0}
-.source-block.about-us121.about-page.about121 .about121 .section-head>p{max-width:310px;font-size:13px;line-height:2;color:#7a8798;margin:0 0 7px}
-.source-block.about-us121.about-page.about121 .about121 .product-list{border-top:1px solid #dbe2eb}
-.source-block.about-us121.about-page.about121 .about121 .product-list article{min-height:122px;display:grid;grid-template-columns:60px 110px 1fr 1.1fr 35px;align-items:center;gap:25px;border-bottom:1px solid #dbe2eb;padding:15px 8px;transition:background .2s}
-.source-block.about-us121.about-page.about121 .about121 .product-list article:hover{background:#f6f9fd}
-.source-block.about-us121.about-page.about121 .about121 .product-no{font-size:13px;color:#9aa8b8}
-.source-block.about-us121.about-page.about121 .about121 .product-symbol{height:72px;width:82px;position:relative;display:flex;align-items:center;justify-content:center;gap:4px}
-.source-block.about-us121.about-page.about121 .about121 .product-symbol i{display:block;width:13px;height:53px;border:2px solid #8bb5e9;border-radius:8px;transform:skewY(-18deg)}
-.source-block.about-us121.about-page.about121 .about121 .product-symbol i:nth-child(2){height:62px;border-color:#1769c7}
-.source-block.about-us121.about-page.about121 .about121 .product-symbol i:nth-child(3){height:44px;border-color:#b6cce5}
-.source-block.about-us121.about-page.about121 .about121 .product-symbol.poly i{height:48px;width:9px;border-radius:2px;transform:rotate(22deg)}
-.source-block.about-us121.about-page.about121 .about121 .product-symbol.silage i{height:40px;width:28px;border-radius:50%;border-color:#1769c7}
-.source-block.about-us121.about-page.about121 .about121 .product-name small{font-size:9px;color:#91a0b2;letter-spacing:.1em}
-.source-block.about-us121.about-page.about121 .about121 .product-name h3{font-size:19px;color:var(--navy);margin:5px 0 0}
-.source-block.about-us121.about-page.about121 .about121 .product-list article>p{font-size:12px;color:#718096;margin:0}
-.source-block.about-us121.about-page.about121 .about121 .product-arrow{font-size:22px;color:var(--blue);font-weight:400}
-.source-block.about-us121.about-page.about121 .about121 .capacity{padding:110px 0;background:var(--navy);color:#fff}
-.source-block.about-us121.about-page.about121 .about121 .capacity-wrap{display:grid;grid-template-columns:.8fr 1.4fr;gap:90px;align-items:center}
-.source-block.about-us121.about-page.about121 .about121 .capacity .eyebrow,.source-block.about-us121.about-page.about121 .about121 .spec-heading .eyebrow,.source-block.about-us121.about-page.about121 .about121 .markets .eyebrow{color:#75aaf0}
-.source-block.about-us121.about-page.about121 .about121 .capacity h2{color:#fff}
-.source-block.about-us121.about-page.about121 .about121 .capacity h2 strong{color:#83b7ff}
-.source-block.about-us121.about-page.about121 .about121 .capacity-intro>p{font-size:13px;line-height:2.1;color:#b4c2d3;margin:20px 0}
-.source-block.about-us121.about-page.about121 .about121 .capacity-note{font-size:9px;letter-spacing:.12em;color:#8096b1;margin-top:42px}
-.source-block.about-us121.about-page.about121 .about121 .capacity-note b{color:#6da7f5;margin:0 8px}
-.source-block.about-us121.about-page.about121 .about121 .capacity-data{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.source-block.about-us121.about-page.about121 .about121 .capacity-data article{padding:30px;background:#102b4b;border:1px solid #34516e}
-.source-block.about-us121.about-page.about121 .about121 .capacity-top{display:flex;justify-content:space-between;align-items:center}
-.source-block.about-us121.about-page.about121 .about121 .capacity-top span{font-size:16px}
-.source-block.about-us121.about-page.about121 .about121 .capacity-top small{font-size:9px;color:#8da5c0}
-.source-block.about-us121.about-page.about121 .about121 .capacity-number{display:flex;align-items:baseline;gap:12px;margin:38px 0 22px}
-.source-block.about-us121.about-page.about121 .about121 .capacity-number b{font-size:68px;line-height:1;color:#fff}
-.source-block.about-us121.about-page.about121 .about121 .capacity-number span{font-size:12px;color:#b7c8db}
-.source-block.about-us121.about-page.about121 .about121 .capacity-meter{height:5px;background:#294665;overflow:hidden}
-.source-block.about-us121.about-page.about121 .about121 .capacity-meter i{display:block;width:100%;height:100%;background:#4b91ee}
-.source-block.about-us121.about-page.about121 .about121 .capacity-meter.meter-shrink i{width:75%;background:#80b3f3}
-.source-block.about-us121.about-page.about121 .about121 .capacity-data article>p{font-size:11px;color:#a9bbd0;margin:17px 0 0}
-.source-block.about-us121.about-page.about121 .about121 .stretch-spec{padding:115px 0;background:#f3f6fa}
-.source-block.about-us121.about-page.about121 .about121 .spec-heading{text-align:center;max-width:560px;margin:0 auto 55px}
-.source-block.about-us121.about-page.about121 .about121 .spec-heading h2{margin:12px 0}
-.source-block.about-us121.about-page.about121 .about121 .spec-heading>p{font-size:13px;color:#78879a}
-.source-block.about-us121.about-page.about121 .about121 .spec-board{display:grid;grid-template-columns:.8fr 1.2fr;background:#fff;box-shadow:0 18px 55px #183b5b0d}
-.source-block.about-us121.about-page.about121 .about121 .layer-visual{min-height:300px;padding:35px;background:#e8eff8;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
-.source-block.about-us121.about-page.about121 .about121 .layer-visual>span{font-size:11px;color:#6c7f95;align-self:flex-start}
-.source-block.about-us121.about-page.about121 .about121 .layers{display:flex;flex-direction:column;gap:6px;width:72%;margin:26px 0 12px;transform:skewX(-18deg)}
-.source-block.about-us121.about-page.about121 .about121 .layers i{height:12px;background:#9abde8;border:1px solid #6c9ed8}
-.source-block.about-us121.about-page.about121 .about121 .layers i:nth-child(2),.source-block.about-us121.about-page.about121 .about121 .layers i:nth-child(4){background:#2c70bd}
-.source-block.about-us121.about-page.about121 .about121 .layers i:nth-child(3){background:#0b3158}
-.source-block.about-us121.about-page.about121 .about121 .layer-visual>b{font-size:36px;color:var(--navy)}
-.source-block.about-us121.about-page.about121 .about121 .layer-visual>b small{font-size:12px}
-.source-block.about-us121.about-page.about121 .about121 .layer-visual>small{font-size:8px;color:#7d8da1;letter-spacing:.12em}
-.source-block.about-us121.about-page.about121 .about121 .spec-items{display:grid;grid-template-columns:1fr 1fr;align-content:center;padding:35px 45px}
-.source-block.about-us121.about-page.about121 .about121 .spec-items article{padding:25px;border-bottom:1px solid #e1e7ef;border-left:1px solid #e1e7ef}
-.source-block.about-us121.about-page.about121 .about121 .spec-items article:last-child{grid-column:1/-1;border-bottom:0;border-left:0}
-.source-block.about-us121.about-page.about121 .about121 .spec-items article>b{display:block;font-size:31px;color:var(--blue);margin-bottom:9px}
-.source-block.about-us121.about-page.about121 .about121 .spec-items article>span{font-size:12px;line-height:1.9;color:#6d7d90}
-.source-block.about-us121.about-page.about121 .about121 .markets{padding:120px 0;background:#fff}
-.source-block.about-us121.about-page.about121 .about121 .markets-wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:100px}
-.source-block.about-us121.about-page.about121 .about121 .markets h2{margin:14px 0}
-.source-block.about-us121.about-page.about121 .about121 .markets-title>p{font-size:13px;color:#738399;line-height:2}
-.source-block.about-us121.about-page.about121 .about121 .markets-title>small{display:inline-block;margin-top:26px;padding:8px 12px;background:#edf3fb;color:#58769b;font-size:10px}
-.source-block.about-us121.about-page.about121 .about121 .market-list{display:grid;grid-template-columns:1fr 1fr;column-gap:35px}
-.source-block.about-us121.about-page.about121 .about121 .market-list>div{display:grid;grid-template-columns:1fr auto;gap:8px;padding:16px 0;border-bottom:1px solid #e3e9f0;align-items:center}
-.source-block.about-us121.about-page.about121 .about121 .market-list b{font-size:13px;color:#29425f}
-.source-block.about-us121.about-page.about121 .about121 .market-list span{font-size:15px;font-weight:700;color:var(--blue)}
-.source-block.about-us121.about-page.about121 .about121 .market-list i{grid-column:1/-1;height:4px;background:#edf1f6;position:relative;overflow:hidden}
-.source-block.about-us121.about-page.about121 .about121 .market-list i:after{content:"";position:absolute;inset:0 auto 0 0;background:#4a8fe1}.source-block.about-us121.about-page.about121 \n.about121 .market-list .market-100:after{width:100%}.source-block.about-us121.about-page.about121 .about121 .market-list .market-80:after{width:80%}.source-block.about-us121.about-page.about121 .about121 .market-list .market-50:after{width:50%}.source-block.about-us121.about-page.about121 .about121 .market-list .market-30:after{width:30%}.source-block.about-us121.about-page.about121 .about121 .market-list .market-25:after{width:25%}.source-block.about-us121.about-page.about121 .about121 .market-list .market-10:after{width:10%}
-.source-block.about-us121.about-page.about121 .about121 .market-list .market-unspecified:after{display:none}
-.source-block.about-us121.about-page.about121 .about121 .closing{background:#06172d;color:#fff;padding:80px 0}
-.source-block.about-us121.about-page.about121 .about121 .closing-wrap{display:grid;grid-template-columns:1fr 2fr 150px;align-items:center;gap:30px}
-.source-block.about-us121.about-page.about121 .about121 .closing-wrap>span{font-size:10px;letter-spacing:.12em;color:#8ea4bf}
-.source-block.about-us121.about-page.about121 .about121 .closing h2{font-size:37px;line-height:1.5;margin:0;font-weight:500}
-.source-block.about-us121.about-page.about121 .about121 .closing h2 strong{color:#80b4f7}
-.source-block.about-us121.about-page.about121 .about121 .closing p{font-size:12px;color:#aebdd0;margin:12px 0 0}
-.source-block.about-us121.about-page.about121 .about121 .closing-mark{font-size:54px;color:#6fa7ed;letter-spacing:-.08em;text-align:left}
-.source-block.about-us121.about-page.about121 .about121 .closing-mark span{color:#fff}
+.source-block.about-us121.about-page.about121 *{box-sizing:border-box}
+.source-block.about-us121.about-page.about121 .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.source-block.about-us121.about-page.about121 .hero{position:relative;min-height:790px;background:var(--navy);color:#fff;overflow:hidden}
+.source-block.about-us121.about-page.about121 .hero-grid{position:absolute;inset:0;background:linear-gradient(90deg,transparent 0 49.9%,#ffffff0d 50%,transparent 50.1%),linear-gradient(0deg,transparent 0 49.9%,#ffffff0a 50%,transparent 50.1%);background-size:120px 120px;opacity:.5}
+.source-block.about-us121.about-page.about121 .hero-wrap{position:relative;min-height: 915px;padding-top:150px;padding-bottom:34px;display:grid;grid-template-columns:1fr 390px 55px;gap:54px;align-items:center}
+.source-block.about-us121.about-page.about121 .hero-copy{max-width:620px;padding-bottom:48px}
+.source-block.about-us121.about-page.about121 .eyebrow{display:block;color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.04em}
+.source-block.about-us121.about-page.about121 .hero .eyebrow{color:#8fbaff}
+.source-block.about-us121.about-page.about121 .hero h1{font-size: clamp(41px,6vw,43px);line-height:1.28;font-weight: 700;margin:24px 0}
+.source-block.about-us121.about-page.about121 .hero h1 strong{color:#83b7ff;font-weight: 700;}
+.source-block.about-us121.about-page.about121 .hero-copy>p{font-size:16px;line-height:2.2;color:#d0d9e5;max-width:560px;margin:0}
+.source-block.about-us121.about-page.about121 .hero-actions{display:flex;align-items:center;gap:30px;margin-top:34px}
+.source-block.about-us121.about-page.about121 .hero-actions a{display:inline-flex;align-items:center;gap:18px;padding:13px 20px;background:#0759c9;color:#fff;text-decoration:none;font-size:13px}
+.source-block.about-us121.about-page.about121 .hero-actions a b{font-size:18px}
+.source-block.about-us121.about-page.about121 .hero-actions>span{font-size:12px;color:#a8b8cb}
+.source-block.about-us121.about-page.about121 .hero-portrait{height: 556px;margin:0;position:relative;border:1px solid #ffffff3b;padding:12px}
+.source-block.about-us121.about-page.about121 .hero-portrait:before{content:"";position:absolute;inset:26px -25px -25px 26px;border:1px solid #4f83c566;z-index:0}
+.source-block.about-us121.about-page.about121 .hero-portrait img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center 18%;filter:saturate(.72)}
+.source-block.about-us121.about-page.about121 .hero-portrait figcaption{position:absolute;z-index:2;bottom:28px;right:-28px;background:#fff;color:var(--navy);padding:14px 18px;display:flex;align-items:center;gap:12px}
+.source-block.about-us121.about-page.about121 .hero-portrait figcaption b{font-size:27px;color:var(--blue)}
+.source-block.about-us121.about-page.about121 .hero-portrait figcaption span{font-size:11px}
+.source-block.about-us121.about-page.about121 .hero-side{height:430px;display:flex;flex-direction:column;align-items:center;gap:18px;color:#a7bad1}
+.source-block.about-us121.about-page.about121 .hero-side span,.source-block.about-us121.about-page.about121 .hero-side small{writing-mode:vertical-rl;font-size:9px;letter-spacing:.14em}
+.source-block.about-us121.about-page.about121 .hero-side i{width:1px;flex:1;background:#ffffff55}
+.source-block.about-us121.about-page.about121 .hero-side b{font-size:17px;color:#fff}
+.source-block.about-us121.about-page.about121 .hero-foot{position:absolute;bottom:30px;right:0;left:0;display:flex;justify-content:space-between;border-top:1px solid #ffffff30;padding-top:17px;color:#a9b8c9;font-size:11px}
+.source-block.about-us121.about-page.about121 .hero-foot b{color:#6e9fe1}
+.source-block.about-us121.about-page.about121 .profile{padding:120px 0 100px;background:#f4f7fb}
+.source-block.about-us121.about-page.about121 .profile-wrap{display:grid;grid-template-columns:90px 1fr 1.15fr 150px;gap:35px;align-items:start}
+.source-block.about-us121.about-page.about121 .section-mark{display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:var(--blue)}
+.source-block.about-us121.about-page.about121 .section-mark span{font-size:27px;font-weight:700}
+.source-block.about-us121.about-page.about121 .section-mark i{height:58px;width:1px;background:#9ab7dc}
+.source-block.about-us121.about-page.about121 .section-mark small{font-size:10px;color:var(--muted);writing-mode:vertical-rl}
+.source-block.about-us121.about-page.about121 .profile-heading h2,.source-block.about-us121.about-page.about121 .section-head h2,.source-block.about-us121.about-page.about121 .capacity h2,.source-block.about-us121.about-page.about121 .spec-heading h2,.source-block.about-us121.about-page.about121 .markets h2{font-size:36px;line-height:1.6;font-weight:500;margin:17px 0 0;color:var(--navy)}
+.source-block.about-us121.about-page.about121 .profile-heading h2 strong,.source-block.about-us121.about-page.about121 .section-head h2 strong,.source-block.about-us121.about-page.about121 .capacity h2 strong,.source-block.about-us121.about-page.about121 .spec-heading h2 strong,.source-block.about-us121.about-page.about121 .markets h2 strong{font-weight:800;color:var(--blue)}
+.source-block.about-us121.about-page.about121 .profile-copy{padding-top:27px}
+.source-block.about-us121.about-page.about121 .profile-copy p{font-size:14px;line-height:2.2;color:#64758a;margin:0 0 16px}
+.source-block.about-us121.about-page.about121 .profile-copy .lead{font-size:16px;color:#203b58;font-weight:700}
+.source-block.about-us121.about-page.about121 .profile-stamp{border-right:1px solid #cbd6e3;padding:10px 24px;min-height:130px}
+.source-block.about-us121.about-page.about121 .profile-stamp>b{font-size:42px;color:var(--blue);letter-spacing:-.08em}
+.source-block.about-us121.about-page.about121 .profile-stamp>b span{color:var(--navy)}
+.source-block.about-us121.about-page.about121 .profile-stamp small{display:block;font-size:9px;line-height:1.8;letter-spacing:.12em;color:#8594a7}
+.source-block.about-us121.about-page.about121 .profile-facts{margin-top:76px;display:grid;grid-template-columns:1.5fr 1fr 1.3fr .8fr;border-top:1px solid #d5deea;border-bottom:1px solid #d5deea}
+.source-block.about-us121.about-page.about121 .profile-facts>div{padding:22px 18px;border-left:1px solid #d5deea}
+.source-block.about-us121.about-page.about121 .profile-facts>div:last-child{border:0}
+.source-block.about-us121.about-page.about121 .profile-facts small{display:block;color:#8391a3;font-size:10px;margin-bottom:9px}
+.source-block.about-us121.about-page.about121 .profile-facts b{font-size:13px;color:var(--navy)}
+.source-block.about-us121.about-page.about121 .products{padding:115px 0 125px;background:#fff}
+.source-block.about-us121.about-page.about121 .section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:52px}
+.source-block.about-us121.about-page.about121 .section-head h2{margin-bottom:0}
+.source-block.about-us121.about-page.about121 .section-head>p{max-width:310px;font-size:13px;line-height:2;color:#7a8798;margin:0 0 7px}
+.source-block.about-us121.about-page.about121 .product-list{border-top:1px solid #dbe2eb}
+.source-block.about-us121.about-page.about121 .product-list article{min-height:122px;display:grid;grid-template-columns:60px 110px 1fr 1.1fr 35px;align-items:center;gap:25px;border-bottom:1px solid #dbe2eb;padding:15px 8px;transition:background .2s}
+.source-block.about-us121.about-page.about121 .product-list article:hover{background:#f6f9fd}
+.source-block.about-us121.about-page.about121 .product-no{font-size:13px;color:#9aa8b8}
+.source-block.about-us121.about-page.about121 .product-symbol{height:72px;width:82px;position:relative;display:flex;align-items:center;justify-content:center;gap:4px}
+.source-block.about-us121.about-page.about121 .product-symbol i{display:block;width:13px;height:53px;border:2px solid #8bb5e9;border-radius:8px;transform:skewY(-18deg)}
+.source-block.about-us121.about-page.about121 .product-symbol i:nth-child(2){height:62px;border-color:#1769c7}
+.source-block.about-us121.about-page.about121 .product-symbol i:nth-child(3){height:44px;border-color:#b6cce5}
+.source-block.about-us121.about-page.about121 .product-symbol.poly i{height:48px;width:9px;border-radius:2px;transform:rotate(22deg)}
+.source-block.about-us121.about-page.about121 .product-symbol.silage i{height:40px;width:28px;border-radius:50%;border-color:#1769c7}
+.source-block.about-us121.about-page.about121 .product-name small{font-size:9px;color:#91a0b2;letter-spacing:.1em}
+.source-block.about-us121.about-page.about121 .product-name h3{font-size:19px;color:var(--navy);margin:5px 0 0}
+.source-block.about-us121.about-page.about121 .product-list article>p{font-size:12px;color:#718096;margin:0}
+.source-block.about-us121.about-page.about121 .product-arrow{font-size:22px;color:var(--blue);font-weight:400}
+.source-block.about-us121.about-page.about121 .capacity{padding:110px 0;background:var(--navy);color:#fff}
+.source-block.about-us121.about-page.about121 .capacity-wrap{display:grid;grid-template-columns:.8fr 1.4fr;gap:90px;align-items:center}
+.source-block.about-us121.about-page.about121 .capacity .eyebrow,.source-block.about-us121.about-page.about121 .spec-heading .eyebrow,.source-block.about-us121.about-page.about121 .markets .eyebrow{color:#75aaf0}
+.source-block.about-us121.about-page.about121 .capacity h2{color:#fff}
+.source-block.about-us121.about-page.about121 .capacity h2 strong{color:#83b7ff}
+.source-block.about-us121.about-page.about121 .capacity-intro>p{font-size:13px;line-height:2.1;color:#b4c2d3;margin:20px 0}
+.source-block.about-us121.about-page.about121 .capacity-note{font-size:9px;letter-spacing:.12em;color:#8096b1;margin-top:42px}
+.source-block.about-us121.about-page.about121 .capacity-note b{color:#6da7f5;margin:0 8px}
+.source-block.about-us121.about-page.about121 .capacity-data{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.source-block.about-us121.about-page.about121 .capacity-data article{padding:30px;background:#102b4b;border:1px solid #34516e}
+.source-block.about-us121.about-page.about121 .capacity-top{display:flex;justify-content:space-between;align-items:center}
+.source-block.about-us121.about-page.about121 .capacity-top span{font-size:16px}
+.source-block.about-us121.about-page.about121 .capacity-top small{font-size:9px;color:#8da5c0}
+.source-block.about-us121.about-page.about121 .capacity-number{display:flex;align-items:baseline;gap:12px;margin:38px 0 22px}
+.source-block.about-us121.about-page.about121 .capacity-number b{font-size:68px;line-height:1;color:#fff}
+.source-block.about-us121.about-page.about121 .capacity-number span{font-size:12px;color:#b7c8db}
+.source-block.about-us121.about-page.about121 .capacity-meter{height:5px;background:#294665;overflow:hidden}
+.source-block.about-us121.about-page.about121 .capacity-meter i{display:block;width:100%;height:100%;background:#4b91ee}
+.source-block.about-us121.about-page.about121 .capacity-meter.meter-shrink i{width:75%;background:#80b3f3}
+.source-block.about-us121.about-page.about121 .capacity-data article>p{font-size:11px;color:#a9bbd0;margin:17px 0 0}
+.source-block.about-us121.about-page.about121 .stretch-spec{padding:115px 0;background:#f3f6fa}
+.source-block.about-us121.about-page.about121 .spec-heading{text-align:center;max-width:560px;margin:0 auto 55px}
+.source-block.about-us121.about-page.about121 .spec-heading h2{margin:12px 0}
+.source-block.about-us121.about-page.about121 .spec-heading>p{font-size:13px;color:#78879a}
+.source-block.about-us121.about-page.about121 .spec-board{display:grid;grid-template-columns:.8fr 1.2fr;background:#fff;box-shadow:0 18px 55px #183b5b0d}
+.source-block.about-us121.about-page.about121 .layer-visual{min-height:300px;padding:35px;background:#e8eff8;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.source-block.about-us121.about-page.about121 .layer-visual>span{font-size:11px;color:#6c7f95;align-self:flex-start}
+.source-block.about-us121.about-page.about121 .layers{display:flex;flex-direction:column;gap:6px;width:72%;margin:26px 0 12px;transform:skewX(-18deg)}
+.source-block.about-us121.about-page.about121 .layers i{height:12px;background:#9abde8;border:1px solid #6c9ed8}
+.source-block.about-us121.about-page.about121 .layers i:nth-child(2),.source-block.about-us121.about-page.about121 .layers i:nth-child(4){background:#2c70bd}
+.source-block.about-us121.about-page.about121 .layers i:nth-child(3){background:#0b3158}
+.source-block.about-us121.about-page.about121 .layer-visual>b{font-size:36px;color:var(--navy)}
+.source-block.about-us121.about-page.about121 .layer-visual>b small{font-size:12px}
+.source-block.about-us121.about-page.about121 .layer-visual>small{font-size:8px;color:#7d8da1;letter-spacing:.12em}
+.source-block.about-us121.about-page.about121 .spec-items{display:grid;grid-template-columns:1fr 1fr;align-content:center;padding:35px 45px}
+.source-block.about-us121.about-page.about121 .spec-items article{padding:25px;border-bottom:1px solid #e1e7ef;border-left:1px solid #e1e7ef}
+.source-block.about-us121.about-page.about121 .spec-items article:last-child{grid-column:1/-1;border-bottom:0;border-left:0}
+.source-block.about-us121.about-page.about121 .spec-items article>b{display:block;font-size:31px;color:var(--blue);margin-bottom:9px}
+.source-block.about-us121.about-page.about121 .spec-items article>span{font-size:12px;line-height:1.9;color:#6d7d90}
+.source-block.about-us121.about-page.about121 .markets{padding:120px 0;background:#fff}
+.source-block.about-us121.about-page.about121 .markets-wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:100px}
+.source-block.about-us121.about-page.about121 .markets h2{margin:14px 0}
+.source-block.about-us121.about-page.about121 .markets-title>p{font-size:13px;color:#738399;line-height:2}
+.source-block.about-us121.about-page.about121 .markets-title>small{display:inline-block;margin-top:26px;padding:8px 12px;background:#edf3fb;color:#58769b;font-size:10px}
+.source-block.about-us121.about-page.about121 .market-list{display:grid;grid-template-columns:1fr 1fr;column-gap:35px}
+.source-block.about-us121.about-page.about121 .market-list>div{display:grid;grid-template-columns:1fr auto;gap:8px;padding:16px 0;border-bottom:1px solid #e3e9f0;align-items:center}
+.source-block.about-us121.about-page.about121 .market-list b{font-size:13px;color:#29425f}
+.source-block.about-us121.about-page.about121 .market-list span{font-size:15px;font-weight:700;color:var(--blue)}
+.source-block.about-us121.about-page.about121 .market-list i{grid-column:1/-1;height:4px;background:#edf1f6;position:relative;overflow:hidden}
+.source-block.about-us121.about-page.about121 .market-list i:after{content:"";position:absolute;inset:0 auto 0 0;background:#4a8fe1}.source-block.about-us121.about-page.about121 \n.about121 .market-list .market-100:after{width:100%}.source-block.about-us121.about-page.about121 .market-list .market-80:after{width:80%}.source-block.about-us121.about-page.about121 .market-list .market-50:after{width:50%}.source-block.about-us121.about-page.about121 .market-list .market-30:after{width:30%}.source-block.about-us121.about-page.about121 .market-list .market-25:after{width:25%}.source-block.about-us121.about-page.about121 .market-list .market-10:after{width:10%}
+.source-block.about-us121.about-page.about121 .market-list .market-unspecified:after{display:none}
+.source-block.about-us121.about-page.about121 .closing{background:#06172d;color:#fff;padding:80px 0}
+.source-block.about-us121.about-page.about121 .closing-wrap{display:grid;grid-template-columns:1fr 2fr 150px;align-items:center;gap:30px}
+.source-block.about-us121.about-page.about121 .closing-wrap>span{font-size:10px;letter-spacing:.12em;color:#8ea4bf}
+.source-block.about-us121.about-page.about121 .closing h2{font-size:37px;line-height:1.5;margin:0;font-weight:500}
+.source-block.about-us121.about-page.about121 .closing h2 strong{color:#80b4f7}
+.source-block.about-us121.about-page.about121 .closing p{font-size:12px;color:#aebdd0;margin:12px 0 0}
+.source-block.about-us121.about-page.about121 .closing-mark{font-size:54px;color:#6fa7ed;letter-spacing:-.08em;text-align:left}
+.source-block.about-us121.about-page.about121 .closing-mark span{color:#fff}
 @media(max-width:950px){
- .source-block.about-us121.about-page.about121 .about121 .hero-wrap{grid-template-columns:1fr 300px 35px;gap:28px}
- .source-block.about-us121.about-page.about121 .about121 .hero-portrait{height:410px}
- .source-block.about-us121.about-page.about121 .about121 .profile-wrap{grid-template-columns:60px 1fr 1.2fr;gap:22px}
- .source-block.about-us121.about-page.about121 .about121 .profile-stamp{display:none}
- .source-block.about-us121.about-page.about121 .about121 .profile-facts{grid-template-columns:1fr 1fr}
- .source-block.about-us121.about-page.about121 .about121 .profile-facts>div:nth-child(2){border-left:0}
- .source-block.about-us121.about-page.about121 .about121 .profile-facts>div:nth-child(-n+2){border-bottom:1px solid #d5deea}
- .source-block.about-us121.about-page.about121 .about121 .capacity-wrap{gap:35px}
- .source-block.about-us121.about-page.about121 .about121 .capacity-data article{padding:22px}
- .source-block.about-us121.about-page.about121 .about121 .markets-wrap{gap:45px}
+ .source-block.about-us121.about-page.about121 .hero-wrap{grid-template-columns:1fr 300px 35px;gap:28px}
+ .source-block.about-us121.about-page.about121 .hero-portrait{height:410px}
+ .source-block.about-us121.about-page.about121 .profile-wrap{grid-template-columns:60px 1fr 1.2fr;gap:22px}
+ .source-block.about-us121.about-page.about121 .profile-stamp{display:none}
+ .source-block.about-us121.about-page.about121 .profile-facts{grid-template-columns:1fr 1fr}
+ .source-block.about-us121.about-page.about121 .profile-facts>div:nth-child(2){border-left:0}
+ .source-block.about-us121.about-page.about121 .profile-facts>div:nth-child(-n+2){border-bottom:1px solid #d5deea}
+ .source-block.about-us121.about-page.about121 .capacity-wrap{gap:35px}
+ .source-block.about-us121.about-page.about121 .capacity-data article{padding:22px}
+ .source-block.about-us121.about-page.about121 .markets-wrap{gap:45px}
 }
 @media(max-width:650px){
- .source-block.about-us121.about-page.about121 .about121 .wrap{width:min(100% - 32px,1240px)}
- .source-block.about-us121.about-page.about121 .about121 .hero,.source-block.about-us121.about-page.about121 .about121 .hero-wrap{min-height:0}
- .source-block.about-us121.about-page.about121 .about121 .hero-wrap{padding-top:112px;padding-bottom:85px;display:flex;flex-direction:column;align-items:stretch;gap:30px}
- .source-block.about-us121.about-page.about121 .about121 .hero-copy{padding:0;order:1}
- .source-block.about-us121.about-page.about121 .about121 .hero h1{font-size:47px;margin:16px 0}
- .source-block.about-us121.about-page.about121 .about121 .hero-copy>p{font-size:14px}
- .source-block.about-us121.about-page.about121 .about121 .hero-portrait{order:2;width:78%;height:390px;margin-inline:auto}
- .source-block.about-us121.about-page.about121 .about121 .hero-side{position:absolute;left:0;top:125px;height:320px}
- .source-block.about-us121.about-page.about121 .about121 .hero-foot{bottom:22px;gap:15px;font-size:9px}
- .source-block.about-us121.about-page.about121 .about121 .hero-foot span:first-child{max-width:60%}
- .source-block.about-us121.about-page.about121 .about121 .hero-actions{flex-wrap:wrap;gap:15px}
- .source-block.about-us121.about-page.about121 .about121 .profile,.source-block.about-us121.about-page.about121 .about121 .products,.source-block.about-us121.about-page.about121 .about121 .stretch-spec,.source-block.about-us121.about-page.about121 .about121 .markets{padding:75px 0}
- .source-block.about-us121.about-page.about121 .about121 .profile-wrap{grid-template-columns:42px 1fr;gap:18px}
- .source-block.about-us121.about-page.about121 .about121 .profile-heading h2,.source-block.about-us121.about-page.about121 .about121 .section-head h2,.source-block.about-us121.about-page.about121 .about121 .capacity h2,.source-block.about-us121.about-page.about121 .about121 .spec-heading h2,.source-block.about-us121.about-page.about121 .about121 .markets h2{font-size:29px}
- .source-block.about-us121.about-page.about121 .about121 .profile-copy{grid-column:2;padding-top:0}
- .source-block.about-us121.about-page.about121 .about121 .profile-facts{margin-top:40px}
- .source-block.about-us121.about-page.about121 .about121 .profile-facts>div{padding:16px 10px}
- .source-block.about-us121.about-page.about121 .about121 .profile-facts b{font-size:11px}
- .source-block.about-us121.about-page.about121 .about121 .section-head{display:block;margin-bottom:30px}
- .source-block.about-us121.about-page.about121 .about121 .section-head>p{margin-top:15px}
- .source-block.about-us121.about-page.about121 .about121 .product-list article{grid-template-columns:30px 60px 1fr 25px;gap:10px;min-height:105px}
- .source-block.about-us121.about-page.about121 .about121 .product-symbol{width:55px;height:55px}
- .source-block.about-us121.about-page.about121 .about121 .product-symbol i{height:38px;width:9px}
- .source-block.about-us121.about-page.about121 .about121 .product-symbol i:nth-child(2){height:45px}
- .source-block.about-us121.about-page.about121 .about121 .product-symbol i:nth-child(3){height:32px}
- .source-block.about-us121.about-page.about121 .about121 .product-name h3{font-size:15px}
- .source-block.about-us121.about-page.about121 .about121 .product-name small{font-size:7px}
- .source-block.about-us121.about-page.about121 .about121 .product-list article>p{grid-column:3;font-size:10px;margin-top:-17px}
- .source-block.about-us121.about-page.about121 .about121 .product-arrow{grid-column:4;grid-row:1}
- .source-block.about-us121.about-page.about121 .about121 .capacity{padding:75px 0}
- .source-block.about-us121.about-page.about121 .about121 .capacity-wrap,.source-block.about-us121.about-page.about121 .about121 .markets-wrap{grid-template-columns:1fr;gap:35px}
- .source-block.about-us121.about-page.about121 .about121 .capacity-data{gap:10px}
- .source-block.about-us121.about-page.about121 .about121 .capacity-data article{padding:17px}
- .source-block.about-us121.about-page.about121 .about121 .capacity-top{display:block}
- .source-block.about-us121.about-page.about121 .about121 .capacity-top small{display:block;margin-top:5px}
- .source-block.about-us121.about-page.about121 .about121 .capacity-number{margin:28px 0 18px;gap:7px}
- .source-block.about-us121.about-page.about121 .about121 .capacity-number b{font-size:48px}
- .source-block.about-us121.about-page.about121 .about121 .capacity-number span{font-size:10px}
- .source-block.about-us121.about-page.about121 .about121 .spec-board{grid-template-columns:1fr}
- .source-block.about-us121.about-page.about121 .about121 .layer-visual{min-height:240px}
- .source-block.about-us121.about-page.about121 .about121 .spec-items{padding:15px}
- .source-block.about-us121.about-page.about121 .about121 .spec-items article{padding:18px 12px}
- .source-block.about-us121.about-page.about121 .about121 .spec-items article>b{font-size:25px}
- .source-block.about-us121.about-page.about121 .about121 .market-list{column-gap:18px}
- .source-block.about-us121.about-page.about121 .about121 .market-list b{font-size:11px}
- .source-block.about-us121.about-page.about121 .about121 .closing{padding:60px 0}
- .source-block.about-us121.about-page.about121 .about121 .closing-wrap{grid-template-columns:1fr auto;gap:20px}
- .source-block.about-us121.about-page.about121 .about121 .closing-wrap>span{grid-column:1/-1}
- .source-block.about-us121.about-page.about121 .about121 .closing h2{font-size:30px}
- .source-block.about-us121.about-page.about121 .about121 .closing-mark{font-size:42px}
+ .source-block.about-us121.about-page.about121 .wrap{width:min(100% - 32px,1240px)}
+ .source-block.about-us121.about-page.about121 .hero,.source-block.about-us121.about-page.about121 .hero-wrap{min-height:0}
+ .source-block.about-us121.about-page.about121 .hero-wrap{padding-top:112px;padding-bottom:85px;display:flex;flex-direction:column;align-items:stretch;gap:30px}
+ .source-block.about-us121.about-page.about121 .hero-copy{padding:0;order:1}
+ .source-block.about-us121.about-page.about121 .hero h1{font-size:47px;margin:16px 0}
+ .source-block.about-us121.about-page.about121 .hero-copy>p{font-size:14px}
+ .source-block.about-us121.about-page.about121 .hero-portrait{order:2;width:78%;height:390px;margin-inline:auto}
+ .source-block.about-us121.about-page.about121 .hero-side{position:absolute;left:0;top:125px;height:320px}
+ .source-block.about-us121.about-page.about121 .hero-foot{bottom:22px;gap:15px;font-size:9px}
+ .source-block.about-us121.about-page.about121 .hero-foot span:first-child{max-width:60%}
+ .source-block.about-us121.about-page.about121 .hero-actions{flex-wrap:wrap;gap:15px}
+ .source-block.about-us121.about-page.about121 .profile,.source-block.about-us121.about-page.about121 .products,.source-block.about-us121.about-page.about121 .stretch-spec,.source-block.about-us121.about-page.about121 .markets{padding:75px 0}
+ .source-block.about-us121.about-page.about121 .profile-wrap{grid-template-columns:42px 1fr;gap:18px}
+ .source-block.about-us121.about-page.about121 .profile-heading h2,.source-block.about-us121.about-page.about121 .section-head h2,.source-block.about-us121.about-page.about121 .capacity h2,.source-block.about-us121.about-page.about121 .spec-heading h2,.source-block.about-us121.about-page.about121 .markets h2{font-size:29px}
+ .source-block.about-us121.about-page.about121 .profile-copy{grid-column:2;padding-top:0}
+ .source-block.about-us121.about-page.about121 .profile-facts{margin-top:40px}
+ .source-block.about-us121.about-page.about121 .profile-facts>div{padding:16px 10px}
+ .source-block.about-us121.about-page.about121 .profile-facts b{font-size:11px}
+ .source-block.about-us121.about-page.about121 .section-head{display:block;margin-bottom:30px}
+ .source-block.about-us121.about-page.about121 .section-head>p{margin-top:15px}
+ .source-block.about-us121.about-page.about121 .product-list article{grid-template-columns:30px 60px 1fr 25px;gap:10px;min-height:105px}
+ .source-block.about-us121.about-page.about121 .product-symbol{width:55px;height:55px}
+ .source-block.about-us121.about-page.about121 .product-symbol i{height:38px;width:9px}
+ .source-block.about-us121.about-page.about121 .product-symbol i:nth-child(2){height:45px}
+ .source-block.about-us121.about-page.about121 .product-symbol i:nth-child(3){height:32px}
+ .source-block.about-us121.about-page.about121 .product-name h3{font-size:15px}
+ .source-block.about-us121.about-page.about121 .product-name small{font-size:7px}
+ .source-block.about-us121.about-page.about121 .product-list article>p{grid-column:3;font-size:10px;margin-top:-17px}
+ .source-block.about-us121.about-page.about121 .product-arrow{grid-column:4;grid-row:1}
+ .source-block.about-us121.about-page.about121 .capacity{padding:75px 0}
+ .source-block.about-us121.about-page.about121 .capacity-wrap,.source-block.about-us121.about-page.about121 .markets-wrap{grid-template-columns:1fr;gap:35px}
+ .source-block.about-us121.about-page.about121 .capacity-data{gap:10px}
+ .source-block.about-us121.about-page.about121 .capacity-data article{padding:17px}
+ .source-block.about-us121.about-page.about121 .capacity-top{display:block}
+ .source-block.about-us121.about-page.about121 .capacity-top small{display:block;margin-top:5px}
+ .source-block.about-us121.about-page.about121 .capacity-number{margin:28px 0 18px;gap:7px}
+ .source-block.about-us121.about-page.about121 .capacity-number b{font-size:48px}
+ .source-block.about-us121.about-page.about121 .capacity-number span{font-size:10px}
+ .source-block.about-us121.about-page.about121 .spec-board{grid-template-columns:1fr}
+ .source-block.about-us121.about-page.about121 .layer-visual{min-height:240px}
+ .source-block.about-us121.about-page.about121 .spec-items{padding:15px}
+ .source-block.about-us121.about-page.about121 .spec-items article{padding:18px 12px}
+ .source-block.about-us121.about-page.about121 .spec-items article>b{font-size:25px}
+ .source-block.about-us121.about-page.about121 .market-list{column-gap:18px}
+ .source-block.about-us121.about-page.about121 .market-list b{font-size:11px}
+ .source-block.about-us121.about-page.about121 .closing{padding:60px 0}
+ .source-block.about-us121.about-page.about121 .closing-wrap{grid-template-columns:1fr auto;gap:20px}
+ .source-block.about-us121.about-page.about121 .closing-wrap>span{grid-column:1/-1}
+ .source-block.about-us121.about-page.about121 .closing h2{font-size:30px}
+ .source-block.about-us121.about-page.about121 .closing-mark{font-size:42px}
 }
 
 
@@ -1522,29 +1522,29 @@
     }
 }
 
-.source-block.about-us58.about-page.about58 .about58 .hero-visual.four {
+.source-block.about-us58.about-page.about58 .hero-visual.four {
     display: grid;
     grid-template-columns: repeat(4,minmax(0,1fr));
     gap: 12px;
     height: 548px;
 }
 
-.source-block.about-us58.about-page.about58 .about58 .hero-visual.four .portrait {
+.source-block.about-us58.about-page.about58 .hero-visual.four .portrait {
     height: 100%
 }
 
-.source-block.about-us58.about-page.about58 .about58 .hero-heading {
+.source-block.about-us58.about-page.about58 .hero-heading {
     margin-bottom: 24px
 }
 
-.source-block.about-us58.about-page.about58 .about58 .team-row {
+.source-block.about-us58.about-page.about58 .team-row {
     display: grid;
     grid-template-columns: repeat(6,1fr);
     gap: 10px;
     height: 235px
 }
 
-.source-block.about-us58.about-page.about58 .about58 .team-row .portrait {
+.source-block.about-us58.about-page.about58 .team-row .portrait {
     height: 100%
 }
 
@@ -1982,25 +1982,25 @@
     }
 }
 
-.source-block.about-us59.about-page.about59 .about59 .hero-visual.two-text {
+.source-block.about-us59.about-page.about59 .hero-visual.two-text {
     display: grid;
     grid-template-columns: 1fr .78fr;
     gap: 24px;
     align-items: stretch
 }
 
-.source-block.about-us59.about-page.about59 .about59 .two-portraits {
+.source-block.about-us59.about-page.about59 .two-portraits {
     display: grid;
     grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 12px;
     height: 546px;
 }
 
-.source-block.about-us59.about-page.about59 .about59 .two-portraits .portrait {
+.source-block.about-us59.about-page.about59 .two-portraits .portrait {
     height: 100%
 }
 
-.source-block.about-us59.about-page.about59 .about59 .hero-note {
+.source-block.about-us59.about-page.about59 .hero-note {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -2009,35 +2009,35 @@
     background: #0b2945
 }
 
-.source-block.about-us59.about-page.about59 .about59 .hero-note h2 {
+.source-block.about-us59.about-page.about59 .hero-note h2 {
     font-size: 27px
 }
 
-.source-block.about-us59.about-page.about59 .about59 .hero-note span {
+.source-block.about-us59.about-page.about59 .hero-note span {
     margin-top: 20px;
     color: #75b9e8;
     font-size: 11px
 }
 
-.source-block.about-us59.about-page.about59 .about59 .diptych {
+.source-block.about-us59.about-page.about59 .diptych {
     display: grid;
     grid-template-columns: 1fr 1fr 1.1fr;
     gap: 12px;
     height: 340px
 }
 
-.source-block.about-us59.about-page.about59 .about59 .diptych>.portrait {
+.source-block.about-us59.about-page.about59 .diptych>.portrait {
     height: 100%
 }
 
-.source-block.about-us59.about-page.about59 .about59 .diptych-side {
+.source-block.about-us59.about-page.about59 .diptych-side {
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
     gap: 12px
 }
 
-.source-block.about-us59.about-page.about59 .about59 .diptych-side .portrait {
+.source-block.about-us59.about-page.about59 .diptych-side .portrait {
     height: 100%
 }
 
@@ -2475,43 +2475,43 @@
     }
 }
 
-.source-block.about-us60.about-page.about60 .about60 .hero-visual.feature {
+.source-block.about-us60.about-page.about60 .hero-visual.feature {
     display: grid;
     grid-template-columns: 1fr;
     gap: 12px;
     height: 390px
 }
 
-.source-block.about-us60.about-page.about60 .about60 .feature-main,.source-block.about-us60.about-page.about60 .about60 .feature-side {
+.source-block.about-us60.about-page.about60 .feature-main,.source-block.about-us60.about-page.about60 .feature-side {
     min-height: 0
 }
 
-.source-block.about-us60.about-page.about60 .about60 .feature-side {
+.source-block.about-us60.about-page.about60 .feature-side {
     display: grid;
     grid-template-rows: repeat(3,1fr);
     gap: 12px
 }
 
-.source-block.about-us60.about-page.about60 .about60 .feature-main .portrait {
+.source-block.about-us60.about-page.about60 .feature-main .portrait {
     height: 100%
 }
 
-.source-block.about-us60.about-page.about60 .about60 .feature-side .portrait {
+.source-block.about-us60.about-page.about60 .feature-side .portrait {
     height: 100%
 }
 
-.source-block.about-us60.about-page.about60 .about60 .mosaic {
+.source-block.about-us60.about-page.about60 .mosaic {
     display: grid;
     grid-template-columns: 1.25fr 1fr 1fr 1fr;
     grid-template-rows: 180px 180px;
     gap: 12px
 }
 
-.source-block.about-us60.about-page.about60 .about60 .mosaic .m1 {
+.source-block.about-us60.about-page.about60 .mosaic .m1 {
     grid-row: span 2
 }
 
-.source-block.about-us60.about-page.about60 .about60 .mosaic .m4 {
+.source-block.about-us60.about-page.about60 .mosaic .m4 {
     grid-column: span 2
 }
 
@@ -2949,42 +2949,42 @@
     }
 }
 
-.source-block.about-us61.about-page.about61 .about61 .hero-visual.three-text {
+.source-block.about-us61.about-page.about61 .hero-visual.three-text {
     display: grid;
     grid-template-columns: 1fr .58fr;
     gap: 24px;
     align-items: stretch
 }
 
-.source-block.about-us61.about-page.about61 .about61 .three-portraits {
+.source-block.about-us61.about-page.about61 .three-portraits {
     display: grid;
     grid-template-columns: repeat(3,1fr);
     gap: 12px;
     height: 548px;
 }
 
-.source-block.about-us61.about-page.about61 .about61 .three-portraits .portrait {
+.source-block.about-us61.about-page.about61 .three-portraits .portrait {
     height: 100%
 }
 
-.source-block.about-us61.about-page.about61 .about61 .hero-note {
+.source-block.about-us61.about-page.about61 .hero-note {
     display: flex;
     flex-direction: column;
     justify-content: center;
     padding: 25px;
     border-inline-start:1px solid #ffffff25}
 
-.source-block.about-us61.about-page.about61 .about61 .portrait-grid {
+.source-block.about-us61.about-page.about61 .portrait-grid {
     display: grid;
     grid-template-columns: repeat(3,1fr);
     gap: 14px
 }
 
-.source-block.about-us61.about-page.about61 .about61 .portrait-grid .portrait {
+.source-block.about-us61.about-page.about61 .portrait-grid .portrait {
     height: 290px
 }
 
-.source-block.about-us61.about-page.about61 .about61 .portrait-grid .p2,.source-block.about-us61.about-page.about61 .about61 .portrait-grid .p5 {
+.source-block.about-us61.about-page.about61 .portrait-grid .p2,.source-block.about-us61.about-page.about61 .portrait-grid .p5 {
     height: 350px
 }
 
@@ -3422,29 +3422,29 @@
     }
 }
 
-.source-block.about-us63.about-page.about63 .about63 .hero-visual.four {
+.source-block.about-us63.about-page.about63 .hero-visual.four {
     display: grid;
     grid-template-columns: repeat(4,minmax(0,1fr));
     gap: 12px;
     height: 370px
 }
 
-.source-block.about-us63.about-page.about63 .about63 .hero-visual.four .portrait {
+.source-block.about-us63.about-page.about63 .hero-visual.four .portrait {
     height: 100%
 }
 
-.source-block.about-us63.about-page.about63 .about63 .hero-heading {
+.source-block.about-us63.about-page.about63 .hero-heading {
     margin-bottom: 24px
 }
 
-.source-block.about-us63.about-page.about63 .about63 .team-row {
+.source-block.about-us63.about-page.about63 .team-row {
     display: grid;
     grid-template-columns: repeat(6,1fr);
     gap: 10px;
     height: 235px
 }
 
-.source-block.about-us63.about-page.about63 .about63 .team-row .portrait {
+.source-block.about-us63.about-page.about63 .team-row .portrait {
     height: 100%
 }
 
@@ -3570,78 +3570,78 @@
     }
 }
 
-.source-block.about-us63.about-page.about63 .about63 .hero {
+.source-block.about-us63.about-page.about63 .hero {
     background: #071d35
 }
 
-.source-block.about-us63.about-page.about63 .about63 .hero-visual.band {
+.source-block.about-us63.about-page.about63 .hero-visual.band {
     display: grid;
     grid-template-columns: repeat(4,1fr);
     gap: 12px;
     height: 355px
 }
 
-.source-block.about-us63.about-page.about63 .about63 .hero-visual.band .portrait {
+.source-block.about-us63.about-page.about63 .hero-visual.band .portrait {
     height: 100%
 }
 
-.source-block.about-us63.about-page.about63 .about63 .editorial {
+.source-block.about-us63.about-page.about63 .editorial {
     display: grid;
     grid-template-columns: 1.2fr .8fr;
     gap: 14px;
     height: 390px
 }
 
-.source-block.about-us63.about-page.about63 .about63 .editorial-large {
+.source-block.about-us63.about-page.about63 .editorial-large {
     display: grid;
     grid-template-columns: 1.2fr .8fr;
     gap: 14px
 }
 
-.source-block.about-us63.about-page.about63 .about63 .editorial-small {
+.source-block.about-us63.about-page.about63 .editorial-small {
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: repeat(2,1fr);
     gap: 14px
 }
 
-.source-block.about-us63.about-page.about63 .about63 .editorial .portrait {
+.source-block.about-us63.about-page.about63 .editorial .portrait {
     height: 100%
 }
 
 @media(max-width: 760px) {
-    .source-block.about-us63.about-page.about63 .about63 .hero-visual.mixed,.source-block.about-us63.about-page.about63 .about63 .editorial {
+    .source-block.about-us63.about-page.about63 .hero-visual.mixed,.source-block.about-us63.about-page.about63 .editorial {
         grid-template-columns:1fr;
         height: auto
     }
 
-    .source-block.about-us63.about-page.about63 .about63 .mixed-tall {
+    .source-block.about-us63.about-page.about63 .mixed-tall {
         height: 280px
     }
 
-    .source-block.about-us63.about-page.about63 .about63 .mixed-wide {
+    .source-block.about-us63.about-page.about63 .mixed-wide {
         grid-template-columns: 1fr 1fr;
         grid-template-rows: 180px
     }
 
-    .source-block.about-us63.about-page.about63 .about63 .portrait-grid {
+    .source-block.about-us63.about-page.about63 .portrait-grid {
         grid-template-columns: repeat(2,1fr)
     }
 
-    .source-block.about-us63.about-page.about63 .about63 .portrait-grid .portrait {
+    .source-block.about-us63.about-page.about63 .portrait-grid .portrait {
         height: 230px
     }
 
-    .source-block.about-us63.about-page.about63 .about63 .hero-visual.band {
+    .source-block.about-us63.about-page.about63 .hero-visual.band {
         height: 240px;
         gap: 6px
     }
 
-    .source-block.about-us63.about-page.about63 .about63 .editorial-large {
+    .source-block.about-us63.about-page.about63 .editorial-large {
         height: 220px
     }
 
-    .source-block.about-us63.about-page.about63 .about63 .editorial-small {
+    .source-block.about-us63.about-page.about63 .editorial-small {
         height: 150px;
         grid-template-columns: repeat(4,1fr);
         grid-template-rows: 1fr
@@ -3649,12 +3649,12 @@
 }
 
 @media(max-width: 480px) {
-    .source-block.about-us63.about-page.about63 .about63 .hero-visual.band {
+    .source-block.about-us63.about-page.about63 .hero-visual.band {
         height:190px;
         gap: 4px
     }
 
-    .source-block.about-us63.about-page.about63 .about63 .portrait figcaption {
+    .source-block.about-us63.about-page.about63 .portrait figcaption {
         display: none
     }
 }
@@ -3666,101 +3666,101 @@
 
 .source-block.about-us66.about-page.about66 *{box-sizing:border-box}
 .source-block.about-us66.about-page.about66{margin:0;background:#071d35;color:#eaf2f8;font:13px/2 Dana,sans-serif}
-.source-block.about-us66.about-page.about66 .about66 img{display:block;width:100%;height:100%;object-fit:cover}
-.source-block.about-us66.about-page.about66 .about66 .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
-.source-block.about-us66.about-page.about66 .about66 .header.overlay .container{width:min(1240px,calc(100% - 48px));margin-inline:auto}
-.source-block.about-us66.about-page.about66 .about66 .header .brand img{width:42px;height:auto;object-fit:contain}
-.source-block.about-us66.about-page.about66 .about66 .header .nav a{font-size:11px}
-.source-block.about-us66.about-page.about66 .about66 .hero{position:relative;overflow:hidden;padding:132px 0 0;background:#071d35}
-.source-block.about-us66.about-page.about66 .about66 .hero:before{content:"";position:absolute;inset:0 0 auto;height:100%;background:radial-gradient(ellipse at 68% 32%,#17466a 0,transparent 45%),linear-gradient(125deg,#06172b,#0b2b48 62%,#071d35);pointer-events:none}
-.source-block.about-us66.about-page.about66 .about66 .hero>.wrap{position:relative}
-.source-block.about-us66.about-page.about66 .about66 .hero-intro{max-width:760px;margin-bottom:27px}
-.source-block.about-us66.about-page.about66 .about66 .hero-intro small,.source-block.about-us66.about-page.about66 .about66 .values-head small,.source-block.about-us66.about-page.about66 .about66 .management-heading small,.source-block.about-us66.about-page.about66 .about66 .capacity-heading small,.source-block.about-us66.about-page.about66 .about66 .products-heading small{font-size:11px;color:#76bce9;font-weight:500}
-.source-block.about-us66.about-page.about66 .about66 h1{font-size:31px;line-height:1.75;color:#fff;font-weight:700;margin:9px 0}
-.source-block.about-us66.about-page.about66 .about66 h1 span{color:#8ac8ed}
-.source-block.about-us66.about-page.about66 .about66 p{font-size:12px;line-height:2.35;color:#b5c8d8}
-.source-block.about-us66.about-page.about66 .about66 .hero-intro p{max-width:620px;margin:6px 0}
-.source-block.about-us66.about-page.about66 .about66 .hero-composition{display:grid;grid-template-columns:1fr 1fr .58fr;gap:12px;height:315px;align-items:stretch}
-.source-block.about-us66.about-page.about66 .about66 .hero-photo{position:relative;overflow:hidden;background:#0d2b47;border:1px solid #ffffff22}
-.source-block.about-us66.about-page.about66 .about66 .hero-photo img{filter:saturate(.78);object-position:center 25%;transition:transform .65s ease}
-.source-block.about-us66.about-page.about66 .about66 .hero-photo:hover img{transform:scale(1.025)}
-.source-block.about-us66.about-page.about66 .about66 .hero-photo:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#06172be8)}
-.source-block.about-us66.about-page.about66 .about66 .hero-photo span{position:absolute;z-index:1;right:17px;bottom:13px;font-size:10px;color:#fff}
-.source-block.about-us66.about-page.about66 .about66 .hero-side{display:flex;flex-direction:column;justify-content:center;padding:20px 24px;background:#0c3455;border:1px solid #3e83ad55}
-.source-block.about-us66.about-page.about66 .about66 .hero-side>b{font-size:38px;line-height:1.4;color:#fff}
-.source-block.about-us66.about-page.about66 .about66 .hero-side>span{font-size:10px;color:#a8c5d9}
-.source-block.about-us66.about-page.about66 .about66 .hero-side>i{width:32px;height:2px;background:#5eafe0;margin:18px 0}
-.source-block.about-us66.about-page.about66 .about66 .hero-side p{font-size:11px;color:#d4e5f1;margin:0}
-.source-block.about-us66.about-page.about66 .about66 .hero-caption{display:flex;gap:35px;padding:14px 0;margin-top:18px;border-top:1px solid #ffffff25;color:#a7bdce;font-size:10px}
-.source-block.about-us66.about-page.about66 .about66 .story-section{padding:70px 0;background:#0a2945;border-block:1px solid #ffffff10}
-.source-block.about-us66.about-page.about66 .about66 .story-layout{display:grid;grid-template-columns:.75fr 1.5fr .65fr;gap:45px;align-items:start}
-.source-block.about-us66.about-page.about66 .about66 .story-title small{font-size:10px;color:#70b5e3}
-.source-block.about-us66.about-page.about66 .about66 h2{font-size:24px;line-height:1.8;font-weight:700;color:#fff;margin:7px 0 13px}
-.source-block.about-us66.about-page.about66 .about66 .story-title h2{font-size:22px}
-.source-block.about-us66.about-page.about66 .about66 .story-text p{color:#c0cfdb;margin:0 0 10px}
-.source-block.about-us66.about-page.about66 .about66 .story-signature{display:flex;flex-direction:column;gap:2px;margin-top:22px;padding-top:13px;border-top:1px solid #ffffff22;font-size:10px}
-.source-block.about-us66.about-page.about66 .about66 .story-signature b{color:#eaf4fb;font-weight:500}
-.source-block.about-us66.about-page.about66 .about66 .story-signature span{color:#86abc6}
-.source-block.about-us66.about-page.about66 .about66 .story-layout .story-text{max-width:690px}
-.source-block.about-us66.about-page.about66 .about66 .values-section{padding:70px 0;background:#071d35}
-.source-block.about-us66.about-page.about66 .about66 .values-head{margin-bottom:23px}
-.source-block.about-us66.about-page.about66 .about66 .values-head h2{margin-bottom:0}
-.source-block.about-us66.about-page.about66 .about66 .values-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.source-block.about-us66.about-page.about66 .about66 .values-grid article{position:relative;min-height:190px;padding:20px 18px;background:linear-gradient(150deg,#102f4b,#0b2742);border:1px solid #ffffff18}
-.source-block.about-us66.about-page.about66 .about66 .value-number{position:absolute;left:17px;top:14px;font-size:10px;color:#659dc4}
-.source-block.about-us66.about-page.about66 .about66 .value-symbol{display:grid;place-items:center;width:34px;height:34px;border:1px solid #367eac;color:#8dc8eb;font-size:19px}
-.source-block.about-us66.about-page.about66 .about66 .values-grid h3{font-size:14px;color:#fff;margin:13px 0 4px}
-.source-block.about-us66.about-page.about66 .about66 .values-grid p{font-size:10px;color:#a9bfd0;margin:0}
-.source-block.about-us66.about-page.about66 .about66 .values-grid article>b{display:block;margin-top:12px;font-size:8px;letter-spacing:1.3px;color:#477da3;font-weight:500}
-.source-block.about-us66.about-page.about66 .about66 .management-section{padding:70px 0;background:#0a2945;border-block:1px solid #ffffff12}
-.source-block.about-us66.about-page.about66 .about66 .management-heading{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:23px}
-.source-block.about-us66.about-page.about66 .about66 .management-heading h2{margin-bottom:0}
-.source-block.about-us66.about-page.about66 .about66 .management-heading p{max-width:340px;margin:0;color:#a8bdcd;font-size:11px}
-.source-block.about-us66.about-page.about66 .about66 .management-panel{display:grid;grid-template-columns:1.05fr repeat(3,.8fr);gap:10px;min-height:320px}
-.source-block.about-us66.about-page.about66 .about66 .management-lead{display:flex;flex-direction:column;justify-content:center;padding:24px 25px;background:#103653;border:1px solid #ffffff19}
-.source-block.about-us66.about-page.about66 .about66 .management-lead>span{font-size:10px;color:#7ebce4}
-.source-block.about-us66.about-page.about66 .about66 .management-lead h3{font-size:20px;line-height:1.8;color:#fff;margin:12px 0 5px}
-.source-block.about-us66.about-page.about66 .about66 .management-lead p{font-size:10px;color:#b2c7d7}
-.source-block.about-us66.about-page.about66 .about66 .management-lead i{width:30px;height:2px;background:#5ba7d8;margin:15px 0}
-.source-block.about-us66.about-page.about66 .about66 .management-lead>b{font-size:11px;color:#dcebf5}
-.source-block.about-us66.about-page.about66 .about66 .management-person{position:relative;min-width:0;overflow:hidden;background:#0d2b47}
-.source-block.about-us66.about-page.about66 .about66 .management-person img{filter:saturate(.8);transition:transform .6s ease}
-.source-block.about-us66.about-page.about66 .about66 .management-person:hover img{transform:scale(1.03)}
-.source-block.about-us66.about-page.about66 .about66 .management-person:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#06172be8)}
-.source-block.about-us66.about-page.about66 .about66 .management-person span{position:absolute;z-index:1;right:13px;bottom:11px;font-size:9px;color:#fff}
-.source-block.about-us66.about-page.about66 .about66 .capacity-section{padding:72px 0;background:#071d35}
-.source-block.about-us66.about-page.about66 .about66 .capacity-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:70px;align-items:center}
-.source-block.about-us66.about-page.about66 .about66 .capacity-heading h2{margin-top:8px}
-.source-block.about-us66.about-page.about66 .about66 .capacity-note{font-size:10px;color:#8fa9bd}
-.source-block.about-us66.about-page.about66 .about66 .capacity-stats{padding:6px 0}
-.source-block.about-us66.about-page.about66 .about66 .stat{padding:14px 0;border-bottom:1px solid #ffffff22}
-.source-block.about-us66.about-page.about66 .about66 .stat-top{display:flex;align-items:baseline;gap:10px}
-.source-block.about-us66.about-page.about66 .about66 .stat-top strong{font-size:39px;line-height:1.3;color:#fff}
-.source-block.about-us66.about-page.about66 .about66 .stat-top span{font-size:10px;color:#91b3cb}
-.source-block.about-us66.about-page.about66 .about66 .stat-top b{margin-inline-start:auto;font-size:12px;color:#dceaf4;font-weight:500}
-.source-block.about-us66.about-page.about66 .about66 .stat-track{height:4px;margin:8px 0;background:#ffffff16;border-radius:4px;overflow:hidden}
-.source-block.about-us66.about-page.about66 .about66 .stat-track i{display:block;width:78%;height:100%;background:#3d91c4}
-.source-block.about-us66.about-page.about66 .about66 .stat:nth-child(2) .stat-track i{width:58%}
-.source-block.about-us66.about-page.about66 .about66 .stat>small{font-size:9px;color:#82a5bf}
-.source-block.about-us66.about-page.about66 .about66 .capacity-foot{display:flex;justify-content:space-between;gap:15px;padding-top:13px;color:#9eb8ca;font-size:10px}
-.source-block.about-us66.about-page.about66 .about66 .products-section{padding:70px 0;background:#0a2945}
-.source-block.about-us66.about-page.about66 .about66 .products-heading{margin-bottom:20px}
-.source-block.about-us66.about-page.about66 .about66 .products-heading h2{margin-bottom:0}
-.source-block.about-us66.about-page.about66 .about66 .products-grid{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #ffffff25}
-.source-block.about-us66.about-page.about66 .about66 .products-grid article{position:relative;padding:18px 18px 20px;border-inline-start:1px solid #ffffff20}
-.source-block.about-us66.about-page.about66 .about66 .products-grid article:first-child{border-inline-start:0}
-.source-block.about-us66.about-page.about66 .about66 .products-grid article>span{font-size:10px;color:#6daed9}
-.source-block.about-us66.about-page.about66 .about66 .products-grid h3{font-size:14px;color:#fff;font-weight:500;margin:8px 0 2px}
-.source-block.about-us66.about-page.about66 .about66 .products-grid p{font-size:10px;color:#a8bdcd;margin:0}
-.source-block.about-us66.about-page.about66 .about66 .products-grid i{position:absolute;left:17px;top:17px;font-size:15px;color:#70b7e5;font-style:normal}
-.source-block.about-us66.about-page.about66 .about66 .closing-section{padding:35px 0;background:#06182b;border-top:1px solid #ffffff18}
-.source-block.about-us66.about-page.about66 .about66 .closing-section .wrap{display:flex;align-items:baseline;gap:20px}
-.source-block.about-us66.about-page.about66 .about66 .closing-section small{font-size:10px;color:#78bce8}
-.source-block.about-us66.about-page.about66 .about66 .closing-section h2{font-size:18px;margin:0;color:#fff}
-.source-block.about-us66.about-page.about66 .about66 .closing-section p{font-size:10px;margin:0 0 0 auto;color:#93aabd}
-@media(max-width:850px){.source-block.about-us66.about-page.about66 .about66 .story-layout{grid-template-columns:.6fr 1.4fr;gap:25px}.source-block.about-us66.about-page.about66 .about66 .story-aside{grid-column:2}.source-block.about-us66.about-page.about66 .about66 .management-panel{grid-template-columns:1fr repeat(3,.8fr);min-height:280px}.source-block.about-us66.about-page.about66 .about66 .capacity-layout{gap:35px}.source-block.about-us66.about-page.about66 .about66 .values-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:650px){.source-block.about-us66.about-page.about66 .about66 .wrap,.source-block.about-us66.about-page.about66 .about66 .header.overlay .container{width:calc(100% - 30px)}.source-block.about-us66.about-page.about66 .about66 .hero{padding-top:105px}.source-block.about-us66.about-page.about66 .about66 h1{font-size:27px}.source-block.about-us66.about-page.about66 .about66 .hero-composition{grid-template-columns:1fr 1fr;height:260px;gap:7px}.source-block.about-us66.about-page.about66 .about66 .hero-side{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:10px 14px}.source-block.about-us66.about-page.about66 .about66 .hero-side>b{font-size:24px}.source-block.about-us66.about-page.about66 .about66 .hero-side>i{width:20px;margin:0}.source-block.about-us66.about-page.about66 .about66 .hero-side p{margin-inline-start:auto}.source-block.about-us66.about-page.about66 .about66 .hero-caption{gap:15px;flex-wrap:wrap}.source-block.about-us66.about-page.about66 .about66 .story-section,.source-block.about-us66.about-page.about66 .about66 .values-section,.source-block.about-us66.about-page.about66 .about66 .management-section,.source-block.about-us66.about-page.about66 .about66 .capacity-section,.source-block.about-us66.about-page.about66 .about66 .products-section{padding:48px 0}.source-block.about-us66.about-page.about66 .about66 .story-layout{grid-template-columns:1fr;gap:12px}.source-block.about-us66.about-page.about66 .about66 .story-title h2{font-size:21px}.source-block.about-us66.about-page.about66 .about66 .values-grid{gap:7px}.source-block.about-us66.about-page.about66 .about66 .values-grid article{min-height:170px;padding:16px 13px}.source-block.about-us66.about-page.about66 .about66 .management-heading{display:block}.source-block.about-us66.about-page.about66 .about66 .management-heading p{margin-top:8px}.source-block.about-us66.about-page.about66 .about66 .management-panel{grid-template-columns:1fr 1fr;grid-template-rows:220px 240px}.source-block.about-us66.about-page.about66 .about66 .management-lead{grid-column:1/-1}.source-block.about-us66.about-page.about66 .about66 .capacity-layout{grid-template-columns:1fr;gap:20px}.source-block.about-us66.about-page.about66 .about66 .products-grid{grid-template-columns:1fr 1fr}.source-block.about-us66.about-page.about66 .about66 .products-grid article:nth-child(3){border-inline-start:0;border-top:1px solid #ffffff20}.source-block.about-us66.about-page.about66 .about66 .products-grid article:nth-child(4){border-top:1px solid #ffffff20}.source-block.about-us66.about-page.about66 .about66 .closing-section .wrap{display:block}.source-block.about-us66.about-page.about66 .about66 .closing-section h2{font-size:17px}.source-block.about-us66.about-page.about66 .about66 .closing-section p{margin-top:5px}}
-@media(max-width:390px){.source-block.about-us66.about-page.about66 .about66 .hero-composition{height:220px}.source-block.about-us66.about-page.about66 .about66 .hero-side{gap:8px}.source-block.about-us66.about-page.about66 .about66 .hero-side p{font-size:9px}.source-block.about-us66.about-page.about66 .about66 .values-grid h3{font-size:13px}.source-block.about-us66.about-page.about66 .about66 .management-panel{grid-template-rows:200px 210px}.source-block.about-us66.about-page.about66 .about66 .capacity-foot{font-size:9px}}
+.source-block.about-us66.about-page.about66 img{display:block;width:100%;height:100%;object-fit:cover}
+.source-block.about-us66.about-page.about66 .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.source-block.about-us66.about-page.about66 .header.overlay .container{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.source-block.about-us66.about-page.about66 .header .brand img{width:42px;height:auto;object-fit:contain}
+.source-block.about-us66.about-page.about66 .header .nav a{font-size:11px}
+.source-block.about-us66.about-page.about66 .hero{position:relative;overflow:hidden;padding:132px 0 0;background:#071d35}
+.source-block.about-us66.about-page.about66 .hero:before{content:"";position:absolute;inset:0 0 auto;height:100%;background:radial-gradient(ellipse at 68% 32%,#17466a 0,transparent 45%),linear-gradient(125deg,#06172b,#0b2b48 62%,#071d35);pointer-events:none}
+.source-block.about-us66.about-page.about66 .hero>.wrap{position:relative}
+.source-block.about-us66.about-page.about66 .hero-intro{max-width:760px;margin-bottom:27px}
+.source-block.about-us66.about-page.about66 .hero-intro small,.source-block.about-us66.about-page.about66 .values-head small,.source-block.about-us66.about-page.about66 .management-heading small,.source-block.about-us66.about-page.about66 .capacity-heading small,.source-block.about-us66.about-page.about66 .products-heading small{font-size:11px;color:#76bce9;font-weight:500}
+.source-block.about-us66.about-page.about66 h1{font-size:31px;line-height:1.75;color:#fff;font-weight:700;margin:9px 0}
+.source-block.about-us66.about-page.about66 h1 span{color:#8ac8ed}
+.source-block.about-us66.about-page.about66 p{font-size:12px;line-height:2.35;color:#b5c8d8}
+.source-block.about-us66.about-page.about66 .hero-intro p{max-width:620px;margin:6px 0}
+.source-block.about-us66.about-page.about66 .hero-composition{display:grid;grid-template-columns:1fr 1fr .58fr;gap:12px;height:315px;align-items:stretch}
+.source-block.about-us66.about-page.about66 .hero-photo{position:relative;overflow:hidden;background:#0d2b47;border:1px solid #ffffff22}
+.source-block.about-us66.about-page.about66 .hero-photo img{filter:saturate(.78);object-position:center 25%;transition:transform .65s ease}
+.source-block.about-us66.about-page.about66 .hero-photo:hover img{transform:scale(1.025)}
+.source-block.about-us66.about-page.about66 .hero-photo:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#06172be8)}
+.source-block.about-us66.about-page.about66 .hero-photo span{position:absolute;z-index:1;right:17px;bottom:13px;font-size:10px;color:#fff}
+.source-block.about-us66.about-page.about66 .hero-side{display:flex;flex-direction:column;justify-content:center;padding:20px 24px;background:#0c3455;border:1px solid #3e83ad55}
+.source-block.about-us66.about-page.about66 .hero-side>b{font-size:38px;line-height:1.4;color:#fff}
+.source-block.about-us66.about-page.about66 .hero-side>span{font-size:10px;color:#a8c5d9}
+.source-block.about-us66.about-page.about66 .hero-side>i{width:32px;height:2px;background:#5eafe0;margin:18px 0}
+.source-block.about-us66.about-page.about66 .hero-side p{font-size:11px;color:#d4e5f1;margin:0}
+.source-block.about-us66.about-page.about66 .hero-caption{display:flex;gap:35px;padding:14px 0;margin-top:18px;border-top:1px solid #ffffff25;color:#a7bdce;font-size:10px}
+.source-block.about-us66.about-page.about66 .story-section{padding:70px 0;background:#0a2945;border-block:1px solid #ffffff10}
+.source-block.about-us66.about-page.about66 .story-layout{display:grid;grid-template-columns:.75fr 1.5fr .65fr;gap:45px;align-items:start}
+.source-block.about-us66.about-page.about66 .story-title small{font-size:10px;color:#70b5e3}
+.source-block.about-us66.about-page.about66 h2{font-size:24px;line-height:1.8;font-weight:700;color:#fff;margin:7px 0 13px}
+.source-block.about-us66.about-page.about66 .story-title h2{font-size:22px}
+.source-block.about-us66.about-page.about66 .story-text p{color:#c0cfdb;margin:0 0 10px}
+.source-block.about-us66.about-page.about66 .story-signature{display:flex;flex-direction:column;gap:2px;margin-top:22px;padding-top:13px;border-top:1px solid #ffffff22;font-size:10px}
+.source-block.about-us66.about-page.about66 .story-signature b{color:#eaf4fb;font-weight:500}
+.source-block.about-us66.about-page.about66 .story-signature span{color:#86abc6}
+.source-block.about-us66.about-page.about66 .story-layout .story-text{max-width:690px}
+.source-block.about-us66.about-page.about66 .values-section{padding:70px 0;background:#071d35}
+.source-block.about-us66.about-page.about66 .values-head{margin-bottom:23px}
+.source-block.about-us66.about-page.about66 .values-head h2{margin-bottom:0}
+.source-block.about-us66.about-page.about66 .values-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.source-block.about-us66.about-page.about66 .values-grid article{position:relative;min-height:190px;padding:20px 18px;background:linear-gradient(150deg,#102f4b,#0b2742);border:1px solid #ffffff18}
+.source-block.about-us66.about-page.about66 .value-number{position:absolute;left:17px;top:14px;font-size:10px;color:#659dc4}
+.source-block.about-us66.about-page.about66 .value-symbol{display:grid;place-items:center;width:34px;height:34px;border:1px solid #367eac;color:#8dc8eb;font-size:19px}
+.source-block.about-us66.about-page.about66 .values-grid h3{font-size:14px;color:#fff;margin:13px 0 4px}
+.source-block.about-us66.about-page.about66 .values-grid p{font-size:10px;color:#a9bfd0;margin:0}
+.source-block.about-us66.about-page.about66 .values-grid article>b{display:block;margin-top:12px;font-size:8px;letter-spacing:1.3px;color:#477da3;font-weight:500}
+.source-block.about-us66.about-page.about66 .management-section{padding:70px 0;background:#0a2945;border-block:1px solid #ffffff12}
+.source-block.about-us66.about-page.about66 .management-heading{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:23px}
+.source-block.about-us66.about-page.about66 .management-heading h2{margin-bottom:0}
+.source-block.about-us66.about-page.about66 .management-heading p{max-width:340px;margin:0;color:#a8bdcd;font-size:11px}
+.source-block.about-us66.about-page.about66 .management-panel{display:grid;grid-template-columns:1.05fr repeat(3,.8fr);gap:10px;min-height:320px}
+.source-block.about-us66.about-page.about66 .management-lead{display:flex;flex-direction:column;justify-content:center;padding:24px 25px;background:#103653;border:1px solid #ffffff19}
+.source-block.about-us66.about-page.about66 .management-lead>span{font-size:10px;color:#7ebce4}
+.source-block.about-us66.about-page.about66 .management-lead h3{font-size:20px;line-height:1.8;color:#fff;margin:12px 0 5px}
+.source-block.about-us66.about-page.about66 .management-lead p{font-size:10px;color:#b2c7d7}
+.source-block.about-us66.about-page.about66 .management-lead i{width:30px;height:2px;background:#5ba7d8;margin:15px 0}
+.source-block.about-us66.about-page.about66 .management-lead>b{font-size:11px;color:#dcebf5}
+.source-block.about-us66.about-page.about66 .management-person{position:relative;min-width:0;overflow:hidden;background:#0d2b47}
+.source-block.about-us66.about-page.about66 .management-person img{filter:saturate(.8);transition:transform .6s ease}
+.source-block.about-us66.about-page.about66 .management-person:hover img{transform:scale(1.03)}
+.source-block.about-us66.about-page.about66 .management-person:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#06172be8)}
+.source-block.about-us66.about-page.about66 .management-person span{position:absolute;z-index:1;right:13px;bottom:11px;font-size:9px;color:#fff}
+.source-block.about-us66.about-page.about66 .capacity-section{padding:72px 0;background:#071d35}
+.source-block.about-us66.about-page.about66 .capacity-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:70px;align-items:center}
+.source-block.about-us66.about-page.about66 .capacity-heading h2{margin-top:8px}
+.source-block.about-us66.about-page.about66 .capacity-note{font-size:10px;color:#8fa9bd}
+.source-block.about-us66.about-page.about66 .capacity-stats{padding:6px 0}
+.source-block.about-us66.about-page.about66 .stat{padding:14px 0;border-bottom:1px solid #ffffff22}
+.source-block.about-us66.about-page.about66 .stat-top{display:flex;align-items:baseline;gap:10px}
+.source-block.about-us66.about-page.about66 .stat-top strong{font-size:39px;line-height:1.3;color:#fff}
+.source-block.about-us66.about-page.about66 .stat-top span{font-size:10px;color:#91b3cb}
+.source-block.about-us66.about-page.about66 .stat-top b{margin-inline-start:auto;font-size:12px;color:#dceaf4;font-weight:500}
+.source-block.about-us66.about-page.about66 .stat-track{height:4px;margin:8px 0;background:#ffffff16;border-radius:4px;overflow:hidden}
+.source-block.about-us66.about-page.about66 .stat-track i{display:block;width:78%;height:100%;background:#3d91c4}
+.source-block.about-us66.about-page.about66 .stat:nth-child(2) .stat-track i{width:58%}
+.source-block.about-us66.about-page.about66 .stat>small{font-size:9px;color:#82a5bf}
+.source-block.about-us66.about-page.about66 .capacity-foot{display:flex;justify-content:space-between;gap:15px;padding-top:13px;color:#9eb8ca;font-size:10px}
+.source-block.about-us66.about-page.about66 .products-section{padding:70px 0;background:#0a2945}
+.source-block.about-us66.about-page.about66 .products-heading{margin-bottom:20px}
+.source-block.about-us66.about-page.about66 .products-heading h2{margin-bottom:0}
+.source-block.about-us66.about-page.about66 .products-grid{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #ffffff25}
+.source-block.about-us66.about-page.about66 .products-grid article{position:relative;padding:18px 18px 20px;border-inline-start:1px solid #ffffff20}
+.source-block.about-us66.about-page.about66 .products-grid article:first-child{border-inline-start:0}
+.source-block.about-us66.about-page.about66 .products-grid article>span{font-size:10px;color:#6daed9}
+.source-block.about-us66.about-page.about66 .products-grid h3{font-size:14px;color:#fff;font-weight:500;margin:8px 0 2px}
+.source-block.about-us66.about-page.about66 .products-grid p{font-size:10px;color:#a8bdcd;margin:0}
+.source-block.about-us66.about-page.about66 .products-grid i{position:absolute;left:17px;top:17px;font-size:15px;color:#70b7e5;font-style:normal}
+.source-block.about-us66.about-page.about66 .closing-section{padding:35px 0;background:#06182b;border-top:1px solid #ffffff18}
+.source-block.about-us66.about-page.about66 .closing-section .wrap{display:flex;align-items:baseline;gap:20px}
+.source-block.about-us66.about-page.about66 .closing-section small{font-size:10px;color:#78bce8}
+.source-block.about-us66.about-page.about66 .closing-section h2{font-size:18px;margin:0;color:#fff}
+.source-block.about-us66.about-page.about66 .closing-section p{font-size:10px;margin:0 0 0 auto;color:#93aabd}
+@media(max-width:850px){.source-block.about-us66.about-page.about66 .story-layout{grid-template-columns:.6fr 1.4fr;gap:25px}.source-block.about-us66.about-page.about66 .story-aside{grid-column:2}.source-block.about-us66.about-page.about66 .management-panel{grid-template-columns:1fr repeat(3,.8fr);min-height:280px}.source-block.about-us66.about-page.about66 .capacity-layout{gap:35px}.source-block.about-us66.about-page.about66 .values-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.source-block.about-us66.about-page.about66 .wrap,.source-block.about-us66.about-page.about66 .header.overlay .container{width:calc(100% - 30px)}.source-block.about-us66.about-page.about66 .hero{padding-top:105px}.source-block.about-us66.about-page.about66 h1{font-size:27px}.source-block.about-us66.about-page.about66 .hero-composition{grid-template-columns:1fr 1fr;height:260px;gap:7px}.source-block.about-us66.about-page.about66 .hero-side{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:10px 14px}.source-block.about-us66.about-page.about66 .hero-side>b{font-size:24px}.source-block.about-us66.about-page.about66 .hero-side>i{width:20px;margin:0}.source-block.about-us66.about-page.about66 .hero-side p{margin-inline-start:auto}.source-block.about-us66.about-page.about66 .hero-caption{gap:15px;flex-wrap:wrap}.source-block.about-us66.about-page.about66 .story-section,.source-block.about-us66.about-page.about66 .values-section,.source-block.about-us66.about-page.about66 .management-section,.source-block.about-us66.about-page.about66 .capacity-section,.source-block.about-us66.about-page.about66 .products-section{padding:48px 0}.source-block.about-us66.about-page.about66 .story-layout{grid-template-columns:1fr;gap:12px}.source-block.about-us66.about-page.about66 .story-title h2{font-size:21px}.source-block.about-us66.about-page.about66 .values-grid{gap:7px}.source-block.about-us66.about-page.about66 .values-grid article{min-height:170px;padding:16px 13px}.source-block.about-us66.about-page.about66 .management-heading{display:block}.source-block.about-us66.about-page.about66 .management-heading p{margin-top:8px}.source-block.about-us66.about-page.about66 .management-panel{grid-template-columns:1fr 1fr;grid-template-rows:220px 240px}.source-block.about-us66.about-page.about66 .management-lead{grid-column:1/-1}.source-block.about-us66.about-page.about66 .capacity-layout{grid-template-columns:1fr;gap:20px}.source-block.about-us66.about-page.about66 .products-grid{grid-template-columns:1fr 1fr}.source-block.about-us66.about-page.about66 .products-grid article:nth-child(3){border-inline-start:0;border-top:1px solid #ffffff20}.source-block.about-us66.about-page.about66 .products-grid article:nth-child(4){border-top:1px solid #ffffff20}.source-block.about-us66.about-page.about66 .closing-section .wrap{display:block}.source-block.about-us66.about-page.about66 .closing-section h2{font-size:17px}.source-block.about-us66.about-page.about66 .closing-section p{margin-top:5px}}
+@media(max-width:390px){.source-block.about-us66.about-page.about66 .hero-composition{height:220px}.source-block.about-us66.about-page.about66 .hero-side{gap:8px}.source-block.about-us66.about-page.about66 .hero-side p{font-size:9px}.source-block.about-us66.about-page.about66 .values-grid h3{font-size:13px}.source-block.about-us66.about-page.about66 .management-panel{grid-template-rows:200px 210px}.source-block.about-us66.about-page.about66 .capacity-foot{font-size:9px}}
 
 
 
@@ -3769,140 +3769,140 @@
 
 .source-block.about-us75.about-page.about75 *{box-sizing:border-box}
 .source-block.about-us75.about-page.about75{margin:0;background:#071b31;color:#eaf1f6;font:13px/2 Dana,sans-serif}
-.source-block.about-us75.about-page.about75 .about75 .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
-.source-block.about-us75.about-page.about75 .about75 img{display:block;width:100%;height:100%;object-fit:cover}
-.source-block.about-us75.about-page.about75 .about75 .header.overlay .container{width:min(1240px,calc(100% - 48px));margin-inline:auto}
-.source-block.about-us75.about-page.about75 .about75 .hero{position:relative;overflow:hidden;padding:130px 0 0;background:#06172b}
-.source-block.about-us75.about-page.about75 .about75 .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 38% 43%,#16486c 0,transparent 35%),linear-gradient(112deg,#06172b 0%,#0b2d49 60%,#06172b 100%)}
-.source-block.about-us75.about-page.about75 .about75 .hero-frame{position:relative}
-.source-block.about-us75.about-page.about75 .about75 .hero-top{display:flex;justify-content:space-between;padding-bottom:13px;border-bottom:1px solid #ffffff25;font-size:9px;color:#a8c0cf}
-.source-block.about-us75.about-page.about75 .about75 .hero-top b{font-weight:400;color:#7eb9d8}
-.source-block.about-us75.about-page.about75 .about75 .hero-content{display:grid;grid-template-columns:1fr .8fr 45px;gap:55px;align-items:center;padding-top:24px;padding: 39px 0px;}
-.source-block.about-us75.about-page.about75 .about75 .hero-title>small{font-size:9px;letter-spacing:2px;color:#78b5d7}
-.source-block.about-us75.about-page.about75 .about75 .hero h1{font-size:30px;line-height:1.9;font-weight:500;color:#fff;margin:12px 0}
-.source-block.about-us75.about-page.about75 .about75 .hero h1 strong{color:#8bc8e6;font-weight:700}
-.source-block.about-us75.about-page.about75 .about75 .hero-title>p{max-width:430px;font-size:12px;line-height:2.5;color:#b5c9d7}
-.source-block.about-us75.about-page.about75 .about75 .hero-sign{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:27px;padding-top:12px;border-top:1px solid #ffffff2a}
-.source-block.about-us75.about-page.about75 .about75 .hero-sign b{font-size:10px;font-weight:500;color:#e7f1f6}
-.source-block.about-us75.about-page.about75 .about75 .hero-sign span{font-size:9px;color:#88b2ca}
-.source-block.about-us75.about-page.about75 .about75 .hero-image{height: 491px;position:relative;border:1px solid #7ab8d855;padding:7px;background:#ffffff0b}
-.source-block.about-us75.about-page.about75 .about75 .hero-image img{object-position:center 18%;filter:saturate(.78)}
-.source-block.about-us75.about-page.about75 .about75 .image-number{position:absolute;left:13px;top:10px;font-size:29px;font-weight:700;color:#eaf5fa;text-shadow:0 2px 12px #00101e}
-.source-block.about-us75.about-page.about75 .about75 .image-caption{position:absolute;right:7px;bottom:7px;left:7px;display:flex;align-items:center;gap:10px;padding:27px 12px 9px;background:linear-gradient(transparent,#06172bed);font-size:9px;color:#d9e8f0}
-.source-block.about-us75.about-page.about75 .about75 .image-caption i{height:1px;width:25px;background:#75b9dc}
-.source-block.about-us75.about-page.about75 .about75 .hero-side{display:flex;flex-direction:column;align-items:center;gap:12px;color:#9eb9c9}
-.source-block.about-us75.about-page.about75 .about75 .hero-side>span{font-size:17px;color:#78b8da}
-.source-block.about-us75.about-page.about75 .about75 .hero-side>i{height:48px;width:1px;background:#ffffff38}
-.source-block.about-us75.about-page.about75 .about75 .hero-side>b{font-size:9px;font-weight:400;writing-mode:vertical-rl}
-.source-block.about-us75.about-page.about75 .about75 .hero-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:25px;padding:11px 0;border-top:1px solid #ffffff25;color:#9eb7c7;font-size:9px}
-.source-block.about-us75.about-page.about75 .about75 .hero-bottom b{font-size:11px;letter-spacing:1px;color:#7db9d9}
-.source-block.about-us75.about-page.about75 .about75 .section-tag{font-size:10px;color:#4a8cad}
-.source-block.about-us75.about-page.about75 .about75 .manifesto{padding:68px 0;background:#edf2f5;color:#193a52}
-.source-block.about-us75.about-page.about75 .about75 .manifesto-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:90px;align-items:start}
-.source-block.about-us75.about-page.about75 .about75 .manifesto-title h2{font-size:24px;line-height:1.9;color:#173a53;margin:12px 0}
+.source-block.about-us75.about-page.about75 .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.source-block.about-us75.about-page.about75 img{display:block;width:100%;height:100%;object-fit:cover}
+.source-block.about-us75.about-page.about75 .header.overlay .container{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.source-block.about-us75.about-page.about75 .hero{position:relative;overflow:hidden;padding:130px 0 0;background:#06172b}
+.source-block.about-us75.about-page.about75 .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 38% 43%,#16486c 0,transparent 35%),linear-gradient(112deg,#06172b 0%,#0b2d49 60%,#06172b 100%)}
+.source-block.about-us75.about-page.about75 .hero-frame{position:relative}
+.source-block.about-us75.about-page.about75 .hero-top{display:flex;justify-content:space-between;padding-bottom:13px;border-bottom:1px solid #ffffff25;font-size:9px;color:#a8c0cf}
+.source-block.about-us75.about-page.about75 .hero-top b{font-weight:400;color:#7eb9d8}
+.source-block.about-us75.about-page.about75 .hero-content{display:grid;grid-template-columns:1fr .8fr 45px;gap:55px;align-items:center;padding-top:24px;padding: 39px 0px;}
+.source-block.about-us75.about-page.about75 .hero-title>small{font-size:9px;letter-spacing:2px;color:#78b5d7}
+.source-block.about-us75.about-page.about75 .hero h1{font-size:30px;line-height:1.9;font-weight:500;color:#fff;margin:12px 0}
+.source-block.about-us75.about-page.about75 .hero h1 strong{color:#8bc8e6;font-weight:700}
+.source-block.about-us75.about-page.about75 .hero-title>p{max-width:430px;font-size:12px;line-height:2.5;color:#b5c9d7}
+.source-block.about-us75.about-page.about75 .hero-sign{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:27px;padding-top:12px;border-top:1px solid #ffffff2a}
+.source-block.about-us75.about-page.about75 .hero-sign b{font-size:10px;font-weight:500;color:#e7f1f6}
+.source-block.about-us75.about-page.about75 .hero-sign span{font-size:9px;color:#88b2ca}
+.source-block.about-us75.about-page.about75 .hero-image{height: 491px;position:relative;border:1px solid #7ab8d855;padding:7px;background:#ffffff0b}
+.source-block.about-us75.about-page.about75 .hero-image img{object-position:center 18%;filter:saturate(.78)}
+.source-block.about-us75.about-page.about75 .image-number{position:absolute;left:13px;top:10px;font-size:29px;font-weight:700;color:#eaf5fa;text-shadow:0 2px 12px #00101e}
+.source-block.about-us75.about-page.about75 .image-caption{position:absolute;right:7px;bottom:7px;left:7px;display:flex;align-items:center;gap:10px;padding:27px 12px 9px;background:linear-gradient(transparent,#06172bed);font-size:9px;color:#d9e8f0}
+.source-block.about-us75.about-page.about75 .image-caption i{height:1px;width:25px;background:#75b9dc}
+.source-block.about-us75.about-page.about75 .hero-side{display:flex;flex-direction:column;align-items:center;gap:12px;color:#9eb9c9}
+.source-block.about-us75.about-page.about75 .hero-side>span{font-size:17px;color:#78b8da}
+.source-block.about-us75.about-page.about75 .hero-side>i{height:48px;width:1px;background:#ffffff38}
+.source-block.about-us75.about-page.about75 .hero-side>b{font-size:9px;font-weight:400;writing-mode:vertical-rl}
+.source-block.about-us75.about-page.about75 .hero-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:25px;padding:11px 0;border-top:1px solid #ffffff25;color:#9eb7c7;font-size:9px}
+.source-block.about-us75.about-page.about75 .hero-bottom b{font-size:11px;letter-spacing:1px;color:#7db9d9}
+.source-block.about-us75.about-page.about75 .section-tag{font-size:10px;color:#4a8cad}
+.source-block.about-us75.about-page.about75 .manifesto{padding:68px 0;background:#edf2f5;color:#193a52}
+.source-block.about-us75.about-page.about75 .manifesto-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:90px;align-items:start}
+.source-block.about-us75.about-page.about75 .manifesto-title h2{font-size:24px;line-height:1.9;color:#173a53;margin:12px 0}
 .about75 .manifesto-.source-block.about-us75.about-page.about75 .lead{font-size:15px;line-height:2.2;color:#2c607d;margin:0 0 12px}
 .about75 .manifesto-.source-block.about-us75.about-page.about75>p:not(.lead){font-size:12px;line-height:2.5;color:#637c8b;margin:0}
-.source-block.about-us75.about-page.about75 .about75 .manifesto-rule{display:flex;justify-content:space-between;gap:15px;margin-top:25px;padding-top:12px;border-top:1px solid #cbd8df;font-size:10px}
-.source-block.about-us75.about-page.about75 .about75 .manifesto-rule span{color:#7a909e}
-.source-block.about-us75.about-page.about75 .about75 .manifesto-rule b{color:#347da2;font-weight:500}
-.source-block.about-us75.about-page.about75 .about75 .numbers{padding:45px 0;background:#dfe8ee;color:#17384f}
-.source-block.about-us75.about-page.about75 .about75 .numbers-grid{display:grid;grid-template-columns:1.1fr repeat(4,1fr);align-items:center}
-.source-block.about-us75.about-page.about75 .about75 .numbers-intro h2{font-size:20px;line-height:1.7;color:#173a53;margin:7px 0}
-.source-block.about-us75.about-page.about75 .about75 .number-cell{min-height:90px;padding:8px 17px;border-right:1px solid #c0d0da;display:flex;flex-direction:column;justify-content:center}
-.source-block.about-us75.about-page.about75 .about75 .number-cell strong{font-size:27px;line-height:1.5;color:#286f96}
-.source-block.about-us75.about-page.about75 .about75 .number-cell span{font-size:9px;line-height:2;color:#6b8493}
-.source-block.about-us75.about-page.about75 .about75 .journey{padding:67px 0 70px;background:#f8fafb;color:#183950}
-.source-block.about-us75.about-page.about75 .about75 .journey-layout{display:grid;grid-template-columns:.7fr 1.3fr;gap:85px}
-.source-block.about-us75.about-page.about75 .about75 .journey-heading h2{font-size:23px;line-height:1.9;color:#173a53;margin:10px 0}
-.source-block.about-us75.about-page.about75 .about75 .journey-heading p{font-size:11px;color:#748997;max-width:270px;line-height:2.4}
-.source-block.about-us75.about-page.about75 .about75 .journey-steps{display:grid;grid-template-columns:1fr 1fr;gap:0 25px;border-top:1px solid #cbd8df}
-.source-block.about-us75.about-page.about75 .about75 .journey-steps article{position:relative;padding:17px 0 18px;border-bottom:1px solid #d5dfe5}
-.source-block.about-us75.about-page.about75 .about75 .journey-steps article>span{font-size:9px;color:#5593b3}
-.source-block.about-us75.about-page.about75 .about75 .journey-steps article>b{display:block;font-size:13px;color:#1b435e;margin-top:5px}
-.source-block.about-us75.about-page.about75 .about75 .journey-steps article>p{font-size:10px;line-height:2.2;color:#718795;margin:3px 0 0}
-.source-block.about-us75.about-page.about75 .about75 .production{padding:65px 0 70px;background:#0b2d49}
-.source-block.about-us75.about-page.about75 .about75 .production-layout{display:grid;grid-template-columns:.7fr 1.3fr;gap:90px;align-items:center}
-.source-block.about-us75.about-page.about75 .about75 .production-heading h2{font-size:24px;line-height:1.9;color:#fff;margin:10px 0}
-.source-block.about-us75.about-page.about75 .about75 .production-heading p{font-size:11px;line-height:2.4;color:#aac0ce}
-.source-block.about-us75.about-page.about75 .about75 .production-heading small{display:block;margin-top:18px;padding-top:12px;border-top:1px solid #ffffff2a;color:#8eafc2;font-size:9px;line-height:2.2}
-.source-block.about-us75.about-page.about75 .about75 .production-bars{padding:12px 0}
-.source-block.about-us75.about-page.about75 .about75 .bar-item{margin-bottom:28px}
-.source-block.about-us75.about-page.about75 .about75 .bar-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
-.source-block.about-us75.about-page.about75 .about75 .bar-top>b{font-size:12px;color:#eaf2f6;font-weight:500}
-.source-block.about-us75.about-page.about75 .about75 .bar-top>strong{font-size:26px;color:#fff;font-weight:500}
-.source-block.about-us75.about-page.about75 .about75 .bar-top>strong small{font-size:9px;color:#9cb9ca;font-weight:400}
-.source-block.about-us75.about-page.about75 .about75 .bar-track{height:8px;background:#ffffff1d}
-.source-block.about-us75.about-page.about75 .about75 .bar-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#4e93b9,#8bc8e5)}
-.source-block.about-us75.about-page.about75 .about75 .bar-item:nth-child(2) .bar-track i{width:75%}
-.source-block.about-us75.about-page.about75 .about75 .bar-item>span{display:block;text-align:left;font-size:9px;color:#88aec3;margin-top:5px}
-.source-block.about-us75.about-page.about75 .about75 .production-foot{display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid #ffffff25;font-size:9px;color:#8eafc2}
-.source-block.about-us75.about-page.about75 .about75 .production-foot b{font-size:11px;color:#b7d5e5}
-.source-block.about-us75.about-page.about75 .about75 .director{padding:67px 0;background:#e8eef2;color:#193a52}
-.source-block.about-us75.about-page.about75 .about75 .director-layout{display:grid;grid-template-columns:.72fr 1.28fr;gap:85px;align-items:center}
-.source-block.about-us75.about-page.about75 .about75 .director-photo{height:310px;position:relative;padding:7px;background:#d3dfe7;border:1px solid #c5d2db}
-.source-block.about-us75.about-page.about75 .about75 .director-photo img{object-position:center 18%;filter:saturate(.78)}
-.source-block.about-us75.about-page.about75 .about75 .director-photo>span{position:absolute;right:7px;bottom:7px;left:7px;padding:27px 12px 9px;background:linear-gradient(transparent,#061a2ce8);font-size:10px;color:#fff}
-.source-block.about-us75.about-page.about75 .about75 .director-copy{position:relative}
-.source-block.about-us75.about-page.about75 .about75 .director-mark{position:absolute;left:5px;top:-40px;font:90px/1 Georgia,serif;color:#d0dde5}
-.source-block.about-us75.about-page.about75 .about75 .director-copy h2{font-size:24px;line-height:1.9;color:#173a53;margin:10px 0}
-.source-block.about-us75.about-page.about75 .about75 .director-copy>p{max-width:600px;font-size:12px;line-height:2.5;color:#617b8a}
-.source-block.about-us75.about-page.about75 .about75 .director-sign{display:flex;gap:16px;align-items:center;margin-top:22px;padding-top:12px;border-top:1px solid #c7d4dc}
-.source-block.about-us75.about-page.about75 .about75 .director-sign b{font-size:11px;color:#347da3}
-.source-block.about-us75.about-page.about75 .about75 .director-sign span{font-size:9px;color:#7a909d}
-.source-block.about-us75.about-page.about75 .about75 .products{padding:62px 0 38px;background:#071d35}
-.source-block.about-us75.about-page.about75 .about75 .products-top{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}
-.source-block.about-us75.about-page.about75 .about75 .products-top h2{font-size:22px;color:#fff;margin:8px 0 0}
-.source-block.about-us75.about-page.about75 .about75 .products-top>p{font-size:10px;color:#9bb4c4;margin:0}
-.source-block.about-us75.about-page.about75 .about75 .product-rows{border-top:1px solid #ffffff2a}
-.source-block.about-us75.about-page.about75 .about75 .product-rows article{display:grid;grid-template-columns:65px 1fr 1fr 30px;align-items:center;gap:18px;padding:14px 5px;border-bottom:1px solid #ffffff25}
-.source-block.about-us75.about-page.about75 .about75 .product-rows article>span{font-size:17px;color:#70b5d8}
-.source-block.about-us75.about-page.about75 .about75 .product-rows article>b{font-size:13px;color:#edf4f8;font-weight:500}
-.source-block.about-us75.about-page.about75 .about75 .product-rows article>small{font-size:10px;color:#9bb4c5}
-.source-block.about-us75.about-page.about75 .about75 .product-rows article>i{font-style:normal;text-align:left;color:#82bfdf;font-size:16px}
-.source-block.about-us75.about-page.about75 .about75 .products-end{display:flex;justify-content:space-between;padding-top:18px;color:#89a9bc;font-size:9px}
-.source-block.about-us75.about-page.about75 .about75 .products-end b{font-size:12px;color:#dceaf1}
+.source-block.about-us75.about-page.about75 .manifesto-rule{display:flex;justify-content:space-between;gap:15px;margin-top:25px;padding-top:12px;border-top:1px solid #cbd8df;font-size:10px}
+.source-block.about-us75.about-page.about75 .manifesto-rule span{color:#7a909e}
+.source-block.about-us75.about-page.about75 .manifesto-rule b{color:#347da2;font-weight:500}
+.source-block.about-us75.about-page.about75 .numbers{padding:45px 0;background:#dfe8ee;color:#17384f}
+.source-block.about-us75.about-page.about75 .numbers-grid{display:grid;grid-template-columns:1.1fr repeat(4,1fr);align-items:center}
+.source-block.about-us75.about-page.about75 .numbers-intro h2{font-size:20px;line-height:1.7;color:#173a53;margin:7px 0}
+.source-block.about-us75.about-page.about75 .number-cell{min-height:90px;padding:8px 17px;border-right:1px solid #c0d0da;display:flex;flex-direction:column;justify-content:center}
+.source-block.about-us75.about-page.about75 .number-cell strong{font-size:27px;line-height:1.5;color:#286f96}
+.source-block.about-us75.about-page.about75 .number-cell span{font-size:9px;line-height:2;color:#6b8493}
+.source-block.about-us75.about-page.about75 .journey{padding:67px 0 70px;background:#f8fafb;color:#183950}
+.source-block.about-us75.about-page.about75 .journey-layout{display:grid;grid-template-columns:.7fr 1.3fr;gap:85px}
+.source-block.about-us75.about-page.about75 .journey-heading h2{font-size:23px;line-height:1.9;color:#173a53;margin:10px 0}
+.source-block.about-us75.about-page.about75 .journey-heading p{font-size:11px;color:#748997;max-width:270px;line-height:2.4}
+.source-block.about-us75.about-page.about75 .journey-steps{display:grid;grid-template-columns:1fr 1fr;gap:0 25px;border-top:1px solid #cbd8df}
+.source-block.about-us75.about-page.about75 .journey-steps article{position:relative;padding:17px 0 18px;border-bottom:1px solid #d5dfe5}
+.source-block.about-us75.about-page.about75 .journey-steps article>span{font-size:9px;color:#5593b3}
+.source-block.about-us75.about-page.about75 .journey-steps article>b{display:block;font-size:13px;color:#1b435e;margin-top:5px}
+.source-block.about-us75.about-page.about75 .journey-steps article>p{font-size:10px;line-height:2.2;color:#718795;margin:3px 0 0}
+.source-block.about-us75.about-page.about75 .production{padding:65px 0 70px;background:#0b2d49}
+.source-block.about-us75.about-page.about75 .production-layout{display:grid;grid-template-columns:.7fr 1.3fr;gap:90px;align-items:center}
+.source-block.about-us75.about-page.about75 .production-heading h2{font-size:24px;line-height:1.9;color:#fff;margin:10px 0}
+.source-block.about-us75.about-page.about75 .production-heading p{font-size:11px;line-height:2.4;color:#aac0ce}
+.source-block.about-us75.about-page.about75 .production-heading small{display:block;margin-top:18px;padding-top:12px;border-top:1px solid #ffffff2a;color:#8eafc2;font-size:9px;line-height:2.2}
+.source-block.about-us75.about-page.about75 .production-bars{padding:12px 0}
+.source-block.about-us75.about-page.about75 .bar-item{margin-bottom:28px}
+.source-block.about-us75.about-page.about75 .bar-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.source-block.about-us75.about-page.about75 .bar-top>b{font-size:12px;color:#eaf2f6;font-weight:500}
+.source-block.about-us75.about-page.about75 .bar-top>strong{font-size:26px;color:#fff;font-weight:500}
+.source-block.about-us75.about-page.about75 .bar-top>strong small{font-size:9px;color:#9cb9ca;font-weight:400}
+.source-block.about-us75.about-page.about75 .bar-track{height:8px;background:#ffffff1d}
+.source-block.about-us75.about-page.about75 .bar-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#4e93b9,#8bc8e5)}
+.source-block.about-us75.about-page.about75 .bar-item:nth-child(2) .bar-track i{width:75%}
+.source-block.about-us75.about-page.about75 .bar-item>span{display:block;text-align:left;font-size:9px;color:#88aec3;margin-top:5px}
+.source-block.about-us75.about-page.about75 .production-foot{display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid #ffffff25;font-size:9px;color:#8eafc2}
+.source-block.about-us75.about-page.about75 .production-foot b{font-size:11px;color:#b7d5e5}
+.source-block.about-us75.about-page.about75 .director{padding:67px 0;background:#e8eef2;color:#193a52}
+.source-block.about-us75.about-page.about75 .director-layout{display:grid;grid-template-columns:.72fr 1.28fr;gap:85px;align-items:center}
+.source-block.about-us75.about-page.about75 .director-photo{height:310px;position:relative;padding:7px;background:#d3dfe7;border:1px solid #c5d2db}
+.source-block.about-us75.about-page.about75 .director-photo img{object-position:center 18%;filter:saturate(.78)}
+.source-block.about-us75.about-page.about75 .director-photo>span{position:absolute;right:7px;bottom:7px;left:7px;padding:27px 12px 9px;background:linear-gradient(transparent,#061a2ce8);font-size:10px;color:#fff}
+.source-block.about-us75.about-page.about75 .director-copy{position:relative}
+.source-block.about-us75.about-page.about75 .director-mark{position:absolute;left:5px;top:-40px;font:90px/1 Georgia,serif;color:#d0dde5}
+.source-block.about-us75.about-page.about75 .director-copy h2{font-size:24px;line-height:1.9;color:#173a53;margin:10px 0}
+.source-block.about-us75.about-page.about75 .director-copy>p{max-width:600px;font-size:12px;line-height:2.5;color:#617b8a}
+.source-block.about-us75.about-page.about75 .director-sign{display:flex;gap:16px;align-items:center;margin-top:22px;padding-top:12px;border-top:1px solid #c7d4dc}
+.source-block.about-us75.about-page.about75 .director-sign b{font-size:11px;color:#347da3}
+.source-block.about-us75.about-page.about75 .director-sign span{font-size:9px;color:#7a909d}
+.source-block.about-us75.about-page.about75 .products{padding:62px 0 38px;background:#071d35}
+.source-block.about-us75.about-page.about75 .products-top{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}
+.source-block.about-us75.about-page.about75 .products-top h2{font-size:22px;color:#fff;margin:8px 0 0}
+.source-block.about-us75.about-page.about75 .products-top>p{font-size:10px;color:#9bb4c4;margin:0}
+.source-block.about-us75.about-page.about75 .product-rows{border-top:1px solid #ffffff2a}
+.source-block.about-us75.about-page.about75 .product-rows article{display:grid;grid-template-columns:65px 1fr 1fr 30px;align-items:center;gap:18px;padding:14px 5px;border-bottom:1px solid #ffffff25}
+.source-block.about-us75.about-page.about75 .product-rows article>span{font-size:17px;color:#70b5d8}
+.source-block.about-us75.about-page.about75 .product-rows article>b{font-size:13px;color:#edf4f8;font-weight:500}
+.source-block.about-us75.about-page.about75 .product-rows article>small{font-size:10px;color:#9bb4c5}
+.source-block.about-us75.about-page.about75 .product-rows article>i{font-style:normal;text-align:left;color:#82bfdf;font-size:16px}
+.source-block.about-us75.about-page.about75 .products-end{display:flex;justify-content:space-between;padding-top:18px;color:#89a9bc;font-size:9px}
+.source-block.about-us75.about-page.about75 .products-end b{font-size:12px;color:#dceaf1}
 @media(max-width:850px){
-.source-block.about-us75.about-page.about75 .about75 .hero-content{grid-template-columns:1fr .78fr 30px;gap:25px}
-.source-block.about-us75.about-page.about75 .about75 .numbers-grid{grid-template-columns:repeat(4,1fr);gap:10px}
-.source-block.about-us75.about-page.about75 .about75 .numbers-intro{grid-column:1/-1}
-.source-block.about-us75.about-page.about75 .about75 .number-cell:first-of-type{border-right:0}
-.source-block.about-us75.about-page.about75 .about75 .manifesto-grid,.source-block.about-us75.about-page.about75 .about75 .journey-layout,.source-block.about-us75.about-page.about75 .about75 .production-layout,.source-block.about-us75.about-page.about75 .about75 .director-layout{gap:40px}
+.source-block.about-us75.about-page.about75 .hero-content{grid-template-columns:1fr .78fr 30px;gap:25px}
+.source-block.about-us75.about-page.about75 .numbers-grid{grid-template-columns:repeat(4,1fr);gap:10px}
+.source-block.about-us75.about-page.about75 .numbers-intro{grid-column:1/-1}
+.source-block.about-us75.about-page.about75 .number-cell:first-of-type{border-right:0}
+.source-block.about-us75.about-page.about75 .manifesto-grid,.source-block.about-us75.about-page.about75 .journey-layout,.source-block.about-us75.about-page.about75 .production-layout,.source-block.about-us75.about-page.about75 .director-layout{gap:40px}
 }
 @media(max-width:600px){
-.source-block.about-us75.about-page.about75 .about75 .wrap,.source-block.about-us75.about-page.about75 .about75 .header.overlay .container{width:calc(100% - 32px)}
-.source-block.about-us75.about-page.about75 .about75 .hero{padding-top:110px}
-.source-block.about-us75.about-page.about75 .about75 .hero-content{grid-template-columns:1fr .72fr;gap:13px}
-.source-block.about-us75.about-page.about75 .about75 .hero h1{font-size:23px}
-.source-block.about-us75.about-page.about75 .about75 .hero-title>p{font-size:10px}
-.source-block.about-us75.about-page.about75 .about75 .hero-image{height:250px}
-.source-block.about-us75.about-page.about75 .about75 .hero-side{grid-column:1/-1;flex-direction:row;justify-content:flex-start;border-top:1px solid #ffffff25;padding-top:9px}
-.source-block.about-us75.about-page.about75 .about75 .hero-side>i{height:1px;width:25px}
-.source-block.about-us75.about-page.about75 .about75 .hero-side>b{writing-mode:initial}
-.source-block.about-us75.about-page.about75 .about75 .hero-bottom{gap:10px}
-.source-block.about-us75.about-page.about75 .about75 .hero-bottom span{max-width:75%;line-height:2}
-.source-block.about-us75.about-page.about75 .about75 .manifesto,.source-block.about-us75.about-page.about75 .about75 .journey,.source-block.about-us75.about-page.about75 .about75 .production,.source-block.about-us75.about-page.about75 .about75 .director,.source-block.about-us75.about-page.about75 .about75 .products{padding:45px 0}
-.source-block.about-us75.about-page.about75 .about75 .manifesto-grid{grid-template-columns:1fr;gap:10px}
-.source-block.about-us75.about-page.about75 .about75 .manifesto-title h2{font-size:21px}
-.source-block.about-us75.about-page.about75 .about75 .manifesto-rule{flex-direction:column;gap:3px}
-.source-block.about-us75.about-page.about75 .about75 .numbers{padding:32px 0}
-.source-block.about-us75.about-page.about75 .about75 .numbers-grid{grid-template-columns:1fr 1fr}
-.source-block.about-us75.about-page.about75 .about75 .numbers-intro{grid-column:1/-1}
-.source-block.about-us75.about-page.about75 .about75 .number-cell{min-height:78px;padding:7px 10px}
-.source-block.about-us75.about-page.about75 .about75 .number-cell:nth-child(odd){border-right:0}
-.source-block.about-us75.about-page.about75 .about75 .number-cell strong{font-size:23px}
-.source-block.about-us75.about-page.about75 .about75 .journey-layout{grid-template-columns:1fr;gap:20px}
-.source-block.about-us75.about-page.about75 .about75 .journey-heading h2{font-size:21px}
-.source-block.about-us75.about-page.about75 .about75 .journey-steps{gap:0 14px}
-.source-block.about-us75.about-page.about75 .about75 .production-layout{grid-template-columns:1fr;gap:20px}
-.source-block.about-us75.about-page.about75 .about75 .production-heading h2{font-size:21px}
-.source-block.about-us75.about-page.about75 .about75 .director-layout{grid-template-columns:1fr;gap:20px}
-.source-block.about-us75.about-page.about75 .about75 .director-photo{height:260px;max-width:380px}
-.source-block.about-us75.about-page.about75 .about75 .director-copy h2{font-size:21px}
-.source-block.about-us75.about-page.about75 .about75 .products-top{display:block}
-.source-block.about-us75.about-page.about75 .about75 .products-top>p{margin-top:7px}
-.source-block.about-us75.about-page.about75 .about75 .product-rows article{grid-template-columns:34px 1fr 25px;gap:10px}
-.source-block.about-us75.about-page.about75 .about75 .product-rows article>small{grid-column:2}
-.source-block.about-us75.about-page.about75 .about75 .product-rows article>i{grid-column:3;grid-row:1/3}
+.source-block.about-us75.about-page.about75 .wrap,.source-block.about-us75.about-page.about75 .header.overlay .container{width:calc(100% - 32px)}
+.source-block.about-us75.about-page.about75 .hero{padding-top:110px}
+.source-block.about-us75.about-page.about75 .hero-content{grid-template-columns:1fr .72fr;gap:13px}
+.source-block.about-us75.about-page.about75 .hero h1{font-size:23px}
+.source-block.about-us75.about-page.about75 .hero-title>p{font-size:10px}
+.source-block.about-us75.about-page.about75 .hero-image{height:250px}
+.source-block.about-us75.about-page.about75 .hero-side{grid-column:1/-1;flex-direction:row;justify-content:flex-start;border-top:1px solid #ffffff25;padding-top:9px}
+.source-block.about-us75.about-page.about75 .hero-side>i{height:1px;width:25px}
+.source-block.about-us75.about-page.about75 .hero-side>b{writing-mode:initial}
+.source-block.about-us75.about-page.about75 .hero-bottom{gap:10px}
+.source-block.about-us75.about-page.about75 .hero-bottom span{max-width:75%;line-height:2}
+.source-block.about-us75.about-page.about75 .manifesto,.source-block.about-us75.about-page.about75 .journey,.source-block.about-us75.about-page.about75 .production,.source-block.about-us75.about-page.about75 .director,.source-block.about-us75.about-page.about75 .products{padding:45px 0}
+.source-block.about-us75.about-page.about75 .manifesto-grid{grid-template-columns:1fr;gap:10px}
+.source-block.about-us75.about-page.about75 .manifesto-title h2{font-size:21px}
+.source-block.about-us75.about-page.about75 .manifesto-rule{flex-direction:column;gap:3px}
+.source-block.about-us75.about-page.about75 .numbers{padding:32px 0}
+.source-block.about-us75.about-page.about75 .numbers-grid{grid-template-columns:1fr 1fr}
+.source-block.about-us75.about-page.about75 .numbers-intro{grid-column:1/-1}
+.source-block.about-us75.about-page.about75 .number-cell{min-height:78px;padding:7px 10px}
+.source-block.about-us75.about-page.about75 .number-cell:nth-child(odd){border-right:0}
+.source-block.about-us75.about-page.about75 .number-cell strong{font-size:23px}
+.source-block.about-us75.about-page.about75 .journey-layout{grid-template-columns:1fr;gap:20px}
+.source-block.about-us75.about-page.about75 .journey-heading h2{font-size:21px}
+.source-block.about-us75.about-page.about75 .journey-steps{gap:0 14px}
+.source-block.about-us75.about-page.about75 .production-layout{grid-template-columns:1fr;gap:20px}
+.source-block.about-us75.about-page.about75 .production-heading h2{font-size:21px}
+.source-block.about-us75.about-page.about75 .director-layout{grid-template-columns:1fr;gap:20px}
+.source-block.about-us75.about-page.about75 .director-photo{height:260px;max-width:380px}
+.source-block.about-us75.about-page.about75 .director-copy h2{font-size:21px}
+.source-block.about-us75.about-page.about75 .products-top{display:block}
+.source-block.about-us75.about-page.about75 .products-top>p{margin-top:7px}
+.source-block.about-us75.about-page.about75 .product-rows article{grid-template-columns:34px 1fr 25px;gap:10px}
+.source-block.about-us75.about-page.about75 .product-rows article>small{grid-column:2}
+.source-block.about-us75.about-page.about75 .product-rows article>i{grid-column:3;grid-row:1/3}
 }
 
 
@@ -3911,125 +3911,125 @@
 
 .source-block.about-us97.about-page.about97 *{box-sizing:border-box}
 .source-block.about-us97.about-page.about97{margin:0;background:#f4f7f9;color:#1b3d54;font:13px/2 Dana,sans-serif}
-.source-block.about-us97.about-page.about97 .about97 .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
-.source-block.about-us97.about-page.about97 .about97 img{display:block;width:100%;height:100%;object-fit:cover}
-.source-block.about-us97.about-page.about97 .about97 .header.overlay .container{width:min(1240px,calc(100% - 48px));margin-inline:auto}
-.source-block.about-us97.about-page.about97 .about97 h1,.source-block.about-us97.about-page.about97 .about97 h2,.source-block.about-us97.about-page.about97 .about97 h3,.source-block.about-us97.about-page.about97 .about97 p{margin-top:0}
-.source-block.about-us97.about-page.about97 .about97 .eyebrow{display:block;color:#59b1d8;font-size:9px;font-weight:700;letter-spacing:.04em}
-.source-block.about-us97.about-page.about97 .about97 .hero{position:relative;min-height:630px;overflow:hidden;padding:132px 0 24px;background:#06172d;color:#eef6fa}
-.source-block.about-us97.about-page.about97 .about97 .hero-photo{position:absolute;inset:0 43% 0 0}
-.source-block.about-us97.about-page.about97 .about97 .hero-photo img{object-position:center 18%}
-.source-block.about-us97.about-page.about97 .about97 .hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,17,32,.08) 0%,rgba(4,17,32,.38) 42%,#06172d 66%,#06172d 100%),linear-gradient(0deg,rgba(3,15,28,.8),transparent 25%)}
-.source-block.about-us97.about-page.about97 .about97 .hero-wrap{position:relative;min-height:470px;display:flex;flex-direction:column}
-.source-block.about-us97.about-page.about97 .about97 .hero-top{display:flex;justify-content:space-between;color:#91aaba;font-size:9px;letter-spacing:.1em}
-.source-block.about-us97.about-page.about97 .about97 .hero-copy{width:53%;margin-top:70px}
-.source-block.about-us97.about-page.about97 .about97 .hero-copy h1{font-size:42px;line-height:1.75;color:#fff;font-weight:500;margin:13px 0}
-.source-block.about-us97.about-page.about97 .about97 .hero-copy h1 strong{color:#70c1e3;font-weight:800}
-.source-block.about-us97.about-page.about97 .about97 .hero-copy>p{font-size:11px;line-height:2.8;color:#b9cbd6;max-width:480px}
-.source-block.about-us97.about-page.about97 .about97 .hero-link{display:inline-flex;align-items:center;gap:15px;margin-top:12px;color:#e8f4f8;text-decoration:none;font-size:10px}
-.source-block.about-us97.about-page.about97 .about97 .hero-link b{color:#68bce0;font-size:17px}
-.source-block.about-us97.about-page.about97 .about97 .hero-foot{display:flex;align-items:center;gap:13px;margin-top:auto;padding-top:18px;border-top:1px solid #35516a;color:#a6bbc8;font-size:9px}
-.source-block.about-us97.about-page.about97 .about97 .hero-foot>b{font-size:23px;color:#fff}
-.source-block.about-us97.about-page.about97 .about97 .hero-foot i{height:1px;flex:1;background:#35516a}
-.source-block.about-us97.about-page.about97 .about97 .hero-foot span:last-child{color:#d9e8ef}
-.source-block.about-us97.about-page.about97 .about97 .about{padding:80px 0;background:#fff}
-.source-block.about-us97.about-page.about97 .about97 .section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:26px}
-.source-block.about-us97.about-page.about97 .about97 .section-head h2,.source-block.about-us97.about-page.about97 .about97 .products-head h2,.source-block.about-us97.about-page.about97 .about97 .capacity-intro h2,.source-block.about-us97.about-page.about97 .about97 .specs-title h2,.source-block.about-us97.about-page.about97 .about97 .principles-head h2{font-size:28px;line-height:1.8;color:#294e67;font-weight:500;margin:8px 0}
-.source-block.about-us97.about-page.about97 .about97 .section-head h2 strong,.source-block.about-us97.about-page.about97 .about97 .products-head h2 strong,.source-block.about-us97.about-page.about97 .about97 .capacity-intro h2 strong,.source-block.about-us97.about-page.about97 .about97 .specs-title h2 strong,.source-block.about-us97.about-page.about97 .about97 .principles-head h2 strong{color:#0878b7;font-weight:800}
-.source-block.about-us97.about-page.about97 .about97 .about-content{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px;padding:24px 0;border-top:1px solid #dce6eb}
-.source-block.about-us97.about-page.about97 .about97 .about-lead{font-size:15px;line-height:2.6;font-weight:700;color:#284f69}
-.source-block.about-us97.about-page.about97 .about97 .about-detail p{font-size:11px;line-height:2.8;color:#778c99}
-.source-block.about-us97.about-page.about97 .about97 .timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:25px;border-top:1px solid #d5e1e7}
-.source-block.about-us97.about-page.about97 .about97 .timeline article{position:relative;padding:18px 17px 0;border-left:1px solid #d5e1e7;display:flex;flex-direction:column}
-.source-block.about-us97.about-page.about97 .about97 .timeline article:last-child{border-left:0}
-.source-block.about-us97.about-page.about97 .about97 .timeline article:before{content:"";position:absolute;top:-4px;right:17px;width:7px;height:7px;border-radius:50%;background:#1486bb}
-.source-block.about-us97.about-page.about97 .about97 .timeline span{font-size:17px;color:#1382b7;font-weight:700}
-.source-block.about-us97.about-page.about97 .about97 .timeline b{font-size:12px;color:#284d65}
-.source-block.about-us97.about-page.about97 .about97 .timeline small{font-size:9px;color:#8497a2}
-.source-block.about-us97.about-page.about97 .about97 .products{padding:78px 0;background:#eaf1f5}
-.source-block.about-us97.about-page.about97 .about97 .products-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:25px}
-.source-block.about-us97.about-page.about97 .about97 .products-head>p{font-size:10px;color:#7a8e9b;margin:0}
-.source-block.about-us97.about-page.about97 .about97 .product-list{border-top:1px solid #cbd9e1}
-.source-block.about-us97.about-page.about97 .about97 .product-list article{display:grid;grid-template-columns:70px 1fr 210px 30px;gap:18px;align-items:center;padding:17px 10px;border-bottom:1px solid #cbd9e1;transition:background .2s}
-.source-block.about-us97.about-page.about97 .about97 .product-list article:hover{background:#fff}
-.source-block.about-us97.about-page.about97 .about97 .product-list .number{font-size:19px;color:#1585b9}
-.source-block.about-us97.about-page.about97 .about97 .product-list h3{font-size:17px;color:#244b64;margin:0 0 2px}
-.source-block.about-us97.about-page.about97 .about97 .product-list p{font-size:9px;color:#7a8e9b;margin:0}
-.source-block.about-us97.about-page.about97 .about97 .product-list .latin{font-size:8px;color:#92a6b1;letter-spacing:.08em}
-.source-block.about-us97.about-page.about97 .about97 .product-list article>b{font-size:18px;color:#1684b8;font-weight:400}
-.source-block.about-us97.about-page.about97 .about97 .capacity{padding:78px 0;background:#071c32;color:#eff6fa}
-.source-block.about-us97.about-page.about97 .about97 .capacity>.wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:12px 65px;align-items:center}
-.source-block.about-us97.about-page.about97 .about97 .capacity-intro h2{color:#fff}
-.source-block.about-us97.about-page.about97 .about97 .capacity-intro h2 strong{color:#6bbce0}
-.source-block.about-us97.about-page.about97 .about97 .capacity-intro>p{font-size:10px;color:#91aaba}
-.source-block.about-us97.about-page.about97 .about97 .capacity-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.source-block.about-us97.about-page.about97 .about97 .capacity-cards article{position:relative;min-height:235px;padding:20px 22px;background:#0d2b45;border:1px solid #294c66;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden}
-.source-block.about-us97.about-page.about97 .about97 .capacity-cards article>span{font-size:8px;color:#7eafc9;letter-spacing:.1em}
-.source-block.about-us97.about-page.about97 .about97 .capacity-cards article>strong{font-size:66px;line-height:1.4;color:#fff;margin-top:14px}
-.source-block.about-us97.about-page.about97 .about97 .capacity-cards article>small{font-size:10px;color:#85bad4}
-.source-block.about-us97.about-page.about97 .about97 .capacity-cards article>b{font-size:12px;color:#dcebf2;margin-top:auto}
-.source-block.about-us97.about-page.about97 .about97 .capacity-cards article>i{position:absolute;left:-42px;bottom:-75px;width:170px;height:170px;border:1px solid #31546e;border-radius:50%;box-shadow:0 0 0 18px rgba(49,84,110,.12),0 0 0 38px rgba(49,84,110,.08)}
-.source-block.about-us97.about-page.about97 .about97 .shrink-cap>strong{color:#8ac8e2!important}
-.source-block.about-us97.about-page.about97 .about97 .capacity-disclaimer{grid-column:2;font-size:9px;color:#829caf;margin:0}
-.source-block.about-us97.about-page.about97 .about97 .specs{padding:80px 0;background:#fff}
-.source-block.about-us97.about-page.about97 .about97 .specs-wrap{display:grid;grid-template-columns:.7fr 1.3fr;gap:70px;align-items:center}
-.source-block.about-us97.about-page.about97 .about97 .specs-title h2{margin-bottom:5px}
-.source-block.about-us97.about-page.about97 .about97 .specs-title>p{font-size:10px;color:#7a8e9b}
-.source-block.about-us97.about-page.about97 .about97 .specs-panel{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #dce6eb;border-right:1px solid #dce6eb}
-.source-block.about-us97.about-page.about97 .about97 .spec-feature{min-height:125px;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #dce6eb;border-bottom:1px solid #dce6eb}
-.source-block.about-us97.about-page.about97 .about97 .spec-feature strong{font-size:24px;color:#0b80b8}
-.source-block.about-us97.about-page.about97 .about97 .spec-feature span{font-size:9px;color:#718795;line-height:2}
-.source-block.about-us97.about-page.about97 .about97 .principles{padding:78px 0;background:#eaf1f5}
-.source-block.about-us97.about-page.about97 .about97 .principles-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:25px}
-.source-block.about-us97.about-page.about97 .about97 .principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.source-block.about-us97.about-page.about97 .about97 .principle-grid article{min-height:155px;padding:20px;background:#fff;border-bottom:2px solid #1684b8}
-.source-block.about-us97.about-page.about97 .about97 .principle-grid article>b{font-size:10px;color:#1684b8;letter-spacing:.08em}
-.source-block.about-us97.about-page.about97 .about97 .principle-grid h3{font-size:15px;color:#214962;margin:16px 0 4px}
-.source-block.about-us97.about-page.about97 .about97 .principle-grid p{font-size:9px;color:#7a8e9b;margin:0}
-.source-block.about-us97.about-page.about97 .about97 .closing{padding:48px 0;background:#092a45;color:#edf5f9}
-.source-block.about-us97.about-page.about97 .about97 .closing-wrap{position:relative}
-.source-block.about-us97.about-page.about97 .about97 .closing-wrap h2{font-size:29px;line-height:1.8;color:#fff;font-weight:500;margin:10px 0 3px}
-.source-block.about-us97.about-page.about97 .about97 .closing-wrap h2 strong{color:#6bbce0;font-weight:800}
-.source-block.about-us97.about-page.about97 .about97 .closing-wrap p{font-size:10px;color:#a8c0ce;margin:0}
-.source-block.about-us97.about-page.about97 .about97 .closing-symbol{position:absolute;left:0;bottom:-8px;font-size:58px;font-weight:800;color:#28516d}
+.source-block.about-us97.about-page.about97 .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.source-block.about-us97.about-page.about97 img{display:block;width:100%;height:100%;object-fit:cover}
+.source-block.about-us97.about-page.about97 .header.overlay .container{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.source-block.about-us97.about-page.about97 h1,.source-block.about-us97.about-page.about97 h2,.source-block.about-us97.about-page.about97 h3,.source-block.about-us97.about-page.about97 p{margin-top:0}
+.source-block.about-us97.about-page.about97 .eyebrow{display:block;color:#59b1d8;font-size:9px;font-weight:700;letter-spacing:.04em}
+.source-block.about-us97.about-page.about97 .hero{position:relative;min-height:630px;overflow:hidden;padding:132px 0 24px;background:#06172d;color:#eef6fa}
+.source-block.about-us97.about-page.about97 .hero-photo{position:absolute;inset:0 43% 0 0}
+.source-block.about-us97.about-page.about97 .hero-photo img{object-position:center 18%}
+.source-block.about-us97.about-page.about97 .hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,17,32,.08) 0%,rgba(4,17,32,.38) 42%,#06172d 66%,#06172d 100%),linear-gradient(0deg,rgba(3,15,28,.8),transparent 25%)}
+.source-block.about-us97.about-page.about97 .hero-wrap{position:relative;min-height:470px;display:flex;flex-direction:column}
+.source-block.about-us97.about-page.about97 .hero-top{display:flex;justify-content:space-between;color:#91aaba;font-size:9px;letter-spacing:.1em}
+.source-block.about-us97.about-page.about97 .hero-copy{width:53%;margin-top:70px}
+.source-block.about-us97.about-page.about97 .hero-copy h1{font-size:42px;line-height:1.75;color:#fff;font-weight:500;margin:13px 0}
+.source-block.about-us97.about-page.about97 .hero-copy h1 strong{color:#70c1e3;font-weight:800}
+.source-block.about-us97.about-page.about97 .hero-copy>p{font-size:11px;line-height:2.8;color:#b9cbd6;max-width:480px}
+.source-block.about-us97.about-page.about97 .hero-link{display:inline-flex;align-items:center;gap:15px;margin-top:12px;color:#e8f4f8;text-decoration:none;font-size:10px}
+.source-block.about-us97.about-page.about97 .hero-link b{color:#68bce0;font-size:17px}
+.source-block.about-us97.about-page.about97 .hero-foot{display:flex;align-items:center;gap:13px;margin-top:auto;padding-top:18px;border-top:1px solid #35516a;color:#a6bbc8;font-size:9px}
+.source-block.about-us97.about-page.about97 .hero-foot>b{font-size:23px;color:#fff}
+.source-block.about-us97.about-page.about97 .hero-foot i{height:1px;flex:1;background:#35516a}
+.source-block.about-us97.about-page.about97 .hero-foot span:last-child{color:#d9e8ef}
+.source-block.about-us97.about-page.about97 .about{padding:80px 0;background:#fff}
+.source-block.about-us97.about-page.about97 .section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:26px}
+.source-block.about-us97.about-page.about97 .section-head h2,.source-block.about-us97.about-page.about97 .products-head h2,.source-block.about-us97.about-page.about97 .capacity-intro h2,.source-block.about-us97.about-page.about97 .specs-title h2,.source-block.about-us97.about-page.about97 .principles-head h2{font-size:28px;line-height:1.8;color:#294e67;font-weight:500;margin:8px 0}
+.source-block.about-us97.about-page.about97 .section-head h2 strong,.source-block.about-us97.about-page.about97 .products-head h2 strong,.source-block.about-us97.about-page.about97 .capacity-intro h2 strong,.source-block.about-us97.about-page.about97 .specs-title h2 strong,.source-block.about-us97.about-page.about97 .principles-head h2 strong{color:#0878b7;font-weight:800}
+.source-block.about-us97.about-page.about97 .about-content{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px;padding:24px 0;border-top:1px solid #dce6eb}
+.source-block.about-us97.about-page.about97 .about-lead{font-size:15px;line-height:2.6;font-weight:700;color:#284f69}
+.source-block.about-us97.about-page.about97 .about-detail p{font-size:11px;line-height:2.8;color:#778c99}
+.source-block.about-us97.about-page.about97 .timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:25px;border-top:1px solid #d5e1e7}
+.source-block.about-us97.about-page.about97 .timeline article{position:relative;padding:18px 17px 0;border-left:1px solid #d5e1e7;display:flex;flex-direction:column}
+.source-block.about-us97.about-page.about97 .timeline article:last-child{border-left:0}
+.source-block.about-us97.about-page.about97 .timeline article:before{content:"";position:absolute;top:-4px;right:17px;width:7px;height:7px;border-radius:50%;background:#1486bb}
+.source-block.about-us97.about-page.about97 .timeline span{font-size:17px;color:#1382b7;font-weight:700}
+.source-block.about-us97.about-page.about97 .timeline b{font-size:12px;color:#284d65}
+.source-block.about-us97.about-page.about97 .timeline small{font-size:9px;color:#8497a2}
+.source-block.about-us97.about-page.about97 .products{padding:78px 0;background:#eaf1f5}
+.source-block.about-us97.about-page.about97 .products-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:25px}
+.source-block.about-us97.about-page.about97 .products-head>p{font-size:10px;color:#7a8e9b;margin:0}
+.source-block.about-us97.about-page.about97 .product-list{border-top:1px solid #cbd9e1}
+.source-block.about-us97.about-page.about97 .product-list article{display:grid;grid-template-columns:70px 1fr 210px 30px;gap:18px;align-items:center;padding:17px 10px;border-bottom:1px solid #cbd9e1;transition:background .2s}
+.source-block.about-us97.about-page.about97 .product-list article:hover{background:#fff}
+.source-block.about-us97.about-page.about97 .product-list .number{font-size:19px;color:#1585b9}
+.source-block.about-us97.about-page.about97 .product-list h3{font-size:17px;color:#244b64;margin:0 0 2px}
+.source-block.about-us97.about-page.about97 .product-list p{font-size:9px;color:#7a8e9b;margin:0}
+.source-block.about-us97.about-page.about97 .product-list .latin{font-size:8px;color:#92a6b1;letter-spacing:.08em}
+.source-block.about-us97.about-page.about97 .product-list article>b{font-size:18px;color:#1684b8;font-weight:400}
+.source-block.about-us97.about-page.about97 .capacity{padding:78px 0;background:#071c32;color:#eff6fa}
+.source-block.about-us97.about-page.about97 .capacity>.wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:12px 65px;align-items:center}
+.source-block.about-us97.about-page.about97 .capacity-intro h2{color:#fff}
+.source-block.about-us97.about-page.about97 .capacity-intro h2 strong{color:#6bbce0}
+.source-block.about-us97.about-page.about97 .capacity-intro>p{font-size:10px;color:#91aaba}
+.source-block.about-us97.about-page.about97 .capacity-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.source-block.about-us97.about-page.about97 .capacity-cards article{position:relative;min-height:235px;padding:20px 22px;background:#0d2b45;border:1px solid #294c66;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden}
+.source-block.about-us97.about-page.about97 .capacity-cards article>span{font-size:8px;color:#7eafc9;letter-spacing:.1em}
+.source-block.about-us97.about-page.about97 .capacity-cards article>strong{font-size:66px;line-height:1.4;color:#fff;margin-top:14px}
+.source-block.about-us97.about-page.about97 .capacity-cards article>small{font-size:10px;color:#85bad4}
+.source-block.about-us97.about-page.about97 .capacity-cards article>b{font-size:12px;color:#dcebf2;margin-top:auto}
+.source-block.about-us97.about-page.about97 .capacity-cards article>i{position:absolute;left:-42px;bottom:-75px;width:170px;height:170px;border:1px solid #31546e;border-radius:50%;box-shadow:0 0 0 18px rgba(49,84,110,.12),0 0 0 38px rgba(49,84,110,.08)}
+.source-block.about-us97.about-page.about97 .shrink-cap>strong{color:#8ac8e2!important}
+.source-block.about-us97.about-page.about97 .capacity-disclaimer{grid-column:2;font-size:9px;color:#829caf;margin:0}
+.source-block.about-us97.about-page.about97 .specs{padding:80px 0;background:#fff}
+.source-block.about-us97.about-page.about97 .specs-wrap{display:grid;grid-template-columns:.7fr 1.3fr;gap:70px;align-items:center}
+.source-block.about-us97.about-page.about97 .specs-title h2{margin-bottom:5px}
+.source-block.about-us97.about-page.about97 .specs-title>p{font-size:10px;color:#7a8e9b}
+.source-block.about-us97.about-page.about97 .specs-panel{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #dce6eb;border-right:1px solid #dce6eb}
+.source-block.about-us97.about-page.about97 .spec-feature{min-height:125px;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #dce6eb;border-bottom:1px solid #dce6eb}
+.source-block.about-us97.about-page.about97 .spec-feature strong{font-size:24px;color:#0b80b8}
+.source-block.about-us97.about-page.about97 .spec-feature span{font-size:9px;color:#718795;line-height:2}
+.source-block.about-us97.about-page.about97 .principles{padding:78px 0;background:#eaf1f5}
+.source-block.about-us97.about-page.about97 .principles-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:25px}
+.source-block.about-us97.about-page.about97 .principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.source-block.about-us97.about-page.about97 .principle-grid article{min-height:155px;padding:20px;background:#fff;border-bottom:2px solid #1684b8}
+.source-block.about-us97.about-page.about97 .principle-grid article>b{font-size:10px;color:#1684b8;letter-spacing:.08em}
+.source-block.about-us97.about-page.about97 .principle-grid h3{font-size:15px;color:#214962;margin:16px 0 4px}
+.source-block.about-us97.about-page.about97 .principle-grid p{font-size:9px;color:#7a8e9b;margin:0}
+.source-block.about-us97.about-page.about97 .closing{padding:48px 0;background:#092a45;color:#edf5f9}
+.source-block.about-us97.about-page.about97 .closing-wrap{position:relative}
+.source-block.about-us97.about-page.about97 .closing-wrap h2{font-size:29px;line-height:1.8;color:#fff;font-weight:500;margin:10px 0 3px}
+.source-block.about-us97.about-page.about97 .closing-wrap h2 strong{color:#6bbce0;font-weight:800}
+.source-block.about-us97.about-page.about97 .closing-wrap p{font-size:10px;color:#a8c0ce;margin:0}
+.source-block.about-us97.about-page.about97 .closing-symbol{position:absolute;left:0;bottom:-8px;font-size:58px;font-weight:800;color:#28516d}
 @media(max-width:900px){
- .source-block.about-us97.about-page.about97 .about97 .hero-copy{width:60%}
- .source-block.about-us97.about-page.about97 .about97 .about-content,.source-block.about-us97.about-page.about97 .about97 .specs-wrap{gap:35px}
- .source-block.about-us97.about-page.about97 .about97 .capacity>.wrap{grid-template-columns:.6fr 1.4fr;gap:20px 30px}
- .source-block.about-us97.about-page.about97 .about97 .product-list article{grid-template-columns:55px 1fr 160px 25px}
+ .source-block.about-us97.about-page.about97 .hero-copy{width:60%}
+ .source-block.about-us97.about-page.about97 .about-content,.source-block.about-us97.about-page.about97 .specs-wrap{gap:35px}
+ .source-block.about-us97.about-page.about97 .capacity>.wrap{grid-template-columns:.6fr 1.4fr;gap:20px 30px}
+ .source-block.about-us97.about-page.about97 .product-list article{grid-template-columns:55px 1fr 160px 25px}
 }
 @media(max-width:600px){
- .source-block.about-us97.about-page.about97 .about97 .wrap,.source-block.about-us97.about-page.about97 .about97 .header.overlay .container{width:min(100% - 32px,1240px)}
- .source-block.about-us97.about-page.about97 .about97 .hero{min-height:620px;padding-top:105px}
- .source-block.about-us97.about-page.about97 .about97 .hero-photo{inset:0}
- .source-block.about-us97.about-page.about97 .about97 .hero-shade{background:linear-gradient(0deg,#06172d 8%,rgba(6,23,45,.88) 45%,rgba(6,23,45,.2) 100%)}
- .source-block.about-us97.about-page.about97 .about97 .hero-wrap{min-height:490px}
- .source-block.about-us97.about-page.about97 .about97 .hero-copy{width:100%;margin-top:auto;padding-top:190px}
- .source-block.about-us97.about-page.about97 .about97 .hero-copy h1{font-size:31px}
- .source-block.about-us97.about-page.about97 .about97 .hero-foot{flex-wrap:wrap;gap:8px}
- .source-block.about-us97.about-page.about97 .about97 .hero-foot i{flex:1}
- .source-block.about-us97.about-page.about97 .about97 .hero-foot span:last-child{flex-basis:100%}
- .source-block.about-us97.about-page.about97 .about97 .about,.source-block.about-us97.about-page.about97 .about97 .products,.source-block.about-us97.about-page.about97 .about97 .capacity,.source-block.about-us97.about-page.about97 .about97 .specs,.source-block.about-us97.about-page.about97 .about97 .principles{padding:55px 0}
- .source-block.about-us97.about-page.about97 .about97 .section-head,.source-block.about-us97.about-page.about97 .about97 .products-head,.source-block.about-us97.about-page.about97 .about97 .principles-head{display:block}
- .source-block.about-us97.about-page.about97 .about97 .section-head h2,.source-block.about-us97.about-page.about97 .about97 .products-head h2,.source-block.about-us97.about-page.about97 .about97 .capacity-intro h2,.source-block.about-us97.about-page.about97 .about97 .specs-title h2,.source-block.about-us97.about-page.about97 .about97 .principles-head h2{font-size:24px}
- .source-block.about-us97.about-page.about97 .about97 .about-content{grid-template-columns:1fr;gap:8px;padding:18px 0}
- .source-block.about-us97.about-page.about97 .about97 .timeline{grid-template-columns:1fr}
- .source-block.about-us97.about-page.about97 .about97 .timeline article{padding:12px 17px 12px 0;border-left:0;border-bottom:1px solid #d5e1e7}
- .source-block.about-us97.about-page.about97 .about97 .timeline article:before{top:22px}
- .source-block.about-us97.about-page.about97 .about97 .product-list article{grid-template-columns:38px 1fr 20px;gap:10px;padding:14px 4px}
- .source-block.about-us97.about-page.about97 .about97 .product-list .latin{display:none}
- .source-block.about-us97.about-page.about97 .about97 .product-list h3{font-size:15px}
- .source-block.about-us97.about-page.about97 .about97 .capacity>.wrap{grid-template-columns:1fr;gap:18px}
- .source-block.about-us97.about-page.about97 .about97 .capacity-cards{gap:8px}
- .source-block.about-us97.about-page.about97 .about97 .capacity-cards article{min-height:190px;padding:15px}
- .source-block.about-us97.about-page.about97 .about97 .capacity-cards article>strong{font-size:49px}
- .source-block.about-us97.about-page.about97 .about97 .capacity-disclaimer{grid-column:auto}
- .source-block.about-us97.about-page.about97 .about97 .specs-wrap{grid-template-columns:1fr;gap:15px}
- .source-block.about-us97.about-page.about97 .about97 .specs-panel{grid-template-columns:1fr 1fr}
- .source-block.about-us97.about-page.about97 .about97 .spec-feature{min-height:110px;padding:13px}
- .source-block.about-us97.about-page.about97 .about97 .spec-feature strong{font-size:19px}
- .source-block.about-us97.about-page.about97 .about97 .principle-grid{grid-template-columns:1fr;gap:8px}
- .source-block.about-us97.about-page.about97 .about97 .principle-grid article{min-height:125px}
- .source-block.about-us97.about-page.about97 .about97 .closing-wrap h2{font-size:22px}
- .source-block.about-us97.about-page.about97 .about97 .closing-symbol{font-size:40px}
+ .source-block.about-us97.about-page.about97 .wrap,.source-block.about-us97.about-page.about97 .header.overlay .container{width:min(100% - 32px,1240px)}
+ .source-block.about-us97.about-page.about97 .hero{min-height:620px;padding-top:105px}
+ .source-block.about-us97.about-page.about97 .hero-photo{inset:0}
+ .source-block.about-us97.about-page.about97 .hero-shade{background:linear-gradient(0deg,#06172d 8%,rgba(6,23,45,.88) 45%,rgba(6,23,45,.2) 100%)}
+ .source-block.about-us97.about-page.about97 .hero-wrap{min-height:490px}
+ .source-block.about-us97.about-page.about97 .hero-copy{width:100%;margin-top:auto;padding-top:190px}
+ .source-block.about-us97.about-page.about97 .hero-copy h1{font-size:31px}
+ .source-block.about-us97.about-page.about97 .hero-foot{flex-wrap:wrap;gap:8px}
+ .source-block.about-us97.about-page.about97 .hero-foot i{flex:1}
+ .source-block.about-us97.about-page.about97 .hero-foot span:last-child{flex-basis:100%}
+ .source-block.about-us97.about-page.about97 .about,.source-block.about-us97.about-page.about97 .products,.source-block.about-us97.about-page.about97 .capacity,.source-block.about-us97.about-page.about97 .specs,.source-block.about-us97.about-page.about97 .principles{padding:55px 0}
+ .source-block.about-us97.about-page.about97 .section-head,.source-block.about-us97.about-page.about97 .products-head,.source-block.about-us97.about-page.about97 .principles-head{display:block}
+ .source-block.about-us97.about-page.about97 .section-head h2,.source-block.about-us97.about-page.about97 .products-head h2,.source-block.about-us97.about-page.about97 .capacity-intro h2,.source-block.about-us97.about-page.about97 .specs-title h2,.source-block.about-us97.about-page.about97 .principles-head h2{font-size:24px}
+ .source-block.about-us97.about-page.about97 .about-content{grid-template-columns:1fr;gap:8px;padding:18px 0}
+ .source-block.about-us97.about-page.about97 .timeline{grid-template-columns:1fr}
+ .source-block.about-us97.about-page.about97 .timeline article{padding:12px 17px 12px 0;border-left:0;border-bottom:1px solid #d5e1e7}
+ .source-block.about-us97.about-page.about97 .timeline article:before{top:22px}
+ .source-block.about-us97.about-page.about97 .product-list article{grid-template-columns:38px 1fr 20px;gap:10px;padding:14px 4px}
+ .source-block.about-us97.about-page.about97 .product-list .latin{display:none}
+ .source-block.about-us97.about-page.about97 .product-list h3{font-size:15px}
+ .source-block.about-us97.about-page.about97 .capacity>.wrap{grid-template-columns:1fr;gap:18px}
+ .source-block.about-us97.about-page.about97 .capacity-cards{gap:8px}
+ .source-block.about-us97.about-page.about97 .capacity-cards article{min-height:190px;padding:15px}
+ .source-block.about-us97.about-page.about97 .capacity-cards article>strong{font-size:49px}
+ .source-block.about-us97.about-page.about97 .capacity-disclaimer{grid-column:auto}
+ .source-block.about-us97.about-page.about97 .specs-wrap{grid-template-columns:1fr;gap:15px}
+ .source-block.about-us97.about-page.about97 .specs-panel{grid-template-columns:1fr 1fr}
+ .source-block.about-us97.about-page.about97 .spec-feature{min-height:110px;padding:13px}
+ .source-block.about-us97.about-page.about97 .spec-feature strong{font-size:19px}
+ .source-block.about-us97.about-page.about97 .principle-grid{grid-template-columns:1fr;gap:8px}
+ .source-block.about-us97.about-page.about97 .principle-grid article{min-height:125px}
+ .source-block.about-us97.about-page.about97 .closing-wrap h2{font-size:22px}
+ .source-block.about-us97.about-page.about97 .closing-symbol{font-size:40px}
 }
