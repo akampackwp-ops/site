@@ -333,3 +333,15 @@ body.p81 .p81-hero-wrap {
     gap: 24px;
   }
 }
+
+
+
+
+
+
+
+
+
+body.p81 .p81-hero {
+    grid-template-columns: 1fr;
+    }
