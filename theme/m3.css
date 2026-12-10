@@ -85,3 +85,13 @@ body.p81 .shrink-specifications-table tbody tr:hover td {
     padding: 12px 14px;
   }
 }
+
+
+
+.layers-section {
+    grid-template-columns: 1fr!important;
+}
+
+.stretch-24 .p24-block .wrap {
+    grid-template-columns: 1fr!important;
+}
