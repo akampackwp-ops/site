@@ -12,7 +12,7 @@
 
 
 
-.about113 {
+:scope {
     --navy: #06172d;
     --blue: #0759c9;
     --pale: #edf3f9;
@@ -987,7 +987,7 @@
 
 
 
-.about121{--navy:#06172d;--navy2:#0a2545;--blue:#0759c9;--ink:#172f49;--muted:#718096;font-family:Dana,sans-serif;color:var(--ink);background:#fff}
+:scope {--navy:#06172d;--navy2:#0a2545;--blue:#0759c9;--ink:#172f49;--muted:#718096;font-family:Dana,sans-serif;color:var(--ink);background:#fff}
 .about121 *{box-sizing:border-box}
 .about121 .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
 .about121 .hero{position:relative;min-height:790px;background:var(--navy);color:#fff;overflow:hidden}
