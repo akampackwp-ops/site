@@ -446,7 +446,7 @@ p { font-size: 14px; line-height: 1.8; color: rgb(100, 119, 139); }
 }
 
 .guide-head {
-    max-width: 800px;
+    /* max-width: 800px; */
     margin-bottom: 24px
 }
 
