@@ -884,7 +884,7 @@ body.product-page{
 
 .c1-price{
   display: grid;
-  grid-template-columns: 1fr .6fr;
+  /* grid-template-columns: 1fr .6fr; */
   gap: 60px;
   align-items: center;
   padding-top: 80px;
