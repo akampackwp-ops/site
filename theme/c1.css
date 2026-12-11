@@ -308,7 +308,7 @@ body.product-page{
 
 .c1-images .wrap{
   display:grid!important;
-  grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);
+  grid-template-columns:minmax(280px,.9fr) minmax(0,1.1fr);
   align-items:stretch;
   gap:42px;
 }
