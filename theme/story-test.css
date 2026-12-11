@@ -1,141 +1,127 @@
-/* صفحه بررسی ۲۰ چیدمان سکشن معرفی */
-.story-test-page{margin:0;background:#eef2f5;color:#20364a;font-family:Dana,sans-serif;direction:rtl}
+/* مجموعه ۲۰ نسخه بر پایه ساختار طرح ۰۸ */
+.story-test-page{margin:0;background:#edf2f6;color:#20364a;font-family:Dana,sans-serif;direction:rtl}
 .story-test-page *{box-sizing:border-box}
 .test-wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
-.test-head{padding:68px 0 58px;background:#071d35;color:#fff}
+.test-head{padding:64px 0 52px;background:#071d35;color:#fff}
 .test-kicker{font-size:10px;letter-spacing:2px;color:#91c9eb}
-.test-head h1{margin:12px 0 7px;color:#fff;font-size:29px;font-weight:800}
-.test-head p{max-width:620px;color:#c5d3df;font-size:13px}
-.test-count{display:flex;align-items:center;gap:12px;margin-top:24px;color:#a8c6dc;font-size:11px}
+.test-head h1{margin:12px 0 8px;color:#fff;font-size:29px;font-weight:800}
+.test-head p{max-width:680px;color:#c5d3df;font-size:13px;line-height:2}
+.test-count{display:flex;align-items:center;gap:12px;margin-top:22px;color:#a8c6dc;font-size:11px}
 .test-count i{width:34px;height:1px;background:#4f9bc9}
-.test-list{padding-block:36px 70px}
-.story-option{margin-bottom:28px;padding:20px;background:#fff;border:1px solid #dce4eb}
+.test-list{padding-block:34px 70px}
+.story-option{margin-bottom:26px;padding:18px;background:#fff;border:1px solid #dce4eb}
 .option-label{display:flex;align-items:center;gap:12px;margin-bottom:12px;color:#718396;font-size:10px}
 .option-label span{color:#1680bd;font-variant-numeric:tabular-nums}
 .option-label b{font-size:11px;color:#334c62;font-weight:700}
-.story-option .story{width:100%;max-width:none;margin:0;padding:34px 38px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:38px;align-items:start}
-.story-option .story-title{display:flex;align-items:flex-start;gap:14px}
-.story-option .story-title>span{font-size:12px;color:#1683c2;line-height:2.4}
-.story-option .story-title h2{margin:0;font-size:23px;line-height:1.7;font-weight:800;color:#183b59}
-.story-option .story-body{min-width:0}
-.story-option .story-body p{margin:0;font-size:13px;line-height:2.25;text-align:justify;color:#526477;white-space:pre-line}
-.story-thumb{width:138px;height:112px;object-fit:cover;display:block}
-.story-option .story-body:has(.story-thumb){display:grid;grid-template-columns:minmax(0,1fr) 138px;gap:22px;align-items:center}
-.story-option .story-body:has(.story-thumb) .story-thumb{grid-column:2;grid-row:1}
-.story-option .story-body:has(.story-thumb) p{grid-column:1;grid-row:1}
-/* 01 — مینیمال خطی */
-.story-v01 .story{border-top:1px solid #cbd7e1;padding-top:26px}
-.story-v01 .story-title{border-left:1px solid #dce5ec;padding-left:22px}
-.story-v01 .story-title h2{font-size:21px}
-/* 02 — تیتر برجسته */
-.story-v02 .story{grid-template-columns:260px 1fr;background:#f4f8fb;padding:40px}
-.story-v02 .story-title h2{font-size:28px;max-width:180px}
-.story-v02 .story-title>span{background:#0d4772;color:#fff;padding:3px 8px}
-/* 03 — تصویر چپ */
-.story-v03 .story{grid-template-columns:1fr}
-.story-v03 .story-title{margin-bottom:12px}
-.story-v03 .story-body{display:grid;grid-template-columns:1fr 150px;gap:24px;align-items:center}
-.story-v03 .story-thumb{grid-column:2;grid-row:1;width:150px;height:118px}
-.story-v03 .story-body p{grid-column:1;grid-row:1}
-/* 04 — دو ستون متقارن */
-.story-v04 .story{grid-template-columns:1fr 1.3fr;gap:0;padding:0}
-.story-v04 .story-title{padding:34px;background:#e8f1f7;align-self:stretch}
-.story-v04 .story-body{padding:34px}
-/* 05 — نوار شماره */
-.story-v05 .story{grid-template-columns:70px 1fr;gap:26px;border-right:3px solid #1683c2}
+.story-option .story{width:100%;max-width:none;margin:0;padding:34px 36px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:34px;align-items:center}
+.story-option .story-title{grid-column:1;grid-row:1;display:flex;align-items:flex-start;gap:13px}
+.story-option .story-title>span{font-size:12px;color:#1683c2;line-height:2.5;flex:0 0 auto}
+.story-option .story-title h2{margin:0;font-size:22px;line-height:1.75;font-weight:800;color:#183b59}
+.story-option .story-body{grid-column:2;grid-row:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 154px;gap:24px;align-items:center}
+.story-option .story-body p{grid-column:1;grid-row:1;margin:0;font-size:12.5px;line-height:2.25;text-align:justify;color:#526477;white-space:pre-line}
+.story-thumb{grid-column:2;grid-row:1;width:154px;height:132px;object-fit:cover;display:block}
+.story-option .story:after{content:none}
+
+/* 01 — خط جداکننده ظریف */
+.story-v01 .story{border-top:1px solid #d5e0e8;padding-top:28px}
+.story-v01 .story-title{border-left:1px solid #d5e0e8;padding-left:18px}
+/* 02 — پنل سرمه‌ای */
+.story-v02 .story{background:#0b2945;padding:38px}
+.story-v02 .story-title h2,.story-v02 .story-body p{color:#fff}
+.story-v02 .story-title>span{color:#8ac8ed}
+.story-v02 .story-thumb{border:5px solid rgba(255,255,255,.13)}
+/* 03 — قاب تصویر بلند */
+.story-v03 .story{grid-template-columns:190px minmax(0,1fr)}
+.story-v03 .story-body{grid-template-columns:minmax(0,1fr) 142px}
+.story-v03 .story-thumb{width:142px;height:178px}
+/* 04 — نوار آبی کناری */
+.story-v04 .story{border-right:4px solid #1683c2;background:#f6f9fb}
+.story-v04 .story-title{padding-right:8px}
+/* 05 — تیتر و شماره برجسته */
 .story-v05 .story-title{display:block}
-.story-v05 .story-title>span{display:block;font-size:31px;font-weight:800;color:#9abbd1}
-.story-v05 .story-title h2{font-size:20px}
-/* 06 — تصویر و متن فشرده */
-.story-v06 .story{display:block;background:#f5f8fa}
-.story-v06 .story-title{margin-bottom:16px}
-.story-v06 .story-body{display:grid;grid-template-columns:1fr 124px;gap:20px}
-.story-v06 .story-thumb{grid-column:2;grid-row:1;width:124px;height:100px;border-radius:2px}
-.story-v06 .story-body p{grid-column:1;grid-row:1}
-/* 07 — سرمه‌ای */
-.story-v07 .story{background:#0b2945;padding:38px}
-.story-v07 .story-title h2,.story-v07 .story-body p{color:#fff}
-.story-v07 .story-title>span{color:#8ac8ed}
-/* 08 — کادر باز */
-.story-v08 .story{grid-template-columns:200px 1fr;border:1px solid #dce5ec;padding:42px}
-.story-v08 .story-title{align-self:center}
-.story-v08 .story-title h2{font-size:24px}
-.story-v08 .story-body{border-right:2px solid #9dc5df;padding-right:28px}
-/* 09 — تصویر عمودی */
-.story-v09 .story{grid-template-columns:1fr}
-.story-v09 .story-title{margin-bottom:14px}
-.story-v09 .story-body{display:grid;grid-template-columns:1fr 112px;gap:24px;align-items:center}
-.story-v09 .story-thumb{grid-column:2;grid-row:1;width:112px;height:150px}
-.story-v09 .story-body p{grid-column:1;grid-row:1}
-/* 10 — خط تأکیدی */
-.story-v10 .story{grid-template-columns:230px 1fr}
-.story-v10 .story-title{position:relative;padding-top:17px}
-.story-v10 .story-title:before{content:"";position:absolute;top:0;right:0;width:54px;height:3px;background:#1683c2}
-.story-v10 .story-title>span{display:none}
-/* 11 — تیتر عمودی */
-.story-v11 .story{grid-template-columns:150px 1fr;gap:44px}
-.story-v11 .story-title{display:block;border-left:1px solid #d4e0e9;padding-left:24px}
-.story-v11 .story-title>span{display:block;margin-bottom:10px}
-.story-v11 .story-title h2{font-size:22px}
-.story-v11 .story-body p{font-size:14px}
-/* 12 — تصویر حاشیه‌ای */
-.story-v12 .story{grid-template-columns:1fr;background:#f4f7f9;padding:30px}
-.story-v12 .story-title{margin-bottom:12px}
-.story-v12 .story-body{display:grid;grid-template-columns:1fr 100px;gap:20px}
-.story-v12 .story-thumb{grid-column:2;grid-row:1;width:100px;height:86px}
-.story-v12 .story-body p{grid-column:1;grid-row:1}
-/* 13 — پنل روشن */
-.story-v13 .story{grid-template-columns:220px 1fr;background:#e9f2f8;padding:38px}
-.story-v13 .story-title h2{color:#0d527e}
-.story-v13 .story-body p{color:#38556c}
-/* 14 — متن برجسته */
-.story-v14 .story{display:block;max-width:920px}
-.story-v14 .story-title{margin-bottom:18px}
-.story-v14 .story-title h2{font-size:26px}
-.story-v14 .story-body p{font-size:15px;line-height:2.35;color:#344e63}
-/* 15 — تصویر شناور */
-.story-v15 .story{display:block}
-.story-v15 .story-title{margin-bottom:12px}
-.story-v15 .story-thumb{float:left;width:132px;height:104px;margin:5px 0 12px 22px}
-.story-v15 .story-body p{min-height:110px}
-/* 16 — نامتقارن */
-.story-v16 .story{grid-template-columns:290px 1fr;gap:56px;padding:30px 12px}
-.story-v16 .story-title{padding-top:30px}
-.story-v16 .story-title h2{font-size:25px}
-.story-v16 .story-body{padding:25px 30px;background:#f1f5f8}
-/* 17 — خطوط معماری */
-.story-v17 .story{grid-template-columns:200px 1fr;border-top:1px solid #cbd8e2;border-bottom:1px solid #cbd8e2;padding:30px 0}
-.story-v17 .story-title{position:relative}
-.story-v17 .story-title:after{content:"";width:1px;background:#cbd8e2;position:absolute;top:0;bottom:0;left:0}
-/* 18 — تصویر کوچک و شماره */
-.story-v18 .story{grid-template-columns:1fr;background:#fff}
-.story-v18 .story-title{margin-bottom:15px;align-items:center}
-.story-v18 .story-title>span{font-size:30px;font-weight:800}
-.story-v18 .story-body{display:grid;grid-template-columns:1fr 92px;gap:18px;align-items:center}
-.story-v18 .story-thumb{grid-column:2;grid-row:1;width:92px;height:76px}
-.story-v18 .story-body p{grid-column:1;grid-row:1}
-/* 19 — تایپوگرافی مرکزی */
-.story-v19 .story{display:block;text-align:center;max-width:960px}
-.story-v19 .story-title{justify-content:center;margin-bottom:16px}
-.story-v19 .story-body p{text-align:center;max-width:790px;margin-inline:auto}
-/* 20 — تصویر و متن لایه‌ای */
-.story-v20 .story{grid-template-columns:1fr;background:#0d2b48;padding:36px}
-.story-v20 .story-title{margin-bottom:16px}
-.story-v20 .story-title h2,.story-v20 .story-body p{color:#fff}
-.story-v20 .story-body{display:grid;grid-template-columns:1fr 144px;gap:24px;align-items:center}
-.story-v20 .story-thumb{grid-column:2;grid-row:1;width:144px;height:112px;outline:5px solid rgba(255,255,255,.12)}
-.story-v20 .story-body p{grid-column:1;grid-row:1;color:#d4e1eb}
-@media(max-width:760px){
+.story-v05 .story-title>span{display:block;font-size:31px;font-weight:800;color:#9abbd1;line-height:1.5}
+.story-v05 .story-title h2{font-size:21px}
+/* 06 — پس‌زمینه یخی */
+.story-v06 .story{background:#eaf3f8;padding:40px}
+.story-v06 .story-body p{color:#38556c}
+.story-v06 .story-thumb{mix-blend-mode:multiply}
+/* 07 — تصویر قاب‌دار */
+.story-v07 .story-thumb{padding:7px;background:#fff;border:1px solid #d8e2ea;object-fit:contain}
+.story-v07 .story-body{gap:20px}
+/* 08 — خطوط مینیمال */
+.story-v08 .story{border-block:1px solid #cbd8e2;padding:30px 12px}
+.story-v08 .story-title{border-left:2px solid #9dc5df;padding-left:20px}
+.story-v08 .story-body p{font-size:13px}
+/* 09 — پنل دو رنگ */
+.story-v09 .story{padding:0;grid-template-columns:190px minmax(0,1fr);gap:0}
+.story-v09 .story-title{height:100%;padding:35px 24px;background:#e8f1f7;align-items:center}
+.story-v09 .story-body{padding:26px 30px;background:#f7f9fb}
+/* 10 — کادر شناور */
+.story-v10 .story{border:1px solid #d8e3eb;padding:30px}
+.story-v10 .story-thumb{box-shadow:10px 10px 0 #dceaf3}
+/* 11 — تایپوگرافی فشرده */
+.story-v11 .story{grid-template-columns:155px minmax(0,1fr);gap:28px}
+.story-v11 .story-title{display:block}
+.story-v11 .story-title h2{font-size:20px}
+.story-v11 .story-body{grid-template-columns:minmax(0,1fr) 130px;gap:18px}
+.story-v11 .story-thumb{width:130px;height:110px}
+/* 12 — قاب سفید تصویر */
+.story-v12 .story{background:#f3f6f8}
+.story-v12 .story-thumb{width:150px;height:130px;padding:10px;background:#fff;object-fit:contain;border:1px solid #e0e7ed}
+/* 13 — باکس نرم */
+.story-v13 .story{background:#f1f5f8;border-radius:8px;padding:38px}
+.story-v13 .story-thumb{border-radius:6px}
+/* 14 — خط افقی ممتد */
+.story-v14 .story{grid-template-columns:190px minmax(0,1fr);border-top:2px solid #173f60;padding-top:30px}
+.story-v14 .story-title h2{font-size:24px}
+.story-v14 .story-body p{border-right:1px solid #d6e0e8;padding-right:24px}
+/* 15 — تیتر در پنل */
+.story-v15 .story{grid-template-columns:210px minmax(0,1fr);padding:0;background:#f5f8fa}
+.story-v15 .story-title{height:100%;padding:35px 26px;background:#0d3555;align-items:center}
+.story-v15 .story-title h2{color:#fff}
+.story-v15 .story-title>span{color:#8ac8ed}
+.story-v15 .story-body{padding:28px 30px}
+/* 16 — تصویر گوشه‌گرد */
+.story-v16 .story{grid-template-columns:190px minmax(0,1fr);background:#fff}
+.story-v16 .story-thumb{border-radius:0 28px 0 28px}
+/* 17 — تقسیم‌بندی نامتقارن */
+.story-v17 .story{grid-template-columns:165px minmax(0,1fr);gap:48px;padding:30px 14px}
+.story-v17 .story-body{grid-template-columns:minmax(0,1fr) 180px;gap:30px}
+.story-v17 .story-thumb{width:180px;height:150px}
+.story-v17 .story-title{padding-top:20px}
+/* 18 — شماره بزرگ */
+.story-v18 .story-title{display:block}
+.story-v18 .story-title>span{display:block;font-size:42px;font-weight:800;line-height:1.25;color:#d4e4ee}
+.story-v18 .story-title h2{font-size:21px}
+/* 19 — پس‌زمینه تیره */
+.story-v19 .story{background:#102f4c;padding:38px;border-right:3px solid #66b2df}
+.story-v19 .story-title h2,.story-v19 .story-body p{color:#fff}
+.story-v19 .story-title>span{color:#83c6eb}
+.story-v19 .story-thumb{border:1px solid #52718a}
+/* 20 — چیدمان مجله‌ای */
+.story-v20 .story{grid-template-columns:205px minmax(0,1fr);gap:42px;padding:30px 8px}
+.story-v20 .story-title{align-self:start;padding-top:16px}
+.story-v20 .story-title h2{font-size:25px}
+.story-v20 .story-body{grid-template-columns:minmax(0,1fr) 166px;gap:26px}
+.story-v20 .story-thumb{width:166px;height:146px}
+@media(max-width:850px){
+ .story-option .story{grid-template-columns:150px minmax(0,1fr);gap:22px;padding:26px}
+ .story-option .story-body{grid-template-columns:minmax(0,1fr) 112px;gap:16px}
+ .story-thumb{width:112px;height:110px}
+}
+@media(max-width:650px){
  .test-wrap{width:calc(100% - 28px)}
- .test-head{padding:48px 0 38px}
+ .test-head{padding:46px 0 38px}
  .test-head h1{font-size:23px}
- .story-option{padding:12px;margin-bottom:18px}
- .story-option .story,.story-v02 .story,.story-v04 .story,.story-v05 .story,.story-v08 .story,.story-v10 .story,.story-v11 .story,.story-v13 .story,.story-v16 .story,.story-v17 .story{display:block;padding:22px}
- .story-option .story-title{margin-bottom:12px}
- .story-option .story-title h2{font-size:20px}
- .story-option .story-body:has(.story-thumb),.story-v03 .story-body,.story-v06 .story-body,.story-v09 .story-body,.story-v12 .story-body,.story-v18 .story-body,.story-v20 .story-body{grid-template-columns:1fr 86px;gap:12px}
- .story-option .story-body:has(.story-thumb) .story-thumb,.story-v03 .story-thumb,.story-v06 .story-thumb,.story-v09 .story-thumb,.story-v12 .story-thumb,.story-v18 .story-thumb,.story-v20 .story-thumb{width:86px;height:82px}
- .story-option .story-body p{font-size:12px;line-height:2.05}
- .story-v15 .story-thumb{width:94px;height:78px;margin-left:12px}
+ .story-option{padding:10px;margin-bottom:18px}
+ .story-option .story,.story-v09 .story,.story-v15 .story{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:20px}
+ .story-option .story-title,.story-v09 .story-title,.story-v15 .story-title{padding:0;background:transparent;display:flex;align-items:center;height:auto}
+ .story-option .story-title h2,.story-v15 .story-title h2{font-size:20px;color:#183b59}
+ .story-option .story-body,.story-v09 .story-body,.story-v15 .story-body{display:grid;grid-template-columns:minmax(0,1fr) 88px;padding:0;gap:12px}
+ .story-option .story-body p{font-size:11.5px;line-height:2.05}
+ .story-option .story-thumb,.story-v17 .story-thumb,.story-v20 .story-thumb{width:88px;height:94px}
+ .story-v02 .story-title h2,.story-v19 .story-title h2{color:#fff}
+ .story-v03 .story-thumb{height:128px}
+ .story-v18 .story-title>span{font-size:26px}
 }
 .test-foot{padding:24px 0;background:#071d35;color:#a9bdcd;font-size:11px}
