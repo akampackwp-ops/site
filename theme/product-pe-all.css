@@ -2821,7 +2821,7 @@
 
     .price {
         display: grid;
-        grid-template-columns: 1fr .7fr;
+        grid-template-columns: 1fr .6fr;
         gap: 60px;
         align-items: center;
         padding-top: 80px;

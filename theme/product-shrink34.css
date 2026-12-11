@@ -22,10 +22,10 @@
 }
 
 .shrink34 .eyebrow:before {
-    content: "";
-    width: 22px;
-    height: 1px;
-    background: #0b69b8
+    /* content: ""; */
+    /* width: 22px; */
+    /* height: 1px; */
+    /* background: #0b69b8; */
 }
 
 .shrink34 h1,.shrink34 h2 {

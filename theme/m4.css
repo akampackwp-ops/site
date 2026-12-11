@@ -11,7 +11,7 @@ body.p81 .p24-buying-guide > .wrap {
 body.p81 .p24-buying-guide .copy {
   display: block !important;
   /* max-width: 920px; */
-  margin-inline: auto;
+  /* margin-inline: auto; */
 }
 body.p81 .p24-buying-guide .eyebrow {
   display: block;
