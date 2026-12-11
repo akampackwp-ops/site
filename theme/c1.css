@@ -734,24 +734,7 @@
 }
 }
 
-@media(max-width: 540px) {
-.c1-pricing h2{
-  font-size: 22px;
-}
 
-.c1-pricing .price-cards{
-  grid-template-columns: 1fr 1fr;
-}
-
-.c1-pricing .price-cards article{
-  min-height: 135px;
-  padding: 14px;
-}
-
-.c1-pricing .price-cta{
-  padding: 16px;
-}
-}
 
 .c1-layers .layers-copy h2{
   font-size: 25px;
