@@ -138,3 +138,18 @@ body.n3-page .industry-applications.v02 .fact-grid span{font-size:11px;line-heig
 body.n3-page .industry-applications.v02 .note{margin:22px 0 0;padding:16px 19px;background: #ffffff;color: #2c4867;border:0;border-right: 3px solid #6999cd;border-radius:0;font-size:12px;line-height:2.2}
 @media(max-width:900px){body.n3-page .industry-applications.v02 .fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){body.n3-page .industry-applications.v02{padding:28px 0!important}body.n3-page .industry-applications.v02 h2{font-size:21px}body.n3-page .industry-applications.v02 .fact-grid{grid-template-columns:1fr}}
+
+
+/* Compact four-column technical specifications table */
+body.n3-page #specifications .specs-compact-wrap{margin-top:18px}
+body.n3-page #specifications .specs-compact{width:100%;table-layout:fixed;border-collapse:collapse}
+body.n3-page #specifications .specs-compact th,
+body.n3-page #specifications .specs-compact td{padding:11px 13px;font-size:12px;line-height:1.9;vertical-align:middle}
+body.n3-page #specifications .specs-compact thead th{background:#123b5a;color:#fff;font-weight:800;text-align:right}
+body.n3-page #specifications .specs-compact tbody td:nth-child(odd){width:17%;background:#edf3f7;color:#23465f;font-weight:700}
+body.n3-page #specifications .specs-compact tbody td:nth-child(even){width:33%;color:#526779}
+body.n3-page #specifications .specs-compact tbody tr{height:auto}
+@media(max-width:767px){
+ body.n3-page #specifications .specs-compact-wrap{overflow-x:auto}
+ body.n3-page #specifications .specs-compact{min-width:720px}
+}
