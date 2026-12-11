@@ -1056,27 +1056,8 @@
   .c1-hero .hero-copy h1{
   margin: 10px 0 12px;
 }
-  .c1-hero .hero-copy > p{
-  font-size: 12px;
-  line-height: 2.05;
-}
   .c1-hero .hero-note{
   margin-top: 20px;
-}
-  .c1-hero{
-  padding-inline: 18px;
-}
-  .c1-hero .hero-visual{
-  gap: 9px;
-}
-  .c1-hero .hero-rail{
-  gap: 12px;
-}
-  .c1-hero .hero-rail span{
-  font-size: 8px;
-}
-  .c1-hero .hero-rail i{
-  min-height: 75px;
 }
   .c1-header .container{
   width: calc(100% - 32px);
