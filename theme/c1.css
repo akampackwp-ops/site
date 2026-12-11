@@ -258,6 +258,7 @@
 
 :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block{
   margin:0;
+  padding:60px 0;
   background:#fff;
   color:#173b57;
 }
@@ -283,9 +284,7 @@
   margin-bottom:8px;
 }
 
-:is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block{
-  padding:60px 0;
-}
+
 
 :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block .wrap{
   display:block;
