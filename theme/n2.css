@@ -35,7 +35,7 @@ body.n2-page .ribbon-inner small{margin-top:4px;color:#d4e2ed}
 }
 
 
-/* N2 story: text on the right, product image on the left */
+/* N2 story: title and copy stacked beside a full-height image */
 body.n2-page section.story.wrap{
   direction:rtl;
   display:block;
@@ -43,12 +43,25 @@ body.n2-page section.story.wrap{
   background:#fff;
   border:0;
 }
+body.n2-page section.story .story-body{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 360px;
+  gap:48px;
+  align-items:stretch;
+}
+body.n2-page section.story .story-copy{
+  grid-column:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  min-width:0;
+}
 body.n2-page section.story .story-title{
   display:flex;
   align-items:center;
   justify-content:flex-start;
   gap:12px;
-  margin:0 0 32px;
+  margin:0 0 22px;
 }
 body.n2-page section.story .story-title span{
   color:#6689a8;
@@ -62,15 +75,7 @@ body.n2-page section.story .story-title h2{
   font-weight:800;
   line-height:1.8;
 }
-body.n2-page section.story .story-body{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 280px;
-  gap:48px;
-  align-items:center;
-}
 body.n2-page section.story .story-body p{
-  grid-column:1;
-  grid-row:1;
   margin:0;
   color:#68727d;
   font-size:13px;
@@ -82,8 +87,9 @@ body.n2-page section.story .story-body img{
   grid-row:1;
   display:block;
   width:100%;
-  height:auto;
-  max-height:250px;
+  height:100%;
+  min-height:260px;
+  max-height:340px;
   object-fit:contain;
   border:0;
   border-radius:0;
@@ -91,20 +97,23 @@ body.n2-page section.story .story-body img{
 }
 @media(max-width:767px){
   body.n2-page section.story.wrap{padding:38px 0}
-  body.n2-page section.story .story-title{margin-bottom:20px}
-  body.n2-page section.story .story-title h2{font-size:21px}
   body.n2-page section.story .story-body{
     grid-template-columns:1fr;
     gap:20px;
   }
+  body.n2-page section.story .story-copy{
+    grid-column:1;
+    grid-row:2;
+  }
+  body.n2-page section.story .story-title{margin-bottom:14px}
+  body.n2-page section.story .story-title h2{font-size:21px}
   body.n2-page section.story .story-body img{
     grid-column:1;
     grid-row:1;
     width:min(100%,320px);
+    height:auto;
+    min-height:0;
+    max-height:260px;
     margin-inline:auto;
-  }
-  body.n2-page section.story .story-body p{
-    grid-column:1;
-    grid-row:2;
   }
 }
