@@ -184,6 +184,7 @@
 
 .c1-process{
   margin:0;
+  padding:65px 0;
   background:#fff;
   color:#173b57;
 }
@@ -196,7 +197,7 @@
 }
 
 .c1-process h2{
-  margin:0;
+  margin:7px 0 12px;
   line-height:1.9;
   font-size:22px;
   color:#173b57;
@@ -220,10 +221,7 @@
   object-fit:cover;
 }
 
-.c1-process{
-  padding:65px 0;
-  background:#fff;
-}
+
 
 .c1-process .wrap{
   display:grid;
@@ -232,9 +230,7 @@
   align-items:center;
 }
 
-.c1-process h2{
-  margin:7px 0 12px;
-}
+
 
 @media(max-width:850px) {
 .c1-process .wrap{
