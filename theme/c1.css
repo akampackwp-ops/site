@@ -849,70 +849,97 @@ body.product-page{
 }
 
 .c1-price *{
-  box-sizing: border-box;
+  box-sizing:border-box;
 }
 
-.c1-price img{
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.c1-price{
+  display:block;
+  width:100%;
+  margin:0;
+  padding:72px 0;
+  background:#fff;
+  color:#20364a;
 }
 
-.c1-price figure{
-  margin: 0;
+.c1-price > .wrap{
+  width:min(1240px,calc(100% - 48px));
+  margin-inline:auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(320px,.85fr);
+  align-items:center;
+  gap:60px;
 }
 
-.c1-price span{
-  font-size: 12px;
-  font-weight: bold;
+.c1-price .eyebrow{
+  display:block;
+  margin-bottom:8px;
+  color:#286b94;
+  font-size:12px;
+  font-weight:800;
 }
 
 .c1-price h2{
-  font-size: 27px;
-  line-height: 1.6;
-  margin: 8px 0 14px;
+  margin:0 0 12px;
+  color:#20364a;
+  font-size:25px;
+  font-weight:800;
+  line-height:1.8;
 }
 
 .c1-price p{
-  color: #637287;
-}
-
-.c1-price span{
-  color: #1768c1;
-}
-
-.c1-price{
-  display: grid;
-  /* grid-template-columns: 1fr .6fr; */
-  gap: 60px;
-  align-items: center;
-  padding-top: 80px;
-  padding-bottom: 80px;
-  background: #fff;
+  margin:0;
+  color:#526b7e;
+  font-size:13px;
+  line-height:2.2;
 }
 
 .c1-price .price-chips{
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
 }
 
 .c1-price .price-chips b{
-  background: #edf3f9;
-  color: #175da6;
-  padding: 10px 16px;
-  font-size: 13px;
+  display:flex;
+  align-items:center;
+  min-height:54px;
+  padding:12px 15px;
+  background:#f1f5fa;
+  border:1px solid #e0e9f1;
+  color:#315b78;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.9;
 }
 
-@media(max-width: 800px) {
-.c1-price{
-  grid-template-columns:1fr;
-  gap: 28px;
-}
+@media(max-width:800px){
+  .c1-price{
+    padding:46px 0;
+  }
+  .c1-price > .wrap{
+    width:calc(100% - 36px);
+    grid-template-columns:1fr;
+    gap:22px;
+  }
 }
 
-
+@media(max-width:480px){
+  .c1-price > .wrap{
+    width:calc(100% - 32px);
+  }
+  .c1-price h2{
+    font-size:21px;
+  }
+  .c1-price .price-chips{
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .c1-price .price-chips b{
+    min-height:48px;
+    padding:10px;
+    font-size:11px;
+  }
+}
 
 
 
