@@ -130,15 +130,6 @@ body.product-page {
   color: rgb(23, 104, 193);
 }
 
-@media (max-width: 800px) {
-.story {
-  grid-template-columns: 1fr;
-  gap: 28px;
-  padding-top: 55px;
-  padding-bottom: 50px;
-}
-}
-
 .guide-head h2 {
   margin: 7px 0;
 }
@@ -936,21 +927,12 @@ body.product-page {
   margin: 0;
 }
 
-.story .story-title span {
-  font-size: 12px;
-  color: #79b9ff;
-}
-
 .story {
   display: grid;
   grid-template-columns: .55fr 1.45fr;
   gap: 80px;
   padding-top: 95px;
   padding-bottom: 75px;
-}
-
-.story .story-title h2 {
-  font-size: 27px;
 }
 
 .story .story-title span {
