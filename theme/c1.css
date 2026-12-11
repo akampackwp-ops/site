@@ -490,22 +490,22 @@ body.prod-page {
 }
 }
 
-:is(.industries, .material-types) {
+:is(.industries, .materials) {
   margin:0;
   background:#fff;
   color:#17364f;
 }
 
-:is(.industries, .material-types) {
+:is(.industries, .materials) {
   overflow:hidden;
 }
 
-:is(.industries, .material-types) .wrap {
+:is(.industries, .materials) .wrap {
   width:min(1240px,calc(100% - 48px));
   margin:auto;
 }
 
-:is(.industries, .material-types) .eyebrow {
+:is(.industries, .materials) .eyebrow {
   display:inline-flex;
   align-items:center;
   gap:10px;
@@ -514,32 +514,32 @@ body.prod-page {
   font-weight:700;
 }
 
-:is(.industries, .material-types) .eyebrow:before {
+:is(.industries, .materials) .eyebrow:before {
   content:"";
   width:23px;
   height:1px;
   background:#0b69b8;
 }
 
-:is(.industries, .material-types) p {
+:is(.industries, .materials) p {
   font-size:13px;
   line-height:2.35;
   color:#627b90;
   margin:0 0 12px;
 }
 
-:is(.industries, .material-types) .split {
+:is(.industries, .materials) .split {
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:58px;
   align-items:center;
 }
 
-:is(.industries, .material-types) .section-title {
+:is(.industries, .materials) .sec-title {
   margin-bottom:27px;
 }
 
-:is(.industries, .material-types) .section-title p {
+:is(.industries, .materials) .sec-title p {
   margin-bottom:0;
 }
 
@@ -547,13 +547,13 @@ body.prod-page {
   padding:62px 0 68px;
 }
 
-:is(.industries, .material-types) .fact-grid {
+:is(.industries, .materials) .fact-grid {
   display:grid;
   grid-template-columns:repeat(4,1fr);
   border-right:1px solid #d6e1e9;
 }
 
-:is(.industries, .material-types) .fact-grid article {
+:is(.industries, .materials) .fact-grid article {
   min-height:112px;
   padding:16px 18px;
   border-left:1px solid #d6e1e9;
@@ -563,32 +563,32 @@ body.prod-page {
   gap:5px;
 }
 
-:is(.industries, .material-types) .fact-grid small {
+:is(.industries, .materials) .fact-grid small {
   font-size:10px;
   color:#0b69b8;
 }
 
-:is(.industries, .material-types) .fact-grid b {
+:is(.industries, .materials) .fact-grid b {
   font-size:14px;
   color:#17364f;
   line-height: 1.3;
 }
 
-:is(.industries, .material-types) .fact-grid span {
+:is(.industries, .materials) .fact-grid span {
   font-size:10px;
   color:#74899a;
 }
 
-.material-types {
+.materials {
   background: rgb(241 245 250);
 }
 
-:is(.industries, .material-types) .eco-points {
+:is(.industries, .materials) .eco-points {
   display:grid;
   gap:10px;
 }
 
-:is(.industries, .material-types) .eco-points article {
+:is(.industries, .materials) .eco-points article {
   display:flex;
   align-items:center;
   gap:14px;
@@ -597,7 +597,7 @@ body.prod-page {
   border: 1px solid #dce6ed;
 }
 
-:is(.industries, .material-types) .eco-points b {
+:is(.industries, .materials) .eco-points b {
   display:grid;
   place-items:center;
   width:30px;
@@ -607,40 +607,40 @@ body.prod-page {
   font-size:12px;
 }
 
-:is(.industries, .material-types) .eco-points span {
+:is(.industries, .materials) .eco-points span {
   font-size:12px;
   color:#315b78;
 }
 
 @media(max-width:900px) {
-:is(.industries, .material-types) .split {
+:is(.industries, .materials) .split {
   grid-template-columns:1fr;
   gap:28px;
 }
 
-:is(.industries, .material-types) .fact-grid {
+:is(.industries, .materials) .fact-grid {
   grid-template-columns:repeat(2,1fr);
 }
 }
 
 @media(max-width:620px) {
-:is(.industries, .material-types) .wrap {
+:is(.industries, .materials) .wrap {
   width:calc(100% - 32px);
 }
 
-:is(.industries, .material-types) h2 {
+:is(.industries, .materials) h2 {
   font-size:22px;
 }
 
-.industries, .material-types {
+.industries, .materials {
   padding:45px 0;
 }
 
-:is(.industries, .material-types) .fact-grid {
+:is(.industries, .materials) .fact-grid {
   grid-template-columns:1fr 1fr;
 }
 
-:is(.industries, .material-types) .fact-grid article {
+:is(.industries, .materials) .fact-grid article {
   padding:12px;
   min-height:102px;
 }
@@ -1457,7 +1457,7 @@ body.prod-page td {
 }
   body.prod-page .mechanism .wrap,
   body.prod-page .industries .split,
-  body.prod-page .material-types .split {
+  body.prod-page .materials .split {
   grid-template-columns:1fr;
   gap:24px;
 }
@@ -1598,13 +1598,13 @@ body.prod-page td {
 }
 
   body.prod-page .industries,
-  body.prod-page .material-types,
+  body.prod-page .materials,
   body.prod-page .mat-compare,
   body.prod-page .pricing {
   padding-block:44px;
 }
   body.prod-page .industries .fact-grid,
-  body.prod-page .material-types .fact-grid {
+  body.prod-page .materials .fact-grid {
   grid-template-columns:repeat(2,minmax(0,1fr));
 }
 
@@ -1681,7 +1681,7 @@ body.prod-page td {
   font-size:7px;
 }
   body.prod-page .industries .fact-grid,
-  body.prod-page .material-types .fact-grid,
+  body.prod-page .materials .fact-grid,
   body.prod-page .pricing .price-cards {
   grid-template-columns:minmax(0,1fr);
 }
@@ -1945,7 +1945,7 @@ body.c1-page .industries.v02{
   background: rgb(241 245 250);
   color:#20364a;
 }
-body.c1-page .industries.v02 .section-title{
+body.c1-page .industries.v02 .sec-title{
   margin:0 0 28px;
 }
 body.c1-page .industries.v02 .eyebrow{
@@ -1959,7 +1959,7 @@ body.c1-page .industries.v02 h2{
   margin:0 0 10px;
   font-weight:800;
 }
-body.c1-page .industries.v02 .section-title p{
+body.c1-page .industries.v02 .sec-title p{
   margin:0;
   color:#526b7e;
   font-size:13px;
