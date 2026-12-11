@@ -1,0 +1,56 @@
+/* m45: large chapter numbers and alternating open spreads */
+body.m45-page{background:#f3f6f8;color:#18364f}
+body.m45-page .wrap,body.m45-page .product-hero-inner,body.m45-page .ribbon-inner{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+body.m45-page .product-hero{background:#061a30;min-height:550px}
+body.m45-page .product-hero-inner{display:grid;grid-template-columns:1fr .9fr;gap:58px;align-items:center}
+body.m45-page .product-hero-copy h1{font-size:30px;font-weight:800}
+body.m45-page .product-visual-frame,body.m45-page figure,body.m45-page .m6-photo{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+body.m45-page .product-visual-frame img,body.m45-page figure img,body.m45-page .m6-photo img{display:block;width:100%;height:auto;object-fit:contain;background:#fff}
+body.m45-page .feature-ribbon{background:#fff;border-bottom:3px solid #0870b8}
+body.m45-page .ribbon-inner{display:grid;grid-template-columns:repeat(4,1fr)}
+body.m45-page .ribbon-inner article{display:flex;align-items:center;gap:11px;padding:20px 12px;border-inline-start:1px solid #d6e0e8}
+body.m45-page .ribbon-inner article:first-child{border:0}
+body.m45-page .ribbon-inner i{font-style:normal;color:#0870b8;font-size:22px}
+body.m45-page .ribbon-inner b,body.m45-page .ribbon-inner small{display:block;font-size:11px}
+body.m45-page .ribbon-inner small{color:#60778a;margin-top:4px}
+body.m45-page main>section:not(.product-hero){padding:64px 0;margin:0;background:#f3f6f8;border-bottom:1px solid #d4dfe8}
+body.m45-page .story{display:grid;grid-template-columns:100px 1fr 1fr;gap:28px;align-items:center}
+body.m45-page .story-title span{display:block;font-size:46px;line-height:1;color:#0870b8;font-weight:800;direction:ltr}
+body.m45-page .story-title h2{font-size:22px}
+body.m45-page #benefits{background:#fff}
+body.m45-page #benefits .copy,body.m45-page #selection .copy,body.m45-page #contact-order .copy{display:grid;grid-template-columns:100px 260px 1fr;gap:24px;align-items:start}
+body.m45-page #benefits .copy:before{content:"02";font-size:46px;color:#0870b8;font-weight:800;line-height:1}
+body.m45-page #selection .copy:before{content:"07";font-size:46px;color:#0870b8;font-weight:800;line-height:1}
+body.m45-page #contact-order .copy:before{content:"09";font-size:46px;color:#0870b8;font-weight:800;line-height:1}
+body.m45-page .buying-content{min-width:0}
+body.m45-page .buying-list{display:grid;grid-template-columns:repeat(2,1fr);gap:0 26px}
+body.m45-page #industries{background:#e5edf4}
+body.m45-page #industries .section-title{display:grid;grid-template-columns:100px 1fr 1fr;gap:24px;align-items:end}
+body.m45-page #industries .section-title:before{content:"03";font-size:46px;color:#0870b8;font-weight:800}
+body.m45-page .fact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:28px;border-top:1px solid #b9cad8}
+body.m45-page .fact-grid article{padding:22px 14px;border-bottom:1px solid #b9cad8;border-inline-start:1px solid #b9cad8}
+body.m45-page #format{background:#0a2946!important;color:#fff}
+body.m45-page #format h2,body.m45-page #format h3{color:#fff}
+body.m45-page #format p{color:#d5e2ed}
+body.m45-page #format .wrap{display:grid;grid-template-columns:1fr 1fr;gap:46px;align-items:center}
+body.m45-page #materials{background:#fff}
+body.m45-page #materials>.wrap,body.m45-page .mechanism-section>.wrap,body.m45-page #production>.wrap{display:grid;grid-template-columns:1fr .9fr;gap:48px;align-items:center}
+body.m45-page .material-comparison{background:#e5edf4!important}
+body.m45-page #specifications{background:#092743!important;color:#fff}
+body.m45-page #specifications h2,body.m45-page #specifications th{color:#fff}
+body.m45-page #specifications p{color:#d5e2ed}
+body.m45-page #specifications .data-table-wrap{border-color:#49657e}
+body.m45-page #specifications .data-table{background:transparent}
+body.m45-page #specifications .data-table td,body.m45-page #specifications .data-table th{border-color:#49657e}
+body.m45-page #gauge{background:#fff}
+body.m45-page #roll-formats{background:#e5edf4}
+body.m45-page .pricing-section{background:#0a2946!important;color:#fff}
+body.m45-page .pricing-section h2{color:#fff}
+body.m45-page .pricing-section p{color:#d5e2ed}
+body.m45-page .price-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+body.m45-page .price-cards>*{background:#fff;color:#18364f;padding:20px}
+body.m45-page #stretch-compare{background:#fff}
+body.m45-page #safety{background:#e5edf4}
+body.m45-page #faq{background:#fff}
+@media(max-width:900px){body.m45-page .story{grid-template-columns:90px 1fr}body.m45-page .story-title{grid-column:1/-1}body.m45-page #benefits .copy,body.m45-page #selection .copy,body.m45-page #contact-order .copy{grid-template-columns:70px 1fr}body.m45-page #benefits .copy:before,body.m45-page #selection .copy:before,body.m45-page #contact-order .copy:before{grid-row:1/3}body.m45-page #industries .section-title{grid-template-columns:70px 1fr}body.m45-page .fact-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:767.98px){body.m45-page .wrap,body.m45-page .product-hero-inner,body.m45-page .ribbon-inner{width:calc(100% - 32px)}body.m45-page .product-hero{padding-top:100px;min-height:0}body.m45-page .product-hero-inner,body.m45-page .story,body.m45-page #format .wrap,body.m45-page #materials>.wrap,body.m45-page .mechanism-section>.wrap,body.m45-page #production>.wrap{grid-template-columns:1fr}body.m45-page main>section:not(.product-hero){padding:38px 0}body.m45-page .ribbon-inner{grid-template-columns:repeat(2,1fr)}body.m45-page #benefits .copy,body.m45-page #selection .copy,body.m45-page #contact-order .copy,body.m45-page #industries .section-title{grid-template-columns:1fr}body.m45-page #benefits .copy:before,body.m45-page #selection .copy:before,body.m45-page #contact-order .copy:before{grid-row:auto}body.m45-page .buying-list,body.m45-page .fact-grid,body.m45-page .price-cards{grid-template-columns:1fr}}
