@@ -77,7 +77,9 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 .layers-section { --navy: #061a34; --blue: #0e63aa; --ink: #1d344b; --muted: #5e7388; --pale: #eff4f8; --line: #d8e3eb; }
 
 .section-head h2 {
-  font-family: "Dana",Tahoma,sans-serif!important; font-size: 25px!important; font-weight: 700!important;
+  /* font-family: "Dana",Tahoma,sans-serif!important; */
+  /* font-size: 25px!important; */
+  /* font-weight: 700!important; */
 }
 
 .text-link {
@@ -121,11 +123,12 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 .thickness-guide {
-  max-width: 1240px; margin: auto;
+  /* max-width: 1240px; */
+  /* margin: auto; */
 }
 
 .guide-head {
-  margin-bottom: 24px
+  /* margin-bottom: 24px; */
 }
 
 .guide-head h2 {
@@ -141,7 +144,7 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 .thickness-guide {
-  overflow: hidden
+  /* overflow: hidden; */
 }
 
 .thickness-guide p {
@@ -157,7 +160,8 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 .thickness-guide h2 {
-  font-size: clamp(23px,2.5vw,30px); color: #173d5b
+  /* font-size: clamp(23px,2.5vw,30px); */
+  /* color: #173d5b; */
 }
 
 .thickness-guide h3 {
@@ -165,15 +169,20 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 .thickness-guide {
-  max-width: 1240px; margin: auto; padding: 65px 0px 58px;
+  /* max-width: 1240px; */
+  /* margin: auto; */
+  /* padding: 65px 0px 58px; */
+  background: #f0f5f8;
+  background: rgb(241 245 250);
 }
 
 .thickness-guide .guide-head {
-  max-width: 800px; margin-bottom: 24px
+  /* max-width: 800px; */
+  /* margin-bottom: 24px; */
 }
 
 .thickness-guide .guide-head h2 {
-  margin: 7px 0
+  /* margin: 7px 0; */
 }
 
 @media(max-width: 560px) {
@@ -366,7 +375,7 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 .content-block:nth-of-type(even) {
-  background:#f3f7fa
+  /* background:#f3f7fa; */
 }
 
 .content-block .wrap {
@@ -414,7 +423,9 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 .format {
-  padding: 78px 0; background: #f0f5f8
+  padding: 78px 0;
+  background: #f0f5f8;
+  background: rgb(241 245 250);
 }
 
 .format-grid {
@@ -567,7 +578,9 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 .material-types {
-  padding:66px 0
+  /* padding:66px 0; */
+  background: #f0f5f8;
+  background: rgb(241 245 250);
 }
 
 :is(.industry-applications, .material-types) .eco-points {
@@ -575,7 +588,13 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 :is(.industry-applications, .material-types) .eco-points article {
-  display:flex; align-items:center; gap:14px; padding:13px 16px; background:#edf4f9
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:13px 16px;
+  background:#edf4f9;
+  background: #fff;
+  border: 1px solid #dce6ed;
 }
 
 :is(.industry-applications, .material-types) .eco-points b {
@@ -631,7 +650,10 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 .material-comparison h2 {
-  line-height: 1.75; margin: 10px 0 14px; font-size: 28px; color: #17364f
+  line-height: 1.75;
+  /* margin: 10px 0 14px; */
+  /* font-size: 28px; */
+  /* color: #17364f; */
 }
 
 .material-comparison p {
@@ -673,7 +695,9 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 .pricing-section {
-  background: #edf3f7; padding: 72px 0
+  background: #edf3f7;
+  background: rgb(241 245 250);
+  padding: 72px 0
 }
 
 .pricing-section .price-intro {
@@ -753,7 +777,12 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 .layers-section {
-  display: grid; grid-template-columns: 1fr .9fr; gap: 75px; align-items: center; padding-block:82px
+  display: grid;
+  grid-template-columns: 1fr .9fr;
+  gap: 75px;
+  align-items: center;
+  padding-block:82px;
+  background: rgb(241 245 250);
 }
 
 .layers-section .faq-section {
@@ -886,8 +915,16 @@ table:not(.data-table-compare) {border-left: 1px solid #dce6ed;border-right: 1px
   background:#f3f7fa;
 }
 
+
+.data-table.dark tbody tr:nth-child(even):not(.data-table-compare tr) {
+  background: #f9fbfd;
+}
+
+
+
+
 .data-table-compare tbody th {
-  background:#edf4f9;
+  background: #f2f5f7;
   color:#244b67;
   min-width:180px;
   border-bottom:1px solid #cedbe5;
@@ -960,7 +997,7 @@ body.product-page .hero-note b { color: #fff; font-size: 13px; font-weight: 600;
 /* Buying guide sections */
 .content-block.buying-guide {
   padding:72px 0 78px;
-  background:#f7f9fb;
+  /* background:#f7f9fb; */
   color:#20364e;
 }
 
@@ -970,11 +1007,11 @@ body.product-page .hero-note b { color: #fff; font-size: 13px; font-weight: 600;
 }
 
 .content-block.buying-guide h2 {
-  margin:0 0 18px;
-  color:#142f4b;
-  font-size:26px;
-  font-weight:800;
-  line-height:1.7;
+  /* margin:0 0 18px; */
+  /* color:#142f4b; */
+  /* font-size:26px; */
+  /* font-weight:800; */
+  /* line-height:1.7; */
 }
 
 .content-block.buying-guide .buying-content {
@@ -1047,6 +1084,7 @@ body.product-page .hero-note b { color: #fff; font-size: 13px; font-weight: 600;
 
 .content-block.images {
   background:#f0f5f8;
+  background: rgb(241 245 250);
 }
 
 .content-block.images .copy {
@@ -1241,4 +1279,7 @@ body.product-page td { overflow-wrap:anywhere; }
   body.product-page .mechanism-section .wrap,
   body.product-page .content-block .wrap { width:calc(100% - 28px); }
   body.product-page .data-table { min-width:560px; }
+}
+.thickness-guide .data-table-wrap {
+    background: #fff;
 }
