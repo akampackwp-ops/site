@@ -98,9 +98,7 @@ body.product-page {
   grid-template-columns: 1fr!important;
 }
 
-.content-block .wrap {
-  grid-template-columns: 1fr!important;
-}
+
 
 .thickness-guide p {
   font-size: 13px;
@@ -362,10 +360,7 @@ body.product-page {
   width:min(100% - 30px,1240px);
 }
 
-.content-block .wrap {
-  grid-template-columns:1fr;
-  gap:22px;
-}
+.content-block .wrap {}
 
 .content-block.images .copy {
   order:initial;
