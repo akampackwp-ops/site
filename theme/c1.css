@@ -1650,38 +1650,38 @@
   max-width:none;
   object-fit:cover;
 }
-.c1-hero .ribbon{
+.c1-hero + .ribbon{
   background:#0b3557;
   color:#fff;
   padding:27px 0;
 }
-.c1-hero .ribbon-inner{
+.c1-hero + .ribbon .ribbon-inner{
   width:min(1240px,calc(100% - 48px));
   max-width:1240px;
   margin-inline:auto;
   display:grid;
   grid-template-columns:repeat(4,1fr);
 }
-.c1-hero .ribbon-inner article{
+.c1-hero + .ribbon .ribbon-inner article{
   display:flex;
   align-items:center;
   gap:12px;
   padding:17px 14px;
   border-inline-start:1px solid #496780;
 }
-.c1-hero .ribbon-inner article:first-child{
+.c1-hero + .ribbon .ribbon-inner article:first-child{
   border:0;
 }
-.c1-hero .ribbon-inner i{
+.c1-hero + .ribbon .ribbon-inner i{
   font-style:normal;
   font-size:23px;
   color:#8fc9ee;
 }
-.c1-hero .ribbon-inner b, .c1-hero .ribbon-inner small{
+.c1-hero + .ribbon .ribbon-inner b, .c1-hero + .ribbon .ribbon-inner small{
   display:block;
   font-size:12px;
 }
-.c1-hero .ribbon-inner small{
+.c1-hero + .ribbon .ribbon-inner small{
   margin-top:4px;
   color:#d4e2ed;
 }
@@ -1723,7 +1723,7 @@
  .c1-hero .hero-rail i{
   min-height:75px;
 }
- .c1-hero .ribbon-inner{
+ .c1-hero + .ribbon .ribbon-inner{
   width:calc(100% - 32px);
   grid-template-columns:repeat(2,1fr);
 }
