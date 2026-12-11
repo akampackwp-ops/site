@@ -210,9 +210,6 @@
 .c1-mechanism h2{
   margin:0;
   line-height:1.9;
-}
-
-.c1-mechanism h2{
   font-size:22px;
   color:#173b57;
 }
@@ -292,9 +289,6 @@
   margin:0;
   line-height:1.9;
   font-weight:700;
-}
-
-.c1-content.cnt-block h2{
   font-size:22px;
 }
 
@@ -457,9 +451,6 @@
   margin:0;
   background:#fff;
   color:#17364f;
-}
-
-:is(.c1-industries, .c1-materials){
   overflow:hidden;
 }
 
