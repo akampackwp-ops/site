@@ -1,0 +1,35 @@
+/* m43: vertical chapter index */
+body.m43-page{background:#f4f7fa;color:#16344d}
+body.m43-page .wrap,body.m43-page .product-hero-inner,body.m43-page .ribbon-inner{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+body.m43-page .product-hero{background:#061a30;min-height:570px}
+body.m43-page .product-hero-inner{display:grid;grid-template-columns:1fr .9fr;gap:6%;align-items:center}
+body.m43-page .product-hero-copy h1{font-size:30px;font-weight:800}
+body.m43-page .product-visual-frame,body.m43-page figure,body.m43-page .m6-photo{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+body.m43-page .product-visual-frame img,body.m43-page figure img,body.m43-page .m6-photo img{display:block;width:100%;height:auto;object-fit:contain;background:#fff}
+body.m43-page .feature-ribbon{background:#0b3558;color:#fff}
+body.m43-page .ribbon-inner{display:grid;grid-template-columns:repeat(4,1fr)}
+body.m43-page .ribbon-inner article{display:flex;align-items:center;gap:10px;padding:18px 12px;border-inline-start:1px solid #45627a}
+body.m43-page .ribbon-inner article:first-child{border:0}
+body.m43-page .ribbon-inner i{font-style:normal;color:#9bd1f5;font-size:23px}
+body.m43-page .ribbon-inner b,body.m43-page .ribbon-inner small{display:block;font-size:11px}
+body.m43-page .ribbon-inner small{color:#c7d9e7;margin-top:3px}
+body.m43-page main>section:not(.product-hero){padding:56px 0;margin:0;border-bottom:1px solid #dce5ec}
+body.m43-page .story,body.m43-page .industry-applications,body.m43-page .format,body.m43-page .material-types,body.m43-page .mechanism-section,body.m43-page #production,body.m43-page .layers-section{position:relative}
+body.m43-page .story:before,body.m43-page #benefits:before,body.m43-page #industries:before,body.m43-page #format:before,body.m43-page #materials:before,body.m43-page #specifications:before,body.m43-page #selection:before,body.m43-page #faq:before{position:absolute;inset-block-start:52px;inset-inline-start:max(24px,calc((100% - 1240px)/2));writing-mode:vertical-rl;font-size:11px;letter-spacing:2px;color:#0870b8;font-weight:800}
+body.m43-page .story:before{content:"01 / PRODUCT"}body.m43-page #benefits:before{content:"02 / BENEFITS"}body.m43-page #industries:before{content:"03 / INDUSTRIES"}body.m43-page #format:before{content:"04 / MATERIAL"}body.m43-page #materials:before{content:"05 / PE TYPES"}body.m43-page #specifications:before{content:"06 / DATA"}body.m43-page #selection:before{content:"07 / GUIDE"}body.m43-page #faq:before{content:"08 / FAQ"}
+body.m43-page .story,body.m43-page .industry-applications>.wrap,body.m43-page .format>.wrap,body.m43-page .material-types>.wrap,body.m43-page .mechanism-section>.wrap,body.m43-page #production>.wrap,body.m43-page .layers-section{padding-inline-start:70px}
+body.m43-page .story{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:center}
+body.m43-page .content-block .copy{display:grid;grid-template-columns:260px 1fr;gap:40px}
+body.m43-page .buying-list{display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px}
+body.m43-page .fact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid #c7d6e2}
+body.m43-page .fact-grid article{padding:22px 13px;border-bottom:1px solid #c7d6e2;border-inline-start:1px solid #c7d6e2}
+body.m43-page .format{background:#e8f0f6!important}
+body.m43-page .format>.wrap,body.m43-page .material-types>.wrap,body.m43-page .mechanism-section>.wrap,body.m43-page #production>.wrap{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}
+body.m43-page .material-comparison,body.m43-page .pricing-section{background:#082641!important;color:#fff}
+body.m43-page .material-comparison h2,body.m43-page .pricing-section h2{color:#fff}
+body.m43-page .material-comparison p,body.m43-page .pricing-section p{color:#d7e3ed}
+body.m43-page .price-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+body.m43-page .price-cards>*{background:#fff;color:#16344d;padding:18px}
+body.m43-page .faq-section{background:#e8f0f6!important}
+@media(max-width:900px){body.m43-page .story,body.m43-page .format>.wrap,body.m43-page .material-types>.wrap,body.m43-page .mechanism-section>.wrap,body.m43-page #production>.wrap{grid-template-columns:1fr}body.m43-page .content-block .copy{grid-template-columns:1fr}body.m43-page .fact-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:767.98px){body.m43-page .wrap,body.m43-page .product-hero-inner,body.m43-page .ribbon-inner{width:calc(100% - 32px)}body.m43-page .product-hero{padding-top:100px;min-height:0}body.m43-page .product-hero-inner{grid-template-columns:1fr}body.m43-page main>section:not(.product-hero){padding:38px 0}body.m43-page .story,body.m43-page .industry-applications>.wrap,body.m43-page .format>.wrap,body.m43-page .material-types>.wrap,body.m43-page .mechanism-section>.wrap,body.m43-page #production>.wrap,body.m43-page .layers-section{padding-inline-start:0}body.m43-page .story:before,body.m43-page #benefits:before,body.m43-page #industries:before,body.m43-page #format:before,body.m43-page #materials:before,body.m43-page #specifications:before,body.m43-page #selection:before,body.m43-page #faq:before{display:none}body.m43-page .ribbon-inner{grid-template-columns:repeat(2,1fr)}body.m43-page .buying-list,body.m43-page .fact-grid,body.m43-page .price-cards{grid-template-columns:1fr}}
