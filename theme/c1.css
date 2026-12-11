@@ -445,19 +445,19 @@
 }
 }
 
-:is(.c1-industries, .c1-materials){
+:is(.c1-industry, .c1-materials){
   margin:0;
   background:#fff;
   color:#17364f;
   overflow:hidden;
 }
 
-:is(.c1-industries, .c1-materials) .wrap{
+:is(.c1-industry, .c1-materials) .wrap{
   width:min(1240px,calc(100% - 48px));
   margin:auto;
 }
 
-:is(.c1-industries, .c1-materials) .eyebrow{
+:is(.c1-industry, .c1-materials) .eyebrow{
   display:inline-flex;
   align-items:center;
   gap:10px;
@@ -466,46 +466,46 @@
   font-weight:700;
 }
 
-:is(.c1-industries, .c1-materials) .eyebrow:before{
+:is(.c1-industry, .c1-materials) .eyebrow:before{
   content:"";
   width:23px;
   height:1px;
   background:#0b69b8;
 }
 
-:is(.c1-industries, .c1-materials) p{
+:is(.c1-industry, .c1-materials) p{
   font-size:13px;
   line-height:2.35;
   color:#627b90;
   margin:0 0 12px;
 }
 
-:is(.c1-industries, .c1-materials) .split{
+:is(.c1-industry, .c1-materials) .split{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:58px;
   align-items:center;
 }
 
-:is(.c1-industries, .c1-materials) .sec-title{
+:is(.c1-industry, .c1-materials) .sec-title{
   margin-bottom:27px;
 }
 
-:is(.c1-industries, .c1-materials) .sec-title p{
+:is(.c1-industry, .c1-materials) .sec-title p{
   margin-bottom:0;
 }
 
-.c1-industries{
+.c1-industry{
   padding:62px 0 68px;
 }
 
-:is(.c1-industries, .c1-materials) .fact-grid{
+:is(.c1-industry, .c1-materials) .fact-grid{
   display:grid;
   grid-template-columns:repeat(4,1fr);
   border-right:1px solid #d6e1e9;
 }
 
-:is(.c1-industries, .c1-materials) .fact-grid article{
+:is(.c1-industry, .c1-materials) .fact-grid article{
   min-height:112px;
   padding:16px 18px;
   border-left:1px solid #d6e1e9;
@@ -515,18 +515,18 @@
   gap:5px;
 }
 
-:is(.c1-industries, .c1-materials) .fact-grid small{
+:is(.c1-industry, .c1-materials) .fact-grid small{
   font-size:10px;
   color:#0b69b8;
 }
 
-:is(.c1-industries, .c1-materials) .fact-grid b{
+:is(.c1-industry, .c1-materials) .fact-grid b{
   font-size:14px;
   color:#17364f;
   line-height: 1.3;
 }
 
-:is(.c1-industries, .c1-materials) .fact-grid span{
+:is(.c1-industry, .c1-materials) .fact-grid span{
   font-size:10px;
   color:#74899a;
 }
@@ -535,12 +535,12 @@
   background: rgb(241 245 250);
 }
 
-:is(.c1-industries, .c1-materials) .eco-points{
+:is(.c1-industry, .c1-materials) .eco-points{
   display:grid;
   gap:10px;
 }
 
-:is(.c1-industries, .c1-materials) .eco-points article{
+:is(.c1-industry, .c1-materials) .eco-points article{
   display:flex;
   align-items:center;
   gap:14px;
@@ -549,7 +549,7 @@
   border: 1px solid #dce6ed;
 }
 
-:is(.c1-industries, .c1-materials) .eco-points b{
+:is(.c1-industry, .c1-materials) .eco-points b{
   display:grid;
   place-items:center;
   width:30px;
@@ -559,51 +559,51 @@
   font-size:12px;
 }
 
-:is(.c1-industries, .c1-materials) .eco-points span{
+:is(.c1-industry, .c1-materials) .eco-points span{
   font-size:12px;
   color:#315b78;
 }
 
 @media(max-width:900px) {
-:is(.c1-industries, .c1-materials) .split{
+:is(.c1-industry, .c1-materials) .split{
   grid-template-columns:1fr;
   gap:28px;
 }
 
-:is(.c1-industries, .c1-materials) .fact-grid{
+:is(.c1-industry, .c1-materials) .fact-grid{
   grid-template-columns:repeat(2,1fr);
 }
 }
 
 @media(max-width:620px) {
-:is(.c1-industries, .c1-materials) .wrap{
+:is(.c1-industry, .c1-materials) .wrap{
   width:calc(100% - 32px);
 }
 
-:is(.c1-industries, .c1-materials) h2{
+:is(.c1-industry, .c1-materials) h2{
   font-size:22px;
 }
 
-.c1-industries, .c1-materials{
+.c1-industry, .c1-materials{
   padding:45px 0;
 }
 
-:is(.c1-industries, .c1-materials) .fact-grid{
+:is(.c1-industry, .c1-materials) .fact-grid{
   grid-template-columns:1fr 1fr;
 }
 
-:is(.c1-industries, .c1-materials) .fact-grid article{
+:is(.c1-industry, .c1-materials) .fact-grid article{
   padding:12px;
   min-height:102px;
 }
 }
 
-.c1-mat-compare{
+.c1-compare{
   color: #17364f;
   overflow: hidden;
 }
 
-.c1-mat-compare .eyebrow{
+.c1-compare .eyebrow{
   font-size: 11px;
   font-weight: 700;
   color: #0b69b8;
@@ -612,52 +612,52 @@
   align-items: center;
 }
 
-.c1-mat-compare .eyebrow:before{
+.c1-compare .eyebrow:before{
   content: "";
   width: 22px;
   height: 1px;
   background: #0b69b8;
 }
 
-.c1-mat-compare h2{
+.c1-compare h2{
   line-height: 1.75;
 }
 
-.c1-mat-compare p{
+.c1-compare p{
   font-size: 13px;
   line-height: 2.35;
   color: #627b90;
   margin: 0 0 12px;
 }
 
-.c1-mat-compare{
+.c1-compare{
   padding: 66px 0;
 }
 
-.c1-mat-compare .section-head{
+.c1-compare .section-head{
   margin-bottom: 25px;
 }
 
-.c1-mat-compare .section-head p{
+.c1-compare .section-head p{
   margin: 0;
 }
 
-.c1-mat-compare .table-note{
+.c1-compare .table-note{
   font-size: 10px;
   margin-top: 12px;
   color: #7a8e9e;
 }
 
 @media(max-width: 600px) {
-.c1-mat-compare .wrap{
+.c1-compare .wrap{
   width:calc(100% - 32px);
 }
 
-.c1-mat-compare h2{
+.c1-compare h2{
   font-size: 22px;
 }
 
-.c1-mat-compare{
+.c1-compare{
   padding: 43px 0;
 }
 }
@@ -901,12 +901,12 @@
 }
 }
 
-:is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .table-wrap{
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .table-wrap{
   width: 100%;
   overflow-x: auto;
 }
 
-:is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table{
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table{
   width: 100%;
   min-width: 640px;
   border-collapse: collapse;
@@ -915,7 +915,7 @@
   text-align: right;
 }
 
-:is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table th{
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table th{
   padding: 14px 16px;
   background: #071d35;
   color: #fff;
@@ -924,25 +924,25 @@
   white-space: nowrap;
 }
 
-:is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table td{
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table td{
   padding: 14px 16px;
   border-bottom: 1px solid #dce5ec;
   color: #4b667c;
   vertical-align: middle;
 }
-:is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) table:not(.data-compare){
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) table:not(.data-compare){
   border-left: 1px solid #dce6ed;
   border-right: 1px solid #dce6ed;
 }
-:is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table tbody tr:nth-child(even):not(.data-compare tr){
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table tbody tr:nth-child(even):not(.data-compare tr){
   background:#f3f7fa;
 }
 
-:is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table.dark tbody tr:nth-child(even):not(.data-compare tr){
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table.dark tbody tr:nth-child(even):not(.data-compare tr){
   background: #f9fbfd;
 }
 
-.c1-mat-compare .data-compare tbody th{
+.c1-compare .data-compare tbody th{
   background: #f2f5f7;
   color:#244b67;
   min-width:180px;
@@ -950,21 +950,21 @@
   border-right:1px solid #dce5eb;
 }
 
-.c1-mat-compare .data-compare thead th.pe{
+.c1-compare .data-compare thead th.pe{
   background: #0759a4;
 }
 
-.c1-mat-compare .data-compare th, .c1-mat-compare .data-compare td{
+.c1-compare .data-compare th, .c1-compare .data-compare td{
   border-left: 1px solid #dce5eb;
 }
 
 @media (max-width: 560px) {
-:is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table{
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table{
   min-width: 600px;
   font-size: 11px;
 }
 
-:is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table th, :is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table td{
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table th, :is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table td{
   padding: 12px;
 }
 }
@@ -1376,14 +1376,14 @@
   .c1-hero .visual{
   height:340px;
 }
-  .c1-mechanism .wrap, .c1-industries .split, .c1-materials .split{
+  .c1-mechanism .wrap, .c1-industry .split, .c1-materials .split{
   grid-template-columns:1fr;
   gap:24px;
 }
   .c1-format .format-grid{
   grid-template-columns:1fr;
 }
-  .c1-mat-compare .wrap, .c1-mechanism .wrap, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block .wrap{
+  .c1-compare .wrap, .c1-mechanism .wrap, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block .wrap{
   width:calc(100% - 36px);
 }
   .c1-faq{
@@ -1453,26 +1453,26 @@
   width:calc(100% - 32px);
   padding:42px 0;
 }
-  :is(.c1-specs,.c1-film-diff) h2, .c1-format h2, .c1-mechanism h2, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block h2, .c1-mat-compare h2, .c1-pricing h2{
+  :is(.c1-specs,.c1-film-diff) h2, .c1-format h2, .c1-mechanism h2, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block h2, .c1-compare h2, .c1-pricing h2{
   font-size:21px;
   line-height:1.8;
 }
-  :is(.c1-specs,.c1-film-diff) p, .c1-format > .wrap > p, .c1-mechanism p, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block p, .c1-mat-compare p, .c1-pricing p{
+  :is(.c1-specs,.c1-film-diff) p, .c1-format > .wrap > p, .c1-mechanism p, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block p, .c1-compare p, .c1-pricing p{
   font-size:12px;
   line-height:2.15;
 }
 
-  :is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .table-wrap{
+  :is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .table-wrap{
   max-width:100%;
   overflow-x:auto;
   overscroll-behavior-inline:contain;
   -webkit-overflow-scrolling:touch;
 }
-  :is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table{
+  :is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table{
   min-width:600px;
   font-size:11px;
 }
-  :is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table th, :is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table td{
+  :is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table th, :is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table td{
   padding:10px 11px;
 }
 
@@ -1494,10 +1494,10 @@
   font-size:16px;
 }
 
-  .c1-industries, .c1-materials, .c1-mat-compare, .c1-pricing{
+  .c1-industry, .c1-materials, .c1-compare, .c1-pricing{
   padding-block:44px;
 }
-  .c1-industries .fact-grid, .c1-materials .fact-grid{
+  .c1-industry .fact-grid, .c1-materials .fact-grid{
   grid-template-columns:repeat(2,minmax(0,1fr));
 }
 
@@ -1573,7 +1573,7 @@
   .c1-hero .hero-rail span{
   font-size:7px;
 }
-  .c1-industries .fact-grid, .c1-materials .fact-grid, .c1-pricing .price-cards{
+  .c1-industry .fact-grid, .c1-materials .fact-grid, .c1-pricing .price-cards{
   grid-template-columns:minmax(0,1fr);
 }
   .c1-format .format-grid article{
@@ -1601,10 +1601,10 @@
   .c1-hero .hero-rail b{
   font-size:11px;
 }
-  .c1-story, .c1-gauge, .c1-price, .c1-layers, :is(.c1-specs,.c1-film-diff), .c1-faq, .c1-mat-compare .wrap, .c1-mechanism .wrap, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block .wrap{
+  .c1-story, .c1-gauge, .c1-price, .c1-layers, :is(.c1-specs,.c1-film-diff), .c1-faq, .c1-compare .wrap, .c1-mechanism .wrap, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block .wrap{
   width:calc(100% - 28px);
 }
-  :is(.c1-mat-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table{
+  :is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table{
   min-width:560px;
 }
 }
@@ -1817,36 +1817,36 @@
 }
 }
 
-.c1-industries.v02{
+.c1-industry.v02{
   background: rgb(241 245 250);
   color:#20364a;
 }
-.c1-industries.v02 .sec-title{
+.c1-industry.v02 .sec-title{
   margin:0 0 28px;
 }
-.c1-industries.v02 .eyebrow{
+.c1-industry.v02 .eyebrow{
   display:block;
   color:#286b94;
   font-size:12px;
   font-weight:800;
   margin-bottom:8px;
 }
-.c1-industries.v02 h2{
+.c1-industry.v02 h2{
   margin:0 0 10px;
   font-weight:800;
 }
-.c1-industries.v02 .sec-title p{
+.c1-industry.v02 .sec-title p{
   margin:0;
   color:#526b7e;
   font-size:13px;
   line-height:2.2;
 }
-.c1-industries.v02 .fact-grid{
+.c1-industry.v02 .fact-grid{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:13px;
 }
-.c1-industries.v02 .fact-grid article{
+.c1-industry.v02 .fact-grid article{
   min-height:145px;
   padding:20px 18px;
   background:#fff;
@@ -1859,31 +1859,31 @@
   position:relative;
   box-shadow: rgba(13, 57, 101, 0.09) 2px 2px 9px;
 }
-.c1-industries.v02 .fact-grid small{
+.c1-industry.v02 .fact-grid small{
   font-size: 11px;
   font-weight:800;
   color: #427eb1;
   line-height:1.8;
 }
-.c1-industries.v02 .fact-grid b{
+.c1-industry.v02 .fact-grid b{
   font-size:14px;
   line-height:1.8;
   color:#1c3c55;
   font-weight: 800;
 }
-.c1-industries.v02 .fact-grid span{
+.c1-industry.v02 .fact-grid span{
   font-size:11px;
   line-height:2;
   color:#5d7182;
 }
-@media(max-width:900px){.c1-industries.v02 .fact-grid{
+@media(max-width:900px){.c1-industry.v02 .fact-grid{
   grid-template-columns:repeat(2,minmax(0,1fr));
 }}
-@media(max-width:600px){.c1-industries.v02{
+@media(max-width:600px){.c1-industry.v02{
   padding:28px 0;
-}.c1-industries.v02 h2{
+}.c1-industry.v02 h2{
   font-size:21px;
-}.c1-industries.v02 .fact-grid{
+}.c1-industry.v02 .fact-grid{
   grid-template-columns:1fr;
 }}
 
