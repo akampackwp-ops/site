@@ -234,83 +234,83 @@ body.product-page {
 }
 }
 
-.mechanism-section {
+.mechanism {
   margin:0;
   background:#fff;
   color:#173b57;
 }
 
-.mechanism-section p {
+.mechanism p {
   font-size:13px;
   line-height:2.25;
   color:#637a8d;
   margin:0 0 12px;
 }
 
-.mechanism-section h2 {
+.mechanism h2 {
   margin:0;
   line-height:1.9;
 }
 
-.mechanism-section h2 {
+.mechanism h2 {
   font-size:22px;
   color:#173b57;
 }
 
-.mechanism-section .eyebrow {
+.mechanism .eyebrow {
   font-size:10px;
   font-weight:800;
   color:#1478b8;
 }
 
-.mechanism-section figure {
+.mechanism figure {
   margin:0;
   overflow:hidden;
 }
 
-.mechanism-section img {
+.mechanism img {
   display:block;
   width:100%;
   height:100%;
   object-fit:cover;
 }
 
-.mechanism-section {
+.mechanism {
   padding:65px 0;
   background:#fff;
 }
 
-.mechanism-section .wrap {
+.mechanism .wrap {
   display:grid;
   grid-template-columns: .45fr 1.15fr;
   gap: 5%;
   align-items:center;
 }
 
-.mechanism-section h2 {
+.mechanism h2 {
   margin:7px 0 12px;
 }
 
 @media(max-width:850px) {
-.mechanism-section .wrap {
+.mechanism .wrap {
   grid-template-columns:1fr;
 }
 }
 
 @media(max-width:560px) {
-.mechanism-section .wrap {
+.mechanism .wrap {
   width:calc(100% - 36px);
 }
 
-.mechanism-section {
+.mechanism {
   padding:42px 0;
 }
 
-.mechanism-section figure {
+.mechanism figure {
   height:245px;
 }
 
-.mechanism-section h2 {
+.mechanism h2 {
   font-size:20px;
 }
 }
@@ -1087,28 +1087,28 @@ body.product-page .hero-inner {
   gap: clamp(28px, 5vw, 72px);
   align-items: center;
 }
-body.product-page .product-hero-copy {
+body.product-page .hero-copy {
   align-self: center;
   position: relative;
   z-index: 2;
 }
-body.product-page .product-hero-copy h1 {
+body.product-page .hero-copy h1 {
   margin: 12px 0 14px;
   color: #fff;
   font-size: 34px;
   font-weight: 700;
   line-height: 1.5;
 }
-body.product-page .product-hero-copy h1 span {
+body.product-page .hero-copy h1 span {
   color: #87bafe;
 }
-body.product-page .product-hero-copy > p {
+body.product-page .hero-copy > p {
   max-width: 610px;
   font-size: 13px;
   line-height: 2.1;
   color: #d5e3f4;
 }
-body.product-page .product-hero-copy .hero-actions {
+body.product-page .hero-copy .hero-actions {
   margin-top: 23px;
   gap: 24px;
 }
@@ -1133,7 +1133,7 @@ body.product-page .visual-frame > img {
   object-fit: cover;
   transition: opacity .3s;
 }
-body.product-page .product-hero-rail {
+body.product-page .hero-rail {
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -1142,7 +1142,7 @@ body.product-page .product-hero-rail {
   gap: 17px;
   color: #a9bfd8;
 }
-body.product-page .product-hero-rail span {
+body.product-page .hero-rail span {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   color: #b7cce5;
@@ -1150,14 +1150,14 @@ body.product-page .product-hero-rail span {
   letter-spacing: 1.8px;
   white-space: nowrap;
 }
-body.product-page .product-hero-rail i {
+body.product-page .hero-rail i {
   display: block;
   width: 1px;
   min-height: 110px;
   flex: 1;
   background: linear-gradient(to bottom, #78baff, rgb(120 186 255 / 18%));
 }
-body.product-page .product-hero-rail b {
+body.product-page .hero-rail b {
   color: #83bdff;
   font-size: 13px;
   font-weight: 700;
@@ -1186,11 +1186,11 @@ body.product-page .hero-note b {
   height: 360px;
 } }
 @media (max-width: 767.98px) {
-  body.product-page .product-hero-copy h1 {
+  body.product-page .hero-copy h1 {
   font-size: 28px;
   margin: 10px 0 12px;
 }
-  body.product-page .product-hero-copy > p {
+  body.product-page .hero-copy > p {
   font-size: 12px;
   line-height: 2.05;
 }
@@ -1209,13 +1209,13 @@ body.product-page .hero-note b {
   grid-template-columns: minmax(0, 1fr) 30px;
   gap: 9px;
 }
-  body.product-page .product-hero-rail {
+  body.product-page .hero-rail {
   gap: 12px;
 }
-  body.product-page .product-hero-rail span {
+  body.product-page .hero-rail span {
   font-size: 8px;
 }
-  body.product-page .product-hero-rail i {
+  body.product-page .hero-rail i {
   min-height: 75px;
 }
   body.product-page .header .container {
@@ -1433,10 +1433,10 @@ body.product-page td {
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:26px;
 }
-  body.product-page .product-hero-copy h1 {
+  body.product-page .hero-copy h1 {
   font-size:28px;
 }
-  body.product-page .product-hero-rail span {
+  body.product-page .hero-rail span {
   font-size:10px;
   letter-spacing:1px;
 }
@@ -1467,14 +1467,14 @@ body.product-page td {
   grid-template-columns:minmax(0,1fr);
   gap:25px;
 }
-  body.product-page .product-hero-copy {
+  body.product-page .hero-copy {
   max-width:680px;
 }
-  body.product-page .product-hero-copy h1 {
+  body.product-page .hero-copy h1 {
   font-size:28px;
   line-height:1.45;
 }
-  body.product-page .product-hero-copy > p {
+  body.product-page .hero-copy > p {
   font-size:12px;
   line-height:2.1;
 }
@@ -1485,7 +1485,7 @@ body.product-page td {
   body.product-page .visual-frame {
   height:340px;
 }
-  body.product-page .mechanism-section .wrap,
+  body.product-page .mechanism .wrap,
   body.product-page .industries .split,
   body.product-page .material-types .split {
   grid-template-columns:1fr;
@@ -1495,7 +1495,7 @@ body.product-page td {
   grid-template-columns:1fr;
 }
   body.product-page .material-compare .wrap,
-  body.product-page .mechanism-section .wrap,
+  body.product-page .mechanism .wrap,
   body.product-page .content-block .wrap {
   width:calc(100% - 36px);
 }
@@ -1509,21 +1509,21 @@ body.product-page td {
   body.product-page .product-hero {
   padding:90px 16px 32px;
 }
-  body.product-page .product-hero-copy h1 {
+  body.product-page .hero-copy h1 {
   font-size:26px;
   margin:8px 0 11px;
 }
-  body.product-page .product-hero-copy > p {
+  body.product-page .hero-copy > p {
   font-size:12px;
   line-height:2;
 }
-  body.product-page .product-hero-copy .hero-actions {
+  body.product-page .hero-copy .hero-actions {
   display:grid;
   grid-template-columns:minmax(0,1fr);
   gap:8px;
   margin-top:16px;
 }
-  body.product-page .product-hero-copy .hero-actions a {
+  body.product-page .hero-copy .hero-actions a {
   width:100%;
   min-width:0;
   min-height:44px;
@@ -1541,11 +1541,11 @@ body.product-page td {
   body.product-page .visual-frame {
   height:270px;
 }
-  body.product-page .product-hero-rail span {
+  body.product-page .hero-rail span {
   font-size:8px;
   letter-spacing:0;
 }
-  body.product-page .product-hero-rail i {
+  body.product-page .hero-rail i {
   min-height:55px;
 }
 
@@ -1577,7 +1577,7 @@ body.product-page td {
 }
   body.product-page .thickness-guide h2,
   body.product-page .format h2,
-  body.product-page .mechanism-section h2,
+  body.product-page .mechanism h2,
   body.product-page .content-block h2,
   body.product-page .material-compare h2,
   body.product-page .pricing-section h2 {
@@ -1586,7 +1586,7 @@ body.product-page td {
 }
   body.product-page .thickness-guide p,
   body.product-page .format > .wrap > p,
-  body.product-page .mechanism-section p,
+  body.product-page .mechanism p,
   body.product-page .content-block p,
   body.product-page .material-compare p,
   body.product-page .pricing-section p {
@@ -1697,7 +1697,7 @@ body.product-page td {
   body.product-page .product-hero {
   padding-inline:14px;
 }
-  body.product-page .product-hero-copy h1 {
+  body.product-page .hero-copy h1 {
   font-size:24px;
 }
   body.product-page .hero-visual {
@@ -1707,7 +1707,7 @@ body.product-page td {
   body.product-page .visual-frame {
   height:230px;
 }
-  body.product-page .product-hero-rail span {
+  body.product-page .hero-rail span {
   font-size:7px;
 }
   body.product-page .industries .fact-grid,
@@ -1728,16 +1728,16 @@ body.product-page td {
   body.product-page .product-hero {
   padding-inline:12px;
 }
-  body.product-page .product-hero-copy h1 {
+  body.product-page .hero-copy h1 {
   font-size:23px;
 }
   body.product-page .visual-frame {
   height:205px;
 }
-  body.product-page .product-hero-rail {
+  body.product-page .hero-rail {
   gap:8px;
 }
-  body.product-page .product-hero-rail b {
+  body.product-page .hero-rail b {
   font-size:11px;
 }
   body.product-page .story,
@@ -1747,7 +1747,7 @@ body.product-page td {
   body.product-page .thickness-guide,
   body.product-page .faq-section,
   body.product-page .material-compare .wrap,
-  body.product-page .mechanism-section .wrap,
+  body.product-page .mechanism .wrap,
   body.product-page .content-block .wrap {
   width:calc(100% - 28px);
 }
@@ -1773,13 +1773,13 @@ body.c1-page .hero-inner{
   gap:54px;
   align-items:center;
 }
-body.c1-page .product-hero-copy{
+body.c1-page .hero-copy{
   order:2;
 }
 body.c1-page .hero-visual{
   order:1;
 }
-body.c1-page .product-hero-copy h1{
+body.c1-page .hero-copy h1{
   font-size:33px;
 }
 body.c1-page .visual-frame{
@@ -1851,10 +1851,10 @@ body.c1-page .ribbon-inner small{
   grid-template-columns:1fr;
   gap:22px;
 }
- body.c1-page .product-hero-copy,body.c1-page .hero-visual{
+ body.c1-page .hero-copy,body.c1-page .hero-visual{
   order:initial;
 }
- body.c1-page .product-hero-copy h1{
+ body.c1-page .hero-copy h1{
   font-size:28px;
 }
  body.c1-page .hero-visual{
@@ -1864,13 +1864,13 @@ body.c1-page .ribbon-inner small{
   height:340px;
   aspect-ratio:auto;
 }
- body.c1-page .product-hero-rail{
+ body.c1-page .hero-rail{
   gap:12px;
 }
- body.c1-page .product-hero-rail span{
+ body.c1-page .hero-rail span{
   font-size:8px;
 }
- body.c1-page .product-hero-rail i{
+ body.c1-page .hero-rail i{
   min-height:75px;
 }
  body.c1-page .ribbon-inner{
