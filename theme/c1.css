@@ -43,6 +43,14 @@ body.product-page{
   background:#f5f7f9;
   color:#20364a;
 }
+
+
+
+
+.cnt-block p{}
+
+
+
 #main-content{
   direction:inherit;
   text-align:inherit;
@@ -66,7 +74,7 @@ body.product-page{
 }
 
 .c1-specs .guide-head h2{
-  margin: 7px 0;
+  /* margin: 7px 0; */
 }
 
 :is(.c1-specs,.c1-diff) p{
@@ -74,6 +82,7 @@ body.product-page{
   line-height: 2.35;
   color: #61798e;
   margin: 13px 0 13px;
+  margin: 0 0 25px;
 }
 
 :is(.c1-specs,.c1-diff) h1, :is(.c1-specs,.c1-diff) h2, :is(.c1-specs,.c1-diff) h3{
@@ -127,7 +136,7 @@ body.product-page{
 .c1-faq h2{
   margin: 0;
   color: #173b59;
-  font-size: clamp(23px,2.6vw,34px);
+  /* font-size: clamp(23px,2.6vw,34px); */
   line-height: 1.75;
 }
 
@@ -342,7 +351,7 @@ body.product-page{
   min-height:0;
   max-width:100%;
   object-fit:cover;
-  border-radius:8px;
+  /* border-radius:8px; */
 }
 
 @media(max-width:760px) {
@@ -527,7 +536,7 @@ body.product-page{
   color:#627b90;
   margin:0 0 12px;
 }
-
+.c1-mats p{margin-top:9px}
 :is(.c1-industry, .c1-mats) .split{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -1175,7 +1184,7 @@ body.product-page{
 }
 
 :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block.buy-guide .buying-intro{
-  max-width:880px;
+  /* max-width:880px; */
   margin:0 0 25px;
   color:#657587;
   font-size:13px;
@@ -1751,7 +1760,7 @@ body.product-page{
 }
 .c1-story .story-title span{
   color:#6689a8;
-  font-size:11px;
+  font-size: 21px;
   font-weight:700;
 }
 .c1-story .story-title h2{
