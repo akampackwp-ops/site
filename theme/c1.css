@@ -309,7 +309,7 @@ body.product-page{
 .c1-images .wrap{
   display:grid!important;
   grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);
-  align-items:center;
+  align-items:stretch;
   gap:42px;
 }
 
@@ -321,10 +321,12 @@ body.product-page{
 .c1-images-visual{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-rows:minmax(0,1fr);
+  align-self:stretch;
   gap:12px;
   width:100%;
-  height:100%;
-  min-height:300px;
+  height:auto;
+  min-height:0;
   overflow:hidden;
 }
 
@@ -332,7 +334,7 @@ body.product-page{
   display:block;
   width:100%;
   height:100%;
-  min-height:300px;
+  min-height:0;
   object-fit:cover;
   border-radius:8px;
 }
