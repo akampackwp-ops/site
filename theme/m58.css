@@ -1,0 +1,76 @@
+/* m58: technical cross-section / measured product anatomy */
+
+body.m58-page{color:#153650;background:#fff}
+body.m58-page .wrap,body.m58-page .product-hero-inner,body.m58-page .ribbon-inner{width:min(1240px,calc(100% - 48px));max-width:1240px;margin-inline:auto}
+body.m58-page .product-hero{background:#071d35;color:#fff}
+body.m58-page .product-hero-copy h1{font-size:32px;font-weight:800}
+body.m58-page .product-visual-frame,body.m58-page figure,body.m58-page .m6-photo{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+body.m58-page .product-visual-frame img,body.m58-page figure img,body.m58-page .m6-photo img{display:block;width:100%;height:auto;object-fit:contain;background:#fff}
+body.m58-page .ribbon-inner{display:grid;grid-template-columns:repeat(4,1fr)}
+body.m58-page .ribbon-inner article{display:flex;align-items:center;gap:12px;padding:18px 14px;border-inline-start:1px solid currentColor}
+body.m58-page .ribbon-inner article:first-child{border:0}
+body.m58-page .ribbon-inner i{font-style:normal;font-size:23px}
+body.m58-page .ribbon-inner b,body.m58-page .ribbon-inner small{display:block;font-size:11px}
+body.m58-page .ribbon-inner small{margin-top:4px}
+body.m58-page main>section:not(.product-hero){padding:58px 0;margin:0}
+body.m58-page .buying-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px}
+body.m58-page .fact-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+body.m58-page .format-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+body.m58-page .price-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){body.m58-page .fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.m58-page .buying-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767.98px){body.m58-page .wrap,body.m58-page .product-hero-inner,body.m58-page .ribbon-inner{width:calc(100% - 32px)}body.m58-page main>section:not(.product-hero){padding:38px 0}body.m58-page .ribbon-inner{grid-template-columns:repeat(2,1fr)}body.m58-page .fact-grid,body.m58-page .buying-list,body.m58-page .format-grid,body.m58-page .price-cards{grid-template-columns:1fr}}
+
+body.m58-page .product-hero{padding:104px 0 64px;position:relative;overflow:hidden}
+body.m58-page .product-hero:after{content:"";position:absolute;inset:0 0 0 54%;border-inline-start:1px solid #24445e;pointer-events:none}
+body.m58-page .product-hero-inner{display:grid;grid-template-columns:.88fr 1.12fr;gap:7%;align-items:center;position:relative;z-index:1}
+body.m58-page .product-hero-copy{max-width:580px}
+body.m58-page .product-hero-visual{background:#fff;padding:22px;max-width:620px}
+body.m58-page .product-hero-rail{border-top:1px solid #59738a;padding-top:12px}
+body.m58-page .feature-ribbon{background:#0b3557;color:#fff}
+body.m58-page .ribbon-inner article{border-color:#47647c}
+body.m58-page .ribbon-inner i{color:#9bcdf0}
+body.m58-page .ribbon-inner small{color:#d1dfeb}
+body.m58-page #story{background:#f0f5f8}
+body.m58-page #story .story-title{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #bdceda;padding-bottom:18px;margin-bottom:28px}
+body.m58-page #story .story-title span{font-size:42px;font-weight:800;color:#0870b8}
+body.m58-page #story .story-body{display:grid;grid-template-columns:1fr 340px;gap:50px;align-items:center}
+body.m58-page #benefits{background:#fff}
+body.m58-page #benefits .copy{display:grid;grid-template-columns:240px 1fr;gap:36px}
+body.m58-page #benefits .buying-content{grid-column:2}
+body.m58-page #industries{background:#092b49;color:#fff}
+body.m58-page #industries h2,body.m58-page #industries h3{color:#fff}
+body.m58-page #industries p,body.m58-page #industries span{color:#d4e2ed}
+body.m58-page #industries .fact-grid{grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #57718a}
+body.m58-page #industries .fact-grid article{min-height:155px;padding:20px 14px;border-inline-start:1px solid #57718a;border-bottom:1px solid #57718a}
+body.m58-page #format{background:#fff}
+body.m58-page #format .wrap{display:grid;grid-template-columns:260px 1fr;gap:45px;align-items:start}
+body.m58-page #format .format-grid{grid-template-columns:1fr}
+body.m58-page #format .format-grid article{display:grid;grid-template-columns:90px 1fr;gap:22px;padding:22px 0;border-bottom:1px solid #c7d6e0}
+body.m58-page #materials{background:#e8f0f5}
+body.m58-page #materials .eco-points{border-top:2px solid #0870b8}
+body.m58-page #materials .eco-points article{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid #c3d3df}
+body.m58-page #materials .eco-points b{color:#0870b8;font-size:22px}
+body.m58-page #material-comparison{background:#fff}
+body.m58-page #mechanism{background:#092b49;color:#fff}
+body.m58-page #mechanism h2{color:#fff}
+body.m58-page #mechanism p{color:#d4e2ed}
+body.m58-page #production{background:#e8f0f5}
+body.m58-page #specifications{background:#fff}
+body.m58-page #gauge{background:#092b49;color:#fff}
+body.m58-page #gauge h2,body.m58-page #gauge th{color:#fff}
+body.m58-page #gauge p{color:#d4e2ed}
+body.m58-page #roll-formats{background:#e8f0f5}
+body.m58-page #selection{background:#fff}
+body.m58-page #pricing{background:#092b49;color:#fff}
+body.m58-page #pricing h2,body.m58-page #pricing h3{color:#fff}
+body.m58-page #pricing p{color:#d4e2ed}
+body.m58-page #pricing .price-cards>*{padding:20px;background:#123d61;border-bottom:2px solid #6aa0c6}
+body.m58-page #stretch-compare{background:#fff}
+body.m58-page #safety{background:#e8f0f5}
+body.m58-page #contact-order{background:#fff}
+body.m58-page #faq{background:#092b49;color:#fff}
+body.m58-page #faq h2,body.m58-page #faq summary{color:#fff}
+body.m58-page #faq p{color:#d4e2ed}
+body.m58-page #faq details{border-color:#496780}
+@media(max-width:900px){body.m58-page #benefits .copy,body.m58-page #format .wrap{grid-template-columns:1fr}body.m58-page #industries .fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767.98px){body.m58-page .product-hero{padding-top:96px}body.m58-page .product-hero-inner,body.m58-page #story .story-body{grid-template-columns:1fr}body.m58-page #industries .fact-grid{grid-template-columns:1fr}body.m58-page #format .format-grid article{grid-template-columns:1fr}}
