@@ -62,38 +62,38 @@
   margin: 7px 0;
 }
 
-:is(.c1-specs,.c1-film-diff) p{
+:is(.c1-specs,.c1-diff) p{
   font-size: 13px;
   line-height: 2.35;
   color: #61798e;
   margin: 13px 0 13px;
 }
 
-:is(.c1-specs,.c1-film-diff) h1, :is(.c1-specs,.c1-film-diff) h2, :is(.c1-specs,.c1-film-diff) h3{
+:is(.c1-specs,.c1-diff) h1, :is(.c1-specs,.c1-diff) h2, :is(.c1-specs,.c1-diff) h3{
   margin: 0;
   line-height: 1.8;
 }
 
-:is(.c1-specs,.c1-film-diff) h1{
+:is(.c1-specs,.c1-diff) h1{
   font-size: clamp(31px,3.7vw,47px);
   color: #fff;
 }
 
-:is(.c1-specs,.c1-film-diff) h3{
+:is(.c1-specs,.c1-diff) h3{
   font-size: 15px;
   color: #173d5b;
 }
 
-:is(.c1-specs,.c1-film-diff){
+:is(.c1-specs,.c1-diff){
   background: rgb(241 245 250);
 }
 
 @media(max-width: 560px) {
-:is(.c1-specs,.c1-film-diff){
+:is(.c1-specs,.c1-diff){
   padding: 45px 20px;
 }
 
-:is(.c1-specs,.c1-film-diff) h2{
+:is(.c1-specs,.c1-diff) h2{
   font-size: 23px;
 }
 }
@@ -182,80 +182,80 @@
 }
 }
 
-.c1-mechanism{
+.c1-process{
   margin:0;
   background:#fff;
   color:#173b57;
 }
 
-.c1-mechanism p{
+.c1-process p{
   font-size:13px;
   line-height:2.25;
   color:#637a8d;
   margin:0 0 12px;
 }
 
-.c1-mechanism h2{
+.c1-process h2{
   margin:0;
   line-height:1.9;
   font-size:22px;
   color:#173b57;
 }
 
-.c1-mechanism .eyebrow{
+.c1-process .eyebrow{
   font-size:10px;
   font-weight:800;
   color:#1478b8;
 }
 
-.c1-mechanism figure{
+.c1-process figure{
   margin:0;
   overflow:hidden;
 }
 
-.c1-mechanism img{
+.c1-process img{
   display:block;
   width:100%;
   height:100%;
   object-fit:cover;
 }
 
-.c1-mechanism{
+.c1-process{
   padding:65px 0;
   background:#fff;
 }
 
-.c1-mechanism .wrap{
+.c1-process .wrap{
   display:grid;
   grid-template-columns: .45fr 1.15fr;
   gap: 5%;
   align-items:center;
 }
 
-.c1-mechanism h2{
+.c1-process h2{
   margin:7px 0 12px;
 }
 
 @media(max-width:850px) {
-.c1-mechanism .wrap{
+.c1-process .wrap{
   grid-template-columns:1fr;
 }
 }
 
 @media(max-width:560px) {
-.c1-mechanism .wrap{
+.c1-process .wrap{
   width:calc(100% - 36px);
 }
 
-.c1-mechanism{
+.c1-process{
   padding:42px 0;
 }
 
-.c1-mechanism figure{
+.c1-process figure{
   height:245px;
 }
 
-.c1-mechanism h2{
+.c1-process h2{
   font-size:20px;
 }
 }
@@ -435,19 +435,19 @@
 }
 }
 
-:is(.c1-industry, .c1-materials){
+:is(.c1-industry, .c1-mats){
   margin:0;
   background:#fff;
   color:#17364f;
   overflow:hidden;
 }
 
-:is(.c1-industry, .c1-materials) .wrap{
+:is(.c1-industry, .c1-mats) .wrap{
   width:min(1240px,calc(100% - 48px));
   margin:auto;
 }
 
-:is(.c1-industry, .c1-materials) .eyebrow{
+:is(.c1-industry, .c1-mats) .eyebrow{
   display:inline-flex;
   align-items:center;
   gap:10px;
@@ -456,32 +456,32 @@
   font-weight:700;
 }
 
-:is(.c1-industry, .c1-materials) .eyebrow:before{
+:is(.c1-industry, .c1-mats) .eyebrow:before{
   content:"";
   width:23px;
   height:1px;
   background:#0b69b8;
 }
 
-:is(.c1-industry, .c1-materials) p{
+:is(.c1-industry, .c1-mats) p{
   font-size:13px;
   line-height:2.35;
   color:#627b90;
   margin:0 0 12px;
 }
 
-:is(.c1-industry, .c1-materials) .split{
+:is(.c1-industry, .c1-mats) .split{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:58px;
   align-items:center;
 }
 
-:is(.c1-industry, .c1-materials) .sec-title{
+:is(.c1-industry, .c1-mats) .sec-title{
   margin-bottom:27px;
 }
 
-:is(.c1-industry, .c1-materials) .sec-title p{
+:is(.c1-industry, .c1-mats) .sec-title p{
   margin-bottom:0;
 }
 
@@ -489,13 +489,13 @@
   padding:62px 0 68px;
 }
 
-:is(.c1-industry, .c1-materials) .fact-grid{
+:is(.c1-industry, .c1-mats) .fact-grid{
   display:grid;
   grid-template-columns:repeat(4,1fr);
   border-right:1px solid #d6e1e9;
 }
 
-:is(.c1-industry, .c1-materials) .fact-grid article{
+:is(.c1-industry, .c1-mats) .fact-grid article{
   min-height:112px;
   padding:16px 18px;
   border-left:1px solid #d6e1e9;
@@ -505,32 +505,32 @@
   gap:5px;
 }
 
-:is(.c1-industry, .c1-materials) .fact-grid small{
+:is(.c1-industry, .c1-mats) .fact-grid small{
   font-size:10px;
   color:#0b69b8;
 }
 
-:is(.c1-industry, .c1-materials) .fact-grid b{
+:is(.c1-industry, .c1-mats) .fact-grid b{
   font-size:14px;
   color:#17364f;
   line-height: 1.3;
 }
 
-:is(.c1-industry, .c1-materials) .fact-grid span{
+:is(.c1-industry, .c1-mats) .fact-grid span{
   font-size:10px;
   color:#74899a;
 }
 
-.c1-materials{
+.c1-mats{
   background: rgb(241 245 250);
 }
 
-:is(.c1-industry, .c1-materials) .eco-points{
+:is(.c1-industry, .c1-mats) .eco-points{
   display:grid;
   gap:10px;
 }
 
-:is(.c1-industry, .c1-materials) .eco-points article{
+:is(.c1-industry, .c1-mats) .eco-points article{
   display:flex;
   align-items:center;
   gap:14px;
@@ -539,7 +539,7 @@
   border: 1px solid #dce6ed;
 }
 
-:is(.c1-industry, .c1-materials) .eco-points b{
+:is(.c1-industry, .c1-mats) .eco-points b{
   display:grid;
   place-items:center;
   width:30px;
@@ -549,40 +549,40 @@
   font-size:12px;
 }
 
-:is(.c1-industry, .c1-materials) .eco-points span{
+:is(.c1-industry, .c1-mats) .eco-points span{
   font-size:12px;
   color:#315b78;
 }
 
 @media(max-width:900px) {
-:is(.c1-industry, .c1-materials) .split{
+:is(.c1-industry, .c1-mats) .split{
   grid-template-columns:1fr;
   gap:28px;
 }
 
-:is(.c1-industry, .c1-materials) .fact-grid{
+:is(.c1-industry, .c1-mats) .fact-grid{
   grid-template-columns:repeat(2,1fr);
 }
 }
 
 @media(max-width:620px) {
-:is(.c1-industry, .c1-materials) .wrap{
+:is(.c1-industry, .c1-mats) .wrap{
   width:calc(100% - 32px);
 }
 
-:is(.c1-industry, .c1-materials) h2{
+:is(.c1-industry, .c1-mats) h2{
   font-size:22px;
 }
 
-.c1-industry, .c1-materials{
+.c1-industry, .c1-mats{
   padding:45px 0;
 }
 
-:is(.c1-industry, .c1-materials) .fact-grid{
+:is(.c1-industry, .c1-mats) .fact-grid{
   grid-template-columns:1fr 1fr;
 }
 
-:is(.c1-industry, .c1-materials) .fact-grid article{
+:is(.c1-industry, .c1-mats) .fact-grid article{
   padding:12px;
   min-height:102px;
 }
@@ -891,12 +891,12 @@
 }
 }
 
-:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .table-wrap{
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .table-wrap{
   width: 100%;
   overflow-x: auto;
 }
 
-:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table{
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table{
   width: 100%;
   min-width: 640px;
   border-collapse: collapse;
@@ -905,7 +905,7 @@
   text-align: right;
 }
 
-:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table th{
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table th{
   padding: 14px 16px;
   background: #071d35;
   color: #fff;
@@ -914,21 +914,21 @@
   white-space: nowrap;
 }
 
-:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table td{
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table td{
   padding: 14px 16px;
   border-bottom: 1px solid #dce5ec;
   color: #4b667c;
   vertical-align: middle;
 }
-:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) table:not(.data-compare){
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) table:not(.data-compare){
   border-left: 1px solid #dce6ed;
   border-right: 1px solid #dce6ed;
 }
-:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table tbody tr:nth-child(even):not(.data-compare tr){
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table tbody tr:nth-child(even):not(.data-compare tr){
   background:#f3f7fa;
 }
 
-:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table.dark tbody tr:nth-child(even):not(.data-compare tr){
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table.dark tbody tr:nth-child(even):not(.data-compare tr){
   background: #f9fbfd;
 }
 
@@ -949,12 +949,12 @@
 }
 
 @media (max-width: 560px) {
-:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table{
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table{
   min-width: 600px;
   font-size: 11px;
 }
 
-:is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table th, :is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table td{
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table th, :is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table td{
   padding: 12px;
 }
 }
@@ -1366,14 +1366,14 @@
   .c1-hero .visual{
   height:340px;
 }
-  .c1-mechanism .wrap, .c1-industry .split, .c1-materials .split{
+  .c1-process .wrap, .c1-industry .split, .c1-mats .split{
   grid-template-columns:1fr;
   gap:24px;
 }
   .c1-format .format-grid{
   grid-template-columns:1fr;
 }
-  .c1-compare .wrap, .c1-mechanism .wrap, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block .wrap{
+  .c1-compare .wrap, .c1-process .wrap, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block .wrap{
   width:calc(100% - 36px);
 }
   .c1-faq{
@@ -1439,30 +1439,30 @@
   line-height:2.15;
 }
 
-  :is(.c1-specs,.c1-film-diff){
+  :is(.c1-specs,.c1-diff){
   width:calc(100% - 32px);
   padding:42px 0;
 }
-  :is(.c1-specs,.c1-film-diff) h2, .c1-format h2, .c1-mechanism h2, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block h2, .c1-compare h2, .c1-pricing h2{
+  :is(.c1-specs,.c1-diff) h2, .c1-format h2, .c1-process h2, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block h2, .c1-compare h2, .c1-pricing h2{
   font-size:21px;
   line-height:1.8;
 }
-  :is(.c1-specs,.c1-film-diff) p, .c1-format > .wrap > p, .c1-mechanism p, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block p, .c1-compare p, .c1-pricing p{
+  :is(.c1-specs,.c1-diff) p, .c1-format > .wrap > p, .c1-process p, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block p, .c1-compare p, .c1-pricing p{
   font-size:12px;
   line-height:2.15;
 }
 
-  :is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .table-wrap{
+  :is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .table-wrap{
   max-width:100%;
   overflow-x:auto;
   overscroll-behavior-inline:contain;
   -webkit-overflow-scrolling:touch;
 }
-  :is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table{
+  :is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table{
   min-width:600px;
   font-size:11px;
 }
-  :is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table th, :is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table td{
+  :is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table th, :is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table td{
   padding:10px 11px;
 }
 
@@ -1484,10 +1484,10 @@
   font-size:16px;
 }
 
-  .c1-industry, .c1-materials, .c1-compare, .c1-pricing{
+  .c1-industry, .c1-mats, .c1-compare, .c1-pricing{
   padding-block:44px;
 }
-  .c1-industry .fact-grid, .c1-materials .fact-grid{
+  .c1-industry .fact-grid, .c1-mats .fact-grid{
   grid-template-columns:repeat(2,minmax(0,1fr));
 }
 
@@ -1563,7 +1563,7 @@
   .c1-hero .hero-rail span{
   font-size:7px;
 }
-  .c1-industry .fact-grid, .c1-materials .fact-grid, .c1-pricing .price-cards{
+  .c1-industry .fact-grid, .c1-mats .fact-grid, .c1-pricing .price-cards{
   grid-template-columns:minmax(0,1fr);
 }
   .c1-format .format-grid article{
@@ -1591,14 +1591,14 @@
   .c1-hero .hero-rail b{
   font-size:11px;
 }
-  .c1-story, .c1-gauge, .c1-price, .c1-layers, :is(.c1-specs,.c1-film-diff), .c1-faq, .c1-compare .wrap, .c1-mechanism .wrap, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block .wrap{
+  .c1-story, .c1-gauge, .c1-price, .c1-layers, :is(.c1-specs,.c1-diff), .c1-faq, .c1-compare .wrap, .c1-process .wrap, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block .wrap{
   width:calc(100% - 28px);
 }
-  :is(.c1-compare,.c1-specs,.c1-gauge,.c1-film-diff) .data-table{
+  :is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table{
   min-width:560px;
 }
 }
-:is(.c1-specs,.c1-film-diff) .table-wrap{
+:is(.c1-specs,.c1-diff) .table-wrap{
   background: #fff;
 }
 
@@ -1877,28 +1877,28 @@
   grid-template-columns:1fr;
 }}
 
-:is(.c1-specs,.c1-film-diff) .specs-wrap{
+:is(.c1-specs,.c1-diff) .specs-wrap{
   margin-top:18px;
 }
-:is(.c1-specs,.c1-film-diff) .spec-table{
+:is(.c1-specs,.c1-diff) .spec-table{
   width:100%;
   table-layout:fixed;
   border-collapse:collapse;
 }
-:is(.c1-specs,.c1-film-diff) .spec-table th, :is(.c1-specs,.c1-film-diff) .spec-table td{
+:is(.c1-specs,.c1-diff) .spec-table th, :is(.c1-specs,.c1-diff) .spec-table td{
   padding:11px 13px;
   font-size:12px;
   line-height:1.9;
   vertical-align:middle;
 }
-:is(.c1-specs,.c1-film-diff) .spec-table tbody tr{
+:is(.c1-specs,.c1-diff) .spec-table tbody tr{
   height:auto;
 }
 @media(max-width:767px){
- :is(.c1-specs,.c1-film-diff) .specs-wrap{
+ :is(.c1-specs,.c1-diff) .specs-wrap{
   overflow-x:auto;
 }
- :is(.c1-specs,.c1-film-diff) .spec-table{
+ :is(.c1-specs,.c1-diff) .spec-table{
   min-width:720px;
 }
 }
