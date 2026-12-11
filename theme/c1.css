@@ -1192,7 +1192,6 @@ body.product-page td { overflow-wrap:anywhere; }
   body.product-page .pricing-section .price-cards { grid-template-columns:minmax(0,1fr); }
   body.product-page .format-grid article { grid-template-columns:minmax(0,1fr); }
   body.product-page .format-mark { width:38px; height:38px; }
-  body.product-page .brand-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 
 @media (max-width:360px) {
