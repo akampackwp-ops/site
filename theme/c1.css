@@ -126,6 +126,7 @@ body.c1-page .thick-guide h2{
 
 body.c1-page .faq-section{
   margin: 0;
+  padding: 70px max(24px,calc((100vw - 1240px)/2));
   background: #fff;
   color: #183a55;
 }
@@ -138,17 +139,10 @@ body.c1-page .faq-section p{
 }
 
 body.c1-page .faq-section h2{
-  line-height: 1.75;
   margin: 0;
-}
-
-body.c1-page .faq-section h2{
-  font-size: clamp(23px,2.6vw,34px);
   color: #173b59;
-}
-
-body.c1-page .faq-section{
-  padding: 70px max(24px,calc((100vw - 1240px)/2));
+  font-size: clamp(23px,2.6vw,34px);
+  line-height: 1.75;
 }
 
 body.c1-page .faq-heading{
