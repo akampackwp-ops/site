@@ -40,8 +40,6 @@
   direction: rtl;
   text-align: right;
   font-family: "Dana", Tahoma, sans-serif;
-  background: #f4f7fb;
-  color: #081b37;
 }
 .c1-pricing{
   --navy: #071d39;
@@ -1294,7 +1292,7 @@
 }
 }
 
-#main-content, #main-content main, #main-content section, #main-content .wrap, #main-content .container{
+#main-content, #main-content section, #main-content .wrap, #main-content .container{
   min-width:0;
 }
 
