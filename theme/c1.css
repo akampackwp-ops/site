@@ -360,7 +360,6 @@ body.product-page {
   width:min(100% - 30px,1240px);
 }
 
-.content-block .wrap {}
 
 .content-block.images .copy {
   order:initial;
