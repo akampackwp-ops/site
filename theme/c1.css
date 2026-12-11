@@ -106,11 +106,15 @@ body.product-page{
 }
 
 .c1-faq{
-  width: min(1240px, calc(100% - 48px));
-  margin: 0 auto;
-  padding: 70px 24px;
-  background: #fff;
-  color: #183a55;
+  width:100%;
+  margin:0;
+  padding:70px 0;
+  background:#fff;
+  color:#183a55;
+}
+.c1-faq > .wrap{
+  width:min(1240px,calc(100% - 48px));
+  margin-inline:auto;
 }
 
 .c1-faq p{
@@ -177,8 +181,11 @@ body.product-page{
 
 @media(max-width: 560px) {
 .c1-faq{
-  width: calc(100% - 32px);
-  padding: 48px 0;
+  width:100%;
+  padding:48px 0;
+}
+.c1-faq > .wrap{
+  width:calc(100% - 32px);
 }
 
 .c1-faq .faq-items{
@@ -1435,8 +1442,11 @@ body.product-page{
 }
 
   .c1-faq{
-  width:calc(100% - 32px);
+  width:100%;
   padding:38px 0;
+}
+.c1-faq > .wrap{
+  width:calc(100% - 32px);
 }
   .c1-faq .faq-items{
   padding:0;
