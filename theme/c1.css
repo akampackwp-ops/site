@@ -328,7 +328,6 @@ body.product-page{
   height:100%;
   min-width:0;
   min-height:0;
-  contain:size;
   overflow:hidden;
 }
 
@@ -352,6 +351,11 @@ body.product-page{
 .c1-images .wrap{
   grid-template-columns:1fr;
   gap:22px;
+}
+
+.c1-images .copy,
+.c1-images-visual{
+  grid-column:1;
 }
 
 .c1-images-visual,
