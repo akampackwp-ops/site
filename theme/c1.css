@@ -1084,7 +1084,6 @@
 }
 @media (max-width: 767.98px) {
   .c1-hero .hero-copy h1{
-  font-size: 28px;
   margin: 10px 0 12px;
 }
   .c1-hero .hero-copy > p{
@@ -1095,15 +1094,12 @@
   margin-top: 20px;
 }
   .c1-hero{
-  padding-top: 92px;
   padding-inline: 18px;
 }
   .c1-hero .hero-inner{
-  grid-template-columns: 1fr;
-  gap: 24px;
+
 }
   .c1-hero .hero-visual{
-  grid-template-columns: minmax(0, 1fr) 30px;
   gap: 9px;
 }
   .c1-hero .hero-rail{
