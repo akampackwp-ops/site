@@ -1082,9 +1082,6 @@
   font-size: 13px;
   font-weight: 600;
 }
-@media (max-width: 850px) { .c1-hero .visual{
-  height: 360px;
-} }
 @media (max-width: 767.98px) {
   .c1-hero .hero-copy h1{
   font-size: 28px;
