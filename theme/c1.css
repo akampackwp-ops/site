@@ -1039,6 +1039,10 @@ table:not(.data-table-compare) {
   background: #0759a4;
 }
 
+.data-table-compare thead th {
+  border-left: 1px solid #dce5eb!important;
+}
+
 .data-table-compare th, .data-table-compare td {
   border-left: 1px solid #dce5eb;
 }
