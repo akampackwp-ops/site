@@ -841,7 +841,6 @@ body.product-page {
 
 @media(max-width: 850px) {
 .layers-section {
-  grid-template-columns:1fr;
   gap: 28px;
 }
 }
