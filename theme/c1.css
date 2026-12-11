@@ -383,7 +383,12 @@
 }
 
 .c1-gauge{
+  display:grid;
+  grid-template-columns:.75fr 1.25fr;
+  gap:60px;
   margin:0;
+  padding-top:75px;
+  padding-bottom:80px;
   color:#173653;
   background:#fff;
 }
@@ -405,13 +410,7 @@
   margin:8px 0 14px;
 }
 
-.c1-gauge{
-  display:grid;
-  grid-template-columns:.75fr 1.25fr;
-  gap:60px;
-  padding-top:75px;
-  padding-bottom:80px;
-}
+
 
 @media(max-width:800px) {
 .c1-gauge{
