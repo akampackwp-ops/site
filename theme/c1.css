@@ -36,12 +36,19 @@
   font-display: swap;
 }
 
-#main-content{
-  direction: rtl;
-  text-align: right;
-  font-family: "Dana", Tahoma, sans-serif;
+body.product-page{
+  direction:rtl;
+  text-align:right;
+  font-family:"Dana",Tahoma,sans-serif;
   background:#f5f7f9;
   color:#20364a;
+}
+#main-content{
+  direction:inherit;
+  text-align:inherit;
+  font-family:inherit;
+  background:transparent;
+  color:inherit;
 }
 .c1-pricing{
   --navy: #071d39;
@@ -931,7 +938,7 @@
 
 .c1-hero{
   position: relative;
-  min-height: 653px;
+  min-height: 665px;
   padding: 100px 24px 28px;
   background: #071d35;
   color: #fff;
@@ -953,11 +960,12 @@
   width: min(1240px, 100%);
   margin-inline: auto;
   display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-  gap: clamp(28px, 5vw, 72px);
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  gap: 54px;
   align-items: center;
 }
 .c1-hero .hero-copy{
+  order:2;
   align-self: center;
   position: relative;
   z-index: 2;
@@ -984,6 +992,7 @@
 }
 
 .c1-hero .hero-visual{
+  order:1;
   align-self: center;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 17px;
@@ -1059,52 +1068,8 @@
   .c1-hero .hero-note{
   margin-top: 20px;
 }
-  .c1-header .container{
-  width: calc(100% - 32px);
-  height: 72px;
-  gap: 10px;
-}
-  .c1-header .menu-toggle{
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 39px;
-  padding: 8px 13px;
-  border: 1px solid rgb(255 255 255 / 45%);
-  background: rgb(7 31 62 / 72%);
-  color: #fff;
-  cursor: pointer;
-}
-  .c1-header .nav{
-  display: none;
-  position: absolute;
-  top: 72px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100% - 32px);
-  margin: 0;
-  padding: 8px 14px;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  border: 1px solid rgb(137 174 216 / 30%);
-  background: #071f41;
-}
-  .c1-header.menu-open .nav{
-  display: flex;
-}
-  .c1-header .nav a{
-  min-height: 44px;
-  border-bottom: 1px solid rgb(255 255 255 / 10%);
-  font-size: 12px;
-}
-  .c1-header .nav a:last-child{
-  border-bottom: 0;
-}
-  .c1-header .button.btn-outline:not(.menu-toggle){
-  min-height: 36px;
-  padding: 7px 10px;
-  font-size: 10px;
+  /* Mobile menu uses the right-side drawer defined in end.css. */
+
 }
 }
 @media (max-width: 600px) { .c1-hero .visual{
