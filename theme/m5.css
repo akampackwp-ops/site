@@ -481,7 +481,9 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 .content-block .wrap {
-  display:grid; grid-template-columns:1fr 1fr; gap:6%; align-items:center
+  display:block;
+  width:min(1240px,calc(100% - 48px));
+  margin-inline:auto;
 }
 
 .content-block.images .copy {
@@ -988,6 +990,18 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 
 .data-table td {
   padding: 14px 16px; border-bottom: 1px solid #dce5ec; color: #4b667c; vertical-align: middle;
+}
+
+.data-table tbody tr:nth-child(even):not(.data-table-compare tr) {
+  background:#f3f7fa;
+}
+
+.data-table-compare tbody th {
+  background:#edf4f9;
+  color:#244b67;
+  min-width:180px;
+  border-bottom:1px solid #cedbe5;
+  border-right:1px solid #dce5eb;
 }
 
 .data-table-compare thead th.pe {
