@@ -36,8 +36,6 @@
   font-display: swap;
 }
 
-
-
 body.c1-page{
   direction: rtl;
   text-align: right;
@@ -89,9 +87,6 @@ body.c1-page .story-title span{
 body.c1-page .guide-head h2{
   margin: 7px 0;
 }
-
-
-
 
 body.c1-page .thick-guide p{
   font-size: 13px;
@@ -353,7 +348,6 @@ body.c1-page .cnt-block .wrap{
   width:min(100% - 30px,1240px);
 }
 
-
 body.c1-page .cnt-block.images .copy{
   order:initial;
 }
@@ -368,7 +362,6 @@ body.c1-page .cnt-block h2{
   font-size:20px;
 }
 }
-
 
 body.c1-page .format .guide-head{
   max-width: 600px;
@@ -836,7 +829,6 @@ body.c1-page .layers{
   gap: 28px;
 }
 }
-
 
 body.c1-page .story *{
   box-sizing: border-box;
