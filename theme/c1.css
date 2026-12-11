@@ -832,7 +832,6 @@ body.product-page {
 
 .layers-section {
   display: grid;
-  grid-template-columns: 1fr .9fr;
   gap: 75px;
   align-items: center;
   padding-block:82px;
