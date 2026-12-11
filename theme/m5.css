@@ -979,7 +979,7 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 .data-table td {
   padding: 14px 16px; border-bottom: 1px solid #dce5ec; color: #4b667c; vertical-align: middle;
 }
-
+table:not(.data-table-compare) {border-left: 1px solid #dce6ed;border-right: 1px solid #dce6ed;}
 .data-table tbody tr:nth-child(even):not(.data-table-compare tr) {
   background:#f3f7fa;
 }
@@ -1014,14 +1014,14 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 }
 /* Product hero */
-body.product-page .product-hero { position: relative; min-height: 653px; padding: 100px 24px 28px; background: #071d35; color: #fff; overflow: hidden; align-items: center; }
+body.product-page .product-hero {position: relative;min-height: 653px;padding: 100px 24px 28px;/* padding: 100px 10vw 28px; */background: #071d35;color: #fff;overflow: hidden;align-items: center;display: grid;}
 body.product-page .product-hero::before { content: ""; position: absolute; width: 500px; height: 500px; border: 1px solid #ffffff13; border-radius: 50%; right: -250px; top: -240px; box-shadow: 0 0 0 55px #ffffff08, 0 0 0 110px #ffffff05; }
 body.product-page .product-hero-inner { width: min(1240px, 100%); margin-inline: auto; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
 body.product-page .product-hero-copy { align-self: center; position: relative; z-index: 2; }
-body.product-page .product-hero-copy h1 { margin: 12px 0 14px; color: #fff; font-size: 30px; font-weight: 800; line-height: 1.5; }
+body.product-page .product-hero-copy h1 {margin: 12px 0 14px;color: #fff;font-size: 34px;font-weight: 700;line-height: 1.5;}
 body.product-page .product-hero-copy h1 span { color: #87bafe; }
 body.product-page .product-hero-copy > p { max-width: 610px; font-size: 13px; line-height: 2.1; color: #d5e3f4; }
-body.product-page .product-hero-copy .hero-actions { margin-top: 20px; gap: 10px; }
+body.product-page .product-hero-copy .hero-actions {margin-top: 23px;gap: 24px;}
 
 body.product-page .product-hero-visual { align-self: center; display: grid; grid-template-columns: minmax(0, 1fr) 17px; gap: 17px; position: relative; z-index: 2; }
 body.product-page .product-visual-frame { position: relative; background: #1b3557; overflow: hidden; }
