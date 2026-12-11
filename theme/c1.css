@@ -978,7 +978,6 @@
   border-radius: 50%;
   right: -250px;
   top: -240px;
-  box-shadow: 0 0 0 55px #ffffff08, 0 0 0 110px #ffffff05;
 }
 .c1-hero .hero-inner{
   width: min(1240px, 100%);
@@ -1149,7 +1148,6 @@
   gap: 0;
   border: 1px solid rgb(137 174 216 / 30%);
   background: #071f41;
-  box-shadow: 0 18px 35px rgb(0 0 0 / 24%);
 }
   .c1-header.menu-open .nav{
   display: flex;
@@ -1847,7 +1845,6 @@
   justify-content:center;
   gap:8px;
   position:relative;
-  box-shadow: rgba(13, 57, 101, 0.09) 2px 2px 9px;
 }
 .c1-industry.v02 .fact-grid small{
   font-size: 11px;
