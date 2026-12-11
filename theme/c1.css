@@ -349,14 +349,6 @@ body.product-page {
   object-fit:cover;
 }
 
-.mechanism-section .head {
-  margin-bottom:23px;
-}
-
-.mechanism-section .head h2 {
-  margin-top:7px;
-}
-
 .mechanism-section {
   padding:65px 0;
   background:#fff;
@@ -677,13 +669,6 @@ body.product-page {
 :is(.industries, .material-types) .fact-grid span {
   font-size:10px;
   color:#74899a;
-}
-
-:is(.industries, .material-types) .note {
-  font-size:11px;
-  line-height:2.2;
-  color:#758b9b;
-  margin-top:14px;
 }
 
 .material-types {
