@@ -185,9 +185,7 @@
 .c1-faq .faq-items{
   padding: 8px 15px;
 }
-}
 
-@media(max-width: 560px) {
 .c1-faq h2{
   font-size: 22px;
   line-height: 1.9;
