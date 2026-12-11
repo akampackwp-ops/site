@@ -314,11 +314,13 @@ body.product-page{
 }
 
 .c1-images .copy{
+  grid-column:2;
   order:initial;
   max-width:none;
 }
 
-.c1-images-visual{
+ .c1-images-visual{
+  grid-column:1;
   display:flex;
   align-self:stretch;
   gap:12px;
