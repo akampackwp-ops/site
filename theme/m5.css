@@ -28639,13 +28639,7 @@ body.p81 .shrink-specifications-head {
   margin: 0 auto 30px;
   text-align: center;
 }
-body.p81 .shrink-specifications-head .eyebrow {
-  display: inline-block;
-  margin-bottom: 10px;
-  color: #1766b5;
-  font-size: 12px;
-  font-weight: 700;
-}
+
 body.p81 .shrink-specifications-head h2 {
   margin: 0 0 14px;
   color: #102b49;
@@ -28743,13 +28737,7 @@ body.p81 .p24-buying-guide .copy {
   /* max-width: 920px; */
   /* margin-inline: auto; */
 }
-body.p81 .p24-buying-guide .eyebrow {
-  display: block;
-  margin: 0 0 8px;
-  color: #3979ad;
-  font-size: 11px;
-  font-weight: 700;
-}
+
 body.p81 .p24-buying-guide h2 {
   margin: 0 0 18px;
   color: #142f4b;
@@ -29413,11 +29401,7 @@ body.p81 .p24-buying-list li span {
     color: #173d5b
 }
 
-.thickness-guide .eyebrow {
-    font-size: 10px;
-    font-weight: 800;
-    color: #0b70b9
-}
+
 
 .thickness-guide .tech-hero {
     background: #071d35
@@ -29598,9 +29582,7 @@ body.p81 .p24-buying-list li span {
     margin-bottom: 22px
 }
 
-.thickness-guide .check-head .eyebrow {
-    color: #8ac8f3
-}
+
 
 .thickness-guide .check-head h2 {
     color: #fff;
@@ -29831,11 +29813,7 @@ body.p81 .p24-buying-list li span {
     color: #173b59
 }
 
-.s4-faq .s4-kicker {
-    font-size: 10px;
-    font-weight: 800;
-    color: #1680c2
-}
+
 
 .s4-faq .s4-hero {
     background: #071d35;
@@ -29847,9 +29825,7 @@ body.p81 .p24-buying-list li span {
     min-height: 600px
 }
 
-.s4-faq .s4-hero-copy .s4-kicker {
-    color: #8bc9f1
-}
+
 
 .s4-faq .s4-hero-copy h1 {
     margin: 12px 0 18px
@@ -30179,9 +30155,7 @@ body.p81 .p24-buying-list li span {
     gap: 25px
 }
 
-.s4-faq .s4-end .s4-kicker {
-    color: #8bc9f1
-}
+
 
 .s4-faq .s4-end h2 {
     color: #fff;
@@ -31733,11 +31707,7 @@ body.shrink-four{color:#193d5b;background:#fff}.shrink-four .s4-wrap{width:min(1
         padding: 48px 0
     }
 
-    .overline {
-        font-size: 12px;
-        color: #2c7ab9;
-        font-weight: bold
-    }
+
 
     .masthead .overline {
         color: #8dbce3
@@ -32299,11 +32269,7 @@ body.shrink-four{color:#193d5b;background:#fff}.shrink-four .s4-wrap{width:min(1
         align-items: center
     }
 
-    .kicker {
-        font-size: 12px;
-        color: #3b86c2;
-        font-weight: bold
-    }
+
 
     .opening .kicker {
         color: #8bbce4
@@ -32848,11 +32814,7 @@ body.shrink-four{color:#193d5b;background:#fff}.shrink-four .s4-wrap{width:min(1
         align-items: center
     }
 
-    .kicker {
-        color: #2c79b8;
-        font-size: 12px;
-        font-weight: bold
-    }
+
 
     .hero .kicker {
         color: #8dbce0
