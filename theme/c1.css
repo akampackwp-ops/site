@@ -114,14 +114,6 @@ body.product-page {
   font-size: 11px;
 }
 
-.story {
-  display: grid;
-  grid-template-columns: 0.55fr 1.45fr;
-  gap: 80px;
-  padding-top: 95px;
-  padding-bottom: 75px;
-}
-
 .story-body p {
   color:#667589;
   font-size:14px;
