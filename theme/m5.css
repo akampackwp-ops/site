@@ -278,10 +278,6 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
   font-size:22px; color:#173b57
 }
 
-.mechanism-section .wrap {
-  width:min(1240px,calc(100% - 48px)); margin-inline:auto
-}
-
 .mechanism-section .eyebrow {
   font-size:10px; font-weight:800; color:#1478b8
 }
@@ -344,10 +340,6 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 
 .selection-priority {
   margin:0; background:#fff; color:#173b57
-}
-
-.selection-priority .wrap {
-  width:min(1240px,calc(100% - 48px)); margin-inline:auto
 }
 
 .selection-priority p {
@@ -458,10 +450,6 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
   margin:0; background:#fff; color:#173b57
 }
 
-.content-block .wrap {
-  width:min(1240px,calc(100% - 48px)); margin:auto
-}
-
 .content-block p {
   font-size:13px; line-height:2.25; color:#62798c; margin:0 0 13px
 }
@@ -488,8 +476,6 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 
 .content-block .wrap {
   display:block;
-  width:min(1240px,calc(100% - 48px));
-  margin-inline:auto;
 }
 
 .content-block.images .copy {
@@ -732,10 +718,6 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 
 .material-comparison {
   color: #17364f; overflow: hidden
-}
-
-.material-comparison .wrap {
-  width: min(1240px,calc(100% - 48px)); margin: auto
 }
 
 .material-comparison .eyebrow {
