@@ -854,11 +854,6 @@ body.product-page {
   background: rgb(241 245 250);
 }
 
-.layers-section .faq-section {
-  padding: 72px 0;
-  background: #f1f5f8;
-}
-
 @media(max-width: 850px) {
 .layers-section {
   grid-template-columns:1fr;
@@ -866,11 +861,6 @@ body.product-page {
 }
 }
 
-@media(max-width: 560px) {
-.layers-section .faq-section {
-  padding: 52px 0;
-}
-}
 
 .story * {
   box-sizing: border-box;
