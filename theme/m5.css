@@ -512,7 +512,10 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 :is(.industry-applications, .material-types) h2 {
-  font-size:27px; line-height:1.8; color:#17364f; margin:9px 0 13px
+  /* font-size:27px; */
+  /* line-height:1.8; */
+  /* color:#17364f; */
+  /* margin:9px 0 13px; */
 }
 
 :is(.industry-applications, .material-types) p {
@@ -524,7 +527,8 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 :is(.industry-applications, .material-types) .section-title {
-  max-width:780px; margin-bottom:27px
+  /* max-width:780px; */
+  margin-bottom:27px
 }
 
 :is(.industry-applications, .material-types) .section-title p {
@@ -536,7 +540,10 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 :is(.industry-applications, .material-types) .fact-grid {
-  display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid #d6e1e9; border-right:1px solid #d6e1e9
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  /* border-top:1px solid #d6e1e9; */
+  border-right:1px solid #d6e1e9
 }
 
 :is(.industry-applications, .material-types) .fact-grid article {
