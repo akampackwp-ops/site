@@ -1355,9 +1355,6 @@
   gap:22px;
   padding-block:54px;
 }
-  .c1-story .story-title h2{
-  font-size:24px;
-}
   .c1-gauge, .c1-price, .c1-layers{
   grid-template-columns:1fr;
   gap:26px;
@@ -1457,7 +1454,7 @@
   width:calc(100% - 32px);
   padding-block:42px;
 }
-  .c1-story .story-title h2, .c1-gauge h2, .c1-price h2, .c1-layers .layers-copy h2{
+  .c1-gauge h2, .c1-price h2, .c1-layers .layers-copy h2{
   font-size:21px;
   line-height:1.8;
 }
