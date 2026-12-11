@@ -150,20 +150,6 @@ body.product-page {
 }
 }
 
-.story {
-  display: grid;
-  grid-template-columns: .55fr 1.45fr;
-  gap: 80px;
-  padding-top: 95px;
-  padding-bottom: 75px;
-}
-
-.story-title span {
-  display: block;
-  font-size: 38px;
-  color: #1768c1;
-}
-
 .guide-head h2 {
   margin: 7px 0;
 }
