@@ -1496,7 +1496,7 @@ body.product-page{
   .c1-hero .hero-rail b{
   font-size:11px;
 }
-  .c1-story, .c1-gauge, .c1-price, .c1-layers, :is(.c1-specs,.c1-diff), .c1-faq, .c1-compare .wrap, .c1-process .wrap, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block .wrap{
+  .c1-price, .c1-layers, :is(.c1-specs,.c1-diff), .c1-faq, .c1-compare .wrap, .c1-process .wrap, :is(.c1-benefits,.c1-images,.c1-buying,.c1-order).cnt-block .wrap{
   width:calc(100% - 28px);
 }
 .c1-story .story-body.wrap, .c1-gauge-inner.wrap{
