@@ -1968,3 +1968,21 @@ body.c1-page #specifications .spec-table tbody tr{
   min-width:720px;
 }
 }
+
+/* Accessibility: keyboard focus and reduced motion */
+body.c1-page :where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid #1684c4;
+  outline-offset:4px;
+  border-radius:3px;
+}
+@media(prefers-reduced-motion:reduce){
+  body.c1-page,
+  body.c1-page *,
+  body.c1-page *::before,
+  body.c1-page *::after{
+    scroll-behavior:auto;
+    animation-duration:.01ms;
+    animation-iteration-count:1;
+    transition-duration:.01ms;
+  }
+}
