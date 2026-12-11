@@ -60,7 +60,7 @@
   --line: #d8e3eb;
 }
 
-#main-content .text-link{
+.c1-hero .text-link{
   display: inline-flex;
   align-items: center;
   gap: 10px;
