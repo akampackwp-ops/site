@@ -99,8 +99,9 @@
 }
 
 .c1-faq{
-  margin: 0;
-  padding: 70px max(24px,calc((100vw - 1240px)/2));
+  width: min(1240px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 70px 24px;
   background: #fff;
   color: #183a55;
 }
@@ -169,7 +170,8 @@
 
 @media(max-width: 560px) {
 .c1-faq{
-  padding: 48px 20px;
+  width: calc(100% - 32px);
+  padding: 48px 0;
 }
 
 .c1-faq .faq-items{
@@ -872,18 +874,9 @@
 }
 }
 
-.c1-faq{
-  width: min(1240px, calc(100% - 48px));
-  margin-inline: auto;
-  padding-inline: 24px;
-}
 
-@media (max-width: 560px) {
-.c1-faq{
-  width: calc(100% - 32px);
-  padding-inline: 0;
-}
-}
+
+
 
 :is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .table-wrap{
   width: 100%;
