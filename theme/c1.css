@@ -134,12 +134,8 @@ body.product-page {
 .story {
   grid-template-columns: 1fr;
   gap: 28px;
-}
-
-.story {
   padding-top: 55px;
   padding-bottom: 50px;
-}
 }
 
 .guide-head h2 {
@@ -966,9 +962,6 @@ body.product-page {
 .story {
   grid-template-columns:1fr;
   gap: 28px;
-}
-
-.story {
   padding-top: 55px;
   padding-bottom: 50px;
 }
@@ -1518,9 +1511,6 @@ body.product-page td {
   body.product-page .layers-section {
   grid-template-columns:1fr;
   gap:26px;
-}
-  body.product-page .pricing-section .price-cards {
-  grid-template-columns:repeat(3,minmax(0,1fr));
 }
   body.product-page .price-cta {
   flex-wrap:wrap;
