@@ -68,22 +68,6 @@
   font-size: 11px;
 }
 
-.c1-story .story-body p{
-  color:#667589;
-  font-size:14px;
-  line-height:2.35;
-}
-
-.c1-story .story-title h2{
-  font-size: 27px;
-}
-
-.c1-story .story-title span{
-  display: block;
-  font-size: 38px;
-  color: rgb(23, 104, 193);
-}
-
 .c1-specs .guide-head h2{
   margin: 7px 0;
 }
@@ -841,12 +825,6 @@
   gap: 80px;
   padding-top: 95px;
   padding-bottom: 75px;
-}
-
-.c1-story .story-title span{
-  display: block;
-  font-size: 38px;
-  color: #1768c1;
 }
 
 @media(max-width: 800px) {
