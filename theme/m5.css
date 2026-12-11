@@ -35185,7 +35185,15 @@ body.shrink-four{color:#193d5b;background:#fff}.shrink-four .s4-wrap{width:min(1
     color: #244b67;
     min-width: 180px;
     border-bottom: 1px solid #cedbe5;
+    border-right: 1px solid #dce5eb;
 }
+
+
+.data-table-compare th, .data-table-compare td {
+    border-left: 1px solid #dce5eb;
+}
+
+
 
 @media (max-width: 560px) {
     .data-table {
