@@ -1332,10 +1332,7 @@
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:26px;
 }
-  .c1-hero .hero-copy h1{
-  font-size:28px;
-}
-  .c1-hero .hero-rail span{
+   .c1-hero .hero-rail span{
   font-size:10px;
   letter-spacing:1px;
 }
@@ -1734,11 +1731,7 @@
   grid-template-columns:repeat(2,1fr);
 }
 }
-@media(max-width:600px){
- .c1-hero .visual{
-  height:270px;
-}
-}
+
 
 .c1-story.wrap{
   direction:rtl;
