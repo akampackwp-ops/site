@@ -28568,10 +28568,8 @@ p { font-size: 14px; line-height: 1.8; color: rgb(100, 119, 139); }
 @media (max-width: 480px) {
 .story-body .big { font-size: 18px; }
 }
-}
 
-
-    .story {
+.story {
         display: grid;
         grid-template-columns: .55fr 1.45fr;
         gap: 80px;
