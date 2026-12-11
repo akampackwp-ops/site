@@ -1930,6 +1930,9 @@
     animation-iteration-count:1;
     transition-duration:.01ms;
   }
+  .c1-skip{
+    transition:none;
+  }
 }
 
 /* Skip navigation for keyboard users */
@@ -1950,8 +1953,4 @@
 .c1-skip:focus-visible{
   transform:translateY(0);
 }
-@media(prefers-reduced-motion:reduce){
-  .c1-skip{
-    transition:none;
-  }
-}
+
