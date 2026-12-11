@@ -1009,10 +1009,6 @@ table:not(.data-compare) {
   background: #0759a4;
 }
 
-.data-compare thead th {
-  border-left: 1px solid #dce5eb!important;
-}
-
 .data-compare th, .data-compare td {
   border-left: 1px solid #dce5eb;
 }
@@ -2004,7 +2000,7 @@ body.c1-page .industries.v02 .fact-grid span{
   grid-template-columns:repeat(2,minmax(0,1fr));
 }}
 @media(max-width:600px){body.c1-page .industries.v02{
-  padding:28px 0!important;
+  padding:28px 0;
 }body.c1-page .industries.v02 h2{
   font-size:21px;
 }body.c1-page .industries.v02 .fact-grid{
