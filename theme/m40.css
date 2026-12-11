@@ -1,0 +1,36 @@
+/* m40 — asymmetric editorial composition */
+body.m40-page{background:#f2f6f9;color:#17364f}
+body.m40-page .wrap,body.m40-page .product-hero-inner,body.m40-page .ribbon-inner{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+body.m40-page .product-hero{background:#071d35;min-height:570px}
+body.m40-page .product-hero-inner{display:grid;grid-template-columns:1.15fr .85fr;gap:7%;align-items:center}
+body.m40-page .product-hero-copy h1{font-size:30px;font-weight:800;line-height:1.7}
+body.m40-page .product-visual-frame,body.m40-page .m6-photo{background:#fff;border:0;border-radius:0;box-shadow:none;padding:0}
+body.m40-page .product-visual-frame img,body.m40-page .m6-photo img{display:block;width:100%;height:auto;object-fit:contain;background:#fff}
+body.m40-page .feature-ribbon{background:#0b3558;color:#fff}
+body.m40-page .ribbon-inner{display:grid;grid-template-columns:repeat(4,1fr)}
+body.m40-page .ribbon-inner article{display:flex;gap:11px;align-items:center;padding:18px 12px;border-inline-start:1px solid #385b77}
+body.m40-page .ribbon-inner article:first-child{border:0}
+body.m40-page .ribbon-inner i{font-style:normal;color:#9bd0f3;font-size:23px}
+body.m40-page .ribbon-inner b,body.m40-page .ribbon-inner small{display:block;font-size:11px}
+body.m40-page .ribbon-inner small{color:#c5d9e8;margin-top:4px}
+body.m40-page main>section:not(.product-hero){padding:62px 0;margin:0;background:#fff;border-bottom:1px solid #dce5ec}
+body.m40-page .story{display:grid;grid-template-columns:150px 1fr .85fr;gap:30px;align-items:center}
+body.m40-page .story-title{align-self:start;border-top:3px solid #0870b8;padding-top:12px}
+body.m40-page .story-title span{font-size:12px;color:#0870b8;font-weight:800}
+body.m40-page .story-body{max-width:560px}
+body.m40-page .content-block .copy{display:grid;grid-template-columns:260px 1fr;gap:44px;align-items:start}
+body.m40-page .buying-content{min-width:0}
+body.m40-page .buying-list{display:grid;grid-template-columns:repeat(2,1fr);gap:0 28px}
+body.m40-page .industry-applications .section-title{max-width:720px;margin-inline-start:auto}
+body.m40-page .fact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid #c9d8e4}
+body.m40-page .fact-grid article{padding:24px 14px;border-bottom:1px solid #c9d8e4;border-inline-start:1px solid #c9d8e4}
+body.m40-page .format{background:#e8f0f6!important}
+body.m40-page .format .wrap,body.m40-page .material-types .split,body.m40-page .mechanism-section .wrap,body.m40-page #production .wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:48px;align-items:center}
+body.m40-page .material-comparison,body.m40-page .pricing-section{background:#092743!important;color:#fff}
+body.m40-page .material-comparison h2,body.m40-page .pricing-section h2{color:#fff}
+body.m40-page .material-comparison p,body.m40-page .pricing-section p{color:#d5e2ed}
+body.m40-page .price-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+body.m40-page .price-cards>*{background:#fff;color:#17364f;padding:20px}
+body.m40-page .faq-section{background:#e8f0f6!important}
+@media(max-width:900px){body.m40-page .story{grid-template-columns:1fr 1fr}body.m40-page .story-title{grid-column:1/-1}body.m40-page .content-block .copy{grid-template-columns:1fr}body.m40-page .fact-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:767.98px){body.m40-page .wrap,body.m40-page .product-hero-inner,body.m40-page .ribbon-inner{width:calc(100% - 32px)}body.m40-page .product-hero{padding-top:100px;min-height:0}body.m40-page .product-hero-inner,body.m40-page .story,body.m40-page .format .wrap,body.m40-page .material-types .split,body.m40-page .mechanism-section .wrap,body.m40-page #production .wrap{grid-template-columns:1fr}body.m40-page main>section:not(.product-hero){padding:38px 0}body.m40-page .ribbon-inner{grid-template-columns:repeat(2,1fr)}body.m40-page .buying-list,body.m40-page .fact-grid,body.m40-page .price-cards{grid-template-columns:1fr}}
