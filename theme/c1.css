@@ -1040,14 +1040,31 @@ body.product-page{
   display: grid;
 }
 .c1-hero::before{
-  content: "";
-  position: absolute;
-  width: 500px;
-  height: 500px;
-  border: 1px solid #ffffff13;
-  border-radius: 50%;
-  right: -250px;
-  top: -240px;
+  content:"";
+  position:absolute;
+  width:560px;
+  height:560px;
+  border:1px solid rgb(135 186 254 / 24%);
+  border-radius:50%;
+  right:-245px;
+  top:-335px;
+  pointer-events:none;
+  z-index:0;
+  box-shadow:
+    0 0 0 34px rgb(135 186 254 / 5%),
+    0 0 0 68px rgb(135 186 254 / 4%);
+}
+.c1-hero::after{
+  content:"";
+  position:absolute;
+  width:560px;
+  height:560px;
+  border-radius:50%;
+  right:-285px;
+  top:-365px;
+  border:1px solid rgb(255 255 255 / 10%);
+  pointer-events:none;
+  z-index:0;
 }
 .c1-hero .hero-inner{
   width: min(1240px, 100%);
