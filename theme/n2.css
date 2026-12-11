@@ -39,13 +39,13 @@ body.n2-page .ribbon-inner small{margin-top:4px;color:#d4e2ed}
 body.n2-page section.story.wrap{
   direction:rtl;
   display:block;
-  padding:58px 0 64px;
+  /* padding:58px 0 64px; */
   background:#fff;
   border:0;
 }
 body.n2-page section.story .story-body{
   display:grid;
-  grid-template-columns:minmax(0,1fr) 360px;
+  grid-template-columns: minmax(0,1fr) 219px;
   gap:48px;
   align-items:stretch;
 }

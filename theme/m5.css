@@ -303,11 +303,14 @@ body.product-page { direction: rtl; text-align: right; font-family: "Dana", Taho
 }
 
 .mechanism-section .wrap {
-  display:grid; grid-template-columns:.85fr 1.15fr; gap:8%; align-items:center
+  display:grid;
+  grid-template-columns: .45fr 1.15fr;
+  gap: 5%;
+  align-items:center
 }
 
 .mechanism-section figure {
-  height:330px
+  /* height: 318px; */
 }
 
 .mechanism-section h2 {
