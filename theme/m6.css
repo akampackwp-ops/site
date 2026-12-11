@@ -52,10 +52,9 @@ body.m6-page .industry-applications .m6-photo--section img { max-height:260px; }
 /* Materials */
 body.m6-page .format { background:#fff; padding:72px 0; }
 body.m6-page .format .wrap { display:grid; grid-template-columns:minmax(0,1fr) 340px; grid-template-areas:"intro photo" "cards photo"; gap:8px 48px; align-items:center; }
-body.m6-page .format .wrap > .eyebrow, body.m6-page .format .wrap > h2, body.m6-page .format .wrap > p { grid-column:1; }
-body.m6-page .format .wrap > .eyebrow { grid-area:intro; align-self:end; }
-body.m6-page .format .wrap > h2 { grid-area:intro; margin-top:26px; }
-body.m6-page .format .wrap > p { grid-area:intro; margin-top:76px; }
+body.m6-page .format-intro { grid-area:intro; align-self:center; }
+body.m6-page .format-intro h2 { margin:12px 0; }
+body.m6-page .format-intro p { max-width:620px; margin:0; }
 body.m6-page .format-grid { grid-area:cards; display:grid; grid-template-columns:1fr; gap:12px; }
 body.m6-page .format-grid article { background:#f4f7fa; border:1px solid #e4ebf1; box-shadow:none; }
 body.m6-page .m6-photo--format { grid-area:photo; height:360px; border:1px solid #e6edf2; padding:12px; }
