@@ -382,15 +382,6 @@ body.product-page {
 }
 }
 
-.format .hero-kicker {
-  display: flex;
-  justify-content: space-between;
-  color: #8acbf2;
-}
-
-.format .hero-kicker>span:last-child {
-  font-size: 11px;
-}
 
 .format .guide-head {
   max-width: 600px;
