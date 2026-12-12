@@ -2266,12 +2266,12 @@ body.c4-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     }
 }
 
-.part28 .swatch:nth-child(1) .chip{background:#15191f}
-.part28 .swatch:nth-child(2) .chip{background:#f5f6f7}
-.part28 .swatch:nth-child(3) .chip{background:#1769aa}
-.part28 .swatch:nth-child(4) .chip{background:#32835d}
-.part28 .swatch:nth-child(5) .chip{background:#b63b42}
-.part28 .swatch:nth-child(6) .chip{background:linear-gradient(135deg,#5268a8,#8b5aa4)}
+:scope .swatch:nth-child(1) .chip{background:#15191f}
+:scope .swatch:nth-child(2) .chip{background:#f5f6f7}
+:scope .swatch:nth-child(3) .chip{background:#1769aa}
+:scope .swatch:nth-child(4) .chip{background:#32835d}
+:scope .swatch:nth-child(5) .chip{background:#b63b42}
+:scope .swatch:nth-child(6) .chip{background:linear-gradient(135deg,#5268a8,#8b5aa4)}
 }
 
 
