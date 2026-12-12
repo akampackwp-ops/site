@@ -3749,7 +3749,7 @@ body.shrink-13{margin:0;color:#173b59;background:#fff}.shrink-13 .s13-wrap{width
 
 
 
-@scope (.source-block.product-pe36) {
+@scope (.c3-unit-pe.product-pe36) {
     :scope {
         --navy: #061a34;
         --blue: #0e63aa;
@@ -4299,7 +4299,7 @@ body.shrink-13{margin:0;color:#173b59;background:#fff}.shrink-13 .s13-wrap{width
     }
 }
 
-@scope (.source-block.product-pe37) {
+@scope (.c3-unit-pe.product-pe37) {
     :scope {
         --navy: #071d38;
         --blue: #1268ad;
@@ -5258,7 +5258,7 @@ body.shrink-13{margin:0;color:#173b59;background:#fff}.shrink-13 .s13-wrap{width
 
 /* Stage 12 — General product guide layouts, scoped to their original part containers. */
 
-@scope (.c3-source-products) {
+@scope (.c3-unit-products.product-detail) {
 
 .product-detail .hero{position:relative;min-height:640px;height:auto;align-items:center;background:#061b35}
 .product-detail .hero::before{background:linear-gradient(90deg,rgba(4,18,39,.94) 0%,rgba(4,18,39,.76) 48%,rgba(4,18,39,.22) 100%)}
