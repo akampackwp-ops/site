@@ -5258,7 +5258,7 @@ body.shrink-13{margin:0;color:#173b59;background:#fff}.shrink-13 .s13-wrap{width
 
 /* Stage 12 — General product guide layouts, scoped to their original part containers. */
 
-@scope (.c3-source-products.part.part2) {
+@scope (.c3-source-products) {
 
 .product-detail .hero{position:relative;min-height:640px;height:auto;align-items:center;background:#061b35}
 .product-detail .hero::before{background:linear-gradient(90deg,rgba(4,18,39,.94) 0%,rgba(4,18,39,.76) 48%,rgba(4,18,39,.22) 100%)}
