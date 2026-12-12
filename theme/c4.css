@@ -5614,3 +5614,38 @@ body.shrink-13{margin:0;color:#173b59;background:#fff}.shrink-13 .s13-wrap{width
 @media(max-width:800px){:scope .s15-hero-grid{grid-template-columns:1fr;gap:30px}}
 @media(max-width:520px){:scope{padding:95px 0 45px}:scope .s15-wrap{width:calc(100% - 32px)}:scope .s15-hero-top{font-size:9px}:scope .s15-hero-grid{padding:38px 0 10px}:scope h1{font-size:25px}:scope .s15-hero-card{padding:20px}}
 }
+
+
+/* C4: restore the original inner layout containers after flattening source sections */
+@scope (.c4-content .source-block.product-pe36) {
+  :scope { width:100%; max-width:none; margin:0; padding:82px 0; }
+  :scope > .layers-inner { width:min(1240px,calc(100% - 48px)); margin-inline:auto; display:grid; grid-template-columns:1fr .9fr; gap:75px; align-items:center; }
+}
+@scope (.c4-content .source-block.product-pe37) {
+  :scope { width:100%; max-width:none; margin:0; padding:80px 0; }
+  :scope > .structure-inner { width:min(1240px,calc(100% - 48px)); margin-inline:auto; display:grid; grid-template-columns:.95fr 1.05fr; gap:65px; align-items:center; }
+  :scope figure { height:365px; margin:0; }
+  :scope figure img { display:block; width:100%; height:100%; object-fit:cover; }
+}
+@scope (.c4-content .c4-part-41) {
+  :scope.guide { width:min(1240px,calc(100% - 48px)); margin-inline:auto; padding:85px 0; display:grid; grid-template-columns:.75fr 1.25fr; gap:9%; align-items:start; }
+  :scope.guide > aside { min-width:0; }
+  :scope.guide > .guide-main { min-width:0; }
+  :scope.guide aside img { display:block; width:100%; height:200px; object-fit:cover; margin-top:20px; }
+}
+@media(max-width:850px) {
+  .c4-content .source-block.product-pe36 > .layers-inner,
+  .c4-content .source-block.product-pe37 > .structure-inner { grid-template-columns:1fr; gap:28px; }
+}
+@media(max-width:750px) {
+  .c4-content .c4-part-41.guide { grid-template-columns:1fr; gap:30px; }
+  .c4-content .c4-part-41.guide aside img { max-width:400px; }
+}
+@media(max-width:560px) {
+  .c4-content .source-block.product-pe36 > .layers-inner,
+  .c4-content .source-block.product-pe37 > .structure-inner,
+  .c4-content .c4-part-41.guide { width:calc(100% - 32px); }
+  .c4-content .source-block.product-pe37 figure { height:230px; }
+  .c4-content .source-block.product-pe36 { padding-block:55px; }
+  .c4-content .source-block.product-pe37 { padding-block:55px; }
+}
