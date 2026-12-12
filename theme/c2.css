@@ -1,0 +1,25 @@
+/* C2 — صفحه یکپارچه محصولات آکام‌پک */
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body.c2-page{font-family:Dana,sans-serif;direction:rtl;text-align:right;overflow-x:clip;background:#f4f7fa;color:#20364a}
+.c2-page #main-content{display:block;width:100%;max-width:none;margin:0;padding:0;background:transparent}
+.c2-header{position:absolute;inset:0 0 auto;z-index:100}
+.c2-header .container{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.c2-header .nav{gap:clamp(10px,1.7vw,24px)}
+.c2-source{position:relative;width:100%;min-width:0;isolation:isolate}
+.c2-source-label{position:relative;z-index:2;width:min(1240px,calc(100% - 48px));margin:0 auto;padding:26px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.c2-source-label span{font-size:11px;color:#52718b;font-weight:700}
+.c2-source-label h2{font-size:20px;line-height:1.8;color:#173b5b;font-weight:800}
+.c2-source .c2-main-fragment{min-width:0}
+.c2-source img{max-width:100%;height:auto}
+.c2-source [id]{scroll-margin-top:100px}
+.c2-stretch-all{background:#f4f7fa}
+.c2-shrink-all{background:#fff}
+.c2-pe-all{background:#f4f7fa}
+.c2-product-all{background:#fff}
+@media(max-width:767.98px){
+ .c2-header .container{width:calc(100% - 32px)}
+ .c2-source-label{width:calc(100% - 32px);padding-top:18px;display:block}
+ .c2-source-label h2{font-size:18px;margin-top:3px}
+}
