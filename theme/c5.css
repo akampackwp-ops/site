@@ -5473,3 +5473,77 @@ body.shrink-13{margin:0;color:#173b59;background:#fff}.shrink-13 .wrap-legacy{wi
   .guide-section .guide-question { padding:16px; }
   .guide-section .guide-main article { grid-template-columns:36px minmax(0,1fr); gap:10px; }
 }
+
+
+/* C5 price section — restore the side-by-side layout from C2 */
+@scope (.price-section) {
+  :scope {
+    width:100%;
+    margin:0;
+    padding:0;
+    background:#f2f6fa;
+  }
+  :scope > .price-inner {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(260px,.6fr);
+    gap:60px;
+    align-items:center;
+    padding-top:80px;
+    padding-bottom:80px;
+  }
+  :scope > .price-inner > div:first-child { min-width:0; }
+  :scope > .price-inner > div:first-child > span {
+    display:inline-block;
+    color:#1768c1;
+    font-size:12px;
+    font-weight:700;
+  }
+  :scope > .price-inner h2 {
+    margin:8px 0 14px;
+    color:#17283e;
+    font-size:27px;
+    line-height:1.7;
+  }
+  :scope > .price-inner p {
+    margin:0;
+    color:#637287;
+    font-size:13px;
+    line-height:2.2;
+  }
+  :scope .price-chips {
+    display:flex;
+    flex-wrap:wrap;
+    align-content:center;
+    gap:10px;
+  }
+  :scope .price-chips b {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:42px;
+    padding:10px 16px;
+    background:#edf3f9;
+    color:#175da6;
+    font-size:12px;
+    font-weight:700;
+  }
+}
+@media(max-width:800px) {
+  .price-section > .price-inner {
+    grid-template-columns:1fr;
+    gap:25px;
+    padding-top:55px;
+    padding-bottom:55px;
+  }
+}
+@media(max-width:480px) {
+  .price-section > .price-inner {
+    width:calc(100% - 32px);
+    gap:20px;
+    padding-top:42px;
+    padding-bottom:42px;
+  }
+  .price-section > .price-inner h2 { font-size:22px; }
+  .price-section .price-chips { gap:8px; }
+  .price-section .price-chips b { min-height:38px; padding:8px 12px; }
+}
