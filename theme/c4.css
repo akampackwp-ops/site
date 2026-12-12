@@ -5649,3 +5649,63 @@ body.shrink-13{margin:0;color:#173b59;background:#fff}.shrink-13 .s13-wrap{width
   .c4-content .source-block.product-pe36 { padding-block:55px; }
   .c4-content .source-block.product-pe37 { padding-block:55px; }
 }
+
+
+/* C4: full-width section backgrounds with a centered 1240px content wrapper */
+@scope (.c4-content .source-block.product-pe42) {
+  :scope.process,
+  :scope.price {
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:80px 0;
+  }
+  :scope.process > .process-inner,
+  :scope.price > .price-inner {
+    width:min(1240px,calc(100% - 48px));
+    margin-inline:auto;
+  }
+  :scope.process > .process-inner > .process-body {
+    display:grid;
+    grid-template-columns:.8fr 1fr;
+    gap:60px;
+    align-items:center;
+  }
+  :scope.process figure { height:360px; margin:0; }
+  :scope.process figure img { display:block; width:100%; height:100%; object-fit:cover; }
+  :scope.price > .price-inner {
+    display:grid;
+    grid-template-columns:1fr .6fr;
+    gap:60px;
+    align-items:center;
+  }
+}
+@scope (.c4-content .c4-part-4) {
+  :scope.s4-material {
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:72px 0;
+  }
+  :scope.s4-material > .s4-material-inner {
+    width:min(1240px,calc(100% - 48px));
+    margin-inline:auto;
+  }
+  :scope .s4-section-title { max-width:790px; margin-bottom:28px; }
+  :scope .s4-material-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+}
+@media(max-width:900px) {
+  .c4-content .source-block.product-pe42.process > .process-inner > .process-body,
+  .c4-content .source-block.product-pe42.price > .price-inner { grid-template-columns:1fr; gap:28px; }
+  .c4-content .c4-part-4.s4-material .s4-material-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:560px) {
+  .c4-content .source-block.product-pe42.process,
+  .c4-content .source-block.product-pe42.price,
+  .c4-content .c4-part-4.s4-material { padding-block:52px; }
+  .c4-content .source-block.product-pe42.process > .process-inner,
+  .c4-content .source-block.product-pe42.price > .price-inner,
+  .c4-content .c4-part-4.s4-material > .s4-material-inner { width:calc(100% - 32px); }
+  .c4-content .source-block.product-pe42.process figure { height:240px; }
+  .c4-content .c4-part-4.s4-material .s4-material-grid { grid-template-columns:1fr; }
+}
