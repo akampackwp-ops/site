@@ -1757,53 +1757,53 @@ body.c4-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     box-sizing: border-box
 }
 
-.color-page {
+:scope {
     margin: 0;
     background: #f5f7f9;
     color: #17364e;
     font-family: Dana,Tahoma,sans-serif
 }
 
-.color-page  {
+:scope  {
     overflow: hidden
 }
 
-.color-page .wrap {
+:scope .wrap {
     width: min(1240px,calc(100% - 48px));
     margin: auto
 }
 
-.color-page img {
+:scope img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover
 }
 
-.color-page figure {
+:scope figure {
     margin: 0;
     overflow: hidden
 }
 
-.color-page p {
+:scope p {
     font-size: 12px;
     line-height: 2.35;
     color: #667b8b;
     margin: 0 0 12px
 }
 
-.color-page h1,.color-page h2,.color-page h3 {
+:scope h1,:scope h2,:scope h3 {
     margin: 0;
     line-height: 1.65;
     font-weight: 700
 }
 
-.color-page h2 {
+:scope h2 {
     font-size: 26px;
     color: #123a58
 }
 
-.color-page h3 {
+:scope h3 {
     font-size: 15px
 }
 
@@ -1902,7 +1902,7 @@ body.c4-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     color: #9bbbd0
 }
 
-.palette {
+:scope {
     padding: 78px 0;
     background: #eaf1f6
 }
@@ -1961,7 +1961,7 @@ body.c4-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     margin: 0
 }
 
-.palette-note {
+:scope-note {
     font-size: 10px!important;
     margin-top: 17px!important;
     color: #6b8190
@@ -2160,7 +2160,7 @@ body.c4-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
 }
 
 @media(max-width: 640px) {
-    .color-page .wrap {
+    :scope .wrap {
         width:calc(100% - 32px)
     }
 
@@ -2186,7 +2186,7 @@ body.c4-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
         font-size: 13px
     }
 
-    .intro,.palette,.feature,.uses,.technical,.gallery,.faq {
+    .intro,:scope,.feature,.uses,.technical,.gallery,.faq {
         padding: 52px 0
     }
 
