@@ -628,43 +628,43 @@ body.c4-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     margin: 7px 0 10px
 }
 
-:scope-grid {
+:scope .s4-material-grid {
     display: grid;
     grid-template-columns: repeat(4,1fr);
     gap: 12px
 }
 
-:scope-card {
+:scope .s4-material-card {
     background: #fff;
     padding: 24px 20px;
     min-height: 230px;
     border-bottom: 3px solid #c2d7e5
 }
 
-:scope-card b {
+:scope .s4-material-card b {
     font-size: 25px;
     color: #9bb8cc;
     font-weight: 400
 }
 
-:scope-card h3 {
+:scope .s4-material-card h3 {
     margin: 10px 0 7px
 }
 
-:scope-card p {
+:scope .s4-material-card p {
     font-size: 11px;
     margin: 0
 }
 
-:scope-main {
+:scope .s4-material-main {
     background: #0b2d4b
 }
 
-:scope-main h3 {
+:scope .s4-material-main h3 {
     color: #fff
 }
 
-:scope-main p {
+:scope .s4-material-main p {
     color: #c4d2de
 }
 
@@ -905,7 +905,7 @@ body.c4-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
         height: 340px
     }
 
-    :scope-grid {
+    :scope .s4-material-grid {
         grid-template-columns: repeat(2,1fr)
     }
 
@@ -940,11 +940,11 @@ body.c4-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
         padding: 48px 20px
     }
 
-    :scope-grid,:scope .s4-performance-list {
+    :scope .s4-material-grid,:scope .s4-performance-list {
         grid-template-columns: 1fr
     }
 
-    :scope-card {
+    :scope .s4-material-card {
         min-height: 0
     }
 
