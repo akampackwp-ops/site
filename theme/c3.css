@@ -5606,3 +5606,15 @@ body.shrink-13{margin:0;color:#173b59;background:#fff}.shrink-13 .s13-wrap{width
 /* C3 — هر واحد محتوایی یک سکشن مستقل و مستقیم در main است. */
 .c3-unit{position:relative;display:flow-root;width:100%;max-width:100%;min-width:0;margin:0;padding:0;scroll-margin-top:96px}
 .c3-unit img,.c3-unit video{max-width:100%}
+
+/* C3 section containers: wrap immediately follows each section. */
+body.c3-page .c3-content > section > .c3-section-wrap {
+  width: min(1240px, calc(100% - 48px));
+  max-width: 1240px;
+  margin-inline: auto;
+}
+@media (max-width: 767.98px) {
+  body.c3-page .c3-content > section > .c3-section-wrap {
+    width: calc(100% - 32px);
+  }
+}
