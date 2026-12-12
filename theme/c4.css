@@ -1,4 +1,4 @@
-/* C2 — صفحه یکپارچه مجموعه محصولات؛ استایل‌های اختصاصی هر بخش در ادامه ایزوله می‌شوند. */
+/* C4 — سکشن‌های مستقل و بدون wrapperهای میانی؛ استایل‌ها با scope هر سکشن ایزوله شده‌اند. */
 html{scroll-behavior:smooth;scroll-padding-top:100px}
 body.c4-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-family:Dana,sans-serif;overflow-x:hidden}
 .c4-header{position:relative;z-index:100;width:100%;background:#071d35}
@@ -17,10 +17,6 @@ body.c4-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
 .c4-content{background:#fff}
 .c4-content{background:#fff}
 .c4-content{background:#fff}
-.c4-panel-stretch{background:#f2f6fa}
-.c4-panel-shrink{background:#fff}
-.c4-panel-pe{background:#edf3f8}
-.c4-panel-products{background:#fff}
 .c4-content img,.c4-content video{max-width:100%}
 @media(max-width:767.98px){
  .c4-header>.container{width:calc(100% - 32px);min-height:72px}
@@ -1748,7 +1744,7 @@ body.c4-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
 
 
 
-@scope (.part28) {
+@scope (.c4-part-28) {
 
 
 
