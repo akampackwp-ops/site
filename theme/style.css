@@ -7605,16 +7605,12 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
 
 /* ==========================================================
    PRODUCT / C5 SECTION REPAIRS
-   These sections are appended directly to product.html,
-
+   Layout rules for the four appended C5 sections.
+   ========================================================== */
 
 body.c5-page .structure-section,
-
-
 body.c5-page .layers-section,
-
-
-body.c5-page .palette-section{
+body.c5-page .palette-section {
   box-sizing:border-box;
   width:100%;
   max-width:none;
