@@ -2948,12 +2948,8 @@ body.product-page{
 
 
 
-#main-content{
-  direction:inherit;
-  text-align:inherit;
-  font-family:inherit;
-  background:transparent;
-  color:inherit;
+#main-content {
+  background: transparent;
 }
 .c1-pricing{
   --navy: #071d39;
