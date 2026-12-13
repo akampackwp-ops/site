@@ -819,7 +819,7 @@ background: rgb(255, 255, 255)
   min-inline-size: 0px
 }
 
-.eyebrow-line {
+.eyebrow--line {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -829,7 +829,7 @@ background: rgb(255, 255, 255)
   
 }
 
-.eyebrow-line::before {
+.eyebrow--line::before {
   content: "";
   width: 17px;
   height: 2px;
