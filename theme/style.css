@@ -2526,10 +2526,10 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .header .nav, .header .nav-backdrop, .header .menu-toggle, .header .menu-toggle svg, .header .nav a, .product-grid article a { transition: none; }
   .events-photo img, .process-photos img, a.button, button.button, .button.primary, .button.secondary, .events-slides img, .slider-dot, .events-video > button:not(:first-child) { transition: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  #main-content,
-  #main-content *,
-  #main-content *::before,
-  #main-content *::after {
+  .main-content,
+  .main-content *,
+  .main-content *::before,
+  .main-content *::after {
     scroll-behavior: auto;
     animation-duration: .01ms;
     animation-iteration-count: 1;
@@ -2948,7 +2948,7 @@ body.product-page{
 
 
 
-#main-content {
+.main-content {
   background: transparent;
 }
 .c1-pricing{
@@ -3234,7 +3234,7 @@ body.product-page{
   overflow:hidden;
 }
 
-#main-content .c1-images-visual img{
+.main-content .c1-images-visual img{
   display:block;
   flex:1 1 0;
   width:0;
@@ -3264,7 +3264,7 @@ body.product-page{
 }
 
 .c1-images-visual,
-#main-content .c1-images-visual img{
+.main-content .c1-images-visual img{
   min-height:0;
   height:240px;
 }
@@ -4178,16 +4178,16 @@ body.product-page{
 }
 }
 
-#main-content, #main-content section, #main-content .wrap, #main-content .wrap{
+.main-content, .main-content section, .main-content .wrap, .main-content .wrap{
   min-width:0;
 }
 
-#main-content img, #main-content video{
+.main-content img, .main-content video{
   max-width:100%;
   height:auto;
 }
 
-#main-content p, #main-content li, #main-content h1, #main-content h2, #main-content h3, #main-content a, #main-content th, #main-content td{
+.main-content p, .main-content li, .main-content h1, .main-content h2, .main-content h3, .main-content a, .main-content th, .main-content td{
   overflow-wrap:anywhere;
 }
 
@@ -4813,7 +4813,7 @@ body.product-page{
 }
 
 /* Accessibility: keyboard focus and reduced motion */
-#main-content :where(a,button,input,select,textarea,[tabindex]):focus-visible{
+.main-content :where(a,button,input,select,textarea,[tabindex]):focus-visible{
   outline:3px solid #1684c4;
   outline-offset:4px;
   border-radius:3px;
