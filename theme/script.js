@@ -256,14 +256,15 @@ if (videoTrigger && videoLightbox &&
 }
 
 // Process feature image slider
-document.querySelectorAll('[data-process-slider], [data-events-slider]').forEach(slider => {
-  const slides = [...slider.querySelectorAll('.process-slides img, .events-slides img')];
-  const dotsContainer = slider.querySelector('.process-dots, .events-dots');
+document.querySelectorAll('[data-slider]').forEach(slider => {
+  const slides = [...slider.querySelectorAll('.slider-slides img')];
+  const dotsContainer = slider.querySelector('.slider-dots');
   if (slides.length < 1 || !dotsContainer) return;
 
   const dots = slides.map((slide, i) => {
     const dot = document.createElement('button');
     dot.type = 'button';
+    dot.className = 'slider-dot';
     dot.setAttribute('aria-label', 'نمایش تصویر ' + (i + 1));
     dot.addEventListener('click', () => {
       show(i);
