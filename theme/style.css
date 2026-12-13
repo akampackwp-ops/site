@@ -2967,7 +2967,7 @@ body.product-page{
 
 
 
-.cnt-block p{}
+.content-block p{}
 
 
 
@@ -3201,28 +3201,28 @@ body.product-page{
 }
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block{
   margin:0;
   padding:60px 0;
   background:#fff;
   color:#173b57;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block p{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block p{
   font-size:13px;
   line-height:2.25;
   color:#62798c;
   margin:0 0 13px;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block h2{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block h2{
   margin:0;
   line-height:1.9;
   font-weight:700;
   font-size:22px;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block .eyebrow{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block .eyebrow{
   display:block;
   color:#0872bd;
   font-size:10px;
@@ -3231,7 +3231,7 @@ body.product-page{
 
 
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block .wrap{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block .wrap{
   display:block;
 }
 
@@ -3275,7 +3275,7 @@ body.product-page{
 }
 
 @media(max-width:760px) {
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block .wrap{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block .wrap{
   width:min(100% - 30px,1240px);
 }
 
@@ -3296,13 +3296,13 @@ body.product-page{
   height:240px;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block{
   padding:42px 0;
 }
 }
 
 @media(max-width:430px) {
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block h2{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block h2{
   font-size:20px;
 }
 }
@@ -4102,22 +4102,22 @@ body.product-page{
   height: 270px;
 } }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide{
   padding:72px 0 78px;
   color:#20364e;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .copy{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .copy{
   display:block;
   width:100%;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buy-content{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buy-content{
   padding:0;
   background:transparent;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buying-intro{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buying-intro{
   /* max-width:880px; */
   margin:0 0 25px;
   color:#657587;
@@ -4126,7 +4126,7 @@ body.product-page{
   text-align:justify;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buying-list{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buying-list{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   column-gap:42px;
@@ -4136,7 +4136,7 @@ body.product-page{
   counter-reset:buying-item;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buying-list li{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buying-list li{
   position:relative;
   display:block;
   min-width:0;
@@ -4148,7 +4148,7 @@ body.product-page{
   text-align:right;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buying-list li::before{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buying-list li::before{
   content:counter(buying-item,decimal-leading-zero);
   display:block;
   margin-bottom:4px;
@@ -4158,7 +4158,7 @@ body.product-page{
   font-variant-numeric:tabular-nums;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buying-list li strong{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buying-list li strong{
   display:block;
   margin-bottom:3px;
   color:#294762;
@@ -4167,14 +4167,14 @@ body.product-page{
   line-height:1.9;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buying-list li span{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buying-list li span{
   display:block;
   color:#718092;
   font-size:11px;
   line-height:1.95;
 }
 
-:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buying-list a{
+:is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buying-list a{
   color:#0759a4;
   text-decoration:underline;
   text-underline-offset:3px;
@@ -4189,27 +4189,27 @@ body.product-page{
 }
 
 @media(max-width:850px) {
-  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buying-list{
+  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buying-list{
   grid-template-columns:repeat(2,minmax(0,1fr));
   column-gap:24px;
 }
 }
 
 @media(max-width:600px) {
-  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide{
+  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide{
   padding:46px 0;
 }
 
-  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide h2{
+  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide h2{
   font-size:22px;
 }
 
-  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buying-list{
+  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buying-list{
   grid-template-columns:1fr;
   column-gap:0;
 }
 
-  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buying-intro{
+  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buying-intro{
   text-align:right;
 }
 }
@@ -4303,7 +4303,7 @@ body.product-page{
   .c1-format .format-grid{
   grid-template-columns:1fr;
 }
-  .c1-compare .wrap, .c1-process .wrap, :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block .wrap{
+  .c1-compare .wrap, .c1-process .wrap, :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block .wrap{
   width:calc(100% - 36px);
 }
   .c1-faq{
@@ -4375,11 +4375,11 @@ body.product-page{
   width:calc(100% - 32px);
   padding:42px 0;
 }
-  :is(.c1-specs,.c1-diff) h2, .c1-format h2, .c1-process h2, :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block h2, .c1-compare h2, .c1-pricing h2{
+  :is(.c1-specs,.c1-diff) h2, .c1-format h2, .c1-process h2, :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block h2, .c1-compare h2, .c1-pricing h2{
   font-size:21px;
   line-height:1.8;
 }
-  :is(.c1-specs,.c1-diff) p, .c1-format > .wrap > p, .c1-process p, :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block p, .c1-compare p, .c1-pricing p{
+  :is(.c1-specs,.c1-diff) p, .c1-format > .wrap > p, .c1-process p, :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block p, .c1-compare p, .c1-pricing p{
   font-size:12px;
   line-height:2.15;
 }
@@ -4444,19 +4444,19 @@ body.product-page{
   white-space:normal;
 }
 
-  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide{
+  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide{
   padding:44px 0;
 }
-  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide h2{
+  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide h2{
   font-size:21px;
   margin-bottom:12px;
 }
-  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buying-intro{
+  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buying-intro{
   font-size:12px;
   line-height:2.1;
   text-align:right;
 }
-  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block.info-guide .buying-list{
+  :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block.info-guide .buying-list{
   grid-template-columns:minmax(0,1fr);
   gap:0;
 }
@@ -4526,7 +4526,7 @@ body.product-page{
   .c1-hero .hero-rail b{
   font-size:11px;
 }
-  .c1-price, .c1-layers, :is(.c1-specs,.c1-diff), .c1-faq, .c1-compare .wrap, .c1-process .wrap, :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).cnt-block .wrap{
+  .c1-price, .c1-layers, :is(.c1-specs,.c1-diff), .c1-faq, .c1-compare .wrap, .c1-process .wrap, :is(.info-guide--benefits,.c1-images,.info-guide--buying,.info-guide--order).content-block .wrap{
   width:calc(100% - 28px);
 }
 .c1-story .story-body.wrap, .c1-gauge-inner.wrap{
