@@ -3607,11 +3607,11 @@ body.product-page{
   background: #fff;
 }
 
-.c1-compare .section-head{
+.c1-compare .section-heading{
   margin-bottom: 25px;
 }
 
-.c1-compare .section-head p{
+.c1-compare .section-heading p{
   margin: 0;
 }
 
@@ -6290,17 +6290,17 @@ body.c5-page .palette-section > .wrap {
   width:min(1240px,calc(100% - 48px));
   margin-inline:auto;
 }
-body.c5-page .palette-section .section-head {
+body.c5-page .palette-section .section-heading {
   display:flex;
   justify-content:space-between;
   align-items:flex-end;
   gap:35px;
   margin-bottom:28px;
 }
-body.c5-page .palette-section .section-head > div {
+body.c5-page .palette-section .section-heading > div {
   max-width:560px;
 }
-body.c5-page .palette-section .section-head > p {
+body.c5-page .palette-section .section-heading > p {
   max-width:440px;
   margin:0;
 }
@@ -6379,11 +6379,11 @@ body.c5-page .palette-section .palette-note {
   body.c5-page .palette-section {
     padding:52px 0;
   }
-  body.c5-page .palette-section .section-head {
+  body.c5-page .palette-section .section-heading {
     display:block;
     margin-bottom:22px;
   }
-  body.c5-page .palette-section .section-head > p {
+  body.c5-page .palette-section .section-heading > p {
     margin-top:12px;
   }
   body.c5-page .palette-section .swatches {
