@@ -46,11 +46,13 @@ html[dir="rtl"] .header .container {
 }
 
 .about-media {
-  padding: 0px 0px 38px 38px;
+  padding-block-end: 38px;
+  padding-inline-start: 38px;
 }
 
 .about-media::before {
-  inset: 38px 38px 0px 0px;
+  inset-block-start: 38px;
+  inset-inline-start: 38px;
 }
 
 
@@ -61,9 +63,11 @@ html[dir="rtl"] .header .container {
 
 
 .hero-note {
-  border-right: 1px solid rgba(255, 255, 255, 0.44);
-  border-left: 0;
-  padding: 8px 18px 8px 0px;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.44);
+  border-inline-end: 0;
+  padding-block: 8px;
+  padding-inline-start: 18px;
+  padding-inline-end: 0;
 }
 
 
@@ -88,16 +92,16 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 
 
 .about-actions a.btn-secondary b {
-  margin-right: 2px;
+  margin-inline-start: 2px;
 }
 
 .events-photo span {
-  right: 17px;
+  inset-inline-start: 17px;
 }
 
 
 .video-play span::before {
-  margin-left: 4px;
+  margin-inline-end: 4px;
 }
 
 
@@ -133,7 +137,7 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 
 @media (max-width: 1000px) {
 .hero-note {
-  border-right: 0px;
+  border-inline-start: 0;
 }
 
 .header .menu-toggle {
