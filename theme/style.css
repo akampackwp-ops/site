@@ -5446,19 +5446,19 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     background: #111
 }
 
-:scope .chip-white {
+:scope .chip--white {
     background: #fff
 }
 
-:scope .chip-blue {
+:scope .chip--blue {
     background: #176da9
 }
 
-:scope .chip-green {
+:scope .chip--green {
     background: #378d66
 }
 
-:scope .chip-custom {
+:scope .chip--custom {
     display: grid;
     place-items: center;
     background: #e8f3fa;
