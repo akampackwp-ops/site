@@ -4533,7 +4533,6 @@ body.product-page{
 .c1-hero .visual img{
   display:block;
   width:100%;
-  height:100%;
   max-width: none!important;
   object-fit:cover;
   height: 100%!important;
