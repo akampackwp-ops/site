@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101d2b">
+<title>تبدیل ویس به متن | آکام‌پک</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script>
+</head>
+<body><main class="app-shell">
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">آ</span><span>ابزار تبدیل ویس به متن</span></a><span class="top-note"><i></i> تشخیص گفتار فارسی</span></header>
+<section class="intro"><div class="intro-copy"><span class="eyebrow">VOICE TO TEXT / PERSIAN</span><h1>ویس بده، <em>متنش رو بگیر.</em></h1><p>صدات رو ضبط کن یا فایل صوتی رو انتخاب کن. متن فارسی با موتور هوش مصنوعی تبدیل گفتار آماده می‌شه و می‌تونی ویرایشش کنی، کپی بگیری یا دانلودش کنی.</p></div><div class="intro-art" aria-hidden="true"><div class="sound-orbit orbit-one"></div><div class="sound-orbit orbit-two"></div><div class="sound-core"><span></span><span></span><span></span><span></span><span></span></div><b>FA</b></div></section>
+<section class="workspace">
+<div class="input-panel">
+<div class="panel-heading"><div><span class="section-index">01 / AUDIO</span><h2>ورودی صدا</h2></div><span class="live-state" id="recordState"><i></i> آماده</span></div>
+<div class="record-box"><div class="record-visual" id="recordVisual"><span class="mic-symbol" aria-hidden="true">●</span><div class="record-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><strong id="recordTitle">ضبط مستقیم با میکروفون</strong><p id="recordHint">برای شروع ضبط، دکمه زیر رو بزن.</p><div class="record-actions"><button class="button button-primary" id="recordButton" type="button"><span class="button-dot"></span> شروع ضبط</button><button class="button button-muted" id="stopButton" type="button" disabled>پایان ضبط</button></div><div class="record-time" id="recordTime">۰۰:۰۰</div></div>
+<div class="or-divider"><span>یا فایل صوتی انتخاب کن</span></div>
+<label class="upload-zone" for="audioFile" id="uploadZone"><input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.mp4"><span class="upload-icon">↑</span><strong>فایل صوتی رو اینجا انتخاب کن</strong><small>MP3، WAV، M4A، OGG، WEBM · حداکثر ۲۴ مگابایت</small></label>
+<div class="file-preview" id="filePreview" hidden><div class="file-badge">AUDIO</div><div class="file-meta"><strong id="fileName">فایل صوتی</strong><small id="fileSize"></small></div><button type="button" class="remove-file" id="removeFile" aria-label="حذف فایل">×</button><audio id="audioPreview" controls></audio></div>
+<div class="language-row"><span>زبان تشخیص</span><strong><b></b> فارسی</strong><span class="language-note">بهینه‌شده برای گفتار فارسی</span></div>
+<button class="button button-submit" id="transcribeButton" type="button" disabled><span>تبدیل صدا به متن</span><b>←</b></button><p class="privacy-note">فایل صوتی فقط برای پردازش ارسال می‌شه و این برنامه اون رو ذخیره نمی‌کنه.</p>
+</div>
+<div class="result-panel"><div class="panel-heading result-heading"><div><span class="section-index">02 / TRANSCRIPT</span><h2>متن پیاده‌شده</h2></div><span class="result-tag" id="resultTag">خروجی متن</span></div>
+<div class="result-status" id="resultStatus"><div class="empty-graphic"><span>ت</span><i></i><i></i><i></i></div><strong>منتظر صدات هستم</strong><p>بعد از ضبط یا انتخاب فایل، دکمه تبدیل رو بزن تا متن اینجا نمایش داده بشه.</p></div>
+<textarea id="transcript" placeholder="متن تبدیل‌شده اینجا نمایش داده می‌شه. بعد از تبدیل می‌تونی متن رو ویرایش کنی..." spellcheck="false" aria-label="متن تبدیل‌شده" hidden></textarea>
+<div class="result-footer"><span id="wordCount">۰ کلمه</span><div class="result-actions"><button class="button button-outline" id="copyButton" type="button" disabled>کپی متن</button><button class="button button-download" id="downloadButton" type="button" disabled>دانلود TXT ↓</button></div></div></div>
+</section>
+<section class="settings"><div class="settings-copy"><span class="section-index">CONNECTION</span><strong>اتصال موتور تبدیل صدا</strong><p>برای فعال‌شدن تبدیل، آدرس امن سرویس پردازش رو یک‌بار وارد کن. این آدرس بعد از راه‌اندازی سرور در اختیارت قرار می‌گیره.</p></div><div class="settings-field"><label for="workerUrl">آدرس سرویس</label><div class="url-control"><input id="workerUrl" type="url" placeholder="https://your-worker.workers.dev/transcribe" autocomplete="url"><button id="saveUrl" type="button">ذخیره</button></div><small id="connectionHint">آدرس فقط در همین مرورگر ذخیره می‌شه.</small></div></section>
+<footer><span>AKAM PACK / VOICE TO TEXT</span><span>پردازش هوشمند گفتار فارسی</span></footer><div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main></body></html>
