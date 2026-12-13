@@ -10749,3 +10749,68 @@ body.c5-page .palette-section .palette-note {
     gap:8px;
   }
 }
+
+/* ==========================================================
+   PRODUCT / C5 VISUAL MATCHES
+   ========================================================== */
+
+/* Keep the stretch editorial images cropped inside their frames. */
+body.c5-page .content-section.text-section .pictures {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  min-width:0;
+}
+body.c5-page .content-section.text-section .pictures figure {
+  height:210px;
+  min-width:0;
+  margin:0;
+  overflow:hidden;
+}
+body.c5-page .content-section.text-section .pictures figure img {
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:none;
+  object-fit:cover;
+  object-position:center;
+}
+@media(max-width:760px) {
+  body.c5-page .content-section.text-section .pictures figure {
+    height:175px;
+  }
+}
+@media(max-width:430px) {
+  body.c5-page .content-section.text-section .pictures {
+    gap:7px;
+  }
+  body.c5-page .content-section.text-section .pictures figure {
+    height:140px;
+  }
+}
+
+/* Process section: white background and simple underlined steps,
+   matching the original C5 appearance rather than boxed cards. */
+body.c5-page .process-section {
+  background:#fff;
+}
+body.c5-page .process-section .process-steps {
+  display:block;
+}
+body.c5-page .process-section .process-steps p {
+  margin:0;
+  padding:10px 0;
+  background:transparent;
+  border:0;
+  border-bottom:1px solid #dce4ec;
+  color:#66768a;
+  line-height:2;
+}
+body.c5-page .process-section .process-steps p:last-child {
+  border-bottom:0;
+}
+body.c5-page .process-section .process-steps b {
+  display:block;
+  margin:0;
+  color:#1768c1;
+}
