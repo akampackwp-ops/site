@@ -5053,12 +5053,12 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     background: #f1f5f8
 }
 
-:scope .material-heading {
+:scope .section-heading {
     max-width: 790px;
     margin-bottom: 28px
 }
 
-:scope .material-heading h2 {
+:scope .section-heading h2 {
     margin: 7px 0 10px
 }
 
@@ -5997,7 +5997,7 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     width:min(1240px,calc(100% - 48px));
     margin-inline:auto;
   }
-  :scope .material-heading { max-width:790px; margin-bottom:28px; }
+  :scope .section-heading { max-width:790px; margin-bottom:28px; }
   :scope .material-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
 }
 @media(max-width:900px) {
