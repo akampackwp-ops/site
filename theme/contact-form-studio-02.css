@@ -109,3 +109,24 @@
 .contact-form-studio-02 .layout-signature-form .contact-form{border:0;border-right:3px solid var(--blue);box-shadow:0 15px 40px rgba(13,42,60,.08)}
 @media(max-width:850px){.contact-form-studio-02 .form-layout{grid-template-columns:1fr}.contact-form-studio-02 .form-art,.contact-form-studio-02 .icon-rail,.contact-form-studio-02 .step-rail,.contact-form-studio-02 .tile-legend,.contact-form-studio-02 .blueprint-art,.contact-form-studio-02 .portal-art,.contact-form-studio-02 .poster-art,.contact-form-studio-02 .cutout-art,.contact-form-studio-02 .window-art{min-height:145px}.contact-form-studio-02 .layout-icon-rail{grid-template-columns:1fr}.contact-form-studio-02 .layout-icon-rail .icon-rail{grid-column:1;grid-row:1}.contact-form-studio-02 .layout-icon-rail .contact-form{grid-column:1}.contact-form-studio-02 .layout-two-step-look{grid-template-columns:1fr}.contact-form-studio-02 .layout-two-step-look .step-rail,.contact-form-studio-02 .layout-two-step-look .contact-form{grid-column:1;grid-row:auto}.contact-form-studio-02 .layout-side-note-form{grid-template-columns:1fr}.contact-form-studio-02 .layout-side-note-form .form-art,.contact-form-studio-02 .layout-side-note-form .contact-form{grid-column:1;grid-row:auto}}
 @media(max-width:560px){.contact-form-studio-02 .form-scene{padding:50px 14px}.contact-form-studio-02 .form-intro h3{font-size:21px}.contact-form-studio-02 .contact-form{padding:18px}.contact-form-studio-02 .fields,.contact-form-studio-02 .layout-compact-grid .fields,.contact-form-studio-02 .layout-wide-message-form .fields{grid-template-columns:1fr}.contact-form-studio-02 .message-field,.contact-form-studio-02 .layout-compact-grid .message-field{grid-column:1}.contact-form-studio-02 .send-button{width:100%;justify-content:space-between}.contact-form-studio-02 .floating-icon{right:22px}}
+
+/* Hatched architectural infographic treatment */
+.contact-form-studio-02 .form-scene:nth-child(odd){background:#eaf0f4;color:#17364b}
+.contact-form-studio-02 .form-scene:nth-child(even){background:#102d42;color:#fff}
+.contact-form-studio-02 .form-scene:nth-child(even) .form-intro p{color:#b7cbd7}
+.contact-form-studio-02 .form-scene:nth-child(even) .eyebrow{color:#8bc4e2}
+.contact-form-studio-02 .contact-form{background:transparent;border:0;padding:0;gap:12px}
+.contact-form-studio-02 .fields{gap:10px}
+.contact-form-studio-02 .field{background:#fff;border:1px solid #c7d8e2;padding:13px;position:relative}
+.contact-form-studio-02 .field label{color:#28749b}
+.contact-form-studio-02 .field input,.contact-form-studio-02 .field select,.contact-form-studio-02 .field textarea{background:#f2f6f8;border:1px solid #d4e0e7}
+.contact-form-studio-02 .form-art,.contact-form-studio-02 .blueprint-art,.contact-form-studio-02 .portal-art,.contact-form-studio-02 .form-art.hatch-art{background-color:#dce8ef;background-image:repeating-linear-gradient(135deg,rgba(40,116,155,.24) 0,rgba(40,116,155,.24) 1px,transparent 1px,transparent 9px);border:1px solid #a9c5d5}
+.contact-form-studio-02 .form-art b,.contact-form-studio-02 .form-art span,.contact-form-studio-02 .portal-art b,.contact-form-studio-02 .portal-art span{position:relative;z-index:1;background:#f5f8fa;padding:6px 9px}
+.contact-form-studio-02 .blueprint-art{border:10px solid #28749b;outline:1px solid #8bc4e2;outline-offset:-16px}
+.contact-form-studio-02 .blueprint-art .form-symbol{color:#28749b}
+.contact-form-studio-02 .blue-art,.contact-form-studio-02 .send-button{background:#28749b;color:#fff}
+.contact-form-studio-02 .form-scene:nth-child(even) .field{background:#173c54;border-color:#45677b}
+.contact-form-studio-02 .form-scene:nth-child(even) .field label{color:#a9d5ec}
+.contact-form-studio-02 .form-scene:nth-child(even) .field input,.contact-form-studio-02 .form-scene:nth-child(even) .field select,.contact-form-studio-02 .form-scene:nth-child(even) .field textarea{background:#f4f8fa;color:#17364b}
+.contact-form-studio-02 .form-note{background:rgba(40,116,155,.1);padding:8px 10px}
+.contact-form-studio-02 .form-scene:nth-child(even) .form-note{color:#b7cbd7}
