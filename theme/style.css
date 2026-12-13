@@ -1560,14 +1560,12 @@ background: rgb(7, 88, 201)
 
 /* Shared page width */
 .wrap,
-.wrap,
-.feature-list {
+  .feature-list {
   width: min(1240px, calc(100% - 48px));
   margin-inline: auto;
 }
 
 @media (max-width: 640px) {
-  .wrap,
   .wrap,
   .feature-list {
     width: calc(100% - 32px);
@@ -1575,7 +1573,6 @@ background: rgb(7, 88, 201)
 }
 
 @media (max-width: 359px) {
-  .wrap,
   .wrap,
   .feature-list {
     width: calc(100% - 24px);
@@ -2055,10 +2052,12 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 /* Wide-screen layout */
 @media (min-width: 1600px) {
-  .wrap, .wrap, .feature-list { width: min(1240px, calc(100% - 80px)); }
+  .wrap,
+  .feature-list { width: min(1240px, calc(100% - 80px)); }
 }
 @media (min-width: 2560px) {
-  .wrap, .wrap, .feature-list { width: min(1240px, calc(100% - 120px)); }
+  .wrap,
+  .feature-list { width: min(1240px, calc(100% - 120px)); }
   .hero h1 { font-size: clamp(48px, 3vw, 66px); }
   .hero p { font-size: 16px; }
 }
@@ -2246,7 +2245,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 380px) {
-  .wrap, .wrap, .feature-list { width: calc(100% - 24px); }
+  .wrap,
+  .feature-list { width: calc(100% - 24px); }
   .header .nav {
     width: calc(100vw - 24px);
     padding: 76px 13px 24px;
