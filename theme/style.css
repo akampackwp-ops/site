@@ -612,8 +612,8 @@ color: rgb(255, 255, 255);
   }
 
   .cert-grid figcaption {
-    
-    
+
+
     margin-top: 6px;
   }
 }
@@ -624,8 +624,8 @@ color: rgb(255, 255, 255);
   display: block;
   flex: 0 0 auto;
   overflow: visible;
-  
-  
+
+
 }
 
 
@@ -800,9 +800,9 @@ background: rgb(255, 255, 255)
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  
-  
-  
+
+
+
 
 }
 
@@ -1251,16 +1251,16 @@ background: rgb(234, 242, 251)
 .footer-main > .wrap > a {
   border: 0;
   background: rgb(255, 255, 255);
-  
-  
-  
-  
+
+
+
+
   color: rgb(7, 88, 201) !important;
 }
 
 .footer-main > .wrap > a b {
-  
-  
+
+
   position: relative;
   top: 1px;
 }
@@ -1922,7 +1922,7 @@ button:focus:not(:focus-visible) {
 }
 .process-info p {
   font-size: 11px;
-  
+
   color: rgb(208, 223, 225);
   margin: 0;
 }
@@ -2775,7 +2775,7 @@ header nav a,
     align-self: center;
     min-height: 38px;
     padding: 8px 11px;
-    
+
     background: #00000000;
     border: 1px solid #fff;
     font-size: 10px;
@@ -2806,7 +2806,7 @@ header nav a,
     min-height: 24px;
     padding: 5px 2px;
     border: 1px solid rgba(255,255,255,.1);
-    
+
     background: rgba(255,255,255,.045);
     font-size: 9px;
     line-height: 1.6;
@@ -2814,9 +2814,9 @@ header nav a,
   }
 
   .footer-links > a {
-    
-    
-    
+
+
+
     display: none;
   }
 
@@ -3136,7 +3136,7 @@ header nav a,
   min-height:0;
   max-width:100%;
   object-fit:cover;
-  
+
 }
 
 @media(max-width:760px) {
@@ -3880,7 +3880,7 @@ header nav a,
 
 
 .content-block.info-guide .buying-intro{
-  
+
   margin:0 0 25px;
   color:#657587;
   font-size:13px;
