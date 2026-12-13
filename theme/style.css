@@ -6257,11 +6257,11 @@ body.c5-page .layers-section .layer {
   background:#d8e7f2;
   border-right:7px solid #176baa;
 }
-body.c5-page .layers-section .layer-two {
+body.c5-page .layers-section .layer--two {
   background:#c2dced;
   border-right-color:#7bb3d9;
 }
-body.c5-page .layers-section .layer-three {
+body.c5-page .layers-section .layer--three {
   background:#e5edf3;
   border-right-color:#0a3f6d;
 }
