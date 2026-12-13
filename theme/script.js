@@ -257,6 +257,7 @@ if (videoTrigger && videoLightbox &&
 
 // Process feature image slider
 const sliderRestarters = [];
+const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
 document.querySelectorAll('[data-slider]').forEach(slider => {
   const slides = [...slider.querySelectorAll('.slider-slides img')];
   const dotsContainer = slider.querySelector('.slider-dots');
@@ -292,9 +293,6 @@ document.querySelectorAll('[data-slider]').forEach(slider => {
   let inView = false;
   let isHovered = false;
   let isFocused = false;
-  const prefersReducedMotion = window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   const stop = () => {
     clearInterval(timer);
     timer = null;
@@ -302,7 +300,7 @@ document.querySelectorAll('[data-slider]').forEach(slider => {
 
   const restart = () => {
     stop();
-    if (!inView || isHovered || isFocused || document.hidden || prefersReducedMotion) return;
+    if (!inView || isHovered || isFocused || document.hidden || reducedMotionQuery?.matches) return;
     timer = setInterval(() => show(active + 1), 5000);
   };
 
@@ -343,6 +341,15 @@ document.querySelectorAll('[data-slider]').forEach(slider => {
 document.addEventListener('visibilitychange', () => {
   sliderRestarters.forEach(restart => restart());
 });
+
+const handleReducedMotionChange = () => {
+  sliderRestarters.forEach(restart => restart());
+};
+if (reducedMotionQuery?.addEventListener) {
+  reducedMotionQuery.addEventListener('change', handleReducedMotionChange);
+} else {
+  reducedMotionQuery?.addListener?.(handleReducedMotionChange);
+}
 
 // Exhibition video gallery
 const eventVideoPopup = document.querySelector('#event-video');
