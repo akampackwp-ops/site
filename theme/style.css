@@ -7577,8 +7577,10 @@ body.c5-page .palette-section {
   margin:0;
 }
 
-body.c5-page .media-text-section--process {
+body.c5-page .media-text-section {
   padding:80px 0;
+}
+body.c5-page .media-text-section--process {
   background:#f4f7fa;
 }
 body.c5-page .media-text-section > .media-text-inner {
@@ -7588,26 +7590,22 @@ body.c5-page .media-text-section > .media-text-inner {
   gap:60px;
   align-items:center;
 }
-body.c5-page .media-text-section--process > .media-text-inner {
-  grid-template-columns:.8fr 1fr;
-}
-body.c5-page .media-text-section--process > .media-text-inner {
-  display:grid;
-  grid-template-columns:.8fr 1fr;
-  gap:60px;
-  align-items:center;
-}
-body.c5-page .media-text-section--process figure {
-  height:360px;
+body.c5-page .media-text-section figure {
   min-width:0;
   margin:0;
   overflow:hidden;
 }
-body.c5-page .media-text-section--process figure img {
+body.c5-page .media-text-section figure img {
   display:block;
   width:100%;
   height:100%;
   object-fit:cover;
+}
+body.c5-page .media-text-section--process > .media-text-inner {
+  grid-template-columns:.8fr 1fr;
+}
+body.c5-page .media-text-section--process figure {
+  height:360px;
 }
 body.c5-page .media-text-section--process .process-steps {
   display:grid;
@@ -7629,7 +7627,6 @@ body.c5-page .media-text-section--process .process-steps b {
 }
 
 body.c5-page .media-text-section--structure {
-  padding:80px 0;
   background:#fff;
 }
 body.c5-page .media-text-section--structure > .media-text-inner {
@@ -7638,15 +7635,6 @@ body.c5-page .media-text-section--structure > .media-text-inner {
 }
 body.c5-page .media-text-section--structure figure {
   height:365px;
-  min-width:0;
-  margin:0;
-  overflow:hidden;
-}
-body.c5-page .media-text-section--structure figure img {
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:cover;
 }
 body.c5-page .media-text-section--structure > .media-text-inner > div {
   min-width:0;
@@ -7788,8 +7776,7 @@ body.c5-page .palette-section .palette-note {
   }
 }
 @media(max-width:560px) {
-  body.c5-page .media-text-section--process,
-  body.c5-page .media-text-section--structure,
+  body.c5-page .media-text-section,
   body.c5-page .layers-section {
     padding:52px 0;
   }
