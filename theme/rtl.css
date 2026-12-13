@@ -11,10 +11,6 @@ body {
   font-family: Dana, sans-serif;
 }
 
-html[dir="rtl"] .header .container {
-  direction: rtl
-}
-
 .about-media {
   padding-block-end: 38px;
   padding-inline-start: 38px;
