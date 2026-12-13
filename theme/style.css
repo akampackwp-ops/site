@@ -1561,14 +1561,6 @@ background: rgb(7, 88, 201)
   }
 }
 
-@media (max-width: 359px) {
-  .wrap,
-  .feature-list {
-    width: calc(100% - 24px);
-  }
-}
-
-
 /* Mouse focus and video popup */
 a:focus:not(:focus-visible),
 button:focus:not(:focus-visible) {
