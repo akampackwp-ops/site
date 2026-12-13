@@ -3925,7 +3925,7 @@ body.product-page{
   border-right:1px solid #dce5eb;
 }
 
-.c1-compare .data-table--compare thead th.pe{
+.c1-compare .data-table--compare thead th.data-table__pe{
   background: #0759a4;
 }
 
