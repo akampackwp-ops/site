@@ -2528,10 +2528,10 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .header .nav, .header .nav-backdrop, .header .menu-toggle, .header .menu-toggle svg, .header .nav a, .product-grid article a { transition: none; }
   .events-photo img, .process-photos img, a.button, button.button, .button.primary, .button.secondary, .events-slides img, .slider-dot, .events-video > button:not(:first-child) { transition: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .main-content,
-  .main-content *,
-  .main-content *::before,
-  .main-content *::after {
+  main,
+  main *,
+  main *::before,
+  main *::after {
     scroll-behavior: auto;
     animation-duration: .01ms;
     animation-iteration-count: 1;
@@ -2944,9 +2944,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 
 
-.main-content {
-  background: transparent;
-}
 .c1-pricing{
   --navy: #071d39;
 }
@@ -3222,7 +3219,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   overflow:hidden;
 }
 
-.main-content .c1-images-visual img{
+.c1-images-visual img{
   display:block;
   flex:1 1 0;
   width:0;
@@ -3252,7 +3249,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 
 .c1-images-visual,
-.main-content .c1-images-visual img{
+ .c1-images-visual img{
   min-height:0;
   height:240px;
 }
@@ -4162,16 +4159,16 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 }
 
-.main-content, .main-content section, .main-content .wrap{
+main, main section, main .wrap{
   min-width:0;
 }
 
-.main-content img, .main-content video{
+main img, main video{
   max-width:100%;
   height:auto;
 }
 
-.main-content p, .main-content li, .main-content h1, .main-content h2, .main-content h3, .main-content a, .main-content th, .main-content td{
+main p, main li, main h1, main h2, main h3, main a, main th, main td{
   overflow-wrap:anywhere;
 }
 
@@ -4796,7 +4793,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Accessibility: keyboard focus and reduced motion */
-.main-content :where(a,button,input,select,textarea,[tabindex]):focus-visible{
+main :where(a,button,input,select,textarea,[tabindex]):focus-visible{
   outline:3px solid #1684c4;
   outline-offset:4px;
   border-radius:3px;
