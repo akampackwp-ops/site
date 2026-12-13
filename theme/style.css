@@ -3,6 +3,22 @@
    Base: end.css | Product additions: c1.css | Reserved: c5.css
    ========================================================== */
 /* -------------------- HOME / SHARED BASE -------------------- */
+/* Accessible keyboard skip navigation */
+.skip-link {
+  position: fixed;
+  z-index: 10000;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  padding: 10px 16px;
+  color: #fff;
+  background: #075f9e;
+  border-radius: 4px;
+  transform: translateY(-160%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
 
 
 *, ::before, ::after {
