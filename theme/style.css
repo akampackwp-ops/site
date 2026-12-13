@@ -5746,16 +5746,16 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     margin-bottom: 14px
 }
 
-:scope .sample.clear {
+:scope .sample.sample--clear {
     background: #e8f0f5;
     border: 1px solid #c9d9e3
 }
 
-:scope .sample.tint {
+:scope .sample.sample--tint {
     background: linear-gradient(90deg,#0b69b8,#071d35)
 }
 
-:scope .sample.print {
+:scope .sample.sample--print {
     background: repeating-linear-gradient(90deg,#0b69b8 0 18px,#fff 18px 22px,#17364f 22px 38px)
 }
 
