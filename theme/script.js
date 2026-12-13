@@ -20,6 +20,21 @@ const closeDialog = (dialog, previousFocus) => {
   previousFocus?.focus();
 };
 
+const bindDialogKeys = (dialog, close, onArrow) => {
+  document.addEventListener('keydown', event => {
+    if (!dialog.classList.contains('is-open')) return;
+    if (event.key === 'Tab') {
+      trapFocus(dialog, event);
+      return;
+    }
+    if (event.key === 'Escape') {
+      close();
+      return;
+    }
+    onArrow?.(event);
+  });
+};
+
 const bindBackdropClose = (dialog, close) => {
   dialog.addEventListener('click', event => {
     if (event.target === dialog) close();
@@ -218,13 +233,7 @@ if (lightbox && certificateButtons.length &&
     if (event.target === lightbox || event.target === lightboxContent) closeLightbox();
   });
 
-  document.addEventListener('keydown', event => {
-    if (!lightbox.classList.contains('is-open')) return;
-    if (event.key === 'Tab') {
-      trapFocus(lightbox, event);
-      return;
-    }
-    if (event.key === 'Escape') closeLightbox();
+  bindDialogKeys(lightbox, closeLightbox, event => {
     if (event.key === 'ArrowLeft') showCertificate(activeCertificate - 1, -1);
     if (event.key === 'ArrowRight') showCertificate(activeCertificate + 1, 1);
   });
@@ -257,14 +266,7 @@ if (videoTrigger && videoLightbox &&
   closeVideoButton.addEventListener('click', closeVideo);
   bindBackdropClose(videoLightbox, closeVideo);
 
-  document.addEventListener('keydown', event => {
-    if (!videoLightbox.classList.contains('is-open')) return;
-    if (event.key === 'Tab') {
-      trapFocus(videoLightbox, event);
-      return;
-    }
-    if (event.key === 'Escape') closeVideo();
-  });
+  bindDialogKeys(videoLightbox, closeVideo);
 }
 
 // Process feature image slider
@@ -413,13 +415,7 @@ if (eventVideoPopup &&
   eventVideoNext.addEventListener('click', () => showEventVideo(activeEventVideo + 1));
   eventVideoClose.addEventListener('click', closeEventVideo);
   bindBackdropClose(eventVideoPopup, closeEventVideo);
-  document.addEventListener('keydown', event => {
-    if (!eventVideoPopup.classList.contains('is-open')) return;
-    if (event.key === 'Tab') {
-      trapFocus(eventVideoPopup, event);
-      return;
-    }
-    if (event.key === 'Escape') closeEventVideo();
+  bindDialogKeys(eventVideoPopup, closeEventVideo, event => {
     if (event.key === 'ArrowLeft') showEventVideo(activeEventVideo - 1);
     if (event.key === 'ArrowRight') showEventVideo(activeEventVideo + 1);
   });
