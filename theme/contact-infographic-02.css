@@ -1,0 +1,102 @@
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}body{margin:0;font-family:Dana,sans-serif;color:#172d40;background:#f2f5f7}
+.contact-infographic-02{--blue:#28749b;--navy:#102d42;--sky:#8bc4e2;--line:#d7e1e7;direction:rtl}
+.contact-infographic-02 .info-scene{padding:76px 24px;position:relative;overflow:hidden}
+.contact-infographic-02 .info-wrap{width:min(1240px,100%);margin:auto}
+.contact-infographic-02 .scene-intro{display:grid;grid-template-columns:1fr minmax(240px,420px);gap:8px 32px;align-items:end;margin-bottom:30px}
+.contact-infographic-02 .eyebrow{grid-column:1/-1;color:var(--blue);font-size:10px;font-weight:700;letter-spacing:1.5px}
+.contact-infographic-02 .scene-intro h2{margin:0;font-size:25px;line-height:1.5;font-weight:700}
+.contact-infographic-02 .scene-intro p{margin:0;color:#7a8995;font-size:12px;line-height:2}
+.contact-infographic-02 .info-mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(118px,auto));gap:12px}
+.contact-infographic-02 .tile{position:relative;min-width:0;min-height:128px;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;overflow:hidden}
+.contact-infographic-02 .tile-iconbox{align-items:center;justify-content:center;background:#28749b;color:#fff}
+.contact-infographic-02 .tile-icon{font-family:Arial,sans-serif;font-size:64px;line-height:1;display:block;color:inherit}
+.contact-infographic-02 .tile-titlebox{background:#e8eef2;color:#17364b;justify-content:space-between}
+.contact-infographic-02 .tile-titlebox h3{font-size:22px;line-height:1.5;margin:6px 0 0}
+.contact-infographic-02 .tile-kicker{font-size:9px;letter-spacing:1.2px;color:var(--blue);font-weight:700}
+.contact-infographic-02 .tile-hatch{background-color:#dce7ed;background-image:repeating-linear-gradient(135deg,rgba(40,116,155,.25) 0,rgba(40,116,155,.25) 1px,transparent 1px,transparent 9px);color:#16394f;justify-content:flex-end}
+.contact-infographic-02 .tile-hatch b{font-size:17px;background:#f2f6f8;padding:5px 8px}
+.contact-infographic-02 .tile-hatch span{font-size:9px;letter-spacing:1.2px;margin-top:8px;background:#f2f6f8;padding:4px 8px}
+.contact-infographic-02 .tile-copy{background:#fff;border:1px solid var(--line);color:#19374b}
+.contact-infographic-02 .tile-copy b{font-size:18px}
+.contact-infographic-02 .tile-copy h3{font-size:22px;margin:6px 0}
+.contact-infographic-02 .tile-copy p{font-size:12px;line-height:2;color:#758592;margin:8px 0 0}
+.contact-infographic-02 .contact{background:#fff;border:1px solid var(--line);text-decoration:none;color:#18354a;gap:7px;justify-content:center}
+.contact-infographic-02 .contact .tile-icon{font-size:38px;color:var(--blue);margin-bottom:5px}
+.contact-infographic-02 .contact .tile-title{font-size:11px;color:#7b8994}
+.contact-infographic-02 .contact strong{font-size:14px;line-height:1.7;overflow-wrap:anywhere;max-width:100%}
+.contact-infographic-02 .contact i{position:absolute;left:13px;bottom:10px;color:var(--blue);font-style:normal;font-size:15px}
+.contact-infographic-02 .contact.featured{background:#28749b;color:#fff;border-color:#28749b}
+.contact-infographic-02 .contact.featured .tile-icon,.contact-infographic-02 .contact.featured i{color:#fff}
+.contact-infographic-02 .contact.featured .tile-title{color:#d7ebf5}
+.contact-infographic-02 .contact.hero-contact{grid-row:span 2;min-height:260px;background:#28749b;color:#fff;border:0;align-items:center;text-align:center}
+.contact-infographic-02 .contact.hero-contact .tile-icon{font-size:76px;color:#fff}
+.contact-infographic-02 .contact.hero-contact .tile-title{color:#d7ebf5}
+.contact-infographic-02 .tile-blueprint{background-color:#eaf1f5;background-image:linear-gradient(rgba(40,116,155,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(40,116,155,.12) 1px,transparent 1px);background-size:18px 18px;align-items:center;color:var(--blue)}
+.contact-infographic-02 .tile-blueprint .tile-icon{font-size:66px}
+.contact-infographic-02 .tile-blueprint span:last-child{font-size:9px;letter-spacing:1px;margin-top:12px}
+.contact-infographic-02 .tile-stack{background:#fff;border:1px solid var(--line);gap:7px}
+.contact-infographic-02 .tile-stack span{font-size:10px;color:#7b8994}
+.contact-infographic-02 .tile-stack b{font-size:12px;overflow-wrap:anywhere}
+.contact-infographic-02 .tile-blueband{background:#12354c;color:#fff;grid-row:span 2;align-items:flex-start;justify-content:flex-end}
+.contact-infographic-02 .tile-blueband h3{font-size:27px;margin:8px 0}
+.contact-infographic-02 .tile-blueband .tile-kicker{color:#a7d4ec}
+.contact-infographic-02 .tile-window{background:#28749b;align-items:center;justify-content:center;border:12px solid #dceaf1;outline:1px solid #28749b;outline-offset:-20px}
+.contact-infographic-02 .tile-window .tile-icon{font-size:75px;color:#fff}
+.contact-infographic-02 .tile-floaticon{background:#dce9ef;align-items:center;justify-content:center}
+.contact-infographic-02 .tile-floaticon .tile-icon{font-size:82px;color:#28749b}
+.contact-infographic-02 .poster-title{background:#12354c;color:#fff}
+.contact-infographic-02 .poster-title .tile-kicker{color:#9ccde6}
+.contact-infographic-02 .poster-title h3{color:#fff}
+.contact-infographic-02 .hatch-corner:after{content:"";position:absolute;left:0;top:0;width:58px;height:58px;background:repeating-linear-gradient(135deg,rgba(40,116,155,.65) 0 2px,transparent 2px 6px)}
+.contact-infographic-02 .layout-mosaic .tile-titlebox{grid-column:span 2}
+.contact-infographic-02 .layout-mosaic .tile-iconbox{grid-row:span 2}
+.contact-infographic-02 .layout-icon-copy .tile-iconbox{grid-row:span 2}
+.contact-infographic-02 .layout-icon-copy .tile-copy{grid-column:span 2}
+.contact-infographic-02 .layout-hatch-feature .tile-hatch{grid-row:span 2}
+.contact-infographic-02 .layout-hatch-feature .contact.featured{grid-row:span 2}
+.contact-infographic-02 .layout-split-contact .tile-titlebox{grid-column:span 2}
+.contact-infographic-02 .layout-split-contact .contact.wide{grid-row:span 2}
+.contact-infographic-02 .layout-label-icon .tile-iconbox{grid-row:span 2}
+.contact-infographic-02 .layout-label-icon .tile-titlebox{grid-column:span 2}
+.contact-infographic-02 .layout-staggered .tile-hatch{grid-row:span 2}
+.contact-infographic-02 .layout-staggered .contact.featured{grid-row:span 2}
+.contact-infographic-02 .layout-blueprint .tile-titlebox{grid-column:span 2}
+.contact-infographic-02 .layout-blueprint .tile-blueprint{grid-row:span 2}
+.contact-infographic-02 .layout-number-panel .hero-contact{grid-column:span 2}
+.contact-infographic-02 .layout-email-panel .hero-contact{grid-column:span 2}
+.contact-infographic-02 .layout-modular-wall .tile-titlebox{grid-column:span 2}
+.contact-infographic-02 .layout-editorial .tile-copy{grid-row:span 2}
+.contact-infographic-02 .layout-editorial .contact{grid-row:span 2}
+.contact-infographic-02 .layout-checkerboard .tile-titlebox{grid-column:span 2}
+.contact-infographic-02 .layout-checkerboard .contact.featured{grid-row:span 2}
+.contact-infographic-02 .layout-big-icon .large-icon{grid-row:span 2}
+.contact-infographic-02 .layout-big-icon .tile-copy{grid-column:span 2}
+.contact-infographic-02 .layout-text-tile .tile-copy{grid-column:span 2;grid-row:span 2}
+.contact-infographic-02 .layout-hatch-grid .tile-hatch{grid-row:span 2}
+.contact-infographic-02 .layout-hatch-grid .tile-titlebox{grid-column:span 2}
+.contact-infographic-02 .layout-stacked-info .tile-stack{grid-row:span 2}
+.contact-infographic-02 .layout-stacked-info .tile-titlebox{grid-column:span 2}
+.contact-infographic-02 .layout-blue-band .tile-blueband{grid-column:span 2}
+.contact-infographic-02 .layout-contact-poster .poster-title{grid-column:span 2}
+.contact-infographic-02 .layout-contact-poster .tile-iconbox{grid-row:span 2}
+.contact-infographic-02 .layout-quiet-mosaic .tile-copy{grid-column:span 2}
+.contact-infographic-02 .layout-quiet-mosaic .contact{grid-row:span 2}
+.contact-infographic-02 .layout-asymmetric .contact.featured{grid-row:span 2}
+.contact-infographic-02 .layout-asymmetric .tile-copy{grid-column:span 2}
+.contact-infographic-02 .layout-four-quadrants .tile-iconbox,.contact-infographic-02 .layout-four-quadrants .tile-copy,.contact-infographic-02 .layout-four-quadrants .tile-hatch,.contact-infographic-02 .layout-four-quadrants .contact{min-height:170px}
+.contact-infographic-02 .layout-hatch-corner .tile-titlebox{grid-column:span 2}
+.contact-infographic-02 .layout-hatch-corner .tile-iconbox{grid-row:span 2}
+.contact-infographic-02 .layout-icon-window .tile-window{grid-row:span 2}
+.contact-infographic-02 .layout-icon-window .tile-copy{grid-column:span 2}
+.contact-infographic-02 .layout-text-first .tile-copy{grid-column:span 2;grid-row:span 2}
+.contact-infographic-02 .layout-blueprint-wall .tile-blueprint{grid-row:span 2}
+.contact-infographic-02 .layout-blueprint-wall .tile-titlebox{grid-column:span 2}
+.contact-infographic-02 .layout-phone-focus .hero-contact,.contact-infographic-02 .layout-mail-focus .hero-contact{grid-row:span 2}
+.contact-infographic-02 .layout-floating-title .tile-titlebox{grid-column:span 2}
+.contact-infographic-02 .layout-floating-title .tile-floaticon{grid-row:span 2}
+.contact-infographic-02 .layout-grid-poster .tile-titlebox{grid-column:span 2}
+.contact-infographic-02 .layout-grid-poster .tile-hatch{grid-row:span 2}
+@media(max-width:850px){.contact-infographic-02 .info-mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}.contact-infographic-02 .tile{min-height:145px}.contact-infographic-02 .scene-intro{grid-template-columns:1fr;gap:8px}}
+@media(max-width:560px){.contact-infographic-02 .info-scene{padding:52px 14px}.contact-infographic-02 .scene-intro h2{font-size:21px}.contact-infographic-02 .info-mosaic{gap:9px}.contact-infographic-02 .tile{padding:15px;min-height:125px}.contact-infographic-02 .tile-icon{font-size:48px}.contact-infographic-02 .contact strong{font-size:11px}.contact-infographic-02 .tile-titlebox h3,.contact-infographic-02 .tile-copy h3{font-size:18px}.contact-infographic-02 .contact.hero-contact{min-height:250px}}
