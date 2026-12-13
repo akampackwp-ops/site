@@ -2,7 +2,7 @@ const menuToggle = document.querySelector('.menu-toggle');
 const primaryNav = document.querySelector('#primary-nav');
 const navBackdrop = document.querySelector('.nav-backdrop');
 const navClose = document.querySelector('.nav-close');
-const siteHeader = document.querySelector('.header');
+const siteHeader = document.querySelector('header');
 
 const openDialog = (dialog, focusTarget) => {
   const previousFocus = document.activeElement;
