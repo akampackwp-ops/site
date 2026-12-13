@@ -103,7 +103,7 @@ header nav.is-open {
   transform: translateX(0);
 }
 
-header nav-close {
+header .nav-close {
   left: 17px;
 }
 }
