@@ -26,7 +26,7 @@
     font-display: swap
 }
 
-body {
+.about113 {
     --navy: #06172d;
     --blue: #0759c9;
     --pale: #edf3f9;
@@ -37,22 +37,22 @@ body {
     background: #fff
 }
 
-body * {
+.about113 * {
     box-sizing: border-box
 }
 
-body .wrap {
+.about113 .wrap {
     width: min(1240px,calc(100% - 48px));
     margin-inline:auto}
 
-body .hero {
+.about113 .hero {
     background: var(--navy);
     color: #fff;
     min-height: 790px;
     overflow: hidden
 }
 
-body .hero-wrap {
+.about113 .hero-wrap {
     min-height: 790px;
     position: relative;
     display: grid;
@@ -63,7 +63,7 @@ body .hero-wrap {
     padding-bottom: 75px
 }
 
-body .hero-rail {
+.about113 .hero-rail {
     height: 420px;
     display: flex;
     flex-direction: column;
@@ -72,34 +72,34 @@ body .hero-rail {
     color: #91b7df
 }
 
-body .hero-rail span {
+.about113 .hero-rail span {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     font-size: 8px;
     letter-spacing: .18em
 }
 
-body .hero-rail i {
+.about113 .hero-rail i {
     width: 1px;
     flex: 1;
     background: #36516e;
     margin: 22px 0
 }
 
-body .hero-rail b {
+.about113 .hero-rail b {
     font-size: 11px
 }
 
-body .hero-copy {
+.about113 .hero-copy {
     max-width: 560px
 }
 
-body .eyebrow {
+.about113 .eyebrow {
     font-size: 10px;
     color: #6b9ed7
 }
 
-body .hero-copy h1 {
+.about113 .hero-copy h1 {
     /* font-size:clamp(48px,5.5vw,72px); */
     line-height: 1.55;
     font-size: 32px;
@@ -107,19 +107,19 @@ body .hero-copy h1 {
     margin: 20px 0
 }
 
-body .hero-copy h1 strong {
+.about113 .hero-copy h1 strong {
     color: #8dbbfa;
     /* font-weight:800; */
 }
 
-body .hero-copy p {
+.about113 .hero-copy p {
     font-size: 12px;
     line-height: 2.6;
     color: #c0cede;
     max-width: 440px
 }
 
-body .hero-slogan {
+.about113 .hero-slogan {
     margin-top: 32px;
     padding-top: 15px;
     border-top: 1px solid #344d68;
@@ -127,7 +127,7 @@ body .hero-slogan {
     font-size: 12px
 }
 
-body .hero-portrait {
+.about113 .hero-portrait {
     height: 500px;
     margin: 0;
     position: relative;
@@ -136,7 +136,7 @@ body .hero-portrait {
     padding: 10px
 }
 
-body .hero-portrait:before {
+.about113 .hero-portrait:before {
     content: "";
     position: absolute;
     inset: 24px -24px -24px 24px;
@@ -144,7 +144,7 @@ body .hero-portrait:before {
     z-index: 0
 }
 
-body .hero-portrait img {
+.about113 .hero-portrait img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -154,7 +154,7 @@ body .hero-portrait img {
     filter: saturate(.7)
 }
 
-body .hero-portrait figcaption {
+.about113 .hero-portrait figcaption {
     position: absolute;
     z-index: 2;
     bottom: 22px;
@@ -169,13 +169,13 @@ body .hero-portrait figcaption {
     color: #d4e2f1
 }
 
-body .hero-portrait figcaption b {
+.about113 .hero-portrait figcaption b {
     direction: ltr;
     letter-spacing: .15em;
     color: #8dbbfa
 }
 
-body .hero-bottom {
+.about113 .hero-bottom {
     position: absolute;
     bottom: 24px;
     right: 0;
@@ -188,18 +188,18 @@ body .hero-bottom {
     font-size: 9px
 }
 
-body .manifesto {
+.about113 .manifesto {
     padding: 110px 0
 }
 
-body .manifesto-wrap {
+.about113 .manifesto-wrap {
     display: grid;
     grid-template-columns: .7fr 1.15fr 1fr;
     gap: 55px;
     align-items: center
 }
 
-body .manifesto-index>b {
+.about113 .manifesto-index>b {
     display: block;
     font-size: 105px;
     line-height: 1.3;
@@ -208,11 +208,11 @@ body .manifesto-index>b {
     margin-top: 25px
 }
 
-body .manifesto-index>b span {
+.about113 .manifesto-index>b span {
     color: #78a9dc
 }
 
-body .manifesto-index small {
+.about113 .manifesto-index small {
     direction: ltr;
     display: block;
     font-size: 8px;
@@ -220,77 +220,77 @@ body .manifesto-index small {
     color: #8ba0b6
 }
 
-body .manifesto-copy h2,body .section-head h2,body .production-title h2,body .exports-intro h2,body .stretch-heading h2,body .principles-heading h2 {
+.about113 .manifesto-copy h2,.about113 .section-head h2,.about113 .production-title h2,.about113 .exports-intro h2,.about113 .stretch-heading h2,.about113 .principles-heading h2 {
     font-size: 34px;
     line-height: 1.8;
     font-weight: 500;
     margin: 15px 0
 }
 
-body .manifesto-copy h2 strong,body .section-head h2 strong,body .production-title h2 strong,body .exports-intro h2 strong,body .stretch-heading h2 strong,body .principles-heading h2 strong {
+.about113 .manifesto-copy h2 strong,.about113 .section-head h2 strong,.about113 .production-title h2 strong,.about113 .exports-intro h2 strong,.about113 .stretch-heading h2 strong,.about113 .principles-heading h2 strong {
     color: var(--blue)
 }
 
-body .manifesto-copy p,body .production-title p,body .exports-intro p,body .stretch-heading p {
+.about113 .manifesto-copy p,.about113 .production-title p,.about113 .exports-intro p,.about113 .stretch-heading p {
     font-size: 10px;
     line-height: 2.5;
     color: var(--muted)
 }
 
-body .manifesto-meta {
+.about113 .manifesto-meta {
     border-right: 2px solid #0b3158;
     padding-right: 24px
 }
 
-body .manifesto-meta div {
+.about113 .manifesto-meta div {
     padding: 12px 0;
     border-bottom: 1px solid #e0e8f0
 }
 
-body .manifesto-meta div:last-child {
+.about113 .manifesto-meta div:last-child {
     border: 0
 }
 
-body .manifesto-meta small {
+.about113 .manifesto-meta small {
     display: block;
     font-size: 8px;
     color: #8296ab;
     margin-bottom: 6px
 }
 
-body .manifesto-meta b {
+.about113 .manifesto-meta b {
     font-size: 10px;
     color: #29435e
 }
 
-body .products {
+.about113 .products {
     padding: 105px 0;
     background: #f0f4f9
 }
 
-body .section-head {
+.about113 .section-head {
     display: flex;
     justify-content: space-between;
     align-items: end;
     margin-bottom: 40px
 }
 
-body .section-head h2 {
+.about113 .section-head h2 {
     margin-bottom: 0
 }
 
-body .section-head>p {
+.about113 .section-head>p {
     font-size: 10px;
     color: #7e92a7
 }
 
-body .product-panels {
+.about113 .product-panels {
     display: grid;
     grid-template-columns: 1.15fr .85fr;
     gap: 14px
 }
 
-body .product-panel {
+.about113 .product-panel {
     min-height: 260px;
     position: relative;
     display: grid;
@@ -301,11 +301,11 @@ body .product-panel {
     overflow: hidden
 }
 
-body .product-panel:nth-child(2),body .product-panel:nth-child(3) {
+.about113 .product-panel:nth-child(2),.about113 .product-panel:nth-child(3) {
     background: #e2ebf5
 }
 
-body .product-number {
+.about113 .product-number {
     position: absolute;
     top: 18px;
     right: 22px;
@@ -313,7 +313,7 @@ body .product-number {
     color: #8299b1
 }
 
-body .product-art {
+.about113 .product-art {
     height: 190px;
     display: flex;
     align-items: center;
@@ -321,24 +321,24 @@ body .product-art {
     position: relative
 }
 
-body .product-info {
+.about113 .product-info {
     align-self: end;
     padding-bottom: 12px
 }
 
-body .product-info h3 {
+.about113 .product-info h3 {
     font-size: 19px;
     margin: 0 0 7px
 }
 
-body .product-info p {
+.about113 .product-info p {
     font-size: 9px;
     line-height: 2;
     color: #788da3;
     margin: 0
 }
 
-body .product-info small {
+.about113 .product-info small {
     display: block;
     direction: ltr;
     text-align: right;
@@ -348,12 +348,12 @@ body .product-info small {
     margin-top: 15px
 }
 
-body .art-roll {
+.about113 .art-roll {
     gap: 5px;
     transform: rotate(-8deg)
 }
 
-body .art-roll i {
+.about113 .art-roll i {
     width: 39px;
     height: 110px;
     border-radius: 7px;
@@ -361,12 +361,12 @@ body .art-roll i {
     box-shadow: 0 7px 18px #183e651a
 }
 
-body .art-roll i:nth-child(2) {
+.about113 .art-roll i:nth-child(2) {
     height: 145px;
     background: linear-gradient(90deg,#b8cce0,#4c7eaf,#d8e6f3)
 }
 
-body .art-fold i {
+.about113 .art-fold i {
     width: 55px;
     height: 110px;
     border: 1px solid #90abc7;
@@ -374,29 +374,29 @@ body .art-fold i {
     transform: skewY(-13deg)
 }
 
-body .art-fold i:nth-child(2) {
+.about113 .art-fold i:nth-child(2) {
     height: 140px;
     background: linear-gradient(135deg,#dce8f4,#88a9ca)
 }
 
-body .art-sheet {
+.about113 .art-sheet {
     align-items: center;
     gap: 3px;
     transform: rotate(-13deg)
 }
 
-body .art-sheet i {
+.about113 .art-sheet i {
     width: 28px;
     height: 130px;
     background: linear-gradient(90deg,#c7d8e8,#fff,#b1c9df);
     border: 1px solid #b5c9dd
 }
 
-body .art-sheet i:nth-child(2) {
+.about113 .art-sheet i:nth-child(2) {
     height: 155px
 }
 
-body .art-bale i {
+.about113 .art-bale i {
     width: 38px;
     height: 95px;
     border-radius: 50%;
@@ -404,108 +404,108 @@ body .art-bale i {
     box-shadow: inset -8px 0 #7f9fbe
 }
 
-body .art-bale i:nth-child(2) {
+.about113 .art-bale i:nth-child(2) {
     height: 130px;
     background: #7398bd
 }
 
-body .production {
+.about113 .production {
     padding: 110px 0;
     background: #071b33;
     color: #fff
 }
 
-body .production-wrap {
+.about113 .production-wrap {
     display: grid;
     grid-template-columns: .8fr 1.2fr;
     gap: 90px;
     align-items: center
 }
 
-body .production-title h2 strong {
+.about113 .production-title h2 strong {
     color: #8dbbfa
 }
 
-body .production-title p {
+.about113 .production-title p {
     color: #a7bad0;
     max-width: 280px
 }
 
-body .production-numbers article {
+.about113 .production-numbers article {
     padding: 24px 0;
     border-bottom: 1px solid #29425e
 }
 
-body .production-numbers article:first-child {
+.about113 .production-numbers article:first-child {
     padding-top: 0
 }
 
-body .number-line {
+.about113 .number-line {
     display: flex;
     align-items: baseline;
     gap: 14px
 }
 
-body .number-line>b {
+.about113 .number-line>b {
     font-size: 75px;
     line-height: 1;
     color: #8dbbfa;
     font-weight: 500
 }
 
-body .number-line>span {
+.about113 .number-line>span {
     font-size: 10px;
     color: #b5c7da
 }
 
-body .number-line>i {
+.about113 .number-line>i {
     height: 1px;
     flex: 1;
     background: linear-gradient(90deg,#83b5e9,transparent);
     margin-right: 20px
 }
 
-body .number-caption {
+.about113 .number-caption {
     display: flex;
     justify-content: space-between;
     margin-top: 10px
 }
 
-body .number-caption strong {
+.about113 .number-caption strong {
     font-size: 12px
 }
 
-body .number-caption small {
+.about113 .number-caption small {
     font-size: 8px;
     color: #91a9c2
 }
 
-body .production-numbers>p {
+.about113 .production-numbers>p {
     font-size: 8px;
     line-height: 2;
     color: #8da5bf;
     margin: 20px 0 0
 }
 
-body .exports {
+.about113 .exports {
     padding: 110px 0
 }
 
-body .exports-wrap {
+.about113 .exports-wrap {
     display: grid;
     grid-template-columns: .7fr 1.3fr;
     gap: 80px
 }
 
-body .exports-intro h2 {
+.about113 .exports-intro h2 {
     margin-bottom: 12px
 }
 
-body .exports-intro p {
+.about113 .exports-intro p {
     max-width: 260px
 }
 
-body .export-total {
+.about113 .export-total {
     margin-top: 35px;
     display: flex;
     align-items: center;
@@ -514,23 +514,23 @@ body .export-total {
     padding-top: 15px
 }
 
-body .export-total b {
+.about113 .export-total b {
     font-size: 54px;
     color: #0759c9
 }
 
-body .export-total span {
+.about113 .export-total span {
     font-size: 9px;
     color: #7d91a6
 }
 
-body .export-columns {
+.about113 .export-columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 35px
 }
 
-body .export-column article {
+.about113 .export-column article {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -538,26 +538,26 @@ body .export-column article {
     border-bottom: 1px solid #dce5ee
 }
 
-body .export-column article span {
+.about113 .export-column article span {
     font-size: 11px
 }
 
-body .export-column article b {
+.about113 .export-column article b {
     font-size: 18px;
     color: #0759c9
 }
 
-body .export-column article small {
+.about113 .export-column article small {
     font-size: 8px;
     font-weight: 400;
     color: #879bb0
 }
 
-body .export-column .export-unspecified b {
+.about113 .export-column .export-unspecified b {
     color: #8b9db0
 }
 
-body .export-note {
+.about113 .export-note {
     grid-column: 1/-1;
     font-size: 8px;
     line-height: 2;
@@ -565,23 +565,23 @@ body .export-note {
     margin-top: 15px
 }
 
-body .stretch-spec {
+.about113 .stretch-spec {
     padding: 110px 0;
     background: #f0f4f9
 }
 
-body .stretch-wrap {
+.about113 .stretch-wrap {
     display: grid;
     grid-template-columns: .7fr 1.3fr;
     gap: 75px;
     align-items: center
 }
 
-body .stretch-heading h2 strong {
+.about113 .stretch-heading h2 strong {
     color: #0759c9
 }
 
-body .spec-layout {
+.about113 .spec-layout {
     display: grid;
     grid-template-columns: .85fr 1.15fr;
     gap: 25px;
@@ -589,7 +589,7 @@ body .spec-layout {
     padding: 30px
 }
 
-body .spec-core {
+.about113 .spec-core {
     background: #0a2747;
     color: #fff;
     display: flex;
@@ -601,7 +601,7 @@ body .spec-core {
     padding: 15px
 }
 
-body .core-rings {
+.about113 .core-rings {
     width: 125px;
     height: 125px;
     border: 1px solid #6593c1;
@@ -614,38 +614,38 @@ body .core-rings {
     margin-bottom: 20px
 }
 
-body .core-rings:before,body .core-rings:after {
+.about113 .core-rings:before,.about113 .core-rings:after {
     content: "";
     position: absolute;
     border: 1px solid #3c668f;
     border-radius: 50%
 }
 
-body .core-rings:before {
+.about113 .core-rings:before {
     inset: 9px
 }
 
-body .core-rings:after {
+.about113 .core-rings:after {
     inset: -9px;
     border-style: dashed
 }
 
-body .core-rings span {
+.about113 .core-rings span {
     font-size: 52px;
     color: #a6ccf4;
     line-height: 1
 }
 
-body .core-rings small {
+.about113 .core-rings small {
     font-size: 9px;
     color: #b5c9df
 }
 
-body .spec-core>b {
+.about113 .spec-core>b {
     font-size: 11px
 }
 
-body .spec-core>small {
+.about113 .spec-core>small {
     direction: ltr;
     letter-spacing: .12em;
     font-size: 7px;
@@ -653,7 +653,7 @@ body .spec-core>small {
     margin-top: 8px
 }
 
-body .spec-details article {
+.about113 .spec-details article {
     display: flex;
     gap: 15px;
     align-items: center;
@@ -661,44 +661,44 @@ body .spec-details article {
     border-bottom: 1px solid #e0e8f0
 }
 
-body .spec-details article:last-child {
+.about113 .spec-details article:last-child {
     border: 0
 }
 
-body .spec-details article>span {
+.about113 .spec-details article>span {
     font-size: 9px;
     color: #8ca3ba
 }
 
-body .spec-details b {
+.about113 .spec-details b {
     display: block;
     font-size: 15px;
     color: #0759c9;
     margin-bottom: 5px
 }
 
-body .spec-details small {
+.about113 .spec-details small {
     font-size: 8px;
     color: #7e92a7;
     line-height: 2
 }
 
-body .principles {
+.about113 .principles {
     padding: 95px 0
 }
 
-body .principles-wrap {
+.about113 .principles-wrap {
     display: grid;
     grid-template-columns: .7fr 1.3fr;
     gap: 75px;
     align-items: center
 }
 
-body .principles-heading h2 {
+.about113 .principles-heading h2 {
     margin-bottom: 0
 }
 
-body .principle-list article {
+.about113 .principle-list article {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -706,60 +706,60 @@ body .principle-list article {
     border-bottom: 1px solid #dce5ee
 }
 
-body .principle-list article:last-child {
+.about113 .principle-list article:last-child {
     border: 0
 }
 
-body .principle-list b {
+.about113 .principle-list b {
     font-size: 17px
 }
 
-body .principle-list span {
+.about113 .principle-list span {
     font-size: 11px;
     color: #0759c9
 }
 
-body .closing {
+.about113 .closing {
     padding: 58px 0;
     background: #06172d;
     color: #fff
 }
 
-body .closing-wrap {
+.about113 .closing-wrap {
     display: grid;
     grid-template-columns: 130px 1fr 42px;
     gap: 28px;
     align-items: center
 }
 
-body .closing-ap {
+.about113 .closing-ap {
     font-size: 65px;
     font-weight: 800;
     letter-spacing: -.1em;
     color: #8dbbfa
 }
 
-body .closing-ap span {
+.about113 .closing-ap span {
     color: #fff
 }
 
-body .closing-wrap small {
+.about113 .closing-wrap small {
     font-size: 9px;
     color: #a9bfd8
 }
 
-body .closing h2 {
+.about113 .closing h2 {
     font-size: 23px;
     line-height: 1.9;
     font-weight: 500;
     margin: 10px 0
 }
 
-body .closing h2 strong {
+.about113 .closing h2 strong {
     color: #8dbbfa
 }
 
-body .closing-wrap>a {
+.about113 .closing-wrap>a {
     width: 40px;
     height: 40px;
     border: 1px solid #49627e;
@@ -771,47 +771,47 @@ body .closing-wrap>a {
 }
 
 @media(max-width: 950px) {
-    body .hero-wrap {
+    .about113 .hero-wrap {
         grid-template-columns:40px 1fr 300px;
         gap: 28px
     }
 
-    body .hero-portrait {
+    .about113 .hero-portrait {
         height: 430px
     }
 
-    body .manifesto-wrap {
+    .about113 .manifesto-wrap {
         grid-template-columns: .55fr 1fr;
         gap: 35px
     }
 
-    body .manifesto-meta {
+    .about113 .manifesto-meta {
         grid-column: 2
     }
 
-    body .production-wrap,body .exports-wrap,body .stretch-wrap,body .principles-wrap {
+    .about113 .production-wrap,.about113 .exports-wrap,.about113 .stretch-wrap,.about113 .principles-wrap {
         gap: 40px
     }
 
-    body .product-panels {
+    .about113 .product-panels {
         grid-template-columns: 1fr 1fr
     }
 
-    body .product-panel {
+    .about113 .product-panel {
         padding: 20px
     }
 }
 
 @media(max-width: 650px) {
-    body .wrap {
+    .about113 .wrap {
         width:calc(100% - 34px)
     }
 
-    body .hero,body .hero-wrap {
+    .about113 .hero,.about113 .hero-wrap {
         min-height: 900px
     }
 
-    body .hero-wrap {
+    .about113 .hero-wrap {
         display: flex;
         flex-direction: column;
         align-items: stretch;
@@ -820,44 +820,44 @@ body .closing-wrap>a {
         padding-bottom: 65px
     }
 
-    body .hero-rail {
+    .about113 .hero-rail {
         height: auto;
         flex-direction: row;
         justify-content: flex-start;
         gap: 12px
     }
 
-    body .hero-rail span {
+    .about113 .hero-rail span {
         writing-mode: initial;
         transform: none
     }
 
-    body .hero-rail i {
+    .about113 .hero-rail i {
         height: 1px;
         flex: 1;
         margin: 0
     }
 
-    body .hero-copy {
+    .about113 .hero-copy {
         order: 1
     }
 
-    body .hero-copy h1 {
+    .about113 .hero-copy h1 {
         font-size: 43px;
         margin: 12px 0
     }
 
-    body .hero-copy p {
+    .about113 .hero-copy p {
         font-size: 10px;
         line-height: 2.3
     }
 
-    body .hero-slogan {
+    .about113 .hero-slogan {
         margin-top: 15px;
         font-size: 10px
     }
 
-    body .hero-portrait {
+    .about113 .hero-portrait {
         order: 2;
         height: 330px;
         width: 78%;
@@ -865,130 +865,130 @@ body .closing-wrap>a {
         margin-left: 10px
     }
 
-    body .hero-bottom {
+    .about113 .hero-bottom {
         font-size: 7px;
         bottom: 17px
     }
 
-    body .manifesto,body .products,body .production,body .exports,body .stretch-spec,body .principles {
+    .about113 .manifesto,.about113 .products,.about113 .production,.about113 .exports,.about113 .stretch-spec,.about113 .principles {
         padding: 75px 0
     }
 
-    body .manifesto-wrap {
+    .about113 .manifesto-wrap {
         grid-template-columns: 1fr;
         gap: 20px
     }
 
-    body .manifesto-index>b {
+    .about113 .manifesto-index>b {
         font-size: 65px;
         margin-top: 8px
     }
 
-    body .manifesto-copy h2,body .section-head h2,body .production-title h2,body .exports-intro h2,body .stretch-heading h2,body .principles-heading h2 {
+    .about113 .manifesto-copy h2,.about113 .section-head h2,.about113 .production-title h2,.about113 .exports-intro h2,.about113 .stretch-heading h2,.about113 .principles-heading h2 {
         font-size: 28px
     }
 
-    body .manifesto-meta {
+    .about113 .manifesto-meta {
         grid-column: auto
     }
 
-    body .section-head {
+    .about113 .section-head {
         display: block;
         margin-bottom: 25px
     }
 
-    body .section-head>p {
+    .about113 .section-head>p {
         font-size: 9px
     }
 
-    body .product-panels {
+    .about113 .product-panels {
         grid-template-columns: 1fr;
         gap: 9px
     }
 
-    body .product-panel {
+    .about113 .product-panel {
         min-height: 210px;
         padding: 18px;
         grid-template-columns: 1fr 1fr
     }
 
-    body .product-art {
+    .about113 .product-art {
         height: 145px
     }
 
-    body .production-wrap,body .exports-wrap,body .stretch-wrap,body .principles-wrap {
+    .about113 .production-wrap,.about113 .exports-wrap,.about113 .stretch-wrap,.about113 .principles-wrap {
         grid-template-columns: 1fr;
         gap: 25px
     }
 
-    body .number-line>b {
+    .about113 .number-line>b {
         font-size: 60px
     }
 
-    body .exports-intro p {
+    .about113 .exports-intro p {
         max-width: none
     }
 
-    body .export-total {
+    .about113 .export-total {
         margin-top: 15px
     }
 
-    body .export-columns {
+    .about113 .export-columns {
         gap: 0 15px
     }
 
-    body .export-column article {
+    .about113 .export-column article {
         padding: 15px 0
     }
 
-    body .export-column article span {
+    .about113 .export-column article span {
         font-size: 9px
     }
 
-    body .export-column article b {
+    .about113 .export-column article b {
         font-size: 15px
     }
 
-    body .export-column article small {
+    .about113 .export-column article small {
         font-size: 7px
     }
 
-    body .spec-layout {
+    .about113 .spec-layout {
         grid-template-columns: 1fr;
         padding: 15px;
         gap: 15px
     }
 
-    body .spec-core {
+    .about113 .spec-core {
         min-height: 210px
     }
 
-    body .spec-details article {
+    .about113 .spec-details article {
         padding: 14px 0
     }
 
-    body .principle-list b {
+    .about113 .principle-list b {
         font-size: 15px
     }
 
-    body .closing-wrap {
+    .about113 .closing-wrap {
         grid-template-columns: 55px 1fr 34px;
         gap: 12px
     }
 
-    body .closing-ap {
+    .about113 .closing-ap {
         font-size: 42px
     }
 
-    body .closing h2 {
+    .about113 .closing h2 {
         font-size: 16px
     }
 
-    body .closing-wrap small {
+    .about113 .closing-wrap small {
         font-size: 8px
     }
 
-    body .closing-wrap>a {
+    .about113 .closing-wrap>a {
         width: 34px;
         height: 34px
     }
