@@ -5786,7 +5786,7 @@ main :where(a,button,input,select,textarea,[tabindex]):focus-visible{
 
 .media-text,
 .layers,
-.palette-section {
+.palette {
   box-sizing:border-box;
   width:100%;
   max-width:none;
@@ -5899,40 +5899,40 @@ main :where(a,button,input,select,textarea,[tabindex]):focus-visible{
   font-size:10px;
 }
 
-.palette-section {
+.palette {
   padding:78px 0;
   background:#eaf1f6;
 }
-.palette-section > .wrap {
+.palette > .wrap {
   width:min(1240px,calc(100% - 48px));
   margin-inline:auto;
 }
-.palette-section .heading {
+.palette .heading {
   display:flex;
   justify-content:space-between;
   align-items:flex-end;
   gap:35px;
   margin-bottom:28px;
 }
-.palette-section .heading > div {
+.palette .heading > div {
   max-width:560px;
 }
-.palette-section .heading > p {
+.palette .heading > p {
   max-width:440px;
   margin:0;
 }
-.palette-section .swatches {
+.palette .swatches {
   display:grid;
   grid-template-columns:repeat(6,minmax(0,1fr));
   gap:10px;
 }
-.palette-section .swatch {
+.palette .swatch {
   min-width:0;
   padding:16px 13px 18px;
   background:#fff;
   border:1px solid #dce6ed;
 }
-.palette-section .chip {
+.palette .chip {
   display:block;
   width:32px;
   height:32px;
@@ -5940,24 +5940,24 @@ main :where(a,button,input,select,textarea,[tabindex]):focus-visible{
   border:1px solid #dce3e8;
   border-radius:50%;
 }
-.palette-section .chip.black { background:#15191f; }
-.palette-section .chip.white { background:#f5f6f7; }
-.palette-section .chip.blue { background:#1769aa; }
-.palette-section .chip.green { background:#32835d; }
-.palette-section .chip.red { background:#b63b42; }
-.palette-section .chip.custom { background:linear-gradient(135deg,#5268a8,#8b5aa4); }
-.palette-section .swatch-copy h3 {
+.palette .chip.black { background:#15191f; }
+.palette .chip.white { background:#f5f6f7; }
+.palette .chip.blue { background:#1769aa; }
+.palette .chip.green { background:#32835d; }
+.palette .chip.red { background:#b63b42; }
+.palette .chip.custom { background:linear-gradient(135deg,#5268a8,#8b5aa4); }
+.palette .swatch-copy h3 {
   margin:0 0 5px;
   color:#173d5b;
   font-size:14px;
 }
-.palette-section .swatch-copy p {
+.palette .swatch-copy p {
   margin:0;
   color:#667b8b;
   font-size:11px;
   line-height:2;
 }
-.palette-section .palette-note {
+.palette .palette-note {
   margin:20px 0 0;
   color:#667b8b;
   font-size:11px;
@@ -5969,7 +5969,7 @@ main :where(a,button,input,select,textarea,[tabindex]):focus-visible{
     grid-template-columns:1fr;
     gap:28px;
   }
-  .palette-section .swatches {
+  .palette .swatches {
     grid-template-columns:repeat(3,minmax(0,1fr));
   }
   .media-text.process figure {
@@ -5983,7 +5983,7 @@ main :where(a,button,input,select,textarea,[tabindex]):focus-visible{
   }
   .media-text > .media-inner,
   .layers > .layers-inner,
-  .palette-section > .wrap {
+  .palette > .wrap {
     width:calc(100% - 32px);
   }
   .media-text figure {
@@ -5999,17 +5999,17 @@ main :where(a,button,input,select,textarea,[tabindex]):focus-visible{
   .layers .layer b {
     min-width:85px;
   }
-  .palette-section {
+  .palette {
     padding:52px 0;
   }
-  .palette-section .heading {
+  .palette .heading {
     display:block;
     margin-bottom:22px;
   }
-  .palette-section .heading > p {
+  .palette .heading > p {
     margin-top:12px;
   }
-  .palette-section .swatches {
+  .palette .swatches {
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:8px;
   }
