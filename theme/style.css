@@ -1877,7 +1877,7 @@ button:focus:not(:focus-visible) {
   overflow: hidden;
   background: #08192d;
 }
-.process-card .process-slides {
+.process-slides {
   position: absolute;
   inset: 0;
   display: block;
@@ -1886,7 +1886,7 @@ button:focus:not(:focus-visible) {
   padding: 0;
   margin: 0;
 }
-.process-card .process-slides img {
+.process-slides img {
   display: block;
   position: absolute;
   inset: 0;
@@ -1925,10 +1925,10 @@ button:focus:not(:focus-visible) {
   background: #244c8a;
 }
 
-.process-card .process-slides img.is-active {
+.process-slides img.is-active {
   opacity: 1;
 }
-.process-card .process-nav {
+.process-nav {
   position: absolute;
   inset: auto 0 16px;
   z-index: 5;
@@ -1941,7 +1941,7 @@ button:focus:not(:focus-visible) {
   margin: 0;
   align-self: auto;
 }
-.process-card .process-dots {
+.process-dots {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2522,7 +2522,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .video-play span { transition: none; }
   .lightbox-body img.slide-next, .lightbox-body img.slide-prev { animation: none; }
-  .process-card .process-slides img, .slider-dot { transition: none; }
+  .process-slides img, .slider-dot { transition: none; }
   .header .nav, .header .nav-backdrop, .header .menu-toggle, .header .menu-toggle svg, .header .nav a, .product-grid article a { transition: none; }
   .events-photo img, .process-photos img, a.button, button.button, .button.primary, .button.secondary, .events-slides img, .slider-dot, .events-video > button:not(:first-child) { transition: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
