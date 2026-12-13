@@ -1,35 +1,35 @@
-/* AkamPack demo review tools */
-#akam-review-launch{position:fixed;z-index:2147483000;left:88px;bottom:72px;border:0;border-radius:999px;padding:12px 18px;background:#173f5b;color:#fff;font:600 13px Tahoma,sans-serif;box-shadow:0 5px 22px #102b4033;cursor:pointer}
-#akam-review-panel{position:fixed;z-index:2147483001;left:87px;bottom:72px;display:none;align-items:center;gap:8px;flex-wrap:wrap;max-width:min(620px,calc(100vw - 36px));padding:11px 13px;background:#fff;color:#17364f;border:1px solid #dce5eb;border-radius:14px;box-shadow:0 8px 30px #102b4030;font:12px Tahoma,sans-serif;direction:rtl}
-#akam-review-panel.is-open{display:flex}
-#akam-review-panel button{border:0;border-radius:8px;padding:9px 12px;background:#edf3f6;color:#17364f;font:600 12px Tahoma,sans-serif;cursor:pointer}
-#akam-review-panel button.primary{background:#0756a5;color:#fff}
-#akam-review-panel button:focus-visible,#akam-review-launch:focus-visible,.akam-review-controls button:focus-visible{outline:3px solid #e3ad39;outline-offset:2px}
-.akam-review-target{position:relative}
-.akam-review-controls{display:none;position:absolute;z-index:2147482000;top:10px;left:10px;gap:5px;align-items:flex-start;direction:ltr;font:12px Tahoma,sans-serif}
-html.akam-review-mode .akam-review-target>.akam-review-controls{display:flex}
-.akam-review-controls>button{width:28px;height:28px;padding:0!important;border:0!important;border-radius:50%!important;background:#173f5b!important;color:#fff!important;font:700 17px/28px Tahoma,sans-serif!important;cursor:pointer;box-shadow:0 2px 8px #0003}
-.akam-review-controls>.akam-review-delete{background:#b83232!important}
-.akam-review-controls>.akam-review-note{font-size:15px!important}
-.akam-review-controls>.akam-review-note.has-note{background:#d99b22!important;color:#172f3e!important}
-.akam-review-note-box{position:absolute;top:34px;left:0;width:min(290px,calc(100vw - 55px));padding:9px;background:#fff;color:#17364f;border:1px solid #dce5eb;border-radius:10px;box-shadow:0 6px 22px #0003;direction:rtl}
-.akam-review-note-box[hidden]{display:none}
-.akam-review-note-box textarea{width:100%;min-height:68px;resize:vertical;box-sizing:border-box;border:1px solid #ccd8e1;border-radius:7px;padding:8px;font:12px/1.8 Tahoma,sans-serif;color:#17364f;background:#fff;direction:rtl}
-.akam-review-note-box>div{display:flex;gap:6px;margin-top:6px}
-.akam-review-note-box>div button{padding:7px 9px!important;font-size:11px!important}
-html.akam-review-mode .akam-review-target:hover{outline:2px dashed #e0a52b;outline-offset:-3px}
-html.akam-review-mode .akam-review-hidden{display:none!important}
-#akam-review-count{font-weight:700;color:#b83232;white-space:nowrap}
-@media(max-width:600px){#akam-review-launch{left:88px;bottom:72px}#akam-review-panel{left:87px;bottom:62px;right:10px;max-width:none}.akam-review-controls{top:6px;left:6px}}
+/* Website section review tools */
+#section-review-launch{position:fixed;z-index:2147483000;left:88px;bottom:72px;border:0;border-radius:999px;padding:12px 18px;background:#173f5b;color:#fff;font:600 13px Tahoma,sans-serif;box-shadow:0 5px 22px #102b4033;cursor:pointer}
+#section-review-panel{position:fixed;z-index:2147483001;left:87px;bottom:72px;display:none;align-items:center;gap:8px;flex-wrap:wrap;max-width:min(620px,calc(100vw - 36px));padding:11px 13px;background:#fff;color:#17364f;border:1px solid #dce5eb;border-radius:14px;box-shadow:0 8px 30px #102b4030;font:12px Tahoma,sans-serif;direction:rtl}
+#section-review-panel.is-open{display:flex}
+#section-review-panel button{border:0;border-radius:8px;padding:9px 12px;background:#edf3f6;color:#17364f;font:600 12px Tahoma,sans-serif;cursor:pointer}
+#section-review-panel button.primary{background:#0756a5;color:#fff}
+#section-review-panel button:focus-visible,#section-review-launch:focus-visible,.section-review-controls button:focus-visible{outline:3px solid #e3ad39;outline-offset:2px}
+.section-review-target{position:relative}
+.section-review-controls{display:none;position:absolute;z-index:2147482000;top:10px;left:10px;gap:5px;align-items:flex-start;direction:ltr;font:12px Tahoma,sans-serif}
+html.section-review-mode .section-review-target>.section-review-controls{display:flex}
+.section-review-controls>button{width:28px;height:28px;padding:0!important;border:0!important;border-radius:50%!important;background:#173f5b!important;color:#fff!important;font:700 17px/28px Tahoma,sans-serif!important;cursor:pointer;box-shadow:0 2px 8px #0003}
+.section-review-controls>.section-review-delete{background:#b83232!important}
+.section-review-controls>.section-review-note{font-size:15px!important}
+.section-review-controls>.section-review-note.has-note{background:#d99b22!important;color:#172f3e!important}
+.section-review-note-box{position:absolute;top:34px;left:0;width:min(290px,calc(100vw - 55px));padding:9px;background:#fff;color:#17364f;border:1px solid #dce5eb;border-radius:10px;box-shadow:0 6px 22px #0003;direction:rtl}
+.section-review-note-box[hidden]{display:none}
+.section-review-note-box textarea{width:100%;min-height:68px;resize:vertical;box-sizing:border-box;border:1px solid #ccd8e1;border-radius:7px;padding:8px;font:12px/1.8 Tahoma,sans-serif;color:#17364f;background:#fff;direction:rtl}
+.section-review-note-box>div{display:flex;gap:6px;margin-top:6px}
+.section-review-note-box>div button{padding:7px 9px!important;font-size:11px!important}
+html.section-review-mode .section-review-target:hover{outline:2px dashed #e0a52b;outline-offset:-3px}
+html.section-review-mode .section-review-hidden{display:none!important}
+#section-review-count{font-weight:700;color:#b83232;white-space:nowrap}
+@media(max-width:600px){#section-review-launch{left:88px;bottom:72px}#section-review-panel{left:87px;bottom:62px;right:10px;max-width:none}.section-review-controls{top:6px;left:6px}}
 
 /* Review workflow v3: visible section identity and clear temporary-delete state */
-#akam-review-panel{max-width:min(760px,calc(100vw - 36px));align-items:center}
-#akam-review-panel>strong{font-size:14px}
-#akam-review-panel>p{flex-basis:100%;margin:0;color:#526879;line-height:1.8}
-#akam-review-panel #akam-review-rules-content{flex-basis:100%;white-space:pre-wrap;max-height:220px;overflow:auto;direction:rtl;text-align:right;background:#f5f8fa;padding:10px;border-radius:8px;font:12px/1.9 Tahoma,sans-serif}
-.akam-review-controls{max-width:calc(100% - 18px);flex-wrap:wrap;align-items:center}
-.akam-review-controls .akam-review-label{display:none;max-width:min(330px,calc(100vw - 130px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 10px;border-radius:7px;background:#102f46;color:#fff;font:600 11px/1.5 Tahoma,sans-serif;direction:rtl;box-shadow:0 2px 8px #0002}
+#section-review-panel{max-width:min(760px,calc(100vw - 36px));align-items:center}
+#section-review-panel>strong{font-size:14px}
+#section-review-panel>p{flex-basis:100%;margin:0;color:#526879;line-height:1.8}
+#section-review-panel #section-review-rules-content{flex-basis:100%;white-space:pre-wrap;max-height:220px;overflow:auto;direction:rtl;text-align:right;background:#f5f8fa;padding:10px;border-radius:8px;font:12px/1.9 Tahoma,sans-serif}
+.section-review-controls{max-width:calc(100% - 18px);flex-wrap:wrap;align-items:center}
+.section-review-controls .section-review-label{display:none;max-width:min(330px,calc(100vw - 130px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 10px;border-radius:7px;background:#102f46;color:#fff;font:600 11px/1.5 Tahoma,sans-serif;direction:rtl;box-shadow:0 2px 8px #0002}
 
-.akam-review-controls>.akam-review-delete{font-size:20px!important}
-html.akam-review-mode .akam-review-hidden{display:none!important}
-@media(max-width:600px){#akam-review-panel{max-width:none}#akam-review-panel>p{font-size:11px}.akam-review-controls .akam-review-label{display:block;max-width:calc(100vw - 115px);font-size:10px}}
+.section-review-controls>.section-review-delete{font-size:20px!important}
+html.section-review-mode .section-review-hidden{display:none!important}
+@media(max-width:600px){#section-review-panel{max-width:none}#section-review-panel>p{font-size:11px}.section-review-controls .section-review-label{display:block;max-width:calc(100vw - 115px);font-size:10px}}
