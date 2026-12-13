@@ -10814,3 +10814,23 @@ body.c5-page .process-section .process-steps b {
   margin:0;
   color:#1768c1;
 }
+
+/* Guide section: restore the original full-width white background. */
+body.c5-page .guide-section {
+  box-sizing:border-box;
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:76px max(24px,calc((100% - 1240px)/2));
+  background:#fff;
+}
+@media(max-width:760px) {
+  body.c5-page .guide-section {
+    padding:56px 24px;
+  }
+}
+@media(max-width:520px) {
+  body.c5-page .guide-section {
+    padding:42px 16px;
+  }
+}
