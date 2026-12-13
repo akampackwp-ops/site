@@ -4619,71 +4619,6 @@ main :where(a,button,input,select,textarea,[tabindex]):focus-visible{
     color: #17364f
 }
 
-.stretch-two .eyebrow {
-    font-size: 10px;
-    font-weight: 800;
-    color: #0b70b9
-}
-
-.stretch-two .tech-lead>.eyebrow {
-    color: #8ac8f3
-}
-
-.stretch-two .heading.wide {
-    max-width: 800px;
-    margin-bottom: 24px
-}
-
-.stretch-two .table-note {
-    margin: 12px 0 0;
-    font-size: 10px
-}
-
-.stretch-two .factor-grid {
-    display: grid;
-    grid-template-columns: repeat(3,1fr);
-    gap: 12px
-}
-
-.stretch-two .factor-grid article {
-    background: #fff;
-    padding: 22px;
-    min-height: 180px;
-    border-bottom: 2px solid #b5cbd9
-}
-
-.stretch-two .factor-grid article>span {
-    font-size: 22px;
-    color: #8daec3
-}
-
-.stretch-two .factor-grid h3 {
-    margin: 7px 0 5px
-}
-
-.stretch-two .factor-grid p {
-    font-size: 11px;
-    margin: 0
-}
-
-.stretch-two .check-head .eyebrow {
-    color: #8ac8f3
-}
-
-
-
-@media(max-width: 560px) {
-
-    .stretch-two .factor-grid {
-        grid-template-columns: 1fr 1fr
-    }
-
-    .stretch-two .factor-grid article {
-        min-height: 0;
-        padding: 16px
-    }
-}
-
 }
 
 @scope (.material) {
@@ -5561,39 +5496,17 @@ main :where(a,button,input,select,textarea,[tabindex]):focus-visible{
 /* Stage 12 — General product guide layouts, scoped to their original part containers. */
 
 @scope (.faq-section) {
-
-:scope .hero{position:relative;min-height:640px;height:auto;align-items:center;background:#061b35}
-:scope .hero::before{background:linear-gradient(90deg,rgba(4,18,39,.94) 0%,rgba(4,18,39,.76) 48%,rgba(4,18,39,.22) 100%)}
-:scope .hero .hero-media{opacity:.62;object-position:center}
-:scope .hero-content{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:50px;align-items:center;padding-block:150px 82px}
-:scope .hero-copy{max-width:680px}
-:scope .eyebrow{display:inline-flex;color:#b9d7f5;font-size:11px;font-weight:800;}
-:scope .hero h1{font-size:30px;line-height:1.5;color:#fff;margin:14px 0}
-:scope .hero-copy>p{max-width:610px;color:#e0eaf5;font-size:13px;line-height:2.35}
-:scope .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-:scope .heading .eyebrow,:scope .product-specs .eyebrow{color:#b9d7f5}
-
-:scope .faq-list{border-top:1px solid #dce6ef}
-:scope .faq-list details{border-bottom:1px solid #dce6ef}
-:scope .faq-list summary{list-style:none;cursor:pointer;padding:16px 3px;font-size:12px;font-weight:800}
-:scope .faq-list summary::-webkit-details-marker{display:none}
-:scope .faq-list summary::after{content:"+";float:left;color:#0d5aa4;font-size:18px}
-:scope .faq-list details[open] summary::after{content:"−"}
-:scope .faq-list details p{margin:0;padding:0 3px 16px;font-size:11px;line-height:2.1;color:#63768a}
-:scope .product-contact>.wrap{display:flex;align-items:center;justify-content:space-between;gap:25px}
-:scope .product-contact .eyebrow{color:#b9d7f5}
-@media(max-width:980px){:scope .hero-content{grid-template-columns:1fr;gap:22px}}
-@media(max-width:680px){:scope .hero{min-height:610px}:scope .hero-content{padding-block:125px 70px}:scope .hero h1{font-size:26px}:scope .hero-copy>p{font-size:12px}:scope .faq-layout{gap:15px}:scope .product-contact>.wrap{align-items:flex-start;flex-direction:column}}
-@media(max-width:380px){:scope .hero-actions{display:grid;grid-template-columns:1fr 1fr}:scope .hero-actions a{padding-inline:9px}}
-
+  :scope .faq-list { border-top:1px solid #dce6ef; }
+  :scope .faq-list details { border-bottom:1px solid #dce6ef; }
+  :scope .faq-list summary { list-style:none; cursor:pointer; padding:16px 3px; font-size:12px; font-weight:800; }
+  :scope .faq-list summary::-webkit-details-marker { display:none; }
+  :scope .faq-list summary::after { content:"+"; float:left; color:#0d5aa4; font-size:18px; }
+  :scope .faq-list details[open] summary::after { content:"−"; }
+  :scope .faq-list details p { margin:0; padding:0 3px 16px; font-size:11px; line-height:2.1; color:#63768a; }
+  @media(max-width:680px) {
+    :scope .faq-layout { gap:15px; }
+  }
 }
-
-
-
-
-
-
-
 
 
 @scope (.guide-hero) {
