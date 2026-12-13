@@ -256,6 +256,7 @@ if (videoTrigger && videoLightbox &&
 }
 
 // Process feature image slider
+const sliderRestarters = [];
 document.querySelectorAll('[data-slider]').forEach(slider => {
   const slides = [...slider.querySelectorAll('.slider-slides img')];
   const dotsContainer = slider.querySelector('.slider-dots');
@@ -323,7 +324,7 @@ document.querySelectorAll('[data-slider]').forEach(slider => {
       restart();
     }
   });
-  document.addEventListener('visibilitychange', restart);
+  sliderRestarters.push(restart);
 
   if ('IntersectionObserver' in window) {
     const sectionObserver = new IntersectionObserver(entries => {
@@ -339,6 +340,9 @@ document.querySelectorAll('[data-slider]').forEach(slider => {
   show(active);
 });
 
+document.addEventListener('visibilitychange', () => {
+  sliderRestarters.forEach(restart => restart());
+});
 
 // Exhibition video gallery
 const eventVideoPopup = document.querySelector('#event-video');
