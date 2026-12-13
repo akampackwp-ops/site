@@ -20,6 +20,13 @@ const closeDialog = (dialog, previousFocus) => {
   previousFocus?.focus();
 };
 
+const playVideo = video => {
+  const playback = video.play();
+  if (playback && typeof playback.catch === 'function') playback.catch(() => {
+    video.controls = true;
+  });
+};
+
 const trapFocus = (container, event) => {
   if (event.key !== 'Tab') return;
   const focusable = [...container.querySelectorAll('a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])')]
@@ -234,10 +241,7 @@ if (videoTrigger && videoLightbox &&
     videoPreviousFocus = openDialog(videoLightbox, closeVideoButton);
     video.muted = false;
     video.volume = 1;
-    const playback = video.play();
-    if (playback && typeof playback.catch === 'function') playback.catch(() => {
-      video.controls = true;
-    });
+    playVideo(video);
   });
 
   closeVideoButton.addEventListener('click', closeVideo);
@@ -385,10 +389,7 @@ if (eventVideoPopup &&
       }
     });
     const activeVideo = eventVideos[activeEventVideo];
-    const playback = activeVideo.play();
-    if (playback && typeof playback.catch === 'function') playback.catch(() => {
-      activeVideo.controls = true;
-    });
+    playVideo(activeVideo);
   };
 
   const closeEventVideo = () => {
