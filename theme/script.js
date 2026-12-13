@@ -20,6 +20,11 @@ const closeDialog = (dialog, previousFocus) => {
   previousFocus?.focus();
 };
 
+const resetVideo = video => {
+  video.pause();
+  video.currentTime = 0;
+};
+
 const playVideo = video => {
   const playback = video.play();
   if (playback && typeof playback.catch === 'function') playback.catch(() => {
@@ -232,8 +237,7 @@ if (videoTrigger && videoLightbox &&
   let videoPreviousFocus = null;
 
   const closeVideo = () => {
-    video.pause();
-    video.currentTime = 0;
+    resetVideo(video);
     closeDialog(videoLightbox, videoPreviousFocus);
   };
 
@@ -383,8 +387,7 @@ if (eventVideoPopup &&
       if (i === activeEventVideo) {
         video.classList.add('is-active');
       } else {
-        video.pause();
-        video.currentTime = 0;
+        resetVideo(video);
         video.classList.remove('is-active');
       }
     });
@@ -393,10 +396,7 @@ if (eventVideoPopup &&
   };
 
   const closeEventVideo = () => {
-    eventVideos.forEach(video => {
-      video.pause();
-      video.currentTime = 0;
-    });
+    eventVideos.forEach(resetVideo);
     closeDialog(eventVideoPopup, eventVideoPreviousFocus);
   };
 
