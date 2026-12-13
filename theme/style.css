@@ -2678,11 +2678,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
     background: rgb(222, 237, 252);
   }
 
-  .events-list article > button:focus-visible {
-    outline: 2px solid #1680e8;
-    outline-offset: 3px;
-  }
-
   .events-list article > div:last-child {
     min-width: 0;
   }
@@ -2750,7 +2745,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
     border-inline-end: 1px solid rgba(255, 255, 255, 0.27);
     text-align: center;
   }
-  .feature-list > article:last-child { border-inline-end: 0; }
   .feature-list > article > span:first-child {
     width: 42px;
     height: 42px;
