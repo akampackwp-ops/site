@@ -3055,11 +3055,11 @@ body.product-page{
   line-height: 1.75;
 }
 
-.c1-faq .faq-heading{
+.c1-faq .section-heading--compact{
   margin-bottom: 20px;
 }
 
-.c1-faq .faq-heading h2{
+.c1-faq .section-heading--compact h2{
   margin-top: 7px;
 }
 
