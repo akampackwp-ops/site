@@ -1,0 +1,111 @@
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}body{margin:0;font-family:Dana,sans-serif;background:#f1f4f6;color:#183246}
+.contact-form-studio-01{--blue:#28749b;--sky:#8bc4e2;--navy:#102d42;--line:#d8e2e8;direction:rtl}
+.contact-form-studio-01 .form-scene{padding:76px 24px;position:relative;overflow:hidden}
+.contact-form-studio-01 .scene-wrap{width:min(1240px,100%);margin:auto}
+.contact-form-studio-01 .form-intro{max-width:760px;margin:0 0 28px}
+.contact-form-studio-01 .eyebrow{font-size:10px;font-weight:700;letter-spacing:1.4px;color:var(--blue)}
+.contact-form-studio-01 .form-intro h3{font-size:25px;line-height:1.5;margin:7px 0;font-weight:700}
+.contact-form-studio-01 .form-intro p{font-size:12px;color:#7a8995;line-height:2;margin:0}
+.contact-form-studio-01 .form-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(210px,.8fr);gap:14px;align-items:stretch}
+.contact-form-studio-01 .contact-form{min-width:0;background:#fff;border:1px solid var(--line);padding:30px;display:flex;flex-direction:column;gap:18px}
+.contact-form-studio-01 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.contact-form-studio-01 .field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.contact-form-studio-01 .field label{font-size:11px;color:#647786;font-weight:700}
+.contact-form-studio-01 .field input,.contact-form-studio-01 .field select,.contact-form-studio-01 .field textarea{width:100%;min-width:0;border:1px solid #d8e2e8;background:#f8fafb;border-radius:0;padding:12px 13px;font:12px Dana,sans-serif;color:#17364b;outline:none;transition:border-color .2s,background .2s}
+.contact-form-studio-01 .field input,.contact-form-studio-01 .field select{height:46px}
+.contact-form-studio-01 .field textarea{resize:vertical;min-height:112px;line-height:1.9}
+.contact-form-studio-01 .field input:focus,.contact-form-studio-01 .field select:focus,.contact-form-studio-01 .field textarea:focus{border-color:var(--blue);background:#fff}
+.contact-form-studio-01 .message-field{grid-column:1/-1}
+.contact-form-studio-01 .send-button{align-self:flex-start;display:flex;align-items:center;gap:25px;border:0;background:var(--blue);color:#fff;padding:13px 18px;font:700 12px Dana,sans-serif;cursor:pointer}
+.contact-form-studio-01 .send-button b{font:20px Arial,sans-serif}
+.contact-form-studio-01 .form-note{font-size:10px;color:#8a969f;line-height:1.9;margin:0}
+.contact-form-studio-01 .form-art,.contact-form-studio-01 .icon-rail,.contact-form-studio-01 .step-rail,.contact-form-studio-01 .tile-legend,.contact-form-studio-01 .blueprint-art,.contact-form-studio-01 .portal-art,.contact-form-studio-01 .poster-art,.contact-form-studio-01 .cutout-art,.contact-form-studio-01 .window-art{min-height:230px;padding:26px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;background:#e6edf1;color:#17364b;position:relative;overflow:hidden}
+.contact-form-studio-01 .form-art b,.contact-form-studio-01 .cutout-art b,.contact-form-studio-01 .portal-art b,.contact-form-studio-01 .window-art b{font-size:18px}
+.contact-form-studio-01 .form-art span,.contact-form-studio-01 .portal-art span{font-size:11px;line-height:2;color:#647887}
+.contact-form-studio-01 .form-symbol{font:70px Arial,sans-serif;color:var(--blue);line-height:1}
+.contact-form-studio-01 .hatch-art{background-color:#dce7ed;background-image:repeating-linear-gradient(135deg,rgba(40,116,155,.23) 0,rgba(40,116,155,.23) 1px,transparent 1px,transparent 9px)}
+.contact-form-studio-01 .hatch-art b,.contact-form-studio-01 .hatch-art span{background:#f2f6f8;padding:7px 10px}
+.contact-form-studio-01 .blue-art{background:var(--blue);color:#fff}
+.contact-form-studio-01 .blue-art span{color:#d8eaf3}
+.contact-form-studio-01 .icon-rail{align-items:center;background:var(--navy);color:#fff}
+.contact-form-studio-01 .icon-rail .form-symbol{color:var(--sky);font-size:90px}
+.contact-form-studio-01 .icon-rail span:last-child{font-size:10px;letter-spacing:2px}
+.contact-form-studio-01 .step-rail{background:#e8f0f4;display:grid;grid-template-columns:auto 1fr;align-content:center;gap:14px}
+.contact-form-studio-01 .step-rail b,.contact-form-studio-01 .tile-legend b{font:700 22px Arial,sans-serif;color:var(--blue)}
+.contact-form-studio-01 .step-rail span,.contact-form-studio-01 .tile-legend span{font-size:11px;color:#5e7180}
+.contact-form-studio-01 .blueprint-art{align-items:center;background-color:#eaf1f5;background-image:linear-gradient(rgba(40,116,155,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(40,116,155,.13) 1px,transparent 1px);background-size:18px 18px}
+.contact-form-studio-01 .blueprint-art .form-symbol{font-size:84px}
+.contact-form-studio-01 .blueprint-art span{font-size:10px;letter-spacing:1.5px}
+.contact-form-studio-01 .portal-art{align-items:center;text-align:center;border:8px double #c5d9e5;border-bottom:0;border-radius:150px 150px 0 0;background:#f8fafb}
+.contact-form-studio-01 .portal-art .form-symbol{font-size:80px}
+.contact-form-studio-01 .poster-art{background:var(--navy);color:#fff;justify-content:space-between}
+.contact-form-studio-01 .poster-art .form-symbol{color:var(--sky);font-size:85px}
+.contact-form-studio-01 .poster-art b{font-size:17px;letter-spacing:2px}
+.contact-form-studio-01 .poster-art span{font-size:9px;color:#a8c9dc;letter-spacing:2px}
+.contact-form-studio-01 .cutout-art{background:#28749b;color:#fff;clip-path:polygon(0 0,calc(100% - 35px) 0,100% 35px,100% 100%,35px 100%,0 calc(100% - 35px))}
+.contact-form-studio-01 .cutout-art .form-symbol{color:#fff}
+.contact-form-studio-01 .floating-icon{position:absolute;top:-34px;right:34px;width:86px;height:86px;border:7px solid #f1f4f6;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+.contact-form-studio-01 .floating-icon .form-symbol{font-size:48px;color:#fff}
+.contact-form-studio-01 .window-art{align-items:center;text-align:center;background:#28749b;color:#fff;border:12px solid #dceaf1;outline:1px solid #28749b;outline-offset:-20px}
+.contact-form-studio-01 .window-art .form-symbol{color:#fff;font-size:80px}
+.contact-form-studio-01 .tile-legend{display:grid;grid-template-columns:auto 1fr;align-content:center;gap:18px;background:#e8eef2}
+.contact-form-studio-01 .scene-1,.contact-form-studio-01 .scene-3,.contact-form-studio-01 .scene-5,.contact-form-studio-01 .scene-8,.contact-form-studio-01 .scene-10{background:#102d42;color:#fff}
+.contact-form-studio-01 .scene-1 .form-intro h3,.contact-form-studio-01 .scene-3 .form-intro h3,.contact-form-studio-01 .scene-5 .form-intro h3,.contact-form-studio-01 .scene-8 .form-intro h3,.contact-form-studio-01 .scene-10 .form-intro h3{color:#fff}
+.contact-form-studio-01 .scene-1 .form-intro p,.contact-form-studio-01 .scene-3 .form-intro p,.contact-form-studio-01 .scene-5 .form-intro p,.contact-form-studio-01 .scene-8 .form-intro p,.contact-form-studio-01 .scene-10 .form-intro p{color:#b6c7d2}
+.contact-form-studio-01 .layout-mosaic-form .contact-form{grid-row:span 2}
+.contact-form-studio-01 .layout-mosaic-form .form-art{min-height:160px}
+.contact-form-studio-01 .layout-split-form{grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr)}
+.contact-form-studio-01 .layout-split-form .contact-form{grid-column:1;grid-row:1}
+.contact-form-studio-01 .layout-icon-rail{grid-template-columns:90px minmax(0,1fr)}
+.contact-form-studio-01 .layout-icon-rail .contact-form{grid-column:2}
+.contact-form-studio-01 .layout-icon-rail .icon-rail{grid-column:1;grid-row:1}
+.contact-form-studio-01 .layout-message-feature .contact-form{grid-column:1}
+.contact-form-studio-01 .layout-message-feature .fields{grid-template-columns:1fr 1fr}
+.contact-form-studio-01 .layout-message-feature .message-field{grid-row:span 2}
+.contact-form-studio-01 .layout-compact-grid .contact-form{max-width:920px;margin:auto;width:100%}
+.contact-form-studio-01 .layout-compact-grid .fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.contact-form-studio-01 .layout-compact-grid .message-field{grid-column:span 3}
+.contact-form-studio-01 .layout-floating-fields .contact-form{padding-top:55px}
+.contact-form-studio-01 .layout-floating-fields .form-art{min-height:170px}
+.contact-form-studio-01 .layout-hatch-aside .form-art{grid-row:span 2}
+.contact-form-studio-01 .layout-dark-panel .contact-form{background:#17384e;border-color:#31536a;color:#fff}
+.contact-form-studio-01 .layout-dark-panel .field label{color:#d0dce4}
+.contact-form-studio-01 .layout-dark-panel .field input,.contact-form-studio-01 .layout-dark-panel .field select,.contact-form-studio-01 .layout-dark-panel .field textarea{background:#102d42;border-color:#456276;color:#fff}
+.contact-form-studio-01 .layout-dark-panel .field input::placeholder,.contact-form-studio-01 .layout-dark-panel .field textarea::placeholder{color:#91a7b6}
+.contact-form-studio-01 .layout-dark-panel .form-note{color:#aabdc9}
+.contact-form-studio-01 .layout-two-step-look{grid-template-columns: minmax(0,1fr) 190px}
+.contact-form-studio-01 .layout-two-step-look .step-rail{grid-column:2;grid-row:1}
+.contact-form-studio-01 .layout-two-step-look .contact-form{grid-column:1;grid-row:1}
+.contact-form-studio-01 .layout-minimal-frame .contact-form{border:0;border-top:2px solid var(--blue);border-bottom:2px solid var(--blue);max-width:820px}
+.contact-form-studio-01 .layout-editorial-form .form-art{grid-row:span 2}
+.contact-form-studio-01 .layout-blueprint-form .contact-form{background:#f8fbfc;border:1px solid #b9cfdd;outline:1px solid #d7e4eb;outline-offset:7px}
+.contact-form-studio-01 .layout-portal-form .contact-form{border-radius:170px 170px 0 0;padding-top:55px}
+.contact-form-studio-01 .layout-stacked-form .fields{grid-template-columns:1fr}
+.contact-form-studio-01 .layout-stacked-form .message-field{grid-column:auto}
+.contact-form-studio-01 .layout-side-note-form{grid-template-columns:250px minmax(0,1fr)}
+.contact-form-studio-01 .layout-side-note-form .form-art{grid-column:1;grid-row:1}
+.contact-form-studio-01 .layout-side-note-form .contact-form{grid-column:2}
+.contact-form-studio-01 .layout-wide-message-form .contact-form{grid-template-columns:1fr}
+.contact-form-studio-01 .layout-wide-message-form .fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.contact-form-studio-01 .layout-wide-message-form .message-field{grid-column:1/-1}
+.contact-form-studio-01 .layout-outlined-form .contact-form{background:transparent;border:2px solid #9db8c8;outline:1px solid #dce6eb;outline-offset:7px}
+.contact-form-studio-01 .layout-blue-tile-form .form-art{grid-row:span 2}
+.contact-form-studio-01 .layout-asymmetric-form .form-art{grid-row:span 2;clip-path:polygon(0 0,100% 0,100% calc(100% - 40px),calc(100% - 40px) 100%,0 100%)}
+.contact-form-studio-01 .layout-quiet-form .contact-form{max-width:760px;margin:auto;width:100%;border:0;border-bottom:1px solid var(--line);padding:38px 10px;background:transparent}
+.contact-form-studio-01 .layout-poster-form .poster-art{grid-row:span 2}
+.contact-form-studio-01 .layout-four-tile-form .tile-legend{grid-row:span 2}
+.contact-form-studio-01 .layout-cutout-form .cutout-art{grid-row:span 2}
+.contact-form-studio-01 .layout-floating-icon-form .contact-form{padding-top:62px}
+.contact-form-studio-01 .layout-dark-editorial-form .contact-form{background:#17384e;border:0;color:#fff}
+.contact-form-studio-01 .layout-dark-editorial-form .field label{color:#d4e0e7}
+.contact-form-studio-01 .layout-dark-editorial-form .field input,.contact-form-studio-01 .layout-dark-editorial-form .field select,.contact-form-studio-01 .layout-dark-editorial-form .field textarea{background:#102d42;color:#fff;border-color:#456276}
+.contact-form-studio-01 .layout-hatch-form .form-art{grid-row:span 2}
+.contact-form-studio-01 .layout-window-form .window-art{grid-row:span 2}
+.contact-form-studio-01 .layout-focus-message-form .message-field{grid-column:1/-1}
+.contact-form-studio-01 .layout-focus-message-form .contact-form{border-right:7px solid var(--blue)}
+.contact-form-studio-01 .layout-modular-form .form-art{grid-row:span 2}
+.contact-form-studio-01 .layout-signature-form .contact-form{border:0;border-right:3px solid var(--blue);box-shadow:0 15px 40px rgba(13,42,60,.08)}
+@media(max-width:850px){.contact-form-studio-01 .form-layout{grid-template-columns:1fr}.contact-form-studio-01 .form-art,.contact-form-studio-01 .icon-rail,.contact-form-studio-01 .step-rail,.contact-form-studio-01 .tile-legend,.contact-form-studio-01 .blueprint-art,.contact-form-studio-01 .portal-art,.contact-form-studio-01 .poster-art,.contact-form-studio-01 .cutout-art,.contact-form-studio-01 .window-art{min-height:145px}.contact-form-studio-01 .layout-icon-rail{grid-template-columns:1fr}.contact-form-studio-01 .layout-icon-rail .icon-rail{grid-column:1;grid-row:1}.contact-form-studio-01 .layout-icon-rail .contact-form{grid-column:1}.contact-form-studio-01 .layout-two-step-look{grid-template-columns:1fr}.contact-form-studio-01 .layout-two-step-look .step-rail,.contact-form-studio-01 .layout-two-step-look .contact-form{grid-column:1;grid-row:auto}.contact-form-studio-01 .layout-side-note-form{grid-template-columns:1fr}.contact-form-studio-01 .layout-side-note-form .form-art,.contact-form-studio-01 .layout-side-note-form .contact-form{grid-column:1;grid-row:auto}}
+@media(max-width:560px){.contact-form-studio-01 .form-scene{padding:50px 14px}.contact-form-studio-01 .form-intro h3{font-size:21px}.contact-form-studio-01 .contact-form{padding:18px}.contact-form-studio-01 .fields,.contact-form-studio-01 .layout-compact-grid .fields,.contact-form-studio-01 .layout-wide-message-form .fields{grid-template-columns:1fr}.contact-form-studio-01 .message-field,.contact-form-studio-01 .layout-compact-grid .message-field{grid-column:1}.contact-form-studio-01 .send-button{width:100%;justify-content:space-between}.contact-form-studio-01 .floating-icon{right:22px}}
