@@ -20,6 +20,12 @@ const closeDialog = (dialog, previousFocus) => {
   previousFocus?.focus();
 };
 
+const bindBackdropClose = (dialog, close) => {
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) close();
+  });
+};
+
 const resetVideo = video => {
   video.pause();
   video.currentTime = 0;
@@ -249,9 +255,7 @@ if (videoTrigger && videoLightbox &&
   });
 
   closeVideoButton.addEventListener('click', closeVideo);
-  videoLightbox.addEventListener('click', event => {
-    if (event.target === videoLightbox) closeVideo();
-  });
+  bindBackdropClose(videoLightbox, closeVideo);
 
   document.addEventListener('keydown', event => {
     if (!videoLightbox.classList.contains('is-open')) return;
@@ -408,9 +412,7 @@ if (eventVideoPopup &&
   eventVideoPrev.addEventListener('click', () => showEventVideo(activeEventVideo - 1));
   eventVideoNext.addEventListener('click', () => showEventVideo(activeEventVideo + 1));
   eventVideoClose.addEventListener('click', closeEventVideo);
-  eventVideoPopup.addEventListener('click', event => {
-    if (event.target === eventVideoPopup) closeEventVideo();
-  });
+  bindBackdropClose(eventVideoPopup, closeEventVideo);
   document.addEventListener('keydown', event => {
     if (!eventVideoPopup.classList.contains('is-open')) return;
     if (event.key === 'Tab') {
