@@ -4838,10 +4838,6 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
 /* Stage 7 — Stretch layouts: each stylesheet is limited to its original part. */
 
 @scope (.faq-section) {
-* {
-    box-sizing: border-box
-}
-
 :scope {
     margin: 0;
     background: #fff;
@@ -4921,10 +4917,6 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
 }
 
 @scope (.material-section) {
-* {
-    box-sizing: border-box
-}
-
 :scope {
     margin: 0;
     background: #fff;
@@ -5280,10 +5272,6 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
 
 
 @scope (.color-guide) {
-* {
-    box-sizing: border-box
-}
-
 :scope {
     margin: 0;
     background: #fff;
@@ -5561,10 +5549,6 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
 
 
 @scope (.facts-section, .appearance-section, .eco-section) {
-* {
-    box-sizing: border-box
-}
-
 :scope {
     margin: 0;
     background: #fff;
