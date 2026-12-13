@@ -41,7 +41,7 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
   text-align: start;
 }
 
-.about-actions a.btn-secondary b {
+.about-actions a.button.secondary b {
   margin-inline-start: 2px;
 }
 
