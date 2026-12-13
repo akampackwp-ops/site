@@ -2988,7 +2988,7 @@ body.product-page{
   font-size: 11px;
 }
 
-.c1-specs .guide-head h2{
+.c1-specs .section-heading h2{
   /* margin: 7px 0; */
 }
 
@@ -3302,7 +3302,7 @@ body.product-page{
 }
 }
 
-.c1-format .guide-head{
+.c1-format .section-heading{
   max-width: 600px;
   margin-bottom: 25px;
 }
@@ -4894,12 +4894,12 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     color: #8ac8f3
 }
 
-.stretch-two .guide-head {
+.stretch-two .section-heading--wide {
     max-width: 800px;
     margin-bottom: 24px
 }
 
-.stretch-two .guide-head h2 {
+.stretch-two .section-heading--wide h2 {
     margin: 7px 0
 }
 
@@ -5409,7 +5409,7 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     padding: 78px 0
 }
 
-:scope .guide-head {
+:scope .section-heading {
     max-width: 600px;
     margin-bottom: 25px
 }
