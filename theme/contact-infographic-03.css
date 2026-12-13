@@ -100,3 +100,7 @@
 .contact-infographic-03 .layout-grid-poster .tile-hatch{grid-row:span 2}
 @media(max-width:850px){.contact-infographic-03 .info-mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}.contact-infographic-03 .tile{min-height:145px}.contact-infographic-03 .scene-intro{grid-template-columns:1fr;gap:8px}}
 @media(max-width:560px){.contact-infographic-03 .info-scene{padding:52px 14px}.contact-infographic-03 .scene-intro h2{font-size:21px}.contact-infographic-03 .info-mosaic{gap:9px}.contact-infographic-03 .tile{padding:15px;min-height:125px}.contact-infographic-03 .tile-icon{font-size:48px}.contact-infographic-03 .contact strong{font-size:11px}.contact-infographic-03 .tile-titlebox h3,.contact-infographic-03 .tile-copy h3{font-size:18px}.contact-infographic-03 .contact.hero-contact{min-height:250px}}
+
+.contact-infographic-03 .layout-freeform .tile-copy{grid-column:span 2;grid-row:span 2}
+.contact-infographic-03 .layout-freeform .tile-iconbox{grid-row:span 2}
+.contact-infographic-03 .layout-freeform .tile-hatch{background-color:#dce7ed;background-image:repeating-linear-gradient(135deg,rgba(40,116,155,.28) 0,rgba(40,116,155,.28) 1px,transparent 1px,transparent 8px)}
