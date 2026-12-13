@@ -2968,10 +2968,6 @@ body.product-page{
   font-size: 11px;
 }
 
-.c1-specs .section-heading h2{
-  /* margin: 7px 0; */
-}
-
 :is(.c1-specs,.c1-diff) p{
   font-size: 13px;
   line-height: 2.35;
