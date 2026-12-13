@@ -321,7 +321,7 @@ footer {
   font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem)
 }
 
-.button.btn-outline {
+.button.button.outline {
   border: 1px solid rgba(255, 255, 255, 0.61);
   background: transparent;
   color: rgb(255, 255, 255)
@@ -1071,7 +1071,7 @@ background: rgb(255, 255, 255)
   background: rgb(13, 34, 58)
 }
 
- .btn-primary {
+ .button.primary {
 background: rgb(8, 103, 213);
   color: rgb(255, 255, 255)
 }
@@ -1099,7 +1099,7 @@ background: rgb(8, 103, 213);
   color: rgb(217, 232, 248)
 }
 
- .btn-secondary {color: rgb(255, 255, 255);background: #ffffff00 !important;border: 1px solid rgba(255, 255, 255, 0.5);border-color: rgb(180, 215, 255);}
+ .button.secondary {color: rgb(255, 255, 255);background: #ffffff00 !important;border: 1px solid rgba(255, 255, 255, 0.5);border-color: rgb(180, 215, 255);}
 
 .eyebrow {
   display: inline-flex;
@@ -1449,11 +1449,11 @@ p {
   margin-top: 25px
 }
 
-.about-actions a.btn-secondary {
+.about-actions a.button.secondary {
   border: 0;
 background: rgb(7, 88, 201)
 }
-.about-actions a.btn-secondary b{margin-left: 2px;}
+.about-actions a.button.secondary b{margin-left: 2px;}
 
 
 
@@ -2364,15 +2364,15 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
   a.button,
   button.button,
-  .btn-primary,
-  .btn-secondary {
+  .button.primary,
+  .button.secondary {
     transition: transform .3s ease, background-color .3s ease, border-color .3s ease, color .3s ease;
   }
 
   a.button:hover,
   button.button:hover:not(:disabled),
-  .btn-primary:hover,
-  .btn-secondary:hover {
+  .button.primary:hover,
+  .button.secondary:hover {
     transform: translateY(-3px);
   }
 }
@@ -2545,7 +2545,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .lightbox-body img.slide-next, .lightbox-body img.slide-prev { animation: none; }
   .process-card .process-slides img, .slider-dot { transition: none; }
   .header .nav, .header .nav-backdrop, .header .menu-toggle, .header .menu-toggle svg, .header .nav a, .product-grid article a { transition: none; }
-  .events-photo img, .process-photos img, a.button, button.button, .btn-primary, .btn-secondary, .events-slides img, .slider-dot, .events-video > button:not(:first-child) { transition: none; }
+  .events-photo img, .process-photos img, a.button, button.button, .button.primary, .button.secondary, .events-slides img, .slider-dot, .events-video > button:not(:first-child) { transition: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
 
@@ -5955,7 +5955,7 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
 
 
 /* C4: full-width section backgrounds with a centered 1240px content wrapper */
-@scope (.media-text-section--process, .price-section) {
+@scope (.media-text-section.process, .price-section) {
   :scope.process,
   :scope.price {
     width:100%;
@@ -6155,7 +6155,7 @@ body.c5-page .palette-section {
 body.c5-page .media-text-section {
   padding:80px 0;
 }
-body.c5-page .media-text-section--process {
+body.c5-page .media-text-section.process {
   background:#f4f7fa;
 }
 body.c5-page .media-text-section > .media-text-inner {
@@ -6176,18 +6176,18 @@ body.c5-page .media-text-section figure img {
   height:100%;
   object-fit:cover;
 }
-body.c5-page .media-text-section--process > .media-text-inner {
+body.c5-page .media-text-section.process > .media-text-inner {
   grid-template-columns:.8fr 1fr;
 }
-body.c5-page .media-text-section--process figure {
+body.c5-page .media-text-section.process figure {
   height:360px;
 }
-body.c5-page .media-text-section--process .process-steps {
+body.c5-page .media-text-section.process .process-steps {
   display:grid;
   gap:12px;
   min-width:0;
 }
-body.c5-page .media-text-section--process .process-steps p {
+body.c5-page .media-text-section.process .process-steps p {
   margin:0;
   padding:15px 18px;
   background:#fff;
@@ -6195,32 +6195,32 @@ body.c5-page .media-text-section--process .process-steps p {
   color:#536b7e;
   line-height:2.1;
 }
-body.c5-page .media-text-section--process .process-steps b {
+body.c5-page .media-text-section.process .process-steps b {
   display:block;
   color:#123b5a;
   margin-bottom:4px;
 }
 
-body.c5-page .media-text-section--structure {
+body.c5-page .media-text-section.structure {
   background:#fff;
 }
-body.c5-page .media-text-section--structure > .media-text-inner {
+body.c5-page .media-text-section.structure > .media-text-inner {
   grid-template-columns:.95fr 1.05fr;
   gap:65px;
 }
-body.c5-page .media-text-section--structure figure {
+body.c5-page .media-text-section.structure figure {
   height:365px;
 }
-body.c5-page .media-text-section--structure > .media-text-inner > div {
+body.c5-page .media-text-section.structure > .media-text-inner > div {
   min-width:0;
 }
-body.c5-page .media-text-section--structure .layer-list {
+body.c5-page .media-text-section.structure .layer-list {
   display:flex;
   flex-wrap:wrap;
   gap:9px;
   margin-top:22px;
 }
-body.c5-page .media-text-section--structure .layer-list span {
+body.c5-page .media-text-section.structure .layer-list span {
   padding:8px 15px;
   background:#edf4f9;
   border:1px solid #d7e4ee;
@@ -6346,7 +6346,7 @@ body.c5-page .palette-section .palette-note {
   body.c5-page .palette-section .swatches {
     grid-template-columns:repeat(3,minmax(0,1fr));
   }
-  body.c5-page .media-text-section--process figure {
+  body.c5-page .media-text-section.process figure {
     height:320px;
   }
 }
@@ -6430,13 +6430,13 @@ body.c5-page .content-section.text-section .pictures figure img {
 
 /* Process section: white background and simple underlined steps,
    matching the original C5 appearance rather than boxed cards. */
-body.c5-page .media-text-section--process {
+body.c5-page .media-text-section.process {
   background:#fff;
 }
-body.c5-page .media-text-section--process .process-steps {
+body.c5-page .media-text-section.process .process-steps {
   display:block;
 }
-body.c5-page .media-text-section--process .process-steps p {
+body.c5-page .media-text-section.process .process-steps p {
   margin:0;
   padding:10px 0;
   background:transparent;
@@ -6445,10 +6445,10 @@ body.c5-page .media-text-section--process .process-steps p {
   color:#66768a;
   line-height:2;
 }
-body.c5-page .media-text-section--process .process-steps p:last-child {
+body.c5-page .media-text-section.process .process-steps p:last-child {
   border-bottom:0;
 }
-body.c5-page .media-text-section--process .process-steps b {
+body.c5-page .media-text-section.process .process-steps b {
   display:block;
   margin:0;
   color:#1768c1;
