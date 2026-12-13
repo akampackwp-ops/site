@@ -10834,3 +10834,8 @@ body.c5-page .guide-section {
     padding:42px 16px;
   }
 }
+
+/* Guide section — restore the original plain white background. */
+body.c5-page .guide-section {
+  background:#fff;
+}
