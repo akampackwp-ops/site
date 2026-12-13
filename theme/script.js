@@ -20,19 +20,23 @@ const closeDialog = (dialog, previousFocus) => {
   previousFocus?.focus();
 };
 
+const dialogKeyHandlers = [];
+document.addEventListener('keydown', event => {
+  const activeDialog = dialogKeyHandlers.find(({ dialog }) => dialog.classList.contains('is-open'));
+  if (!activeDialog) return;
+  if (event.key === 'Tab') {
+    trapFocus(activeDialog.dialog, event);
+    return;
+  }
+  if (event.key === 'Escape') {
+    activeDialog.close();
+    return;
+  }
+  activeDialog.onArrow?.(event);
+});
+
 const bindDialogKeys = (dialog, close, onArrow) => {
-  document.addEventListener('keydown', event => {
-    if (!dialog.classList.contains('is-open')) return;
-    if (event.key === 'Tab') {
-      trapFocus(dialog, event);
-      return;
-    }
-    if (event.key === 'Escape') {
-      close();
-      return;
-    }
-    onArrow?.(event);
-  });
+  dialogKeyHandlers.push({ dialog, close, onArrow });
 };
 
 const bindBackdropClose = (dialog, close) => {
