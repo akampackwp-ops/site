@@ -6481,10 +6481,10 @@ body.c5-page .guide-section {
   .cols3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width:680px) {
-  .cols2.stackWide { grid-template-columns:minmax(0,1fr); }
+  .cols2.stackwide { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:650px) {
-  .cols3.stackMid { grid-template-columns:minmax(0,1fr); }
+  .cols3.stackmid { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:620px) {
   .cols2.stack,
@@ -6493,7 +6493,7 @@ body.c5-page .guide-section {
   .cols6.stack { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:560px) {
-  .cols4.stackSmall { grid-template-columns:minmax(0,1fr); }
+  .cols4.stacksmall { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:680px) {
   .cols7 { grid-template-columns:repeat(3,minmax(0,1fr)); }
