@@ -2409,7 +2409,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 
 .events-list article > button:focus-visible { outline: 2px solid #1680e8; outline-offset: 3px; }
-@media (max-width: 700px) { .events-list article > button { min-height: 70px; } }
+
 
 
 /* Exhibition photo slider */
@@ -7214,9 +7214,7 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     color: #c3d1de
 }
 
-:scope .compare .eyebrow {
-    color: #83bde8
-}
+
 
 }
 
