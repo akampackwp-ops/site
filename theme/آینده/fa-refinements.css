@@ -19989,7 +19989,7 @@ body.p84 .p84-footer>a {
 }
 
 /* Pages 85ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“87: autoplay sliders and distinct visual systems */
-body.p85,body.p86,body.p87 {
+body.p85,body:has(.p87-hero),body:has(.p87-hero) {
     margin: 0;
     overflow-x: hidden
 }
@@ -20387,7 +20387,7 @@ body.p85 {
     }
 }
 
-body.p86 {
+body:has(.p87-hero) {
     --p86-blue: #0b5da7;
     --p86-ink: #14283e;
     background: #f4f7fb;
@@ -20671,7 +20671,7 @@ body.p86 {
     object-fit: contain
 }
 
-body.p87 {
+body:has(.p87-hero) {
     --p87-ink: #112944;
     background: #fff;
     color: var(--p87-ink)
