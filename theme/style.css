@@ -1296,8 +1296,6 @@ background: rgb(235 242 251);
   --p9-pale: #eff6fa;
   --blue: #174d75;
   --ink: #2d2d2d;
-  --line: #e0e6df;
-  --muted: #78837a
 }
 
 h1 {
@@ -2889,13 +2887,6 @@ header nav a,
 
 
 
-
-.pricing{
-  --navy: #071d39;
-}
-.standards{
-  --navy: #061a34;
-}
 
 .product-hero .text-link{
   display: inline-flex;
