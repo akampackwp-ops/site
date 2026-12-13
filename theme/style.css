@@ -6514,31 +6514,3 @@ body.c5-page .guide-section {
 
 
 
-/* Shared component presentation */
-.button {
-  text-align: center;
-}
-
-.cert-grid figure {
-  text-align: center;
-}
-
-.industry-grid > div {
-  box-shadow: rgba(13, 57, 101, 0.09) 2px 2px 9px;
-}
-
-.product-grid article {
-  box-shadow: rgba(13, 57, 101, 0.09) 2px 2px 9px;
-}
-
-.video-play span {
-  box-shadow: 0 12px 34px rgb(5 28 57 / 22%), 0 3px 9px rgb(5 28 57 / 12%), inset 0 1px 0 #fff, inset 0 0 0 7px rgb(255 255 255 / 35%);
-}
-
-.video-play span::after {
-  box-shadow: 0 0 0 5px rgb(255 255 255 / 12%);
-}
-
-.lightbox-body img {
-  box-shadow: 0 12px 45px rgba(0, 0, 0, .32);
-}
