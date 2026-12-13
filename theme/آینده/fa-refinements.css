@@ -14705,7 +14705,7 @@ body.p75 .p75-footer nav a {
 }
 
 /* New independent design systems: 76 Uncode editorial,77 Woodmart commerce,78 Apple/Adobe narrative */
-body.p76,body.p77,body:has(.p78-hero) {
+body.p76,body:has(.production-hero),body:has(.p78-hero) {
     margin: 0!important;
     min-width: 320px
 }
@@ -14905,7 +14905,7 @@ body.p76 .p76-lines small {
     margin-top: 4px
 }
 
-body.p77 .p77-foot,body:has(.p78-hero) .p78-foot {
+body:has(.production-hero) .p77-foot,body:has(.p78-hero) .p78-foot {
     padding: 26px 11vw;
     background: #04152d;
     color: white;
@@ -14915,11 +14915,11 @@ body.p77 .p77-foot,body:has(.p78-hero) .p78-foot {
     font-size: 12px
 }
 
-body.p77 .p77-foot img,body:has(.p78-hero) .p78-foot img {
+body:has(.production-hero) .p77-foot img,body:has(.p78-hero) .p78-foot img {
     filter: brightness(0) invert(1)
 }
 
-body.p77 .p77-foot small,body:has(.p78-hero) .p78-foot small {
+body:has(.production-hero) .p77-foot small,body:has(.p78-hero) .p78-foot small {
     color: #c2d1e5
 }
 
@@ -14980,29 +14980,29 @@ body.p77 .p77-foot small,body:has(.p78-hero) .p78-foot small {
     }
 }
 
-body.p77 {
+body:has(.production-hero) {
     margin: 0!important;
     background: #f4f6fa;
     color: #101d35;
     font-family: Dana,Tahoma,sans-serif
 }
 
-body.p77 * {
+body:has(.production-hero) * {
     box-sizing: border-box
 }
 
-body.p77 a {
+body:has(.production-hero) a {
     text-decoration: none;
     color: inherit
 }
 
-body.p77 img {
+body:has(.production-hero) img {
     display: block;
     width: 100%;
     object-fit: cover
 }
 
-body.p77 .p77-strip {
+body:has(.production-hero) .p77-strip {
     height: 36px;
     background: #06275b;
     color: #fff;
@@ -15014,11 +15014,11 @@ body.p77 .p77-strip {
     font-weight: 800
 }
 
-body.p77 .p77-strip a {
+body:has(.production-hero) .p77-strip a {
     color: #a8cbff
 }
 
-body.p77 .p77-head {
+body:has(.production-hero) .p77-head {
     height: 80px;
     background: white;
     padding: 0 6vw;
@@ -15028,7 +15028,7 @@ body.p77 .p77-head {
     border-bottom: 1px solid #dce3ee
 }
 
-body.p77 .p77-brand,body.p77 .p77-foot>a {
+body:has(.production-hero) .p77-brand,body:has(.production-hero) .p77-foot>a {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -15036,26 +15036,26 @@ body.p77 .p77-brand,body.p77 .p77-foot>a {
     font-weight: 900
 }
 
-body.p77 .p77-brand img,body.p77 .p77-foot img {
+body:has(.production-hero) .p77-brand img,body:has(.production-hero) .p77-foot img {
     width: 42px;
     height: 42px;
     object-fit: contain
 }
 
-body.p77 small {
+body:has(.production-hero) small {
     display: block;
     font-size: 10px;
     color: #63748e
 }
 
-body.p77 nav {
+body:has(.production-hero) nav {
     display: flex;
     gap: 25px;
     font-size: 13px;
     font-weight: 800
 }
 
-body.p77 .p77-quote {
+body:has(.production-hero) .p77-quote {
     background: #0758c9;
     color: white;
     padding: 13px 18px;
@@ -15063,44 +15063,44 @@ body.p77 .p77-quote {
     font-size: 12px
 }
 
-body.p77 .p77-hero {
+body:has(.production-hero) .p77-hero {
     display: grid;
     grid-template-columns: 1fr 1fr;
     background: #e8eff9;
     min-height: 570px
 }
 
-body.p77 .p77-hero>div {
+body:has(.production-hero) .p77-hero>div {
     padding: 75px 8vw;
     align-self: center
 }
 
-body.p77 .eyebrow {
+body:has(.production-hero) .eyebrow {
     font-size: 11px;
     color: #0758c9;
     letter-spacing: 1.5px;
     font-weight: 900
 }
 
-body.p77 h1 {
+body:has(.production-hero) h1 {
     font-size: clamp(47px,5vw,70px);
     line-height: 1.5;
     margin: 22px 0;
     font-weight: 900
 }
 
-body.p77 h1 em {
+body:has(.production-hero) h1 em {
     font-style: normal;
     color: #0758c9
 }
 
-body.p77 .p77-hero p {
+body:has(.production-hero) .p77-hero p {
     font-size: 16px;
     line-height: 2.1;
     color: #354965
 }
 
-body.p77 .p77-button {
+body:has(.production-hero) .p77-button {
     display: inline-block;
     background: #0758c9;
     color: white;
@@ -15109,7 +15109,7 @@ body.p77 .p77-button {
     font-weight: 900
 }
 
-body.p77 .p77-stats {
+body:has(.production-hero) .p77-stats {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -15118,19 +15118,19 @@ body.p77 .p77-stats {
     color: #52617a
 }
 
-body.p77 .p77-stats b {
+body:has(.production-hero) .p77-stats b {
     font-size: 24px;
     color: #0758c9
 }
 
-body.p77 .p77-stats i {
+body:has(.production-hero) .p77-stats i {
     height: 26px;
     width: 1px;
     background: #a5b4c9;
     margin: 0 10px
 }
 
-body.p77 .p77-hero figure {
+body:has(.production-hero) .p77-hero figure {
     margin: 0;
     position: relative;
     background: #dbe5f2;
@@ -15141,14 +15141,14 @@ body.p77 .p77-hero figure {
     min-height: 570px
 }
 
-body.p77 .p77-hero figure img {
+body:has(.production-hero) .p77-hero figure img {
     height: 100%;
     max-height: 480px;
     object-fit: contain;
     mix-blend-mode: multiply
 }
 
-body.p77 .p77-hero figcaption {
+body:has(.production-hero) .p77-hero figcaption {
     position: absolute;
     bottom: 28px;
     right: 28px;
@@ -15161,20 +15161,20 @@ body.p77 .p77-hero figcaption {
     min-width: 230px
 }
 
-body.p77 .p77-hero figcaption small {
+body:has(.production-hero) .p77-hero figcaption small {
     color: #0758c9;
     letter-spacing: 1px
 }
 
-body.p77 .p77-hero figcaption b {
+body:has(.production-hero) .p77-hero figcaption b {
     font-size: 20px
 }
 
-body.p77 .p77-shop {
+body:has(.production-hero) .p77-shop {
     padding: 85px 11vw;
 }
 
-body.p77 .p77-shop>header {
+body:has(.production-hero) .p77-shop>header {
     display: flex;
     justify-content: space-between;
     align-items: end;
@@ -15182,27 +15182,27 @@ body.p77 .p77-shop>header {
     margin-bottom: 32px
 }
 
-body.p77 h2 {
+body:has(.production-hero) h2 {
     font-size: clamp(30px,3.2vw,42px);
     line-height: 1.4;
     margin: 10px 0;
     font-weight: 900
 }
 
-body.p77 .p77-shop>header p {
+body:has(.production-hero) .p77-shop>header p {
     max-width: 430px;
     color: #52617a;
     line-height: 2;
     font-size: 13px
 }
 
-body.p77 .p77-grid {
+body:has(.production-hero) .p77-grid {
     display: grid;
     grid-template-columns: repeat(4,1fr);
     gap: 14px
 }
 
-body.p77 .p77-item {
+body:has(.production-hero) .p77-item {
     background: #fff;
     border: 1px solid #d8e1ed;
     padding: 31px;
@@ -15212,53 +15212,53 @@ body.p77 .p77-item {
     transition: .25s
 }
 
-body.p77 .p77-item:hover {
+body:has(.production-hero) .p77-item:hover {
     transform: translateY(-6px);
     box-shadow: 0 18px 35px #10294b22
 }
 
-body.p77 .p77-item.blue {
+body:has(.production-hero) .p77-item.blue {
     background: #0758c9;
     color: #fff;
     border-color: #0758c9
 }
 
-body.p77 .p77-item.dark {
+body:has(.production-hero) .p77-item.dark {
     background: #10213c;
     color: #fff;
     border-color: #10213c
 }
 
-body.p77 .p77-item>small {
+body:has(.production-hero) .p77-item>small {
     font-size: 10px;
     letter-spacing: 1px;
     font-weight: 900
 }
 
-body.p77 .p77-item img {
+body:has(.production-hero) .p77-item img {
     height: 175px;
     object-fit: contain;
     margin: 12px 0;
     mix-blend-mode: multiply
 }
 
-body.p77 .p77-item h3 {
+body:has(.production-hero) .p77-item h3 {
     font-size: 24px;
     margin: 8px 0
 }
 
-body.p77 .p77-item p {
+body:has(.production-hero) .p77-item p {
     font-size: 12px;
     line-height: 2;
     color: #53627a;
     min-height: 75px
 }
 
-body.p77 .p77-item.blue p,body.p77 .p77-item.dark p {
+body:has(.production-hero) .p77-item.blue p,body:has(.production-hero) .p77-item.dark p {
     color: #e2edff
 }
 
-body.p77 .p77-item a {
+body:has(.production-hero) .p77-item a {
     margin-top: auto;
     border-top: 1px solid #d4deea;
     padding-top: 14px;
@@ -15267,38 +15267,38 @@ body.p77 .p77-item a {
     color: #0758c9
 }
 
-body.p77 .p77-item.blue a,body.p77 .p77-item.dark a {
+body:has(.production-hero) .p77-item.blue a,body:has(.production-hero) .p77-item.dark a {
     border-color: #ffffff55;
     color: white
 }
 
-body.p77 .p77-apps {
+body:has(.production-hero) .p77-apps {
     background: #081d3b;
     color: #fff;
     padding: 85px 11vw;
 }
 
-body.p77 .p77-app-head {
+body:has(.production-hero) .p77-app-head {
     max-width: 720px;
     margin-bottom: 30px
 }
 
-body.p77 .p77-app-head .eyebrow {
+body:has(.production-hero) .p77-app-head .eyebrow {
     color: #8cbaff
 }
 
-body.p77 .p77-app-head p {
+body:has(.production-hero) .p77-app-head p {
     color: #cbd9ec;
     line-height: 2
 }
 
-body.p77 .p77-slider-box {
+body:has(.production-hero) .p77-slider-box {
     padding: 20px;
     background: #102b50;
     border: 1px solid #315477
 }
 
-body.p77 .p77-controls {
+body:has(.production-hero) .p77-controls {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -15306,12 +15306,12 @@ body.p77 .p77-controls {
     color: #bcd4f2
 }
 
-body.p77 .p77-controls>span b {
+body:has(.production-hero) .p77-controls>span b {
     font-size: 22px;
     color: white
 }
 
-body.p77 .p77-controls button {
+body:has(.production-hero) .p77-controls button {
     width: 44px;
     height: 42px;
     background: #0758c9;
@@ -15322,12 +15322,12 @@ body.p77 .p77-controls button {
     margin-right: 6px
 }
 
-body.p77 .p77-controls button:hover {
+body:has(.production-hero) .p77-controls button:hover {
     background: white;
     color: #0758c9
 }
 
-body.p77 .p77-slider {
+body:has(.production-hero) .p77-slider {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 100%;
@@ -15337,11 +15337,11 @@ body.p77 .p77-slider {
     direction: ltr
 }
 
-body.p77 .p77-slider::-webkit-scrollbar {
+body:has(.production-hero) .p77-slider::-webkit-scrollbar {
     display: none
 }
 
-body.p77 .p77-slide {
+body:has(.production-hero) .p77-slide {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 42px;
@@ -15352,17 +15352,17 @@ body.p77 .p77-slide {
     transition: opacity .3s
 }
 
-body.p77 .p77-slide.active {
+body:has(.production-hero) .p77-slide.active {
     opacity: 1
 }
 
-body.p77 .p77-slide figure {
+body:has(.production-hero) .p77-slide figure {
     height: 370px;
     margin: 0;
     position: relative
 }
 
-body.p77 .p77-slide figcaption {
+body:has(.production-hero) .p77-slide figcaption {
     position: absolute;
     bottom: 0;
     right: 0;
@@ -15373,28 +15373,28 @@ body.p77 .p77-slide figcaption {
     font-weight: 800
 }
 
-body.p77 .p77-slide>div {
+body:has(.production-hero) .p77-slide>div {
     padding: 20px 0
 }
 
-body.p77 .p77-slide small {
+body:has(.production-hero) .p77-slide small {
     color: #90bdff;
     letter-spacing: 1.3px;
     font-weight: 900
 }
 
-body.p77 .p77-slide h3 {
+body:has(.production-hero) .p77-slide h3 {
     font-size: 32px;
     line-height: 1.4
 }
 
-body.p77 .p77-slide p {
+body:has(.production-hero) .p77-slide p {
     font-size: 14px;
     line-height: 2.2;
     color: #d5e2f4
 }
 
-body.p77 .p77-slide>div>b {
+body:has(.production-hero) .p77-slide>div>b {
     display: inline-block;
     background: #fff;
     color: #0758c9;
@@ -15402,13 +15402,13 @@ body.p77 .p77-slide>div>b {
     font-size: 12px
 }
 
-body.p77 .p77-progress {
+body:has(.production-hero) .p77-progress {
     height: 4px;
     background: #385a7d;
     margin-top: 20px
 }
 
-body.p77 .p77-progress span {
+body:has(.production-hero) .p77-progress span {
     display: block;
     height: 100%;
     width: 33.333%;
@@ -15416,7 +15416,7 @@ body.p77 .p77-progress span {
     transition: width .25s
 }
 
-body.p77 .p77-selection {
+body:has(.production-hero) .p77-selection {
     padding: 90px 11vw;
     background: white;
     display: grid;
@@ -15424,12 +15424,12 @@ body.p77 .p77-selection {
     gap: 8vw
 }
 
-body.p77 .p77-selection p {
+body:has(.production-hero) .p77-selection p {
     color: #52617a;
     line-height: 2
 }
 
-body.p77 .p77-checks article {
+body:has(.production-hero) .p77-checks article {
     display: grid;
     grid-template-columns: 40px 1fr;
     gap: 12px;
@@ -15437,21 +15437,21 @@ body.p77 .p77-checks article {
     border-bottom: 1px solid #dce4ef
 }
 
-body.p77 .p77-checks article>b {
+body:has(.production-hero) .p77-checks article>b {
     color: #0758c9
 }
 
-body.p77 .p77-checks strong {
+body:has(.production-hero) .p77-checks strong {
     display: block;
     font-size: 17px
 }
 
-body.p77 .p77-checks small {
+body:has(.production-hero) .p77-checks small {
     font-size: 12px;
     margin-top: 4px
 }
 
-body.p77 .p77-final {
+body:has(.production-hero) .p77-final {
     padding: 65px 11vw;
     background: #0758c9;
     color: white;
@@ -15461,17 +15461,17 @@ body.p77 .p77-final {
     gap: 25px
 }
 
-body.p77 .p77-final>div>span {
+body:has(.production-hero) .p77-final>div>span {
     font-size: 11px;
     letter-spacing: 2px;
     color: #d5e6ff
 }
 
-body.p77 .p77-final h2 {
+body:has(.production-hero) .p77-final h2 {
     max-width: 700px
 }
 
-body.p77 .p77-final>a {
+body:has(.production-hero) .p77-final>a {
     background: white;
     color: #0758c9;
     padding: 16px 20px;
@@ -15480,87 +15480,87 @@ body.p77 .p77-final>a {
 }
 
 @media(max-width: 1000px) {
-    body.p77 nav {
+    body:has(.production-hero) nav {
         display:none
     }
 
-    body.p77 .p77-grid {
+    body:has(.production-hero) .p77-grid {
         grid-template-columns: repeat(2,1fr)
     }
 }
 
 @media(max-width: 700px) {
-    body.p77 .p77-head {
+    body:has(.production-hero) .p77-head {
         padding:0 15px
     }
 
-    body.p77 .p77-hero {
+    body:has(.production-hero) .p77-hero {
         grid-template-columns: 1fr
     }
 
-    body.p77 .p77-hero>div {
+    body:has(.production-hero) .p77-hero>div {
         padding: 60px 24px 30px
     }
 
-    body.p77 .p77-hero figure {
+    body:has(.production-hero) .p77-hero figure {
         min-height: 330px
     }
 
-    body.p77 .p77-shop>header {
+    body:has(.production-hero) .p77-shop>header {
         display: block
     }
 
-    body.p77 .p77-slide {
+    body:has(.production-hero) .p77-slide {
         grid-template-columns: 1fr;
         gap: 10px
     }
 
-    body.p77 .p77-slide figure {
+    body:has(.production-hero) .p77-slide figure {
         height: 250px
     }
 
-    body.p77 .p77-slide h3 {
+    body:has(.production-hero) .p77-slide h3 {
         font-size: 26px
     }
 
-    body.p77 .p77-selection {
+    body:has(.production-hero) .p77-selection {
         grid-template-columns: 1fr;
         padding: 60px 24px;
         gap: 25px
     }
 
-    body.p77 .p77-final {
+    body:has(.production-hero) .p77-final {
         align-items: flex-start;
         flex-direction: column
     }
 }
 
 @media(max-width: 440px) {
-    body.p77 .p77-grid {
+    body:has(.production-hero) .p77-grid {
         grid-template-columns:1fr
     }
 
-    body.p77 .p77-item {
+    body:has(.production-hero) .p77-item {
         min-height: 390px
     }
 
-    body.p77 .p77-item img {
+    body:has(.production-hero) .p77-item img {
         height: 180px
     }
 
-    body.p77 .p77-apps {
+    body:has(.production-hero) .p77-apps {
         padding: 55px 14px
     }
 
-    body.p77 .p77-slider-box {
+    body:has(.production-hero) .p77-slider-box {
         padding: 10px
     }
 
-    body.p77 .p77-slide figure {
+    body:has(.production-hero) .p77-slide figure {
         height: 220px
     }
 
-    body.p77 .p77-foot {
+    body:has(.production-hero) .p77-foot {
         align-items: flex-start;
         flex-direction: column;
         gap: 12px
