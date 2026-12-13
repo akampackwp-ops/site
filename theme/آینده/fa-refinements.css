@@ -10814,7 +10814,7 @@ body.p68 .p68-resin-c .p68-resin-code {
 }
 
 /* Homepage architecture refinements */
-body.p70 {
+body:has(.p70-topline) {
     margin: 0;
     background: #f5f8f7;
     color: #1c3946;
@@ -10822,31 +10822,31 @@ body.p70 {
     line-height: 1.85
 }
 
-body.p70 * {
+body:has(.p70-topline) * {
     box-sizing: border-box
 }
 
-body.p70 a {
+body:has(.p70-topline) a {
     color: inherit;
     text-decoration: none
 }
 
-body.p70 img {
+body:has(.p70-topline) img {
     display: block;
     max-width: 100%
 }
 
-body.p70 .p70-wrap {
+body:has(.p70-topline) .p70-wrap {
     width: min(1280px,calc(100% - 52px));
     margin-inline:auto}
 
-body.p70 .p70-topline {
+body:has(.p70-topline) .p70-topline {
     background: #edf3f1;
     color: #60757c;
     font-size: 10px
 }
 
-body.p70 .p70-topline-in {
+body:has(.p70-topline) .p70-topline-in {
     min-height: 34px;
     display: flex;
     align-items: center;
@@ -10854,18 +10854,18 @@ body.p70 .p70-topline-in {
     gap: 16px
 }
 
-body.p70 .p70-topline-in>div {
+body:has(.p70-topline) .p70-topline-in>div {
     display: flex;
     align-items: center;
     gap: 18px
 }
 
-body.p70 .p70-topline a {
+body:has(.p70-topline) .p70-topline a {
     font-weight: 700;
     color: #176d82
 }
 
-body.p70 .p70-header {
+body:has(.p70-topline) .p70-header {
     height: 78px;
     background: #fff;
     border-bottom: 1px solid #e5ece8;
@@ -10874,7 +10874,7 @@ body.p70 .p70-header {
     z-index: 30
 }
 
-body.p70 .p70-nav {
+body:has(.p70-topline) .p70-nav {
     height: 100%;
     display: flex;
     align-items: center;
@@ -10882,7 +10882,7 @@ body.p70 .p70-nav {
     gap: 22px
 }
 
-body.p70 .p70-brand,body.p70 .p70-footer-brand {
+body:has(.p70-topline) .p70-brand,body:has(.p70-topline) .p70-footer-brand {
     display: flex;
     align-items: center;
     gap: 9px;
@@ -10892,13 +10892,13 @@ body.p70 .p70-brand,body.p70 .p70-footer-brand {
     color: #126d85
 }
 
-body.p70 .p70-brand img {
+body:has(.p70-topline) .p70-brand img {
     width: 43px;
     height: 43px;
     object-fit: contain
 }
 
-body.p70 .p70-brand small,body.p70 .p70-footer-brand small {
+body:has(.p70-topline) .p70-brand small,body:has(.p70-topline) .p70-footer-brand small {
     display: block;
     font-size: 9px;
     line-height: 1.3;
@@ -10906,7 +10906,7 @@ body.p70 .p70-brand small,body.p70 .p70-footer-brand small {
     color: #81939a
 }
 
-body.p70 .p70-menu {
+body:has(.p70-topline) .p70-menu {
     display: flex;
     align-items: center;
     gap: clamp(12px,1.7vw,25px);
@@ -10914,11 +10914,11 @@ body.p70 .p70-menu {
     color: #536b73
 }
 
-body.p70 .p70-menu a:hover {
+body:has(.p70-topline) .p70-menu a:hover {
     color: #087e9c
 }
 
-body.p70 .p70-nav-cta,body.p70 .p70-button {
+body:has(.p70-topline) .p70-nav-cta,body:has(.p70-topline) .p70-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -10932,16 +10932,16 @@ body.p70 .p70-nav-cta,body.p70 .p70-button {
     transition: background .2s,transform .2s
 }
 
-body.p70 .p70-nav-cta:hover,body.p70 .p70-button:hover {
+body:has(.p70-topline) .p70-nav-cta:hover,body:has(.p70-topline) .p70-button:hover {
     background: #075e78;
     transform: translateY(-2px)
 }
 
-body.p70 .p70-mobile-nav {
+body:has(.p70-topline) .p70-mobile-nav {
     display: none
 }
 
-body.p70 .p70-eyebrow {
+body:has(.p70-topline) .p70-eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -10951,18 +10951,18 @@ body.p70 .p70-eyebrow {
     letter-spacing: .02em
 }
 
-body.p70 .p70-eyebrow:before {
+body:has(.p70-topline) .p70-eyebrow:before {
     content: "";
     width: 23px;
     height: 2px;
     background: #80ad4c
 }
 
-body.p70 .p70-section {
+body:has(.p70-topline) .p70-section {
     padding: 78px 0
 }
 
-body.p70 .p70-section-head {
+body:has(.p70-topline) .p70-section-head {
     display: flex;
     align-items: end;
     justify-content: space-between;
@@ -10970,7 +10970,7 @@ body.p70 .p70-section-head {
     margin-bottom: 31px
 }
 
-body.p70 .p70-section-head h2 {
+body:has(.p70-topline) .p70-section-head h2 {
     font-size: clamp(27px,3vw,37px);
     font-weight: 700;
     line-height: 1.5;
@@ -10978,7 +10978,7 @@ body.p70 .p70-section-head h2 {
     margin: 8px 0 0
 }
 
-body.p70 .p70-section-head>p {
+body:has(.p70-topline) .p70-section-head>p {
     max-width: 460px;
     margin: 0;
     color: #718188;
@@ -10986,61 +10986,61 @@ body.p70 .p70-section-head>p {
     line-height: 2.25
 }
 
-body.p70 .p70-industries {
+body:has(.p70-topline) .p70-industries {
     background: #fff
 }
 
-body.p70 .p70-industry-grid {
+body:has(.p70-topline) .p70-industry-grid {
     display: grid;
     grid-template-columns: repeat(4,minmax(0,1fr));
     gap: 15px
 }
 
-body.p70 .p70-industry-grid article {
+body:has(.p70-topline) .p70-industry-grid article {
     border: 1px solid #e5ece8;
     background: #fff
 }
 
-body.p70 .p70-industry-grid img {
+body:has(.p70-topline) .p70-industry-grid img {
     width: 100%;
     height: 190px;
     object-fit: cover
 }
 
-body.p70 .p70-industry-grid article>div {
+body:has(.p70-topline) .p70-industry-grid article>div {
     padding: 17px
 }
 
-body.p70 .p70-industry-grid small {
+body:has(.p70-topline) .p70-industry-grid small {
     font-size: 9px;
     color: #16809a
 }
 
-body.p70 .p70-industry-grid h3 {
+body:has(.p70-topline) .p70-industry-grid h3 {
     font-size: 17px;
     font-weight: 700;
     color: #214653;
     margin: 5px 0
 }
 
-body.p70 .p70-industry-grid p {
+body:has(.p70-topline) .p70-industry-grid p {
     font-size: 9px;
     line-height: 2.1;
     color: #74858b;
     margin: 0
 }
 
-body.p70 .p70-brands {
+body:has(.p70-topline) .p70-brands {
     background: #fff
 }
 
-body.p70 .p70-brand-grid {
+body:has(.p70-topline) .p70-brand-grid {
     display: grid;
     grid-template-columns: repeat(8,minmax(0,1fr));
     gap: 10px
 }
 
-body.p70 .p70-brand-grid>div {
+body:has(.p70-topline) .p70-brand-grid>div {
     height: 105px;
     border: 1px solid #edf1ef;
     display: grid;
@@ -11049,26 +11049,26 @@ body.p70 .p70-brand-grid>div {
     background: #fff
 }
 
-body.p70 .p70-brand-grid img {
+body:has(.p70-topline) .p70-brand-grid img {
     max-width: 100%;
     max-height: 75px;
     object-fit: contain
 }
 
-body.p70 .p70-brand-foot {
+body:has(.p70-topline) .p70-brand-foot {
     margin: 16px 0 0;
     color: #87949a;
     font-size: 9px;
     line-height: 2
 }
 
-body.p70 .p70-footer {
+body:has(.p70-topline) .p70-footer {
     background: #173b4b;
     color: #fff;
     padding: 29px 0 14px
 }
 
-body.p70 .p70-footer-main {
+body:has(.p70-topline) .p70-footer-main {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -11077,29 +11077,29 @@ body.p70 .p70-footer-main {
     border-bottom: 1px solid rgba(255,255,255,.15)
 }
 
-body.p70 .p70-footer-brand {
+body:has(.p70-topline) .p70-footer-brand {
     color: #fff;
     font-size: 20px
 }
 
-body.p70 .p70-footer-brand img {
+body:has(.p70-topline) .p70-footer-brand img {
     filter: brightness(0) invert(1);
     width: 39px;
     height: 39px;
     object-fit: contain
 }
 
-body.p70 .p70-footer-brand small {
+body:has(.p70-topline) .p70-footer-brand small {
     color: #c1d1d2
 }
 
-body.p70 .p70-footer-main>p {
+body:has(.p70-topline) .p70-footer-main>p {
     font-size: 9px;
     color: #c4d2d3;
     margin: 0
 }
 
-body.p70 .p70-footer-main nav {
+body:has(.p70-topline) .p70-footer-main nav {
     display: flex;
     gap: 17px;
     flex-wrap: wrap;
@@ -11107,11 +11107,11 @@ body.p70 .p70-footer-main nav {
     color: #dce7e6
 }
 
-body.p70 .p70-footer-main nav a:hover {
+body:has(.p70-topline) .p70-footer-main nav a:hover {
     color: #b6d9c6
 }
 
-body.p70 .p70-footer-bottom {
+body:has(.p70-topline) .p70-footer-bottom {
     display: flex;
     justify-content: space-between;
     gap: 15px;
@@ -11120,63 +11120,63 @@ body.p70 .p70-footer-bottom {
     font-size: 8px
 }
 
-body.p70 a:focus-visible,body.p70 summary:focus-visible {
+body:has(.p70-topline) a:focus-visible,body:has(.p70-topline) summary:focus-visible {
     outline: 2px solid #e6a83e;
     outline-offset: 3px
 }
 
 @media(max-width: 1050px) {
-    body.p70 .p70-menu {
+    body:has(.p70-topline) .p70-menu {
         gap:11px;
         font-size: 10px
     }
 
-    body.p70 .p70-industry-grid {
+    body:has(.p70-topline) .p70-industry-grid {
         grid-template-columns: repeat(2,minmax(0,1fr))
     }
 
-    body.p70 .p70-brand-grid {
+    body:has(.p70-topline) .p70-brand-grid {
         grid-template-columns: repeat(4,1fr)
     }
 }
 
 @media(max-width: 760px) {
-    body.p70 .p70-wrap {
+    body:has(.p70-topline) .p70-wrap {
         width:min(100% - 34px,620px)
     }
 
-    body.p70 .p70-topline-in {
+    body:has(.p70-topline) .p70-topline-in {
         min-height: 31px;
         font-size: 8px
     }
 
-    body.p70 .p70-topline-in>div span {
+    body:has(.p70-topline) .p70-topline-in>div span {
         display: none
     }
 
-    body.p70 .p70-header {
+    body:has(.p70-topline) .p70-header {
         height: 68px
     }
 
-    body.p70 .p70-menu,body.p70 .p70-nav-cta {
+    body:has(.p70-topline) .p70-menu,body:has(.p70-topline) .p70-nav-cta {
         display: none
     }
 
-    body.p70 .p70-brand {
+    body:has(.p70-topline) .p70-brand {
         font-size: 19px
     }
 
-    body.p70 .p70-brand img {
+    body:has(.p70-topline) .p70-brand img {
         width: 37px;
         height: 37px
     }
 
-    body.p70 .p70-mobile-nav {
+    body:has(.p70-topline) .p70-mobile-nav {
         display: block;
         position: relative
     }
 
-    body.p70 .p70-mobile-nav summary {
+    body:has(.p70-topline) .p70-mobile-nav summary {
         list-style: none;
         width: 39px;
         height: 39px;
@@ -11189,18 +11189,18 @@ body.p70 a:focus-visible,body.p70 summary:focus-visible {
         cursor: pointer
     }
 
-    body.p70 .p70-mobile-nav summary::-webkit-details-marker {
+    body:has(.p70-topline) .p70-mobile-nav summary::-webkit-details-marker {
         display: none
     }
 
-    body.p70 .p70-mobile-nav summary span {
+    body:has(.p70-topline) .p70-mobile-nav summary span {
         display: block;
         width: 17px;
         height: 2px;
         background: #286273
     }
 
-    body.p70 .p70-mobile-nav nav {
+    body:has(.p70-topline) .p70-mobile-nav nav {
         position: absolute;
         top: 47px;
         left: 0;
@@ -11213,99 +11213,99 @@ body.p70 a:focus-visible,body.p70 summary:focus-visible {
         gap: 0
     }
 
-    body.p70 .p70-mobile-nav nav a {
+    body:has(.p70-topline) .p70-mobile-nav nav a {
         padding: 10px 9px;
         font-size: 11px;
         color: #46616b;
         border-bottom: 1px solid #f0f3f1
     }
 
-    body.p70 .p70-mobile-nav nav a:last-child {
+    body:has(.p70-topline) .p70-mobile-nav nav a:last-child {
         border: 0
     }
 
-    body.p70 .p70-section {
+    body:has(.p70-topline) .p70-section {
         padding: 55px 0
     }
 
-    body.p70 .p70-section-head {
+    body:has(.p70-topline) .p70-section-head {
         display: block;
         margin-bottom: 22px
     }
 
-    body.p70 .p70-section-head h2 {
+    body:has(.p70-topline) .p70-section-head h2 {
         font-size: 26px
     }
 
-    body.p70 .p70-section-head>p {
+    body:has(.p70-topline) .p70-section-head>p {
         margin-top: 10px;
         font-size: 9px
     }
 
-    body.p70 .p70-industry-grid {
+    body:has(.p70-topline) .p70-industry-grid {
         grid-template-columns: 1fr 1fr;
         gap: 9px
     }
 
-    body.p70 .p70-industry-grid img {
+    body:has(.p70-topline) .p70-industry-grid img {
         height: 130px
     }
 
-    body.p70 .p70-industry-grid article>div {
+    body:has(.p70-topline) .p70-industry-grid article>div {
         padding: 11px
     }
 
-    body.p70 .p70-industry-grid h3 {
+    body:has(.p70-topline) .p70-industry-grid h3 {
         font-size: 13px
     }
 
-    body.p70 .p70-industry-grid p {
+    body:has(.p70-topline) .p70-industry-grid p {
         font-size: 8px
     }
 
-    body.p70 .p70-brand-grid {
+    body:has(.p70-topline) .p70-brand-grid {
         grid-template-columns: repeat(4,1fr);
         gap: 7px
     }
 
-    body.p70 .p70-brand-grid>div {
+    body:has(.p70-topline) .p70-brand-grid>div {
         height: 76px;
         padding: 7px
     }
 
-    body.p70 .p70-brand-grid img {
+    body:has(.p70-topline) .p70-brand-grid img {
         max-height: 55px
     }
 
-    body.p70 .p70-brand-foot {
+    body:has(.p70-topline) .p70-brand-foot {
         font-size: 8px
     }
 
-    body.p70 .p70-footer-main {
+    body:has(.p70-topline) .p70-footer-main {
         align-items: flex-start;
         flex-direction: column;
         gap: 12px
     }
 
-    body.p70 .p70-footer-main nav {
+    body:has(.p70-topline) .p70-footer-main nav {
         gap: 13px
     }
 
-    body.p70 .p70-footer-bottom {
+    body:has(.p70-topline) .p70-footer-bottom {
         font-size: 7px
     }
 }
 
 @media(max-width: 390px) {
-    body.p70 .p70-wrap {
+    body:has(.p70-topline) .p70-wrap {
         width:calc(100% - 26px)
     }
 
-    body.p70 .p70-industry-grid {
+    body:has(.p70-topline) .p70-industry-grid {
         grid-template-columns: 1fr
     }
 
-    body.p70 .p70-industry-grid img {
+    body:has(.p70-topline) .p70-industry-grid img {
         height: 180px
     }
 }
