@@ -6314,6 +6314,12 @@ body.c5-page .palette-section .chip {
   border:1px solid #dce3e8;
   border-radius:50%;
 }
+body.c5-page .palette-section .chip.black { background:#15191f; }
+body.c5-page .palette-section .chip.white { background:#f5f6f7; }
+body.c5-page .palette-section .chip.blue { background:#1769aa; }
+body.c5-page .palette-section .chip.green { background:#32835d; }
+body.c5-page .palette-section .chip.red { background:#b63b42; }
+body.c5-page .palette-section .chip.custom { background:linear-gradient(135deg,#5268a8,#8b5aa4); }
 body.c5-page .palette-section .swatch-copy h3 {
   margin:0 0 5px;
   color:#173d5b;
