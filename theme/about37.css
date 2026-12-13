@@ -329,62 +329,29 @@
     }
 }
 
-.about59 .hero-visual.two-text {
+.about58 .hero-visual.four {
     display: grid;
-    grid-template-columns: 1fr .78fr;
-    gap: 24px;
-    align-items: stretch
-}
-
-.about59 .two-portraits {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-columns: repeat(4,minmax(0,1fr));
     gap: 12px;
-    height: 546px;
+    height: 548px;
 }
 
-.about59 .two-portraits .portrait {
+.about58 .hero-visual.four .portrait {
     height: 100%
 }
 
-.about59 .hero-note {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 28px 34px;
-    border: 1px solid #ffffff20;
-    background: #0b2945
+.about58 .hero-heading {
+    margin-bottom: 24px
 }
 
-.about59 .hero-note h2 {
-    font-size: 27px
-}
-
-.about59 .hero-note span {
-    margin-top: 20px;
-    color: #75b9e8;
-    font-size: 11px
-}
-
-.about59 .diptych {
+.about58 .team-row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.1fr;
-    gap: 12px;
-    height: 340px
+    grid-template-columns: repeat(6,1fr);
+    gap: 10px;
+    height: 235px
 }
 
-.about59 .diptych>.portrait {
-    height: 100%
-}
-
-.about59 .diptych-side {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 12px
-}
-
-.about59 .diptych-side .portrait {
+.about58 .team-row .portrait {
     height: 100%
 }
 
