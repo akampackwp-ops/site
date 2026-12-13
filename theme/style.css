@@ -13,7 +13,6 @@ html {
   overflow-x: clip;
   scroll-padding-top: 90px;
   scroll-behavior: smooth;
-  direction: ltr;
 }
 
 body {
@@ -23,8 +22,7 @@ body {
   margin: 0px;
   color: var(--ink);
   background: white;
-  direction: ltr;
-  text-align: left;}
+}
 
 h1, h2, h3, h4, strong, small, code, pre, td, th {
   overflow-wrap: anywhere;
