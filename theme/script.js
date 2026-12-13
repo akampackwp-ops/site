@@ -283,11 +283,8 @@ document.querySelectorAll('[data-slider]').forEach(slider => {
     const dot = document.createElement('button');
     dot.type = 'button';
     dot.className = 'slider-dot';
+    dot.dataset.slideIndex = String(i);
     dot.setAttribute('aria-label', 'نمایش تصویر ' + (i + 1));
-    dot.addEventListener('click', () => {
-      show(i);
-      restart();
-    });
     return dot;
   });
 
@@ -304,6 +301,15 @@ document.querySelectorAll('[data-slider]').forEach(slider => {
       dot.setAttribute('aria-current', i === active ? 'true' : 'false');
     });
   };
+
+  dotsContainer.addEventListener('click', event => {
+    const dot = event.target.closest('.slider-dot');
+    if (!dot || !dotsContainer.contains(dot)) return;
+    const index = Number(dot.dataset.slideIndex);
+    if (!Number.isInteger(index)) return;
+    show(index);
+    restart();
+  });
 
   const section = slider.closest('.process') || slider.closest('.events') || slider;
   let inView = false;
