@@ -170,7 +170,7 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
   width: min(100%, 760px);
 }
 
-.section {
+#story {
   position: relative;
   padding-block: 72px;
 }
@@ -495,8 +495,8 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 }
 
 /* Variants */
-.compact .section,
-.section.compact { padding-block: 36px; }
+.compact #story,
+#story.compact { padding-block: 36px; }
 .featured { border-color: #0756a5;  }
 
 /* Muted text contrast */
@@ -794,7 +794,7 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   .container,
   .imagebox,
   .mapboxinner { inline-size: min(calc(100% - (clamp(14px, 4vw, 22px) * 2)), 1300px); }
-  .section { padding-block: clamp(40px, 8vw, 60px); }
+  #story { padding-block: clamp(40px, 8vw, 60px); }
   .grade,
   .grid,
   .formrow,
@@ -811,7 +811,7 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   .container,
   .imagebox,
   .mapboxinner { inline-size: min(calc(100% - 28px), 1300px); }
-  .section { padding-block: 40px; }
+  #story { padding-block: 40px; }
   .grade,
   .grid,
   .formrow,
@@ -833,7 +833,7 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   .container,
   .imagebox,
   .mapboxinner { inline-size: min(calc(100% - (clamp(40px, 3vw, 64px) * 2)), 1300px); }
-  .section { padding-block: clamp(76px, 5vw, 104px); }
+  #story { padding-block: clamp(76px, 5vw, 104px); }
   .grade,
   .grid,
   .formrow,
@@ -844,7 +844,7 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   .container,
   .imagebox,
   .mapboxinner { inline-size: min(calc(100% - (clamp(64px, 4vw, 112px) * 2)), 1300px); }
-  .section { padding-block: clamp(88px, 5vw, 128px); }
+  #story { padding-block: clamp(88px, 5vw, 128px); }
   .grade,
   .grid,
   .formrow,
@@ -854,7 +854,7 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   .card { padding: 32px; }
   .gradeauto { gap: 28px; }
 }
-@media (max-width: 767.98px) and (orientation: landscape) { .section { padding-block: 36px; } }
+@media (max-width: 767.98px) and (orientation: landscape) { #story { padding-block: 36px; } }
 @supports (padding: max(0px)) {
   body {
     padding-left: max(0px, env(safe-area-inset-left));
