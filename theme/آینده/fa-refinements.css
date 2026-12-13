@@ -14705,7 +14705,7 @@ body.p75 .p75-footer nav a {
 }
 
 /* New independent design systems: 76 Uncode editorial,77 Woodmart commerce,78 Apple/Adobe narrative */
-body.p76,body.p77,body.p78 {
+body.p76,body.p77,body:has(.p78-hero) {
     margin: 0!important;
     min-width: 320px
 }
@@ -14905,7 +14905,7 @@ body.p76 .p76-lines small {
     margin-top: 4px
 }
 
-body.p77 .p77-foot,body.p78 .p78-foot {
+body.p77 .p77-foot,body:has(.p78-hero) .p78-foot {
     padding: 26px 11vw;
     background: #04152d;
     color: white;
@@ -14915,11 +14915,11 @@ body.p77 .p77-foot,body.p78 .p78-foot {
     font-size: 12px
 }
 
-body.p77 .p77-foot img,body.p78 .p78-foot img {
+body.p77 .p77-foot img,body:has(.p78-hero) .p78-foot img {
     filter: brightness(0) invert(1)
 }
 
-body.p77 .p77-foot small,body.p78 .p78-foot small {
+body.p77 .p77-foot small,body:has(.p78-hero) .p78-foot small {
     color: #c2d1e5
 }
 
@@ -15567,30 +15567,30 @@ body.p77 .p77-final>a {
     }
 }
 
-body.p78 {
+body:has(.p78-hero) {
     margin: 0!important;
     background: #f5f8fc;
     color: #071a35;
     font-family: Dana,Tahoma,sans-serif
 }
 
-body.p78 * {
+body:has(.p78-hero) * {
     box-sizing: border-box
 }
 
-body.p78 a {
+body:has(.p78-hero) a {
     text-decoration: none;
     color: inherit
 }
 
-body.p78 img {
+body:has(.p78-hero) img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover
 }
 
-body.p78 .p78-head {
+body:has(.p78-hero) .p78-head {
     height: 80px;
     padding: 0 7vw;
     background: #fff;
@@ -15600,7 +15600,7 @@ body.p78 .p78-head {
     border-bottom: 1px solid #dce5f0
 }
 
-body.p78 .p78-brand,body.p78 .p78-foot>a {
+body:has(.p78-hero) .p78-brand,body:has(.p78-hero) .p78-foot>a {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -15608,24 +15608,24 @@ body.p78 .p78-brand,body.p78 .p78-foot>a {
     font-weight: 900
 }
 
-body.p78 .p78-brand img,body.p78 .p78-foot img {
+body:has(.p78-hero) .p78-brand img,body:has(.p78-hero) .p78-foot img {
     width: 43px;
     height: 43px;
     object-fit: contain
 }
 
-body.p78 small {
+body:has(.p78-hero) small {
     display: block;
     font-size: 10px;
     color: #68788f
 }
 
-body.p78 .p78-head>span {
+body:has(.p78-hero) .p78-head>span {
     font-size: 12px;
     color: #63738a
 }
 
-body.p78 .p78-head>a:last-child {
+body:has(.p78-hero) .p78-head>a:last-child {
     background: #0759c7;
     color: white;
     padding: 12px 17px;
@@ -15633,7 +15633,7 @@ body.p78 .p78-head>a:last-child {
     font-weight: 900
 }
 
-body.p78 .p78-hero {
+body:has(.p78-hero) .p78-hero {
     display: grid;
     grid-template-columns: 1fr 1fr;
     background: #071a35;
@@ -15641,37 +15641,37 @@ body.p78 .p78-hero {
     min-height: 620px
 }
 
-body.p78 .p78-hero>div {
+body:has(.p78-hero) .p78-hero>div {
     padding: 90px 9vw;
     align-self: center
 }
 
-body.p78 .eyebrow {
+body:has(.p78-hero) .eyebrow {
     font-size: 11px;
     color: #8dbbff;
     letter-spacing: 1.5px;
     font-weight: 900
 }
 
-body.p78 h1 {
+body:has(.p78-hero) h1 {
     font-size: clamp(49px,5.4vw,76px);
     line-height: 1.2;
     margin: 25px 0;
     font-weight: 900
 }
 
-body.p78 h1 em {
+body:has(.p78-hero) h1 em {
     font-style: normal;
     color: #63a4ff
 }
 
-body.p78 .p78-hero p {
+body:has(.p78-hero) .p78-hero p {
     font-size: 16px;
     line-height: 2.2;
     color: #d6e2f4
 }
 
-body.p78 .p78-hero>div>a {
+body:has(.p78-hero) .p78-hero>div>a {
     display: inline-block;
     background: #0759c7;
     padding: 14px 20px;
@@ -15679,20 +15679,20 @@ body.p78 .p78-hero>div>a {
     font-weight: 900
 }
 
-body.p78 .p78-hero figure {
+body:has(.p78-hero) .p78-hero figure {
     margin: 0;
     position: relative;
     min-height: 620px
 }
 
-body.p78 .p78-hero figure:after {
+body:has(.p78-hero) .p78-hero figure:after {
     content: "";
     position: absolute;
     inset: 60% 0 0;
     background: linear-gradient(transparent,#06152d)
 }
 
-body.p78 .p78-hero figcaption {
+body:has(.p78-hero) .p78-hero figcaption {
     position: absolute;
     z-index: 1;
     bottom: 30px;
@@ -15703,13 +15703,13 @@ body.p78 .p78-hero figcaption {
     font-weight: 800
 }
 
-body.p78 .p78-hero figcaption b {
+body:has(.p78-hero) .p78-hero figcaption b {
     font-size: 11px;
     color: #8dbbff;
     letter-spacing: 1.5px
 }
 
-body.p78 .p78-principles {
+body:has(.p78-hero) .p78-principles {
     padding: 90px 10vw;
     background: white;
     display: grid;
@@ -15718,44 +15718,44 @@ body.p78 .p78-principles {
     align-items: start
 }
 
-body.p78 .p78-principles>span,body.p78 .p78-feature>div>span,body.p78 .p78-rd header>span,body.p78 .p78-identity>div>span,body.p78 .p78-market>div>span,body.p78 .p78-products>div>span {
+body:has(.p78-hero) .p78-principles>span,body:has(.p78-hero) .p78-feature>div>span,body:has(.p78-hero) .p78-rd header>span,body:has(.p78-hero) .p78-identity>div>span,body:has(.p78-hero) .p78-market>div>span,body:has(.p78-hero) .p78-products>div>span {
     font-size: 11px;
     color: #0759c7;
     letter-spacing: 1.5px;
     font-weight: 900
 }
 
-body.p78 h2 {
+body:has(.p78-hero) h2 {
     font-size: clamp(30px,3.4vw,46px);
     line-height: 1.4;
     margin: 12px 0;
     font-weight: 900
 }
 
-body.p78 .p78-principles p,body.p78 .p78-feature p,body.p78 .p78-identity p,body.p78 .p78-market p {
+body:has(.p78-hero) .p78-principles p,body:has(.p78-hero) .p78-feature p,body:has(.p78-hero) .p78-identity p,body:has(.p78-hero) .p78-market p {
     font-size: 15px;
     line-height: 2.2;
     color: #465873
 }
 
-body.p78 .p78-principles aside {
+body:has(.p78-hero) .p78-principles aside {
     border-right: 3px solid #0759c7;
     padding-right: 18px
 }
 
-body.p78 .p78-principles aside b {
+body:has(.p78-hero) .p78-principles aside b {
     font-size: 55px;
     color: #0759c7;
     display: block
 }
 
-body.p78 .p78-principles aside strong,body.p78 .p78-principles aside small {
+body:has(.p78-hero) .p78-principles aside strong,body:has(.p78-hero) .p78-principles aside small {
     display: block;
     font-size: 12px;
     margin-top: 7px
 }
 
-body.p78 .p78-feature {
+body:has(.p78-hero) .p78-feature {
     padding: 90px 10vw;
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -15763,13 +15763,13 @@ body.p78 .p78-feature {
     align-items: center
 }
 
-body.p78 .p78-feature figure,body.p78 .p78-identity figure,body.p78 .p78-market figure {
+body:has(.p78-hero) .p78-feature figure,body:has(.p78-hero) .p78-identity figure,body:has(.p78-hero) .p78-market figure {
     margin: 0;
     height: 420px;
     position: relative
 }
 
-body.p78 .p78-feature figcaption,body.p78 .p78-identity figcaption,body.p78 .p78-market figcaption {
+body:has(.p78-hero) .p78-feature figcaption,body:has(.p78-hero) .p78-identity figcaption,body:has(.p78-hero) .p78-market figcaption {
     position: absolute;
     bottom: 0;
     right: 0;
@@ -15780,54 +15780,54 @@ body.p78 .p78-feature figcaption,body.p78 .p78-identity figcaption,body.p78 .p78
     font-weight: 800
 }
 
-body.p78 .p78-feature.alt {
+body:has(.p78-hero) .p78-feature.alt {
     background: #eaf1fa
 }
 
-body.p78 .p78-rd {
+body:has(.p78-hero) .p78-rd {
     padding: 90px 10vw;
     background: white
 }
 
-body.p78 .p78-rd header {
+body:has(.p78-hero) .p78-rd header {
     max-width: 760px;
     margin-bottom: 30px
 }
 
-body.p78 .p78-rd>div {
+body:has(.p78-hero) .p78-rd>div {
     display: grid;
     grid-template-columns: 1fr 1fr;
     background: #071a35;
     color: white
 }
 
-body.p78 .p78-rd>div>img {
+body:has(.p78-hero) .p78-rd>div>img {
     height: 390px
 }
 
-body.p78 .p78-rd article {
+body:has(.p78-hero) .p78-rd article {
     padding: 40px;
     align-self: center
 }
 
-body.p78 .p78-rd article>b {
+body:has(.p78-hero) .p78-rd article>b {
     font-size: 11px;
     color: #8bbaff;
     letter-spacing: 1.5px
 }
 
-body.p78 .p78-rd h3 {
+body:has(.p78-hero) .p78-rd h3 {
     font-size: 30px;
     line-height: 1.4
 }
 
-body.p78 .p78-rd p {
+body:has(.p78-hero) .p78-rd p {
     font-size: 14px;
     line-height: 2.2;
     color: #d2e0f2
 }
 
-body.p78 .p78-identity {
+body:has(.p78-hero) .p78-identity {
     padding: 90px 10vw;
     background: #eaf1fa;
     display: grid;
@@ -15836,14 +15836,14 @@ body.p78 .p78-identity {
     align-items: center
 }
 
-body.p78 .p78-identity>div>b {
+body:has(.p78-hero) .p78-identity>div>b {
     font-size: 43px;
     color: #0759c7;
     display: block;
     margin-top: 20px
 }
 
-body.p78 .p78-market {
+body:has(.p78-hero) .p78-market {
     padding: 90px 10vw;
     background: white;
     display: grid;
@@ -15852,23 +15852,23 @@ body.p78 .p78-market {
     align-items: center
 }
 
-body.p78 .p78-market figure {
+body:has(.p78-hero) .p78-market figure {
     background: #f1f5fa
 }
 
-body.p78 .p78-market figure img {
+body:has(.p78-hero) .p78-market figure img {
     object-fit: contain;
     padding: 25px
 }
 
-body.p78 .p78-countries {
+body:has(.p78-hero) .p78-countries {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 20px
 }
 
-body.p78 .p78-countries b {
+body:has(.p78-hero) .p78-countries b {
     background: #eaf1fa;
     border: 1px solid #cbd9ed;
     padding: 8px 12px;
@@ -15876,7 +15876,7 @@ body.p78 .p78-countries b {
     color: #173e72
 }
 
-body.p78 .p78-products {
+body:has(.p78-hero) .p78-products {
     padding: 85px 10vw;
     background: #071a35;
     color: white;
@@ -15885,11 +15885,11 @@ body.p78 .p78-products {
     gap: 8vw
 }
 
-body.p78 .p78-products>div>span {
+body:has(.p78-hero) .p78-products>div>span {
     color: #8dbbff
 }
 
-body.p78 .p78-products nav a {
+body:has(.p78-hero) .p78-products nav a {
     display: block;
     padding: 17px 0;
     border-bottom: 1px solid #315078;
@@ -15897,7 +15897,7 @@ body.p78 .p78-products nav a {
     font-weight: 800
 }
 
-body.p78 .p78-final {
+body:has(.p78-hero) .p78-final {
     padding: 65px 10vw;
     background: #0759c7;
     color: white;
@@ -15907,16 +15907,16 @@ body.p78 .p78-final {
     gap: 25px
 }
 
-body.p78 .p78-final>span {
+body:has(.p78-hero) .p78-final>span {
     font-size: 11px;
     letter-spacing: 2px
 }
 
-body.p78 .p78-final h2 {
+body:has(.p78-hero) .p78-final h2 {
     max-width: 720px
 }
 
-body.p78 .p78-final>a {
+body:has(.p78-hero) .p78-final>a {
     background: white;
     color: #0759c7;
     padding: 16px 20px;
@@ -15925,124 +15925,124 @@ body.p78 .p78-final>a {
 }
 
 @media(max-width: 850px) {
-    body.p78 .p78-head>span {
+    body:has(.p78-hero) .p78-head>span {
         display:none
     }
 
-    body.p78 .p78-hero {
+    body:has(.p78-hero) .p78-hero {
         grid-template-columns: 1fr
     }
 
-    body.p78 .p78-hero>div {
+    body:has(.p78-hero) .p78-hero>div {
         padding: 65px 8vw 35px
     }
 
-    body.p78 .p78-hero figure {
+    body:has(.p78-hero) .p78-hero figure {
         min-height: 350px
     }
 
-    body.p78 .p78-principles {
+    body:has(.p78-hero) .p78-principles {
         grid-template-columns: 1fr 1fr;
         padding: 65px 8vw
     }
 
-    body.p78 .p78-principles aside {
+    body:has(.p78-hero) .p78-principles aside {
         grid-column: 2
     }
 
-    body.p78 .p78-feature,body.p78 .p78-identity,body.p78 .p78-market {
+    body:has(.p78-hero) .p78-feature,body:has(.p78-hero) .p78-identity,body:has(.p78-hero) .p78-market {
         padding: 65px 8vw;
         gap: 30px
     }
 
-    body.p78 .p78-rd {
+    body:has(.p78-hero) .p78-rd {
         padding: 65px 8vw
     }
 
-    body.p78 .p78-rd article {
+    body:has(.p78-hero) .p78-rd article {
         padding: 24px
     }
 
-    body.p78 .p78-products {
+    body:has(.p78-hero) .p78-products {
         padding: 65px 8vw
     }
 }
 
 @media(max-width: 560px) {
-    body.p78 .p78-head {
+    body:has(.p78-hero) .p78-head {
         height:68px;
         padding: 0 14px
     }
 
-    body.p78 .p78-head>a:last-child {
+    body:has(.p78-hero) .p78-head>a:last-child {
         padding: 10px;
         font-size: 10px
     }
 
-    body.p78 h1 {
+    body:has(.p78-hero) h1 {
         font-size: 43px
     }
 
-    body.p78 .p78-hero figure {
+    body:has(.p78-hero) .p78-hero figure {
         min-height: 260px
     }
 
-    body.p78 .p78-principles {
+    body:has(.p78-hero) .p78-principles {
         grid-template-columns: 1fr;
         padding: 50px 22px
     }
 
-    body.p78 .p78-principles aside {
+    body:has(.p78-hero) .p78-principles aside {
         grid-column: auto
     }
 
-    body.p78 .p78-feature,body.p78 .p78-feature.alt,body.p78 .p78-identity,body.p78 .p78-market {
+    body:has(.p78-hero) .p78-feature,body:has(.p78-hero) .p78-feature.alt,body:has(.p78-hero) .p78-identity,body:has(.p78-hero) .p78-market {
         grid-template-columns: 1fr;
         padding: 50px 22px;
         gap: 20px
     }
 
-    body.p78 .p78-feature figure,body.p78 .p78-identity figure,body.p78 .p78-market figure {
+    body:has(.p78-hero) .p78-feature figure,body:has(.p78-hero) .p78-identity figure,body:has(.p78-hero) .p78-market figure {
         height: 250px
     }
 
-    body.p78 .p78-feature.alt figure {
+    body:has(.p78-hero) .p78-feature.alt figure {
         order: 2
     }
 
-    body.p78 .p78-rd {
+    body:has(.p78-hero) .p78-rd {
         padding: 50px 22px
     }
 
-    body.p78 .p78-rd>div {
+    body:has(.p78-hero) .p78-rd>div {
         grid-template-columns: 1fr
     }
 
-    body.p78 .p78-rd>div>img {
+    body:has(.p78-hero) .p78-rd>div>img {
         height: 230px
     }
 
-    body.p78 .p78-rd article {
+    body:has(.p78-hero) .p78-rd article {
         padding: 25px
     }
 
-    body.p78 .p78-products {
+    body:has(.p78-hero) .p78-products {
         grid-template-columns: 1fr;
         padding: 50px 22px;
         gap: 20px
     }
 
-    body.p78 .p78-final {
+    body:has(.p78-hero) .p78-final {
         align-items: flex-start;
         flex-direction: column;
         padding: 50px 22px
     }
 
-    body.p78 .p78-final h2 {
+    body:has(.p78-hero) .p78-final h2 {
         font-size: 29px
     }
 
-    body.p78 .p78-foot {
+    body:has(.p78-hero) .p78-foot {
         align-items: flex-start;
         flex-direction: column;
         gap: 12px
