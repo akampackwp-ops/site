@@ -259,8 +259,8 @@ if (videoTrigger && videoLightbox &&
 const sliderRestarters = [];
 const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
 document.querySelectorAll('[data-slider]').forEach(slider => {
-  const slides = [...slider.querySelectorAll('.slider-slides img')];
-  const dotsContainer = slider.querySelector('.slider-dots');
+  const slides = [...slider.querySelectorAll('[data-slider-slides] img')];
+  const dotsContainer = slider.querySelector('[data-slider-dots]');
   if (slides.length < 1 || !dotsContainer) return;
 
   const dots = slides.map((slide, i) => {
