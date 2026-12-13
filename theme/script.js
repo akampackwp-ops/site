@@ -4,6 +4,22 @@ const navBackdrop = document.querySelector('.nav-backdrop');
 const navClose = document.querySelector('.nav-close');
 const siteHeader = document.querySelector('.header');
 
+const openDialog = (dialog, focusTarget) => {
+  const previousFocus = document.activeElement;
+  dialog.classList.add('is-open');
+  dialog.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('lightbox-open');
+  focusTarget?.focus();
+  return previousFocus;
+};
+
+const closeDialog = (dialog, previousFocus) => {
+  dialog.classList.remove('is-open');
+  dialog.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('lightbox-open');
+  previousFocus?.focus();
+};
+
 const trapFocus = (container, event) => {
   if (event.key !== 'Tab') return;
   const focusable = [...container.querySelectorAll('a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])')]
@@ -125,20 +141,11 @@ if (lightbox && certificateButtons.length &&
   };
 
   const openLightbox = index => {
-    previousFocus = document.activeElement;
     showCertificate(index);
-    lightbox.classList.add('is-open');
-    lightbox.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('lightbox-open');
-    closeButton.focus();
+    previousFocus = openDialog(lightbox, closeButton);
   };
 
-  const closeLightbox = () => {
-    lightbox.classList.remove('is-open');
-    lightbox.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('lightbox-open');
-    if (previousFocus) previousFocus.focus();
-  };
+  const closeLightbox = () => closeDialog(lightbox, previousFocus);
 
   certificateButtons.forEach((button, index) => {
     button.addEventListener('click', () => openLightbox(index));
@@ -220,18 +227,11 @@ if (videoTrigger && videoLightbox &&
   const closeVideo = () => {
     video.pause();
     video.currentTime = 0;
-    videoLightbox.classList.remove('is-open');
-    videoLightbox.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('lightbox-open');
-    if (videoPreviousFocus) videoPreviousFocus.focus();
+    closeDialog(videoLightbox, videoPreviousFocus);
   };
 
   videoTrigger.addEventListener('click', () => {
-    videoPreviousFocus = document.activeElement;
-    videoLightbox.classList.add('is-open');
-    videoLightbox.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('lightbox-open');
-    closeVideoButton.focus();
+    videoPreviousFocus = openDialog(videoLightbox, closeVideoButton);
     video.muted = false;
     video.volume = 1;
     const playback = video.play();
@@ -384,18 +384,11 @@ if (eventVideoPopup &&
       video.pause();
       video.currentTime = 0;
     });
-    eventVideoPopup.classList.remove('is-open');
-    eventVideoPopup.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('lightbox-open');
-    if (eventVideoPreviousFocus) eventVideoPreviousFocus.focus();
+    closeDialog(eventVideoPopup, eventVideoPreviousFocus);
   };
 
   eventVideoTriggers.forEach((trigger, index) => trigger.addEventListener('click', () => {
-    eventVideoPreviousFocus = document.activeElement;
-    eventVideoPopup.classList.add('is-open');
-    eventVideoPopup.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('lightbox-open');
-    eventVideoClose.focus();
+    eventVideoPreviousFocus = openDialog(eventVideoPopup, eventVideoClose);
     showEventVideo(Number(trigger.dataset.videoIndex ?? index));
   }));
 
