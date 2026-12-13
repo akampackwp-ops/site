@@ -109,3 +109,25 @@
 .contact-form-studio-01 .layout-signature-form .contact-form{border:0;border-right:3px solid var(--blue);box-shadow:0 15px 40px rgba(13,42,60,.08)}
 @media(max-width:850px){.contact-form-studio-01 .form-layout{grid-template-columns:1fr}.contact-form-studio-01 .form-art,.contact-form-studio-01 .icon-rail,.contact-form-studio-01 .step-rail,.contact-form-studio-01 .tile-legend,.contact-form-studio-01 .blueprint-art,.contact-form-studio-01 .portal-art,.contact-form-studio-01 .poster-art,.contact-form-studio-01 .cutout-art,.contact-form-studio-01 .window-art{min-height:145px}.contact-form-studio-01 .layout-icon-rail{grid-template-columns:1fr}.contact-form-studio-01 .layout-icon-rail .icon-rail{grid-column:1;grid-row:1}.contact-form-studio-01 .layout-icon-rail .contact-form{grid-column:1}.contact-form-studio-01 .layout-two-step-look{grid-template-columns:1fr}.contact-form-studio-01 .layout-two-step-look .step-rail,.contact-form-studio-01 .layout-two-step-look .contact-form{grid-column:1;grid-row:auto}.contact-form-studio-01 .layout-side-note-form{grid-template-columns:1fr}.contact-form-studio-01 .layout-side-note-form .form-art,.contact-form-studio-01 .layout-side-note-form .contact-form{grid-column:1;grid-row:auto}}
 @media(max-width:560px){.contact-form-studio-01 .form-scene{padding:50px 14px}.contact-form-studio-01 .form-intro h3{font-size:21px}.contact-form-studio-01 .contact-form{padding:18px}.contact-form-studio-01 .fields,.contact-form-studio-01 .layout-compact-grid .fields,.contact-form-studio-01 .layout-wide-message-form .fields{grid-template-columns:1fr}.contact-form-studio-01 .message-field,.contact-form-studio-01 .layout-compact-grid .message-field{grid-column:1}.contact-form-studio-01 .send-button{width:100%;justify-content:space-between}.contact-form-studio-01 .floating-icon{right:22px}}
+
+/* Infographic contact-form treatment */
+.contact-form-studio-01 .form-scene:nth-child(3n+1){background:#edf2f5;color:#17364b}
+.contact-form-studio-01 .form-scene:nth-child(3n+2){background:#102d42;color:#fff}
+.contact-form-studio-01 .form-scene:nth-child(3n){background:#dce8ef;color:#17364b}
+.contact-form-studio-01 .form-scene:nth-child(3n+2) .form-intro p{color:#b7cbd7}
+.contact-form-studio-01 .form-scene:nth-child(3n+2) .eyebrow{color:#8bc4e2}
+.contact-form-studio-01 .contact-form{background:transparent;border:0;padding:0;gap:14px}
+.contact-form-studio-01 .fields{gap:10px}
+.contact-form-studio-01 .field{background:#fff;border:1px solid #cbd9e1;padding:12px;position:relative}
+.contact-form-studio-01 .field label{color:#28749b}
+.contact-form-studio-01 .field input,.contact-form-studio-01 .field select,.contact-form-studio-01 .field textarea{background:#f2f6f8;border:1px solid #d5e0e6}
+.contact-form-studio-01 .form-art,.contact-form-studio-01 .icon-rail,.contact-form-studio-01 .step-rail,.contact-form-studio-01 .tile-legend,.contact-form-studio-01 .blueprint-art,.contact-form-studio-01 .portal-art,.contact-form-studio-01 .poster-art,.contact-form-studio-01 .cutout-art,.contact-form-studio-01 .window-art{background-color:#dce8ef;background-image:repeating-linear-gradient(135deg,rgba(40,116,155,.22) 0,rgba(40,116,155,.22) 1px,transparent 1px,transparent 10px);border:1px solid #a9c5d5}
+.contact-form-studio-01 .form-art b,.contact-form-studio-01 .form-art span,.contact-form-studio-01 .hatch-art b,.contact-form-studio-01 .hatch-art span{position:relative;z-index:1;background:#f4f8fa;padding:5px 8px}
+.contact-form-studio-01 .blue-art,.contact-form-studio-01 .send-button{background:#28749b;color:#fff}
+.contact-form-studio-01 .icon-rail{background-color:#28749b;color:#fff;border:8px solid #dce8ef}
+.contact-form-studio-01 .icon-rail .form-symbol{color:#fff}
+.contact-form-studio-01 .form-scene:nth-child(3n+2) .field{background:#173c54;border-color:#41647a}
+.contact-form-studio-01 .form-scene:nth-child(3n+2) .field label{color:#a9d5ec}
+.contact-form-studio-01 .form-scene:nth-child(3n+2) .field input,.contact-form-studio-01 .form-scene:nth-child(3n+2) .field select,.contact-form-studio-01 .form-scene:nth-child(3n+2) .field textarea{background:#f4f8fa;color:#17364b}
+.contact-form-studio-01 .form-scene:nth-child(3n+2) .form-note{color:#b7cbd7}
+.contact-form-studio-01 .form-note{background:rgba(40,116,155,.09);padding:8px 10px}
