@@ -427,7 +427,7 @@ footer {
 .eyebrow {
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 2px;
+  
   color: rgb(79, 110, 164);
   text-transform: uppercase
 }
@@ -826,7 +826,7 @@ background: rgb(255, 255, 255)
   /* color: rgb(22, 128, 154); */
   /* font-size: 10px; */
   /* font-weight: 700; */
-  /* letter-spacing: 0.02em; */
+  
 }
 
 .eyebrow-line::before {
@@ -962,7 +962,7 @@ background: rgb(255, 255, 255)
 
 .footer-bottom span:last-child {
   font-weight: 900;
-  letter-spacing: 0.1em;
+  
   direction: ltr
 }
 
@@ -1107,7 +1107,7 @@ background: rgb(8, 103, 213);
   gap: 6px;
   font-weight: 800;
   font-size: 10px;
-  /* letter-spacing: 0.04em; */
+  
   color: rgb(180, 215, 255);
 }
 
@@ -1529,7 +1529,7 @@ background: rgb(7, 88, 201)
   color: rgb(197, 197, 197);
   font-weight: 700;
   font-size: 8px;
-  letter-spacing: 0.13em
+  
 }
 
 .events-list h3 {
@@ -2692,7 +2692,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     margin-bottom: 3px;
     color: rgb(65, 125, 190);
     font-size: 9px;
-    letter-spacing: 0;
+    
   }
 
   .events-list h3 {
@@ -4048,7 +4048,7 @@ body.product-page{
   transform: rotate(180deg);
   color: #b7cce5;
   font-size: 12px;
-  letter-spacing: 1.8px;
+  
   white-space: nowrap;
 }
 .c1-hero .hero-rail i{
@@ -4249,7 +4249,7 @@ body.product-page{
 }
    .c1-hero .hero-rail span{
   font-size:10px;
-  letter-spacing:1px;
+  
 }
   .c1-story{
   grid-template-columns:1fr;
@@ -4345,7 +4345,7 @@ body.product-page{
 }
   .c1-hero .hero-rail span{
   font-size:8px;
-  letter-spacing:0;
+  
 }
   .c1-hero .hero-rail i{
   min-height:55px;
@@ -5377,7 +5377,7 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     color: #087fbe;
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1px;
+    
     margin-bottom: 12px
 }
 
@@ -5893,7 +5893,7 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
 :scope .hero .hero-media{opacity:.62;object-position:center}
 :scope .hero-content{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:50px;align-items:center;padding-block:150px 82px}
 :scope .hero-copy{max-width:680px}
-:scope .eyebrow{display:inline-flex;color:#b9d7f5;font-size:11px;font-weight:800;letter-spacing:.02em}
+:scope .eyebrow{display:inline-flex;color:#b9d7f5;font-size:11px;font-weight:800;}
 :scope .hero h1{font-size:30px;line-height:1.5;color:#fff;margin:14px 0}
 :scope .hero-copy>p{max-width:610px;color:#e0eaf5;font-size:13px;line-height:2.35}
 :scope .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
@@ -6040,7 +6040,7 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
     color:#193a55;
   }
   :scope > aside { min-width:0; }
-  :scope > aside small { display:block; color:#0b69b8; font-size:10px; font-weight:700; letter-spacing:.04em; margin-bottom:12px; }
+  :scope > aside small { display:block; color:#0b69b8; font-size:10px; font-weight:700;  margin-bottom:12px; }
   :scope > aside h2 { margin:0 0 12px; color:#153a5b; font-size:25px; line-height:1.8; font-weight:700; }
   :scope > aside p { margin:0; color:#687e91; font-size:12px; line-height:2.4; }
   :scope > aside img { display:block; width:100%; height:230px; margin-top:22px; object-fit:cover; }
