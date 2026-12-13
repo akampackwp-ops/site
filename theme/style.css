@@ -3345,10 +3345,6 @@ body.product-page{
 }
 
 @media(max-width: 760px) {
-.c1-format .format-grid{
-  grid-template-columns: 1fr;
-}
-
 .c1-format .format-grid article{
   grid-template-columns: 50px 1fr;
   padding: 17px;
@@ -4087,9 +4083,7 @@ body.product-page{
   /* Mobile menu uses the right-side drawer defined in end.css. */
 
 }
-@media (max-width: 600px) { .c1-hero .visual{
-  height: 270px;
-} }
+
 
 .content-block.info-guide{
   padding:72px 0 78px;
