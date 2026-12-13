@@ -10,39 +10,39 @@
 <meta name="description" content="نگاه آکام‌پک به کیفیت فیلم‌های بسته‌بندی؛ از توجه به ساختار و یکنواختی رول تا تناسب محصول با کاربرد و نیاز صنایع.">
 <link rel="stylesheet" href="fa-refinements.css">
 <style>
-@media(max-width:850px){body.p78 .p78-head{padding-inline:5vw}body.p78 .p78-head nav{display:none}}
-@media(max-width:560px){body.p78 .p78-head{padding-inline:18px}body.p78 .p78-head>a:last-child{display:none}body.p78 .p78-hero>div{padding-inline:24px}body.p78 .p78-hero h1{font-size:43px}}
-body.p78 .p78-head nav{display:flex;gap:clamp(12px,2vw,25px);align-items:center;font-size:11px;color:#5d7089}
-body.p78 .p78-head nav a:hover{color:#0759c7}
-body.p78 .p78-quality-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
-body.p78 .p78-quality-points article{padding:18px 17px;background:#f1f5fa;border-top:2px solid #0759c7}
-body.p78 .p78-quality-points b{display:block;color:#0759c7;font-size:11px}
-body.p78 .p78-quality-points strong{display:block;margin:7px 0 4px;font-size:14px;color:#17365f}
-body.p78 .p78-quality-points small{font-size:10px;line-height:2;color:#6c7c91}
-body.p78 .p78-identity figure img{object-fit:contain}
-body.p78 .p78-products nav a{display:flex;justify-content:space-between;align-items:center;gap:15px}
-body.p78 .p78-products nav a span{font-size:10px;color:#9dbbe4;font-weight:500}
-@media(max-width:850px){body.p78 .p78-quality-points{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){body.p78 .p78-quality-points{grid-template-columns:1fr}}
+@media(max-width:850px){body:has(.p78-hero) .p78-head{padding-inline:5vw}body:has(.p78-hero) .p78-head nav{display:none}}
+@media(max-width:560px){body:has(.p78-hero) .p78-head{padding-inline:18px}body:has(.p78-hero) .p78-head>a:last-child{display:none}body:has(.p78-hero) .p78-hero>div{padding-inline:24px}body:has(.p78-hero) .p78-hero h1{font-size:43px}}
+body:has(.p78-hero) .p78-head nav{display:flex;gap:clamp(12px,2vw,25px);align-items:center;font-size:11px;color:#5d7089}
+body:has(.p78-hero) .p78-head nav a:hover{color:#0759c7}
+body:has(.p78-hero) .p78-quality-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+body:has(.p78-hero) .p78-quality-points article{padding:18px 17px;background:#f1f5fa;border-top:2px solid #0759c7}
+body:has(.p78-hero) .p78-quality-points b{display:block;color:#0759c7;font-size:11px}
+body:has(.p78-hero) .p78-quality-points strong{display:block;margin:7px 0 4px;font-size:14px;color:#17365f}
+body:has(.p78-hero) .p78-quality-points small{font-size:10px;line-height:2;color:#6c7c91}
+body:has(.p78-hero) .p78-identity figure img{object-fit:contain}
+body:has(.p78-hero) .p78-products nav a{display:flex;justify-content:space-between;align-items:center;gap:15px}
+body:has(.p78-hero) .p78-products nav a span{font-size:10px;color:#9dbbe4;font-weight:500}
+@media(max-width:850px){body:has(.p78-hero) .p78-quality-points{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){body:has(.p78-hero) .p78-quality-points{grid-template-columns:1fr}}
 
 
-body.p78 .p78-feature figure, body.p78 .p78-identity figure, body.p78 .p78-market figure {
+body:has(.p78-hero) .p78-feature figure, body:has(.p78-hero) .p78-identity figure, body:has(.p78-hero) .p78-market figure {
     height: auto;
 }
 
 
 
 
-body.p78 .p78-head {
+body:has(.p78-hero) .p78-head {
     padding: 0 9vw;
 }
-body.p78 .p78-market {
+body:has(.p78-hero) .p78-market {
     padding: 90px 9vw;
 }
-body.p77 .p77-foot, body.p78 .p78-foot {
+body.p77 .p77-foot, body:has(.p78-hero) .p78-foot {
     padding: 26px 9vw;
 }
-body.p78 .p78-final {
+body:has(.p78-hero) .p78-final {
     padding: 65px 9vw;
 }
 
@@ -55,7 +55,7 @@ body.p78 .p78-final {
 
 </style>
 </head>
-<body class="p78" id="top">
+<body id="top">
 <header class="p78-head">
 <a class="p78-brand" href="https://akampack.com/"><img src="img/logo.webp" alt="نشان آکام‌پک"><span>آکام‌پک<small>تجلی کیفیت، قدرت تولید</small></span></a>
 <nav aria-label="ناوبری اصلی"><a href="#principles">نگاه به کیفیت</a><a href="#production">در جریان تولید</a><a href="#identity">درباره آکام‌پک</a><a href="#products">محصولات</a></nav>
