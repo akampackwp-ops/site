@@ -216,12 +216,6 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 }
 }
 
-@supports (padding: max(0px)) {
-body {
-  padding-left: max(0px, env(safe-area-inset-left));
-  padding-right: max(0px, env(safe-area-inset-right));
-}
-}
 
 @keyframes certificate-slide-next {
 from {
