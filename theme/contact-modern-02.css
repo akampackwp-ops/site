@@ -1,0 +1,57 @@
+
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Dana,sans-serif;background:#eaf0f4;color:#16364b}
+.contact-modern{--blue:#28749b;--navy:#102d42;--sky:#a8d7ef;--ink:#16364b;--muted:#718491;direction:rtl}
+.contact-modern .scene{padding:72px 24px;position:relative;overflow:hidden}
+.contact-modern .wrap{width:min(1240px,100%);margin:auto}
+.contact-modern .intro{display:flex;align-items:end;justify-content:space-between;gap:24px;margin:0 0 25px}
+.contact-modern .eyebrow{font-size:10px;font-weight:700;letter-spacing:1.6px;color:var(--blue)}
+.contact-modern h2{font-size:25px;line-height:1.5;margin:7px 0 0;font-weight:700}
+.contact-modern .intro p{font-size:12px;line-height:2;color:var(--muted);max-width:330px;margin:0}
+.contact-modern .composition{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,.8fr);gap:14px;align-items:stretch}
+.contact-modern .form-card{background:#fff;border:1px solid #d5e0e7;padding:26px;min-width:0;position:relative;z-index:1}
+.contact-modern .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.contact-modern .field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.contact-modern .field label{font-size:11px;font-weight:700;color:#416176}
+.contact-modern .field input,.contact-modern .field select,.contact-modern .field textarea{width:100%;min-width:0;border:1px solid #d9e3e9;background:#f6f9fa;padding:12px 13px;color:#16364b;font:12px Dana,sans-serif;border-radius:0;outline:none;transition:.2s}
+.contact-modern .field input,.contact-modern .field select{height:46px}
+.contact-modern .field textarea{min-height:112px;resize:vertical;line-height:1.9}
+.contact-modern .field input:focus,.contact-modern .field select:focus,.contact-modern .field textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(40,116,155,.1)}
+.contact-modern .field-message{grid-column:1/-1}
+.contact-modern .form-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px}
+.contact-modern .send{display:inline-flex;align-items:center;gap:30px;background:var(--blue);color:#fff;border:0;padding:13px 18px;font:700 12px Dana,sans-serif;cursor:pointer}
+.contact-modern .send b{font:20px Arial}
+.contact-modern .hint{font-size:10px;line-height:1.8;color:#81919c;margin:0}
+.contact-modern .art{position:relative;overflow:hidden;min-height:270px;padding:26px;background:#dce8ef;display:flex;flex-direction:column;justify-content:space-between;color:#173c54}
+.contact-modern .art:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(40,116,155,.22) 0,rgba(40,116,155,.22) 1px,transparent 1px,transparent 11px);pointer-events:none}
+.contact-modern .art:after{content:"";position:absolute;width:170px;height:170px;border:1px solid rgba(40,116,155,.35);border-radius:50%;left:-55px;bottom:-55px;box-shadow:0 0 0 18px rgba(40,116,155,.05),0 0 0 38px rgba(40,116,155,.04)}
+.contact-modern .art>*{position:relative;z-index:1}
+.contact-modern .art-icon{width:74px;height:74px;display:grid;place-items:center;background:var(--blue);color:#fff;font:42px Arial}
+.contact-modern .art strong{font-size:17px;max-width:220px;line-height:1.8;background:#f4f8fa;padding:7px 10px}
+.contact-modern .art small{font-size:9px;letter-spacing:1.5px;background:#f4f8fa;padding:5px 8px;width:max-content}
+.contact-modern .scene:nth-child(even){background:var(--navy);color:#fff}
+.contact-modern .scene:nth-child(even) .intro p{color:#b4c7d2}
+.contact-modern .scene:nth-child(even) .eyebrow{color:var(--sky)}
+.contact-modern .scene:nth-child(even) .form-card{background:#173b53;border-color:#31566d}
+.contact-modern .scene:nth-child(even) .field label{color:#b7d6e6}
+.contact-modern .scene:nth-child(even) .field input,.contact-modern .scene:nth-child(even) .field select,.contact-modern .scene:nth-child(even) .field textarea{background:#f5f8fa;color:#16364b}
+.contact-modern .scene:nth-child(even) .hint{color:#b4c7d2}
+.contact-modern .scene:nth-child(even) .art{background:#28749b;color:#fff;border:1px solid #72afd0}
+.contact-modern .scene:nth-child(even) .art:before{background:repeating-linear-gradient(135deg,rgba(255,255,255,.18) 0,rgba(255,255,255,.18) 1px,transparent 1px,transparent 11px)}
+.contact-modern .scene:nth-child(even) .art-icon{background:#fff;color:#28749b}
+.contact-modern .scene:nth-child(even) .art strong,.contact-modern .scene:nth-child(even) .art small{background:#12354c;color:#fff}
+
+.contact-modern-02 .layout-panel{grid-template-columns:minmax(0,1fr) minmax(280px,.9fr)}.contact-modern-02 .layout-panel .art{grid-column:1;grid-row:1}.contact-modern-02 .layout-panel .form-card{grid-column:2;grid-row:1}
+.contact-modern-02 .layout-editorial{grid-template-columns:1fr}.contact-modern-02 .layout-editorial .form-card{max-width:900px;margin-right:auto}.contact-modern-02 .layout-editorial .art{position:absolute;left:8%;top:32px;width:160px;min-height:160px;opacity:.95}
+.contact-modern-02 .layout-grid .form-card{background:transparent;border:0;padding:0}.contact-modern-02 .layout-grid .field{background:#fff;padding:13px;border:1px solid #d5e0e7}.contact-modern-02 .layout-grid .field input,.contact-modern-02 .layout-grid .field select,.contact-modern-02 .layout-grid .field textarea{background:#f1f5f7}
+.contact-modern-02 .layout-blue .art{background:#28749b;color:#fff;min-height:340px}.contact-modern-02 .layout-blue .art:before{background:repeating-linear-gradient(135deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.2) 1px,transparent 1px,transparent 9px)}.contact-modern-02 .layout-blue .art strong,.contact-modern-02 .layout-blue .art small{background:#12354c;color:#fff}
+.contact-modern-02 .layout-floating{position:relative;grid-template-columns:1fr}.contact-modern-02 .layout-floating .form-card{margin:25px 0 0 60px;box-shadow:18px 18px 0 #c6d9e4}.contact-modern-02 .layout-floating .art{position:absolute;left:0;top:0;width:180px;min-height:130px;padding:15px}
+.contact-modern-02 .layout-line .form-card{border:0;border-top:4px solid var(--blue);background:#f7fafb}.contact-modern-02 .layout-line .field input,.contact-modern-02 .layout-line .field select,.contact-modern-02 .layout-line .field textarea{border:0;border-bottom:1px solid #9db8c8;background:transparent}
+.contact-modern-02 .layout-reverse{grid-template-columns:minmax(220px,.7fr) minmax(0,1.5fr)}.contact-modern-02 .layout-reverse .art{grid-column:1}.contact-modern-02 .layout-reverse .form-card{grid-column:2;grid-row:1}
+.contact-modern-02 .layout-architect .form-card{border:1px solid var(--blue);outline:8px solid rgba(40,116,155,.12);outline-offset:7px}.contact-modern-02 .layout-architect .art{background-color:#e4edf2;background-image:linear-gradient(rgba(40,116,155,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(40,116,155,.13) 1px,transparent 1px);background-size:20px 20px}
+.contact-modern-02 .layout-focus{grid-template-columns:1fr}.contact-modern-02 .layout-focus .form-card{max-width:760px;margin:auto}.contact-modern-02 .layout-focus .art{min-height:85px;flex-direction:row;align-items:center}
+.contact-modern-02 .layout-compact{grid-template-columns:minmax(0,1.6fr) minmax(170px,.5fr)}.contact-modern-02 .layout-compact .form-card{padding:18px}.contact-modern-02 .layout-compact .field-message textarea{min-height:80px}
+
+@media(max-width:800px){.contact-modern .scene{padding:52px 18px}.contact-modern .composition{grid-template-columns:1fr!important}.contact-modern .composition .art{grid-row:auto!important;grid-column:auto!important;position:relative!important;left:auto!important;top:auto!important;width:auto!important;margin:0!important;min-height:130px}.contact-modern .composition .form-card{grid-row:auto!important;grid-column:auto!important;margin:0!important}.contact-modern .intro{display:block}.contact-modern .intro p{margin-top:8px;max-width:520px}}
+@media(max-width:560px){.contact-modern .scene{padding:42px 14px}.contact-modern h2{font-size:21px}.contact-modern .form-card{padding:17px!important}.contact-modern .fields{grid-template-columns:1fr}.contact-modern .field-message{grid-column:auto}.contact-modern .form-bottom{align-items:flex-start;flex-direction:column}.contact-modern .art{min-height:125px!important}}
