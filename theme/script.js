@@ -384,9 +384,10 @@ if (eventVideoPopup &&
         video.classList.remove('is-active');
       }
     });
-    const playback = eventVideos[activeEventVideo].play();
+    const activeVideo = eventVideos[activeEventVideo];
+    const playback = activeVideo.play();
     if (playback && typeof playback.catch === 'function') playback.catch(() => {
-      eventVideos[activeEventVideo].controls = true;
+      activeVideo.controls = true;
     });
   };
 
