@@ -781,12 +781,12 @@ background: rgb(255, 255, 255)
 
 @media (max-width: 980px) {
   .market-grid > div:nth-child(4) {
-  border-inline-end: 0;
-}
+    border-inline-end: 0;
+  }
 
   .market-grid > div:nth-child(-n+4) {
-  border-bottom: 1px solid rgb(229, 235, 240)
-}
+    border-bottom: 1px solid rgb(229, 235, 240);
+  }
 }
 
 @media (max-width: 680px) {
