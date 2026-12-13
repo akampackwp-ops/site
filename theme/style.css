@@ -601,16 +601,9 @@ color: rgb(255, 255, 255);
     padding: 8px;
     border-width: 6px;
   }
-
-  .cert-grid {
-    
-  }
 }
 
 @media (max-width: 420px) {
-  .cert-grid {
-    
-  }
 
   .cert-grid figure > button {
     max-width: 100%;
@@ -2214,7 +2207,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   }
   .product-grid article > div { padding: 11px 10px 13px; }
   .product-grid article > div > a { margin-top: 0; }
-  .product-grid article h3 {}
   .industries { padding-block: 34px; }
   .footer-main > .wrap > a {
     display: inline-flex;
@@ -2848,9 +2840,7 @@ header nav a,
   .footer-brand b { font-size: 13px; }
   .footer-brand span { font-size: 7px; }
   .footer-main > .wrap > a { min-height: 35px; padding: 7px 8px; font-size: 9px; }
-  .footer-links nav {}
   .footer-links nav a {font-size: 8px;}
-  .footer-bottom span {}
 }
 
 
@@ -3170,9 +3160,6 @@ header nav a,
   min-height:0;
   height:240px;
 }
-}
-
-@media(max-width:430px) {
 }
 
 .formats .heading{
@@ -3763,18 +3750,6 @@ header nav a,
   pointer-events:none;
   z-index:0;
   box-shadow: 0 0 0 55px #ffffff08, 0 0 0 110px #ffffff05;
-}
-.product-hero::after{
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
 }
 .product-hero .hero-inner{
   width: min(1240px, 100%);
