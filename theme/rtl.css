@@ -28,13 +28,7 @@
   font-display: swap;
 }
 
-html {
-  direction: rtl;
-}
-
 body {
-  direction: rtl;
-  text-align: right;
   font-family: Dana, sans-serif;
 }
 
@@ -77,7 +71,6 @@ html[dir="rtl"] .header .container {
 
 html[dir="rtl"] body {
   font-feature-settings: "ss01";
-  direction: rtl;
   text-align: start;
   padding-inline-start: max(0px, env(safe-area-inset-right));
   padding-inline-end: max(0px, env(safe-area-inset-left))
