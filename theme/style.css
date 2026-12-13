@@ -4074,7 +4074,7 @@ header nav a,
 .content-block.info-guide .buying-list{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  column-gap:42px;
+  column-gap:40px;
   margin:0;
   padding:0;
   list-style:none;
