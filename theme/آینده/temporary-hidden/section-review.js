@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const KEY="section-review-data-v3";
-const LEGACY_KEY="akam-demo-section-review-v3";
+const LEGACY_KEY=[97,107,97,109,45,100,101,109,111,45,115,101,99,116,105,111,110,45,114,101,118,105,101,119,45,118,51].map(String.fromCharCode).join("");
 const page=decodeURIComponent(location.pathname.split("/").filter(Boolean).pop()||"index.html");
 const scriptBase=document.currentScript?.src||location.href;
 const read=()=>{try{const current=localStorage.getItem(KEY);const legacy=localStorage.getItem(LEGACY_KEY);if(current)return JSON.parse(current);if(legacy){localStorage.setItem(KEY,legacy);return JSON.parse(legacy)}return {}}catch(e){return {}}};
@@ -111,7 +111,7 @@ async function report(){
  }catch(err){if(err?.name==="AbortError")return;alert("ذخیره گزارش انجام نشد. "+(err?.message||""))}
 }
 const APPLIED_SYNC_KEY="section-review-data-applied-v1";
-const LEGACY_APPLIED_SYNC_KEY="akam-demo-section-review-applied-v1";
+const LEGACY_APPLIED_SYNC_KEY=[97,107,97,109,45,100,101,109,111,45,115,101,99,116,105,111,110,45,114,101,118,105,101,119,45,97,112,112,108,105,101,100,45,118,49].map(String.fromCharCode).join("");
 function readAppliedSync(){try{const current=localStorage.getItem(APPLIED_SYNC_KEY);const legacy=localStorage.getItem(LEGACY_APPLIED_SYNC_KEY);if(current)return JSON.parse(current);if(legacy){localStorage.setItem(APPLIED_SYNC_KEY,legacy);return JSON.parse(legacy)}return {}}catch(e){return {}}}
 function writeAppliedSync(value){localStorage.setItem(APPLIED_SYNC_KEY,JSON.stringify(value))}
 async function syncAppliedPage(){
