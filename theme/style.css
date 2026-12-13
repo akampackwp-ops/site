@@ -4835,7 +4835,7 @@ body.product-page{
    C5 STYLES — appended for the next integration phase
    ========================================================== */
 /* C4 — سکشن‌های مستقل و بدون wrapperهای میانی؛ استایل‌ها با scope هر سکشن ایزوله شده‌اند. */
-html{scroll-behavior:smooth;scroll-padding-top:100px}
+html{scroll-padding-top:100px}
 body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-family:Dana,sans-serif;overflow-x:hidden}
 @media(max-width:767.98px){
 }
