@@ -1,0 +1,5 @@
+/* Combined shrink-film layouts */
+.shrink-collection{display:block;isolation:isolate}
+.source-block{position:relative;display:flow-root;max-width:100%;overflow:clip}
+.source-block+.source-block{margin-top:0}
+.source-block img,.source-block video{max-width:100%}

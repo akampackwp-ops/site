@@ -1,0 +1,457 @@
+* {
+    box-sizing: border-box
+}
+
+.stretch-two-page {
+    margin: 0;
+    background: #fff;
+    color: #17364f
+}
+
+.stretch-two {
+    overflow: hidden
+}
+
+.stretch-two p {
+    font-size: 13px;
+    line-height: 2.35;
+    color: #61798e;
+    margin: 13px 0 13px;
+}
+
+.stretch-two h1,.stretch-two h2,.stretch-two h3 {
+    margin: 0;
+    line-height: 1.8
+}
+
+.stretch-two h1 {
+    font-size: clamp(31px,3.7vw,47px);
+    color: #fff
+}
+
+.stretch-two h2 {
+    font-size: clamp(23px,2.5vw,30px);
+    color: #173d5b
+}
+
+.stretch-two h3 {
+    font-size: 15px;
+    color: #173d5b
+}
+
+.stretch-two .eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    color: #0b70b9
+}
+
+.stretch-two .tech-hero {
+    background: #071d35
+}
+
+.stretch-two .tech-hero-inner {
+    max-width: 1240px;
+    margin: auto;
+    padding: 66px 24px;
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 6%;
+    align-items: center
+}
+
+.stretch-two .tech-lead>.eyebrow {
+    color: #8ac8f3
+}
+
+.stretch-two .tech-lead h1 {
+    margin: 10px 0 14px
+}
+
+.stretch-two .tech-lead>p {
+    color: #c3d1dd;
+    max-width: 690px
+}
+
+.stretch-two .tech-hero figure {
+    margin: 0;
+    height: 390px;
+    position: relative
+}
+
+.stretch-two .tech-hero figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+.stretch-two .tech-hero figcaption {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background: #fff;
+    color: #244b68;
+    padding: 10px 13px;
+    font-size: 10px
+}
+
+.stretch-two .tech-stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    margin-top: 27px
+}
+
+.stretch-two .tech-stats div {
+    padding: 14px 12px;
+    border: 1px solid #3b5871
+}
+
+.stretch-two .tech-stats b {
+    display: block;
+    color: #fff;
+    font-size: 19px
+}
+
+.stretch-two .tech-stats span {
+    display: block;
+    color: #b8c9d7;
+    font-size: 9px;
+    line-height: 1.9;
+    margin-top: 5px
+}
+
+.stretch-two .thickness-guide {
+    max-width: 1240px;
+    margin: auto;
+    padding: 65px 0px 58px;
+}
+
+.stretch-two .guide-head {
+    max-width: 800px;
+    margin-bottom: 24px
+}
+
+.stretch-two .guide-head h2 {
+    margin: 7px 0
+}
+
+.stretch-two .thickness-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #dce6ed
+}
+
+.stretch-two .thickness-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px
+}
+
+.stretch-two .thickness-table th {
+    background: #0b2b49;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: right;
+    padding: 16px
+}
+
+.stretch-two .thickness-table td {
+    padding: 16px;
+    border-bottom: 1px solid #e0e8ee;
+    color: #4b667c;
+    font-size: 11px;
+    line-height: 2
+}
+
+.stretch-two .thickness-table tbody tr:nth-child(even) {
+    background: #f1f5f8
+}
+
+.stretch-two .thickness-table td:first-child {
+    color: #0b67ad;
+    white-space: nowrap
+}
+
+.stretch-two .thickness-table tbody tr:last-child td {
+    border-bottom: 0
+}
+
+.stretch-two .table-note {
+    margin: 13px 0 0;
+    font-size: 10px
+}
+
+.stretch-two .factor-section {
+    background: #f0f5f8;
+    padding: 65px max(24px,calc((100vw - 1240px)/2))
+}
+
+.stretch-two .factor-title {
+    margin-bottom: 25px
+}
+
+.stretch-two .factor-title h2 {
+    margin-top: 7px
+}
+
+.stretch-two .factor-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px
+}
+
+.stretch-two .factor-grid article {
+    background: #fff;
+    padding: 22px;
+    min-height: 180px;
+    border-bottom: 2px solid #b5cbd9
+}
+
+.stretch-two .factor-grid article>span {
+    font-size: 22px;
+    color: #8daec3
+}
+
+.stretch-two .factor-grid h3 {
+    margin: 7px 0 5px
+}
+
+.stretch-two .factor-grid p {
+    font-size: 11px;
+    margin: 0
+}
+
+.stretch-two .film-story {
+    max-width: 1240px;
+    margin: auto;
+    padding: 72px 24px;
+    display: grid;
+    grid-template-columns: .85fr 1.15fr;
+    gap: 7%;
+    align-items: center
+}
+
+.stretch-two .film-story figure {
+    margin: 0;
+    height: 410px
+}
+
+.stretch-two .film-story figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+.stretch-two .film-story h2 {
+    margin: 8px 0 13px
+}
+
+.stretch-two .film-story a {
+    display: inline-block;
+    margin-top: 9px;
+    padding: 12px 17px;
+    background: #0b70b9;
+    color: #fff;
+    text-decoration: none;
+    font-size: 11px
+}
+
+.stretch-two .order-check {
+    background: #071d35;
+    padding: 58px max(24px,calc((100vw - 1240px)/2))
+}
+
+.stretch-two .check-head {
+    margin-bottom: 22px
+}
+
+.stretch-two .check-head .eyebrow {
+    color: #8ac8f3
+}
+
+.stretch-two .check-head h2 {
+    color: #fff;
+    margin-top: 6px
+}
+
+.stretch-two .check-items {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px
+}
+
+.stretch-two .check-items div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #102f4b;
+    padding: 13px;
+    color: #dce8f1;
+    font-size: 11px
+}
+
+.stretch-two .check-items b {
+    width: 29px;
+    height: 29px;
+    display: grid;
+    place-items: center;
+    background: #0b70b9;
+    color: #fff;
+    flex: none
+}
+
+.stretch-two .tech-faq {
+    max-width: 1240px;
+    margin: auto;
+    padding: 68px 24px
+}
+
+.stretch-two .faq-title {
+    margin-bottom: 22px
+}
+
+.stretch-two .faq-title h2 {
+    margin-top: 7px
+}
+
+.stretch-two .faq-stack {
+    border-top: 1px solid #d5e0e8
+}
+
+.stretch-two .faq-stack details {
+    border-bottom: 1px solid #d5e0e8;
+    padding: 0 18px
+}
+
+.stretch-two .faq-stack summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 18px 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #244b68;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px
+}
+
+.stretch-two .faq-stack summary::-webkit-details-marker {
+    display: none
+}
+
+.stretch-two .faq-stack summary:after {
+    content: "+";
+    color: #0b70b9;
+    font-size: 22px;
+    font-weight: 400
+}
+
+.stretch-two .faq-stack details[open] summary:after {
+    content: "−"
+}
+
+.stretch-two .faq-stack details p {
+    font-size: 11px;
+    margin: 0 0 18px;
+    max-width: 900px
+}
+
+.stretch-two .tech-footer {
+    background: #edf3f7;
+    padding: 34px max(24px,calc((100vw - 1240px)/2));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px
+}
+
+.stretch-two .tech-footer h2 {
+    margin-top: 5px
+}
+
+.stretch-two .tech-footer a {
+    background: #0b70b9;
+    color: #fff;
+    text-decoration: none;
+    padding: 13px 18px;
+    font-size: 11px;
+    flex: none
+}
+
+@media(max-width: 850px) {
+    .stretch-two .tech-hero-inner {
+        grid-template-columns:1fr;
+        gap: 25px
+    }
+
+    .stretch-two .film-story {
+        grid-template-columns: 1fr;
+        gap: 25px
+    }
+
+    .stretch-two .check-items {
+        grid-template-columns: 1fr 1fr
+    }
+}
+
+@media(max-width: 560px) {
+    .stretch-two .tech-hero-inner {
+        padding:43px 20px
+    }
+
+    .stretch-two .tech-hero figure {
+        height: 250px
+    }
+
+    .stretch-two .tech-stats {
+        grid-template-columns: 1fr
+    }
+
+    .stretch-two .tech-stats div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px
+    }
+
+    .stretch-two .tech-stats span {
+        margin: 0;
+        text-align: left
+    }
+
+    .stretch-two .thickness-guide,.stretch-two .film-story,.stretch-two .tech-faq {
+        padding: 45px 20px
+    }
+
+    .stretch-two .factor-section,.stretch-two .order-check {
+        padding: 45px 20px
+    }
+
+    .stretch-two .factor-grid {
+        grid-template-columns: 1fr 1fr
+    }
+
+    .stretch-two .factor-grid article {
+        min-height: 0;
+        padding: 17px
+    }
+
+    .stretch-two .film-story figure {
+        height: 290px
+    }
+
+    .stretch-two .check-items {
+        grid-template-columns: 1fr
+    }
+
+    .stretch-two .tech-footer {
+        padding: 30px 20px;
+        align-items: flex-start;
+        flex-direction: column
+    }
+
+    .stretch-two h2 {
+        font-size: 23px
+    }
+}

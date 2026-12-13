@@ -1,0 +1,38 @@
+.industry-test-page{margin:0;background:#e9eff4;color:#20364a;font-family:Dana,sans-serif;direction:rtl}
+.industry-test-page *{box-sizing:border-box}
+.test-wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.test-head{padding:54px 0 42px;background:#071d35;color:#fff}
+.test-kicker{font-size:10px;letter-spacing:2px;color:#91c9eb}
+.test-head h1{margin:12px 0 8px;color:#fff;font-size:29px;font-weight:800}
+.test-head p{max-width:760px;color:#c5d3df;font-size:13px;line-height:2}
+.test-count{display:flex;align-items:center;gap:12px;margin-top:18px;color:#a8c6dc;font-size:11px}
+.test-count i{width:34px;height:1px;background:#4f9bc9}
+.test-list{padding-block:32px 64px}
+.industry-option{margin-bottom:26px;background:#fff;border:1px solid #dce5ec;overflow:hidden}
+.option-label{display:flex;align-items:center;gap:14px;padding:13px 20px;background:#f5f8fa;border-bottom:1px solid #e1e8ee;color:#607589;font-size:11px}
+.option-label span{color:#2877a8;font-weight:800;letter-spacing:1px}
+.option-label b{font-weight:700;color:#304b61}
+.industry-applications{padding:42px 0 38px;background:#e8eef3;color:#20364a}
+.industry-applications .section-title{max-width:760px;margin:0 0 28px}
+.industry-applications .eyebrow{display:block;color:#286b94;font-size:12px;font-weight:800;margin-bottom:8px}
+.industry-applications h2{margin:0 0 10px;color:#173a56;font-size:25px;font-weight:800;line-height:1.7}
+.industry-applications .section-title p{margin:0;color:#526b7e;font-size:13px;line-height:2.2}
+.industry-applications .fact-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.industry-applications .fact-grid article{min-height:145px;padding:20px 18px;background:#fff;border:1px solid #cbd9e3;border-radius:0;display:flex;flex-direction:column;justify-content:center;gap:8px;position:relative}
+.industry-applications .fact-grid small{font-size:12px;font-weight:800;color:#1d628b;line-height:1.8}
+.industry-applications .fact-grid b{font-size:14px;line-height:1.8;color:#1c3c55}
+.industry-applications .fact-grid span{font-size:11px;line-height:2;color:#5d7182}
+.industry-applications .note{margin:22px 0 0;padding:16px 19px;background:#173b56;color:#e9f1f6;border:0;border-radius:0;font-size:12px;line-height:2.2}
+.v02 .industry-applications{background:#e5edf3}.v02 .fact-grid article{box-shadow:none;border-color:#c8d7e2}
+.v05 .industry-applications{background:#eef2f4}.v05 .fact-grid article{border:0;border-top:3px solid #347da5;background:#fff}
+.number .industry-applications{background:#e2ebf1}.number .fact-grid{counter-reset:industry}.number .fact-grid article{padding-top:36px}
+.number .fact-grid article:before{content:counter(industry,decimal-leading-zero);counter-increment:industry;position:absolute;top:8px;left:15px;color:#174f75;font-size:15px;font-weight:900;letter-spacing:.5px;line-height:1.4}
+.v08 .fact-grid article:before{font-size:16px;color:#124c72}
+.v11 .fact-grid article{border-top:2px solid #6f9bb7}.v11 .fact-grid article:before{color:#123f60;font-size:16px}
+.v14 .industry-applications{background:#edf2f5}.v14 .fact-grid article{box-shadow:none;border-color:#b9ccd9}.v14 .fact-grid article:before{color:#0e456c;background:#e0ebf2;padding:3px 6px;font-size:15px}
+.editorial-title{display:grid!important;grid-template-columns:150px minmax(0,1fr);gap:4px 20px;max-width:none!important;align-items:start}
+.editorial-title .eyebrow{grid-row:1/3;padding-top:8px}.editorial-title h2,.editorial-title p{grid-column:2}
+.v15 .industry-applications{background:#eaf0f4}.v15 .editorial-title{border-right:3px solid #4b88aa;padding-right:20px}
+.test-foot{padding:22px 0;background:#071d35;color:#a9bdcd;font-size:11px}
+@media(max-width:900px){.industry-applications .fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-title{grid-template-columns:130px 1fr}}
+@media(max-width:600px){.test-wrap{width:calc(100% - 28px)}.test-head{padding:38px 0 30px}.test-head h1{font-size:23px}.industry-applications{padding:28px 0!important}.industry-applications h2{font-size:21px}.industry-applications .fact-grid{grid-template-columns:1fr}.editorial-title{display:block!important}.editorial-title .eyebrow{padding:0}.option-label{padding:11px 13px}}

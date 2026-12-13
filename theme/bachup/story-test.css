@@ -1,0 +1,140 @@
+/* ۲۰ پرداخت تازه بر پایه پنج طرح منتخب: ۱۴، ۰۸، ۰۱، ۲۰ و ۱۶ */
+.story-test-page{margin:0;background:#edf2f6;color:#20364a;font-family:Dana,sans-serif;direction:rtl}
+.story-test-page *{box-sizing:border-box}
+.test-wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.test-head{padding:58px 0 46px;background:#071d35;color:#fff}
+.test-kicker{font-size:10px;letter-spacing:2px;color:#91c9eb}
+.test-head h1{margin:12px 0 8px;color:#fff;font-size:29px;font-weight:800}
+.test-head p{max-width:720px;color:#c5d3df;font-size:13px;line-height:2}
+.test-count{display:flex;align-items:center;gap:12px;margin-top:20px;color:#a8c6dc;font-size:11px}
+.test-count i{width:34px;height:1px;background:#4f9bc9}
+.test-list{padding-block:34px 70px}
+.story-option{margin-bottom:24px;padding:17px;background:#fff;border:1px solid #dce4eb}
+.option-label{display:flex;align-items:center;gap:12px;margin-bottom:12px;color:#718396;font-size:10px}
+.option-label span{color:#1680bd;font-variant-numeric:tabular-nums}
+.option-label b{font-size:11px;color:#334c62;font-weight:700}
+.story-option .story{width:100%;max-width:none;margin:0;padding:32px 34px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:32px;align-items:center}
+.story-option .story-title{grid-column:1;grid-row:1;display:flex;align-items:flex-start;gap:13px;min-width:0}
+.story-option .story-title>span{font-size:12px;color:#1683c2;line-height:2.5;flex:0 0 auto}
+.story-option .story-title h2{margin:0;font-size:22px;line-height:1.75;font-weight:800;color:#183b59}
+.story-option .story-body{grid-column:2;grid-row:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 158px;gap:24px;align-items:center}
+.story-option .story-body p{grid-column:1;grid-row:1;margin:0;font-size:12.5px;line-height:2.25;text-align:justify;color:#526477;white-space:pre-line}
+.story-thumb{grid-column:2;grid-row:1;width:158px;height:136px;object-fit:cover;display:block}
+.story-option .story:after{content:none}
+
+/* گروه اول: تکامل طرح ۱۴؛ خط افقی ممتد و مرزبندی دقیق */
+.story-v01 .story{border-top:2px solid #173f60;padding-top:29px}
+.story-v01 .story-title h2{font-size:24px}
+.story-v01 .story-body p{border-right:1px solid #d6e0e8;padding-right:22px}
+.story-v02 .story{border-top:1px solid #9bb6c9;border-bottom:1px solid #dce5ec;padding-block:28px}
+.story-v02 .story-title{align-items:center}
+.story-v02 .story-title>span{font-size:18px;font-weight:800;color:#8aaec5}
+.story-v02 .story-body p{padding-right:20px;border-right:2px solid #d8e5ee}
+.story-v03 .story{position:relative;padding:34px 28px;border-top:1px solid #cbd9e3}
+.story-v03 .story:before{content:"";position:absolute;top:-2px;right:0;width:90px;height:3px;background:#1683c2}
+.story-v03 .story-title{border-left:1px solid #d8e2e9;padding-left:20px}
+.story-v04 .story{border-top:1px solid #173f60;padding-top:34px}
+.story-v04 .story-title h2{max-width:150px;line-height:1.9}
+.story-v04 .story-body{border-bottom:1px solid #dce5ec;padding-bottom:24px}
+
+/* گروه دوم: تکامل طرح ۰۸؛ خطوط مینیمال و فضای تنفس */
+.story-v05 .story{padding:36px 14px;border-block:1px solid #cbd8e2}
+.story-v05 .story-title{border-left:2px solid #9dc5df;padding-left:20px}
+.story-v05 .story-body p{font-size:13px;line-height:2.35}
+.story-v06 .story{padding:32px 10px}
+.story-v06 .story-title{align-self:stretch;align-items:center;border-left:1px solid #d9e3ea;padding-left:18px}
+.story-v06 .story-title>span{font-size:24px;font-weight:800;color:#b1c9d9}
+.story-v06 .story-body{border-top:1px solid #e1e8ed;border-bottom:1px solid #e1e8ed;padding-block:18px}
+.story-v07 .story{padding:30px 18px;background:#f8fafb}
+.story-v07 .story-title h2{font-size:21px}
+.story-v07 .story-title:after{content:"";width:28px;height:1px;background:#1683c2;align-self:center;margin-right:auto}
+.story-v07 .story-body p{color:#455d70}
+.story-v08 .story{padding:38px 8px;grid-template-columns:175px minmax(0,1fr);gap:38px}
+.story-v08 .story-title{border-right:1px solid #d5e0e8;padding-right:18px}
+.story-v08 .story-body{grid-template-columns:minmax(0,1fr) 148px;gap:28px}
+
+/* گروه سوم: تکامل طرح ۰۱؛ ستون عنوان و جداکننده ظریف */
+.story-v09 .story{padding:30px 26px;background:#fbfcfd}
+.story-v09 .story-title{display:block;border-left:1px solid #d5e0e8;padding-left:20px}
+.story-v09 .story-title>span{display:block;font-size:26px;font-weight:800;line-height:1.5;color:#a0bacd}
+.story-v09 .story-title h2{font-size:21px}
+.story-v10 .story{padding:34px 30px;border:1px solid #e0e7ed}
+.story-v10 .story-title{align-self:stretch;align-items:center;position:relative}
+.story-v10 .story-title:after{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;background:#1683c2}
+.story-v10 .story-body{gap:20px}
+.story-v10 .story-thumb{border:1px solid #dce5ec;padding:5px;background:#fff;object-fit:contain}
+.story-v11 .story{padding:28px 22px;grid-template-columns:170px minmax(0,1fr);gap:30px}
+.story-v11 .story-title{display:block}
+.story-v11 .story-title>span{display:inline-block;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid #9bbbd0;font-size:13px}
+.story-v11 .story-title h2{font-size:20px}
+.story-v11 .story-body p{border-right:1px solid #e0e7ed;padding-right:20px}
+.story-v12 .story{padding:32px 26px;border-top:1px solid #d4e0e8}
+.story-v12 .story-title{border-left:1px solid #d4e0e8;padding-left:18px}
+.story-v12 .story-title>span{font-size:30px;font-weight:800;color:#d0e0ea}
+.story-v12 .story-thumb{padding:8px;background:#fff;border:1px solid #dce5ec;object-fit:contain}
+
+/* گروه چهارم: تکامل طرح ۲۰؛ ترکیب‌بندی تحریریه‌ای و نامتقارن */
+.story-v13 .story{grid-template-columns:205px minmax(0,1fr);gap:40px;padding:30px 12px}
+.story-v13 .story-title{align-self:start;padding-top:12px}
+.story-v13 .story-title h2{font-size:24px;max-width:160px}
+.story-v13 .story-body{grid-template-columns:minmax(0,1fr) 166px;gap:26px}
+.story-v13 .story-thumb{width:166px;height:150px}
+.story-v14 .story{grid-template-columns:180px minmax(0,1fr);gap:34px;padding:34px;background:#f5f8fa}
+.story-v14 .story-title{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;border-top:2px solid #173f60;padding-top:12px}
+.story-v14 .story-title>span{font-size:32px;font-weight:800;color:#b3c9d8}
+.story-v14 .story-title h2{font-size:22px}
+.story-v14 .story-body{grid-template-columns:minmax(0,1fr) 150px}
+.story-v14 .story-thumb{width:150px;height:142px}
+.story-v15 .story{grid-template-columns:215px minmax(0,1fr);gap:34px;padding:26px 8px}
+.story-v15 .story-title{align-self:center;border-right:3px solid #1683c2;padding:12px 18px 12px 0}
+.story-v15 .story-title>span{font-size:11px;color:#7da9c5}
+.story-v15 .story-title h2{font-size:23px}
+.story-v15 .story-body p{line-height:2.4}
+.story-v16 .story{grid-template-columns:165px minmax(0,1fr);gap:42px;padding:36px 20px;border-block:1px solid #d6e1e8}
+.story-v16 .story-title{align-self:start;padding-top:15px}
+.story-v16 .story-title h2{font-size:21px}
+.story-v16 .story-body{grid-template-columns:minmax(0,1fr) 176px;gap:28px}
+.story-v16 .story-thumb{width:176px;height:154px;object-fit:cover}
+
+/* گروه پنجم: تکامل طرح ۱۶؛ قاب تصویری نرم و کنترل‌شده */
+.story-v17 .story{grid-template-columns:190px minmax(0,1fr);gap:34px;padding:30px;background:#f8fafb}
+.story-v17 .story-thumb{border-radius:0 26px 0 26px}
+.story-v18 .story{grid-template-columns:175px minmax(0,1fr);gap:38px;padding:34px 22px}
+.story-v18 .story-title{align-self:stretch;align-items:center;border-left:1px solid #dce5eb;padding-left:18px}
+.story-v18 .story-thumb{border-radius:22px 0 22px 0;border:1px solid #dce5eb;padding:4px}
+.story-v19 .story{grid-template-columns:190px minmax(0,1fr);gap:32px;padding:30px 26px;border:1px solid #e0e7ed}
+.story-v19 .story-thumb{border-radius:50px 4px 50px 4px}
+.story-v19 .story-body p{padding-block:8px}
+.story-v20 .story{grid-template-columns:180px minmax(0,1fr);gap:36px;padding:32px 18px;background:#f3f7fa}
+.story-v20 .story-title{align-self:center}
+.story-v20 .story-title>span{display:block;font-size:28px;font-weight:800;color:#a7c3d6}
+.story-v20 .story-title h2{font-size:22px}
+.story-v20 .story-thumb{border-radius:4px 24px 4px 24px;border:5px solid #fff;width:158px;height:142px}
+
+/* نمایشگرهای متوسط */
+@media(max-width:850px){
+ .story-option .story{grid-template-columns:145px minmax(0,1fr);gap:20px;padding:24px}
+ .story-option .story-body{grid-template-columns:minmax(0,1fr) 112px;gap:15px}
+ .story-thumb{width:112px;height:110px}
+ .story-v13 .story,.story-v14 .story,.story-v15 .story,.story-v16 .story,.story-v17 .story,.story-v18 .story,.story-v19 .story,.story-v20 .story{gap:20px}
+}
+/* موبایل: عنوان بالا، متن و تصویر در یک ردیف؛ تصویر همچنان سمت چپ */
+@media(max-width:650px){
+ .test-wrap{width:calc(100% - 28px)}
+ .test-head{padding:42px 0 34px}
+ .test-head h1{font-size:23px}
+ .story-option{padding:10px;margin-bottom:17px}
+ .option-label{gap:8px;flex-wrap:wrap}
+ .story-option .story,.story-v13 .story,.story-v14 .story,.story-v15 .story,.story-v16 .story,.story-v17 .story,.story-v18 .story,.story-v19 .story,.story-v20 .story{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:19px}
+ .story-option .story-title,.story-v09 .story-title,.story-v10 .story-title,.story-v11 .story-title,.story-v12 .story-title,.story-v13 .story-title,.story-v14 .story-title,.story-v15 .story-title,.story-v16 .story-title,.story-v17 .story-title,.story-v18 .story-title,.story-v19 .story-title,.story-v20 .story-title{display:flex;align-items:center;gap:12px;padding:0;border:0;background:transparent;height:auto}
+ .story-option .story-title>span{display:block;font-size:13px;line-height:1.5}
+ .story-option .story-title h2,.story-v14 .story-title h2,.story-v15 .story-title h2,.story-v20 .story-title h2{font-size:19px;color:#183b59}
+ .story-option .story-body,.story-v13 .story-body,.story-v14 .story-body,.story-v15 .story-body,.story-v16 .story-body,.story-v17 .story-body,.story-v18 .story-body,.story-v19 .story-body,.story-v20 .story-body{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;padding:0;border:0}
+ .story-option .story-body p{font-size:11.5px;line-height:2.05}
+ .story-option .story-thumb,.story-v13 .story-thumb,.story-v14 .story-thumb,.story-v15 .story-thumb,.story-v16 .story-thumb,.story-v17 .story-thumb,.story-v18 .story-thumb,.story-v19 .story-thumb,.story-v20 .story-thumb{width:88px;height:94px;grid-column:2;grid-row:1}
+ .story-v14 .story-title,.story-v18 .story-title{flex-direction:row}
+ .story-v14 .story-title>span,.story-v20 .story-title>span{font-size:18px}
+ .story-v09 .story-title>span,.story-v12 .story-title>span{font-size:17px}
+ .story-v10 .story-title:after{display:none}
+}
+.test-foot{padding:24px 0;background:#071d35;color:#a9bdcd;font-size:11px}
