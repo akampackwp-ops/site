@@ -21,18 +21,24 @@ const closeDialog = (dialog, previousFocus) => {
 };
 
 const dialogKeyHandlers = [];
+let closeActiveMenu = null;
 document.addEventListener('keydown', event => {
   const activeDialog = dialogKeyHandlers.find(({ dialog }) => dialog.classList.contains('is-open'));
-  if (!activeDialog) return;
-  if (event.key === 'Tab') {
-    trapFocus(activeDialog.dialog, event);
+  if (activeDialog) {
+    if (event.key === 'Tab') {
+      trapFocus(activeDialog.dialog, event);
+      return;
+    }
+    if (event.key === 'Escape') {
+      activeDialog.close();
+      return;
+    }
+    activeDialog.onArrow?.(event);
     return;
   }
-  if (event.key === 'Escape') {
-    activeDialog.close();
-    return;
-  }
-  activeDialog.onArrow?.(event);
+  if (menuToggle?.getAttribute('aria-expanded') !== 'true') return;
+  if (event.key === 'Tab') trapFocus(primaryNav, event);
+  if (event.key === 'Escape') closeActiveMenu?.();
 });
 
 const bindDialogKeys = (dialog, close, onArrow) => {
@@ -86,6 +92,8 @@ if (menuToggle && primaryNav && siteHeader) {
     if (restoreFocus) menuToggle.focus();
   };
 
+  closeActiveMenu = () => closeMenu(true);
+
   const openMenu = () => {
     primaryNav.classList.add('is-open');
     siteHeader.classList.add('menu-open');
@@ -105,16 +113,6 @@ if (menuToggle && primaryNav && siteHeader) {
   navClose?.addEventListener('click', () => closeMenu(true));
   primaryNav.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', () => closeMenu());
-  });
-
-  document.addEventListener('keydown', event => {
-    if (menuToggle.getAttribute('aria-expanded') === 'true' && event.key === 'Tab') {
-      trapFocus(primaryNav, event);
-      return;
-    }
-    if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
-      closeMenu(true);
-    }
   });
 
   window.addEventListener('resize', () => {
