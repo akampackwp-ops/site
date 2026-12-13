@@ -1,6 +1,6 @@
 /* Mother CSS â€” Shared UI */
 
-/* AkamPack shared styles â€” component values live in their own selectors. */
+/* Shared component styles; component values remain in their own selectors. */
 
 /* Smooth in-page navigation; reduced-motion preference is honored below. */
 html {
@@ -4483,7 +4483,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 @media(max-width:640px){.page-twentytwo .n22-products,.page-twentytwo .n22-about,.page-twentytwo .n22-countries,.page-twentytwo .n22-features,.page-twentytwo .n22-trophies{padding-block:48px}.page-twentytwo .n22-heading-row,.page-twentytwo .n22-brands-top,.page-twentytwo .n22-trophy-heading{align-items:flex-start;flex-direction:column;gap:8px}.page-twentytwo .n22-heading-row>p{max-width:none}.page-twentytwo .n22-product-grid{gap:9px}.page-twentytwo .n22-product-visual{height:145px;padding:7px}.page-twentytwo .n22-product-title{min-height:66px;padding:9px}.page-twentytwo .n22-product-title h3{font-size:12px}.page-twentytwo .n22-product-title>span{font-size:8px}.page-twentytwo .n22-about-grid,.page-twentytwo .n22-sustain-grid{grid-template-columns:1fr;gap:26px}.page-twentytwo .n22-about-visual img{height:260px}.page-twentytwo .n22-about-label{left:-5px;bottom:12px}.page-twentytwo .n22-brand-ribbon{justify-content:center;gap:12px 16px;padding:18px}.page-twentytwo .n22-brand-ribbon i{width:4px;height:4px}.page-twentytwo .n22-country-map{min-height:220px}.page-twentytwo .n22-country-list{gap:7px}.page-twentytwo .n22-country-list>div{grid-template-columns:29px 1fr;gap:2px 7px;padding:9px}.page-twentytwo .n22-country-list img{width:27px;height:21px}.page-twentytwo .n22-country-list b{font-size:10px}.page-twentytwo .n22-country-list strong{font-size:14px}.page-twentytwo .n22-country-list small{font-size:8px}.page-twentytwo .n22-sustain{padding:50px 0}.page-twentytwo .n22-sustain-image img{height:220px}.page-twentytwo .n22-feature-list{grid-template-columns:1fr}.page-twentytwo .n22-feature-list article{min-height:104px;grid-template-columns:44px 25px 1fr;gap:9px;padding:14px 0}.page-twentytwo .n22-feature-icon{width:40px;height:40px}.page-twentytwo .n22-feature-list h3{font-size:12px}.page-twentytwo .n22-feature-list p{font-size:9px}.page-twentytwo .n22-trophy-wall{gap:15px 9px}.page-twentytwo .n22-trophy-frame{padding:7px;border-width:7px}.page-twentytwo .n22-trophy-frame img{max-width:min(100%,175px);max-height:285px}.page-twentytwo .n22-trophy-wall figcaption{font-size:10px}.page-twentytwo .n22-contact-inner{align-items:flex-start;flex-direction:column}.page-twentytwo .n22-contact-inner>a{width:100%}.page-twentytwo .n22-footer-grid{grid-template-columns:1fr 1fr;gap:24px 15px}.page-twentytwo .n22-footer-brand,.page-twentytwo .n22-footer-contact{grid-column:1/-1}.page-twentytwo .n22-footer-bottom{align-items:flex-start;flex-direction:column;gap:8px}}
 @media(max-width:380px){.page-twentytwo .n22-product-visual{height:125px}.page-twentytwo .n22-product-title h3{font-size:11px}.page-twentytwo .n22-product-title>span{font-size:7px}.page-twentytwo .n22-country-list{grid-template-columns:1fr}.page-twentytwo .n22-trophy-frame img{max-height:245px}}
 
-/* Owner correction: blue-only palette, brand marks and strong headings */
+/* Palette and heading refinements */
 .page-twenty .n20-brand-wall{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:center}
 .page-twenty .n20-brand-wall>div{display:grid;place-items:center;min-height:100px;padding:14px;background:#fff;border:1px solid #dce5f0;box-shadow:0 8px 20px #102c4a0a}
 .page-twenty .n20-brand-wall img{display:block;width:100%;height:62px;object-fit:contain}
@@ -5622,7 +5622,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 @media(max-width:680px){.page-thirtytwo .n32-lead,.page-thirtytwo .n32-products,.page-thirtytwo .n32-process,.page-thirtytwo .n32-capacity,.page-thirtytwo .n32-facility,.page-thirtytwo .n32-export,.page-thirtytwo .n32-partners,.page-thirtytwo .n32-standards{padding-block:48px}.page-thirtytwo .n32-lead h2{font-size:29px}.page-thirtytwo .n32-lead-index{position:static;margin-top:27px}.page-thirtytwo .n32-heading{align-items:flex-start;flex-direction:column;gap:6px}.page-thirtytwo .n32-heading h2,.page-thirtytwo .n32-process-head h2,.page-thirtytwo .n32-capacity-intro h2,.page-thirtytwo .n32-facility-copy h2,.page-thirtytwo .n32-standards-heading h2,.page-thirtytwo .n32-partners h2{font-size:25px}.page-thirtytwo .n32-product{grid-template-columns:25px 105px 1fr;gap:10px;min-height:120px;padding:10px 2px}.page-thirtytwo .n32-product>img{width:105px;height:85px}.page-thirtytwo .n32-product h3{font-size:14px}.page-thirtytwo .n32-product p{font-size:8px}.page-thirtytwo .n32-product small{font-size:7px}.page-thirtytwo .n32-product-arrow{display:none}.page-thirtytwo .n32-process-steps{grid-template-columns:1fr}.page-thirtytwo .n32-step{display:grid;grid-template-columns:42% 1fr;align-items:center}.page-thirtytwo .n32-step-image{height:160px}.page-thirtytwo .n32-step-copy{padding:12px}.page-thirtytwo .n32-step-copy h3{font-size:14px}.page-thirtytwo .n32-step-copy p{font-size:8px}.page-thirtytwo .n32-shrink{grid-template-columns:1fr}.page-thirtytwo .n32-shrink-image,.page-thirtytwo .n32-shrink-image img{height:260px;min-height:260px}.page-thirtytwo .n32-shrink-copy{padding:30px 22px 35px}.page-thirtytwo .n32-shrink-copy h2{font-size:27px}.page-thirtytwo .n32-capacity-grid,.page-thirtytwo .n32-facility-grid{grid-template-columns:1fr;gap:23px}.page-thirtytwo .n32-capacity-intro>img{height:190px}.page-thirtytwo .n32-numbers>div{grid-template-columns:110px 1fr;min-height:75px}.page-thirtytwo .n32-numbers strong{font-size:25px}.page-thirtytwo .n32-facility-photo{height:250px}.page-thirtytwo .n32-export-list{grid-template-columns:repeat(2,minmax(0,1fr))}.page-thirtytwo .n32-export-list>div{min-height:125px;border-bottom:1px solid var(--n32-line)}.page-thirtytwo .n32-export-list>div:nth-child(2n){border-left:0}.page-thirtytwo .n32-partners-grid{grid-template-columns:1fr;gap:17px}.page-thirtytwo .n32-logos{grid-template-columns:repeat(2,minmax(0,1fr))}.page-thirtytwo .n32-docs{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}.page-thirtytwo .n32-docs figure>div{min-height:180px;padding:7px;border-width:5px}.page-thirtytwo .n32-docs img{max-height:200px}.page-thirtytwo .n32-footer-main{grid-template-columns:1fr;gap:15px;padding-top:25px;padding-bottom:25px}.page-thirtytwo .n32-footer-bottom>.container{flex-direction:column;gap:8px}}
 @media(max-width:380px){.page-thirtytwo .n32-product{grid-template-columns:20px 85px 1fr;gap:7px}.page-thirtytwo .n32-product>img{width:85px;height:75px}.page-thirtytwo .n32-product h3{font-size:12px}.page-thirtytwo .n32-product p{font-size:7px}.page-thirtytwo .n32-step{grid-template-columns:38% 1fr}.page-thirtytwo .n32-step-image{height:145px}.page-thirtytwo .n32-numbers>div{grid-template-columns:92px 1fr;gap:10px}.page-thirtytwo .n32-numbers strong{font-size:22px}.page-thirtytwo .n32-export-list>div{min-height:115px}}
 
-/* AKAM PACK DEMO 33 — Application-led product catalogue */
+/* Application-led product catalogue */
 .page-thirtythree{--n33-ink:#102943;--n33-navy:#08264a;--n33-blue:#1760bd;--n33-light:#edf3f9;--n33-line:#dce5ef;--n33-muted:#6e8094;color:var(--n33-ink);background:#fff}
 .page-thirtythree .header .container>a.button.outline:last-child{color:#fff;background:#1760bd;border-color:#1760bd}
 .page-thirtythree .header .container>a.button.outline:last-child:hover,.page-thirtythree .header .container>a.button.outline:last-child:focus-visible{color:#fff;background:#0d4d9f;border-color:#0d4d9f}
@@ -5762,7 +5762,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-thirtythree .n33-document-grid figure>div{min-height:160px}
 }
 
-/* AKAM PACK DEMO 34 — Product dossier / alternating technical sheets */
+/* Product dossier with alternating technical sheets */
 .page-thirtyfour{--n34-ink:#102b47;--n34-navy:#08264a;--n34-blue:#1760bd;--n34-muted:#74869a;--n34-line:#dce5ef;color:var(--n34-ink);background:#fff}
 .page-thirtyfour .header .container>a.button.outline:last-child{color:#fff;background:#1760bd;border-color:#1760bd}
 .page-thirtyfour .header .container>a.button.outline:last-child:hover,.page-thirtyfour .header .container>a.button.outline:last-child:focus-visible{color:#fff;background:#0d4d9f;border-color:#0d4d9f}
@@ -5892,7 +5892,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-thirtyfour .n34-doc-grid figure>div{min-height:160px}
 }
 
-/* AKAM PACK DEMO 35 — Application-led packaging stories */
+/* Application-led packaging stories */
 .page-thirtyfive{--n35-ink:#102b47;--n35-blue:#1760bd;--n35-muted:#72859a;--n35-line:#dce5ef;color:var(--n35-ink);background:#fff}
 .page-thirtyfive .header .container>a.button.outline:last-child{color:#fff;background:#1760bd;border-color:#1760bd}
 .page-thirtyfive .header .container>a.button.outline:last-child:hover,.page-thirtyfive .header .container>a.button.outline:last-child:focus-visible{color:#fff;background:#0d4d9f;border-color:#0d4d9f}
@@ -6042,7 +6042,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-thirtyfive .n35-cert-grid figure>div{min-height:155px}
 }
 
-/* AKAM PACK DEMO 36 — Product selection field guide */
+/* Product selection field guide */
 .page-thirtysix{--n36-ink:#102b47;--n36-blue:#1760bd;--n36-muted:#718399;--n36-line:#dbe4ee;color:var(--n36-ink);background:#fff}
 .page-thirtysix .header .container>a.button.outline:last-child{color:#fff;background:#1760bd;border-color:#1760bd}
 .page-thirtysix .header .container>a.button.outline:last-child:hover,.page-thirtysix .header .container>a.button.outline:last-child:focus-visible{color:#fff;background:#0d4d9f;border-color:#0d4d9f}
@@ -6193,7 +6193,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-thirtysix .n36-doc-grid img{height:155px}
 }
 
-/* AKAM PACK DEMO 37 — From production to packaging */
+/* From production to packaging */
 .page-thirtyseven{--n37-ink:#102b47;--n37-blue:#1760bd;--n37-muted:#718399;--n37-line:#dbe4ee;color:var(--n37-ink);background:#fff}
 .page-thirtyseven .header .container>a.button.outline:last-child{color:#fff;background:#1760bd;border-color:#1760bd}
 .page-thirtyseven .header .container>a.button.outline:last-child:hover,.page-thirtyseven .header .container>a.button.outline:last-child:focus-visible{color:#fff;background:#0d4d9f;border-color:#0d4d9f}
@@ -6357,7 +6357,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-thirtyseven .n37-meter .n37-meter-stretch{width:57%}
 .page-thirtyseven .n37-meter .n37-meter-shrink{width:43%}
 
-/* AKAM PACK DEMO 38 — Production dossier */
+/* Production dossier */
 .page-thirtyeight{--n38-ink:#102b47;--n38-blue:#1760bd;--n38-muted:#718399;--n38-line:#dbe4ee;color:var(--n38-ink);background:#fff}
 .page-thirtyeight .header .container>a.button.outline:last-child{color:#fff;background:#1760bd;border-color:#1760bd}
 .page-thirtyeight .header .container>a.button.outline:last-child:hover,.page-thirtyeight .header .container>a.button.outline:last-child:focus-visible{color:#fff;background:#0d4d9f;border-color:#0d4d9f}
@@ -6543,7 +6543,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-thirtyeight .n38-cert-gallery img{height:155px}
 }
 
-/* AKAM PACK DEMO 39 — Field notes / production sequence */
+/* Production sequence field notes */
 .page-thirtynine{--n39-ink:#102c49;--n39-blue:#1760bd;--n39-muted:#718399;--n39-line:#dce5ee;background:#fff;color:var(--n39-ink)}
 .page-thirtynine .header .container>a.button.outline:last-child{color:#fff;background:#1760bd;border-color:#1760bd}
 .page-thirtynine .header .container>a.button.outline:last-child:hover,.page-thirtynine .header .container>a.button.outline:last-child:focus-visible{color:#fff;background:#0d4d9f;border-color:#0d4d9f}
@@ -6706,7 +6706,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-thirtynine .n39-logo-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* AKAM PACK DEMO 40 — Application atlas / editorial field guide */
+/* Application atlas and editorial field guide */
 .page-forty{--n40-ink:#112f4d;--n40-blue:#1760bd;--n40-muted:#70839a;--n40-line:#dbe5ef;background:#fff;color:var(--n40-ink)}
 .page-forty .header .container>a.button.outline:last-child{color:#fff;background:#1760bd;border-color:#1760bd}
 .page-forty .header .container>a.button.outline:last-child:hover,.page-forty .header .container>a.button.outline:last-child:focus-visible{color:#fff;background:#0d4d9f;border-color:#0d4d9f}
@@ -6874,7 +6874,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-forty .n40-mosaic-grid{grid-template-rows:175px 125px}
 }
 
-/* AKAM PACK DEMO 41 — Company factbook / capacity dashboard */
+/* Company factbook and capacity dashboard */
 .page-fortyone{--n41-ink:#102f4e;--n41-blue:#1760bd;--n41-muted:#71849a;--n41-line:#dce5ee;background:#fff;color:var(--n41-ink)}
 .page-fortyone .header .container>a.button.outline:last-child{color:#fff;background:#1760bd;border-color:#1760bd}
 .page-fortyone .header .container>a.button.outline:last-child:hover,.page-fortyone .header .container>a.button.outline:last-child:focus-visible{color:#fff;background:#0d4d9f;border-color:#0d4d9f}
@@ -7016,7 +7016,7 @@ body.radius5 .button:not(:disabled):not([aria-disabled="true"]):hover {
 .page-fortyone .n41-cert-grid img{height:140px}
 }
 
-/* AKAM PACK DEMO 42 — Production path and packaging applications */
+/* Production path and packaging applications */
 .page-fortytwo{--n42-ink:#102f4e;--n42-blue:#1760bd;--n42-muted:#71849a;--n42-line:#dce5ee;background:#fff;color:var(--n42-ink)}
 .page-fortytwo .header .container>a.button.outline:last-child{color:#fff;background:#1760bd;border-color:#1760bd}
 .page-fortytwo .header .container>a.button.outline:last-child:hover,.page-fortytwo .header .container>a.button.outline:last-child:focus-visible{color:#fff;background:#0d4d9f;border-color:#0d4d9f}
