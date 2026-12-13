@@ -2084,7 +2084,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     transform: none;
   }
 
-  header nav-backdrop {
+  header .nav-backdrop {
     position: fixed;
     z-index: 100;
     inset: 0;
@@ -2103,7 +2103,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     -webkit-backdrop-filter: blur(3px);
   }
 
-  header.menu-open nav-backdrop {
+  header.menu-open .nav-backdrop {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -2149,7 +2149,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     transform: translateX(0);
   }
 
-  header nav-close {
+  header .nav-close {
     position: absolute;
     top: 17px;
     right: 17px;
@@ -2164,7 +2164,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     color: #fff;
   }
 
-  header nav-close svg {
+  header .nav-close svg {
     width: 21px;
     height: 21px;
     fill: none;
@@ -2282,8 +2282,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 
 @media (min-width: 1001px) {
-  header nav-close,
-  header nav-backdrop,
+  header .nav-close,
+  header .nav-backdrop,
   header nav a > span:first-child {
     display: none;
   }
@@ -2525,7 +2525,7 @@ header nav a,
   .video-play span { transition: none; }
   .lightbox-body img.slide-next, .lightbox-body img.slide-prev { animation: none; }
   .process-slides img, .slider-dot { transition: none; }
-  header nav, header nav-backdrop, header .menu-toggle, header .menu-toggle svg, header nav a, .product-grid article a { transition: none; }
+  header nav, header .nav-backdrop, header .menu-toggle, header .menu-toggle svg, header nav a, .product-grid article a { transition: none; }
   .events-photo img, .process-photos img, a.button, button.button, .button.primary, .button.secondary, .events-slides img, .slider-dot, .events-video > button:not(:first-child) { transition: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
   main,
