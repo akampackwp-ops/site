@@ -1,5 +1,5 @@
-@font-face{font-family:Dana;src:url("fonts/Dana-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Dana;src:url("fonts/Dana-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 :root{font-family:Dana,sans-serif;color:#142a40;background:#fff;font-synthesis:none}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
