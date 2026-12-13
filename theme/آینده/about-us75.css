@@ -72,18 +72,18 @@
 .about75 .bar-item>span{display:block;text-align:left;font-size:9px;color:#88aec3;margin-top:5px}
 .about75 .production-foot{display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid #ffffff25;font-size:9px;color:#8eafc2}
 .about75 .production-foot b{font-size:11px;color:#b7d5e5}
-.about75 .director{padding:67px 0;background:#e8eef2;color:#193a52}
-.about75 .director-layout{display:grid;grid-template-columns:.72fr 1.28fr;gap:85px;align-items:center}
-.about75 .director-photo{height:310px;position:relative;padding:7px;background:#d3dfe7;border:1px solid #c5d2db}
-.about75 .director-photo img{object-position:center 18%;filter:saturate(.78)}
-.about75 .director-photo>span{position:absolute;right:7px;bottom:7px;left:7px;padding:27px 12px 9px;background:linear-gradient(transparent,#061a2ce8);font-size:10px;color:#fff}
-.about75 .director-copy{position:relative}
-.about75 .director-mark{position:absolute;left:5px;top:-40px;font:90px/1 Georgia,serif;color:#d0dde5}
-.about75 .director-copy h2{font-size:24px;line-height:1.9;color:#173a53;margin:10px 0}
-.about75 .director-copy>p{max-width:600px;font-size:12px;line-height:2.5;color:#617b8a}
-.about75 .director-sign{display:flex;gap:16px;align-items:center;margin-top:22px;padding-top:12px;border-top:1px solid #c7d4dc}
-.about75 .director-sign b{font-size:11px;color:#347da3}
-.about75 .director-sign span{font-size:9px;color:#7a909d}
+.about75 .picture-text{padding:67px 0;background:#e8eef2;color:#193a52}
+.about75 .picture-text-layout{display:grid;grid-template-columns:.72fr 1.28fr;gap:85px;align-items:center}
+.about75 .picture-text-media{height:310px;position:relative;padding:7px;background:#d3dfe7;border:1px solid #c5d2db}
+.about75 .picture-text-media img{object-position:center 18%;filter:saturate(.78)}
+.about75 .picture-text-media>span{position:absolute;right:7px;bottom:7px;left:7px;padding:27px 12px 9px;background:linear-gradient(transparent,#061a2ce8);font-size:10px;color:#fff}
+.about75 .picture-text-content{position:relative}
+.about75 .picture-text-mark{position:absolute;left:5px;top:-40px;font:90px/1 Georgia,serif;color:#d0dde5}
+.about75 .picture-text-content h2{font-size:24px;line-height:1.9;color:#173a53;margin:10px 0}
+.about75 .picture-text-content>p{max-width:600px;font-size:12px;line-height:2.5;color:#617b8a}
+.about75 .picture-text-meta{display:flex;gap:16px;align-items:center;margin-top:22px;padding-top:12px;border-top:1px solid #c7d4dc}
+.about75 .picture-text-meta b{font-size:11px;color:#347da3}
+.about75 .picture-text-meta span{font-size:9px;color:#7a909d}
 .about75 .products{padding:62px 0 38px;background:#071d35}
 .about75 .products-top{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}
 .about75 .products-top h2{font-size:22px;color:#fff;margin:8px 0 0}
@@ -101,7 +101,7 @@
 .about75 .numbers-grid{grid-template-columns:repeat(4,1fr);gap:10px}
 .about75 .numbers-intro{grid-column:1/-1}
 .about75 .number-cell:first-of-type{border-right:0}
-.about75 .manifesto-grid,.about75 .journey-layout,.about75 .production-layout,.about75 .director-layout{gap:40px}
+.about75 .manifesto-grid,.about75 .journey-layout,.about75 .production-layout,.about75 .picture-text-layout{gap:40px}
 }
 @media(max-width:600px){
 .about75 .wrap,.about75 .header.overlay .container{width:calc(100% - 32px)}
@@ -115,7 +115,7 @@
 .about75 .hero-side>b{writing-mode:initial}
 .about75 .hero-bottom{gap:10px}
 .about75 .hero-bottom span{max-width:75%;line-height:2}
-.about75 .manifesto,.about75 .journey,.about75 .production,.about75 .director,.about75 .products{padding:45px 0}
+.about75 .manifesto,.about75 .journey,.about75 .production,.about75 .picture-text,.about75 .products{padding:45px 0}
 .about75 .manifesto-grid{grid-template-columns:1fr;gap:10px}
 .about75 .manifesto-title h2{font-size:21px}
 .about75 .manifesto-rule{flex-direction:column;gap:3px}
@@ -130,9 +130,9 @@
 .about75 .journey-steps{gap:0 14px}
 .about75 .production-layout{grid-template-columns:1fr;gap:20px}
 .about75 .production-heading h2{font-size:21px}
-.about75 .director-layout{grid-template-columns:1fr;gap:20px}
-.about75 .director-photo{height:260px;max-width:380px}
-.about75 .director-copy h2{font-size:21px}
+.about75 .picture-text-layout{grid-template-columns:1fr;gap:20px}
+.about75 .picture-text-media{height:260px;max-width:380px}
+.about75 .picture-text-content h2{font-size:21px}
 .about75 .products-top{display:block}
 .about75 .products-top>p{margin-top:7px}
 .about75 .product-rows article{grid-template-columns:34px 1fr 25px;gap:10px}
