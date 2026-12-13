@@ -2940,13 +2940,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   font-display: swap;
 }
 
-body.product-page{
-  direction:rtl;
-  text-align:right;
-  font-family:"Dana",Tahoma,sans-serif;
-  background:#f5f7f9;
-  color:#20364a;
-}
+
 
 
 
@@ -4816,7 +4810,7 @@ body.product-page{
    ========================================================== */
 /* C4 — سکشن‌های مستقل و بدون wrapperهای میانی؛ استایل‌ها با scope هر سکشن ایزوله شده‌اند. */
 html{scroll-padding-top:100px}
-body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-family:Dana,sans-serif;overflow-x:hidden}
+
 
 /* Stage 7 — Stretch layouts: each stylesheet is limited to its original part. */
 
@@ -6073,51 +6067,51 @@ body.c5-page{margin:0;min-height:100vh;background:#f2f6fa;color:#20364a;font-fam
    Layout rules for the four appended C5 sections.
    ========================================================== */
 
-body.c5-page .media-text-section,
-body.c5-page .layers-section,
-body.c5-page .palette-section {
+.media-text-section,
+.layers-section,
+.palette-section {
   box-sizing:border-box;
   width:100%;
   max-width:none;
   margin:0;
 }
 
-body.c5-page .media-text-section {
+.media-text-section {
   padding:80px 0;
 }
-body.c5-page .media-text-section.process {
+.media-text-section.process {
   background:#f4f7fa;
 }
-body.c5-page .media-text-section > .media-text-inner {
+.media-text-section > .media-text-inner {
   width:min(1240px,calc(100% - 48px));
   margin-inline:auto;
   display:grid;
   gap:60px;
   align-items:center;
 }
-body.c5-page .media-text-section figure {
+.media-text-section figure {
   min-width:0;
   margin:0;
   overflow:hidden;
 }
-body.c5-page .media-text-section figure img {
+.media-text-section figure img {
   display:block;
   width:100%;
   height:100%;
   object-fit:cover;
 }
-body.c5-page .media-text-section.process > .media-text-inner {
+.media-text-section.process > .media-text-inner {
   grid-template-columns:.8fr 1fr;
 }
-body.c5-page .media-text-section.process figure {
+.media-text-section.process figure {
   height:360px;
 }
-body.c5-page .media-text-section.process .process-steps {
+.media-text-section.process .process-steps {
   display:grid;
   gap:12px;
   min-width:0;
 }
-body.c5-page .media-text-section.process .process-steps p {
+.media-text-section.process .process-steps p {
   margin:0;
   padding:15px 18px;
   background:#fff;
@@ -6125,32 +6119,32 @@ body.c5-page .media-text-section.process .process-steps p {
   color:#536b7e;
   line-height:2.1;
 }
-body.c5-page .media-text-section.process .process-steps b {
+.media-text-section.process .process-steps b {
   display:block;
   color:#123b5a;
   margin-bottom:4px;
 }
 
-body.c5-page .media-text-section.structure {
+.media-text-section.structure {
   background:#fff;
 }
-body.c5-page .media-text-section.structure > .media-text-inner {
+.media-text-section.structure > .media-text-inner {
   grid-template-columns:.95fr 1.05fr;
   gap:65px;
 }
-body.c5-page .media-text-section.structure figure {
+.media-text-section.structure figure {
   height:365px;
 }
-body.c5-page .media-text-section.structure > .media-text-inner > div {
+.media-text-section.structure > .media-text-inner > div {
   min-width:0;
 }
-body.c5-page .media-text-section.structure .layer-list {
+.media-text-section.structure .layer-list {
   display:flex;
   flex-wrap:wrap;
   gap:9px;
   margin-top:22px;
 }
-body.c5-page .media-text-section.structure .layer-list span {
+.media-text-section.structure .layer-list span {
   padding:8px 15px;
   background:#edf4f9;
   border:1px solid #d7e4ee;
@@ -6158,11 +6152,11 @@ body.c5-page .media-text-section.structure .layer-list span {
   font-size:12px;
 }
 
-body.c5-page .layers-section {
+.layers-section {
   padding:82px 0;
   background:#f0f4f7;
 }
-body.c5-page .layers-section > .layers-inner {
+.layers-section > .layers-inner {
   width:min(1240px,calc(100% - 48px));
   margin-inline:auto;
   display:grid;
@@ -6170,15 +6164,15 @@ body.c5-page .layers-section > .layers-inner {
   gap:75px;
   align-items:center;
 }
-body.c5-page .layers-section .layers-copy,
-body.c5-page .layers-section .layers-diagram {
+.layers-section .layers-copy,
+.layers-section .layers-diagram {
   min-width:0;
 }
-body.c5-page .layers-section .layers-diagram {
+.layers-section .layers-diagram {
   padding:30px;
   background:#e2ebf2;
 }
-body.c5-page .layers-section .layer {
+.layers-section .layer {
   display:flex;
   align-items:center;
   gap:15px;
@@ -6187,62 +6181,62 @@ body.c5-page .layers-section .layer {
   background:#d8e7f2;
   border-right:7px solid #176baa;
 }
-body.c5-page .layers-section .layer.two {
+.layers-section .layer.two {
   background:#c2dced;
   border-right-color:#7bb3d9;
 }
-body.c5-page .layers-section .layer.three {
+.layers-section .layer.three {
   background:#e5edf3;
   border-right-color:#0a3f6d;
 }
-body.c5-page .layers-section .layer b {
+.layers-section .layer b {
   min-width:100px;
   color:#143e62;
 }
-body.c5-page .layers-section .layer span,
-body.c5-page .layers-section .layers-diagram small {
+.layers-section .layer span,
+.layers-section .layers-diagram small {
   color:#536d82;
 }
-body.c5-page .layers-section .layers-diagram small {
+.layers-section .layers-diagram small {
   display:block;
   margin-top:14px;
   font-size:10px;
 }
 
-body.c5-page .palette-section {
+.palette-section {
   padding:78px 0;
   background:#eaf1f6;
 }
-body.c5-page .palette-section > .wrap {
+.palette-section > .wrap {
   width:min(1240px,calc(100% - 48px));
   margin-inline:auto;
 }
-body.c5-page .palette-section .section-heading {
+.palette-section .section-heading {
   display:flex;
   justify-content:space-between;
   align-items:flex-end;
   gap:35px;
   margin-bottom:28px;
 }
-body.c5-page .palette-section .section-heading > div {
+.palette-section .section-heading > div {
   max-width:560px;
 }
-body.c5-page .palette-section .section-heading > p {
+.palette-section .section-heading > p {
   max-width:440px;
   margin:0;
 }
-body.c5-page .palette-section .swatches {
+.palette-section .swatches {
   display:grid;
   grid-template-columns:repeat(6,minmax(0,1fr));
   gap:10px;
 }
-body.c5-page .palette-section .swatch {
+.palette-section .swatch {
   min-width:0;
   padding:16px 13px 18px;
   background:#fff;
   border:1px solid #dce6ed;
 }
-body.c5-page .palette-section .chip {
+.palette-section .chip {
   display:block;
   width:32px;
   height:32px;
@@ -6250,76 +6244,76 @@ body.c5-page .palette-section .chip {
   border:1px solid #dce3e8;
   border-radius:50%;
 }
-body.c5-page .palette-section .chip.black { background:#15191f; }
-body.c5-page .palette-section .chip.white { background:#f5f6f7; }
-body.c5-page .palette-section .chip.blue { background:#1769aa; }
-body.c5-page .palette-section .chip.green { background:#32835d; }
-body.c5-page .palette-section .chip.red { background:#b63b42; }
-body.c5-page .palette-section .chip.custom { background:linear-gradient(135deg,#5268a8,#8b5aa4); }
-body.c5-page .palette-section .swatch-copy h3 {
+.palette-section .chip.black { background:#15191f; }
+.palette-section .chip.white { background:#f5f6f7; }
+.palette-section .chip.blue { background:#1769aa; }
+.palette-section .chip.green { background:#32835d; }
+.palette-section .chip.red { background:#b63b42; }
+.palette-section .chip.custom { background:linear-gradient(135deg,#5268a8,#8b5aa4); }
+.palette-section .swatch-copy h3 {
   margin:0 0 5px;
   color:#173d5b;
   font-size:14px;
 }
-body.c5-page .palette-section .swatch-copy p {
+.palette-section .swatch-copy p {
   margin:0;
   color:#667b8b;
   font-size:11px;
   line-height:2;
 }
-body.c5-page .palette-section .palette-note {
+.palette-section .palette-note {
   margin:20px 0 0;
   color:#667b8b;
   font-size:11px;
 }
 
 @media(max-width:900px) {
-  body.c5-page .media-text-section > .media-text-inner,
-  body.c5-page .layers-section > .layers-inner {
+  .media-text-section > .media-text-inner,
+  .layers-section > .layers-inner {
     grid-template-columns:1fr;
     gap:28px;
   }
-  body.c5-page .palette-section .swatches {
+  .palette-section .swatches {
     grid-template-columns:repeat(3,minmax(0,1fr));
   }
-  body.c5-page .media-text-section.process figure {
+  .media-text-section.process figure {
     height:320px;
   }
 }
 @media(max-width:560px) {
-  body.c5-page .media-text-section,
-  body.c5-page .layers-section {
+  .media-text-section,
+  .layers-section {
     padding:52px 0;
   }
-  body.c5-page .media-text-section > .media-text-inner,
-  body.c5-page .layers-section > .layers-inner,
-  body.c5-page .palette-section > .wrap {
+  .media-text-section > .media-text-inner,
+  .layers-section > .layers-inner,
+  .palette-section > .wrap {
     width:calc(100% - 32px);
   }
-  body.c5-page .media-text-section figure {
+  .media-text-section figure {
     height:230px;
   }
-  body.c5-page .layers-section .layers-diagram {
+  .layers-section .layers-diagram {
     padding:18px;
   }
-  body.c5-page .layers-section .layer {
+  .layers-section .layer {
     gap:9px;
     padding:12px;
   }
-  body.c5-page .layers-section .layer b {
+  .layers-section .layer b {
     min-width:85px;
   }
-  body.c5-page .palette-section {
+  .palette-section {
     padding:52px 0;
   }
-  body.c5-page .palette-section .section-heading {
+  .palette-section .section-heading {
     display:block;
     margin-bottom:22px;
   }
-  body.c5-page .palette-section .section-heading > p {
+  .palette-section .section-heading > p {
     margin-top:12px;
   }
-  body.c5-page .palette-section .swatches {
+  .palette-section .swatches {
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:8px;
   }
@@ -6330,19 +6324,19 @@ body.c5-page .palette-section .palette-note {
    ========================================================== */
 
 /* Keep the stretch editorial images cropped inside their frames. */
-body.c5-page .content-section.text-section .pictures {
+.content-section.text-section .pictures {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;
   min-width:0;
 }
-body.c5-page .content-section.text-section .pictures figure {
+.content-section.text-section .pictures figure {
   height:210px;
   min-width:0;
   margin:0;
   overflow:hidden;
 }
-body.c5-page .content-section.text-section .pictures figure img {
+.content-section.text-section .pictures figure img {
   display:block;
   width:100%;
   height:100%;
@@ -6351,28 +6345,28 @@ body.c5-page .content-section.text-section .pictures figure img {
   object-position:center;
 }
 @media(max-width:760px) {
-  body.c5-page .content-section.text-section .pictures figure {
+  .content-section.text-section .pictures figure {
     height:175px;
   }
 }
 @media(max-width:430px) {
-  body.c5-page .content-section.text-section .pictures {
+  .content-section.text-section .pictures {
     gap:7px;
   }
-  body.c5-page .content-section.text-section .pictures figure {
+  .content-section.text-section .pictures figure {
     height:140px;
   }
 }
 
 /* Process section: white background and simple underlined steps,
    matching the original C5 appearance rather than boxed cards. */
-body.c5-page .media-text-section.process {
+.media-text-section.process {
   background:#fff;
 }
-body.c5-page .media-text-section.process .process-steps {
+.media-text-section.process .process-steps {
   display:block;
 }
-body.c5-page .media-text-section.process .process-steps p {
+.media-text-section.process .process-steps p {
   margin:0;
   padding:10px 0;
   background:transparent;
@@ -6381,17 +6375,17 @@ body.c5-page .media-text-section.process .process-steps p {
   color:#66768a;
   line-height:2;
 }
-body.c5-page .media-text-section.process .process-steps p:last-child {
+.media-text-section.process .process-steps p:last-child {
   border-bottom:0;
 }
-body.c5-page .media-text-section.process .process-steps b {
+.media-text-section.process .process-steps b {
   display:block;
   margin:0;
   color:#1768c1;
 }
 
 /* Guide section: restore the original full-width white background. */
-body.c5-page .guide-section {
+.guide-section {
   box-sizing:border-box;
   width:100%;
   max-width:none;
@@ -6400,12 +6394,12 @@ body.c5-page .guide-section {
   background:#fff;
 }
 @media(max-width:760px) {
-  body.c5-page .guide-section {
+  .guide-section {
     padding:56px 24px;
   }
 }
 @media(max-width:520px) {
-  body.c5-page .guide-section {
+  .guide-section {
     padding:42px 16px;
   }
 }
