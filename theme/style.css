@@ -1083,7 +1083,7 @@ background: rgb(234, 242, 251)
 
 @media (max-width: 479.98px) {
   body {
-  font-size: clamp(0.8rem, 0.91rem + 0.14vw, 0.88rem)
+  font-size: clamp(0.8rem, 0.78rem + 0.14vw, 0.88rem)
 }
 }
 
