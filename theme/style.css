@@ -9,7 +9,7 @@
 
 html {
   overflow-x: clip;
-  scroll-padding-top: 90px;
+  scroll-padding-top: 100px;
   scroll-behavior: smooth;
 }
 
@@ -834,18 +834,6 @@ background: rgb(255, 255, 255)
   font-size: 12px;
 }
 
-@media (max-width: 760px) {
-
-  .section-heading.split {
-  display: block;
-  margin-bottom: 22px
-}
-
-  .section-heading.split > p {
-  margin-top: 10px;
-  font-size: 9px
-}
-}
 
 
 
@@ -3344,16 +3332,6 @@ header nav a,
   border-right:1px solid #d6e1e9;
 }
 
-:is(.product-industries, .product-materials) .fact-grid article{
-  min-height:112px;
-  padding:16px 18px;
-  border-left:1px solid #d6e1e9;
-  border-bottom:1px solid #d6e1e9;
-  display:flex;
-  flex-direction:column;
-  gap:5px;
-}
-
 :is(.product-industries, .product-materials) .fact-grid small{
   font-size:10px;
   color:#0b69b8;
@@ -3427,10 +3405,6 @@ header nav a,
   grid-template-columns:1fr 1fr;
 }
 
-:is(.product-industries, .product-materials) .fact-grid article{
-  padding:12px;
-  min-height:102px;
-}
 }
 
 .product-comparison{
@@ -4634,8 +4608,6 @@ main :where(a,button,input,select,textarea,[tabindex]):focus-visible{
 /* ==========================================================
    C5 STYLES — appended for the next integration phase
    ========================================================== */
-/* C4 — سکشن‌های مستقل و بدون wrapperهای میانی؛ استایل‌ها با scope هر سکشن ایزوله شده‌اند. */
-html{scroll-padding-top:100px}
 
 
 /* Stage 7 — Stretch layouts: each stylesheet is limited to its original part. */
@@ -5849,9 +5821,6 @@ html{scroll-padding-top:100px}
 .media-text-section {
   padding:80px 0;
 }
-.media-text-section.process {
-  background:#f4f7fa;
-}
 .media-text-section > .media-text-inner {
   width:min(1240px,calc(100% - 48px));
   margin-inline:auto;
@@ -5875,24 +5844,6 @@ html{scroll-padding-top:100px}
 }
 .media-text-section.process figure {
   height:360px;
-}
-.media-text-section.process .process-steps {
-  display:grid;
-  gap:12px;
-  min-width:0;
-}
-.media-text-section.process .process-steps p {
-  margin:0;
-  padding:15px 18px;
-  background:#fff;
-  border:1px solid #dce6ee;
-  color:#536b7e;
-  line-height:2.1;
-}
-.media-text-section.process .process-steps b {
-  display:block;
-  color:#123b5a;
-  margin-bottom:4px;
 }
 
 .media-text-section.structure {
