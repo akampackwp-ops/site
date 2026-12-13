@@ -3905,19 +3905,19 @@ body.product-page{
   color: #4b667c;
   vertical-align: middle;
 }
-:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) table:not(.data-compare){
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) table:not(.data-table--compare){
   border-left: 1px solid #dce6ed;
   border-right: 1px solid #dce6ed;
 }
-:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table tbody tr:nth-child(even):not(.data-compare tr){
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table tbody tr:nth-child(even):not(.data-table--compare tr){
   background:#f3f7fa;
 }
 
-:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table.dark tbody tr:nth-child(even):not(.data-compare tr){
+:is(.c1-compare,.c1-specs,.c1-gauge,.c1-diff) .data-table.dark tbody tr:nth-child(even):not(.data-table--compare tr){
   background: #f9fbfd;
 }
 
-.c1-compare .data-compare tbody th{
+.c1-compare .data-table--compare tbody th{
   background: #f2f5f7;
   color:#244b67;
   min-width:180px;
@@ -3925,11 +3925,11 @@ body.product-page{
   border-right:1px solid #dce5eb;
 }
 
-.c1-compare .data-compare thead th.pe{
+.c1-compare .data-table--compare thead th.pe{
   background: #0759a4;
 }
 
-.c1-compare .data-compare th, .c1-compare .data-compare td{
+.c1-compare .data-table--compare th, .c1-compare .data-table--compare td{
   border-left: 1px solid #dce5eb;
 }
 
