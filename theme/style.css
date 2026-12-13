@@ -3096,9 +3096,6 @@ body.product-page{
   width:100%;
   padding:48px 0;
 }
-.c1-faq > .wrap{
-  width:calc(100% - 32px);
-}
 
 .c1-faq .faq-list{
   padding: 8px 15px;
