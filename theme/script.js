@@ -85,7 +85,7 @@ if (menuToggle && primaryNav && siteHeader) {
   });
 }
 
-const items = document.querySelectorAll('.hero-content, .feature-list > article, .product-grid, .process-card, .process-photos figure, .market-grid, .industry-grid > div, .about-layout > div, .events-layout, .section-heading--split, .brand-grid, .cert-head, .cert-grid');
+const items = document.querySelectorAll('.hero-content, .feature-list > article, .product-grid, .process-card, .process-photos figure, .market-grid, .industry-grid > div, .about-layout > div, .events-layout, .section-heading.split, .brand-grid, .cert-head, .cert-grid');
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
