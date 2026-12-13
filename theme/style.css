@@ -3143,7 +3143,6 @@ header nav a,
 
 .content-block{
   margin:0;
-  padding:60px 0;
   background:#fff;
   color:#173b57;
 }
@@ -3234,10 +3233,6 @@ header nav a,
  .product-gallery-visual img{
   min-height:0;
   height:240px;
-}
-
-.content-block{
-  padding:42px 0;
 }
 }
 
@@ -4033,7 +4028,6 @@ header nav a,
 
 
 .content-block.info-guide{
-  padding:72px 0 78px;
   color:#20364e;
 }
 
@@ -4123,11 +4117,7 @@ header nav a,
 }
 
 @media(max-width:600px) {
-  .content-block.info-guide{
-  padding:45px 0;
-}
-
-  .content-block.info-guide h2{
+.content-block.info-guide h2{
   font-size:22px;
 }
 
@@ -4370,11 +4360,7 @@ main p, main li, main h1, main h2, main h3, main a, main th, main td{
   .product-pricing .price-cta a{
   white-space:normal;
 }
-
-  .content-block.info-guide{
-  padding:45px 0;
-}
-  .content-block.info-guide h2{
+.content-block.info-guide h2{
   font-size:22px;
   margin-bottom:12px;
 }
