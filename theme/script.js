@@ -1,3 +1,5 @@
+document.documentElement.classList.add('js');
+
 const menuToggle = document.querySelector('.menu-toggle');
 const primaryNav = document.querySelector('#primary-nav');
 const navBackdrop = document.querySelector('.nav-backdrop');
