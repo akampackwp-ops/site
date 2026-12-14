@@ -9,6 +9,10 @@
 
 html[dir="rtl"] body {
   font-family: Dana, sans-serif;
+  font-feature-settings: "ss01";
+  text-align: start;
+  padding-inline-start: max(0px, env(safe-area-inset-right));
+  padding-inline-end: max(0px, env(safe-area-inset-left));
 }
 
 .about-media {
@@ -29,12 +33,7 @@ html[dir="rtl"] body {
   padding-inline-end: 0;
 }
 
-html[dir="rtl"] body {
-  font-feature-settings: "ss01";
-  text-align: start;
-  padding-inline-start: max(0px, env(safe-area-inset-right));
-  padding-inline-end: max(0px, env(safe-area-inset-left))
-}
+
 
 html[dir="rtl"] :where(h1, h2, h3, h4) {
 
