@@ -102,3 +102,175 @@
 .contact-studio-01 .layout-gallerywall .contact-card:nth-child(even){transform:translateY(20px)}
 @media(max-width:900px){.contact-studio-01 .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.contact-studio-01 .scene-heading{grid-template-columns:1fr;gap:8px}.contact-studio-01 .layout-staircase .contact-card:nth-child(n),.contact-studio-01 .layout-asymmetry .contact-card:nth-child(n),.contact-studio-01 .layout-gallerywall .contact-card:nth-child(n){transform:none;margin:0}}
 @media(max-width:560px){.contact-studio-01 .contact-scene{padding:54px 15px}.contact-studio-01 .scene-heading h2{font-size:21px}.contact-studio-01 .scene-heading p{font-size:12px}.contact-studio-01 .contact-grid{gap:10px}.contact-studio-01 .contact-card{min-height:205px;padding:18px 8px}.contact-studio-01 .icon-stage{width:88px;height:88px}.contact-studio-01 .contact-icon{font-size:52px}.contact-studio-01 .contact-value{font-size:12px}.contact-studio-01 .contact-label{font-size:11px}}
+
+
+/* Element library: standalone contact request form */
+.element-page .element-main .scene.scene-5{
+  --form-blue:#28749b;
+  direction:rtl;
+  position:relative;
+  overflow:hidden;
+  padding:76px 24px;
+  color:#eaf3f8;
+  background:#102d42;
+  isolation:isolate;
+}
+.element-page .element-main .scene.scene-5:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 55% 0 0;
+  background:#163b53;
+  clip-path:polygon(18% 0,100% 0,82% 100%,0 100%);
+}
+.element-page .element-main .scene.scene-5 > .wrap{
+  width:min(1240px,100%);
+  margin-inline:auto;
+}
+.element-page .element-main .scene.scene-5 .intro{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(240px,420px);
+  align-items:end;
+  gap:12px 32px;
+  margin:0 0 28px;
+}
+.element-page .element-main .scene.scene-5 .eyebrow{
+  display:block;
+  margin-bottom:9px;
+  color:#8bc4e2;
+  font:700 10px/1.7 Dana,sans-serif;
+  letter-spacing:1.2px;
+}
+.element-page .element-main .scene.scene-5 .intro h2{
+  margin:0;
+  color:#fff;
+  font:700 26px/1.5 Dana,sans-serif;
+}
+.element-page .element-main .scene.scene-5 .intro p{
+  margin:0;
+  color:#c0d0da;
+  font:400 12px/2.1 Dana,sans-serif;
+}
+.element-page .element-main .scene.scene-5 .composition{
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(230px,.75fr);
+  gap:14px;
+  align-items:stretch;
+}
+.element-page .element-main .scene.scene-5 .form-card{
+  min-width:0;
+  margin:0;
+  padding:28px;
+  background:#f4f7f9;
+  color:#17364b;
+  border:1px solid #d5e2e9;
+}
+.element-page .element-main .scene.scene-5 .fields{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+.element-page .element-main .scene.scene-5 .field{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  min-width:0;
+}
+.element-page .element-main .scene.scene-5 .field-message{grid-column:1/-1}
+.element-page .element-main .scene.scene-5 .field label{
+  color:#29485c;
+  font:700 11px/1.8 Dana,sans-serif;
+}
+.element-page .element-main .scene.scene-5 .field input,
+.element-page .element-main .scene.scene-5 .field select,
+.element-page .element-main .scene.scene-5 .field textarea{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  border:1px solid #cbd9e1;
+  border-radius:0;
+  background:#fff;
+  color:#17364b;
+  padding:12px 13px;
+  font:400 12px/1.9 Dana,sans-serif;
+  outline:none;
+}
+.element-page .element-main .scene.scene-5 .field input,
+.element-page .element-main .scene.scene-5 .field select{min-height:46px}
+.element-page .element-main .scene.scene-5 .field textarea{min-height:112px;resize:vertical}
+.element-page .element-main .scene.scene-5 .field input:focus,
+.element-page .element-main .scene.scene-5 .field select:focus,
+.element-page .element-main .scene.scene-5 .field textarea:focus{
+  border-color:#28749b;
+  outline:2px solid rgba(40,116,155,.15);
+}
+.element-page .element-main .scene.scene-5 .form-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:18px;
+}
+.element-page .element-main .scene.scene-5 .send{
+  display:inline-flex;
+  align-items:center;
+  gap:28px;
+  min-height:46px;
+  padding:0 18px;
+  border:0;
+  background:#28749b;
+  color:#fff;
+  font:700 12px Dana,sans-serif;
+  cursor:pointer;
+}
+.element-page .element-main .scene.scene-5 .send b{font:400 19px Arial,sans-serif}
+.element-page .element-main .scene.scene-5 .hint{
+  margin:0;
+  color:#738694;
+  font:400 10px/1.8 Dana,sans-serif;
+}
+.element-page .element-main .scene.scene-5 .art{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:space-between;
+  min-height:100%;
+  padding:28px;
+  background:#28749b;
+  color:#fff;
+}
+.element-page .element-main .scene.scene-5 .art-icon{
+  display:grid;
+  place-items:center;
+  width:84px;
+  height:84px;
+  border:1px solid rgba(255,255,255,.55);
+  color:#fff;
+  font:400 48px/1 Arial,sans-serif;
+}
+.element-page .element-main .scene.scene-5 .art strong{
+  margin-top:38px;
+  font:700 23px/1.7 Dana,sans-serif;
+}
+.element-page .element-main .scene.scene-5 .art small{
+  margin-top:18px;
+  color:#d5eaf4;
+  font:700 9px/1.7 Dana,sans-serif;
+  letter-spacing:1.5px;
+}
+@media(max-width:800px){
+  .element-page .element-main .scene.scene-5{padding:58px 18px}
+  .element-page .element-main .scene.scene-5 .intro{grid-template-columns:1fr}
+  .element-page .element-main .scene.scene-5 .composition{grid-template-columns:1fr}
+  .element-page .element-main .scene.scene-5 .art{min-height:190px}
+}
+@media(max-width:540px){
+  .element-page .element-main .scene.scene-5{padding:46px 14px}
+  .element-page .element-main .scene.scene-5 .intro h2{font-size:22px}
+  .element-page .element-main .scene.scene-5 .form-card,
+  .element-page .element-main .scene.scene-5 .art{padding:20px}
+  .element-page .element-main .scene.scene-5 .fields{grid-template-columns:1fr}
+  .element-page .element-main .scene.scene-5 .field-message{grid-column:auto}
+  .element-page .element-main .scene.scene-5 .form-bottom{align-items:flex-start;flex-direction:column}
+}
