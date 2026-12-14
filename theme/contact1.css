@@ -1,7 +1,7 @@
 /* Source styles are isolated per original contact concept. */
-.contact-collection{display:block;isolation:isolate}
-.source-block{position:relative;display:flow-root;max-width:100%;min-width:0;box-sizing:border-box}
-.source-block img,.source-block video{max-width:100%}
+.element-page .element-main .contact-collection{display:block;isolation:isolate}
+.element-page .element-main .contact-collection .source-block{position:relative;display:flow-root;max-width:100%;min-width:0;box-sizing:border-box}
+.element-page .element-main .contact-collection .source-block img,.element-page .element-main .contact-collection .source-block video{max-width:100%}
 @scope (.source-block.contact33) {
 
 
