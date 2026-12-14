@@ -3334,17 +3334,17 @@
     right: 76px
 }
 
-.p61-dot-b {
+.element-page .element-main:has(.p61) .p61-dot-b {
     top: 210px;
     right: 222px
 }
 
-.p61-dot-c {
+.element-page .element-main:has(.p61) .p61-dot-c {
     top: 175px;
     right: 65px
 }
 
-.p61-dot-d {
+.element-page .element-main:has(.p61) .p61-dot-d {
     top: 260px;
     right: 150px
 }
