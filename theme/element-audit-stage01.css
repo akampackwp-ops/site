@@ -1055,3 +1055,17 @@
     white-space:nowrap;
   }
 }
+
+
+/* Audit stage 24 — make the contact-map photo fill its frame without inline-image baseline gaps. */
+.element-page .element-main .contact-map .visual {
+  min-width:0;
+}
+.element-page .element-main .contact-map .visual img {
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  height:100%;
+  object-fit:cover;
+}
