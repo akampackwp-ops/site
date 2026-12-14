@@ -33,14 +33,6 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
   margin-inline-start: 2px;
 }
 
-.events-photo span {
-  inset-inline-start: 17px;
-}
-
-.video-play span::before {
-  margin-inline-end: 4px;
-}
-
 .video-popup > button:first-child {
   inset-inline-end: 22px;
 }
