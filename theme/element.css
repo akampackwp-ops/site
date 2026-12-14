@@ -56082,6 +56082,20 @@ a {
 }
 
 
+
+/* contact9: remove inherited decorative rule under the heading */
+.element-page .element-main .c9-page .c9-heading,
+.element-page .element-main .c9-page .c9-heading h2{
+  border:0;
+  box-shadow:none;
+}
+.element-page .element-main .c9-page .c9-heading::before,
+.element-page .element-main .c9-page .c9-heading::after,
+.element-page .element-main .c9-page .c9-heading h2::before,
+.element-page .element-main .c9-page .c9-heading h2::after{
+  content:none;
+  display:none;
+}
 /* ===== contact9: isolated reproduction of backup/contact29.css ===== */
 .element-page .element-main .c9-page{
   --c9-blue:#28749b;
