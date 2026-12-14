@@ -76,10 +76,6 @@ img, picture, video, canvas, svg, iframe {
   max-inline-size: 100%
 }
 
-main {
-  background: rgb(255, 255, 255)
-}
-
 section:not(.hero):not(.feature-strip) {
   padding-block: 80px;
   padding-inline: 0;
