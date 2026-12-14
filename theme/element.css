@@ -53926,3 +53926,25 @@ a {
     max-height:64px;
   }
 }
+
+
+/* Audit stage 04 — lock the contact portrait to a true 64px circle against global image rules. */
+.element-page .element-main section.contact-section.dark-people.dark .person {
+  min-width:0;
+}
+.element-page .element-main section.contact-section.dark-people.dark .person img {
+  box-sizing:border-box;
+  display:block;
+  flex:0 0 64px;
+  width:64px;
+  min-width:64px;
+  max-width:64px;
+  height:64px;
+  min-height:64px;
+  max-height:64px;
+  aspect-ratio:1 / 1;
+  object-fit:cover;
+  object-position:center;
+  border-radius:50%;
+  overflow:hidden;
+}
