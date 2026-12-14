@@ -341,3 +341,38 @@
     grid-template-columns:1fr;
   }
 }
+
+/* Audit stage 02 — element.js toggles the primary menu with .open (not .show). */
+@media(max-width:680px) {
+  .element-page>header.header .nav.open {
+    display:flex;
+    order:5;
+    width:100%;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    justify-content:flex-start;
+    padding:8px 0 10px;
+  }
+  .element-page>header.header .nav.open a {
+    flex:0 0 auto;
+    min-height:38px;
+    padding:7px 10px;
+    border-bottom:1px solid #29485e;
+  }
+}
+.element-page>header.header .menu-toggle {
+  border-radius:0;
+  font-size:0;
+}
+.element-page>header.header .menu-toggle::before {
+  content:"";
+  display:block;
+  width:20px;
+  height:14px;
+  background:linear-gradient(to bottom,#fff 0 2px,transparent 2px 6px,#fff 6px 8px,transparent 8px 12px,#fff 12px 14px);
+}
+.element-page>header.header .menu-toggle[aria-expanded="true"]::before {
+  width:17px;
+  height:17px;
+  background:linear-gradient(45deg,transparent 46%,#fff 47% 53%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 47% 53%,transparent 54%);
+}
