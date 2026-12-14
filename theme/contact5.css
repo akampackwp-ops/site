@@ -28,7 +28,7 @@
 .contact-creative-01 .layout-cross .contact-card:before,.contact-creative-01 .layout-cross .contact-card:after{content:"";position:absolute;background:var(--blue);opacity:.7}
 .contact-creative-01 .layout-cross .contact-card:before{width:1px;height:38px;top:0;left:50%}
 .contact-creative-01 .layout-cross .contact-card:after{height:1px;width:38px;right:0;top:50%}
-.contact-creative-01 .layout-floating .contact-card{background:#fff;color:var(--ink);box-shadow:0 18px 48px rgba(0,0,0,.12);border-radius:4px}
+.contact-creative-01 .layout-floating .contact-card{background:#fff;color:var(--ink);border-radius:4px}
 .contact-creative-01 .layout-floating .contact-card:nth-child(even){transform:translateY(22px)}
 .contact-creative-01 .layout-floating .contact-icon{background:#e5f2f8;width:92px;height:92px;border-radius:50%;font-size:48px}
 .contact-creative-01 .layout-corner .contact-card{border:0;background:rgba(255,255,255,.035)}
