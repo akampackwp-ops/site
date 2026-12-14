@@ -966,3 +966,43 @@
     gap:22px;
   }
 }
+
+
+/* Audit stage 21 — make journey panels' grid tracks and media shrink safely on narrow screens. */
+.element-page .element-main .journey-panel .journey-wrap,
+.element-page .element-main .journey-panel .journey-count,
+.element-page .element-main .journey-panel .journey-copy,
+.element-page .element-main .journey-panel .visual {
+  min-width:0;
+}
+.element-page .element-main .journey-panel .journey-wrap,
+.element-page .element-main .journey-panel .journey-wrap.has-visual {
+  grid-template-columns:58px minmax(0,1fr) minmax(0,.9fr);
+}
+.element-page .element-main .journey-panel .journey-wrap:not(.has-visual) {
+  grid-template-columns:58px minmax(0,1fr);
+}
+.element-page .element-main .journey-panel .visual img {
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+@media(max-width:760px) {
+  .element-page .element-main .journey-panel .journey-wrap,
+  .element-page .element-main .journey-panel .journey-wrap.has-visual,
+  .element-page .element-main .journey-panel.journey-office .journey-wrap,
+  .element-page .element-main .journey-panel.journey-future .journey-wrap,
+  .element-page .element-main .journey-panel.journey-products .journey-wrap {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  }
+}
+@media(max-width:520px) {
+  .element-page .element-main .journey-panel .journey-wrap,
+  .element-page .element-main .journey-panel .journey-wrap.has-visual,
+  .element-page .element-main .journey-panel.journey-office .journey-wrap,
+  .element-page .element-main .journey-panel.journey-future .journey-wrap,
+  .element-page .element-main .journey-panel.journey-products .journey-wrap {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
