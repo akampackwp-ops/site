@@ -21,11 +21,6 @@ html[dir="rtl"] body {
   padding-inline-end: 0;
 }
 
-.about-media::before {
-  inset-block-start: 38px;
-  inset-inline-start: 38px;
-}
-
 .hero-note {
   border-inline-start: 1px solid rgba(255, 255, 255, 0.44);
   border-inline-end: 0;
