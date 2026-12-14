@@ -55894,3 +55894,24 @@ a {
     font-size:34px;
   }
 }
+
+/* contact6: isolated four-tile contact channel composition */
+.contact-scene.contact-tiles-06{--blue:#28749b;--blue-deep:#12334a;--ink:#17283a;--muted:#71808d;--line:#d8e0e6;direction:rtl;position:relative;overflow:hidden;padding:76px 24px;background:#102b3e;color:#f5f8fa;font-family:Dana,sans-serif}
+.contact-scene.contact-tiles-06 .scene-inner{width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
+.contact-scene.contact-tiles-06 .scene-heading{display:flex;align-items:end;justify-content:space-between;gap:28px;margin:0 0 34px}
+.contact-scene.contact-tiles-06 .scene-heading h2{font-size:25px;line-height:1.45;margin:7px 0 0;font-weight:700;color:#fff}
+.contact-scene.contact-tiles-06 .scene-heading p{max-width:440px;color:#aebdca;font-size:13px;line-height:2;margin:0}
+.contact-scene.contact-tiles-06 .eyebrow{font-size:10px;letter-spacing:1.6px;color:#8bc4e2;font-weight:700}
+.contact-scene.contact-tiles-06 .contact-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.contact-scene.contact-tiles-06 .contact-card{min-width:0;min-height:250px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px 15px;text-align:center;text-decoration:none;color:#fff;background:#28749b;transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.contact-scene.contact-tiles-06 .contact-card:hover{transform:translateY(-6px)}
+.contact-scene.contact-tiles-06 .contact-icon{display:grid;place-items:center;min-height:70px;font:400 54px/1.1 Arial,sans-serif;color:var(--blue)}
+.contact-scene.contact-tiles-06 .contact-label{font-size:12px;color:#b6c4cf}
+.contact-scene.contact-tiles-06 .contact-value{max-width:100%;overflow-wrap:anywhere;color:#fff;font-size:15px;line-height:1.7;font-weight:700}
+.contact-scene.contact-tiles-06 .card-mark{position:absolute;left:16px;bottom:13px;color:var(--blue);font-size:17px}
+.contact-scene.contact-tiles-06.layout-tiles .contact-card:nth-child(2),.contact-scene.contact-tiles-06.layout-tiles .contact-card:nth-child(3){background:#fff;color:var(--ink);border:1px solid #d4dfe6}
+.contact-scene.contact-tiles-06.layout-tiles .contact-card:nth-child(2) .contact-value,.contact-scene.contact-tiles-06.layout-tiles .contact-card:nth-child(3) .contact-value{color:var(--ink)}
+.contact-scene.contact-tiles-06.layout-tiles .contact-card:nth-child(2) .contact-label,.contact-scene.contact-tiles-06.layout-tiles .contact-card:nth-child(3) .contact-label{color:var(--muted)}
+.contact-scene.contact-tiles-06.layout-tiles .contact-card:nth-child(2) .contact-icon,.contact-scene.contact-tiles-06.layout-tiles .contact-card:nth-child(3) .contact-icon{color:var(--blue)}
+@media(max-width:900px){.contact-scene.contact-tiles-06 .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.contact-scene.contact-tiles-06 .scene-heading{align-items:flex-start;flex-direction:column;gap:10px}}
+@media(max-width:560px){.contact-scene.contact-tiles-06{padding:52px 16px}.contact-scene.contact-tiles-06 .scene-heading h2{font-size:21px}.contact-scene.contact-tiles-06 .scene-heading p{font-size:12px}.contact-scene.contact-tiles-06 .contact-grid{gap:10px}.contact-scene.contact-tiles-06 .contact-card{min-height:205px;padding:18px 8px}.contact-scene.contact-tiles-06 .contact-icon{font-size:44px;min-height:56px}.contact-scene.contact-tiles-06 .contact-value{font-size:12px}.contact-scene.contact-tiles-06 .contact-label{font-size:11px}}
