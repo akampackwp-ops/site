@@ -56080,3 +56080,53 @@ a {
   .element-page .element-main .ci02-icon{flex-basis:60px;width:60px;min-width:60px;height:60px;min-height:60px;font-size:34px}
   .element-page .element-main .ci02-value{font-size:11px}
 }
+
+
+/* ===== contact9: isolated reproduction of backup/contact29.css ===== */
+.element-page .element-main .c9-page{
+  --c9-blue:#28749b;
+  --c9-line:#cbd8df;
+  box-sizing:border-box;
+  width:100%;
+  margin:0;
+  padding:68px 0;
+  direction:rtl;
+  color:#203748;
+  background:#fff;
+  font:13px/1.9 Dana,Tahoma,sans-serif;
+}
+.element-page .element-main .c9-page,
+.element-page .element-main .c9-page *{box-sizing:border-box}
+.element-page .element-main .c9-page a{text-decoration:none;color:inherit}
+.element-page .element-main .c9-page .c9-wrap{width:min(1240px,calc(100% - 48px));margin:0 auto}
+.element-page .element-main .c9-page .c9-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:25px;margin:0 0 28px}
+.element-page .element-main .c9-page .c9-heading small{font-size:10px;color:var(--c9-blue);font-weight:700}
+.element-page .element-main .c9-page .c9-heading h2{font-size:23px;margin:4px 0 0;line-height:1.6;color:#203748;font-weight:700}
+.element-page .element-main .c9-page .c9-heading p{margin:0;color:#7e8d96;font-size:11px}
+.element-page .element-main .c9-page .c9-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.element-page .element-main .c9-page .c9-tile{aspect-ratio:1/1;min-width:0;border:1.5px solid var(--c9-line);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:20px;position:relative;background:transparent;color:#203748;transition:transform .2s,border-color .2s}
+.element-page .element-main .c9-page .c9-tile:hover{transform:translateY(-4px);border-color:var(--c9-blue)}
+.element-page .element-main .c9-page .c9-icon{font-size:38px;line-height:1;color:var(--c9-blue);display:block}
+.element-page .element-main .c9-page .c9-tile small{font-size:10px;color:#7f9099;margin-top:auto}
+.element-page .element-main .c9-page .c9-tile strong{font-size:14px;line-height:1.5;overflow-wrap:anywhere;max-width:100%;font-weight:700}
+.element-page .element-main .c9-page .c9-tile i{position:absolute;left:16px;top:13px;font-style:normal;color:var(--c9-blue)}
+.element-page .element-main .c9-page .c9-tile.c9-accent{background:var(--c9-blue);border-color:var(--c9-blue);color:#fff}
+.element-page .element-main .c9-page .c9-tile.c9-accent .c9-icon,
+.element-page .element-main .c9-page .c9-tile.c9-accent i{color:#fff}
+.element-page .element-main .c9-page .c9-tile.c9-accent small{color:#d8eaf3}
+.element-page .element-main .c9-page .c9-tile.c9-accent strong{color:#fff}
+@media(max-width:900px){
+ .element-page .element-main .c9-page .c9-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .element-page .element-main .c9-page{padding:52px 0}
+}
+@media(max-width:520px){
+ .element-page .element-main .c9-page .c9-wrap{width:calc(100% - 30px)}
+ .element-page .element-main .c9-page .c9-heading{display:block}
+ .element-page .element-main .c9-page .c9-heading p{margin-top:7px}
+ .element-page .element-main .c9-page .c9-grid{gap:9px}
+ .element-page .element-main .c9-page .c9-tile{padding:14px}
+ .element-page .element-main .c9-page .c9-icon{font-size:29px}
+ .element-page .element-main .c9-page .c9-tile strong{font-size:11px}
+ .element-page .element-main .c9-page{padding:40px 0}
+}
+.element-page .element-main .c9-page .c9-feature .c9-tile:first-child{border:2px solid var(--c9-blue)}
