@@ -34,17 +34,17 @@
 
     const closer = event.target.closest('[data-close], .lightbox-close');
     if (closer) {
-      closeModal(closer.closest('.ab22-modal, .b19-modal, .ab24-modal, .video-lightbox'));
+      closeModal(closer.closest('.video-lightbox'));
       return;
     }
 
-    const backdrop = event.target.closest('.ab22-modal, .b19-modal, .ab24-modal, .video-lightbox');
+    const backdrop = event.target.closest('.video-lightbox');
     if (backdrop && event.target === backdrop) closeModal(backdrop);
   });
 
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    document.querySelectorAll('.ab22-modal.is-open, .b19-modal.is-open, .ab24-modal.is-open, .video-lightbox.is-open')
+    document.querySelectorAll('.video-lightbox.is-open')
       .forEach(closeModal);
   });
 })();
