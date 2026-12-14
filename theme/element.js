@@ -77,8 +77,9 @@
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
+        const item = entry.target;
+        item.classList.add('visible');
+        observer.unobserve(item);
       });
     }, { threshold: 0.12 });
 
