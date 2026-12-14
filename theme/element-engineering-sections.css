@@ -321,3 +321,85 @@
   }
   .element-page .element-main section.p78-hero > figure { height:245px; }
 }
+
+/* Audit stage 14 — restore the P78 regional-market split composition. */
+.element-page .element-main section.p78-market {
+  display:grid;
+  grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+  align-items:center;
+  gap:clamp(28px,5vw,68px);
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  margin:0;
+  padding:clamp(48px,6vw,78px) max(24px,calc((100% - 1240px)/2));
+  box-sizing:border-box;
+  overflow:hidden;
+  background:#eaf1f5;
+  color:#17364b;
+  direction:rtl;
+}
+.element-page .element-main section.p78-market > figure {
+  min-width:0;
+  height:390px;
+  margin:0;
+  overflow:hidden;
+  background:#d5e0e8;
+}
+.element-page .element-main section.p78-market > figure img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.element-page .element-main section.p78-market > div {
+  min-width:0;
+  max-width:570px;
+}
+.element-page .element-main section.p78-market > div > span {
+  display:inline-block;
+  margin-bottom:12px;
+  color:#1765a0;
+  font:700 10px/1.9 Dana,sans-serif;
+}
+.element-page .element-main section.p78-market h2 {
+  margin:0 0 16px;
+  color:#17364b;
+  font:800 clamp(24px,2.5vw,31px)/1.8 Dana,sans-serif;
+}
+.element-page .element-main section.p78-market p {
+  margin:0 0 22px;
+  color:#607687;
+  font:400 12px/2.25 Dana,sans-serif;
+}
+.element-page .element-main section.p78-market .p78-countries {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.element-page .element-main section.p78-market .p78-countries b {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  padding:5px 13px;
+  border:1px solid #c8d7e2;
+  background:#f8fafc;
+  color:#294a63;
+  font:700 10px/1.8 Dana,sans-serif;
+}
+@media(max-width:850px) {
+  .element-page .element-main section.p78-market {
+    grid-template-columns:1fr;
+    padding-block:46px;
+  }
+  .element-page .element-main section.p78-market > figure { height:320px; }
+}
+@media(max-width:560px) {
+  .element-page .element-main section.p78-market {
+    gap:24px;
+    padding:40px 16px;
+  }
+  .element-page .element-main section.p78-market > figure { height:235px; }
+}
