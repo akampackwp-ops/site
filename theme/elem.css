@@ -181,9 +181,6 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 .dark .hint,
 .dark .field .hint{
   color: #d0dce5;
-}/* Dark kicker */
-.dark .eyebrow{
-  color: #8fd6d4;
 }/* Dark control focus */
 .dark .button:focus-visible{
   outline-color: #8fd6d4;
