@@ -8,10 +8,6 @@
 
 /* Smooth in-page navigation; reduced-motion preference is honored below. */
 
-
-:where([id]) {
-}
-
 /* Base document styles */
 
  p {
@@ -22,9 +18,6 @@
 *::before,
 *::after {
   box-sizing: border-box;
-}
-
-img, picture, video, canvas, svg{
 }
 
 img {
@@ -41,9 +34,6 @@ button {
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
-}
-
-a{
 }
 
 :where(a, button, input, select, textarea, summary):focus-visible{
@@ -220,19 +210,10 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
   }
 }
 
-@media (max-width: 479.98px) {
-  
-
-  .button {
-  }
-}
-
 /* Motion and print */
 
 @media print {
   .header,
-.button{
-  }
 }p,
 li,
 dd,
@@ -243,13 +224,11 @@ label,
 .card{ overflow-wrap: anywhere; }
 .nav > a { display: inline-flex; min-height: 44px; align-items: center; }
 input, select, textarea{ min-inline-size: 0; }
-button, a, input, select, textarea{ }
 @media (max-width: 767.98px) {.container,
 .imagebox{ inline-size: min(calc(100% - (clamp(14px, 4vw, 22px) * 2)), 1300px); }
   #story { padding-block: clamp(40px, 8vw, 60px); }.grid,
 .cardgrid{ gap: 14px; }
   .nav > a { width: 100%; padding: 8px 10px; }
-  .button { }
 }
 @media (max-width: 479.98px) {.container,
 .imagebox{ inline-size: min(calc(100% - 28px), 1300px); }
@@ -260,7 +239,6 @@ button, a, input, select, textarea{ }
 @media (max-width: 359.98px) {
   .container,
 .imagebox{ inline-size: min(calc(100% - 24px), 1300px); }
-  .button { }
 }
 @media (min-width: 1600px) {.container,
 .imagebox{ inline-size: min(calc(100% - (clamp(40px, 3vw, 64px) * 2)), 1300px); }
@@ -275,9 +253,6 @@ button, a, input, select, textarea{ }
   .card { padding: 32px; }
 }
 @media (max-width: 767.98px) and (orientation: landscape) { #story { padding-block: 36px; } }
-@supports (padding: max(0px)) {
-  
-}
 
 /* Overflow protection */
 h1, h2, h3, h4, strong, small, code, pre, td, th{
@@ -331,9 +306,6 @@ input[type="checkbox"], input[type="radio"]{
     outline-offset: 3px;
   }
 
-  .button {
-  }
-
 input, select, textarea{
     border: 1px solid ButtonText;
     color: FieldText;
@@ -353,8 +325,6 @@ a[href]{
     color: CanvasText;
   }
 
-.button:disabled, button:disabled, input:disabled, select:disabled, textarea:disabled{
-  }
 }
 
 @media (prefers-contrast: more) {
@@ -371,19 +341,7 @@ a[href]{
 
 /* Direction and media */
 
-img, video, canvas, svg, iframe{
-}
-
-img, video{
-}
-
 /* Device behavior */
-
-button, input, select, textarea, summary{
-}
-
-button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
-}
 
 @media (hover: hover) and (pointer: fine) {
   .button:not(:disabled):not([aria-disabled="true"]):hover { transform: translateY(-2px); }
@@ -456,9 +414,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   justify-content: space-between;
   padding-block: 0;
   border-bottom: 1px solid rgb(255 255 255 / 33%);
-}
-
-.brand {
 }
 
 .brand img {
