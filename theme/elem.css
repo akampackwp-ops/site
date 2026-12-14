@@ -144,14 +144,10 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
   transform: none;
   transition: none;
 }/* Cards */
-.card{
+.card {
   min-inline-size: 0;
   border: 1px solid #dce5eb;
-
   background: #ffffff;
-}
-
-.card {
   padding: clamp(18px, 2.4vw, 28px);
 }
 
