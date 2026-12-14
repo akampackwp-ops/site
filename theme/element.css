@@ -27,6 +27,8 @@
 
 @import url("element-gallery.css");
 
+@import url("element-people.css");
+
 /* Element-only behavior and safe defaults. */
 .element-page { min-width: 320px; }
 .element-main { width: 100%; }
