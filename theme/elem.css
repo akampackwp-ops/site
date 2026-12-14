@@ -5353,7 +5353,7 @@ Don’t show
 /* Element library: page-specific styles are loaded without modifying shared stylesheets. */
 
 /* Element-only behavior and safe defaults. */
-.element-page{ min-width: 320px; }.element-page .video-lightbox{ z-index: 9999; }
+.element-page{ min-width: 320px; }
 
 /* Step 01/30 — restore standalone about19 typography in the embedded b19 hero. */
 .element-page .element-main section.company-hero{
