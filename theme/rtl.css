@@ -15,8 +15,6 @@ html[dir="rtl"] body {
 }
 
 .hero-note {
-  border-inline-start: 1px solid rgba(255, 255, 255, 0.44);
-  border-inline-end: 0;
   padding-block: 8px;
   padding-inline-start: 18px;
   padding-inline-end: 0;
@@ -31,9 +29,6 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 
 
 @media (max-width: 1000px) {
-.hero-note {
-  border-inline-start: 0;
-}
 
 header .menu-toggle {
   box-shadow: none;
