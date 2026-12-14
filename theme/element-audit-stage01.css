@@ -215,7 +215,32 @@
   .element-page>header.p78-head nav,
   .element-page>header.p87-head nav { order:3; width:100%; flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; }
   .element-page>header.header>.wrap.head-inner,
-  .element-page>header:not([class])>.container.nav { width:calc(100% - 32px); flex-wrap:wrap; }
+  .element-page>header:not([class])>.container.nav { width:calc(100% - 32px); min-height:68px; flex-wrap:wrap; }
+  .element-page>header.header .menu-toggle,
+  .element-page>header:not([class]) .mobile-menu {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:42px; height:42px; margin-inline-start:auto;
+    border:1px solid #45647a; background:transparent; color:#fff;
+    font:700 19px/1 Dana,sans-serif; cursor:pointer;
+  }
   .element-page>header.header .nav,
-  .element-page>header:not([class]) .menu { order:4; width:100%; flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; }
+  .element-page>header:not([class]) .menu {
+    display:none; order:5; width:100%; flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start;
+  }
+  .element-page>header.header .nav.show,
+  .element-page>header:not([class]) .menu.show { display:flex; }
+  .element-page>header.p70-header .p70-nav { min-height:68px; flex-wrap:wrap; padding-block:8px; }
+  .element-page>header.p70-header .p70-nav-cta { margin-inline-start:auto; }
+  .element-page>header.p70-header .p70-mobile-nav { display:block; position:relative; }
+  .element-page>header.p70-header .p70-mobile-nav summary {
+    display:flex; width:42px; height:42px; flex-direction:column; justify-content:center;
+    gap:5px; padding:10px; border:1px solid #45647a; list-style:none; cursor:pointer;
+  }
+  .element-page>header.p70-header .p70-mobile-nav summary::-webkit-details-marker { display:none; }
+  .element-page>header.p70-header .p70-mobile-nav summary span { display:block; width:100%; height:2px; background:#fff; }
+  .element-page>header.p70-header .p70-mobile-nav nav {
+    position:absolute; z-index:50; top:calc(100% + 10px); left:0; display:grid;
+    min-width:220px; padding:10px; border:1px solid #29485e; background:#0b2236;
+  }
+  .element-page>header.p70-header .p70-mobile-nav nav a { padding:9px 10px; color:#e4edf3; font:600 11px/1.8 Dana,sans-serif; }
 }
