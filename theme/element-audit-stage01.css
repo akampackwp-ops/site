@@ -1425,3 +1425,16 @@
     margin:0;
   }
 }
+
+
+/* Navigation behavior: element-library headers scroll with the document; never become sticky. */
+.element-page > header.header,
+.element-page > header.header.is-sticky,
+.element-page > header.p70-header,
+.element-page > header.p78-head,
+.element-page > header.p87-head,
+.element-page > header:not([class]) {
+  position:relative;
+  inset:auto;
+  top:auto;
+}
