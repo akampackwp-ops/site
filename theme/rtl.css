@@ -18,6 +18,7 @@ html[dir="rtl"] body {
 .about-media {
   padding-block-end: 38px;
   padding-inline-start: 38px;
+  padding-inline-end: 0;
 }
 
 .about-media::before {
