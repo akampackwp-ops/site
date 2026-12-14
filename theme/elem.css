@@ -2160,7 +2160,7 @@ html[dir="ltr"] :where(h1,h2,h3,h4,.heading) {
 
 
 /* Light header treatment for standard pages. */
-.header:not(.overlayheader):not(.overlay) .container {/* border-bottom-color: #dce5eb; */}
+.header:not(.overlayheader):not(.overlay) 
 .header:not(.overlayheader):not(.overlay) .brand { color: #0a8293; }
 .header:not(.overlayheader):not(.overlay) .brand img { filter: none; opacity: 1; }
 .header:not(.overlayheader):not(.overlay) .nav a { color: #425d75; }
@@ -48245,12 +48245,7 @@ Don’t show
   background:#173b53;
   color:#fff;
 }
-.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-card:hover {
-  /* transform:translateY(-4px); */
-  /* border-color:#28749b; */
-  /* background:#e1edf4; */
-  /* color:#17364b; */
-}
+.element-page .element-main .contact-scene.scene-8.layout-cutout 
 .element-page .element-main .contact-scene.scene-8.layout-cutout .contact-icon {
   display:grid;
   place-items:center;
@@ -49445,20 +49440,10 @@ Don’t show
   height:100%;
   object-fit:cover;
 }
-.element-page .element-main section.journey-panel.journey-milestones {
-  /* min-height:250px; */
-  /* background:#17364b; */
-  /* color:#f5f8fa; */
-}
-.element-page .element-main section.journey-panel.journey-milestones .journey-copy h2 {
-  /* color:#fff; */
-}
-.element-page .element-main section.journey-panel.journey-milestones .journey-copy p {
-  /* color:#cfdae2; */
-}
-.element-page .element-main section.journey-panel.journey-milestones .journey-count {
-  /* color:#91c9e8; */
-}
+.element-page .element-main 
+.element-page .element-main section.journey-panel.journey-milestones .journey-copy 
+.element-
+.element-page .element-main section.journey-panel.journey-milestones 
 @media(max-width:850px) {
   .element-page .element-main section.journey-panel .journey-wrap,
   .element-page .element-main section.journey-panel .journey-wrap:not(.has-visual) {
@@ -49522,9 +49507,7 @@ Don’t show
   gap:12px;
   color:#246b91;
 }
-.element-page .element-main section.atelier-panel .atelier-side span {
-  /* font:800 30px/1 Dana,sans-serif; */
-}
+.element-page .element-main section.atelier-panel .atelier-side 
 .element-page .element-main section.atelier-panel .atelier-side i {
   display:block;
   width:1px;
@@ -49585,14 +49568,8 @@ Don’t show
   padding: 30px;
   min-height: 180px;
 }
-.element-page .element-main section.atelier-panel .atelier-mark strong {
-  /* color:#1e628b; */
-  /* font:800 clamp(36px,5vw,58px)/1.3 Dana,sans-serif; */
-}
-.element-page .element-main section.atelier-panel .atelier-mark span {
-  /* color:#607687; */
-  /* font:700 11px/2 Dana,sans-serif; */
-}
+.element-page .element-main section.atelier-panel .atelier-mark 
+.element-page .element-main section.atelier-panel .atelier-mark 
 .element-page .element-main section.atelier-panel.atelier-identity {
   background:#fff;
 }
