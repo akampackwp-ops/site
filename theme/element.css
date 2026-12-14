@@ -54927,3 +54927,19 @@ a {
 .element-page > header.p70-header .p70-mobile-nav nav a:hover {
   color:#28749b !important;
 }
+
+
+/* Follow-up: restore text contrast and the original white Atelier statement panel. */
+.element-page .element-main .ab22-land .ab22-land-tile p {
+  color:#e0eaf0 !important;
+}
+
+.element-page .element-main .management-note .management-quote p {
+  color:#17364b !important;
+}
+
+.element-page .element-main section.atelier-panel.atelier-statement {
+  background:#ffffff !important;
+  background-image:none !important;
+  color:#18364b;
+}
