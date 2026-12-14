@@ -54612,3 +54612,237 @@ a {
     gap:8px;
   }
 }
+
+
+/* Repair the two leadership hero layouts against their current HTML structure. */
+.element-page .element-main section.hero.hero-59 {
+  padding:58px 0 42px !important;
+  background:#ffffff !important;
+  background-image:none !important;
+  color:#17364b !important;
+}
+.element-page .element-main section.hero.hero-59 .hero-visual.two-text {
+  display:grid !important;
+  grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr) !important;
+  align-items:center;
+  gap:clamp(24px,4vw,56px);
+  width:100%;
+  min-width:0;
+  margin:0;
+}
+.element-page .element-main section.hero.hero-59 .two-portraits {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  min-width:0;
+}
+.element-page .element-main section.hero.hero-59 .two-portraits .portrait {
+  position:relative;
+  min-width:0;
+  height:360px;
+  min-height:0;
+  margin:0;
+  overflow:hidden;
+  background:#eaf0f4;
+}
+.element-page .element-main section.hero.hero-59 .two-portraits .portrait img {
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  object-fit:cover;
+  object-position:center 25%;
+}
+.element-page .element-main section.hero.hero-59 .two-portraits .portrait figcaption {
+  position:absolute;
+  right:0;
+  bottom:0;
+  left:0;
+  padding:24px 12px 10px;
+  background:linear-gradient(transparent,rgba(8,31,49,.82));
+  color:#fff;
+  font:700 10px/1.8 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-59 .hero-note {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-width:0;
+  padding:8px 0;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+.element-page .element-main section.hero.hero-59 .hero-note small {
+  display:block;
+  margin-bottom:9px;
+  color:#28749b;
+  font:700 10px/1.8 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-59 .hero-note h2 {
+  margin:0 0 12px;
+  color:#153950 !important;
+  font:800 26px/1.75 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-59 .hero-note p {
+  margin:0;
+  color:#526b7b !important;
+  font:400 12px/2.2 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-59 .hero-note > span {
+  display:inline-block;
+  margin-top:17px;
+  padding-right:12px;
+  border-right:2px solid #28749b;
+  color:#28749b;
+  font:700 11px/1.9 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-60 {
+  padding:58px 0 42px !important;
+  background:#10243a !important;
+  background-image:none !important;
+  color:#f4f8fc !important;
+}
+.element-page .element-main section.hero.hero-60 .hero-heading {
+  max-width:760px;
+  margin:0 0 28px;
+  text-align:right;
+}
+.element-page .element-main section.hero.hero-60 .hero-heading small {
+  display:block;
+  margin-bottom:8px;
+  color:#8fc8e7;
+  font:700 10px/1.8 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-60 .hero-heading h1 {
+  margin:0 0 8px;
+  color:#fff !important;
+  font:800 27px/1.7 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-60 .hero-heading p {
+  margin:0;
+  color:#c4d2df !important;
+  font:400 11px/2 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-60 .hero-visual.feature {
+  display:grid !important;
+  grid-template-columns:minmax(0,1.35fr) minmax(220px,.65fr) !important;
+  align-items:stretch;
+  gap:12px;
+  width:100%;
+  min-height:390px;
+  margin:0;
+}
+.element-page .element-main section.hero.hero-60 .feature-main,
+.element-page .element-main section.hero.hero-60 .feature-side {
+  min-width:0;
+  min-height:390px;
+  margin:0;
+}
+.element-page .element-main section.hero.hero-60 .feature-main .portrait {
+  position:relative;
+  height:390px;
+  min-height:0;
+  margin:0;
+  overflow:hidden;
+  background:#203d59;
+}
+.element-page .element-main section.hero.hero-60 .feature-main .portrait img {
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  object-fit:cover;
+  object-position:center 25%;
+}
+.element-page .element-main section.hero.hero-60 .feature-main .portrait figcaption {
+  position:absolute;
+  right:0;
+  bottom:0;
+  left:0;
+  padding:26px 15px 11px;
+  background:linear-gradient(transparent,rgba(5,22,38,.88));
+  color:#fff;
+  font:700 11px/1.8 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-60 .feature-side {
+  display:grid !important;
+  grid-template-columns:1fr !important;
+  grid-template-rows:repeat(3,minmax(0,1fr));
+  gap:10px;
+  border:0;
+  background:transparent !important;
+}
+.element-page .element-main section.hero.hero-60 .feature-side-card {
+  position:relative;
+  height:auto;
+  min-height:0;
+  margin:0;
+  overflow:hidden;
+  border:0;
+  background:#203d59;
+}
+.element-page .element-main section.hero.hero-60 .feature-side-card img {
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  object-fit:cover;
+  object-position:center 25%;
+}
+.element-page .element-main section.hero.hero-60 .feature-side-card figcaption {
+  position:absolute;
+  right:0;
+  bottom:0;
+  left:0;
+  padding:22px 10px 8px;
+  background:linear-gradient(transparent,rgba(5,22,38,.88));
+  color:#fff;
+  font:700 9px/1.8 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-60 .hero-foot {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px 24px;
+  margin:22px 0 0;
+  padding:13px 0 0;
+  border-top:1px solid rgba(255,255,255,.2);
+  color:#c4d2df;
+  font:500 10px/2 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-60 .hero-foot b {
+  color:#fff;
+  font:700 10px/2 Dana,sans-serif;
+}
+@media(max-width:760px) {
+  .element-page .element-main section.hero.hero-59 .hero-visual.two-text {
+    grid-template-columns:1fr !important;
+    gap:22px;
+  }
+  .element-page .element-main section.hero.hero-59 .two-portraits .portrait { height:300px; }
+  .element-page .element-main section.hero.hero-60 .hero-visual.feature {
+    grid-template-columns:1fr !important;
+    gap:10px;
+  }
+  .element-page .element-main section.hero.hero-60 .feature-main,
+  .element-page .element-main section.hero.hero-60 .feature-main .portrait { height:330px; min-height:0; }
+  .element-page .element-main section.hero.hero-60 .feature-side {
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    grid-template-rows:150px;
+    min-height:0;
+  }
+}
+@media(max-width:520px) {
+  .element-page .element-main section.hero.hero-59,
+  .element-page .element-main section.hero.hero-60 { padding:42px 0 32px !important; }
+  .element-page .element-main section.hero.hero-59 .two-portraits { gap:8px; }
+  .element-page .element-main section.hero.hero-59 .two-portraits .portrait { height:235px; }
+  .element-page .element-main section.hero.hero-59 .hero-note h2 { font-size:22px; }
+  .element-page .element-main section.hero.hero-60 .hero-heading h1 { font-size:23px; }
+  .element-page .element-main section.hero.hero-60 .feature-main,
+  .element-page .element-main section.hero.hero-60 .feature-main .portrait { height:280px; }
+  .element-page .element-main section.hero.hero-60 .feature-side { grid-template-columns:repeat(2,minmax(0,1fr)) !important; grid-template-rows:135px 135px; }
+  .element-page .element-main section.hero.hero-60 .hero-foot { align-items:flex-start; flex-direction:column; gap:4px; }
+}
