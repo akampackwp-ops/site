@@ -50844,12 +50844,13 @@ a {
   .element-page .element-main section.hero.production-hero .heroimg { height: 245px; }
 }
 
-/* Audit stage 08 — let the P81 editorial hero grow with its content instead of forcing a short fixed canvas. */
+/* Stage 04 / backup 3.html — preserve the reference hero canvas and spacing. */
 .element-page .element-main section.p81-hero {
   width:100%;
   min-width:0;
-  min-height:0;
+  min-height:645px;
   height:auto;
+  padding:0 10vw 60px;
   box-sizing:border-box;
 }
 .element-page .element-main section.p81-hero .p81-hero-copy,
@@ -50858,21 +50859,21 @@ a {
 }
 .element-page .element-main section.p81-hero .p81-hero-bottom {
   min-width:0;
-  flex-wrap:wrap;
+  flex-wrap:nowrap;
 }
 @media(max-width:850px) {
   .element-page .element-main section.p81-hero {
-    min-height:0;
-    height:auto;
-    padding-bottom:82px;
+    min-height:645px;
+    padding:0 7vw 60px;
   }
 }
 @media(max-width:560px) {
   .element-page .element-main section.p81-hero {
-    padding-bottom:88px;
+    min-height:645px;
+    padding:0 16px 60px;
   }
   .element-page .element-main section.p81-hero .p81-hero-bottom {
-    align-items:flex-end;
+    align-items:center;
   }
   .element-page .element-main section.p81-hero .p81-hero-dots {
     flex:0 0 auto;
