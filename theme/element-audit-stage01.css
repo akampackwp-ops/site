@@ -1235,3 +1235,32 @@
     font-size:11px;
   }
 }
+
+
+/* Audit stage 26 — style the unformatted editorial footer line in the about hero-59 section. */
+.element-page .element-main section.hero.hero-59 .hero-foot {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px 24px;
+  width:100%;
+  margin:24px 0 0;
+  padding:15px 0 0;
+  border-top:1px solid #c8d7e0;
+  color:#526b7b;
+  font:500 11px/2 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-59 .hero-foot b {
+  color:#173b53;
+  font:700 11px/2 Dana,sans-serif;
+}
+@media(max-width:560px) {
+  .element-page .element-main section.hero.hero-59 .hero-foot {
+    align-items:flex-start;
+    flex-direction:column;
+    gap:4px;
+    margin-top:18px;
+    padding-top:12px;
+  }
+}
