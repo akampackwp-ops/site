@@ -15071,7 +15071,7 @@ body:has(.production-hero) .p77-hero>div {
     font-weight: 900
 }
 
-body:has(.production-hero) h1 em {
+body:has(.production-hero) .p77-hero h1 em {
     font-style: normal;
     color: #0758c9
 }
@@ -15164,7 +15164,7 @@ body:has(.production-hero) .p77-shop>header {
     margin-bottom: 32px
 }
 
-body:has(.production-hero) h2 {
+body:has(.production-hero) .p77-shop h2 {
     font-size: clamp(30px,3.2vw,42px);
     line-height: 1.4;
     margin: 10px 0;
@@ -15462,7 +15462,7 @@ body:has(.production-hero) .p77-final>a {
 }
 
 @media(max-width: 1000px) {
-    body:has(.production-hero) nav {
+    body:has(.production-hero) .p77-head nav {
         display:none
     }
 
