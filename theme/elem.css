@@ -1699,25 +1699,25 @@ margin-top: 0px;
     }
 }
 
-.element-page .element-main:has(.p87-head) .p87-head nav{
+.element-page .element-main:has(.compact-head) .compact-head nav{
     display: flex;
     gap: 24px
 }
 
-.element-page .element-main:has(.p87-head) .p87-head nav a,.element-page .element-main:has(.p87-head) .p87-cta-top{
+.element-page .element-main:has(.compact-head) .compact-head nav a,.element-page .element-main:has(.compact-head) .compact-cta{
     font-size: 11px;
     color: #e4effa;
     text-decoration: none
 }
 
 @media(max-width: 1050px){
-    .p87-head nav{
+    .compact-head nav{
         gap:12px
     }
 }
 
 @media(max-width: 760px){
-    .p87-head{
+    .compact-head{
         height:auto;
         min-height: 72px;
         padding: 12px 5%;
@@ -1744,96 +1744,96 @@ margin-top: 0px;
   line-height: 1.55;
 }
 
-/* ===== about19.css ===== */
-.element-page{--b19-bg:#081b2d;--b19-panel:#102940;--b19-ink:#f2f5f7;--b19-muted:#aab8c3;--b19-blue:#28749b;--b19-line:#294257;--b19-paper:#f0f1ef}/* Embedded in element.html: document-level body styling is inherited from the host page. */.element-page .element-main [class*="b19-"] img{display:block;width:100%;height:100%;object-fit:cover}.element-page .element-main [class*="b19-"] a{color:inherit;text-decoration:none}.element-page .element-main [class*="b19-"] button{font:inherit}.b19-wrap{width:min(1240px,calc(100% - 48px));margin:auto}.b19-hero{padding:42px 0 30px;background:#081b2d}.b19-hero-top,.b19-hero-bottom{display:flex;justify-content:space-between;color:#91a5b4;font-size:10px}.b19-hero-top span:last-child,.b19-hero-side span:last-child{direction:ltr;}.b19-hero-layout{display:grid;grid-template-columns:1fr 1.1fr 90px;gap:48px;align-items:center;margin:38px 0 42px}.b19-hero-title small,
-.b19-future-heading>small{font-size:11px;color:#78b9df}.b19-hero-title h1{font-size:34px;line-height:1.55;margin:13px 0 16px}.b19-hero-title h1 em,.b19-future-heading h2 em{font-style:normal;color:#78b9df}.b19-hero-title p{max-width:400px;color:#b1bec8;margin:0 0 25px}.b19-hero-title>a{font-size:12px;border-bottom:1px solid var(--b19-blue);padding-bottom:8px}.b19-hero-title>a b{color:#78b9df;margin-right:15px}.b19-hero-photo{height:430px;margin:0;position:relative}.b19-hero-photo:before{content:"";position:absolute;inset:15px -15px -15px 15px;border:1px solid #416078}.b19-hero-photo img{position:relative}.b19-hero-photo figcaption{position:absolute;bottom:0;right:0;left:0;padding:13px 18px;background:#061626db;display:flex;justify-content:space-between;font-size:10px}.b19-hero-photo figcaption b{direction:ltr;}.b19-hero-side{height:100%;border-right:1px solid var(--b19-line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;color:#9eb0bd;font-size:10px}.b19-hero-side b{font-size:29px;color:#78b9df;font-weight:400}.b19-hero-side i{height:54px;width:1px;background:#527087}.b19-hero-bottom{border-top:1px solid var(--b19-line);padding-top:14px}.b19-people{padding:88px 0 100px;background:#081b2d}.b19-section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:34px}.b19-section-head small{color:#78b9df;font-size:10px;direction:ltr}.b19-section-head h2{font-size:27px;line-height:1.7;margin:8px 0 0}.b19-section-head p{max-width:340px;color:#aab8c3;margin:0}.b19-people-stage{display:grid;grid-template-columns:1.1fr .75fr .8fr;grid-template-rows:230px 190px;gap:14px}.b19-people-stage figure{margin:0;overflow:hidden;position:relative}.b19-team-main{grid-row:1/3}.b19-team-main figcaption{position:absolute;bottom:0;right:0;background:#061626d9;padding:9px 14px;font-size:10px;color: #fff;}.b19-team-quote{background:#102940;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.b19-team-quote span,.b19-team-quote small{font-size:9px;color:#78b9df;direction:ltr}.b19-team-quote b{font-size:18px;line-height:1.8}.b19-team-film{border:0;background:#28749b;color:white;display:flex;align-items:center;gap:15px;padding:20px;text-align:right;cursor:pointer}.b19-team-film i{width:44px;height:44px;border:1px solid #ffffff9c;border-radius:50%;display:grid;place-items:center;font-style:normal}.b19-team-film span{display:grid;gap:5px}.b19-team-film b{font-size:13px}.b19-team-film small{font-size:9px;direction:ltr;}.b19-future{padding:88px 0;background:#081b2d}.b19-future-heading{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:end;margin-bottom:35px}.b19-future-heading>small{grid-column:1/3;direction:ltr;}.b19-future-heading h2{font-size:27px;line-height:1.7;margin:8px 0}.b19-future-heading p{color:#aab8c3;max-width:440px;margin:0}.b19-land-grid{display:grid;grid-template-columns:1.3fr .7fr .75fr;grid-template-rows:320px;gap:14px}.b19-land-grid figure{margin:0;position:relative}.b19-land-wide figcaption{position:absolute;bottom:0;right:0;background:#061626e8;padding:9px 14px;font-size:9px;direction:ltr;color: #fff;}.b19-land-info{background:#102940;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.b19-land-info>span{color:#78b9df;font-size:10px;direction:ltr}.b19-land-info b{font-size:19px;line-height:1.8}.b19-land-info p{color:#afbdc7;font-size:12px}.b19-land-info button{border:1px solid #557188;background:transparent;color:#fff;padding:9px;text-align:right;font-size:11px;cursor:pointer}
-@media(max-width:850px){.b19-hero-layout{grid-template-columns:1fr 1fr;gap:28px}.b19-hero-side{display:none}.b19-people-stage{grid-template-columns:1fr 1fr;grid-template-rows:230px 180px 160px}.b19-team-detail{display:none}.b19-land-grid{grid-template-columns:1.1fr .9fr;grid-template-rows:280px 190px}.b19-land-wide{grid-column:1/3}.b19-land-tall{grid-column:1}}
-@media(max-width:560px){.b19-wrap{width:calc(100% - 32px)}.b19-hero{padding-top:28px}.b19-hero-layout{grid-template-columns:1fr;margin:25px 0 30px}.b19-hero-title h1{font-size:27px}.b19-hero-photo{height:330px;margin:0 8px}.b19-people,
-.b19-future{padding:58px 0}.b19-section-head h2,
-.b19-future-heading h2{font-size:22px}.b19-section-head{display:block}.b19-section-head p{margin-top:13px}.b19-people-stage{grid-template-columns:1fr 1fr;grid-template-rows:220px 155px 145px}.b19-team-quote{padding:14px}.b19-team-quote b{font-size:15px}.b19-team-film{padding:12px;gap:9px}.b19-team-film i{width:34px;height:34px}.b19-team-film b{font-size:11px}.b19-future-heading{display:block}.b19-future-heading p{margin-top:12px}.b19-land-grid{grid-template-columns:1fr 1fr;grid-template-rows:220px 210px}.b19-land-info{padding:14px}.b19-land-info b{font-size:15px}.b19-land-tall{grid-column:1/3}}
+/* ===== company-story.css ===== */
+.element-page{--company-bg:#081b2d;--company-panel:#102940;--company-ink:#f2f5f7;--company-muted:#aab8c3;--company-blue:#28749b;--company-line:#294257;--company-paper:#f0f1ef}/* Embedded in element.html: document-level body styling is inherited from the host page. */.element-page .element-main [class*="company-"] img{display:block;width:100%;height:100%;object-fit:cover}.element-page .element-main [class*="company-"] a{color:inherit;text-decoration:none}.element-page .element-main [class*="company-"] button{font:inherit}.company-wrap{width:min(1240px,calc(100% - 48px));margin:auto}.company-hero{padding:42px 0 30px;background:#081b2d}.company-hero-meta,.company-hero-foot{display:flex;justify-content:space-between;color:#91a5b4;font-size:10px}.company-hero-meta span:last-child,.company-hero-aside span:last-child{direction:ltr;}.company-hero-grid{display:grid;grid-template-columns:1fr 1.1fr 90px;gap:48px;align-items:center;margin:38px 0 42px}.company-hero-copy small,
+.company-future-copy>small{font-size:11px;color:#78b9df}.company-hero-copy h1{font-size:34px;line-height:1.55;margin:13px 0 16px}.company-hero-copy h1 em,.company-future-copy h2 em{font-style:normal;color:#78b9df}.company-hero-copy p{max-width:400px;color:#b1bec8;margin:0 0 25px}.company-hero-copy>a{font-size:12px;border-bottom:1px solid var(--company-blue);padding-bottom:8px}.company-hero-copy>a b{color:#78b9df;margin-right:15px}.company-hero-image{height:430px;margin:0;position:relative}.company-hero-image:before{content:"";position:absolute;inset:15px -15px -15px 15px;border:1px solid #416078}.company-hero-image img{position:relative}.company-hero-image figcaption{position:absolute;bottom:0;right:0;left:0;padding:13px 18px;background:#061626db;display:flex;justify-content:space-between;font-size:10px}.company-hero-image figcaption b{direction:ltr;}.company-hero-aside{height:100%;border-right:1px solid var(--company-line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;color:#9eb0bd;font-size:10px}.company-hero-aside b{font-size:29px;color:#78b9df;font-weight:400}.company-hero-aside i{height:54px;width:1px;background:#527087}.company-hero-foot{border-top:1px solid var(--company-line);padding-top:14px}.company-people{padding:88px 0 100px;background:#081b2d}.company-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:34px}.company-heading small{color:#78b9df;font-size:10px;direction:ltr}.company-heading h2{font-size:27px;line-height:1.7;margin:8px 0 0}.company-heading p{max-width:340px;color:#aab8c3;margin:0}.company-team-grid{display:grid;grid-template-columns:1.1fr .75fr .8fr;grid-template-rows:230px 190px;gap:14px}.company-team-grid figure{margin:0;overflow:hidden;position:relative}.company-team-main{grid-row:1/3}.company-team-main figcaption{position:absolute;bottom:0;right:0;background:#061626d9;padding:9px 14px;font-size:10px;color: #fff;}.company-team-note{background:#102940;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.company-team-note span,.company-team-note small{font-size:9px;color:#78b9df;direction:ltr}.company-team-note b{font-size:18px;line-height:1.8}.company-team-video{border:0;background:#28749b;color:white;display:flex;align-items:center;gap:15px;padding:20px;text-align:right;cursor:pointer}.company-team-video i{width:44px;height:44px;border:1px solid #ffffff9c;border-radius:50%;display:grid;place-items:center;font-style:normal}.company-team-video span{display:grid;gap:5px}.company-team-video b{font-size:13px}.company-team-video small{font-size:9px;direction:ltr;}.company-future{padding:88px 0;background:#081b2d}.company-future-copy{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:end;margin-bottom:35px}.company-future-copy>small{grid-column:1/3;direction:ltr;}.company-future-copy h2{font-size:27px;line-height:1.7;margin:8px 0}.company-future-copy p{color:#aab8c3;max-width:440px;margin:0}.company-land-grid{display:grid;grid-template-columns:1.3fr .7fr .75fr;grid-template-rows:320px;gap:14px}.company-land-grid figure{margin:0;position:relative}.company-land-main figcaption{position:absolute;bottom:0;right:0;background:#061626e8;padding:9px 14px;font-size:9px;direction:ltr;color: #fff;}.company-land-note{background:#102940;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.company-land-note>span{color:#78b9df;font-size:10px;direction:ltr}.company-land-note b{font-size:19px;line-height:1.8}.company-land-note p{color:#afbdc7;font-size:12px}.company-land-note button{border:1px solid #557188;background:transparent;color:#fff;padding:9px;text-align:right;font-size:11px;cursor:pointer}
+@media(max-width:850px){.company-hero-grid{grid-template-columns:1fr 1fr;gap:28px}.company-hero-aside{display:none}.company-team-grid{grid-template-columns:1fr 1fr;grid-template-rows:230px 180px 160px}.company-team-detail{display:none}.company-land-grid{grid-template-columns:1.1fr .9fr;grid-template-rows:280px 190px}.company-land-main{grid-column:1/3}.company-land-side{grid-column:1}}
+@media(max-width:560px){.company-wrap{width:calc(100% - 32px)}.company-hero{padding-top:28px}.company-hero-grid{grid-template-columns:1fr;margin:25px 0 30px}.company-hero-copy h1{font-size:27px}.company-hero-image{height:330px;margin:0 8px}.company-people,
+.company-future{padding:58px 0}.company-heading h2,
+.company-future-copy h2{font-size:22px}.company-heading{display:block}.company-heading p{margin-top:13px}.company-team-grid{grid-template-columns:1fr 1fr;grid-template-rows:220px 155px 145px}.company-team-note{padding:14px}.company-team-note b{font-size:15px}.company-team-video{padding:12px;gap:9px}.company-team-video i{width:34px;height:34px}.company-team-video b{font-size:11px}.company-future-copy{display:block}.company-future-copy p{margin-top:12px}.company-land-grid{grid-template-columns:1fr 1fr;grid-template-rows:220px 210px}.company-land-note{padding:14px}.company-land-note b{font-size:15px}.company-land-side{grid-column:1/3}}
 
-.b19-team-film small{color:#fff!important}
+.company-team-video small{color:#fff!important}
 
 /* Element Library: complete image behavior for the people mosaic */
-.element-page .element-main .b19-people .b19-people-stage figure{min-width:0;min-height:0;background:#102940}
-.element-page .element-main .b19-people .b19-people-stage figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.element-page .element-main .b19-people .b19-team-main img{object-position:center 38%}
-.element-page .element-main .b19-people .b19-team-office img{object-position:center}
-.element-page .element-main .b19-people .b19-section-head h2{font-family:Dana,sans-serif;font-weight:700}
-.element-page .element-main .b19-people .b19-section-head p{font:400 12px/2.1 Dana,sans-serif}
-.element-page .element-main .b19-people .b19-team-quote b{font:700 17px/2 Dana,sans-serif}
-.element-page .element-main .b19-people .b19-team-film b{font:700 12px/1.8 Dana,sans-serif}
-.element-page .element-main .b19-people .b19-team-film:focus-visible{outline:2px solid #8fc6e1;outline-offset:3px}
-@media(max-width:560px){.element-page .element-main .b19-people{padding:54px 0 60px}.element-page .element-main .b19-people .b19-section-head{display:block;margin-bottom:22px}.element-page .element-main .b19-people .b19-section-head h2{font-size:23px;line-height:1.75}.element-page .element-main .b19-people .b19-section-head p{margin-top:12px}.element-page .element-main .b19-people .b19-people-stage{grid-template-columns:1fr 1fr;grid-template-rows:210px 150px;gap:9px}.element-page .element-main .b19-people .b19-team-main{grid-row:1/3}.element-page .element-main .b19-people .b19-team-quote{padding:14px}.element-page .element-main .b19-people .b19-team-quote b{font-size:14px}.element-page .element-main .b19-people .b19-team-film{padding:12px;gap:8px}.element-page .element-main .b19-people .b19-team-film b{font-size:10px}}
+.element-page .element-main .company-people .company-team-grid figure{min-width:0;min-height:0;background:#102940}
+.element-page .element-main .company-people .company-team-grid figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.element-page .element-main .company-people .company-team-main img{object-position:center 38%}
+.element-page .element-main .company-people .company-team-office img{object-position:center}
+.element-page .element-main .company-people .company-heading h2{font-family:Dana,sans-serif;font-weight:700}
+.element-page .element-main .company-people .company-heading p{font:400 12px/2.1 Dana,sans-serif}
+.element-page .element-main .company-people .company-team-note b{font:700 17px/2 Dana,sans-serif}
+.element-page .element-main .company-people .company-team-video b{font:700 12px/1.8 Dana,sans-serif}
+.element-page .element-main .company-people .company-team-video:focus-visible{outline:2px solid #8fc6e1;outline-offset:3px}
+@media(max-width:560px){.element-page .element-main .company-people{padding:54px 0 60px}.element-page .element-main .company-people .company-heading{display:block;margin-bottom:22px}.element-page .element-main .company-people .company-heading h2{font-size:23px;line-height:1.75}.element-page .element-main .company-people .company-heading p{margin-top:12px}.element-page .element-main .company-people .company-team-grid{grid-template-columns:1fr 1fr;grid-template-rows:210px 150px;gap:9px}.element-page .element-main .company-people .company-team-main{grid-row:1/3}.element-page .element-main .company-people .company-team-note{padding:14px}.element-page .element-main .company-people .company-team-note b{font-size:14px}.element-page .element-main .company-people .company-team-video{padding:12px;gap:8px}.element-page .element-main .company-people .company-team-video b{font-size:10px}}
 
 /* ===== element-about19-refine.css ===== */
 /* Element Library — compact responsive refinements for about concept 19 */
-.element-page .element-main .b19-hero,
-.element-page .element-main .b19-people,
-.element-page .element-main .b19-future{
+.element-page .element-main .company-hero,
+.element-page .element-main .company-people,
+.element-page .element-main .company-future{
   font-family: Dana, sans-serif;
 }
-.element-page .element-main .b19-wrap{
+.element-page .element-main .company-wrap{
   width: min(1240px, calc(100% - 40px));
   margin-inline: auto;
 }
-.element-page .element-main .b19-hero-title h1{
+.element-page .element-main .company-hero-copy h1{
   font-size: clamp(29px, 3.2vw, 36px);
   line-height: 1.55;
 }
-.element-page .element-main .b19-section-head h2,
-.element-page .element-main .b19-future-heading h2{
+.element-page .element-main .company-heading h2,
+.element-page .element-main .company-future-copy h2{
   font-size: clamp(25px, 2.8vw, 31px);
   line-height: 1.65;
 }
-.element-page .element-main .b19-hero-title p,
-.element-page .element-main .b19-section-head > p,
-.element-page .element-main .b19-future-heading p{
+.element-page .element-main .company-hero-copy p,
+.element-page .element-main .company-heading > p,
+.element-page .element-main .company-future-copy p{
   font-size: 13px;
   line-height: 2.15;
 }
-.element-page .element-main .b19-hero-photo,
-.element-page .element-main .b19-team-main,
-.element-page .element-main .b19-team-office,
-.element-page .element-main .b19-team-detail{
+.element-page .element-main .company-hero-image,
+.element-page .element-main .company-team-main,
+.element-page .element-main .company-team-office,
+.element-page .element-main .company-team-detail{
   min-width: 0;
   overflow: hidden;
 }
-.element-page .element-main .b19-hero-photo img,
-.element-page .element-main .b19-team-main img,
-.element-page .element-main .b19-team-office img,
-.element-page .element-main .b19-team-detail img{
+.element-page .element-main .company-hero-image img,
+.element-page .element-main .company-team-main img,
+.element-page .element-main .company-team-office img,
+.element-page .element-main .company-team-detail img{
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.element-page .element-main .b19-team-film{
+.element-page .element-main .company-team-video{
   font-family: Dana, sans-serif;
   cursor: pointer;
 }
 @media (max-width: 760px){
-  .element-page .element-main .b19-wrap{
+  .element-page .element-main .company-wrap{
     width: calc(100% - 32px);
   }
-  .element-page .element-main .b19-hero-layout{
+  .element-page .element-main .company-hero-grid{
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
-  .element-page .element-main .b19-hero-photo{
+  .element-page .element-main .company-hero-image{
     min-height: 280px;
   }
-  .element-page .element-main .b19-section-head{
+  .element-page .element-main .company-heading{
     grid-template-columns: 1fr;
     gap: 12px;
   }
 }
 @media (max-width: 520px){
-  .element-page .element-main .b19-hero-title h1{
+  .element-page .element-main .company-hero-copy h1{
     font-size: 29px;
   }
-  .element-page .element-main .b19-section-head h2,
-  .element-page .element-main .b19-future-heading h2{
+  .element-page .element-main .company-heading h2,
+  .element-page .element-main .company-future-copy h2{
     font-size: 25px;
   }
 }
@@ -2461,7 +2461,7 @@ Don’t show: relative;
 
 /* Header examples are independent components; keep each navigation self-contained. */
 .element-page > header.p78-head,
-.element-page > header.p87-head{
+.element-page > header.compact-head{
   position: relative;
   z-index: 30;
   display: flex;
@@ -2478,7 +2478,7 @@ Don’t show: relative;
   font-family: Dana,sans-serif;
 }
 .element-page > header.p78-head nav,
-.element-page > header.p87-head nav{
+.element-page > header.compact-head nav{
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2487,7 +2487,7 @@ Don’t show: relative;
   min-width: 0;
 }
 .element-page > header.p78-head nav a,
-.element-page > header.p87-head nav a{
+.element-page > header.compact-head nav a{
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -2497,9 +2497,9 @@ Don’t show: relative;
   transition: color .18s ease;
 }
 .element-page > header.p78-head nav a:hover,
-.element-page > header.p87-head nav a:hover{ color: #8bc9ed; }
+.element-page > header.compact-head nav a:hover{ color: #8bc9ed; }
 .element-page > header.p78-head > a:last-child,
-.element-page > header.p87-head .p87-cta-top{
+.element-page > header.compact-head .compact-cta{
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2512,7 +2512,7 @@ Don’t show: relative;
   white-space: nowrap;
 }
 .element-page > header.p78-head .p78-brand,
-.element-page > header.p87-head .p87-logo{
+.element-page > header.compact-head .compact-brand{
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
@@ -2522,14 +2522,14 @@ Don’t show: relative;
   white-space: nowrap;
 }
 .element-page > header.p78-head .p78-brand img,
-.element-page > header.p87-head .p87-logo img{
+.element-page > header.compact-head .compact-brand img{
   display: block;
   width: 42px;
   height: 42px;
   object-fit: contain;
 }
 .element-page > header.p78-head .p78-brand small,
-.element-page > header.p87-head .p87-logo small{
+.element-page > header.compact-head .compact-brand small{
   display: block;
   margin-top: 2px;
   color: #9fb3c1;
@@ -2557,21 +2557,21 @@ Don’t show: relative;
 
 @media(max-width:900px){
   .element-page > header.p78-head,
-  .element-page > header.p87-head{ gap: 14px; padding-inline: 20px; }
+  .element-page > header.compact-head{ gap: 14px; padding-inline: 20px; }
   .element-page > header.p78-head nav,
-  .element-page > header.p87-head nav{ gap: 10px 15px; }
+  .element-page > header.compact-head nav{ gap: 10px 15px; }
   .element-page > header:not([class]) > .container.nav{ width: calc(100% - 36px); }
 }
 @media(max-width:680px){
   .element-page > header.p78-head,
-  .element-page > header.p87-head{
+  .element-page > header.compact-head{
     min-height: 66px;
     flex-wrap: wrap;
     justify-content: space-between;
     padding: 10px 16px;
   }
   .element-page > header.p78-head nav,
-  .element-page > header.p87-head nav{
+  .element-page > header.compact-head nav{
     order: 3;
     width: 100%;
     justify-content: flex-start;
@@ -2580,7 +2580,7 @@ Don’t show: relative;
     padding: 2px 0 5px;
   }
   .element-page > header.p78-head nav a,
-  .element-page > header.p87-head nav a{ flex: 0 0 auto; }
+  .element-page > header.compact-head nav a{ flex: 0 0 auto; }
   .element-page > header:not([class]) > .container.nav{
     min-height: 68px;
     flex-wrap: wrap;
@@ -3959,28 +3959,28 @@ Don’t show
 
 /* ===== element-dark-text-fix.css ===== */
 /* Element Library: readable typography on dark editorial sections. */
-/* B19 — company story, people and future sections */
-.element-page .element-main .b19-hero .b19-hero-title h1,
-.element-page .element-main .b19-hero .b19-hero-title h1 em,
-.element-page .element-main .b19-people .b19-section-head h2,
-.element-page .element-main .b19-people .b19-team-quote b,
-.element-page .element-main .b19-future .b19-future-heading h2{
+/* Company story, people and future sections */
+.element-page .element-main .company-hero .company-hero-copy h1,
+.element-page .element-main .company-hero .company-hero-copy h1 em,
+.element-page .element-main .company-people .company-heading h2,
+.element-page .element-main .company-people .company-team-note b,
+.element-page .element-main .company-future .company-future-copy h2{
   color: #f5f8fb;
 }
-.element-page .element-main .b19-hero .b19-hero-title p,
-.element-page .element-main .b19-people .b19-section-head p,
-.element-page .element-main .b19-future .b19-future-heading p,
-.element-page .element-main .b19-future .b19-land-info p{
+.element-page .element-main .company-hero .company-hero-copy p,
+.element-page .element-main .company-people .company-heading p,
+.element-page .element-main .company-future .company-future-copy p,
+.element-page .element-main .company-future .company-land-note p{
   color: #c2d0da;
 }
-.element-page .element-main .b19-future .b19-land-info b{
+.element-page .element-main .company-future .company-land-note b{
   color: #f5f8fb;
 }
-.element-page .element-main .b19-hero .b19-hero-title>a,
-.element-page .element-main .b19-hero .b19-hero-title>a b{
+.element-page .element-main .company-hero .company-hero-copy>a,
+.element-page .element-main .company-hero .company-hero-copy>a b{
   color: #f5f8fb;
 }
-.element-page .element-main .b19-hero .b19-hero-title>a b{ color: #8bc9ed; }
+.element-page .element-main .company-hero .company-hero-copy>a b{ color: #8bc9ed; }
 
 /* AB22 — dark company introduction */
 .element-page .element-main .ab22-hero .ab22-copy h1,
@@ -4094,12 +4094,12 @@ Don’t show
 .element-page .element-main section.hero.hero-60 .hero-heading p{ color:#c4d2df; }
 
 /* Dark editorial text corrections */
-.element-page .element-main section.b19-hero .b19-hero-title h1,
-.element-page .element-main section.b19-hero .b19-hero-title h1 *,
-.element-page .element-main section.b19-people .b19-section-head h2,
-.element-page .element-main section.b19-people .b19-team-quote b,
-.element-page .element-main section.b19-future .b19-future-heading h2,
-.element-page .element-main section.b19-future .b19-land-info b,
+.element-page .element-main section.company-hero .company-hero-copy h1,
+.element-page .element-main section.company-hero .company-hero-copy h1 *,
+.element-page .element-main section.company-people .company-heading h2,
+.element-page .element-main section.company-people .company-team-note b,
+.element-page .element-main section.company-future .company-future-copy h2,
+.element-page .element-main section.company-future .company-land-note b,
 .element-page .element-main section.ab22-hero .ab22-copy h1,
 .element-page .element-main section.ab22-hero .ab22-copy h1 *,
 .element-page .element-main section.ab24-leadership .ab24-lead-copy h2,
@@ -4108,26 +4108,26 @@ Don’t show
 .element-page .element-main section.hero.production-hero .copy h1,
 .element-page .element-main section.hero.production-hero .copy h1 *{ color:#f5f8fb; }
 
-.element-page .element-main section.b19-hero .b19-hero-title p,
-.element-page .element-main section.b19-people .b19-section-head p,
-.element-page .element-main section.b19-future .b19-future-heading p,
-.element-page .element-main section.b19-future .b19-land-info p,
+.element-page .element-main section.company-hero .company-hero-copy p,
+.element-page .element-main section.company-people .company-heading p,
+.element-page .element-main section.company-future .company-future-copy p,
+.element-page .element-main section.company-future .company-land-note p,
 .element-page .element-main section.ab22-hero .ab22-copy p,
 .element-page .element-main section.ab24-leadership .ab24-lead-copy p,
 .element-page .element-main section.contact-section.dark-people.dark .lead,
 .element-page .element-main section.contact-section.dark-people.dark .person small,
 .element-page .element-main section.hero.production-hero .copy p{ color:#c2d0da; }
 
-.element-page .element-main section.b19-hero .b19-hero-title>a,
+.element-page .element-main section.company-hero .company-hero-copy>a,
 .element-page .element-main section.ab22-hero .ab22-copy>a,
 .element-page .element-main section.contact-section.dark-people.dark .intro-copy a{ color:#f5f8fb; }
-.element-page .element-main section.b19-future .b19-land-info button{
+.element-page .element-main section.company-future .company-land-note button{
   color:#f5f8fb; border-color:#7894a8;
 }
 
 /* Navigation samples — isolate every header from global .nav/.menu rules. */
 .element-page>header.p78-head,
-.element-page>header.p87-head,
+.element-page>header.compact-head,
 .element-page>header.sitehead,
 .element-page>header.header,
 .element-page>header:not([class]){
@@ -4136,39 +4136,39 @@ Don’t show
   direction:rtl; font-family:Dana,sans-serif;
 }
 .element-page>header.p78-head,
-.element-page>header.p87-head{
+.element-page>header.compact-head{
   display:flex; align-items:center; justify-content:space-between; gap:22px;
   padding:12px max(24px,calc((100% - 1240px)/2));
 }
 .element-page>header.p78-head nav,
-.element-page>header.p87-head nav,
+.element-page>header.compact-head nav,
 .element-page>header.header nav{
   display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:clamp(10px,1.7vw,24px);
 }
 .element-page>header.p78-head nav a,
-.element-page>header.p87-head nav a,
+.element-page>header.compact-head nav a,
 .element-page>header.header nav a{
   display:inline-flex; align-items:center; min-height:40px;
   color:#d4e0e9; font:600 11px/1.8 Dana,sans-serif; white-space:nowrap;
 }
 .element-page>header.p78-head nav a:hover,
-.element-page>header.p87-head nav a:hover,
+.element-page>header.compact-head nav a:hover,
 .element-page>header.header nav a:hover{ color:#8bc9ed; }
 .element-page>header.p78-head>a:last-child,
-.element-page>header.p87-head .p87-cta-top,
+.element-page>header.compact-head .compact-cta,
 .element-page>header.header .head-action{
   display:inline-flex; align-items:center; justify-content:center; min-height:40px;
   padding:8px 14px; border:1px solid #347da5; color:#fff;
   font:700 10px/1.8 Dana,sans-serif; white-space:nowrap;
 }
 .element-page>header.p78-head .p78-brand,
-.element-page>header.p87-head .p87-logo,
+.element-page>header.compact-head .compact-brand,
 .element-page>header.header .brand{ display:inline-flex; align-items:center; gap:10px; color:#fff; white-space:nowrap; }
 .element-page>header.p78-head .p78-brand img,
-.element-page>header.p87-head .p87-logo img,
+.element-page>header.compact-head .compact-brand img,
 .element-page>header.header .brand img{ display:block; width:42px; height:42px; object-fit:contain; }
 .element-page>header.p78-head small,
-.element-page>header.p87-head small,
+.element-page>header.compact-head small,
 .element-page>header.header .brand small{ display:block; color:#9fb3c1; font:400 9px/1.6 Dana,sans-serif; }
 .element-page>header.header>.wrap.head-inner,
 .element-page>header:not([class])>.container.nav{
@@ -4185,7 +4185,7 @@ Don’t show
 @media(max-width:900px){
   .element-page .element-main .p23-customers .p23-brand-wall{ grid-template-columns:repeat(3,minmax(0,1fr)); }.element-page .element-main section#about>.container.about-grid{ grid-template-columns:1fr; }
   .element-page>header.p78-head nav,
-  .element-page>header.p87-head nav{ gap:8px 14px; }
+  .element-page>header.compact-head nav{ gap:8px 14px; }
 }
 @media(max-width:680px){
   .element-page .element-main section.p23-customers{ padding:44px 0; }
@@ -4196,9 +4196,9 @@ Don’t show
   .element-page .element-main section#about .about-visual{ height:235px; }
   .element-page .element-main section#about .check-list{ grid-template-columns:1fr; }.element-page .element-main section.hero.hero-60>.wrap{ width:calc(100% - 32px); }
   .element-page>header.p78-head,
-  .element-page>header.p87-head{ flex-wrap:wrap; padding:10px 16px; }
+  .element-page>header.compact-head{ flex-wrap:wrap; padding:10px 16px; }
   .element-page>header.p78-head nav,
-  .element-page>header.p87-head nav{ order:3; width:100%; flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; }
+  .element-page>header.compact-head nav{ order:3; width:100%; flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; }
   .element-page>header.header>.wrap.head-inner,
   .element-page>header:not([class])>.container.nav{ width:calc(100% - 32px); min-height:68px; flex-wrap:wrap; }.element-page>header.header .menu-toggle{
     display:inline-flex; align-items:center; justify-content:center;
@@ -4601,7 +4601,7 @@ Don’t show
     padding-block:9px;
   }
 }.element-page > header.p78-head nav a:focus-visible,
-.element-page > header.p87-head nav a:focus-visible,
+.element-page > header.compact-head nav a:focus-visible,
 .element-page > header.sitehead .mainnav a:focus-visible,
 .element-page > header.sitehead .mobilenav a:focus-visible,
 .element-page > header.ab22-header nav a:focus-visible{
@@ -4609,14 +4609,14 @@ Don’t show
   outline-offset:3px;
 }
 .element-page > header.p78-head nav,
-.element-page > header.p87-head nav{
+.element-page > header.compact-head nav{
   scrollbar-width:thin;
   scrollbar-color:#52758c transparent;
   overscroll-behavior-inline:contain;
 }
 @media(max-width:680px){
   .element-page > header.p78-head nav,
-  .element-page > header.p87-head nav{
+  .element-page > header.compact-head nav{
     width:100%;
     max-width:100%;
   }
@@ -4653,26 +4653,26 @@ Don’t show
 }
 
 /* Audit stage 10 — keep the P87 navigation usable on narrow screens without clipping links. */
-.element-page > header.p87-head{
+.element-page > header.compact-head{
   
   min-width:0;
 }
-.element-page > header.p87-head .p87-logo,
-.element-page > header.p87-head .p87-cta-top{
+.element-page > header.compact-head .compact-brand,
+.element-page > header.compact-head .compact-cta{
   flex:0 0 auto;
 }
-.element-page > header.p87-head nav{
+.element-page > header.compact-head nav{
   min-width:0;
 }
 @media(max-width:680px){
-  .element-page > header.p87-head nav{
+  .element-page > header.compact-head nav{
     flex:1 1 100%;
     min-width:0;
     padding:2px 0 7px;
     scroll-padding-inline:8px;
     -webkit-overflow-scrolling:touch;
   }
-  .element-page > header.p87-head nav a{
+  .element-page > header.compact-head nav a{
     flex:0 0 auto;
     padding-inline:8px;
   }
@@ -5127,7 +5127,7 @@ Don’t show
 .element-page > header.header,
 .element-page > header.sitehead,
 .element-page > header.p78-head,
-.element-page > header.p87-head,
+.element-page > header.compact-head,
 .element-page > header:not([class]){
   position:relative;
   inset:auto;
@@ -5489,11 +5489,11 @@ Don’t show
 .element-page{ min-width: 320px; }.element-page .video-lightbox{ z-index: 9999; }
 
 /* Step 01/30 — restore standalone about19 typography in the embedded b19 hero. */
-.element-page .element-main section.b19-hero{
+.element-page .element-main section.company-hero{
   font-family: Dana, sans-serif;
   line-height: 1.9;
 }
-.element-page .element-main section.b19-hero .b19-hero-title h1{
+.element-page .element-main section.company-hero .company-hero-copy h1{
   font-family: Dana, sans-serif;
 }
 
