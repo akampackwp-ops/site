@@ -46,9 +46,6 @@ header nav.is-open {
   transform: translateX(0);
 }
 
-header .nav-close {
-  inset-inline-start: 17px;
-}
 }
 
 @keyframes certificate-slide-next {
