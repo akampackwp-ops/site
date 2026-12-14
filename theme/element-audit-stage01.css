@@ -806,3 +806,29 @@
     width:calc(100% - 32px);
   }
 }
+
+/* Audit stage 10 — keep the P87 navigation usable on narrow screens without clipping links. */
+.element-page > header.p87-head {
+  box-sizing:border-box;
+  min-width:0;
+}
+.element-page > header.p87-head .p87-logo,
+.element-page > header.p87-head .p87-cta-top {
+  flex:0 0 auto;
+}
+.element-page > header.p87-head nav {
+  min-width:0;
+}
+@media(max-width:680px) {
+  .element-page > header.p87-head nav {
+    flex:1 1 100%;
+    min-width:0;
+    padding:2px 0 7px;
+    scroll-padding-inline:8px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .element-page > header.p87-head nav a {
+    flex:0 0 auto;
+    padding-inline:8px;
+  }
+}
