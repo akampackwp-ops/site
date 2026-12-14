@@ -59,3 +59,5 @@
 
 /* The two mother-layout pages keep their shared framework isolated from the library cascade. */
 .element-page .element-main .mother-page-scope { isolation: isolate; }
+
+@import url("element-frame.css");
