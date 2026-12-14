@@ -1400,3 +1400,28 @@
     gap:8px;
   }
 }
+
+
+/* Audit stage 30 — keep the paired imagebox media stable at narrow phone widths. */
+.element-page .element-main .imagebox.img-style2.back-greenlight .imageboxmedia.imageboxpair,
+.element-page .element-main .imagebox.img-style2.back-greenlight .imageboxcontent {
+  min-width:0;
+  max-width:100%;
+}
+.element-page .element-main .imagebox.img-style2.back-greenlight .imageboxmedia.imageboxpair img {
+  min-width:0;
+  max-width:100%;
+}
+@media(max-width:420px) {
+  .element-page .element-main .imagebox.img-style2.back-greenlight .imageboxmedia.imageboxpair {
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+  .element-page .element-main .imagebox.img-style2.back-greenlight .imageboxmedia.imageboxpair img,
+  .element-page .element-main .imagebox.img-style2.back-greenlight .imageboxmedia.imageboxpair img:last-child {
+    width:100%;
+    height:auto;
+    aspect-ratio:1.45 / 1;
+    margin:0;
+  }
+}
