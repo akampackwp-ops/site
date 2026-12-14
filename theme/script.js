@@ -8,7 +8,7 @@ const openDialog = (dialog, focusTarget) => {
   const previousFocus = document.activeElement;
   dialog.classList.add('is-open');
   dialog.setAttribute('aria-hidden', 'false');
-  document.body.classList.add('lightbox-open');
+  document.documentElement.classList.add('lightbox-open');
   focusTarget?.focus();
   return previousFocus;
 };
@@ -16,7 +16,7 @@ const openDialog = (dialog, focusTarget) => {
 const closeDialog = (dialog, previousFocus) => {
   dialog.classList.remove('is-open');
   dialog.setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('lightbox-open');
+  document.documentElement.classList.remove('lightbox-open');
   previousFocus?.focus();
 };
 
@@ -86,7 +86,7 @@ if (menuToggle && primaryNav && siteHeader) {
   const closeMenu = (restoreFocus = false) => {
     primaryNav.classList.remove('is-open');
     siteHeader.classList.remove('menu-open');
-    document.body.classList.remove('menu-open');
+    document.documentElement.classList.remove('menu-open');
     menuToggle.setAttribute('aria-expanded', 'false');
     menuToggle.setAttribute('aria-label', 'باز کردن منو');
     if (restoreFocus) menuToggle.focus();
@@ -97,7 +97,7 @@ if (menuToggle && primaryNav && siteHeader) {
   const openMenu = () => {
     primaryNav.classList.add('is-open');
     siteHeader.classList.add('menu-open');
-    document.body.classList.add('menu-open');
+    document.documentElement.classList.add('menu-open');
     menuToggle.setAttribute('aria-expanded', 'true');
     menuToggle.setAttribute('aria-label', 'بستن منو');
     primaryNav.querySelector('a')?.focus();
