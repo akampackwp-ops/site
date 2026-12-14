@@ -581,3 +581,92 @@
 @media(max-width:420px) {
   .element-page .element-main .ab22-header .ab22-header-link { font-size:9px; }
 }
+
+/* Audit stage 04 — AB22 header is a sibling of .element-main, not its descendant. */
+.element-page > header.ab22-header {
+  position:relative;
+  z-index:35;
+  display:block;
+  width:100%;
+  min-height:72px;
+  height:auto;
+  margin:0;
+  padding:0;
+  background:#041321;
+  border-bottom:1px solid #294257;
+  color:#f2f5f6;
+  direction:rtl;
+}
+.element-page > header.ab22-header > .ab22-wrap {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  width:min(1240px,calc(100% - 48px));
+  min-height:72px;
+  margin-inline:auto;
+}
+.element-page > header.ab22-header .ab22-brand {
+  flex:0 0 auto;
+  color:#fff;
+  font:800 13px/1.8 Dana,sans-serif;
+}
+.element-page > header.ab22-header nav {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:1 1 auto;
+  gap:clamp(12px,2vw,25px);
+  min-width:0;
+}
+.element-page > header.ab22-header nav a {
+  display:inline-flex;
+  align-items:center;
+  min-height:42px;
+  color:#d4dde3;
+  font:600 11px/1.8 Dana,sans-serif;
+  white-space:nowrap;
+}
+.element-page > header.ab22-header nav a:hover { color:#8bc9ed; }
+.element-page > header.ab22-header .ab22-header-link {
+  flex:0 0 auto;
+  padding:7px 0;
+  border-bottom:1px solid #28749b;
+  color:#a9d8f3;
+  font:700 10px/1.8 Dana,sans-serif;
+  white-space:nowrap;
+}
+@media(max-width:760px) {
+  .element-page > header.ab22-header > .ab22-wrap {
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:4px 14px;
+    width:calc(100% - 32px);
+    padding-block:10px;
+  }
+  .element-page > header.ab22-header nav {
+    order:3;
+    flex:1 0 100%;
+    justify-content:flex-start;
+    gap:0;
+    overflow-x:auto;
+    overscroll-behavior-inline:contain;
+    scrollbar-width:thin;
+    padding-bottom:3px;
+  }
+  .element-page > header.ab22-header nav a {
+    flex:0 0 auto;
+    min-height:36px;
+    padding:5px 12px;
+    border-inline-start:1px solid rgba(255,255,255,.12);
+    font-size:10px;
+  }
+  .element-page > header.ab22-header nav a:first-child {
+    padding-inline-start:0;
+    border-inline-start:0;
+  }
+}
+@media(max-width:420px) {
+  .element-page > header.ab22-header > .ab22-wrap { width:calc(100% - 24px); }
+  .element-page > header.ab22-header .ab22-header-link { font-size:9px; }
+}
