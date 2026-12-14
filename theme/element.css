@@ -31697,14 +31697,14 @@ body[dir="rtl"] .hero h1 {
     font-style: normal
 }
 
-.element-page .element-main h1 {
+.element-page .element-main .p81-hero h1 {
     font-size: clamp(44px,5vw,66px);
     line-height: 1.5;
     margin: 18px 0;
     font-weight: 900
 }
 
-.element-page .element-main h1 em {
+.element-page .element-main .p81-hero h1 em {
     font-style: normal;
     color: #72b5ff
 }
@@ -32159,7 +32159,7 @@ body[dir="rtl"] .hero h1 {
         margin-top: 20px
     }
 
-    .element-page .element-main h1 {
+    .element-page .element-main .p81-hero h1 {
         font-size: 43px
     }
 
