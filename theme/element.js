@@ -52,11 +52,6 @@
 
 /* Interactive behaviors imported from the added standalone page concepts. */
 
-/* 18.html */
-(()=>{
-(()=>{const rail=document.getElementById('p77-slider');if(!rail)return;const slides=[...rail.querySelectorAll('.p77-slide')];let i=0;function go(n){i=(n+slides.length)%slides.length;slides.forEach((s,j)=>s.classList.toggle('active',j===i));rail.scrollTo({left:slides[i].offsetLeft,behavior:'smooth'});document.getElementById('p77-num').textContent=String(i+1).padStart(2,'0');document.getElementById('p77-progress').style.width=((i+1)/slides.length*100)+'%'}document.getElementById('p77-next').addEventListener('click',()=>go(i+1));document.getElementById('p77-prev').addEventListener('click',()=>go(i-1));rail.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i+1);if(e.key==='ArrowRight')go(i-1)})})();
-})();
-
 /* 24.html */
 (()=>{
 const observer = new IntersectionObserver(entries => entries.forEach(entry => { if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)} }), {threshold:.12});
