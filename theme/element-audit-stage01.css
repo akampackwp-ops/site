@@ -1488,3 +1488,54 @@
   background:#06477f;
   color:#ffffff !important;
 }
+
+/* Follow-up: keep P81 pagination dots circular and prevent the footer from adding height. */
+.element-page .element-main section.p81-hero.section-review-target .p81-hero-bottom {
+  display:flex;
+  align-items:center;
+  flex-wrap:nowrap !important;
+  min-height:0;
+  height:20px;
+  gap:14px;
+}
+.element-page .element-main section.p81-hero.section-review-target .p81-hero-dots {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:auto;
+  height:10px;
+  min-height:10px;
+  padding:0;
+  margin:0;
+  line-height:0;
+}
+.element-page .element-main section.p81-hero.section-review-target .p81-hero-dots button,
+.element-page .element-main section.p81-hero.section-review-target .p81-hero-dots button.active {
+  display:block;
+  flex:0 0 7px;
+  width:7px !important;
+  min-width:7px !important;
+  max-width:7px;
+  height:7px !important;
+  min-height:7px !important;
+  max-height:7px;
+  box-sizing:border-box;
+  padding:0 !important;
+  margin:0;
+  border:0;
+  border-radius:50%;
+  line-height:0;
+  font-size:0;
+  appearance:none;
+  -webkit-appearance:none;
+}
+@media(max-width:560px) {
+  .element-page .element-main section.p81-hero.section-review-target .p81-hero-bottom {
+    height:20px;
+    flex-wrap:nowrap !important;
+    align-items:center;
+    row-gap:0;
+  }
+}
