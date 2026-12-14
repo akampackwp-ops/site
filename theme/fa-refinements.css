@@ -81,12 +81,12 @@
 }
 
 /* Persian typography refinements are confined to the content library. */
-:root {
+.element-page {
     font-family: "Dana",Tahoma,sans-serif
 }
 
 /* The document direction and base font remain global; page-specific typography stays inside content. */
-body {
+.element-page {
     direction: rtl;
     text-align: right;
     font-family: "Dana",Tahoma,sans-serif
@@ -27855,8 +27855,7 @@ body {
 }
 
 /* Persian hero headings across scoped demo layouts: compact scale. */
-body[dir="rtl"] .hero h1,
-body[dir="rtl"] [class*="hero"] h1 {
+.element-page .element-main :is(.hero,[class*="hero"]) h1 {
   font-size: clamp(28px, 5.2vw, 31px) !important;
   line-height: 1.55;
 }
