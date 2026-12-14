@@ -1750,7 +1750,7 @@ margin-top: 0px;
     gap: 24px
 }
 
-.element-page .element-main:has(.p87-head) .p87-head nav a,.element-page .element-main:has(.p87-head) .element-page .element-main:has(.p87-head) .p87-cta-top {
+.element-page .element-main:has(.p87-head) .p87-head nav a,.element-page .element-main:has(.p87-head) .p87-cta-top {
     font-size: 11px;
     color: #e4effa;
     text-decoration: none
