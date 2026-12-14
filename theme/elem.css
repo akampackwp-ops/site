@@ -1735,6 +1735,12 @@ margin-top: 0px;
 
 /* ===== element-about22-24-refine.css ===== */
 /* Element Library — about concepts 22 and 24 scoped refinements */
+.library main .profile-wrap,
+.library main .story-wrap,
+.library main .leadership-wrap{
+  width: min(1240px, calc(100% - 40px));
+  margin-inline: auto;
+}
 .library main .story-wrap,
 .library main .leadership-wrap{
   font-family: Dana, sans-serif;
