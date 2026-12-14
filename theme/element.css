@@ -55929,3 +55929,180 @@ a {
   .element-page .element-main section.cta .cta-panel h2 { font-size:21px; }
   .element-page .element-main section.cta .cta-panel > a.btn { margin-top:18px; }
 }
+
+
+/* Restore contact5 exactly to the visual rules in backup/contact37.css.
+   The previous element-only variant incorrectly added a pale form panel
+   and reduced the personnel portrait to a small circle. */
+.element-page .element-main section.contact-section.dark-people.dark {
+  padding:76px 0;
+  background:#102e43;
+  color:#fff;
+  border-bottom:1px solid #29475b;
+}
+.element-page .element-main section.contact-section.dark-people.dark > .wrap {
+  width:min(1240px,calc(100% - 48px));
+  max-width:1240px;
+  grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
+  gap:82px;
+}
+.element-page .element-main section.contact-section.dark-people.dark .form-side {
+  width:auto;
+  max-width:none;
+  min-width:0;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+.element-page .element-main section.contact-section.dark-people.dark .form-side form {
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.element-page .element-main section.contact-section.dark-people.dark .form-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:22px 34px;
+  direction:ltr;
+}
+.element-page .element-main section.contact-section.dark-people.dark .field {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  min-width:0;
+  direction:rtl;
+}
+.element-page .element-main section.contact-section.dark-people.dark .field input,
+.element-page .element-main section.contact-section.dark-people.dark .field select,
+.element-page .element-main section.contact-section.dark-people.dark .field textarea {
+  display:block;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  min-height:50px;
+  margin:0;
+  padding:14px 0;
+  border:0;
+  border-bottom:1px solid #547084;
+  border-radius:0;
+  background:transparent;
+  color:#fff;
+  box-shadow:none;
+  outline:0;
+  font:13px Dana,sans-serif;
+  appearance:auto;
+}
+.element-page .element-main section.contact-section.dark-people.dark .field textarea {
+  min-height:94px;
+  height:auto;
+  resize:vertical;
+}
+.element-page .element-main section.contact-section.dark-people.dark .field input::placeholder,
+.element-page .element-main section.contact-section.dark-people.dark .field textarea::placeholder {
+  color:#a8bdc9;
+  opacity:1;
+}
+.element-page .element-main section.contact-section.dark-people.dark .field input:focus,
+.element-page .element-main section.contact-section.dark-people.dark .field select:focus,
+.element-page .element-main section.contact-section.dark-people.dark .field textarea:focus {
+  border-bottom:2px solid #1680bb;
+  outline:0;
+}
+.element-page .element-main section.contact-section.dark-people.dark .field-message {
+  grid-column:1/-1;
+}
+.element-page .element-main section.contact-section.dark-people.dark .person {
+  align-items:center;
+  gap:24px;
+  margin-top:42px;
+  padding-top:0;
+  border-top:0;
+}
+.element-page .element-main section.contact-section.dark-people.dark .person img {
+  display:block;
+  flex:0 0 164px;
+  width:164px;
+  min-width:164px;
+  max-width:164px;
+  height:164px;
+  min-height:164px;
+  max-height:164px;
+  aspect-ratio:auto;
+  border:0!important;
+  border-radius:0;
+  outline:0!important;
+  outline-offset:0;
+  object-fit:cover;
+}
+.element-page .element-main section.contact-section.dark-people.dark .person i {
+  display:block;
+  flex:0 0 2px;
+  width:2px;
+  height:118px;
+  background:#4b9ac4;
+}
+.element-page .element-main section.contact-section.dark-people.dark .actions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:nowrap;
+  gap:16px;
+  margin-top:25px;
+}
+.element-page .element-main section.contact-section.dark-people.dark .actions small {
+  color:#a9bdc9;
+  font-size:10px;
+}
+.element-page .element-main section.contact-section.dark-people.dark .send {
+  width:auto;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  padding:13px 22px;
+  border:0;
+  border-radius:0;
+  background:#fff;
+  color:#0756a5;
+  box-shadow:none;
+  transform:none;
+  font:700 12px Dana,sans-serif;
+}
+@media(max-width:720px) {
+  .element-page .element-main section.contact-section.dark-people.dark {
+    padding:55px 0;
+  }
+  .element-page .element-main section.contact-section.dark-people.dark > .wrap {
+    width:calc(100% - 32px);
+    grid-template-columns:minmax(0,1fr);
+    gap:30px;
+  }
+  .element-page .element-main section.contact-section.dark-people.dark .form-grid {
+    grid-template-columns:minmax(0,1fr);
+    gap:17px;
+  }
+  .element-page .element-main section.contact-section.dark-people.dark .field-message {
+    grid-column:auto;
+  }
+  .element-page .element-main section.contact-section.dark-people.dark .actions {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  .element-page .element-main section.contact-section.dark-people.dark .person {
+    gap:18px;
+  }
+  .element-page .element-main section.contact-section.dark-people.dark .person img {
+    flex-basis:116px;
+    width:116px;
+    min-width:116px;
+    max-width:116px;
+    height:116px;
+    min-height:116px;
+    max-height:116px;
+  }
+  .element-page .element-main section.contact-section.dark-people.dark .person i {
+    height:90px;
+  }
+}
