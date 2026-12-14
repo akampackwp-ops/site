@@ -262,7 +262,6 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 
 /* Motion and print */
 
-
 @media print {
   body {
     color: #000000;
@@ -363,7 +362,6 @@ input[type="checkbox"], input[type="radio"]{
   accent-color: #0756a5;
 }
 
-
 /* Accessibility modes */
 @media (forced-colors: active) {
 
@@ -416,7 +414,6 @@ a[href]{
   }
 }
 
-
 /* Direction and media */
 
 img, video, canvas, svg, iframe{
@@ -426,7 +423,6 @@ img, video, canvas, svg, iframe{
 img, video{
   block-size: auto;
 }
-
 
 /* Device behavior */
 
@@ -476,14 +472,12 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   opacity: .62;
 }
 
-
 /* Grid variants */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 12px;
 }
-
 
 /* Field messages */
 .field .hint { color: #5f707d; font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem); line-height: 1.7; }
@@ -504,7 +498,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   animation: ui-spin .7s linear infinite;
 }
 @keyframes ui-spin { to { transform: rotate(1turn); } }
-
 
 .header .container {
   display: flex;
@@ -770,7 +763,6 @@ body[dir="rtl"] .hero h1 {
   }
 }
 
-
 /* Demo 23 — technical catalog / blue-only identity */
 .element-page .element-main:has(.p23-customers){--n23-blue:#0756c8;--n23-deep:#09264d;--n23-ink:#142b47;--n23-muted:#65758a;--n23-pale:#edf3fa;--n23-line:#d9e3ef;color:var(--n23-ink);background:#fff}
 .element-page .element-main:has(.p23-customers) h1,.element-page .element-main:has(.p23-customers) h2{font-weight:800}
@@ -792,7 +784,6 @@ body[dir="rtl"] .hero h1 {
 @media(max-width:380px){
 .element-page .element-main:has(.p23-customers) .p23-brand-wall{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-
 
 /* Element library: production hero with editorial split composition */
 .element-page .element-main .hero.production-hero.section-review-target{
@@ -878,7 +869,6 @@ body[dir="rtl"] .hero h1 {
  .element-page .element-main .hero.production-hero.section-review-target h1{font-size:26px}
  .element-page .element-main .hero.production-hero.section-review-target .copy>p{font-size:11px}
 }
-
 
 /* Element library: scoped splitbox and imagebox component refinements */
 .element-page .element-main .splitbox.split-style1{
@@ -1037,7 +1027,6 @@ body[dir="rtl"] .hero h1 {
  .element-page .element-main .imagebox.img-style2.back-greenlight .imageboxcontent h2{font-size:22px}
 }
 
-
 /* Element library: scoped call-to-action panel */
 .element-page .element-main .cta{
   direction:rtl;
@@ -1109,7 +1098,6 @@ body[dir="rtl"] .hero h1 {
 
 }
 
-
 /* Element Library: CTA markup uses .btn, not the legacy .button.light variant. */
 .element-page .element-main .cta{
   padding:0 24px 72px;
@@ -1174,63 +1162,15 @@ body[dir="rtl"] .hero h1 {
   .element-page .element-main .cta .cta-panel>a.btn{width:100%;box-sizing:border-box}
 }
 
-
 /* ===== fa-refinements.css ===== */
 /* Persian typography and refinements */
 /* Dana */
-@font-face {
-    font-family: "Dana";
-    src: url("fonts/DanaFaNum-Regular.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-}
 
 @font-face {
     font-family: "Dana";
     src: url("fonts/DanaFaNum-Medium.woff2") format("woff2");
     font-style: normal;
     font-weight: 500;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("fonts/DanaFaNum-Bold.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("fonts/DanaFaNum-DemiBold.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 600;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("fonts/DanaFaNum-ExtraBold.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 800;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("fonts/DanaFaNum-Black.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 900;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Dana";
-    src: url("fonts/DanaFaNum-Light.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 300;
     font-display: swap;
 }
 
@@ -1366,7 +1306,6 @@ body[dir="rtl"] .hero h1 {
     line-height: 2.45;
     /* font: 14px / 1.95 Dana, Tahoma, sans-serif; */
 }
-
 
 section.hero.hero-frame.contact62-root p{        color: #b8c9d8;
         font-size: 12px;
@@ -1736,8 +1675,6 @@ margin-top: 0px;
     font-family: Dana,Tahoma,sans-serif
 }
 
-
-
 .element-page .element-main a {
     text-decoration: none;
     color: inherit
@@ -1980,9 +1917,8 @@ margin-top: 0px;
   line-height: 1.55;
 }
 
-
 /* ===== about19.css ===== */
-@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Regular.woff2') format('woff2');font-weight:400;font-display:swap}@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Bold.woff2') format('woff2');font-weight:700;font-display:swap}.element-page{--b19-bg:#081b2d;--b19-panel:#102940;--b19-ink:#f2f5f7;--b19-muted:#aab8c3;--b19-blue:#28749b;--b19-line:#294257;--b19-paper:#f0f1ef}/* Embedded in element.html: document-level body styling is inherited from the host page. */.element-page .element-main [class*="b19-"] img{display:block;width:100%;height:100%;object-fit:cover}.element-page .element-main [class*="b19-"] a{color:inherit;text-decoration:none}.element-page .element-main [class*="b19-"] button{font:inherit}.b19-wrap{width:min(1240px,calc(100% - 48px));margin:auto}.b19-hero{padding:42px 0 30px;background:#081b2d}.b19-hero-top,.b19-hero-bottom{display:flex;justify-content:space-between;color:#91a5b4;font-size:10px}.b19-hero-top span:last-child,.b19-hero-side span:last-child{direction:ltr;}.b19-hero-layout{display:grid;grid-template-columns:1fr 1.1fr 90px;gap:48px;align-items:center;margin:38px 0 42px}.b19-hero-title small,
+.element-page{--b19-bg:#081b2d;--b19-panel:#102940;--b19-ink:#f2f5f7;--b19-muted:#aab8c3;--b19-blue:#28749b;--b19-line:#294257;--b19-paper:#f0f1ef}/* Embedded in element.html: document-level body styling is inherited from the host page. */.element-page .element-main [class*="b19-"] img{display:block;width:100%;height:100%;object-fit:cover}.element-page .element-main [class*="b19-"] a{color:inherit;text-decoration:none}.element-page .element-main [class*="b19-"] button{font:inherit}.b19-wrap{width:min(1240px,calc(100% - 48px));margin:auto}.b19-hero{padding:42px 0 30px;background:#081b2d}.b19-hero-top,.b19-hero-bottom{display:flex;justify-content:space-between;color:#91a5b4;font-size:10px}.b19-hero-top span:last-child,.b19-hero-side span:last-child{direction:ltr;}.b19-hero-layout{display:grid;grid-template-columns:1fr 1.1fr 90px;gap:48px;align-items:center;margin:38px 0 42px}.b19-hero-title small,
 .b19-future-heading>small{font-size:11px;color:#78b9df}.b19-hero-title h1{font-size:34px;line-height:1.55;margin:13px 0 16px}.b19-hero-title h1 em,.b19-future-heading h2 em{font-style:normal;color:#78b9df}.b19-hero-title p{max-width:400px;color:#b1bec8;margin:0 0 25px}.b19-hero-title>a{font-size:12px;border-bottom:1px solid var(--b19-blue);padding-bottom:8px}.b19-hero-title>a b{color:#78b9df;margin-right:15px}.b19-hero-photo{height:430px;margin:0;position:relative}.b19-hero-photo:before{content:"";position:absolute;inset:15px -15px -15px 15px;border:1px solid #416078}.b19-hero-photo img{position:relative}.b19-hero-photo figcaption{position:absolute;bottom:0;right:0;left:0;padding:13px 18px;background:#061626db;display:flex;justify-content:space-between;font-size:10px}.b19-hero-photo figcaption b{direction:ltr;}.b19-hero-side{height:100%;border-right:1px solid var(--b19-line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;color:#9eb0bd;font-size:10px}.b19-hero-side b{font-size:29px;color:#78b9df;font-weight:400}.b19-hero-side i{height:54px;width:1px;background:#527087}.b19-hero-bottom{border-top:1px solid var(--b19-line);padding-top:14px}.b19-people{padding:88px 0 100px;background:#081b2d}.b19-section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:34px}.b19-section-head small{color:#78b9df;font-size:10px;direction:ltr}.b19-section-head h2{font-size:27px;line-height:1.7;margin:8px 0 0}.b19-section-head p{max-width:340px;color:#aab8c3;margin:0}.b19-people-stage{display:grid;grid-template-columns:1.1fr .75fr .8fr;grid-template-rows:230px 190px;gap:14px}.b19-people-stage figure{margin:0;overflow:hidden;position:relative}.b19-team-main{grid-row:1/3}.b19-team-main figcaption{position:absolute;bottom:0;right:0;background:#061626d9;padding:9px 14px;font-size:10px;color: #fff;}.b19-team-quote{background:#102940;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.b19-team-quote span,.b19-team-quote small{font-size:9px;color:#78b9df;direction:ltr}.b19-team-quote b{font-size:18px;line-height:1.8}.b19-team-film{border:0;background:#28749b;color:white;display:flex;align-items:center;gap:15px;padding:20px;text-align:right;cursor:pointer}.b19-team-film i{width:44px;height:44px;border:1px solid #ffffff9c;border-radius:50%;display:grid;place-items:center;font-style:normal}.b19-team-film span{display:grid;gap:5px}.b19-team-film b{font-size:13px}.b19-team-film small{font-size:9px;direction:ltr;}.b19-future{padding:88px 0;background:#081b2d}.b19-future-heading{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:end;margin-bottom:35px}.b19-future-heading>small{grid-column:1/3;direction:ltr;}.b19-future-heading h2{font-size:27px;line-height:1.7;margin:8px 0}.b19-future-heading p{color:#aab8c3;max-width:440px;margin:0}.b19-land-grid{display:grid;grid-template-columns:1.3fr .7fr .75fr;grid-template-rows:320px;gap:14px}.b19-land-grid figure{margin:0;position:relative}.b19-land-wide figcaption{position:absolute;bottom:0;right:0;background:#061626e8;padding:9px 14px;font-size:9px;direction:ltr;color: #fff;}.b19-land-info{background:#102940;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.b19-land-info>span{color:#78b9df;font-size:10px;direction:ltr}.b19-land-info b{font-size:19px;line-height:1.8}.b19-land-info p{color:#afbdc7;font-size:12px}.b19-land-info button{border:1px solid #557188;background:transparent;color:#fff;padding:9px;text-align:right;font-size:11px;cursor:pointer}
 @media(max-width:850px){.b19-hero-layout{grid-template-columns:1fr 1fr;gap:28px}.b19-hero-side{display:none}.b19-people-stage{grid-template-columns:1fr 1fr;grid-template-rows:230px 180px 160px}.b19-team-main{grid-row:1/3}.b19-team-detail{display:none}.b19-land-grid{grid-template-columns:1.1fr .9fr;grid-template-rows:280px 190px}.b19-land-wide{grid-column:1/3}.b19-land-tall{grid-column:1}}
 @media(max-width:560px){.b19-wrap{width:calc(100% - 32px)}.b19-hero{padding-top:28px}.b19-hero-layout{grid-template-columns:1fr;margin:25px 0 30px}.b19-hero-title h1{font-size:27px}.b19-hero-photo{height:330px;margin:0 8px}.b19-people,
@@ -1990,7 +1926,6 @@ margin-top: 0px;
 .b19-future-heading h2{font-size:22px}.b19-section-head{display:block}.b19-section-head p{margin-top:13px}.b19-people-stage{grid-template-columns:1fr 1fr;grid-template-rows:220px 155px 145px}.b19-team-main{grid-row:1/3}.b19-team-quote{padding:14px}.b19-team-quote b{font-size:15px}.b19-team-film{padding:12px;gap:9px}.b19-team-film i{width:34px;height:34px}.b19-team-film b{font-size:11px}.b19-future-heading{display:block}.b19-future-heading p{margin-top:12px}.b19-land-grid{grid-template-columns:1fr 1fr;grid-template-rows:220px 210px}.b19-land-wide{grid-column:1/3}.b19-land-info{padding:14px}.b19-land-info b{font-size:15px}.b19-land-tall{grid-column:1/3}}
 
 .b19-team-film small{color:#fff!important}
-
 
 /* Element Library: complete image behavior for the people mosaic */
 .element-page .element-main .b19-people .b19-people-stage figure{min-width:0;min-height:0;background:#102940}
@@ -2003,7 +1938,6 @@ margin-top: 0px;
 .element-page .element-main .b19-people .b19-team-film b{font:700 12px/1.8 Dana,sans-serif}
 .element-page .element-main .b19-people .b19-team-film:focus-visible{outline:2px solid #8fc6e1;outline-offset:3px}
 @media(max-width:560px){.element-page .element-main .b19-people{padding:54px 0 60px}.element-page .element-main .b19-people .b19-section-head{display:block;margin-bottom:22px}.element-page .element-main .b19-people .b19-section-head h2{font-size:23px;line-height:1.75}.element-page .element-main .b19-people .b19-section-head p{margin-top:12px}.element-page .element-main .b19-people .b19-people-stage{grid-template-columns:1fr 1fr;grid-template-rows:210px 150px;gap:9px}.element-page .element-main .b19-people .b19-team-main{grid-row:1/3}.element-page .element-main .b19-people .b19-team-quote{padding:14px}.element-page .element-main .b19-people .b19-team-quote b{font-size:14px}.element-page .element-main .b19-people .b19-team-film{padding:12px;gap:8px}.element-page .element-main .b19-people .b19-team-film b{font-size:10px}}
-
 
 /* ===== element-about19-refine.css ===== */
 /* Element Library — compact responsive refinements for about concept 19 */
@@ -2090,7 +2024,6 @@ margin-top: 0px;
 @media(max-width:560px){.ab22-wrap{width:calc(100% - 32px)}.ab22-header{height:auto;min-height:65px}.ab22-header nav{display:none}.ab22-hero-grid{grid-template-columns:35px 1fr;gap:14px}.ab22-copy h1{font-size:27px}.ab22-portraits{grid-column:2}.ab22-portraits figure{height:125px}.ab22-portraits figure:nth-child(2),.ab22-portraits figure:nth-child(3){height:105px}.ab22-story,
 .ab22-land{padding:52px 0}.ab22-story-grid{grid-template-columns:30px 1fr;gap:15px}.ab22-color-tile{grid-column:2;min-height:150px}.ab22-heading{display:block}.ab22-land-grid{grid-template-columns:1fr}.ab22-land-grid figure{height:210px}.ab22-land-grid figure:last-child{display:block}.ab22-land-tile{min-height:250px}}
 
-
 /* ===== element-about22-24-refine.css ===== */
 /* Element Library — about concepts 22 and 24 scoped refinements */
 .element-page .element-main .ab22-wrap,
@@ -2144,66 +2077,14 @@ margin-top: 0px;
 .ab24-leadership{background:#102b40;padding:75px 0}.ab24-lead-grid{display:grid;grid-template-columns:1fr 1.25fr 65px;gap:35px;align-items:center}.ab24-lead-copy h2{font-size:27px;line-height:1.6}.ab24-lead-copy p{font-size:12px;color:#aab9c4}.ab24-lead-copy>span{font-size:10px;color:#78b9df}.ab24-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ab24-duo figure{height:280px;margin:0;position:relative;overflow:hidden}.ab24-duo figure+figure{margin-top:35px;height:245px}.ab24-duo figcaption{position:absolute;bottom:0;right:0;padding:18px 10px 7px;width:100%;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:10px}.ab24-lead-stamp{display:flex;flex-direction:column;align-items:center;color:#78b9df}.ab24-lead-stamp b{font-size:22px}.ab24-lead-stamp i{height:80px;width:1px;background:#45657b;margin:12px}.ab24-lead-stamp small{font-size:7px;writing-mode:vertical-rl;direction:ltr;color: #85b9de;}
 @media(max-width:560px){.ab24-wrap{width:calc(100% - 32px)}.ab24-lead-grid{grid-template-columns:1fr 35px;gap:15px}.ab24-lead-copy{grid-column:1 / -1}.ab24-duo{grid-column:1}.ab24-duo figure{height:210px}.ab24-duo figure+figure{height:185px;margin-top:22px}}
 
-
 /* ===== about25.css ===== */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* ===== about34.css (nested from about25) ===== */
-@font-face {
-    font-family: Dana;
-    src: url("fonts/DanaFaNum-Regular.woff2") format("woff2");
-    font-weight: 400;
-    font-display: swap
-}
-
-@font-face {
-    font-family: Dana;
-    src: url("fonts/DanaFaNum-Medium.woff2") format("woff2");
-    font-weight: 500;
-    font-display: swap
-}
-
-@font-face {
-    font-family: Dana;
-    src: url("fonts/DanaFaNum-Bold.woff2") format("woff2");
-    font-weight: 700;
-    font-display: swap
-}
-
-@font-face {
-    font-family: Dana;
-    src: url("fonts/DanaFaNum-ExtraBold.woff2") format("woff2");
-    font-weight: 800;
-    font-display: swap
-}
-
 
 /* ===== about35.css (nested from about25) ===== */
-@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:Dana;src:url("fonts/DanaFaNum-ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
-
 
 /* ===== about37.css (nested from about25) ===== */
-@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Medium.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
-@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:Dana;src:url("fonts/DanaFaNum-ExtraBold.woff2") format("woff2");font-style:normal;font-weight:800;font-display:swap}
+
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#14243a;background:#fff;font-family:inherit;line-height:1.95}.wrap{width:min(1240px,calc(100% - 40px));margin:auto}img{display:block;max-width:100%;height:auto}.eyebrow{display:inline-block;color:#0870c9;font-size:13px;font-weight:700;}.section-copy p{color:#53647a;margin:0 0 14px}.lead{font-size:18px;color:#243b58!important}.section-copy h2{font-size:30px;line-height:1.6;color:#0a2d54;margin:8px 0 16px}@media(max-width:480px){.wrap{width:min(100% - 28px,1240px)}}
 /* Typography */
 body,body *{font-family:Dana,sans-serif}
@@ -2214,15 +2095,9 @@ h3{font-size:clamp(17px,1.55vw,21px)!important;line-height:1.7!important}
 p,li{font-size:15px;line-height:2}
 @media(max-width:600px){h1{font-size:27px!important}h2{font-size:22px!important}h3{font-size:18px!important}body,p,li{font-size:14px}}
 
-
 /* ===== about38.css (nested from about25) ===== */
 
-
-
-
 *{box-sizing:border-box}body{margin:0;color:#182b42;font-family:inherit;line-height:1.9;background:#fff}img{max-width:100%;display:block}.tag{color:#0872c9;font-size:13px;font-weight:800}@media(max-width:480px){.wrap{width:calc(100% - 28px)}}
-
-
 
 /* ===== about39.css (nested from about25) ===== */
 
@@ -2234,109 +2109,46 @@ p,li{font-size:15px;line-height:2}
 
 /* ===== about32.css (nested from about25) ===== */
 
-
-
-
-
-
-
-
 * {
     box-sizing: border-box
 }
-
 
 /* ===== about41.css (nested from about25) ===== */
 
-
-
-
-
-
-
-
 * {
     box-sizing: border-box
 }
-
-
-
-
-
 
 /* ===== about42.css (nested from about25) ===== */
 
-
-
-
-
-
-
-
 * {
     box-sizing: border-box
 }
-
-
-
-
-
 
 /* ===== about43.css (nested from about25) ===== */
 
-
-
-
-
-
-
-
 * {
     box-sizing: border-box
 }
-
-
-
-
-
 
 /* ===== about44.css (nested from about25) ===== */
 
-
-
-
-
-
-
-
 * {
     box-sizing: border-box
 }
 
-
 /* ===== about45.css (nested from about25) ===== */
-
-
-
 
 *{box-sizing:border-box}
 
-
 /* ===== about46.css (nested from about25) ===== */
-
-
-
 
 *{box-sizing:border-box}
 
 /* ===== about33.css (nested from about25) ===== */
 
-
-
-
 *{box-sizing:border-box}
 /* ===== about26.css ===== */
-
 
 .element-page .element-main [class*="paper-"] *{box-sizing:border-box}/* Host page controls body typography and background. */.element-page .element-main [class*="paper-"] img{display:block;width:100%;height:100%;object-fit:cover}.element-page .element-main .paper-wrap{width:min(1240px,calc(100% - 48px));margin:auto}.element-page .element-main [class*="paper-"] .eyebrow{font-size:10px;color:#28749b;}.element-page .element-main .intro-grid{display:grid;grid-template-columns:65px 1fr .9fr;gap:42px;align-items:center}.element-page .element-main .paper-intro{background:#e8edf0}.element-page .element-main .intro-index{display:flex;align-items:center;flex-direction:column;color:#28749b}.element-page .element-main .intro-index span{font-size:27px}.element-page .element-main .intro-index i{height:100px;width:1px;background:#9bb4c2;margin:8px}.element-page .element-main .intro-index small{font-size:9px;writing-mode:vertical-rl}.element-page .element-main .intro-copy h1{font-size:29px;line-height:1.6;margin:9px 0}.element-page .element-main .intro-copy p{color:#5d6e79;max-width:470px}.element-page .element-main .signature{display:inline-block;margin-top:12px;color:#28749b;font-size:12px}.element-page .element-main .intro-photo{height:350px;margin:0}.element-page .element-main .section-top{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:28px}.element-page .element-main .section-top h2{font-size:25px;line-height:1.7;margin:8px 0}.element-page .element-main .section-top p{max-width:390px;color:#657681;margin:0}.element-page .element-main .paper-products{background:#fff}.element-page .element-main .product-columns{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #dce3e7;border-bottom:1px solid #dce3e7}.element-page .element-main .product-columns article{padding:24px 20px;border-left:1px solid #dce3e7}.element-page .element-main .product-columns article:last-child{border:0}.element-page .element-main .product-columns span{color:#28749b;font-size:22px}.element-page .element-main .product-columns h3{font-size:17px}.element-page .element-main .product-columns p{font-size:12px;color:#687984;min-height:70px}.element-page .element-main .product-columns b{font-size:8px;color:#91a1aa;direction:ltr;display:block}
 @media(max-width:800px){.intro-grid{grid-template-columns:1fr 1fr}.element-page .element-main .intro-index{display:none}.element-page .element-main .intro-photo{height:270px}.element-page .element-main .product-columns{grid-template-columns:1fr 1fr}.element-page .element-main .product-columns article:nth-child(2){border-left:0}}
@@ -2360,7 +2172,6 @@ p,li{font-size:15px;line-height:2}
 font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 }
 @media(max-width:560px){.clean-wrap{width:calc(100% - 32px)}}
-
 
 /* ===== about29.css ===== */
 @font-face{font-family:Dana;src:url('fonts/DanaFaNum-Regular.woff2')}@font-face{font-family:Dana;src:url('fonts/DanaFaNum-Bold.woff2');font-weight:700}
@@ -2414,7 +2225,6 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 .element-page .element-main .one-intro a{color:inherit;text-decoration:none}.element-page .element-main .one-wrap{width:min(1240px,calc(100% - 40px));margin-inline:auto}.element-page .element-main .one-intro{min-height:390px;padding:48px 0 56px;background:#172735;position:relative;overflow:hidden}.element-page .element-main .one-intro:after{content:"";position:absolute;left:8%;top:-180px;width:430px;height:430px;border:1px solid #355166;border-radius:50%;box-shadow:0 0 0 42px #1a2c3a,0 0 0 84px #1a2c3a}.element-page .element-main .one-intro-inner{position:relative;z-index:1}.element-page .element-main .one-mark{font-size:11px;color:#dce9f1}.element-page .element-main .one-mark span{color:#7bb9dd;margin-right:12px}.element-page .element-main .one-intro .eyebrow{margin:54px 0 8px;color:#7bb9dd;font-size:11px}.element-page .element-main .one-intro h1{font-size:29px;line-height:1.55;margin:0;font-weight:700;font-size: 34px!important;/* line-height: 1.55; *//* margin: 0; *//* font-weight: 700; */color: #fff;}.element-page .element-main .one-intro h1 em{font-style:normal;color:#82c3e8}.element-page .element-main .one-lead{max-width:440px;color:#b1c1cc;font-size:12px;margin:15px 0 24px}.element-page .element-main .one-index{display:flex;align-items:center;gap:12px;color:#91a7b6;font-size:9px;}.element-page .element-main .one-index span:first-child{color:#82c3e8;font-size:16px}.element-page .element-main .one-index i{height:1px;width:45px;background:#54758a}
 @media(max-width:650px){.element-page .element-main .one-wrap{width:calc(100% - 34px)}.element-page .element-main .one-intro{min-height:350px}.element-page .element-main .one-intro .eyebrow{margin-top:42px}.element-page .element-main .one-intro h1{font-size:29px}}
 
-
 /* Element library: standalone contact8 cutout-card section */
 .element-page .element-main .contact-scene.scene-8.layout-cutout{--blue:#28749b;--ink:#17283a;--muted:#aebdca;direction:rtl;position:relative;overflow:hidden;padding:76px 24px;background:#102b3e;color:#f5f8fa}
 .element-page .element-main .contact-scene.scene-8.layout-cutout .scene-inner{width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
@@ -2433,7 +2243,6 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 .element-page .element-main .contact-scene.scene-8.layout-cutout .card-mark{position:absolute;left:16px;bottom:13px;color:inherit;font:400 17px/1 Arial,sans-serif}
 @media(max-width:900px){.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.element-page .element-main .contact-scene.scene-8.layout-cutout .scene-heading{align-items:flex-start;flex-direction:column;gap:10px}}
 @media(max-width:560px){.element-page .element-main .contact-scene.scene-8.layout-cutout{padding:52px 14px}.element-page .element-main .contact-scene.scene-8.layout-cutout .scene-heading h2{font-size:21px}.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-grid{gap:10px}.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-card{min-height:205px;padding:18px 8px}.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-icon{font-size:44px;min-height:56px}.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-value{font-size:12px}.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-label{font-size:11px}}
-
 
 /* contact3 — exact layout-cutout styling from backup/contact5.css, scoped to this standalone section */
 .element-page .element-main section.contact-scene.scene-8.layout-cutout{
@@ -2643,7 +2452,6 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 @media(max-width:760px){.element-page .element-main .three-hero-grid{grid-template-columns:1fr 130px;gap:25px}.element-page .element-main .three-hero h1{font-size:30px}.element-page .element-main .three-big-number{font-size:64px}}
 @media(max-width:520px){.element-page .element-main .three-wrap{width:calc(100% - 32px)}.element-page .element-main .three-hero{padding:40px 0 48px}.element-page .element-main .three-hero-grid{grid-template-columns:1fr;gap:25px}.element-page .element-main .three-hero h1{font-size:29px;margin-top:16px}.element-page .element-main .three-hero-side{height:auto;border-right:0;border-top:1px solid #b9d0dc;padding:14px 0 0;display:block}.element-page .element-main .three-vertical{display:none}.element-page .element-main .three-big-number{display:inline;font-size:36px;margin-left:10px}}
 
-
 /* ===== contact37.css ===== */
 @font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2");font-weight:400;font-display:swap}@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2");font-weight:700;font-display:swap}.element-page .element-main .contact-section .wrap{width:min(1240px,calc(100% - 48px));margin:auto}.element-page .element-main .contact-section{padding:76px 0;border-bottom:1px solid #e1e8ec;background: #ffffff!important;}.element-page .element-main .contact-section .eyebrow{display:flex;gap:12px;align-items:center;color:#1680b7;font-size:10px;font-weight:700;}.element-page .element-main .contact-section .eyebrow:before{/* content:""; *//* width:1px; *//* height:29px; *//* background:currentColor; */content: "";width: 1px;height: 29px;background: currentColor;display: flex;}.element-page .element-main .contact-section h2{font-size:26px;line-height:1.75;margin:14px 0;font-weight:700}.element-page .element-main .contact-section .lead{font-size:12px;line-height:2.2;color:#788b96;max-width:420px;margin:0}.element-page .element-main .contact-section .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 34px}.element-page .element-main .contact-section .field{display:flex;flex-direction:column;gap:7px}.element-page .element-main .contact-section .field label{font-size:11px;font-weight:700;color:#5d7482}.element-page .element-main .contact-section .field input,.element-page .element-main .contact-section .field select,.element-page .element-main .contact-section .field textarea{font:13px Dana;width:100%;border:0;border-bottom:1px solid #bdcbd3;background:transparent;border-radius:0;color:inherit;padding:10px 0;min-height:43px;outline:0}.element-page .element-main .contact-section .field textarea{min-height:80px;resize:vertical}.element-page .element-main .contact-section .field input:focus,.element-page .element-main .contact-section .field select:focus,.element-page .element-main .contact-section .field textarea:focus{border-bottom:2px solid #1680bb}.element-page .element-main .contact-section .field input::placeholder,.element-page .element-main .contact-section .field textarea::placeholder{color:#a1afb7}.element-page .element-main .contact-section .field-message{grid-column:1/-1}.element-page .element-main .contact-section .actions{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:25px}.element-page .element-main .contact-section .actions small{font-size:10px;color:#8b9aa3}.element-page .element-main .contact-section .send{border:0;background:#0756a5;color:#fff;padding:13px 22px;font:700 12px Dana;cursor:pointer}.element-page .element-main .contact-section .send span{font:18px Arial;margin-right:20px}.element-page .element-main .contact-section.dark{background:#102e43;color:#fff;border-color:#29475b}.element-page .element-main .contact-section.dark .lead,.dark .element-page .element-main .contact-section .actions small{color:#a9bdc9}.dark .element-page .element-main .contact-section .field label{color:#b6ccd8}.element-page .element-main .contact-section.dark .field input,.element-page .element-main .contact-section.dark .field select,.dark .element-page .element-main .contact-section .field textarea{border-color:#547084;color:#fff}.element-page .element-main .contact-section.element-page .element-main .contact-section.dark .field input::placeholder,.element-page .element-main .contact-section.element-page .element-main .contact-section.dark .field textarea::placeholder{color:#8299a8}.dark .element-page .element-main .contact-section .send{background:#fff;color:#0756a5}.element-page .element-main .contact-section .person{display:flex;align-items:center;gap:16px;margin-top:35px}.element-page .element-main .contact-section .person img{width:82px;height:82px;object-fit:cover}.element-page .element-main .contact-section .person i{width:1px;height:70px;background:#4b9ac4}.element-page .element-main .contact-section .person strong{display:block;font-size:12px;color:#fff;margin-bottom:5px}.element-page .element-main .contact-section .person small{font-size:10px;color:#a8bdc9}@media(max-width:720px){.element-page .element-main .contact-section .wrap{width:calc(100% - 32px)}.element-page .element-main .contact-section{padding:55px 0}.element-page .element-main .contact-section h2{font-size:23px}.element-page .element-main .contact-section .form-grid{grid-template-columns:1fr;gap:17px}.element-page .element-main .contact-section .field-message{grid-column:auto}.element-page .element-main .contact-section .actions{align-items:flex-start;flex-direction:column}.element-page .element-main .contact-section .person img{width:72px;height:72px}}.element-page .element-main .contact-section.dark-people .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:82px}.dark-people .element-page .element-main .contact-section .person{margin-top:40px}.wide .element-page .element-main .contact-section .wrap{max-width:1040px}@media(max-width:720px){.element-page .element-main .contact-section.dark-people .wrap{grid-template-columns:1fr;gap:30px}}
 /* Portrait emphasis and placeholder-led fields */
@@ -2653,7 +2461,6 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 .element-page .element-main .contact-section .person img{border:0!important;outline:0!important;outline-offset:0!important}
 .element-page .element-main .contact-section .form-grid{direction:ltr}
 .form-grid .element-page .element-main .contact-section .field{direction:rtl}
-
 
 /* Element library: standalone contact request form */
 .element-page .element-main .scene.scene-5{
@@ -2793,18 +2600,10 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
   background:#28749b;
   color:#fff;
 
-
-
-
-
-
 position: relative;
     overflow: hidden;
   
  
-
-
-
 
   
 }
@@ -2911,7 +2710,6 @@ Don’t show: relative;
  .element-page .element-main .contact-channels .channel-list b{font-size:11px}
  .element-page .element-main .contact-map .visual{height:225px}
 }
-
 
 /* ===== element-header-refine.css ===== */
 /* Element Library: isolated navigation styles and legacy hero collision fixes. */
@@ -3045,7 +2843,6 @@ Don’t show: relative;
   }
 }
 
-
 /* P70 navigation sample: the header sits outside .element-main. */
 .element-page > header.p70-header {
   position: relative;
@@ -3133,7 +2930,6 @@ Don’t show: relative;
   .element-page > header.p70-header .p70-wrap { width: calc(100% - 28px); }
   .element-page > header.p70-header .p70-nav-cta { display: none; }
 }
-
 
 /* ===== element-people.css ===== */
 /* Element Library: industry audience section */
@@ -3229,7 +3025,6 @@ Don’t show
   .element-page .element-main section.people .industry-orbit > * { min-height: 76px; }
 }
 
-
 /* ===== element-hero58.css ===== */
 /* Element Library: compact leadership portrait hero */
 .element-page .element-main section.hero.hero-58 {
@@ -3293,7 +3088,6 @@ Don’t show
   .element-page .element-main section.hero.hero-58 .hero-visual.four { gap: 9px; }
   .element-page .element-main section.hero.hero-58 .hero-foot { flex-direction: column; gap: 4px; }
 }
-
 
 /* ===== element-hero60.css ===== */
 /* Element Library — hero 60 */
@@ -3399,7 +3193,6 @@ Don’t show
   .element-page .element-main .hero.hero-60 .portrait,
   .element-page .element-main .hero.hero-60 .portrait img { min-height: 280px; }
 }
-
 
 /* Contact3 uses layout-cutout in the library markup; keep its poster treatment distinct from layout-tiles. */
 .element-page .element-main .contact-scene.scene-8.layout-cutout {
@@ -3524,7 +3317,6 @@ Don’t show
   }
 }
 
-
 /* ===== element-info-hatch.css ===== */
 /* Element Library: hatch-feature contact mosaic */
 .element-page .element-main .info-scene.scene-3.layout-hatch-feature{direction:rtl;padding:64px 24px;background:#102f45;color:#fff}
@@ -3550,7 +3342,6 @@ Don’t show
 .element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile-titlebox h3{margin:0;color:#17364b;font:800 20px/1.8 Dana,sans-serif}
 @media(max-width:900px){.element-page .element-main .info-scene.scene-3.layout-hatch-feature .info-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.element-page .element-main .info-scene.scene-3.layout-hatch-feature{padding:44px 16px}.element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro{align-items:flex-start;flex-direction:column;gap:8px}.element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro h2{font-size:23px}.element-page .element-main .info-scene.scene-3.layout-hatch-feature .info-mosaic{gap:8px}.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile{min-height:155px;padding:15px}.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile.contact strong{font-size:11px}}
-
 
 /* ===== element-contact-visit.css ===== */
 /* Element Library — visit section */
@@ -3667,7 +3458,6 @@ Don’t show
 .element-page .element-main .management-note .management-caption p{margin:0;/* color:#c5d8e5; */font:400 13px/2.2 Dana,sans-serif}
 @media(max-width:850px){.element-page .element-main .management-note>.management-note-grid{grid-template-columns:1fr 1fr}.element-page .element-main .management-note .management-caption{grid-column:1/-1}.element-page .element-main .management-note figure{height:280px}}
 @media(max-width:560px){.element-page .element-main .management-note{padding:48px 16px}.element-page .element-main .management-note>.management-note-grid{grid-template-columns:1fr;gap:22px}.element-page .element-main .management-note .management-quote{padding:10px 18px}.element-page .element-main .management-note figure{height:250px}.element-page .element-main .management-note .management-caption{grid-column:auto}.element-page .element-main .management-note .management-caption h2{font-size:22px}.element-page .element-main .management-note .management-quote p{font-size:17px}}
-
 
 /* ===== element-message-refine.css ===== */
 /* Element Library refinement: contact82 message form. */
@@ -3791,11 +3581,9 @@ Don’t show
   gap:14px;
 }
 
-
 .contact82-root .submit{direction:ltr;}
 .contact82-root .submit small{text-align: right;/* float: right; */width: 76%;}
 .contact82-root .submit button{width: 22%;}
-
 
 .element-page .element-main .message .submit button{
   display:inline-flex;
@@ -3823,7 +3611,6 @@ Don’t show
   .element-page .element-main .message .contact-form .submit{grid-column:1}
   .element-page .element-main .message .submit{align-items:flex-start;flex-direction:column}
 }
-
 
 /* ===== element-p70-brands.css ===== */
 /* Element Library: compact, high-contrast customer brand wall. */
@@ -3901,7 +3688,6 @@ Don’t show
   .element-page .element-main .p70-brands .p70-brand-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .element-page .element-main .p70-brands .p70-brand-grid>div{min-height:96px}
 }
-
 
 /* ===== element-p23-customers.css ===== */
 /* Element Library: actual p23 customer logo wall markup. */
@@ -3984,7 +3770,6 @@ Don’t show
   .element-page .element-main .p23-customers .p23-brand-wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .element-page .element-main .p23-customers .p23-brand-wall>div{min-height:112px;padding:11px}
 }
-
 
 /* ===== element-split-image-refine.css ===== */
 /* Element Library: responsive refinements for the split story and paired image feature. */
@@ -4403,7 +4188,6 @@ Don’t show
   }
 }
 
-
 /* ===== element-home-about.css ===== */
 /* Element Library: primary home hero and about introduction. */
 .element-page .element-main section#home.hero{
@@ -4442,7 +4226,6 @@ Don’t show
  .element-page .element-main section#about .about-visual{height:235px}
  .element-page .element-main section#about .check-list{grid-template-columns:1fr}
 }
-
 
 /* ===== element-dark-text-fix.css ===== */
 /* Element Library: readable typography on dark editorial sections. */
@@ -4512,11 +4295,9 @@ Don’t show
   color: #8bc9ed;
 }
 
-
 /* ===== element-audit-stage01.css ===== */
 /* Element Library — audit stage 01: targeted layout and contrast corrections. */
 .element-page .element-main,
-
 
 /* P23 customer wall */
 .element-page .element-main section.p23-customers {
@@ -5228,7 +5009,6 @@ Don’t show
   }
 }
 
-
 /* Audit stage 18 — prevent the land-blueprint grid and its image pair from overflowing at intermediate widths. */
 .element-page .element-main section.land-blueprint .blueprint-grid {
   grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) 80px;
@@ -5255,7 +5035,6 @@ Don’t show
     grid-template-columns:minmax(0,1fr);
   }
 }
-
 
 /* Audit stage 19 — keep the Paper profile intro columns shrinkable and its portrait fitted to the frame. */
 .element-page .element-main section.paper-intro .intro-grid,
@@ -5286,7 +5065,6 @@ Don’t show
   }
 }
 
-
 /* Audit stage 20 — prevent the manifesto two-column composition from forcing overflow when its copy wraps. */
 .element-page .element-main section.manifesto .manifesto-grid,
 .element-page .element-main section.manifesto .manifesto-title,
@@ -5306,7 +5084,6 @@ Don’t show
     gap:22px;
   }
 }
-
 
 /* Audit stage 21 — make journey panels' grid tracks and media shrink safely on narrow screens. */
 .element-page .element-main .journey-panel .journey-wrap,
@@ -5344,7 +5121,6 @@ Don’t show
   }
 }
 
-
 /* Audit stage 22 — reflow the six-logo customer wall instead of squeezing six cards on tablet and phone. */
 @media(max-width:900px) {
   .element-page .element-main .p23-customers .p23-brand-wall {
@@ -5373,7 +5149,6 @@ Don’t show
   }
 }
 
-
 /* Audit stage 23 — preserve intrinsic link widths in the horizontally scrolling P78 mobile navigation. */
 @media(max-width:680px) {
   .element-page>header.p78-head {
@@ -5393,7 +5168,6 @@ Don’t show
   }
 }
 
-
 /* Audit stage 24 — make the contact-map photo fill its frame without inline-image baseline gaps. */
 .element-page .element-main .contact-map .visual {
   min-width:0;
@@ -5406,7 +5180,6 @@ Don’t show
   height:100%;
   object-fit:cover;
 }
-
 
 /* Audit stage 28 — prevent the split-style1 editorial grid from overflowing on long content. */
 .element-page .element-main section.splitbox.split-style1 > .container.grid {
@@ -5440,7 +5213,6 @@ Don’t show
     grid-template-columns:minmax(0,1fr);
   }
 }
-
 
 /* Audit stage 29 — restore the standalone #about composition and bound its media/content tracks. */
 .element-page .element-main section#about {
@@ -5542,7 +5314,6 @@ Don’t show
     gap:8px;
   }
 }
-
 
 /* Audit stage 30 — keep the paired imagebox media stable at narrow phone widths. */
 .element-page .element-main .imagebox.img-style2.back-greenlight .imageboxmedia.imageboxpair,
@@ -5936,7 +5707,6 @@ Don’t show
 /* Element-only behavior and safe defaults. */
 .element-page { min-width: 320px; }.element-page .video-lightbox{ z-index: 9999; }
 
-
 /* Step 01/30 — restore standalone about19 typography in the embedded b19 hero. */
 .element-page .element-main section.b19-hero {
   font-family: Dana, sans-serif;
@@ -5946,7 +5716,6 @@ Don’t show
   font-family: Dana, sans-serif;
 }
 
-
 /* Audit stage 02 — isolate the home hero from the legacy global .hero flex layout. */
 .element-page .element-main section#home.hero {
   display:block;
@@ -5954,7 +5723,6 @@ Don’t show
   align-items:initial;
   justify-content:initial;
 }
-
 
 /* Audit stage 04 — lock the contact portrait to a true 64px circle against global image rules. */
 .element-page .element-main section.contact-section.dark-people.dark .person {
@@ -5977,7 +5745,6 @@ Don’t show
   overflow:hidden;
 }
 
-
 /* Audit stage 05 — restore the home hero media frame and its caption overlay. */
 .element-page .element-main section#home.hero .hero-visual {
   display:block;
@@ -5985,7 +5752,6 @@ Don’t show
   width:100%;
   align-self:stretch;
 }
-
 
 /* Audit stage 06 — neutralize the legacy global .hero fixed height on the home section. */
 .element-page .element-main section#home.hero {
@@ -6000,7 +5766,6 @@ Don’t show
   align-items:initial;
   justify-content:initial;
 }
-
 
 /* Audit stage 08 — keep the CTA action legible and consistent for visited and keyboard states. */
 .element-page .element-main section.cta .cta-panel > a.btn,
@@ -6157,7 +5922,6 @@ Don’t show
   min-width:0;
   overflow-wrap:anywhere;
 }
-
 
 /* Imagebox green-light list markers — keep both bullet dots vertically centered. */
 .element-page .element-main section.imagebox.img-style2.back-greenlight .imageboxcontent ul{
@@ -6338,7 +6102,6 @@ Don’t show
   .element-page .element-main section.hero.hero-60 .hero-foot { align-items:flex-start; flex-direction:column; gap:4px; }
 }
 
-
 /* Follow-up: restore the taller portrait scale in hero-58. */
 .element-page .element-main section.hero.hero-58 .hero-visual.four {
   align-items:stretch;
@@ -6423,7 +6186,6 @@ Don’t show
   color:#28749b !important;
 }
 
-
 /* Follow-up: restore text contrast and the original white Atelier statement panel. */
 .element-page .element-main .ab22-land .ab22-land-tile p {
   color:#e0eaf0 !important;
@@ -6438,7 +6200,6 @@ Don’t show
   background-image:none !important;
   color:#18364b;
 }
-
 
 /* Follow-up: restore p80-engineering to its original 3.html white editorial layout. */
 .element-page .element-main section.p80-engineering.section-review-target {
@@ -6577,7 +6338,6 @@ Don’t show
     font-size:9px;
   }
 }
-
 
 /* Restore the splitbox + following paired-image imagebox from a (1).html.
    The current section ID is story-a1 (not the source demo's #story). */
@@ -6839,7 +6599,6 @@ Don’t show
   }
 }
 
-
 /* Restore production-hero proportions and image overlay from 18.html. */
 .element-page .element-main section.hero.production-hero {
   display:block;
@@ -6979,7 +6738,6 @@ Don’t show
   }
 }
 
-
 /* Restore the home, about and CTA sections to the original 24.html composition. */
 .element-page .element-main section#home.hero {
   padding:48px 24px;
@@ -7009,7 +6767,6 @@ Don’t show
   font-weight: 700!important;
 }
 .element-page .element-main section#home.hero h1 span { color:#0756a5; }
-
 
 .element-page .element-main section#home.hero .hero-visual {
   position:relative;
@@ -7177,7 +6934,6 @@ Don’t show
   .element-page .element-main section.cta .cta-panel h2 { font-size:21px; }
   .element-page .element-main section.cta .cta-panel > a.btn { margin-top:18px; }
 }
-
 
 /* Restore contact5 exactly to the visual rules in backup/contact37.css.
    The previous element-only variant incorrectly added a pale form panel
@@ -7352,7 +7108,6 @@ Don’t show
   }
 }
 
-
 /* contact6 — isolated styles restored from backup/contact6.css */
 .element-page .element-main .ci02-section{direction:rtl;position:relative;overflow:hidden;padding:76px 24px;background:#102b3e;color:#f5f8fa}
 .element-page .element-main .ci02-inner{width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
@@ -7375,7 +7130,6 @@ Don’t show
 .element-page .element-main .ci02-card:focus-visible{outline:3px solid #8bc4e2;outline-offset:3px}
 @media(max-width:900px){.element-page .element-main .ci02-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.element-page .element-main .ci02-heading{align-items:flex-start;flex-direction:column;gap:10px}}
 @media(max-width:560px){.element-page .element-main .ci02-section{padding:52px 16px}.element-page .element-main .ci02-heading h2{font-size:21px}.element-page .element-main .ci02-heading p{font-size:12px}.element-page .element-main .ci02-grid{gap:10px}.element-page .element-main .ci02-card{min-height:205px;padding:18px 8px}.element-page .element-main .ci02-icon{font-size:44px;min-height:56px}.element-page .element-main .ci02-value{font-size:12px}.element-page .element-main .ci02-label{font-size:11px}}
-
 
 /* contact9: remove inherited decorative rule under the heading */
 .element-page .element-main .c9-page .c9-heading,
@@ -7438,7 +7192,6 @@ Don’t show
  .element-page .element-main .c9-page{padding:40px 0}
 }
 .element-page .element-main .c9-page .c9-feature .c9-tile:first-child{border:2px solid var(--c9-blue)}
-
 
 /* ===== contact7: isolated styles matched to backup/contact7.css ===== */
 .element-page .element-main .c7-section{
