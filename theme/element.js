@@ -25,7 +25,7 @@
     const opener = event.target.closest('[data-open]');
     if (opener) {
       const target = document.getElementById(opener.dataset.open);
-      if (target) {
+      if (target?.classList.contains('video-lightbox')) {
         event.preventDefault();
         openModal(target);
       }
