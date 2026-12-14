@@ -202,7 +202,7 @@ input, select, textarea{ min-inline-size: 0; }
 .imagebox{ inline-size: min(calc(100% - (clamp(64px, 4vw, 112px) * 2)), 1300px); }
   #story{ padding-block: clamp(88px, 5vw, 128px); }.grid,
 .cardgrid{ gap: 28px; }
-  
+
   .card{ padding: 32px; }
 }
 @media (max-width: 767.98px) and (orientation: landscape){ #story{ padding-block: 36px; } }
@@ -639,7 +639,7 @@ body[dir="rtl"] .hero h1{
   margin-bottom:15px;
   color:#8fc6e1;
   font:700 10px/1.8 Dana,sans-serif;
-  
+
 }
 .library main .hero.production-hero h1{
   margin:0 0 18px;
@@ -1065,7 +1065,7 @@ section.hero.hero-frame.contact-hero p{        color: #b8c9d8;
         font-size: 12px;
         line-height: 2.6;}
 
-section.hero.hero-frame.contact-hero b{ 
+section.hero.hero-frame.contact-hero b{
 margin-top: 0px;
     padding-right: 0px;
     border-right: 0px;
@@ -1430,7 +1430,7 @@ margin-top: 0px;
 }.library main .engineering-copy>span{
     font-size: 10px;
     color: #075fc6;
-    
+
     font-weight: 900
 }.library main .engineering h2{
     font-size: clamp(29px,3.3vw,44px);
@@ -1882,9 +1882,9 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 /* contact3 — exact layout-cutout styling from backup/contact5.css, scoped to this standalone section */
 .library main section.contact-scene.layout-cutout{
   --blue:#28749b;
-  
-  
-  
+
+
+
   direction:rtl;
   position:relative;
   overflow:hidden;
@@ -1949,7 +1949,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
   margin-bottom:12px;
   color:#8bc4e2;
   font:700 10px/1.8 Dana,sans-serif;
-  
+
 }
 .library main .contact-section.staff.dark .intro-copy h2{
   margin:0 0 12px;
@@ -2018,7 +2018,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 .library main .contact-section.staff.dark .field input,
 .library main .contact-section.staff.dark .field select,
 .library main .contact-section.staff.dark .field textarea{
-  
+
   width:100%;
   min-width:0;
   min-height:46px;
@@ -2099,7 +2099,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 
 /* Element library: standalone contact request form */
 .library main .scene.form-scene{
-  
+
   direction:rtl;
   position:relative;
   overflow:hidden;
@@ -2133,7 +2133,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
   margin-bottom:9px;
   color:#8bc4e2;
   font:700 10px/1.7 Dana,sans-serif;
-  
+
 }
 .library main .scene.form-scene .intro h2{
   margin:0;
@@ -2176,7 +2176,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 .library main .scene.form-scene .field input,
 .library main .scene.form-scene .field select,
 .library main .scene.form-scene .field textarea{
-  
+
   width:100%;
   min-width:0;
   border:1px solid #cbd9e1;
@@ -2252,7 +2252,7 @@ position: relative;
   content: "";
     position: absolute;
     inset: 0;
-   
+
     background: repeating-linear-gradient(135deg,rgba(255,255,255,.18) 0,rgba(255,255,255,.18) 1px,transparent 1px,transparent 12px);
 }
 
@@ -2289,7 +2289,7 @@ Don’t show: relative;
   margin-top:18px;
   color:#d5eaf4;
   font:700 9px/1.7 Dana,sans-serif;
-  
+
 }
 @media(max-width:800px){
   .library main .scene.form-scene{padding:58px 18px}
@@ -2740,7 +2740,7 @@ Don’t show
   margin-bottom: 12px;
   color: #8fc9ed;
   font: 700 12px/1.8 Dana, sans-serif;
-  
+
 }
 .library main .hero.hero-feature .hero-heading h1{
   margin: 0 0 12px;
@@ -2845,7 +2845,7 @@ Don’t show
   margin-bottom:8px;
   color:#28749b;
   font:800 10px/1.8 Dana,sans-serif;
-  
+
 }
 .library main .contact-scene.layout-cutout .scene-heading h2{
   margin:0;
@@ -2985,7 +2985,7 @@ Don’t show
   left: max(24px, calc((100% - 1240px) / 2));
   color: #7898b2;
   font: 700 9px/1.5 Dana, sans-serif;
-  
+
 }
 .library main .visit .wrap{
   display: grid;
@@ -3107,7 +3107,7 @@ Don’t show
   display:inline-block;
   color:#83bce5;
   font-size:10px;
-  
+
 }
 .library main .message .message-head h2{
   margin:9px 0 0;
@@ -3183,7 +3183,7 @@ Don’t show
 .library main .message .contact-form textarea{
   width:100%;
   min-width:0;
-  
+
   padding:12px 13px;
   border:1px solid #3b5a75;
   border-radius:0;
@@ -3405,7 +3405,7 @@ Don’t show
   flex-direction:column;
   align-items:flex-start;
   height:100%;
-  
+
 }
 .library main .splitbox.split-style1 .cardgrid.card-style1>.card p{
   margin-top:auto;
@@ -3526,7 +3526,7 @@ Don’t show
   margin-bottom: 14px;
   color: #8bc9ed;
   font: 700 10px/1.8 Dana,sans-serif;
-  
+
 }
 .library main section.hero.production-hero h1{
   margin: 0 0 16px;
@@ -3577,7 +3577,7 @@ Don’t show
   height:auto;
   margin:0;
   padding:clamp(42px,6vw,76px) max(24px,calc((100% - 1240px)/2));
-  
+
   overflow:hidden;
   direction:rtl;
   background:#f0f4f6;
@@ -3620,7 +3620,7 @@ Don’t show
   color:#78909f;
   font:700 8px/1.6 Dana,sans-serif;
   writing-mode:vertical-rl;
-  
+
 }
 .library main section.journey-panel .journey-copy{
   min-width:0;
@@ -3684,7 +3684,7 @@ Don’t show
   height:auto;
   margin:0;
   padding:clamp(42px,6vw,74px) max(24px,calc((100% - 1240px)/2));
-  
+
   overflow:hidden;
   direction:rtl;
   background:#f2f5f6;
@@ -3707,7 +3707,7 @@ Don’t show
   gap:12px;
   color:#246b91;
 }
-.library main section.atelier-panel .atelier-side 
+.library main section.atelier-panel .atelier-side
 .library main section.atelier-panel .atelier-side i{
   display:block;
   width:1px;
@@ -3718,7 +3718,7 @@ Don’t show
   color:#7a909e;
   font:700 8px/1.5 Dana,sans-serif;
   writing-mode:vertical-rl;
-  
+
 }
 .library main section.atelier-panel .atelier-copy{
   min-width:0;
@@ -3834,7 +3834,7 @@ Don’t show
  .library main section#home.hero{padding:48px 16px}
  .library main section#home.hero h1{font-size:26px}
  .library main section#about{padding:48px 16px}
- 
+
  .library main section#about .check-list{grid-template-columns:1fr}
 }
 
@@ -4535,7 +4535,7 @@ Don’t show
 
 /* Audit stage 10 — keep the P87 navigation usable on narrow screens without clipping links. */
 .library > header.compact-head{
-  
+
   min-width:0;
 }
 .library > header.compact-head .compact-brand,
@@ -4561,7 +4561,7 @@ Don’t show
 
 /* Audit stage 11 — prevent the P78 header navigation from compressing its links. */
 .library > header.quality-head{
-  
+
   min-width:0;
 }
 .library > header.quality-head .quality-brand,
@@ -4821,7 +4821,7 @@ Don’t show
 @media(max-width:680px){
   .library>header.quality-head{
     min-width:0;
-    
+
   }
   .library>header.quality-head nav{
     min-width:0;
@@ -5197,7 +5197,7 @@ Don’t show
   color: #1680b7;
   font-size: 10px;
   font-weight: 700;
-  
+
 }
 .library main section.contact-section.staff.dark .intro-copy h2{
   margin:0 0 12px;
@@ -5258,7 +5258,7 @@ Don’t show
 .library main section.contact-section.staff.dark .field input,
 .library main section.contact-section.staff.dark .field select,
 .library main section.contact-section.staff.dark .field textarea{
-  
+
   width:100%;
   min-width:0;
   min-height:46px;
@@ -5350,7 +5350,7 @@ Don’t show
   min-width:0;
 }
 .library main section.contact-section.staff.dark .person img{
-  
+
   display:block;
   flex:0 0 64px;
   width:64px;
@@ -5513,7 +5513,7 @@ Don’t show
 
 /* Audit stage 12 — preserve square icon markers in the hatch-feature contact mosaic. */
 .library main section.info-scene.layout-hatch-feature .tile-icon{
-  
+
   display:grid;
   flex:0 0 36px;
   width:36px;
@@ -5842,7 +5842,7 @@ Don’t show
   background:#061b38;
   color:#ffffff;
   font:700 10px/1.7 Dana,sans-serif;
-  
+
 }
 .library main section.engineering .engineering-copy{
   align-self:center;
@@ -5854,7 +5854,7 @@ Don’t show
   display:block;
   color:#075fc6;
   font:900 10px/1.8 Dana,sans-serif;
-  
+
 }
 .library main section.engineering .engineering-copy h2{
   margin:14px 0 18px;
@@ -6059,7 +6059,7 @@ Don’t show
   background:transparent;
   color:#193342;
   direction:rtl;
-  
+
 }
 .library main section.imagebox.img-style2.back-greenlight#imagebox-01::before{
   position:absolute;
@@ -6231,13 +6231,13 @@ Don’t show
   margin:0;
   color:#c6dc58;
   font:900 10px/1.9 Dana,sans-serif;
-  
+
 }
 .library main section.hero.production-hero h1{
   margin:20px 0;
   color:#fff;
   font:900 clamp(29px,3.3vw,42px)/1.55 Dana,sans-serif;
-  
+
 }
 .library main section.hero.production-hero p{
   max-width:460px;
@@ -6290,7 +6290,7 @@ Don’t show
   color:#173344;
   content:"PRODUCTION / PROCESS";
   font:900 9px/1.8 Dana,sans-serif;
-  
+
 }
 @media(max-width:850px){
   .library main section.hero.production-hero{
@@ -6358,7 +6358,7 @@ Don’t show
 .library main section#home.hero h1{
   margin:0 0 18px;
   color:#123b63;
-  
+
   font-size: 25px!important;
   font-weight: 700!important;
 }
@@ -6744,7 +6744,7 @@ Don’t show
 .library main .contact-tiles{
   --contact-tiles-blue:#28749b;
   --contact-tiles-line:#cbd8df;
-  
+
   width:100%;
   margin:0;
   padding:68px 0;
