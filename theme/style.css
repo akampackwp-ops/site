@@ -506,7 +506,7 @@ overflow: hidden
 }
 
 .wrap > * {
-  min-width: 0px
+  min-inline-size: 0px
 }
 
 
