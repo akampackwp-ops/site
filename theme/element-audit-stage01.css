@@ -862,3 +862,28 @@
     padding-inline:8px;
   }
 }
+
+/* Audit stage 12 — allow the P23 customer heading and its explanatory copy to stack cleanly. */
+.element-page .element-main section.p23-customers .p23-heading-inline {
+  min-width:0;
+  flex-wrap:wrap;
+}
+.element-page .element-main section.p23-customers .p23-heading-inline > div,
+.element-page .element-main section.p23-customers .p23-heading-inline > p {
+  min-width:0;
+}
+.element-page .element-main section.p23-customers .p23-heading-inline > p {
+  flex:0 1 420px;
+  margin:0;
+}
+@media(max-width:680px) {
+  .element-page .element-main section.p23-customers .p23-heading-inline {
+    align-items:flex-start;
+    flex-direction:column;
+    gap:10px;
+  }
+  .element-page .element-main section.p23-customers .p23-heading-inline > p {
+    flex-basis:auto;
+    width:100%;
+  }
+}
