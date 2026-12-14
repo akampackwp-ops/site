@@ -3942,7 +3942,6 @@ Don’t show
 }
 .element-page .element-main section.atelier-panel .atelier-wrap {
   display:grid;
-  grid-template-columns:100px minmax(0,.9fr) minmax(0,1.1fr);
   align-items:center;
   gap:clamp(22px,4vw,56px);
   width:100%;
