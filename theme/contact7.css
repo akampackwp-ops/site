@@ -654,3 +654,129 @@
         font-size: 11px
     }
 }
+
+
+/* Element library: standalone contact cards with offset borders */
+.element-page .element-main .contact-scene.scene-5.layout-cards{
+  --blue:#28749b;
+  --ink:#17283a;
+  --muted:#71808d;
+  direction:rtl;
+  position:relative;
+  overflow:hidden;
+  padding:76px 24px;
+  background:#102d42;
+  color:#fff;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .scene-inner{
+  width:min(1240px,100%);
+  margin-inline:auto;
+  position:relative;
+  z-index:1;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .scene-heading{
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:28px;
+  margin:0 0 34px;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .eyebrow{
+  color:#8bc4e2;
+  font:700 10px/1.7 Dana,sans-serif;
+  letter-spacing:1.4px;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .scene-heading h2{
+  margin:7px 0 0;
+  color:#fff;
+  font:700 25px/1.5 Dana,sans-serif;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .scene-heading p{
+  max-width:440px;
+  margin:0;
+  color:#c0d0da;
+  font:400 12px/2 Dana,sans-serif;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card{
+  position:relative;
+  display:flex;
+  min-width:0;
+  min-height:250px;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-end;
+  gap:12px;
+  padding:24px 20px;
+  border:1px solid rgba(255,255,255,.25);
+  border-top:4px solid #28749b;
+  background:#173b53;
+  color:#fff;
+  text-decoration:none;
+  transition:background-color .2s ease,transform .2s ease;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card:nth-child(even){
+  background:#f3f6f8;
+  border-color:#d6e1e8;
+  border-top-color:#28749b;
+  color:#17364b;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-icon{
+  display:grid;
+  place-items:center;
+  width:58px;
+  height:58px;
+  margin-bottom:auto;
+  border:1px solid #6fa4c0;
+  border-radius:50%;
+  color:#b9dced;
+  font:400 31px/1 Arial,sans-serif;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card:nth-child(even) .contact-icon{
+  border-color:#8bb5cb;
+  color:#28749b;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-label{
+  color:#b9cbd6;
+  font:400 11px/1.8 Dana,sans-serif;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-value{
+  max-width:100%;
+  color:#fff;
+  font:700 13px/1.8 Dana,sans-serif;
+  overflow-wrap:anywhere;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card:nth-child(even) .contact-label{color:#71808d}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card:nth-child(even) .contact-value{color:#17364b}
+.element-page .element-main .contact-scene.scene-5.layout-cards .card-mark{
+  position:absolute;
+  left:18px;
+  top:20px;
+  color:#8bc4e2;
+  font:400 18px/1 Arial,sans-serif;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card:nth-child(even) .card-mark{color:#28749b}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card:hover{
+  transform:translateY(-4px);
+  background:#20506d;
+}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card:nth-child(even):hover{background:#e5eef3}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card:focus-visible{
+  outline:3px solid #8bc4e2;
+  outline-offset:3px;
+}
+@media(max-width:900px){
+  .element-page .element-main .contact-scene.scene-5.layout-cards .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .element-page .element-main .contact-scene.scene-5.layout-cards .scene-heading{align-items:flex-start;flex-direction:column;gap:9px}
+}
+@media(max-width:560px){
+  .element-page .element-main .contact-scene.scene-5.layout-cards{padding:48px 15px}
+  .element-page .element-main .contact-scene.scene-5.layout-cards .scene-heading h2{font-size:22px}
+  .element-page .element-main .contact-scene.scene-5.layout-cards .contact-grid{gap:10px}
+  .element-page .element-main .contact-scene.scene-5.layout-cards .contact-card{min-height:205px;padding:18px 13px}
+  .element-page .element-main .contact-scene.scene-5.layout-cards .contact-value{font-size:11px}
+}
