@@ -670,3 +670,81 @@
   .element-page > header.ab22-header > .ab22-wrap { width:calc(100% - 24px); }
   .element-page > header.ab22-header .ab22-header-link { font-size:9px; }
 }
+
+/* Audit stage 05 — activate the existing classless header's mobile toggle. */
+@media(max-width:680px) {
+  .element-page > header:not([class]) { position:relative; }
+  .element-page > header:not([class]) > .container.nav {
+    position:relative;
+    align-content:center;
+    padding-block:9px;
+  }
+  .element-page > header:not([class]) .mobile-menu {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 42px;
+    width:42px;
+    height:42px;
+    margin-inline-start:auto;
+    padding:0;
+    border:1px solid #45647a;
+    border-radius:0;
+    background:transparent;
+    color:#fff;
+    font:400 22px/1 Dana,sans-serif;
+    cursor:pointer;
+  }
+  .element-page > header:not([class]) .menu {
+    display:none;
+    position:absolute;
+    z-index:90;
+    inset-inline:0;
+    top:calc(100% + 1px);
+    order:5;
+    width:100%;
+    max-height:min(65vh,420px);
+    overflow-y:auto;
+    padding:8px;
+    border:1px solid #29485e;
+    background:#0b2236;
+  }
+  .element-page > header:not([class]) .menu.show {
+    display:grid;
+    grid-template-columns:1fr;
+    gap:0;
+  }
+  .element-page > header:not([class]) .menu a {
+    display:flex;
+    align-items:center;
+    min-height:42px;
+    padding:8px 12px;
+    border-bottom:1px solid rgba(255,255,255,.1);
+    color:#e4edf3;
+    white-space:normal;
+  }
+  .element-page > header:not([class]) .menu a:last-child { border-bottom:0; }
+  .element-page > header:not([class]) .nav-cta { display:none; }
+}
+.element-page > header.p78-head nav a:focus-visible,
+.element-page > header.p87-head nav a:focus-visible,
+.element-page > header:not([class]) .menu a:focus-visible,
+.element-page > header.p70-header .p70-menu a:focus-visible,
+.element-page > header.p70-header .p70-mobile-nav a:focus-visible,
+.element-page > header.ab22-header nav a:focus-visible {
+  outline:2px solid #8bc9ed;
+  outline-offset:3px;
+}
+.element-page > header.p78-head nav,
+.element-page > header.p87-head nav {
+  scrollbar-width:thin;
+  scrollbar-color:#52758c transparent;
+  overscroll-behavior-inline:contain;
+}
+@media(max-width:680px) {
+  .element-page > header.p78-head nav,
+  .element-page > header.p87-head nav {
+    width:100%;
+    max-width:100%;
+  }
+}
