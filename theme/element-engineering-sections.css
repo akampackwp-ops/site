@@ -403,3 +403,31 @@
   }
   .element-page .element-main section.p78-market > figure { height:235px; }
 }
+
+/* Audit stage 15 — keep the P81 hero footer controls from colliding on narrow screens. */
+.element-page .element-main .p81-hero-bottom {
+  min-width:0;
+  flex-wrap:wrap;
+}
+.element-page .element-main .p81-hero-bottom > span {
+  min-width:0;
+  max-width:100%;
+}
+.element-page .element-main .p81-hero-dots {
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+}
+.element-page .element-main .p81-hero-dots button {
+  flex:0 0 7px;
+}
+@media(max-width:560px) {
+  .element-page .element-main .p81-hero-bottom {
+    row-gap:8px;
+    justify-content:space-between;
+  }
+  .element-page .element-main .p81-hero-bottom > span:last-child {
+    margin-inline-start:auto;
+    text-align:left;
+  }
+}
