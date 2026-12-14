@@ -52,8 +52,6 @@
   });
 })();
 
-
-
 (() => {
   const button = document.getElementById('menuToggle');
   const nav = document.getElementById('mainNav');
