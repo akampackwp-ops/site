@@ -15,3 +15,36 @@
 .element-page .element-main .contact-square-section.section-5 .contact-tile i{position:absolute;top:17px;left:18px;font-style:normal;opacity:.65}
 @media(max-width:900px){.element-page .element-main .contact-square-section.section-5 .square-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.element-page .element-main .contact-square-section.section-5{padding:44px 16px}.element-page .element-main .contact-square-section.section-5 .square-heading{align-items:flex-start;flex-direction:column;gap:8px}.element-page .element-main .contact-square-section.section-5 .square-heading h2{font-size:23px}.element-page .element-main .contact-square-section.section-5 .square-grid{gap:8px}.element-page .element-main .contact-square-section.section-5 .contact-tile{min-height:160px;padding:14px}.element-page .element-main .contact-square-section.section-5 .contact-tile strong{font-size:11px}}
+
+
+/* Final responsive and keyboard-accessibility pass for square contact tiles. */
+.element-page .element-main .contact-square-section.section-5 .contact-tile{
+  box-sizing:border-box;
+  min-width:0;
+}
+.element-page .element-main .contact-square-section.section-5 .contact-tile strong[dir="ltr"]{
+  direction:ltr;
+  text-align:left;
+  unicode-bidi:plaintext;
+  overflow-wrap:anywhere;
+}
+.element-page .element-main .contact-square-section.section-5 .contact-tile:focus-visible{
+  outline:3px solid #65b5e5;
+  outline-offset:3px;
+  z-index:1;
+}
+.element-page .element-main .contact-square-section.section-5 .contact-tile .tile-icon{
+  flex:0 0 40px;
+}
+@media(max-width:480px){
+  .element-page .element-main .contact-square-section.section-5 .square-grid{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .element-page .element-main .contact-square-section.section-5 .contact-tile{
+    min-height:138px;
+    padding:17px;
+  }
+  .element-page .element-main .contact-square-section.section-5 .contact-tile strong{
+    font-size:12px;
+  }
+}
