@@ -1147,11 +1147,11 @@ margin-top: 0px;
 /* Homepage architecture refinements */
 /* Page-level resets intentionally omitted in the multi-page element library. */
 
-.element-page:has(.p70-header) .p70-wrap{
+.element-page:has(.sitehead) .wrap{
     width: min(1240px,calc(100% - 52px));
     margin-inline:auto}
 
-.element-page:has(.p70-header) .p70-header{
+.element-page:has(.sitehead) .sitehead{
     height: 78px;
     background: #fff;
     border-bottom: 1px solid #e5ece8;
@@ -1160,7 +1160,7 @@ margin-top: 0px;
     z-index: 30
 }
 
-.element-page:has(.p70-header) .p70-nav{
+.element-page:has(.sitehead) .navinner{
     height: 100%;
     display: flex;
     align-items: center;
@@ -1168,7 +1168,7 @@ margin-top: 0px;
     gap: 22px
 }
 
-.element-page:has(.p70-header) .p70-brand,.element-page:has(.p70-header) .p70-footer-brand{
+.element-page:has(.sitehead) .navbrand,.element-page:has(.sitehead) .footerbrand{
     display: flex;
     align-items: center;
     gap: 9px;
@@ -1178,13 +1178,13 @@ margin-top: 0px;
     color: #126d85
 }
 
-.element-page:has(.p70-header) .p70-brand img{
+.element-page:has(.sitehead) .navbrand img{
     width: 43px;
     height: 43px;
     object-fit: contain
 }
 
-.element-page:has(.p70-header) .p70-brand small,.element-page:has(.p70-header) .p70-footer-brand small{
+.element-page:has(.sitehead) .navbrand small,.element-page:has(.sitehead) .footerbrand small{
     display: block;
     font-size: 9px;
     line-height: 1.3;
@@ -1192,7 +1192,7 @@ margin-top: 0px;
     color: #81939a
 }
 
-.element-page:has(.p70-header) .p70-menu{
+.element-page:has(.sitehead) .mainnav{
     display: flex;
     align-items: center;
     gap: clamp(12px,1.7vw,25px);
@@ -1200,9 +1200,9 @@ margin-top: 0px;
     color: #536b73
 }
 
-.element-page:has(.p70-header) .p70-menu a:hover{
+.element-page:has(.sitehead) .mainnav a:hover{
     color: #087e9c
-}.element-page:has(.p70-header) .p70-nav-cta{
+}.element-page:has(.sitehead) .navcta{
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1214,16 +1214,16 @@ margin-top: 0px;
     font-weight: 700;
     white-space: nowrap;
     transition: background .2s,transform .2s
-}.element-page:has(.p70-header) .p70-nav-cta:hover{
+}.element-page:has(.sitehead) .navcta:hover{
     background: #075e78;
     transform: translateY(-2px)
 }
 
-.element-page:has(.p70-header) .p70-mobile-nav{
+.element-page:has(.sitehead) .mobilenav{
     display: none
 }
 
-.element-page:has(.p70-header) .p70-section-head .eyebrow{
+.element-page:has(.sitehead) .sectionhead .eyebrow{
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -1232,18 +1232,18 @@ margin-top: 0px;
     font-weight: 700;
     }
 
-.element-page:has(.p70-header) .p70-section-head .eyebrow:before{
+.element-page:has(.sitehead) .sectionhead .eyebrow:before{
     content: "";
     width: 23px;
     height: 2px;
     background: #80ad4c
 }
 
-.element-page:has(.p70-header) .p70-section{
+.element-page:has(.sitehead) .brands{
     padding: 78px 0
 }
 
-.element-page:has(.p70-header) .p70-section-head{
+.element-page:has(.sitehead) .sectionhead{
     display: flex;
     align-items: end;
     justify-content: space-between;
@@ -1251,7 +1251,7 @@ margin-top: 0px;
     margin-bottom: 31px
 }
 
-.element-page:has(.p70-header) .p70-section-head h2{
+.element-page:has(.sitehead) .sectionhead h2{
     font-size: clamp(27px,3vw,37px);
     font-weight: 700;
     line-height: 1.5;
@@ -1259,7 +1259,7 @@ margin-top: 0px;
     margin: 8px 0 0
 }
 
-.element-page:has(.p70-header) .p70-section-head>p{
+.element-page:has(.sitehead) .sectionhead>p{
     max-width: 460px;
     margin: 0;
     color: #718188;
@@ -1267,17 +1267,17 @@ margin-top: 0px;
     line-height: 2.25
 }
 
-.element-page:has(.p70-header) .p70-brands{
+.element-page:has(.sitehead) .brands{
     background: #fff
 }
 
-.element-page:has(.p70-header) .p70-brand-grid{
+.element-page:has(.sitehead) .brand-grid{
     display: grid;
     grid-template-columns: repeat(8,minmax(0,1fr));
     gap: 10px
 }
 
-.element-page:has(.p70-header) .p70-brand-grid>div{
+.element-page:has(.sitehead) .brand-grid>div{
     height: 105px;
     border: 1px solid #edf1ef;
     display: grid;
@@ -1286,19 +1286,19 @@ margin-top: 0px;
     background: #fff
 }
 
-.element-page:has(.p70-header) .p70-brand-grid img{
+.element-page:has(.sitehead) .brand-grid img{
     max-width: 100%;
     max-height: 75px;
     object-fit: contain
 }
 
-.element-page:has(.p70-header) .p70-footer{
+.element-page:has(.sitehead) .sitefooter{
     background: #173b4b;
     color: #fff;
     padding: 29px 0 14px
 }
 
-.element-page:has(.p70-header) .p70-footer-main{
+.element-page:has(.sitehead) .footermain{
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1307,29 +1307,29 @@ margin-top: 0px;
     border-bottom: 1px solid rgba(255,255,255,.15)
 }
 
-.element-page:has(.p70-header) .p70-footer-brand{
+.element-page:has(.sitehead) .footerbrand{
     color: #fff;
     font-size: 20px
 }
 
-.element-page:has(.p70-header) .p70-footer-brand img{
+.element-page:has(.sitehead) .footerbrand img{
     filter: brightness(0) invert(1);
     width: 39px;
     height: 39px;
     object-fit: contain
 }
 
-.element-page:has(.p70-header) .p70-footer-brand small{
+.element-page:has(.sitehead) .footerbrand small{
     color: #c1d1d2
 }
 
-.element-page:has(.p70-header) .p70-footer-main>p{
+.element-page:has(.sitehead) .footermain>p{
     font-size: 9px;
     color: #c4d2d3;
     margin: 0
 }
 
-.element-page:has(.p70-header) .p70-footer-main nav{
+.element-page:has(.sitehead) .footermain nav{
     display: flex;
     gap: 17px;
     flex-wrap: wrap;
@@ -1337,11 +1337,11 @@ margin-top: 0px;
     color: #dce7e6
 }
 
-.element-page:has(.p70-header) .p70-footer-main nav a:hover{
+.element-page:has(.sitehead) .footermain nav a:hover{
     color: #b6d9c6
 }
 
-.element-page:has(.p70-header) .p70-footer-bottom{
+.element-page:has(.sitehead) .footerbottom{
     display: flex;
     justify-content: space-between;
     gap: 15px;
@@ -1350,50 +1350,50 @@ margin-top: 0px;
     font-size: 8px
 }
 
-.element-page:has(.p70-header) a:focus-visible,.element-page:has(.p70-header) summary:focus-visible{
+.element-page:has(.sitehead) a:focus-visible,.element-page:has(.sitehead) summary:focus-visible{
     outline: 2px solid #e6a83e;
     outline-offset: 3px
 }
 
 @media(max-width: 1050px){
-    .element-page:has(.p70-header) .p70-menu{
+    .element-page:has(.sitehead) .mainnav{
         gap:11px;
         font-size: 10px
     }
 
-    .element-page:has(.p70-header) .p70-brand-grid{
+    .element-page:has(.sitehead) .brand-grid{
         grid-template-columns: repeat(4,1fr)
     }
 }
 
 @media(max-width: 760px){
-    .element-page:has(.p70-header) .p70-wrap{
+    .element-page:has(.sitehead) .wrap{
         width:min(100% - 34px,620px)
     }
 
-    .element-page:has(.p70-header) .p70-header{
+    .element-page:has(.sitehead) .sitehead{
         height: 68px
     }
 
-    .element-page:has(.p70-header) .p70-menu,.element-page:has(.p70-header) .p70-nav-cta{
+    .element-page:has(.sitehead) .mainnav,.element-page:has(.sitehead) .navcta{
         display: none
     }
 
-    .element-page:has(.p70-header) .p70-brand{
+    .element-page:has(.sitehead) .navbrand{
         font-size: 19px
     }
 
-    .element-page:has(.p70-header) .p70-brand img{
+    .element-page:has(.sitehead) .navbrand img{
         width: 37px;
         height: 37px
     }
 
-    .element-page:has(.p70-header) .p70-mobile-nav{
+    .element-page:has(.sitehead) .mobilenav{
         display: block;
         position: relative
     }
 
-    .element-page:has(.p70-header) .p70-mobile-nav summary{
+    .element-page:has(.sitehead) .mobilenav summary{
         list-style: none;
         width: 39px;
         height: 39px;
@@ -1406,18 +1406,18 @@ margin-top: 0px;
         cursor: pointer
     }
 
-    .element-page:has(.p70-header) .p70-mobile-nav summary::-webkit-details-marker{
+    .element-page:has(.sitehead) .mobilenav summary::-webkit-details-marker{
         display: none
     }
 
-    .element-page:has(.p70-header) .p70-mobile-nav summary span{
+    .element-page:has(.sitehead) .mobilenav summary span{
         display: block;
         width: 17px;
         height: 2px;
         background: #286273
     }
 
-    .element-page:has(.p70-header) .p70-mobile-nav nav{
+    .element-page:has(.sitehead) .mobilenav nav{
         position: absolute;
         top: 47px;
         left: 0;
@@ -1430,66 +1430,66 @@ margin-top: 0px;
         gap: 0
     }
 
-    .element-page:has(.p70-header) .p70-mobile-nav nav a{
+    .element-page:has(.sitehead) .mobilenav nav a{
         padding: 10px 9px;
         font-size: 11px;
         color: #46616b;
         border-bottom: 1px solid #f0f3f1
     }
 
-    .element-page:has(.p70-header) .p70-mobile-nav nav a:last-child{
+    .element-page:has(.sitehead) .mobilenav nav a:last-child{
         border: 0
     }
 
-    .element-page:has(.p70-header) .p70-section{
+    .element-page:has(.sitehead) .brands{
         padding: 55px 0
     }
 
-    .element-page:has(.p70-header) .p70-section-head{
+    .element-page:has(.sitehead) .sectionhead{
         display: block;
         margin-bottom: 22px
     }
 
-    .element-page:has(.p70-header) .p70-section-head h2{
+    .element-page:has(.sitehead) .sectionhead h2{
         font-size: 26px
     }
 
-    .element-page:has(.p70-header) .p70-section-head>p{
+    .element-page:has(.sitehead) .sectionhead>p{
         margin-top: 10px;
         font-size: 9px
     }
 
-    .element-page:has(.p70-header) .p70-brand-grid{
+    .element-page:has(.sitehead) .brand-grid{
         grid-template-columns: repeat(4,1fr);
         gap: 7px
     }
 
-    .element-page:has(.p70-header) .p70-brand-grid>div{
+    .element-page:has(.sitehead) .brand-grid>div{
         height: 76px;
         padding: 7px
     }
 
-    .element-page:has(.p70-header) .p70-brand-grid img{
+    .element-page:has(.sitehead) .brand-grid img{
         max-height: 55px
     }
 
-    .element-page:has(.p70-header) .p70-footer-main{
+    .element-page:has(.sitehead) .footermain{
         align-items: flex-start;
         flex-direction: column;
         gap: 12px
     }
 
-    .element-page:has(.p70-header) .p70-footer-main nav{
+    .element-page:has(.sitehead) .footermain nav{
         gap: 13px
     }
 
-    .element-page:has(.p70-header) .p70-footer-bottom{
+    .element-page:has(.sitehead) .footerbottom{
         font-size: 7px
     }
 }
 
 @media(max-width: 390px){
-    .element-page:has(.p70-header) .p70-wrap{
+    .element-page:has(.sitehead) .wrap{
         width:calc(100% - 26px)
     }
 }
@@ -2589,7 +2589,7 @@ Don’t show: relative;
 }
 
 /* P70 navigation sample: the header sits outside .element-main. */
-.element-page > header.p70-header{
+.element-page > header.sitehead{
   position: relative;
   z-index: 31;
   display: block;
@@ -2601,18 +2601,18 @@ Don’t show: relative;
   direction: rtl;
   font-family: Dana,sans-serif;
 }
-.element-page > header.p70-header .p70-wrap{
+.element-page > header.sitehead .wrap{
   width: min(1240px,calc(100% - 48px));
   min-height: 76px;
   margin-inline: auto;
 }
-.element-page > header.p70-header .p70-nav{
+.element-page > header.sitehead .navinner{
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
-.element-page > header.p70-header .p70-brand{
+.element-page > header.sitehead .navbrand{
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
@@ -2620,30 +2620,30 @@ Don’t show: relative;
   color: #fff;
   font: 800 14px/1.5 Dana,sans-serif;
 }
-.element-page > header.p70-header .p70-brand img{
+.element-page > header.sitehead .navbrand img{
   display: block;
   width: 44px;
   height: 44px;
   object-fit: contain;
 }
-.element-page > header.p70-header .p70-brand small{
+.element-page > header.sitehead .navbrand small{
   display: block;
   color: #9fb3c1;
   font: 400 9px/1.6 Dana,sans-serif;
 }
-.element-page > header.p70-header .p70-menu{
+.element-page > header.sitehead .mainnav{
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: clamp(12px,2vw,26px);
 }
-.element-page > header.p70-header .p70-menu a{
+.element-page > header.sitehead .mainnav a{
   color: #d4e0e9;
   font: 600 11px/1.8 Dana,sans-serif;
   white-space: nowrap;
 }
-.element-page > header.p70-header .p70-menu a:hover{ color: #8bc9ed; }
-.element-page > header.p70-header .p70-nav-cta{
+.element-page > header.sitehead .mainnav a:hover{ color: #8bc9ed; }
+.element-page > header.sitehead .navcta{
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2654,26 +2654,26 @@ Don’t show: relative;
   font: 700 10px/1.8 Dana,sans-serif;
   white-space: nowrap;
 }
-.element-page > header.p70-header .p70-mobile-nav{ display: none; }
+.element-page > header.sitehead .mobilenav{ display: none; }
 @media(max-width:850px){
-  .element-page > header.p70-header .p70-wrap{ width: calc(100% - 36px); }
-  .element-page > header.p70-header .p70-menu{ gap: 10px 14px; }
+  .element-page > header.sitehead .wrap{ width: calc(100% - 36px); }
+  .element-page > header.sitehead .mainnav{ gap: 10px 14px; }
 }
 @media(max-width:680px){
-  .element-page > header.p70-header .p70-nav{ min-height: 68px; flex-wrap: wrap; padding-block: 10px; }
-  .element-page > header.p70-header .p70-menu{
+  .element-page > header.sitehead .navinner{ min-height: 68px; flex-wrap: wrap; padding-block: 10px; }
+  .element-page > header.sitehead .mainnav{
     order: 4;
     width: 100%;
     overflow-x: auto;
     flex-wrap: nowrap;
     padding: 4px 0 7px;
   }
-  .element-page > header.p70-header .p70-menu a{ flex: 0 0 auto; }
-  .element-page > header.p70-header .p70-nav-cta{ margin-inline-start: auto; }
+  .element-page > header.sitehead .mainnav a{ flex: 0 0 auto; }
+  .element-page > header.sitehead .navcta{ margin-inline-start: auto; }
 }
 @media(max-width:440px){
-  .element-page > header.p70-header .p70-wrap{ width: calc(100% - 28px); }
-  .element-page > header.p70-header .p70-nav-cta{ display: none; }
+  .element-page > header.sitehead .wrap{ width: calc(100% - 28px); }
+  .element-page > header.sitehead .navcta{ display: none; }
 }
 
 /* ===== element-people.css ===== */
@@ -3354,48 +3354,48 @@ Don’t show
   .element-page .element-main .message .submit{align-items:flex-start;flex-direction:column}
 }
 
-/* ===== element-p70-brands.css ===== */
+/* ===== element-brands.css ===== */
 /* Element Library: compact, high-contrast customer brand wall. */
-.element-page .element-main .p70-brands{
+.element-page .element-main .brands{
   padding:64px 0;
   background:#eaf0f3;
   color:#17364c;
 }
-.element-page .element-main .p70-brands .p70-wrap{
+.element-page .element-main .brands .wrap{
   width:min(1240px,calc(100% - 48px));
   margin-inline:auto;
 }
-.element-page .element-main .p70-brands .p70-section-head{
+.element-page .element-main .brands .sectionhead{
   display:flex;
   align-items:end;
   justify-content:space-between;
   gap:28px;
   margin:0 0 25px;
 }
-.element-page .element-main .p70-brands .p70-section-head .eyebrow{
+.element-page .element-main .brands .sectionhead .eyebrow{
   color:#287da9;
   font-size:10px;
 }
-.element-page .element-main .p70-brands .p70-section-head h2{
+.element-page .element-main .brands .sectionhead h2{
   margin:8px 0 0;
   color:#17364c;
   font-size:clamp(22px,2.4vw,29px);
   line-height:1.55;
   font-weight:700;
 }
-.element-page .element-main .p70-brands .p70-section-head p{
+.element-page .element-main .brands .sectionhead p{
   max-width:440px;
   margin:0;
   color:#607687;
   font-size:12px;
   line-height:2;
 }
-.element-page .element-main .p70-brands .p70-brand-grid{
+.element-page .element-main .brands .brand-grid{
   display:grid;
   grid-template-columns:repeat(8,minmax(0,1fr));
   gap:12px;
 }
-.element-page .element-main .p70-brands .p70-brand-grid>div{
+.element-page .element-main .brands .brand-grid>div{
   min-width:0;
   min-height:112px;
   padding:15px;
@@ -3406,11 +3406,11 @@ Don’t show
   border-top:3px solid #287da9;
   transition:background .2s,border-color .2s;
 }
-.element-page .element-main .p70-brands .p70-brand-grid>div:hover{
+.element-page .element-main .brands .brand-grid>div:hover{
   background:#f6fafc;
   border-color:#9bb8c9;
 }
-.element-page .element-main .p70-brands .p70-brand-grid img{
+.element-page .element-main .brands .brand-grid img{
   display:block;
   max-width:100%;
   max-height:72px;
@@ -3419,16 +3419,16 @@ Don’t show
   object-fit:contain;
 }
 @media(max-width:900px){
-  .element-page .element-main .p70-brands .p70-brand-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .element-page .element-main .p70-brands .p70-section-head{align-items:start}
+  .element-page .element-main .brands .brand-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .element-page .element-main .brands .sectionhead{align-items:start}
 }
 @media(max-width:620px){
-  .element-page .element-main .p70-brands{padding:46px 0}
-  .element-page .element-main .p70-brands .p70-wrap{width:calc(100% - 32px)}
-  .element-page .element-main .p70-brands .p70-section-head{display:block}
-  .element-page .element-main .p70-brands .p70-section-head p{margin-top:10px}
-  .element-page .element-main .p70-brands .p70-brand-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .element-page .element-main .p70-brands .p70-brand-grid>div{min-height:96px}
+  .element-page .element-main .brands{padding:46px 0}
+  .element-page .element-main .brands .wrap{width:calc(100% - 32px)}
+  .element-page .element-main .brands .sectionhead{display:block}
+  .element-page .element-main .brands .sectionhead p{margin-top:10px}
+  .element-page .element-main .brands .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .element-page .element-main .brands .brand-grid>div{min-height:96px}
 }
 
 /* ===== element-p23-customers.css ===== */
@@ -4128,7 +4128,7 @@ Don’t show
 /* Navigation samples — isolate every header from global .nav/.menu rules. */
 .element-page>header.p78-head,
 .element-page>header.p87-head,
-.element-page>header.p70-header,
+.element-page>header.sitehead,
 .element-page>header.header,
 .element-page>header:not([class]){
   position:relative; z-index:40; width:100%; max-width:none;
@@ -4177,10 +4177,10 @@ Don’t show
 }.element-page>header.header .nav{
   display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:clamp(10px,1.5vw,22px);
 }.element-page>header.header .nav a{ color:#d4e0e9; font:600 10px/1.8 Dana,sans-serif; white-space:nowrap; }.element-page>header.header .menu-toggle{ display:none; }
-.element-page>header.p70-header .p70-nav{ display:flex; align-items:center; justify-content:space-between; gap:24px; }
-.element-page>header.p70-header .p70-menu{ display:flex; align-items:center; flex-wrap:wrap; gap:clamp(12px,2vw,26px); }
-.element-page>header.p70-header .p70-menu a{ color:#d4e0e9; font:600 11px/1.8 Dana,sans-serif; }
-.element-page>header.p70-header .p70-mobile-nav{ display:none; }
+.element-page>header.sitehead .navinner{ display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.element-page>header.sitehead .mainnav{ display:flex; align-items:center; flex-wrap:wrap; gap:clamp(12px,2vw,26px); }
+.element-page>header.sitehead .mainnav a{ color:#d4e0e9; font:600 11px/1.8 Dana,sans-serif; }
+.element-page>header.sitehead .mobilenav{ display:none; }
 
 @media(max-width:900px){
   .element-page .element-main .p23-customers .p23-brand-wall{ grid-template-columns:repeat(3,minmax(0,1fr)); }.element-page .element-main section#about>.container.about-grid{ grid-template-columns:1fr; }
@@ -4208,20 +4208,20 @@ Don’t show
   }.element-page>header.header .nav{
     display:none; order:5; width:100%; flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start;
   }.element-page>header.header .nav.show{ display:flex; }
-  .element-page>header.p70-header .p70-nav{ min-height:68px; flex-wrap:wrap; padding-block:8px; }
-  .element-page>header.p70-header .p70-nav-cta{ margin-inline-start:auto; }
-  .element-page>header.p70-header .p70-mobile-nav{ display:block; position:relative; }
-  .element-page>header.p70-header .p70-mobile-nav summary{
+  .element-page>header.sitehead .navinner{ min-height:68px; flex-wrap:wrap; padding-block:8px; }
+  .element-page>header.sitehead .navcta{ margin-inline-start:auto; }
+  .element-page>header.sitehead .mobilenav{ display:block; position:relative; }
+  .element-page>header.sitehead .mobilenav summary{
     display:flex; width:42px; height:42px; flex-direction:column; justify-content:center;
     gap:5px; padding:10px; border:1px solid #45647a; list-style:none; cursor:pointer;
   }
-  .element-page>header.p70-header .p70-mobile-nav summary::-webkit-details-marker{ display:none; }
-  .element-page>header.p70-header .p70-mobile-nav summary span{ display:block; width:100%; height:2px; background:#fff; }
-  .element-page>header.p70-header .p70-mobile-nav nav{
+  .element-page>header.sitehead .mobilenav summary::-webkit-details-marker{ display:none; }
+  .element-page>header.sitehead .mobilenav summary span{ display:block; width:100%; height:2px; background:#fff; }
+  .element-page>header.sitehead .mobilenav nav{
     position:absolute; z-index:50; top:calc(100% + 10px); left:0; display:grid;
     min-width:220px; padding:10px; border:1px solid #29485e; background:#0b2236;
   }
-  .element-page>header.p70-header .p70-mobile-nav nav a{ padding:9px 10px; color:#e4edf3; font:600 11px/1.8 Dana,sans-serif; }
+  .element-page>header.sitehead .mobilenav nav a{ padding:9px 10px; color:#e4edf3; font:600 11px/1.8 Dana,sans-serif; }
 }
 
 /* Audit stage 02 — finish the hero 60 visual grid using the actual markup. */
@@ -4299,26 +4299,26 @@ Don’t show
 }
 
 /* Audit stage 03 — restore the primary P70 header's exact mobile behavior. */
-.element-page > header.p70-header{
+.element-page > header.sitehead{
   display:block;
   min-height:74px;
   padding:0;
   background:#071b2b;
   color:#f4f8fb;
 }
-.element-page > header.p70-header .p70-wrap{
+.element-page > header.sitehead .wrap{
   width:min(1240px,calc(100% - 48px));
   max-width:1240px;
   margin-inline:auto;
 }
-.element-page > header.p70-header .p70-nav{
+.element-page > header.sitehead .navinner{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:clamp(16px,2.4vw,34px);
   min-height:74px;
 }
-.element-page > header.p70-header .p70-menu{
+.element-page > header.sitehead .mainnav{
   display:flex;
   align-items:center;
   justify-content:center;
@@ -4326,7 +4326,7 @@ Don’t show
   gap:clamp(12px,1.8vw,25px);
   min-width:0;
 }
-.element-page > header.p70-header .p70-menu a{
+.element-page > header.sitehead .mainnav a{
   display:inline-flex;
   align-items:center;
   min-height:42px;
@@ -4334,7 +4334,7 @@ Don’t show
   font:600 11px/1.8 Dana,sans-serif;
   white-space:nowrap;
 }
-.element-page > header.p70-header .p70-nav-cta{
+.element-page > header.sitehead .navcta{
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -4346,45 +4346,45 @@ Don’t show
   font:700 10px/1.8 Dana,sans-serif;
   white-space:nowrap;
 }
-.element-page > header.p70-header .p70-mobile-nav{ display:none; }
-.element-page > header.p70-header .p70-brand{
+.element-page > header.sitehead .mobilenav{ display:none; }
+.element-page > header.sitehead .navbrand{
   display:inline-flex;
   align-items:center;
   gap:10px;
   color:#fff;
   white-space:nowrap;
 }
-.element-page > header.p70-header .p70-brand img{
+.element-page > header.sitehead .navbrand img{
   display:block;
   width:44px;
   height:44px;
   object-fit:contain;
 }
-.element-page > header.p70-header .p70-brand small{
+.element-page > header.sitehead .navbrand small{
   display:block;
   color:#aebfcb;
   font:400 9px/1.7 Dana,sans-serif;
 }
 @media(max-width:900px){
-  .element-page > header.p70-header .p70-wrap{ width:calc(100% - 36px); }
-  .element-page > header.p70-header .p70-menu{ gap:10px 14px; }
+  .element-page > header.sitehead .wrap{ width:calc(100% - 36px); }
+  .element-page > header.sitehead .mainnav{ gap:10px 14px; }
 }
 @media(max-width:680px){
-  .element-page > header.p70-header .p70-wrap{ width:calc(100% - 32px); }
-  .element-page > header.p70-header .p70-nav{
+  .element-page > header.sitehead .wrap{ width:calc(100% - 32px); }
+  .element-page > header.sitehead .navinner{
     min-height:68px;
     flex-wrap:wrap;
     justify-content:space-between;
     padding-block:8px;
   }
-  .element-page > header.p70-header .p70-menu{ display:none; }
-  .element-page > header.p70-header .p70-nav-cta{ display:none; }
-  .element-page > header.p70-header .p70-mobile-nav{
+  .element-page > header.sitehead .mainnav{ display:none; }
+  .element-page > header.sitehead .navcta{ display:none; }
+  .element-page > header.sitehead .mobilenav{
     display:block;
     position:relative;
     margin-inline-start:auto;
   }
-  .element-page > header.p70-header .p70-mobile-nav summary{
+  .element-page > header.sitehead .mobilenav summary{
     display:flex;
     width:42px;
     height:42px;
@@ -4396,14 +4396,14 @@ Don’t show
     list-style:none;
     cursor:pointer;
   }
-  .element-page > header.p70-header .p70-mobile-nav summary::-webkit-details-marker{ display:none; }
-  .element-page > header.p70-header .p70-mobile-nav summary span{
+  .element-page > header.sitehead .mobilenav summary::-webkit-details-marker{ display:none; }
+  .element-page > header.sitehead .mobilenav summary span{
     display:block;
     width:100%;
     height:2px;
     background:#fff;
   }
-  .element-page > header.p70-header .p70-mobile-nav nav{
+  .element-page > header.sitehead .mobilenav nav{
     position:absolute;
     z-index:100;
     top:calc(100% + 10px);
@@ -4414,14 +4414,14 @@ Don’t show
     border:1px solid #29485e;
     background:#0b2236;
   }
-  .element-page > header.p70-header .p70-mobile-nav nav a{
+  .element-page > header.sitehead .mobilenav nav a{
     display:block;
     padding:10px 12px;
     border-bottom:1px solid rgba(255,255,255,.1);
     color:#e4edf3;
     font:600 11px/1.8 Dana,sans-serif;
   }
-  .element-page > header.p70-header .p70-mobile-nav nav a:last-child{ border-bottom:0; }
+  .element-page > header.sitehead .mobilenav nav a:last-child{ border-bottom:0; }
 }
 
 /* Audit stage 03 — AB22 header must retain accessible navigation on narrow screens. */
@@ -4602,8 +4602,8 @@ Don’t show
   }
 }.element-page > header.p78-head nav a:focus-visible,
 .element-page > header.p87-head nav a:focus-visible,
-.element-page > header.p70-header .p70-menu a:focus-visible,
-.element-page > header.p70-header .p70-mobile-nav a:focus-visible,
+.element-page > header.sitehead .mainnav a:focus-visible,
+.element-page > header.sitehead .mobilenav a:focus-visible,
 .element-page > header.ab22-header nav a:focus-visible{
   outline:2px solid #8bc9ed;
   outline-offset:3px;
@@ -5125,7 +5125,7 @@ Don’t show
   }
 }/* Navigation behavior: element-library headers scroll with the document; never become sticky. */
 .element-page > header.header,
-.element-page > header.p70-header,
+.element-page > header.sitehead,
 .element-page > header.p78-head,
 .element-page > header.p87-head,
 .element-page > header:not([class]){
@@ -5133,7 +5133,7 @@ Don’t show
   inset:auto;
   top:auto;
 }/* Follow-up: P70 header must remain in normal document flow while scrolling. */
-.element-page > header.p70-header{
+.element-page > header.sitehead{
   position:static !important;
   inset:auto !important;
   top:auto !important;
@@ -5914,45 +5914,45 @@ Don’t show
 }
 
 /* p70 header is a light navigation bar: use dark readable menu typography. */
-.element-page > header.p70-header{
+.element-page > header.sitehead{
   background:#ffffff !important;
   color:#17364b !important;
   border-bottom:1px solid #dce5eb;
 }
-.element-page > header.p70-header .p70-brand,
-.element-page > header.p70-header .p70-brand strong,
-.element-page > header.p70-header .p70-brand span{
+.element-page > header.sitehead .navbrand,
+.element-page > header.sitehead .navbrand strong,
+.element-page > header.sitehead .navbrand span{
   color:#17364b !important;
 }
-.element-page > header.p70-header .p70-brand small{
+.element-page > header.sitehead .navbrand small{
   color:#627687 !important;
 }
-.element-page > header.p70-header .p70-menu a{
+.element-page > header.sitehead .mainnav a{
   color:#29485d !important;
 }
-.element-page > header.p70-header .p70-menu a:hover,
-.element-page > header.p70-header .p70-menu a:focus-visible{
+.element-page > header.sitehead .mainnav a:hover,
+.element-page > header.sitehead .mainnav a:focus-visible{
   color:#28749b !important;
 }
-.element-page > header.p70-header .p70-nav-cta{
+.element-page > header.sitehead .navcta{
   background:#28749b !important;
   border-color:#28749b !important;
   color:#ffffff !important;
 }
-.element-page > header.p70-header .p70-mobile-nav summary{
+.element-page > header.sitehead .mobilenav summary{
   border-color:#b9cbd7 !important;
 }
-.element-page > header.p70-header .p70-mobile-nav summary span{
+.element-page > header.sitehead .mobilenav summary span{
   background:#29485d !important;
 }
-.element-page > header.p70-header .p70-mobile-nav nav{
+.element-page > header.sitehead .mobilenav nav{
   background:#ffffff !important;
   border:1px solid #d5e0e7 !important;
 }
-.element-page > header.p70-header .p70-mobile-nav nav a{
+.element-page > header.sitehead .mobilenav nav a{
   color:#29485d !important;
 }
-.element-page > header.p70-header .p70-mobile-nav nav a:hover{
+.element-page > header.sitehead .mobilenav nav a:hover{
   color:#28749b !important;
 }
 
