@@ -54846,3 +54846,84 @@ a {
   .element-page .element-main section.hero.hero-60 .feature-side { grid-template-columns:repeat(2,minmax(0,1fr)) !important; grid-template-rows:135px 135px; }
   .element-page .element-main section.hero.hero-60 .hero-foot { align-items:flex-start; flex-direction:column; gap:4px; }
 }
+
+
+/* Follow-up: restore the taller portrait scale in hero-58. */
+.element-page .element-main section.hero.hero-58 .hero-visual.four {
+  align-items:stretch;
+  gap:16px;
+}
+.element-page .element-main section.hero.hero-58 .portrait {
+  height:470px;
+  min-height:470px;
+  aspect-ratio:auto;
+}
+.element-page .element-main section.hero.hero-58 .portrait img {
+  height:100%;
+  min-height:100%;
+  object-fit:cover;
+}
+.element-page .element-main section.hero.hero-58 .hero-foot {
+  margin-top:24px;
+}
+@media(max-width:900px) {
+  .element-page .element-main section.hero.hero-58 .portrait {
+    height:410px;
+    min-height:410px;
+  }
+}
+@media(max-width:760px) {
+  .element-page .element-main section.hero.hero-58 .portrait {
+    height:390px;
+    min-height:390px;
+  }
+}
+@media(max-width:520px) {
+  .element-page .element-main section.hero.hero-58 .portrait {
+    height:300px;
+    min-height:300px;
+  }
+}
+
+/* p70 header is a light navigation bar: use dark readable menu typography. */
+.element-page > header.p70-header {
+  background:#ffffff !important;
+  color:#17364b !important;
+  border-bottom:1px solid #dce5eb;
+}
+.element-page > header.p70-header .p70-brand,
+.element-page > header.p70-header .p70-brand strong,
+.element-page > header.p70-header .p70-brand span {
+  color:#17364b !important;
+}
+.element-page > header.p70-header .p70-brand small {
+  color:#627687 !important;
+}
+.element-page > header.p70-header .p70-menu a {
+  color:#29485d !important;
+}
+.element-page > header.p70-header .p70-menu a:hover,
+.element-page > header.p70-header .p70-menu a:focus-visible {
+  color:#28749b !important;
+}
+.element-page > header.p70-header .p70-nav-cta {
+  background:#28749b !important;
+  border-color:#28749b !important;
+  color:#ffffff !important;
+}
+.element-page > header.p70-header .p70-mobile-nav summary {
+  border-color:#b9cbd7 !important;
+}
+.element-page > header.p70-header .p70-mobile-nav summary span {
+  background:#29485d !important;
+}
+.element-page > header.p70-header .p70-mobile-nav nav {
+  background:#ffffff !important;
+  border:1px solid #d5e0e7 !important;
+}
+.element-page > header.p70-header .p70-mobile-nav nav a {
+  color:#29485d !important;
+}
+.element-page > header.p70-header .p70-mobile-nav nav a:hover {
+  color:#28749b !important;
+}
