@@ -52,7 +52,7 @@
   });
 })();
 
-(() => {
+
   const button = document.getElementById('menuToggle');
   const nav = document.getElementById('mainNav');
 
@@ -88,4 +88,3 @@
   } else {
     items.forEach(item => item.classList.add('visible'));
   }
-})();
