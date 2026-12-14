@@ -53414,7 +53414,6 @@ Don’t show
 
 /* Element-only behavior and safe defaults. */
 .element-page { min-width: 320px; }
-.element-main { width: 100%; }
 .element-page .ab22-modal,
 .element-page .b19-modal,
 .element-page .ab24-modal,
