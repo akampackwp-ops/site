@@ -54049,3 +54049,23 @@ a {
   outline:2px solid #8bc9ed;
   outline-offset:3px;
 }
+
+
+/* Audit stage 08 — keep the CTA action legible and consistent for visited and keyboard states. */
+.element-page .element-main section.cta .cta-panel > a.btn,
+.element-page .element-main section.cta .cta-panel > a.btn:visited {
+  border:1px solid #fff;
+  background:#fff;
+  color:#0756a5;
+  text-decoration:none;
+}
+.element-page .element-main section.cta .cta-panel > a.btn:hover,
+.element-page .element-main section.cta .cta-panel > a.btn:focus-visible {
+  border-color:#d7e9f8;
+  background:#eaf4fb;
+  color:#064a8e;
+}
+.element-page .element-main section.cta .cta-panel > a.btn:focus-visible {
+  outline:2px solid #fff;
+  outline-offset:4px;
+}
