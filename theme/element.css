@@ -56039,7 +56039,7 @@ a {
   height:auto;
   object-fit:contain;
 }
-@media(max-width:900px) {
+@media(max-width:1050px) {
   .element-page .element-main section.p70-section.p70-brands.section-review-target#customers .p70-brand-grid {
     grid-template-columns:repeat(4,minmax(0,1fr));
   }
@@ -56063,13 +56063,10 @@ a {
     font-size:10px;
   }
 }
-@media(max-width:620px) {
-  .element-page .element-main section.p70-section.p70-brands.section-review-target#customers > .p70-wrap {
-    width:calc(100% - 32px);
-  }
+@media(max-width:760px) {
   .element-page .element-main section.p70-section.p70-brands.section-review-target#customers .p70-brand-grid {
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:9px;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:7px;
   }
   .element-page .element-main section.p70-section.p70-brands.section-review-target#customers .p70-brand-grid > div {
     height:76px;
@@ -56077,5 +56074,15 @@ a {
   }
   .element-page .element-main section.p70-section.p70-brands.section-review-target#customers .p70-brand-grid img {
     max-height:55px;
+  }
+}
+@media(max-width:620px) {
+  .element-page .element-main section.p70-section.p70-brands.section-review-target#customers > .p70-wrap {
+    width:calc(100% - 32px);
+  }
+}
+@media(max-width:390px) {
+  .element-page .element-main section.p70-section.p70-brands.section-review-target#customers > .p70-wrap {
+    width:calc(100% - 26px);
   }
 }
