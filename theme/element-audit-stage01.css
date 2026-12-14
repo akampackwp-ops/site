@@ -748,3 +748,33 @@
     max-width:100%;
   }
 }
+
+/* Audit stage 06 — release the leadership portrait hero from the legacy fixed-height .hero rule. */
+.element-page .element-main section.hero.hero-58 {
+  display:block;
+  width:100%;
+  max-width:none;
+  height:auto;
+  min-height:0;
+  margin:0;
+  align-items:initial;
+  padding:clamp(42px,6vw,76px) 24px 28px;
+}
+.element-page .element-main section.hero.hero-58 > .wrap {
+  display:block;
+  width:min(1240px,calc(100% - 48px));
+  max-width:1240px;
+  margin-inline:auto;
+}
+@media(max-width:760px) {
+  .element-page .element-main section.hero.hero-58 {
+    height:auto;
+    min-height:0;
+    padding-block:42px 26px;
+  }
+}
+@media(max-width:420px) {
+  .element-page .element-main section.hero.hero-58 > .wrap {
+    width:calc(100% - 32px);
+  }
+}
