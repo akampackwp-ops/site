@@ -4920,23 +4920,86 @@ Don’t show
   }
 }
 
-/* Audit stage 20 — prevent the manifesto two-column composition from forcing overflow when its copy wraps. */
+/* Manifesto — restore the section's visual hierarchy and responsive layout. */
+.element-page .element-main section.manifesto {
+  padding:76px 0;
+  background:#102e43;
+  border-top:1px solid #29475b;
+  border-bottom:1px solid #29475b;
+}
+.element-page .element-main section.manifesto .clean-wrap {
+  width:min(1240px,calc(100% - 48px));
+  margin-inline:auto;
+}
 .element-page .element-main section.manifesto .manifesto-grid,
 .element-page .element-main section.manifesto .manifesto-title,
 .element-page .element-main section.manifesto .manifesto-copy {
   min-width:0;
 }
 .element-page .element-main section.manifesto .manifesto-grid {
+  display:grid;
   grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
+  align-items:center;
+  gap:72px;
+}
+.element-page .element-main section.manifesto .manifesto-title .eyebrow {
+  display:inline-block;
+  margin-bottom:12px;
+  color:#8fc5e6;
+  font-size:11px;
+  font-weight:700;
+}
+.element-page .element-main section.manifesto .manifesto-title h2 {
+  max-width:430px;
+  margin:0;
+  color:#fff;
+  font-size:29px;
+  font-weight:700;
+  line-height:1.8;
 }
 .element-page .element-main section.manifesto .manifesto-copy p {
   max-width:100%;
+  margin:0;
+  color:#d0dce5;
+  font-size:14px;
+  line-height:2.35;
   overflow-wrap:anywhere;
 }
+.element-page .element-main section.manifesto .manifesto-tags {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-top:24px;
+}
+.element-page .element-main section.manifesto .manifesto-tags span {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  padding:5px 15px;
+  border:1px solid #52758b;
+  color:#e7f1f7;
+  font-size:11px;
+  line-height:1.7;
+}
 @media(max-width:800px) {
+  .element-page .element-main section.manifesto {
+    padding:54px 0;
+  }
   .element-page .element-main section.manifesto .manifesto-grid {
     grid-template-columns:minmax(0,1fr);
     gap:22px;
+  }
+  .element-page .element-main section.manifesto .manifesto-title h2 {
+    font-size:25px;
+  }
+}
+@media(max-width:560px) {
+  .element-page .element-main section.manifesto .clean-wrap {
+    width:calc(100% - 32px);
+  }
+  .element-page .element-main section.manifesto .manifesto-copy p {
+    font-size:13px;
   }
 }
 
