@@ -8,11 +8,6 @@ html[dir="rtl"] body {
   padding-inline-end: max(0px, env(safe-area-inset-left));
 }
 
-.about-media {
-  padding-inline-start: 38px;
-  padding-inline-end: 0;
-}
-
 .hero-note {
   padding-inline-start: 18px;
   padding-inline-end: 0;
