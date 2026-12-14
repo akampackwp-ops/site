@@ -31,3 +31,19 @@
  .element-page .element-main .contact-channels .channel-list b{font-size:11px}
  .element-page .element-main .contact-map .visual{height:225px}
 }
+
+
+/* Contrast repair: the primary action controls must not use white text on a white surface. */
+.element-page .element-main .contact-page-01 .primary-link b,
+.element-page .element-main .contact-page-01 .contact-form button {
+  background:#28749b;
+  border:1px solid #28749b;
+  color:#fff;
+}
+.element-page .element-main .contact-page-01 .primary-link b {
+  flex:0 0 34px;
+}
+.element-page .element-main .contact-page-01 .contact-form button:hover {
+  background:#173b53;
+  border-color:#173b53;
+}
