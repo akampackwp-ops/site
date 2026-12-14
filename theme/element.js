@@ -57,6 +57,7 @@
     const setMenuState = opened => {
       nav.classList.toggle('open', opened);
       button.setAttribute('aria-expanded', String(opened));
+      button.setAttribute('aria-label', opened ? 'بستن منو' : 'باز کردن منو');
       button.textContent = opened ? '×' : '☰';
     };
 
