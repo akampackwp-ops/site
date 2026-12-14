@@ -1035,3 +1035,23 @@
     margin-top:12px;
   }
 }
+
+
+/* Audit stage 23 — preserve intrinsic link widths in the horizontally scrolling P78 mobile navigation. */
+@media(max-width:680px) {
+  .element-page>header.p78-head {
+    min-width:0;
+    box-sizing:border-box;
+  }
+  .element-page>header.p78-head nav {
+    min-width:0;
+    flex:1 1 100%;
+    padding:0 2px 6px;
+    scroll-padding-inline:16px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .element-page>header.p78-head nav a {
+    flex:0 0 auto;
+    white-space:nowrap;
+  }
+}
