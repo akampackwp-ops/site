@@ -33,30 +33,6 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
   margin-inline-start: 2px;
 }
 
-.video-popup > button:first-child {
-  inset-inline-end: 22px;
-}
-
-.lightbox-prev {
-  inset-inline-end: 14px;
-}
-
-.lightbox-next {
-  inset-inline-start: 14px;
-}
-
-.lightbox-close {
-  inset-inline-end: 22px;
-}
-
-.video-prev {
-  inset-inline-end: 18px;
-}
-
-.video-next {
-  inset-inline-start: 18px;
-}
-
 @media (max-width: 1000px) {
 .hero-note {
   border-inline-start: 0;
@@ -85,29 +61,6 @@ header .nav-close {
 
 @media (max-width: 640px) {
 
-.video-popup > button:first-child {
-  inset-inline-end: 10px;
-}
-
-.lightbox-prev {
-  inset-inline-end: 0;
-}
-
-.lightbox-next {
-  inset-inline-start: 0;
-}
-
-.lightbox-close {
-  inset-inline-end: 10px;
-}
-
-.video-prev {
-  inset-inline-end: 0;
-}
-
-.video-next {
-  inset-inline-start: 0;
-}
 }
 
 @keyframes certificate-slide-next {
