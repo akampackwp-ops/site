@@ -1,5 +1,5 @@
 @font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-weight:700;font-display:swap}.element-page .element-main *{box-sizing:border-box}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 .contact-studio-01{--blue:#28749b;--sky:#78b9df;--ink:#152c3e;--line:#d5e0e7;direction:rtl}
 .contact-studio-01 .contact-scene{padding:82px 24px;position:relative;overflow:hidden}
 .contact-studio-01 .scene-wrap{width:min(1240px,100%);margin:auto;position:relative;z-index:1}
