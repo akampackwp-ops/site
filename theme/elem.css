@@ -5170,7 +5170,6 @@ Don’t show
 @media(max-width:560px){
   .library main section#about{padding:48px 16px;}
   .library main section#about h2{font-size:23px;}
-  .library main section#about .about-visual{height:235px;}
 }
 
 /* Reassert the original dark personnel-assisted contact form composition. */
