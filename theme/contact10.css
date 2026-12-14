@@ -129,3 +129,27 @@
 .contact-form-studio-03 .form-scene:nth-child(3n+2) .field input,.contact-form-studio-03 .form-scene:nth-child(3n+2) .field select,.contact-form-studio-03 .form-scene:nth-child(3n+2) .field textarea{background:#f4f8fa;color:#17364b}
 .contact-form-studio-03 .form-note{background:rgba(40,116,155,.1);padding:8px 10px}
 .contact-form-studio-03 .form-scene:nth-child(3n+2) .form-note{color:#b7cbd7}
+
+
+/* Element library: standalone contact10 signature cards */
+.element-page .element-main .contact-scene.scene-10.layout-signature{--signature-blue:#28749b;direction:rtl;position:relative;overflow:hidden;padding:74px 24px;background:#132f43;color:#f5f8fa}
+.element-page .element-main .contact-scene.scene-10.layout-signature .scene-wrap{width:min(1240px,100%);margin-inline:auto}
+.element-page .element-main .contact-scene.scene-10.layout-signature .scene-heading{max-width:680px;margin:0 auto 34px;text-align:center}
+.element-page .element-main .contact-scene.scene-10.layout-signature .eyebrow{display:block;color:#8bc4e2;font:700 10px/1.8 Dana,sans-serif;letter-spacing:1.2px;margin-bottom:8px}
+.element-page .element-main .contact-scene.scene-10.layout-signature .scene-heading h2{color:#fff;font:700 26px/1.5 Dana,sans-serif;margin:0 0 8px}
+.element-page .element-main .contact-scene.scene-10.layout-signature .scene-heading p{color:#b6c6d1;font:400 13px/2 Dana,sans-serif;margin:0}
+.element-page .element-main .contact-scene.scene-10.layout-signature .contact-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.element-page .element-main .contact-scene.scene-10.layout-signature .contact-card{min-width:0;min-height:270px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 14px;background:#1b4058;border:1px solid #42657b;color:#fff;text-decoration:none;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.element-page .element-main .contact-scene.scene-10.layout-signature .contact-card:nth-child(even){background:#f2f6f8;color:#17364b;border-color:#d3e0e7}
+.element-page .element-main .contact-scene.scene-10.layout-signature .contact-card:hover{background:#28749b;border-color:#28749b;color:#fff;transform:translateY(-4px)}
+.element-page .element-main .contact-scene.scene-10.layout-signature .icon-stage{width:78px;height:78px;display:grid;place-items:center;border:1px solid rgba(139,196,226,.55);border-radius:50%;color:#8bc4e2}
+.element-page .element-main .contact-scene.scene-10.layout-signature .contact-card:nth-child(even) .icon-stage{border-color:#b7cbd7;color:#28749b}
+.element-page .element-main .contact-scene.scene-10.layout-signature .contact-card:hover .icon-stage{border-color:#fff;color:#fff}
+.element-page .element-main .contact-scene.scene-10.layout-signature .contact-icon{font:400 38px/1 Arial,sans-serif}
+.element-page .element-main .contact-scene.scene-10.layout-signature .contact-label{font:400 12px/1.8 Dana,sans-serif;color:#c5d5df}
+.element-page .element-main .contact-scene.scene-10.layout-signature .contact-card:nth-child(even) .contact-label{color:#71808d}
+.element-page .element-main .contact-scene.scene-10.layout-signature .contact-value{max-width:100%;overflow-wrap:anywhere;color:inherit;font:700 14px/1.8 Dana,sans-serif}
+.element-page .element-main .contact-scene.scene-10.layout-signature .card-arrow{position:absolute;left:15px;bottom:14px;color:#8bc4e2;font:400 18px/1 Arial,sans-serif}
+.element-page .element-main .contact-scene.scene-10.layout-signature .contact-card:hover .card-arrow{color:#fff}
+@media(max-width:900px){.element-page .element-main .contact-scene.scene-10.layout-signature .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.element-page .element-main .contact-scene.scene-10.layout-signature{padding:52px 14px}.element-page .element-main .contact-scene.scene-10.layout-signature .scene-heading h2{font-size:21px}.element-page .element-main .contact-scene.scene-10.layout-signature .contact-grid{gap:10px}.element-page .element-main .contact-scene.scene-10.layout-signature .contact-card{min-height:210px;padding:18px 8px}.element-page .element-main .contact-scene.scene-10.layout-signature .icon-stage{width:60px;height:60px}.element-page .element-main .contact-scene.scene-10.layout-signature .contact-icon{font-size:30px}.element-page .element-main .contact-scene.scene-10.layout-signature .contact-value{font-size:11px}}
