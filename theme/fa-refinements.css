@@ -15030,7 +15030,7 @@
     color: #63748e
 }
 
-.element-page .element-main .p77-head nav {
+.element-page .element-main:has(.production-hero) .p77-head nav {
     display: flex;
     gap: 25px;
     font-size: 13px;
