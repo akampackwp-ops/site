@@ -2467,25 +2467,6 @@ header nav a,
 }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .video-play span { transition: none; }
-  .lightbox-body img.slide-next, .lightbox-body img.slide-prev { animation: none; }
-  .process-slides img, .slider-dot { transition: none; }
-  header nav, header .nav-backdrop, header .menu-toggle, header .menu-toggle svg, header nav a, .product-grid article a { transition: none; }
-  .events-photo img, .process-photos img, a.button, button.button, .button.primary, .button.secondary, .events-slides img, .slider-dot, .events-video > button:not(:first-child) { transition: none; }
-  .reveal { opacity: 1; transform: none; transition: none; }
-  main,
-  main *,
-  main *::before,
-  main *::after {
-    scroll-behavior: auto;
-    animation-duration: .01ms;
-    animation-iteration-count: 1;
-    transition-duration: .01ms;
-  }
-}
-
-
 /* Mobile app-style industry shortcuts */
 @media (max-width: 650px) {
   .industry-grid {
@@ -6354,7 +6335,10 @@ a[href]{
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+  .lightbox-body img.slide-next,
+  .lightbox-body img.slide-prev,
   .button[aria-busy="true"]::after{ animation: none; }
+  .reveal{ opacity: 1; transform: none; }
 }
 
 :where(input, select, textarea)[aria-invalid="true"]{
