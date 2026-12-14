@@ -778,3 +778,31 @@
     width:calc(100% - 32px);
   }
 }
+
+/* Audit stage 07 — contact62 hero-frame must not inherit the 747px global .hero height. */
+.element-page .element-main .source-block.contact62 section.hero.hero-frame {
+  display:block;
+  width:100%;
+  max-width:none;
+  height:auto;
+  min-height:0;
+  margin:0;
+  align-items:initial;
+}
+.element-page .element-main .source-block.contact62 section.hero.hero-frame > .wrap.frame-grid {
+  width:min(1240px,calc(100% - 48px));
+  max-width:1240px;
+  min-height:0;
+  margin-inline:auto;
+}
+@media(max-width:760px) {
+  .element-page .element-main .source-block.contact62 section.hero.hero-frame {
+    height:auto;
+    min-height:0;
+  }
+}
+@media(max-width:420px) {
+  .element-page .element-main .source-block.contact62 section.hero.hero-frame > .wrap.frame-grid {
+    width:calc(100% - 32px);
+  }
+}
