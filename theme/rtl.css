@@ -53,31 +53,27 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
 }
 
 .video-popup > button:first-child {
-  left: 22px;
+  inset-inline-end: 22px;
 }
 
 .lightbox-prev {
-  left: 14px;
-  right: auto;
+  inset-inline-end: 14px;
 }
 
 .lightbox-next {
-  right: 14px;
-  left: auto;
+  inset-inline-start: 14px;
 }
 
 .lightbox-close {
-  left: 22px;
+  inset-inline-end: 22px;
 }
 
 .video-prev {
-  left: 18px;
-  right: auto;
+  inset-inline-end: 18px;
 }
 
 .video-next {
-  right: 18px;
-  left: auto;
+  inset-inline-start: 18px;
 }
 
 @media (max-width: 1000px) {
@@ -90,8 +86,7 @@ header .menu-toggle {
 }
 
 header nav {
-  left: 0;
-  right: auto;
+  inset-inline-end: 0;
   border-radius: 0 20px 20px 0;
   box-shadow: 20px 0 60px rgba(0,0,0,.3);
   transform: translateX(-105%);
@@ -103,34 +98,34 @@ header nav.is-open {
 }
 
 header .nav-close {
-  left: 17px;
+  inset-inline-end: 17px;
 }
 }
 
 @media (max-width: 640px) {
 
 .video-popup > button:first-child {
-  left: 10px;
+  inset-inline-end: 10px;
 }
 
 .lightbox-prev {
-  left: 0;
+  inset-inline-end: 0;
 }
 
 .lightbox-next {
-  right: 0;
+  inset-inline-start: 0;
 }
 
 .lightbox-close {
-  left: 10px;
+  inset-inline-end: 10px;
 }
 
 .video-prev {
-  left: 0;
+  inset-inline-end: 0;
 }
 
 .video-next {
-  right: 0;
+  inset-inline-start: 0;
 }
 }
 
