@@ -54350,3 +54350,12 @@ a {
   min-width:0;
   overflow-wrap:anywhere;
 }
+
+/* Audit stage 13 — keep the split-contact hatch tile in the remaining second-row grid cell. */
+.element-page .element-main section.info-scene.scene-4.layout-split-contact .tile-hatch{
+  grid-column:auto;
+  min-width:0;
+}
+.element-page .element-main section.info-scene.scene-4.layout-split-contact .tile.contact.wide{
+  min-width:0;
+}
