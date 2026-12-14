@@ -1,0 +1,76 @@
+/* Element Library: industry audience section */
+.element-page .element-main section.people {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(52px, 7vw, 88px) 24px;
+  background: #eaf2f6;
+  color: #17364c;
+  direction: rtl;
+}
+.element-page .element-main section.people::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 7px;
+  background: #2b79a8;
+  content: "";
+}
+.element-page .element-main section.people .people-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr);
+  align-items: center;
+  gap: clamp(28px, 6vw, 80px);
+  width: min(100%, 1240px);
+  margin-inline: auto;
+}
+.element-page .element-main section.people .people-grid > div:first-child { max-width: 590px; }
+.element-page .element-main section.people small {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #347da5;
+  font: 800 12px/1.8 Dana, sans-serif;
+}
+.element-page .element-main section.people h2 {
+  margin: 0 0 16px;
+  color: #12334b;
+  font: 800 clamp(23px, 2.8vw, 31px)/1.7 Dana, sans-serif;
+}
+.element-page .element-main section.people p {
+  margin: 0;
+  color: #526b7b;
+  font: 400 14px/2.2 Dana, sans-serif;
+}
+.element-page .element-main section.people .industry-orbit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: center;
+}
+.element-page .element-main section.people .industry-orbit > * {
+  display: grid;
+  min-height: 92px;
+  place-items: center;
+  padding: 14px 10px;
+  border: 1px solid #c5d9e5;
+  background: #f8fbfd;
+  color: #234b64;
+  font: 700 13px/1.8 Dana, sans-serif;
+  text-align: center;
+}
+.element-page .element-main section.people .industry-orbit > b {
+  border-color: #1e628d;
+  background: #1e628d;
+  color: #fff;
+  font-size: 16px;
+}
+.element-page .element-main section.people .industry-orbit > span:nth-of-type(even) { background: #dceaf2; }
+@media (max-width: 720px) {
+  .element-page .element-main section.people .people-grid { grid-template-columns: 1fr; }
+  .element-page .element-main section.people .industry-orbit { max-width: 520px; }
+}
+@media (max-width: 420px) {
+  .element-page .element-main section.people { padding-inline: 18px; }
+  .element-page .element-main section.people .industry-orbit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .element-page .element-main section.people .industry-orbit > * { min-height: 76px; }
+}
