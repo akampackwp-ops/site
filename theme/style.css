@@ -2242,7 +2242,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .product-grid article > a:first-child img {
   display: block;
   width: 100%;
-  max-width: 100%;
   margin: 0;
 }
 .product-grid article > div h3 a {
