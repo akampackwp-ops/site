@@ -807,8 +807,6 @@ background: rgb(255, 255, 255)
 }
 
 .eyebrow.line::before {
-  content: "";
-  width: 17px;
   height: 2px;
   background: rgb(128, 173, 76);
 }
