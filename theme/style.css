@@ -22,7 +22,7 @@ body {
   background: white;
 }
 
-h1, h3, h4, strong, small, code, pre, td, th {
+h1, h2, h3, h4, strong, small, code, pre, td, th {
   overflow-wrap: anywhere;
   word-break: normal
 }
@@ -35,7 +35,7 @@ p, li, dd, blockquote, a, button, label {
   overflow-wrap: anywhere
 }
 
-h1, h3, h4 {
+h1, h2, h3, h4 {
   color: rgb(23, 54, 79);
   font-weight: 700;
   text-wrap: balance;
