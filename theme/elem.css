@@ -5221,8 +5221,7 @@ Don’t show
 .library main section.contact-section.staff.dark .lead{
   max-width:430px;
   margin:0;
-  color:#c0d0da;
-  color: #a9bdc9!important;
+  color:#a9bdc9!important;
   font:400 12px/2.2 Dana,sans-serif;
 }
 .library main section.contact-section.staff.dark .person{
