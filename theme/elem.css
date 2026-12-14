@@ -599,7 +599,7 @@ body[dir="rtl"] .hero h1{
 .library main:has(.customers) .customers{background:#f4f7fa}
 .library main:has(.customers) .brand-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .library main:has(.customers) .brand-grid>div{min-height:126px;padding:16px 10px;background:#fff;border:1px solid #dce5eb;border-bottom:3px solid #0756a5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.library main:has(.customers) .brand-grid img{max-width:100%;width:100%;height:62px;object-fit:contain}
+.library main:has(.customers) .brand-grid img{width:100%;height:62px;object-fit:contain}
 .library main:has(.customers) .brand-grid span{font-size:11px;font-weight:800;color:#17364f;text-align:center}
 @media(max-width:980px){
 .library main:has(.customers) .brand-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
