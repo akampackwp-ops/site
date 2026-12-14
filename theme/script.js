@@ -439,8 +439,7 @@ if (eventVideoPopup &&
     modal.setAttribute('aria-hidden', 'true');
     const video = getModalVideo(modal);
     if (!video) return;
-    video.pause();
-    try { video.currentTime = 0; } catch (_) {}
+    resetVideo(video);
   };
 
   const openModal = modal => {
@@ -448,8 +447,7 @@ if (eventVideoPopup &&
     modal.setAttribute('aria-hidden', 'false');
     const video = getModalVideo(modal);
     if (!video) return;
-    const playback = video.play();
-    if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+    playVideo(video);
   };
 
   document.addEventListener('click', event => {
