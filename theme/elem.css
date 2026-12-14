@@ -454,10 +454,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   color: #d3e7a2;
 }
 
-.grid {
-  gap: 12px;
-}
-
 .splitbox.split-style1 > .container.grid {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
