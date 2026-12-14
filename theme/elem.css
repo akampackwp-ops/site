@@ -14234,10 +14234,6 @@ body[dir="rtl"] .hero h1 {
   background:#fff;
   direction:rtl;
 }
-.element-page .element-main .cta>.container{
-  width:min(1240px,100%);
-  margin-inline:auto;
-}
 .element-page .element-main .cta .cta-panel{
   position:relative;
   display:flex;
