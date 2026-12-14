@@ -1930,7 +1930,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 }
 
 /* Element library: standalone personnel-assisted contact form */
-.library main .contact-section.dark-people.dark{
+.library main .contact-section.staff.dark{
   direction:rtl;
   position:relative;
   overflow:hidden;
@@ -1938,7 +1938,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
   background:#102d42;
   color:#f5f8fa;
 }
-.library main .contact-section.dark-people.dark > .wrap{
+.library main .contact-section.staff.dark > .wrap{
   width:min(1240px,100%);
   margin-inline:auto;
   display:grid;
@@ -1946,28 +1946,28 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
   gap:clamp(28px,5vw,76px);
   align-items:center;
 }
-.library main .contact-section.dark-people.dark .intro-copy{
+.library main .contact-section.staff.dark .intro-copy{
   min-width:0;
 }
-.library main .contact-section.dark-people.dark .eyebrow{
+.library main .contact-section.staff.dark .eyebrow{
   display:block;
   margin-bottom:12px;
   color:#8bc4e2;
   font:700 10px/1.8 Dana,sans-serif;
   
 }
-.library main .contact-section.dark-people.dark .intro-copy h2{
+.library main .contact-section.staff.dark .intro-copy h2{
   margin:0 0 12px;
   color:#fff;
   font:700 27px/1.55 Dana,sans-serif;
 }
-.library main .contact-section.dark-people.dark .lead{
+.library main .contact-section.staff.dark .lead{
   max-width:430px;
   margin:0;
   color:#c0d0da;
   font:400 12px/2.2 Dana,sans-serif;
 }
-.library main .contact-section.dark-people.dark .person{
+.library main .contact-section.staff.dark .person{
   display:flex;
   align-items:center;
   gap:14px;
@@ -1975,7 +1975,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
   padding-top:22px;
   border-top:1px solid rgba(255,255,255,.2);
 }
-.library main .contact-section.dark-people.dark .person img{
+.library main .contact-section.staff.dark .person img{
   display:block;
   flex:0 0 64px;
   width:64px;
@@ -1984,45 +1984,45 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
   object-fit:cover;
   border:2px solid #8bc4e2;
 }
-.library main .contact-section.dark-people.dark .person i{
+.library main .contact-section.staff.dark .person i{
   display:none;
 }
-.library main .contact-section.dark-people.dark .person div{
+.library main .contact-section.staff.dark .person div{
   display:flex;
   flex-direction:column;
   gap:5px;
 }
-.library main .contact-section.dark-people.dark .person strong{
+.library main .contact-section.staff.dark .person strong{
   color:#fff;
   font:700 13px/1.8 Dana,sans-serif;
 }
-.library main .contact-section.dark-people.dark .person small{
+.library main .contact-section.staff.dark .person small{
   color:#b9cbd6;
   font:400 10px/1.9 Dana,sans-serif;
 }
-.library main .contact-section.dark-people.dark .form-side{
+.library main .contact-section.staff.dark .form-side{
   min-width:0;
   padding:28px;
   background:#f3f6f8;
   border:1px solid #d5e1e8;
 }
-.library main .contact-section.dark-people.dark .form-side form{
+.library main .contact-section.staff.dark .form-side form{
   margin:0;
 }
-.library main .contact-section.dark-people.dark .form-grid{
+.library main .contact-section.staff.dark .form-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:13px;
 }
-.library main .contact-section.dark-people.dark .field{
+.library main .contact-section.staff.dark .field{
   min-width:0;
 }
-.library main .contact-section.dark-people.dark .field-message{
+.library main .contact-section.staff.dark .field-message{
   grid-column:1/-1;
 }
-.library main .contact-section.dark-people.dark .field input,
-.library main .contact-section.dark-people.dark .field select,
-.library main .contact-section.dark-people.dark .field textarea{
+.library main .contact-section.staff.dark .field input,
+.library main .contact-section.staff.dark .field select,
+.library main .contact-section.staff.dark .field textarea{
   
   width:100%;
   min-width:0;
@@ -2035,17 +2035,17 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
   color:#17364b;
   font:400 11px/1.9 Dana,sans-serif;
 }
-.library main .contact-section.dark-people.dark .field textarea{
+.library main .contact-section.staff.dark .field textarea{
   min-height:112px;
   resize:vertical;
 }
-.library main .contact-section.dark-people.dark .field input:focus,
-.library main .contact-section.dark-people.dark .field select:focus,
-.library main .contact-section.dark-people.dark .field textarea:focus{
+.library main .contact-section.staff.dark .field input:focus,
+.library main .contact-section.staff.dark .field select:focus,
+.library main .contact-section.staff.dark .field textarea:focus{
   border-color:#28749b;
   outline:2px solid rgba(40,116,155,.15);
 }
-.library main .contact-section.dark-people.dark .actions{
+.library main .contact-section.staff.dark .actions{
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -2053,11 +2053,11 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
   gap:14px;
   margin-top:18px;
 }
-.library main .contact-section.dark-people.dark .actions small{
+.library main .contact-section.staff.dark .actions small{
   color:#718391;
   font:400 10px/1.9 Dana,sans-serif;
 }
-.library main .contact-section.dark-people.dark .send{
+.library main .contact-section.staff.dark .send{
   display:inline-flex;
   align-items:center;
   gap:22px;
@@ -2070,30 +2070,30 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
   font:700 11px Dana,sans-serif;
   cursor:pointer;
 }
-.library main .contact-section.dark-people.dark .send span{
+.library main .contact-section.staff.dark .send span{
   font:400 17px Arial,sans-serif;
 }
 @media(max-width:850px){
-  .library main .contact-section.dark-people.dark > .wrap{
+  .library main .contact-section.staff.dark > .wrap{
     grid-template-columns:1fr;
     gap:28px;
   }
-  .library main .contact-section.dark-people.dark .person{margin-top:22px}
+  .library main .contact-section.staff.dark .person{margin-top:22px}
 }
 @media(max-width:560px){
-  .library main .contact-section.dark-people.dark{padding:48px 15px}
-  .library main .contact-section.dark-people.dark .intro-copy h2{font-size:23px}
-  .library main .contact-section.dark-people.dark .form-side{padding:18px}
-  .library main .contact-section.dark-people.dark .form-grid{grid-template-columns:1fr}
-  .library main .contact-section.dark-people.dark .field-message{grid-column:auto}
-  .library main .contact-section.dark-people.dark .actions{align-items:flex-start;flex-direction:column}
+  .library main .contact-section.staff.dark{padding:48px 15px}
+  .library main .contact-section.staff.dark .intro-copy h2{font-size:23px}
+  .library main .contact-section.staff.dark .form-side{padding:18px}
+  .library main .contact-section.staff.dark .form-grid{grid-template-columns:1fr}
+  .library main .contact-section.staff.dark .field-message{grid-column:auto}
+  .library main .contact-section.staff.dark .actions{align-items:flex-start;flex-direction:column}
 }/* ===== contact4.css ===== */
 .library main .three-hero a{color:inherit;text-decoration:none}.library main .three-wrap{width:min(1240px,calc(100% - 40px));margin-inline:auto}.library main .three-hero{background:#f0f4f6;padding:55px 0 68px;position:relative;overflow:hidden}.library main .three-hero:before{content:"";position:absolute;right:-110px;bottom:-260px;width:490px;height:490px;border:1px solid #d5e0e6;border-radius:50%;box-shadow:0 0 0 48px #f0f4f6,0 0 0 49px #d5e0e6}.library main .three-hero-grid{display:grid;grid-template-columns:1fr 220px;gap:70px;align-items:center;position:relative}.library main .three-hero-copy>.eyebrow{font-size:10px;color:#28749b}.library main .three-hero h1{font-size:29px;line-height:1.5;margin:22px 0 12px;color:#1b3547}.library main .three-hero h1 b{color:#28749b}.library main .three-hero-copy p{font-size:12px;color:#71838e;max-width:390px;margin:0}.library main .three-hero-side{height:205px;border-right:1px solid #a8c6d7;padding-right:25px;display:flex;flex-direction:column;justify-content:center;position:relative}.library main .three-vertical{position:absolute;right:-42px;top:0;writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;color:#7c9cac}.library main .three-big-number{font-size:80px;line-height:1;color:#28749b;font-weight:700}.library main .three-hero-side small{font-size:10px;color:#71838e}
 @media(max-width:760px){.library main .three-hero-grid{grid-template-columns:1fr 130px;gap:25px}.library main .three-hero h1{font-size:30px}.library main .three-big-number{font-size:64px}}
 @media(max-width:520px){.library main .three-wrap{width:calc(100% - 32px)}.library main .three-hero{padding:40px 0 48px}.library main .three-hero-grid{grid-template-columns:1fr;gap:25px}.library main .three-hero h1{font-size:29px;margin-top:16px}.library main .three-hero-side{height:auto;border-right:0;border-top:1px solid #b9d0dc;padding:14px 0 0;display:block}.library main .three-vertical{display:none}.library main .three-big-number{display:inline;font-size:36px;margin-left:10px}}
 
 /* ===== contact37.css ===== */
-@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2");font-weight:400;font-display:swap}@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2");font-weight:700;font-display:swap}.library main .contact-section .wrap{width:min(1240px,calc(100% - 48px));margin:auto}.library main .contact-section{padding:76px 0;border-bottom:1px solid #e1e8ec;background: #ffffff!important;}.library main .contact-section .eyebrow{display:flex;gap:12px;align-items:center;color:#1680b7;font-size:10px;font-weight:700;}.library main .contact-section .eyebrow:before{/* content:""; *//* width:1px; *//* height:29px; *//* background:currentColor; */content: "";width: 1px;height: 29px;background: currentColor;display: flex;}.library main .contact-section h2{font-size:26px;line-height:1.75;margin:14px 0;font-weight:700}.library main .contact-section .lead{font-size:12px;line-height:2.2;color:#788b96;max-width:420px;margin:0}.library main .contact-section .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 34px}.library main .contact-section .field{display:flex;flex-direction:column;gap:7px}.library main .contact-section .field label{font-size:11px;font-weight:700;color:#5d7482}.library main .contact-section .field input,.library main .contact-section .field select,.library main .contact-section .field textarea{font:13px Dana;width:100%;border:0;border-bottom:1px solid #bdcbd3;background:transparent;border-radius:0;color:inherit;padding:10px 0;min-height:43px;outline:0}.library main .contact-section .field textarea{min-height:80px;resize:vertical}.library main .contact-section .field input:focus,.library main .contact-section .field select:focus,.library main .contact-section .field textarea:focus{border-bottom:2px solid #1680bb}.library main .contact-section .field input::placeholder,.library main .contact-section .field textarea::placeholder{color:#a1afb7}.library main .contact-section .field-message{grid-column:1/-1}.library main .contact-section .actions{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:25px}.library main .contact-section .actions small{font-size:10px;color:#8b9aa3}.library main .contact-section .send{border:0;background:#0756a5;color:#fff;padding:13px 22px;font:700 12px Dana;cursor:pointer}.library main .contact-section .send span{font:18px Arial;margin-right:20px}.library main .contact-section.dark{background:#102e43;color:#fff;border-color:#29475b}.library main .contact-section.dark .lead,.dark .library main .contact-section .actions small{color:#a9bdc9}.dark .library main .contact-section .field label{color:#b6ccd8}.library main .contact-section.dark .field input,.library main .contact-section.dark .field select,.dark .library main .contact-section .field textarea{border-color:#547084;color:#fff}.library main .contact-section.dark .field input::placeholder,.library main .contact-section.dark .field textarea::placeholder{color:#8299a8}.dark .library main .contact-section .send{background:#fff;color:#0756a5}.library main .contact-section .person{display:flex;align-items:center;gap:16px;margin-top:35px}.library main .contact-section .person img{width:82px;height:82px;object-fit:cover}.library main .contact-section .person i{width:1px;height:70px;background:#4b9ac4}.library main .contact-section .person strong{display:block;font-size:12px;color:#fff;margin-bottom:5px}.library main .contact-section .person small{font-size:10px;color:#a8bdc9}@media(max-width:720px){.library main .contact-section .wrap{width:calc(100% - 32px)}.library main .contact-section{padding:55px 0}.library main .contact-section h2{font-size:23px}.library main .contact-section .form-grid{grid-template-columns:1fr;gap:17px}.library main .contact-section .field-message{grid-column:auto}.library main .contact-section .actions{align-items:flex-start;flex-direction:column}.library main .contact-section .person img{width:72px;height:72px}}.library main .contact-section.dark-people .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:82px}.dark-people .library main .contact-section .person{margin-top:40px}.wide .library main .contact-section .wrap{max-width:1040px}@media(max-width:720px){.library main .contact-section.dark-people .wrap{grid-template-columns:1fr;gap:30px}}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2");font-weight:400;font-display:swap}@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2");font-weight:700;font-display:swap}.library main .contact-section .wrap{width:min(1240px,calc(100% - 48px));margin:auto}.library main .contact-section{padding:76px 0;border-bottom:1px solid #e1e8ec;background: #ffffff!important;}.library main .contact-section .eyebrow{display:flex;gap:12px;align-items:center;color:#1680b7;font-size:10px;font-weight:700;}.library main .contact-section .eyebrow:before{/* content:""; *//* width:1px; *//* height:29px; *//* background:currentColor; */content: "";width: 1px;height: 29px;background: currentColor;display: flex;}.library main .contact-section h2{font-size:26px;line-height:1.75;margin:14px 0;font-weight:700}.library main .contact-section .lead{font-size:12px;line-height:2.2;color:#788b96;max-width:420px;margin:0}.library main .contact-section .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 34px}.library main .contact-section .field{display:flex;flex-direction:column;gap:7px}.library main .contact-section .field label{font-size:11px;font-weight:700;color:#5d7482}.library main .contact-section .field input,.library main .contact-section .field select,.library main .contact-section .field textarea{font:13px Dana;width:100%;border:0;border-bottom:1px solid #bdcbd3;background:transparent;border-radius:0;color:inherit;padding:10px 0;min-height:43px;outline:0}.library main .contact-section .field textarea{min-height:80px;resize:vertical}.library main .contact-section .field input:focus,.library main .contact-section .field select:focus,.library main .contact-section .field textarea:focus{border-bottom:2px solid #1680bb}.library main .contact-section .field input::placeholder,.library main .contact-section .field textarea::placeholder{color:#a1afb7}.library main .contact-section .field-message{grid-column:1/-1}.library main .contact-section .actions{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:25px}.library main .contact-section .actions small{font-size:10px;color:#8b9aa3}.library main .contact-section .send{border:0;background:#0756a5;color:#fff;padding:13px 22px;font:700 12px Dana;cursor:pointer}.library main .contact-section .send span{font:18px Arial;margin-right:20px}.library main .contact-section.dark{background:#102e43;color:#fff;border-color:#29475b}.library main .contact-section.dark .lead,.dark .library main .contact-section .actions small{color:#a9bdc9}.dark .library main .contact-section .field label{color:#b6ccd8}.library main .contact-section.dark .field input,.library main .contact-section.dark .field select,.dark .library main .contact-section .field textarea{border-color:#547084;color:#fff}.library main .contact-section.dark .field input::placeholder,.library main .contact-section.dark .field textarea::placeholder{color:#8299a8}.dark .library main .contact-section .send{background:#fff;color:#0756a5}.library main .contact-section .person{display:flex;align-items:center;gap:16px;margin-top:35px}.library main .contact-section .person img{width:82px;height:82px;object-fit:cover}.library main .contact-section .person i{width:1px;height:70px;background:#4b9ac4}.library main .contact-section .person strong{display:block;font-size:12px;color:#fff;margin-bottom:5px}.library main .contact-section .person small{font-size:10px;color:#a8bdc9}@media(max-width:720px){.library main .contact-section .wrap{width:calc(100% - 32px)}.library main .contact-section{padding:55px 0}.library main .contact-section h2{font-size:23px}.library main .contact-section .form-grid{grid-template-columns:1fr;gap:17px}.library main .contact-section .field-message{grid-column:auto}.library main .contact-section .actions{align-items:flex-start;flex-direction:column}.library main .contact-section .person img{width:72px;height:72px}}.library main .contact-section.staff .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:82px}.staff .library main .contact-section .person{margin-top:40px}.wide .library main .contact-section .wrap{max-width:1040px}@media(max-width:720px){.library main .contact-section.staff .wrap{grid-template-columns:1fr;gap:30px}}
 /* Portrait emphasis and placeholder-led fields */
 .library main .contact-section .person{align-items:center;gap:24px;margin-top:42px}.library main .contact-section .person img{width:164px;height:164px;object-fit:cover;border:4px solid rgba(255,255,255,.92);outline:1px solid #4b9ac4;outline-offset:5px}.library main .contact-section .person i{height:118px;width:2px}.library main .contact-section .field{gap:0}.library main .contact-section .field input,.library main .contact-section .field select,.library main .contact-section .field textarea{padding:14px 0;min-height:50px;font-size:13px}.library main .contact-section .field textarea{min-height:94px}.library main .contact-section .field input::placeholder,.library main .contact-section .field textarea::placeholder{opacity:1;color:#8496a1}.library main .contact-section.dark .field input::placeholder,.library main .contact-section.dark .field textarea::placeholder{color:#a8bdc9}.library main .contact-section .field select:invalid{color:#8496a1}@media(max-width:720px){.library main .contact-section .person{gap:18px}.library main .contact-section .person img{width:116px;height:116px;border-width:3px}.library main .contact-section .person i{height:90px}}
 
@@ -3895,12 +3895,12 @@ Don’t show
 }
 
 /* Contact form — keep all copy on the dark intro side readable. */
-.library main .contact-section.dark-people.dark .intro-copy h2,
-.library main .contact-section.dark-people.dark .person strong{
+.library main .contact-section.staff.dark .intro-copy h2,
+.library main .contact-section.staff.dark .person strong{
   color: #fff;
 }
-.library main .contact-section.dark-people.dark .lead,
-.library main .contact-section.dark-people.dark .person small{
+.library main .contact-section.staff.dark .lead,
+.library main .contact-section.staff.dark .person small{
   color: #c2d0da;
 }
 
@@ -3992,8 +3992,8 @@ Don’t show
 .library main section.story-hero .story-copy h1,
 .library main section.story-hero .story-copy h1 *,
 .library main section.leadership .leadership-copy h2,
-.library main section.contact-section.dark-people.dark .intro-copy h2,
-.library main section.contact-section.dark-people.dark .person strong,
+.library main section.contact-section.staff.dark .intro-copy h2,
+.library main section.contact-section.staff.dark .person strong,
 .library main section.hero.production-hero .copy h1,
 .library main section.hero.production-hero .copy h1 *{ color:#f5f8fb; }
 
@@ -4003,13 +4003,13 @@ Don’t show
 .library main section.profile-future .profile-land-note p,
 .library main section.story-hero .story-copy p,
 .library main section.leadership .leadership-copy p,
-.library main section.contact-section.dark-people.dark .lead,
-.library main section.contact-section.dark-people.dark .person small,
+.library main section.contact-section.staff.dark .lead,
+.library main section.contact-section.staff.dark .person small,
 .library main section.hero.production-hero .copy p{ color:#c2d0da; }
 
 .library main section.profile-hero .profile-hero-copy>a,
 .library main section.story-hero .story-copy>a,
-.library main section.contact-section.dark-people.dark .intro-copy a{ color:#f5f8fb; }
+.library main section.contact-section.staff.dark .intro-copy a{ color:#f5f8fb; }
 .library main section.profile-future .profile-land-note button{
   color:#f5f8fb; border-color:#7894a8;
 }
@@ -5183,7 +5183,7 @@ Don’t show
 }
 
 /* Reassert the original dark personnel-assisted contact form composition. */
-.library main section.contact-section.dark-people.dark{
+.library main section.contact-section.staff.dark{
   display:block;
   position:relative;
   overflow:hidden;
@@ -5192,7 +5192,7 @@ Don’t show
   color:#f5f8fa;
   direction:rtl;
 }
-.library main section.contact-section.dark-people.dark > .wrap{
+.library main section.contact-section.staff.dark > .wrap{
   display:grid;
   grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
   align-items:center;
@@ -5201,8 +5201,8 @@ Don’t show
   max-width:1240px;
   margin-inline:auto;
 }
-.library main section.contact-section.dark-people.dark .intro-copy{ min-width:0; }
-.library main section.contact-section.dark-people.dark .eyebrow{
+.library main section.contact-section.staff.dark .intro-copy{ min-width:0; }
+.library main section.contact-section.staff.dark .eyebrow{
   color:#8bc4e2;
   /*  */
   display: flex;
@@ -5220,19 +5220,19 @@ Don’t show
   font-weight: 700;
   
 }
-.library main section.contact-section.dark-people.dark .intro-copy h2{
+.library main section.contact-section.staff.dark .intro-copy h2{
   margin:0 0 12px;
   color:#fff;
   font:700 27px/1.55 Dana,sans-serif;
 }
-.library main section.contact-section.dark-people.dark .lead{
+.library main section.contact-section.staff.dark .lead{
   max-width:430px;
   margin:0;
   color:#c0d0da;
   color: #a9bdc9!important;
   font:400 12px/2.2 Dana,sans-serif;
 }
-.library main section.contact-section.dark-people.dark .person{
+.library main section.contact-section.staff.dark .person{
   display:flex;
   align-items:center;
   gap:14px;
@@ -5240,7 +5240,7 @@ Don’t show
   padding-top:22px;
   border-top:1px solid rgba(255,255,255,.2);
 }
-.library main section.contact-section.dark-people.dark .person img{
+.library main section.contact-section.staff.dark .person img{
   display:block;
   flex:0 0 64px;
   width:64px;
@@ -5249,37 +5249,37 @@ Don’t show
   border-radius:50%;
   object-fit:cover;
 }
-.library main section.contact-section.dark-people.dark .person i{ display:none; }
-.library main section.contact-section.dark-people.dark .person div{
+.library main section.contact-section.staff.dark .person i{ display:none; }
+.library main section.contact-section.staff.dark .person div{
   display:flex;
   flex-direction:column;
   gap:5px;
 }
-.library main section.contact-section.dark-people.dark .person strong{
+.library main section.contact-section.staff.dark .person strong{
   color:#fff;
   font:700 13px/1.8 Dana,sans-serif;
 }
-.library main section.contact-section.dark-people.dark .person small{
+.library main section.contact-section.staff.dark .person small{
   color:#b9cbd6;
   font:400 10px/1.9 Dana,sans-serif;
 }
-.library main section.contact-section.dark-people.dark .form-side{
+.library main section.contact-section.staff.dark .form-side{
   min-width:0;
   padding:28px;
   border:1px solid #d5e1e8;
   background:#f3f6f8;
 }
-.library main section.contact-section.dark-people.dark .form-side form{ margin:0; }
-.library main section.contact-section.dark-people.dark .form-grid{
+.library main section.contact-section.staff.dark .form-side form{ margin:0; }
+.library main section.contact-section.staff.dark .form-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:13px;
 }
-.library main section.contact-section.dark-people.dark .field{ min-width:0; }
-.library main section.contact-section.dark-people.dark .field-message{ grid-column:1/-1; }
-.library main section.contact-section.dark-people.dark .field input,
-.library main section.contact-section.dark-people.dark .field select,
-.library main section.contact-section.dark-people.dark .field textarea{
+.library main section.contact-section.staff.dark .field{ min-width:0; }
+.library main section.contact-section.staff.dark .field-message{ grid-column:1/-1; }
+.library main section.contact-section.staff.dark .field input,
+.library main section.contact-section.staff.dark .field select,
+.library main section.contact-section.staff.dark .field textarea{
   
   width:100%;
   min-width:0;
@@ -5292,17 +5292,17 @@ Don’t show
   color:#17364b;
   font:400 11px/1.9 Dana,sans-serif;
 }
-.library main section.contact-section.dark-people.dark .field textarea{
+.library main section.contact-section.staff.dark .field textarea{
   min-height:112px;
   resize:vertical;
 }
-.library main section.contact-section.dark-people.dark .field input:focus,
-.library main section.contact-section.dark-people.dark .field select:focus,
-.library main section.contact-section.dark-people.dark .field textarea:focus{
+.library main section.contact-section.staff.dark .field input:focus,
+.library main section.contact-section.staff.dark .field select:focus,
+.library main section.contact-section.staff.dark .field textarea:focus{
   border-color:#28749b;
   outline:2px solid rgba(40,116,155,.15);
 }
-.library main section.contact-section.dark-people.dark .actions{
+.library main section.contact-section.staff.dark .actions{
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -5310,11 +5310,11 @@ Don’t show
   gap:14px;
   margin-top:18px;
 }
-.library main section.contact-section.dark-people.dark .actions small{
+.library main section.contact-section.staff.dark .actions small{
   color:#718391;
   font:400 10px/1.9 Dana,sans-serif;
 }
-.library main section.contact-section.dark-people.dark .send{
+.library main section.contact-section.staff.dark .send{
   display:inline-flex;
   align-items:center;
   gap:22px;
@@ -5327,23 +5327,23 @@ Don’t show
   font:700 11px Dana,sans-serif;
   cursor:pointer;
 }
-.library main section.contact-section.dark-people.dark .send span{
+.library main section.contact-section.staff.dark .send span{
   font:400 17px Arial,sans-serif;
 }
 @media(max-width:850px){
-  .library main section.contact-section.dark-people.dark > .wrap{
+  .library main section.contact-section.staff.dark > .wrap{
     grid-template-columns:1fr;
     gap:28px;
   }
-  .library main section.contact-section.dark-people.dark .person{ margin-top:22px; }
+  .library main section.contact-section.staff.dark .person{ margin-top:22px; }
 }
 @media(max-width:560px){
-  .library main section.contact-section.dark-people.dark{ padding:48px 15px; }
-  .library main section.contact-section.dark-people.dark .intro-copy h2{ font-size:23px; }
-  .library main section.contact-section.dark-people.dark .form-side{ padding:18px; }
-  .library main section.contact-section.dark-people.dark .form-grid{ grid-template-columns:1fr; }
-  .library main section.contact-section.dark-people.dark .field-message{ grid-column:auto; }
-  .library main section.contact-section.dark-people.dark .actions{
+  .library main section.contact-section.staff.dark{ padding:48px 15px; }
+  .library main section.contact-section.staff.dark .intro-copy h2{ font-size:23px; }
+  .library main section.contact-section.staff.dark .form-side{ padding:18px; }
+  .library main section.contact-section.staff.dark .form-grid{ grid-template-columns:1fr; }
+  .library main section.contact-section.staff.dark .field-message{ grid-column:auto; }
+  .library main section.contact-section.staff.dark .actions{
     align-items:flex-start;
     flex-direction:column;
   }
@@ -5373,10 +5373,10 @@ Don’t show
 }
 
 /* Audit stage 04 — lock the contact portrait to a true 64px circle against global image rules. */
-.library main section.contact-section.dark-people.dark .person{
+.library main section.contact-section.staff.dark .person{
   min-width:0;
 }
-.library main section.contact-section.dark-people.dark .person img{
+.library main section.contact-section.staff.dark .person img{
   
   display:block;
   flex:0 0 64px;
@@ -5472,12 +5472,12 @@ Don’t show
   .library main section#home.hero{ padding:48px 16px; }
   .library main section#home.hero h1{ font-size:26px; }
 }
-.library main section.contact-section.dark-people.dark .form-side{
+.library main section.contact-section.staff.dark .form-side{
   width:100%;
   max-width:none;
   min-width:0;
 }
-.library main section.contact-section.dark-people.dark .form-side form{
+.library main section.contact-section.staff.dark .form-side form{
   display:block;
   width:100%;
   max-width:none;
@@ -5486,14 +5486,14 @@ Don’t show
   border:0;
   box-shadow:none;
 }
-.library main section.contact-section.dark-people.dark .form-grid{
+.library main section.contact-section.staff.dark .form-grid{
   width:100%;
   grid-template-columns:repeat(2,minmax(0,1fr));
   align-items:start;
 }
-.library main section.contact-section.dark-people.dark .field input,
-.library main section.contact-section.dark-people.dark .field select,
-.library main section.contact-section.dark-people.dark .field textarea{
+.library main section.contact-section.staff.dark .field input,
+.library main section.contact-section.staff.dark .field select,
+.library main section.contact-section.staff.dark .field textarea{
   display:block;
   width:100%;
   max-width:none;
@@ -5503,11 +5503,11 @@ Don’t show
   transform:none;
   appearance:auto;
 }
-.library main section.contact-section.dark-people.dark .field textarea{
+.library main section.contact-section.staff.dark .field textarea{
   height:112px;
   min-height:112px;
 }
-.library main section.contact-section.dark-people.dark .send{
+.library main section.contact-section.staff.dark .send{
   width:auto;
   min-width:0;
   height:auto;
@@ -5515,10 +5515,10 @@ Don’t show
   transform:none;
 }
 @media(max-width:560px){
-  .library main section.contact-section.dark-people.dark .form-grid{
+  .library main section.contact-section.staff.dark .form-grid{
     grid-template-columns:minmax(0,1fr);
   }
-  .library main section.contact-section.dark-people.dark .field-message{
+  .library main section.contact-section.staff.dark .field-message{
     grid-column:1;
   }
 }
@@ -6569,19 +6569,19 @@ Don’t show
 /* Restore contact5 exactly to the visual rules in backup/contact37.css.
    The previous element-only variant incorrectly added a pale form panel
    and reduced the personnel portrait to a small circle. */
-.library main section.contact-section.dark-people.dark{
+.library main section.contact-section.staff.dark{
   padding:76px 0;
   background:#102e43;
   color:#fff;
   border-bottom:1px solid #29475b;
 }
-.library main section.contact-section.dark-people.dark > .wrap{
+.library main section.contact-section.staff.dark > .wrap{
   width:min(1240px,calc(100% - 48px));
   max-width:1240px;
   grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
   gap:82px;
 }
-.library main section.contact-section.dark-people.dark .form-side{
+.library main section.contact-section.staff.dark .form-side{
   width:auto;
   max-width:none;
   min-width:0;
@@ -6589,7 +6589,7 @@ Don’t show
   border:0;
   background:transparent;
 }
-.library main section.contact-section.dark-people.dark .form-side form{
+.library main section.contact-section.staff.dark .form-side form{
   width:100%;
   max-width:none;
   margin:0;
@@ -6598,21 +6598,21 @@ Don’t show
   background:transparent;
   box-shadow:none;
 }
-.library main section.contact-section.dark-people.dark .form-grid{
+.library main section.contact-section.staff.dark .form-grid{
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:22px 34px;
   direction:ltr;
 }
-.library main section.contact-section.dark-people.dark .field{
+.library main section.contact-section.staff.dark .field{
   display:flex;
   flex-direction:column;
   gap:0;
   min-width:0;
   direction:rtl;
 }
-.library main section.contact-section.dark-people.dark .field input,
-.library main section.contact-section.dark-people.dark .field select,
-.library main section.contact-section.dark-people.dark .field textarea{
+.library main section.contact-section.staff.dark .field input,
+.library main section.contact-section.staff.dark .field select,
+.library main section.contact-section.staff.dark .field textarea{
   display:block;
   width:100%;
   max-width:none;
@@ -6630,30 +6630,30 @@ Don’t show
   font:13px Dana,sans-serif;
   appearance:auto;
 }
-.library main section.contact-section.dark-people.dark .field textarea{
+.library main section.contact-section.staff.dark .field textarea{
   min-height:94px;
   height:auto;
   resize:vertical;
 }
-.library main section.contact-section.dark-people.dark .field input::placeholder,
-.library main section.contact-section.dark-people.dark .field textarea::placeholder{
+.library main section.contact-section.staff.dark .field input::placeholder,
+.library main section.contact-section.staff.dark .field textarea::placeholder{
   color:#a8bdc9;
   opacity:1;
 }
-.library main section.contact-section.dark-people.dark .field input:focus,
-.library main section.contact-section.dark-people.dark .field select:focus,
-.library main section.contact-section.dark-people.dark .field textarea:focus{
+.library main section.contact-section.staff.dark .field input:focus,
+.library main section.contact-section.staff.dark .field select:focus,
+.library main section.contact-section.staff.dark .field textarea:focus{
   border-bottom:2px solid #1680bb;
   outline:0;
 }
-.library main section.contact-section.dark-people.dark .person{
+.library main section.contact-section.staff.dark .person{
   align-items:center;
   gap:24px;
   margin-top:42px;
   padding-top:0;
   border-top:0;
 }
-.library main section.contact-section.dark-people.dark .person img{
+.library main section.contact-section.staff.dark .person img{
   display:block;
   flex:0 0 164px;
   width:164px;
@@ -6669,14 +6669,14 @@ Don’t show
   outline-offset:0;
   object-fit:cover;
 }
-.library main section.contact-section.dark-people.dark .person i{
+.library main section.contact-section.staff.dark .person i{
   display:block;
   flex:0 0 2px;
   width:2px;
   height:118px;
   background:#4b9ac4;
 }
-.library main section.contact-section.dark-people.dark .actions{
+.library main section.contact-section.staff.dark .actions{
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -6684,11 +6684,11 @@ Don’t show
   gap:16px;
   margin-top:25px;
 }
-.library main section.contact-section.dark-people.dark .actions small{
+.library main section.contact-section.staff.dark .actions small{
   color:#a9bdc9;
   font-size:10px;
 }
-.library main section.contact-section.dark-people.dark .send{
+.library main section.contact-section.staff.dark .send{
   width:auto;
   min-width:0;
   min-height:0;
@@ -6703,29 +6703,29 @@ Don’t show
   font:700 12px Dana,sans-serif;
 }
 @media(max-width:720px){
-  .library main section.contact-section.dark-people.dark{
+  .library main section.contact-section.staff.dark{
     padding:55px 0;
   }
-  .library main section.contact-section.dark-people.dark > .wrap{
+  .library main section.contact-section.staff.dark > .wrap{
     width:calc(100% - 32px);
     grid-template-columns:minmax(0,1fr);
     gap:30px;
   }
-  .library main section.contact-section.dark-people.dark .form-grid{
+  .library main section.contact-section.staff.dark .form-grid{
     grid-template-columns:minmax(0,1fr);
     gap:17px;
   }
-  .library main section.contact-section.dark-people.dark .field-message{
+  .library main section.contact-section.staff.dark .field-message{
     grid-column:auto;
   }
-  .library main section.contact-section.dark-people.dark .actions{
+  .library main section.contact-section.staff.dark .actions{
     align-items:flex-start;
     flex-direction:column;
   }
-  .library main section.contact-section.dark-people.dark .person{
+  .library main section.contact-section.staff.dark .person{
     gap:18px;
   }
-  .library main section.contact-section.dark-people.dark .person img{
+  .library main section.contact-section.staff.dark .person img{
     flex-basis:116px;
     width:116px;
     min-width:116px;
@@ -6734,7 +6734,7 @@ Don’t show
     min-height:116px;
     max-height:116px;
   }
-  .library main section.contact-section.dark-people.dark .person i{
+  .library main section.contact-section.staff.dark .person i{
     height:90px;
   }
 }
