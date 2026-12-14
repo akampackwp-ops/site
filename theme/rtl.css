@@ -7,7 +7,7 @@
   font-display: swap;
 }
 
-body {
+html[dir="rtl"] body {
   font-family: Dana, sans-serif;
 }
 
