@@ -12,7 +12,6 @@
   };
 
   const openModal = modal => {
-    if (!modal) return;
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     const video = getModalVideo(modal);
