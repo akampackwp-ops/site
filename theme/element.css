@@ -33,6 +33,8 @@
 
 @import url("element-hero59.css");
 
+@import url("element-contact-tiles.css");
+
 /* Element-only behavior and safe defaults. */
 .element-page { min-width: 320px; }
 .element-main { width: 100%; }
