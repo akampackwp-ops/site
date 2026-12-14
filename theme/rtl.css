@@ -47,7 +47,7 @@ header nav.is-open {
 @keyframes certificate-slide-next {
 from {
   opacity: .35;
-  transform: translateX(70px);
+  transform: translateX(-70px);
 }
 
 to {
@@ -59,7 +59,7 @@ to {
 @keyframes certificate-slide-prev {
 from {
   opacity: .35;
-  transform: translateX(-70px);
+  transform: translateX(70px);
 }
 
 to {
