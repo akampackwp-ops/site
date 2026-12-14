@@ -55224,3 +55224,264 @@ a {
     gap:7px;
   }
 }
+
+
+/* Restore the splitbox + following paired-image imagebox from a (1).html.
+   The current section ID is story-a1 (not the source demo's #story). */
+.element-page .element-main section.splitbox.split-style1#story-a1 {
+  position:relative;
+  display:block;
+  width:100%;
+  margin:0;
+  padding:72px 0;
+  background:#ffffff;
+  color:#193342;
+  direction:rtl;
+}
+.element-page .element-main section.splitbox.split-style1#story-a1 > .container.grid {
+  display:grid;
+  grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  align-items:center;
+  gap:50px;
+  width:min(1240px,calc(100% - 48px));
+  margin-inline:auto;
+}
+.element-page .element-main section.splitbox.split-style1#story-a1 .splitboxlead {
+  min-width:0;
+  max-width:540px;
+  overflow-wrap:anywhere;
+}
+.element-page .element-main section.splitbox.split-style1#story-a1 .splitboxlead .eyebrow {
+  display:block;
+  margin:0 0 10px;
+  color:#087a7d;
+  font:700 11px/1.9 Dana,sans-serif;
+}
+.element-page .element-main section.splitbox.split-style1#story-a1 .splitboxlead h2 {
+  margin:8px 0 12px;
+  color:#193342;
+  font:800 27px/1.65 Dana,sans-serif;
+}
+.element-page .element-main section.splitbox.split-style1#story-a1 .splitboxlead p {
+  margin:0;
+  color:#687983;
+  font:400 13px/2.2 Dana,sans-serif;
+}
+.element-page .element-main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:12px;
+  min-width:0;
+}
+.element-page .element-main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 > .card {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-width:0;
+  min-height:170px;
+  height:100%;
+  margin:0;
+  padding:22px 18px;
+  border:0;
+  border-radius:0;
+  background:#f5f7f5;
+  box-shadow:none;
+  overflow-wrap:anywhere;
+}
+.element-page .element-main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 > .card b {
+  display:block;
+  margin:0 0 8px;
+  color:#087a7d;
+  font:700 22px/1.5 Dana,sans-serif;
+}
+.element-page .element-main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 > .card h3 {
+  margin:4px 0 9px;
+  color:#193342;
+  font:800 16px/1.7 Dana,sans-serif;
+}
+.element-page .element-main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 > .card p {
+  margin:0;
+  color:#5f707d;
+  font:400 11px/2 Dana,sans-serif;
+}
+@media(max-width:850px) {
+  .element-page .element-main section.splitbox.split-style1#story-a1 > .container.grid {
+    grid-template-columns:minmax(0,1fr);
+    gap:25px;
+  }
+  .element-page .element-main section.splitbox.split-style1#story-a1 .splitboxlead {
+    max-width:720px;
+  }
+}
+@media(max-width:767px) {
+  .element-page .element-main section.splitbox.split-style1#story-a1 {
+    padding:55px 0;
+  }
+  .element-page .element-main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:479px) {
+  .element-page .element-main section.splitbox.split-style1#story-a1 > .container.grid {
+    width:calc(100% - 32px);
+  }
+  .element-page .element-main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .element-page .element-main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 > .card {
+    min-height:0;
+    padding:18px;
+  }
+}
+
+/* The paired-image section immediately following story-a1. */
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(28px,5vw,64px);
+  width:min(1240px,calc(100% - 48px));
+  margin:0 auto;
+  padding:78px 0;
+  background:transparent;
+  color:#193342;
+  direction:rtl;
+  box-sizing:border-box;
+}
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01::before {
+  position:absolute;
+  z-index:-1;
+  inset-block:0;
+  left:50%;
+  width:100vw;
+  content:"";
+  background:#f5f7f5;
+  transform:translateX(-50%);
+}
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  gap:12px;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  overflow:visible;
+  background:transparent;
+}
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair img {
+  display:block;
+  width:100%;
+  height:330px;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  object-fit:cover;
+}
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair img:last-child {
+  height:250px;
+  margin-top:70px;
+}
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent {
+  min-width:0;
+  max-width:100%;
+  padding:0;
+}
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent .eyebrow {
+  display:block;
+  margin:0 0 10px;
+  color:#087a7d;
+  font:700 11px/1.9 Dana,sans-serif;
+}
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent h2 {
+  margin:10px 0 16px;
+  color:#193342;
+  font:800 26px/1.7 Dana,sans-serif;
+}
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent p {
+  margin:0;
+  color:#5f707d;
+  font:400 12px/2.2 Dana,sans-serif;
+}
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent ul {
+  display:grid;
+  gap:7px;
+  margin:18px 0 22px;
+  padding:0;
+  list-style:none;
+}
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent li {
+  position:relative;
+  display:block;
+  margin:0;
+  padding:0 18px 0 0;
+  color:#637686;
+  font:400 11px/2.1 Dana,sans-serif;
+  list-style:none;
+}
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent li::before {
+  position:absolute;
+  top:calc(1.05em - 3px);
+  right:0;
+  left:auto;
+  width:6px;
+  height:6px;
+  min-width:6px;
+  border:0;
+  border-radius:50%;
+  background:#28749b;
+  content:"";
+}
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent > a.button.blue,
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent > a.button.blue:visited,
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent > a.button.blue:hover,
+.element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent > a.button.blue:focus-visible {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:10px 20px;
+  border:0;
+  border-radius:0;
+  background:#0756a5;
+  color:#ffffff !important;
+  font:700 12px/1.8 Dana,sans-serif;
+  text-decoration:none;
+}
+@media(max-width:767px) {
+  .element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 {
+    grid-template-columns:minmax(0,1fr);
+    gap:28px;
+    width:calc(100% - 40px);
+    padding:58px 0;
+  }
+  .element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair img {
+    height:300px;
+  }
+  .element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair img:last-child {
+    height:230px;
+    margin-top:45px;
+  }
+}
+@media(max-width:420px) {
+  .element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 {
+    width:calc(100% - 32px);
+    padding:42px 0;
+  }
+  .element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair {
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+  .element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair img,
+  .element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair img:last-child {
+    height:auto;
+    aspect-ratio:1.45 / 1;
+    margin:0;
+  }
+  .element-page .element-main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent h2 {
+    font-size:23px;
+  }
+}
