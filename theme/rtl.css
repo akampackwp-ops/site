@@ -1,12 +1,5 @@
 /* Persian and RTL overrides */
 
-@font-face {
-  font-family: Dana;
-  src: url("fonts/DanaFaNum-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-display: swap;
-}
-
 html[dir="rtl"] body {
   font-family: Dana, sans-serif;
   font-feature-settings: "ss01";
