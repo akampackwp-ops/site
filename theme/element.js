@@ -69,21 +69,4 @@
     });
   }
 
-  const items = document.querySelectorAll('.reveal');
-  if (!items.length) return;
-
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const item = entry.target;
-        item.classList.add('visible');
-        observer.unobserve(item);
-      });
-    }, { threshold: 0.12 });
-
-    items.forEach(item => observer.observe(item));
-  } else {
-    items.forEach(item => item.classList.add('visible'));
-  }
 })();
