@@ -5099,28 +5099,6 @@ Don’t show
   background:#eaf4fb;
   color:#064a8e;
 }
-.element-page .element-main section#about{
-  display:block;
-  position:relative;
-  width:100%;
-  max-width:none;
-  height:auto;
-  min-height:0;
-  margin:0;
-  padding:78px 24px;
-  background:#edf2f5;
-  color:#17364c;
-  direction:rtl;
-}
-.element-page .element-main section#about>.container.about-grid{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  align-items:center;
-  gap:clamp(30px,5vw,70px);
-  width:min(1240px,100%);
-  max-width:1240px;
-  margin-inline:auto;
-}
 .element-page .element-main section#about .about-visual{
   position:relative;
   min-width:0;
@@ -6860,7 +6838,6 @@ Don’t show
   background:#102b3e;
   color:#f5f8fa;
 }
-.element-page .element-main .wrap{width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
 .element-page .element-main .contact-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 34px;background: rgb(255, 255, 255, 0);border: 0;}
 .element-page .element-main .contact-heading h2{margin:7px 0 0;color:#fff;font:700 25px/1.45 Dana,sans-serif}
 .element-page .element-main .contact-heading p{max-width:440px;margin:0;color:#aebdca;font:400 13px/2 Dana,sans-serif}
