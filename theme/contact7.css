@@ -10,21 +10,8 @@
     src: url("fonts/DanaFaNum-Bold.woff2") format("woff2");
     font-weight: 700;
     font-display: swap
-}
-
-* {
+}.element-page .element-main *{
     box-sizing: border-box
-}
-
-html {
-    scroll-behavior: smooth
-}
-
-body {
-    margin: 0;
-    font-family: Dana,sans-serif;
-    color: #17283a;
-    background: #f4f6f8
 }
 
 .contact-creative-03 {
