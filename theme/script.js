@@ -53,7 +53,9 @@ const bindBackdropClose = (dialog, close) => {
 
 const resetVideo = video => {
   video.pause();
-  video.currentTime = 0;
+  try {
+    video.currentTime = 0;
+  } catch (_) {}
 };
 
 const playVideo = video => {
