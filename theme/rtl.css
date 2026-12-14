@@ -18,11 +18,6 @@ html[dir="rtl"] body {
   padding-inline-end: 0;
 }
 
-html[dir="rtl"] :where(h1, h2, h3, h4) {
-
-  text-align: start;
-}
-
 @keyframes certificate-slide-next {
 from {
   opacity: .35;
