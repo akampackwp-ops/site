@@ -14676,10 +14676,7 @@ body.p75 .p75-footer nav a {
 }
 
 /* New independent design systems: 76 Uncode editorial,77 Woodmart commerce,78 Apple/Adobe narrative */
-body.p76,body:has(.production-hero),body:has(.p78-hero) {
-    margin: 0!important;
-    min-width: 320px
-}
+body.p76,/* Shared body reset removed: embedded pages must not reset the library document. */
 
 body.p76 {
     background: #f4f7fc;
@@ -14951,27 +14948,13 @@ body:has(.production-hero) .p77-foot small,body:has(.p78-hero) .p78-foot small {
     }
 }
 
-body:has(.production-hero) {
-    margin: 0!important;
-    background: #f4f6fa;
-    color: #101d35;
-    font-family: Dana,Tahoma,sans-serif
-}
+/* p77 body reset removed for embedded rendering. */
 
-body:has(.production-hero) * {
-    box-sizing: border-box
-}
+/* p77 universal reset removed; global box sizing is supplied by the theme. */
 
-body:has(.production-hero) a {
-    text-decoration: none;
-    color: inherit
-}
+/* p77 global anchor reset removed. */
 
-body:has(.production-hero) img {
-    display: block;
-    width: 100%;
-    object-fit: cover
-}
+/* p77 global image reset removed. */
 
 body:has(.production-hero) .p77-strip {
     height: 36px;
@@ -15538,28 +15521,13 @@ body:has(.production-hero) .p77-final>a {
     }
 }
 
-body:has(.p78-hero) {
-    margin: 0!important;
-    background: #f5f8fc;
-    color: #071a35;
-    font-family: Dana,Tahoma,sans-serif
-}
+/* p78 body reset removed for embedded rendering. */
 
-body:has(.p78-hero) * {
-    box-sizing: border-box
-}
+/* p78 universal reset removed; global box sizing is supplied by the theme. */
 
-body:has(.p78-hero) a {
-    text-decoration: none;
-    color: inherit
-}
+/* p78 global anchor reset removed. */
 
-body:has(.p78-hero) img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover
-}
+/* p78 global image reset removed. */
 
 body:has(.p78-hero) .p78-head {
     height: 80px;
@@ -19960,10 +19928,7 @@ body.p84 .p84-footer>a {
 }
 
 /* Pages 85ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“87: autoplay sliders and distinct visual systems */
-body.p85,body:has(.p87-hero),body:has(.p87-hero) {
-    margin: 0;
-    overflow-x: hidden
-}
+body.p85,/* p87 body reset removed for embedded rendering. */
 
 body.p85 {
     --p85-blue: #0759a8;
