@@ -1,24 +1,24 @@
 (() => {
+  const getModalVideo = modal => modal?.querySelector('video');
+
   const closeModal = modal => {
     if (!modal) return;
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
-    const video = modal.querySelector('video');
-    if (video) {
-      video.pause();
-      try { video.currentTime = 0; } catch (_) {}
-    }
+    const video = getModalVideo(modal);
+    if (!video) return;
+    video.pause();
+    try { video.currentTime = 0; } catch (_) {}
   };
 
   const openModal = modal => {
     if (!modal) return;
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
-    const video = modal.querySelector('video');
-    if (video) {
-      const playback = video.play();
-      if (playback && typeof playback.catch === 'function') playback.catch(() => {});
-    }
+    const video = getModalVideo(modal);
+    if (!video) return;
+    const playback = video.play();
+    if (playback && typeof playback.catch === 'function') playback.catch(() => {});
   };
 
   document.addEventListener('click', event => {
