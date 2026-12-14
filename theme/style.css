@@ -1103,12 +1103,6 @@ background: rgb(234, 242, 251)
 }
 }
 
-@supports (padding: max(0px)) {
-  body {
-  padding-right: max(0px, env(safe-area-inset-left));
-  padding-left: max(0px, env(safe-area-inset-right))
-}
-}
 
 .feature-list {
   gap: 45px;
