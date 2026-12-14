@@ -53873,3 +53873,18 @@ a {
 .element-page .element-main section.b19-hero .b19-hero-title h1 {
   font-family: Dana, sans-serif;
 }
+
+
+/* Audit stage 02 — isolate the home hero from the legacy global .hero flex layout. */
+.element-page .element-main section#home.hero {
+  display:block;
+  min-height:0;
+  align-items:initial;
+  justify-content:initial;
+}
+.element-page .element-main section#home.hero > .container.hero-grid {
+  display:grid;
+  width:min(1240px,100%);
+  max-width:1240px;
+  margin-inline:auto;
+}
