@@ -1264,3 +1264,37 @@
     padding-top:12px;
   }
 }
+
+
+/* Audit stage 28 — prevent the split-style1 editorial grid from overflowing on long content. */
+.element-page .element-main section.splitbox.split-style1 > .container.grid {
+  grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  min-width:0;
+}
+.element-page .element-main section.splitbox.split-style1 > .container.grid > * {
+  min-width:0;
+}
+.element-page .element-main section.splitbox.split-style1 .splitboxlead {
+  overflow-wrap:anywhere;
+}
+.element-page .element-main section.splitbox.split-style1 .cardgrid.card-style1 {
+  min-width:0;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.element-page .element-main section.splitbox.split-style1 .cardgrid.card-style1 > .card {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+@media(max-width:850px) {
+  .element-page .element-main section.splitbox.split-style1 > .container.grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .element-page .element-main section.splitbox.split-style1 .cardgrid.card-style1 {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+@media(max-width:620px) {
+  .element-page .element-main section.splitbox.split-style1 .cardgrid.card-style1 {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
