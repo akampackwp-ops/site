@@ -47850,22 +47850,22 @@ a {
   color:#f5f8fa;
 }
 .element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-inner{width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
-.element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 34px}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 34px;background: rgb(255, 255, 255, 0);border: 0;}
 .element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-heading h2{margin:7px 0 0;color:#fff;font:700 25px/1.45 Dana,sans-serif}
 .element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-heading p{max-width:440px;margin:0;color:#aebdca;font:400 13px/2 Dana,sans-serif}
 .element-page .element-main section.contact-scene.scene-8.layout-cutout .eyebrow{color:#8bc4e2;font:700 10px/1.8 Dana,sans-serif;letter-spacing:1.6px}
 .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card{min-width:0;min-height:250px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px 15px;text-align:center;text-decoration:none;color:#fff;background:#28749b;clip-path:polygon(0 0,calc(100% - 25px) 0,100% 25px,100% 100%,25px 100%,0 calc(100% - 25px));transition:transform .25s ease,border-color .25s ease,background .25s ease}
-.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:nth-child(even){background:#fff;color:#17283a;clip-path:polygon(25px 0,100% 0,100% calc(100% - 25px),calc(100% - 25px) 100%,0 100%,0 25px)}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card{min-width:0;min-height:250px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px 15px;text-align:center;text-decoration:none;color:#fff;background:#28749b;clip-path:polygon(0 0,calc(100% - 25px) 0,100% 25px,100% 100%,25px 100%,0 calc(100% - 25px));transition:transform .25s ease,border-color .25s ease,background .25s ease;border: 0;}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:nth-child(even){background:#fff;color:#17283a;clip-path:polygon(25px 0,100% 0,100% calc(100% - 25px),calc(100% - 25px) 100%,0 100%,0 25px);}
 .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:hover{transform:translateY(-6px)}
-.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-icon{font:400 54px/1.1 Arial,sans-serif;display:grid;place-items:center;min-height:70px;color:#fff}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-icon{font:400 54px/1.1 Arial,sans-serif;display:grid;place-items:center;min-height:70px;color:#fff;border: 0;margin: 0;}
 .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-label{font:400 12px/1.8 Dana,sans-serif;color:#b6c4cf}
 .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-value{max-width:100%;font:700 15px/1.7 Dana,sans-serif;overflow-wrap:anywhere;color:#fff}
 .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:nth-child(even) .contact-icon{color:#28749b}
 .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:nth-child(even) .contact-label{color:#71808d}
 .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:nth-child(even) .contact-value{color:#17283a}
-.element-page .element-main section.contact-scene.scene-8.layout-cutout .card-mark{position:absolute;left:16px;bottom:13px;color:#28749b;font:400 17px/1 Arial,sans-serif}
-.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:nth-child(even) .card-mark{color:#28749b}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .card-mark{position:absolute;left:16px;bottom:13px;color:#28749b;font:400 17px/1 Arial,sans-serif;}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:nth-child(even) .card-mark{color:#28749b;position: absolute;left: 16px;bottom: 13px;color: var(--blue);font-size: 17px;/* bottom: 0; */top: auto;}
 @media(max-width:900px){
  .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-heading{align-items:flex-start;flex-direction:column;gap:10px}
@@ -48934,7 +48934,7 @@ a {
   overflow:hidden;
   padding:76px 24px;
   color:#eaf3f8;
-  background:#102d42;
+  background: #ebf0f4;
   isolation:isolate;
 }
 .element-page .element-main .scene.scene-5:before{
@@ -48942,8 +48942,8 @@ a {
   position:absolute;
   z-index:-1;
   inset:0 55% 0 0;
-  background:#163b53;
-  clip-path:polygon(18% 0,100% 0,82% 100%,0 100%);
+  background: #ebf0f4;
+  /* clip-path:polygon(18% 0,100% 0,82% 100%,0 100%); */
 }
 .element-page .element-main .scene.scene-5 > .wrap{
   width:min(1240px,100%);
@@ -48955,6 +48955,8 @@ a {
   align-items:end;
   gap:12px 32px;
   margin:0 0 28px;
+  background: rgb(255, 255, 255, 0);
+  border: 0;
 }
 .element-page .element-main .scene.scene-5 .eyebrow{
   display:block;
@@ -48965,12 +48967,12 @@ a {
 }
 .element-page .element-main .scene.scene-5 .intro h2{
   margin:0;
-  color:#fff;
+  /* color:#fff; */
   font:700 26px/1.5 Dana,sans-serif;
 }
 .element-page .element-main .scene.scene-5 .intro p{
   margin:0;
-  color:#c0d0da;
+  /* color:#c0d0da; */
   font:400 12px/2.1 Dana,sans-serif;
 }
 .element-page .element-main .scene.scene-5 .composition{
@@ -49061,7 +49063,43 @@ a {
   padding:28px;
   background:#28749b;
   color:#fff;
+
+
+
+
+
+
+position: relative;
+    overflow: hidden;
+  
+ 
+
+
+
+
+  
 }
+
+.element-page .element-main .scene.scene-5 .art:after {
+    content: "";
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    border: 1px solid rgba(40, 116, 155, .35);
+    border-radius: 50%;
+    left: -55px;
+    bottom: -55px;
+    box-shadow: 0 0 0 18px rgba(40, 116, 155, .05), 0 0 0 38px rgba(40, 116, 155, .04);
+}
+.element-page .element-main .scene.scene-5 .art:before {
+  content: "";
+    position: absolute;
+    inset: 0;
+   
+    pointer-events;
+    background: repeating-linear-gradient(135deg,rgba(255,255,255,.18) 0,rgba(255,255,255,.18) 1px,transparent 1px,transparent 12px);
+}
+
 .element-page .element-main .scene.scene-5 .art-icon{
   display:grid;
   place-items:center;
@@ -49070,10 +49108,26 @@ a {
   border:1px solid rgba(255,255,255,.55);
   color:#fff;
   font:400 48px/1 Arial,sans-serif;
+  border: 0;
 }
 .element-page .element-main .scene.scene-5 .art strong{
   margin-top:38px;
   font:700 23px/1.7 Dana,sans-serif;
+  font-size: 17px;
+  max-width: 220px;
+  line-height: 1.8;
+  background: #f4f8fa;
+  padding: 7px 10px;
+  background: #12354c;
+  color: #fff;
+  position
+The position CSS property sets how an element is positioned in a document. The top, right, bottom, and left properties determine the final location of positioned elements.
+
+Widely available across major browsers (Baseline since January 2018)
+Learn more
+
+Don’t show: relative;
+  z-index: 1;
 }
 .element-page .element-main .scene.scene-5 .art small{
   margin-top:18px;
@@ -49975,7 +50029,7 @@ Don’t show
 /* Element Library: tiled contact channels */
 .element-page .element-main .contact-scene.scene-8.layout-tiles{direction:rtl;position:relative;padding:66px 24px;background:#eaf0f4;color:#17364b}
 .element-page .element-main .contact-scene.scene-8.layout-tiles>.scene-inner{width:min(1240px,100%);margin-inline:auto}
-.element-page .element-main .contact-scene.scene-8.layout-tiles .scene-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:26px}
+.element-page .element-main .contact-scene.scene-8.layout-tiles .scene-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:26px;background: rgb(255, 255, 255, 0);border: 0;}
 .element-page .element-main .contact-scene.scene-8.layout-tiles .scene-heading .eyebrow{display:block;margin-bottom:8px;color:#28749b;font:800 10px/1.8 Dana,sans-serif;letter-spacing:.08em}
 .element-page .element-main .contact-scene.scene-8.layout-tiles .scene-heading h2{margin:0;color:#153950;font:800 27px/1.6 Dana,sans-serif}
 .element-page .element-main .contact-scene.scene-8.layout-tiles .scene-heading>p{max-width:340px;margin:0;color:#60798a;font:400 12px/2 Dana,sans-serif}
@@ -50057,10 +50111,10 @@ Don’t show
   color:#fff;
 }
 .element-page .element-main .contact-scene.scene-8.layout-cutout .contact-card:hover {
-  transform:translateY(-4px);
-  border-color:#28749b;
-  background:#e1edf4;
-  color:#17364b;
+  /* transform:translateY(-4px); */
+  /* border-color:#28749b; */
+  /* background:#e1edf4; */
+  /* color:#17364b; */
 }
 .element-page .element-main .contact-scene.scene-8.layout-cutout .contact-icon {
   display:grid;
@@ -50124,7 +50178,7 @@ Don’t show
 /* Element Library: hatch-feature contact mosaic */
 .element-page .element-main .info-scene.scene-3.layout-hatch-feature{direction:rtl;padding:64px 24px;background:#102f45;color:#fff}
 .element-page .element-main .info-scene.scene-3.layout-hatch-feature>.info-wrap{width:min(1240px,100%);margin-inline:auto}
-.element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:24px}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:24px;background: rgb(255, 255, 255, 0);border: 0;}
 .element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro .eyebrow{display:block;margin-bottom:8px;color:#8fc6e1;font:800 10px/1.8 Dana,sans-serif;letter-spacing:.08em}
 .element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro h2{margin:0;color:#fff;font:800 26px/1.6 Dana,sans-serif}
 .element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro p{max-width:350px;margin:0;color:#c5d8e5;font:400 12px/2 Dana,sans-serif}
@@ -53600,7 +53654,7 @@ Don’t show
   aspect-ratio:1 / 1;
 }
 .element-page .element-main section.contact-scene.scene-8.layout-tiles .contact-card:nth-child(odd) .contact-icon {
-  background:#28749b;
+  /* background: #28749b00; */
   color:#fff;
 }
 .element-page .element-main section.contact-scene.scene-8.layout-tiles .contact-card:nth-child(even) .contact-icon {
@@ -55840,7 +55894,7 @@ Don’t show
 /* contact6 — isolated styles restored from backup/contact6.css */
 .element-page .element-main .ci02-section{direction:rtl;position:relative;overflow:hidden;padding:76px 24px;background:#102b3e;color:#f5f8fa}
 .element-page .element-main .ci02-inner{width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
-.element-page .element-main .ci02-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 34px}
+.element-page .element-main .ci02-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 34px;background: rgb(255, 255, 255, 0);border: 0;}
 .element-page .element-main .ci02-heading h2{margin:7px 0 0;color:#fff;font:700 25px/1.45 Dana,sans-serif}
 .element-page .element-main .ci02-heading p{max-width:440px;margin:0;color:#aebdca;font:400 13px/2 Dana,sans-serif}
 .element-page .element-main .ci02-eyebrow{color:#8bc4e2;font:700 10px/1.8 Dana,sans-serif;letter-spacing:1.6px}
@@ -55848,7 +55902,7 @@ Don’t show
 .element-page .element-main .ci02-card{min-width:0;min-height:250px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px 15px;border:0;border-radius:0;box-shadow:none;background:#28749b;color:#fff;text-align:center;text-decoration:none;transition:transform .25s ease,background-color .25s ease}
 .element-page .element-main .ci02-card:nth-child(2),.element-page .element-main .ci02-card:nth-child(3){background:#fff;color:#17283a;border:1px solid #d4dfe6}
 .element-page .element-main .ci02-icon{display:grid;place-items:center;min-height:70px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#28749b;font:400 54px/1.1 Arial,sans-serif}
-.element-page .element-main .ci02-card:nth-child(odd) .ci02-icon{color:#fff}
+.element-page .element-main .ci02-card:nth-child(odd) .ci02-icon{/* color:#fff; */}
 .element-page .element-main .ci02-label{color:#b6c4cf;font:400 12px/1.8 Dana,sans-serif}
 .element-page .element-main .ci02-value{display:block;max-width:100%;overflow-wrap:anywhere;color:#fff;font:700 15px/1.7 Dana,sans-serif}
 .element-page .element-main .ci02-card:nth-child(2) .ci02-label,.element-page .element-main .ci02-card:nth-child(3) .ci02-label{color:#71808d}
@@ -55937,7 +55991,7 @@ Don’t show
   color:#f5f8fa;
 }
 .element-page .element-main .c7-inner{width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
-.element-page .element-main .c7-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 34px}
+.element-page .element-main .c7-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 34px;background: rgb(255, 255, 255, 0);border: 0;}
 .element-page .element-main .c7-heading h2{margin:7px 0 0;color:#fff;font:700 25px/1.45 Dana,sans-serif}
 .element-page .element-main .c7-heading p{max-width:440px;margin:0;color:#aebdca;font:400 13px/2 Dana,sans-serif}
 .element-page .element-main .c7-eyebrow{color:#8bc4e2;font:700 10px/1.8 Dana,sans-serif;letter-spacing:1.6px}
