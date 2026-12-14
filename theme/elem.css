@@ -14380,11 +14380,6 @@ body[dir="rtl"] .hero h1 {
     font-display: swap;
 }
 
-/* Persian typography refinements are confined to the content library. */
-.element-page {
-    font-family: "Dana",Tahoma,sans-serif
-}
-
 /* The document direction and base font remain global; page-specific typography stays inside content. */
 .element-page {
     direction: rtl;
