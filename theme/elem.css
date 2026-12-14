@@ -1147,7 +1147,7 @@ margin-top: 0px;
 /* Homepage architecture refinements */
 /* Page-level resets intentionally omitted in the multi-page element library. */
 
-.element-page:has(.sitehead) .wrap{
+.element-page:has(.sitehead) .sitehead .wrap, .element-page:has(.sitehead) .brands .wrap, .element-page:has(.sitehead) .sitefooter .wrap{
     width: min(1240px,calc(100% - 52px));
     margin-inline:auto}
 
@@ -1367,7 +1367,7 @@ margin-top: 0px;
 }
 
 @media(max-width: 760px){
-    .element-page:has(.sitehead) .wrap{
+    .element-page:has(.sitehead) .sitehead .wrap, .element-page:has(.sitehead) .brands .wrap, .element-page:has(.sitehead) .sitefooter .wrap{
         width:min(100% - 34px,620px)
     }
 
@@ -1489,7 +1489,7 @@ margin-top: 0px;
 }
 
 @media(max-width: 390px){
-    .element-page:has(.sitehead) .wrap{
+    .element-page:has(.sitehead) .sitehead .wrap, .element-page:has(.sitehead) .brands .wrap, .element-page:has(.sitehead) .sitefooter .wrap{
         width:calc(100% - 26px)
     }
 }
