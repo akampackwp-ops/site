@@ -69,11 +69,10 @@ img, video {
 }
 
 img, picture, video, canvas, svg {
-  display: block;
-  max-width: 100%
+  display: block
 }
 
-img, video, canvas, svg, iframe {
+img, picture, video, canvas, svg, iframe {
   max-inline-size: 100%
 }
 
