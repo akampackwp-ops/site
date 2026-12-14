@@ -1,0 +1,67 @@
+/* Element Library: responsive refinements for the split story and paired image feature. */
+.element-page .element-main .splitbox.split-style1>.container.grid{
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+}
+.element-page .element-main .splitbox.split-style1 .cardgrid.card-style1>.card{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  height:100%;
+  box-sizing:border-box;
+}
+.element-page .element-main .splitbox.split-style1 .cardgrid.card-style1>.card p{
+  margin-top:auto;
+  padding-top:9px;
+}
+.element-page .element-main .imagebox.img-style2.back-greenlight{
+  box-sizing:border-box;
+}
+.element-page .element-main .imagebox.img-style2.back-greenlight .imageboxcontent{
+  max-width:560px;
+}
+.element-page .element-main .imagebox.img-style2.back-greenlight .imageboxmedia.imageboxpair img{
+  min-width:0;
+  background:#dce6ed;
+}
+.element-page .element-main .imagebox.img-style2.back-greenlight .imageboxcontent ul{
+  list-style:none;
+}
+.element-page .element-main .imagebox.img-style2.back-greenlight .imageboxcontent li{
+  position:relative;
+  padding-inline-start:18px;
+}
+.element-page .element-main .imagebox.img-style2.back-greenlight .imageboxcontent li:before{
+  position:absolute;
+  inset-inline-start:0;
+  top:.85em;
+  width:6px;
+  height:6px;
+  background:#28749b;
+  content:"";
+}
+@media(max-width:1024px){
+  .element-page .element-main .splitbox.split-style1>.container.grid{
+    grid-template-columns:minmax(0,1fr);
+    gap:25px;
+  }
+  .element-page .element-main .splitbox.split-style1 .splitboxlead{
+    max-width:760px;
+  }
+  .element-page .element-main .splitbox.split-style1 .cardgrid.card-style1{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .element-page .element-main .imagebox.img-style2.back-greenlight{
+    gap:32px;
+  }
+}
+@media(max-width:620px){
+  .element-page .element-main .splitbox.split-style1 .cardgrid.card-style1{
+    grid-template-columns:1fr;
+  }
+  .element-page .element-main .splitbox.split-style1 .cardgrid.card-style1>.card{
+    height:auto;
+  }
+  .element-page .element-main .imagebox.img-style2.back-greenlight .imageboxcontent li{
+    margin-inline:0;
+  }
+}
