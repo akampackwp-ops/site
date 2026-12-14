@@ -56,10 +56,6 @@ header .nav-close {
 }
 }
 
-@media (max-width: 640px) {
-
-}
-
 @keyframes certificate-slide-next {
 from {
   opacity: .35;
