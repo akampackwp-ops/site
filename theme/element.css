@@ -1,4 +1,5 @@
 /* Element library: page-specific styles are loaded without modifying shared stylesheets. */
+@import url("fa-refinements.css");
 @import url("about19.css");
 @import url("about22.css");
 @import url("about24.css");
@@ -29,3 +30,6 @@
 .element-page .b19-modal,
 .element-page .ab24-modal,
 .element-page .video-lightbox { z-index: 9999; }
+
+/* The two mother-layout pages keep their shared framework isolated from the library cascade. */
+.element-page .element-main .mother-page-scope { isolation: isolate; }
