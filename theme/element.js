@@ -1,5 +1,5 @@
 (() => {
-  const getModalVideo = modal => modal?.querySelector('video');
+  const getModalVideo = modal => modal.querySelector('video');
 
   const closeModal = modal => {
     if (!modal) return;
