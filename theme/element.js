@@ -32,7 +32,7 @@
       return;
     }
 
-    const closer = event.target.closest('[data-close], .lightbox-close');
+    const closer = event.target.closest('.lightbox-close');
     if (closer) {
       closeModal(closer.closest('.video-lightbox'));
       return;
