@@ -82,7 +82,8 @@ main {
 }
 
 section:not(.hero):not(.feature-strip) {
-  padding: 80px 0;
+  padding-block: 80px;
+  padding-inline: 0;
 }
 
 nav a:hover {
