@@ -10835,17 +10835,17 @@ body {
 /* Homepage architecture refinements */
 /* Page-level resets intentionally omitted in the multi-page element library. */
 
-.element-page .element-main:has(.p70-header) .p70-wrap {
+.element-page:has(.p70-header) .p70-wrap {
     width: min(1240px,calc(100% - 52px));
     margin-inline:auto}
 
-.element-page .element-main:has(.p70-header) .p70-topline {
+.element-page:has(.p70-header) .p70-topline {
     background: #edf3f1;
     color: #60757c;
     font-size: 10px
 }
 
-.element-page .element-main:has(.p70-header) .p70-topline-in {
+.element-page:has(.p70-header) .p70-topline-in {
     min-height: 34px;
     display: flex;
     align-items: center;
@@ -10853,18 +10853,18 @@ body {
     gap: 16px
 }
 
-.element-page .element-main:has(.p70-header) .p70-topline-in>div {
+.element-page:has(.p70-header) .p70-topline-in>div {
     display: flex;
     align-items: center;
     gap: 18px
 }
 
-.element-page .element-main:has(.p70-header) .p70-topline a {
+.element-page:has(.p70-header) .p70-topline a {
     font-weight: 700;
     color: #176d82
 }
 
-.element-page .element-main:has(.p70-header) .p70-header {
+.element-page:has(.p70-header) .p70-header {
     height: 78px;
     background: #fff;
     border-bottom: 1px solid #e5ece8;
@@ -10873,7 +10873,7 @@ body {
     z-index: 30
 }
 
-.element-page .element-main:has(.p70-header) .p70-nav {
+.element-page:has(.p70-header) .p70-nav {
     height: 100%;
     display: flex;
     align-items: center;
@@ -10881,7 +10881,7 @@ body {
     gap: 22px
 }
 
-.element-page .element-main:has(.p70-header) .p70-brand,.element-page .element-main:has(.p70-header) .p70-footer-brand {
+.element-page:has(.p70-header) .p70-brand,.element-page:has(.p70-header) .p70-footer-brand {
     display: flex;
     align-items: center;
     gap: 9px;
@@ -10891,13 +10891,13 @@ body {
     color: #126d85
 }
 
-.element-page .element-main:has(.p70-header) .p70-brand img {
+.element-page:has(.p70-header) .p70-brand img {
     width: 43px;
     height: 43px;
     object-fit: contain
 }
 
-.element-page .element-main:has(.p70-header) .p70-brand small,.element-page .element-main:has(.p70-header) .p70-footer-brand small {
+.element-page:has(.p70-header) .p70-brand small,.element-page:has(.p70-header) .p70-footer-brand small {
     display: block;
     font-size: 9px;
     line-height: 1.3;
@@ -10905,7 +10905,7 @@ body {
     color: #81939a
 }
 
-.element-page .element-main:has(.p70-header) .p70-menu {
+.element-page:has(.p70-header) .p70-menu {
     display: flex;
     align-items: center;
     gap: clamp(12px,1.7vw,25px);
@@ -10913,11 +10913,11 @@ body {
     color: #536b73
 }
 
-.element-page .element-main:has(.p70-header) .p70-menu a:hover {
+.element-page:has(.p70-header) .p70-menu a:hover {
     color: #087e9c
 }
 
-.element-page .element-main:has(.p70-header) .p70-nav-cta,.element-page .element-main:has(.p70-header) .p70-button {
+.element-page:has(.p70-header) .p70-nav-cta,.element-page:has(.p70-header) .p70-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -10931,16 +10931,16 @@ body {
     transition: background .2s,transform .2s
 }
 
-.element-page .element-main:has(.p70-header) .p70-nav-cta:hover,.element-page .element-main:has(.p70-header) .p70-button:hover {
+.element-page:has(.p70-header) .p70-nav-cta:hover,.element-page:has(.p70-header) .p70-button:hover {
     background: #075e78;
     transform: translateY(-2px)
 }
 
-.element-page .element-main:has(.p70-header) .p70-mobile-nav {
+.element-page:has(.p70-header) .p70-mobile-nav {
     display: none
 }
 
-.element-page .element-main:has(.p70-header) .p70-eyebrow {
+.element-page:has(.p70-header) .p70-eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -10950,18 +10950,18 @@ body {
     letter-spacing: .02em
 }
 
-.element-page .element-main:has(.p70-header) .p70-eyebrow:before {
+.element-page:has(.p70-header) .p70-eyebrow:before {
     content: "";
     width: 23px;
     height: 2px;
     background: #80ad4c
 }
 
-.element-page .element-main:has(.p70-header) .p70-section {
+.element-page:has(.p70-header) .p70-section {
     padding: 78px 0
 }
 
-.element-page .element-main:has(.p70-header) .p70-section-head {
+.element-page:has(.p70-header) .p70-section-head {
     display: flex;
     align-items: end;
     justify-content: space-between;
@@ -10969,7 +10969,7 @@ body {
     margin-bottom: 31px
 }
 
-.element-page .element-main:has(.p70-header) .p70-section-head h2 {
+.element-page:has(.p70-header) .p70-section-head h2 {
     font-size: clamp(27px,3vw,37px);
     font-weight: 700;
     line-height: 1.5;
@@ -10977,7 +10977,7 @@ body {
     margin: 8px 0 0
 }
 
-.element-page .element-main:has(.p70-header) .p70-section-head>p {
+.element-page:has(.p70-header) .p70-section-head>p {
     max-width: 460px;
     margin: 0;
     color: #718188;
@@ -10985,61 +10985,61 @@ body {
     line-height: 2.25
 }
 
-.element-page .element-main:has(.p70-header) .p70-industries {
+.element-page:has(.p70-header) .p70-industries {
     background: #fff
 }
 
-.element-page .element-main:has(.p70-header) .p70-industry-grid {
+.element-page:has(.p70-header) .p70-industry-grid {
     display: grid;
     grid-template-columns: repeat(4,minmax(0,1fr));
     gap: 15px
 }
 
-.element-page .element-main:has(.p70-header) .p70-industry-grid article {
+.element-page:has(.p70-header) .p70-industry-grid article {
     border: 1px solid #e5ece8;
     background: #fff
 }
 
-.element-page .element-main:has(.p70-header) .p70-industry-grid img {
+.element-page:has(.p70-header) .p70-industry-grid img {
     width: 100%;
     height: 190px;
     object-fit: cover
 }
 
-.element-page .element-main:has(.p70-header) .p70-industry-grid article>div {
+.element-page:has(.p70-header) .p70-industry-grid article>div {
     padding: 17px
 }
 
-.element-page .element-main:has(.p70-header) .p70-industry-grid small {
+.element-page:has(.p70-header) .p70-industry-grid small {
     font-size: 9px;
     color: #16809a
 }
 
-.element-page .element-main:has(.p70-header) .p70-industry-grid h3 {
+.element-page:has(.p70-header) .p70-industry-grid h3 {
     font-size: 17px;
     font-weight: 700;
     color: #214653;
     margin: 5px 0
 }
 
-.element-page .element-main:has(.p70-header) .p70-industry-grid p {
+.element-page:has(.p70-header) .p70-industry-grid p {
     font-size: 9px;
     line-height: 2.1;
     color: #74858b;
     margin: 0
 }
 
-.element-page .element-main:has(.p70-header) .p70-brands {
+.element-page:has(.p70-header) .p70-brands {
     background: #fff
 }
 
-.element-page .element-main:has(.p70-header) .p70-brand-grid {
+.element-page:has(.p70-header) .p70-brand-grid {
     display: grid;
     grid-template-columns: repeat(8,minmax(0,1fr));
     gap: 10px
 }
 
-.element-page .element-main:has(.p70-header) .p70-brand-grid>div {
+.element-page:has(.p70-header) .p70-brand-grid>div {
     height: 105px;
     border: 1px solid #edf1ef;
     display: grid;
@@ -11048,26 +11048,26 @@ body {
     background: #fff
 }
 
-.element-page .element-main:has(.p70-header) .p70-brand-grid img {
+.element-page:has(.p70-header) .p70-brand-grid img {
     max-width: 100%;
     max-height: 75px;
     object-fit: contain
 }
 
-.element-page .element-main:has(.p70-header) .p70-brand-foot {
+.element-page:has(.p70-header) .p70-brand-foot {
     margin: 16px 0 0;
     color: #87949a;
     font-size: 9px;
     line-height: 2
 }
 
-.element-page .element-main:has(.p70-header) .p70-footer {
+.element-page:has(.p70-header) .p70-footer {
     background: #173b4b;
     color: #fff;
     padding: 29px 0 14px
 }
 
-.element-page .element-main:has(.p70-header) .p70-footer-main {
+.element-page:has(.p70-header) .p70-footer-main {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -11076,29 +11076,29 @@ body {
     border-bottom: 1px solid rgba(255,255,255,.15)
 }
 
-.element-page .element-main:has(.p70-header) .p70-footer-brand {
+.element-page:has(.p70-header) .p70-footer-brand {
     color: #fff;
     font-size: 20px
 }
 
-.element-page .element-main:has(.p70-header) .p70-footer-brand img {
+.element-page:has(.p70-header) .p70-footer-brand img {
     filter: brightness(0) invert(1);
     width: 39px;
     height: 39px;
     object-fit: contain
 }
 
-.element-page .element-main:has(.p70-header) .p70-footer-brand small {
+.element-page:has(.p70-header) .p70-footer-brand small {
     color: #c1d1d2
 }
 
-.element-page .element-main:has(.p70-header) .p70-footer-main>p {
+.element-page:has(.p70-header) .p70-footer-main>p {
     font-size: 9px;
     color: #c4d2d3;
     margin: 0
 }
 
-.element-page .element-main:has(.p70-header) .p70-footer-main nav {
+.element-page:has(.p70-header) .p70-footer-main nav {
     display: flex;
     gap: 17px;
     flex-wrap: wrap;
@@ -11106,11 +11106,11 @@ body {
     color: #dce7e6
 }
 
-.element-page .element-main:has(.p70-header) .p70-footer-main nav a:hover {
+.element-page:has(.p70-header) .p70-footer-main nav a:hover {
     color: #b6d9c6
 }
 
-.element-page .element-main:has(.p70-header) .p70-footer-bottom {
+.element-page:has(.p70-header) .p70-footer-bottom {
     display: flex;
     justify-content: space-between;
     gap: 15px;
@@ -11119,63 +11119,63 @@ body {
     font-size: 8px
 }
 
-.element-page .element-main:has(.p70-header) a:focus-visible,.element-page .element-main:has(.p70-header) summary:focus-visible {
+.element-page:has(.p70-header) a:focus-visible,.element-page:has(.p70-header) summary:focus-visible {
     outline: 2px solid #e6a83e;
     outline-offset: 3px
 }
 
 @media(max-width: 1050px) {
-    .element-page .element-main:has(.p70-header) .p70-menu {
+    .element-page:has(.p70-header) .p70-menu {
         gap:11px;
         font-size: 10px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-industry-grid {
+    .element-page:has(.p70-header) .p70-industry-grid {
         grid-template-columns: repeat(2,minmax(0,1fr))
     }
 
-    .element-page .element-main:has(.p70-header) .p70-brand-grid {
+    .element-page:has(.p70-header) .p70-brand-grid {
         grid-template-columns: repeat(4,1fr)
     }
 }
 
 @media(max-width: 760px) {
-    .element-page .element-main:has(.p70-header) .p70-wrap {
+    .element-page:has(.p70-header) .p70-wrap {
         width:min(100% - 34px,620px)
     }
 
-    .element-page .element-main:has(.p70-header) .p70-topline-in {
+    .element-page:has(.p70-header) .p70-topline-in {
         min-height: 31px;
         font-size: 8px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-topline-in>div span {
+    .element-page:has(.p70-header) .p70-topline-in>div span {
         display: none
     }
 
-    .element-page .element-main:has(.p70-header) .p70-header {
+    .element-page:has(.p70-header) .p70-header {
         height: 68px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-menu,.element-page .element-main:has(.p70-header) .p70-nav-cta {
+    .element-page:has(.p70-header) .p70-menu,.element-page:has(.p70-header) .p70-nav-cta {
         display: none
     }
 
-    .element-page .element-main:has(.p70-header) .p70-brand {
+    .element-page:has(.p70-header) .p70-brand {
         font-size: 19px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-brand img {
+    .element-page:has(.p70-header) .p70-brand img {
         width: 37px;
         height: 37px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-mobile-nav {
+    .element-page:has(.p70-header) .p70-mobile-nav {
         display: block;
         position: relative
     }
 
-    .element-page .element-main:has(.p70-header) .p70-mobile-nav summary {
+    .element-page:has(.p70-header) .p70-mobile-nav summary {
         list-style: none;
         width: 39px;
         height: 39px;
@@ -11188,18 +11188,18 @@ body {
         cursor: pointer
     }
 
-    .element-page .element-main:has(.p70-header) .p70-mobile-nav summary::-webkit-details-marker {
+    .element-page:has(.p70-header) .p70-mobile-nav summary::-webkit-details-marker {
         display: none
     }
 
-    .element-page .element-main:has(.p70-header) .p70-mobile-nav summary span {
+    .element-page:has(.p70-header) .p70-mobile-nav summary span {
         display: block;
         width: 17px;
         height: 2px;
         background: #286273
     }
 
-    .element-page .element-main:has(.p70-header) .p70-mobile-nav nav {
+    .element-page:has(.p70-header) .p70-mobile-nav nav {
         position: absolute;
         top: 47px;
         left: 0;
@@ -11212,99 +11212,99 @@ body {
         gap: 0
     }
 
-    .element-page .element-main:has(.p70-header) .p70-mobile-nav nav a {
+    .element-page:has(.p70-header) .p70-mobile-nav nav a {
         padding: 10px 9px;
         font-size: 11px;
         color: #46616b;
         border-bottom: 1px solid #f0f3f1
     }
 
-    .element-page .element-main:has(.p70-header) .p70-mobile-nav nav a:last-child {
+    .element-page:has(.p70-header) .p70-mobile-nav nav a:last-child {
         border: 0
     }
 
-    .element-page .element-main:has(.p70-header) .p70-section {
+    .element-page:has(.p70-header) .p70-section {
         padding: 55px 0
     }
 
-    .element-page .element-main:has(.p70-header) .p70-section-head {
+    .element-page:has(.p70-header) .p70-section-head {
         display: block;
         margin-bottom: 22px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-section-head h2 {
+    .element-page:has(.p70-header) .p70-section-head h2 {
         font-size: 26px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-section-head>p {
+    .element-page:has(.p70-header) .p70-section-head>p {
         margin-top: 10px;
         font-size: 9px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-industry-grid {
+    .element-page:has(.p70-header) .p70-industry-grid {
         grid-template-columns: 1fr 1fr;
         gap: 9px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-industry-grid img {
+    .element-page:has(.p70-header) .p70-industry-grid img {
         height: 130px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-industry-grid article>div {
+    .element-page:has(.p70-header) .p70-industry-grid article>div {
         padding: 11px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-industry-grid h3 {
+    .element-page:has(.p70-header) .p70-industry-grid h3 {
         font-size: 13px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-industry-grid p {
+    .element-page:has(.p70-header) .p70-industry-grid p {
         font-size: 8px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-brand-grid {
+    .element-page:has(.p70-header) .p70-brand-grid {
         grid-template-columns: repeat(4,1fr);
         gap: 7px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-brand-grid>div {
+    .element-page:has(.p70-header) .p70-brand-grid>div {
         height: 76px;
         padding: 7px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-brand-grid img {
+    .element-page:has(.p70-header) .p70-brand-grid img {
         max-height: 55px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-brand-foot {
+    .element-page:has(.p70-header) .p70-brand-foot {
         font-size: 8px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-footer-main {
+    .element-page:has(.p70-header) .p70-footer-main {
         align-items: flex-start;
         flex-direction: column;
         gap: 12px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-footer-main nav {
+    .element-page:has(.p70-header) .p70-footer-main nav {
         gap: 13px
     }
 
-    .element-page .element-main:has(.p70-header) .p70-footer-bottom {
+    .element-page:has(.p70-header) .p70-footer-bottom {
         font-size: 7px
     }
 }
 
 @media(max-width: 390px) {
-    .element-page .element-main:has(.p70-header) .p70-wrap {
+    .element-page:has(.p70-header) .p70-wrap {
         width:calc(100% - 26px)
     }
 
-    .element-page .element-main:has(.p70-header) .p70-industry-grid {
+    .element-page:has(.p70-header) .p70-industry-grid {
         grid-template-columns: 1fr
     }
 
-    .element-page .element-main:has(.p70-header) .p70-industry-grid img {
+    .element-page:has(.p70-header) .p70-industry-grid img {
         height: 180px
     }
 }
