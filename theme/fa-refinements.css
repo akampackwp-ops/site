@@ -15627,7 +15627,7 @@ body:has(.p78-hero) .p78-hero>div {
     font-weight: 900
 }
 
-body:has(.p78-hero) h1 em {
+body:has(.p78-hero) .p78-hero h1 em {
     font-style: normal;
     color: #63a4ff
 }
@@ -15692,7 +15692,7 @@ body:has(.p78-hero) .p78-principles>span,body:has(.p78-hero) .p78-feature>div>sp
     font-weight: 900
 }
 
-body:has(.p78-hero) h2 {
+body:has(.p78-hero) :is(.p78-hero,.p78-market) h2 {
     font-size: clamp(30px,3.4vw,46px);
     line-height: 1.4;
     margin: 12px 0;
@@ -15946,7 +15946,7 @@ body:has(.p78-hero) .p78-final>a {
         font-size: 10px
     }
 
-    body:has(.p78-hero) h1 {
+    body:has(.p78-hero) .p78-hero h1 {
         font-size: 43px
     }
 
