@@ -54327,3 +54327,26 @@ a {
 .element-page .element-main section.splitbox.split-style1 .cardgrid.card-style1 > .card p{
   margin-top:auto;
 }
+
+/* Audit stage 12 — preserve square icon markers in the hatch-feature contact mosaic. */
+.element-page .element-main section.info-scene.scene-3.layout-hatch-feature .tile-icon{
+  box-sizing:border-box;
+  display:grid;
+  flex:0 0 36px;
+  width:36px;
+  min-width:36px;
+  max-width:36px;
+  height:36px;
+  min-height:36px;
+  max-height:36px;
+  aspect-ratio:1 / 1;
+  padding:0;
+  line-height:1;
+}
+.element-page .element-main section.info-scene.scene-3.layout-hatch-feature .tile.contact{
+  min-width:0;
+}
+.element-page .element-main section.info-scene.scene-3.layout-hatch-feature .tile.contact strong{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
