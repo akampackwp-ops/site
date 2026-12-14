@@ -54549,3 +54549,66 @@ a {
   background:#28749b;
   transform:none;
 }
+
+
+/* Follow-up: enforce plain white backgrounds and remove accidental check-list cards. */
+.element-page .element-main section.hero.gallery.section-review-target,
+.element-page .element-main section.hero.gallery.section-review-target::before,
+.element-page .element-main section.hero.gallery.section-review-target::after {
+  background:#ffffff !important;
+  background-image:none !important;
+}
+.element-page .element-main section.hero.gallery.section-review-target::before,
+.element-page .element-main section.hero.gallery.section-review-target::after {
+  content:none !important;
+  display:none !important;
+}
+.element-page .element-main section#about {
+  background:#ffffff !important;
+  background-image:none !important;
+}
+.element-page .element-main section#about .check-list {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px 16px;
+  margin:22px 0;
+  padding:0;
+  border:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.element-page .element-main section#about .check-list .check {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0 !important;
+  outline:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.element-page .element-main section#about .check-list .check i {
+  display:inline-flex;
+  flex:0 0 21px;
+  align-items:center;
+  justify-content:center;
+  width:21px;
+  height:21px;
+  padding:0;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:#28749b;
+  font-style:normal;
+}
+@media(max-width:560px) {
+  .element-page .element-main section#about .check-list {
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+  }
+}
