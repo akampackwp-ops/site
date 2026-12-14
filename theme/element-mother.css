@@ -14224,3 +14224,72 @@ body[dir="rtl"] .hero h1 {
 }
 
 }
+
+
+/* Element Library: CTA markup uses .btn, not the legacy .button.light variant. */
+.element-page .element-main .cta{
+  padding:0 24px 72px;
+  background:#fff;
+  direction:rtl;
+}
+.element-page .element-main .cta>.container{
+  width:min(1240px,100%);
+  margin-inline:auto;
+}
+.element-page .element-main .cta .cta-panel{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:28px;
+  overflow:hidden;
+  padding:34px clamp(22px,4vw,48px);
+  border-right:5px solid #65b5e5;
+  background:#0b3153;
+  color:#fff;
+}
+.element-page .element-main .cta .cta-panel:after{
+  display:none;
+}
+.element-page .element-main .cta .cta-panel h2{
+  margin:0 0 8px;
+  color:#fff;
+  font-family:Dana,Tahoma,sans-serif;
+  font-size:clamp(21px,2.4vw,29px);
+  font-weight:800;
+  line-height:1.6;
+}
+.element-page .element-main .cta .cta-panel p{
+  max-width:620px;
+  margin:0;
+  color:#d0dfeb;
+  font-family:Dana,Tahoma,sans-serif;
+  font-size:12px;
+  line-height:2.1;
+}
+.element-page .element-main .cta .cta-panel>a.btn{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  min-height:46px;
+  padding:11px 19px;
+  border:1px solid #8bc9ed;
+  background:#1478b9;
+  color:#fff;
+  font-family:Dana,Tahoma,sans-serif;
+  font-size:11px;
+  font-weight:700;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.element-page .element-main .cta .cta-panel>a.btn:hover{
+  background:#0d659f;
+  border-color:#c1e3f7;
+}
+@media(max-width:680px){
+  .element-page .element-main .cta{padding:0 16px 48px}
+  .element-page .element-main .cta .cta-panel{align-items:flex-start;flex-direction:column;gap:18px;padding:25px 20px}
+  .element-page .element-main .cta .cta-panel>a.btn{width:100%;box-sizing:border-box}
+}
