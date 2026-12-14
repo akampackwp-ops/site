@@ -6577,12 +6577,6 @@ html[dir="ltr"] body{
 @media (max-width: 560px){
   #industries .cardgrid.card-style1{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Persian hero headings: keep the visual scale compact. */
-body[dir="rtl"] .hero h1{
-  font-size: clamp(28px, 5.2vw, 31px);
-  line-height: 1.55;
-}
-
 /* Reusable contact callout matching the reference CTA treatment. */
 .cta{
   padding: 0 0 82px;
