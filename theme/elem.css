@@ -4009,10 +4009,6 @@ Don’t show
   flex-direction:column;
   align-items:flex-start;
   justify-content:center;
-  min-height:190px;
-  padding:26px;
-  /* border-inline-start:2px solid #6aa6c9; */
-  background:#e2ebf0;
   background: #28749b;
   color: #fff;
   padding: 30px;
