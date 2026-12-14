@@ -204,9 +204,7 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 
 /* Motion and print */
 
-@media print {
-  .header,
-}p,
+p,
 li,
 dd,
 blockquote,
