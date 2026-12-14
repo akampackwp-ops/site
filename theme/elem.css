@@ -2280,7 +2280,6 @@ body[dir="rtl"] .hero h1 {
   .hero.hero-split .media-feature { min-height: 360px; }
 }
 @media (max-width: 560px) {
-  .hero.hero-split { padding-block: 48px; }
   .hero.hero-split .media-feature { min-height: 280px; }
   .hero.hero-split .media-caption { left: 10px; bottom: 10px; padding: 11px 14px; }
 }
