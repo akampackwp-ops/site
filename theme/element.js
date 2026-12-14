@@ -27,10 +27,10 @@
 
     const opener = target.closest('[data-open]');
     if (opener) {
-      const target = document.getElementById(opener.dataset.open);
-      if (target?.classList.contains('video-lightbox')) {
+      const modal = document.getElementById(opener.dataset.open);
+      if (modal?.classList.contains('video-lightbox')) {
         event.preventDefault();
-        openModal(target);
+        openModal(modal);
       }
       return;
     }
