@@ -14153,4 +14153,74 @@ body[dir="rtl"] .hero h1 {
  .element-page .element-main .imagebox.img-style2.back-greenlight .imageboxcontent h2{font-size:22px}
 }
 
+
+/* Element library: scoped call-to-action panel */
+.element-page .element-main .cta{
+  direction:rtl;
+  position:relative;
+  width:100%;
+  padding:58px 24px;
+  background:#eaf0f3;
+}
+.element-page .element-main .cta>.container{
+  width:min(1240px,100%);
+  margin-inline:auto;
+}
+.element-page .element-main .cta .cta-panel{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:28px;
+  padding:34px 40px;
+  border-inline-start:5px solid #28749b;
+  background:#173b53;
+  color:#fff;
+}
+.element-page .element-main .cta .cta-panel>div{
+  min-width:0;
+  max-width:760px;
+}
+.element-page .element-main .cta .cta-panel h2{
+  margin:0 0 10px;
+  color:#fff;
+  font:800 24px/1.7 Dana,sans-serif;
+}
+.element-page .element-main .cta .cta-panel p{
+  margin:0;
+  color:#d0dce4;
+  font:400 12px/2.1 Dana,sans-serif;
+}
+.element-page .element-main .cta .cta-panel>a.btn{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:12px 20px;
+  border:1px solid #8fc6e1;
+  background:#28749b;
+  color:#fff;
+  font:700 11px/1.8 Dana,sans-serif;
+  text-decoration:none;
+  transition:background-color .2s ease,border-color .2s ease;
+}
+.element-page .element-main .cta .cta-panel>a.btn:hover{
+  border-color:#fff;
+  background:#20506d;
+}
+.element-page .element-main .cta .cta-panel>a.btn:focus-visible{
+  outline:3px solid #8fc6e1;
+  outline-offset:3px;
+}
+@media(max-width:700px){
+ .element-page .element-main .cta{padding:42px 18px}
+ .element-page .element-main .cta .cta-panel{align-items:flex-start;flex-direction:column;padding:26px 22px;gap:20px}
+ .element-page .element-main .cta .cta-panel h2{font-size:21px}
+}
+@media(max-width:480px){
+ .element-page .element-main .cta{padding:34px 15px}
+ .element-page .element-main .cta .cta-panel{padding:22px 18px}
+ .element-page .element-main .cta .cta-panel>a.btn{width:100%}
+}
+
 }
