@@ -7,31 +7,16 @@
 /* Shared component styles; component values remain in their own selectors. */
 
 /* Smooth in-page navigation; reduced-motion preference is honored below. */
-html {
-  overflow-x: clip;
-  scroll-behavior: smooth;
-}
+
 
 :where([id]) {
-  scroll-margin-block-start: 16px;
 }
 
 /* Base document styles */
-body {
-  margin: 0;
-  color: #263746;
-  background: #ffffff;
-  direction: inherit;
-  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem);
-  font-weight: 400;
-  line-height: 1.85;
-  text-align: start;
-}
+
  p {
     font-size: clamp(0.8rem, 0.91rem + 0.14vw, .88rem);
     color: #5f707d;
-    line-height: 1.8;
 }
 *,
 *::before,
@@ -40,8 +25,6 @@ body {
 }
 
 img, picture, video, canvas, svg{
-  display: block;
-  max-width: 100%;
 }
 
 img {
@@ -61,8 +44,6 @@ button {
 }
 
 a{
-  color: inherit;
-  text-decoration: none;
 }
 
 :where(a, button, input, select, textarea, summary):focus-visible{
@@ -157,19 +138,11 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 
 /* Buttons */
 .button {
-  display: inline-flex;
-  min-height: 46px;
-  align-items: center;
-  justify-content: center;
   gap: 8px;
   padding: 10px 22px;
   border: 0;
   background: #0756a5;
   color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.4;
-  text-align: center;
   transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
 
@@ -179,7 +152,6 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 
 .button:disabled,
 .button[aria-disabled="true"] {
-  cursor: not-allowed;
   opacity: .58;
   transform: none;
   transition: none;
@@ -250,9 +222,7 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 }
 
 @media (max-width: 479.98px) {
-  body {
-    font-size: clamp(0.8rem, 0.91rem + 0.14vw, .88rem);
-  }
+  
 
   .button {
     min-height: 44px;
@@ -263,10 +233,7 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
 /* Motion and print */
 
 @media print {
-  body {
-    color: #000000;
-    background: #ffffff;
-  }.header,
+  .header,
 .button{
   }
 }p,
@@ -279,7 +246,7 @@ label,
 .card{ overflow-wrap: anywhere; }
 .nav > a { display: inline-flex; min-height: 44px; align-items: center; }
 input, select, textarea{ min-inline-size: 0; max-inline-size: 100%; }
-button, a, input, select, textarea{ touch-action: manipulation; }
+button, a, input, select, textarea{ }
 @media (max-width: 767.98px) {.container,
 .imagebox{ inline-size: min(calc(100% - (clamp(14px, 4vw, 22px) * 2)), 1300px); }
   #story { padding-block: clamp(40px, 8vw, 60px); }.grid,
@@ -294,7 +261,7 @@ button, a, input, select, textarea{ touch-action: manipulation; }
   .card { padding: 16px; }
 }
 @media (max-width: 359.98px) {
-  body { font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem); }.container,
+  .container,
 .imagebox{ inline-size: min(calc(100% - 24px), 1300px); }
   .button { width: 100%; padding-inline: 12px; }
 }
@@ -307,15 +274,12 @@ button, a, input, select, textarea{ touch-action: manipulation; }
 .imagebox{ inline-size: min(calc(100% - (clamp(64px, 4vw, 112px) * 2)), 1300px); }
   #story { padding-block: clamp(88px, 5vw, 128px); }.grid,
 .cardgrid{ gap: 28px; }
-  body { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
+  
   .card { padding: 32px; }
 }
 @media (max-width: 767.98px) and (orientation: landscape) { #story { padding-block: 36px; } }
 @supports (padding: max(0px)) {
-  body {
-    padding-left: max(0px, env(safe-area-inset-left));
-    padding-right: max(0px, env(safe-area-inset-right));
-  }
+  
 }
 
 /* Overflow protection */
@@ -417,21 +381,17 @@ a[href]{
 /* Direction and media */
 
 img, video, canvas, svg, iframe{
-  max-inline-size: 100%;
 }
 
 img, video{
-  block-size: auto;
 }
 
 /* Device behavior */
 
 button, input, select, textarea, summary{
-  max-inline-size: 100%;
 }
 
 button, input:not([type="checkbox"]):not([type="radio"]), select, textarea{
-  min-block-size: 44px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -474,7 +434,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 /* Grid variants */
 .grid {
-  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 12px;
 }
@@ -509,19 +468,12 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
   color: #ffffff;
-  font-size: clamp(1.25rem, 1.16rem + 0.38vw, 1.5rem);
-  font-weight: 700;
 }
 
 .brand img {
   width: 42px;
   height: 42px;
-  object-fit: contain;
-  filter: brightness(0) invert(1);
   opacity: .8;
 }
 
@@ -550,13 +502,8 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 .hero {
-  position: relative;
-  display: flex;
   height: 680px;
   min-height: 570px;
-  align-items: flex-end;
-  overflow: hidden;
-  isolation: isolate;
   background: #173c4d;
   color: #ffffff;
 }
@@ -572,7 +519,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 .grid {
-  display: grid;
   gap: 12px;
 }
 
@@ -695,10 +641,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 /* Language-aware typography belongs to the shared design layer, not rtl.css. */
-html[dir="rtl"] body {
-  font-family: "Dana", Tahoma, sans-serif;
-  font-feature-settings: "ss01";
-}
+
 html[dir="ltr"] body {
   font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
