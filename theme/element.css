@@ -55954,3 +55954,129 @@ a {
     height:90px;
   }
 }
+
+
+/* contact6 — isolated contact-channel tiles; no shared contact/card selectors. */
+.element-page .element-main .ci02-section{
+  direction:rtl;
+  position:relative;
+  overflow:hidden;
+  padding:76px 24px;
+  background:#102b3e;
+  color:#f5f8fa;
+}
+.element-page .element-main .ci02-inner{
+  width:min(1240px,100%);
+  margin-inline:auto;
+  position:relative;
+  z-index:1;
+}
+.element-page .element-main .ci02-heading{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:28px;
+  margin:0 0 34px;
+}
+.element-page .element-main .ci02-heading h2{
+  margin:7px 0 0;
+  color:#fff;
+  font:700 25px/1.5 Dana,sans-serif;
+}
+.element-page .element-main .ci02-heading p{
+  max-width:440px;
+  margin:0;
+  color:#aebdca;
+  font:400 13px/2 Dana,sans-serif;
+}
+.element-page .element-main .ci02-eyebrow{
+  color:#8bc4e2;
+  font:700 10px/1.8 Dana,sans-serif;
+  letter-spacing:1.2px;
+}
+.element-page .element-main .ci02-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:18px;
+}
+.element-page .element-main .ci02-card{
+  position:relative;
+  display:flex;
+  min-width:0;
+  min-height:250px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:24px 14px;
+  border:1px solid #d2dfe6;
+  background:#fff;
+  color:#17364b;
+  text-align:center;
+  text-decoration:none;
+  transition:background-color .2s ease,transform .2s ease;
+}
+.element-page .element-main .ci02-card:nth-child(odd){
+  border-color:#28749b;
+  background:#28749b;
+  color:#fff;
+}
+.element-page .element-main .ci02-icon{
+  display:grid;
+  place-items:center;
+  box-sizing:border-box;
+  flex:0 0 78px;
+  width:78px;
+  min-width:78px;
+  height:78px;
+  min-height:78px;
+  margin:0;
+  padding:0;
+  border:1px solid #8eb6cb;
+  border-radius:50%;
+  color:#28749b;
+  font:400 43px/1 Arial,sans-serif;
+  aspect-ratio:1/1;
+}
+.element-page .element-main .ci02-card:nth-child(odd) .ci02-icon{
+  border-color:rgba(255,255,255,.55);
+  color:#fff;
+}
+.element-page .element-main .ci02-label{
+  color:#71808d;
+  font:400 11px/1.8 Dana,sans-serif;
+}
+.element-page .element-main .ci02-value{
+  max-width:100%;
+  color:#17364b;
+  font:700 13px/1.8 Dana,sans-serif;
+  overflow-wrap:anywhere;
+}
+.element-page .element-main .ci02-card:nth-child(odd) .ci02-label,
+.element-page .element-main .ci02-card:nth-child(odd) .ci02-value{
+  color:#fff;
+}
+.element-page .element-main .ci02-mark{
+  position:absolute;
+  left:15px;
+  bottom:12px;
+  color:inherit;
+  font:400 17px/1 Arial,sans-serif;
+}
+.element-page .element-main .ci02-card:hover{transform:translateY(-4px)}
+.element-page .element-main .ci02-card:focus-visible{
+  outline:3px solid #8bc4e2;
+  outline-offset:3px;
+}
+@media(max-width:900px){
+  .element-page .element-main .ci02-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .element-page .element-main .ci02-heading{align-items:flex-start;flex-direction:column;gap:9px}
+}
+@media(max-width:560px){
+  .element-page .element-main .ci02-section{padding:48px 15px}
+  .element-page .element-main .ci02-heading h2{font-size:22px}
+  .element-page .element-main .ci02-grid{gap:10px}
+  .element-page .element-main .ci02-card{min-height:200px;padding:18px 8px;gap:9px}
+  .element-page .element-main .ci02-icon{flex-basis:60px;width:60px;min-width:60px;height:60px;min-height:60px;font-size:34px}
+  .element-page .element-main .ci02-value{font-size:11px}
+}
