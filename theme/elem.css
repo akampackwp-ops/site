@@ -5156,7 +5156,7 @@ Don’t show
   background:#173b53;
 }
 @media(max-width:850px){
-  .library main section#about>.container.about-grid{grid-template-columns:1fr;}
+
   .library main section#about .about-visual{height:320px;}
 }
 @media(max-width:700px){
