@@ -13826,4 +13826,87 @@ body[dir="rtl"] .hero h1 {
  .element-page .element-main .p78-hero figcaption{right:14px;max-width:calc(100% - 28px);gap:8px;padding:10px 12px;font-size:9px}
 }
 
+
+/* Element library: scoped styling for the p78 regional-market section */
+.element-page .element-main .p78-market{
+  direction:rtl;
+  display:grid;
+  grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+  align-items:stretch;
+  gap:clamp(28px,5vw,68px);
+  width:min(1240px,calc(100% - 48px));
+  margin:0 auto;
+  padding:68px 0 82px;
+  color:#18364b;
+}
+.element-page .element-main .p78-market figure{
+  position:relative;
+  min-height:390px;
+  margin:0;
+  overflow:hidden;
+  background:#dce7ed;
+}
+.element-page .element-main .p78-market figure:after{
+  position:absolute;
+  inset:0;
+  content:"";
+  border:12px solid rgba(255,255,255,.16);
+  pointer-events:none;
+}
+.element-page .element-main .p78-market figure img{
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:390px;
+  object-fit:cover;
+}
+.element-page .element-main .p78-market>div{
+  align-self:center;
+  padding:24px 0;
+}
+.element-page .element-main .p78-market>div>span{
+  display:inline-block;
+  margin-bottom:13px;
+  color:#28749b;
+  font:700 11px/1.8 Dana,sans-serif;
+}
+.element-page .element-main .p78-market h2{
+  margin:0 0 18px;
+  color:#17364b;
+  font:800 25px/1.8 Dana,sans-serif;
+}
+.element-page .element-main .p78-market>div>p{
+  margin:0 0 24px;
+  color:#637686;
+  font:400 12px/2.2 Dana,sans-serif;
+}
+.element-page .element-main .p78-countries{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.element-page .element-main .p78-countries b{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:76px;
+  padding:8px 13px;
+  border:1px solid #d5e1e8;
+  background:#f3f7f9;
+  color:#28516b;
+  font:700 10px/1.8 Dana,sans-serif;
+}
+@media(max-width:800px){
+ .element-page .element-main .p78-market{grid-template-columns:1fr;gap:22px;padding:48px 0 58px}
+ .element-page .element-main .p78-market figure,.element-page .element-main .p78-market figure img{min-height:300px}
+ .element-page .element-main .p78-market>div{padding:0}
+}
+@media(max-width:540px){
+ .element-page .element-main .p78-market{width:calc(100% - 30px);padding:38px 0 48px}
+ .element-page .element-main .p78-market figure,.element-page .element-main .p78-market figure img{min-height:220px}
+ .element-page .element-main .p78-market h2{font-size:22px}
+ .element-page .element-main .p78-countries{gap:6px}
+ .element-page .element-main .p78-countries b{min-width:0;padding:7px 10px}
+}
+
 }
