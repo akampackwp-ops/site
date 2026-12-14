@@ -170,3 +170,38 @@
   .element-page .element-main section.hero.production-hero { padding: 44px 16px; }
   .element-page .element-main section.hero.production-hero .heroimg { height: 245px; }
 }
+
+/* Audit stage 08 — let the P81 editorial hero grow with its content instead of forcing a short fixed canvas. */
+.element-page .element-main section.p81-hero {
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  box-sizing:border-box;
+}
+.element-page .element-main section.p81-hero .p81-hero-copy,
+.element-page .element-main section.p81-hero .p81-hero-visual {
+  min-width:0;
+}
+.element-page .element-main section.p81-hero .p81-hero-bottom {
+  min-width:0;
+  flex-wrap:wrap;
+}
+@media(max-width:850px) {
+  .element-page .element-main section.p81-hero {
+    min-height:0;
+    height:auto;
+    padding-bottom:82px;
+  }
+}
+@media(max-width:560px) {
+  .element-page .element-main section.p81-hero {
+    padding-bottom:88px;
+  }
+  .element-page .element-main section.p81-hero .p81-hero-bottom {
+    align-items:flex-end;
+  }
+  .element-page .element-main section.p81-hero .p81-hero-dots {
+    flex:0 0 auto;
+  }
+}
