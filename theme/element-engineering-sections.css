@@ -205,3 +205,23 @@
     flex:0 0 auto;
   }
 }
+
+/* Audit stage 09 — make P87's existing active-slide state control the visible copy and image. */
+.element-page .element-main section.p87-hero .p87-hero-copy {
+  display:none;
+}
+.element-page .element-main section.p87-hero .p87-hero-copy.active {
+  display:block;
+}
+.element-page .element-main section.p87-hero .p87-visual {
+  display:none;
+}
+.element-page .element-main section.p87-hero .p87-visual.active {
+  display:block;
+}
+.element-page .element-main section.p87-hero .p87-visual img {
+  display:block;
+}
+.element-page .element-main section.p87-hero .p87-visual-index {
+  z-index:2;
+}
