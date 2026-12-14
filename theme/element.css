@@ -54359,3 +54359,14 @@ a {
 .element-page .element-main section.info-scene.scene-4.layout-split-contact .tile.contact.wide{
   min-width:0;
 }
+
+
+/* Audit stage 14 — restore the intended desktop placement of split-contact mosaic tiles. */
+@media (min-width:761px) {
+  .element-page .element-main section.info-scene.scene-4.layout-split-contact .tile-hatch {
+    grid-column:2 / 4;
+  }
+  .element-page .element-main section.info-scene.scene-4.layout-split-contact .tile.contact.wide {
+    grid-column:span 2;
+  }
+}
