@@ -1633,96 +1633,96 @@ margin-top: 0px;
   line-height: 1.55;
 }
 
-/* ===== company-story.css ===== */
-.library{--company-bg:#081b2d;--company-panel:#102940;--company-ink:#f2f5f7;--company-muted:#aab8c3;--company-blue:#28749b;--company-line:#294257;--company-paper:#f0f1ef}/* Embedded in element.html: document-level body styling is inherited from the host page. */.library main [class*="company-"] img{display:block;width:100%;height:100%;object-fit:cover}.library main [class*="company-"] a{color:inherit;text-decoration:none}.library main [class*="company-"] button{font:inherit}.company-wrap{width:min(1240px,calc(100% - 48px));margin:auto}.company-hero{padding:42px 0 30px;background:#081b2d}.company-hero-meta,.company-hero-foot{display:flex;justify-content:space-between;color:#91a5b4;font-size:10px}.company-hero-meta span:last-child,.company-hero-aside span:last-child{direction:ltr;}.company-hero-grid{display:grid;grid-template-columns:1fr 1.1fr 90px;gap:48px;align-items:center;margin:38px 0 42px}.company-hero-copy small,
-.company-future-copy>small{font-size:11px;color:#78b9df}.company-hero-copy h1{font-size:34px;line-height:1.55;margin:13px 0 16px}.company-hero-copy h1 em,.company-future-copy h2 em{font-style:normal;color:#78b9df}.company-hero-copy p{max-width:400px;color:#b1bec8;margin:0 0 25px}.company-hero-copy>a{font-size:12px;border-bottom:1px solid var(--company-blue);padding-bottom:8px}.company-hero-copy>a b{color:#78b9df;margin-right:15px}.company-hero-image{height:430px;margin:0;position:relative}.company-hero-image:before{content:"";position:absolute;inset:15px -15px -15px 15px;border:1px solid #416078}.company-hero-image img{position:relative}.company-hero-image figcaption{position:absolute;bottom:0;right:0;left:0;padding:13px 18px;background:#061626db;display:flex;justify-content:space-between;font-size:10px}.company-hero-image figcaption b{direction:ltr;}.company-hero-aside{height:100%;border-right:1px solid var(--company-line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;color:#9eb0bd;font-size:10px}.company-hero-aside b{font-size:29px;color:#78b9df;font-weight:400}.company-hero-aside i{height:54px;width:1px;background:#527087}.company-hero-foot{border-top:1px solid var(--company-line);padding-top:14px}.company-people{padding:88px 0 100px;background:#081b2d}.company-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:34px}.company-heading small{color:#78b9df;font-size:10px;direction:ltr}.company-heading h2{font-size:27px;line-height:1.7;margin:8px 0 0}.company-heading p{max-width:340px;color:#aab8c3;margin:0}.company-team-grid{display:grid;grid-template-columns:1.1fr .75fr .8fr;grid-template-rows:230px 190px;gap:14px}.company-team-grid figure{margin:0;overflow:hidden;position:relative}.company-team-main{grid-row:1/3}.company-team-main figcaption{position:absolute;bottom:0;right:0;background:#061626d9;padding:9px 14px;font-size:10px;color: #fff;}.company-team-note{background:#102940;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.company-team-note span,.company-team-note small{font-size:9px;color:#78b9df;direction:ltr}.company-team-note b{font-size:18px;line-height:1.8}.company-team-video{border:0;background:#28749b;color:white;display:flex;align-items:center;gap:15px;padding:20px;text-align:right;cursor:pointer}.company-team-video i{width:44px;height:44px;border:1px solid #ffffff9c;border-radius:50%;display:grid;place-items:center;font-style:normal}.company-team-video span{display:grid;gap:5px}.company-team-video b{font-size:13px}.company-team-video small{font-size:9px;direction:ltr;}.company-future{padding:88px 0;background:#081b2d}.company-future-copy{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:end;margin-bottom:35px}.company-future-copy>small{grid-column:1/3;direction:ltr;}.company-future-copy h2{font-size:27px;line-height:1.7;margin:8px 0}.company-future-copy p{color:#aab8c3;max-width:440px;margin:0}.company-land-grid{display:grid;grid-template-columns:1.3fr .7fr .75fr;grid-template-rows:320px;gap:14px}.company-land-grid figure{margin:0;position:relative}.company-land-main figcaption{position:absolute;bottom:0;right:0;background:#061626e8;padding:9px 14px;font-size:9px;direction:ltr;color: #fff;}.company-land-note{background:#102940;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.company-land-note>span{color:#78b9df;font-size:10px;direction:ltr}.company-land-note b{font-size:19px;line-height:1.8}.company-land-note p{color:#afbdc7;font-size:12px}.company-land-note button{border:1px solid #557188;background:transparent;color:#fff;padding:9px;text-align:right;font-size:11px;cursor:pointer}
-@media(max-width:850px){.company-hero-grid{grid-template-columns:1fr 1fr;gap:28px}.company-hero-aside{display:none}.company-team-grid{grid-template-columns:1fr 1fr;grid-template-rows:230px 180px 160px}.company-team-detail{display:none}.company-land-grid{grid-template-columns:1.1fr .9fr;grid-template-rows:280px 190px}.company-land-main{grid-column:1/3}.company-land-side{grid-column:1}}
-@media(max-width:560px){.company-wrap{width:calc(100% - 32px)}.company-hero{padding-top:28px}.company-hero-grid{grid-template-columns:1fr;margin:25px 0 30px}.company-hero-copy h1{font-size:27px}.company-hero-image{height:330px;margin:0 8px}.company-people,
-.company-future{padding:58px 0}.company-heading h2,
-.company-future-copy h2{font-size:22px}.company-heading{display:block}.company-heading p{margin-top:13px}.company-team-grid{grid-template-columns:1fr 1fr;grid-template-rows:220px 155px 145px}.company-team-note{padding:14px}.company-team-note b{font-size:15px}.company-team-video{padding:12px;gap:9px}.company-team-video i{width:34px;height:34px}.company-team-video b{font-size:11px}.company-future-copy{display:block}.company-future-copy p{margin-top:12px}.company-land-grid{grid-template-columns:1fr 1fr;grid-template-rows:220px 210px}.company-land-note{padding:14px}.company-land-note b{font-size:15px}.company-land-side{grid-column:1/3}}
+/* ===== profile-story.css ===== */
+.library{--profile-bg:#081b2d;--profile-panel:#102940;--profile-ink:#f2f5f7;--profile-muted:#aab8c3;--profile-blue:#28749b;--profile-line:#294257;--profile-paper:#f0f1ef}/* Embedded in element.html: document-level body styling is inherited from the host page. */.library main [class*="profile-"] img{display:block;width:100%;height:100%;object-fit:cover}.library main [class*="profile-"] a{color:inherit;text-decoration:none}.library main [class*="profile-"] button{font:inherit}.profile-wrap{width:min(1240px,calc(100% - 48px));margin:auto}.profile-hero{padding:42px 0 30px;background:#081b2d}.profile-hero-meta,.profile-hero-foot{display:flex;justify-content:space-between;color:#91a5b4;font-size:10px}.profile-hero-meta span:last-child,.profile-hero-aside span:last-child{direction:ltr;}.profile-hero-grid{display:grid;grid-template-columns:1fr 1.1fr 90px;gap:48px;align-items:center;margin:38px 0 42px}.profile-hero-copy small,
+.profile-future-copy>small{font-size:11px;color:#78b9df}.profile-hero-copy h1{font-size:34px;line-height:1.55;margin:13px 0 16px}.profile-hero-copy h1 em,.profile-future-copy h2 em{font-style:normal;color:#78b9df}.profile-hero-copy p{max-width:400px;color:#b1bec8;margin:0 0 25px}.profile-hero-copy>a{font-size:12px;border-bottom:1px solid var(--profile-blue);padding-bottom:8px}.profile-hero-copy>a b{color:#78b9df;margin-right:15px}.profile-hero-image{height:430px;margin:0;position:relative}.profile-hero-image:before{content:"";position:absolute;inset:15px -15px -15px 15px;border:1px solid #416078}.profile-hero-image img{position:relative}.profile-hero-image figcaption{position:absolute;bottom:0;right:0;left:0;padding:13px 18px;background:#061626db;display:flex;justify-content:space-between;font-size:10px}.profile-hero-image figcaption b{direction:ltr;}.profile-hero-aside{height:100%;border-right:1px solid var(--profile-line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;color:#9eb0bd;font-size:10px}.profile-hero-aside b{font-size:29px;color:#78b9df;font-weight:400}.profile-hero-aside i{height:54px;width:1px;background:#527087}.profile-hero-foot{border-top:1px solid var(--profile-line);padding-top:14px}.profile-people{padding:88px 0 100px;background:#081b2d}.profile-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:34px}.profile-heading small{color:#78b9df;font-size:10px;direction:ltr}.profile-heading h2{font-size:27px;line-height:1.7;margin:8px 0 0}.profile-heading p{max-width:340px;color:#aab8c3;margin:0}.profile-team-grid{display:grid;grid-template-columns:1.1fr .75fr .8fr;grid-template-rows:230px 190px;gap:14px}.profile-team-grid figure{margin:0;overflow:hidden;position:relative}.profile-team-main{grid-row:1/3}.profile-team-main figcaption{position:absolute;bottom:0;right:0;background:#061626d9;padding:9px 14px;font-size:10px;color: #fff;}.profile-team-note{background:#102940;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.profile-team-note span,.profile-team-note small{font-size:9px;color:#78b9df;direction:ltr}.profile-team-note b{font-size:18px;line-height:1.8}.profile-team-video{border:0;background:#28749b;color:white;display:flex;align-items:center;gap:15px;padding:20px;text-align:right;cursor:pointer}.profile-team-video i{width:44px;height:44px;border:1px solid #ffffff9c;border-radius:50%;display:grid;place-items:center;font-style:normal}.profile-team-video span{display:grid;gap:5px}.profile-team-video b{font-size:13px}.profile-team-video small{font-size:9px;direction:ltr;}.profile-future{padding:88px 0;background:#081b2d}.profile-future-copy{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:end;margin-bottom:35px}.profile-future-copy>small{grid-column:1/3;direction:ltr;}.profile-future-copy h2{font-size:27px;line-height:1.7;margin:8px 0}.profile-future-copy p{color:#aab8c3;max-width:440px;margin:0}.profile-land-grid{display:grid;grid-template-columns:1.3fr .7fr .75fr;grid-template-rows:320px;gap:14px}.profile-land-grid figure{margin:0;position:relative}.profile-land-main figcaption{position:absolute;bottom:0;right:0;background:#061626e8;padding:9px 14px;font-size:9px;direction:ltr;color: #fff;}.profile-land-note{background:#102940;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.profile-land-note>span{color:#78b9df;font-size:10px;direction:ltr}.profile-land-note b{font-size:19px;line-height:1.8}.profile-land-note p{color:#afbdc7;font-size:12px}.profile-land-note button{border:1px solid #557188;background:transparent;color:#fff;padding:9px;text-align:right;font-size:11px;cursor:pointer}
+@media(max-width:850px){.profile-hero-grid{grid-template-columns:1fr 1fr;gap:28px}.profile-hero-aside{display:none}.profile-team-grid{grid-template-columns:1fr 1fr;grid-template-rows:230px 180px 160px}.profile-team-detail{display:none}.profile-land-grid{grid-template-columns:1.1fr .9fr;grid-template-rows:280px 190px}.profile-land-main{grid-column:1/3}.profile-land-side{grid-column:1}}
+@media(max-width:560px){.profile-wrap{width:calc(100% - 32px)}.profile-hero{padding-top:28px}.profile-hero-grid{grid-template-columns:1fr;margin:25px 0 30px}.profile-hero-copy h1{font-size:27px}.profile-hero-image{height:330px;margin:0 8px}.profile-people,
+.profile-future{padding:58px 0}.profile-heading h2,
+.profile-future-copy h2{font-size:22px}.profile-heading{display:block}.profile-heading p{margin-top:13px}.profile-team-grid{grid-template-columns:1fr 1fr;grid-template-rows:220px 155px 145px}.profile-team-note{padding:14px}.profile-team-note b{font-size:15px}.profile-team-video{padding:12px;gap:9px}.profile-team-video i{width:34px;height:34px}.profile-team-video b{font-size:11px}.profile-future-copy{display:block}.profile-future-copy p{margin-top:12px}.profile-land-grid{grid-template-columns:1fr 1fr;grid-template-rows:220px 210px}.profile-land-note{padding:14px}.profile-land-note b{font-size:15px}.profile-land-side{grid-column:1/3}}
 
-.company-team-video small{color:#fff!important}
+.profile-team-video small{color:#fff!important}
 
 /* Element Library: complete image behavior for the people mosaic */
-.library main .company-people .company-team-grid figure{min-width:0;min-height:0;background:#102940}
-.library main .company-people .company-team-grid figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.library main .company-people .company-team-main img{object-position:center 38%}
-.library main .company-people .company-team-office img{object-position:center}
-.library main .company-people .company-heading h2{font-family:Dana,sans-serif;font-weight:700}
-.library main .company-people .company-heading p{font:400 12px/2.1 Dana,sans-serif}
-.library main .company-people .company-team-note b{font:700 17px/2 Dana,sans-serif}
-.library main .company-people .company-team-video b{font:700 12px/1.8 Dana,sans-serif}
-.library main .company-people .company-team-video:focus-visible{outline:2px solid #8fc6e1;outline-offset:3px}
-@media(max-width:560px){.library main .company-people{padding:54px 0 60px}.library main .company-people .company-heading{display:block;margin-bottom:22px}.library main .company-people .company-heading h2{font-size:23px;line-height:1.75}.library main .company-people .company-heading p{margin-top:12px}.library main .company-people .company-team-grid{grid-template-columns:1fr 1fr;grid-template-rows:210px 150px;gap:9px}.library main .company-people .company-team-main{grid-row:1/3}.library main .company-people .company-team-note{padding:14px}.library main .company-people .company-team-note b{font-size:14px}.library main .company-people .company-team-video{padding:12px;gap:8px}.library main .company-people .company-team-video b{font-size:10px}}
+.library main .profile-people .profile-team-grid figure{min-width:0;min-height:0;background:#102940}
+.library main .profile-people .profile-team-grid figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.library main .profile-people .profile-team-main img{object-position:center 38%}
+.library main .profile-people .profile-team-office img{object-position:center}
+.library main .profile-people .profile-heading h2{font-family:Dana,sans-serif;font-weight:700}
+.library main .profile-people .profile-heading p{font:400 12px/2.1 Dana,sans-serif}
+.library main .profile-people .profile-team-note b{font:700 17px/2 Dana,sans-serif}
+.library main .profile-people .profile-team-video b{font:700 12px/1.8 Dana,sans-serif}
+.library main .profile-people .profile-team-video:focus-visible{outline:2px solid #8fc6e1;outline-offset:3px}
+@media(max-width:560px){.library main .profile-people{padding:54px 0 60px}.library main .profile-people .profile-heading{display:block;margin-bottom:22px}.library main .profile-people .profile-heading h2{font-size:23px;line-height:1.75}.library main .profile-people .profile-heading p{margin-top:12px}.library main .profile-people .profile-team-grid{grid-template-columns:1fr 1fr;grid-template-rows:210px 150px;gap:9px}.library main .profile-people .profile-team-main{grid-row:1/3}.library main .profile-people .profile-team-note{padding:14px}.library main .profile-people .profile-team-note b{font-size:14px}.library main .profile-people .profile-team-video{padding:12px;gap:8px}.library main .profile-people .profile-team-video b{font-size:10px}}
 
 /* ===== element-about19-refine.css ===== */
 /* Element Library — compact responsive refinements for about concept 19 */
-.library main .company-hero,
-.library main .company-people,
-.library main .company-future{
+.library main .profile-hero,
+.library main .profile-people,
+.library main .profile-future{
   font-family: Dana, sans-serif;
 }
-.library main .company-wrap{
+.library main .profile-wrap{
   width: min(1240px, calc(100% - 40px));
   margin-inline: auto;
 }
-.library main .company-hero-copy h1{
+.library main .profile-hero-copy h1{
   font-size: clamp(29px, 3.2vw, 36px);
   line-height: 1.55;
 }
-.library main .company-heading h2,
-.library main .company-future-copy h2{
+.library main .profile-heading h2,
+.library main .profile-future-copy h2{
   font-size: clamp(25px, 2.8vw, 31px);
   line-height: 1.65;
 }
-.library main .company-hero-copy p,
-.library main .company-heading > p,
-.library main .company-future-copy p{
+.library main .profile-hero-copy p,
+.library main .profile-heading > p,
+.library main .profile-future-copy p{
   font-size: 13px;
   line-height: 2.15;
 }
-.library main .company-hero-image,
-.library main .company-team-main,
-.library main .company-team-office,
-.library main .company-team-detail{
+.library main .profile-hero-image,
+.library main .profile-team-main,
+.library main .profile-team-office,
+.library main .profile-team-detail{
   min-width: 0;
   overflow: hidden;
 }
-.library main .company-hero-image img,
-.library main .company-team-main img,
-.library main .company-team-office img,
-.library main .company-team-detail img{
+.library main .profile-hero-image img,
+.library main .profile-team-main img,
+.library main .profile-team-office img,
+.library main .profile-team-detail img{
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.library main .company-team-video{
+.library main .profile-team-video{
   font-family: Dana, sans-serif;
   cursor: pointer;
 }
 @media (max-width: 760px){
-  .library main .company-wrap{
+  .library main .profile-wrap{
     width: calc(100% - 32px);
   }
-  .library main .company-hero-grid{
+  .library main .profile-hero-grid{
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
-  .library main .company-hero-image{
+  .library main .profile-hero-image{
     min-height: 280px;
   }
-  .library main .company-heading{
+  .library main .profile-heading{
     grid-template-columns: 1fr;
     gap: 12px;
   }
 }
 @media (max-width: 520px){
-  .library main .company-hero-copy h1{
+  .library main .profile-hero-copy h1{
     font-size: 29px;
   }
-  .library main .company-heading h2,
-  .library main .company-future-copy h2{
+  .library main .profile-heading h2,
+  .library main .profile-future-copy h2{
     font-size: 25px;
   }
 }
@@ -3849,27 +3849,27 @@ Don’t show
 /* ===== element-dark-text-fix.css ===== */
 /* Element Library: readable typography on dark editorial sections. */
 /* Company story, people and future sections */
-.library main .company-hero .company-hero-copy h1,
-.library main .company-hero .company-hero-copy h1 em,
-.library main .company-people .company-heading h2,
-.library main .company-people .company-team-note b,
-.library main .company-future .company-future-copy h2{
+.library main .profile-hero .profile-hero-copy h1,
+.library main .profile-hero .profile-hero-copy h1 em,
+.library main .profile-people .profile-heading h2,
+.library main .profile-people .profile-team-note b,
+.library main .profile-future .profile-future-copy h2{
   color: #f5f8fb;
 }
-.library main .company-hero .company-hero-copy p,
-.library main .company-people .company-heading p,
-.library main .company-future .company-future-copy p,
-.library main .company-future .company-land-note p{
+.library main .profile-hero .profile-hero-copy p,
+.library main .profile-people .profile-heading p,
+.library main .profile-future .profile-future-copy p,
+.library main .profile-future .profile-land-note p{
   color: #c2d0da;
 }
-.library main .company-future .company-land-note b{
+.library main .profile-future .profile-land-note b{
   color: #f5f8fb;
 }
-.library main .company-hero .company-hero-copy>a,
-.library main .company-hero .company-hero-copy>a b{
+.library main .profile-hero .profile-hero-copy>a,
+.library main .profile-hero .profile-hero-copy>a b{
   color: #f5f8fb;
 }
-.library main .company-hero .company-hero-copy>a b{ color: #8bc9ed; }
+.library main .profile-hero .profile-hero-copy>a b{ color: #8bc9ed; }
 
 /* AB22 — dark company introduction */
 .library main .story-hero .story-copy h1,
@@ -3983,12 +3983,12 @@ Don’t show
 .library main section.hero.hero-feature .hero-heading p{ color:#c4d2df; }
 
 /* Dark editorial text corrections */
-.library main section.company-hero .company-hero-copy h1,
-.library main section.company-hero .company-hero-copy h1 *,
-.library main section.company-people .company-heading h2,
-.library main section.company-people .company-team-note b,
-.library main section.company-future .company-future-copy h2,
-.library main section.company-future .company-land-note b,
+.library main section.profile-hero .profile-hero-copy h1,
+.library main section.profile-hero .profile-hero-copy h1 *,
+.library main section.profile-people .profile-heading h2,
+.library main section.profile-people .profile-team-note b,
+.library main section.profile-future .profile-future-copy h2,
+.library main section.profile-future .profile-land-note b,
 .library main section.story-hero .story-copy h1,
 .library main section.story-hero .story-copy h1 *,
 .library main section.leadership .leadership-copy h2,
@@ -3997,20 +3997,20 @@ Don’t show
 .library main section.hero.production-hero .copy h1,
 .library main section.hero.production-hero .copy h1 *{ color:#f5f8fb; }
 
-.library main section.company-hero .company-hero-copy p,
-.library main section.company-people .company-heading p,
-.library main section.company-future .company-future-copy p,
-.library main section.company-future .company-land-note p,
+.library main section.profile-hero .profile-hero-copy p,
+.library main section.profile-people .profile-heading p,
+.library main section.profile-future .profile-future-copy p,
+.library main section.profile-future .profile-land-note p,
 .library main section.story-hero .story-copy p,
 .library main section.leadership .leadership-copy p,
 .library main section.contact-section.dark-people.dark .lead,
 .library main section.contact-section.dark-people.dark .person small,
 .library main section.hero.production-hero .copy p{ color:#c2d0da; }
 
-.library main section.company-hero .company-hero-copy>a,
+.library main section.profile-hero .profile-hero-copy>a,
 .library main section.story-hero .story-copy>a,
 .library main section.contact-section.dark-people.dark .intro-copy a{ color:#f5f8fb; }
-.library main section.company-future .company-land-note button{
+.library main section.profile-future .profile-land-note button{
   color:#f5f8fb; border-color:#7894a8;
 }
 
@@ -5356,11 +5356,11 @@ Don’t show
 .library{ min-width: 320px; }
 
 /* Step 01/30 — restore standalone about19 typography in the embedded b19 hero. */
-.library main section.company-hero{
+.library main section.profile-hero{
   font-family: Dana, sans-serif;
   line-height: 1.9;
 }
-.library main section.company-hero .company-hero-copy h1{
+.library main section.profile-hero .profile-hero-copy h1{
   font-family: Dana, sans-serif;
 }
 
