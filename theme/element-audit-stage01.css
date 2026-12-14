@@ -1438,3 +1438,20 @@
   inset:auto;
   top:auto;
 }
+
+/* Follow-up: P70 header must remain in normal document flow while scrolling. */
+.element-page > header.p70-header,
+.element-page > header.p70-header.is-sticky {
+  position:static !important;
+  inset:auto !important;
+  top:auto !important;
+  transform:none !important;
+}
+
+/* Imagebox green-light variant: keep the blue CTA label white despite generic anchor inheritance. */
+.element-page .element-main section.imagebox.img-style2.back-greenlight .imageboxcontent > a.button.blue,
+.element-page .element-main section.imagebox.img-style2.back-greenlight .imageboxcontent > a.button.blue:visited,
+.element-page .element-main section.imagebox.img-style2.back-greenlight .imageboxcontent > a.button.blue:hover,
+.element-page .element-main section.imagebox.img-style2.back-greenlight .imageboxcontent > a.button.blue:focus-visible {
+  color:#ffffff !important;
+}
