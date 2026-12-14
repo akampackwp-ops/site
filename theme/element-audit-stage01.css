@@ -915,3 +915,33 @@
     grid-template-columns:minmax(0,1fr);
   }
 }
+
+
+/* Audit stage 19 — keep the Paper profile intro columns shrinkable and its portrait fitted to the frame. */
+.element-page .element-main section.paper-intro .intro-grid,
+.element-page .element-main section.paper-intro .intro-copy,
+.element-page .element-main section.paper-intro .intro-photo {
+  min-width:0;
+}
+.element-page .element-main section.paper-intro .intro-photo {
+  overflow:hidden;
+}
+.element-page .element-main section.paper-intro .intro-photo img {
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  object-fit:cover;
+}
+@media(max-width:800px) {
+  .element-page .element-main section.paper-intro .intro-grid {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:24px;
+  }
+}
+@media(max-width:560px) {
+  .element-page .element-main section.paper-intro .intro-grid {
+    grid-template-columns:minmax(0,1fr);
+    gap:20px;
+  }
+}
