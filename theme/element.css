@@ -54253,3 +54253,59 @@ a {
     font-size:35px;
   }
 }
+
+/* Audit stage 10 — isolate contact5 form controls from generic element form styles. */
+.element-page .element-main section.contact-section.dark-people.dark .form-side,
+.element-page .element-main section.contact-section.dark-people.dark .form-side *{
+  box-sizing:border-box;
+}
+.element-page .element-main section.contact-section.dark-people.dark .form-side{
+  width:100%;
+  max-width:none;
+  min-width:0;
+}
+.element-page .element-main section.contact-section.dark-people.dark .form-side form{
+  display:block;
+  width:100%;
+  max-width:none;
+  padding:0;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+.element-page .element-main section.contact-section.dark-people.dark .form-grid{
+  width:100%;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+}
+.element-page .element-main section.contact-section.dark-people.dark .field input,
+.element-page .element-main section.contact-section.dark-people.dark .field select,
+.element-page .element-main section.contact-section.dark-people.dark .field textarea{
+  display:block;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  margin:0;
+  box-shadow:none;
+  transform:none;
+  appearance:auto;
+}
+.element-page .element-main section.contact-section.dark-people.dark .field textarea{
+  height:112px;
+  min-height:112px;
+}
+.element-page .element-main section.contact-section.dark-people.dark .send{
+  width:auto;
+  min-width:0;
+  height:auto;
+  box-shadow:none;
+  transform:none;
+}
+@media(max-width:560px){
+  .element-page .element-main section.contact-section.dark-people.dark .form-grid{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .element-page .element-main section.contact-section.dark-people.dark .field-message{
+    grid-column:1;
+  }
+}
