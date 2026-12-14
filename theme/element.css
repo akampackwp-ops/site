@@ -54003,3 +54003,18 @@ a {
     padding:17px 14px;
   }
 }
+
+
+/* Audit stage 06 — neutralize the legacy global .hero fixed height on the home section. */
+.element-page .element-main section#home.hero {
+  display:block;
+  width:100%;
+  max-width:none;
+  height:auto;
+  min-height:0;
+  margin:0;
+  flex:none;
+  flex-direction:initial;
+  align-items:initial;
+  justify-content:initial;
+}
