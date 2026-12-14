@@ -2327,7 +2327,6 @@ body[dir="rtl"] .hero h1 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: center;
   gap: 0;
-  display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 13px;
 }
@@ -48508,7 +48507,6 @@ Don’t show
   height: clamp(260px, 31vw, 390px);
   object-fit: cover;
   border: 1px solid rgba(173, 208, 231, .28);
-  width: 100%;
   height: 260px;
   object-fit
 Specifies how the contents of a replaced element should be scaled relative to the box established by its used height and width.
@@ -49457,8 +49455,6 @@ Don’t show
   overflow:hidden;
   background:#cbd9e2;
   height: 290px;
-  margin: 0;
-  overflow: hidden;
 }
 .element-page .element-main section.journey-panel figure.visual img {
   display:block;
@@ -49605,9 +49601,6 @@ Don’t show
   color: #fff;
   padding: 30px;
   min-height: 180px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
 }
 .element-page .element-main section.atelier-panel .atelier-mark strong {
   /* color:#1e628b; */
@@ -52504,11 +52497,6 @@ Don’t show
   margin:0;
   overflow:hidden;
   background:#eaf0f4;
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  overflow: hidden;
   background: #102e49;
   border: 1px solid #ffffff20;
 }
@@ -52539,8 +52527,6 @@ Don’t show
   /* background:transparent !important; */
   /* border:0 !important; */
   box-shadow:none !important;
-  display: flex;
-  flex-direction: column;
   justify-content: center;
   padding: 28px 34px;
   border: 1px solid #ffffff20;
