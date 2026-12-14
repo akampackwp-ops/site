@@ -24,6 +24,9 @@
 @import url("contact14.css");
 @import url("contact13.css");
 
+
+@import url("element-gallery.css");
+
 /* Element-only behavior and safe defaults. */
 .element-page { min-width: 320px; }
 .element-main { width: 100%; }
