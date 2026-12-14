@@ -232,7 +232,7 @@ nav > a {
 
 @media (max-width: 767.98px) {
   .button {
-    max-width: 100%;
+    max-inline-size: 100%;
     white-space: normal;
   }
 }
@@ -490,7 +490,7 @@ overflow: hidden
 
 @media (max-width: 980px) {
   .about-layout { grid-template-columns: minmax(0,1fr); gap: 25px; }
-  .about-media { width: 100%; max-width: 100%; min-height: 0; }
+  .about-media { width: 100%; max-inline-size: 100%; min-height: 0; }
   .about-frame { height: auto; aspect-ratio: 16 / 10; }
 }
 
@@ -609,7 +609,7 @@ color: rgb(255, 255, 255);
 @media (max-width: 420px) {
 
   .cert-grid figure > button {
-    max-width: 100%;
+    max-inline-size: 100%;
     padding: 7px;
     border-width: 5px;
   }
@@ -1688,7 +1688,7 @@ button:focus:not(:focus-visible) {
   display: block;
   width: auto;
   height: auto;
-  max-width: 100%;
+  max-inline-size: 100%;
   max-height: 100%;
   object-fit: contain;
   box-shadow: 0 12px 45px rgba(0, 0, 0, .32);
@@ -1933,7 +1933,7 @@ button:focus:not(:focus-visible) {
     margin-bottom: 22px;
   }
   .heading.split > p {
-    max-width: 100%;
+    max-inline-size: 100%;
     margin-top: 10px;
     font-size: 12px;
     line-height: 2.1;
@@ -3106,7 +3106,7 @@ header nav a,
   align-self:stretch;
   min-width:0;
   min-height:0;
-  max-width:100%;
+  max-inline-size:100%;
   object-fit:cover;
 
 }
@@ -4096,7 +4096,7 @@ section, .wrap{
 }
 
   :is(.comparison,.specs,.gauge,.differences) .table-wrap{
-  max-width:100%;
+  max-inline-size:100%;
   overflow-x:auto;
   overscroll-behavior-inline:contain;
   -webkit-overflow-scrolling:touch;
@@ -6228,7 +6228,7 @@ input, select, textarea{ min-inline-size: 0; }
 @media (max-width: 767.98px) and (orientation: landscape){ #story{ padding-block: 36px; } }
 
 pre{
-  max-width: 100%;
+  max-inline-size: 100%;
   white-space: pre-wrap;
 }
 
@@ -7796,7 +7796,7 @@ margin-top: 0px;
 
 /* ===== about24.css ===== *//* Embedded in element.html: document-level body styling is inherited from the host page. */.library main [class*="leadership-"] img{display:block;width:100%;height:100%;object-fit:cover}.library main [class*="leadership-"] a{color:inherit;text-decoration:none}.library main [class*="leadership-"] button{font:inherit}.leadership-copy>small{font-size:10px;color:#78b9df}
 .leadership{background:#102b40;padding:75px 0}.leadership-grid{display:grid;grid-template-columns:1fr 1.25fr 65px;gap:35px;align-items:center}.leadership-copy h2{font-size:27px;line-height:1.6}.leadership-copy p{font-size:12px;color:#aab9c4}.leadership-copy>span{font-size:10px;color:#78b9df}.leadership-photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.leadership-photos figure{height:280px;margin:0;position:relative;overflow:hidden}.leadership-photos figure+figure{margin-top:35px;height:245px}.leadership-photos figcaption{position:absolute;bottom:0;right:0;padding:18px 10px 7px;width:100%;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:10px}.leadership-mark{display:flex;flex-direction:column;align-items:center;color:#78b9df}.leadership-mark b{font-size:22px}.leadership-mark i{height:80px;width:1px;background:#45657b;margin:12px}.leadership-mark small{font-size:7px;writing-mode:vertical-rl;direction:ltr;color: #85b9de;}
-@media(max-width:560px){.leadership-grid{grid-template-columns:1fr 35px;gap:15px}.leadership-copy{grid-column:1 / -1}.leadership-photos{grid-column:1}.leadership-photos figure{height:210px}.leadership-photos figure+figure{height:185px;margin-top:22px}}img{display:block;max-width:100%;height:auto}.section-copy p{color:#53647a;margin:0 0 14px}.lead{font-size:18px;color:#243b58!important}.section-copy h2{font-size:30px;line-height:1.6;color:#0a2d54;margin:8px 0 16px}
+@media(max-width:560px){.leadership-grid{grid-template-columns:1fr 35px;gap:15px}.leadership-copy{grid-column:1 / -1}.leadership-photos{grid-column:1}.leadership-photos figure{height:210px}.leadership-photos figure+figure{height:185px;margin-top:22px}}img{display:block;max-inline-size:100%;height:auto}.section-copy p{color:#53647a;margin:0 0 14px}.lead{font-size:18px;color:#243b58!important}.section-copy h2{font-size:30px;line-height:1.6;color:#0a2d54;margin:8px 0 16px}
 /* Typography */
 
 .people small{color:#1682d5;font-weight:700}.people h2{font-size:27px;line-height:1.65;margin:10px 0}.people{padding:80px 0}.people-grid{display:grid;grid-template-columns:1fr 1fr;gap:65px;align-items:center}.industry-orbit{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.industry-orbit>*{padding:19px 10px;text-align:center;background:#f0f5fa;color:#17436a}.industry-orbit b{background:#08294e;color:#fff}@media(max-width:760px){.people-grid{grid-template-columns:1fr;gap:28px}.people{padding:55px 0}}@media(max-width:480px){.industry-orbit{grid-template-columns:1fr 1fr}}@media(max-width:760px){.wrap{width:calc(100% - 32px)}}
@@ -7884,7 +7884,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 .library main .contact-scene.layout-cutout .contact-icon{display:grid;place-items:center;min-height:70px;color:inherit;font:400 54px/1.1 Arial,sans-serif}
 .library main .contact-scene.layout-cutout .contact-label{font:400 12px/1.8 Dana,sans-serif;color:#d8edf7}
 .library main .contact-scene.layout-cutout .contact-card:nth-child(even) .contact-label{color:#71808d}
-.library main .contact-scene.layout-cutout .contact-value{max-width:100%;overflow-wrap:anywhere;color:inherit;font:700 15px/1.8 Dana,sans-serif}
+.library main .contact-scene.layout-cutout .contact-value{max-inline-size:100%;overflow-wrap:anywhere;color:inherit;font:700 15px/1.8 Dana,sans-serif}
 .library main .contact-scene.layout-cutout .card-mark{position:absolute;left:16px;bottom:13px;color:inherit;font:400 17px/1 Arial,sans-serif}
 @media(max-width:900px){.library main .contact-scene.layout-cutout .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.library main .contact-scene.layout-cutout .scene-heading{align-items:flex-start;flex-direction:column;gap:10px}}
 @media(max-width:560px){.library main .contact-scene.layout-cutout{padding:52px 14px}.library main .contact-scene.layout-cutout .scene-heading h2{font-size:21px}.library main .contact-scene.layout-cutout .contact-grid{gap:10px}.library main .contact-scene.layout-cutout .contact-card{min-height:205px;padding:18px 8px}.library main .contact-scene.layout-cutout .contact-icon{font-size:44px;min-height:56px}.library main .contact-scene.layout-cutout .contact-value{font-size:12px}.library main .contact-scene.layout-cutout .contact-label{font-size:11px}}
@@ -7913,7 +7913,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 .library main section.contact-scene.layout-cutout .contact-card:hover{transform:translateY(-6px)}
 .library main section.contact-scene.layout-cutout .contact-icon{font:400 54px/1.1 Arial,sans-serif;display:grid;place-items:center;min-height:70px;color:#fff;border: 0;margin: 0;}
 .library main section.contact-scene.layout-cutout .contact-label{font:400 12px/1.8 Dana,sans-serif;color:#b6c4cf}
-.library main section.contact-scene.layout-cutout .contact-value{max-width:100%;font:700 15px/1.7 Dana,sans-serif;overflow-wrap:anywhere;color:#fff}
+.library main section.contact-scene.layout-cutout .contact-value{max-inline-size:100%;font:700 15px/1.7 Dana,sans-serif;overflow-wrap:anywhere;color:#fff}
 .library main section.contact-scene.layout-cutout .contact-card:nth-child(even) .contact-icon{color:#28749b}
 .library main section.contact-scene.layout-cutout .contact-card:nth-child(even) .contact-label{color:#71808d}
 .library main section.contact-scene.layout-cutout .contact-card:nth-child(even) .contact-value{color:#17283a}
@@ -8911,7 +8911,7 @@ Don’t show
 }
 .library main .contact-scene.layout-cutout .contact-value{
   display:block;
-  max-width:100%;
+  max-inline-size:100%;
   overflow-wrap:anywhere;
   color:inherit;
   font:700 13px/1.8 Dana,sans-serif;
@@ -8970,7 +8970,7 @@ Don’t show
 .library main .info-scene.layout-hatch-feature .tile.contact:hover{transform:translateY(-4px);background:#20506d}
 .library main .info-scene.layout-hatch-feature .tile-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,255,255,.55);font-size:17px}
 .library main .info-scene.layout-hatch-feature .tile-title{color:#c5e1ef;font:700 11px/1.8 Dana,sans-serif}
-.library main .info-scene.layout-hatch-feature .tile.contact strong{display:block;max-width:100%;overflow-wrap:anywhere;color:#fff;font:800 13px/1.8 Dana,sans-serif}
+.library main .info-scene.layout-hatch-feature .tile.contact strong{display:block;max-inline-size:100%;overflow-wrap:anywhere;color:#fff;font:800 13px/1.8 Dana,sans-serif}
 .library main .info-scene.layout-hatch-feature .tile.contact i{position:absolute;top:20px;left:20px;font-style:normal;opacity:.7}
 .library main .info-scene.layout-hatch-feature .tile-titlebox{justify-content:center;border-right:3px solid #8fc6e1;background:#eaf1f5;color:#17364b}
 .library main .info-scene.layout-hatch-feature .eyebrow.tile{color:#347da5;font:800 9px/1.8 Dana,sans-serif;}
@@ -9305,7 +9305,7 @@ Don’t show
 }
 .library main .brands .brand-grid img{
   display:block;
-  max-width:100%;
+  max-inline-size:100%;
   max-height:72px;
   width:auto;
   height:auto;
@@ -9396,7 +9396,7 @@ Don’t show
 }
 @media(max-width:760px){
   .library main .customers .split{align-items:start;flex-direction:column}
-  .library main .customers .heading p{max-width:100%}
+  .library main .customers .heading p{max-inline-size:100%}
 }
 @media(max-width:520px){
   .library main .customers{padding:44px 0}
@@ -10509,7 +10509,7 @@ Don’t show
   .library > header.quality-head nav,
   .library > header.compact-head nav{
     width:100%;
-    max-width:100%;
+    max-inline-size:100%;
   }
 }
 
@@ -10718,7 +10718,7 @@ Don’t show
   line-height:1.8;
 }
 .library main section.manifesto .manifesto-copy p{
-  max-width:100%;
+  max-inline-size:100%;
   margin:0;
   color:#d0dce5;
   font-size:14px;
@@ -10781,7 +10781,7 @@ Don’t show
 .library main .journey-panel .visual img{
   display:block;
   width:100%;
-  max-width:100%;
+  max-inline-size:100%;
   min-width:0;
 }
 @media(max-width:760px){.library main .journey-panel .journey-wrap,
@@ -10853,7 +10853,7 @@ Don’t show
 .library main .contact-map .visual img{
   display:block;
   width:100%;
-  max-width:100%;
+  max-inline-size:100%;
   min-width:0;
   height:100%;
   object-fit:cover;
@@ -10993,11 +10993,11 @@ Don’t show
 .library main .imagebox.img-style2.back-greenlight .imageboxmedia.imageboxpair,
 .library main .imagebox.img-style2.back-greenlight .imageboxcontent{
   min-width:0;
-  max-width:100%;
+  max-inline-size:100%;
 }
 .library main .imagebox.img-style2.back-greenlight .imageboxmedia.imageboxpair img{
   min-width:0;
-  max-width:100%;
+  max-inline-size:100%;
 }
 @media(max-width:420px){
   .library main .imagebox.img-style2.back-greenlight .imageboxmedia.imageboxpair{
@@ -11101,7 +11101,7 @@ Don’t show
   display:block;
   width:100%;
   height:100%;
-  max-width:100%;
+  max-inline-size:100%;
   aspect-ratio:auto;
   object-fit:cover;
 }
@@ -11515,7 +11515,7 @@ Don’t show
 .library main section.splitbox.split-style1 .cardgrid.card-style1 > .card b,
 .library main section.splitbox.split-style1 .cardgrid.card-style1 > .card h3,
 .library main section.splitbox.split-style1 .cardgrid.card-style1 > .card p{
-  max-width:100%;
+  max-inline-size:100%;
 }
 .library main section.splitbox.split-style1 .cardgrid.card-style1 > .card p{
   margin-top:auto;
@@ -12107,7 +12107,7 @@ Don’t show
 }
 .library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent{
   min-width:0;
-  max-width:100%;
+  max-inline-size:100%;
   padding:0;
 }
 .library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent .eyebrow{
@@ -12727,7 +12727,7 @@ Don’t show
 .library main .mosaic-icon{display:grid;place-items:center;min-height:70px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#28749b;font:400 54px/1.1 Arial,sans-serif}
 .library main .mosaic-card:nth-child(odd) .mosaic-icon{color:#fff}
 .library main .mosaic-label{color:#b6c4cf;font:400 12px/1.8 Dana,sans-serif}
-.library main .mosaic-value{display:block;max-width:100%;overflow-wrap:anywhere;color:#fff;font:700 15px/1.7 Dana,sans-serif}
+.library main .mosaic-value{display:block;max-inline-size:100%;overflow-wrap:anywhere;color:#fff;font:700 15px/1.7 Dana,sans-serif}
 .library main .mosaic-card:nth-child(2) .mosaic-label,.library main .mosaic-card:nth-child(3) .mosaic-label{color:#71808d}
 .library main .mosaic-card:nth-child(2) .mosaic-value,.library main .mosaic-card:nth-child(3) .mosaic-value{color:#17283a}
 .library main .mosaic-mark{position:absolute;left:16px;bottom:13px;color:#28749b;font:400 17px/1 Arial,sans-serif}
@@ -12776,7 +12776,7 @@ Don’t show
 .library main .contact-tiles .contact-tile:hover{transform:translateY(-4px);border-color:var(--contact-tiles-blue)}
 .library main .contact-tiles .contact-tile-icon{font-size:38px;line-height:1;color:var(--contact-tiles-blue);display:block}
 .library main .contact-tiles .contact-tile small{font-size:10px;color:#7f9099;margin-top:auto}
-.library main .contact-tiles .contact-tile strong{font-size:14px;line-height:1.5;overflow-wrap:anywhere;max-width:100%;font-weight:700}
+.library main .contact-tiles .contact-tile strong{font-size:14px;line-height:1.5;overflow-wrap:anywhere;max-inline-size:100%;font-weight:700}
 .library main .contact-tiles .contact-tile i{position:absolute;left:16px;top:13px;font-style:normal;color:var(--contact-tiles-blue)}
 .library main .contact-tiles .contact-tile.contact-accent{background:var(--contact-tiles-blue);border-color:var(--contact-tiles-blue);color:#fff}
 .library main .contact-tiles .contact-tile.contact-accent .contact-tile-icon,
@@ -12823,7 +12823,7 @@ Don’t show
 .library main .contact-option:hover{transform:translateY(-6px)}
 .library main .option-icon{display:grid;place-items:center;min-height:70px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#fff;font:400 54px/1.1 Arial,sans-serif}
 .library main .option-label{color:#b6c4cf;font:400 12px/1.8 Dana,sans-serif}
-.library main .option-value{display:block;max-width:100%;overflow-wrap:anywhere;color:#fff;font:700 15px/1.7 Dana,sans-serif}
+.library main .option-value{display:block;max-inline-size:100%;overflow-wrap:anywhere;color:#fff;font:700 15px/1.7 Dana,sans-serif}
 .library main .option-mark{position:absolute;left:16px;bottom:13px;color:#8bc4e2;font:400 17px/1 Arial,sans-serif}
 @media(max-width:900px){
  .library main .contact-options-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
