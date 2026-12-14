@@ -1709,3 +1709,209 @@
   .element-page .element-main section#about .about-visual {height:235px;}
   .element-page .element-main section#about .check-list {grid-template-columns:1fr;}
 }
+
+
+/* Restore the original contact6 tile proportions; keep icon circles perfectly round. */
+.element-page .element-main .contact-scene.scene-8.layout-tiles .contact-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+}
+.element-page .element-main .contact-scene.scene-8.layout-tiles .contact-card {
+  display:flex;
+  min-height:250px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:24px 14px;
+  text-align:center;
+}
+.element-page .element-main .contact-scene.scene-8.layout-tiles .contact-icon {
+  display:grid;
+  place-items:center;
+  box-sizing:border-box;
+  flex:0 0 78px;
+  width:78px;
+  min-width:78px;
+  height:78px;
+  min-height:78px;
+  margin:0;
+  padding:0;
+  border-radius:50%;
+  line-height:1;
+  aspect-ratio:1 / 1;
+}
+@media(max-width:900px) {
+  .element-page .element-main .contact-scene.scene-8.layout-tiles .contact-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:560px) {
+  .element-page .element-main .contact-scene.scene-8.layout-tiles .contact-card {
+    min-height:200px;
+    padding:18px 8px;
+    gap:9px;
+  }
+  .element-page .element-main .contact-scene.scene-8.layout-tiles .contact-icon {
+    flex-basis:60px;
+    width:60px;
+    min-width:60px;
+    height:60px;
+    min-height:60px;
+  }
+}
+
+/* Reassert the original dark personnel-assisted contact form composition. */
+.element-page .element-main section.contact-section.dark-people.dark {
+  display:block;
+  position:relative;
+  overflow:hidden;
+  padding:78px 24px;
+  background:#102d42;
+  color:#f5f8fa;
+  direction:rtl;
+}
+.element-page .element-main section.contact-section.dark-people.dark > .wrap {
+  display:grid;
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+  align-items:center;
+  gap:clamp(28px,5vw,76px);
+  width:min(1240px,100%);
+  max-width:1240px;
+  margin-inline:auto;
+}
+.element-page .element-main section.contact-section.dark-people.dark .intro-copy { min-width:0; }
+.element-page .element-main section.contact-section.dark-people.dark .kicker {
+  display:block;
+  margin-bottom:12px;
+  color:#8bc4e2;
+  font:700 10px/1.8 Dana,sans-serif;
+  letter-spacing:1.4px;
+}
+.element-page .element-main section.contact-section.dark-people.dark .intro-copy h2 {
+  margin:0 0 12px;
+  color:#fff;
+  font:700 27px/1.55 Dana,sans-serif;
+}
+.element-page .element-main section.contact-section.dark-people.dark .lead {
+  max-width:430px;
+  margin:0;
+  color:#c0d0da;
+  font:400 12px/2.2 Dana,sans-serif;
+}
+.element-page .element-main section.contact-section.dark-people.dark .person {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-top:34px;
+  padding-top:22px;
+  border-top:1px solid rgba(255,255,255,.2);
+}
+.element-page .element-main section.contact-section.dark-people.dark .person img {
+  display:block;
+  flex:0 0 64px;
+  width:64px;
+  height:64px;
+  border:2px solid #8bc4e2;
+  border-radius:50%;
+  object-fit:cover;
+}
+.element-page .element-main section.contact-section.dark-people.dark .person i { display:none; }
+.element-page .element-main section.contact-section.dark-people.dark .person div {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.element-page .element-main section.contact-section.dark-people.dark .person strong {
+  color:#fff;
+  font:700 13px/1.8 Dana,sans-serif;
+}
+.element-page .element-main section.contact-section.dark-people.dark .person small {
+  color:#b9cbd6;
+  font:400 10px/1.9 Dana,sans-serif;
+}
+.element-page .element-main section.contact-section.dark-people.dark .form-side {
+  min-width:0;
+  padding:28px;
+  border:1px solid #d5e1e8;
+  background:#f3f6f8;
+}
+.element-page .element-main section.contact-section.dark-people.dark .form-side form { margin:0; }
+.element-page .element-main section.contact-section.dark-people.dark .form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+.element-page .element-main section.contact-section.dark-people.dark .field { min-width:0; }
+.element-page .element-main section.contact-section.dark-people.dark .field-message { grid-column:1/-1; }
+.element-page .element-main section.contact-section.dark-people.dark .field input,
+.element-page .element-main section.contact-section.dark-people.dark .field select,
+.element-page .element-main section.contact-section.dark-people.dark .field textarea {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:46px;
+  padding:11px 13px;
+  border:1px solid #cbd9e1;
+  border-radius:0;
+  outline:none;
+  background:#fff;
+  color:#17364b;
+  font:400 11px/1.9 Dana,sans-serif;
+}
+.element-page .element-main section.contact-section.dark-people.dark .field textarea {
+  min-height:112px;
+  resize:vertical;
+}
+.element-page .element-main section.contact-section.dark-people.dark .field input:focus,
+.element-page .element-main section.contact-section.dark-people.dark .field select:focus,
+.element-page .element-main section.contact-section.dark-people.dark .field textarea:focus {
+  border-color:#28749b;
+  outline:2px solid rgba(40,116,155,.15);
+}
+.element-page .element-main section.contact-section.dark-people.dark .actions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-top:18px;
+}
+.element-page .element-main section.contact-section.dark-people.dark .actions small {
+  color:#718391;
+  font:400 10px/1.9 Dana,sans-serif;
+}
+.element-page .element-main section.contact-section.dark-people.dark .send {
+  display:inline-flex;
+  align-items:center;
+  gap:22px;
+  min-height:44px;
+  padding:0 17px;
+  border:0;
+  border-radius:0;
+  background:#28749b;
+  color:#fff;
+  font:700 11px Dana,sans-serif;
+  cursor:pointer;
+}
+.element-page .element-main section.contact-section.dark-people.dark .send span {
+  font:400 17px Arial,sans-serif;
+}
+@media(max-width:850px) {
+  .element-page .element-main section.contact-section.dark-people.dark > .wrap {
+    grid-template-columns:1fr;
+    gap:28px;
+  }
+  .element-page .element-main section.contact-section.dark-people.dark .person { margin-top:22px; }
+}
+@media(max-width:560px) {
+  .element-page .element-main section.contact-section.dark-people.dark { padding:48px 15px; }
+  .element-page .element-main section.contact-section.dark-people.dark .intro-copy h2 { font-size:23px; }
+  .element-page .element-main section.contact-section.dark-people.dark .form-side { padding:18px; }
+  .element-page .element-main section.contact-section.dark-people.dark .form-grid { grid-template-columns:1fr; }
+  .element-page .element-main section.contact-section.dark-people.dark .field-message { grid-column:auto; }
+  .element-page .element-main section.contact-section.dark-people.dark .actions {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+}
