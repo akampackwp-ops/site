@@ -244,3 +244,100 @@
   }
   .element-page>header.p70-header .p70-mobile-nav nav a { padding:9px 10px; color:#e4edf3; font:600 11px/1.8 Dana,sans-serif; }
 }
+
+/* Audit stage 02 — finish the hero 60 visual grid using the actual markup. */
+.element-page .element-main section.hero.hero-60 .hero-visual.feature {
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(220px,.65fr);
+  align-items:stretch;
+  gap:14px;
+  min-height:390px;
+}
+.element-page .element-main section.hero.hero-60 .feature-main,
+.element-page .element-main section.hero.hero-60 .feature-side {
+  min-width:0;
+  min-height:390px;
+}
+.element-page .element-main section.hero.hero-60 .feature-side {
+  display:grid;
+  grid-template-columns:1fr;
+  grid-template-rows:repeat(3,minmax(0,1fr));
+  gap:10px;
+  border:0;
+  background:transparent;
+}
+.element-page .element-main section.hero.hero-60 .feature-side-card {
+  position:relative;
+  min-height:120px;
+  margin:0;
+  overflow:hidden;
+  background:#203d59;
+  border:1px solid rgba(173,211,238,.22);
+}
+.element-page .element-main section.hero.hero-60 .feature-side-card img {
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:120px;
+  object-fit:cover;
+  object-position:center 30%;
+}
+.element-page .element-main section.hero.hero-60 .feature-side-card figcaption {
+  position:absolute;
+  inset:auto 0 0;
+  padding:22px 12px 9px;
+  background:linear-gradient(transparent,rgba(5,22,38,.88));
+  color:#fff;
+  font:700 10px/1.8 Dana,sans-serif;
+}
+.element-page .element-main section.hero.hero-60 .feature-main .portrait {
+  min-height:390px;
+}
+.element-page .element-main section.hero.hero-60 .feature-main .portrait img {
+  min-height:390px;
+}
+@media(max-width:760px) {
+  .element-page .element-main section.hero.hero-60 .hero-visual.feature {
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  .element-page .element-main section.hero.hero-60 .feature-side {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:1fr;
+    min-height:120px;
+  }
+  .element-page .element-main section.hero.hero-60 .feature-side-card { min-height:120px; }
+  .element-page .element-main section.hero.hero-60 .feature-main,
+  .element-page .element-main section.hero.hero-60 .feature-main .portrait,
+  .element-page .element-main section.hero.hero-60 .feature-main .portrait img { min-height:320px; }
+}
+@media(max-width:520px) {
+  .element-page .element-main section.hero.hero-60 .feature-side { grid-template-columns:1fr 1fr; }
+  .element-page .element-main section.hero.hero-60 .feature-side-card { min-height:135px; }
+  .element-page .element-main section.hero.hero-60 .feature-main,
+  .element-page .element-main section.hero.hero-60 .feature-main .portrait,
+  .element-page .element-main section.hero.hero-60 .feature-main .portrait img { min-height:280px; }
+}
+
+/* Keep image-bearing hero sections from inheriting the legacy fixed-height .hero rule. */
+.element-page .element-main section.hero.gallery,
+.element-page .element-main section#home.hero,
+.element-page .element-main section.hero.hero-59,
+.element-page .element-main section.hero.hero-60,
+.element-page .element-main section.hero.production-hero {
+  height:auto!important;
+  min-height:0;
+  max-width:none;
+}
+.element-page .element-main section.hero.gallery { margin:0; }
+.element-page .element-main section.hero.hero-59>.wrap {
+  width:min(1240px,100%);
+}
+.element-page .element-main section.hero.hero-59 .hero-visual.two-text {
+  grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);
+}
+@media(max-width:760px) {
+  .element-page .element-main section.hero.hero-59 .hero-visual.two-text {
+    grid-template-columns:1fr;
+  }
+}
