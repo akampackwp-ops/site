@@ -50,14 +50,6 @@
 })();
 
 
-/* Interactive behaviors imported from the added standalone page concepts. */
-
-/* 24.html */
-(()=>{
-const observer = new IntersectionObserver(entries => entries.forEach(entry => { if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)} }), {threshold:.12});
-    document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
-    const menu=document.querySelector('.menu');document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('show')));
-})();
 
 /* 5.html */
 (()=>{
