@@ -4903,9 +4903,7 @@ Don’t show
 .library main section#about .about-copy{
   min-width:0;
 }
-.library main section#about .about-visual{
-  overflow:hidden;
-}
+
 .library main section#about .about-visual img{
   display:block;
   width:100%;
