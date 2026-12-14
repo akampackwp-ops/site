@@ -4560,7 +4560,7 @@ section, .wrap{
 }
 
 /* Accessibility: keyboard focus and reduced motion */
-main :where(a,button,input,select,textarea,[tabindex]):focus-visible{
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
   outline:3px solid #1684c4;
   outline-offset:4px;
   border-radius:3px;
