@@ -5624,12 +5624,7 @@ Don’t show
   color:#28749b;
   font-style:normal;
 }
-@media(max-width:560px){
-  .library main section#about .check-list{
-    grid-template-columns:minmax(0,1fr);
-    gap:8px;
-  }
-}
+
 .library main section.hero.hero-feature{
   padding:58px 0 42px !important;
   background:#10243a !important;
