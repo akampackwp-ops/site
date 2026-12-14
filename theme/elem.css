@@ -5096,7 +5096,6 @@ Don’t show
 }
 .library main section#about .about-visual{
   position:relative;
-  min-width:0;
   overflow:hidden;
 }
 .library main section#about .about-visual img{
