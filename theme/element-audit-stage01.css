@@ -1298,3 +1298,105 @@
     grid-template-columns:minmax(0,1fr);
   }
 }
+
+
+/* Audit stage 29 — restore the standalone #about composition and bound its media/content tracks. */
+.element-page .element-main section#about {
+  padding:clamp(42px,6vw,76px) 0;
+  background:#edf3f6;
+  color:#17364f;
+}
+.element-page .element-main section#about > .container.about-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(24px,4vw,58px);
+  width:min(1240px,calc(100% - 40px));
+  min-width:0;
+  margin-inline:auto;
+}
+.element-page .element-main section#about .about-visual,
+.element-page .element-main section#about .about-copy {
+  min-width:0;
+}
+.element-page .element-main section#about .about-visual {
+  overflow:hidden;
+  background:#dce7ed;
+}
+.element-page .element-main section#about .about-visual img {
+  display:block;
+  width:100%;
+  max-width:100%;
+  aspect-ratio:1.18 / 1;
+  object-fit:cover;
+}
+.element-page .element-main section#about .about-copy .section-kicker {
+  margin-bottom:10px;
+  color:#28749b;
+  font:700 11px/1.8 Dana,sans-serif;
+}
+.element-page .element-main section#about .about-copy h2 {
+  margin:0 0 14px;
+  color:#17364f;
+  font:800 26px/1.75 Dana,sans-serif;
+}
+.element-page .element-main section#about .about-copy > p {
+  margin:0 0 18px;
+  color:#5f7381;
+  font:400 12px/2.2 Dana,sans-serif;
+}
+.element-page .element-main section#about .check-list {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px 14px;
+  margin:0 0 22px;
+}
+.element-page .element-main section#about .check-list .check {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  color:#29485d;
+  font:600 11px/1.9 Dana,sans-serif;
+}
+.element-page .element-main section#about .check-list .check i {
+  display:grid;
+  flex:0 0 22px;
+  width:22px;
+  height:22px;
+  place-items:center;
+  border:1px solid #8db4c9;
+  color:#28749b;
+  font-style:normal;
+}
+.element-page .element-main section#about .about-copy > a.btn {
+  display:inline-flex;
+  align-items:center;
+  gap:16px;
+  padding:11px 17px;
+  background:#173b53;
+  color:#fff;
+  font:700 11px/1.8 Dana,sans-serif;
+  text-decoration:none;
+}
+@media(max-width:760px) {
+  .element-page .element-main section#about > .container.about-grid {
+    grid-template-columns:minmax(0,1fr);
+    gap:25px;
+  }
+  .element-page .element-main section#about .about-visual img {
+    aspect-ratio:1.55 / 1;
+  }
+}
+@media(max-width:520px) {
+  .element-page .element-main section#about > .container.about-grid {
+    width:calc(100% - 32px);
+  }
+  .element-page .element-main section#about .about-copy h2 {
+    font-size:23px;
+  }
+  .element-page .element-main section#about .check-list {
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+  }
+}
