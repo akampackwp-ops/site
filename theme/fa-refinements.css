@@ -80,18 +80,29 @@
     font-display: swap;
 }
 
-/* Default family for the Persian demo pages */
+/* Persian typography refinements are confined to the content library. */
 :root {
     font-family: "Dana",Tahoma,sans-serif
-}/* Global html reset omitted in embedded element library. */
+}
 
+/* The document direction and base font remain global; page-specific typography stays inside content. */
 body {
     direction: rtl;
     text-align: right;
     font-family: "Dana",Tahoma,sans-serif
-}.element-page .element-main button,.element-page .element-main input,.element-page .element-main select,.element-page .element-main textarea{font-family:"Dana",Tahoma,sans-serif}
+}
 
-.product-grid .product img,.product-grid article.product>img,.product-grid .product picture,.product-grid .product picture img {
+.element-page .element-main button,
+.element-page .element-main input,
+.element-page .element-main select,
+.element-page .element-main textarea {
+    font-family: "Dana",Tahoma,sans-serif
+}
+
+.element-page .element-main .product-grid .product img,
+.element-page .element-main .product-grid article.product>img,
+.element-page .element-main .product-grid .product picture,
+.element-page .element-main .product-grid .product picture img {
     width: 100%!important;
     aspect-ratio: 1/1!important;
     height: auto!important;
@@ -99,50 +110,61 @@ body {
     display: block
 }
 
-.product-grid .product {
+.element-page .element-main .product-grid .product,
+.element-page .element-main .product-grid .product>div {
     direction: rtl;
     text-align: right
 }
 
-.product-grid .product>div {
-    direction: rtl;
-    text-align: right
-}
-
-.product-grid .product h3 {
+.element-page .element-main .product-grid .product h3 {
     font-family: inherit;
     line-height: 1.45
 }
 
-.product-grid .product p {
+.element-page .element-main .product-grid .product p {
     line-height: 1.9
 }
 
-h1,h2,h3,h4 {
+.element-page .element-main h1,
+.element-page .element-main h2,
+.element-page .element-main h3,
+.element-page .element-main h4 {
     font-family: inherit;
     text-align: inherit;
     line-height: 1.55
 }
 
-h1 {
+.element-page .element-main h1 {
     max-width: 22ch;
     text-wrap: balance
 }
 
-p,li,a,small,label {
+.element-page .element-main p,
+.element-page .element-main li,
+.element-page .element-main a,
+.element-page .element-main small,
+.element-page .element-main label {
     font-family: inherit
 }
 
-input,textarea,select {
+.element-page .element-main input,
+.element-page .element-main textarea,
+.element-page .element-main select {
     direction: rtl;
     text-align: right
 }
 
-[dir="ltr"],.ltr,.en,.email,.latin,.number,.phone {
+.element-page .element-main [dir="ltr"],
+.element-page .element-main .ltr,
+.element-page .element-main .en,
+.element-page .element-main .email,
+.element-page .element-main .latin,
+.element-page .element-main .number,
+.element-page .element-main .phone {
     unicode-bidi: plaintext
 }
 
-[data-fa-heading-subtitle] {
+.element-page .element-main [data-fa-heading-subtitle] {
     max-width: 58ch;
     margin: .65rem 0 1.5rem;
     font-size: clamp(1rem,1.25vw,1.2rem);
@@ -152,7 +174,7 @@ input,textarea,select {
     text-wrap: pretty
 }
 
-h1 {
+.element-page .element-main h1 {
     max-width: 38ch;
     font-size: clamp(2rem,4.2vw,4.4rem);
     line-height: 1.38;
@@ -160,13 +182,19 @@ h1 {
 }
 
 /* Unified large-heading typography */
-h1,h2,.section-head h2,.about-copy h2,.quality-copy h2,.cta-panel h2,.customers h2 {
+.element-page .element-main h1,
+.element-page .element-main h2,
+.element-page .element-main .section-head h2,
+.element-page .element-main .about-copy h2,
+.element-page .element-main .quality-copy h2,
+.element-page .element-main .cta-panel h2,
+.element-page .element-main .customers h2 {
     font-family: "Dana",Tahoma,sans-serif!important;
     font-size: 25px!important;
     font-weight: 700!important;
 }
 
-.logo img {
+.element-page .element-main .logo img {
     width: 50px
 }
 
