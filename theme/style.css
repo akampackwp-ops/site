@@ -453,14 +453,16 @@ overflow: hidden
 .about-media {
   position: relative;
   min-height: 440px;
-  padding: 0px 38px 38px 0px;
+  padding-block-end: 38px;
+  padding-inline-end: 38px;
   overflow: hidden;
 }
 
 .about-media::before {
   content: "";
   position: absolute;
-  inset: 38px 0px 0px 38px;
+  inset-block-start: 38px;
+  inset-inline-start: 38px;
   background: var(--p9-pale);
   border: 1px solid rgb(216, 232, 239)
 }
