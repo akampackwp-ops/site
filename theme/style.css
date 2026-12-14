@@ -4715,15 +4715,15 @@ main :where(a,button,input,select,textarea,[tabindex]):focus-visible{
     margin: 0
 }
 
-:scope .material-card.main {
+:scope .material-card.featured {
     background: #0b2d4b
 }
 
-:scope .material-card.main h3 {
+:scope .material-card.featured h3 {
     color: #fff
 }
 
-:scope .material-card.main p {
+:scope .material-card.featured p {
     color: #c4d2de
 }
 
