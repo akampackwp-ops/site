@@ -39,6 +39,8 @@
 
 @import url("element-info-split.css");
 
+@import url("element-contact-signature.css");
+
 /* Element-only behavior and safe defaults. */
 .element-page { min-width: 320px; }
 .element-main { width: 100%; }
