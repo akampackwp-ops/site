@@ -51,14 +51,40 @@
 
 
 
-/* 5.html */
-(()=>{
- const button=document.getElementById('menuToggle'),nav=document.getElementById('mainNav');
- button.addEventListener('click',()=>{const opened=nav.classList.toggle('open');button.setAttribute('aria-expanded',String(opened));button.textContent=opened?'×':'☰'});
- nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');button.setAttribute('aria-expanded','false');button.textContent='☰'}));
- const items=document.querySelectorAll('.reveal');
- if('IntersectionObserver'in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');io.unobserve(entry.target)}}),{threshold:.12});
-  items.forEach(item=>io.observe(item));
- }else items.forEach(item=>item.classList.add('visible'));
+(() => {
+  const button = document.getElementById('menuToggle');
+  const nav = document.getElementById('mainNav');
+
+  if (button && nav) {
+    button.addEventListener('click', () => {
+      const opened = nav.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(opened));
+      button.textContent = opened ? '×' : '☰';
+    });
+
+    nav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        nav.classList.remove('open');
+        button.setAttribute('aria-expanded', 'false');
+        button.textContent = '☰';
+      });
+    });
+  }
+
+  const items = document.querySelectorAll('.reveal');
+  if (!items.length) return;
+
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+
+    items.forEach(item => observer.observe(item));
+  } else {
+    items.forEach(item => item.classList.add('visible'));
+  }
 })();
