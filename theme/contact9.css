@@ -130,3 +130,27 @@
 .contact-form-studio-02 .form-scene:nth-child(even) .field input,.contact-form-studio-02 .form-scene:nth-child(even) .field select,.contact-form-studio-02 .form-scene:nth-child(even) .field textarea{background:#f4f8fa;color:#17364b}
 .contact-form-studio-02 .form-note{background:rgba(40,116,155,.1);padding:8px 10px}
 .contact-form-studio-02 .form-scene:nth-child(even) .form-note{color:#b7cbd7}
+
+
+/* Element library: standalone contact9 square tile section */
+.element-page .element-main .contact-square-section.section-5{direction:rtl;position:relative;overflow:hidden;padding:72px 24px;background:#edf3f6;color:#17364b}
+.element-page .element-main .contact-square-section.section-5 .square-wrap{width:min(1240px,100%);margin-inline:auto}
+.element-page .element-main .contact-square-section.section-5 .square-heading{display:flex;align-items:end;justify-content:space-between;gap:26px;margin:0 0 32px}
+.element-page .element-main .contact-square-section.section-5 .square-heading small{display:block;color:#28749b;font:700 11px/1.8 Dana,sans-serif;margin-bottom:7px}
+.element-page .element-main .contact-square-section.section-5 .square-heading h2{color:#17364b;font:700 25px/1.5 Dana,sans-serif;margin:0}
+.element-page .element-main .contact-square-section.section-5 .square-heading p{max-width:380px;color:#6b7e8b;font:400 13px/2 Dana,sans-serif;margin:0}
+.element-page .element-main .contact-square-section.section-5 .square-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.element-page .element-main .contact-square-section.section-5 .contact-tile{min-width:0;min-height:250px;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:13px;padding:26px 22px;background:#fff;border:1px solid #d5e0e6;color:#17364b;text-decoration:none;transition:background .2s ease,color .2s ease,transform .2s ease}
+.element-page .element-main .contact-square-section.section-5 .contact-tile.tile-accent{background:#17364b;border-color:#17364b;color:#fff}
+.element-page .element-main .contact-square-section.section-5 .contact-tile:hover{background:#28749b;border-color:#28749b;color:#fff;transform:translateY(-4px)}
+.element-page .element-main .contact-square-section.section-5 .tile-icon{display:grid;place-items:center;width:58px;height:58px;background:#e7f1f6;color:#28749b;font:400 32px/1 Arial,sans-serif}
+.element-page .element-main .contact-square-section.section-5 .tile-accent .tile-icon{background:#28536d;color:#a8d7ef}
+.element-page .element-main .contact-square-section.section-5 .contact-tile:hover .tile-icon{background:#fff;color:#28749b}
+.element-page .element-main .contact-square-section.section-5 .contact-tile small{color:#748895;font:400 12px/1.8 Dana,sans-serif}
+.element-page .element-main .contact-square-section.section-5 .contact-tile.tile-accent small{color:#c1d5e0}
+.element-page .element-main .contact-square-section.section-5 .contact-tile strong{max-width:100%;overflow-wrap:anywhere;color:inherit;font:700 14px/1.8 Dana,sans-serif}
+.element-page .element-main .contact-square-section.section-5 .contact-tile i{position:absolute;left:18px;bottom:17px;color:#28749b;font:400 19px/1 Arial,sans-serif}
+.element-page .element-main .contact-square-section.section-5 .contact-tile.tile-accent i{color:#a8d7ef}
+.element-page .element-main .contact-square-section.section-5 .contact-tile:hover i{color:#fff}
+@media(max-width:900px){.element-page .element-main .contact-square-section.section-5 .square-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.element-page .element-main .contact-square-section.section-5 .square-heading{align-items:flex-start;flex-direction:column;gap:10px}}
+@media(max-width:560px){.element-page .element-main .contact-square-section.section-5{padding:50px 14px}.element-page .element-main .contact-square-section.section-5 .square-heading h2{font-size:21px}.element-page .element-main .contact-square-section.section-5 .square-grid{gap:10px}.element-page .element-main .contact-square-section.section-5 .contact-tile{min-height:190px;padding:18px 12px;gap:9px}.element-page .element-main .contact-square-section.section-5 .tile-icon{width:46px;height:46px;font-size:26px}.element-page .element-main .contact-square-section.section-5 .contact-tile strong{font-size:11px}}
