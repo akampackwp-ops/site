@@ -1,0 +1,24 @@
+/* Element Library: hatch-feature contact mosaic */
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature{direction:rtl;padding:64px 24px;background:#102f45;color:#fff}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature>.info-wrap{width:min(1240px,100%);margin-inline:auto}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:24px}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro .eyebrow{display:block;margin-bottom:8px;color:#8fc6e1;font:800 10px/1.8 Dana,sans-serif;letter-spacing:.08em}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro h2{margin:0;color:#fff;font:800 26px/1.6 Dana,sans-serif}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro p{max-width:350px;margin:0;color:#c5d8e5;font:400 12px/2 Dana,sans-serif}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .info-mosaic{display:grid;grid-template-columns:1fr 1.15fr 1fr 1.15fr;gap:12px;align-items:stretch}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile{position:relative;display:flex;min-width:0;min-height:190px;flex-direction:column;justify-content:flex-end;gap:10px;padding:22px;overflow:hidden;text-decoration:none}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile-hatch{justify-content:center;align-items:center;border:1px solid rgba(255,255,255,.4);background:repeating-linear-gradient(135deg,rgba(143,198,225,.13) 0 1px,transparent 1px 9px);color:#d9eaf3;text-align:center}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile-hatch b{font:800 18px/1.8 Dana,sans-serif;letter-spacing:.06em}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile-hatch span{font:700 9px/1.8 Dana,sans-serif;letter-spacing:.12em}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile.contact{border:1px solid #347da5;background:#1b4964;color:#fff;transition:background-color .2s ease,transform .2s ease}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile.contact.featured{background:#28749b}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile.contact:hover{transform:translateY(-4px);background:#20506d}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,255,255,.55);font-size:17px}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile-title{color:#c5e1ef;font:700 11px/1.8 Dana,sans-serif}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile.contact strong{display:block;max-width:100%;overflow-wrap:anywhere;color:#fff;font:800 13px/1.8 Dana,sans-serif}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile.contact i{position:absolute;top:20px;left:20px;font-style:normal;opacity:.7}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile-titlebox{justify-content:center;border-right:3px solid #8fc6e1;background:#eaf1f5;color:#17364b}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile-kicker{color:#347da5;font:800 9px/1.8 Dana,sans-serif;letter-spacing:.08em}
+.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile-titlebox h3{margin:0;color:#17364b;font:800 20px/1.8 Dana,sans-serif}
+@media(max-width:900px){.element-page .element-main .info-scene.scene-3.layout-hatch-feature .info-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.element-page .element-main .info-scene.scene-3.layout-hatch-feature{padding:44px 16px}.element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro{align-items:flex-start;flex-direction:column;gap:8px}.element-page .element-main .info-scene.scene-3.layout-hatch-feature .scene-intro h2{font-size:23px}.element-page .element-main .info-scene.scene-3.layout-hatch-feature .info-mosaic{gap:8px}.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile{min-height:155px;padding:15px}.element-page .element-main .info-scene.scene-3.layout-hatch-feature .tile.contact strong{font-size:11px}}
