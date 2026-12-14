@@ -225,3 +225,99 @@
 .element-page .element-main section.p87-hero .p87-visual-index {
   z-index:2;
 }
+
+/* Audit stage 13 — provide the missing editorial layout for the P78 materials hero. */
+.element-page .element-main section.p78-hero {
+  display:grid;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  align-items:center;
+  gap:clamp(28px,5vw,68px);
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  margin:0;
+  padding:clamp(48px,6vw,76px) max(24px,calc((100% - 1240px)/2));
+  box-sizing:border-box;
+  overflow:hidden;
+  background:#102f4c;
+  color:#f4f8fb;
+  direction:rtl;
+}
+.element-page .element-main section.p78-hero > div {
+  min-width:0;
+  max-width:560px;
+}
+.element-page .element-main section.p78-hero .eyebrow {
+  display:inline-block;
+  margin-bottom:12px;
+  color:#8bc9ed;
+  font:700 10px/1.9 Dana,sans-serif;
+}
+.element-page .element-main section.p78-hero h1 {
+  margin:0 0 16px;
+  color:#fff;
+  font:800 clamp(25px,2.8vw,33px)/1.7 Dana,sans-serif;
+}
+.element-page .element-main section.p78-hero h1 em {
+  color:#9bd2f0;
+  font-style:normal;
+}
+.element-page .element-main section.p78-hero p {
+  max-width:540px;
+  margin:0 0 22px;
+  color:#d0dce5;
+  font:400 12px/2.25 Dana,sans-serif;
+}
+.element-page .element-main section.p78-hero > div > a {
+  display:inline-flex;
+  align-items:center;
+  min-height:42px;
+  padding:8px 15px;
+  border:1px solid #6c91aa;
+  color:#fff;
+  font:700 11px/1.8 Dana,sans-serif;
+}
+.element-page .element-main section.p78-hero > figure {
+  position:relative;
+  min-width:0;
+  height:390px;
+  margin:0;
+  overflow:hidden;
+  background:#24445f;
+}
+.element-page .element-main section.p78-hero > figure img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.element-page .element-main section.p78-hero > figure figcaption {
+  position:absolute;
+  inset:auto 0 0;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  padding:34px 20px 17px;
+  background:linear-gradient(transparent,rgba(5,22,36,.82));
+  color:#e4edf4;
+  font:400 10px/1.9 Dana,sans-serif;
+}
+.element-page .element-main section.p78-hero > figure figcaption b {
+  color:#fff;
+  font:800 11px/1.8 Dana,sans-serif;
+}
+@media(max-width:850px) {
+  .element-page .element-main section.p78-hero {
+    grid-template-columns:1fr;
+    padding-block:46px;
+  }
+  .element-page .element-main section.p78-hero > figure { height:320px; }
+}
+@media(max-width:560px) {
+  .element-page .element-main section.p78-hero {
+    gap:24px;
+    padding:40px 16px;
+  }
+  .element-page .element-main section.p78-hero > figure { height:245px; }
+}
