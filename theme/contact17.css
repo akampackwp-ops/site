@@ -1,7 +1,6 @@
 
 @font-face{font-family:Dana;src:url("fonts/DanaFaNum-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Dana,sans-serif;background:#eaf0f4;color:#16364b}
+@font-face{font-family:Dana;src:url("fonts/DanaFaNum-Bold.woff2") format("woff2");font-weight:700;font-display:swap}.element-page .element-main *{box-sizing:border-box}
 .contact-modern{--blue:#28749b;--navy:#102d42;--sky:#a8d7ef;--ink:#16364b;--muted:#718491;direction:rtl}
 .contact-modern .scene{padding:72px 24px;position:relative;overflow:hidden}
 .contact-modern .wrap{width:min(1240px,100%);margin:auto}
