@@ -47808,8 +47808,8 @@ a {
 @media(max-width:560px){.element-page .element-main .contact-scene.scene-8.layout-cutout{padding:52px 14px}.element-page .element-main .contact-scene.scene-8.layout-cutout .scene-heading h2{font-size:21px}.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-grid{gap:10px}.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-card{min-height:205px;padding:18px 8px}.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-icon{font-size:44px;min-height:56px}.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-value{font-size:12px}.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-label{font-size:11px}}
 
 
-/* Element library: standalone cutout contact scene */
-.element-page .element-main .contact-scene.scene-8.layout-cutout{
+/* contact3 — exact layout-cutout styling from backup/contact5.css, scoped to this standalone section */
+.element-page .element-main section.contact-scene.scene-8.layout-cutout{
   --blue:#28749b;
   --blue-deep:#12334a;
   --ink:#17283a;
@@ -47818,129 +47818,40 @@ a {
   position:relative;
   overflow:hidden;
   padding:76px 24px;
-  background:#102d42;
-  color:#fff;
+  background:#102b3e;
+  color:#f5f8fa;
 }
-.element-page .element-main .contact-scene.scene-8.layout-cutout .scene-inner{
-  position:relative;
-  z-index:1;
-  width:min(1240px,100%);
-  margin-inline:auto;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .scene-heading{
-  display:flex;
-  align-items:end;
-  justify-content:space-between;
-  gap:28px;
-  margin:0 0 34px;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .eyebrow{
-  color:#8bc4e2;
-  font:700 10px/1.7 Dana,sans-serif;
-  letter-spacing:1.4px;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .scene-heading h2{
-  margin:7px 0 0;
-  color:#fff;
-  font:700 25px/1.5 Dana,sans-serif;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .scene-heading p{
-  max-width:440px;
-  margin:0;
-  color:#c0d0da;
-  font:400 12px/2 Dana,sans-serif;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-grid{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:18px;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-card{
-  position:relative;
-  display:flex;
-  min-width:0;
-  min-height:250px;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:13px;
-  padding:25px 16px;
-  overflow:hidden;
-  color:#fff;
-  background:#28749b;
-  text-align:center;
-  text-decoration:none;
-  clip-path:polygon(0 0,calc(100% - 25px) 0,100% 25px,100% 100%,25px 100%,0 calc(100% - 25px));
-  transition:background-color .2s ease,transform .2s ease;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-card:nth-child(even){
-  color:#17283a;
-  background:#f4f7f9;
-  clip-path:polygon(25px 0,100% 0,100% calc(100% - 25px),calc(100% - 25px) 100%,0 100%,0 25px);
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-icon{
-  display:grid;
-  place-items:center;
-  width:76px;
-  height:76px;
-  border:1px solid currentColor;
-  border-radius:50%;
-  color:#d9edf7;
-  font:400 42px/1 Arial,sans-serif;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-label{
-  color:#d5eaf4;
-  font:400 11px/1.8 Dana,sans-serif;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-value{
-  max-width:100%;
-  color:#fff;
-  font:700 13px/1.8 Dana,sans-serif;
-  overflow-wrap:anywhere;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-card:nth-child(even) .contact-icon{
-  color:#28749b;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-card:nth-child(even) .contact-label{
-  color:#71808d;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-card:nth-child(even) .contact-value{
-  color:#17283a;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .card-mark{
-  position:absolute;
-  left:16px;
-  bottom:12px;
-  color:inherit;
-  font:400 17px/1 Arial,sans-serif;
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-card:hover{
-  transform:translateY(-4px);
-}
-.element-page .element-main .contact-scene.scene-8.layout-cutout .contact-card:focus-visible{
-  outline:3px solid #8bc4e2;
-  outline-offset:4px;
-}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-inner{width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 34px}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-heading h2{margin:7px 0 0;color:#fff;font:700 25px/1.45 Dana,sans-serif}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-heading p{max-width:440px;margin:0;color:#aebdca;font:400 13px/2 Dana,sans-serif}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .eyebrow{color:#8bc4e2;font:700 10px/1.8 Dana,sans-serif;letter-spacing:1.6px}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card{min-width:0;min-height:250px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px 15px;text-align:center;text-decoration:none;color:#fff;background:#28749b;clip-path:polygon(0 0,calc(100% - 25px) 0,100% 25px,100% 100%,25px 100%,0 calc(100% - 25px));transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:nth-child(even){background:#fff;color:#17283a;clip-path:polygon(25px 0,100% 0,100% calc(100% - 25px),calc(100% - 25px) 100%,0 100%,0 25px)}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:hover{transform:translateY(-6px)}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-icon{font:400 54px/1.1 Arial,sans-serif;display:grid;place-items:center;min-height:70px;color:#fff}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-label{font:400 12px/1.8 Dana,sans-serif;color:#b6c4cf}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-value{max-width:100%;font:700 15px/1.7 Dana,sans-serif;overflow-wrap:anywhere;color:#fff}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:nth-child(even) .contact-icon{color:#28749b}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:nth-child(even) .contact-label{color:#71808d}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:nth-child(even) .contact-value{color:#17283a}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .card-mark{position:absolute;left:16px;bottom:13px;color:#28749b;font:400 17px/1 Arial,sans-serif}
+.element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card:nth-child(even) .card-mark{color:#28749b}
 @media(max-width:900px){
-  .element-page .element-main .contact-scene.scene-8.layout-cutout .contact-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:14px;
-  }
-  .element-page .element-main .contact-scene.scene-8.layout-cutout .scene-heading{
-    align-items:start;
-    flex-direction:column;
-    gap:9px;
-  }
+ .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-heading{align-items:flex-start;flex-direction:column;gap:10px}
 }
 @media(max-width:560px){
-  .element-page .element-main .contact-scene.scene-8.layout-cutout{padding:48px 15px}
-  .element-page .element-main .contact-scene.scene-8.layout-cutout .scene-heading h2{font-size:22px}
-  .element-page .element-main .contact-scene.scene-8.layout-cutout .contact-grid{gap:10px}
-  .element-page .element-main .contact-scene.scene-8.layout-cutout .contact-card{min-height:205px;padding:18px 8px;gap:9px}
-  .element-page .element-main .contact-scene.scene-8.layout-cutout .contact-icon{width:60px;height:60px;font-size:34px}
-  .element-page .element-main .contact-scene.scene-8.layout-cutout .contact-value{font-size:11px}
+ .element-page .element-main section.contact-scene.scene-8.layout-cutout{padding:52px 16px}
+ .element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-heading h2{font-size:21px}
+ .element-page .element-main section.contact-scene.scene-8.layout-cutout .scene-heading p{font-size:12px}
+ .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-grid{gap:10px}
+ .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-card{min-height:205px;padding:18px 8px}
+ .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-icon{font-size:44px;min-height:56px}
+ .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-value{font-size:12px}
+ .element-page .element-main section.contact-scene.scene-8.layout-cutout .contact-label{font-size:11px}
 }
-
 
 /* Element library: standalone personnel-assisted contact form */
 .element-page .element-main .contact-section.dark-people.dark{
