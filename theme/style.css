@@ -1427,7 +1427,7 @@ background: rgb(7, 88, 201)
 .events-photo span {
   position: absolute;
   top: 17px;
-  left: 17px;
+  inset-inline-start: 17px;
   padding: 8px 10px;
   background: rgb(255, 255, 255);
   color: rgb(117, 135, 122);
@@ -1549,7 +1549,7 @@ button:focus:not(:focus-visible) {
   content: "";
   width: 19px;
   height: 23px;
-  margin-right: 4px;
+  margin-inline-end: 4px;
   background: linear-gradient(145deg, #1680e8, #06458e);
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   filter: drop-shadow(0 3px 3px rgb(3 47 96 / 28%));
