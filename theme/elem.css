@@ -4912,7 +4912,6 @@ Don’t show
 .library main section#about .about-visual img{
   display:block;
   width:100%;
-  max-width:100%;
   aspect-ratio:1.18 / 1;
   object-fit:cover;
 }
