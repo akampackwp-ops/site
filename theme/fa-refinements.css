@@ -10805,28 +10805,7 @@ body.p68 .p68-resin-c .p68-resin-code {
 }
 
 /* Homepage architecture refinements */
-/* Removed body-level page reset: element library hosts multiple page concepts. */
-/* body:has(.p70-topline) {
-    margin: 0;
-    background: #f5f8f7;
-    color: #1c3946;
-    font-family: "Dana",Tahoma,sans-serif;
-    line-height: 1.85
-}
-
-/* body:has(.p70-topline) * {
-    box-sizing: border-box
-}
-
-/* body:has(.p70-topline) a {
-    color: inherit;
-    text-decoration: none
-}
-
-/* body:has(.p70-topline) img {
-    display: block;
-    max-width: 100%
-}
+/* Page-level resets intentionally omitted in the multi-page element library. */
 
 body:has(.p70-topline) .p70-wrap {
     width: min(1280px,calc(100% - 52px));
