@@ -10836,7 +10836,7 @@ body.p68 .p68-resin-c .p68-resin-code {
 /* Page-level resets intentionally omitted in the multi-page element library. */
 
 body:has(.p70-header) .p70-wrap {
-    width: min(1280px,calc(100% - 52px));
+    width: min(1240px,calc(100% - 52px));
     margin-inline:auto}
 
 body:has(.p70-header) .p70-topline {
