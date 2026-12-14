@@ -887,3 +887,31 @@
     width:100%;
   }
 }
+
+
+/* Audit stage 18 — prevent the land-blueprint grid and its image pair from overflowing at intermediate widths. */
+.element-page .element-main section.land-blueprint .blueprint-grid {
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) 80px;
+  min-width:0;
+}
+.element-page .element-main section.land-blueprint .blueprint-copy,
+.element-page .element-main section.land-blueprint .blueprint-images,
+.element-page .element-main section.land-blueprint .blueprint-stamp {
+  min-width:0;
+}
+.element-page .element-main section.land-blueprint .blueprint-images {
+  grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
+}
+.element-page .element-main section.land-blueprint .blueprint-images img {
+  min-width:0;
+}
+@media(max-width:800px) {
+  .element-page .element-main section.land-blueprint .blueprint-grid {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  }
+}
+@media(max-width:560px) {
+  .element-page .element-main section.land-blueprint .blueprint-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
