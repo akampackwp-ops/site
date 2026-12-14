@@ -2,7 +2,7 @@
 .element-page .element-main section.hero.gallery {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, .92fr) minmax(0,, 1.08fr);
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
   align-items: stretch;
   gap: clamp(28px, 5vw, 72px);
   width: 100%;
