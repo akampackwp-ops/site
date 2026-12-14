@@ -54370,3 +54370,148 @@ a {
     grid-column:span 2;
   }
 }
+
+
+/* P78 hero correction — restore the original light editorial composition.
+   These selectors intentionally match the specificity of the legacy :has() rules. */
+.element-page .element-main:has(.p78-hero) .p78-hero{
+  display:grid;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  align-items:center;
+  gap:clamp(28px,5vw,72px);
+  width:min(1240px,calc(100% - 48px));
+  min-height:0;
+  height:auto;
+  margin:0 auto;
+  padding:78px 0;
+  background:transparent;
+  color:#18364b;
+  direction:rtl;
+  box-sizing:border-box;
+}
+.element-page .element-main:has(.p78-hero) .p78-hero>div{
+  max-width:560px;
+  padding:0;
+  align-self:center;
+}
+.element-page .element-main:has(.p78-hero) .p78-hero .eyebrow{
+  margin:0 0 15px;
+  color:#28749b;
+  font:700 11px/1.8 Dana,sans-serif;
+  letter-spacing:normal;
+}
+.element-page .element-main:has(.p78-hero) .p78-hero h1{
+  margin:0 0 20px;
+  color:#17364b;
+  font:800 clamp(27px,3vw,36px)/1.55 Dana,sans-serif;
+}
+.element-page .element-main:has(.p78-hero) .p78-hero h1 em{
+  color:#28749b;
+  font-style:normal;
+}
+.element-page .element-main:has(.p78-hero) .p78-hero p{
+  max-width:510px;
+  margin:0 0 24px;
+  color:#637686;
+  font:400 13px/2.2 Dana,sans-serif;
+}
+.element-page .element-main:has(.p78-hero) .p78-hero>div>a{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  min-height:0;
+  margin:0;
+  padding:11px 18px;
+  border:1px solid #28749b;
+  background:transparent;
+  color:#28749b;
+  font:700 11px/1.8 Dana,sans-serif;
+  text-decoration:none;
+}
+.element-page .element-main:has(.p78-hero) .p78-hero>div>a:hover{
+  background:#28749b;
+  color:#fff;
+}
+.element-page .element-main:has(.p78-hero) .p78-hero figure{
+  position:relative;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  margin:0;
+  padding:0 0 24px 24px;
+  background:#eaf1f5;
+}
+.element-page .element-main:has(.p78-hero) .p78-hero figure:after{
+  content:none;
+}
+.element-page .element-main:has(.p78-hero) .p78-hero figure img{
+  display:block;
+  width:100%;
+  height:auto;
+  min-height:0;
+  aspect-ratio:1.28/1;
+  object-fit:cover;
+}
+.element-page .element-main:has(.p78-hero) .p78-hero figcaption{
+  position:absolute;
+  z-index:1;
+  right:24px;
+  bottom:0;
+  inset:auto 24px 0 auto;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:14px;
+  max-width:calc(100% - 48px);
+  padding:13px 17px;
+  background:#173b53;
+  color:#d5e3eb;
+  font:400 10px/1.8 Dana,sans-serif;
+}
+.element-page .element-main:has(.p78-hero) .p78-hero figcaption b{
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:normal;
+  white-space:nowrap;
+}
+@media(max-width:800px){
+  .element-page .element-main:has(.p78-hero) .p78-hero{
+    grid-template-columns:1fr;
+    gap:28px;
+    width:min(680px,calc(100% - 48px));
+    padding:55px 0;
+  }
+  .element-page .element-main:has(.p78-hero) .p78-hero>div{
+    max-width:680px;
+    padding:0;
+  }
+  .element-page .element-main:has(.p78-hero) .p78-hero figure{
+    max-width:680px;
+    min-height:0;
+  }
+}
+@media(max-width:540px){
+  .element-page .element-main:has(.p78-hero) .p78-hero{
+    width:calc(100% - 30px);
+    gap:22px;
+    padding:42px 0;
+  }
+  .element-page .element-main:has(.p78-hero) .p78-hero h1{
+    font-size:27px;
+  }
+  .element-page .element-main:has(.p78-hero) .p78-hero p{
+    font-size:12px;
+  }
+  .element-page .element-main:has(.p78-hero) .p78-hero figure{
+    padding:0 0 20px 14px;
+  }
+  .element-page .element-main:has(.p78-hero) .p78-hero figcaption{
+    right:14px;
+    inset:auto 14px 0 auto;
+    max-width:calc(100% - 28px);
+    gap:8px;
+    padding:10px 12px;
+    font-size:9px;
+  }
+}
