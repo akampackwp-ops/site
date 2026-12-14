@@ -20675,12 +20675,12 @@
     font-weight: 500
 }
 
-.p87-head nav {
+.element-page .element-main:has(.p87-head) .p87-head nav {
     display: flex;
     gap: 24px
 }
 
-.p87-head nav a,.p87-cta-top {
+.element-page .element-main:has(.p87-head) .p87-head nav a,.element-page .element-main:has(.p87-head) .element-page .element-main:has(.p87-head) .p87-cta-top {
     font-size: 11px;
     color: #e4effa;
     text-decoration: none
