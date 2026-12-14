@@ -5334,11 +5334,6 @@ Don’t show
   .library main section.contact-section.staff.dark .intro-copy h2{ font-size:23px; }
   .library main section.contact-section.staff.dark .form-side{ padding:18px; }
   .library main section.contact-section.staff.dark .form-grid{ grid-template-columns:1fr; }
-  .library main section.contact-section.staff.dark .field-message{ grid-column:auto; }
-  .library main section.contact-section.staff.dark .actions{
-    align-items:flex-start;
-    flex-direction:column;
-  }
 }
 
 /* END IMPORTED ELEMENT CSS */
