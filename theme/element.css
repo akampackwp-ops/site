@@ -61,4 +61,5 @@
 .element-page .element-main .mother-page-scope { isolation: isolate; }
 
 @import url("element-message-refine.css");
+@import url("element-p70-brands.css");
 @import url("element-frame.css");
