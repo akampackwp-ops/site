@@ -5090,10 +5090,7 @@ Don’t show
   background:#eaf4fb;
   color:#064a8e;
 }
-.library main section#about .about-visual{
-  position:relative;
-  overflow:hidden;
-}
+
 .library main section#about .about-visual img{
   display:block;
   width:100%;
