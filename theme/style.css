@@ -1394,7 +1394,7 @@ p {
   border: 0;
 background: rgb(7, 88, 201)
 }
-.about-actions a.button.secondary b{margin-left: 2px;}
+.about-actions a.button.secondary b{margin-inline-start: 2px;}
 
 
 
