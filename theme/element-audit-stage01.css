@@ -1455,3 +1455,36 @@
 .element-page .element-main section.imagebox.img-style2.back-greenlight .imageboxcontent > a.button.blue:focus-visible {
   color:#ffffff !important;
 }
+
+/* Follow-up: restore the gallery review hero to its light editorial treatment. */
+.element-page .element-main section.hero.gallery.section-review-target {
+  background:#ffffff !important;
+  background-image:none !important;
+  color:#183247 !important;
+}
+.element-page .element-main section.hero.gallery.section-review-target .eyebrow {
+  color:#47718d !important;
+}
+.element-page .element-main section.hero.gallery.section-review-target h1,
+.element-page .element-main section.hero.gallery.section-review-target h1 em,
+.element-page .element-main section.hero.gallery.section-review-target .p65-hero-note b {
+  color:#183247 !important;
+}
+.element-page .element-main section.hero.gallery.section-review-target .gallery-copy > p,
+.element-page .element-main section.hero.gallery.section-review-target .p65-hero-note {
+  color:#526779 !important;
+}
+.element-page .element-main section.hero.gallery.section-review-target .p65-hero-note {
+  border-right-color:#8ba9bd;
+}
+.element-page .element-main section.hero.gallery.section-review-target .btn,
+.element-page .element-main section.hero.gallery.section-review-target .btn:visited {
+  border-color:#245d82;
+  background:#0756a5;
+  color:#ffffff !important;
+}
+.element-page .element-main section.hero.gallery.section-review-target .btn:hover,
+.element-page .element-main section.hero.gallery.section-review-target .btn:focus-visible {
+  background:#06477f;
+  color:#ffffff !important;
+}
