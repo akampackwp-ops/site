@@ -10,10 +10,6 @@
 
 /* Base document styles */
 
- p{
-    font-size: clamp(0.8rem, 0.91rem + 0.14vw, .88rem);
-    color: #5f707d;
-}
 
 button, input, select, textarea{
   color: inherit;
@@ -1037,35 +1033,6 @@ body[dir="rtl"] .hero h1{
     font-family: "Dana",Tahoma,sans-serif
 }
 
-.element-page .element-main button,
-.element-page .element-main input,
-.element-page .element-main select,
-.element-page .element-main textarea{
-    font-family: "Dana",Tahoma,sans-serif
-}
-
-.element-page .element-main h1,
-.element-page .element-main h2,
-.element-page .element-main h3,
-.element-page .element-main h4{
-    font-family: inherit;
-    text-align: inherit;
-    line-height: 1.55
-}
-
-.element-page .element-main h1{
-    max-width: 22ch;
-    text-wrap: balance
-}
-
-.element-page .element-main p,
-.element-page .element-main li,
-.element-page .element-main a,
-.element-page .element-main small,
-.element-page .element-main label{
-    font-family: inherit
-}
-
 .element-page .element-main input,
 .element-page .element-main textarea,
 .element-page .element-main select{
@@ -1083,22 +1050,8 @@ body[dir="rtl"] .hero h1{
     line-height: 1.9;
     opacity: .82;
     text-wrap: pretty
-}
-
-.element-page .element-main h1{
-    max-width: 38ch;
-    font-size: clamp(2rem,4.2vw,4.4rem);
-    line-height: 1.38;
-    text-wrap: balance
 }/* Unified large-heading typography */
-.element-page .element-main h1,
-.element-page .element-main h2,
-.element-page .element-main .about-copy h2,
-.element-page .element-main .cta-panel h2{
-    font-family: "Dana",Tahoma,sans-serif!important;
-    font-size: 25px!important;
-    font-weight: 700!important;
-}
+
 
 /* Page 65 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â practical pallet-wrapping field guide */
 .element-page .element-main{
@@ -1108,30 +1061,6 @@ body[dir="rtl"] .hero h1{
     font-family: "Dana",sans-serif;
     font-size: 14px;
     line-height: 2.15
-}
-
-.element-page .element-main a{
-    color: inherit;
-    text-decoration: none
-}
-
-.element-page .element-main img{
-    display: block;
-    max-width: 100%
-}
-
-.element-page .element-main h1,.element-page .element-main h2,.element-page .element-main h3{
-    font-family: "Dana",sans-serif;
-    line-height: 1.65;
-    margin: 0;
-    font-weight: 700
-}
-
-.element-page .element-main p{
-    margin: 10px 0;
-    color: #68766f;
-    font-size: 12px;
-    line-height: 2.45;
 }
 
 section.hero.hero-frame.contact-hero p{        color: #b8c9d8;
@@ -1500,28 +1429,11 @@ margin-top: 0px;
     background: #f2f6fc;
     color: #081d3b;
     font-family: Dana,Tahoma,sans-serif
-}
-
-.element-page .element-main a{
-    text-decoration: none;
-    color: inherit
 }.element-page .element-main .engineering-copy>span{
     font-size: 10px;
     color: #075fc6;
     
     font-weight: 900
-}
-
-.element-page .element-main h1{
-    font-size: clamp(43px,5vw,67px);
-    line-height: 1.28;
-    margin: 22px 0;
-    font-weight: 900
-}
-
-.element-page .element-main h1 em{
-    font-style: normal;
-    color: #075fc6
 }.element-page .element-main .engineering h2{
     font-size: clamp(29px,3.3vw,44px);
     line-height: 1.45;
@@ -1612,12 +1524,7 @@ margin-top: 0px;
     }
 }
 
-@media(max-width: 600px){
-
-    .element-page .element-main h1{
-        font-size: 43px;
-        margin: 12px 0
-    }.element-page .element-main .engineering{
+@media(max-width: 600px){.element-page .element-main .engineering{
         padding: 55px 20px;
         grid-template-columns: 1fr;
         gap: 25px
@@ -1656,23 +1563,7 @@ margin-top: 0px;
     font-family: Dana,Tahoma,sans-serif
 }
 
-.element-page .element-main h1{
-    font-size: clamp(44px,5vw,66px);
-    line-height: 1.5;
-    margin: 18px 0;
-    font-weight: 900
-}
-
-.element-page .element-main h1 em{
-    font-style: normal;
-    color: #72b5ff
-}
-
 @media(max-width: 600px){
-
-    .element-page .element-main h1{
-        font-size: 43px
-    }
 }
 
 @keyframes p83In{
