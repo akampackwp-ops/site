@@ -1,4 +1,4 @@
-/* Element library: page-specific styles are loaded without modifying shared stylesheets. */
+/* Element library: load every component stylesheet before regular CSS rules. */
 @import url("element-mother.css");
 @import url("fa-refinements.css");
 @import url("about19.css");
@@ -25,30 +25,30 @@
 @import url("contact11.css");
 @import url("contact14.css");
 @import url("contact13.css");
-
-
 @import url("element-header-refine.css");
 @import url("element-gallery.css");
-
 @import url("element-people.css");
-
 @import url("element-hero58.css");
-
 @import url("element-hero59.css");
 @import url("element-hero60.css");
-
 @import url("element-contact-tiles.css");
-
 @import url("element-info-hatch.css");
-
 @import url("element-info-split.css");
-
 @import url("element-contact-signature.css");
-
 @import url("element-contact-square.css");
 @import url("element-contact-visit.css");
-
 @import url("element-management-note.css");
+@import url("element-message-refine.css");
+@import url("element-p70-brands.css");
+@import url("element-p23-customers.css");
+@import url("element-split-image-refine.css");
+@import url("element-engineering-sections.css");
+@import url("element-home-about.css");
+@import url("element-frame.css");
+@import url("element-dark-text-fix.css");
+@import url("element-audit-stage01.css");
+
+/* Element library: page-specific styles are loaded without modifying shared stylesheets. */
 
 /* Element-only behavior and safe defaults. */
 .element-page { min-width: 320px; }
@@ -60,14 +60,3 @@
 
 /* The two mother-layout pages keep their shared framework isolated from the library cascade. */
 .element-page .element-main .mother-page-scope { isolation: isolate; }
-
-@import url("element-message-refine.css");
-@import url("element-p70-brands.css");
-@import url("element-p23-customers.css");
-@import url("element-split-image-refine.css");
-@import url("element-engineering-sections.css");
-@import url("element-home-about.css");
-@import url("element-frame.css");
-
-@import url("element-dark-text-fix.css");
-@import url("element-audit-stage01.css");
