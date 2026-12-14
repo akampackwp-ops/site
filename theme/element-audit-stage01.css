@@ -832,3 +832,33 @@
     padding-inline:8px;
   }
 }
+
+/* Audit stage 11 — prevent the P78 header navigation from compressing its links. */
+.element-page > header.p78-head {
+  box-sizing:border-box;
+  min-width:0;
+}
+.element-page > header.p78-head .p78-brand,
+.element-page > header.p78-head > a:last-child {
+  flex:0 0 auto;
+}
+.element-page > header.p78-head nav {
+  min-width:0;
+  flex:1 1 auto;
+}
+.element-page > header.p78-head nav a {
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+@media(max-width:680px) {
+  .element-page > header.p78-head nav {
+    flex:1 1 100%;
+    min-width:0;
+    padding:2px 0 7px;
+    scroll-padding-inline:8px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .element-page > header.p78-head nav a {
+    padding-inline:8px;
+  }
+}
