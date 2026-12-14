@@ -5150,10 +5150,7 @@ Don’t show
   border-color:#173b53;
   background:#173b53;
 }
-@media(max-width:850px){
 
-  .library main section#about .about-visual{height:320px;}
-}
 @media(max-width:700px){
   .library main section.cta{padding:0 0 54px;}
   .library main section.cta .cta-panel{
