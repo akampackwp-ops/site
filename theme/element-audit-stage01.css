@@ -1539,3 +1539,173 @@
     row-gap:0;
   }
 }
+
+/* Follow-up: restore the original blue CTA panel and the original #about composition. */
+.element-page .element-main section.cta {
+  padding:0 0 82px;
+  background:transparent;
+}
+.element-page .element-main section.cta .cta-panel {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:30px;
+  overflow:hidden;
+  padding:38px 44px;
+  border:0;
+  color:#fff;
+  background:linear-gradient(110deg,#064a8e,#0875c7);
+}
+.element-page .element-main section.cta .cta-panel::after {
+  display:block;
+  content:"";
+  position:absolute;
+  width:280px;
+  height:280px;
+  left:22%;
+  top:-150px;
+  border:1px solid rgb(255 255 255 / 16%);
+  border-radius:50%;
+  background:radial-gradient(circle,transparent 48%,rgb(255 255 255 / 5%) 49%,transparent 50%);
+  pointer-events:none;
+}
+.element-page .element-main section.cta .cta-panel h2 {
+  margin:0 0 6px;
+  color:#fff;
+  font:800 25px/1.7 Dana,sans-serif;
+}
+.element-page .element-main section.cta .cta-panel p {
+  margin:0;
+  color:#d7e9f8;
+  font:400 12px/2.1 Dana,sans-serif;
+}
+.element-page .element-main section.cta .cta-panel>a.btn {
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  min-height:0;
+  padding:12px 20px;
+  border:1px solid #fff;
+  background:#fff;
+  color:#0756a5;
+  font:700 11px/1.8 Dana,sans-serif;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.element-page .element-main section.cta .cta-panel>a.btn:hover {
+  border-color:#d7e9f8;
+  background:#eaf4fb;
+  color:#064a8e;
+}
+.element-page .element-main section#about {
+  display:block;
+  position:relative;
+  width:100%;
+  max-width:none;
+  height:auto;
+  min-height:0;
+  margin:0;
+  padding:78px 24px;
+  background:#edf2f5;
+  color:#17364c;
+  direction:rtl;
+}
+.element-page .element-main section#about>.container.about-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(30px,5vw,70px);
+  width:min(1240px,100%);
+  max-width:1240px;
+  margin-inline:auto;
+}
+.element-page .element-main section#about .about-visual {
+  position:relative;
+  min-width:0;
+  height:390px;
+  overflow:hidden;
+  background:#d8e3e9;
+}
+.element-page .element-main section#about .about-visual img {
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  aspect-ratio:auto;
+  object-fit:cover;
+}
+.element-page .element-main section#about .about-copy {max-width:590px;}
+.element-page .element-main section#about .section-kicker {
+  color:#28749b;
+  font:700 11px/1.8 Dana,sans-serif;
+}
+.element-page .element-main section#about h2 {
+  margin:10px 0 14px;
+  color:#17364c;
+  font:800 27px/1.7 Dana,sans-serif;
+}
+.element-page .element-main section#about .about-copy>p {
+  margin:0;
+  color:#627687;
+  font:400 12px/2.2 Dana,sans-serif;
+}
+.element-page .element-main section#about .check-list {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px 16px;
+  margin:22px 0;
+}
+.element-page .element-main section#about .check {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#35566c;
+  font:600 10px/1.9 Dana,sans-serif;
+}
+.element-page .element-main section#about .check i {
+  display:grid;
+  place-items:center;
+  flex:0 0 21px;
+  width:21px;
+  height:21px;
+  border:1px solid #9fc2d5;
+  color:#28749b;
+  font:700 11px Dana,sans-serif;
+  font-style:normal;
+}
+.element-page .element-main section#about .about-copy>a.btn {
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 18px;
+  border:1px solid #28749b;
+  background:#28749b;
+  color:#fff;
+  font:700 11px/1.8 Dana,sans-serif;
+  text-decoration:none;
+}
+.element-page .element-main section#about .about-copy>a.btn:hover {
+  border-color:#173b53;
+  background:#173b53;
+}
+@media(max-width:850px) {
+  .element-page .element-main section#about>.container.about-grid {grid-template-columns:1fr;}
+  .element-page .element-main section#about .about-visual {height:320px;}
+}
+@media(max-width:700px) {
+  .element-page .element-main section.cta {padding:0 0 54px;}
+  .element-page .element-main section.cta .cta-panel {
+    align-items:flex-start;
+    flex-direction:column;
+    padding:30px 24px;
+  }
+}
+@media(max-width:560px) {
+  .element-page .element-main section#about {padding:48px 16px;}
+  .element-page .element-main section#about h2 {font-size:23px;}
+  .element-page .element-main section#about .about-visual {height:235px;}
+  .element-page .element-main section#about .check-list {grid-template-columns:1fr;}
+}
