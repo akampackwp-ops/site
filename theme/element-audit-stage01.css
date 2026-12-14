@@ -1006,3 +1006,32 @@
     grid-template-columns:minmax(0,1fr);
   }
 }
+
+
+/* Audit stage 22 — reflow the six-logo customer wall instead of squeezing six cards on tablet and phone. */
+@media(max-width:900px) {
+  .element-page .element-main .p23-customers .p23-brand-wall {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+@media(max-width:620px) {
+  .element-page .element-main .p23-customers .p23-brand-wall {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .element-page .element-main .p23-customers .p23-brand-wall>div {
+    min-height:116px;
+    padding:12px 9px;
+  }
+  .element-page .element-main .p23-customers .p23-brand-wall img {
+    height:60px;
+  }
+}
+@media(max-width:520px) {
+  .element-page .element-main .p23-customers .p23-heading-inline {
+    display:block;
+  }
+  .element-page .element-main .p23-customers .p23-heading-inline>p {
+    margin-top:12px;
+  }
+}
