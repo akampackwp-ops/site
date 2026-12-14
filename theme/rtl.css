@@ -86,11 +86,11 @@ header .menu-toggle {
 }
 
 header nav {
-  inset-inline-end: 0;
-  border-radius: 0 20px 20px 0;
-  box-shadow: 20px 0 60px rgba(0,0,0,.3);
-  transform: translateX(-105%);
-  transform-origin: left center;
+  inset-inline-start: 0;
+  border-radius: 20px 0 0 20px;
+  box-shadow: -20px 0 60px rgba(0,0,0,.3);
+  transform: translateX(105%);
+  transform-origin: right center;
 }
 
 header nav.is-open {
@@ -98,7 +98,7 @@ header nav.is-open {
 }
 
 header .nav-close {
-  inset-inline-end: 17px;
+  inset-inline-start: 17px;
 }
 }
 
