@@ -3960,7 +3960,7 @@ Don’t show
   align-items:center; gap:clamp(30px,5vw,70px);
   width:min(1240px,100%); max-width:1240px; margin-inline:auto;
 }
-.library main section#about .about-visual{min-width:0;overflow:hidden;}
+
 .library main section#about .about-visual img{ display:block; width:100%; height:100%; object-fit:cover; }
 .library main section#about .about-copy{ max-width:590px; }
 .library main section#about h2{ color:#17364c; }
