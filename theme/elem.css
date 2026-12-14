@@ -142,7 +142,6 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
   padding: 10px 22px;
   border: 0;
   background: #0756a5;
-  color: #ffffff;
   transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
 
@@ -225,8 +224,6 @@ h4 { font-size: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem); }
   
 
   .button {
-    min-height: 44px;
-    padding-inline: 18px;
   }
 }
 
@@ -245,14 +242,14 @@ button,
 label,
 .card{ overflow-wrap: anywhere; }
 .nav > a { display: inline-flex; min-height: 44px; align-items: center; }
-input, select, textarea{ min-inline-size: 0; max-inline-size: 100%; }
+input, select, textarea{ min-inline-size: 0; }
 button, a, input, select, textarea{ }
 @media (max-width: 767.98px) {.container,
 .imagebox{ inline-size: min(calc(100% - (clamp(14px, 4vw, 22px) * 2)), 1300px); }
   #story { padding-block: clamp(40px, 8vw, 60px); }.grid,
 .cardgrid{ gap: 14px; }
   .nav > a { width: 100%; padding: 8px 10px; }
-  .button { max-width: 100%; white-space: normal; }
+  .button { }
 }
 @media (max-width: 479.98px) {.container,
 .imagebox{ inline-size: min(calc(100% - 28px), 1300px); }
@@ -263,7 +260,7 @@ button, a, input, select, textarea{ }
 @media (max-width: 359.98px) {
   .container,
 .imagebox{ inline-size: min(calc(100% - 24px), 1300px); }
-  .button { width: 100%; padding-inline: 12px; }
+  .button { }
 }
 @media (min-width: 1600px) {.container,
 .imagebox{ inline-size: min(calc(100% - (clamp(40px, 3vw, 64px) * 2)), 1300px); }
@@ -335,8 +332,6 @@ input[type="checkbox"], input[type="radio"]{
   }
 
   .button {
-    border: 1px solid ButtonText;
-    forced-color-adjust: auto;
   }
 
 input, select, textarea{
@@ -351,8 +346,6 @@ input[type="checkbox"], input[type="radio"]{
   }
 
 a[href]{
-    color: LinkText;
-    text-decoration: underline;
     text-underline-offset: .18em;
   }.card{
     border: 1px solid CanvasText;
@@ -361,7 +354,6 @@ a[href]{
   }
 
 .button:disabled, button:disabled, input:disabled, select:disabled, textarea:disabled{
-    border-style: dashed;
   }
 }
 
@@ -371,7 +363,6 @@ a[href]{
   }
 
 a[href]{
-    text-decoration: underline;
     text-underline-offset: .18em;
   }.card{
     border-width: 2px;
@@ -468,7 +459,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 }
 
 .brand {
-  color: #ffffff;
 }
 
 .brand img {
@@ -505,7 +495,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   height: 680px;
   min-height: 570px;
   background: #173c4d;
-  color: #ffffff;
 }
 
 .eyebrow {
