@@ -5448,10 +5448,7 @@ Don’t show
 @media(max-width:850px){
   .library main section#home.hero{ padding:58px 20px; }
 }
-@media(max-width:560px){
-  .library main section#home.hero{ padding:48px 16px; }
-  .library main section#home.hero h1{ font-size:26px; }
-}
+
 .library main section.contact-section.staff.dark .form-side{
   width:100%;
   max-width:none;
