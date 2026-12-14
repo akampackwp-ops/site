@@ -50844,6 +50844,97 @@ a {
   .element-page .element-main section.hero.production-hero .heroimg { height: 245px; }
 }
 
+/* Stage 05 / backup 4.html — restore the original P87 hero and P86 development composition. */
+.element-page .element-main section.p87-hero.section-review-target {
+  min-height:645px;
+  padding:0 24px 20px;
+  background:#082653;
+  color:#fff;
+  box-sizing:border-box;
+}
+.element-page .element-main section.p87-hero.section-review-target .p87-hero-grid {
+  grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  gap:clamp(28px,5vw,70px);
+  width:min(1240px,100%);
+  min-height:570px;
+  margin-inline:auto;
+}
+.element-page .element-main section.p87-hero.section-review-target .p87-hero-text {
+  padding:45px 0;
+}
+.element-page .element-main section.p87-hero.section-review-target .p87-hero-copy h1,
+.element-page .element-main section.p87-hero.section-review-target .p87-hero-copy h2 {
+  margin:16px 0;
+  color:#fff;
+  font:800 clamp(25px,2.7vw,30px)/1.6 Dana,sans-serif;
+}
+.element-page .element-main section.p87-hero.section-review-target .p87-hero-copy p {
+  max-width:470px;
+  font:400 12px/2.2 Dana,sans-serif;
+  color:#d2e3f3;
+}
+.element-page .element-main section.p87-hero.section-review-target .p87-hero-visual {
+  height:390px;
+}
+.element-page .element-main section.p87-hero.section-review-target .p87-hero-foot {
+  width:min(1240px,100%);
+  margin:0 auto;
+  padding-top:15px;
+  border-top:1px solid #ffffff33;
+}
+.element-page .element-main section.p86-development.section-review-target {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(28px,5vw,70px);
+  padding:78px max(24px,calc((100% - 1240px)/2));
+  background:#fff;
+}
+.element-page .element-main section.p86-development.section-review-target figure img {
+  height:390px;
+}
+.element-page .element-main section.p86-development.section-review-target h2 {
+  margin:16px 0;
+  font:800 29px/1.6 Dana,sans-serif;
+}
+.element-page .element-main section.p86-development.section-review-target p {
+  font:400 12px/2.2 Dana,sans-serif;
+}
+@media(max-width:850px) {
+  .element-page .element-main section.p87-hero.section-review-target {
+    min-height:0;
+    padding:28px 24px 20px;
+  }
+  .element-page .element-main section.p87-hero.section-review-target .p87-hero-grid {
+    grid-template-columns:minmax(0,1fr);
+    gap:20px;
+    min-height:0;
+  }
+  .element-page .element-main section.p87-hero.section-review-target .p87-hero-visual {
+    height:350px;
+    grid-row:1;
+  }
+  .element-page .element-main section.p87-hero.section-review-target .p87-hero-text {
+    padding:25px 0;
+  }
+  .element-page .element-main section.p86-development.section-review-target {
+    grid-template-columns:minmax(0,1fr);
+    padding:58px 24px;
+  }
+}
+@media(max-width:560px) {
+  .element-page .element-main section.p87-hero.section-review-target {
+    padding:20px 16px;
+  }
+  .element-page .element-main section.p87-hero.section-review-target .p87-hero-visual {
+    height:260px;
+  }
+  .element-page .element-main section.p86-development.section-review-target {
+    padding:42px 16px;
+  }
+  .element-page .element-main section.p86-development.section-review-target figure img {
+    height:260px;
+  }
+}
+
 /* Stage 04 / backup 3.html — preserve the reference hero canvas and spacing. */
 .element-page .element-main section.p81-hero {
   width:100%;
