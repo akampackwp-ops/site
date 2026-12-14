@@ -55,18 +55,18 @@
   const nav = document.getElementById('mainNav');
 
   if (button && nav) {
-    button.addEventListener('click', () => {
-      const opened = nav.classList.toggle('open');
+    const setMenuState = opened => {
+      nav.classList.toggle('open', opened);
       button.setAttribute('aria-expanded', String(opened));
       button.textContent = opened ? '×' : '☰';
+    };
+
+    button.addEventListener('click', () => {
+      setMenuState(!nav.classList.contains('open'));
     });
 
     nav.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        nav.classList.remove('open');
-        button.setAttribute('aria-expanded', 'false');
-        button.textContent = '☰';
-      });
+      link.addEventListener('click', () => setMenuState(false));
     });
   }
 
