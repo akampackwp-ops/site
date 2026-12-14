@@ -2169,7 +2169,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   }
 
   header nav a > span:last-child { flex: 1; }
-  body.menu-open { overflow: hidden; }
+  html.menu-open { overflow: hidden; }
 }
 
 @media (max-width: 380px) {
