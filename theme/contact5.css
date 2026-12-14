@@ -97,3 +97,22 @@
 .contact-creative-01 .layout-gallery .contact-card:nth-child(odd) .contact-label{color:#bdcbd5}
 @media(max-width:900px){.contact-creative-01 .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.contact-creative-01 .scene-heading{align-items:start;flex-direction:column;gap:10px}.contact-creative-01 .layout-stagger .contact-card:nth-child(2),.contact-creative-01 .layout-stagger .contact-card:nth-child(4),.contact-creative-01 .layout-offset .contact-card:nth-child(odd),.contact-creative-01 .layout-steps .contact-card:nth-child(n){transform:none;margin:0}}
 @media(max-width:560px){.contact-creative-01 .contact-scene{padding:52px 16px}.contact-creative-01 .scene-heading h2{font-size:21px}.contact-creative-01 .scene-heading p{font-size:12px}.contact-creative-01 .contact-grid{gap:10px}.contact-creative-01 .contact-card{min-height:205px;padding:18px 8px}.contact-creative-01 .contact-icon{font-size:44px;min-height:56px}.contact-creative-01 .contact-value{font-size:12px}.contact-creative-01 .contact-label{font-size:11px}}
+
+
+/* Element library: standalone contact7 section */
+.element-page .element-main .contact-scene.scene-5.layout-cards{--blue:#28749b;--ink:#17283a;--muted:#aebdca;direction:rtl;position:relative;overflow:hidden;padding:76px 24px;background:#102b3e;color:#f5f8fa}
+.element-page .element-main .contact-scene.scene-5.layout-cards .scene-inner{width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
+.element-page .element-main .contact-scene.scene-5.layout-cards .scene-heading{display:flex;align-items:end;justify-content:space-between;gap:28px;margin:0 0 34px}
+.element-page .element-main .contact-scene.scene-5.layout-cards .scene-heading h2{font:700 25px/1.5 Dana,sans-serif;color:#fff;margin:7px 0 0}
+.element-page .element-main .contact-scene.scene-5.layout-cards .scene-heading p{max-width:440px;color:#aebdca;font:400 13px/2 Dana,sans-serif;margin:0}
+.element-page .element-main .contact-scene.scene-5.layout-cards .eyebrow{font:700 10px/1.8 Dana,sans-serif;letter-spacing:1.2px;color:#8bc4e2}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card{min-width:0;min-height:250px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px 15px;text-align:center;text-decoration:none;color:#fff;background:#15384f;border:1px solid rgba(120,185,223,.5);border-radius:18px 2px 18px 2px;transition:transform .2s ease,border-color .2s ease}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card:nth-child(even){background:#28749b;border-radius:2px 18px 2px 18px}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card:hover{transform:translateY(-5px);border-color:#8bc4e2}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-icon{display:grid;place-items:center;min-height:70px;color:#8bc4e2;font:400 54px/1.1 Arial,sans-serif}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-label{font:400 12px/1.8 Dana,sans-serif;color:#b6c4cf}
+.element-page .element-main .contact-scene.scene-5.layout-cards .contact-value{max-width:100%;overflow-wrap:anywhere;color:#fff;font:700 15px/1.8 Dana,sans-serif}
+.element-page .element-main .contact-scene.scene-5.layout-cards .card-mark{position:absolute;left:16px;bottom:13px;color:#8bc4e2;font:400 17px/1 Arial,sans-serif}
+@media(max-width:900px){.element-page .element-main .contact-scene.scene-5.layout-cards .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.element-page .element-main .contact-scene.scene-5.layout-cards .scene-heading{align-items:flex-start;flex-direction:column;gap:10px}}
+@media(max-width:560px){.element-page .element-main .contact-scene.scene-5.layout-cards{padding:52px 14px}.element-page .element-main .contact-scene.scene-5.layout-cards .scene-heading h2{font-size:21px}.element-page .element-main .contact-scene.scene-5.layout-cards .contact-grid{gap:10px}.element-page .element-main .contact-scene.scene-5.layout-cards .contact-card{min-height:205px;padding:18px 8px}.element-page .element-main .contact-scene.scene-5.layout-cards .contact-icon{font-size:44px;min-height:56px}.element-page .element-main .contact-scene.scene-5.layout-cards .contact-value{font-size:12px}.element-page .element-main .contact-scene.scene-5.layout-cards .contact-label{font-size:11px}}
