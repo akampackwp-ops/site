@@ -6228,12 +6228,6 @@ input, select, textarea{ min-inline-size: 0; }
 }
 @media (max-width: 767.98px) and (orientation: landscape){ #story{ padding-block: 36px; } }
 
-/* Overflow protection */
-h2, strong, small, code, pre, td, th{
-  overflow-wrap: anywhere;
-  word-break: normal;
-}
-
 pre{
   max-width: 100%;
   white-space: pre-wrap;
