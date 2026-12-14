@@ -1,0 +1,80 @@
+/* Element Library: actual p23 customer logo wall markup. */
+.element-page .element-main .p23-customers{
+  padding:58px 0 64px;
+  background:#eaf1fa;
+  color:#142b47;
+}
+.element-page .element-main .p23-customers>.container{
+  width:min(1240px,calc(100% - 48px));
+  margin-inline:auto;
+}
+.element-page .element-main .p23-customers .p23-heading{
+  margin:0 0 24px;
+}
+.element-page .element-main .p23-customers .p23-heading-inline{
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:28px;
+}
+.element-page .element-main .p23-customers .p23-kicker{
+  display:block;
+  margin-bottom:8px;
+  color:#0756c8;
+  font-size:10px;
+  font-weight:800;
+}
+.element-page .element-main .p23-customers .p23-heading h2{
+  margin:0;
+  color:#142b47;
+  font-size:clamp(22px,2.4vw,29px);
+  line-height:1.55;
+  font-weight:800;
+}
+.element-page .element-main .p23-customers .p23-heading p{
+  max-width:440px;
+  margin:0;
+  color:#65758a;
+  font-size:11px;
+  line-height:2;
+}
+.element-page .element-main .p23-customers .p23-brand-wall{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:12px;
+}
+.element-page .element-main .p23-customers .p23-brand-wall>div{
+  display:flex;
+  min-width:0;
+  min-height:128px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:14px;
+  border:1px solid #d5e1ef;
+  border-top:3px solid #0756c8;
+  background:#fff;
+}
+.element-page .element-main .p23-customers .p23-brand-wall img{
+  display:block;
+  width:100%;
+  height:68px;
+  object-fit:contain;
+}
+.element-page .element-main .p23-customers .p23-brand-wall span{
+  color:#334e69;
+  font-size:11px;
+  font-weight:700;
+}
+@media(max-width:760px){
+  .element-page .element-main .p23-customers .p23-heading-inline{align-items:start;flex-direction:column}
+  .element-page .element-main .p23-customers .p23-heading p{max-width:100%}
+  .element-page .element-main .p23-customers .p23-brand-wall{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .element-page .element-main .p23-customers{padding:44px 0}
+  .element-page .element-main .p23-customers>.container{width:calc(100% - 32px)}
+  .element-page .element-main .p23-customers .p23-brand-wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .element-page .element-main .p23-customers .p23-brand-wall>div{min-height:112px;padding:11px}
+}
