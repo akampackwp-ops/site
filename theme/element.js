@@ -22,7 +22,10 @@
   };
 
   document.addEventListener('click', event => {
-    const opener = event.target.closest('[data-open]');
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const opener = target.closest('[data-open]');
     if (opener) {
       const target = document.getElementById(opener.dataset.open);
       if (target?.classList.contains('video-lightbox')) {
@@ -32,14 +35,14 @@
       return;
     }
 
-    const closer = event.target.closest('.lightbox-close');
+    const closer = target.closest('.lightbox-close');
     if (closer) {
       closeModal(closer.closest('.video-lightbox'));
       return;
     }
 
-    const backdrop = event.target.closest('.video-lightbox');
-    if (backdrop && event.target === backdrop) closeModal(backdrop);
+    const backdrop = target.closest('.video-lightbox');
+    if (backdrop && target === backdrop) closeModal(backdrop);
   });
 
   document.addEventListener('keydown', event => {
