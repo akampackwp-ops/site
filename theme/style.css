@@ -2868,10 +2868,6 @@ header nav a,
   margin: 0 0 14px;
 }
 
-.faq .heading.compact{
-  margin-bottom: 20px;
-}
-
 .faq .faq-list details{
   border-bottom: 1px solid #d5e0e8;
   padding: 13px 0;
@@ -3350,14 +3346,6 @@ header nav a,
 .cards.price{
   /* background: rgb(241 245 250); */
   /* padding: 72px 0; */
-}
-
-.cards.price .price-intro{
-  margin-bottom: 27px;
-}
-
-.cards.price .price-intro p{
-  color: #5e7184;
 }
 
 .cards.price .price-cards{
