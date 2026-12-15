@@ -338,7 +338,7 @@ document.querySelectorAll('[data-slider]').forEach(slider => {
 
   const restart = () => {
     stop();
-    if (!inView || isHovered || isFocused || document.hidden || reducedMotionQuery?.matches) return;
+    if (slides.length < 2 || !inView || isHovered || isFocused || document.hidden || reducedMotionQuery?.matches) return;
     timer = setInterval(() => show(active + 1), 5000);
   };
 
