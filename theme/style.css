@@ -4468,10 +4468,35 @@ section, .wrap{
 
 
 
- .cards.matrix .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto} .cards.matrix p{font-size:13px;line-height:2.25;color:#62798c;margin:0 0 12px} .cards.matrix h1,.cards.matrix h3{margin:0;line-height:1.9} .cards.matrix h1{font-size:29px;color:#fff} .cards.matrix h3{font-size:14px} .cards.matrix .eyebrow{font-size:10px;font-weight:800;color:#1478b8} .cards.matrix figure{margin:0;overflow:hidden} .cards.matrix img{width:100%;height:100%;display:block;object-fit:cover} .cards.matrix .hero{padding:52px 0;background:#071d35} .cards.matrix .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:7%;align-items:center} .cards.matrix .hero figure{height:380px} .cards.matrix .heading{max-width:760px;margin-bottom:24px} .cards.matrix .matrix-grid article{background:#fff;padding:22px 18px;min-height:190px} .cards.matrix .matrix-grid article>span{font-size:22px;color:#8eafc4} .cards.matrix .matrix-grid h3{margin:5px 0} .cards.matrix .matrix-grid p{font-size:11px;margin:0} .cards.matrix .faq-list{border-top:1px solid #d5e1e9} .cards.matrix .faq-list details{border-bottom:1px solid #d5e1e9;padding:0 4px} .cards.matrix .faq-list summary{cursor:pointer;list-style:none;padding:16px 0;font-size:12px;font-weight:700;color:#244b68} .cards.matrix .faq-list summary::-webkit-details-marker{display:none} .cards.matrix .faq-list summary:after{content:"＋";float: inline-start;color:#0b70b9} .cards.matrix .faq-list details[open] summary:after{content:"−"} .cards.matrix .faq-list p{font-size:11px;margin:0 0 14px} @media(max-width:620px){ .cards.matrix .wrap{width:calc(100% - 36px)}.cards.matrix{padding:42px 0} .cards.matrix .hero figure{height:240px} .cards.matrix .matrix-grid{grid-template-columns:1fr} .cards.matrix .matrix-grid article{min-height:0} .cards.matrix h1{font-size:25px}}
+ .cards.matrix .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+.cards.matrix p{font-size:13px;line-height:2.25;color:#62798c;margin:0 0 12px}
+.cards.matrix h3{margin:0;line-height:1.9;font-size:14px}
+.cards.matrix .eyebrow{font-size:10px;font-weight:800;color:#1478b8}
+.cards.matrix .heading{max-width:760px;margin-bottom:24px}
+.cards.matrix .matrix-grid article{background:#fff;padding:22px 18px;min-height:190px}
+.cards.matrix .matrix-grid article>span{font-size:22px;color:#8eafc4}
+.cards.matrix .matrix-grid h3{margin:5px 0}
+.cards.matrix .matrix-grid p{font-size:11px;margin:0}
+@media(max-width:620px){
+ .cards.matrix .wrap{width:calc(100% - 36px)}
+ .cards.matrix{padding:42px 0}
+ .cards.matrix .matrix-grid article{min-height:0}
+}
 
 
-.cards.compact{margin:0;width:100%;overflow:hidden;padding:60px 0;background:#fff;color:#173b57}.cards.compact .wrap{width:min(1240px,calc(100% - 48px));margin:auto} .cards.compact p{font-size:13px;line-height:2.25;color:#647b8d;margin:0 0 12px} .cards.compact h1,.cards.compact h3{margin:0;line-height:1.9} .cards.compact h1{font-size:30px;color:#fff} .cards.compact h3{font-size:14px} .cards.compact figure{margin:0;overflow:hidden} .cards.compact img{width:100%;height:100%;display:block;object-fit:contain}.cards.compact .eyebrow{font-size:10px;font-weight:800;color:#1478b8}.cards.compact .heading.compact{margin-bottom:22px}.cards.compact .factor-grid article{padding:20px 16px;border:1px solid #d8e2e9}.cards.compact .factor-grid b{font-size:22px;color:#8eafc4}.cards.compact .factor-grid h3{margin:6px 0}.cards.compact .factor-grid p{font-size:11px;margin:0} @media(max-width:560px){.cards.compact .wrap{width:calc(100% - 36px)} .cards.compact h1{font-size:25px}.cards.compact{padding:42px 0}}
+.cards.compact{margin:0;width:100%;overflow:hidden;padding:60px 0;background:#fff;color:#173b57}
+.cards.compact .wrap{width:min(1240px,calc(100% - 48px));margin:auto}
+.cards.compact p{font-size:13px;line-height:2.25;color:#647b8d;margin:0 0 12px}
+.cards.compact h3{margin:0;line-height:1.9;font-size:14px}
+.cards.compact .eyebrow{font-size:10px;font-weight:800;color:#1478b8}
+.cards.compact .factor-grid article{padding:20px 16px;border:1px solid #d8e2e9}
+.cards.compact .factor-grid b{font-size:22px;color:#8eafc4}
+.cards.compact .factor-grid h3{margin:6px 0}
+.cards.compact .factor-grid p{font-size:11px;margin:0}
+@media(max-width:560px){
+ .cards.compact .wrap{width:calc(100% - 36px)}
+ .cards.compact{padding:42px 0}
+}
 
 
 
