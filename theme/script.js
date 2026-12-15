@@ -293,6 +293,17 @@ if (videoTrigger && video && closeVideoButton) {
 // Process feature image slider
 const sliderRestarters = [];
 const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
+const heroVideo = document.querySelector('.hero-media');
+const syncHeroVideoMotion = () => {
+  if (!heroVideo || !reducedMotionQuery) return;
+  if (reducedMotionQuery.matches) heroVideo.pause();
+  else heroVideo.play().catch(() => {});
+};
+if (reducedMotionQuery) {
+  syncHeroVideoMotion();
+  reducedMotionQuery.addEventListener?.('change', syncHeroVideoMotion);
+  reducedMotionQuery.addListener?.(syncHeroVideoMotion);
+}
 document.querySelectorAll('[data-slider]').forEach(slider => {
   const slides = [...slider.querySelectorAll('[data-slider-slides] img')];
   const dotsContainer = slider.querySelector('[data-slider-dots]');
