@@ -6,15 +6,17 @@ const navBackdrop = document.querySelector('.nav-backdrop');
 const navClose = document.querySelector('.nav-close');
 const siteHeader = primaryNav?.closest('header');
 
+const isFocusable = element => !element.matches(':disabled') && element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible' && !element.closest('[inert], [aria-hidden="true"]');
+
 const getFocusableElements = container => [...container.querySelectorAll('a[href]:not([tabindex="-1"]), button:not(:disabled):not([tabindex="-1"]), input:not(:disabled):not([tabindex="-1"]), select:not(:disabled):not([tabindex="-1"]), textarea:not(:disabled):not([tabindex="-1"]), summary:not([tabindex="-1"]), audio[controls]:not([tabindex="-1"]), video[controls]:not([tabindex="-1"]), iframe:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])')]
-  .filter(element => element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible' && !element.closest('[inert], [aria-hidden="true"]'));
+  .filter(isFocusable);
 
 const openDialog = (dialog, focusTarget) => {
   const previousFocus = document.activeElement;
   dialog.classList.add('is-open');
   dialog.setAttribute('aria-hidden', 'false');
   document.documentElement.classList.add('lightbox-open');
-  const initialFocus = focusTarget && dialog.contains(focusTarget) && !focusTarget.matches(':disabled') && focusTarget.getClientRects().length > 0 && getComputedStyle(focusTarget).visibility === 'visible' && !focusTarget.closest('[inert], [aria-hidden="true"]')
+  const initialFocus = focusTarget && dialog.contains(focusTarget) && isFocusable(focusTarget)
     ? focusTarget
     : getFocusableElements(dialog)[0];
   initialFocus?.focus();
@@ -25,7 +27,7 @@ const closeDialog = (dialog, previousFocus) => {
   dialog.classList.remove('is-open');
   dialog.setAttribute('aria-hidden', 'true');
   document.documentElement.classList.remove('lightbox-open');
-  if (previousFocus?.isConnected && !previousFocus.matches(':disabled') && previousFocus.getClientRects().length > 0 && getComputedStyle(previousFocus).visibility === 'visible' && !previousFocus.closest('[inert], [aria-hidden="true"]')) previousFocus.focus();
+  if (previousFocus?.isConnected && isFocusable(previousFocus)) previousFocus.focus();
 };
 
 const dialogKeyHandlers = [];
