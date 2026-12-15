@@ -8412,18 +8412,13 @@ Don’t show: relative;
 }
 .library main section.people .industry-orbit > *{
   display: grid;
-  min-height: 92px;
+  min-height: 76px;
   place-items: center;
-  padding: 14px 10px;
-  background: #f8fbfd;
-  color: #234b64;
-  font: 700 13px/1.8 Dana, sans-serif;
-  text-align: center;
-  min-height: auto;
   padding: 19px 10px;
-  min-height: 70px;
   background: #f0f5fa!important;
   color: #17436a;
+  font: 700 13px/1.8 Dana, sans-serif;
+  text-align: center;
 }
 .library main section.people .industry-orbit > b{
   border-color: #1e628d;
@@ -8450,7 +8445,7 @@ Don’t show
 @media (max-width: 420px){
   .library main section.people{ padding-inline: 18px; }
   .library main section.people .industry-orbit{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .library main section.people .industry-orbit > *{ min-height: 76px; }
+  
 }
 
 /* ===== element-hero58.css ===== */
