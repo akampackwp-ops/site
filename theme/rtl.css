@@ -106,7 +106,7 @@ html[dir="rtl"] .about-media::before {
 }
 
 /* Keep the hero note aligned to the RTL reading edge. */
-html[dir="rtl"] .hero-note {
+html[dir="rtl"] #top.hero .hero-note {
   border-inline-start: 1px solid rgba(255, 255, 255, 0.44);
   border-inline-end: 0;
   padding-block: 8px;
@@ -115,12 +115,12 @@ html[dir="rtl"] .hero-note {
 }
 
 @media (max-width: 1000px) {
-  html[dir="rtl"] .hero-note {
+  html[dir="rtl"] #top.hero .hero-note {
     border-inline-start: 0;
   }
 
   /* Mirror the mobile drawer: it enters from the left in RTL. */
-  html[dir="rtl"] header nav {
+  html[dir="rtl"] header #primary-nav {
     right: auto;
     left: 0;
     border-radius: 0 20px 20px 0;
@@ -129,7 +129,7 @@ html[dir="rtl"] .hero-note {
     transform-origin: left center;
   }
 
-  html[dir="rtl"] header nav.is-open {
+  html[dir="rtl"] header #primary-nav.is-open {
     transform: translateX(0);
   }
 
