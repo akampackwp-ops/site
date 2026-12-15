@@ -12126,3 +12126,151 @@ body > header.sitehead .mobilenav nav a:hover{
 
 /* Contact section keeps only its own border treatment; foreground colors come from back-dark. */
 .contact-section.back-dark { border-color: #29475b; }
+
+
+/* Consolidated responsive pass — tablet and phone */
+@media (max-width: 900px) {
+  header.menu-open { z-index: 1100; }
+  header .menu-toggle {
+    position: relative;
+    z-index: 1102;
+    display: grid;
+    place-items: center;
+  }
+  header .nav-backdrop { z-index: 1100; }
+  header .primary-nav {
+    z-index: 1101;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inset-inline-start: auto;
+    width: min(360px, calc(100vw - 32px));
+  }
+  header .primary-nav.is-open {
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  .wrap { width: min(1240px, calc(100% - 40px)); }
+  .heading.split,
+  .mosaic-heading,
+  .contact-heading,
+  .contact-tiles .tiles-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .product-grid,
+  .grid.cols4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.cols7,
+  .market-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .process-layout,
+  .about-layout,
+  .events-layout,
+  .media-text,
+  .contact-scene,
+  .contact-root.message-contact82,
+  .scene.form-scene,
+  .info-scene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .comparison,
+  .specs,
+  .specifications,
+  .pricing,
+  .facts,
+  .price,
+  .gauge {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .contact-options-grid,
+  .mosaic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .wrap { width: calc(100% - 32px); }
+  section { scroll-margin-top: 76px; }
+  .heading.split { margin-bottom: 22px; }
+  .heading.split h2,
+  .mosaic-heading h2,
+  .contact-heading h2,
+  .contact-tiles .tiles-heading h2 { font-size: clamp(19px, 5vw, 23px); }
+  .heading.split > p,
+  .heading.split > div + p,
+  .mosaic-heading p,
+  .contact-heading p { max-width: none; font-size: 12px; line-height: 1.95; }
+
+  .hero-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding-block: 112px 34px;
+  }
+  .hero h1,
+  .product-hero h1,
+  .guide-hero h1 { font-size: clamp(25px, 7vw, 34px); line-height: 1.55; }
+  .hero p { font-size: 13px; line-height: 2; }
+  .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .hero-actions .button { width: 100%; justify-content: center; }
+  .hero-note { max-width: 100%; }
+
+  .feature-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .product-grid,
+  .grid.cols4,
+  .grid.cols7,
+  .market-grid,
+  .industry-grid,
+  .cert-grid,
+  .contact-options-grid,
+  .mosaic-grid,
+  .contact-tiles .tiles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .product-grid article,
+  .market-grid > *,
+  .industry-grid > *,
+  .cert-grid > *,
+  .contact-tiles .contact-tile { min-width: 0; }
+  .product-grid article img,
+  .process-photos img,
+  .events-photo img,
+  .about-media img { max-width: 100%; }
+  .process-card { grid-template-columns: minmax(0, 1fr); }
+  .process-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .events-layout { grid-template-columns: minmax(0, 1fr); }
+  .events-list article { grid-template-columns: 58px minmax(0, 1fr); gap: 10px; }
+  .about-layout { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .about-media { max-width: 100%; }
+  .contact-form,
+  .form-grid,
+  .contact-section.staff .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .form-grid > *,
+  .field-message { grid-column: auto; }
+  .contact-options,
+  .contact-mosaic,
+  .contact-tiles { padding-block: 42px; }
+  .contact-options-grid,
+  .mosaic-grid,
+  .contact-tiles .tiles-grid { gap: 10px; }
+  .contact-option,
+  .mosaic-card { min-height: 170px; padding: 16px 10px; }
+  .contact-option .option-value,
+  .mosaic-value { font-size: 11px; overflow-wrap: anywhere; }
+  .contact-tiles .contact-tile { aspect-ratio: auto; min-height: 150px; padding: 13px; }
+  .contact-tiles .contact-tile strong { font-size: 11px; overflow-wrap: anywhere; }
+
+  .comparison,
+  .specs,
+  .specifications,
+  .pricing,
+  .facts,
+  .price,
+  .gauge { overscroll-behavior-inline: contain; }
+  img, video, iframe { max-width: 100%; }
+  h1, h2, h3, p, a, strong, span { overflow-wrap: break-word; }
+  button, .button { min-height: 42px; }
+  header .primary-nav {
+    width: min(340px, calc(100vw - 28px));
+    padding: 76px 16px 24px;
+  }
+}
