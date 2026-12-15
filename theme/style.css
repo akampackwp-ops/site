@@ -5294,26 +5294,25 @@ a{display:inline-block;padding:12px 18px;border:1px solid #70aeda;color:#fff;tex
 }
 
 
-@scope (.media-text.process) {
-  :scope {
+
+  .media-text.process {
     width:100%;
     max-width:none;
     margin:0;
     padding:80px 0;
   }
-  :scope > .media-inner {
+  .media-text.process > .media-inner {
     width:min(1240px,calc(100% - 48px));
     margin-inline:auto;
   }
-  :scope > .media-inner > .process-body {
+  .media-text.process > .media-inner > .process-body {
     display:grid;
     grid-template-columns:.8fr 1fr;
     gap:60px;
     align-items:center;
   }
-  figure { height:360px; margin:0; }
-  figure img { display:block; width:100%; height:100%; object-fit:cover; }
-}
+.media-text.process figure { height:360px; margin:0; }
+.media-text.process figure img { display:block; width:100%; height:100%; object-fit:cover; }
 .cards.tiles > .material-inner {
     width:min(1240px,calc(100% - 48px));
     margin-inline:auto;
