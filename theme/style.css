@@ -2552,15 +2552,17 @@ header nav a,
   .feature-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0;
+    height:100%;
+    align-items:center;
   }
   .feature-list > article {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 5px;
     min-height: 0;
-    padding: 8px 4px;
+    padding: 5px 4px;
     border: 0;
     border-inline-end: 1px solid rgba(255, 255, 255, 0.27);
     text-align: center;
@@ -2569,8 +2571,12 @@ header nav a,
   .feature-list > article > div { padding: 0; }
   .feature-list > article b {
     margin: 0;
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.7;
+  }
+  .feature-list > article > span:first-child{
+    width:36px;
+    height:36px;
   }
   .feature-list > article p { display: none; }
 }
@@ -2600,15 +2606,6 @@ header nav a,
     font-size: 11px;
   }
   
-  .feature-list > article {
-    gap: 5px;
-    padding-block: 5px;
-  }
-  .feature-list > article > span:first-child {
-    width: 36px;
-    height: 36px;
-  }
-  .feature-list > article b { font-size: 11px; }
 }
 
 /* Fit the hero and feature strip into one mobile viewport */
@@ -2625,10 +2622,6 @@ header nav a,
     align-items: center;
   }
 
-  .feature-list {
-    height: 100%;
-    align-items: center;
-  }
 }
 
 /* Mobile footer */
