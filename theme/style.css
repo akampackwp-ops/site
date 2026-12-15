@@ -2151,7 +2151,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 650px) {
-  .hero-note { display: none; }
+  .hero-note, .product-hero .hero-note { display: none; }
   .product-grid article > div > p {
     display: -webkit-box;
     -webkit-box-orient: vertical;
