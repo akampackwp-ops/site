@@ -86,7 +86,8 @@ nav a:hover {
 }
 
 .hero-content {
-  padding: 80px 0px;
+  padding-block: 80px;
+  padding-inline: 0;
 
   display: grid;
   grid-template-columns: 1fr auto;
@@ -139,7 +140,11 @@ nav a:hover {
 
 @media (max-width: 650px) {
   .hero { min-height: 650px; }
-  .hero-content { padding: 132px 0 34px; gap: 24px; }
+  .hero-content {
+    padding-block: 132px 34px;
+    padding-inline: 0;
+    gap: 24px;
+  }
   .hero h1 { font-size: clamp(29px, 8vw, 37px); line-height: 1.55; }
   .hero p { font-size: 13px; line-height: 2.15; }
   .hero-actions {
