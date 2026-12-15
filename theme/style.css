@@ -2376,7 +2376,6 @@ header nav a,
     padding: 13px 5px;
     flex-direction: column;
     justify-content: center;
-    align-items: center;
     gap: 8px;
     text-align: center;
     border-radius: 0;
@@ -2384,8 +2383,6 @@ header nav a,
 
   .industry-grid > div > span:first-child {
     min-width: 0;
-    width: 42px;
-    height: 42px;
   }
 
   .industry-grid > div > span:first-child svg {
