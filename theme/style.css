@@ -10178,6 +10178,10 @@ body > header.sitehead .navbrand small{
 @media(max-width:680px){
 
   /* Element-page native mobile menu: reliable touch targets and contained panel. */
+  body > header.sitehead .mobilenav summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
   body > header.sitehead .mobilenav summary {
     width: 44px;
     min-width: 44px;
