@@ -1094,7 +1094,7 @@ background: rgb(8, 103, 213);
   }
   .feature-list > article:last-child { border-bottom: 0 !important; }
   .feature-list > article > div { min-width: 0; }
-  .feature-list > article p { font-size: 12px; line-height: 2; }
+  .feature-list > article p { font-size: 12px; }
 }
 
 @media (max-width: 650px) {
