@@ -10209,7 +10209,7 @@ body > header.sitehead .navbrand small{
     visibility: visible;
     opacity: 1;
     transform: none;
-    width: min(280px, calc(100vw - 32px));
+    width: min(280px, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
     overflow-y: auto;
     overscroll-behavior: contain;
     border-radius: 14px;
