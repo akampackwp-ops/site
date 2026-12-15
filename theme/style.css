@@ -890,17 +890,16 @@ background: rgb(255, 255, 255)
   
 
   .footer-links {
-    align-items: center;
     justify-content: flex-start;
     text-align: start;
   }
 
-  .footer-main > .wrap,
-  .footer-bottom > .wrap {
+  .footer-main > .wrap {
     justify-items: start;
     justify-content: flex-start;
     text-align: start;
   }
+  .footer-bottom > .wrap{text-align:start}
 
   .footer-brand {
     justify-content: flex-start;
