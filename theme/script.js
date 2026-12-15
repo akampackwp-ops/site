@@ -35,7 +35,8 @@ document.addEventListener('keydown', event => {
       activeDialog.close();
       return;
     }
-    activeDialog.onArrow?.(event);
+    const arrowHandledByControl = event.target instanceof Element && event.target.closest('video, audio, input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="spinbutton"]');
+    if (!arrowHandledByControl) activeDialog.onArrow?.(event);
     return;
   }
   if (menuToggle?.getAttribute('aria-expanded') !== 'true') return;
