@@ -1051,9 +1051,9 @@ background: rgb(8, 103, 213);
 .hero-note {
   border-inline-start: 1px solid #ffffff70;
   padding-block: 8px;
-  padding-inline: 0 18px;
+  padding-inline-start: 18px;
+  padding-inline-end: 0;
   min-inline-size: 131px;
-  /* border-color: rgb(92, 156, 222); */
 }
 
 @media (max-width: 760px) {
