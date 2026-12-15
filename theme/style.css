@@ -7665,7 +7665,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 @media(max-width:650px){.library main .one-wrap{width:calc(100% - 34px)}.library main .one-intro{min-height:350px}.library main .one-intro .eyebrow{margin-top:42px}.library main .one-intro h1{font-size:29px}}
 
 /* Element library: standalone contact8 cutout-card section */
-.library main .contact-scene.layout-cutout{;direction:rtl;position:relative;overflow:hidden;padding:76px 24px;background:#102b3e;color:#f5f8fa}
+.library main .contact-scene.layout-cutout{direction:rtl;position:relative;overflow:hidden;padding:76px 24px;background:#102b3e;color:#f5f8fa}
 .library main .contact-scene.layout-cutout .scene-inner{width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
 .library main .contact-scene.layout-cutout .scene-heading{display:flex;align-items:end;justify-content:space-between;gap:28px;margin:0 0 34px}
 .library main .contact-scene.layout-cutout .scene-heading h2{font:700 25px/1.5 Dana,sans-serif;color:#fff;margin:7px 0 0}
