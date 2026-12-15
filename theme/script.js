@@ -163,7 +163,7 @@ if ('IntersectionObserver' in window) {
           revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.01 });
 
     revealItems.forEach(item => {
       item.classList.add('reveal');
