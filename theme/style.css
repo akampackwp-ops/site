@@ -936,10 +936,6 @@ background: rgb(255, 255, 255)
 }
 
 @media (max-width: 640px) {
-  .brand-grid div {
-  height: 100px
-}
-
   .brand-grid div:nth-child(2n) {
   border-inline-end: 0;
 }
@@ -1872,7 +1868,7 @@ button:focus:not(:focus-visible) {
 }
  
 @media (max-width: 560px) {
-  .brand-grid div { height: 92px; padding: 12px; }
+  .brand-grid div { height: 92px; }
   .brand-grid img { max-height: 58px; }
 }
 
