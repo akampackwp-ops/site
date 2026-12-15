@@ -6142,7 +6142,7 @@ a[href]{
   .lightbox-body img.slide-next,
   .lightbox-body img.slide-prev,
   .button[aria-busy="true"]::after{ animation: none; }
-  .reveal{ opacity: 1; transform: none; }
+  .js .reveal{ opacity: 1; transform: none; }
 }
 
 :where(input, select, textarea)[aria-invalid="true"]{
