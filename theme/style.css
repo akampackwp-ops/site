@@ -1044,7 +1044,7 @@ background: rgb(8, 103, 213);
 
 }
 
-#products {
+.products {
 background: rgb(234, 242, 251)
 }
 
@@ -1178,7 +1178,7 @@ background: rgb(234, 242, 251)
     transform: translateY(-3px);
 }
 
-#certificates {
+.certificates {
   background: rgb(234, 243, 252);
   color: var(--ink)
 }
@@ -5896,7 +5896,7 @@ li{
   gap: 50px;
 }
 
-#story{
+.story{
   position: relative;
   padding-block: 72px;
 }
@@ -6000,13 +6000,13 @@ label,
 input, select, textarea{ min-inline-size: 0; }
 @media (max-width: 767.98px){.container,
 .imagebox{ inline-size: min(calc(100% - (clamp(14px, 4vw, 22px) * 2)), 1300px); }
-  #story{ padding-block: clamp(40px, 8vw, 60px); }.grid,
+  .story{ padding-block: clamp(40px, 8vw, 60px); }.grid,
 .cardgrid{ gap: 14px; }
   .nav > a{ width: 100%; padding: 8px 10px; }
 }
 @media (max-width: 479.98px){.container,
 .imagebox{ inline-size: min(calc(100% - 28px), 1300px); }
-  #story{ padding-block: 40px; }.grid,
+  .story{ padding-block: 40px; }.grid,
 .cardgrid{ gap: 12px; }
   .card{ padding: 16px; }
 }
@@ -6016,17 +6016,17 @@ input, select, textarea{ min-inline-size: 0; }
 }
 @media (min-width: 1600px){.container,
 .imagebox{ inline-size: min(calc(100% - (clamp(40px, 3vw, 64px) * 2)), 1300px); }
-  #story{ padding-block: clamp(76px, 5vw, 104px); }.grid,
+  .story{ padding-block: clamp(76px, 5vw, 104px); }.grid,
 .cardgrid{ gap: 15px; }
 }
 @media (min-width: 2560px){.container,
 .imagebox{ inline-size: min(calc(100% - (clamp(64px, 4vw, 112px) * 2)), 1300px); }
-  #story{ padding-block: clamp(88px, 5vw, 128px); }.grid,
+  .story{ padding-block: clamp(88px, 5vw, 128px); }.grid,
 .cardgrid{ gap: 28px; }
 
   .card{ padding: 32px; }
 }
-@media (max-width: 767.98px) and (orientation: landscape){ #story{ padding-block: 36px; } }
+@media (max-width: 767.98px) and (orientation: landscape){ .story{ padding-block: 36px; } }
 
 pre{
   max-inline-size: 100%;
@@ -6349,7 +6349,7 @@ html[dir="ltr"] body{
 }
 
 @media (max-width: 560px){
-  #industries .cardgrid.card-style1{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .industries .cardgrid.card-style1{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Reusable contact callout matching the reference CTA treatment. */
 .cta{
@@ -9439,33 +9439,33 @@ position: relative;
 .library main section#home.hero h1{margin:0 0 17px;color:#fff;/* font:800 clamp(27px,3vw,36px)/1.65 Dana,sans-serif; */}
 .library main section#home.hero h1 span{color:#8bc9ed}
 .library main section#home.hero .hero-visual{min-width:0}
-.library main #about{
+.library main .about{
   padding:78px 24px;background:#edf2f5;color:#17364c;direction:rtl;
 }
-.library main #about>.container.about-grid{
+.library main .about>.container.about-grid{
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(30px,5vw,70px);
   width:min(1240px,100%);margin-inline:auto;
 }
-.library main #about .about-visual{position:relative;min-width:0;overflow:hidden}
-.library main #about .about-visual img{display:block;width:100%;height:100%;object-fit:cover}
-.library main #about .about-copy{max-width:590px}
-.library main #about .eyebrow{color:#28749b;font:700 11px/1.8 Dana,sans-serif}
-.library main #about h2{margin:10px 0 14px;color:#17364c;font:800 27px/1.7 Dana,sans-serif}
-.library main #about .about-copy>p{margin:0;color:#627687;font:400 12px/2.2 Dana,sans-serif}
-.library main #about .check-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 16px;margin:22px 0}
-.library main #about .check{display:flex;align-items:center;gap:9px;color:#35566c;font:600 10px/1.9 Dana,sans-serif}
-.library main #about .check i{display:grid;place-items:center;flex:0 0 21px;width:21px;height:21px;border:1px solid #9fc2d5;color:#28749b;font:700 11px Dana,sans-serif;font-style:normal}
-.library main #about .about-copy>a.btn{display:inline-flex;align-items:center;gap:12px;padding:11px 18px;border:1px solid #28749b;background:#28749b;color:#fff;font:700 11px/1.8 Dana,sans-serif;text-decoration:none}
-.library main #about .about-copy>a.btn:hover{background:#173b53;border-color:#173b53}
-@media(max-width:850px){.library main #about>.container.about-grid{grid-template-columns:1fr}.library main #about .about-copy{max-width:760px}
- .library main #about .about-visual{height:320px}
+.library main .about .about-visual{position:relative;min-width:0;overflow:hidden}
+.library main .about .about-visual img{display:block;width:100%;height:100%;object-fit:cover}
+.library main .about .about-copy{max-width:590px}
+.library main .about .eyebrow{color:#28749b;font:700 11px/1.8 Dana,sans-serif}
+.library main .about h2{margin:10px 0 14px;color:#17364c;font:800 27px/1.7 Dana,sans-serif}
+.library main .about .about-copy>p{margin:0;color:#627687;font:400 12px/2.2 Dana,sans-serif}
+.library main .about .check-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 16px;margin:22px 0}
+.library main .about .check{display:flex;align-items:center;gap:9px;color:#35566c;font:600 10px/1.9 Dana,sans-serif}
+.library main .about .check i{display:grid;place-items:center;flex:0 0 21px;width:21px;height:21px;border:1px solid #9fc2d5;color:#28749b;font:700 11px Dana,sans-serif;font-style:normal}
+.library main .about .about-copy>a.btn{display:inline-flex;align-items:center;gap:12px;padding:11px 18px;border:1px solid #28749b;background:#28749b;color:#fff;font:700 11px/1.8 Dana,sans-serif;text-decoration:none}
+.library main .about .about-copy>a.btn:hover{background:#173b53;border-color:#173b53}
+@media(max-width:850px){.library main .about>.container.about-grid{grid-template-columns:1fr}.library main .about .about-copy{max-width:760px}
+ .library main .about .about-visual{height:320px}
 }
 @media(max-width:560px){
  .library main section#home.hero{padding:48px 16px}
  .library main section#home.hero h1{font-size:26px}
- .library main #about{padding:48px 16px}
+ .library main .about{padding:48px 16px}
 
- .library main #about .check-list{grid-template-columns:1fr}
+ .library main .about .check-list{grid-template-columns:1fr}
 }
 
 /* ===== element-dark-text-fix.css ===== */
@@ -9579,18 +9579,18 @@ position: relative;
 .library main section#home.hero h1{ color:#fff; }
 .library main section#home.hero h1 span{ color:#8bc9ed; }
 
-.library main #about{
+.library main .about{
   display:block; position:relative; width:100%; max-width:none; height:auto; min-height:0;
   margin:0; padding:78px 24px; background:#edf2f5; color:#17364c; direction:rtl;
 }
-.library main #about>.container.about-grid{
+.library main .about>.container.about-grid{
   display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   align-items:center; gap:clamp(30px,5vw,70px);
   width:min(1240px,100%); max-width:1240px; margin-inline:auto;
 }
 
-.library main #about h2{ color:#17364c; }
-.library main #about .about-copy>p{ color:#627687; }/* Leadership image compositions */
+.library main .about h2{ color:#17364c; }
+.library main .about .about-copy>p{ color:#627687; }/* Leadership image compositions */
 .library main section.hero.hero-feature{
   display:block; position:relative; width:100%; max-width:none;
   height:auto; min-height:0; margin:0; overflow:hidden;
@@ -9646,16 +9646,16 @@ position: relative;
 .library>header.sitehead .mobilenav{ display:none; }
 
 @media(max-width:900px){
-  .library main #about>.container.about-grid{ grid-template-columns:1fr; }
+  .library main .about>.container.about-grid{ grid-template-columns:1fr; }
 }
 @media(max-width:680px){
   .library main section.customers{ padding:44px 0; }
   .library main section.customers>.container{ width:calc(100% - 32px); }
   .library main .customers .brand-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
   .library main section#home.hero,
-  .library main #about{ padding:48px 16px; }
-  .library main #about .about-visual{ height:235px; }
-  .library main #about .check-list{ grid-template-columns:1fr; }.library main section.hero.hero-feature>.wrap{ width:calc(100% - 32px); }
+  .library main .about{ padding:48px 16px; }
+  .library main .about .about-visual{ height:235px; }
+  .library main .about .check-list{ grid-template-columns:1fr; }.library main section.hero.hero-feature>.wrap{ width:calc(100% - 32px); }
   .library>header.header>.wrap.head-inner,
   .library>header:not([class])>.container.nav{ width:calc(100% - 32px); min-height:68px; flex-wrap:wrap; }.library>header.header .menu-toggle{
     display:inline-flex; align-items:center; justify-content:center;
@@ -10259,13 +10259,13 @@ position: relative;
   }
 }
 
-/* Audit stage 29 — restore the standalone #about composition and bound its media/content tracks. */
-.library main #about{
+/* Audit stage 29 — restore the standalone .about composition and bound its media/content tracks. */
+.library main .about{
   padding:clamp(42px,6vw,76px) 0;
   background:#edf3f6;
   color:#17364f;
 }
-.library main #about > .container.about-grid{
+.library main .about > .container.about-grid{
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   align-items:center;
@@ -10274,34 +10274,34 @@ position: relative;
   min-width:0;
   margin-inline:auto;
 }
-.library main #about .about-visual img{
+.library main .about .about-visual img{
   display:block;
   width:100%;
   aspect-ratio:1.18 / 1;
   object-fit:cover;
 }
-.library main #about .about-copy .eyebrow{
+.library main .about .about-copy .eyebrow{
   margin-bottom:10px;
   color:#28749b;
   font:700 11px/1.8 Dana,sans-serif;
 }
-.library main #about .about-copy h2{
+.library main .about .about-copy h2{
   margin:0 0 14px;
   color:#17364f;
   font:800 26px/1.75 Dana,sans-serif;
 }
-.library main #about .about-copy > p{
+.library main .about .about-copy > p{
   margin:0 0 18px;
   color:#5f7381;
   font:400 12px/2.2 Dana,sans-serif;
 }
-.library main #about .check-list{
+.library main .about .check-list{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px 14px;
   margin:0 0 22px;
 }
-.library main #about .check-list .check{
+.library main .about .check-list .check{
   display:flex;
   align-items:center;
   gap:8px;
@@ -10309,7 +10309,7 @@ position: relative;
   color:#29485d;
   font:600 11px/1.9 Dana,sans-serif;
 }
-.library main #about .check-list .check i{
+.library main .about .check-list .check i{
   display:grid;
   flex:0 0 22px;
   width:22px;
@@ -10319,7 +10319,7 @@ position: relative;
   color:#28749b;
   font-style:normal;
 }
-.library main #about .about-copy > a.btn{
+.library main .about .about-copy > a.btn{
   display:inline-flex;
   align-items:center;
   gap:16px;
@@ -10330,22 +10330,22 @@ position: relative;
   text-decoration:none;
 }
 @media(max-width:760px){
-  .library main #about > .container.about-grid{
+  .library main .about > .container.about-grid{
     grid-template-columns:minmax(0,1fr);
     gap:25px;
   }
-  .library main #about .about-visual img{
+  .library main .about .about-visual img{
     aspect-ratio:1.55 / 1;
   }
 }
 @media(max-width:520px){
-  .library main #about > .container.about-grid{
+  .library main .about > .container.about-grid{
     width:calc(100% - 32px);
   }
-  .library main #about .about-copy h2{
+  .library main .about .about-copy h2{
     font-size:23px;
   }
-  .library main #about .check-list{
+  .library main .about .check-list{
     grid-template-columns:minmax(0,1fr);
     gap:8px;
   }
@@ -10389,7 +10389,7 @@ position: relative;
   color:#ffffff !important;
 }
 
-/* Follow-up: restore the original blue CTA panel and the original #about composition. */
+/* Follow-up: restore the original blue CTA panel and the original .about composition. */
 .library main section.cta{
   padding:0 0 82px;
   background:transparent;
@@ -10450,7 +10450,7 @@ position: relative;
   color:#064a8e;
 }
 
-.library main #about .about-visual img{
+.library main .about .about-visual img{
   display:block;
   width:100%;
   height:100%;
@@ -10458,34 +10458,34 @@ position: relative;
   aspect-ratio:auto;
   object-fit:cover;
 }
-.library main #about .eyebrow{
+.library main .about .eyebrow{
   color:#28749b;
   font:700 11px/1.8 Dana,sans-serif;
 }
-.library main #about h2{
+.library main .about h2{
   margin:10px 0 14px;
   color:#17364c;
   font:800 27px/1.7 Dana,sans-serif;
 }
-.library main #about .about-copy>p{
+.library main .about .about-copy>p{
   margin:0;
   color:#627687;
   font:400 12px/2.2 Dana,sans-serif;
 }
-.library main #about .check-list{
+.library main .about .check-list{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:11px 16px;
   margin:22px 0;
 }
-.library main #about .check{
+.library main .about .check{
   display:flex;
   align-items:center;
   gap:9px;
   color:#35566c;
   font:600 10px/1.9 Dana,sans-serif;
 }
-.library main #about .check i{
+.library main .about .check i{
   display:grid;
   place-items:center;
   flex:0 0 21px;
@@ -10496,7 +10496,7 @@ position: relative;
   font:700 11px Dana,sans-serif;
   font-style:normal;
 }
-.library main #about .about-copy>a.btn{
+.library main .about .about-copy>a.btn{
   display:inline-flex;
   align-items:center;
   gap:12px;
@@ -10507,7 +10507,7 @@ position: relative;
   font:700 11px/1.8 Dana,sans-serif;
   text-decoration:none;
 }
-.library main #about .about-copy>a.btn:hover{
+.library main .about .about-copy>a.btn:hover{
   border-color:#173b53;
   background:#173b53;
 }
@@ -10521,7 +10521,7 @@ position: relative;
   }
 }
 @media(max-width:560px){
-  .library main #about h2{font-size:23px;}
+  .library main .about h2{font-size:23px;}
 }
 
 /* Reassert the original dark personnel-assisted contact form composition. */
@@ -10919,11 +10919,11 @@ position: relative;
   background:#28749b;
   transform:none;
 }
-.library main #about{
+.library main .about{
   background:#ffffff !important;
   background-image:none !important;
 }
-.library main #about .check-list{
+.library main .about .check-list{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:11px 16px;
@@ -10934,7 +10934,7 @@ position: relative;
   background:transparent !important;
   box-shadow:none !important;
 }
-.library main #about .check-list .check{
+.library main .about .check-list .check{
   display:flex;
   align-items:center;
   gap:9px;
@@ -10947,7 +10947,7 @@ position: relative;
   background:transparent !important;
   box-shadow:none !important;
 }
-.library main #about .check-list .check i{
+.library main .about .check-list .check i{
   display:inline-flex;
   flex:0 0 21px;
   align-items:center;
@@ -11290,8 +11290,8 @@ position: relative;
 }
 
 /* Restore the splitbox + following paired-image imagebox from a (1).html.
-   The current section ID is story-a1 (not the source demo's #story). */
-.library main section.splitbox.split-style1#story-a1{
+   The current section ID is story-a1 (not the source demo's .story). */
+.library main section.splitbox.split-style1.story-a1{
   position:relative;
   display:block;
   width:100%;
@@ -11301,7 +11301,7 @@ position: relative;
   color:#193342;
   direction:rtl;
 }
-.library main section.splitbox.split-style1#story-a1 > .container.grid{
+.library main section.splitbox.split-style1.story-a1 > .container.grid{
   display:grid;
   grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
   align-items:center;
@@ -11309,35 +11309,35 @@ position: relative;
   width:min(1240px,calc(100% - 48px));
   margin-inline:auto;
 }
-.library main section.splitbox.split-style1#story-a1 .splitboxlead{
+.library main section.splitbox.split-style1.story-a1 .splitboxlead{
   min-width:0;
   max-width:540px;
   overflow-wrap:anywhere;
 }
-.library main section.splitbox.split-style1#story-a1 .splitboxlead .eyebrow{
+.library main section.splitbox.split-style1.story-a1 .splitboxlead .eyebrow{
   display:block;
   margin:0 0 10px;
   color:#087a7d;
   font:700 11px/1.9 Dana,sans-serif;
 }
-.library main section.splitbox.split-style1#story-a1 .splitboxlead h2{
+.library main section.splitbox.split-style1.story-a1 .splitboxlead h2{
   margin:8px 0 12px;
   color:#193342;
   font:800 27px/1.65 Dana,sans-serif;
 }
-.library main section.splitbox.split-style1#story-a1 .splitboxlead p{
+.library main section.splitbox.split-style1.story-a1 .splitboxlead p{
   margin:0;
   color:#687983;
   font:400 13px/2.2 Dana,sans-serif;
 }
-.library main section.splitbox.split-style1#story-a1 .cardgrid.card-style1{
+.library main section.splitbox.split-style1.story-a1 .cardgrid.card-style1{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   align-items:stretch;
   gap:12px;
   min-width:0;
 }
-.library main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 > .card{
+.library main section.splitbox.split-style1.story-a1 .cardgrid.card-style1 > .card{
   display:flex;
   flex-direction:column;
   align-items:flex-start;
@@ -11352,54 +11352,54 @@ position: relative;
   box-shadow:none;
   overflow-wrap:anywhere;
 }
-.library main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 > .card b{
+.library main section.splitbox.split-style1.story-a1 .cardgrid.card-style1 > .card b{
   display:block;
   margin:0 0 8px;
   color:#087a7d;
   font:700 22px/1.5 Dana,sans-serif;
 }
-.library main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 > .card h3{
+.library main section.splitbox.split-style1.story-a1 .cardgrid.card-style1 > .card h3{
   margin:4px 0 9px;
   color:#193342;
   font:800 16px/1.7 Dana,sans-serif;
 }
-.library main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 > .card p{
+.library main section.splitbox.split-style1.story-a1 .cardgrid.card-style1 > .card p{
   margin:0;
   color:#5f707d;
   font:400 11px/2 Dana,sans-serif;
 }
 @media(max-width:850px){
-  .library main section.splitbox.split-style1#story-a1 > .container.grid{
+  .library main section.splitbox.split-style1.story-a1 > .container.grid{
     grid-template-columns:minmax(0,1fr);
     gap:25px;
   }
-  .library main section.splitbox.split-style1#story-a1 .splitboxlead{
+  .library main section.splitbox.split-style1.story-a1 .splitboxlead{
     max-width:720px;
   }
 }
 @media(max-width:767px){
-  .library main section.splitbox.split-style1#story-a1{
+  .library main section.splitbox.split-style1.story-a1{
     padding:55px 0;
   }
-  .library main section.splitbox.split-style1#story-a1 .cardgrid.card-style1{
+  .library main section.splitbox.split-style1.story-a1 .cardgrid.card-style1{
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
 @media(max-width:479px){
-  .library main section.splitbox.split-style1#story-a1 > .container.grid{
+  .library main section.splitbox.split-style1.story-a1 > .container.grid{
     width:calc(100% - 32px);
   }
-  .library main section.splitbox.split-style1#story-a1 .cardgrid.card-style1{
+  .library main section.splitbox.split-style1.story-a1 .cardgrid.card-style1{
     grid-template-columns:minmax(0,1fr);
   }
-  .library main section.splitbox.split-style1#story-a1 .cardgrid.card-style1 > .card{
+  .library main section.splitbox.split-style1.story-a1 .cardgrid.card-style1 > .card{
     min-height:0;
     padding:18px;
   }
 }
 
 /* The paired-image section immediately following story-a1. */
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01{
   position:relative;
   isolation:isolate;
   display:grid;
@@ -11414,7 +11414,7 @@ position: relative;
   direction:rtl;
 
 }
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01::before{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01::before{
   position:absolute;
   z-index:-1;
   inset-block:0;
@@ -11424,7 +11424,7 @@ position: relative;
   background:#f5f7f5;
   transform:translateX(-50%);
 }
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxmedia.imageboxpair{
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   align-items:center;
@@ -11435,7 +11435,7 @@ position: relative;
   overflow:visible;
   background:transparent;
 }
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair img{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxmedia.imageboxpair img{
   display:block;
   width:100%;
   height:330px;
@@ -11444,39 +11444,39 @@ position: relative;
   margin:0;
   object-fit:cover;
 }
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair img:last-child{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxmedia.imageboxpair img:last-child{
   height:250px;
   margin-top:70px;
 }
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxcontent{
   min-width:0;
   max-inline-size:100%;
   padding:0;
 }
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent .eyebrow{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxcontent .eyebrow{
   display:block;
   margin:0 0 10px;
   color:#087a7d;
   font:700 11px/1.9 Dana,sans-serif;
 }
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent h2{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxcontent h2{
   margin:10px 0 16px;
   color:#193342;
   font:800 26px/1.7 Dana,sans-serif;
 }
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent p{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxcontent p{
   margin:0;
   color:#5f707d;
   font:400 12px/2.2 Dana,sans-serif;
 }
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent ul{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxcontent ul{
   display:grid;
   gap:7px;
   margin:18px 0 22px;
   padding:0;
   list-style:none;
 }
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent li{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxcontent li{
   position:relative;
   display:block;
   margin:0;
@@ -11485,7 +11485,7 @@ position: relative;
   font:400 11px/2.1 Dana,sans-serif;
   list-style:none;
 }
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent li::before{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxcontent li::before{
   position:absolute;
   top:calc(1.05em - 3px);
   right:0;
@@ -11498,10 +11498,10 @@ position: relative;
   background:#28749b;
   content:"";
 }
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent > a.button.blue,
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent > a.button.blue:visited,
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent > a.button.blue:hover,
-.library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent > a.button.blue:focus-visible{
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxcontent > a.button.blue,
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxcontent > a.button.blue:visited,
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxcontent > a.button.blue:hover,
+.library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxcontent > a.button.blue:focus-visible{
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -11515,36 +11515,36 @@ position: relative;
   text-decoration:none;
 }
 @media(max-width:767px){
-  .library main section.imagebox.img-style2.back-greenlight#imagebox-01{
+  .library main section.imagebox.img-style2.back-greenlight.imagebox-01{
     grid-template-columns:minmax(0,1fr);
     gap:28px;
     width:calc(100% - 40px);
     padding:58px 0;
   }
-  .library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair img{
+  .library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxmedia.imageboxpair img{
     height:300px;
   }
-  .library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair img:last-child{
+  .library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxmedia.imageboxpair img:last-child{
     height:230px;
     margin-top:45px;
   }
 }
 @media(max-width:420px){
-  .library main section.imagebox.img-style2.back-greenlight#imagebox-01{
+  .library main section.imagebox.img-style2.back-greenlight.imagebox-01{
     width:calc(100% - 32px);
     padding:42px 0;
   }
-  .library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair{
+  .library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxmedia.imageboxpair{
     grid-template-columns:minmax(0,1fr);
     gap:10px;
   }
-  .library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair img,
-  .library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxmedia.imageboxpair img:last-child{
+  .library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxmedia.imageboxpair img,
+  .library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxmedia.imageboxpair img:last-child{
     height:auto;
     aspect-ratio:1.45 / 1;
     margin:0;
   }
-  .library main section.imagebox.img-style2.back-greenlight#imagebox-01 .imageboxcontent h2{
+  .library main section.imagebox.img-style2.back-greenlight.imagebox-01 .imageboxcontent h2{
     font-size:23px;
   }
 }
@@ -11724,11 +11724,11 @@ position: relative;
   min-width:0;
   min-height:475px;
 }
-.library main #about{
+.library main .about{
   padding:82px 24px;
   background:#fff;
 }
-.library main #about > .container.about-grid{
+.library main .about > .container.about-grid{
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   align-items:center;
@@ -11736,51 +11736,51 @@ position: relative;
   width:min(1240px,100%);
   margin-inline:auto;
 }
-.library main #about .about-visual{
+.library main .about .about-visual{
   position:relative;
   min-width:0;
   padding:0 0 25px 25px;
 }
-.library main #about .about-visual img{
+.library main .about .about-visual img{
   display:block;
   width:100%;
   height:420px;
   object-fit:cover;
   border-radius:18px 18px 70px 18px;
 }
-.library main #about .about-copy{ min-width:0; }
-.library main #about .eyebrow{
+.library main .about .about-copy{ min-width:0; }
+.library main .about .eyebrow{
   color:#0a8293;
   font:800 11px/1.8 Dana,sans-serif;
 }
-.library main #about .about-copy h2{
+.library main .about .about-copy h2{
   margin:7px 0 16px;
   color:#153d62;
   font:900 28px/1.65 Dana,sans-serif;
 }
-.library main #about .about-copy p{
+.library main .about .about-copy p{
   margin:0 0 20px;
   color:#64798a;
   font:400 12px/2.2 Dana,sans-serif;
 }
-.library main #about .check-list{
+.library main .about .check-list{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:12px;
   margin:22px 0 26px;
 }
-.library main #about .check{
+.library main .about .check{
   display:flex;
   align-items:center;
   gap:9px;
   color:#3b5b74;
   font:700 11px/1.9 Dana,sans-serif;
 }
-.library main #about .check i{
+.library main .about .check i{
   color:#78ad3b;
   font:400 17px/1 Dana,sans-serif;
 }
-.library main #about .about-copy > a.btn{
+.library main .about .about-copy > a.btn{
   display:inline-flex;
   align-items:center;
   gap:9px;
@@ -11859,22 +11859,22 @@ position: relative;
 }
 @media(max-width:900px){
   .library main section#home.hero .hero-visual{ min-height:390px; }
-  .library main #about > .container.about-grid{ gap:35px; }
+  .library main .about > .container.about-grid{ gap:35px; }
 }
 @media(max-width:650px){
   .library main section#home.hero{ padding:35px 16px 45px; }
   .library main section#home.hero h1{ font-size:27px; }
   .library main section#home.hero .hero-visual{ min-height:320px; }
-  .library main #about{ padding:58px 16px; }
-  .library main #about > .container.about-grid{
+  .library main .about{ padding:58px 16px; }
+  .library main .about > .container.about-grid{
     grid-template-columns:minmax(0,1fr);
     gap:30px;
   }
-  .library main #about .about-visual img{
+  .library main .about .about-visual img{
     height:300px;
     border-radius:14px 14px 48px 14px;
   }
-  .library main #about .check-list{ gap:10px; }
+  .library main .about .check-list{ gap:10px; }
   .library main section.cta{ padding:0 16px 58px; }
   .library main section.cta .cta-panel{
     display:block;
