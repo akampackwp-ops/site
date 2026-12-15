@@ -1,7 +1,21 @@
 document.documentElement.classList.add('js');
 
+/* Internal section links resolve to class targets; future CMS anchors can be assigned later. */
+document.addEventListener('click', event => {
+  const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+  if (!link) return;
+  const targetName = decodeURIComponent(link.getAttribute('href').slice(1));
+  if (!targetName) return;
+  const target = document.getElementsByClassName(targetName)[0];
+  if (!target) return;
+  event.preventDefault();
+  history.pushState(null, '', link.getAttribute('href'));
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+
 const menuToggle = document.querySelector('.menu-toggle');
-const primaryNav = document.querySelector('#primary-nav');
+const primaryNav = document.querySelector('.primary-nav');
 const navBackdrop = document.querySelector('.nav-backdrop');
 const navClose = document.querySelector('.nav-close');
 const siteHeader = primaryNav?.closest('header');
@@ -170,7 +184,7 @@ if ('IntersectionObserver' in window) {
 }
 
 const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button')];
-const lightbox = document.querySelector('#certificate-lightbox');
+const lightbox = document.querySelector('.certificate-lightbox');
 
 if (lightbox && certificateButtons.length &&
     lightbox.querySelector('.lightbox-body img') &&
@@ -276,7 +290,7 @@ if (lightbox && certificateButtons.length &&
 
 // About video lightbox
 const videoTrigger = document.querySelector('.video-play');
-const videoLightbox = document.querySelector('#about-video');
+const videoLightbox = document.querySelector('.about-video');
 const video = videoLightbox?.querySelector('video');
 const closeVideoButton = videoLightbox?.querySelector(':scope > button:first-child');
 
@@ -426,7 +440,7 @@ if (reducedMotionQuery?.addEventListener) {
 }
 
 // Exhibition video gallery
-const eventVideoPopup = document.querySelector('#event-video');
+const eventVideoPopup = document.querySelector('.event-video');
 const eventVideos = [...(eventVideoPopup?.querySelectorAll('.video-list video') ?? [])];
 const eventVideoClose = eventVideoPopup?.querySelector(':scope > button:first-child');
 const eventVideoPrev = eventVideoPopup?.querySelector('.video-prev');
@@ -508,7 +522,7 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
 
     const opener = target.closest('[data-open]');
     if (opener) {
-      const modal = document.getElementById(opener.dataset.open);
+      const modal = document.getElementsByClassName(opener.dataset.open)[0];
       if (modal?.classList.contains('video-lightbox')) {
         event.preventDefault();
         openModal(modal);
