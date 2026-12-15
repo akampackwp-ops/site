@@ -8834,18 +8834,9 @@ Don’t show
 .library main .visit .wrap > img{
   display: block;
   width: 100%;
-  height: clamp(260px, 31vw, 390px);
+  height: 260px;
   object-fit: cover;
   border: 1px solid rgba(173, 208, 231, .28);
-  height: 260px;
-  object-fit
-Specifies how the contents of a replaced element should be scaled relative to the box established by its used height and width.
-
-Widely available across major browsers (Baseline since July 2022)
-Learn more
-
-Don’t show
-: cover;
 }
 @media (max-width: 760px){
   .library main .visit{ padding: 58px 0 46px; }
