@@ -10163,6 +10163,32 @@ body > header.sitehead .navbrand small{
 
 /* Audit stage 23 — preserve intrinsic link widths in the horizontally scrolling P78 mobile navigation. */
 @media(max-width:680px){
+
+  /* Element-page native mobile menu: reliable touch targets and contained panel. */
+  body > header.sitehead .mobilenav summary {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body > header.sitehead .mobilenav nav {
+    width: min(280px, calc(100vw - 32px));
+    max-height: calc(100dvh - 92px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 14px;
+    box-shadow: 0 16px 38px rgba(8, 28, 45, .18);
+  }
+  body > header.sitehead .mobilenav nav a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 10px 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Audit stage 24 — make the contact-map photo fill its frame without inline-image baseline gaps. */
