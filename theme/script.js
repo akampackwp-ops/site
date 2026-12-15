@@ -142,7 +142,6 @@ if ('IntersectionObserver' in window) {
   items.forEach(item => item.classList.add('visible'));
 }
 
-
 const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button')];
 const lightbox = document.querySelector('#certificate-lightbox');
 
@@ -244,7 +243,6 @@ if (lightbox && certificateButtons.length &&
     if (event.key === 'ArrowRight') showCertificate(activeCertificate + 1, 1);
   });
 }
-
 
 // About video lightbox
 const videoTrigger = document.querySelector('.video-play');
