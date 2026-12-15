@@ -5143,16 +5143,16 @@ section, .wrap{
     margin-bottom: 14px
 }
 
-:scope .sample.sample.clear {
+:scope .sample.clear {
     background: #e8f0f5;
     border: 1px solid #c9d9e3
 }
 
-:scope .sample.sample.tint {
+:scope .sample.tint {
     background: linear-gradient(90deg,#0b69b8,#071d35)
 }
 
-:scope .sample.sample.print {
+:scope .sample.print {
     background: repeating-linear-gradient(90deg,#0b69b8 0 18px,#fff 18px 22px,#17364f 22px 38px)
 }
 
