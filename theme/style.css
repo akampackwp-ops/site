@@ -4784,7 +4784,7 @@ section, .wrap{
 
 /* Stage 8 — Remaining stretch layouts and the collection-level styles. */
 
-@scope (.color-guide) {
+@scope (.rows) {
 :scope {
     margin: 0;
     background: #fff;
@@ -4861,7 +4861,7 @@ section, .wrap{
     color: #78c9f5
 }
 
-:scope .color-guide {
+:scope .rows {
     padding: 78px 0
 }
 
@@ -12224,8 +12224,8 @@ body > header.sitehead .mobilenav nav a:active{
   .cards .format-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .cards .format-grid article { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 16px; }
  
-  .color-guide .guide-row { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; padding-inline: 4px; }
-  .color-guide .guide-row > :nth-child(n+3) { grid-column: 2; }
+  .rows .guide-row { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; padding-inline: 4px; }
+  .rows .guide-row > :nth-child(n+3) { grid-column: 2; }
 
   .wrap { width: calc(100% - 32px); }
   section { scroll-margin-top: 76px; }
