@@ -10191,6 +10191,13 @@ body > header.sitehead .navbrand small{
     -webkit-tap-highlight-color: transparent;
   }
   body > header.sitehead .mobilenav nav {
+    height: auto;
+    max-height: calc(100dvh - 92px);
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     width: min(280px, calc(100vw - 32px));
     max-height: calc(100dvh - 92px);
     overflow-y: auto;
