@@ -19,7 +19,7 @@ const closeDialog = (dialog, previousFocus) => {
   dialog.classList.remove('is-open');
   dialog.setAttribute('aria-hidden', 'true');
   document.documentElement.classList.remove('lightbox-open');
-  previousFocus?.focus();
+  if (previousFocus?.isConnected && !previousFocus.closest('[inert], [aria-hidden="true"]')) previousFocus.focus();
 };
 
 const dialogKeyHandlers = [];
