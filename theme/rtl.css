@@ -29,10 +29,10 @@ html[lang="fa"] .about-media {
   padding-inline-end: 38px;
 }
 
-html[lang="fa"] html[lang="fa"] .about-media::before {
+html[lang="fa"] .about-media::before {
   inset-inline-start: 38px;
 }
-.about-media::before {
+html[lang="fa"] .about-media::before {
   inset: 38px 38px 0px 0px!important;
 }
 /* Align the home hero note to the RTL reading edge. */
