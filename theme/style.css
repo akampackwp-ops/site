@@ -4504,8 +4504,6 @@ section, .wrap{
 
 .content .wrap{width:min(1240px,calc(100% - 48px));margin:auto}
 .content p{font-size:13px;line-height:2.25;color:#62798c;margin:0 0 12px}
-.content h1{margin:0;line-height:1.9;font-weight:700}
-.content h1{font-size:30px;color:#fff;max-width:760px}
 .content .eyebrow{display:block;color:#0872bd;font-size:10px;margin-bottom:8px}
 .content figure{margin:0;overflow:hidden;background:#eaf0f4}
 .content img{display:block;width:100%;height:100%;object-fit:cover}
@@ -4514,16 +4512,11 @@ section, .wrap{
 
 .content .wrap{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
 
-.content.wide .wrap{grid-template-columns:1fr}
-.content.wide .section-text{max-width:1000px}
 .content .pictures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .content .pictures figure{height:210px}
-.content .pictures figure:only-child{height:320px}
-.content .pictures figure:first-child:nth-last-child(3){grid-row:span 2;height:430px}
-.content .pictures figure:first-child:nth-last-child(4){grid-row:span 2;height:430px}
 
-@media(max-width:760px){.content .wrap{width:min(100% - 30px,1240px)}.content .wrap{grid-template-columns:1fr;gap:22px}.content{padding:42px 0}.content .pictures figure{height:175px}.content .pictures figure:first-child:nth-last-child(3), .content .pictures figure:first-child:nth-last-child(4){height:330px}}
-@media(max-width:430px){.content h1{font-size:26px}.content .pictures{gap:7px}.content .pictures figure{height:140px}.content .pictures figure:first-child:nth-last-child(3), .content .pictures figure:first-child:nth-last-child(4){height:285px}}
+@media(max-width:760px){.content .wrap{width:min(100% - 30px,1240px)}.content .wrap{grid-template-columns:1fr;gap:22px}.content{padding:42px 0}.content .pictures figure{height:175px}}
+@media(max-width:430px){.content .pictures{gap:7px}.content .pictures figure{height:140px}}
 
 
 /* Stage 8 — Remaining stretch layouts and the collection-level styles. */
