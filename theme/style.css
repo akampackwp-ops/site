@@ -1611,7 +1611,7 @@ button:focus:not(:focus-visible) {
 }
 
 @media (max-width: 640px) {
-  .video-popup { padding: 60px 42px; }
+  .video-popup { padding: 60px 16px; }
   .video-popup video { max-height: 72vh; }
 
   .video-popup > button:first-child {
