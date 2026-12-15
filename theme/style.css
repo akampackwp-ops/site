@@ -1281,6 +1281,17 @@ background: rgb(235 242 251);
   color: rgb(23, 54, 79);
 }
 
+/* Background modifiers apply to industries only when explicitly present. */
+.industries.back-light {
+  background: var(--section-light-bg);
+  color: var(--ink);
+}
+
+.industries.back-dark {
+  background: var(--section-dark-bg);
+  color: var(--section-dark-text);
+}
+
 h1 {
   font-size: 26px;
   max-width: 38ch;
@@ -3175,8 +3186,6 @@ header nav a,
 
 :is(.industries, .materials){
   margin:0;
-  background:#fff;
-  color:#17364f;
   overflow:hidden;
 }
 
