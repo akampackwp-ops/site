@@ -6866,7 +6866,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 @media(max-width:520px){ .journey-panel .journey-wrap,
  .journey-panel .journey-wrap.has-visual,
  .journey-panel.journey-office .journey-wrap,
- .journey-panel.journey-future .journey-wrap{width:calc(100% - 32px);grid-template-columns:1fr} .journey-panel{padding:42px 0}}/* Host page controls body typography and background. */ .atelier-panel .visual img{width:100%;height:100%;object-fit:cover;display:block} .atelier-panel .atelier-wrap{width:min(1240px,calc(100% - 48px));margin:auto;display:grid;grid-template-columns:70px 1fr .9fr;gap:42px;align-items:center} .atelier-panel{padding:72px 0;background:#fff} .atelier-panel:nth-child(even){background:#eaf0f3} .atelier-panel .atelier-side{height:230px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;border-inline-start:1px solid #c1cfd6;color:#28749b} .atelier-panel .atelier-side span{font-size:27px} .atelier-panel .atelier-side i{height:95px;width:1px;background:#9bb6c5} .atelier-panel .atelier-side small{font-size:8px;writing-mode:vertical-rl;} .atelier-panel .atelier h1, .atelier-panel .atelier h2{font-size:25px;line-height:1.7;margin:8px 0} .atelier-panel .atelier p{color:#667984;margin:0;max-width:540px} .atelier-panel .eyebrow{font-size:10px;color:#28749b} .atelier-panel .visual{height:300px;margin:0} .atelier-panel.atelier-statement .atelier-wrap{grid-template-columns:70px 1fr .8fr} .atelier-panel.atelier-identity .atelier-wrap{grid-template-columns:70px 1.2fr .8fr} .atelier-panel .atelier-mark{background:#28749b;color:#fff;padding:30px;min-height:180px;display:flex;flex-direction:column;justify-content:center} .atelier-panel .atelier-mark strong{font-size:46px;line-height:1.4} .atelier-panel .atelier-mark span{font-size:11px}
+ .journey-panel.journey-future .journey-wrap{width:calc(100% - 32px);grid-template-columns:1fr} .journey-panel{padding:42px 0}}/* Host page controls body typography and background. */ .atelier-panel .visual img{width:100%;height:100%;object-fit:cover;display:block} .atelier-panel .atelier-wrap{width:min(1240px,calc(100% - 48px));margin:auto;display:grid;grid-template-columns:70px 1fr .9fr;gap:42px;align-items:center} .atelier-panel{padding:72px 0;background:#fff} .atelier-panel:nth-child(even){background:#eaf0f3} .atelier-panel .atelier-side{height:230px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;border-inline-start:1px solid #c1cfd6;color:#28749b} .atelier-panel .atelier-side span{font-size:27px} .atelier-panel .atelier-side i{display:block;width:1px;height:70px;background:#a9bfcc} .atelier-panel .atelier-side small{font-size:8px;writing-mode:vertical-rl;} .atelier-panel .atelier h1, .atelier-panel .atelier h2{font-size:25px;line-height:1.7;margin:8px 0} .atelier-panel .atelier p{color:#667984;margin:0;max-width:540px} .atelier-panel .eyebrow{font-size:10px;color:#28749b} .atelier-panel .visual{height:300px;margin:0} .atelier-panel.atelier-statement .atelier-wrap{grid-template-columns:70px 1fr .8fr} .atelier-panel.atelier-identity .atelier-wrap{grid-template-columns:70px 1.2fr .8fr} .atelier-panel .atelier-mark{background:#28749b;color:#fff;padding:30px;min-height:180px;display:flex;flex-direction:column;justify-content:center} .atelier-panel .atelier-mark strong{font-size:46px;line-height:1.4} .atelier-panel .atelier-mark span{font-size:11px}
 @media(max-width:760px){ .atelier-panel .atelier-wrap{grid-template-columns:50px 1fr;gap:22px} .atelier-panel .atelier{grid-column:2}.visual, .atelier-panel .atelier-mark{grid-column:2} .atelier-panel{padding:48px 0} .atelier-panel .atelier h1, .atelier-panel .atelier h2{font-size:23px} .atelier-panel .atelier-side{height:190px}}
 @media(max-width:520px){ .atelier-panel .atelier-wrap{width:calc(100% - 32px);grid-template-columns:1fr} .atelier-panel .atelier-side{display:none} .atelier-panel .atelier,.visual, .atelier-panel .atelier-mark{grid-column:1} .atelier-panel{padding:42px 0}}
 
@@ -8503,13 +8503,6 @@ body > header.sitehead .mobilenav{ display: none; }
   gap:12px;
   color:#246b91;
 }
- .atelier-panel .atelier-side
- .atelier-panel .atelier-side i{
-  display:block;
-  width:1px;
-  height:70px;
-  background:#a9bfcc;
-}
  .atelier-panel .atelier-side small{
   color:#7a909e;
   font:700 8px/1.5 Dana,sans-serif;
@@ -8699,8 +8692,7 @@ main,
   display:block; width:min(1240px,calc(100% - 48px)); max-width:1240px; margin-inline:auto;
 }
  .hero.hero-feature{ background:#10243a; color:#f4f8fc; }
- .hero.hero-feature .hero-heading h1,
- .hero.hero-feature .hero-heading h2{ color:#fff; }
+ .hero.hero-feature .hero-heading h1{ color:#fff; }
  .hero.hero-feature .hero-heading p{ color:#c4d2df; }
 
 
@@ -9952,13 +9944,7 @@ body{ min-width: 320px; }
   margin:0 0 28px;
   text-align:start;
 }
- .hero.hero-feature .hero-heading small{
-  display:block;
-  margin-bottom:8px;
-  color:#8fc8e7;
-  font:700 10px/1.8 Dana,sans-serif;
-}
- .hero.hero-feature .hero-heading h1{
+  .hero.hero-feature .hero-heading h1{
   margin:0 0 8px;
   color:#fff !important;
   font:800 27px/1.7 Dana,sans-serif;
