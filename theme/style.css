@@ -1244,6 +1244,33 @@ background: rgb(235 242 251);
   --p9-pale: #eff6fa;
   --blue: #174d75;
   --ink: #2d2d2d;
+  --section-dark-bg: #0d3765;
+  --section-light-bg: #f5f7f5;
+  --section-dark-text: #ffffff;
+  --section-dark-muted: #dce8f1;
+  --section-dark-surface: #1d4b7d;
+}
+
+.back-dark {
+  background: var(--section-dark-bg);
+  color: var(--section-dark-text);
+}
+
+.back-dark :is(h1, h2, h3, h4, strong, b) {
+  color: var(--section-dark-text);
+}
+
+.back-dark :is(p, li, small, label) {
+  color: var(--section-dark-muted);
+}
+
+.back-light {
+  background: var(--section-light-bg);
+  color: var(--ink);
+}
+
+.back-light :is(h1, h2, h3, h4) {
+  color: rgb(23, 54, 79);
 }
 
 h1 {
@@ -1311,11 +1338,6 @@ h1 {
   .process-info h3 { font-size: 20px; line-height: 1.6; }
   .process-info p { font-size: 12px; line-height: 2.1; }
   .process-photos figure, .process-photos img { min-height: 135px; }
-}
-
-.dark-section {
-  color: #fff!important;
-  background: rgb(13, 55, 101);
 }
 
 .process-card h3 {
