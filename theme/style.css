@@ -8119,10 +8119,7 @@ body > header:not([class]){
   height:100%;
   object-fit:cover;
 }
-@media(max-width:560px){
-  .journey-panel{padding:38px 16px}
-  .journey-panel .journey-wrap{gap:14px}
-}
+
 
 /* Audit stage 17 — give the Atelier profile panels a layout and suppress its empty timeline placeholder. */
  .atelier-panel{
@@ -8733,6 +8730,8 @@ body > header.sitehead .navbrand small{
   .journey-panel{padding:48px 0}
 }
 @media(max-width:560px){
+  .journey-panel{padding:38px 16px}
+  .journey-panel .journey-wrap{gap:14px}
   .journey-panel .journey-wrap,
   .journey-panel .journey-wrap.has-visual,
   .journey-panel .journey-wrap:not(.has-visual){
