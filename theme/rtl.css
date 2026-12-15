@@ -8,7 +8,7 @@ html[dir="rtl"] body {
   padding-inline-end: max(0px, env(safe-area-inset-left));
 }
 
-html[dir="rtl"] #top.hero .hero-note {
+html[dir="rtl"] .hero-note {
   padding-inline-start: 18px;
   padding-inline-end: 0;
 }
