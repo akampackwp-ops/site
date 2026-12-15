@@ -5002,6 +5002,23 @@ details p {
 
 @scope (.guide-hero) {
 :scope{/* margin:0; *//* color:#183b59; *//* background:#fff; */}.hero-inner{width:min(1160px,calc(100% - 48px));margin:auto}.guide-hero{padding:125px 0 65px;background:#071d35;color:#fff}.hero-topline{display:flex;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #ffffff40;font-size:10px;color:#a9c2d5}.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:80px;align-items:center;padding:60px 0 15px}.hero-grid>div:first-child>span,.check>div>div:first-child>span{font-size:10px;color:#76b7e5;font-weight:700}.guide-hero h1{font-size:clamp(40px,4.7vw,62px);line-height:1.55;color:#fff;margin:12px 0}.guide-hero p{font-size:12px;line-height:2.5;color:#c0d0dd;max-width:500px}.guide-hero a{display:inline-block;padding:12px 18px;border:1px solid #70aeda;color:#fff;font-size:11px;margin-top:15px}.guide-card{border:1px solid #ffffff40;padding:28px;display:grid;gap:12px;text-align:center}.guide-card>b{font-size:10px;color:#76b7e5;text-align:start}.guide-card strong{padding:12px;background:#ffffff12;font-size:14px}.guide-card i{font-style:normal;color:#76b7e5}.check>.hero-inner{display:grid;grid-template-columns:.8fr 1.2fr;gap:65px}@media(max-width:800px){.hero-grid,.check>.hero-inner{grid-template-columns:1fr;gap:30px}}@media(max-width:520px){.hero-inner{width:calc(100% - 32px)}}
+
+
+:scope{/* display:block; *//* width:100%; *//* margin:0; *//* padding:125px 0 65px; *//* background:#071d35; *//* color:#fff; *//* overflow:hidden; */}
+.hero-inner{width:min(1160px,calc(100% - 48px));margin-inline:auto}
+.hero-topline{display:flex;justify-content:space-between;gap:20px;padding-bottom:15px;border-bottom:1px solid #ffffff40;font-size:10px;color:#a9c2d5}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:80px;align-items:center;padding:60px 0 15px}
+.hero-grid>div:first-child>span{font-size:10px;color:#76b7e5;font-weight:700}
+h1{font-size:29px;line-height:1.9;color:#fff;margin:12px 0}
+p{font-size:12px;line-height:2.5;color:#c0d0dd;max-width:500px;margin:0}
+a{display:inline-block;padding:12px 18px;border:1px solid #70aeda;color:#fff;text-decoration:none;font-size:11px;margin-top:18px}
+.guide-card{border:1px solid #ffffff40;padding:28px;display:grid;gap:12px;text-align:center}
+.guide-card>b{font-size:10px;color:#76b7e5;text-align:start}
+.guide-card strong{padding:12px;background:#ffffff12;font-size:14px;color:#fff}
+.guide-card i{font-style:normal;color:#76b7e5}
+@media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:30px}}
+@media(max-width:520px){:scope{padding:95px 0 45px}.hero-inner{width:calc(100% - 32px)}.hero-topline{font-size:9px}.hero-grid{padding:38px 0 10px}h1{font-size:25px}.guide-card{padding:20px}}
+
 }
 
 @scope (.facts, .appearance, .eco) {
@@ -5265,22 +5282,7 @@ figcaption {
     .faq-section .faq-layout { gap:15px; }
 }
 
-@scope (.guide-hero) {
-:scope{/* display:block; *//* width:100%; *//* margin:0; *//* padding:125px 0 65px; *//* background:#071d35; *//* color:#fff; *//* overflow:hidden; */}
-.hero-inner{width:min(1160px,calc(100% - 48px));margin-inline:auto}
-.hero-topline{display:flex;justify-content:space-between;gap:20px;padding-bottom:15px;border-bottom:1px solid #ffffff40;font-size:10px;color:#a9c2d5}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:80px;align-items:center;padding:60px 0 15px}
-.hero-grid>div:first-child>span{font-size:10px;color:#76b7e5;font-weight:700}
-h1{font-size:29px;line-height:1.9;color:#fff;margin:12px 0}
-p{font-size:12px;line-height:2.5;color:#c0d0dd;max-width:500px;margin:0}
-a{display:inline-block;padding:12px 18px;border:1px solid #70aeda;color:#fff;text-decoration:none;font-size:11px;margin-top:18px}
-.guide-card{border:1px solid #ffffff40;padding:28px;display:grid;gap:12px;text-align:center}
-.guide-card>b{font-size:10px;color:#76b7e5;text-align:start}
-.guide-card strong{padding:12px;background:#ffffff12;font-size:14px;color:#fff}
-.guide-card i{font-style:normal;color:#76b7e5}
-@media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:30px}}
-@media(max-width:520px){:scope{padding:95px 0 45px}.hero-inner{width:calc(100% - 32px)}.hero-topline{font-size:9px}.hero-grid{padding:38px 0 10px}h1{font-size:25px}.guide-card{padding:20px}}
-}
+
 
 
 
