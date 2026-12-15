@@ -1373,9 +1373,6 @@ background: rgb(7, 88, 201)
 }
 .about-actions a.button.secondary b{margin-inline-start: 2px;}
 
-.events {
-  /* background: rgb(234, 242, 251); */
-}
 
 .events-layout {
   display: grid;
@@ -6888,12 +6885,6 @@ main:has(.customers) .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* The document direction and base font remain global; page-specific typography stays inside content. */
-body{
-    
-/* text-align: start; */
-    
-/* font-family: "Dana",Tahoma,sans-serif; */
-}
 
  input,
  textarea,
@@ -6915,14 +6906,6 @@ body{
 }/* Unified large-heading typography */
 
 /* Page 65 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â practical pallet-wrapping field guide */
-main{
-    /* margin: 0; */
-    /* background: #f5f7f4; */
-    /* color: #263b34; */
-    /* font-family: "Dana",sans-serif; */
-    /* font-size: 14px; */
-    /* line-height: 2.15; */
-}
 
 .hero.hero-frame.contact-hero p{        color: #b8c9d8;
         font-size: 12px;
@@ -7399,12 +7382,6 @@ main{
 }
 
 /* Page 81 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â technical editorial / vertical instrument slider */
-main{
-    /* margin: 0!important; */
-    /* background: #f4f7fb; */
-    /* color: #081b37; */
-    /* font-family: Dana,Tahoma,sans-serif; */
-}
 
 @keyframes p83In{
     from{
