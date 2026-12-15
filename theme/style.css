@@ -5941,7 +5941,6 @@ li{
 
 .button:disabled,
 .button[aria-disabled="true"]{
-  opacity: .58;
   transform: none;
   transition: none;
 }/* Cards */
