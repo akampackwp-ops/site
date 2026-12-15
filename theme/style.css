@@ -12224,6 +12224,9 @@ body > header.sitehead .mobilenav nav a:active{
 
 }
 @media(max-width:560px){
+  /* Keep heading alignment tied to the active writing direction. */
+  h1, h2, h3, h4 { text-align: start; }
+
   .contact-options{padding:52px 14px}
   .contact-heading h2{font-size:21px}
   .contact-heading p{font-size:12px}
