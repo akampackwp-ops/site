@@ -7405,7 +7405,7 @@ body > header:not([class]){
  .management-note>.management-note-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(230px,.72fr) minmax(0,1.1fr);align-items:center;gap:clamp(24px,4vw,54px);width:min(1240px,100%);margin-inline:auto}
  .management-note .management-quote{position:relative;min-width:0;padding:24px 24px 24px 10px;}
  .management-note .management-quote>span{display:block;font:400 58px/.8 Georgia,serif}
- .management-note .management-quote p{margin:12px 0 0;color:#e3edf3;font:700 19px/2 Dana,sans-serif;font-size: 16px;font-weight: 400;}
+ .management-note .management-quote p{margin:12px 0 0;color:#e3edf3;font:400 16px/2 Dana,sans-serif;}
  .management-note figure{height:320px;min-width:0;margin:0;overflow:hidden;background:#1b4964}
  .management-note figure img{display:block;width:100%;height:100%;object-fit:cover}
  .management-note .management-caption{min-width:0}
