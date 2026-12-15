@@ -774,10 +774,6 @@ background: rgb(255, 255, 255)
     border-bottom: 1px solid rgb(229, 235, 240);
   }
 
-  .market-grid > div:nth-child(n+7) {
-    display: none;
-  }
-
   .market-grid img {
     width: 40px;
     height: 27px;
