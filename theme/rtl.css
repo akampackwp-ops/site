@@ -128,23 +128,8 @@ html[dir="rtl"] #top.hero .hero-note {
   }
 }
 
-/* Reverse only the horizontal movement of certificate transitions. */
-@keyframes certificate-slide-next {
-  from {
-    transform: translateX(70px);
-  }
-
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes certificate-slide-prev {
-  from {
-    transform: translateX(-70px);
-  }
-
-  to {
-    transform: translateX(0);
-  }
+/* Horizontal animation direction only; visual animation stays in style.css. */
+html[dir="rtl"] {
+  --certificate-slide-next-x: 70px;
+  --certificate-slide-prev-x: -70px;
 }
