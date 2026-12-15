@@ -48,15 +48,15 @@ function pageAnalyzer(extraSheets){
      }
     }
    }else if(rule.type===CSSRule.IMPORT_RULE){try{if(rule.styleSheet)chunks.push(...collect(rule.styleSheet.cssRules,rule.href||source));}catch(_){if(rule.href)inaccessible.push(rule.href);}}
-   else if(rule.cssRules){const nested=collect(rule.cssRules,source);if(nested.length){const open=rule.cssText.indexOf("{"),header=open>=0?rule.cssText.slice(0,open).trim():"@media all";chunks.push(header+" {\\n"+nested.join("\\n")+"\\n}");}}
+   else if(rule.cssRules){const nested=collect(rule.cssRules,source);if(nested.length){const open=rule.cssText.indexOf("{"),header=open>=0?rule.cssText.slice(0,open).trim():"@media all";chunks.push(header+" {\n"+nested.join("\n")+"\n}");}}
   }
   if(chunks.length&&source)sources.add(source);return chunks;
  };
- for(const sheet of Array.from(document.styleSheets)){const source=sheet.href||"inline <style>";try{const chunks=collect(sheet.cssRules,source);if(chunks.length)addRule(chunks.join("\\n"),source);}catch(_){if(sheet.href)inaccessible.push(sheet.href);}}
+ for(const sheet of Array.from(document.styleSheets)){const source=sheet.href||"inline <style>";try{const chunks=collect(sheet.cssRules,source);if(chunks.length)addRule(chunks.join("\n"),source);}catch(_){if(sheet.href)inaccessible.push(sheet.href);}}
  const inlineNodes=new Set();for(let n=root;n&&n.nodeType===1;n=n.parentElement)if(n.hasAttribute("style"))inlineNodes.add(n);root.querySelectorAll("[style]").forEach(n=>inlineNodes.add(n));
- for(const n of inlineNodes)addRule("/* inline style attribute: "+n.tagName.toLowerCase()+" */\\n"+n.tagName.toLowerCase()+" { "+n.getAttribute("style")+" }","inline style attribute");
- for(const item of(Array.isArray(extraSheets)?extraSheets:[])){if(!item.text){warnings.push("خواندن نشد: "+item.url);continue;}try{const parsed=new CSSStyleSheet();parsed.replaceSync(item.text);const chunks=collect(parsed.cssRules,item.url);if(chunks.length)addRule(chunks.join("\\n"),item.url);}catch(error){warnings.push("خطا در CSS خارجی "+item.url+": "+String(error));}}
- const css=rulesOut.join("\\n\\n"),usedFonts=new Set();for(const m of css.matchAll(/font-family\s*:\s*([^;}]+)/gi))m[1].split(",").forEach(f=>usedFonts.add(f.trim().replace(/^["']|["']$/g,"").toLowerCase()));
+ for(const n of inlineNodes)addRule("/* inline style attribute: "+n.tagName.toLowerCase()+" */\n"+n.tagName.toLowerCase()+" { "+n.getAttribute("style")+" }","inline style attribute");
+ for(const item of(Array.isArray(extraSheets)?extraSheets:[])){if(!item.text){warnings.push("خواندن نشد: "+item.url);continue;}try{const parsed=new CSSStyleSheet();parsed.replaceSync(item.text);const chunks=collect(parsed.cssRules,item.url);if(chunks.length)addRule(chunks.join("\n"),item.url);}catch(error){warnings.push("خطا در CSS خارجی "+item.url+": "+String(error));}}
+ const css=rulesOut.join("\n\n"),usedFonts=new Set();for(const m of css.matchAll(/font-family\s*:\s*([^;}]+)/gi))m[1].split(",").forEach(f=>usedFonts.add(f.trim().replace(/^["']|["']$/g,"").toLowerCase()));
  for(const sheet of Array.from(document.styleSheets)){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.type===CSSRule.FONT_FACE_RULE){const f=r.style.getPropertyValue("font-family").trim().replace(/^["']|["']$/g,"").toLowerCase();if(usedFonts.has(f))addRule(r.cssText,sheet.href||"inline <style>");}else if(r.cssRules)scan(r.cssRules);}};scan(sheet.cssRules);}catch(_){}}
  const groups=new Map();for(const d of declarations){const key=d.property+"|"+d.value+"|"+d.important;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(d);}
  const duplicates=[...groups.values()].filter(g=>g.length>1);
@@ -81,12 +81,12 @@ function run(){if(busy)return;busy=true;analyzeButton.disabled=true;status.textC
   const urls=result.inaccessible||[];if(!urls.length){render(result);busy=false;analyzeButton.disabled=false;return;}
   chrome.runtime.sendMessage({type:"FETCH_CSS",urls},fetched=>{
    const expr2="("+pageAnalyzer.toString()+")("+JSON.stringify(fetched||[])+")";
-   chrome.devtools.inspectedWindow.eval(expr2,{useContentScriptContext:false},(complete,err)=>{render(complete||result);if(err)status.textContent+="\\n"+err.description;busy=false;analyzeButton.disabled=false;});
+   chrome.devtools.inspectedWindow.eval(expr2,{useContentScriptContext:false},(complete,err)=>{render(complete||result);if(err)status.textContent+="\n"+err.description;busy=false;analyzeButton.disabled=false;});
   });
  });
 }
 analyzeButton.addEventListener("click",run);
 chrome.runtime.onMessage.addListener(message=>{if(message?.type==="CSS_USED_SELECTION_CHANGED")run();});
 run();
-copyButton.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent+="\\nCSS کپی شد.";}catch(_){output.focus();output.select();document.execCommand("copy");status.textContent+="\\nCSS کپی شد."; }});
+copyButton.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent+="\nCSS کپی شد.";}catch(_){output.focus();output.select();document.execCommand("copy");status.textContent+="\nCSS کپی شد."; }});
 downloadButton.addEventListener("click",()=>{const blob=new Blob([output.value],{type:"text/css;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="akampack-used.css";a.click();URL.revokeObjectURL(url);});
