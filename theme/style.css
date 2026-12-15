@@ -1678,7 +1678,7 @@ button:focus:not(:focus-visible) {
   user-select: none;
 }
 
-.cert-lightbox > button {
+.certificate-lightbox > button {
   display: grid;
   place-items: center;
   padding: 0;
@@ -1690,7 +1690,7 @@ button:focus:not(:focus-visible) {
   transition: color .2s ease, transform .2s ease;
 }
 
-.cert-lightbox > button:not(.lightbox-close) {
+.certificate-lightbox > button:not(.lightbox-close) {
   position: absolute;
   top: 50%;
   width: 60px;
@@ -1706,12 +1706,12 @@ button:focus:not(:focus-visible) {
   inset-inline-start: 14px;
 }
 
-.cert-lightbox > button:not(.lightbox-close):hover {
+.certificate-lightbox > button:not(.lightbox-close):hover {
   color: #fff;
   transform: translateY(-50%) scale(1.12);
 }
 
-.cert-lightbox > button:not(.lightbox-close) svg {
+.certificate-lightbox > button:not(.lightbox-close) svg {
   width: 44px;
   height: 44px;
   fill: none;
@@ -1755,11 +1755,11 @@ button:focus:not(:focus-visible) {
 }
 
 @media (max-width: 640px) {
-  .cert-lightbox {
+  .certificate-lightbox {
     padding: 60px 16px;
   }
 
-  .cert-lightbox > button:not(.lightbox-close) {
+  .certificate-lightbox > button:not(.lightbox-close) {
     width: 36px;
     height: 80px;
   }
@@ -1772,7 +1772,7 @@ button:focus:not(:focus-visible) {
     inset-inline-start: 0;
   }
 
-  .cert-lightbox > button:not(.lightbox-close) svg {
+  .certificate-lightbox > button:not(.lightbox-close) svg {
     width: 26px;
     height: 26px;
   }
