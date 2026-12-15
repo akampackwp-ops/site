@@ -12292,14 +12292,11 @@ body > header.sitehead .mobilenav nav a:active{
   .market-grid > div:nth-child(n+4) { border-bottom: 0; }
   .process-card, .about-layout, .events-layout { grid-template-columns: minmax(0, 1fr); }
   .process-photos.grid.cols2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .events-list article {grid-template-columns: 58px minmax(0, 1fr);/* gap: 10px; */gap: 10px;padding
-Shorthand property to set values for the thickness of the padding area. If left is omitted, it is the same as right. If bottom is omitted it is the same as top, if right is omitted it is the same as top. The value may not be negative.
-
-Widely available across major browsers (Baseline since January 2018)
-Learn more
-
-Don’t show
-: 10px;padding: 10px;}
+  .events-list article {
+    grid-template-columns: 58px minmax(0, 1fr);
+    column-gap: 16px;
+    padding: 10px;
+  }
   .about-media { max-width: 100%; }
   .contact-form, .form-grid, .contact-section.staff .form-grid {
     grid-template-columns: minmax(0, 1fr);
