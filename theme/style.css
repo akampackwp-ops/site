@@ -9132,7 +9132,7 @@ position: relative;
 .library main section.hero.hero-portraits,
 .library main section.hero.hero-feature,
 .library main section.hero.production-hero,
-.library main section#home.hero{
+.library main section.home.hero{
   height: auto;
   min-height: 0;
   align-items: initial;
@@ -9432,13 +9432,13 @@ position: relative;
 
 /* ===== element-home-about.css ===== */
 /* Element Library: primary home hero and about introduction. */
-.library main section#home.hero{
+.library main section.home.hero{
   position:relative;overflow:hidden;padding:76px 24px 70px;background:#102f4c;color:#fff;direction:rtl;
 }
-.library main section#home.hero .eyebrow{margin-bottom:16px;color:#8bc9ed;font:700 11px/1.9 Dana,sans-serif}
-.library main section#home.hero h1{margin:0 0 17px;color:#fff;/* font:800 clamp(27px,3vw,36px)/1.65 Dana,sans-serif; */}
-.library main section#home.hero h1 span{color:#8bc9ed}
-.library main section#home.hero .hero-visual{min-width:0}
+.library main section.home.hero .eyebrow{margin-bottom:16px;color:#8bc9ed;font:700 11px/1.9 Dana,sans-serif}
+.library main section.home.hero h1{margin:0 0 17px;color:#fff;/* font:800 clamp(27px,3vw,36px)/1.65 Dana,sans-serif; */}
+.library main section.home.hero h1 span{color:#8bc9ed}
+.library main section.home.hero .hero-visual{min-width:0}
 .library main .about{
   padding:78px 24px;background:#edf2f5;color:#17364c;direction:rtl;
 }
@@ -9461,8 +9461,8 @@ position: relative;
  .library main .about .about-visual{height:320px}
 }
 @media(max-width:560px){
- .library main section#home.hero{padding:48px 16px}
- .library main section#home.hero h1{font-size:26px}
+ .library main section.home.hero{padding:48px 16px}
+ .library main section.home.hero h1{font-size:26px}
  .library main .about{padding:48px 16px}
 
  .library main .about .check-list{grid-template-columns:1fr}
@@ -9571,13 +9571,13 @@ position: relative;
 .library main .customers .brand-grid span{ color:#334e69; }
 
 /* Original home hero and about section */
-.library main section#home.hero{
+.library main section.home.hero{
   position:relative; display:block; width:100%; max-width:none; height:auto; min-height:0;
   margin:0; padding:76px 24px 70px; overflow:hidden; background:#102f4c;
   color:#fff; direction:rtl;
 }
-.library main section#home.hero h1{ color:#fff; }
-.library main section#home.hero h1 span{ color:#8bc9ed; }
+.library main section.home.hero h1{ color:#fff; }
+.library main section.home.hero h1 span{ color:#8bc9ed; }
 
 .library main .about{
   display:block; position:relative; width:100%; max-width:none; height:auto; min-height:0;
@@ -9652,7 +9652,7 @@ position: relative;
   .library main section.customers{ padding:44px 0; }
   .library main section.customers>.container{ width:calc(100% - 32px); }
   .library main .customers .brand-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-  .library main section#home.hero,
+  .library main section.home.hero,
   .library main .about{ padding:48px 16px; }
   .library main .about .about-visual{ height:235px; }
   .library main .about .check-list{ grid-template-columns:1fr; }.library main section.hero.hero-feature>.wrap{ width:calc(100% - 32px); }
@@ -9712,7 +9712,7 @@ position: relative;
   .library main section.hero.hero-feature .feature-main .portrait,
   .library main section.hero.hero-feature .feature-main .portrait img{ min-height:280px; }
 }/* Keep image-bearing hero sections from inheriting the legacy fixed-height .hero rule. */
-.library main section#home.hero,
+.library main section.home.hero,
 .library main section.hero.hero-feature,
 .library main section.hero.production-hero{
   height:auto!important;
@@ -10691,7 +10691,7 @@ position: relative;
 }
 
 /* Audit stage 02 — isolate the home hero from the legacy global .hero flex layout. */
-.library main section#home.hero{
+.library main section.home.hero{
   display:block;
   min-height:0;
   align-items:initial;
@@ -10720,7 +10720,7 @@ position: relative;
 }
 
 /* Audit stage 05 — restore the home hero media frame and its caption overlay. */
-.library main section#home.hero .hero-visual{
+.library main section.home.hero .hero-visual{
   display:block;
   min-width:0;
   width:100%;
@@ -10728,7 +10728,7 @@ position: relative;
 }
 
 /* Audit stage 06 — neutralize the legacy global .hero fixed height on the home section. */
-.library main section#home.hero{
+.library main section.home.hero{
   display:block;
   width:100%;
   max-width:none;
@@ -10761,7 +10761,7 @@ position: relative;
 }
 
 /* Audit stage 08 — restore the home hero's component layout against generic .hero rules. */
-.library main section#home.hero{
+.library main section.home.hero{
   position:relative;
   display:block;
   width:100%;
@@ -10776,23 +10776,23 @@ position: relative;
   direction:rtl;
   flex:none;
 }
-.library main section#home.hero .eyebrow{
+.library main section.home.hero .eyebrow{
   display:block;
   margin:0 0 16px;
   color:#8bc9ed;
   font:700 11px/1.9 Dana,sans-serif;
 }
-.library main section#home.hero h1{
+.library main section.home.hero h1{
   margin:0 0 17px;
   color:#fff;
 }
-.library main section#home.hero .hero-visual{
+.library main section.home.hero .hero-visual{
   display:block;
   min-width:0;
   width:100%;
 }
 @media(max-width:850px){
-  .library main section#home.hero{ padding:58px 20px; }
+  .library main section.home.hero{ padding:58px 20px; }
 }
 
 .library main section.contact-section.staff.dark .form-side{
@@ -11689,12 +11689,12 @@ position: relative;
 }
 
 /* Restore the home, about and CTA sections to the original 24.html composition. */
-.library main section#home.hero{
+.library main section.home.hero{
   padding:48px 24px;
   background:#fff;
   color:#17364f;
 }
-.library main section#home.hero .eyebrow{
+.library main section.home.hero .eyebrow{
   display:inline-flex;
   align-items:center;
   gap:9px;
@@ -11702,22 +11702,22 @@ position: relative;
   color:#78ad3b;
   font:800 12px/1.8 Dana,sans-serif;
 }
-.library main section#home.hero .eyebrow::before{
+.library main section.home.hero .eyebrow::before{
   content:"";
   width:27px;
   height:2px;
   background:#78ad3b;
 }
-.library main section#home.hero h1{
+.library main section.home.hero h1{
   margin:0 0 18px;
   color:#123b63;
 
   font-size: 25px!important;
   font-weight: 700!important;
 }
-.library main section#home.hero h1 span{ color:#0756a5; }
+.library main section.home.hero h1 span{ color:#0756a5; }
 
-.library main section#home.hero .hero-visual{
+.library main section.home.hero .hero-visual{
   position:relative;
   display:block;
   width:100%;
@@ -11858,13 +11858,13 @@ position: relative;
   white-space:nowrap;
 }
 @media(max-width:900px){
-  .library main section#home.hero .hero-visual{ min-height:390px; }
+  .library main section.home.hero .hero-visual{ min-height:390px; }
   .library main .about > .container.about-grid{ gap:35px; }
 }
 @media(max-width:650px){
-  .library main section#home.hero{ padding:35px 16px 45px; }
-  .library main section#home.hero h1{ font-size:27px; }
-  .library main section#home.hero .hero-visual{ min-height:320px; }
+  .library main section.home.hero{ padding:35px 16px 45px; }
+  .library main section.home.hero h1{ font-size:27px; }
+  .library main section.home.hero .hero-visual{ min-height:320px; }
   .library main .about{ padding:58px 16px; }
   .library main .about > .container.about-grid{
     grid-template-columns:minmax(0,1fr);
