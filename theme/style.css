@@ -4575,7 +4575,7 @@ section, .wrap{
 .guide-hero .hero-topline{display:flex;justify-content:space-between;gap:20px;padding-bottom:15px;border-bottom:1px solid #ffffff40;font-size:10px;color:#a9c2d5}
 .guide-hero .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:80px;align-items:center;padding:60px 0 15px}
 .guide-hero .hero-grid>div:first-child>span{font-size:10px;color:#76b7e5;font-weight:700}
-.guide-hero h1{font-size:29px;line-height:1.9;color:#fff;margin:12px 0}
+.guide-hero h2{font-size:29px;line-height:1.9;color:#fff;margin:12px 0}
 .guide-hero p{font-size:12px;line-height:2.5;color:#c0d0dd;max-width:500px;margin:0}
 .guide-hero a{display:inline-block;padding:12px 18px;border:1px solid #70aeda;color:#fff;text-decoration:none;font-size:11px;margin-top:18px}
 .guide-hero .guide-card{border:1px solid #ffffff40;padding:28px;display:grid;gap:12px;text-align:center}
@@ -4583,7 +4583,7 @@ section, .wrap{
 .guide-hero .guide-card strong{padding:12px;background:#ffffff12;font-size:14px;color:#fff}
 .guide-hero .guide-card i{font-style:normal;color:#76b7e5}
 @media(max-width:800px){.guide-hero .hero-grid{grid-template-columns:1fr;gap:30px}}
-@media(max-width:520px){.guide-hero{padding:95px 0 45px}.guide-hero .hero-inner{width:calc(100% - 32px)}.guide-hero .hero-topline{font-size:9px}.guide-hero .hero-grid{padding:38px 0 10px}.guide-hero h1{font-size:25px}.guide-hero .guide-card{padding:20px}}
+@media(max-width:520px){.guide-hero{padding:95px 0 45px}.guide-hero .hero-inner{width:calc(100% - 32px)}.guide-hero .hero-topline{font-size:9px}.guide-hero .hero-grid{padding:38px 0 10px}.guide-hero h2{font-size:25px}.guide-hero .guide-card{padding:20px}}
 
 
 
@@ -4716,7 +4716,7 @@ section, .wrap{
 /* Stage 10 — Remaining shrink layouts and collection wrapper styles. */
 
 
-.editorial{color:#193d5b;background:#fff}.editorial .eyebrow{font-size:10px;color:#0b69b8;font-weight:700}.editorial p{font-size:12px;line-height:2.5;color:#6b8093}.editorial .editorial-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}.editorial blockquote{margin:25px 0 0;padding:16px 18px;border-inline-start: 3px solid #0b69b8;background:#edf3f8;color:#234e70;font-size:12px;line-height:2}@media(max-width:850px){.editorial .editorial-grid{gap:35px}}@media(max-width:650px){.editorial .wrap{width:calc(100% - 34px)}.editorial .editorial-grid{grid-template-columns:1fr;gap:25px}}
+.editorial{color:#193d5b;background:#fff}.editorial .eyebrow{font-size:10px;color:#0b69b8;font-weight:700}.editorial h2{font-size:clamp(32px,3.8vw,48px);line-height:1.65;color:#143a5b;margin:14px 0}.editorial p{font-size:12px;line-height:2.5;color:#6b8093}.editorial .editorial-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}.editorial blockquote{margin:25px 0 0;padding:16px 18px;border-inline-start: 3px solid #0b69b8;background:#edf3f8;color:#234e70;font-size:12px;line-height:2}@media(max-width:850px){.editorial .editorial-grid{gap:35px}}@media(max-width:650px){.editorial .wrap{width:calc(100% - 34px)}.editorial .editorial-grid{grid-template-columns:1fr;gap:25px}}
 
 
 /* Stage 12 — General product guide layouts, scoped to their original part containers. */
