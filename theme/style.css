@@ -12239,8 +12239,7 @@ body > header.sitehead .mobilenav nav a:active{
   .hero-actions .button { width: 100%; justify-content: center; }
   .hero-note { max-width: 100%; }
   .feature-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
-  .cert-grid,
-  .contact-options-grid, .mosaic-grid, .contact-tiles .tiles-grid {
+  .cert-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .industry-grid {
