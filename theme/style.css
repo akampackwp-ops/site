@@ -457,33 +457,18 @@ overflow: hidden
 }
 
 .about-media {
-  /* position: relative; */
-  /* min-height: 440px; */
-  /* padding-block-end: 38px; */
-  /* padding-inline-end: 38px; */
-  /* overflow: hidden; */
-  padding: 0px 0px 38px 38px;
+  position: relative;
+  padding-block-end: 38px;
+  padding-inline-end: 38px;
 }
 
 .about-media::before {
   content: "";
   position: absolute;
-  inset-block-start: 38px;
-  inset-inline-start: 38px!important;
+  inset-block: 38px 0;
+  inset-inline: 38px 0;
   background: var(--p9-pale);
   border: 1px solid rgb(216, 232, 239);
-  content: "";
-  position: absolute;
-  inset: 38px 0px 0px 38px;
-  background: var(--p9-pale);
-  border: 1px solid rgb(216, 232, 239);
-  inset
-The inset CSS property defines the logical block and inline start and end offsets of an element, which map to physical offsets depending on the element's writing mode, directionality, and text orientation. It corresponds to the top and bottom, or right and left properties depending on the values defined for writing-mode, direction, and text-orientation.
-
-Widely available across major browsers (Baseline since October 2023)
-Learn more
-
-Don’t show: 38px 38px 0px 0px;';
 }
 
 .about-frame {
