@@ -144,11 +144,7 @@ const revealTargets = new Set(
   document.querySelectorAll('.reveal, .heading.split, .brand-grid')
 );
 
-/* Product and element-library pages reveal each major content group as one unit. */
-if (document.body.classList.contains('reveal-page')) {
-  document.querySelectorAll('main > section, main > .ribbon, body > footer')
-    .forEach(item => revealTargets.add(item));
-}
+/* Reveal is assigned in markup to primary content groups, never section boundaries or site chrome. */
 
 const revealItems = [...revealTargets];
 
