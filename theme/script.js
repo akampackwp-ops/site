@@ -11,7 +11,7 @@ const openDialog = (dialog, focusTarget) => {
   dialog.classList.add('is-open');
   dialog.setAttribute('aria-hidden', 'false');
   document.documentElement.classList.add('lightbox-open');
-  focusTarget?.focus();
+  if (focusTarget && dialog.contains(focusTarget)) focusTarget.focus();
   return previousFocus;
 };
 
