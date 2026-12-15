@@ -5350,9 +5350,6 @@ section, .wrap{
   :scope .heading { max-width:790px; margin-bottom:28px; }
   
 }
-@media(max-width:900px) {
- 
-}
 @media(max-width:560px) {
   .material { padding-block:52px; }
   .material > .material-inner { width:calc(100% - 32px); }
