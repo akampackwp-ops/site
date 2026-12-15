@@ -10155,7 +10155,7 @@ body > header.sitehead .mobilenav nav a:active{
   }
   .hero-content { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-block: 112px 34px; }
   .hero h1, .product-hero h1, .guide-hero h2 { font-size: clamp(25px, 7vw, 34px); line-height: 1.55; }
-  .hero p { font-size: 13px; line-height: 2; }
+  .hero p { line-height: 2; }
   .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .hero-actions .button { width: 100%; justify-content: center; }
   .hero-note { max-width: 100%; }
