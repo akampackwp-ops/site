@@ -1285,7 +1285,7 @@ h1 {
   min-height: 320px;
   min-width: 0;
   overflow: hidden;
-  background: rgb(29, 75, 125)
+  background: var(--section-dark-surface)
 }
 .process-layout {
   display: grid;
