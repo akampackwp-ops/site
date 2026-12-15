@@ -1040,10 +1040,12 @@ background: rgb(8, 103, 213);
 }
 }
 
-.feature-list {
-  gap: 45px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0px, 1fr))
+.feature-list{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:45px;
+  width:min(1240px,calc(100% - 48px));
+  margin-inline:auto;
 }
 
 .feature-list > article:last-child {
@@ -1441,10 +1443,7 @@ background: rgb(7, 88, 201)
 
 /* Shared page width */
 
-  .feature-list {
-  width: min(1240px, calc(100% - 48px));
-  margin-inline: auto;
-}
+
 
 @media (max-width: 640px) {
   .wrap,
