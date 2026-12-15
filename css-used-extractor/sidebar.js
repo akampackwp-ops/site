@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-const analyzeButton=$("analyze"),copyButton=$("copy"),downloadButton=$("download"),output=$("output"),status=$("status");
+const analyzeButton=$("analyze"),copyButton=$("copy"),downloadButton=$("download"),reportButton=$("exportReport"),output=$("output"),status=$("status");
 let lastResult=null;
 document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===button));
@@ -79,7 +79,7 @@ function pageAnalyzer(extraSheets){
  return{css,originalHtml,proposedHtml,classFindings,ruleCount,matchedElements:matched.size,sourceCount:sources.size,inaccessible:[...new Set(inaccessible)],warnings,simplifications,duplicates,conflicts,selected:root.tagName.toLowerCase()+(root.id?"#"+root.id:"")+(root.classList.length?"."+[...root.classList].join("."):""),declarationCount:declarations.length};
 }
 function render(result){
- lastResult=result;output.value=result.css||"";copyButton.disabled=!result.css;downloadButton.disabled=!result.css;
+ lastResult=result;output.value=result.css||"";copyButton.disabled=!result.css;downloadButton.disabled=!result.css;if(reportButton)reportButton.disabled=false;
  const warnings=[...(result.warnings||[])];if(result.inaccessible?.length)warnings.push("فایل‌های غیرقابل‌دسترسی: "+result.inaccessible.length);
  status.textContent="عنصر: "+result.selected+"\nقوانین: "+result.ruleCount+" | عناصر منطبق: "+result.matchedElements+" | منابع: "+result.sourceCount+" | declarationها: "+result.declarationCount+(warnings.length?"\nهشدار: "+warnings.join(" | "):"");
  $("simplifications").innerHTML=result.simplifications.length?result.simplifications.map(x=>'<div class="item"><span class="'+(x.safe?"good":"warn")+'">'+(x.safe?"ایمن":"نیازمند بررسی")+'</span><code>'+esc(x.from)+'\n↓\n'+esc(x.to)+'</code><div class="small">'+esc(x.reason)+'</div></div>').join(""):'<div class="item">برای selectorهای بررسی‌شده، مسیر ساده‌تری با تطبیق دقیق عناصر پیدا نشد. selectorهای پیچیده و دارای pseudo/attribute فعلاً عمداً ساده‌سازی نمی‌شوند.</div>';
@@ -110,3 +110,72 @@ chrome.runtime.onMessage.addListener(message=>{if(message?.type==="CSS_USED_SELE
 run();
 copyButton.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent+="\nCSS کپی شد.";}catch(_){output.focus();output.select();document.execCommand("copy");status.textContent+="\nCSS کپی شد."; }});
 downloadButton.addEventListener("click",()=>{const blob=new Blob([output.value],{type:"text/css;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="akampack-used.css";a.click();URL.revokeObjectURL(url);});
+
+
+// Build a standards-compliant ZIP archive without external libraries or network access.
+function zipCrc32(bytes){
+ let crc=0xffffffff;
+ for(const byte of bytes){crc^=byte;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+ return (crc^0xffffffff)>>>0;
+}
+function makeZip(files){
+ const encoder=new TextEncoder(),local=[],central=[];let offset=0;
+ const u16=(v)=>new Uint8Array([v&255,(v>>>8)&255]);
+ const u32=(v)=>new Uint8Array([v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]);
+ const join=parts=>{const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){out.set(p,at);at+=p.length;}return out;};
+ for(const file of files){
+  const name=encoder.encode(file.name),data=encoder.encode(file.content),crc=zipCrc32(data);
+  const localHeader=join([u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),name]);
+  local.push(localHeader,data);
+  const centralHeader=join([u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]);
+  central.push(centralHeader);offset+=localHeader.length+data.length;
+ }
+ const centralBytes=join(central),localBytes=join(local),end=join([u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(centralBytes.length),u32(localBytes.length),u16(0)]);
+ return new Blob([localBytes,centralBytes,end],{type:"application/zip"});
+}
+function safeReportValue(value){
+ return JSON.parse(JSON.stringify(value,(key,item)=>{
+  if(key==="elements")return undefined;
+  if(item&&typeof item==="object"&&("nodeType" in item||item instanceof Element))return undefined;
+  return item;
+ }));
+}
+function exportFullReport(){
+ if(!lastResult)return;
+ const r=lastResult,stamp=new Date().toISOString(),base="akampack-css-report";
+ const report={
+  tool:"AkamPack CSS Analyzer",generatedAt:stamp,scope:r.selected,
+  summary:{rules:r.ruleCount,matchedElements:r.matchedElements,sources:r.sourceCount,declarations:r.declarationCount},
+  warnings:r.warnings||[],inaccessibleStylesheets:r.inaccessible||[],
+  selectorSimplifications:r.simplifications||[],suspectedExtraClasses:r.classFindings||[],
+  duplicateDeclarations:safeReportValue(r.duplicates||[]),
+  possibleConflicts:safeReportValue(r.conflicts||[]),
+  note:"گزارش تحلیلی است. کلاس‌های مشکوک و تعارض‌ها بدون بررسی حالت‌های پویا و تمام شرایط اجرا، مجوز حذف خودکار نیستند."
+ };
+ const findingsText=[
+  "AkamPack CSS Analyzer — گزارش کامل",
+  "زمان تولید: "+stamp,"عنصر انتخاب‌شده: "+(r.selected||""),
+  "قوانین مرتبط: "+r.ruleCount,"عناصر منطبق: "+r.matchedElements,
+  "منابع CSS: "+r.sourceCount,"Declarationها: "+r.declarationCount,
+  "کلاس‌های مشکوک: "+(r.classFindings||[]).length,
+  "گروه‌های تکراری: "+(r.duplicates||[]).length,
+  "ویژگی‌های دارای تعارض احتمالی: "+(r.conflicts||[]).length,
+  "توجه: این گزارش پیشنهاددهنده است؛ پیش از حذف یا جایگزینی، تغییرات باید در محیط آزمایشی بررسی شوند."
+ ].join("\n");
+ const files=[
+  {name:"README-fa.txt",content:findingsText},
+  {name:"report.json",content:JSON.stringify(report,null,2)},
+  {name:"used.css",content:r.css||""},
+  {name:"selected-original.html",content:r.originalHtml||""},
+  {name:"selected-proposed.html",content:r.proposedHtml||""},
+  {name:"selector-simplifications.json",content:JSON.stringify(r.simplifications||[],null,2)},
+  {name:"html-class-findings.json",content:JSON.stringify(r.classFindings||[],null,2)},
+  {name:"duplicates-and-conflicts.json",content:JSON.stringify({duplicates:report.duplicateDeclarations,conflicts:report.possibleConflicts},null,2)},
+  {name:"warnings.json",content:JSON.stringify({warnings:report.warnings,inaccessibleStylesheets:report.inaccessibleStylesheets},null,2)}
+ ];
+ const blob=makeZip(files),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=base+".zip";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ status.textContent+="\nبسته ZIP گزارش کامل آماده شد ("+files.length+" فایل).";
+}
+if(reportButton)reportButton.addEventListener("click",exportFullReport);
