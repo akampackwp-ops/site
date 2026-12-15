@@ -6,7 +6,14 @@ document.addEventListener('click', event => {
   if (!link) return;
   const targetName = decodeURIComponent(link.getAttribute('href').slice(1));
   if (!targetName) return;
-  const target = document.getElementsByClassName(targetName)[0];
+  const targetAliases = {
+    top: 'sitehead',
+    industries: 'people',
+    markets: 'customers',
+    shop: 'paper-products'
+  };
+  const target = document.getElementsByClassName(targetName)[0]
+    || document.getElementsByClassName(targetAliases[targetName] || '__missing_target__')[0];
   if (!target) return;
   event.preventDefault();
   history.pushState(null, '', link.getAttribute('href'));
@@ -143,6 +150,10 @@ if (menuToggle && primaryNav && siteHeader) {
   navClose?.addEventListener('click', () => closeMenu(true));
   primaryNav.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', () => closeMenu());
+  });
+
+  document.querySelectorAll('.mobilenav a').forEach(link => {
+    link.addEventListener('click', () => link.closest('details')?.removeAttribute('open'));
   });
 
   window.addEventListener('resize', () => {
