@@ -7600,7 +7600,6 @@ body > header:not([class]){
   object-fit:contain;
 }
 @media(max-width:900px){
-   .brands .brand-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
    .brands .heading.split{align-items:start}
 }
 @media(max-width:620px){
