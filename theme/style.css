@@ -8929,11 +8929,7 @@ body > header.sitehead .mobilenav{ display: none; }
 
 /* ===== element-brands.css ===== */
 /* Element Library: compact, high-contrast customer brand wall. */
- .brands{
-  /* padding:64px 0; */
-  /* background:#eaf0f3; */
-  /* color:#17364c; */
-}
+
  .brands .wrap{
   width:min(1240px,calc(100% - 48px));
   margin-inline:auto;
