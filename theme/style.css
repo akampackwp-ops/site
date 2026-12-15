@@ -1750,8 +1750,8 @@ button:focus:not(:focus-visible) {
 .lightbox-body.is-dragging { cursor: grabbing; }
 .lightbox-body img.slide-next { animation: certificate-slide-next .32s cubic-bezier(.22,1,.36,1); }
 .lightbox-body img.slide-prev { animation: certificate-slide-prev .32s cubic-bezier(.22,1,.36,1); }
-@keyframes certificate-slide-next { from { opacity: .35; transform: translateX(-70px); } to { opacity: 1; transform: translateX(0); } }
-@keyframes certificate-slide-prev { from { opacity: .35; transform: translateX(70px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes certificate-slide-next { from { opacity: .35; transform: translateX(var(--certificate-slide-next-x, -70px)); } to { opacity: 1; transform: translateX(0); } }
+@keyframes certificate-slide-prev { from { opacity: .35; transform: translateX(var(--certificate-slide-prev-x, 70px)); } to { opacity: 1; transform: translateX(0); } }
 
 /* Process feature image slider */
 .process-card > .process-slider {
