@@ -1753,7 +1753,7 @@ button:focus:not(:focus-visible) {
 
 @media (max-width: 640px) {
   .cert-lightbox {
-    padding: 60px 42px;
+    padding: 60px 16px;
   }
 
   .cert-lightbox > button:not(.lightbox-close) {
