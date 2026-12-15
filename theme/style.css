@@ -8416,20 +8416,11 @@ position: relative;
 }
 .library main section.people .industry-orbit > b{
   border-color: #1e628d;
-  background: #1e628d;
   color: #fff;
   font-size: 16px;
   min-height: 43px;
   padding: 19px 10px;
   background: #08294e!important;
-  color
-Sets the color of an element's text
-
-Widely available across major browsers (Baseline since January 2018)
-Learn more
-
-Don’t show
-: #fff;';
 }
 .library main section.people .industry-orbit > span:nth-of-type(even){ background: #dceaf2; }
 @media (max-width: 720px){
@@ -10951,22 +10942,12 @@ Don’t show
 }
 .library main section.contact-section.staff.dark .intro-copy{ min-width:0; }
 .library main section.contact-section.staff.dark .eyebrow{
-  color:#8bc4e2;
-  /*  */
   display: flex;
-  gap
-The gap CSS property is a shorthand property for row-gap and column-gap specifying the gutters between grid rows and columns.
-
-Widely available across major browsers (Baseline since April 2020)
-Learn more
-
-Don’t show
-: 12px;
+  gap: 12px;
   align-items: center;
   color: #1680b7;
   font-size: 10px;
   font-weight: 700;
-
 }
 .library main section.contact-section.staff.dark .intro-copy h2{
   margin:0 0 12px;
