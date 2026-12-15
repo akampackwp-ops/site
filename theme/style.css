@@ -2839,7 +2839,6 @@ header nav a,
 
 @media(max-width: 560px) {
 .faq{
-  width:100%;
   padding:48px 0;
 }
 
@@ -3858,7 +3857,6 @@ section{
 }
 
   .faq{
-  width:100%;
   padding:38px 0;
 }
 .faq > .wrap{
