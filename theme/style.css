@@ -3000,14 +3000,14 @@ header nav a,
   display:block;
 }
 
-.gallery .wrap{
+.media .wrap{
   display:flex!important;
   flex-direction:row-reverse;
   align-items:stretch;
   gap:40px;
 }
 
-.gallery .section-text{
+.media .section-text{
   flex:1 1 0;
   order:initial;
   min-width:0;
@@ -3044,12 +3044,12 @@ header nav a,
   width:min(100% - 30px,1240px);
 }
 
-.gallery .wrap{
+.media .wrap{
   flex-direction:column;
   gap:22px;
 }
 
-.gallery .section-text,
+.media .section-text,
 .gallery-visual{
   flex:0 0 auto;
   width:100%;
@@ -3830,11 +3830,11 @@ header nav a,
   text-underline-offset:3px;
 }
 
-.gallery{
+.media{
   background: rgb(241 245 250)!important;
 }
 
-.gallery .section-text{
+.media .section-text{
   max-width:none;
 }
 
