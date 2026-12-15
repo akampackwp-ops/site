@@ -10130,7 +10130,7 @@ body > header.sitehead .mobilenav nav a:active{
     inset-inline-start: auto;
     width: min(360px, calc(100vw - 32px));
   }
-  header .primary-nav.is-open { visibility: visible; pointer-events: auto; transform: translateX(0); }
+
   .wrap { width: min(1240px, calc(100% - 40px)); }
   .heading.split, .mosaic-heading, .contact-heading, .contact-tiles .tiles-heading {
     align-items: flex-start !important;
