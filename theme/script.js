@@ -441,23 +441,25 @@ if (eventVideoPopup &&
 /* Element library interactions */
 (() => {
   const getModalVideo = modal => modal.querySelector('video');
+  let modalPreviousFocus = null;
 
   const closeModal = modal => {
     if (!modal) return;
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
+    closeDialog(modal, modalPreviousFocus);
+    modalPreviousFocus = null;
     const video = getModalVideo(modal);
-    if (!video) return;
-    resetVideo(video);
+    if (video) resetVideo(video);
   };
 
   const openModal = modal => {
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
+    modalPreviousFocus = openDialog(modal, modal.querySelector('.lightbox-close'));
     const video = getModalVideo(modal);
-    if (!video) return;
-    playVideo(video);
+    if (video) playVideo(video);
   };
+
+  document.querySelectorAll('.video-lightbox[role="dialog"]').forEach(modal => {
+    bindDialogKeys(modal, () => closeModal(modal));
+  });
 
   document.addEventListener('click', event => {
     const target = event.target instanceof Element ? event.target : null;
@@ -481,12 +483,6 @@ if (eventVideoPopup &&
 
     const backdrop = target.closest('.video-lightbox');
     if (backdrop && target === backdrop) closeModal(backdrop);
-  });
-
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    document.querySelectorAll('.video-lightbox.is-open')
-      .forEach(closeModal);
   });
 
   const button = document.getElementById('menuToggle');
