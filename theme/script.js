@@ -68,7 +68,13 @@ const resetVideo = video => {
 };
 
 const playVideo = video => {
-  const playback = video.play();
+  let playback;
+  try {
+    playback = video.play();
+  } catch (_) {
+    video.controls = true;
+    return;
+  }
   if (playback && typeof playback.catch === 'function') playback.catch(() => {
     video.controls = true;
   });
