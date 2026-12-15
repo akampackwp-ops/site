@@ -3122,7 +3122,7 @@ header nav a,
 }
 }
 
-.gauge{
+.text-table{
   margin:0;
   padding-top:75px;
   padding-bottom:80px;
@@ -3130,7 +3130,7 @@ header nav a,
   background:#fff;
 }
 
-.gauge-inner.wrap{
+.text-table-inner.wrap{
   display:grid;
   grid-template-columns:.75fr 1.25fr;
   gap:60px;
@@ -3138,21 +3138,21 @@ header nav a,
   margin-inline:auto;
 }
 
-.gauge p{
+.text-table p{
   font-size:13px;
   line-height:2.55;
   color:#647b8e;
 }
 
 @media(max-width:800px) {
-.gauge-inner{
+.text-table-inner{
   grid-template-columns:1fr;
   gap:25px;
 }
 }
 
 @media(max-width:480px) {
-.gauge-inner.wrap{
+.text-table-inner.wrap{
   width:calc(100% - 32px);
 }
 }
@@ -3551,12 +3551,12 @@ header nav a,
   }
 }
 
-:is(.comparison,.specs,.gauge,.differences) .table-wrap{
+:is(.comparison,.specs,.text-table,.differences) .table-wrap{
   width: 100%;
   overflow-x: auto;
 }
 
-:is(.comparison,.specs,.gauge,.differences) .data-table{
+:is(.comparison,.specs,.text-table,.differences) .data-table{
   width: 100%;
   min-width: 640px;
   border-collapse: collapse;
@@ -3565,7 +3565,7 @@ header nav a,
   text-align: start;
 }
 
-:is(.comparison,.specs,.gauge,.differences) .data-table th{
+:is(.comparison,.specs,.text-table,.differences) .data-table th{
   padding: 14px 16px;
   background: #071d35;
   color: #fff;
@@ -3574,21 +3574,21 @@ header nav a,
   white-space: nowrap;
 }
 
-:is(.comparison,.specs,.gauge,.differences) .data-table td{
+:is(.comparison,.specs,.text-table,.differences) .data-table td{
   padding: 14px 16px;
   border-bottom: 1px solid #dce5ec;
   color: #4b667c;
   vertical-align: middle;
 }
-:is(.comparison,.specs,.gauge,.differences) table:not(.data-table.compare){
+:is(.comparison,.specs,.text-table,.differences) table:not(.data-table.compare){
   border-inline-start: 1px solid #dce6ed;
   border-inline-end: 1px solid #dce6ed;
 }
-:is(.comparison,.specs,.gauge,.differences) .data-table tbody tr:nth-child(even):not(.data-table.compare tr){
+:is(.comparison,.specs,.text-table,.differences) .data-table tbody tr:nth-child(even):not(.data-table.compare tr){
   background:#f3f7fa;
 }
 
-:is(.comparison,.specs,.gauge,.differences) .data-table.dark tbody tr:nth-child(even):not(.data-table.compare tr){
+:is(.comparison,.specs,.text-table,.differences) .data-table.dark tbody tr:nth-child(even):not(.data-table.compare tr){
   background: #f9fbfd;
 }
 
@@ -3609,12 +3609,12 @@ header nav a,
 }
 
 @media (max-width: 560px) {
-:is(.comparison,.specs,.gauge,.differences) .data-table{
+:is(.comparison,.specs,.text-table,.differences) .data-table{
   min-width: 600px;
   font-size: 11px;
 }
 
-:is(.comparison,.specs,.gauge,.differences) .data-table th, :is(.comparison,.specs,.gauge,.differences) .data-table td{
+:is(.comparison,.specs,.text-table,.differences) .data-table th, :is(.comparison,.specs,.text-table,.differences) .data-table td{
   padding: 12px;
 }
 }
@@ -3895,7 +3895,7 @@ section, .wrap{
   gap:22px;
   padding-block:54px;
 }
-  .gauge, .price-formats, .standards{
+  .text-table, .price-formats, .standards{
   grid-template-columns:1fr;
   gap:25px;
 }
@@ -3990,13 +3990,13 @@ section, .wrap{
   min-height:55px;
 }
 
-  .story, .gauge, .price-formats, .standards{
+  .story, .text-table, .price-formats, .standards{
   padding-block:42px;
 }
-.story .story-body.wrap, .gauge-inner.wrap{
+.story .story-body.wrap, .text-table-inner.wrap{
   width:calc(100% - 32px);
 }
-  .story .story-body p, .gauge p, .price-formats p, .standards .layer-info p{
+  .story .story-body p, .text-table p, .price-formats p, .standards .layer-info p{
   font-size:12px;
   line-height:2.15;
 }
@@ -4010,17 +4010,17 @@ section, .wrap{
   line-height:2.15;
 }
 
-  :is(.comparison,.specs,.gauge,.differences) .table-wrap{
+  :is(.comparison,.specs,.text-table,.differences) .table-wrap{
   max-inline-size:100%;
   overflow-x:auto;
   overscroll-behavior-inline:contain;
   -webkit-overflow-scrolling:touch;
 }
-  :is(.comparison,.specs,.gauge,.differences) .data-table{
+  :is(.comparison,.specs,.text-table,.differences) .data-table{
   min-width:600px;
   font-size:11px;
 }
-  :is(.comparison,.specs,.gauge,.differences) .data-table th, :is(.comparison,.specs,.gauge,.differences) .data-table td{
+  :is(.comparison,.specs,.text-table,.differences) .data-table th, :is(.comparison,.specs,.text-table,.differences) .data-table td{
   padding:10px 11px;
 }
 
@@ -4147,10 +4147,10 @@ section, .wrap{
   .price-formats, .standards, :is(.specs,.differences), .faq, .comparison .wrap, .mechanism .wrap, .content-block .wrap{
   width:calc(100% - 28px);
 }
-.story .story-body.wrap, .gauge-inner.wrap{
+.story .story-body.wrap, .text-table-inner.wrap{
   width:calc(100% - 28px);
 }
-  :is(.comparison,.specs,.gauge,.differences) .data-table{
+  :is(.comparison,.specs,.text-table,.differences) .data-table{
   min-width:560px;
 }
 }
@@ -12191,7 +12191,7 @@ body > header.sitehead .mobilenav nav a:active{
   .contact-root.message-contact82, .scene.form-scene, .info-scene {
     grid-template-columns: minmax(0, 1fr);
   }
-  .comparison, .specs, .specifications, .pricing, .facts, .price, .gauge {
+  .comparison, .specs, .specifications, .pricing, .facts, .price, .text-table {
     max-width: 100%;
     overflow-x: auto;
   }
@@ -12272,7 +12272,7 @@ body > header.sitehead .mobilenav nav a:active{
   .contact-option .option-value, .mosaic-value { font-size: 11px; overflow-wrap: anywhere; }
   .contact-tiles .contact-tile { aspect-ratio: auto; min-height: 150px; padding: 13px; }
   .contact-tiles .contact-tile strong { font-size: 11px; overflow-wrap: anywhere; }
-  .comparison, .specs, .specifications, .pricing, .facts, .price, .gauge {
+  .comparison, .specs, .specifications, .pricing, .facts, .price, .text-table {
     max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain;
   }
   img, video, iframe { max-width: 100%; }
