@@ -434,10 +434,6 @@ header.overlay nav a:hover {
   transform: translateY(-7px);
 }
 
-.about {
-  position: relative;
-overflow: hidden
-}
 .about p{margin-top:14px}
 .about-layout {
   display: grid;
@@ -750,10 +746,6 @@ background: rgb(255, 255, 255)
     width: 40px;
     height: 27px;
   }
-}
-
-.wrap {
-  min-inline-size: 0px
 }
 
 .eyebrow.line {
@@ -1174,11 +1166,6 @@ background: rgb(8, 103, 213);
 
   position: relative;
   top: 1px;
-}
-
-.industries {
-background: rgb(235 242 251);
-  color: var(--ink)
 }
 
 .industries .industry-grid > div strong {
@@ -3171,6 +3158,8 @@ header nav a,
 
 .industries{
   padding:60px 0 68px;
+  background:rgb(235 242 251);
+  color:var(--ink);
 }
 
 
@@ -3236,11 +3225,6 @@ header nav a,
 
 }
 
-.table.compare{
-  color: #17364f;
-  overflow: hidden;
-}
-
 .table.compare .eyebrow{
   font-size: 11px;
   font-weight: 700;
@@ -3260,8 +3244,10 @@ header nav a,
 }
 
 .table.compare{
-  padding: 65px 0;
-  background: #fff;
+  padding:65px 0;
+  background:#fff;
+  color:#17364f;
+  overflow:hidden;
 }
 
 .heading.wide{
@@ -3741,7 +3727,7 @@ header nav a,
 }
 }
 
-section, .wrap{
+section{
   min-width:0;
 }
 
@@ -10014,6 +10000,8 @@ body > header.sitehead .mobilenav nav a:active{
  
  
  .about{
+    position:relative;
+    overflow:hidden;
     padding:82px 24px;
     background:#fff;
     background-image:none;
@@ -10386,7 +10374,7 @@ body > header.sitehead .mobilenav nav a:active{
 
 /* contact6 — isolated styles restored from backup/contact6.css */
  .contact-mosaic{position:relative;overflow:hidden;padding:76px 24px;background:#102b3e;color:#f5f8fa}
- .wrap{width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
+ .wrap{min-inline-size:0;min-width:0;width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
  .mosaic-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 34px;background: rgb(255, 255, 255, 0);border: 0;}
  .mosaic-heading h2{margin:7px 0 0;color:#fff;font:700 25px/1.45 Dana,sans-serif}
  .mosaic-heading p{max-width:440px;margin:0;color:#aebdca;font:400 13px/2 Dana,sans-serif}
