@@ -5629,89 +5629,19 @@ main:has(.customers) .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* Element library: production hero with editorial split composition */
- main .hero.production-hero{
-  
-  position:relative;
-  overflow:hidden;
-  padding:78px 24px;
-  background:#102f45;
-  color:#fff;
-}
- main .hero.production-hero>.wrap{
-  display:grid;
-  grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
-  align-items:center;
-  gap:clamp(28px,5vw,70px);
-  width:min(1240px,100%);
-  margin-inline:auto;
-}
- main .hero.production-hero .copy{
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  max-width:560px;
-}
- main .hero.production-hero .copy>.eyebrow{
-  display:inline-block;
-  margin-bottom:15px;
-  color:#8fc6e1;
-  font:700 10px/1.8 Dana,sans-serif;
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 
-}
- main .hero.production-hero h1{
-  margin:0 0 18px;
-  color:#fff;
-  font:800 clamp(27px,3vw,36px)/1.7 Dana,sans-serif;
-}
- main .hero.production-hero .copy>p{
-  margin:0 0 22px;
-  color:#d0dce4;
-  font:400 12px/2.2 Dana,sans-serif;
-}
- main .hero.production-hero .copy>a.pill{
-  display:inline-flex;
-  align-items:center;
-  padding:11px 18px;
-  border:1px solid rgba(255,255,255,.55);
-  color:#fff;
-  font:700 11px/1.8 Dana,sans-serif;
-  text-decoration:none;
-  transition:background-color .2s ease,border-color .2s ease;
-}
- main .hero.production-hero .copy>a.pill:hover{
-  border-color:#28749b;
-  background:#28749b;
-}
- main .hero.production-hero .heroimg{
-  position:relative;
-  min-width:0;
-  overflow:hidden;
-  background:#244c64;
-}
- main .hero.production-hero .heroimg:after{
-  position:absolute;
-  inset:0;
-  content:"";
-  border:1px solid rgba(255,255,255,.2);
-  pointer-events:none;
-}
- main .hero.production-hero .heroimg img{
-  display:block;
-  width:100%;
-  aspect-ratio:1.35/1;
-  object-fit:cover;
-}
-@media(max-width:800px){
-  main .hero.production-hero{padding:55px 20px}
-  main .hero.production-hero>.wrap{grid-template-columns:1fr;gap:26px}
-  main .hero.production-hero .copy{max-width:680px}
-  main .hero.production-hero .heroimg{max-width:680px}
-}
-@media(max-width:540px){
-  main .hero.production-hero{padding:42px 15px}
-  main .hero.production-hero h1{font-size:26px}
-  main .hero.production-hero .copy>p{font-size:11px}
-}
+
 
 /* Element library: scoped splitbox and imagebox component refinements */
  main .splitbox.split-style1{
@@ -7910,21 +7840,11 @@ body > header:not([class]){
   .development figure{height:240px}
 }/* Reset legacy global .hero dimensions inside the element library. */
    
- .hero.production-hero{
-  height: auto;
-  min-height: 0;
-  align-items: initial;
-}
  
  
  
- .hero.production-hero .eyebrow{
-  display: inline-block;
-  margin-bottom: 14px;
-  color: #8bc9ed;
-  font: 700 10px/1.8 Dana,sans-serif;
-
-}
+ 
+ 
  
  
  
@@ -8262,11 +8182,7 @@ body>header.sitehead .mobilenav{ display:none; }
 /* Keep image-bearing hero sections from inheriting the legacy fixed-height .hero rule. */
  
   
- .hero.production-hero{
-  height:auto!important;
-  min-height:0;
-  max-width:none;
-}
+ 
 
 /* Element-library primary navigation: accessible RTL side drawer on mobile. */
 @media(max-width:680px){
@@ -9616,6 +9532,7 @@ body > header.sitehead .mobilenav nav a:active{
 /* Restore production-hero proportions and image overlay from 18.html. */
  .hero.production-hero{
   display:block;
+   max-width:none;
   height:auto!important;
   min-height:0;
   margin:0;
