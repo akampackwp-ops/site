@@ -8,12 +8,14 @@
 }
 
 html {
+  direction: ltr;
   overflow-x: clip;
   scroll-padding-top: 100px;
   scroll-behavior: smooth;
 }
 
 body {
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem);
   font-weight: 400;
   line-height: 1.85;
@@ -6416,12 +6418,6 @@ input:disabled, select:disabled, textarea:disabled, button[disabled] {
   .imageboxmedia img{ min-height: 245px; }
   .imagebox.img-style2 .imageboxmedia img{ height: 230px; }
   .imagebox.img-style2 .imageboxmedia img:last-child{ height: 180px; margin-top: 40px; }
-}
-
-/* Language-aware typography belongs to the shared design layer, not rtl.css. */
-
-html[dir="ltr"] body{
-  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 
 @media (max-width: 560px){
