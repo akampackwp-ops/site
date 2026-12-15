@@ -12340,7 +12340,7 @@ body > header.sitehead .mobilenav nav a:active{
 /* Product first-screen viewport fit */
 @media (min-width: 851px) {
   .product-hero {
-    height: calc(100svh - 135px);
+    height: calc(100svh - 122px);
     min-height: 620px;
   }
 
