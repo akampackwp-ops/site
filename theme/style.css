@@ -7067,18 +7067,6 @@ margin-top: 0px;
     margin: 0
 }
 
-.library:has(.sitehead) .footermain nav{
-    display: flex;
-    gap: 17px;
-    flex-wrap: wrap;
-    font-size: 9px;
-    color: #dce7e6
-}
-
-.library:has(.sitehead) .footermain nav a:hover{
-    color: #b6d9c6
-}
-
 .library:has(.sitehead) .footerbottom{
     display: flex;
     justify-content: space-between;
@@ -7215,10 +7203,6 @@ margin-top: 0px;
         align-items: flex-start;
         flex-direction: column;
         gap: 12px
-    }
-
-    .library:has(.sitehead) .footermain nav{
-        gap: 13px
     }
 
     .library:has(.sitehead) .footerbottom{
@@ -7395,31 +7379,10 @@ margin-top: 0px;
     }
 }
 
-.library main:has(.compact-head) .compact-head nav{
-    display: flex;
-    gap: 24px
-}
-
-.library main:has(.compact-head) .compact-head nav a,.library main:has(.compact-head) .compact-cta{
-    font-size: 11px;
-    color: #e4effa;
-    text-decoration: none
-}
-
 @media(max-width: 1050px){
-    .compact-head nav{
-        gap:12px
-    }
 }
 
 @media(max-width: 760px){
-    .compact-head{
-        height:auto;
-        min-height: 72px;
-        padding: 12px 5%;
-        flex-wrap: wrap;
-        gap: 12px
-    }
 }
 
 @keyframes p72pulse{
@@ -7528,16 +7491,15 @@ margin-top: 0px;
 }
 
 /* ===== about22.css ===== */
-.library{--story-line:#294257;--story-blue:#28749b;--story-paper:#eef0ef;}/* Embedded in element.html: document-level body styling is inherited from the host page. */.library main [class*="story-"] img{display:block;width:100%;height:100%;object-fit:cover}.library main [class*="story-"] a{color:inherit;text-decoration:none}.library main [class*="story-"] button{font:inherit}.story-wrap{width:min(1240px,calc(100% - 48px));margin:auto}
-.story-head{height:72px;background:#041321;border-bottom:1px solid var(--story-line)}.story-head>.story-wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}.story-brand{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}.story-brand img{width:26px;height:26px;object-fit:contain}.story-head nav{display:flex;gap:25px;font-size:12px;color:#d4dde3}.story-link{font-size:11px;color:var(--story-blue);border-bottom:1px solid var(--story-blue);padding-bottom:5px}
+.library{--story-line:#294257;--story-blue:#28749b;--story-paper:#eef0ef;}/* Embedded in element.html: document-level body styling is inherited from the host page. */.library main [class*="story-"] img{display:block;width:100%;height:100%;object-fit:cover}.library main [class*="story-"] a{color:inherit;text-decoration:none}.library main [class*="story-"] button{font:inherit}.story-wrap{width:min(1240px,calc(100% - 48px));margin:auto}.story-brand{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}.story-brand img{width:26px;height:26px;object-fit:contain}.story-link{font-size:11px;color:var(--story-blue);border-bottom:1px solid var(--story-blue);padding-bottom:5px}
 
 .story-hero{padding:38px 0 26px;background:#081b2c}.story-meta,.story-foot{display:flex;justify-content:space-between;color:#91a5b4;font-size:10px}.story-meta span:last-child{direction:ltr;}.story-grid{display:grid;grid-template-columns:78px .82fr 1.18fr;gap:40px;align-items:center;margin:35px 0}.story-rail{display:flex;align-items:center;flex-direction:column;gap:12px;color:#78b9df}.story-rail>span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;}.story-rail i{height:92px;width:1px;background:#45657c}.story-rail b{font-size:24px}.story-rail small{font-size:9px;color:#9aabb7}.story-copy>.eyebrow,.land-heading .eyebrow{font-size:10px;color:#78b9df}.story-copy h1{font-size:34px;line-height:1.55;margin:12px 0}.story-copy h1 em{font-style:normal;color:#78b9df}.story-copy p{max-width:390px;color:#b8c4cc;font-size:13px}.story-copy>a{font-size:11px;border-bottom:1px solid #426078;padding-bottom:7px}.story-copy>a b{color:#78b9df;margin-inline-start:12px}.story-portraits{display:grid;grid-template-columns:1fr 1fr;gap:10px;}.story-portraits figure{height:185px;margin:0;position:relative;overflow:hidden}.story-portraits figure:nth-child(2),.story-portraits figure:nth-child(3){height:150px}.story-portraits figcaption{position:absolute;bottom:0;right:0;left:0;padding:20px 12px 8px;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:10px;color: #fff;}.story-foot{border-top:1px solid var(--story-line);padding-top:13px}
 .story{background:var(--story-paper);color:#152b3b;padding:78px 0}.story-layout{display:grid;grid-template-columns:80px 1fr 230px;gap:48px;align-items:center}.story-index{display:flex;align-items:center;flex-direction:column;color:var(--story-blue)}.story-index b{font-size:28px}.story-index i{height:85px;width:1px;background:#7ea9c0;margin:10px}.story-index small{writing-mode:vertical-rl;font-size:8px;}.story h2,.land-heading h2{font-size:27px;line-height:1.65;margin:10px 0}.story p,.land-heading p{max-width:620px;color:#5a6c79;font-size:13px}.story-tile{min-height:220px;background:#28749b;color:#fff;padding:24px;display:flex;flex-direction:column;justify-content:space-between}.story-tile svg,
 .land-tile svg{width:45px;height:45px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.story-tile b{font-size:17px}.story-tile span{font-size:8px;direction:ltr}.land-heading{display:flex;justify-content:space-between;align-items:end;gap:35px;margin-bottom:30px}.land-heading p{color:#aab9c4;max-width:390px}
 .land{background:var(--story-paper);color:#152b3b;padding:78px 0}.land-grid{display:grid;grid-template-columns:1.2fr .8fr .55fr;gap:12px;min-height:330px}.land-grid figure{margin:0;position:relative;overflow:hidden;background:#d7dfe2}.land-grid figcaption{position:absolute;bottom:12px;right:12px;background:rgba(5,24,39,.75);color:white;padding:4px 9px;font-size:8px;direction:ltr}.land-tile{background:#28749b;color:white;padding:24px;display:flex;flex-direction:column;align-items:flex-start}.land-tile span{font-size:8px;}.land-tile b{font-size:17px;line-height:1.8;margin:8px 0}.land-tile p{font-size:11px;color:#e0eaf0}.land-tile button{margin-top:auto;border:1px solid #b5d5e5;background:transparent;color:white;padding:8px 11px;font-size:10px;cursor:pointer}
 
-@media(max-width:850px){.story-head nav{gap:12px}.story-grid{grid-template-columns:55px .9fr 1.1fr;gap:20px}.story-layout{grid-template-columns:55px 1fr 190px;gap:25px}.land-grid{grid-template-columns:1fr 1fr}.land-grid figure:last-child{display:none}}
-@media(max-width:560px){.story-wrap{width:calc(100% - 32px)}.story-head{height:auto;min-height:65px}.story-head nav{display:none}.story-grid{grid-template-columns:35px 1fr;gap:14px}.story-copy h1{font-size:27px}.story-portraits{grid-column:2}.story-portraits figure{height:125px}.story-portraits figure:nth-child(2),.story-portraits figure:nth-child(3){height:105px}.story,
+@media(max-width:850px){.story-grid{grid-template-columns:55px .9fr 1.1fr;gap:20px}.story-layout{grid-template-columns:55px 1fr 190px;gap:25px}.land-grid{grid-template-columns:1fr 1fr}.land-grid figure:last-child{display:none}}
+@media(max-width:560px){.story-wrap{width:calc(100% - 32px)}.story-grid{grid-template-columns:35px 1fr;gap:14px}.story-copy h1{font-size:27px}.story-portraits{grid-column:2}.story-portraits figure{height:125px}.story-portraits figure:nth-child(2),.story-portraits figure:nth-child(3){height:105px}.story,
 .land{padding:52px 0}.story-layout{grid-template-columns:30px 1fr;gap:15px}.story-tile{grid-column:2;min-height:150px}.land-heading{display:block}.land-grid{grid-template-columns:1fr}.land-grid figure{height:210px}.land-grid figure:last-child{display:block}.land-tile{min-height:250px}}
 
 /* ===== element-about22-24-refine.css ===== */
@@ -8136,86 +8098,6 @@ position: relative;
  .library main .contact-map .visual{height:225px}
 }
 
-/* ===== element-header-refine.css ===== */
-/* Element Library: isolated navigation styles and legacy hero collision fixes. */
-
-/* Header examples are independent components; keep each navigation self-contained. */
-.library > header.quality-head,
-.library > header.compact-head{
-  position: relative;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  width: 100%;
-  min-height: 76px;
-  padding: 12px max(24px,calc((100% - 1240px)/2));
-  border-bottom: 1px solid #294257;
-  background: #071b2b;
-  color: #f4f8fb;
-  direction: rtl;
-  font-family: Dana,sans-serif;
-}
-.library > header.quality-head nav,
-.library > header.compact-head nav{
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: clamp(12px,2vw,28px);
-  min-width: 0;
-}
-.library > header.quality-head nav a,
-.library > header.compact-head nav a{
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  color: #d4e0e9;
-  font: 600 11px/1.8 Dana,sans-serif;
-  white-space: nowrap;
-  transition: color .18s ease;
-}
-.library > header.quality-head nav a:hover,
-.library > header.compact-head nav a:hover{ color: #8bc9ed; }
-.library > header.quality-head > a:last-child,
-.library > header.compact-head .compact-cta{
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid #347da5;
-  color: #fff;
-  font: 700 10px/1.8 Dana,sans-serif;
-  white-space: nowrap;
-}
-.library > header.quality-head .quality-brand,
-.library > header.compact-head .compact-brand{
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  gap: 10px;
-  color: #fff;
-  font: 800 14px/1.5 Dana,sans-serif;
-  white-space: nowrap;
-}
-.library > header.quality-head .quality-brand img,
-.library > header.compact-head .compact-brand img{
-  display: block;
-  width: 42px;
-  height: 42px;
-  object-fit: contain;
-}
-.library > header.quality-head .quality-brand small,
-.library > header.compact-head .compact-brand small{
-  display: block;
-  margin-top: 2px;
-  color: #9fb3c1;
-  font: 400 9px/1.6 Dana,sans-serif;
-}
-
 /* The classless navigation sample must not inherit the global .nav layout accidentally. */
 .library > header:not([class]){
   position: relative;
@@ -8236,31 +8118,9 @@ position: relative;
 }
 
 @media(max-width:900px){
-  .library > header.quality-head,
-  .library > header.compact-head{ gap: 14px; padding-inline: 20px; }
-  .library > header.quality-head nav,
-  .library > header.compact-head nav{ gap: 10px 15px; }
   .library > header:not([class]) > .container.nav{ width: calc(100% - 36px); }
 }
 @media(max-width:680px){
-  .library > header.quality-head,
-  .library > header.compact-head{
-    min-height: 66px;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    padding: 10px 16px;
-  }
-  .library > header.quality-head nav,
-  .library > header.compact-head nav{
-    order: 3;
-    width: 100%;
-    justify-content: flex-start;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    padding: 2px 0 5px;
-  }
-  .library > header.quality-head nav a,
-  .library > header.compact-head nav a{ flex: 0 0 auto; }
   .library > header:not([class]) > .container.nav{
     min-height: 68px;
     flex-wrap: wrap;
@@ -9773,52 +9633,6 @@ position: relative;
 .library main section.profile-future .profile-land-note button{
   color:#f5f8fb; border-color:#7894a8;
 }
-
-/* Navigation samples — isolate every header from global .nav/.menu rules. */
-.library>header.quality-head,
-.library>header.compact-head,
-.library>header.sitehead,
-.library>header.header,
-.library>header:not([class]){
-  position:relative; z-index:40; width:100%; max-width:none;
-  min-height:74px; margin:0; background:#071b2b; color:#f4f8fb;
-  direction:rtl; font-family:Dana,sans-serif;
-}
-.library>header.quality-head,
-.library>header.compact-head{
-  display:flex; align-items:center; justify-content:space-between; gap:22px;
-  padding:12px max(24px,calc((100% - 1240px)/2));
-}
-.library>header.quality-head nav,
-.library>header.compact-head nav,
-.library>header.header nav{
-  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:clamp(10px,1.7vw,24px);
-}
-.library>header.quality-head nav a,
-.library>header.compact-head nav a,
-.library>header.header nav a{
-  display:inline-flex; align-items:center; min-height:40px;
-  color:#d4e0e9; font:600 11px/1.8 Dana,sans-serif; white-space:nowrap;
-}
-.library>header.quality-head nav a:hover,
-.library>header.compact-head nav a:hover,
-.library>header.header nav a:hover{ color:#8bc9ed; }
-.library>header.quality-head>a:last-child,
-.library>header.compact-head .compact-cta,
-.library>header.header .head-action{
-  display:inline-flex; align-items:center; justify-content:center; min-height:40px;
-  padding:8px 14px; border:1px solid #347da5; color:#fff;
-  font:700 10px/1.8 Dana,sans-serif; white-space:nowrap;
-}
-.library>header.quality-head .quality-brand,
-.library>header.compact-head .compact-brand,
-.library>header.header .brand{ display:inline-flex; align-items:center; gap:10px; color:#fff; white-space:nowrap; }
-.library>header.quality-head .quality-brand img,
-.library>header.compact-head .compact-brand img,
-.library>header.header .brand img{ display:block; width:42px; height:42px; object-fit:contain; }
-.library>header.quality-head small,
-.library>header.compact-head small,
-.library>header.header .brand small{ display:block; color:#9fb3c1; font:400 9px/1.6 Dana,sans-serif; }
 .library>header.header>.wrap.head-inner,
 .library>header:not([class])>.container.nav{
   display:flex; align-items:center; justify-content:space-between; gap:20px;
@@ -9833,8 +9647,6 @@ position: relative;
 
 @media(max-width:900px){
   .library main #about>.container.about-grid{ grid-template-columns:1fr; }
-  .library>header.quality-head nav,
-  .library>header.compact-head nav{ gap:8px 14px; }
 }
 @media(max-width:680px){
   .library main section.customers{ padding:44px 0; }
@@ -9844,10 +9656,6 @@ position: relative;
   .library main #about{ padding:48px 16px; }
   .library main #about .about-visual{ height:235px; }
   .library main #about .check-list{ grid-template-columns:1fr; }.library main section.hero.hero-feature>.wrap{ width:calc(100% - 32px); }
-  .library>header.quality-head,
-  .library>header.compact-head{ flex-wrap:wrap; padding:10px 16px; }
-  .library>header.quality-head nav,
-  .library>header.compact-head nav{ order:3; width:100%; flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; }
   .library>header.header>.wrap.head-inner,
   .library>header:not([class])>.container.nav{ width:calc(100% - 32px); min-height:68px; flex-wrap:wrap; }.library>header.header .menu-toggle{
     display:inline-flex; align-items:center; justify-content:center;
@@ -10119,173 +9927,13 @@ position: relative;
   }
   .library > header.sitehead .mobilenav nav a:last-child{ border-bottom:0; }
 }
-
-/* Audit stage 03 — AB22 header must retain accessible navigation on narrow screens. */
-.library main .story-head{
-  position:relative;
-  z-index:35;
-  width:100%;
-  min-height:72px;
-  height:auto;
-  margin:0;
-  background:#041321;
-  border-bottom:1px solid #294257;
-  color:#f2f5f6;
-}
-.library main .story-head>.story-wrap{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:20px;
-  min-height:72px;
-}
-.library main .story-head .story-brand{
-  flex:0 0 auto;
-  color:#fff;
-  font:800 13px/1.8 Dana,sans-serif;
-}
-.library main .story-head nav{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex:1 1 auto;
-  gap:clamp(12px,2vw,25px);
-  min-width:0;
-}
-.library main .story-head nav a{
-  display:inline-flex;
-  align-items:center;
-  min-height:42px;
-  color:#d4dde3;
-  font:600 11px/1.8 Dana,sans-serif;
-  white-space:nowrap;
-}
-.library main .story-head nav a:hover{ color:#8bc9ed; }
-.library main .story-head .story-link{
-  flex:0 0 auto;
-  padding:7px 0;
-  border-bottom:1px solid #28749b;
-  color:#a9d8f3;
-  font:700 10px/1.8 Dana,sans-serif;
-  white-space:nowrap;
-}
 @media(max-width:760px){
-  .library main .story-head>.story-wrap{
-    flex-wrap:wrap;
-    justify-content:space-between;
-    gap:4px 14px;
-    padding-block:10px;
-  }
-  .library main .story-head nav{
-    order:3;
-    flex:1 0 100%;
-    justify-content:flex-start;
-    gap:0;
-    overflow-x:auto;
-    overscroll-behavior-inline:contain;
-    scrollbar-width:thin;
-    padding-bottom:3px;
-  }
-  .library main .story-head nav a{
-    flex:0 0 auto;
-    min-height:36px;
-    padding:5px 12px;
-    border-inline-start:1px solid rgba(255,255,255,.12);
-    font-size:10px;
-  }
-  .library main .story-head nav a:first-child{ padding-inline-start:0; border-inline-start:0; }
 }
 @media(max-width:420px){
-  .library main .story-head .story-link{ font-size:9px; }
-}
-
-/* Audit stage 04 — AB22 header is a sibling of main, not its descendant. */
-.library > header.story-head{
-  position:relative;
-  z-index:35;
-  display:block;
-  width:100%;
-  min-height:72px;
-  height:auto;
-  margin:0;
-  padding:0;
-  background:#041321;
-  border-bottom:1px solid #294257;
-  color:#f2f5f6;
-  direction:rtl;
-}
-.library > header.story-head > .story-wrap{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:20px;
-  width:min(1240px,calc(100% - 48px));
-  min-height:72px;
-  margin-inline:auto;
-}
-.library > header.story-head .story-brand{
-  flex:0 0 auto;
-  color:#fff;
-  font:800 13px/1.8 Dana,sans-serif;
-}
-.library > header.story-head nav{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex:1 1 auto;
-  gap:clamp(12px,2vw,25px);
-  min-width:0;
-}
-.library > header.story-head nav a{
-  display:inline-flex;
-  align-items:center;
-  min-height:42px;
-  color:#d4dde3;
-  font:600 11px/1.8 Dana,sans-serif;
-  white-space:nowrap;
-}
-.library > header.story-head nav a:hover{ color:#8bc9ed; }
-.library > header.story-head .story-link{
-  flex:0 0 auto;
-  padding:7px 0;
-  border-bottom:1px solid #28749b;
-  color:#a9d8f3;
-  font:700 10px/1.8 Dana,sans-serif;
-  white-space:nowrap;
 }
 @media(max-width:760px){
-  .library > header.story-head > .story-wrap{
-    flex-wrap:wrap;
-    justify-content:space-between;
-    gap:4px 14px;
-    width:calc(100% - 32px);
-    padding-block:10px;
-  }
-  .library > header.story-head nav{
-    order:3;
-    flex:1 0 100%;
-    justify-content:flex-start;
-    gap:0;
-    overflow-x:auto;
-    overscroll-behavior-inline:contain;
-    scrollbar-width:thin;
-    padding-bottom:3px;
-  }
-  .library > header.story-head nav a{
-    flex:0 0 auto;
-    min-height:36px;
-    padding:5px 12px;
-    border-inline-start:1px solid rgba(255,255,255,.12);
-    font-size:10px;
-  }
-  .library > header.story-head nav a:first-child{
-    padding-inline-start:0;
-    border-inline-start:0;
-  }
 }
 @media(max-width:420px){
-  .library > header.story-head > .story-wrap{ width:calc(100% - 24px); }
-  .library > header.story-head .story-link{ font-size:9px; }
 }
 
 /* Audit stage 05 — activate the existing classless header's mobile toggle. */
@@ -10296,26 +9944,8 @@ position: relative;
     align-content:center;
     padding-block:9px;
   }
-}.library > header.quality-head nav a:focus-visible,
-.library > header.compact-head nav a:focus-visible,
-.library > header.sitehead .mainnav a:focus-visible,
-.library > header.sitehead .mobilenav a:focus-visible,
-.library > header.story-head nav a:focus-visible{
-  outline:2px solid #8bc9ed;
-  outline-offset:3px;
-}
-.library > header.quality-head nav,
-.library > header.compact-head nav{
-  scrollbar-width:thin;
-  scrollbar-color:#52758c transparent;
-  overscroll-behavior-inline:contain;
 }
 @media(max-width:680px){
-  .library > header.quality-head nav,
-  .library > header.compact-head nav{
-    width:100%;
-    max-inline-size:100%;
-  }
 }
 
 /* Audit stage 06 — release the leadership portrait hero from the legacy fixed-height .hero rule. */
@@ -10347,61 +9977,9 @@ position: relative;
     width:calc(100% - 32px);
   }
 }
-
-/* Audit stage 10 — keep the P87 navigation usable on narrow screens without clipping links. */
-.library > header.compact-head{
-
-  min-width:0;
-}
-.library > header.compact-head .compact-brand,
-.library > header.compact-head .compact-cta{
-  flex:0 0 auto;
-}
-.library > header.compact-head nav{
-  min-width:0;
+@media(max-width:680px){
 }
 @media(max-width:680px){
-  .library > header.compact-head nav{
-    flex:1 1 100%;
-    min-width:0;
-    padding:2px 0 7px;
-    scroll-padding-inline:8px;
-    -webkit-overflow-scrolling:touch;
-  }
-  .library > header.compact-head nav a{
-    flex:0 0 auto;
-    padding-inline:8px;
-  }
-}
-
-/* Audit stage 11 — prevent the P78 header navigation from compressing its links. */
-.library > header.quality-head{
-
-  min-width:0;
-}
-.library > header.quality-head .quality-brand,
-.library > header.quality-head > a:last-child{
-  flex:0 0 auto;
-}
-.library > header.quality-head nav{
-  min-width:0;
-  flex:1 1 auto;
-}
-.library > header.quality-head nav a{
-  flex:0 0 auto;
-  white-space:nowrap;
-}
-@media(max-width:680px){
-  .library > header.quality-head nav{
-    flex:1 1 100%;
-    min-width:0;
-    padding:2px 0 7px;
-    scroll-padding-inline:8px;
-    -webkit-overflow-scrolling:touch;
-  }
-  .library > header.quality-head nav a{
-    padding-inline:8px;
-  }
 }
 
 /* Audit stage 12 — allow the P23 customer heading and its explanatory copy to stack cleanly. */
@@ -10633,21 +10211,6 @@ position: relative;
 
 /* Audit stage 23 — preserve intrinsic link widths in the horizontally scrolling P78 mobile navigation. */
 @media(max-width:680px){
-  .library>header.quality-head{
-    min-width:0;
-
-  }
-  .library>header.quality-head nav{
-    min-width:0;
-    flex:1 1 100%;
-    padding:0 2px 6px;
-    scroll-padding-inline:16px;
-    -webkit-overflow-scrolling:touch;
-  }
-  .library>header.quality-head nav a{
-    flex:0 0 auto;
-    white-space:nowrap;
-  }
 }
 
 /* Audit stage 24 — make the contact-map photo fill its frame without inline-image baseline gaps. */
@@ -10810,15 +10373,6 @@ position: relative;
     aspect-ratio:1.45 / 1;
     margin:0;
   }
-}/* Navigation behavior: element-library headers scroll with the document; never become sticky. */
-.library > header.header,
-.library > header.sitehead,
-.library > header.quality-head,
-.library > header.compact-head,
-.library > header:not([class]){
-  position:relative;
-  inset:auto;
-  top:auto;
 }/* Follow-up: P70 header must remain in normal document flow while scrolling. */
 .library > header.sitehead{
   position:static !important;
