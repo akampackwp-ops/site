@@ -6,6 +6,9 @@ const navBackdrop = document.querySelector('.nav-backdrop');
 const navClose = document.querySelector('.nav-close');
 const siteHeader = document.querySelector('header');
 
+const getFocusableElements = container => [...container.querySelectorAll('a[href]:not([tabindex="-1"]), button:not(:disabled):not([tabindex="-1"]), input:not(:disabled):not([tabindex="-1"]), select:not(:disabled):not([tabindex="-1"]), textarea:not(:disabled):not([tabindex="-1"]), summary:not([tabindex="-1"]), audio[controls]:not([tabindex="-1"]), video[controls]:not([tabindex="-1"]), iframe:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])')]
+  .filter(element => element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible' && !element.closest('[inert], [aria-hidden="true"]'));
+
 const openDialog = (dialog, focusTarget) => {
   const previousFocus = document.activeElement;
   dialog.classList.add('is-open');
@@ -13,8 +16,7 @@ const openDialog = (dialog, focusTarget) => {
   document.documentElement.classList.add('lightbox-open');
   const initialFocus = focusTarget && dialog.contains(focusTarget) && !focusTarget.matches(':disabled') && focusTarget.getClientRects().length > 0 && getComputedStyle(focusTarget).visibility === 'visible'
     ? focusTarget
-    : [...dialog.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
-      .find(element => element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible' && !element.closest('[inert], [aria-hidden="true"]'));
+    : getFocusableElements(dialog)[0];
   initialFocus?.focus();
   return previousFocus;
 };
@@ -74,8 +76,7 @@ const playVideo = video => {
 
 const trapFocus = (container, event) => {
   if (event.key !== 'Tab') return;
-  const focusable = [...container.querySelectorAll('a[href]:not([tabindex="-1"]), button:not(:disabled):not([tabindex="-1"]), input:not(:disabled):not([tabindex="-1"]), select:not(:disabled):not([tabindex="-1"]), textarea:not(:disabled):not([tabindex="-1"]), summary:not([tabindex="-1"]), audio[controls]:not([tabindex="-1"]), video[controls]:not([tabindex="-1"]), iframe:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])')]
-    .filter(element => element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible' && !element.closest('[inert], [aria-hidden="true"]'));
+  const focusable = getFocusableElements(container);
   if (!focusable.length) {
     event.preventDefault();
     return;
