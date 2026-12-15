@@ -1,4 +1,4 @@
-chrome.devtools.panels.elements.createSidebarPane("CSS Used", (pane) => {
+chrome.devtools.panels.elements.createSidebarPane("AkamPack CSS Analyzer", (pane) => {
   pane.setPage("sidebar.html");
 });
 
