@@ -7428,11 +7428,9 @@ main{
     }
 }
 
-@media(max-width: 1050px){
-}
 
-@media(max-width: 760px){
-}
+
+
 
 @keyframes p72pulse{
     0%{
@@ -9892,14 +9890,10 @@ body > header.sitehead .navbrand small{
   }
   body > header.sitehead .mobilenav nav a:last-child{ border-bottom:0; }
 }
-@media(max-width:760px){
-}
-@media(max-width:420px){
-}
-@media(max-width:760px){
-}
-@media(max-width:420px){
-}
+
+
+
+
 
 /* Audit stage 05 — activate the existing classless header's mobile toggle. */
 @media(max-width:680px){
@@ -9910,8 +9904,7 @@ body > header.sitehead .navbrand small{
     padding-block:9px;
   }
 }
-@media(max-width:680px){
-}
+
 
 /* Audit stage 06 — release the leadership portrait hero from the legacy fixed-height .hero rule. */
  .hero.hero-portraits{
@@ -9942,10 +9935,8 @@ body > header.sitehead .navbrand small{
     width:calc(100% - 32px);
   }
 }
-@media(max-width:680px){
-}
-@media(max-width:680px){
-}
+
+
 
 /* Audit stage 12 — allow the P23 customer heading and its explanatory copy to stack cleanly. */
  .customers .split{
