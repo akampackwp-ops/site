@@ -3642,11 +3642,6 @@ header nav a,
 }
 
 
-
-.media .section-text{
-  max-width:none;
-}
-
 @media(max-width:850px) {
   .content-block.text-list .buying-list{
   grid-template-columns:repeat(2,minmax(0,1fr));
