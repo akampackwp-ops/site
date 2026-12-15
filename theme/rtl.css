@@ -69,3 +69,11 @@ html[lang="fa"] {
     text-align: start;
   }
 }
+/* Restore Persian heading alignment when the RTL layer is enabled. */
+@media (max-width: 560px) {
+  html[lang="fa"] .heading.split > div,
+  html[lang="fa"] .heading.split > div > .eyebrow,
+  html[lang="fa"] .heading.split > div > h2 {
+    text-align: right;
+  }
+}
