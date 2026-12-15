@@ -38,13 +38,14 @@ function pageAnalyzer(extraSheets){
     const selectors=splitSelectors(rule.selectorText),relevant=selectors.filter(touches);
     if(relevant.length){
      chunks.push(rule.cssText);ruleCount++;
+     const ruleElements=new Set();
      for(const selector of relevant){
-      const nodes=query(relax(selector));if(nodes)nodes.filter(inScope).forEach(n=>matched.add(n));
+      const nodes=query(relax(selector));if(nodes)nodes.filter(inScope).forEach(n=>{matched.add(n);ruleElements.add(n);});
       simplify(selector);
      }
      for(const declaration of Array.from(rule.style||[])){
       const value=rule.style.getPropertyValue(declaration).trim(),important=rule.style.getPropertyPriority(declaration)==="important";
-      declarations.push({property:declaration,value,important,selector:rule.selectorText,source});
+      declarations.push({property:declaration,value,important,selector:rule.selectorText,source,elements:[...ruleElements]});
      }
     }
    }else if(rule.type===CSSRule.IMPORT_RULE){try{if(rule.styleSheet)chunks.push(...collect(rule.styleSheet.cssRules,rule.href||source));}catch(_){if(rule.href)inaccessible.push(rule.href);}}
@@ -56,12 +57,17 @@ function pageAnalyzer(extraSheets){
  const inlineNodes=new Set();for(let n=root;n&&n.nodeType===1;n=n.parentElement)if(n.hasAttribute("style"))inlineNodes.add(n);root.querySelectorAll("[style]").forEach(n=>inlineNodes.add(n));
  for(const n of inlineNodes)addRule("/* inline style attribute: "+n.tagName.toLowerCase()+" */\n"+n.tagName.toLowerCase()+" { "+n.getAttribute("style")+" }","inline style attribute");
  for(const item of(Array.isArray(extraSheets)?extraSheets:[])){if(!item.text){warnings.push("خواندن نشد: "+item.url);continue;}try{const parsed=new CSSStyleSheet();parsed.replaceSync(item.text);const chunks=collect(parsed.cssRules,item.url);if(chunks.length)addRule(chunks.join("\n"),item.url);}catch(error){warnings.push("خطا در CSS خارجی "+item.url+": "+String(error));}}
- const css=rulesOut.join("\n\n"),usedFonts=new Set();for(const m of css.matchAll(/font-family\s*:\s*([^;}]+)/gi))m[1].split(",").forEach(f=>usedFonts.add(f.trim().replace(/^["']|["']$/g,"").toLowerCase()));
+ const css=rulesOut.join("\n\n"),usedFonts=new Set();
+ const animationText=css.match(/animation(?:-name)?\\s*:\\s*([^;}]+)/gi)||[];
+ const animationNames=animationText.join(" ").split(/[,:\\s]+/).filter(Boolean);
+ for(const sheet of Array.from(document.styleSheets)){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.cssRules&&/^@(?:-webkit-)?keyframes\\b/i.test(r.cssText)){const name=r.cssText.match(/^@(?:-webkit-)?keyframes\\s+([^\\s{]+)/i)?.[1];if(name&&animationNames.includes(name))addRule(r.cssText,sheet.href||"inline <style>");}else if(r.cssRules)scan(r.cssRules);}};scan(sheet.cssRules);}catch(_){}}
+ for(const m of css.matchAll(/font-family\s*:\s*([^;}]+)/gi))m[1].split(",").forEach(f=>usedFonts.add(f.trim().replace(/^["']|["']$/g,"").toLowerCase()));
  for(const sheet of Array.from(document.styleSheets)){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.type===CSSRule.FONT_FACE_RULE){const f=r.style.getPropertyValue("font-family").trim().replace(/^["']|["']$/g,"").toLowerCase();if(usedFonts.has(f))addRule(r.cssText,sheet.href||"inline <style>");}else if(r.cssRules)scan(r.cssRules);}};scan(sheet.cssRules);}catch(_){}}
+ const overlaps=(a,b)=>a.elements.some(node=>b.elements.includes(node));
  const groups=new Map();for(const d of declarations){const key=d.property+"|"+d.value+"|"+d.important;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(d);}
- const duplicates=[...groups.values()].filter(g=>g.length>1);
+ const duplicates=[...groups.values()].map(g=>g.filter((d,i)=>g.some((other,j)=>i!==j&&overlaps(d,other)))).filter(g=>g.length>1);
  const byProperty=new Map();for(const d of declarations){if(!byProperty.has(d.property))byProperty.set(d.property,[]);byProperty.get(d.property).push(d);}
- const conflicts=[...byProperty.entries()].map(([property,items])=>({property,items})).filter(x=>new Set(x.items.map(i=>i.value+"|"+i.important)).size>1);
+ const conflicts=[...byProperty.entries()].map(([property,items])=>({property,items:items.filter((d,i)=>items.some((other,j)=>i!==j&&(d.value!==other.value||d.important!==other.important)&&overlaps(d,other)))})).filter(x=>x.items.length>1);
  return{css,ruleCount,matchedElements:matched.size,sourceCount:sources.size,inaccessible:[...new Set(inaccessible)],warnings,simplifications,duplicates,conflicts,selected:root.tagName.toLowerCase()+(root.id?"#"+root.id:"")+(root.classList.length?"."+[...root.classList].join("."):""),declarationCount:declarations.length};
 }
 function render(result){
