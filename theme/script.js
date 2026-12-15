@@ -459,6 +459,7 @@ if (eventVideoPopup &&
 
   document.querySelectorAll('.video-lightbox[role="dialog"]').forEach(modal => {
     bindDialogKeys(modal, () => closeModal(modal));
+    bindBackdropClose(modal, () => closeModal(modal));
   });
 
   document.addEventListener('click', event => {
@@ -481,8 +482,6 @@ if (eventVideoPopup &&
       return;
     }
 
-    const backdrop = target.closest('.video-lightbox');
-    if (backdrop && target === backdrop) closeModal(backdrop);
   });
 
   const button = document.getElementById('menuToggle');
