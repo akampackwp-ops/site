@@ -617,9 +617,6 @@ overflow: hidden
 }
 
 .industry-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px
 }
 
 .industry-grid > div {
@@ -1911,13 +1908,11 @@ button:focus:not(:focus-visible) {
 
 /* Responsive refinement 13: industry cards */
 @media (max-width: 850px) {
-  .industry-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
   .industry-grid > div { min-width: 0; padding: 14px; gap: 10px; }
   .industry-grid > div > span:first-child { min-width: 42px; width: 42px; height: 42px; }
   .industry-grid > div strong { font-size: 12px; }
 }
 @media (max-width: 420px) {
-  .industry-grid { grid-template-columns: minmax(0,1fr); }
 }
 
 @media (max-width: 560px) {
