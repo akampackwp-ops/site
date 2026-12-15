@@ -69,7 +69,7 @@ const playVideo = video => {
 
 const trapFocus = (container, event) => {
   if (event.key !== 'Tab') return;
-  const focusable = [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, video[controls], [tabindex]:not([tabindex="-1"])')]
+  const focusable = [...container.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, video[controls], [tabindex]:not([tabindex="-1"])')]
     .filter(element => element.getClientRects().length > 0);
   if (!focusable.length) {
     event.preventDefault();
