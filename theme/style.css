@@ -1,8 +1,8 @@
-/* ==========================================================
-   SHARED STYLES
-   Base: end.css | Product-specific sections
-   ========================================================== */
-/* -------------------- HOME / SHARED BASE -------------------- */
+
+
+
+
+ 
 *, ::before, ::after {
   box-sizing: border-box
 }
@@ -132,7 +132,7 @@ nav a:hover {
   padding-inline: 0;
 }
 
-  /* Keep the mobile drawer and its controls in one reliable stacking layer. */
+   
   
   
   header .menu-toggle { position: relative; z-index: auto; }
@@ -1230,7 +1230,7 @@ background: rgb(8, 103, 213);
   color: rgb(23, 54, 79);
 }
 
-/* Background modifiers apply to industries only when explicitly present. */
+ 
 .industries.back-light {
   background: var(--section-light-bg);
   color: var(--ink);
@@ -1440,7 +1440,7 @@ background: rgb(7, 88, 201)
   .events-list p { font-size: 11px; line-height: 2; }
 }
 
-/* Shared page width */
+ 
 
 
 
@@ -1451,7 +1451,7 @@ background: rgb(7, 88, 201)
   }
 }
 
-/* Mouse focus and video popup */
+ 
 a:focus:not(:focus-visible),
 button:focus:not(:focus-visible) {
   outline: none;
@@ -1584,7 +1584,7 @@ button:focus:not(:focus-visible) {
   min-width: 0;
 }
 
-/* Fit the opening section to the viewport */
+ 
 @media (min-width: 851px) {
   .hero.top {
     height: calc(100svh - 135px);
@@ -1598,11 +1598,11 @@ button:focus:not(:focus-visible) {
   }
 }
 
-/* Scroll reveal */
+ 
 .js.reveal-ready .reveal{opacity:0;transform:translateY(16px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1)}
 .js.reveal-ready .reveal.visible{opacity:1;transform:translateY(0);}
 
-/* Certificate lightbox */
+ 
 .lightbox-open {
   overflow: hidden;
 }
@@ -1740,14 +1740,14 @@ button:focus:not(:focus-visible) {
   }
 }
 
-/* Certificate image navigation */
+ 
 .lightbox-body.is-dragging { cursor: grabbing; }
 .lightbox-body img.slide-next { animation: certificate-slide-next .32s cubic-bezier(.22,1,.36,1); }
 .lightbox-body img.slide-prev { animation: certificate-slide-prev .32s cubic-bezier(.22,1,.36,1); }
 @keyframes certificate-slide-next { from { opacity: .35; transform: translateX(var(--certificate-slide-next-x, -70px)); } to { opacity: 1; transform: translateX(0); } }
 @keyframes certificate-slide-prev { from { opacity: .35; transform: translateX(var(--certificate-slide-prev-x, 70px)); } to { opacity: 1; transform: translateX(0); } }
 
-/* Process feature image slider */
+ 
 .process-card > .process-slider {
   position: relative;
   display: block;
@@ -1849,12 +1849,12 @@ button:focus:not(:focus-visible) {
   margin: 0;
 }
 
-/* Responsive section spacing */
+ 
 @media (max-width: 980px) {
   section:not(.hero):not(.feature-strip) {padding-block: 36px;}
 }
 
-/* Responsive refinement 08: section headings */
+ 
 @media (max-width: 760px) {
  .heading.split {
     display: block;
@@ -1868,14 +1868,14 @@ button:focus:not(:focus-visible) {
   }
 }
 
-/* Responsive refinement 11: process gallery */
+ 
 @media (max-width: 680px) {
   .process-photos { gap: 9px; }
   .process-photos figure { min-height: 0; aspect-ratio: 4 / 3; }
   .process-photos img { min-height: 0; }
 }
 
-/* Responsive refinement 13: industry cards */
+ 
 @media (max-width: 850px) {
   .industry-grid > div { min-width: 0; padding: 14px; gap: 10px; }
   .industry-grid > div > span:first-child { min-width: 42px; width: 42px; height: 42px; }
@@ -1887,7 +1887,7 @@ button:focus:not(:focus-visible) {
   .brand-grid img { max-height: 58px; }
 }
 
-/* Responsive refinement 18: footer */
+ 
 @media (max-width: 760px) {
   .footer-main > .wrap { grid-template-columns: minmax(0,1fr); gap: 16px; }
   .footer-main { padding: 25px 0; }
@@ -1896,7 +1896,7 @@ button:focus:not(:focus-visible) {
 
 a, button { -webkit-tap-highlight-color: transparent; }
 
-/* Wide-screen layout */
+ 
 @media (min-width: 1600px) {
   .wrap,
   .feature-list { width: min(1240px, calc(100% - 80px)); }
@@ -1908,7 +1908,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .hero p { font-size: 16px; }
 }
 
-/* Mobile navigation */
+ 
 @media (max-width: 1000px) {
   header.menu-open { z-index: 100; }
   header .wrap { height: 72px; gap: 12px; }
@@ -2123,7 +2123,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    /* min-height: 2.8em; */
+     
     line-height: 1.4;
     text-align: center;
     font-weight: 700;
@@ -2170,7 +2170,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   }
 }
 
-/* Product links: preserve the original image inset and card layout */
+ 
 .product-grid article > a:first-child {
   display: block;
   width: calc(100% - 34px);
@@ -2200,11 +2200,11 @@ a, button { -webkit-tap-highlight-color: transparent; }
   }
 }
 
-/* Smooth link hover and return */
+ 
 header nav a,
 
 
-/* Soft hover motion */
+ 
 @media (hover: hover) and (pointer: fine) {
   .events-photo img,
   .process-photos img {
@@ -2232,9 +2232,9 @@ header nav a,
   }
 }
 
-/* Keep hover zoom inside image frames and preserve slider fades */
+ 
 
-/* Exhibition video triggers */
+ 
 
 
 .events-list article > button > span {
@@ -2254,7 +2254,7 @@ header nav a,
 
 .events-list article > button:focus-visible { outline: 2px solid #1680e8; outline-offset: 3px; }
 
-/* Exhibition photo slider */
+ 
 .events-slides {
   position: absolute;
   inset: 0;
@@ -2284,7 +2284,7 @@ header nav a,
   gap: 9px;
 }
 
-/* Exhibition video gallery */
+ 
 
 .video-list {
   display: flex;
@@ -2373,7 +2373,7 @@ header nav a,
 }
 }
 
-/* Mobile app-style industry shortcuts */
+ 
 @media (max-width: 650px) {
   .industry-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2422,7 +2422,7 @@ header nav a,
   }
 }
 
-/* Mobile exhibition experience */
+ 
 @media (max-width: 700px) {
   .events-layout {
     display: grid;
@@ -2545,7 +2545,7 @@ header nav a,
   }
 }
 
-/* Mobile feature icons */
+ 
 @media (max-width: 650px) {
   
   .feature-list {
@@ -2580,7 +2580,7 @@ header nav a,
   .feature-list > article p { display: none; }
 }
 
-/* Compact mobile hero with feature strip in the first view */
+ 
 @media (max-width: 650px) {
   .hero-content > div:first-child > p {
     display: none;
@@ -2607,7 +2607,7 @@ header nav a,
   
 }
 
-/* Fit the hero and feature strip into one mobile viewport */
+ 
 @media (max-width: 650px) {
   .hero {
     height: calc(100dvh - 104px);
@@ -2623,7 +2623,7 @@ header nav a,
 
 }
 
-/* Mobile footer */
+ 
 @media (max-width: 680px) {
   .footer-main {padding: 16px 0;}
 
@@ -2709,9 +2709,9 @@ header nav a,
   .footer-links nav a {font-size: 8px;}
 }
 
-/* ==========================================================
-   PRODUCT SECTION STYLES
-   ========================================================== */
+
+
+
 @font-face {
   font-family:Dana;
   src:url("fonts/DanaFaNum-Light.woff2") format("woff2");
@@ -3013,7 +3013,7 @@ header nav a,
 }
 
 .cards .heading{
-  /* max-width: 600px; */
+   
   margin-bottom: 25px;
 }
 
@@ -3330,8 +3330,8 @@ header nav a,
   display: grid;
   gap: 75px;
   align-items: center;
-  /* padding-block:82px; */
-  /* background: rgb(241 245 250); */
+   
+   
 }
 
 @media(max-width: 850px) {
@@ -3457,7 +3457,7 @@ header nav a,
 }
 :is(.table.compare,.table.spec,.text-table,.table.wide) .data-table tbody tr:nth-child(even):not(.data-table.compare tr){
   background:#f3f7fa;
-  /* background: #f8fcff; */
+   
 }
 
 :is(.table.compare,.table.spec,.text-table,.table.wide) .data-table.dark tbody tr:nth-child(even):not(.data-table.compare tr){
@@ -3576,7 +3576,7 @@ header nav a,
   .product-hero .hero-note{
   margin-top: 20px;
 }
-  /* Mobile menu uses the right-side drawer defined in end.css. */
+   
 
 }
 
@@ -3603,7 +3603,7 @@ header nav a,
   margin:0;
   padding: 14px 0px 15px 15px;
   border-top:1px solid #e1e7ed;
-  /* border-inline-end:2px solid #b7d1e6; */
+   
   border-inline-start: 2px solid #b7d1e6;
   counter-increment:buying-item;
   text-align:start;
@@ -4262,11 +4262,11 @@ section{
   outline-offset:4px;
 }
 
-/* ==========================================================
-   C5 STYLES — appended for the next integration phase
-   ========================================================== */
 
-/* Stage 7 — Stretch layouts: each stylesheet is limited to its original part. */
+
+
+
+ 
 
 .faq-section {
     margin: 0;
@@ -4402,7 +4402,7 @@ section{
 @media(max-width:430px){.content .pictures{gap:7px}.content .pictures figure{height:140px}}
 
 
-/* Stage 8 — Remaining stretch layouts and the collection-level styles. */
+ 
 
 
 .rows{
@@ -4469,7 +4469,7 @@ section{
 }
 
 
-/* Stage 9 — Shrink collection styles, scoped to the shrink source only. */
+ 
 
 
 .guide-hero .hero-inner{width:min(1160px,calc(100% - 48px));margin-inline:auto}
@@ -4614,13 +4614,13 @@ section{
 }
 
 
-/* Stage 10 — Remaining shrink layouts and collection wrapper styles. */
+ 
 
 
 .editorial{color:#193d5b;background:#fff}.editorial .eyebrow{font-size:10px;color:#0b69b8;font-weight:700}.editorial h2{font-size:29px;line-height:1.65;color:#143a5b;margin:14px 0}.editorial p{font-size:12px;line-height:2.5;color:#6b8093}.editorial .editorial-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}.editorial blockquote{margin:25px 0 0;padding:16px 18px;border-inline-start: 3px solid #0b69b8;background:#edf3f8;color:#234e70;font-size:12px;line-height:2}@media(max-width:850px){.editorial .editorial-grid{gap:35px}}@media(max-width:650px){.editorial .wrap{width:calc(100% - 34px)}.editorial .editorial-grid{grid-template-columns:1fr;gap:25px}}
 
 
-/* Stage 12 — General product guide layouts, scoped to their original part containers. */
+ 
 
 .faq-section .faq-list { border-top:1px solid #dce6ef; }
 .faq-section .faq-list details { border-bottom:1px solid #dce6ef; }
@@ -4665,7 +4665,7 @@ section{
  
 }
 
-/* Guide section — component appearance only */
+ 
 .guide {
   box-sizing:border-box;
   width:100%;
@@ -4687,13 +4687,13 @@ section{
 .guide .guide-main article h3 { margin:0; color:#153a5b; font-size:13px; line-height:1.9; font-weight:700; }
 .guide .guide-main article p { margin:4px 0 0; color:#687e91; font-size:11px; line-height:2.1; }
 
-/* C5 price section — restore the side-by-side layout from C2 */
+ 
 
   .price {
     width:100%;
     margin:0;
     padding:0;
-    /* background:#f2f6fa; */
+     
   }
   .price > .price-inner {
     display:grid;
@@ -4752,10 +4752,10 @@ section{
   .price .price-chips b { min-height:38px; padding:8px 12px; }
 }
 
-/* ==========================================================
-   PRODUCT / C5 SECTION REPAIRS
-   Layout rules for the four appended C5 sections.
-   ========================================================== */
+
+
+
+
 
 .media-text,
 .layers,
@@ -4969,11 +4969,11 @@ section{
   }
 }
 
-/* ==========================================================
-   PRODUCT / C5 VISUAL MATCHES
-   ========================================================== */
 
-/* Keep the stretch editorial images cropped inside their frames. */
+
+
+
+ 
 .content.text-section .pictures {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -5008,8 +5008,8 @@ section{
   }
 }
 
-/* Process section: white background and simple underlined steps,
-   matching the original C5 appearance rather than boxed cards. */
+
+
 .media-text.process {
   background:#fff;
 }
@@ -5041,17 +5041,17 @@ section{
   .guide { padding:42px 16px; }
 }
 
-/* Reusable layout utility reference
-   Compose these classes on the same element:
-   - .grid + .cols2/.cols3/.cols4/.cols7/.cols8 sets the grid and column count.
-   - .gap12/.gap16/.gap45 sets spacing; omit when the component owns its gap.
-   - .narrow/.wide/.ratio modify the two-column proportions; use with .cols2.
-   - .stackwide/.stackmid/.stacksmall/.stack collapse columns at 680/650/560px;
-     .stack collapses supported grids at 620px.
-   - Responsive column reductions: cols7 (980px, 680px), cols4/cols8/cols3
-     (900px), and cols8 (640px). Keep component-only visuals in component rules.
-*/
-/* Shared layout utilities */
+
+
+
+
+
+
+
+
+
+
+ 
 .grid { display:grid; min-width:0; }
 .cols2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .colsauto { grid-template-columns:auto minmax(0,1fr); }
@@ -5110,20 +5110,20 @@ h2 {
   margin: 3px 0px 0px;
 }
 
-/* Element library styles */
-/* ===== element-mother.css ===== */
-/* Scoped reusable component styles for the element library. */
+ 
+ 
+ 
 
 
-/* Migrated from elem.css — consolidated stylesheet */
+ 
 
-/* Mother CSS â€” Shared UI */
+ 
 
-/* Shared component styles; component values remain in their own selectors. */
+ 
 
-/* Smooth in-page navigation; reduced-motion preference is honored below. */
+ 
 
-/* Base document styles */
+ 
 
 main button, main input, main select, main textarea{
   color: inherit;
@@ -5132,13 +5132,13 @@ main button, main input, main select, main textarea{
 
 
 
-/* Dark link focus */
+ 
 main .dark :where(a):focus-visible{
   outline-color: #8fd6d4;
-}/* Dark summary focus */
+} 
 main .dark :where(summary):focus-visible{
   outline-color: #8fd6d4;
-}/* Dark field focus */
+} 
 main .dark :where(input, select, textarea):focus-visible{
   outline-color: #8fd6d4;
 }
@@ -5154,7 +5154,7 @@ main li{
 
 main [hidden]{
   display: none !important;
-}/* Typography */
+} 
 
 main .lead{
   color: #5f707d;
@@ -5163,7 +5163,7 @@ main .lead{
   max-width: 68ch;
 }
 
-/* Layout */
+ 
 main .container{
   inline-size: min(calc(100% - (26px * 2)), 1300px);
   min-width: 0;
@@ -5191,7 +5191,7 @@ main .dark .eyebrow{
   color: #8fd6d4;
 }
 
-/* Buttons */
+ 
 main .button{
   gap: 8px;
   padding: 10px 22px;
@@ -5204,7 +5204,7 @@ main .button:active:not(:disabled){
   transform: translateY(1px);
 }
 
-/* Cards */
+ 
 main .card{
   min-inline-size:0;
   border:1px solid #dce5eb;
@@ -5217,20 +5217,20 @@ main .card{
 
 
 
-/* Forms */
+ 
 main .field{
   display: grid;
   gap: 7px;
 }
 main .featured{ border-color: #0756a5;  }main .dark .lead{
   color: #d0dce5;
-}/* Dark hints */
+} 
 main .dark .hint, main .dark .field .hint{
   color: #d0dce5;
-}/* Dark control focus */
+} 
 main .dark .button:focus-visible{
   outline-color: #8fd6d4;
-}/* Dark invalid field */
+} 
 main .dark :where(input, select, textarea):invalid{
   border-color: #ffb4a9;
   outline-color: #ffb4a9;
@@ -5244,7 +5244,7 @@ main .dark :where(input, select, textarea):invalid{
 
 
 
-/* Motion and print */
+ 
 
 main p, main li, main dd, main blockquote, main a, main button, main label{ overflow-wrap: anywhere; }
 
@@ -5299,7 +5299,7 @@ main .actions > *{
   }
 }
 
-/* Form and media safety */
+ 
 main input[type="checkbox"], main input[type="radio"]{
   width: 20px;
   min-height: 20px;
@@ -5307,7 +5307,7 @@ main input[type="checkbox"], main input[type="radio"]{
   accent-color: #0756a5;
 }
 
-/* Accessibility modes */
+ 
 @media (forced-colors: active){
 
 main :where(a, button, input, select, textarea, summary):focus-visible{
@@ -5348,9 +5348,9 @@ main a[href]{
   }
 }
 
-/* Direction and media */
+ 
 
-/* Device behavior */
+ 
 
 @media (hover: hover) and (pointer: fine){
   main .button:not(:disabled):hover{ transform: translateY(-2px); }
@@ -5389,19 +5389,19 @@ main input:disabled, main select:disabled, main textarea:disabled, main button[d
   opacity: .62;
 }
 
-/* Grid variants
-   Auto-fit is only the fallback for generic grids. Explicit .cols* utilities
-   must retain their declared column count (for example 7 markets / 8 brands).
-*/
+
+
+
+
 main .grid:not(.cols2):not(.cols3):not(.cols4):not(.cols7):not(.cols8){
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 12px;
 }
 
-/* Field messages */
+ 
 main .field .hint{ color: #5f707d; font-size: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem); line-height: 1.7; }
 
-/* Disclosure */
+ 
 main [data-ui-disclosure-panel][hidden]{ display: none !important; }
 
 
@@ -5426,7 +5426,7 @@ main .button.blue{
 main .hero{
   height: 680px;
   min-height: 570px;
-  /* background: #0e1f41; */
+   
 }
 
 main .hero .eyebrow{
@@ -5469,11 +5469,11 @@ main .cardgrid > .card p{
   font-size: clamp(0.71rem, 0.73rem + 0.08vw, 0.77rem);
 }
 
-/* Section components: cardgrid */
+ 
 main .cardgrid{ display: grid; min-width: 0; gap: 12px; }
 main .cardgrid.card-style1{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
-main .cardgrid.card-style1 > .card{ padding: 22px; border: 0;  background: #f5f7f5;  }/* Section components: imagebox */
-/* Full-bleed backgrounds for width-constrained imagebox sections. */
+main .cardgrid.card-style1 > .card{ padding: 22px; border: 0;  background: #f5f7f5;  } 
+ 
 main .imagebox.back-light{
   position: relative;
   isolation: isolate;
@@ -5528,7 +5528,7 @@ main .imageboxcontent li{ margin-inline: 1.2em 0; list-style: disc; }
 @media (max-width: 560px){
   main .industries .cardgrid.card-style1{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Reusable contact callout matching the reference CTA treatment. */
+ 
 
 main .cta-panel{
   position: relative;
@@ -5577,7 +5577,7 @@ main .cta-panel p{
 }
 
 
-/* Demo 23 — technical catalog / blue-only identity */
+ 
 main:has(.customers){--n23-ink:#142b47;color:var(--n23-ink);background:#fff}
 main:has(.customers) h1, main:has(.customers) h2{font-weight:800}
 main:has(.customers) .heading{max-width:760px;margin:0 auto 30px;text-align:center}
@@ -5599,7 +5599,7 @@ main:has(.customers) .split{grid-template-columns:1fr;gap:12px}
 main:has(.customers) .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* Element library: production hero with editorial split composition */
+ 
  
  
  
@@ -5614,7 +5614,7 @@ main:has(.customers) .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 
 
-/* Element library: scoped splitbox and imagebox component refinements */
+ 
  main .splitbox.split-style1{
   
   width:100%;
@@ -5770,7 +5770,7 @@ main:has(.customers) .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   main .imagebox.img-style2.back-light .imageboxcontent h2{font-size:22px}
 }
 
-/* Element library: scoped call-to-action panel */
+ 
  main .cta{
   
   position:relative;
@@ -5802,7 +5802,7 @@ main:has(.customers) .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 
 
-/* Element Library: CTA markup uses .btn, not the legacy .button.light variant. */
+ 
  
  
  
@@ -5816,9 +5816,9 @@ main:has(.customers) .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
    
 }
 
-/* ===== fa-refinements.css ===== */
-/* Persian typography and refinements */
-/* Dana */
+ 
+ 
+ 
 
 @font-face{
     font-family: "Dana";
@@ -5852,7 +5852,7 @@ main:has(.customers) .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     font-display: swap;
 }
 
-/* The document direction and base font remain global; page-specific typography stays inside content. */
+ 
 
  input,
  textarea,
@@ -5871,9 +5871,9 @@ main:has(.customers) .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     line-height: 1.9;
     opacity: .82;
     text-wrap: pretty
-}/* Unified large-heading typography */
+} 
 
-/* Page 65 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â practical pallet-wrapping field guide */
+ 
 
 .hero.hero-frame.contact-hero p{        color: #b8c9d8;
         font-size: 12px;
@@ -5885,8 +5885,8 @@ margin-top: 0px;
     border-inline-end: 0px;
 }
 
-/* Homepage architecture refinements */
-/* Page-level resets intentionally omitted in the multi-page element library. */
+ 
+ 
 
 body:has(.sitehead) .sitehead .wrap, body:has(.sitehead) .brands .wrap, body:has(.sitehead) .sitefooter .wrap{
     width: min(1240px,calc(100% - 52px));
@@ -6218,7 +6218,7 @@ body:has(.sitehead) a:focus-visible,body:has(.sitehead) summary:focus-visible{
     }
 }
 
-/* Page 80 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Swiss product selector and indexed catalogue */
+ 
  .engineering-text>span{
     font-size: 10px;
     color: #075fc6;
@@ -6316,7 +6316,7 @@ body:has(.sitehead) a:focus-visible,body:has(.sitehead) summary:focus-visible{
      .engineering .metrics small{font-size:9px}
 }
 
-/* Page 81 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â technical editorial / vertical instrument slider */
+ 
 
 @keyframes p83In{
     from{
@@ -6358,14 +6358,14 @@ body:has(.sitehead) a:focus-visible,body:has(.sitehead) summary:focus-visible{
     }
 }
 
-/* Persian hero headings across scoped demo layouts: compact scale. */
+ 
  :is(.hero,[class*="hero"]) h1{
   font-size: clamp(28px, 5.2vw, 31px) !important;
   line-height: 1.55;
 }
 
-/* ===== profile-story.css ===== */
-/* Embedded in element.html: document-level body styling is inherited from the host page. */ [class*="profile-"] img{display:block;width:100%;height:100%;object-fit:cover} [class*="profile-"] a{color:inherit;text-decoration:none} [class*="profile-"] button{font:inherit}.profile-hero{padding:42px 0 30px}.profile-hero-meta,.profile-hero-foot{display:flex;justify-content:space-between;color:#91a5b4;font-size:10px}.profile-hero-meta span:last-child,.profile-hero-aside span:last-child{direction:ltr;}.profile-hero-grid{display:grid;grid-template-columns:1fr 1.1fr 90px;gap:48px;align-items:center;margin:38px 0 42px}.profile-intro small,
+ 
+  [class*="profile-"] img{display:block;width:100%;height:100%;object-fit:cover} [class*="profile-"] a{color:inherit;text-decoration:none} [class*="profile-"] button{font:inherit}.profile-hero{padding:42px 0 30px}.profile-hero-meta,.profile-hero-foot{display:flex;justify-content:space-between;color:#91a5b4;font-size:10px}.profile-hero-meta span:last-child,.profile-hero-aside span:last-child{direction:ltr;}.profile-hero-grid{display:grid;grid-template-columns:1fr 1.1fr 90px;gap:48px;align-items:center;margin:38px 0 42px}.profile-intro small,
 .future-text>small{font-size:11px;color:#78b9df}.profile-intro h1{font-size:34px;line-height:1.55;margin:13px 0 16px}.profile-intro h1 em,.future-text h2 em{font-style:normal;color:#78b9df}.profile-intro p{max-width:400px;margin:0 0 25px}.profile-intro>a{font-size:12px;border-bottom:1px solid var(--profile-blue);padding-bottom:8px}.profile-intro>a b{color:#78b9df;margin-inline-start:15px}.profile-hero-image{height:430px;margin:0;position:relative}.profile-hero-image:before{content:"";position:absolute;inset-block:15px -15px;inset-inline:15px -15px;border:1px solid #416078}.profile-hero-image img{position:relative}.profile-hero-image figcaption{position:absolute;inset-block-end:0;inset-inline:0;padding:13px 18px;background:#061626db;display:flex;justify-content:space-between;font-size:10px}.profile-hero-image figcaption b{direction:ltr;}.profile-hero-aside{height:100%;border-inline-start:1px solid var(--profile-line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;color:#9eb0bd;font-size:10px}.profile-hero-aside b{font-size:29px;color:#78b9df;font-weight:400}.profile-hero-aside i{height:54px;width:1px;background:#527087}.profile-hero-foot{border-top:1px solid var(--profile-line);padding-top:14px}.profile-people{padding:88px 0 100px;background:#0d1b2d;font-family:Dana,sans-serif}.profile-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:34px}.profile-heading small{color:#78b9df;font-size:10px;direction:ltr}.profile-heading h2{font-size:27px;line-height:1.7;margin:8px 0 0}.profile-heading p{max-width:340px;margin:0}.profile-team-grid{display:grid;grid-template-columns:1.1fr .75fr .8fr;grid-template-rows:230px 190px;gap:14px}.profile-team-grid figure{margin:0;overflow:hidden;position:relative}.profile-team-main{grid-row:1/3}.profile-team-main figcaption{position:absolute;bottom:0;inset-inline-end:0;background:#061626d9;padding:9px 14px;font-size:10px;color: #fff;}.profile-team-note{background:#102940;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.profile-team-note span,.profile-team-note small{font-size:9px;color:#78b9df;direction:ltr}.profile-team-note b{font-size:18px;line-height:1.8}.profile-team-video{border:0;background:#28749b;color:white;display:flex;align-items:center;gap:15px;padding:20px;text-align:start;cursor:pointer}.profile-team-video i{width:44px;height:44px;border:1px solid #ffffff9c;border-radius:50%;display:grid;place-items:center;font-style:normal}.profile-team-video span{display:grid;gap:5px}.profile-team-video b{font-size:13px}.profile-team-video small{font-size:9px;direction:ltr;}.profile-future{padding:88px 0}.future-text{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:end;margin-bottom:35px}.future-text>small{grid-column:1/3;direction:ltr;}.future-text h2{font-size:27px;line-height:1.7;margin:8px 0}.future-text p{max-width:440px;margin:0}.profile-land-grid{display:grid;grid-template-columns:1.3fr .7fr .75fr;grid-template-rows:320px;gap:14px}.profile-land-grid figure{margin:0;position:relative}.profile-land-main figcaption{position:absolute;bottom:0;inset-inline-end:0;background:#061626e8;padding:9px 14px;font-size:9px;direction:ltr;color: #fff;}.profile-land-note{background:#102940;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.profile-land-note>span{color:#78b9df;font-size:10px;direction:ltr}.profile-land-note b{font-size:19px;line-height:1.8}.profile-land-note p{font-size:12px}.profile-land-note button{border:1px solid #557188;background:transparent;color:#fff;padding:9px;text-align:start;font-size:11px;cursor:pointer}
 @media(max-width:850px){.profile-hero-grid{grid-template-columns:1fr 1fr;gap:28px}.profile-hero-aside{display:none}.profile-team-grid{grid-template-columns:1fr 1fr;grid-template-rows:230px 180px 160px}.profile-team-detail{display:none}.profile-land-grid{grid-template-columns:1.1fr .9fr;grid-template-rows:280px 190px}.profile-land-main{grid-column:1/3}.profile-land-side{grid-column:1}}
 @media(max-width:560px){.profile-hero{padding-top:28px}.profile-hero-grid{grid-template-columns:1fr;margin:25px 0 30px}.profile-intro h1{font-size:27px}.profile-hero-image{height:330px;margin:0 8px}
@@ -6374,7 +6374,7 @@ body:has(.sitehead) a:focus-visible,body:has(.sitehead) summary:focus-visible{
 
 .profile-team-video small{color:#fff!important}
 
-/* Element Library: complete image behavior for the people mosaic */
+ 
  .profile-people .profile-team-grid figure{min-width:0;min-height:0;background:#102940}
  .profile-people .profile-team-grid figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
  .profile-people .profile-team-main img{object-position:center 38%}
@@ -6386,8 +6386,8 @@ body:has(.sitehead) a:focus-visible,body:has(.sitehead) summary:focus-visible{
  .profile-people .profile-team-video:focus-visible{outline:2px solid #8fc6e1;outline-offset:3px}
 @media(max-width:560px){ .profile-people{padding:54px 0 60px} .profile-people .profile-heading{display:block;margin-bottom:22px} .profile-people .profile-heading h2{font-size:23px;line-height:1.75} .profile-people .profile-heading p{margin-top:12px} .profile-people .profile-team-grid{grid-template-columns:1fr 1fr;grid-template-rows:210px 150px;gap:9px} .profile-people .profile-team-main{grid-row:1/3} .profile-people .profile-team-note{padding:14px} .profile-people .profile-team-note b{font-size:14px} .profile-people .profile-team-video{padding:12px;gap:8px} .profile-people .profile-team-video b{font-size:10px}}
 
-/* ===== element-about19-refine.css ===== */
-/* Element Library — compact responsive refinements for about concept 19 */
+ 
+ 
  .profile-future{
   font-family: Dana, sans-serif;
 }
@@ -6449,8 +6449,8 @@ body:has(.sitehead) a:focus-visible,body:has(.sitehead) summary:focus-visible{
   }
 }
 
-/* ===== about22.css ===== */
-/* Embedded in element.html: document-level body styling is inherited from the host page. */ [class*="story-"] img{display:block;width:100%;height:100%;object-fit:cover} [class*="story-"] a{color:inherit;text-decoration:none} [class*="story-"] button{font:inherit}
+ 
+  [class*="story-"] img{display:block;width:100%;height:100%;object-fit:cover} [class*="story-"] a{color:inherit;text-decoration:none} [class*="story-"] button{font:inherit}
 .story-hero{padding:38px 0 26px}.story-meta,.story-foot{display:flex;justify-content:space-between;color:#91a5b4;font-size:10px}.story-meta span:last-child{direction:ltr;}.story-grid{display:grid;grid-template-columns:78px .82fr 1.18fr;gap:40px;align-items:center;margin:35px 0}.story-rail{display:flex;align-items:center;flex-direction:column;gap:12px;color:#78b9df}.story-rail>span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;}.story-rail i{height:92px;width:1px;background:#45657c}.story-rail b{font-size:24px}.story-rail small{font-size:9px;color:#9aabb7}.story-text>.eyebrow,.land .heading .eyebrow{font-size:10px;color:#78b9df}.story-text h1{font-size:34px;line-height:1.55;margin:12px 0}.story-text h1 em{font-style:normal;color:#78b9df}.story-text>a{font-size:11px;border-bottom:1px solid #426078;padding-bottom:7px}.story-text>a b{color:#78b9df;margin-inline-start:12px}.story-portraits{display:grid;grid-template-columns:1fr 1fr;gap:10px;}.story-portraits figure{height:185px;margin:0;position:relative;overflow:hidden}.story-portraits figure:nth-child(2),.story-portraits figure:nth-child(3){height:150px}.story-portraits figcaption{position:absolute;bottom:0;inset-inline-end:0;inset-inline-start:0;padding:20px 12px 8px;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:10px;color: #fff;}.story-foot{border-top:1px solid var(--story-line);padding-top:13px}
 .story-layout{display:grid;grid-template-columns:80px 1fr 230px;gap:48px;align-items:center}.story-index{display:flex;align-items:center;flex-direction:column;color:var(--story-blue)}.story-index b{font-size:28px}.story-index i{height:85px;width:1px;background:#7ea9c0;margin:10px}.story-index small{writing-mode:vertical-rl;font-size:8px;}.land .heading h2{font-size:27px;line-height:1.65;margin:10px 0;}.story p{color:#5a6c79;font-size:13px}.story-tile{min-height:220px;background:#28749b;color:#fff;padding:24px;display:flex;flex-direction:column;justify-content:space-between}.story-tile svg,
 .land-tile svg{width:45px;height:45px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.story-tile b{font-size:17px}.story-tile span{font-size:8px;direction:ltr}.land .heading{display:flex;justify-content:space-between;align-items:end;gap:35px;margin-bottom:30px}.land .heading p{color:#aab9c4;max-width:390px;font-size:13px;line-height:2.15}
@@ -6460,8 +6460,8 @@ body:has(.sitehead) a:focus-visible,body:has(.sitehead) summary:focus-visible{
 @media(max-width:560px){.story-wrap{width:calc(100% - 32px)}.story-grid{grid-template-columns:35px 1fr;gap:14px}.story-text h1{font-size:27px}.story-portraits{grid-column:2}.story-portraits figure{height:125px}.story-portraits figure:nth-child(2),.story-portraits figure:nth-child(3){height:105px}.story,
 .land{padding:52px 0}.story-layout{grid-template-columns:30px 1fr;gap:15px}.story-tile{grid-column:2;min-height:150px}.land .heading{display:block}.land-grid{grid-template-columns:1fr}.land-grid figure{height:210px}.land-grid figure:last-child{display:block}.land-tile{min-height:250px}}
 
-/* ===== element-about22-24-refine.css ===== */
-/* Element Library — about concepts 22 and 24 scoped refinements */
+ 
+ 
  .profile-wrap,
  .story-wrap,
  .leadership-wrap{
@@ -6510,9 +6510,9 @@ body:has(.sitehead) a:focus-visible,body:has(.sitehead) summary:focus-visible{
   }
 }
 
-/* ===== about24.css ===== *//* Embedded in element.html: document-level body styling is inherited from the host page. */ [class*="leadership-"] img{display:block;width:100%;height:100%;object-fit:cover} [class*="leadership-"] a{color:inherit;text-decoration:none} [class*="leadership-"] button{font:inherit}.leader-info>small{font-size:10px;color:#78b9df}
+   [class*="leadership-"] img{display:block;width:100%;height:100%;object-fit:cover} [class*="leadership-"] a{color:inherit;text-decoration:none} [class*="leadership-"] button{font:inherit}.leader-info>small{font-size:10px;color:#78b9df}
 .leadership{padding:75px 0}.leadership-grid{display:grid;grid-template-columns:1fr 1.25fr 65px;gap:35px;align-items:center}.leader-info h2{font-size:27px;line-height:1.6}.leader-info p{font-size:12px;}.leader-info>span{font-size:10px;color:#78b9df}.leadership-photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.leadership-photos figure{height:280px;margin:0;position:relative;overflow:hidden}.leadership-photos figure+figure{margin-top:35px;height:245px}.leadership-photos figcaption{position:absolute;bottom:0;inset-inline-end:0;padding:18px 10px 7px;width:100%;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:10px}.leadership-mark{display:flex;flex-direction:column;align-items:center;color:#78b9df}.leadership-mark b{font-size:22px}.leadership-mark i{height:80px;width:1px;background:#45657b;margin:12px}.leadership-mark small{font-size:7px;writing-mode:vertical-rl;direction:ltr;color: #85b9de;}
-@media(max-width:560px){.leadership-grid{grid-template-columns:1fr 35px;gap:15px}.leader-info{grid-column:1 / -1}.leadership-photos{grid-column:1}.leadership-photos figure{height:210px}.leadership-photos figure+figure{height:185px;margin-top:22px}}.section-text p{color:#53647a;/* margin:0 0 14px; */}
+@media(max-width:560px){.leadership-grid{grid-template-columns:1fr 35px;gap:15px}.leader-info{grid-column:1 / -1}.leadership-photos{grid-column:1}.leadership-photos figure{height:210px}.leadership-photos figure+figure{height:185px;margin-top:22px}}.section-text p{color:#53647a; }
 
 p:last-child {
     margin: 0 0 0px;
@@ -6520,11 +6520,11 @@ p:last-child {
 
 
 
-.lead{font-size:18px}.section-text h2{/* font-size:30px; *//* line-height:1.6; *//* color:#0a2d54; *//* margin:8px 0 16px; */margin-bottom: 9px;}
-/* Typography */
+.lead{font-size:18px}.section-text h2{    margin-bottom: 9px;}
+ 
 
 .people small{color:#1682d5;font-weight:700}.people h2{font-size:27px;line-height:1.65;margin:10px 0}.people-grid{display:grid;grid-template-columns:1fr 1fr;gap:65px;align-items:center}.industry-orbit{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.industry-orbit>*{padding:19px 10px;text-align:center;background:#f0f5fa;color:#17436a}.industry-orbit b{background:#08294e;color:#fff}@media(max-width:760px){.people-grid{grid-template-columns:1fr;gap:28px}.people{padding:55px 0}}@media(max-width:480px){.industry-orbit{grid-template-columns:1fr 1fr}}@media(max-width:760px){.wrap{width:calc(100% - 32px)}}
-.hero{background:#071e39;color:#fff;padding:0 0 25px}.hero h1{font-size:clamp(28px,3vw,38px);line-height:1.8;margin:15px 0}.hero p{color:#c4d2e0;max-width:620px}.hero b{display:inline-block;margin-top:12px;/* padding-inline-start:14px; *//* border-inline-start:3px solid #1684d5; */}.hero-foot{display:flex;justify-content:space-between;border-top:1px solid #ffffff25;padding-top:16px;color:#9eb4c9;font-size:12px}@media(max-width:460px){.hero-foot{gap:15px;flex-direction:column}}/* Host page controls body typography and background. */ [class*="paper-"] img{display:block;width:100%;height:100%;object-fit:cover} .paper-wrap{width:min(1240px,calc(100% - 48px));margin:auto} [class*="paper-"] .eyebrow{font-size:10px;color:#28749b;} .intro-grid{display:grid;grid-template-columns:65px 1fr .9fr;gap:42px;align-items:center} .paper-intro{background:#e8edf0} .intro-index{display:flex;align-items:center;flex-direction:column;color:#28749b} .intro-index span{font-size:27px} .intro-index i{height:100px;width:1px;background:#9bb4c2;margin:8px} .intro-index small{font-size:9px;writing-mode:vertical-rl} .intro-text h1{font-size:29px;line-height:1.6;margin:9px 0} .intro-text p{color:#5d6e79;max-width:470px} .signature{display:inline-block;margin-top:12px;color:#28749b;font-size:12px} .intro-photo{height:350px;margin:0} .paper-products .heading.split{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:28px} .paper-products .heading.split h2{font-size:25px;line-height:1.7;margin:8px 0} .paper-products .heading.split p{max-width:390px;color:#657681;margin:0} .paper-products{background:#fff} .product-columns{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #dce3e7;border-bottom:1px solid #dce3e7} .product-columns article{padding:24px 20px;border-inline-start:1px solid #dce3e7} .product-columns article:last-child{border:0} .product-columns span{color:#28749b;font-size:22px} .product-columns h3{font-size:17px} .product-columns p{font-size:12px;color:#687984;min-height:70px} .product-columns b{font-size:8px;color:#91a1aa;direction:ltr;display:block}
+.hero{background:#071e39;color:#fff;padding:0 0 25px}.hero h1{font-size:clamp(28px,3vw,38px);line-height:1.8;margin:15px 0}.hero p{color:#c4d2e0;max-width:620px}.hero b{display:inline-block;margin-top:12px;  }.hero-foot{display:flex;justify-content:space-between;border-top:1px solid #ffffff25;padding-top:16px;color:#9eb4c9;font-size:12px}@media(max-width:460px){.hero-foot{gap:15px;flex-direction:column}}  [class*="paper-"] img{display:block;width:100%;height:100%;object-fit:cover} .paper-wrap{width:min(1240px,calc(100% - 48px));margin:auto} [class*="paper-"] .eyebrow{font-size:10px;color:#28749b;} .intro-grid{display:grid;grid-template-columns:65px 1fr .9fr;gap:42px;align-items:center} .paper-intro{background:#e8edf0} .intro-index{display:flex;align-items:center;flex-direction:column;color:#28749b} .intro-index span{font-size:27px} .intro-index i{height:100px;width:1px;background:#9bb4c2;margin:8px} .intro-index small{font-size:9px;writing-mode:vertical-rl} .intro-text h1{font-size:29px;line-height:1.6;margin:9px 0} .intro-text p{color:#5d6e79;max-width:470px} .signature{display:inline-block;margin-top:12px;color:#28749b;font-size:12px} .intro-photo{height:350px;margin:0} .paper-products .heading.split{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:28px} .paper-products .heading.split h2{font-size:25px;line-height:1.7;margin:8px 0} .paper-products .heading.split p{max-width:390px;color:#657681;margin:0} .paper-products{background:#fff} .product-columns{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #dce3e7;border-bottom:1px solid #dce3e7} .product-columns article{padding:24px 20px;border-inline-start:1px solid #dce3e7} .product-columns article:last-child{border:0} .product-columns span{color:#28749b;font-size:22px} .product-columns h3{font-size:17px} .product-columns p{font-size:12px;color:#687984;min-height:70px} .product-columns b{font-size:8px;color:#91a1aa;direction:ltr;display:block}
 
 .hero-feature b{padding-inline-start: 14px;
     border-inline-start: 3px solid #1684d5;}
@@ -6553,7 +6553,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 }
 @media(max-width:560px){.clean-wrap{width:calc(100% - 32px)}}
 
-/* ===== about29.css ===== */
+ 
 .journey-panel.journey-opening figure.visual{height:350px}
 .journey-panel.journey-milestones .journey{
   max-width:850px;
@@ -6561,7 +6561,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
   padding:12px 25px;
 }
 
-/* Host page controls body typography and background. */ .atelier-panel .visual img{width:100%;height:100%;object-fit:cover;display:block} .atelier-panel .atelier-wrap{width:min(1240px,calc(100% - 48px));margin:auto;display:grid;grid-template-columns:70px 1fr .9fr;gap:42px;align-items:center}  .atelier-panel:nth-child(even){background:#eaf0f3} .atelier-panel .atelier-side{height:230px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;border-inline-start:1px solid #c1cfd6;color:#28749b} .atelier-panel .atelier-side span{font-size:27px} .atelier-panel .atelier-side i{display:block;width:1px;height:70px;background:#a9bfcc} .atelier-panel .atelier-side small{font-size:8px;writing-mode:vertical-rl;} .atelier-panel .atelier h1, .atelier-panel .atelier h2{font-size:25px;line-height:1.7;margin:8px 0} .atelier-panel .atelier p{color:#667984;margin:0;max-width:540px} .atelier-panel .eyebrow{font-size:10px;color:#28749b} .atelier-panel .visual{height:300px;margin:0} .atelier-panel.atelier-statement .atelier-wrap{grid-template-columns:70px 1fr .8fr} .atelier-panel.atelier-identity .atelier-wrap{grid-template-columns:70px 1.2fr .8fr}  .atelier-panel .atelier-mark strong{font-size:46px;line-height:1.4} .atelier-panel .atelier-mark span{font-size:11px}
+  .atelier-panel .visual img{width:100%;height:100%;object-fit:cover;display:block} .atelier-panel .atelier-wrap{width:min(1240px,calc(100% - 48px));margin:auto;display:grid;grid-template-columns:70px 1fr .9fr;gap:42px;align-items:center}  .atelier-panel:nth-child(even){background:#eaf0f3} .atelier-panel .atelier-side{height:230px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;border-inline-start:1px solid #c1cfd6;color:#28749b} .atelier-panel .atelier-side span{font-size:27px} .atelier-panel .atelier-side i{display:block;width:1px;height:70px;background:#a9bfcc} .atelier-panel .atelier-side small{font-size:8px;writing-mode:vertical-rl;} .atelier-panel .atelier h1, .atelier-panel .atelier h2{font-size:25px;line-height:1.7;margin:8px 0} .atelier-panel .atelier p{color:#667984;margin:0;max-width:540px} .atelier-panel .eyebrow{font-size:10px;color:#28749b} .atelier-panel .visual{height:300px;margin:0} .atelier-panel.atelier-statement .atelier-wrap{grid-template-columns:70px 1fr .8fr} .atelier-panel.atelier-identity .atelier-wrap{grid-template-columns:70px 1.2fr .8fr}  .atelier-panel .atelier-mark strong{font-size:46px;line-height:1.4} .atelier-panel .atelier-mark span{font-size:11px}
 @media(max-width:760px){ .atelier-panel .atelier-wrap{grid-template-columns:50px 1fr;gap:22px} .atelier-panel .atelier{grid-column:2}.visual, .atelier-panel .atelier-mark{grid-column:2} .atelier-panel{padding:48px 0} .atelier-panel .atelier h1, .atelier-panel .atelier h2{font-size:23px} .atelier-panel .atelier-side{height:190px}}
 @media(max-width:520px){ .atelier-panel .atelier-wrap{width:calc(100% - 32px);grid-template-columns:1fr} .atelier-panel .atelier-side{display:none} .atelier-panel .atelier,.visual, .atelier-panel .atelier-mark{grid-column:1} .atelier-panel{padding:42px 0}}
 
@@ -6666,28 +6666,6 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
     .contact-root .visit-grid img{height:210px}
 }
 
-/* Element library: standalone contact8 cutout-card section */
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
-
-
-
-/* contact3 — exact layout-cutout styling from backup/contact5.css, scoped to this standalone section */
- 
- 
  
  
  
@@ -6707,12 +6685,34 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 
 
 
-/* ===== contact4.css ===== */
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+ 
  .three-wrap{width:min(1240px,calc(100% - 40px));margin-inline:auto} .three-hero{background:#f0f4f6;padding:55px 0 68px;position:relative;overflow:hidden} .three-hero:before{content:"";position:absolute;inset-inline-end:-110px;bottom:-260px;width:490px;height:490px;border:1px solid #d5e0e6;border-radius:50%;box-shadow:0 0 0 48px #f0f4f6,0 0 0 49px #d5e0e6} .three-hero-grid{display:grid;grid-template-columns:1fr 220px;gap:70px;align-items:center;position:relative} .contact-intro>.eyebrow{font-size:10px;color:#28749b} .three-hero h1{font-size:29px;line-height:1.5;margin:22px 0 12px;color:#1b3547} .three-hero h1 b{color:#28749b} .contact-intro p{font-size:12px;color:#71838e;max-width:390px;margin:0} .three-hero-side{height:205px;border-inline-start:1px solid #a8c6d7;padding-inline-start:25px;display:flex;flex-direction:column;justify-content:center;position:relative} .three-vertical{position:absolute;inset-inline-end:-42px;top:0;writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;color:#7c9cac} .three-big-number{font-size:80px;line-height:1;color:#28749b;font-weight:700} .three-hero-side small{font-size:10px;color:#71838e}
 @media(max-width:760px){ .three-hero-grid{grid-template-columns:1fr 130px;gap:25px} .three-hero h1{font-size:30px} .three-big-number{font-size:64px}}
 @media(max-width:520px){ .three-wrap{width:calc(100% - 32px)} .three-hero{padding:40px 0 48px} .three-hero-grid{grid-template-columns:1fr;gap:25px} .three-hero h1{font-size:29px;margin-top:16px} .three-hero-side{height:auto;border-inline-start:0;border-top:1px solid #b9d0dc;padding:14px 0 0;display:block} .three-vertical{display:none} .three-big-number{display:inline;font-size:36px;margin-inline-start:10px}}
 
-/* Shared contact section frame */
+ 
 .contact-section .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
 .contact-section{padding:76px 0;border-bottom:1px solid #e1e8ec}
 .contact-section .eyebrow{
@@ -6738,7 +6738,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
   .contact-section h2{font-size:23px}
 }
 
-/* Element library: standalone contact request form */
+ 
  .scene.form-scene{
 
   
@@ -6940,7 +6940,7 @@ position: relative;
    .scene.form-scene .form-bottom{align-items:flex-start;flex-direction:column}
 }
 
-/* Element library: contact12 channel and map sections are standalone roots. */
+ 
  :is(.contact-channels,.contact-map).contact-section{padding:76px 0;background:#f3f7f9;color:#203b4d}
  :is(.contact-channels,.contact-map) .contact-wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
  :is(.contact-channels,.contact-map) .section-text small{display:inline-block;color:#28749b;font-size:10px;font-weight:700}
@@ -6972,7 +6972,7 @@ position: relative;
   .contact-map .visual{height:225px}
 }
 
-/* The classless navigation sample must not inherit the global .nav layout accidentally. */
+ 
 body > header:not([class]){
   position: relative;
   z-index: 29;
@@ -6986,7 +6986,7 @@ body > header:not([class]){
 
 
 
-/* P70 navigation sample: the header sits outside main. */
+ 
 
 
 
@@ -7015,8 +7015,8 @@ body > header:not([class]){
   body > header.sitehead .navcta{ display: none; }
 }
 
-/* ===== element-people.css ===== */
-/* Element Library: industry audience section */
+ 
+ 
  .people{
   position: relative;
   isolation: isolate;
@@ -7094,8 +7094,8 @@ body > header:not([class]){
   
 }
 
-/* ===== element-hero58.css ===== */
-/* Element Library: compact leadership portrait hero */
+ 
+ 
  .hero.hero-portraits{
   position: relative;
   overflow: hidden;
@@ -7155,8 +7155,8 @@ body > header:not([class]){
    .hero.hero-portraits .hero-foot{ flex-direction: column; gap: 4px; }
 }
 
-/* ===== element-hero60.css ===== */
-/* Element Library — hero 60 */
+ 
+ 
  
  
  
@@ -7172,7 +7172,7 @@ body > header:not([class]){
 
 
 
-/* Contact3 uses layout-cutout in the library markup; keep its poster treatment distinct from layout-tiles. */
+ 
  .contact-scene.layout-cutout{
   position:relative;
   
@@ -7295,8 +7295,8 @@ body > header:not([class]){
   }
 }
 
-/* ===== element-info-hatch.css ===== */
-/* Element Library: hatch-feature contact mosaic */
+ 
+ 
  .info-scene.layout-hatch-feature{padding:64px 24px;background:#102f45;color:#fff}
  .info-scene.layout-hatch-feature>.info-wrap{width:min(1240px,100%);margin-inline:auto}
  .info-scene.layout-hatch-feature .scene-intro{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:24px;background: rgb(255, 255, 255, 0);border: 0;}
@@ -7321,8 +7321,8 @@ body > header:not([class]){
 @media(max-width:900px){ .info-scene.layout-hatch-feature .info-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){ .info-scene.layout-hatch-feature{padding:44px 16px} .info-scene.layout-hatch-feature .scene-intro{align-items:flex-start;flex-direction:column;gap:8px} .info-scene.layout-hatch-feature .scene-intro h2{font-size:23px} .info-scene.layout-hatch-feature .info-mosaic{gap:8px} .info-scene.layout-hatch-feature .tile{min-height:155px;padding:15px} .info-scene.layout-hatch-feature .tile.contact strong{font-size:11px}}
 
-/* ===== element-contact-visit.css ===== */
-/* Element Library — visit section */
+ 
+ 
  .visit{
   position: relative;
   overflow: hidden;
@@ -7411,8 +7411,8 @@ body > header:not([class]){
    .visit h2{ font-size: 24px; }
 }
 
-/* ===== element-management-note.css ===== */
-/* Element Library: management perspective section */
+ 
+ 
  .management-note{padding:72px 24px;background: #ffffff;color:#fff}
  .management-note>.management-note-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(230px,.72fr) minmax(0,1.1fr);align-items:center;gap:clamp(24px,4vw,54px);width:min(1240px,100%);margin-inline:auto}
  .management-note .management-quote{position:relative;min-width:0;padding:24px 24px 24px 10px;}
@@ -7427,8 +7427,8 @@ body > header:not([class]){
 @media(max-width:850px){ .management-note>.management-note-grid{grid-template-columns:1fr 1fr} .management-note .management-caption{grid-column:1/-1} .management-note figure{height:280px}}
 @media(max-width:560px){ .management-note{padding:48px 16px} .management-note>.management-note-grid{grid-template-columns:1fr;gap:22px} .management-note .management-quote{padding:10px 18px} .management-note figure{height:250px} .management-note .management-caption{grid-column:auto} .management-note .management-caption h2{font-size:22px} .management-note .management-quote p{font-size:17px}}
 
-/* ===== element-message-refine.css ===== */
-/* Element Library refinement: contact82 message form. */
+ 
+ 
  .message{
   padding: clamp(48px,6vw,76px) 0;
   background:#081d32;
@@ -7580,8 +7580,8 @@ body > header:not([class]){
    .message .submit{align-items:flex-start;flex-direction:column}
 }
 
-/* ===== element-brands.css ===== */
-/* Element Library: compact, high-contrast customer brand wall. */
+ 
+ 
 
  .brands .wrap{
   width:min(1240px,calc(100% - 48px));
@@ -7641,8 +7641,8 @@ body > header:not([class]){
    .brands .brand-grid>div{min-height:96px}
 }
 
-/* ===== element-customers.css ===== */
-/* Element Library: actual p23 customer logo wall markup. */
+ 
+ 
  .customers{
   padding:58px 0 64px;
   background:#eaf1fa;
@@ -7717,8 +7717,8 @@ body > header:not([class]){
    .customers .brand-grid>div{min-height:112px;padding:11px}
 }
 
-/* ===== element-split-image-refine.css ===== */
-/* Element Library: responsive refinements for the split story and paired image feature. */
+ 
+ 
  .splitbox.split-style1>.container.grid{
   grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
 }
@@ -7810,7 +7810,7 @@ body > header:not([class]){
   .engineering-text{padding:34px 18px}
   .development{padding:40px 16px}
   .development figure{height:240px}
-}/* Reset legacy global .hero dimensions inside the element library. */
+} 
    
  
  
@@ -7825,7 +7825,7 @@ body > header:not([class]){
 
 
 
-/* Audit stage 16 — restore the unstyled journey-panel sequence in the element library. */
+ 
  .journey-panel{
   position:relative;
   width:100%;
@@ -7916,7 +7916,7 @@ body > header:not([class]){
 }
 
 
-/* Audit stage 17 — give the Atelier profile panels a layout and suppress its empty timeline placeholder. */
+ 
  .atelier-panel{
   width:100%;
   min-width:0;
@@ -8033,8 +8033,8 @@ body > header:not([class]){
   }
 }
 
-/* ===== element-home-about.css ===== */
-/* Element Library: primary home hero and about introduction. */
+ 
+ 
  
  
  
@@ -8056,11 +8056,11 @@ body > header:not([class]){
 
 
 
-/* ===== element-audit-stage01.css ===== */
-/* Element Library — audit stage 01: targeted layout and contrast corrections. */
+ 
+ 
 main,
 
-/* P23 customer wall */
+ 
  .customers{
   display:block;
   position:relative;
@@ -8096,16 +8096,16 @@ main,
   background:#fff;
 }
 
-/* Original home hero and about section */
  
  
- 
-
  
  
 
  
- /* Leadership image compositions */
+ 
+
+ 
+  
   
  
  
@@ -8143,17 +8143,17 @@ body>header.sitehead .mobilenav{ display:none; }
   body>header.sitehead .mobilenav nav a{ padding:9px 10px; color:#e4edf3; font:600 11px/1.8 Dana,sans-serif; }
 }
 
-/* Audit stage 02 — finish the hero 60 visual grid using the actual markup. */
+ 
   
  
  
 
-/* Keep image-bearing hero sections from inheriting the legacy fixed-height .hero rule. */
+ 
  
   
  
 
-/* Element-library primary navigation: accessible RTL side drawer on mobile. */
+ 
 @media(max-width:680px){
   
   
@@ -8168,7 +8168,7 @@ body>header.sitehead .mobilenav{ display:none; }
 
 
 
-/* Audit stage 03 — restore the primary P70 header's exact mobile behavior. */
+ 
 body > header.sitehead .wrap{
   width:min(1240px,calc(100% - 48px));
   max-width:1240px;
@@ -8297,14 +8297,14 @@ body > header.sitehead .navbrand small{
 
 
 
-/* Audit stage 05 — activate the existing classless header's mobile toggle. */
+ 
 @media(max-width:680px){
   body > header:not([class]){ position:relative; }
   
 }
 
 
-/* Audit stage 06 — release the leadership portrait hero from the legacy fixed-height .hero rule. */
+ 
  .hero.hero-portraits{
   display:block;
   width:100%;
@@ -8336,7 +8336,7 @@ body > header.sitehead .navbrand small{
 
 
 
-/* Audit stage 12 — allow the P23 customer heading and its explanatory copy to stack cleanly. */
+ 
  .customers .split{
   min-width:0;
   flex-wrap:wrap;
@@ -8361,7 +8361,7 @@ body > header.sitehead .navbrand small{
   }
 }
 
-/* Audit stage 18 — prevent the land-blueprint grid and its image pair from overflowing at intermediate widths. */
+ 
  .land-blueprint .blueprint-grid{
   grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) 80px;
   min-width:0;
@@ -8388,7 +8388,7 @@ body > header.sitehead .navbrand small{
   }
 }
 
-/* Audit stage 19 — keep the Paper profile intro columns shrinkable and its portrait fitted to the frame. */
+ 
  .paper-intro .intro-grid,
  .paper-intro .intro-text,
  .paper-intro .intro-photo{
@@ -8417,7 +8417,7 @@ body > header.sitehead .navbrand small{
   }
 }
 
-/* Manifesto — restore the section's visual hierarchy and responsive layout. */
+ 
  .manifesto{
   padding:76px 0;
   background:var(--section-dark-bg);
@@ -8533,7 +8533,7 @@ body > header.sitehead .navbrand small{
 }
 
 
-/* Audit stage 22 — reflow the six-logo customer wall instead of squeezing six cards on tablet and phone. */
+ 
 @media(max-width:900px){
    .customers .brand-grid{
     grid-template-columns:repeat(3,minmax(0,1fr));
@@ -8561,10 +8561,10 @@ body > header.sitehead .navbrand small{
   }
 }
 
-/* Audit stage 23 — preserve intrinsic link widths in the horizontally scrolling P78 mobile navigation. */
+ 
 @media(max-width:680px){
 
-  /* Element-page native mobile menu: reliable touch targets and contained panel. */
+   
   body > header.sitehead .mobilenav summary:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 4px;
@@ -8616,7 +8616,7 @@ body > header.sitehead .navbrand small{
   }
 }
 
-/* Audit stage 24 — make the contact-map photo fill its frame without inline-image baseline gaps. */
+ 
  .contact-map .visual{
   min-width:0;
 }
@@ -8629,7 +8629,7 @@ body > header.sitehead .navbrand small{
   object-fit:cover;
 }
 
-/* Audit stage 28 — prevent the split-style1 editorial grid from overflowing on long content. */
+ 
  .splitbox.split-style1 > .container.grid{
   grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
   min-width:0;
@@ -8659,7 +8659,7 @@ body > header.sitehead .navbrand small{
   }
 }
 
-/* Audit stage 29 — restore the standalone .about composition and bound its media/content tracks. */
+ 
  
  
  
@@ -8673,7 +8673,7 @@ body > header.sitehead .navbrand small{
 
 
 
-/* Audit stage 30 — keep the paired imagebox media stable at narrow phone widths. */
+ 
  .imagebox.img-style2.back-light .imageboxmedia.imageboxpair,
  .imagebox.img-style2.back-light .imageboxcontent{
   min-width:0;
@@ -8697,7 +8697,7 @@ body > header.sitehead .navbrand small{
   }
 }
 
-/* Imagebox green-light variant: keep the blue CTA label white despite generic anchor inheritance. */
+ 
  .imagebox.img-style2.back-light .imageboxcontent > a.button.blue,
  .imagebox.img-style2.back-light .imageboxcontent > a.button.blue:visited,
  .imagebox.img-style2.back-light .imageboxcontent > a.button.blue:hover,
@@ -8730,7 +8730,7 @@ body > header.sitehead .navbrand small{
 }
 
 
-/* Reassert the original dark personnel-assisted contact form composition. */
+ 
  
  
  
@@ -8758,13 +8758,13 @@ body > header.sitehead .navbrand small{
 
 
 
-/* END IMPORTED ELEMENT CSS */
-/* Element library: page-specific styles are loaded without modifying shared stylesheets. */
+ 
+ 
 
-/* Element-only behavior and safe defaults. */
+ 
 
 
-/* Step 01/30 — restore standalone about19 typography in the embedded b19 hero. */
+ 
  .profile-hero{
   font-family: Dana, sans-serif;
   line-height: 1.9;
@@ -8773,33 +8773,25 @@ body > header.sitehead .navbrand small{
   font-family: Dana, sans-serif;
 }
 
-/* Audit stage 02 — isolate the home hero from the legacy global .hero flex layout. */
- 
-
-/* Audit stage 04 — lock the contact portrait to a true 64px circle against global image rules. */
  
  
 
-/* Audit stage 05 — restore the home hero media frame and its caption overlay. */
- 
-
-/* Audit stage 06 — neutralize the legacy global .hero fixed height on the home . */
- 
-
-/* Audit stage 08 — keep the CTA action legible and consistent for visited and keyboard states. */
- 
  
  
  
 
-/* Audit stage 08 — restore the home hero's component layout against generic .hero rules. */
+ 
+ 
+
+ 
+ 
+
+ 
  
  
  
  
 
-
- 
  
  
  
@@ -8807,7 +8799,15 @@ body > header.sitehead .navbrand small{
  
 
 
-/* Audit stage 11 — keep the split-style1 feature cards internally aligned and resilient to long labels. */
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+ 
  .splitbox.split-style1 .cardgrid.card-style1 > .card{
   display:flex;
   flex-direction:column;
@@ -8825,7 +8825,7 @@ body > header.sitehead .navbrand small{
   margin-top:auto;
 }
 
-/* Audit stage 12 — preserve square icon markers in the hatch-feature contact mosaic. */
+ 
  .info-scene.layout-hatch-feature .tile-icon{
 
   display:grid;
@@ -8848,7 +8848,7 @@ body > header.sitehead .navbrand small{
   overflow-wrap:anywhere;
 }
 
-/* Imagebox green-light list markers — keep both bullet dots vertically centered. */
+ 
  .imagebox.img-style2.back-light .imageboxcontent ul{
   display:grid;
   gap:7px;
@@ -8885,7 +8885,7 @@ body > header.sitehead .navbrand small{
  
  
 
- /* Consolidated hero-feature composition */
+  
 .hero.hero-feature{
     display:block;
     position:relative;
@@ -9023,7 +9023,7 @@ body > header.sitehead .navbrand small{
   }
 }
 
-/* p70 header is a light navigation bar: use dark readable menu typography. */
+ 
 body > header.sitehead{
   position:static!important;
   inset:auto!important;
@@ -9238,8 +9238,8 @@ body > header.sitehead .mobilenav nav a:active{
   }
 }
 
-/* Restore the splitbox + following paired-image imagebox from a (1).html.
-   The current section ID is story-a1 (not the source demo's .story). */
+
+
  .splitbox.split-style1.story-a1{
   position:relative;
   display:block;
@@ -9347,7 +9347,7 @@ body > header.sitehead .mobilenav nav a:active{
   }
 }
 
-/* The paired-image section immediately following story-a1. */
+ 
  .imagebox.img-style2.back-light.imagebox-01{
   position:relative;
   isolation:isolate;
@@ -9498,7 +9498,7 @@ body > header.sitehead .mobilenav nav a:active{
   }
 }
 
-/* Restore production-hero proportions and image overlay from 18.html. */
+ 
  .hero.production-hero{
   display:block;
    max-width:none;
@@ -9638,7 +9638,7 @@ body > header.sitehead .mobilenav nav a:active{
   }
 }
 
-/* Restore the home, about and CTA sections to the original 24.html composition. */
+ 
  
  
  
@@ -9851,7 +9851,7 @@ body > header.sitehead .mobilenav nav a:active{
    .cta .cta-panel > a.btn{ margin-top:18px; }
 }
 
-/* Consolidated staff contact section */
+ 
 .contact-section.staff{
     display:block;
     position:relative;
@@ -10039,7 +10039,7 @@ body > header.sitehead .mobilenav nav a:active{
     .contact-section.staff .intro-text h2{font-size:23px}
 }
 
-/* contact6 — isolated styles restored from backup/contact6.css */
+ 
  .contact-mosaic{position:relative;overflow:hidden;padding:76px 24px;background:#102b3e;color:#f5f8fa}
  .wrap{min-inline-size:0;min-width:0;width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
  .mosaic-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 34px;background: rgb(255, 255, 255, 0);border: 0;}
@@ -10075,7 +10075,7 @@ body > header.sitehead .mobilenav nav a:active{
   content:none;
   display:none;
 }
-/* ===== contact9: isolated reproduction of backup/contact29.css ===== */
+ 
  .contact-tiles{
   --contact-tiles-blue:#28749b;
   --contact-tiles-line:#cbd8df;
@@ -10124,7 +10124,7 @@ body > header.sitehead .mobilenav nav a:active{
 }
  .contact-tiles .featured-grid .contact-tile:first-child{border:2px solid var(--contact-tiles-blue)}
 
-/* ===== contact7: isolated styles matched to backup/contact7.css ===== */
+ 
  .contact-options{
   
   position:relative;
@@ -10154,7 +10154,7 @@ body > header.sitehead .mobilenav nav a:active{
   
   
 
-  /* Shared tablet layout across Home, Product and Element pages */
+   
   .product-hero + .ribbon .ribbon-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chips > .wrap { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .cards .format-grid article { grid-template-columns: 60px minmax(0, 1fr); padding: 18px; }
@@ -10196,7 +10196,7 @@ body > header.sitehead .mobilenav nav a:active{
 
 }
 @media(max-width:560px){
-  /* Base mobile headings align to the LTR edge; RTL overrides live in rtl.css. */
+   
   h1, h2, h3, h4 { text-align: left; }
   .heading.split > div,
   .heading.split > div > .eyebrow,
@@ -10214,7 +10214,7 @@ body > header.sitehead .mobilenav nav a:active{
   .option-value{font-size:12px}
   .option-label{font-size:11px}
 
-  /* Shared phone layout */
+   
   .product-hero + .ribbon { padding-block: 20px; }
   .product-hero + .ribbon .ribbon-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chips > .wrap { width: calc(100% - 32px); grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -10282,7 +10282,7 @@ body > header.sitehead .mobilenav nav a:active{
 
 
 
-/* Restore the original home brand wall layout from the approved backup. */
+ 
 .brands .brand-grid {
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 0;
@@ -10329,13 +10329,13 @@ body > header.sitehead .mobilenav nav a:active{
   .brands .brand-grid img { max-height: 58px; }
 }
 
-/* Contact section keeps only its own border treatment; foreground colors come from back-dark. */
+ 
 .contact-section.back-dark2,
 .contact-section.back-dark { border-color: #29475b; }
 
 
 
-/* Product first-screen viewport fit */
+ 
 @media (min-width: 851px) {
   .product-hero {
     height: calc(100svh - 122px);
