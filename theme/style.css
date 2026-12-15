@@ -8050,7 +8050,7 @@ body > header:not([class]){
 }
  .journey-panel .journey-wrap{
   display:grid;
-  grid-template-columns:72px minmax(0,.9fr) minmax(0,1.1fr);
+  grid-template-columns:58px minmax(0,.8fr) minmax(0,1.2fr);
   align-items:center;
   gap:clamp(20px,4vw,54px);
   width:100%;
@@ -8059,10 +8059,12 @@ body > header:not([class]){
   margin-inline:auto;
 }
  .journey-panel .journey-wrap:not(.has-visual){
-  grid-template-columns:72px minmax(0,1fr);
+  grid-template-columns:58px minmax(0,1fr);
   min-height:190px;
 }
  .journey-panel .journey-count{
+  min-width:0;
+  height:100%;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -8112,27 +8114,14 @@ body > header:not([class]){
  .journey-panel figure.visual img{
   display:block;
   width:100%;
+  max-inline-size:100%;
+  min-width:0;
   height:100%;
   object-fit:cover;
 }
 @media(max-width:560px){
-   .journey-panel{
-    padding:38px 16px;
-  }
-   .journey-panel .journey-wrap,
-   .journey-panel .journey-wrap:not(.has-visual){
-    grid-template-columns:34px minmax(0,1fr);
-    gap:14px;
-  }
-   .journey-panel .journey-count{
-    font-size:19px;
-  }
-   .journey-panel .journey-count small{
-    font-size:7px;
-  }
-   .journey-panel .journey-wrap.has-visual figure.visual{
-    height:230px;
-  }
+  .journey-panel{padding:38px 16px}
+  .journey-panel .journey-wrap{gap:14px}
 }
 
 /* Audit stage 17 — give the Atelier profile panels a layout and suppress its empty timeline placeholder. */
@@ -8723,42 +8712,6 @@ body > header.sitehead .navbrand small{
   }
    .manifesto .manifesto-text p{
     font-size:13px;
-  }
-}
-
-/* Audit stage 21 — make journey panels' grid tracks and media shrink safely on narrow screens. */
- .journey-panel .journey-wrap,
- .journey-panel .journey-count,
- .journey-panel .journey,
- .journey-panel .visual{
-  min-width:0;
-}
- .journey-panel .journey-wrap,
- .journey-panel .journey-wrap.has-visual{
-  grid-template-columns: 58px .8fr 1.2fr;
-}
- .journey-panel .journey-wrap:not(.has-visual){
-  grid-template-columns:58px minmax(0,1fr);
-}
- .journey-panel .visual img{
-  display:block;
-  width:100%;
-  max-inline-size:100%;
-  min-width:0;
-}
-@media(max-width:760px){ .journey-panel .journey-wrap,
- .journey-panel .journey-wrap.has-visual,
- .journey-panel.journey-office .journey-wrap,
- .journey-panel.journey-future .journey-wrap{
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  }
-}
-@media(max-width:520px){ .journey-panel .journey-wrap,
- .journey-panel .journey-wrap.has-visual,
- .journey-panel .journey-wrap:not(.has-visual),
- .journey-panel.journey-office .journey-wrap,
- .journey-panel.journey-future .journey-wrap{
-    grid-template-columns:minmax(0,1fr);
   }
 }
 
