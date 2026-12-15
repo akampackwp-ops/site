@@ -10281,7 +10281,6 @@ body > header.sitehead .mobilenav nav a:active{
 }
 @media (max-width: 640px) {
   .brands .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .brands .brand-grid > div { height: 100px; }
   .brands .brand-grid > div:nth-child(2n) { border-inline-end: 0; }
   .brands .brand-grid > div:nth-child(-n+6) { border-bottom: 1px solid rgb(216, 228, 234); }
 }
