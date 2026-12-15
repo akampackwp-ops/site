@@ -10543,7 +10543,6 @@ Don’t show
 }
 .library main .journey-panel .journey-wrap,
 .library main .journey-panel .journey-wrap.has-visual{
-  grid-template-columns:58px minmax(0,1fr) minmax(0,.9fr);
   grid-template-columns: 58px .8fr 1.2fr;
 }
 .library main .journey-panel .journey-wrap:not(.has-visual){
