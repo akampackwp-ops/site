@@ -11,7 +11,11 @@ const openDialog = (dialog, focusTarget) => {
   dialog.classList.add('is-open');
   dialog.setAttribute('aria-hidden', 'false');
   document.documentElement.classList.add('lightbox-open');
-  if (focusTarget && dialog.contains(focusTarget)) focusTarget.focus();
+  const initialFocus = focusTarget && dialog.contains(focusTarget) && !focusTarget.matches(':disabled') && focusTarget.getClientRects().length > 0 && getComputedStyle(focusTarget).visibility === 'visible'
+    ? focusTarget
+    : [...dialog.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+      .find(element => element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible' && !element.closest('[inert], [aria-hidden="true"]'));
+  initialFocus?.focus();
   return previousFocus;
 };
 
