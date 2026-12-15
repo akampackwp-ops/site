@@ -263,12 +263,10 @@ if (lightbox && certificateButtons.length &&
 // About video lightbox
 const videoTrigger = document.querySelector('.video-play');
 const videoLightbox = document.querySelector('#about-video');
+const video = videoLightbox?.querySelector('video');
+const closeVideoButton = videoLightbox?.querySelector(':scope > button:first-child');
 
-if (videoTrigger && videoLightbox &&
-    videoLightbox.querySelector('video') &&
-    videoLightbox.querySelector(':scope > button:first-child')) {
-  const video = videoLightbox.querySelector('video');
-  const closeVideoButton = videoLightbox.querySelector(':scope > button:first-child');
+if (videoTrigger && video && closeVideoButton) {
   let videoPreviousFocus = null;
 
   const closeVideo = () => {
@@ -393,15 +391,12 @@ if (reducedMotionQuery?.addEventListener) {
 
 // Exhibition video gallery
 const eventVideoPopup = document.querySelector('#event-video');
-if (eventVideoPopup &&
-    eventVideoPopup.querySelector('.video-list video') &&
-    eventVideoPopup.querySelector(':scope > button:first-child') &&
-    eventVideoPopup.querySelector('.video-prev') &&
-    eventVideoPopup.querySelector('.video-next')) {
-  const eventVideos = [...eventVideoPopup.querySelectorAll('.video-list video')];
-  const eventVideoClose = eventVideoPopup.querySelector(':scope > button:first-child');
-  const eventVideoPrev = eventVideoPopup.querySelector('.video-prev');
-  const eventVideoNext = eventVideoPopup.querySelector('.video-next');
+const eventVideos = [...(eventVideoPopup?.querySelectorAll('.video-list video') ?? [])];
+const eventVideoClose = eventVideoPopup?.querySelector(':scope > button:first-child');
+const eventVideoPrev = eventVideoPopup?.querySelector('.video-prev');
+const eventVideoNext = eventVideoPopup?.querySelector('.video-next');
+
+if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
   const eventVideoTriggers = document.querySelectorAll('.events-list article > button');
   let eventVideoPreviousFocus = null;
   let activeEventVideo = 0;
