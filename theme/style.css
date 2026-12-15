@@ -3473,7 +3473,7 @@ header nav a,
 }
 }
 
-.price-formats{
+.chips{
   display:block;
   width:100%;
   margin:0;
@@ -3482,7 +3482,7 @@ header nav a,
   color:#20364a;
 }
 
-.price-formats > .wrap{
+.chips > .wrap{
   width:min(1240px,calc(100% - 48px));
   margin-inline:auto;
   display:grid;
@@ -3491,7 +3491,7 @@ header nav a,
   gap:60px;
 }
 
-.price-formats .eyebrow{
+.chips .eyebrow{
   display:block;
   margin-bottom:8px;
   color:#286b94;
@@ -3499,20 +3499,20 @@ header nav a,
   font-weight:800;
 }
 
-.price-formats p{
+.chips p{
   margin:0;
   color:#526b7e;
   font-size:13px;
   line-height:2.2;
 }
 
-.price-formats .price-chips{
+.chips .price-chips{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;
 }
 
-.price-formats .price-chips b{
+.chips .price-chips b{
   display:flex;
   align-items:center;
   min-height:54px;
@@ -3526,10 +3526,10 @@ header nav a,
 }
 
 @media(max-width:800px){
-  .price-formats{
+  .chips{
     padding:45px 0;
   }
-  .price-formats > .wrap{
+  .chips > .wrap{
     width:calc(100% - 36px);
     grid-template-columns:1fr;
     gap:22px;
@@ -3537,14 +3537,14 @@ header nav a,
 }
 
 @media(max-width:480px){
-  .price-formats > .wrap{
+  .chips > .wrap{
     width:calc(100% - 32px);
   }
-  .price-formats .price-chips{
+  .chips .price-chips{
     grid-template-columns:1fr 1fr;
     gap:8px;
   }
-  .price-formats .price-chips b{
+  .chips .price-chips b{
     min-height:48px;
     padding:10px;
     font-size:11px;
@@ -3895,7 +3895,7 @@ section, .wrap{
   gap:22px;
   padding-block:54px;
 }
-  .text-table, .price-formats, .standards{
+  .text-table, .chips, .standards{
   grid-template-columns:1fr;
   gap:25px;
 }
@@ -3990,13 +3990,13 @@ section, .wrap{
   min-height:55px;
 }
 
-  .story, .text-table, .price-formats, .standards{
+  .story, .text-table, .chips, .standards{
   padding-block:42px;
 }
 .story .story-body.wrap, .text-table-inner.wrap{
   width:calc(100% - 32px);
 }
-  .story .story-body p, .text-table p, .price-formats p, .standards .layer-info p{
+  .story .story-body p, .text-table p, .chips p, .standards .layer-info p{
   font-size:12px;
   line-height:2.15;
 }
@@ -4144,7 +4144,7 @@ section, .wrap{
   .product-hero .hero-rail b{
   font-size:11px;
 }
-  .price-formats, .standards, :is(.table.spec,.table.wide), .faq, .table.compare .wrap, .split-media .wrap, .content-block .wrap{
+  .chips, .standards, :is(.table.spec,.table.wide), .faq, .table.compare .wrap, .split-media .wrap, .content-block .wrap{
   width:calc(100% - 28px);
 }
 .story .story-body.wrap, .text-table-inner.wrap{
@@ -12159,7 +12159,7 @@ body > header.sitehead .mobilenav nav a:active{
 
   /* Shared tablet layout across Home, Product and Element pages */
   .product-hero + .ribbon .ribbon-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .price-formats > .wrap { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .chips > .wrap { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .cards .format-grid article { grid-template-columns: 60px minmax(0, 1fr); padding: 18px; }
    
   .faq-section .faq-layout { grid-template-columns: minmax(0, 1fr); }
@@ -12220,7 +12220,7 @@ body > header.sitehead .mobilenav nav a:active{
   /* Shared phone layout */
   .product-hero + .ribbon { padding-block: 20px; }
   .product-hero + .ribbon .ribbon-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .price-formats > .wrap { width: calc(100% - 32px); grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .chips > .wrap { width: calc(100% - 32px); grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .cards .format-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .cards .format-grid article { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 16px; }
  
