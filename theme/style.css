@@ -7171,40 +7171,9 @@ body > header:not([class]){
 
 
 /* P70 navigation sample: the header sits outside main. */
-body > header.sitehead{
-  position: relative;
-  z-index: 31;
-  display: block;
-  width: 100%;
-  min-height: 76px;
-  border-bottom: 1px solid #294257;
-  background: #071b2b;
-  color: #f4f8fb;
-  
-  font-family: Dana,sans-serif;
-}
-body > header.sitehead .wrap{
-  width: min(1240px,calc(100% - 48px));
-  min-height: 76px;
-  margin-inline: auto;
-}
-
-body > header.sitehead .navbrand{
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  gap: 10px;
-  color: #fff;
-  font: 800 14px/1.5 Dana,sans-serif;
-}
 
 
-body > header.sitehead .mainnav{
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: clamp(12px,2vw,26px);
-}
+
 
 
 
@@ -8427,16 +8396,10 @@ body>header.sitehead .mobilenav{ display:none; }
 
 
 /* Audit stage 03 — restore the primary P70 header's exact mobile behavior. */
-body > header.sitehead{
-  display:block;
-  min-height:74px;
-  padding:0;
-  background:#071b2b;
-  color:#f4f8fb;
-}
 body > header.sitehead .wrap{
   width:min(1240px,calc(100% - 48px));
   max-width:1240px;
+  min-height:74px;
   margin-inline:auto;
 }
 body > header.sitehead .navinner{
@@ -8451,6 +8414,7 @@ body > header.sitehead .mainnav{
   align-items:center;
   justify-content:center;
   flex:1 1 auto;
+  flex-wrap:wrap;
   gap:clamp(12px,1.8vw,25px);
   min-width:0;
 }
@@ -8478,8 +8442,10 @@ body > header.sitehead .mobilenav{ display:none; }
 body > header.sitehead .navbrand{
   display:inline-flex;
   align-items:center;
+  flex:0 0 auto;
   gap:10px;
-  color:#fff;
+  color:#17364b!important;
+  font:800 14px/1.5 Dana,sans-serif;
   white-space:nowrap;
 }
 body > header.sitehead .navbrand img{
@@ -8959,12 +8925,6 @@ body > header.sitehead .navbrand small{
     margin:0;
   }
 }
-body > header.sitehead{
-  position:static !important;
-  inset:auto !important;
-  top:auto !important;
-  transform:none !important;
-}
 
 /* Imagebox green-light variant: keep the blue CTA label white despite generic anchor inheritance. */
  .imagebox.img-style2.back-light .imageboxcontent > a.button.blue,
@@ -9352,9 +9312,19 @@ body{ min-width: 320px; }
 
 /* p70 header is a light navigation bar: use dark readable menu typography. */
 body > header.sitehead{
-  background:#ffffff !important;
-  color:#17364b !important;
+  position:static!important;
+  inset:auto!important;
+  top:auto!important;
+  transform:none!important;
+  z-index:31;
+  display:block;
+  width:100%;
+  min-height:74px;
+  padding:0;
   border-bottom:1px solid #dce5eb;
+  background:#fff!important;
+  color:#17364b!important;
+  font-family:Dana,sans-serif;
 }
 body > header.sitehead .navbrand,
 body > header.sitehead .navbrand strong,
