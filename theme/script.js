@@ -42,7 +42,7 @@ document.addEventListener('keydown', event => {
       activeDialog.close();
       return;
     }
-    const arrowHandledByControl = event.target instanceof Element && event.target.closest('video, audio, input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="spinbutton"]');
+    const arrowHandledByControl = event.target instanceof Element && event.target.closest('video, audio, input, textarea, select, [contenteditable]:not([contenteditable="false"])');
     if (!arrowHandledByControl) activeDialog.onArrow?.(event);
     return;
   }
@@ -497,7 +497,7 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
     if (video) playVideo(video);
   };
 
-  document.querySelectorAll('.video-lightbox[role="dialog"]').forEach(modal => {
+  document.querySelectorAll('.video-lightbox').forEach(modal => {
     bindDialogKeys(modal, () => closeModal(modal));
     bindBackdropClose(modal, () => closeModal(modal));
   });
