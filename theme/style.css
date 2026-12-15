@@ -3758,16 +3758,16 @@ header nav a,
 
 }
 
-.content-block.info-guide{
+.content-block.text-list{
   color:#20364e;
 }
 
-.content-block.info-guide .section-text{
+.content-block.text-list .section-text{
   display:block;
   width:100%;
 }
 
-.content-block.info-guide .buying-intro{
+.content-block.text-list .buying-intro{
 
   margin:0 0 25px;
   color:#657587;
@@ -3776,7 +3776,7 @@ header nav a,
   text-align:justify;
 }
 
-.content-block.info-guide .buying-list{
+.content-block.text-list .buying-list{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   column-gap:40px;
@@ -3786,7 +3786,7 @@ header nav a,
   counter-reset:buying-item;
 }
 
-.content-block.info-guide .buying-list li{
+.content-block.text-list .buying-list li{
   position:relative;
   display:block;
   min-width:0;
@@ -3798,7 +3798,7 @@ header nav a,
   text-align:start;
 }
 
-.content-block.info-guide .buying-list li::before{
+.content-block.text-list .buying-list li::before{
   content:counter(buying-item,decimal-leading-zero);
   display:block;
   margin-bottom:4px;
@@ -3808,7 +3808,7 @@ header nav a,
   font-variant-numeric:tabular-nums;
 }
 
-.content-block.info-guide .buying-list li strong{
+.content-block.text-list .buying-list li strong{
   display:block;
   margin-bottom:3px;
   color:#294762;
@@ -3817,14 +3817,14 @@ header nav a,
   line-height:1.9;
 }
 
-.content-block.info-guide .buying-list li span{
+.content-block.text-list .buying-list li span{
   display:block;
   color:#718092;
   font-size:11px;
   line-height:1.95;
 }
 
-.content-block.info-guide .buying-list a{
+.content-block.text-list .buying-list a{
   color:#0759a4;
   text-decoration:underline;
   text-underline-offset:3px;
@@ -3839,7 +3839,7 @@ header nav a,
 }
 
 @media(max-width:850px) {
-  .content-block.info-guide .buying-list{
+  .content-block.text-list .buying-list{
   grid-template-columns:repeat(2,minmax(0,1fr));
   column-gap:24px;
 }
@@ -3847,12 +3847,12 @@ header nav a,
 
 @media(max-width:600px) {
 
-  .content-block.info-guide .buying-list{
+  .content-block.text-list .buying-list{
   grid-template-columns:1fr;
   column-gap:0;
 }
 
-  .content-block.info-guide .buying-intro{
+  .content-block.text-list .buying-intro{
   text-align:start;
 }
 }
@@ -4069,12 +4069,12 @@ section, .wrap{
   .pricing .price-cta a{
   white-space:normal;
 }
-  .content-block.info-guide .buying-intro{
+  .content-block.text-list .buying-intro{
   font-size:12px;
   line-height:2.1;
   text-align:start;
 }
-  .content-block.info-guide .buying-list{
+  .content-block.text-list .buying-list{
   grid-template-columns:minmax(0,1fr);
   gap:0;
 }
