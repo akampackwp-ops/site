@@ -30,9 +30,6 @@ html[lang="fa"] .about-media {
 }
 
 html[lang="fa"] .about-media::before {
-  inset-inline-start: 38px;
-}
-html[lang="fa"] .about-media::before {
   inset: 38px 38px 0px 0px!important;
 }
 @media (max-width: 1000px) {
