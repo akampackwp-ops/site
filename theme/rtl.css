@@ -100,14 +100,16 @@ html[dir="rtl"] :where(input, textarea, select) {
 
 /* Horizontal offset of the about image in RTL. */
 html[dir="rtl"] .about-media {
-  padding-inline-start: 38px;
-  padding-inline-end: 0;
+  padding-inline-start: 0px;
+  padding-inline-end: 38px;
 }
 
 html[dir="rtl"] .about-media::before {
   inset-inline-start: 38px;
 }
-
+.about-media::before {
+  inset: 38px 38px 0px 0px!important;
+}
 /* Align the home hero note to the RTL reading edge. */
 html[dir="rtl"] .top.hero .hero-note {
   padding-inline-start: 18px;
