@@ -6369,7 +6369,6 @@ body:has(.sitehead) a:focus-visible,body:has(.sitehead) summary:focus-visible{
  
  .profile-intro h1{
   font-size: clamp(29px, 3.2vw, 36px);
-  line-height: 1.55;
 }
  .profile-heading h2,
  .future-text h2{
