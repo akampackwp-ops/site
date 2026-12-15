@@ -541,8 +541,11 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
   const nav = document.getElementById('mainNav');
 
   if (button && nav) {
+    const header = button.closest('header');
     const setMenuState = opened => {
       nav.classList.toggle('open', opened);
+      header?.classList.toggle('menu-open', opened);
+      document.documentElement.classList.toggle('menu-open', opened);
       button.setAttribute('aria-expanded', String(opened));
       button.setAttribute('aria-label', opened ? 'بستن منو' : 'باز کردن منو');
       button.textContent = opened ? '×' : '☰';
@@ -552,8 +555,19 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
       setMenuState(!nav.classList.contains('open'));
     });
 
+    header?.addEventListener('click', event => {
+      if (event.target === header && nav.classList.contains('open')) setMenuState(false);
+    });
+
     nav.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => setMenuState(false));
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && nav.classList.contains('open')) {
+        setMenuState(false);
+        button.focus();
+      }
     });
   }
 
