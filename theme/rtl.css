@@ -1,6 +1,6 @@
-/* Persian font and right-to-left direction overrides */
+ 
 
-/* Direction and Persian-only layout overrides. Font files live in style.css. */
+ 
 
 html[lang="fa"] {
   direction: rtl;
@@ -23,7 +23,7 @@ html[lang="fa"] :where(input, textarea, select) {
   text-align: start;
 }
 
-/* Horizontal offset of the about image in RTL. */
+ 
 html[lang="fa"] .about-media {
   padding-inline-start: 0px;
   padding-inline-end: 38px;
@@ -36,7 +36,7 @@ html[lang="fa"] .about-media::before {
   inset: 38px 38px 0px 0px!important;
 }
 @media (max-width: 1000px) {
-  /* Mirror the mobile drawer so it enters from the left in RTL. */
+   
   html[lang="fa"] header .primary-nav {
     right: auto;
     left: 0;
@@ -56,20 +56,20 @@ html[lang="fa"] .about-media::before {
   }
 }
 
-/* Horizontal animation direction only; visual animation stays in style.css. */
+ 
 html[lang="fa"] {
   --certificate-slide-next-x: 70px;
   --certificate-slide-prev-x: -70px;
 }
 
-/* Keep split section headings on the RTL reading edge on mobile. */
+ 
 @media (max-width: 760px) {
   html[lang="fa"] .heading.split {
     align-items: flex-start !important;
     text-align: start;
   }
 }
-/* Restore Persian heading alignment when the RTL layer is enabled. */
+ 
 @media (max-width: 560px) {
   html[lang="fa"] .heading.split > div,
   html[lang="fa"] .heading.split > div > .eyebrow,
