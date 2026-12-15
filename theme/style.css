@@ -4219,9 +4219,16 @@ section, .wrap{
   border:0;
 }
 .product-hero + .ribbon .ribbon-inner i{
-  font-style:normal;
-  font-size:22px;
+  display:flex;
+  flex:0 0 34px;
+  align-items:center;
+  justify-content:center;
   color:#8fc9ee;
+}
+.product-hero + .ribbon .ribbon-inner i svg{
+  width:30px;
+  height:30px;
+  display:block;
 }
 .product-hero + .ribbon .ribbon-inner b, .product-hero + .ribbon .ribbon-inner small{
   display:block;
