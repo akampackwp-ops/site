@@ -4344,9 +4344,6 @@ section{
 .cards.type .type-card.dark p,.cards.type .type-card.dark li{color:#c2d2df}
 @media(max-width:560px){.cards.type{padding:48px 0}.cards.type .type-card{min-height:0}}
 
-
-
-.cards.type .type-card{overflow:hidden}
 .cards.type .type-image{height:190px;margin:0 0 17px;background:#fff;display:grid;place-items:center}
 .cards.type .type-image img{display:block;width:100%;height:100%;object-fit:contain;padding:10px}
 @media(max-width:560px){.cards.type .type-image{height:170px}}
