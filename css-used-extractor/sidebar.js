@@ -64,9 +64,9 @@ function pageAnalyzer(extraSheets){
  for(const m of css.matchAll(/font-family\s*:\s*([^;}]+)/gi))m[1].split(",").forEach(f=>usedFonts.add(f.trim().replace(/^["']|["']$/g,"").toLowerCase()));
  for(const sheet of Array.from(document.styleSheets)){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.type===CSSRule.FONT_FACE_RULE){const f=r.style.getPropertyValue("font-family").trim().replace(/^["']|["']$/g,"").toLowerCase();if(usedFonts.has(f))addRule(r.cssText,sheet.href||"inline <style>");}else if(r.cssRules)scan(r.cssRules);}};scan(sheet.cssRules);}catch(_){}}
  const classRefs=new Set(),scriptRefs=new Set();
- const scanClassRules=rules=>{for(const r of Array.from(rules||[])){if(r.selectorText){for(const m of r.selectorText.matchAll(/\\.([_a-zA-Z][\\w-]*)/g))classRefs.add(m[1]);}if(r.cssRules)scanClassRules(r.cssRules);}};
+ const scanClassRules=rules=>{for(const r of Array.from(rules||[])){if(r.selectorText){for(const m of r.selectorText.matchAll(/\.([_a-zA-Z][\w-]*)/g))classRefs.add(m[1]);}if(r.cssRules)scanClassRules(r.cssRules);}};
  for(const sheet of Array.from(document.styleSheets)){try{scanClassRules(sheet.cssRules);}catch(_){}}
- for(const script of Array.from(document.scripts)){const source=script.textContent||"";for(const m of source.matchAll(/(?:classList\\.(?:add|remove|toggle|contains)|className|querySelector(?:All)?)\\s*[^;]{0,180}/g)){for(const cls of m[0].matchAll(/[_a-zA-Z][\\w-]{1,}/g))scriptRefs.add(cls[0]);}}
+ for(const script of Array.from(document.scripts)){const source=script.textContent||"";for(const m of source.matchAll(/(?:classList\.(?:add|remove|toggle|contains)|className|querySelector(?:All)?)\s*[^;]{0,180}/g)){for(const cls of m[0].matchAll(/[_a-zA-Z][\w-]{1,}/g))scriptRefs.add(cls[0]);}}
  const htmlNodes=[root,...root.querySelectorAll("*")],classFindings=[],proposal=root.cloneNode(true);
  const proposalNodes=[proposal,...proposal.querySelectorAll("*")];
  htmlNodes.forEach((node,index)=>{for(const cls of Array.from(node.classList||[])){if(!classRefs.has(cls)&&!scriptRefs.has(cls)){classFindings.push({className:cls,tag:node.tagName.toLowerCase(),nodeIndex:index});proposalNodes[index]?.classList.remove(cls);}}});
