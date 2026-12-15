@@ -2108,14 +2108,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   
   .hero-note, .product-hero .hero-note { display: none; }
   .product-grid article > div > p {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    min-height: 3.4em;
-    margin-block: 6px 8px;
-    font-size: 11px;
-    line-height: 1.7;
     display: none;
   }
   .product-grid article h3 {
