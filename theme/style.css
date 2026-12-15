@@ -5660,7 +5660,7 @@ main a[href]{
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
-  main .lightbox-body img.slide-next, main .lightbox-body img.slide-prev, main .button.is-busy::after{ animation: none; }
+  main .lightbox-body img.slide-next, main .lightbox-body img.slide-prev{ animation: none; }
   main .js.reveal-ready .reveal{ opacity: 1; transform: none; }
 }
 
@@ -5700,20 +5700,7 @@ main .field .hint{ color: #5f707d; font-size: clamp(0.8125rem, 0.79rem + 0.12vw,
 
 /* Disclosure */
 main [data-ui-disclosure-panel][hidden]{ display: none !important; }
-main .button.is-busy{
-  cursor: progress;
-  opacity: .8;
-}
-main .button.is-busy::after{
-  width: 14px;
-  height: 14px;
-  border: 2px solid currentColor;
-  border-inline-end-color: transparent;
-  border-radius: 50%;
-  content: "";
-  animation: ui-spin .7s linear infinite;
-}
-@keyframes ui-spin{ to{ transform: rotate(1turn); } }
+ }
 
 
 
