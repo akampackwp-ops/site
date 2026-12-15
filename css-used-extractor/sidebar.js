@@ -63,12 +63,20 @@ function pageAnalyzer(extraSheets){
  for(const sheet of Array.from(document.styleSheets)){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.cssRules&&/^@(?:-webkit-)?keyframes\b/i.test(r.cssText)){const name=r.cssText.match(/^@(?:-webkit-)?keyframes\s+([^\s{]+)/i)?.[1];if(name&&animationNames.includes(name))addRule(r.cssText,sheet.href||"inline <style>");}else if(r.cssRules)scan(r.cssRules);}};scan(sheet.cssRules);}catch(_){}}
  for(const m of css.matchAll(/font-family\s*:\s*([^;}]+)/gi))m[1].split(",").forEach(f=>usedFonts.add(f.trim().replace(/^["']|["']$/g,"").toLowerCase()));
  for(const sheet of Array.from(document.styleSheets)){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.type===CSSRule.FONT_FACE_RULE){const f=r.style.getPropertyValue("font-family").trim().replace(/^["']|["']$/g,"").toLowerCase();if(usedFonts.has(f))addRule(r.cssText,sheet.href||"inline <style>");}else if(r.cssRules)scan(r.cssRules);}};scan(sheet.cssRules);}catch(_){}}
+ const classRefs=new Set(),scriptRefs=new Set();
+ const scanClassRules=rules=>{for(const r of Array.from(rules||[])){if(r.selectorText){for(const m of r.selectorText.matchAll(/\\.([_a-zA-Z][\\w-]*)/g))classRefs.add(m[1]);}if(r.cssRules)scanClassRules(r.cssRules);}};
+ for(const sheet of Array.from(document.styleSheets)){try{scanClassRules(sheet.cssRules);}catch(_){}}
+ for(const script of Array.from(document.scripts)){const source=script.textContent||"";for(const m of source.matchAll(/(?:classList\\.(?:add|remove|toggle|contains)|className|querySelector(?:All)?)\\s*[^;]{0,180}/g)){for(const cls of m[0].matchAll(/[_a-zA-Z][\\w-]{1,}/g))scriptRefs.add(cls[0]);}}
+ const htmlNodes=[root,...root.querySelectorAll("*")],classFindings=[],proposal=root.cloneNode(true);
+ const proposalNodes=[proposal,...proposal.querySelectorAll("*")];
+ htmlNodes.forEach((node,index)=>{for(const cls of Array.from(node.classList||[])){if(!classRefs.has(cls)&&!scriptRefs.has(cls)){classFindings.push({className:cls,tag:node.tagName.toLowerCase(),nodeIndex:index});proposalNodes[index]?.classList.remove(cls);}}});
+ const originalHtml=root.outerHTML,proposedHtml=proposal.outerHTML;
  const overlaps=(a,b)=>a.elements.some(node=>b.elements.includes(node));
  const groups=new Map();for(const d of declarations){const key=d.property+"|"+d.value+"|"+d.important;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(d);}
  const duplicates=[...groups.values()].map(g=>g.filter((d,i)=>g.some((other,j)=>i!==j&&overlaps(d,other)))).filter(g=>g.length>1);
  const byProperty=new Map();for(const d of declarations){if(!byProperty.has(d.property))byProperty.set(d.property,[]);byProperty.get(d.property).push(d);}
  const conflicts=[...byProperty.entries()].map(([property,items])=>({property,items:items.filter((d,i)=>items.some((other,j)=>i!==j&&(d.value!==other.value||d.important!==other.important)&&overlaps(d,other)))})).filter(x=>x.items.length>1);
- return{css,ruleCount,matchedElements:matched.size,sourceCount:sources.size,inaccessible:[...new Set(inaccessible)],warnings,simplifications,duplicates,conflicts,selected:root.tagName.toLowerCase()+(root.id?"#"+root.id:"")+(root.classList.length?"."+[...root.classList].join("."):""),declarationCount:declarations.length};
+ return{css,originalHtml,proposedHtml,classFindings,ruleCount,matchedElements:matched.size,sourceCount:sources.size,inaccessible:[...new Set(inaccessible)],warnings,simplifications,duplicates,conflicts,selected:root.tagName.toLowerCase()+(root.id?"#"+root.id:"")+(root.classList.length?"."+[...root.classList].join("."):""),declarationCount:declarations.length};
 }
 function render(result){
  lastResult=result;output.value=result.css||"";copyButton.disabled=!result.css;downloadButton.disabled=!result.css;
@@ -77,6 +85,12 @@ function render(result){
  $("simplifications").innerHTML=result.simplifications.length?result.simplifications.map(x=>'<div class="item"><span class="'+(x.safe?"good":"warn")+'">'+(x.safe?"ایمن":"نیازمند بررسی")+'</span><code>'+esc(x.from)+'\n↓\n'+esc(x.to)+'</code><div class="small">'+esc(x.reason)+'</div></div>').join(""):'<div class="item">برای selectorهای بررسی‌شده، مسیر ساده‌تری با تطبیق دقیق عناصر پیدا نشد. selectorهای پیچیده و دارای pseudo/attribute فعلاً عمداً ساده‌سازی نمی‌شوند.</div>';
  const duplicateHtml=result.duplicates.map(g=>'<div class="item"><b>تکرار declaration ('+g.length+' بار)</b><code>'+esc(g[0].property+": "+g[0].value+(g[0].important?" !important":""))+'</code><div class="small">'+g.map(x=>esc(x.selector)).join("<br>")+'</div></div>').join("");
  const conflictHtml=result.conflicts.map(g=>'<div class="item"><b>'+esc(g.property)+'</b>'+g.items.map(x=>'<code>'+esc(x.value+(x.important?" !important":""))+' — '+esc(x.selector)+'</code>').join("")+'</div>').join("");
+ const htmlReport=$("htmlReport");
+ htmlReport.innerHTML='<div class="item"><b>کلاس‌های مشکوک به اضافه بودن:</b> '+result.classFindings.length+' مورد <span class="tag">نیازمند بررسی دستی</span><p class="small">نبودن ارجاع در CSSهای قابل‌خواندن و متن JavaScript، اثبات بی‌استفاده بودن کلاس نیست. ممکن است کلاس پویا، در فایل خارجی یا در کد تولیدشده استفاده شود. این نسخه HTML را خودکار تغییر نمی‌دهد.</p></div>'+
+ '<div class="item"><b>HTML فعلی</b><pre class="codebox">'+esc(result.originalHtml||"")+'</pre></div>'+
+ '<div class="item"><b>HTML پیشنهادی (صرفاً پیش‌نمایش)</b><pre class="codebox">'+esc(result.proposedHtml||"")+'</pre><button id="copyHtml">کپی HTML پیشنهادی</button></div>'+
+ (result.classFindings.length?result.classFindings.map(x=>'<div class="item"><b class="warn">کلاس نیازمند بررسی</b><code>'+esc("."+x.className)+'</code><div class="small">روی عنصر '+esc(x.tag)+'؛ ارجاع مستقیم در CSS/JavaScript قابل‌خواندن پیدا نشد.</div></div>').join(""):'<div class="item">کلاس مشکوکی در محدوده انتخاب‌شده پیدا نشد.</div>');
+ const copyHtmlButton=$("copyHtml");if(copyHtmlButton)copyHtmlButton.addEventListener("click",()=>navigator.clipboard.writeText(result.proposedHtml||""));
  $("findings").innerHTML='<div class="item"><b>تکرارها:</b> '+result.duplicates.length+' گروه<br><b>ویژگی‌های دارای مقادیر متفاوت:</b> '+result.conflicts.length+' مورد<div class="small">این گزارش تعارض احتمالی را نشان می‌دهد؛ تشخیص برنده نهایی Cascade به ترتیب، لایه‌ها، media و specificity وابسته است.</div></div>'+(duplicateHtml||'<div class="item">تکرار declaration در قوانین منطبق پیدا نشد.</div>')+(conflictHtml||'<div class="item">تعارض مقداری در declarationهای منطبق پیدا نشد.</div>');
 }
 let busy=false;
