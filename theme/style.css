@@ -11120,7 +11120,8 @@ body > header.sitehead .navcta{
   color:#ffffff !important;
 }
 body > header.sitehead .mobilenav summary{
-  border-color:#b9cbd7 !important;
+  border:0 !important;
+  background:transparent !important;
 }
 body > header.sitehead .mobilenav summary span{
   background:#29485d !important;
