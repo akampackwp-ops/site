@@ -4716,7 +4716,7 @@ section, .wrap{
 /* Stage 10 — Remaining shrink layouts and collection wrapper styles. */
 
 
-.editorial{color:#193d5b;background:#fff}.editorial .eyebrow{font-size:10px;color:#0b69b8;font-weight:700}.editorial h2{font-size:clamp(32px,3.8vw,48px);line-height:1.65;color:#143a5b;margin:14px 0}.editorial p{font-size:12px;line-height:2.5;color:#6b8093}.editorial .editorial-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}.editorial blockquote{margin:25px 0 0;padding:16px 18px;border-inline-start: 3px solid #0b69b8;background:#edf3f8;color:#234e70;font-size:12px;line-height:2}@media(max-width:850px){.editorial .editorial-grid{gap:35px}}@media(max-width:650px){.editorial .wrap{width:calc(100% - 34px)}.editorial .editorial-grid{grid-template-columns:1fr;gap:25px}}
+.editorial{color:#193d5b;background:#fff}.editorial .eyebrow{font-size:10px;color:#0b69b8;font-weight:700}.editorial h2{font-size:29px;line-height:1.65;color:#143a5b;margin:14px 0}.editorial p{font-size:12px;line-height:2.5;color:#6b8093}.editorial .editorial-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}.editorial blockquote{margin:25px 0 0;padding:16px 18px;border-inline-start: 3px solid #0b69b8;background:#edf3f8;color:#234e70;font-size:12px;line-height:2}@media(max-width:850px){.editorial .editorial-grid{gap:35px}}@media(max-width:650px){.editorial .wrap{width:calc(100% - 34px)}.editorial .editorial-grid{grid-template-columns:1fr;gap:25px}}
 
 
 /* Stage 12 — General product guide layouts, scoped to their original part containers. */
@@ -11141,7 +11141,7 @@ body > header.sitehead .mobilenav nav a:active{
     max-width: none; font-size: 12px; line-height: 1.95;
   }
   .hero-content { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-block: 112px 34px; }
-  .hero h1, .product-hero h1, .guide-hero h1 { font-size: clamp(25px, 7vw, 34px); line-height: 1.55; }
+  .hero h1, .product-hero h1, .guide-hero h2 { font-size: clamp(25px, 7vw, 34px); line-height: 1.55; }
   .hero p { font-size: 13px; line-height: 2; }
   .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .hero-actions .button { width: 100%; justify-content: center; }
