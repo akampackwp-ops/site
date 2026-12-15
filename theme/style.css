@@ -10214,6 +10214,10 @@ body > header.sitehead .navbrand small{
     border-radius: 14px;
     box-shadow: 0 16px 38px rgba(8, 28, 45, .18);
   }
+  body > header.sitehead .mobilenav nav a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
   body > header.sitehead .mobilenav nav a {
     display: flex;
     align-items: center;
