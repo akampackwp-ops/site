@@ -296,7 +296,7 @@ const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)
 const heroVideo = document.querySelector('.hero-media');
 const syncHeroVideoMotion = () => {
   if (!heroVideo || !reducedMotionQuery) return;
-  if (reducedMotionQuery.matches) heroVideo.pause();
+  if (reducedMotionQuery.matches || document.hidden) heroVideo.pause();
   else {
     const playback = heroVideo.play();
     playback?.catch?.(() => {});
