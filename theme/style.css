@@ -5329,7 +5329,6 @@ figcaption {
 .guide .guide-question b { color:#153a5b; font-size:14px; line-height:1.9; }
 .guide .guide-question span { color:#72869a; font-size:10px; line-height:1.8; }
 .guide .guide-main article { padding:16px 4px; border-bottom:1px solid #d7e1e9; }
-.guide .guide-main article { display:grid; grid-template-columns:auto minmax(0,1fr); gap:14px; }
 .guide .guide-main article:last-child { border-bottom:0; }
 .guide .guide-main article em { display:grid; place-items:center; width:32px; height:32px; background:#e8f2f9; color:#0b69b8; font-size:11px; font-style:normal; font-weight:700; }
 .guide .guide-main article h3 { margin:0; color:#153a5b; font-size:13px; line-height:1.9; font-weight:700; }
