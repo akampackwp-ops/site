@@ -1,12 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "AkamPack CSS Used",
-  "version": "1.0.0",
-  "description": "Extract CSS rules affecting a selected element and its descendants.",
+  "name": "AkamPack CSS Analyzer",
+  "version": "2.0.0",
+  "description": "Analyze used CSS, duplicates, conflicts and equivalent simpler selectors in Chrome DevTools.",
   "devtools_page": "devtools.html",
   "background": {
     "service_worker": "background.js"
   },
   "permissions": [],
-  "host_permissions": ["<all_urls>"]
+  "host_permissions": [
+    "<all_urls>"
+  ]
 }
