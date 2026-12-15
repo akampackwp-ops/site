@@ -6152,8 +6152,11 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
   opacity: .62;
 }
 
-/* Grid variants */
-.grid{
+/* Grid variants
+   Auto-fit is only the fallback for generic grids. Explicit .cols* utilities
+   must retain their declared column count (for example 7 markets / 8 brands).
+*/
+.grid:not(.cols2):not(.cols3):not(.cols4):not(.cols7):not(.cols8){
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 12px;
 }
