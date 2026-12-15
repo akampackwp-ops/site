@@ -77,10 +77,11 @@ const trapFocus = (container, event) => {
   }
   const first = focusable[0];
   const last = focusable[focusable.length - 1];
-  if (event.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) {
+  const activeIsFocusable = focusable.includes(document.activeElement);
+  if (event.shiftKey && (document.activeElement === first || !activeIsFocusable)) {
     event.preventDefault();
     last.focus();
-  } else if (!event.shiftKey && (document.activeElement === last || !container.contains(document.activeElement))) {
+  } else if (!event.shiftKey && (document.activeElement === last || !activeIsFocusable)) {
     event.preventDefault();
     first.focus();
   }
