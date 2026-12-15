@@ -37,6 +37,23 @@ html[dir="rtl"] .hero-note {
   }
 }
 
+/* Mirror the mobile drawer for right-to-left navigation. */
+@media (max-width: 1000px) {
+  html[dir="rtl"] header nav {
+    right: auto;
+    left: 0;
+    border-radius: 0 20px 20px 0;
+    box-shadow: 20px 0 60px rgba(0,0,0,.3);
+    transform: translateX(-105%);
+    transform-origin: left center;
+  }
+
+  html[dir="rtl"] header .nav-close {
+    right: auto;
+    left: 17px;
+  }
+}
+
 /* Compact home hero heading scale for RTL languages. */
 html[dir="rtl"] #top.hero h1 {
   font-size: clamp(28px, 5.2vw, 31px);
