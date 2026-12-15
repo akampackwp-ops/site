@@ -10196,10 +10196,7 @@ body > header.sitehead .navbrand small{
     visibility: visible;
     opacity: 1;
     transform: none;
-    overflow-y: auto;
-    overscroll-behavior: contain;
     width: min(280px, calc(100vw - 32px));
-    max-height: calc(100dvh - 92px);
     overflow-y: auto;
     overscroll-behavior: contain;
     border-radius: 14px;
