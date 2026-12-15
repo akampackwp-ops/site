@@ -3506,16 +3506,7 @@ header nav a,
 }
 }
 
-.product-hero{
-  position: relative;
-  min-height: 665px;
-  padding: 100px 24px 28px;
-  background: #071d35;
-  color: #fff;
-  overflow: hidden;
-  align-items: center;
-  display: grid;
-}
+
 .product-hero::before{
   content:"";
   position:absolute;
@@ -4029,9 +4020,14 @@ section{
 }
 
 .product-hero{
-  min-height: 738px;
+  position:relative;
+  display:grid;
+  align-items:center;
+  min-height:738px;
+  padding:100px 24px 28px!important;
   background:#061a30;
-  padding: 100px 24px 28px!important;
+  color:#fff;
+  overflow:hidden;
 }
 .product-hero .hero-inner{
   width:min(1240px,calc(100% - 48px));
