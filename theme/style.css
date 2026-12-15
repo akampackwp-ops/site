@@ -12387,4 +12387,9 @@ body > header.sitehead .mobilenav nav a:active{
     /* margin-bottom: 5px; */
 }
 p:not(:first-child) {margin-block-start: 12px;}
-:is(h1, h2, h3, h4, h5, h6):not(:last-child) {margin-block-end: 5px;}
+:is(h1, h2, h3, h4, h5, h6):not(:last-child) {margin-block-end: 11px;}
+
+
+.text-table-inner div {
+    margin: auto 0;
+}
