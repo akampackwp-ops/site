@@ -3062,24 +3062,24 @@ header nav a,
 }
 }
 
-.formats .heading{
+.cards .heading{
   max-width: 600px;
   margin-bottom: 25px;
 }
 
-.formats{
+.cards{
   padding: 78px 0;
   background: rgb(241 245 250);
 }
 
-.formats .format-grid{
+.cards .format-grid{
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   margin-top: 24px;
 }
 
-.formats .format-grid article{
+.cards .format-grid article{
   display: grid;
   grid-template-columns: 70px 1fr;
   gap: 18px;
@@ -3087,7 +3087,7 @@ header nav a,
   padding: 25px;
 }
 
-.formats .format-mark{
+.cards .format-mark{
   width: 58px;
   height: 56px;
   border-radius: 50%;
@@ -3100,23 +3100,23 @@ header nav a,
   font-weight: 800;
 }
 
-.formats .format-grid h3{
+.cards .format-grid h3{
   font-size: 20px;
   margin-bottom: 8px;
 }
 
-.formats .format-grid small{
+.cards .format-grid small{
   font-size: 10px;
   color: #0b7fbd;
 }
 
 @media(max-width: 760px) {
-.formats .format-grid article{
+.cards .format-grid article{
   grid-template-columns: 50px 1fr;
   padding: 16px;
 }
 
-.formats .format-mark{
+.cards .format-mark{
   width: 45px;
   height: 45px;
 }
@@ -3934,7 +3934,7 @@ section, .wrap{
   grid-template-columns:1fr;
   gap:24px;
 }
-  .formats .format-grid{
+  .cards .format-grid{
   grid-template-columns:1fr;
 }
   .comparison .wrap, .split-media .wrap, .content-block .wrap{
@@ -4005,7 +4005,7 @@ section, .wrap{
   width:calc(100% - 32px);
   padding:42px 0;
 }
-  :is(.specs,.differences) p, .formats > .wrap > p, .split-media p, .content-block p, .comparison p, .pricing p{
+  :is(.specs,.differences) p, .cards > .wrap > p, .split-media p, .content-block p, .comparison p, .pricing p{
   font-size:12px;
   line-height:2.15;
 }
@@ -4024,21 +4024,21 @@ section, .wrap{
   padding:10px 11px;
 }
 
-  .formats{
+  .cards{
   padding:45px 0;
 }
-  .formats .format-grid article{
+  .cards .format-grid article{
   grid-template-columns:42px minmax(0,1fr);
   gap:12px;
   padding:15px;
 }
-  .formats .format-mark{
+  .cards .format-mark{
   width:40px;
   height:40px;
   font-size:14px;
   line-height:1;
 }
-  .formats .format-grid h3{
+  .cards .format-grid h3{
   font-size:16px;
 }
 
@@ -4119,10 +4119,10 @@ section, .wrap{
   .industries .fact-grid, .materials .fact-grid, .pricing .price-cards{
   grid-template-columns:minmax(0,1fr);
 }
-  .formats .format-grid article{
+  .cards .format-grid article{
   grid-template-columns:minmax(0,1fr);
 }
-  .formats .format-mark{
+  .cards .format-mark{
   width:38px;
   height:38px;
 }
@@ -5246,7 +5246,7 @@ section, .wrap{
         width:calc(100% - 32px)
     }
 
-    :scope .intro,:scope .facts,:scope .material,:scope .thickness,:scope .formats,:scope .appearance,:scope .uses,:scope .benefits,:scope .compare,:scope .eco {
+    :scope .intro,:scope .facts,:scope .material,:scope .thickness,:scope .cards,:scope .appearance,:scope .uses,:scope .benefits,:scope .compare,:scope .eco {
         padding: 45px 0
     }
 
@@ -12160,7 +12160,7 @@ body > header.sitehead .mobilenav nav a:active{
   /* Shared tablet layout across Home, Product and Element pages */
   .product-hero + .ribbon .ribbon-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .price-formats > .wrap { grid-template-columns: minmax(0, 1fr); gap: 30px; }
-  .formats .format-grid article { grid-template-columns: 60px minmax(0, 1fr); padding: 18px; }
+  .cards .format-grid article { grid-template-columns: 60px minmax(0, 1fr); padding: 18px; }
    
   .faq-section .faq-layout { grid-template-columns: minmax(0, 1fr); }
 
@@ -12221,8 +12221,8 @@ body > header.sitehead .mobilenav nav a:active{
   .product-hero + .ribbon { padding-block: 20px; }
   .product-hero + .ribbon .ribbon-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .price-formats > .wrap { width: calc(100% - 32px); grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .formats .format-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .formats .format-grid article { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 16px; }
+  .cards .format-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .cards .format-grid article { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 16px; }
  
   .color-guide .guide-row { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; padding-inline: 4px; }
   .color-guide .guide-row > :nth-child(n+3) { grid-column: 2; }
