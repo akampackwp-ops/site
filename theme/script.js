@@ -31,6 +31,7 @@ const closeDialog = (dialog, previousFocus) => {
 const dialogKeyHandlers = [];
 let closeActiveMenu = null;
 document.addEventListener('keydown', event => {
+  if (event.isComposing) return;
   const activeDialog = dialogKeyHandlers.find(({ dialog }) => dialog.classList.contains('is-open'));
   if (activeDialog) {
     if (event.key === 'Tab') {
