@@ -310,6 +310,12 @@ if (reducedMotionQuery) {
     reducedMotionQuery.addListener?.(syncHeroVideoMotion);
   }
 }
+if (heroVideo) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) heroVideo.pause();
+    else syncHeroVideoMotion();
+  });
+}
 document.querySelectorAll('[data-slider]').forEach(slider => {
   const slides = [...slider.querySelectorAll('[data-slider-slides] img')];
   const dotsContainer = slider.querySelector('[data-slider-dots]');
