@@ -7710,7 +7710,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 .library main section.contact-scene.layout-cutout .contact-card:nth-child(even) .contact-label{color:#71808d}
 .library main section.contact-scene.layout-cutout .contact-card:nth-child(even) .contact-value{color:#17283a}
 .library main section.contact-scene.layout-cutout .card-mark{position:absolute;left:16px;bottom:13px;color:#28749b;font:400 17px/1 Arial,sans-serif;}
-.library main section.contact-scene.layout-cutout .contact-card:nth-child(even) .card-mark{color:#28749b;position: absolute;left: 16px;bottom: 13px;color: var(--blue);font-size: 17px;/* bottom: 0; */top: auto;}
+.library main section.contact-scene.layout-cutout .contact-card:nth-child(even) .card-mark{position: absolute;left: 16px;bottom: 13px;color: var(--blue);font-size: 17px;/* bottom: 0; */top: auto;}
 @media(max-width:900px){
  .library main section.contact-scene.layout-cutout .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .library main section.contact-scene.layout-cutout .scene-heading{align-items:flex-start;flex-direction:column;gap:10px}
