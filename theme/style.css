@@ -6739,15 +6739,14 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 @media(max-width:560px){.clean-wrap{width:calc(100% - 32px)}}
 
 /* ===== about29.css ===== */
-/* Host page controls body typography and background. */ .journey-panel .visual img{width:100%;height:100%;object-fit:cover;display:block} .journey-panel .journey-wrap{width:min(1240px,calc(100% - 48px));margin:auto;display:grid;grid-template-columns:58px 1fr;gap:36px;align-items:center}   .journey-panel:nth-child(even){background: #e9eef1;} .journey-panel .journey-count{height:100%;display:flex;flex-direction:column;align-items:center;color:#28749b;font-size:23px} .journey-panel .journey-count i{height:90px;width:1px;background:#a9bfca;margin:10px 0} .journey-panel .journey-count small{font-size:8px;writing-mode:vertical-rl;} .journey-panel .journey h1, .journey-panel .journey h2{font-size:26px;line-height:1.6;margin:8px 0 12px} .journey-panel .journey p{color:#657681;max-width:570px;margin:0} .journey-panel .eyebrow{font-size:10px;color:#28749b} .journey-panel .visual{height:290px;margin:0;overflow:hidden} .journey-panel.journey-opening .visual{height:350px} .journey-panel.journey-milestones .journey-wrap{grid-template-columns:58px 1fr} .journey-panel.journey-milestones .journey{max-width:850px;border-inline-end:3px solid #28749b;padding:12px 25px} .journey-panel.journey-office .journey-wrap{grid-template-columns:58px .8fr 1.2fr} .journey-panel.journey-future .journey-wrap{grid-template-columns:58px 1fr 1fr}
-@media(max-width:760px){ .journey-panel .journey-wrap,
- .journey-panel .journey-wrap.has-visual,
- .journey-panel.journey-office .journey-wrap,
- .journey-panel.journey-future .journey-wrap{grid-template-columns:1fr 1fr;gap:18px} .journey-panel .journey-count{display:none} .journey-panel .journey{grid-column:1/-1} .journey-panel .visual{height:230px} .journey-panel{padding:48px 0} .journey-panel .journey h1, .journey-panel .journey h2{font-size:23px}}
-@media(max-width:520px){ .journey-panel .journey-wrap,
- .journey-panel .journey-wrap.has-visual,
- .journey-panel.journey-office .journey-wrap,
- .journey-panel.journey-future .journey-wrap{width:calc(100% - 32px);grid-template-columns:1fr} .journey-panel{padding:42px 0}}/* Host page controls body typography and background. */ .atelier-panel .visual img{width:100%;height:100%;object-fit:cover;display:block} .atelier-panel .atelier-wrap{width:min(1240px,calc(100% - 48px));margin:auto;display:grid;grid-template-columns:70px 1fr .9fr;gap:42px;align-items:center}  .atelier-panel:nth-child(even){background:#eaf0f3} .atelier-panel .atelier-side{height:230px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;border-inline-start:1px solid #c1cfd6;color:#28749b} .atelier-panel .atelier-side span{font-size:27px} .atelier-panel .atelier-side i{display:block;width:1px;height:70px;background:#a9bfcc} .atelier-panel .atelier-side small{font-size:8px;writing-mode:vertical-rl;} .atelier-panel .atelier h1, .atelier-panel .atelier h2{font-size:25px;line-height:1.7;margin:8px 0} .atelier-panel .atelier p{color:#667984;margin:0;max-width:540px} .atelier-panel .eyebrow{font-size:10px;color:#28749b} .atelier-panel .visual{height:300px;margin:0} .atelier-panel.atelier-statement .atelier-wrap{grid-template-columns:70px 1fr .8fr} .atelier-panel.atelier-identity .atelier-wrap{grid-template-columns:70px 1.2fr .8fr}  .atelier-panel .atelier-mark strong{font-size:46px;line-height:1.4} .atelier-panel .atelier-mark span{font-size:11px}
+.journey-panel.journey-opening figure.visual{height:350px}
+.journey-panel.journey-milestones .journey{
+  max-width:850px;
+  border-inline-end:3px solid #28749b;
+  padding:12px 25px;
+}
+
+/* Host page controls body typography and background. */ .atelier-panel .visual img{width:100%;height:100%;object-fit:cover;display:block} .atelier-panel .atelier-wrap{width:min(1240px,calc(100% - 48px));margin:auto;display:grid;grid-template-columns:70px 1fr .9fr;gap:42px;align-items:center}  .atelier-panel:nth-child(even){background:#eaf0f3} .atelier-panel .atelier-side{height:230px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;border-inline-start:1px solid #c1cfd6;color:#28749b} .atelier-panel .atelier-side span{font-size:27px} .atelier-panel .atelier-side i{display:block;width:1px;height:70px;background:#a9bfcc} .atelier-panel .atelier-side small{font-size:8px;writing-mode:vertical-rl;} .atelier-panel .atelier h1, .atelier-panel .atelier h2{font-size:25px;line-height:1.7;margin:8px 0} .atelier-panel .atelier p{color:#667984;margin:0;max-width:540px} .atelier-panel .eyebrow{font-size:10px;color:#28749b} .atelier-panel .visual{height:300px;margin:0} .atelier-panel.atelier-statement .atelier-wrap{grid-template-columns:70px 1fr .8fr} .atelier-panel.atelier-identity .atelier-wrap{grid-template-columns:70px 1.2fr .8fr}  .atelier-panel .atelier-mark strong{font-size:46px;line-height:1.4} .atelier-panel .atelier-mark span{font-size:11px}
 @media(max-width:760px){ .atelier-panel .atelier-wrap{grid-template-columns:50px 1fr;gap:22px} .atelier-panel .atelier{grid-column:2}.visual, .atelier-panel .atelier-mark{grid-column:2} .atelier-panel{padding:48px 0} .atelier-panel .atelier h1, .atelier-panel .atelier h2{font-size:23px} .atelier-panel .atelier-side{height:190px}}
 @media(max-width:520px){ .atelier-panel .atelier-wrap{width:calc(100% - 32px);grid-template-columns:1fr} .atelier-panel .atelier-side{display:none} .atelier-panel .atelier,.visual, .atelier-panel .atelier-mark{grid-column:1} .atelier-panel{padding:42px 0}}
 
@@ -8756,10 +8755,29 @@ body > header.sitehead .navbrand small{
 }
 @media(max-width:520px){ .journey-panel .journey-wrap,
  .journey-panel .journey-wrap.has-visual,
+ .journey-panel .journey-wrap:not(.has-visual),
  .journey-panel.journey-office .journey-wrap,
  .journey-panel.journey-future .journey-wrap{
     grid-template-columns:minmax(0,1fr);
   }
+}
+
+@media(max-width:760px){
+  .journey-panel .journey-wrap,
+  .journey-panel .journey-wrap.has-visual,
+  .journey-panel.journey-office .journey-wrap,
+  .journey-panel.journey-future .journey-wrap{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:18px;
+  }
+  .journey-panel .journey-count{display:none}
+  .journey-panel .journey{grid-column:1/-1}
+  .journey-panel figure.visual{height:230px}
+  .journey-panel .journey h1,
+  .journey-panel .journey h2{font-size:23px}
+}
+@media(min-width:561px) and (max-width:760px){
+  .journey-panel{padding:48px 0}
 }
 
 /* Audit stage 22 — reflow the six-logo customer wall instead of squeezing six cards on tablet and phone. */
