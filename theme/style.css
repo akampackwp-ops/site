@@ -12279,7 +12279,7 @@ body > header.sitehead .mobilenav nav a:active{
   .market-grid > div:nth-child(-n+4) { border-bottom: 1px solid rgb(229, 235, 240); }
   .market-grid > div:nth-child(n+5) { border-bottom: 0; }
   .process-card, .about-layout, .events-layout { grid-template-columns: minmax(0, 1fr); }
-  .process-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .process-photos.grid.cols2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .events-list article { grid-template-columns: 58px minmax(0, 1fr); gap: 10px; }
   .about-media { max-width: 100%; }
   .contact-form, .form-grid, .contact-section.staff .form-grid {
