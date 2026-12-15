@@ -9366,13 +9366,10 @@ Don’t show
 
   overflow:hidden;
   direction:rtl;
-  background:#f0f4f6;
-  color:#18364b;
-  background: #e9eef1;
   background: #f7f8f8;
+  color:#18364b;
 }
 .library main section.journey-panel:nth-of-type(even){
-  background: #f7f8f8;
   background: #e9eef1;
 }
 .library main section.journey-panel .journey-wrap{
