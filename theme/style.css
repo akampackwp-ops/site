@@ -3857,8 +3857,6 @@ section{
   font-size:20px;
 }
   .cards.price .price-cta{
-  align-items:flex-start;
-  flex-direction:column;
   gap:12px;
   padding:16px;
 }
