@@ -5362,14 +5362,14 @@ a{display:inline-block;padding:12px 18px;border:1px solid #70aeda;color:#fff;tex
 }
 
 /* C5 price section — restore the side-by-side layout from C2 */
-@scope (.price) {
-  :scope {
+
+  .price {
     width:100%;
     margin:0;
     padding:0;
     /* background:#f2f6fa; */
   }
-  :scope > .price-inner {
+  .price > .price-inner {
     display:grid;
     grid-template-columns:minmax(0,1fr) minmax(260px,.6fr);
     gap:60px;
@@ -5377,14 +5377,14 @@ a{display:inline-block;padding:12px 18px;border:1px solid #70aeda;color:#fff;tex
     padding-top:80px;
     padding-bottom:80px;
   }
-  :scope > .price-inner > div:first-child { min-width:0; }
-  :scope > .price-inner > div:first-child > span {
+  .price > .price-inner > div:first-child { min-width:0; }
+  .price > .price-inner > div:first-child > span {
     display:inline-block;
     color:#1768c1;
     font-size:12px;
     font-weight:700;
   }
-  :scope > .price-inner p {
+  .price > .price-inner p {
     margin:0;
     color:#637287;
     font-size:13px;
@@ -5407,7 +5407,6 @@ a{display:inline-block;padding:12px 18px;border:1px solid #70aeda;color:#fff;tex
     font-size:12px;
     font-weight:700;
   }
-}
 @media(max-width:800px) {
   .price > .price-inner {
     grid-template-columns:1fr;
