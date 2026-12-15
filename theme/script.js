@@ -152,14 +152,34 @@ if (menuToggle && primaryNav && siteHeader) {
     link.addEventListener('click', () => closeMenu());
   });
 
-  document.querySelectorAll('.mobilenav a').forEach(link => {
-    link.addEventListener('click', () => link.closest('details')?.removeAttribute('open'));
-  });
-
   window.addEventListener('resize', () => {
     if (window.innerWidth > 1000) closeMenu();
   });
 }
+
+/* Native mobile navigation used by the element library. */
+document.querySelectorAll('.mobilenav details').forEach(menu => {
+  menu.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a')) {
+      menu.removeAttribute('open');
+    }
+  });
+});
+
+document.addEventListener('click', event => {
+  if (!(event.target instanceof Node)) return;
+  document.querySelectorAll('.mobilenav details[open]').forEach(menu => {
+    if (!menu.contains(event.target)) menu.removeAttribute('open');
+  });
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  document.querySelectorAll('.mobilenav details[open]').forEach(menu => {
+    menu.removeAttribute('open');
+    menu.querySelector('summary')?.focus();
+  });
+});
 
 const revealTargets = new Set(
   document.querySelectorAll('.reveal, .heading.split, .brand-grid')
