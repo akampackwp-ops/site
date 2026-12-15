@@ -153,7 +153,7 @@ nav a:hover {
     gap: 24px;
   }
   
-  .hero p { font-size: 13px; line-height: 2.15; }
+  .hero p { font-size: 13px; }
   .hero-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0,1fr));
