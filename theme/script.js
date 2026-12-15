@@ -118,7 +118,7 @@ if (menuToggle && primaryNav && siteHeader) {
     document.documentElement.classList.add('menu-open');
     menuToggle.setAttribute('aria-expanded', 'true');
     menuToggle.setAttribute('aria-label', 'بستن منو');
-    primaryNav.querySelector('a')?.focus();
+    getFocusableElements(primaryNav)[0]?.focus();
   };
 
   menuToggle.addEventListener('click', () => {
