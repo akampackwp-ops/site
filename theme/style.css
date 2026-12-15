@@ -4809,11 +4809,11 @@ section, .wrap{
 }
 
 :scope .eyebrow {
-    display: block;
-    color: #087fbe;
+    display: flex;
+    justify-content: space-between;
+    color: #8acbf2;
     font-size: 10px;
     font-weight: 800;
-
     margin-bottom: 12px
 }
 
@@ -4823,11 +4823,7 @@ section, .wrap{
     color: #fff
 }
 
-:scope .eyebrow {
-    display: flex;
-    justify-content: space-between;
-    color: #8acbf2
-}
+
 
 :scope .eyebrow>span:last-child {
     font-size: 11px
