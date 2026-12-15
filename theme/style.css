@@ -10160,8 +10160,6 @@ body > header.sitehead .mobilenav nav a:active{
   .product-grid article, .market-grid > *, .industry-grid > *, .cert-grid > *,
   .contact-tiles .contact-tile { min-width: 0; }
   .market-grid > div:nth-child(n+7) { display: none; }
-  .market-grid > div:nth-child(3n) { border-inline-end: 0; }
-  .market-grid > div:nth-child(-n+3) {border-bottom: 1px solid rgb(198 209 219);}
   .market-grid > div:nth-child(n+4) { border-bottom: 0; }
   .process-card, .about-layout, .events-layout { grid-template-columns: minmax(0, 1fr); }
   .process-photos.grid.cols2 { gap: 10px; }
