@@ -10186,6 +10186,18 @@ body > header.sitehead .navbrand small{
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
+  body > header.sitehead .mobilenav summary span {
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  body > header.sitehead .mobilenav[open] summary span:first-child {
+    transform: translateY(7px) rotate(45deg);
+  }
+  body > header.sitehead .mobilenav[open] summary span:nth-child(2) {
+    opacity: 0;
+  }
+  body > header.sitehead .mobilenav[open] summary span:last-child {
+    transform: translateY(-7px) rotate(-45deg);
+  }
   body > header.sitehead .mobilenav nav {
     height: auto;
     max-height: calc(100dvh - 92px);
