@@ -6910,6 +6910,72 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
     .contact-hero .frame-image{height:280px}
 }
 
+.contact-root{
+    margin:0;
+    background:#071d35;
+    color:#eaf1f6;
+    font-family:Dana,sans-serif;
+}
+.contact-root .wrap{width:min(1200px,calc(100% - 48px));margin-inline:auto}
+.contact-root .eyebrow{color:#8fc5ec;font-size:10px;font-weight:700}
+.contact-root h2{margin:12px 0;color:#fff;font-size:25px;line-height:1.8}
+.contact-root p{color:#b8c9d8;font-size:12px;line-height:2.5}
+.contact-root.message{padding:75px 0;background:#091f36}
+.contact-root .message-head{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:25px}
+.contact-root .message-head h2{margin-bottom:0}
+.contact-root .message-head p{max-width:350px;margin:0}
+.contact-root .message-grid{display:grid;grid-template-columns:.7fr 1.3fr;background:#102f4d}
+.contact-root .message-photo{position:relative;min-height:400px}
+.contact-root .message-photo img{position:absolute;width:100%;height:100%;object-fit:cover}
+.contact-root .message-photo:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#06182bdf)}
+.contact-root .message-photo div{position:absolute;z-index:1;inset-inline-end:20px;bottom:20px;display:grid;gap:5px;color:#fff}
+.contact-root .message-photo b{font-size:14px}
+.contact-root .message-photo span{font-size:9px;color:#c4d6e4}
+.contact-root .contact-form{padding:30px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.contact-root .contact-form label{display:grid;gap:7px;color:#c6d5e0;font-size:10px}
+.contact-root .contact-form em{display:inline;color:#8fc5ec;font-style:normal}
+.contact-root .contact-form input,.contact-root .contact-form select,.contact-root .contact-form textarea{
+    width:100%;
+    padding:11px 12px;
+    border:1px solid #385773;
+    background:#0b2742;
+    color:#fff;
+    font:inherit;
+    font-size:11px;
+    outline:none;
+}
+.contact-root .contact-form input::placeholder,.contact-root .contact-form textarea::placeholder{color:#8da5b9}
+.contact-root .contact-form textarea{resize:vertical}
+.contact-root .contact-form :is(input,select,textarea):focus{border-color:#8fc5ec}
+.contact-root .contact-form .wide,.contact-root .contact-form .submit{grid-column:1/-1}
+.contact-root .submit{display:flex;align-items:center;gap:14px}
+.contact-root .submit button{border:0;padding:12px 20px;background:#0b70b9;color:#fff;font:inherit;font-size:11px;cursor:pointer}
+.contact-root .submit button b{margin-inline-end:12px}
+.contact-root .submit small{color:#9db1c2;font-size:9px}
+.contact-root.visit{padding:65px 0;background:#06182b}
+.contact-root .visit-grid{display:grid;grid-template-columns:1fr .9fr;gap:55px;align-items:center}
+.contact-root .visit-grid img{width:100%;height:260px;object-fit:cover}
+.contact-root .visit-grid h2{margin:12px 0}
+.contact-root .visit-grid p{max-width:530px}
+.contact-root .visit-grid a{display:inline-flex;gap:12px;margin-top:12px;color:#8fc5ec;font-size:10px}
+@media(max-width:850px){
+    .contact-root .message-grid,.contact-root .visit-grid{grid-template-columns:1fr;gap:25px}
+    .contact-root .message-photo{min-height:270px}
+    .contact-root .visit-grid img{order:2}
+    .contact-root .message-head{display:block}
+    .contact-root .message-head p{margin-top:8px}
+}
+@media(max-width:600px){
+    .contact-root .wrap{width:calc(100% - 32px)}
+    .contact-root h2{font-size:22px}
+    .contact-root.message,.contact-root.visit{padding:48px 0}
+    .contact-root .message-photo{min-height:210px}
+    .contact-root .contact-form{grid-template-columns:1fr;padding:20px 15px}
+    .contact-root .contact-form .wide,.contact-root .contact-form .submit{grid-column:auto}
+    .contact-root .submit{align-items:flex-start;flex-direction:column}
+    .contact-root .visit-grid img{height:210px}
+}
+
 /* Element library: standalone contact8 cutout-card section */
  .contact-scene.layout-cutout{position:relative;overflow:hidden;padding:76px 24px;background:#102b3e;color:#f5f8fa}
  
