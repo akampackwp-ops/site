@@ -3140,7 +3140,7 @@ body > header.sitehead .mobilenav{ display: none; }
 
 /* ===== element-audit-stage01.css ===== */
 /* Element Library — audit stage 01: targeted layout and contrast corrections. */
-body main,
+main,
 
 /* P23 customer wall */
  section.customers{
