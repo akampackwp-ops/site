@@ -8082,8 +8082,6 @@ main,
  .customers .split{
   display:flex; align-items:flex-end; justify-content:space-between; gap:28px;
 }
- .customers .heading h2{ color:#142b47; }
- .customers .heading p{ color:#65758a; }
  .customers .brand-grid>div{
   display:flex;
   min-width:0;
@@ -8097,7 +8095,6 @@ main,
   border-bottom: 3px solid #0756c8;
   background:#fff;
 }
- .customers .brand-grid span{ color:#334e69; }
 
 /* Original home hero and about section */
  
