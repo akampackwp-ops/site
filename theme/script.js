@@ -6,7 +6,7 @@ const navBackdrop = document.querySelector('.nav-backdrop');
 const navClose = document.querySelector('.nav-close');
 const siteHeader = primaryNav?.closest('header');
 
-const isFocusable = element => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible' && !element.closest('[inert], [aria-hidden="true"]') && (!element.closest('details:not([open])') || element.closest('summary'));
+const isFocusable = element => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible' && (!element.closest('details:not([open])') || element.closest('summary'));
 
 const getFocusableElements = container => [...container.querySelectorAll('a[href], button, input, select, textarea, summary, audio[controls], video[controls], iframe, [contenteditable]:not([contenteditable="false"]), [tabindex]')]
   .filter(isFocusable);
@@ -14,7 +14,6 @@ const getFocusableElements = container => [...container.querySelectorAll('a[href
 const openDialog = (dialog, focusTarget) => {
   const previousFocus = document.activeElement;
   dialog.classList.add('is-open');
-  dialog.setAttribute('aria-hidden', 'false');
   document.documentElement.classList.add('lightbox-open');
   const initialFocus = focusTarget && dialog.contains(focusTarget) && isFocusable(focusTarget)
     ? focusTarget
@@ -25,7 +24,6 @@ const openDialog = (dialog, focusTarget) => {
 
 const closeDialog = (dialog, previousFocus) => {
   dialog.classList.remove('is-open');
-  dialog.setAttribute('aria-hidden', 'true');
   document.documentElement.classList.remove('lightbox-open');
   if (previousFocus?.isConnected && isFocusable(previousFocus)) previousFocus.focus();
 };
@@ -48,7 +46,6 @@ document.addEventListener('keydown', event => {
     if (!arrowHandledByControl) activeDialog.onArrow?.(event);
     return;
   }
-  if (menuToggle?.getAttribute('aria-expanded') !== 'true') return;
   if (event.key === 'Tab') trapFocus(primaryNav, event);
   if (event.key === 'Escape') closeActiveMenu?.();
 });
@@ -107,8 +104,6 @@ if (menuToggle && primaryNav && siteHeader) {
     primaryNav.classList.remove('is-open');
     siteHeader.classList.remove('menu-open');
     document.documentElement.classList.remove('menu-open');
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', 'باز کردن منو');
     if (restoreFocus) menuToggle.focus();
   };
 
@@ -118,13 +113,11 @@ if (menuToggle && primaryNav && siteHeader) {
     primaryNav.classList.add('is-open');
     siteHeader.classList.add('menu-open');
     document.documentElement.classList.add('menu-open');
-    menuToggle.setAttribute('aria-expanded', 'true');
-    menuToggle.setAttribute('aria-label', 'بستن منو');
     getFocusableElements(primaryNav)[0]?.focus();
   };
 
   menuToggle.addEventListener('click', () => {
-    const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+    const isOpen = siteHeader?.classList.contains('menu-open');
     if (isOpen) closeMenu();
     else openMenu();
   });
@@ -345,7 +338,6 @@ document.querySelectorAll('[data-slider]').forEach(slider => {
     dot.type = 'button';
     dot.className = 'slider-dot';
     dot.dataset.slideIndex = String(i);
-    dot.setAttribute('aria-label', 'نمایش تصویر ' + (i + 1));
     return dot;
   });
 
@@ -359,7 +351,6 @@ document.querySelectorAll('[data-slider]').forEach(slider => {
     slides.forEach((slide, i) => slide.classList.toggle('is-active', i === active));
     dots.forEach((dot, i) => {
       dot.classList.toggle('is-active', i === active);
-      dot.setAttribute('aria-current', i === active ? 'true' : 'false');
     });
   };
 
@@ -542,8 +533,6 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
       nav.classList.toggle('open', opened);
       header?.classList.toggle('menu-open', opened);
       document.documentElement.classList.toggle('menu-open', opened);
-      button.setAttribute('aria-expanded', String(opened));
-      button.setAttribute('aria-label', opened ? 'بستن منو' : 'باز کردن منو');
       button.textContent = opened ? '×' : '☰';
     };
 
