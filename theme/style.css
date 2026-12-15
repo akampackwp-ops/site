@@ -136,6 +136,18 @@ nav a:hover {
   padding-block: 15px 0;
   padding-inline: 0;
 }
+
+  /* Keep the mobile drawer and its controls in one reliable stacking layer. */
+  html.menu-open { overflow: hidden; }
+  header.menu-open { z-index: 1100; }
+  header .menu-toggle { position: relative; z-index: 1102; }
+  header .nav-backdrop { z-index: 1100; }
+  header .primary-nav { z-index: 1101; }
+  header .primary-nav.is-open {
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
 }
 
 @media (max-width: 650px) {
