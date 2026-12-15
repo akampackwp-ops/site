@@ -2894,7 +2894,7 @@ header nav a,
 .faq .faq-list summary:before{
   content: "+";
   position: absolute;
-  inset-inline-end: 0;
+  inset-inline-start: 0;
   color: #0b70b9;
   font-size: 18px;
 }
