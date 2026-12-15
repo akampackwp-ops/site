@@ -12206,9 +12206,13 @@ body > header.sitehead .mobilenav nav a:active{
   header .primary-nav.is-open { visibility: visible; pointer-events: auto; transform: translateX(0); }
   .wrap { width: min(1240px, calc(100% - 40px)); }
   .heading.split, .mosaic-heading, .contact-heading, .contact-tiles .tiles-heading {
-    align-items: flex-start;
+    align-items: flex-start !important;
     flex-direction: column;
-    gap: 12px!important;
+    gap: 12px !important;
+  }
+  .heading.split > div {
+    align-self: flex-start;
+    text-align: left;
   }
   .product-grid, .grid.cols4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid.cols7, .market-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
