@@ -5322,22 +5322,21 @@ figcaption {
 
 /* C5 guide section */
 
-  .guide {
+  .guide > .wrap {
     box-sizing:border-box;
-    width:min(1240px,calc(100% - 48px));
+    width:min(1240px,100%);
     margin:0 auto;
-    padding:78px 0;
     display:grid;
     grid-template-columns:.82fr 1.18fr;
     gap:clamp(32px,6vw,82px);
     align-items:start;
     color:#193a55;
   }
-  .guide > aside { min-width:0; }
-  .guide > aside .eyebrow { display:block; color:#0b69b8; font-size:10px; font-weight:700; margin-bottom:12px; }
-  .guide > aside p { margin:0; color:#687e91; font-size:12px; line-height:2.4; }
-  .guide > aside img { display:block; width:100%; height:230px; margin-top:22px; object-fit:cover; }
-  .guide > .guide-main { min-width:0; }
+  .guide > .wrap > aside { min-width:0; }
+  .guide > .wrap > aside .eyebrow { display:block; color:#0b69b8; font-size:10px; font-weight:700; margin-bottom:12px; }
+  .guide > .wrap > aside p { margin:0; color:#687e91; font-size:12px; line-height:2.4; }
+  .guide > .wrap > aside img { display:block; width:100%; height:230px; margin-top:22px; object-fit:cover; }
+  .guide > .wrap > .guide-main { min-width:0; }
   .guide .guide-question { display:grid; gap:6px; margin-bottom:12px; padding:20px 22px; background:#edf3f7; border-inline-end:3px solid #0b69b8; }
   .guide .guide-question b { color:#153a5b; font-size:14px; line-height:1.9; }
   .guide .guide-question span { color:#72869a; font-size:10px; line-height:1.8; }
@@ -5347,11 +5346,12 @@ figcaption {
   .guide .guide-main article h3 { margin:0; color:#153a5b; font-size:13px; line-height:1.9; font-weight:700; }
   .guide .guide-main article p { margin:4px 0 0; color:#687e91; font-size:11px; line-height:2.1; }
 @media(max-width:760px) {
-  .guide { grid-template-columns:1fr; gap:30px; padding:56px 0; }
-  .guide > aside img { max-width:440px; height:210px; }
+  .guide > .wrap { grid-template-columns:1fr; gap:30px; }
+  .guide > .wrap > aside img { max-width:440px; height:210px; }
 }
 @media(max-width:520px) {
-  .guide { width:calc(100% - 32px); padding:42px 0; }
+  .guide { padding:42px 16px; }
+  .guide > .wrap { width:100%; }
   .guide .guide-question { padding:16px; }
   .guide .guide-main article { grid-template-columns:36px minmax(0,1fr); gap:10px; }
 }
