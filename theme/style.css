@@ -10517,7 +10517,7 @@ body > header.sitehead .mobilenav nav a:active{
     font:700 12px Dana,sans-serif;
     cursor:pointer;
 }
-.contact-section.staff .send span{font:400 17px Arial,sans-serif}
+.contact-section.staff .send span{margin-inline-end:0;font:400 17px Arial,sans-serif}
 @media(max-width:850px){
     .contact-section.staff > .wrap{grid-template-columns:1fr;gap:28px}
     .contact-section.staff .person{margin-top:22px}
