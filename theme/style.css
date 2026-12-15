@@ -11162,6 +11162,10 @@ body > header.sitehead .mobilenav nav a{
 body > header.sitehead .mobilenav nav a:hover{
   color:#28749b !important;
 }
+body > header.sitehead .mobilenav nav a:active{
+  background:#edf4f8;
+  color:#17364b !important;
+}
 
 /* Follow-up: restore text contrast and the original white Atelier statement panel. */
  .land .land-tile p{
