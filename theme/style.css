@@ -7512,100 +7512,20 @@ body > header.sitehead .mobilenav{ display: none; }
 
 /* ===== element-hero60.css ===== */
 /* Element Library — hero 60 */
- .hero.hero-feature{
-  position: relative;
-  overflow: hidden;
-  padding: clamp(52px, 7vw, 88px) 0 34px;
-  color: #f4f8fc;
-  background: #10243a;
+ 
+ 
+ 
   
-}
- .hero.hero-feature .wrap{
-  width: min(1240px, calc(100% - 40px));
-  margin-inline: auto;
-}
- .hero.hero-feature .hero-heading{
-  max-width: 760px;
-  margin: 0 0 30px auto;
-  text-align: start;
-}
-  .hero.hero-feature .hero-heading h1{
-  margin: 0 0 12px;
-  color: #fff;
-  font: 800 clamp(25px, 3vw, 34px)/1.55 Dana, sans-serif;
-}
- .hero.hero-feature .hero-heading p{
-  max-width: 620px;
-  margin: 0;
-  color: #c4d2df;
-  font: 400 14px/2.1 Dana, sans-serif;
-}
- .hero.hero-feature .hero-visual.feature{
-  display: grid;
-  grid-template-columns: minmax(0, 1.18fr) minmax(180px, .82fr);
-  gap: 18px;
-  align-items: stretch;
-  min-height: 390px;
-}
- .hero.hero-feature .feature-main{
-  min-width: 0;
-  overflow: hidden;
-  background: #203d59;
-  border: 1px solid rgba(173, 211, 238, .22);
-}
- .hero.hero-feature .portrait{
-  position: relative;
-  height: 100%;
-  min-height: 390px;
-  margin: 0;
-  overflow: hidden;
-}
- .hero.hero-feature .portrait img{
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 390px;
-  object-fit: cover;
-  object-position: center 32%;
-}
- .hero.hero-feature .portrait figcaption{
-  position: absolute;
-  inset-inline-end: 20px;
-  bottom: 18px;
-  padding: 9px 14px;
-  color: #fff;
-  background: rgba(10, 29, 48, .88);
-  font: 700 12px/1.7 Dana, sans-serif;
-}
- .hero.hero-feature .hero-foot{
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  padding-top: 17px;
-  margin-top: 18px;
-  border-top: 1px solid rgba(194, 218, 237, .2);
-  color: #b8cbd9;
-  font: 500 11px/1.9 Dana, sans-serif;
-}
- .hero.hero-feature .hero-foot b{
-  color: #e7f2fa;
-  font-weight: 700;
-}
-@media (max-width: 760px){
-   .hero.hero-feature{ padding-top: 46px; }
-   .hero.hero-feature .hero-visual.feature{
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-   .hero.hero-feature .portrait,
-   .hero.hero-feature .portrait img{ min-height: 330px; }
-}
-@media (max-width: 520px){
-   .hero.hero-feature .wrap{ width: min(100% - 28px, 1240px); }
-   .hero.hero-feature .hero-foot{ flex-direction: column; gap: 5px; }
-   .hero.hero-feature .portrait,
-   .hero.hero-feature .portrait img{ min-height: 280px; }
-}
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
 
 /* Contact3 uses layout-cutout in the library markup; keep its poster treatment distinct from layout-tiles. */
  .contact-scene.layout-cutout{
@@ -8258,8 +8178,7 @@ body > header.sitehead .mobilenav{ display: none; }
   .development{padding:40px 16px}
   .development figure{height:240px}
 }/* Reset legacy global .hero dimensions inside the element library. */
- .hero.hero-portraits, 
- .hero.hero-feature, 
+ .hero.hero-portraits,  
  .hero.production-hero{
   height: auto;
   min-height: 0;
@@ -8627,15 +8546,10 @@ main,
 
  
  /* Leadership image compositions */
- .hero.hero-feature{
-  display:block; position:relative; width:100%; max-width:none;
-  height:auto; min-height:0; margin:0; overflow:hidden;
-} .hero.hero-feature>.wrap{
-  display:block; width:min(1240px,calc(100% - 48px)); max-width:1240px; margin-inline:auto;
-}
- .hero.hero-feature{ background:#10243a; color:#f4f8fc; }
- .hero.hero-feature .hero-heading h1{ color:#fff; }
- .hero.hero-feature .hero-heading p{ color:#c4d2df; }
+  
+ 
+ 
+ 
 
 
 body>header.sitehead .navinner{ display:flex; align-items:center; justify-content:space-between; gap:24px; }
@@ -8651,7 +8565,7 @@ body>header.sitehead .mobilenav{ display:none; }
    
    
    
-    .hero.hero-feature>.wrap{ width:calc(100% - 32px); }
+    
   
   body>header.sitehead .navinner{ min-height:68px; flex-wrap:wrap; padding-block:8px; }
   body>header.sitehead .navcta{ margin-inline-start:auto; }
@@ -8670,38 +8584,13 @@ body>header.sitehead .mobilenav{ display:none; }
 }
 
 /* Audit stage 02 — finish the hero 60 visual grid using the actual markup. */
- .hero.hero-feature .hero-visual.feature{
-  display:grid;
-  grid-template-columns:minmax(0,1.35fr) minmax(220px,.65fr);
-  align-items:stretch;
-  gap:14px;
-  min-height:390px;
-} .hero.hero-feature .feature-main{
-  min-width:0;
-  min-height:390px;
-}
- .hero.hero-feature .feature-main .portrait{
-  min-height:390px;
-}
- .hero.hero-feature .feature-main .portrait img{
-  min-height:390px;
-}
-@media(max-width:760px){
-   .hero.hero-feature .hero-visual.feature{
-    grid-template-columns:1fr;
-    gap:10px;
-  }
-   .hero.hero-feature .feature-main,
-   .hero.hero-feature .feature-main .portrait,
-   .hero.hero-feature .feature-main .portrait img{ min-height:320px; }
-}
-@media(max-width:520px){
-   .hero.hero-feature .feature-main,
-   .hero.hero-feature .feature-main .portrait,
-   .hero.hero-feature .feature-main .portrait img{ min-height:280px; }
-}/* Keep image-bearing hero sections from inheriting the legacy fixed-height .hero rule. */
+  
  
- .hero.hero-feature, 
+ 
+
+/* Keep image-bearing hero sections from inheriting the legacy fixed-height .hero rule. */
+ 
+  
  .hero.production-hero{
   height:auto!important;
   min-height:0;
@@ -9523,100 +9412,109 @@ body{ min-width: 320px; }
  
  
 
- .hero.hero-feature{
-  padding:58px 0 42px !important;
-  background:#10243a !important;
-  background-image:none !important;
-  color:#f4f8fc !important;
+ /* Consolidated hero-feature composition */
+.hero.hero-feature{
+    display:block;
+    position:relative;
+    width:100%;
+    max-width:none;
+    height:auto!important;
+    min-height:0;
+    margin:0;
+    overflow:hidden;
+    padding:58px 0 42px!important;
+    background:#10243a!important;
+    background-image:none!important;
+    color:#f4f8fc!important;
 }
- .hero.hero-feature .hero-heading{
-  max-width:760px;
-  margin:0 0 28px;
-  text-align:start;
+.hero.hero-feature > .wrap{
+    display:block;
+    width:min(1240px,calc(100% - 48px));
+    max-width:1240px;
+    margin-inline:auto;
 }
-  .hero.hero-feature .hero-heading h1{
-  margin:0 0 8px;
-  color:#fff !important;
-  font:800 27px/1.7 Dana,sans-serif;
+.hero.hero-feature .hero-heading{max-width:760px;margin:0 0 28px;text-align:start}
+.hero.hero-feature .hero-heading h1{
+    margin:0 0 8px;
+    color:#fff!important;
+    font:800 27px/1.7 Dana,sans-serif;
 }
- .hero.hero-feature .hero-heading p{
-  margin:0;
-  color:#c4d2df !important;
-  font:400 11px/2 Dana,sans-serif;
+.hero.hero-feature .hero-heading p{
+    margin:0;
+    color:#c4d2df!important;
+    font:400 11px/2 Dana,sans-serif;
 }
- .hero.hero-feature .hero-visual.feature{
-  display:grid !important;
-  grid-template-columns:1fr;
-  align-items:stretch;
-  gap:12px;
-  width:100%;
-  min-height:390px;
-  margin:0;
-} .hero.hero-feature .feature-main{
-  min-width:0;
-  min-height:390px;
-  margin:0;
+.hero.hero-feature .hero-visual.feature{
+    display:grid!important;
+    grid-template-columns:1fr;
+    align-items:stretch;
+    gap:12px;
+    width:100%;
+    min-height:390px;
+    margin:0;
 }
- .hero.hero-feature .feature-main .portrait{
-  position:relative;
-  height:390px;
-  min-height:0;
-  margin:0;
-  overflow:hidden;
-  background:#203d59;
+.hero.hero-feature .feature-main{
+    min-width:0;
+    min-height:390px;
+    margin:0;
+    overflow:hidden;
+    background:#203d59;
+    border:1px solid rgba(173,211,238,.22);
 }
- .hero.hero-feature .feature-main .portrait img{
-  display:block;
-  width:100%;
-  height:100%;
-  min-height:0;
-  object-fit:cover;
-  object-position:center 25%;
+.hero.hero-feature .feature-main .portrait{
+    position:relative;
+    height:390px;
+    min-height:0;
+    margin:0;
+    overflow:hidden;
+    background:#203d59;
 }
- .hero.hero-feature .feature-main .portrait figcaption{
-  position:absolute;
-  inset-inline-end:0;
-  bottom:0;
-  inset-inline-start:0;
-  padding:26px 15px 11px;
-  background:linear-gradient(transparent,rgba(5,22,38,.88));
-  color:#fff;
-  font:700 11px/1.8 Dana,sans-serif;
+.hero.hero-feature .feature-main .portrait img{
+    display:block;
+    width:100%;
+    height:100%;
+    min-height:0;
+    object-fit:cover;
+    object-position:center 25%;
 }
- .hero.hero-feature .hero-foot{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:10px 24px;
-  margin:22px 0 0;
-  padding:13px 0 0;
-  border-top:1px solid rgba(255,255,255,.2);
-  color:#c4d2df;
-  font:500 10px/2 Dana,sans-serif;
-  direction: ltr;
+.hero.hero-feature .feature-main .portrait figcaption{
+    position:absolute;
+    inset-inline:0;
+    bottom:0;
+    padding:26px 15px 11px;
+    background:linear-gradient(transparent,rgba(5,22,38,.88));
+    color:#fff;
+    font:700 11px/1.8 Dana,sans-serif;
 }
- .hero.hero-feature .hero-foot b{
-  color:#fff;
-  font:700 10px/2 Dana,sans-serif;
+.hero.hero-feature .hero-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px 24px;
+    margin:22px 0 0;
+    padding:13px 0 0;
+    border-top:1px solid rgba(255,255,255,.2);
+    color:#c4d2df;
+    font:500 10px/2 Dana,sans-serif;
+    direction:ltr;
 }
+.hero.hero-feature .hero-foot b{color:#fff;font:700 10px/2 Dana,sans-serif}
 @media(max-width:760px){
-   .hero.hero-feature .hero-visual.feature{
-    grid-template-columns:1fr !important;
-    gap:10px;
-  }
-   .hero.hero-feature .feature-main,
-   .hero.hero-feature .feature-main .portrait{ height:330px; min-height:0; }
+    .hero.hero-feature .hero-visual.feature{grid-template-columns:1fr!important;gap:10px}
+    .hero.hero-feature .feature-main,.hero.hero-feature .feature-main .portrait{height:330px;min-height:0}
 }
-@media(max-width:520px){ .hero.hero-feature{ padding:42px 0 32px !important; }
-   .hero.hero-feature .hero-heading h1{ font-size:23px; }
-   .hero.hero-feature .feature-main,
-   .hero.hero-feature .feature-main .portrait{ height:280px; }
-   .hero.hero-feature .hero-foot{ align-items:flex-start; flex-direction:column; gap:4px; }
+@media(max-width:680px){
+    .hero.hero-feature > .wrap{width:calc(100% - 32px)}
+}
+@media(max-width:520px){
+    .hero.hero-feature{padding:42px 0 32px!important}
+    .hero.hero-feature .hero-heading h1{font-size:23px}
+    .hero.hero-feature .feature-main,.hero.hero-feature .feature-main .portrait{height:280px}
+    .hero.hero-feature .hero-foot{align-items:flex-start;flex-direction:column;gap:4px}
 }
 
-
- .hero.hero-portraits .hero-visual.four{
+.hero.hero-portraits .hero-visual.four{
   align-items:stretch;
   gap:16px;
   height: 548px;
