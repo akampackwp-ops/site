@@ -77,3 +77,7 @@ html[lang="fa"] {
     text-align: right;
   }
 }
+
+.content-block.text-list .buying-list li {
+    padding: 14px 15px 15px 0;
+}
