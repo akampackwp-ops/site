@@ -7651,7 +7651,6 @@ body > header:not([class]){
   gap:10px;
   padding:14px;
   border:1px solid #d5e1ef;
-  border-top:3px solid #0756c8;
   background:#fff;
 }
  .customers .brand-grid img{
@@ -8042,17 +8041,7 @@ main,
   display:flex; align-items:flex-end; justify-content:space-between; gap:28px;
 }
  .customers .brand-grid>div{
-  display:flex;
-  min-width:0;
-  min-height:128px;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-  padding:14px;
-  border:1px solid #d5e1ef;
   border-bottom: 3px solid #0756c8;
-  background:#fff;
 }
 
  
