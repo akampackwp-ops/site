@@ -9912,23 +9912,70 @@ position: relative;
   max-width:none;
 }
 
-/* Audit stage 02 — element.js toggles the primary menu with .open (not .show). */
+/* Element-library primary navigation: accessible RTL side drawer on mobile. */
 @media(max-width:680px){
+  .library>header.header{ position:relative; z-index:120; }
+  .library>header.header::before{
+    content:"";
+    position:fixed;
+    z-index:118;
+    inset:0;
+    background:rgba(2,10,24,.58);
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity .24s ease,visibility .24s ease;
+  }
+  .library>header.header.menu-open::before{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+  }
+  .library>header.header .nav,
+  .library>header.header .nav.show{
+    position:fixed;
+    z-index:119;
+    inset-block:0;
+    right:auto;
+    left:0;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    gap:7px;
+    width:min(340px,calc(100vw - 42px));
+    height:100vh;
+    height:100dvh;
+    max-height:none;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    padding:76px 18px 26px;
+    background:#0b2236;
+    border-inline-start:1px solid #29485e;
+    transform:translateX(-105%);
+    transition:transform .28s cubic-bezier(.2,.8,.2,1);
+    visibility:hidden;
+    pointer-events:none;
+  }
   .library>header.header .nav.open{
     display:flex;
-    order:5;
-    width:100%;
-    flex-wrap:nowrap;
-    overflow-x:auto;
-    justify-content:flex-start;
-    padding:8px 0 10px;
+    transform:translateX(0);
+    visibility:visible;
+    pointer-events:auto;
   }
-  .library>header.header .nav.open a{
+  .library>header.header .nav a{
+    display:flex;
     flex:0 0 auto;
-    min-height:38px;
-    padding:7px 10px;
-    border-bottom:1px solid #29485e;
+    align-items:center;
+    width:100%;
+    min-height:48px;
+    padding:9px 12px;
+    border-bottom:1px solid rgba(255,255,255,.1);
+    white-space:normal;
   }
+  .library>header.header .menu-toggle{ position:relative; z-index:121; }
+  html.menu-open{ overflow:hidden; }
 }
 .library>header.header .menu-toggle{
   border-radius:0;
