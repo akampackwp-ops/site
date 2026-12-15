@@ -57,6 +57,8 @@ function pageAnalyzer(extraSheets){
  const inlineNodes=new Set();for(let n=root;n&&n.nodeType===1;n=n.parentElement)if(n.hasAttribute("style"))inlineNodes.add(n);root.querySelectorAll("[style]").forEach(n=>inlineNodes.add(n));
  for(const n of inlineNodes)addRule("/* inline style attribute: "+n.tagName.toLowerCase()+" */\n"+n.tagName.toLowerCase()+" { "+n.getAttribute("style")+" }","inline style attribute");
  for(const item of(Array.isArray(extraSheets)?extraSheets:[])){if(!item.text){warnings.push("خواندن نشد: "+item.url);continue;}try{const parsed=new CSSStyleSheet();parsed.replaceSync(item.text);const chunks=collect(parsed.cssRules,item.url);if(chunks.length)addRule(chunks.join("\n"),item.url);}catch(error){warnings.push("خطا در CSS خارجی "+item.url+": "+String(error));}}
+ const fetchedUrls=new Set((Array.isArray(extraSheets)?extraSheets:[]).filter(item=>item&&item.text).map(item=>item.url));
+ for(let i=inaccessible.length-1;i>=0;i--)if(fetchedUrls.has(inaccessible[i]))inaccessible.splice(i,1);
  const css=rulesOut.join("\n\n"),usedFonts=new Set();
  const animationText=css.match(/animation(?:-name)?\s*:\s*([^;}]+)/gi)||[];
  const animationNames=animationText.join(" ").split(/[,:\s]+/).filter(Boolean);
@@ -66,6 +68,7 @@ function pageAnalyzer(extraSheets){
  const classRefs=new Set(),scriptRefs=new Set();
  const scanClassRules=rules=>{for(const r of Array.from(rules||[])){if(r.selectorText){for(const m of r.selectorText.matchAll(/\.([_a-zA-Z][\w-]*)/g))classRefs.add(m[1]);}if(r.cssRules)scanClassRules(r.cssRules);}};
  for(const sheet of Array.from(document.styleSheets)){try{scanClassRules(sheet.cssRules);}catch(_){}}
+ for(const item of(Array.isArray(extraSheets)?extraSheets:[])){if(!item||!item.text)continue;try{const parsed=new CSSStyleSheet();parsed.replaceSync(item.text);scanClassRules(parsed.cssRules);}catch(_){}}
  for(const script of Array.from(document.scripts)){const source=script.textContent||"";for(const m of source.matchAll(/(?:classList\.(?:add|remove|toggle|contains)|className|querySelector(?:All)?)\s*[^;]{0,180}/g)){for(const cls of m[0].matchAll(/[_a-zA-Z][\w-]{1,}/g))scriptRefs.add(cls[0]);}}
  const htmlNodes=[root,...root.querySelectorAll("*")],classFindings=[],proposal=root.cloneNode(true);
  const proposalNodes=[proposal,...proposal.querySelectorAll("*")];
