@@ -60,7 +60,10 @@ document.addEventListener('keydown', event => {
     if (!arrowHandledByControl) activeDialog.onArrow?.(event);
     return;
   }
-  if (event.key === 'Tab') trapFocus(primaryNav, event);
+  if (event.key === 'Tab' && siteHeader?.classList.contains('menu-open')) {
+    trapFocus(primaryNav, event);
+    return;
+  }
   if (event.key === 'Escape') closeActiveMenu?.();
 });
 
