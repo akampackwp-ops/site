@@ -181,7 +181,10 @@ if (lightbox && certificateButtons.length &&
   let dragged = false;
 
   const showCertificate = (index, direction = 0) => {
-    activeCertificate = ((index % certificateButtons.length) + certificateButtons.length) % certificateButtons.length;
+    const requestedIndex = Number(index);
+    activeCertificate = Number.isInteger(requestedIndex)
+      ? ((requestedIndex % certificateButtons.length) + certificateButtons.length) % certificateButtons.length
+      : 0;
     const button = certificateButtons[activeCertificate];
     const image = button.querySelector('img');
     lightboxImage.classList.remove('slide-next', 'slide-prev');
