@@ -93,6 +93,11 @@ html[dir="rtl"] :where(h1, h2, h3, h4) {
   text-align: start;
 }
 
+html[dir="rtl"] :where(input, textarea, select) {
+  direction: rtl;
+  text-align: start;
+}
+
 /* Horizontal offset of the about image in RTL. */
 html[dir="rtl"] .about-media {
   padding-inline-start: 38px;
