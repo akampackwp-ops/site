@@ -1903,9 +1903,7 @@ button:focus:not(:focus-visible) {
   .industry-grid > div > span:first-child { min-width: 42px; width: 42px; height: 42px; }
   .industry-grid > div strong { font-size: 12px; }
 }
-@media (max-width: 420px) {
-}
-
+ 
 @media (max-width: 560px) {
   .brand-grid div { height: 92px; padding: 12px; }
   .brand-grid img { max-height: 58px; }
@@ -7679,7 +7677,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
  .contact-scene.layout-cutout .scene-heading h2{margin:7px 0 0;color:#fff;font:700 25px/1.45 Dana,sans-serif}
  .contact-scene.layout-cutout .scene-heading p{max-width:440px;margin:0;color:#aebdca;font:400 13px/2 Dana,sans-serif}
  .contact-scene.layout-cutout .eyebrow{color:#8bc4e2;font:700 10px/1.8 Dana,sans-serif;}
- .contact-scene.layout-cutout .contact-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+ 
  .contact-scene.layout-cutout .contact-card{min-width:0;min-height:250px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px 15px;text-align:center;text-decoration:none;color:#fff;background:#28749b;clip-path:polygon(0 0,calc(100% - 25px) 0,100% 25px,100% 100%,25px 100%,0 calc(100% - 25px));transition:transform .25s ease,border-color .25s ease,background .25s ease;border: 0;}
  .contact-scene.layout-cutout .contact-card:nth-child(even){background:#fff;color:#17283a;clip-path:polygon(25px 0,100% 0,100% calc(100% - 25px),calc(100% - 25px) 100%,0 100%,0 25px);}
  .contact-scene.layout-cutout .contact-card:hover{transform:translateY(-6px)}
@@ -7692,7 +7690,7 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
  .contact-scene.layout-cutout .card-mark{position:absolute;inset-inline-start:16px;bottom:13px;color:#28749b;font:400 17px/1 Arial,sans-serif;}
  .contact-scene.layout-cutout .contact-card:nth-child(even) .card-mark{position: absolute;inset-inline-start: 16px;bottom: 13px;color: var(--blue);font-size: 17px;top: auto;}
 @media(max-width:900px){
-  .contact-scene.layout-cutout .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
   .contact-scene.layout-cutout .scene-heading{align-items:flex-start;flex-direction:column;gap:10px}
 }
 @media(max-width:560px){
