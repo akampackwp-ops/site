@@ -181,6 +181,14 @@ document.addEventListener('keydown', event => {
   });
 });
 
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 680) {
+    document.querySelectorAll('.mobilenav details[open]').forEach(menu => {
+      menu.removeAttribute('open');
+    });
+  }
+});
+
 const revealTargets = new Set(
   document.querySelectorAll('.reveal, .heading.split, .brand-grid')
 );
