@@ -3347,20 +3347,20 @@ header nav a,
 }
 }
 
-.pricing{
+.cards.price{
   background: rgb(241 245 250);
   padding: 72px 0;
 }
 
-.pricing .price-intro{
+.cards.price .price-intro{
   margin-bottom: 27px;
 }
 
-.pricing .price-intro p{
+.cards.price .price-intro p{
   color: #5e7184;
 }
 
-.pricing .price-cards{
+.cards.price .price-cards{
   display: grid;
   grid-template-columns: repeat(6,1fr);
   gap: 1px;
@@ -3368,30 +3368,30 @@ header nav a,
   border: 1px solid #cbd8e2;
 }
 
-.pricing .price-cards article{
+.cards.price .price-cards article{
   background: #fff;
   padding: 20px 16px;
   min-height: 165px;
 }
 
-.pricing .price-cards b{
+.cards.price .price-cards b{
   font-size: 22px;
   color: #6ca6d4;
 }
 
-.pricing .price-cards h3{
+.cards.price .price-cards h3{
   font-size: 13px;
   color: #173b5c;
   margin: 7px 0;
 }
 
-.pricing .price-cards p{
+.cards.price .price-cards p{
   font-size: 11px;
   color: #65798b;
   margin: 0;
 }
 
-.pricing .price-cta{
+.cards.price .price-cta{
   margin-top: 20px;
   padding: 20px 24px;
   background: #082a49;
@@ -3402,13 +3402,13 @@ header nav a,
   gap: 25px;
 }
 
-.pricing .price-cta p{
+.cards.price .price-cta p{
   color: #c4d5e3;
   font-size: 11px;
   margin: 5px 0 0;
 }
 
-.pricing .price-cta a{
+.cards.price .price-cta a{
   color: #91c8ed;
   white-space: nowrap;
   font-size: 12px;
@@ -3416,11 +3416,11 @@ header nav a,
 }
 
 @media(max-width: 850px) {
-.pricing .price-cards{
+.cards.price .price-cards{
   grid-template-columns: repeat(3,1fr);
 }
 
-.pricing .price-cta{
+.cards.price .price-cta{
   align-items: flex-start;
   flex-direction: column;
 }
@@ -3876,7 +3876,7 @@ section, .wrap{
   .story{
   gap:40px;
 }
-  .pricing .price-cards{
+  .cards.price .price-cards{
   grid-template-columns:repeat(3,minmax(0,1fr));
 }
 }
@@ -3899,7 +3899,7 @@ section, .wrap{
   grid-template-columns:1fr;
   gap:25px;
 }
-  .pricing .price-cta{
+  .cards.price .price-cta{
   flex-wrap:wrap;
 }
 }
@@ -4005,7 +4005,7 @@ section, .wrap{
   width:calc(100% - 32px);
   padding:42px 0;
 }
-  :is(.table.spec,.table.wide) p, .cards > .wrap > p, .split-media p, .content-block p, .table.compare p, .pricing p{
+  :is(.table.spec,.table.wide) p, .cards > .wrap > p, .split-media p, .content-block p, .table.compare p, .cards.price p{
   font-size:12px;
   line-height:2.15;
 }
@@ -4042,31 +4042,31 @@ section, .wrap{
   font-size:16px;
 }
 
-  .industries, .split-list, .metrics, .table.compare, .pricing{
+  .industries, .split-list, .metrics, .table.compare, .cards.price{
   padding-block:44px;
 }
   .metrics .fact-grid, .split-list .fact-grid{
   grid-template-columns:repeat(2,minmax(0,1fr));
 }
 
-  .pricing .price-cards{
+  .cards.price .price-cards{
   grid-template-columns:repeat(2,minmax(0,1fr));
 }
-  .pricing .price-cards article{
+  .cards.price .price-cards article{
   min-width:0;
   min-height:0;
   padding:14px 12px;
 }
-  .pricing .price-cards b{
+  .cards.price .price-cards b{
   font-size:20px;
 }
-  .pricing .price-cta{
+  .cards.price .price-cta{
   align-items:flex-start;
   flex-direction:column;
   gap:12px;
   padding:16px;
 }
-  .pricing .price-cta a{
+  .cards.price .price-cta a{
   white-space:normal;
 }
   .content-block.text-list .buying-intro{
@@ -4116,7 +4116,7 @@ section, .wrap{
   .product-hero .hero-rail span{
   font-size:7px;
 }
-  .metrics .fact-grid, .split-list .fact-grid, .pricing .price-cards{
+  .metrics .fact-grid, .split-list .fact-grid, .cards.price .price-cards{
   grid-template-columns:minmax(0,1fr);
 }
   .cards .format-grid article{
@@ -12191,7 +12191,7 @@ body > header.sitehead .mobilenav nav a:active{
   .contact-root.message-contact82, .scene.form-scene, .info-scene {
     grid-template-columns: minmax(0, 1fr);
   }
-  .table.compare, .table.spec, .table.spec, .pricing, .facts, .price, .text-table {
+  .table.compare, .table.spec, .table.spec, .cards.price, .facts, .price, .text-table {
     max-width: 100%;
     overflow-x: auto;
   }
@@ -12272,7 +12272,7 @@ body > header.sitehead .mobilenav nav a:active{
   .contact-option .option-value, .mosaic-value { font-size: 11px; overflow-wrap: anywhere; }
   .contact-tiles .contact-tile { aspect-ratio: auto; min-height: 150px; padding: 13px; }
   .contact-tiles .contact-tile strong { font-size: 11px; overflow-wrap: anywhere; }
-  .table.compare, .table.spec, .table.spec, .pricing, .facts, .price, .text-table {
+  .table.compare, .table.spec, .table.spec, .cards.price, .facts, .price, .text-table {
     max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain;
   }
   img, video, iframe { max-width: 100%; }
