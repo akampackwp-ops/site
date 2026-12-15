@@ -4242,9 +4242,6 @@ section, .wrap{
  .product-hero .hero-rail{
   gap:12px;
 }
- .product-hero .hero-rail span{
-  font-size:8px;
-}
  .product-hero .hero-rail i{
   min-height:75px;
 }
