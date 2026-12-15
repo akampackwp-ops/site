@@ -140,22 +140,44 @@ if (menuToggle && primaryNav && siteHeader) {
   });
 }
 
-const items = document.querySelectorAll('.reveal, .heading.split, .brand-grid');
+const revealTargets = new Set(
+  document.querySelectorAll('.reveal, .heading.split, .brand-grid')
+);
+
+/* Product and element-library pages reveal each major content group as one unit. */
+if (document.body.classList.contains('reveal-page')) {
+  document.querySelectorAll('main > section, main > .ribbon, body > footer')
+    .forEach(item => revealTargets.add(item));
+}
+
+const revealItems = [...revealTargets];
+
 if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
+  let revealObserver;
+
+  try {
+    revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    revealItems.forEach(item => {
+      item.classList.add('reveal');
+      revealObserver.observe(item);
     });
-  }, { threshold: 0.12 });
-  items.forEach(item => {
-    item.classList.add('reveal');
-    observer.observe(item);
-  });
+
+    /* Only enable hidden-before-reveal styling after observer setup succeeds. */
+    document.documentElement.classList.add('reveal-ready');
+  } catch (error) {
+    revealObserver?.disconnect();
+    revealItems.forEach(item => item.classList.add('reveal', 'visible'));
+  }
 } else {
-  items.forEach(item => item.classList.add('visible'));
+  revealItems.forEach(item => item.classList.add('reveal', 'visible'));
 }
 
 const certificateButtons = [...document.querySelectorAll('.cert-grid figure > button')];
