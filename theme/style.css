@@ -1848,7 +1848,6 @@ button:focus:not(:focus-visible) {
   .heading.split > p {
     max-inline-size: 100%;
     margin-top: 10px;
-    font-size: 12px;
     line-height: 2.1;
   }
 }
