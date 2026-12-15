@@ -12308,6 +12308,54 @@ body > header.sitehead .mobilenav nav a:active{
 }
 
 
+
+/* Restore the original home brand wall layout from the approved backup. */
+.brands .brand-grid {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid rgb(216, 228, 234);
+  border-bottom: 1px solid rgb(216, 228, 234);
+}
+.brands .brand-grid > div {
+  display: flex;
+  min-height: 0;
+  height: 120px;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  border: 0;
+  border-inline-end: 1px solid rgb(216, 228, 234);
+  background: transparent;
+  transition: none;
+}
+.brands .brand-grid > div:last-child { border-inline-end: 0; }
+.brands .brand-grid > div:hover { background: transparent; border-color: rgb(216, 228, 234); }
+.brands .brand-grid img {
+  max-width: 100%;
+  max-inline-size: 100%;
+  max-height: 68px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  opacity: .8;
+}
+@media (max-width: 900px) {
+  .brands .brand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .brands .brand-grid > div { height: 100px; padding: 12px; }
+  .brands .brand-grid > div:nth-child(4n) { border-inline-end: 0; }
+  .brands .brand-grid > div:nth-child(-n+4) { border-bottom: 1px solid rgb(216, 228, 234); }
+}
+@media (max-width: 640px) {
+  .brands .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brands .brand-grid > div { height: 100px; }
+  .brands .brand-grid > div:nth-child(2n) { border-inline-end: 0; }
+  .brands .brand-grid > div:nth-child(-n+6) { border-bottom: 1px solid rgb(216, 228, 234); }
+}
+@media (max-width: 560px) {
+  .brands .brand-grid > div { height: 92px; padding: 12px; }
+  .brands .brand-grid img { max-height: 58px; }
+}
+
 /* Contact section keeps only its own border treatment; foreground colors come from back-dark. */
 .contact-section.back-dark { border-color: #29475b; }
 
