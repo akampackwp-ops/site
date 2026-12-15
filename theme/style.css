@@ -3986,7 +3986,7 @@ section, .wrap{
   .industries, .split-list, .metrics, .table.compare, .cards.price{
   padding-block:44px;
 }
-  .metrics .fact-grid, .split-list .fact-grid{
+  .metrics .fact-grid{
   grid-template-columns:repeat(2,minmax(0,1fr));
 }
 
@@ -4057,7 +4057,7 @@ section, .wrap{
   .product-hero .hero-rail span{
   font-size:7px;
 }
-  .metrics .fact-grid, .split-list .fact-grid, .cards.price .price-cards{
+  .metrics .fact-grid, .cards.price .price-cards{
   grid-template-columns:minmax(0,1fr);
 }
   .cards .format-grid article{
