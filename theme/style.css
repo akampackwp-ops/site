@@ -5256,7 +5256,7 @@ section, .wrap{
   :scope .faq-list details { border-bottom:1px solid #dce6ef; }
   :scope .faq-list summary { list-style:none; cursor:pointer; padding:16px 3px; font-size:12px; font-weight:800; }
   :scope .faq-list summary::-webkit-details-marker { display:none; }
-  :scope .faq-list summary::after { content:"+"; float: inline-start; color:#0d5aa4; font-size:18px; }
+  :scope .faq-list summary::after { content:"+"; float: inline-end; color:#0d5aa4; font-size:18px; }
   :scope .faq-list details[open] summary::after { content:"−"; }
   :scope .faq-list details p { margin:0; padding:0 3px 16px; font-size:11px; line-height:2.1; color:#63768a; }
   @media(max-width:680px) {
