@@ -10087,7 +10087,7 @@ body > header.sitehead .mobilenav nav a:active{
  .mosaic-card:nth-child(odd) .mosaic-mark{color:#fff}
  .mosaic-card:hover{transform:translateY(-6px)}
  .mosaic-card:focus-visible{outline:3px solid #8bc4e2;outline-offset:3px}
-@media(max-width:900px){ }
+
 @media(max-width:560px){ .contact-mosaic{padding:52px 16px}     .mosaic-icon{font-size:44px;min-height:56px}  .mosaic-label{font-size:11px}}
 
 
