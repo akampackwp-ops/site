@@ -332,7 +332,7 @@ if (lightbox && certificateButtons.length &&
 
 // About video lightbox
 const videoTrigger = document.querySelector('.video-play');
-const videoLightbox = document.querySelector('.about-video');
+const videoLightbox = document.querySelector('.video-popup:not(.events-video));
 const video = videoLightbox?.querySelector('video');
 const closeVideoButton = videoLightbox?.querySelector(':scope > button:first-child');
 
@@ -482,7 +482,7 @@ if (reducedMotionQuery?.addEventListener) {
 }
 
 // Exhibition video gallery
-const eventVideoPopup = document.querySelector('.event-video');
+const eventVideoPopup = document.querySelector('.events-video');
 const eventVideos = [...(eventVideoPopup?.querySelectorAll('.video-list video') ?? [])];
 const eventVideoClose = eventVideoPopup?.querySelector(':scope > button:first-child');
 const eventVideoPrev = eventVideoPopup?.querySelector('.video-prev');
