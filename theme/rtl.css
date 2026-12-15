@@ -104,21 +104,21 @@ html[dir="rtl"] .about-media::before {
 }
 
 /* Align the home hero note to the RTL reading edge. */
-html[dir="rtl"] #top.hero .hero-note {
+html[dir="rtl"] .top.hero .hero-note {
   padding-inline-start: 18px;
   padding-inline-end: 0;
 }
 
 @media (max-width: 1000px) {
   /* Mirror the mobile drawer so it enters from the left in RTL. */
-  html[dir="rtl"] header #primary-nav {
+  html[dir="rtl"] header .primary-nav {
     right: auto;
     left: 0;
     transform: translateX(-105%);
     transform-origin: left center;
   }
 
-  html[dir="rtl"] header #primary-nav.is-open {
+  html[dir="rtl"] header .primary-nav.is-open {
     transform: translateX(0);
   }
 
