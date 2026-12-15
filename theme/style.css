@@ -140,7 +140,7 @@ nav a:hover {
   /* Keep the mobile drawer and its controls in one reliable stacking layer. */
   html.menu-open { overflow: hidden; }
   header.menu-open { z-index: 1100; }
-  header .menu-toggle { position: relative; z-index: 1102; }
+  header .menu-toggle { position: relative; z-index: auto; }
   header .nav-backdrop { z-index: 1100; }
   header .primary-nav { z-index: 1101; }
   header .primary-nav.is-open {
@@ -2058,7 +2058,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   header .nav-close {
     position: absolute;
     top: 17px;
-    inset-inline-end: 17px;
+    right: 17px;
     display: grid;
     place-items: center;
     width: 40px;
@@ -12267,7 +12267,7 @@ body > header.sitehead .mobilenav nav a:active{
   .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .hero-actions .button { width: 100%; justify-content: center; }
   .hero-note { max-width: 100%; }
-  .feature-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .feature-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
   .product-grid, .grid.cols4, .grid.cols7, .market-grid, .industry-grid, .cert-grid,
   .contact-options-grid, .mosaic-grid, .contact-tiles .tiles-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
