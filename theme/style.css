@@ -2187,7 +2187,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     align-self: start;
     width: auto;
     max-width: max-content;
-    min-height: 40px;
+    min-height: 44px;
     padding: 8px 15px;
     white-space: nowrap;
   }
