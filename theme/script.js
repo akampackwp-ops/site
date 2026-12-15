@@ -301,8 +301,11 @@ const syncHeroVideoMotion = () => {
 };
 if (reducedMotionQuery) {
   syncHeroVideoMotion();
-  reducedMotionQuery.addEventListener?.('change', syncHeroVideoMotion);
-  reducedMotionQuery.addListener?.(syncHeroVideoMotion);
+  if (reducedMotionQuery.addEventListener) {
+    reducedMotionQuery.addEventListener('change', syncHeroVideoMotion);
+  } else {
+    reducedMotionQuery.addListener?.(syncHeroVideoMotion);
+  }
 }
 document.querySelectorAll('[data-slider]').forEach(slider => {
   const slides = [...slider.querySelectorAll('[data-slider-slides] img')];
