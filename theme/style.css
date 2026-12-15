@@ -1180,7 +1180,6 @@ background: rgb(8, 103, 213);
   color: rgb(115, 153, 187);
   background: rgb(243, 247, 251);
   border: 1px solid rgb(228, 236, 244);
-  border-radius: 12px
 }
 
 .industries .industry-grid > div:hover {
@@ -2387,7 +2386,6 @@ header nav a,
     min-width: 0;
     width: 42px;
     height: 42px;
-    border-radius: 12px;
   }
 
   .industry-grid > div > span:first-child svg {
