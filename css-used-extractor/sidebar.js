@@ -1,275 +1,92 @@
-const extractButton = document.getElementById("extract");
-const copyButton = document.getElementById("copy");
-const downloadButton = document.getElementById("download");
-const output = document.getElementById("output");
-const status = document.getElementById("status");
-
-function setResult(css, details) {
-  output.value = css || "";
-  copyButton.disabled = !css;
-  downloadButton.disabled = !css;
-  status.textContent = details;
+const $=id=>document.getElementById(id);
+const analyzeButton=$("analyze"),copyButton=$("copy"),downloadButton=$("download"),output=$("output"),status=$("status");
+let lastResult=null;
+document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===button));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id==="panel-"+button.dataset.tab));
+}));
+function esc(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function pageAnalyzer(extraSheets){
+ const root=$0;
+ if(!root||root.nodeType!==1)return{error:"ابتدا یک عنصر را در پنل Elements انتخاب کنید."};
+ const inScope=node=>node===root||root.contains(node);
+ const ancestor=node=>node!==root&&node.contains(root);
+ const inaccessible=[],warnings=[],sources=new Set(),matched=new Set(),rulesOut=[],seenRules=new Set(),simplifications=[],declarations=[];
+ let ruleCount=0;
+ const splitSelectors=text=>{const out=[];let start=0,depth=0,quote="";for(let i=0;i<text.length;i++){const c=text[i];if(quote){if(c===quote&&text[i-1]!=="\\")quote="";}else if(c==='"'||c==="'")quote=c;else if(c==="("||c==="[")depth++;else if(c===")"||c==="]")depth--;else if(c===","&&depth===0){out.push(text.slice(start,i).trim());start=i+1;}}out.push(text.slice(start).trim());return out.filter(Boolean);};
+ const relax=selector=>selector.replace(/::[\w-]+(?:\([^)]*\))?/g,"").replace(/:(hover|focus|focus-visible|focus-within|active|visited|link|target|checked|disabled|enabled|required|optional|valid|invalid|read-only|read-write)\b/g,"");
+ const query=selector=>{try{return [...document.querySelectorAll(selector||"*")];}catch(_){return null;}};
+ const touches=selector=>{const nodes=query(relax(selector));return !!nodes&&nodes.some(n=>inScope(n)||ancestor(n));};
+ const addRule=(css,source)=>{const key=css.trim();if(!key||seenRules.has(key))return;seenRules.add(key);rulesOut.push(key);if(source)sources.add(source);};
+ const specificity=selector=>{const s=selector.replace(/:where\([^)]*\)/g,"");const ids=(s.match(/#[\w-]+/g)||[]).length;const classes=(s.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+(?:\([^)]*\))?/g)||[]).length;const stripped=s.replace(/#[\w-]+|\.[\w-]+|\[[^\]]+\]|::?[\w-]+(?:\([^)]*\))?/g," ");const tags=(stripped.match(/(^|[\s>+~])(?:[a-zA-Z][\w-]*|\*)/g)||[]).filter(x=>x.trim()!=="*").length;return [ids,classes,tags];};
+ const sameSpec=(a,b)=>specificity(a).join(",")===specificity(b).join(",");
+ const sameSet=(a,b)=>{const x=query(a),y=query(b);if(!x||!y||x.length!==y.length)return false;const set=new Set(x);return y.every(n=>set.has(n));};
+ const simplify=selector=>{
+  if(/[,:\[\]>+~]/.test(selector)||selector.includes("("))return;
+  const tokens=selector.trim().split(/\s+/);if(tokens.length<3||tokens.some(t=>!t))return;
+  let current=tokens.slice(),changed=true;
+  while(changed&&current.length>2){changed=false;for(let i=1;i<current.length-1;i++){const candidate=current.filter((_,j)=>j!==i).join(" ");if(sameSet(selector,candidate)){current=current.filter((_,j)=>j!==i);changed=true;break;}}}
+  const candidate=current.join(" ");if(candidate!==selector&&sameSet(selector,candidate)){
+   const equal=sameSpec(selector,candidate);
+   simplifications.push({from:selector,to:candidate,safe:equal,reason:equal?"همان عناصر و همان Specificity":"همان عناصر، اما Specificity تغییر می‌کند"});
+  }
+ };
+ const collect=(rules,source)=>{
+  const chunks=[];
+  for(const rule of Array.from(rules||[])){
+   if(rule.type===CSSRule.STYLE_RULE){
+    const selectors=splitSelectors(rule.selectorText),relevant=selectors.filter(touches);
+    if(relevant.length){
+     chunks.push(rule.cssText);ruleCount++;
+     for(const selector of relevant){
+      const nodes=query(relax(selector));if(nodes)nodes.filter(inScope).forEach(n=>matched.add(n));
+      simplify(selector);
+     }
+     for(const declaration of Array.from(rule.style||[])){
+      const value=rule.style.getPropertyValue(declaration).trim(),important=rule.style.getPropertyPriority(declaration)==="important";
+      declarations.push({property:declaration,value,important,selector:rule.selectorText,source});
+     }
+    }
+   }else if(rule.type===CSSRule.IMPORT_RULE){try{if(rule.styleSheet)chunks.push(...collect(rule.styleSheet.cssRules,rule.href||source));}catch(_){if(rule.href)inaccessible.push(rule.href);}}
+   else if(rule.cssRules){const nested=collect(rule.cssRules,source);if(nested.length){const open=rule.cssText.indexOf("{"),header=open>=0?rule.cssText.slice(0,open).trim():"@media all";chunks.push(header+" {\\n"+nested.join("\\n")+"\\n}");}}
+  }
+  if(chunks.length&&source)sources.add(source);return chunks;
+ };
+ for(const sheet of Array.from(document.styleSheets)){const source=sheet.href||"inline <style>";try{const chunks=collect(sheet.cssRules,source);if(chunks.length)addRule(chunks.join("\\n"),source);}catch(_){if(sheet.href)inaccessible.push(sheet.href);}}
+ const inlineNodes=new Set();for(let n=root;n&&n.nodeType===1;n=n.parentElement)if(n.hasAttribute("style"))inlineNodes.add(n);root.querySelectorAll("[style]").forEach(n=>inlineNodes.add(n));
+ for(const n of inlineNodes)addRule("/* inline style attribute: "+n.tagName.toLowerCase()+" */\\n"+n.tagName.toLowerCase()+" { "+n.getAttribute("style")+" }","inline style attribute");
+ for(const item of(Array.isArray(extraSheets)?extraSheets:[])){if(!item.text){warnings.push("خواندن نشد: "+item.url);continue;}try{const parsed=new CSSStyleSheet();parsed.replaceSync(item.text);const chunks=collect(parsed.cssRules,item.url);if(chunks.length)addRule(chunks.join("\\n"),item.url);}catch(error){warnings.push("خطا در CSS خارجی "+item.url+": "+String(error));}}
+ const css=rulesOut.join("\\n\\n"),usedFonts=new Set();for(const m of css.matchAll(/font-family\s*:\s*([^;}]+)/gi))m[1].split(",").forEach(f=>usedFonts.add(f.trim().replace(/^["']|["']$/g,"").toLowerCase()));
+ for(const sheet of Array.from(document.styleSheets)){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.type===CSSRule.FONT_FACE_RULE){const f=r.style.getPropertyValue("font-family").trim().replace(/^["']|["']$/g,"").toLowerCase();if(usedFonts.has(f))addRule(r.cssText,sheet.href||"inline <style>");}else if(r.cssRules)scan(r.cssRules);}};scan(sheet.cssRules);}catch(_){}}
+ const groups=new Map();for(const d of declarations){const key=d.property+"|"+d.value+"|"+d.important;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(d);}
+ const duplicates=[...groups.values()].filter(g=>g.length>1);
+ const byProperty=new Map();for(const d of declarations){if(!byProperty.has(d.property))byProperty.set(d.property,[]);byProperty.get(d.property).push(d);}
+ const conflicts=[...byProperty.entries()].map(([property,items])=>({property,items})).filter(x=>new Set(x.items.map(i=>i.value+"|"+i.important)).size>1);
+ return{css,ruleCount,matchedElements:matched.size,sourceCount:sources.size,inaccessible:[...new Set(inaccessible)],warnings,simplifications,duplicates,conflicts,selected:root.tagName.toLowerCase()+(root.id?"#"+root.id:"")+(root.classList.length?"."+[...root.classList].join("."):""),declarationCount:declarations.length};
 }
-
-// Runs inside the inspected page, where DevTools exposes the selected node as $0.
-function pageExtractor(extraSheets) {
-  const root = $0;
-  if (!root || root.nodeType !== 1) return { error: "Select an HTML element in the Elements panel first." };
-
-  const inaccessible = [];
-  const warnings = [];
-  const sources = new Set();
-  const matchedElements = new Set();
-  const outputRules = [];
-  const seen = new Set();
-  let ruleCount = 0;
-
-  const inSubtree = (node) => node === root || root.contains(node);
-  const isAncestor = (node) => node !== root && node.contains(root);
-
-  function splitSelectors(text) {
-    const parts = [];
-    let start = 0, depth = 0, quote = "";
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (quote) {
-        if (c === quote && text[i - 1] !== "\\") quote = "";
-      } else if (c === '"' || c === "'") quote = c;
-      else if (c === "(" || c === "[") depth++;
-      else if (c === ")" || c === "]") depth--;
-      else if (c === "," && depth === 0) {
-        parts.push(text.slice(start, i).trim());
-        start = i + 1;
-      }
-    }
-    parts.push(text.slice(start).trim());
-    return parts.filter(Boolean);
-  }
-
-  function relaxSelector(selector) {
-    return selector
-      .replace(/::[\w-]+(?:\([^)]*\))?/g, "")
-      .replace(/:(hover|focus|focus-visible|focus-within|active|visited|link|target|checked|disabled|enabled|required|optional|valid|invalid|read-only|read-write)\b/g, "");
-  }
-
-  function selectorTouchesScope(selector) {
-    const testSelector = relaxSelector(selector);
-    try {
-      for (const node of document.querySelectorAll(testSelector || "*")) {
-        // Keep matching descendants and matching ancestors such as html/body
-        // and layout wrappers: their inherited values and custom properties matter.
-        if (inSubtree(node) || isAncestor(node)) return true;
-      }
-    } catch (_) {}
-    return false;
-  }
-
-  function add(text, source) {
-    const key = text.trim();
-    if (!key || seen.has(key)) return;
-    seen.add(key);
-    outputRules.push(key);
-    if (source) sources.add(source);
-  }
-
-  function collect(rules, source) {
-    const chunks = [];
-    for (const rule of Array.from(rules || [])) {
-      if (rule.type === CSSRule.STYLE_RULE) {
-        const relevant = splitSelectors(rule.selectorText).filter(selectorTouchesScope);
-        if (relevant.length) {
-          chunks.push(rule.cssText);
-          ruleCount++;
-          for (const selector of relevant) {
-            try {
-              document.querySelectorAll(relaxSelector(selector) || "*").forEach(node => {
-                if (inSubtree(node)) matchedElements.add(node);
-              });
-            } catch (_) {}
-          }
-        }
-      } else if (rule.type === CSSRule.IMPORT_RULE) {
-        try {
-          if (rule.styleSheet) chunks.push(...collect(rule.styleSheet.cssRules, rule.href || source));
-        } catch (_) {
-          if (rule.href) inaccessible.push(rule.href);
-        }
-      } else if (rule.cssRules) {
-        const nested = collect(rule.cssRules, source);
-        if (nested.length) {
-          const open = rule.cssText.indexOf("{");
-          const header = open >= 0 ? rule.cssText.slice(0, open).trim() : "@media all";
-          chunks.push(header + " {\n" + nested.join("\n") + "\n}");
-        }
-      }
-    }
-    if (chunks.length && source) sources.add(source);
-    return chunks;
-  }
-
-  for (const sheet of Array.from(document.styleSheets)) {
-    const source = sheet.href || "inline <style>";
-    try {
-      const chunks = collect(sheet.cssRules, source);
-      if (chunks.length) add(chunks.join("\n"), source);
-    } catch (_) {
-      if (sheet.href) inaccessible.push(sheet.href);
-    }
-  }
-
-  // Inline styles on the selected subtree and all its ancestors (including body/html).
-  const inlineNodes = new Set();
-  for (let node = root; node && node.nodeType === 1; node = node.parentElement) {
-    if (node.hasAttribute("style")) inlineNodes.add(node);
-  }
-  root.querySelectorAll("[style]").forEach(node => inlineNodes.add(node));
-  for (const node of inlineNodes) {
-    add("/* inline style attribute: " + node.tagName.toLowerCase() + " */\n" +
-      node.tagName.toLowerCase() + " { " + node.getAttribute("style") + " }", "inline style attribute");
-  }
-
-  for (const item of (Array.isArray(extraSheets) ? extraSheets : [])) {
-    if (!item.text) {
-      warnings.push("Could not read " + item.url + (item.error ? ": " + item.error : ""));
-      continue;
-    }
-    try {
-      const parsed = new CSSStyleSheet();
-      parsed.replaceSync(item.text);
-      const chunks = collect(parsed.cssRules, item.url);
-      if (chunks.length) add(chunks.join("\n"), item.url);
-    } catch (error) {
-      warnings.push("Could not parse " + item.url + ": " + String(error));
-    }
-  }
-
-  // Include matching @font-face definitions used by the extracted declarations.
-  const cssBeforeFonts = outputRules.join("\n\n");
-  const usedFonts = new Set();
-  for (const match of cssBeforeFonts.matchAll(/font-family\s*:\s*([^;}]+)/gi)) {
-    match[1].split(",").forEach(font => usedFonts.add(font.trim().replace(/^["']|["']$/g, "").toLowerCase()));
-  }
-  if (usedFonts.size) {
-    for (const sheet of Array.from(document.styleSheets)) {
-      try {
-        const scanFonts = (rules) => {
-          for (const rule of Array.from(rules || [])) {
-            if (rule.type === CSSRule.FONT_FACE_RULE) {
-              const family = rule.style.getPropertyValue("font-family").trim().replace(/^["']|["']$/g, "").toLowerCase();
-              if (usedFonts.has(family)) add(rule.cssText, sheet.href || "inline <style>");
-            } else if (rule.cssRules) scanFonts(rule.cssRules);
-          }
-        };
-        scanFonts(sheet.cssRules);
-      } catch (_) {}
-    }
-  }
-
-  return {
-    css: outputRules.join("\n\n"),
-    ruleCount,
-    matchedElements: matchedElements.size,
-    sourceCount: sources.size,
-    inaccessible: Array.from(new Set(inaccessible)),
-    warnings,
-    selected: root.tagName.toLowerCase() + (root.id ? "#" + root.id : "") +
-      (root.classList.length ? "." + Array.from(root.classList).join(".") : "")
-  };
+function render(result){
+ lastResult=result;output.value=result.css||"";copyButton.disabled=!result.css;downloadButton.disabled=!result.css;
+ const warnings=[...(result.warnings||[])];if(result.inaccessible?.length)warnings.push("فایل‌های غیرقابل‌دسترسی: "+result.inaccessible.length);
+ status.textContent="عنصر: "+result.selected+"\nقوانین: "+result.ruleCount+" | عناصر منطبق: "+result.matchedElements+" | منابع: "+result.sourceCount+" | declarationها: "+result.declarationCount+(warnings.length?"\nهشدار: "+warnings.join(" | "):"");
+ $("simplifications").innerHTML=result.simplifications.length?result.simplifications.map(x=>'<div class="item"><span class="'+(x.safe?"good":"warn")+'">'+(x.safe?"ایمن":"نیازمند بررسی")+'</span><code>'+esc(x.from)+'\n↓\n'+esc(x.to)+'</code><div class="small">'+esc(x.reason)+'</div></div>').join(""):'<div class="item">برای selectorهای بررسی‌شده، مسیر ساده‌تری با تطبیق دقیق عناصر پیدا نشد. selectorهای پیچیده و دارای pseudo/attribute فعلاً عمداً ساده‌سازی نمی‌شوند.</div>';
+ const duplicateHtml=result.duplicates.map(g=>'<div class="item"><b>تکرار declaration ('+g.length+' بار)</b><code>'+esc(g[0].property+": "+g[0].value+(g[0].important?" !important":""))+'</code><div class="small">'+g.map(x=>esc(x.selector)).join("<br>")+'</div></div>').join("");
+ const conflictHtml=result.conflicts.map(g=>'<div class="item"><b>'+esc(g.property)+'</b>'+g.items.map(x=>'<code>'+esc(x.value+(x.important?" !important":""))+' — '+esc(x.selector)+'</code>').join("")+'</div>').join("");
+ $("findings").innerHTML='<div class="item"><b>تکرارها:</b> '+result.duplicates.length+' گروه<br><b>ویژگی‌های دارای مقادیر متفاوت:</b> '+result.conflicts.length+' مورد<div class="small">این گزارش تعارض احتمالی را نشان می‌دهد؛ تشخیص برنده نهایی Cascade به ترتیب، لایه‌ها، media و specificity وابسته است.</div></div>'+(duplicateHtml||'<div class="item">تکرار declaration در قوانین منطبق پیدا نشد.</div>')+(conflictHtml||'<div class="item">تعارض مقداری در declarationهای منطبق پیدا نشد.</div>');
 }
-
-extractButton.addEventListener("click", requestExtraction);
-
-let extractionInProgress = false;
-let extractionQueued = false;
-
-function requestExtraction() {
-  if (extractionInProgress) {
-    extractionQueued = true;
-    return;
-  }
-  extractionInProgress = true;
-  extractButton.disabled = true;
-  status.textContent = "Element selected — extracting CSS automatically...";
-  runExtraction();
-}
-
-function runExtraction() {
-  const expression = "(" + pageExtractor.toString() + ")([])";
-  chrome.devtools.inspectedWindow.eval(expression, { useContentScriptContext: false }, (initial, exceptionInfo) => {
-    if (exceptionInfo) {
-      setResult("", "Extraction failed: " + (exceptionInfo.description || "Could not inspect the selected element."));
-      finishAuto();
-      return;
-    }
-    if (initial?.error) {
-      setResult("", initial.error);
-      finishAuto();
-      return;
-    }
-    const urls = initial?.inaccessible || [];
-    if (!urls.length) {
-      finish(initial);
-      finishAuto();
-      return;
-    }
-    status.textContent = "Reading " + urls.length + " cross-origin stylesheet(s)...";
-    chrome.runtime.sendMessage({ type: "FETCH_CSS", urls }, (fetched) => {
-      if (chrome.runtime.lastError) {
-        initial.warnings = (initial.warnings || []).concat(chrome.runtime.lastError.message);
-        finish(initial);
-        finishAuto();
-        return;
-      }
-      const expressionWithFetched = "(" + pageExtractor.toString() + ")(" + JSON.stringify(fetched || []) + ")";
-      chrome.devtools.inspectedWindow.eval(expressionWithFetched, { useContentScriptContext: false }, (result, error) => {
-        if (error) {
-          initial.warnings = (initial.warnings || []).concat(error.description || "Could not process external CSS.");
-          finish(initial);
-        } else finish(result || initial);
-        finishAuto();
-      });
-    });
+let busy=false;
+function run(){if(busy)return;busy=true;analyzeButton.disabled=true;status.textContent="در حال تحلیل CSS و بررسی selectorها…";
+ const expr="("+pageAnalyzer.toString()+")([])";
+ chrome.devtools.inspectedWindow.eval(expr,{useContentScriptContext:false},(result,error)=>{
+  if(error||result?.error){status.textContent=error?.description||result?.error||"تحلیل انجام نشد.";busy=false;analyzeButton.disabled=false;return;}
+  const urls=result.inaccessible||[];if(!urls.length){render(result);busy=false;analyzeButton.disabled=false;return;}
+  chrome.runtime.sendMessage({type:"FETCH_CSS",urls},fetched=>{
+   const expr2="("+pageAnalyzer.toString()+")("+JSON.stringify(fetched||[])+")";
+   chrome.devtools.inspectedWindow.eval(expr2,{useContentScriptContext:false},(complete,err)=>{render(complete||result);if(err)status.textContent+="\\n"+err.description;busy=false;analyzeButton.disabled=false;});
   });
+ });
 }
-
-function finishAuto() {
-  extractionInProgress = false;
-  extractButton.disabled = false;
-  if (extractionQueued) {
-    extractionQueued = false;
-    requestExtraction();
-  }
-}
-
-chrome.runtime.onMessage.addListener((message) => {
-  if (message?.type === "CSS_USED_SELECTION_CHANGED") requestExtraction();
-});
-
-// Extract the current Elements-panel selection as soon as the sidebar opens.
-requestExtraction();
-
-function finish(result) {
-  const warnings = result.warnings?.length ? "\nWarnings: " + result.warnings.join(" | ") : "";
-  setResult(result.css || "", "Selected: " + result.selected +
-    "\nRules: " + result.ruleCount + " | Matched elements: " + result.matchedElements +
-    " | Sources: " + result.sourceCount + warnings);
-  extractButton.disabled = false;
-}
-
-copyButton.addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(output.value);
-    status.textContent += "\nCopied to clipboard.";
-  } catch (_) {
-    output.focus(); output.select(); document.execCommand("copy");
-    status.textContent += "\nCopied (fallback).";
-  }
-});
-
-downloadButton.addEventListener("click", () => {
-  const blob = new Blob([output.value], { type: "text/css;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url; link.download = "selected-section.css"; link.click();
-  URL.revokeObjectURL(url);
-});
+analyzeButton.addEventListener("click",run);
+chrome.runtime.onMessage.addListener(message=>{if(message?.type==="CSS_USED_SELECTION_CHANGED")run();});
+run();
+copyButton.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent+="\\nCSS کپی شد.";}catch(_){output.focus();output.select();document.execCommand("copy");status.textContent+="\\nCSS کپی شد."; }});
+downloadButton.addEventListener("click",()=>{const blob=new Blob([output.value],{type:"text/css;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="akampack-used.css";a.click();URL.revokeObjectURL(url);});
