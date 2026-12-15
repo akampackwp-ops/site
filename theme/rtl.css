@@ -35,12 +35,6 @@ html[lang="fa"] .about-media::before {
 html[lang="fa"] .about-media::before {
   inset: 38px 38px 0px 0px!important;
 }
-/* Align the home hero note to the RTL reading edge. */
-html[lang="fa"] .top.hero .hero-note {
-  padding-inline-start: 18px;
-  padding-inline-end: 0;
-}
-
 @media (max-width: 1000px) {
   /* Mirror the mobile drawer so it enters from the left in RTL. */
   html[lang="fa"] header .primary-nav {
