@@ -3308,12 +3308,6 @@ header nav a,
   margin: 0;
 }
 
-.table.compare .table-note{
-  font-size: 10px;
-  margin-top: 12px;
-  color: #7a8e9e;
-}
-
 @media(max-width: 600px) {
 .table.compare .wrap{
   width:calc(100% - 32px);
@@ -4911,10 +4905,6 @@ section, .wrap{
         width:calc(100% - 30px)
     }
 
-    .rows .decision-grid, .rows .format-grid, .rows .faq-list{
-        grid-template-columns: 1fr
-    }
-
     .rows .guide-row{
         grid-template-columns: 32px 85px 1fr;
         gap: 10px
@@ -4924,24 +4914,11 @@ section, .wrap{
         display: none
     }
 
-    .rows .format-grid article{
-        grid-template-columns: 50px 1fr;
-        padding: 16px
-    }
-
-    .rows .format-mark{
-        width: 45px;
-        height: 45px
-    }
 }
 
 
 
 /* Stage 9 — Shrink collection styles, scoped to the shrink source only. */
-
-
-.guide-hero .hero-inner{width:min(1160px,calc(100% - 48px));margin:auto}.guide-hero .hero-topline{display:flex;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #ffffff40;font-size:10px;color:#a9c2d5}.guide-hero .hero-grid>div:first-child>span, .guide-hero .check>div>div:first-child>span{font-size:10px;color:#76b7e5;font-weight:700}.guide-hero .guide-card strong{padding:12px;background:#ffffff12;font-size:14px}.guide-hero .check>.hero-inner{display:grid;grid-template-columns:.8fr 1.2fr;gap:65px}@media(max-width:800px){.guide-hero .hero-grid, .guide-hero .check>.hero-inner{grid-template-columns:1fr;gap:30px}}@media(max-width:520px){}
-
 
 
 .guide-hero .hero-inner{width:min(1160px,calc(100% - 48px));margin-inline:auto}
@@ -5159,12 +5136,12 @@ section, .wrap{
 }
 
 @media(max-width: 900px) {
-    .facts .intro-grid, .appearance .intro-grid, .eco .intro-grid, .facts .split, .appearance .split, .eco .split{
+    .eco .split{
         grid-template-columns:1fr;
         gap: 28px
     }
 
-    .facts .fact-grid, .appearance .fact-grid, .eco .fact-grid{
+    .facts .fact-grid{
         grid-template-columns: repeat(2,1fr)
     }
 }
@@ -5174,19 +5151,7 @@ section, .wrap{
         width:calc(100% - 32px)
     }
 
-    .facts .intro, .appearance .intro, .eco .intro, .facts .facts, .appearance .facts, .eco .facts, .facts .cards.tiles, .appearance .cards.tiles, .eco .cards.tiles, .facts .thickness, .appearance .thickness, .eco .thickness, .facts .cards, .appearance .cards, .eco .cards, .facts .appearance, .appearance .appearance, .eco .appearance, .facts .uses, .appearance .uses, .eco .uses, .facts .benefits, .appearance .benefits, .eco .benefits, .facts .compare, .appearance .compare, .eco .compare, .facts .eco, .appearance .eco, .eco .eco{
-        padding: 45px 0
-    }
-
-    .facts .format-list, .appearance .format-list, .eco .format-list{
-        grid-template-columns: 1fr
-    }
-
-    .facts .fact-grid, .appearance .fact-grid, .eco .fact-grid{
-        grid-template-columns: 1fr 1fr
-    }
-
-    .facts .fact-grid article, .appearance .fact-grid article, .eco .fact-grid article{
+    .facts .fact-grid article{
         padding: 12px;
         min-height: 102px
     }
@@ -5205,7 +5170,7 @@ section, .wrap{
 /* Stage 10 — Remaining shrink layouts and collection wrapper styles. */
 
 
-.editorial{color:#193d5b;background:#fff}.editorial .eyebrow{font-size:10px;color:#0b69b8;font-weight:700}.editorial h1{font-size:clamp(32px,3.8vw,48px);line-height:1.65;color:#143a5b;margin:14px 0}.editorial p{font-size:12px;line-height:2.5;color:#6b8093}.editorial .hero-image figcaption{position:absolute;bottom:0;inset-inline-end:0;background:#071d35;color:#fff;padding:11px 15px;font-size:10px}.editorial .editorial-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}.editorial blockquote{margin:25px 0 0;padding:16px 18px;border-inline-start: 3px solid #0b69b8;background:#edf3f8;color:#234e70;font-size:12px;line-height:2}.editorial .process{padding:85px 0;background:#fff}.editorial .process ol{list-style:none;padding:0;margin:0;border-top:1px solid #d5e0e8}.editorial .process li{display:grid;grid-template-columns:55px 1fr;gap:18px;padding:16px 5px;border-bottom:1px solid #d5e0e8}.editorial .process li>b{color:#0b69b8;font-size:11px}.editorial .process h3{font-size:14px;color:#173e5f;margin-bottom:5px}.editorial .process li p{font-size:10px}.editorial .spec-table{border-top:1px solid #ffffff40}.editorial .spec-table div{display:grid;grid-template-columns:.7fr 1.3fr;padding:16px 8px;border-bottom:1px solid #ffffff30}.editorial .spec-table span{font-size:11px;color:#a9c0d5}.editorial .spec-table b{font-size:12px;color:#fff}@media(max-width:850px){.editorial .editorial-grid{gap:35px}}@media(max-width:650px){.editorial .wrap{width:calc(100% - 34px)} .editorial .process,  .editorial .spec,  .editorial .faq{padding:55px 0}.editorial .editorial-grid{grid-template-columns:1fr;gap:25px}.editorial .spec-table div{grid-template-columns:.75fr 1.25fr}}
+.editorial{color:#193d5b;background:#fff}.editorial .eyebrow{font-size:10px;color:#0b69b8;font-weight:700}.editorial p{font-size:12px;line-height:2.5;color:#6b8093}.editorial .editorial-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}.editorial blockquote{margin:25px 0 0;padding:16px 18px;border-inline-start: 3px solid #0b69b8;background:#edf3f8;color:#234e70;font-size:12px;line-height:2}@media(max-width:850px){.editorial .editorial-grid{gap:35px}}@media(max-width:650px){.editorial .wrap{width:calc(100% - 34px)}.editorial .editorial-grid{grid-template-columns:1fr;gap:25px}}
 
 
 /* Stage 12 — General product guide layouts, scoped to their original part containers. */
@@ -5246,22 +5211,11 @@ section, .wrap{
     width:min(1240px,calc(100% - 48px));
     margin-inline:auto;
   }
-  .media-text.process > .media-inner > .process-body {
-    display:grid;
-    grid-template-columns:.8fr 1fr;
-    gap:60px;
-    align-items:center;
-  }
 .media-text.process figure { height:360px; margin:0; }
 .media-text.process figure img { display:block; width:100%; height:100%; object-fit:cover; }
-.cards.tiles > .material-inner {
-    width:min(1240px,calc(100% - 48px));
-    margin-inline:auto;
-}
 .cards.tiles .heading { max-width:790px; margin-bottom:28px; }
 @media(max-width:560px) {
   .cards.tiles { padding-block:52px; }
-  .cards.tiles > .material-inner { width:calc(100% - 32px); }
  
 }
 
