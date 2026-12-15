@@ -4648,7 +4648,7 @@ section, .wrap{
         height: 245px
     }
 
-    :scope,:scope .performance,:scope .faq {
+    :scope,:scope .faq {
         padding: 48px 20px
     }
 
