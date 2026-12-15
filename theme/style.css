@@ -2811,34 +2811,34 @@ header nav a,
   font-size: 11px;
 }
 
-:is(.specs,.differences) p{
+:is(.table.spec,.differences) p{
   font-size: 13px;
   line-height: 2.35;
   color: #61798e;
   margin: 0 0 25px;
 }
 
-:is(.specs,.differences) h1, :is(.specs,.differences) h3{
+:is(.table.spec,.differences) h1, :is(.table.spec,.differences) h3{
   margin: 0;
   line-height: 1.8;
 }
 
-:is(.specs,.differences) h1{
+:is(.table.spec,.differences) h1{
   font-size: clamp(31px,3.7vw,47px);
   color: #fff;
 }
 
-:is(.specs,.differences) h3{
+:is(.table.spec,.differences) h3{
   font-size: 15px;
   color: #173d5b;
 }
 
-:is(.specs,.differences){
+:is(.table.spec,.differences){
   background: rgb(241 245 250);
 }
 
 @media(max-width: 560px) {
-:is(.specs,.differences){
+:is(.table.spec,.differences){
   padding: 45px 20px;
 }
 }
@@ -3551,12 +3551,12 @@ header nav a,
   }
 }
 
-:is(.table.compare,.specs,.text-table,.differences) .table-wrap{
+:is(.table.compare,.table.spec,.text-table,.differences) .table-wrap{
   width: 100%;
   overflow-x: auto;
 }
 
-:is(.table.compare,.specs,.text-table,.differences) .data-table{
+:is(.table.compare,.table.spec,.text-table,.differences) .data-table{
   width: 100%;
   min-width: 640px;
   border-collapse: collapse;
@@ -3565,7 +3565,7 @@ header nav a,
   text-align: start;
 }
 
-:is(.table.compare,.specs,.text-table,.differences) .data-table th{
+:is(.table.compare,.table.spec,.text-table,.differences) .data-table th{
   padding: 14px 16px;
   background: #071d35;
   color: #fff;
@@ -3574,21 +3574,21 @@ header nav a,
   white-space: nowrap;
 }
 
-:is(.table.compare,.specs,.text-table,.differences) .data-table td{
+:is(.table.compare,.table.spec,.text-table,.differences) .data-table td{
   padding: 14px 16px;
   border-bottom: 1px solid #dce5ec;
   color: #4b667c;
   vertical-align: middle;
 }
-:is(.table.compare,.specs,.text-table,.differences) table:not(.data-table.compare){
+:is(.table.compare,.table.spec,.text-table,.differences) table:not(.data-table.compare){
   border-inline-start: 1px solid #dce6ed;
   border-inline-end: 1px solid #dce6ed;
 }
-:is(.table.compare,.specs,.text-table,.differences) .data-table tbody tr:nth-child(even):not(.data-table.compare tr){
+:is(.table.compare,.table.spec,.text-table,.differences) .data-table tbody tr:nth-child(even):not(.data-table.compare tr){
   background:#f3f7fa;
 }
 
-:is(.table.compare,.specs,.text-table,.differences) .data-table.dark tbody tr:nth-child(even):not(.data-table.compare tr){
+:is(.table.compare,.table.spec,.text-table,.differences) .data-table.dark tbody tr:nth-child(even):not(.data-table.compare tr){
   background: #f9fbfd;
 }
 
@@ -3609,12 +3609,12 @@ header nav a,
 }
 
 @media (max-width: 560px) {
-:is(.table.compare,.specs,.text-table,.differences) .data-table{
+:is(.table.compare,.table.spec,.text-table,.differences) .data-table{
   min-width: 600px;
   font-size: 11px;
 }
 
-:is(.table.compare,.specs,.text-table,.differences) .data-table th, :is(.table.compare,.specs,.text-table,.differences) .data-table td{
+:is(.table.compare,.table.spec,.text-table,.differences) .data-table th, :is(.table.compare,.table.spec,.text-table,.differences) .data-table td{
   padding: 12px;
 }
 }
@@ -4001,26 +4001,26 @@ section, .wrap{
   line-height:2.15;
 }
 
-  :is(.specs,.differences){
+  :is(.table.spec,.differences){
   width:calc(100% - 32px);
   padding:42px 0;
 }
-  :is(.specs,.differences) p, .cards > .wrap > p, .split-media p, .content-block p, .table.compare p, .pricing p{
+  :is(.table.spec,.differences) p, .cards > .wrap > p, .split-media p, .content-block p, .table.compare p, .pricing p{
   font-size:12px;
   line-height:2.15;
 }
 
-  :is(.table.compare,.specs,.text-table,.differences) .table-wrap{
+  :is(.table.compare,.table.spec,.text-table,.differences) .table-wrap{
   max-inline-size:100%;
   overflow-x:auto;
   overscroll-behavior-inline:contain;
   -webkit-overflow-scrolling:touch;
 }
-  :is(.table.compare,.specs,.text-table,.differences) .data-table{
+  :is(.table.compare,.table.spec,.text-table,.differences) .data-table{
   min-width:600px;
   font-size:11px;
 }
-  :is(.table.compare,.specs,.text-table,.differences) .data-table th, :is(.table.compare,.specs,.text-table,.differences) .data-table td{
+  :is(.table.compare,.table.spec,.text-table,.differences) .data-table th, :is(.table.compare,.table.spec,.text-table,.differences) .data-table td{
   padding:10px 11px;
 }
 
@@ -4144,17 +4144,17 @@ section, .wrap{
   .product-hero .hero-rail b{
   font-size:11px;
 }
-  .price-formats, .standards, :is(.specs,.differences), .faq, .table.compare .wrap, .split-media .wrap, .content-block .wrap{
+  .price-formats, .standards, :is(.table.spec,.differences), .faq, .table.compare .wrap, .split-media .wrap, .content-block .wrap{
   width:calc(100% - 28px);
 }
 .story .story-body.wrap, .text-table-inner.wrap{
   width:calc(100% - 28px);
 }
-  :is(.table.compare,.specs,.text-table,.differences) .data-table{
+  :is(.table.compare,.table.spec,.text-table,.differences) .data-table{
   min-width:560px;
 }
 }
-:is(.specs,.differences) .table-wrap{
+:is(.table.spec,.differences) .table-wrap{
   background: #fff;
 }
 
@@ -4424,28 +4424,28 @@ section, .wrap{
   grid-template-columns:1fr;
 }}
 
-:is(.specs,.differences) .specs-wrap{
+:is(.table.spec,.differences) .specs-wrap{
   margin-top:18px;
 }
-:is(.specs,.differences) .spec-table{
+:is(.table.spec,.differences) .spec-table{
   width:100%;
   table-layout:fixed;
   border-collapse:collapse;
 }
-:is(.specs,.differences) .spec-table th, :is(.specs,.differences) .spec-table td{
+:is(.table.spec,.differences) .spec-table th, :is(.table.spec,.differences) .spec-table td{
   padding:11px 13px;
   font-size:12px;
   line-height:1.9;
   vertical-align:middle;
 }
-:is(.specs,.differences) .spec-table tbody tr{
+:is(.table.spec,.differences) .spec-table tbody tr{
   height:auto;
 }
 @media(max-width:767px){
- :is(.specs,.differences) .specs-wrap{
+ :is(.table.spec,.differences) .specs-wrap{
   overflow-x:auto;
 }
- :is(.specs,.differences) .spec-table{
+ :is(.table.spec,.differences) .spec-table{
   min-width:720px;
 }
 }
@@ -12191,7 +12191,7 @@ body > header.sitehead .mobilenav nav a:active{
   .contact-root.message-contact82, .scene.form-scene, .info-scene {
     grid-template-columns: minmax(0, 1fr);
   }
-  .table.compare, .specs, .specifications, .pricing, .facts, .price, .text-table {
+  .table.compare, .table.spec, .table.spec, .pricing, .facts, .price, .text-table {
     max-width: 100%;
     overflow-x: auto;
   }
@@ -12272,7 +12272,7 @@ body > header.sitehead .mobilenav nav a:active{
   .contact-option .option-value, .mosaic-value { font-size: 11px; overflow-wrap: anywhere; }
   .contact-tiles .contact-tile { aspect-ratio: auto; min-height: 150px; padding: 13px; }
   .contact-tiles .contact-tile strong { font-size: 11px; overflow-wrap: anywhere; }
-  .table.compare, .specs, .specifications, .pricing, .facts, .price, .text-table {
+  .table.compare, .table.spec, .table.spec, .pricing, .facts, .price, .text-table {
     max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain;
   }
   img, video, iframe { max-width: 100%; }
