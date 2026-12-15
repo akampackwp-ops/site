@@ -2153,7 +2153,14 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 650px) {
   .hero-note { display: none; }
   .product-grid article > div > p {
-    display: none;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    min-height: 3.4em;
+    margin-block: 6px 8px;
+    font-size: 11px;
+    line-height: 1.7;
   }
   .product-grid {
     grid-template-columns: repeat(2, minmax(0,1fr));
