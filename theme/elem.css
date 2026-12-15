@@ -442,7 +442,7 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], {
   content: "";
   transform: translateX(-50%);
 }
-.imagebox.back-light::before{ background: #f5f7f5;  }
+.imagebox.back-light::before{ background: var(--section-light-bg);  }
 
 .imagebox{ display: grid; inline-size: min(calc(100% - (26px * 2)), 1300px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 64px); margin-inline: auto; padding-block: 78px; }.imagebox.img-style2 .imageboxmedia{ order: 1; }.imagebox.img-style2 .imageboxcontent{ order: 2; }
 .imageboxmedia{ display: grid; min-width: 0; min-height: 400px; overflow: hidden;  background: #eaf1f6; }
