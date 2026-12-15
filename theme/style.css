@@ -12269,7 +12269,8 @@ body > header.sitehead .mobilenav nav a:hover{
   }
   img, video, iframe { max-width: 100%; }
   h1, h2, h3, p, a, strong, span { overflow-wrap: break-word; }
-  button, .button { min-height: 42px; }
+  button, .button { min-height: 44px; }
+  input, select { min-height: 44px; }
   header .primary-nav { width: min(340px, calc(100vw - 28px)); padding: 76px 16px 24px; }
 
 }
