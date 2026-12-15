@@ -5240,10 +5240,11 @@ main .button:active:not(:disabled){
 
 /* Cards */
 main .card{
-  min-inline-size: 0;
-  border: 1px solid #dce5eb;
-  background: #ffffff;
-  padding: clamp(18px, 2.4vw, 28px);
+  min-inline-size:0;
+  border:1px solid #dce5eb;
+  background:#fff;
+  padding:clamp(18px,2.4vw,28px);
+  overflow-wrap:anywhere;
 }
 
 
@@ -5279,7 +5280,7 @@ main .dark :where(input, select, textarea):invalid{
 
 /* Motion and print */
 
-main p, main li, main dd, main blockquote, main a, main button, main label, main .card{ overflow-wrap: anywhere; }
+main p, main li, main dd, main blockquote, main a, main button, main label{ overflow-wrap: anywhere; }
 
 main input, main select, main textarea{ min-inline-size: 0; }
 @media (max-width: 767.98px){main .container, main .imagebox{ inline-size: min(calc(100% - (clamp(14px, 4vw, 22px) * 2)), 1300px); }
@@ -5318,7 +5319,7 @@ main .actions{
 main .actions > *{
   min-inline-size: 0;
   max-inline-size: 100%;
-}main .container, main .card{
+}main .container{
   min-inline-size: 0;
 }
 
