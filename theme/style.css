@@ -2086,7 +2086,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .brand img { width: 32px; height: 32px; }
   .hero-actions { grid-template-columns: minmax(0,1fr); }
   .hero-actions a { width: 100%; }
-  .feature-list > article p { font-size: 11px; }
 }
 
 @media (max-width: 650px) {
