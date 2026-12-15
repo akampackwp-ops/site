@@ -315,6 +315,7 @@ if (heroVideo) {
     if (document.hidden) heroVideo.pause();
     else syncHeroVideoMotion();
   });
+  window.addEventListener('pagehide', () => heroVideo.pause());
 }
 document.querySelectorAll('[data-slider]').forEach(slider => {
   const slides = [...slider.querySelectorAll('[data-slider-slides] img')];
