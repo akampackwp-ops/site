@@ -10686,7 +10686,7 @@ body > header.sitehead .mobilenav nav a:active{
   .contact-root.message-contact82, .scene.form-scene, .info-scene {
     grid-template-columns: minmax(0, 1fr);
   }
-  .table.compare, .table.spec, .table.spec, .cards.price, .facts, .price, .text-table {
+  .table.compare, .table.spec, .cards.price, .facts, .price, .text-table {
     max-width: 100%;
     overflow-x: auto;
   }
@@ -10767,7 +10767,7 @@ body > header.sitehead .mobilenav nav a:active{
   .contact-option .option-value, .mosaic-value { font-size: 11px; overflow-wrap: anywhere; }
   .contact-tiles .contact-tile { aspect-ratio: auto; min-height: 150px; padding: 13px; }
   .contact-tiles .contact-tile strong { font-size: 11px; overflow-wrap: anywhere; }
-  .table.compare, .table.spec, .table.spec, .cards.price, .facts, .price, .text-table {
+  .table.compare, .table.spec, .cards.price, .facts, .price, .text-table {
     max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain;
   }
   img, video, iframe { max-width: 100%; }
