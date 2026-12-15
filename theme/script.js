@@ -158,7 +158,7 @@ if (menuToggle && primaryNav && siteHeader) {
 }
 
 /* Native mobile navigation used by the element library. */
-document.querySelectorAll('.mobilenav details').forEach(menu => {
+document.querySelectorAll('details.mobilenav').forEach(menu => {
   menu.addEventListener('click', event => {
     if (event.target instanceof Element && event.target.closest('a')) {
       menu.removeAttribute('open');
@@ -168,14 +168,14 @@ document.querySelectorAll('.mobilenav details').forEach(menu => {
 
 document.addEventListener('click', event => {
   if (!(event.target instanceof Node)) return;
-  document.querySelectorAll('.mobilenav details[open]').forEach(menu => {
+  document.querySelectorAll('details.mobilenav[open]').forEach(menu => {
     if (!menu.contains(event.target)) menu.removeAttribute('open');
   });
 });
 
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
-  document.querySelectorAll('.mobilenav details[open]').forEach(menu => {
+  document.querySelectorAll('details.mobilenav[open]').forEach(menu => {
     menu.removeAttribute('open');
     menu.querySelector('summary')?.focus();
   });
@@ -183,7 +183,7 @@ document.addEventListener('keydown', event => {
 
 window.addEventListener('resize', () => {
   if (window.innerWidth > 680) {
-    document.querySelectorAll('.mobilenav details[open]').forEach(menu => {
+    document.querySelectorAll('details.mobilenav[open]').forEach(menu => {
       menu.removeAttribute('open');
     });
   }
