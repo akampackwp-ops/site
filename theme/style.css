@@ -12204,7 +12204,7 @@ body > header.sitehead .mobilenav nav a:active{
   .faq-section .faq-layout { grid-template-columns: minmax(0, 1fr); }
 
   header.menu-open { z-index: 1100; }
-  header .menu-toggle { position: relative; z-index: 1102; display: grid; place-items: center; }
+  header .menu-toggle { position: relative; z-index: auto; display: grid; place-items: center; }
   header .nav-backdrop { z-index: 1100; }
   header .primary-nav {
     z-index: 1101;
