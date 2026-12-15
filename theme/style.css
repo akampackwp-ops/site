@@ -516,11 +516,6 @@ overflow: hidden
   min-inline-size: 0px
 }
 
-.certificates {
-color: rgb(255, 255, 255);
-  background: rgb(16, 36, 61)
-}
-
 .cert-head {
   align-items: end;
   justify-content: space-between;
@@ -1180,15 +1175,9 @@ background: rgb(8, 103, 213);
     transform: translateY(-3px);
 }
 
-.certificates {
-  background: rgb(234, 243, 252);
-  color: var(--ink)
-}
+
 
 .feature-strip {
-  /* border: 0; */
-  /* position: relative; */
-  /* z-index: 2; */
   padding: 22px 0px;
   border-block: 1px solid rgb(40, 87, 131);
 }
@@ -2342,9 +2331,7 @@ header nav a,
 }
 
 /* Exhibition video gallery */
-.events-video {
-  /* gap: 22px; */
-}
+
 .video-list {
   display: flex;
   flex-direction: column;
