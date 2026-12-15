@@ -2197,7 +2197,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .product-grid { gap: 9px; }
   .product-grid article > div { padding-inline: 8px; }
   .product-grid article h3 {font-size: 14px;}
-  .product-grid article p { font-size: 9px; }
+  .product-grid article p { font-size: 10px; }
 }
 
 @media (min-width: 1001px) {
