@@ -332,7 +332,7 @@ if (lightbox && certificateButtons.length &&
 
 // About video lightbox
 const videoTrigger = document.querySelector('.video-play');
-const videoLightbox = document.querySelector('.video-popup:not(.events-video));
+const videoLightbox = document.querySelector('.video-popup:not(.events-video)');
 const video = videoLightbox?.querySelector('video');
 const closeVideoButton = videoLightbox?.querySelector(':scope > button:first-child');
 
