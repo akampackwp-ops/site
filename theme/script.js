@@ -405,7 +405,7 @@ if (eventVideos.length && eventVideoClose && eventVideoPrev && eventVideoNext) {
 
   const showEventVideo = index => {
     const requestedIndex = Number(index);
-    activeEventVideo = Number.isFinite(requestedIndex)
+    activeEventVideo = Number.isInteger(requestedIndex)
       ? ((requestedIndex % eventVideos.length) + eventVideos.length) % eventVideos.length
       : 0;
     const activeTriggerDate = eventVideoTriggers[activeEventVideo]?.querySelector('small')?.textContent?.trim();
