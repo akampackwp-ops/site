@@ -6400,7 +6400,6 @@ body:has(.sitehead) a:focus-visible,body:has(.sitehead) summary:focus-visible{
 }
  .profile-team-video{
   font-family: Dana, sans-serif;
-  cursor: pointer;
 }
 @media (max-width: 760px){
    .profile-hero-grid{
