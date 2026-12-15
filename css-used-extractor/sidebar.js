@@ -58,9 +58,9 @@ function pageAnalyzer(extraSheets){
  for(const n of inlineNodes)addRule("/* inline style attribute: "+n.tagName.toLowerCase()+" */\n"+n.tagName.toLowerCase()+" { "+n.getAttribute("style")+" }","inline style attribute");
  for(const item of(Array.isArray(extraSheets)?extraSheets:[])){if(!item.text){warnings.push("خواندن نشد: "+item.url);continue;}try{const parsed=new CSSStyleSheet();parsed.replaceSync(item.text);const chunks=collect(parsed.cssRules,item.url);if(chunks.length)addRule(chunks.join("\n"),item.url);}catch(error){warnings.push("خطا در CSS خارجی "+item.url+": "+String(error));}}
  const css=rulesOut.join("\n\n"),usedFonts=new Set();
- const animationText=css.match(/animation(?:-name)?\\s*:\\s*([^;}]+)/gi)||[];
- const animationNames=animationText.join(" ").split(/[,:\\s]+/).filter(Boolean);
- for(const sheet of Array.from(document.styleSheets)){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.cssRules&&/^@(?:-webkit-)?keyframes\\b/i.test(r.cssText)){const name=r.cssText.match(/^@(?:-webkit-)?keyframes\\s+([^\\s{]+)/i)?.[1];if(name&&animationNames.includes(name))addRule(r.cssText,sheet.href||"inline <style>");}else if(r.cssRules)scan(r.cssRules);}};scan(sheet.cssRules);}catch(_){}}
+ const animationText=css.match(/animation(?:-name)?\s*:\s*([^;}]+)/gi)||[];
+ const animationNames=animationText.join(" ").split(/[,:\s]+/).filter(Boolean);
+ for(const sheet of Array.from(document.styleSheets)){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.cssRules&&/^@(?:-webkit-)?keyframes\b/i.test(r.cssText)){const name=r.cssText.match(/^@(?:-webkit-)?keyframes\s+([^\s{]+)/i)?.[1];if(name&&animationNames.includes(name))addRule(r.cssText,sheet.href||"inline <style>");}else if(r.cssRules)scan(r.cssRules);}};scan(sheet.cssRules);}catch(_){}}
  for(const m of css.matchAll(/font-family\s*:\s*([^;}]+)/gi))m[1].split(",").forEach(f=>usedFonts.add(f.trim().replace(/^["']|["']$/g,"").toLowerCase()));
  for(const sheet of Array.from(document.styleSheets)){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.type===CSSRule.FONT_FACE_RULE){const f=r.style.getPropertyValue("font-family").trim().replace(/^["']|["']$/g,"").toLowerCase();if(usedFonts.has(f))addRule(r.cssText,sheet.href||"inline <style>");}else if(r.cssRules)scan(r.cssRules);}};scan(sheet.cssRules);}catch(_){}}
  const overlaps=(a,b)=>a.elements.some(node=>b.elements.includes(node));
