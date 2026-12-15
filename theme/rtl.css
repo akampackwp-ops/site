@@ -142,3 +142,11 @@ html[dir="rtl"] {
   --certificate-slide-next-x: 70px;
   --certificate-slide-prev-x: -70px;
 }
+
+/* Keep split section headings on the RTL reading edge on mobile. */
+@media (max-width: 760px) {
+  html[dir="rtl"] .heading.split {
+    align-items: flex-start !important;
+    text-align: start;
+  }
+}
