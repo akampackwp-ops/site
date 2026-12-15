@@ -11145,6 +11145,10 @@ body > header.sitehead .navcta{
   border-color:#28749b !important;
   color:#ffffff !important;
 }
+body > header.sitehead .navcta:focus-visible{
+  outline:2px solid currentColor;
+  outline-offset:3px;
+}
 body > header.sitehead .mobilenav summary{
   border:0 !important;
   background:transparent !important;
