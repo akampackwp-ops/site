@@ -1,5 +1,86 @@
 /* Persian and RTL overrides */
 
+/* Dana Persian numerals and all supported font weights. */
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-DemiBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-ExtraBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Black.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Light.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Thin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Hairline.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-UltraLight.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 250;
+  font-display: swap;
+}
+
 html[dir="rtl"] body {
   font-family: Dana, sans-serif;
   font-feature-settings: "ss01";
@@ -8,11 +89,63 @@ html[dir="rtl"] body {
   padding-inline-end: max(0px, env(safe-area-inset-left));
 }
 
+html[dir="rtl"] :where(h1, h2, h3, h4) {
+  text-align: start;
+}
+
+/* RTL image offset used by the about section. */
+html[dir="rtl"] .about-media {
+  padding-block-end: 38px;
+  padding-inline-start: 38px;
+  padding-inline-end: 0;
+}
+
+html[dir="rtl"] .about-media::before {
+  inset-block-start: 38px;
+  inset-inline-start: 38px;
+}
+
+/* Keep the hero note aligned to the RTL reading edge. */
 html[dir="rtl"] .hero-note {
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.44);
+  border-inline-end: 0;
+  padding-block: 8px;
   padding-inline-start: 18px;
   padding-inline-end: 0;
 }
 
+@media (max-width: 1000px) {
+  html[dir="rtl"] .hero-note {
+    border-inline-start: 0;
+  }
+
+  /* Mirror the mobile drawer: it enters from the left in RTL. */
+  html[dir="rtl"] header nav {
+    right: auto;
+    left: 0;
+    border-radius: 0 20px 20px 0;
+    box-shadow: 20px 0 60px rgba(0,0,0,.3);
+    transform: translateX(-105%);
+    transform-origin: left center;
+  }
+
+  html[dir="rtl"] header nav.is-open {
+    transform: translateX(0);
+  }
+
+  html[dir="rtl"] header .nav-close {
+    right: auto;
+    left: 17px;
+  }
+}
+
+/* Compact home hero heading scale for RTL languages. */
+html[dir="rtl"] #top.hero h1 {
+  font-size: clamp(28px, 5.2vw, 31px);
+  line-height: 1.55;
+}
+
+/* RTL-specific certificate slide direction. */
 @keyframes certificate-slide-next {
   from {
     opacity: .35;
@@ -35,27 +168,4 @@ html[dir="rtl"] .hero-note {
     opacity: 1;
     transform: translateX(0);
   }
-}
-
-/* Mirror the mobile drawer for right-to-left navigation. */
-@media (max-width: 1000px) {
-  html[dir="rtl"] header nav {
-    right: auto;
-    left: 0;
-    border-radius: 0 20px 20px 0;
-    box-shadow: 20px 0 60px rgba(0,0,0,.3);
-    transform: translateX(-105%);
-    transform-origin: left center;
-  }
-
-  html[dir="rtl"] header .nav-close {
-    right: auto;
-    left: 17px;
-  }
-}
-
-/* Compact home hero heading scale for RTL languages. */
-html[dir="rtl"] #top.hero h1 {
-  font-size: clamp(28px, 5.2vw, 31px);
-  line-height: 1.55;
 }
