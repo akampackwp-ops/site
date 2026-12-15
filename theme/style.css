@@ -9416,7 +9416,11 @@ Don’t show
   font:700 10px/1.8 Dana,sans-serif;
 }
 .library main section.journey-panel .journey-copy h1,
-
+.library main section.journey-panel .journey-copy h2{
+  margin:0 0 14px;
+  color:#17364b;
+  font:800 clamp(23px,2.5vw,30px)/1.8 Dana,sans-serif;
+}
 .library main section.journey-panel .journey-copy p{
   margin:0;
   color:#607687;
