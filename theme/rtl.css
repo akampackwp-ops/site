@@ -13,30 +13,6 @@ html[dir="rtl"] body {
   padding-inline-end: 0;
 }
 
-@keyframes certificate-slide-next {
-from {
-  opacity: .35;
-  transform: translateX(-70px);
-}
-
-to {
-  opacity: 1;
-  transform: translateX(0);
-}
-}
-
-@keyframes certificate-slide-prev {
-from {
-  opacity: .35;
-  transform: translateX(70px);
-}
-
-to {
-  opacity: 1;
-  transform: translateX(0);
-}
-}
-
 /* Compact hero heading scale for RTL languages. */
 html[dir="rtl"] .hero h1 {
   font-size: clamp(28px, 5.2vw, 31px);
