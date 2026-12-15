@@ -8762,7 +8762,7 @@ body > header.sitehead .navbrand small{
   }
 }
 
-@media(max-width:760px){
+@media(min-width:561px) and (max-width:760px){
   .journey-panel .journey-wrap,
   .journey-panel .journey-wrap.has-visual,
   .journey-panel.journey-office .journey-wrap,
@@ -8779,6 +8779,19 @@ body > header.sitehead .navbrand small{
 @media(min-width:561px) and (max-width:760px){
   .journey-panel{padding:48px 0}
 }
+@media(max-width:560px){
+  .journey-panel .journey-wrap,
+  .journey-panel .journey-wrap.has-visual,
+  .journey-panel .journey-wrap:not(.has-visual){
+    grid-template-columns:minmax(0,1fr);
+  }
+  .journey-panel .journey-count{display:none}
+  .journey-panel .journey{grid-column:1/-1}
+  .journey-panel figure.visual{height:230px}
+  .journey-panel .journey h1,
+  .journey-panel .journey h2{font-size:23px}
+}
+
 
 /* Audit stage 22 — reflow the six-logo customer wall instead of squeezing six cards on tablet and phone. */
 @media(max-width:900px){
