@@ -4451,13 +4451,10 @@ section, .wrap{
 
 /* Stage 7 — Stretch layouts: each stylesheet is limited to its original part. */
 
-@scope (.faq-section) {
-:scope {
+.faq-section {
     margin: 0;
     background: #fff;
-    color: #17364f
-}
-
+    color: #17364f;
 }
 
 @scope (.cards.tiles) {
@@ -5259,17 +5256,15 @@ figcaption {
 
 /* Stage 12 — General product guide layouts, scoped to their original part containers. */
 
-@scope (.faq-section) {
-  .faq-list { border-top:1px solid #dce6ef; }
-  .faq-list details { border-bottom:1px solid #dce6ef; }
-  .faq-list summary { list-style:none; cursor:pointer; padding:16px 3px; font-size:12px; font-weight:800; }
-  .faq-list summary::-webkit-details-marker { display:none; }
-  .faq-list summary::after { content:"+"; float: inline-end; color:#0d5aa4; font-size:18px; }
-  .faq-list details[open] summary::after { content:"−"; }
-  .faq-list details p { margin:0; padding:0 3px 16px; font-size:11px; line-height:2.1; color:#63768a; }
-  @media(max-width:680px) {
-    .faq-layout { gap:15px; }
-  }
+.faq-section .faq-list { border-top:1px solid #dce6ef; }
+.faq-section .faq-list details { border-bottom:1px solid #dce6ef; }
+.faq-section .faq-list summary { list-style:none; cursor:pointer; padding:16px 3px; font-size:12px; font-weight:800; }
+.faq-section .faq-list summary::-webkit-details-marker { display:none; }
+.faq-section .faq-list summary::after { content:"+"; float: inline-end; color:#0d5aa4; font-size:18px; }
+.faq-section .faq-list details[open] summary::after { content:"−"; }
+.faq-section .faq-list details p { margin:0; padding:0 3px 16px; font-size:11px; line-height:2.1; color:#63768a; }
+@media(max-width:680px) {
+    .faq-section .faq-layout { gap:15px; }
 }
 
 @scope (.guide-hero) {
@@ -5321,20 +5316,11 @@ a{display:inline-block;padding:12px 18px;border:1px solid #70aeda;color:#fff;tex
   figure { height:360px; margin:0; }
   figure img { display:block; width:100%; height:100%; object-fit:cover; }
 }
-@scope (.cards.tiles) {
-  :scope {
-    /* width:100%; */
-    /* max-width:none; */
-    /* margin:0; */
-    /* padding:72px 0; */
-  }
-  :scope > .material-inner {
+.cards.tiles > .material-inner {
     width:min(1240px,calc(100% - 48px));
     margin-inline:auto;
-  }
-  .heading { max-width:790px; margin-bottom:28px; }
-  
 }
+.cards.tiles .heading { max-width:790px; margin-bottom:28px; }
 @media(max-width:560px) {
   .cards.tiles { padding-block:52px; }
   .cards.tiles > .material-inner { width:calc(100% - 32px); }
