@@ -371,12 +371,16 @@ header.overlay nav a:hover {
   content: ""
 }
 
-.product-grid article {
-  display: flex;
-  flex-direction: column;
-  background: rgb(255, 255, 255);
-  min-width: 0px;
-  border: 1px solid rgb(203, 208, 208)
+.product-grid article{
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  min-width:0;
+  background:#fff;
+  border:1px solid #d6e4f2;
+  border-bottom:3px solid #bfd4ed;
+  transition:.3s;
+  box-shadow:rgba(13,57,101,.09) 2px 2px 9px;
 }
 
 .product-grid article img {
@@ -402,11 +406,12 @@ header.overlay nav a:hover {
 }
 
 .product-grid article a {
-  display: inline-block;
-  margin-top: 12px;
-  color: rgb(8, 115, 155);
-  font-size: 10px;
-  font-weight: 900
+  display:inline-block;
+  margin-top:12px;
+  color:rgb(8, 115, 155);
+  font-size:10px;
+  font-weight:900;
+  transition:color .35s ease,background-color .35s ease,border-color .35s ease,opacity .35s ease;
 }
 
 @media (max-width: 850px) {
@@ -1148,16 +1153,7 @@ background: rgb(8, 103, 213);
   border-block: 1px solid rgb(40, 87, 131);
 }
 
-.product-grid article {
-  border-bottom: 3px solid rgb(213, 228, 241);
-  position: relative;
-  border-width: 1px 1px 3px;
-  border-style: solid;
-  transition: 0.3s;
-  border-color: rgb(214, 228, 242) rgb(214, 228, 242) rgb(191 212 237);
-  border-image: none;
-  box-shadow: rgba(13, 57, 101, 0.09) 2px 2px 9px
-}
+
 
 .footer-main > .wrap > a {
   border: 0;
@@ -2203,9 +2199,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 /* Smooth link hover and return */
 header nav a,
-.product-grid article a {
-  transition: color .35s ease, background-color .35s ease, border-color .35s ease, opacity .35s ease;
-}
+
 
 /* Soft hover motion */
 @media (hover: hover) and (pointer: fine) {
