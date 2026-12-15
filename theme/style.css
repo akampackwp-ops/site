@@ -1807,10 +1807,6 @@ button:focus:not(:focus-visible) {
 }
 
 .slider-dot.is-active {
-  width: 7px;
-  height: 7px;
-  min-width: 7px;
-  border-radius: 50%;
   background: #244c8a;
 }
 
