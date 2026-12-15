@@ -12232,7 +12232,10 @@ body > header.sitehead .mobilenav nav a:active{
   h1, h2, h3, h4 { text-align: left; }
   .heading.split > div,
   .heading.split > div > .eyebrow,
-  .heading.split > div > h2 { text-align: left; }
+  .heading.split > div > h2 {
+    width: 100%;
+    text-align: left;
+  }
 
   .contact-options{padding:52px 14px}
   .contact-heading h2{font-size:21px}
