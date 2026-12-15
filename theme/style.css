@@ -12269,15 +12269,19 @@ body > header.sitehead .mobilenav nav a:active{
   .hero-actions .button { width: 100%; justify-content: center; }
   .hero-note { max-width: 100%; }
   .feature-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
-  .product-grid, .grid.cols4, .grid.cols7, .market-grid, .industry-grid, .cert-grid,
+  .product-grid, .grid.cols4, .cert-grid,
   .contact-options-grid, .mosaic-grid, .contact-tiles .tiles-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .grid.cols7, .market-grid, .industry-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .product-grid article, .market-grid > *, .industry-grid > *, .cert-grid > *,
   .contact-tiles .contact-tile { min-width: 0; }
-  .market-grid > div:nth-child(2n) { border-inline-end: 0; }
-  .market-grid > div:nth-child(-n+4) { border-bottom: 1px solid rgb(229, 235, 240); }
-  .market-grid > div:nth-child(n+5) { border-bottom: 0; }
+  .market-grid > div:nth-child(n+7) { display: none; }
+  .market-grid > div:nth-child(3n) { border-inline-end: 0; }
+  .market-grid > div:nth-child(-n+3) { border-bottom: 1px solid rgb(229, 235, 240); }
+  .market-grid > div:nth-child(n+4) { border-bottom: 0; }
   .process-card, .about-layout, .events-layout { grid-template-columns: minmax(0, 1fr); }
   .process-photos.grid.cols2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .events-list article { grid-template-columns: 58px minmax(0, 1fr); gap: 10px; }
