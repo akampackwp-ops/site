@@ -7523,8 +7523,7 @@ margin-top: 0px;
 }
 
 @media(max-width: 850px){.library main .engineering{
-        padding-left: 7vw;
-        padding-right: 7vw;
+        padding-inline: 7vw;
         gap: 30px
     }
 
