@@ -9863,9 +9863,11 @@ body > header.sitehead .navbrand small{
     justify-content:center;
     gap:5px;
     padding:10px;
-    border:1px solid #45647a;
+    border:0;
+    background:transparent;
     list-style:none;
     cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
   }
   body > header.sitehead .mobilenav summary::-webkit-details-marker{ display:none; }
   body > header.sitehead .mobilenav summary span{
