@@ -12335,3 +12335,67 @@ body > header.sitehead .mobilenav nav a:active{
 /* Contact section keeps only its own border treatment; foreground colors come from back-dark. */
 .contact-section.back-dark { border-color: #29475b; }
 
+
+
+/* Product first-screen viewport fit */
+@media (min-width: 851px) {
+  .product-hero {
+    height: calc(100svh - 135px);
+    min-height: 620px;
+  }
+
+  .product-hero + .ribbon {
+    min-height: 122px;
+    display: flex;
+    align-items: center;
+    padding-block: 0 !important;
+  }
+}
+
+@media (max-width: 850px) {
+  .product-hero {
+    height: auto;
+    min-height: calc(100svh - 150px);
+    padding: 82px 16px 18px !important;
+  }
+
+  .product-hero .hero-inner {
+    gap: 14px;
+  }
+
+  .product-hero .visual {
+    height: clamp(170px, 25svh, 220px);
+  }
+
+  .product-hero + .ribbon {
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    padding-block: 10px !important;
+  }
+
+  .product-hero + .ribbon .ribbon-inner article {
+    padding: 10px 8px;
+    gap: 9px;
+  }
+}
+
+@media (max-width: 420px) {
+  .product-hero .visual {
+    height: 170px;
+  }
+
+  .product-hero + .ribbon .ribbon-inner i {
+    flex-basis: 30px;
+  }
+
+  .product-hero + .ribbon .ribbon-inner i svg {
+    width: 27px;
+    height: 27px;
+  }
+
+  .product-hero + .ribbon .ribbon-inner b,
+  .product-hero + .ribbon .ribbon-inner small {
+    font-size: 11px;
+  }
+}
