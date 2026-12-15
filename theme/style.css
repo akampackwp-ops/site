@@ -198,7 +198,7 @@ footer {
   text-align: center;
 }
 
-.button:disabled, .button[aria-disabled="true"] {
+.button:disabled {
   cursor: not-allowed;
   opacity: 0.58;
   transform: none;
@@ -5923,7 +5923,7 @@ li{
   transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
 
-.button:active:not(:disabled):not([aria-disabled="true"]){
+.button:active:not(:disabled){
   transform: translateY(1px);
 }
 
@@ -5964,10 +5964,10 @@ li{
 .dark .button:focus-visible{
   outline-color: #8fd6d4;
 }/* Dark invalid field */
-.dark :where(input, select, textarea)[aria-invalid="true"]{
+.dark :where(input, select, textarea):invalid{
   border-color: #ffb4a9;
   outline-color: #ffb4a9;
-}.dark :where(input, select, textarea)[aria-invalid="true"]:focus-visible{
+}.dark :where(input, select, textarea):invalid:focus-visible{
   outline-color: #ffb4a9;
 }
 
@@ -6112,7 +6112,7 @@ a[href]{
 /* Device behavior */
 
 @media (hover: hover) and (pointer: fine){
-  .button:not(:disabled):not([aria-disabled="true"]):hover{ transform: translateY(-2px); }
+  .button:not(:disabled):hover{ transform: translateY(-2px); }
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -6126,16 +6126,16 @@ a[href]{
   }
   .lightbox-body img.slide-next,
   .lightbox-body img.slide-prev,
-  .button[aria-busy="true"]::after{ animation: none; }
+  .button.is-busy::after{ animation: none; }
   .js.reveal-ready .reveal{ opacity: 1; transform: none; }
 }
 
-:where(input, select, textarea)[aria-invalid="true"]{
+:where(input, select, textarea):invalid{
   border: 2px solid #b42318;
   outline-color: #b42318;
 }
 
-:where(input, select, textarea)[aria-invalid="true"]:focus-visible{
+:where(input, select, textarea):invalid:focus-visible{
   outline: 3px solid #b42318;
   outline-offset: 3px;
 }
@@ -6147,7 +6147,7 @@ a[href]{
   cursor: text;
 }
 
-input:disabled, select:disabled, textarea:disabled, button[disabled], button[aria-disabled="true"]{
+input:disabled, select:disabled, textarea:disabled, button[disabled], {
   cursor: not-allowed;
   opacity: .62;
 }
@@ -6166,11 +6166,11 @@ input:disabled, select:disabled, textarea:disabled, button[disabled], button[ari
 
 /* Disclosure */
 [data-ui-disclosure-panel][hidden]{ display: none !important; }
-.button[aria-busy="true"]{
+.button.is-busy{
   cursor: progress;
   opacity: .8;
 }
-.button[aria-busy="true"]::after{
+.button.is-busy::after{
   width: 14px;
   height: 14px;
   border: 2px solid currentColor;
@@ -9988,7 +9988,7 @@ position: relative;
   height:14px;
   background:linear-gradient(to bottom,#fff 0 2px,transparent 2px 6px,#fff 6px 8px,transparent 8px 12px,#fff 12px 14px);
 }
-.library>header.header .menu-toggle[aria-expanded="true"]::before{
+.library>header.header.menu-open .menu-toggle::before{
   width:17px;
   height:17px;
   background:linear-gradient(45deg,transparent 46%,#fff 47% 53%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 47% 53%,transparent 54%);
