@@ -37,8 +37,8 @@ html[dir="rtl"] .hero-note {
   }
 }
 
-/* Compact hero heading scale for RTL languages. */
-html[dir="rtl"] .hero h1 {
+/* Compact home hero heading scale for RTL languages. */
+html[dir="rtl"] #top.hero h1 {
   font-size: clamp(28px, 5.2vw, 31px);
   line-height: 1.55;
 }
