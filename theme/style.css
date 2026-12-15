@@ -867,7 +867,9 @@ background: rgb(255, 255, 255)
   color: rgb(193, 209, 229);
   font-size: 10px
 }
-
+.footer-links a:hover {
+  color: rgb(169 190 216);
+}
 .footer-links > a {
   color: rgb(142, 184, 237);
   font-weight: 900
