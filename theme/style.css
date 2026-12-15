@@ -6132,11 +6132,6 @@ body:has(.sitehead) a:focus-visible,body:has(.sitehead) summary:focus-visible{
         padding: 55px 0
     }
 
-    body:has(.sitehead) .brands .heading.split{
-        display: block;
-        margin-bottom: 22px
-    }
-
     body:has(.sitehead) .brands .heading.split h2{
         font-size: 26px
     }
@@ -10157,7 +10152,6 @@ body > header.sitehead .mobilenav nav a:active{
 
   .wrap { width: calc(100% - 32px); }
   section { scroll-margin-top: 76px; }
-  .heading.split {margin-bottom: 22px;}
   .heading.split h2, .mosaic-heading h2, .contact-heading h2,
   .contact-tiles .tiles-heading h2 { font-size: clamp(19px, 5vw, 23px); }
   .heading.split > p, .heading.split > div + p, .mosaic-heading p, .contact-heading p {
