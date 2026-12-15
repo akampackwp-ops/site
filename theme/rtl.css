@@ -1,0 +1,142 @@
+/* Persian font and right-to-left direction overrides */
+
+/* Dana Persian numerals: retain every supplied font weight. */
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-DemiBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-ExtraBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Black.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Light.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Thin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-Hairline.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("fonts/DanaFaNum-UltraLight.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 250;
+  font-display: swap;
+}
+
+html[dir="rtl"] body {
+  font-family: Dana, sans-serif;
+  font-feature-settings: "ss01";
+  text-align: start;
+  padding-inline-start: max(0px, env(safe-area-inset-right));
+  padding-inline-end: max(0px, env(safe-area-inset-left));
+}
+
+html[dir="rtl"] :where(h1, h2, h3, h4) {
+  text-align: start;
+}
+
+html[dir="rtl"] :where(input, textarea, select) {
+  direction: rtl;
+  text-align: start;
+}
+
+/* Horizontal offset of the about image in RTL. */
+html[dir="rtl"] .about-media {
+  padding-inline-start: 38px;
+  padding-inline-end: 0;
+}
+
+html[dir="rtl"] .about-media::before {
+  inset-inline-start: 38px;
+}
+
+/* Align the home hero note to the RTL reading edge. */
+html[dir="rtl"] .top.hero .hero-note {
+  padding-inline-start: 18px;
+  padding-inline-end: 0;
+}
+
+@media (max-width: 1000px) {
+  /* Mirror the mobile drawer so it enters from the left in RTL. */
+  html[dir="rtl"] header .primary-nav {
+    right: auto;
+    left: 0;
+    border-radius: 0 20px 20px 0;
+    box-shadow: 20px 0 60px rgba(0,0,0,.3);
+    transform: translateX(-105%);
+    transform-origin: left center;
+  }
+
+  html[dir="rtl"] header .primary-nav.is-open {
+    transform: translateX(0);
+  }
+
+  html[dir="rtl"] header .nav-close {
+    right: auto;
+    left: 17px;
+  }
+}
+
+/* Horizontal animation direction only; visual animation stays in style.css. */
+html[dir="rtl"] {
+  --certificate-slide-next-x: 70px;
+  --certificate-slide-prev-x: -70px;
+}
