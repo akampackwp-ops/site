@@ -12113,6 +12113,12 @@ body > header.sitehead .mobilenav nav a:hover{
   .contact-heading{align-items:flex-start;flex-direction:column;gap:10px}
 
   /* Shared tablet layout across Home, Product and Element pages */
+  .product-hero + .ribbon .ribbon-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .price-formats > .wrap { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .formats .format-grid article { grid-template-columns: 60px minmax(0, 1fr); padding: 18px; }
+  .grid.cols3, .direction-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .faq-section .faq-layout { grid-template-columns: minmax(0, 1fr); }
+
   header.menu-open { z-index: 1100; }
   header .menu-toggle { position: relative; z-index: 1102; display: grid; place-items: center; }
   header .nav-backdrop { z-index: 1100; }
@@ -12154,6 +12160,15 @@ body > header.sitehead .mobilenav nav a:hover{
   .option-label{font-size:11px}
 
   /* Shared phone layout */
+  .product-hero + .ribbon { padding-block: 20px; }
+  .product-hero + .ribbon .ribbon-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .price-formats > .wrap { width: calc(100% - 32px); grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .formats .format-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .formats .format-grid article { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 16px; }
+  .grid.cols2, .grid.cols3, .direction-grid, .faq-section .faq-layout { grid-template-columns: minmax(0, 1fr); }
+  .color-guide .guide-row { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; padding-inline: 4px; }
+  .color-guide .guide-row > :nth-child(n+3) { grid-column: 2; }
+
   .wrap { width: calc(100% - 32px); }
   section { scroll-margin-top: 76px; }
   .heading.split { margin-bottom: 22px; }
