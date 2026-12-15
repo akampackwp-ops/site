@@ -201,6 +201,8 @@ footer {
 .button:disabled, .button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.58;
+  transform: none;
+  transition: none;
 }
 
 header {
@@ -5939,11 +5941,7 @@ li{
   transform: translateY(1px);
 }
 
-.button:disabled,
-.button[aria-disabled="true"]{
-  transform: none;
-  transition: none;
-}/* Cards */
+/* Cards */
 .card{
   min-inline-size: 0;
   border: 1px solid #dce5eb;
