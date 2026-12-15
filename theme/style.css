@@ -12224,8 +12224,11 @@ body > header.sitehead .mobilenav nav a:active{
 
 }
 @media(max-width:560px){
-  /* Keep heading alignment tied to the active writing direction. */
-  h1, h2, h3, h4 { text-align: start; }
+  /* Base mobile headings align to the LTR edge; RTL overrides live in rtl.css. */
+  h1, h2, h3, h4 { text-align: left; }
+  .heading.split > div,
+  .heading.split > div > .eyebrow,
+  .heading.split > div > h2 { text-align: left; }
 
   .contact-options{padding:52px 14px}
   .contact-heading h2{font-size:21px}
