@@ -2811,34 +2811,34 @@ header nav a,
   font-size: 11px;
 }
 
-:is(.table.spec,.differences) p{
+:is(.table.spec,.table.wide) p{
   font-size: 13px;
   line-height: 2.35;
   color: #61798e;
   margin: 0 0 25px;
 }
 
-:is(.table.spec,.differences) h1, :is(.table.spec,.differences) h3{
+:is(.table.spec,.table.wide) h1, :is(.table.spec,.table.wide) h3{
   margin: 0;
   line-height: 1.8;
 }
 
-:is(.table.spec,.differences) h1{
+:is(.table.spec,.table.wide) h1{
   font-size: clamp(31px,3.7vw,47px);
   color: #fff;
 }
 
-:is(.table.spec,.differences) h3{
+:is(.table.spec,.table.wide) h3{
   font-size: 15px;
   color: #173d5b;
 }
 
-:is(.table.spec,.differences){
+:is(.table.spec,.table.wide){
   background: rgb(241 245 250);
 }
 
 @media(max-width: 560px) {
-:is(.table.spec,.differences){
+:is(.table.spec,.table.wide){
   padding: 45px 20px;
 }
 }
@@ -3551,12 +3551,12 @@ header nav a,
   }
 }
 
-:is(.table.compare,.table.spec,.text-table,.differences) .table-wrap{
+:is(.table.compare,.table.spec,.text-table,.table.wide) .table-wrap{
   width: 100%;
   overflow-x: auto;
 }
 
-:is(.table.compare,.table.spec,.text-table,.differences) .data-table{
+:is(.table.compare,.table.spec,.text-table,.table.wide) .data-table{
   width: 100%;
   min-width: 640px;
   border-collapse: collapse;
@@ -3565,7 +3565,7 @@ header nav a,
   text-align: start;
 }
 
-:is(.table.compare,.table.spec,.text-table,.differences) .data-table th{
+:is(.table.compare,.table.spec,.text-table,.table.wide) .data-table th{
   padding: 14px 16px;
   background: #071d35;
   color: #fff;
@@ -3574,21 +3574,21 @@ header nav a,
   white-space: nowrap;
 }
 
-:is(.table.compare,.table.spec,.text-table,.differences) .data-table td{
+:is(.table.compare,.table.spec,.text-table,.table.wide) .data-table td{
   padding: 14px 16px;
   border-bottom: 1px solid #dce5ec;
   color: #4b667c;
   vertical-align: middle;
 }
-:is(.table.compare,.table.spec,.text-table,.differences) table:not(.data-table.compare){
+:is(.table.compare,.table.spec,.text-table,.table.wide) table:not(.data-table.compare){
   border-inline-start: 1px solid #dce6ed;
   border-inline-end: 1px solid #dce6ed;
 }
-:is(.table.compare,.table.spec,.text-table,.differences) .data-table tbody tr:nth-child(even):not(.data-table.compare tr){
+:is(.table.compare,.table.spec,.text-table,.table.wide) .data-table tbody tr:nth-child(even):not(.data-table.compare tr){
   background:#f3f7fa;
 }
 
-:is(.table.compare,.table.spec,.text-table,.differences) .data-table.dark tbody tr:nth-child(even):not(.data-table.compare tr){
+:is(.table.compare,.table.spec,.text-table,.table.wide) .data-table.dark tbody tr:nth-child(even):not(.data-table.compare tr){
   background: #f9fbfd;
 }
 
@@ -3609,12 +3609,12 @@ header nav a,
 }
 
 @media (max-width: 560px) {
-:is(.table.compare,.table.spec,.text-table,.differences) .data-table{
+:is(.table.compare,.table.spec,.text-table,.table.wide) .data-table{
   min-width: 600px;
   font-size: 11px;
 }
 
-:is(.table.compare,.table.spec,.text-table,.differences) .data-table th, :is(.table.compare,.table.spec,.text-table,.differences) .data-table td{
+:is(.table.compare,.table.spec,.text-table,.table.wide) .data-table th, :is(.table.compare,.table.spec,.text-table,.table.wide) .data-table td{
   padding: 12px;
 }
 }
@@ -4001,26 +4001,26 @@ section, .wrap{
   line-height:2.15;
 }
 
-  :is(.table.spec,.differences){
+  :is(.table.spec,.table.wide){
   width:calc(100% - 32px);
   padding:42px 0;
 }
-  :is(.table.spec,.differences) p, .cards > .wrap > p, .split-media p, .content-block p, .table.compare p, .pricing p{
+  :is(.table.spec,.table.wide) p, .cards > .wrap > p, .split-media p, .content-block p, .table.compare p, .pricing p{
   font-size:12px;
   line-height:2.15;
 }
 
-  :is(.table.compare,.table.spec,.text-table,.differences) .table-wrap{
+  :is(.table.compare,.table.spec,.text-table,.table.wide) .table-wrap{
   max-inline-size:100%;
   overflow-x:auto;
   overscroll-behavior-inline:contain;
   -webkit-overflow-scrolling:touch;
 }
-  :is(.table.compare,.table.spec,.text-table,.differences) .data-table{
+  :is(.table.compare,.table.spec,.text-table,.table.wide) .data-table{
   min-width:600px;
   font-size:11px;
 }
-  :is(.table.compare,.table.spec,.text-table,.differences) .data-table th, :is(.table.compare,.table.spec,.text-table,.differences) .data-table td{
+  :is(.table.compare,.table.spec,.text-table,.table.wide) .data-table th, :is(.table.compare,.table.spec,.text-table,.table.wide) .data-table td{
   padding:10px 11px;
 }
 
@@ -4144,17 +4144,17 @@ section, .wrap{
   .product-hero .hero-rail b{
   font-size:11px;
 }
-  .price-formats, .standards, :is(.table.spec,.differences), .faq, .table.compare .wrap, .split-media .wrap, .content-block .wrap{
+  .price-formats, .standards, :is(.table.spec,.table.wide), .faq, .table.compare .wrap, .split-media .wrap, .content-block .wrap{
   width:calc(100% - 28px);
 }
 .story .story-body.wrap, .text-table-inner.wrap{
   width:calc(100% - 28px);
 }
-  :is(.table.compare,.table.spec,.text-table,.differences) .data-table{
+  :is(.table.compare,.table.spec,.text-table,.table.wide) .data-table{
   min-width:560px;
 }
 }
-:is(.table.spec,.differences) .table-wrap{
+:is(.table.spec,.table.wide) .table-wrap{
   background: #fff;
 }
 
@@ -4424,28 +4424,28 @@ section, .wrap{
   grid-template-columns:1fr;
 }}
 
-:is(.table.spec,.differences) .specs-wrap{
+:is(.table.spec,.table.wide) .specs-wrap{
   margin-top:18px;
 }
-:is(.table.spec,.differences) .spec-table{
+:is(.table.spec,.table.wide) .spec-table{
   width:100%;
   table-layout:fixed;
   border-collapse:collapse;
 }
-:is(.table.spec,.differences) .spec-table th, :is(.table.spec,.differences) .spec-table td{
+:is(.table.spec,.table.wide) .spec-table th, :is(.table.spec,.table.wide) .spec-table td{
   padding:11px 13px;
   font-size:12px;
   line-height:1.9;
   vertical-align:middle;
 }
-:is(.table.spec,.differences) .spec-table tbody tr{
+:is(.table.spec,.table.wide) .spec-table tbody tr{
   height:auto;
 }
 @media(max-width:767px){
- :is(.table.spec,.differences) .specs-wrap{
+ :is(.table.spec,.table.wide) .specs-wrap{
   overflow-x:auto;
 }
- :is(.table.spec,.differences) .spec-table{
+ :is(.table.spec,.table.wide) .spec-table{
   min-width:720px;
 }
 }
