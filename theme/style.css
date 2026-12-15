@@ -4658,8 +4658,6 @@ section{
     width:min(1240px,calc(100% - 48px));
     margin-inline:auto;
   }
-.media-text.process figure { height:360px; margin:0; }
-.media-text.process figure img { display:block; width:100%; height:100%; object-fit:cover; }
 @media(max-width:560px) {
   .cards.tiles { padding-block:52px; }
  
