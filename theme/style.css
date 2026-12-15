@@ -10205,6 +10205,7 @@ body > header.sitehead .navbrand small{
   body > header.sitehead .mobilenav nav {
     height: auto;
     max-height: calc(100dvh - 92px);
+    max-height: calc(100dvh - 92px - env(safe-area-inset-bottom, 0px));
     visibility: visible;
     opacity: 1;
     transform: none;
