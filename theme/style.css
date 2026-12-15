@@ -3256,7 +3256,7 @@ header nav a,
   width:calc(100% - 32px);
 }
 
-.industries, .split-list, .metrics{
+.industries, .split-list, section.metrics{
   padding:45px 0;
 }
 
@@ -4314,7 +4314,7 @@ section, .wrap{
   line-height:2;
   color:#5d7182;
 }
-@media(max-width:600px){.metrics{
+@media(max-width:600px){section.metrics{
   padding:28px 0;
 }}
 
@@ -6579,21 +6579,13 @@ body:has(.sitehead) a:focus-visible,body:has(.sitehead) summary:focus-visible{
         height: 260px
     }
 
-     .metrics{
-        gap: 6px
-    }
+     .engineering .metrics{gap:6px}
 
-     .metrics>div{
-        padding: 10px 7px
-    }
+     .engineering .metrics>div{padding:10px 7px}
 
-     .metrics strong{
-        font-size: 19px
-    }
+     .engineering .metrics strong{font-size:19px}
 
-     .metrics small{
-        font-size: 9px
-    }
+     .engineering .metrics small{font-size:9px}
 }
 
 /* Page 81 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â technical editorial / vertical instrument slider */
@@ -8172,7 +8164,7 @@ body > header.sitehead .mobilenav{ display: none; }
   .development figure{height:300px}
 }
 @media(max-width:560px){
-  .metrics{grid-template-columns:1fr}
+  .engineering .metrics{grid-template-columns:1fr}
   .engineering-image{min-height:250px}
   .engineering-text{padding:34px 18px}
   .development{padding:40px 16px}
