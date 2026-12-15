@@ -8227,6 +8227,12 @@ body main section.people{
   color: #17364c;
   direction: rtl;
 }
+body main section.profile-people {
+  background: #0d1b2d;
+}
+
+
+
 body main section.people::before{
   position: absolute;
   z-index: -1;
@@ -9542,9 +9548,16 @@ body main,
 
 /* P23 customer wall */
 body main section.customers{
-  display:block; position:relative; width:100%; max-width:none; min-height:0;
-  margin:0; padding:58px 0 64px; overflow:hidden;
-  background:#eaf1fa; color:#142b47; direction:rtl;
+  display:block;
+  position:relative;
+  width:100%;
+  max-width:none;
+  min-height:0;
+  margin:0;
+  overflow:hidden;
+  background:#eaf1fa;
+  color:#142b47;
+  direction:rtl;
 }
 body main section.customers > .container{
   display:block; width:min(1240px,calc(100% - 48px)); max-width:1240px;
