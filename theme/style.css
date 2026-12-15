@@ -493,17 +493,8 @@ header.overlay nav a:hover {
 }
 
 @media (max-width: 680px) {
-  .about-layout { gap: 25px; }
-  .about-media {
-    min-height: 0;
-    padding: 0!important;
-  }
+  .about-media { padding: 0!important; }
   .about-media::before { display: none; }
-  .about-frame {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
-  }
 }
 
 .wrap > * {
