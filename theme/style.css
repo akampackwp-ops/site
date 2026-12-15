@@ -4427,7 +4427,7 @@ section, .wrap{
 }
 
 /* Accessibility: keyboard focus and reduced motion */
-:where(a,button,input,select,textarea,summary,[contenteditable]:not([contenteditable="false"]),[tabindex]):focus-visible{
+:where(a,button,input,select,textarea,summary,audio[controls],[contenteditable]:not([contenteditable="false"]),[tabindex]):focus-visible{
   outline:3px solid #0756a5;
   outline-offset:3px;
   border-radius:3px;
