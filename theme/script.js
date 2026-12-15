@@ -70,7 +70,7 @@ const playVideo = video => {
 const trapFocus = (container, event) => {
   if (event.key !== 'Tab') return;
   const focusable = [...container.querySelectorAll('a[href]:not([tabindex="-1"]), button:not(:disabled):not([tabindex="-1"]), input:not(:disabled):not([tabindex="-1"]), select:not(:disabled):not([tabindex="-1"]), textarea:not(:disabled):not([tabindex="-1"]), summary:not([tabindex="-1"]), audio[controls]:not([tabindex="-1"]), video[controls]:not([tabindex="-1"]), iframe:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])')]
-    .filter(element => element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible' && !(element.matches('summary') && element.closest('details:not([open])')) && !element.closest('[inert], [aria-hidden="true"]'));
+    .filter(element => element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible' && !element.closest('[inert], [aria-hidden="true"]'));
   if (!focusable.length) {
     event.preventDefault();
     return;
