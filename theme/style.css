@@ -4695,7 +4695,15 @@ section{
 }
 
 /* Guide section — component appearance only */
-.guide { background:#fff; color:#193a55; }
+.guide {
+  box-sizing:border-box;
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:78px max(24px,calc((100% - 1240px)/2));
+  background:#fff;
+  color:#193a55;
+}
 .guide > .wrap > aside .eyebrow { display:block; color:#0b69b8; font-size:10px; font-weight:700; margin-bottom:12px; }
 .guide > .wrap > aside p { margin:0; color:#687e91; font-size:12px; line-height:2.4; }
 .guide > .wrap > aside img { display:block; width:100%; aspect-ratio:16 / 9; margin-top:22px; object-fit:cover; }
@@ -5055,24 +5063,11 @@ section{
   color:#1768c1;
 }
 
-/* Guide section: restore the original full-width white background. */
-.guide {
-  box-sizing:border-box;
-  width:100%;
-  max-width:none;
-  margin:0;
-  padding:78px max(24px,calc((100% - 1240px)/2));
-  background:#fff;
-}
 @media(max-width:760px) {
-  .guide {
-    padding:56px 24px;
-  }
+  .guide { padding:56px 24px; }
 }
 @media(max-width:520px) {
-  .guide {
-    padding:42px 16px;
-  }
+  .guide { padding:42px 16px; }
 }
 
 /* Reusable layout utility reference
