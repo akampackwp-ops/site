@@ -7607,7 +7607,7 @@ body > header:not([class]){
    .brands .wrap{width:calc(100% - 32px)}
    .brands .heading.split{display:block}
    .brands .heading.split p{margin-top:10px}
-   .brands .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+   .brands .brand-grid{gap:9px}
    .brands .brand-grid>div{min-height:96px}
 }
 
