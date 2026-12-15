@@ -710,8 +710,8 @@ background: rgb(255, 255, 255)
 }
 
 .market-grid {
-  border-top: 1px solid rgb(223, 231, 238);
-  border-bottom: 1px solid rgb(223, 231, 238)
+  border-top: 1px solid rgb(229, 235, 240);
+  border-bottom: 1px solid rgb(229, 235, 240);
 }
 
 .market-grid > div {
@@ -777,7 +777,7 @@ background: rgb(255, 255, 255)
   }
 
   .market-grid > div:nth-child(-n+3) {
-    border-bottom: 1px solid rgb(229, 235, 240);
+    border-bottom: 1px solid rgb(198 209 219);
   }
 
   .market-grid img {
@@ -2176,14 +2176,16 @@ a, button { -webkit-tap-highlight-color: transparent; }
     margin-block: 6px 8px;
     font-size: 11px;
     line-height: 1.7;
+    display: none;
   }
   .product-grid article h3 {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    min-height: 2.8em;
+    /* min-height: 2.8em; */
     line-height: 1.4;
+    text-align: center;
   }
   .product-grid {
     grid-template-columns: repeat(2, minmax(0,1fr));
@@ -2197,7 +2199,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
     margin: 8px 8px 0;
   }
   .product-grid article > div { padding: 11px 10px 13px; }
-  .product-grid article > div > a { margin-top: 0; }
+  .product-grid article > div > a {margin-top: 0;display: none!important;}
   .industries { padding-block: 34px; }
   .footer-main > .wrap > a {
     display: inline-flex;
@@ -12225,7 +12227,7 @@ body > header.sitehead .mobilenav nav a:active{
   .heading.split, .mosaic-heading, .contact-heading, .contact-tiles .tiles-heading {
     align-items: flex-start;
     flex-direction: column;
-    gap: 12px;
+    gap: 12px!important;
   }
   .product-grid, .grid.cols4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid.cols7, .market-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -12262,7 +12264,7 @@ body > header.sitehead .mobilenav nav a:active{
 
   .wrap { width: calc(100% - 32px); }
   section { scroll-margin-top: 76px; }
-  .heading.split { margin-bottom: 22px; }
+  .heading.split {margin-bottom: 22px;}
   .heading.split h2, .mosaic-heading h2, .contact-heading h2,
   .contact-tiles .tiles-heading h2 { font-size: clamp(19px, 5vw, 23px); }
   .heading.split > p, .heading.split > div + p, .mosaic-heading p, .contact-heading p {
@@ -12286,11 +12288,18 @@ body > header.sitehead .mobilenav nav a:active{
   .contact-tiles .contact-tile { min-width: 0; }
   .market-grid > div:nth-child(n+7) { display: none; }
   .market-grid > div:nth-child(3n) { border-inline-end: 0; }
-  .market-grid > div:nth-child(-n+3) { border-bottom: 1px solid rgb(229, 235, 240); }
+  .market-grid > div:nth-child(-n+3) {border-bottom: 1px solid rgb(198 209 219);}
   .market-grid > div:nth-child(n+4) { border-bottom: 0; }
   .process-card, .about-layout, .events-layout { grid-template-columns: minmax(0, 1fr); }
   .process-photos.grid.cols2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .events-list article { grid-template-columns: 58px minmax(0, 1fr); gap: 10px; }
+  .events-list article {grid-template-columns: 58px minmax(0, 1fr);/* gap: 10px; */gap: 10px;padding
+Shorthand property to set values for the thickness of the padding area. If left is omitted, it is the same as right. If bottom is omitted it is the same as top, if right is omitted it is the same as top. The value may not be negative.
+
+Widely available across major browsers (Baseline since January 2018)
+Learn more
+
+Don’t show
+: 10px;padding: 10px;}
   .about-media { max-width: 100%; }
   .contact-form, .form-grid, .contact-section.staff .form-grid {
     grid-template-columns: minmax(0, 1fr);
