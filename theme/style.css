@@ -10283,11 +10283,7 @@ body > header.sitehead .mobilenav nav a:active{
 .brands .brand-grid > div:hover { background: transparent; border-color: rgb(216, 228, 234); }
 .brands .brand-grid img {
   max-width: 100%;
-  max-inline-size: 100%;
   max-height: 68px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
   opacity: .8;
 }
 @media (max-width: 900px) {
