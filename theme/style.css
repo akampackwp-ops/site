@@ -3426,12 +3426,12 @@ header nav a,
 }
 }
 
-.standards .layer-info p{
+.text-block .layer-info p{
   color: #5a6e82;
   margin: 0 0 14px;
 }
 
-.standards{
+.text-block{
   display: grid;
   gap: 75px;
   align-items: center;
@@ -3440,7 +3440,7 @@ header nav a,
 }
 
 @media(max-width: 850px) {
-.standards{
+.text-block{
   gap: 28px;
 }
 }
@@ -3895,7 +3895,7 @@ section, .wrap{
   gap:22px;
   padding-block:54px;
 }
-  .text-table, .chips, .standards{
+  .text-table, .chips, .text-block{
   grid-template-columns:1fr;
   gap:25px;
 }
@@ -3990,13 +3990,13 @@ section, .wrap{
   min-height:55px;
 }
 
-  .story, .text-table, .chips, .standards{
+  .story, .text-table, .chips, .text-block{
   padding-block:42px;
 }
 .story .story-body.wrap, .text-table-inner.wrap{
   width:calc(100% - 32px);
 }
-  .story .story-body p, .text-table p, .chips p, .standards .layer-info p{
+  .story .story-body p, .text-table p, .chips p, .text-block .layer-info p{
   font-size:12px;
   line-height:2.15;
 }
@@ -4144,7 +4144,7 @@ section, .wrap{
   .product-hero .hero-rail b{
   font-size:11px;
 }
-  .chips, .standards, :is(.table.spec,.table.wide), .faq, .table.compare .wrap, .split-media .wrap, .content-block .wrap{
+  .chips, .text-block, :is(.table.spec,.table.wide), .faq, .table.compare .wrap, .split-media .wrap, .content-block .wrap{
   width:calc(100% - 28px);
 }
 .story .story-body.wrap, .text-table-inner.wrap{
