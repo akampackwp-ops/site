@@ -4427,10 +4427,14 @@ section, .wrap{
 }
 
 /* Accessibility: keyboard focus and reduced motion */
-:where(a,button,input,select,textarea,[tabindex]):focus-visible{
-  outline:3px solid #1684c4;
-  outline-offset:4px;
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:3px solid #0756a5;
+  outline-offset:3px;
   border-radius:3px;
+}
+
+[tabindex]:focus-visible{
+  outline-offset:4px;
 }
 
 /* ==========================================================
@@ -5863,10 +5867,7 @@ button{
   font-weight: 600;
 }
 
-:where(a, button, input, select, textarea, summary):focus-visible{
-  outline: 3px solid #0756a5;
-  outline-offset: 3px;
-}/* Dark link focus */
+/* Dark link focus */
 .dark :where(a):focus-visible{
   outline-color: #8fd6d4;
 }/* Dark summary focus */
