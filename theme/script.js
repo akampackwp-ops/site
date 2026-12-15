@@ -297,7 +297,10 @@ const heroVideo = document.querySelector('.hero-media');
 const syncHeroVideoMotion = () => {
   if (!heroVideo || !reducedMotionQuery) return;
   if (reducedMotionQuery.matches) heroVideo.pause();
-  else heroVideo.play().catch(() => {});
+  else {
+    const playback = heroVideo.play();
+    playback?.catch?.(() => {});
+  }
 };
 if (reducedMotionQuery) {
   syncHeroVideoMotion();
