@@ -14,12 +14,35 @@ if (!is_file($rootConfig)) {
 }
 
 $config = require $rootConfig;
-if (!is_array($config) || empty($config['private_path']) || empty($config['db'])) {
+$configIsValid = is_array($config)
+    && isset($config['private_path'])
+    && is_string($config['private_path'])
+    && trim($config['private_path']) !== ''
+    && isset($config['db'])
+    && is_array($config['db']);
+
+if ($configIsValid) {
+    foreach (['host', 'name', 'user', 'password'] as $dbKey) {
+        if (!array_key_exists($dbKey, $config['db']) || !is_string($config['db'][$dbKey])) {
+            $configIsValid = false;
+            break;
+        }
+    }
+
+    foreach (['host', 'name', 'user'] as $dbKey) {
+        if ($configIsValid && trim($config['db'][$dbKey]) === '') {
+            $configIsValid = false;
+            break;
+        }
+    }
+}
+
+if (!$configIsValid) {
     http_response_code(503);
     exit('تنظیمات سامانه معتبر نیست.');
 }
 
-$privatePath = realpath((string) $config['private_path']);
+$privatePath = realpath($config['private_path']);
 $documentRoot = isset($_SERVER['DOCUMENT_ROOT'])
     ? realpath((string) $_SERVER['DOCUMENT_ROOT'])
     : false;
