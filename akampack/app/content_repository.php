@@ -47,7 +47,7 @@ function cms_content_metadata_validate(array $input): array
     if ($title === '' || $length($title) > 360
         || preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1
         || strlen($slug) > 190
-        || ($excerpt !== null && $length($excerpt) > 65535)
+        || ($excerpt !== null && ($length($excerpt) > 65535 || strlen($excerpt) > 65535))
         || ($seoTitle !== null && $length($seoTitle) > 360)
         || ($seoDescription !== null && $length($seoDescription) > 500)) {
         throw new InvalidArgumentException('Content title, slug, excerpt or SEO metadata is outside its allowed range.');
