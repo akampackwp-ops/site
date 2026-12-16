@@ -2767,3 +2767,19 @@ main .table.spec.back-light{width:100%;max-width:none}
     min-height:190px;
   }
 }
+
+/* Full-width two-column portrait gallery on mobile */
+@media(max-width:560px){
+  .story-hero .story-grid>.story-portraits{
+    grid-column:1 / -1;
+    grid-row:auto;
+    width:100%;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  .story-hero .story-portraits figure,
+  .story-hero .story-portraits figure:nth-child(2),
+  .story-hero .story-portraits figure:nth-child(3){
+    height:125px;
+  }
+}
