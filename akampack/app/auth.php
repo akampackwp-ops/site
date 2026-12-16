@@ -127,9 +127,32 @@ function cms_auth_start(): void
 
 function cms_auth_clear_session(): void
 {
-    // Clearing authentication state must not depend on session ID rotation:
-    // even if the session backend cannot rotate, no authenticated data remains.
+    // Remove server-side authentication state and expire the browser cookie.
+    // This deliberately does not rely on session ID regeneration.
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        $_SESSION = [];
+        return;
+    }
+
     $_SESSION = [];
+
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        if (!headers_sent()) {
+            setcookie(session_name(), '', [
+                'expires' => time() - 42000,
+                'path' => $params['path'],
+                'domain' => $params['domain'],
+                'secure' => $params['secure'],
+                'httponly' => $params['httponly'],
+                'samesite' => $params['samesite'] ?? 'Lax',
+            ]);
+        }
+    }
+
+    // Destroy the server-side record even if the browser cookie cannot be
+    // replaced because response headers were already sent.
+    session_destroy();
 }
 
 function cms_auth_db(): PDO
