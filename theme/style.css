@@ -9223,7 +9223,14 @@ body > header.sitehead .mobilenav nav a:active{
     .contact-section.staff .intro-text h2{font-size:23px}
 }
 
- .cl-contact.mosaic{position:relative;overflow:hidden;padding:76px 24px;background:#102b3e;color:#f5f8fa}
+ .cl-contact{
+  position:relative;
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+}
+
+.cl-contact.mosaic{position:relative;overflow:hidden;padding:76px 24px;background:#102b3e;color:#f5f8fa}
  .wrap{min-inline-size:0;min-width:0;width:min(1240px,100%);margin-inline:auto;position:relative;z-index:1}
  .cl-contact.mosaic > .wrap > header{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 34px;background: rgb(255, 255, 255, 0);border: 0;}
  .cl-contact.mosaic > .wrap > header h2{margin:7px 0 0;color:#fff;font:700 25px/1.45 Dana,sans-serif}
