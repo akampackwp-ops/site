@@ -24,6 +24,13 @@ $documentRoot = isset($_SERVER['DOCUMENT_ROOT'])
     ? realpath((string) $_SERVER['DOCUMENT_ROOT'])
     : false;
 
+// A web request must prove that private storage is outside the actual
+// document root. CLI maintenance commands do not have a document root.
+if (PHP_SAPI !== 'cli' && $documentRoot === false) {
+    http_response_code(503);
+    exit('تشخیص مسیر عمومی وب‌سرور ممکن نیست. تنظیمات استقرار را بررسی کنید.');
+}
+
 if ($privatePath === false) {
     http_response_code(503);
     exit('مسیر فضای ذخیره‌سازی خصوصی معتبر نیست.');
