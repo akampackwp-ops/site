@@ -17,6 +17,49 @@ function cms_security_audit_log_internal_diagnostic(string $message): void
 }
 
 /**
+ * Best-effort rollback for a failed JSONL append. Each recovery operation is
+ * attempted independently so one failure does not suppress later checks.
+ *
+ * @param resource $handle Locked audit-log file handle.
+ */
+function cms_security_audit_rollback_append($handle, int $originalSize): bool
+{
+    $truncated = false;
+    try {
+        $truncated = ftruncate($handle, $originalSize);
+    } catch (Throwable) {
+        $truncated = false;
+    }
+
+    $flushed = false;
+    try {
+        $flushed = fflush($handle);
+    } catch (Throwable) {
+        $flushed = false;
+    }
+
+    $synced = false;
+    try {
+        $synced = fsync($handle);
+    } catch (Throwable) {
+        $synced = false;
+    }
+
+    $sizeMatches = false;
+    try {
+        $info = fstat($handle);
+        $sizeMatches = is_array($info)
+            && isset($info['size'])
+            && is_int($info['size'])
+            && $info['size'] === $originalSize;
+    } catch (Throwable) {
+        $sizeMatches = false;
+    }
+
+    return $truncated && $flushed && $synced && $sizeMatches;
+}
+
+/**
  * Append a privacy-preserving security event to private monthly JSONL logs.
  * Audit failures must never expose details to visitors or break authentication.
  */
@@ -196,7 +239,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
                     throw new RuntimeException('Audit log final size does not match the appended record.');
                 }
             } catch (Throwable $writeFailure) {
-                if (!ftruncate($handle, $originalSize) || !fflush($handle)) {
+                if (!cms_security_audit_rollback_append($handle, $originalSize)) {
                     cms_security_audit_log_internal_diagnostic('CMS security audit partial-write rollback failed.');
                 }
                 throw $writeFailure;
