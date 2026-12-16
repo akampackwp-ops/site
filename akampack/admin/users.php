@@ -6,6 +6,10 @@ require_once dirname(__DIR__) . '/app/security_audit.php';
 
 $actor = cms_require_permission('users.manage');
 $pdo = cms_auth_db();
+$canManageRoles = cms_user_has_permission((int) $actor['id'], 'roles.manage');
+$availableRoles = $canManageRoles
+    ? $pdo->query('SELECT id, name, slug FROM roles ORDER BY is_system DESC, id ASC')->fetchAll()
+    : [];
 $error = '';
 $success = '';
 
@@ -116,6 +120,91 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'تغییر وضعیت حساب انجام نشد.';
             }
         }
+    } elseif ($action === 'role') {
+        if (!$canManageRoles) {
+            http_response_code(403);
+            exit('اجازه مدیریت نقش‌ها را ندارید.');
+        }
+        $targetId = filter_var($_POST['user_id'] ?? null, FILTER_VALIDATE_INT);
+        $roleId = filter_var($_POST['role_id'] ?? null, FILTER_VALIDATE_INT);
+        $operation = $_POST['role_operation'] ?? null;
+        if (!$targetId || !$roleId || !is_string($operation) || !in_array($operation, ['add', 'remove'], true)) {
+            $error = 'اطلاعات واگذاری نقش معتبر نیست.';
+        } else {
+            try {
+                $pdo->beginTransaction();
+                $lockRole = $pdo->prepare("SELECT id, slug FROM roles WHERE id = :id FOR UPDATE");
+                $lockRole->execute(['id' => $roleId]);
+                $selectedRole = $lockRole->fetch();
+                $lockUser = $pdo->prepare("SELECT id, status FROM users WHERE id = :id FOR UPDATE");
+                $lockUser->execute(['id' => $targetId]);
+                $targetUser = $lockUser->fetch();
+
+                if (!$selectedRole || !$targetUser) {
+                    $pdo->rollBack();
+                    $error = 'حساب یا نقش انتخاب‌شده پیدا نشد.';
+                } elseif ($operation === 'remove' && $selectedRole['slug'] === 'super_admin'
+                    && $targetId === (int) $actor['id']) {
+                    $pdo->rollBack();
+                    $error = 'نمی‌توانید نقش مدیرکل حساب جاری خود را حذف کنید.';
+                } else {
+                    $existsQuery = $pdo->prepare(
+                        'SELECT 1 FROM user_roles WHERE user_id = :user_id AND role_id = :role_id'
+                    );
+                    $existsQuery->execute(['user_id' => $targetId, 'role_id' => $roleId]);
+                    $alreadyAssigned = $existsQuery->fetchColumn() !== false;
+
+                    if ($operation === 'remove' && !$alreadyAssigned) {
+                        $pdo->commit();
+                        header('Location: ' . CMS_BASE_PATH . '/admin/users.php', true, 303);
+                        exit;
+                    }
+
+                    if ($operation === 'remove' && $selectedRole['slug'] === 'super_admin'
+                        && $targetUser['status'] === 'active') {
+                        $countQuery = $pdo->prepare(
+                            "SELECT COUNT(*) FROM users u
+                             INNER JOIN user_roles ur ON ur.user_id = u.id
+                             INNER JOIN roles r ON r.id = ur.role_id
+                             WHERE u.status = 'active' AND r.slug = 'super_admin'"
+                        );
+                        $countQuery->execute();
+                        if ((int) $countQuery->fetchColumn() <= 1) {
+                            $pdo->rollBack();
+                            $error = 'نقش آخرین مدیرکل فعال را نمی‌توان حذف کرد.';
+                        }
+                    }
+
+                    if ($error === '') {
+                        if ($operation === 'add' && !$alreadyAssigned) {
+                            $insertRole = $pdo->prepare(
+                                'INSERT INTO user_roles (user_id, role_id) VALUES (:user_id, :role_id)'
+                            );
+                            $insertRole->execute(['user_id' => $targetId, 'role_id' => $roleId]);
+                        } elseif ($operation === 'remove' && $alreadyAssigned) {
+                            $deleteRole = $pdo->prepare(
+                                'DELETE FROM user_roles WHERE user_id = :user_id AND role_id = :role_id'
+                            );
+                            $deleteRole->execute(['user_id' => $targetId, 'role_id' => $roleId]);
+                        }
+                        $pdo->commit();
+                        cms_security_audit_log(
+                            'user_role_changed',
+                            (string) $targetId . ':' . (string) $selectedRole['slug'] . ':' . $operation,
+                            filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
+                        );
+                        header('Location: ' . CMS_BASE_PATH . '/admin/users.php?roles_updated=1', true, 303);
+                        exit;
+                    }
+                }
+            } catch (Throwable $exception) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                error_log('CMS user role assignment failed: ' . $exception->getCode());
+                $error = 'تغییر نقش حساب انجام نشد.';
+            }
+        }
     } else {
         $error = 'عملیات درخواستی پشتیبانی نمی‌شود.';
     }
@@ -125,6 +214,8 @@ if (isset($_GET['created'])) {
     $success = 'حساب کاربری ساخته شد.';
 } elseif (isset($_GET['updated'])) {
     $success = 'وضعیت حساب به‌روزرسانی شد.';
+} elseif (isset($_GET['roles_updated'])) {
+    $success = 'نقش حساب به‌روزرسانی شد.';
 }
 
 $usersQuery = $pdo->query(
@@ -137,6 +228,16 @@ $usersQuery = $pdo->query(
      FROM users u ORDER BY u.id ASC"
 );
 $users = $usersQuery->fetchAll();
+$userRoles = [];
+$roleMapQuery = $pdo->query(
+    'SELECT ur.user_id, r.id AS role_id, r.name, r.slug
+     FROM user_roles ur
+     INNER JOIN roles r ON r.id = ur.role_id
+     ORDER BY r.is_system DESC, r.name ASC'
+);
+foreach ($roleMapQuery->fetchAll() as $assignedRole) {
+    $userRoles[(int) $assignedRole['user_id']][] = $assignedRole;
+}
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -167,7 +268,7 @@ button{padding:8px 12px;border:1px solid #d5dfe4;border-radius:8px;background:#f
 .ok{background:#edf6f0;color:#326344}
 .hint{color:#71808a;font-size:11px;line-height:1.9}
 .actions{white-space:nowrap}
-@media(max-width:760px){.layout{grid-template-columns:1fr}main{padding:22px 14px 40px}.table-wrap{overflow-x:auto}table{min-width:540px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}main{padding:22px 14px 40px}.table-wrap{overflow-x:auto}table{min-width:720px}}
 </style>
 </head>
 <body>
@@ -183,12 +284,12 @@ button{padding:8px 12px;border:1px solid #d5dfe4;border-radius:8px;background:#f
 <h2>حساب‌های موجود</h2>
 <div class="table-wrap">
 <table>
-<thead><tr><th>نام کاربری</th><th>نوع حساب</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+<thead><tr><th>نام کاربری</th><th>نقش‌ها</th><th>وضعیت</th><th>عملیات حساب</th><?php if ($canManageRoles): ?><th>واگذاری نقش</th><?php endif; ?></tr></thead>
 <tbody>
 <?php foreach ($users as $item): ?>
 <tr>
 <td><?= cms_escape((string) $item['username']) ?></td>
-<td><?= (int) $item['is_super_admin'] === 1 ? 'مدیر کل' : 'کاربر' ?></td>
+<td><?= implode('، ', array_map(static fn (array $role): string => cms_escape((string) $role['name']), $userRoles[(int) $item['id']] ?? [])) ?: 'بدون نقش' ?></td>
 <td class="<?= $item['status'] === 'active' ? 'status' : 'disabled' ?>"><?= $item['status'] === 'active' ? 'فعال' : 'غیرفعال' ?></td>
 <td class="actions">
 <?php if ((int) $item['id'] !== (int) $actor['id']): ?>
@@ -201,9 +302,28 @@ button{padding:8px 12px;border:1px solid #d5dfe4;border-radius:8px;background:#f
 </form>
 <?php else: ?>حساب فعلی<?php endif; ?>
 </td>
+<?php if ($canManageRoles): ?>
+<td>
+<form method="post">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="role">
+<input type="hidden" name="user_id" value="<?= (int) $item['id'] ?>">
+<select name="role_id" required>
+<?php foreach ($availableRoles as $availableRole): ?>
+<option value="<?= (int) $availableRole['id'] ?>"><?= cms_escape((string) $availableRole['name']) ?></option>
+<?php endforeach; ?>
+</select>
+<select name="role_operation" required>
+<option value="add">افزودن نقش</option>
+<option value="remove">حذف نقش</option>
+</select>
+<button type="submit">اعمال</button>
+</form>
+</td>
+<?php endif; ?>
 </tr>
 <?php endforeach; ?>
-<?php if ($users === []): ?><tr><td colspan="4">کاربری ثبت نشده است.</td></tr><?php endif; ?>
+<?php if ($users === []): ?><tr><td colspan="<?= $canManageRoles ? 5 : 4 ?>">کاربری ثبت نشده است.</td></tr><?php endif; ?>
 </tbody>
 </table>
 </div>
