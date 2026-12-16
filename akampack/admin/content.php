@@ -30,7 +30,11 @@ $status = $_GET['status'] ?? 'all';
 if (!is_string($status) || !in_array($status, ['all', 'draft', 'published', 'archived'], true)) {
     $status = 'all';
 }
-$items = cms_content_repository_list(cms_auth_db(), $type, $limit, ($page - 1) * $limit, $search, $status);
+$pdo = cms_auth_db();
+$totalItems = cms_content_repository_count($pdo, $type, $search, $status);
+$totalPages = max(1, (int) ceil($totalItems / $limit));
+$page = min($page, $totalPages);
+$items = cms_content_repository_list($pdo, $type, $limit, ($page - 1) * $limit, $search, $status);
 $listUrl = CMS_BASE_PATH . '/admin/content.php?type=' . rawurlencode($type)
     . '&status=' . rawurlencode($status) . '&q=' . rawurlencode($search);
 $created = ($_GET['created'] ?? null) === '1';
@@ -80,15 +84,15 @@ $updated = ($_GET['updated'] ?? null) === '1';
 <td><?php if ($item['status'] === 'draft'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/content-edit.php?id=' . rawurlencode((string) $item['public_id'])) ?>">ویرایش پیش‌نویس</a><?php else: ?>—<?php endif; ?></td>
 </tr>
 <?php endforeach; ?>
-<?php if ($items === []): ?><tr><td colspan="5">هنوز محتوایی در این بخش ثبت نشده است.</td></tr><?php endif; ?>
+<?php if ($items === []): ?><tr><td colspan="5"><?= ($search !== '' || $status !== 'all') ? 'محتوایی با فیلترهای انتخاب‌شده پیدا نشد.' : 'هنوز محتوایی در این بخش ثبت نشده است.' ?></td></tr><?php endif; ?>
 </tbody>
 </table>
 </div>
-<?php if ($page > 1 || count($items) === $limit): ?>
+<?php if ($totalPages > 1): ?>
 <nav class="pagination" aria-label="صفحه‌بندی">
 <?php if ($page > 1): ?><a href="<?= cms_escape($listUrl . '&page=' . ($page - 1)) ?>">صفحه قبل</a><?php endif; ?>
-<span>صفحه <?= (int) $page ?></span>
-<?php if (count($items) === $limit): ?><a href="<?= cms_escape($listUrl . '&page=' . ($page + 1)) ?>">صفحه بعد</a><?php endif; ?>
+<span>صفحه <?= (int) $page ?> از <?= (int) $totalPages ?> · <?= (int) $totalItems ?> مورد</span>
+<?php if ($page < $totalPages): ?><a href="<?= cms_escape($listUrl . '&page=' . ($page + 1)) ?>">صفحه بعد</a><?php endif; ?>
 </nav>
 <?php endif; ?>
 </section>
