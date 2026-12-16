@@ -33,8 +33,25 @@ const CMS_SESSION_IDLE_TIMEOUT = 1800;
 const CMS_SESSION_ABSOLUTE_TIMEOUT = 43200;
 const CMS_SESSION_REGENERATE_INTERVAL = 900;
 
+function cms_admin_security_headers(): void
+{
+    if (headers_sent()) {
+        return;
+    }
+
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'");
+}
+
 function cms_auth_start(): void
 {
+    cms_admin_security_headers();
+
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
