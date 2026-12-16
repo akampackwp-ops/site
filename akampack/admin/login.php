@@ -42,7 +42,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $statement->execute(['username' => $username]);
                 $user = $statement->fetch();
 
-                if ($user && $user['status'] === 'active' && password_verify($password, $user['password_hash'])) {
+                // Verify a dummy hash for unknown or unusable accounts to reduce
+                // username/status timing differences in the login response.
+                $storedHash = is_array($user) && is_string($user['password_hash'] ?? null)
+                    ? $user['password_hash']
+                    : '';
+                $hashInfo = $storedHash !== '' ? password_get_info($storedHash) : ['algo' => null];
+                $usableHash = $storedHash !== '' && ($hashInfo['algo'] ?? null) !== null;
+                $hashToVerify = $usableHash
+                    ? $storedHash
+                    : '$2y$12$LzfRlQAYikgQJDRr2C7D4.rRuWYncKXWrvohagRmflG1vS2pGa76u';
+                $passwordMatches = password_verify($password, $hashToVerify);
+
+                if ($user && $user['status'] === 'active' && $usableHash && $passwordMatches) {
                     if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
                         $newHash = password_hash($password, PASSWORD_DEFAULT);
                         $rehash = cms_auth_db()->prepare('UPDATE users SET password_hash = :password_hash WHERE id = :id');
