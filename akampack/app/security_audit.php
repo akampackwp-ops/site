@@ -150,6 +150,14 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
                 if (!fflush($handle)) {
                     throw new RuntimeException('Audit log flush failed.');
                 }
+                clearstatcache(true, $path);
+                $afterWriteInfo = fstat($handle);
+                if (!is_array($afterWriteInfo)
+                    || !isset($afterWriteInfo['size'])
+                    || !is_int($afterWriteInfo['size'])
+                    || $afterWriteInfo['size'] !== $originalSize + $length) {
+                    throw new RuntimeException('Audit log final size does not match the appended record.');
+                }
             } catch (Throwable $writeFailure) {
                 if (!ftruncate($handle, $originalSize) || !fflush($handle)) {
                     error_log('CMS security audit partial-write rollback failed.');
