@@ -230,6 +230,18 @@ function cms_rate_limit_log_rollback_failure(): void
 }
 
 /**
+ * Record handle-release failures without masking the original operation result.
+ */
+function cms_rate_limit_log_handle_close_failure(): void
+{
+    try {
+        @error_log('CMS rate-limit record handle release failed.');
+    } catch (Throwable) {
+        // Closing was attempted independently; diagnostics remain best-effort.
+    }
+}
+
+/**
  * Attempt to restore the previous rate-limit record after a failed write.
  * Each stream operation is isolated so a warning promoted to an exception
  * cannot prevent the remaining best-effort recovery checks.
@@ -300,6 +312,31 @@ function cms_rate_limit_restore_record($handle, string $originalRaw): bool
         && $flushed
         && $synced
         && $sizeMatches;
+}
+
+/**
+ * Release a locked record handle without allowing a secondary stream warning
+ * or exception to skip the close attempt or replace the primary operation error.
+ *
+ * @param resource $handle Locked rate-limit record handle.
+ */
+function cms_rate_limit_close_record_handle($handle): bool
+{
+    $unlocked = false;
+    try {
+        $unlocked = flock($handle, LOCK_UN);
+    } catch (Throwable) {
+        $unlocked = false;
+    }
+
+    $closed = false;
+    try {
+        $closed = fclose($handle);
+    } catch (Throwable) {
+        $closed = false;
+    }
+
+    return $unlocked && $closed;
 }
 
 function cms_rate_limit_update(string $key, int $maxAttempts, callable $update): mixed
@@ -491,8 +528,9 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
 
         return $result;
     } finally {
-        flock($handle, LOCK_UN);
-        fclose($handle);
+        if (!cms_rate_limit_close_record_handle($handle)) {
+            cms_rate_limit_log_handle_close_failure();
+        }
     }
 }
 
