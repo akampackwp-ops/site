@@ -66,10 +66,8 @@ function pageAnalyzer(extraSheets){
  const auxiliarySheets=[];
  for(const sheet of Array.from(document.styleSheets)){try{auxiliarySheets.push({sheet,source:sheet.href||"inline <style>"});}catch(_){}}
  for(const item of(Array.isArray(extraSheets)?extraSheets:[])){if(!item||!item.text)continue;try{const parsed=new CSSStyleSheet();parsed.replaceSync(item.text);auxiliarySheets.push({sheet:parsed,source:item.url||"fetched stylesheet"});}catch(_){}}
- const animationText=css.match(/animation(?:-name)?\\s*:\\s*([^;}]+)/gi)||[];
- const animationNames=animationText.join(" ").split(/[, :]+/).filter(Boolean);
- for(const entry of auxiliarySheets){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.cssRules&&/^@(?:-webkit-)?keyframes\\b/i.test(r.cssText)){const name=r.cssText.match(/^@(?:-webkit-)?keyframes\\s+([^\\s{]+)/i)?.[1];if(name&&animationNames.includes(name))addRule(r.cssText,entry.source);}else if(r.cssRules)scan(r.cssRules);}};scan(entry.sheet.cssRules);}catch(_){}}
- for(const m of css.matchAll(/font-family\\s*:\\s*([^;}]+)/gi))m[1].split(",").forEach(f=>usedFonts.add(f.trim().replace(/^["']|["']$/g,"").toLowerCase()));
+ for(const entry of auxiliarySheets){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.cssRules&&/^@(?:-webkit-)?keyframes\b/i.test(r.cssText)){const name=r.cssText.match(/^@(?:-webkit-)?keyframes\s+([^\s{]+)/i)?.[1];if(name&&animationNames.includes(name))addRule(r.cssText,entry.source);}else if(r.cssRules)scan(r.cssRules);}};scan(entry.sheet.cssRules);}catch(_){}}
+ for(const m of css.matchAll(/font-family\s*:\s*([^;}]+)/gi))m[1].split(",").forEach(f=>usedFonts.add(f.trim().replace(/^["']|["']$/g,"").toLowerCase()));
  for(const entry of auxiliarySheets){try{const scan=rules=>{for(const r of Array.from(rules||[])){if(r.type===CSSRule.FONT_FACE_RULE){const f=r.style.getPropertyValue("font-family").trim().replace(/^["']|["']$/g,"").toLowerCase();if(usedFonts.has(f))addRule(r.cssText,entry.source);}else if(r.cssRules)scan(r.cssRules);}};scan(entry.sheet.cssRules);}catch(_){}}
  const classRefs=new Set(),scriptRefs=new Set();
  const scanClassRules=rules=>{for(const r of Array.from(rules||[])){if(r.selectorText){for(const m of r.selectorText.matchAll(/\.([_a-zA-Z][\w-]*)/g))classRefs.add(m[1]);}if(r.cssRules)scanClassRules(r.cssRules);}};
