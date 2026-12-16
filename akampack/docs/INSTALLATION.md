@@ -366,3 +366,5 @@ C:\xampp\php\php.exe tests\content_admin_routes_test.php
 ```bat
 C:\xampp\php\php.exe tests\content_admin_test.php
 ```
+
+درخواست HEAD پیام را مصرف نمی‌کند و زمان انقضا در مرز دقیق ۱۲۰ ثانیه اعمال می‌شود.
