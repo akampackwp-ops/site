@@ -2,3 +2,21 @@
 /theme-jpg/
 /theme/backup/img/
 /theme/backup/fonts/
+
+# Per-install CMS configuration and installation state
+/akampack/config.php
+/akampack/installed.lock
+
+# CMS runtime/private artifacts
+/akampack/storage/
+/akampack/private/
+/akampack/logs/
+/akampack/backups/
+/akampack/vendor/
+
+# Local artifacts and database exports
+*.log
+*.sql
+*.sql.gz
+*.bak
+*.backup
