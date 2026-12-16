@@ -748,3 +748,11 @@
 - [x] جلوگیری از fallback شناسه POST به query string.
 - [x] حفظ اعتبارسنجی ULID و کنترل draft-only.
 - [x] افزودن سه assertion ایستای route.
+
+### حفظ hash معتبر در بازنمایی فرم ویرایش
+
+- [x] محاسبه یک‌باره اعتبار expected_hash ارسالی.
+- [x] انتقال مقدار به فرم فقط در صورت تطبیق کامل با قالب SHA-256.
+- [x] حفظ hash معتبر اولیه هنگام دریافت مقدار نامعتبر.
+- [x] حفظ کنترل optimistic concurrency در repository.
+- [x] افزودن assertion برای جلوگیری از بازتاب hash نامعتبر.
