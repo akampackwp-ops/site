@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AkamPack CSS Analyzer",
-  "version": "2.3.0",
-  "description": "Apply AkamPack HTML, shared CSS, RTL CSS and JavaScript standards in Chrome DevTools.",
+  "version": "2.4.0",
+  "description": "Apply AkamPack standards, remove redundant ARIA suggestions and factor shared CSS into base and modifier classes.",
   "devtools_page": "devtools.html",
   "background": {
     "service_worker": "background.js"
