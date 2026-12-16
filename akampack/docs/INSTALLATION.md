@@ -387,3 +387,8 @@ C:\xampp\php\php.exe tests\content_admin_test.php
 ### الزام ارسال صریح JSON در ویرایش پیش‌نویس
 
 فرم ویرایش باید فیلد `source_json` را به‌صورت رشته ارسال کند. اگر فیلد حذف شده، آرایه‌ای یا بزرگ‌تر از ۵ مگابایت باشد، درخواست ذخیره نمی‌شود؛ route به‌جای fallback به نسخه قبلی، خطای فرم نشان می‌دهد. آزمون قرارداد مسیرها اکنون ۵۱ assertion ایستا دارد؛ اجرای آن و آزمون runtime در PHP 8.5/XAMPP همچنان باید انجام شود.
+
+
+### هدرهای منابع و cache مدیریت
+
+پاسخ‌های مدیریت باید سیاست `Cross-Origin-Resource-Policy: same-origin` و `X-Permitted-Cross-Domain-Policies: none` را حفظ کنند. هدرهای `Cache-Control: no-store` و `Pragma: no-cache` نیز برای جلوگیری از cache شدن محتوای خصوصی فعال‌اند. آزمون قرارداد routeها اکنون ۵۷ assertion ایستا دارد؛ این بررسی جایگزین کنترل هدرهای واقعی در مرورگر، reverse proxy و محیط PHP 8.5 نیست.
