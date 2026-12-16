@@ -200,4 +200,16 @@ $assert(strpos($password, 'session_regenerate_id(true)') < strpos($password, "cm
 $assert(strpos($logout, "cms_csrf_valid($_POST['csrf'] ?? null)") < strpos($logout, 'cms_auth_clear_session();'), 'logout validates CSRF before destroying the authenticated session');
 $assert(strpos($logout, 'cms_auth_clear_session();') < strpos($logout, "cms_security_audit_log(\n    'logout_success'"), 'logout success audit is written only after session destruction');
 
-echo "Content admin route contract tests passed (150 assertions).\n";
+
+$assert(str_contains($auditWriter, "if (!in_array($event, $allowedEvents, true))") && str_contains($auditWriter, "return false;"), 'audit writer rejects event names outside its explicit allowlist');
+$assert(str_contains($auditWriter, 'strlen($username) > 256') && str_contains($auditWriter, 'strlen($ip) > 45'), 'audit writer bounds caller-controlled identity values before normalization');
+$assert(str_contains($auditWriter, "'time' => gmdate('Y-m-d\\TH:i:s\\Z', $now)") && str_contains($auditWriter, "'event' => $event"), 'audit writer emits canonical UTC timestamps and allowlisted event identifiers');
+$assert(str_contains($auditWriter, "'user_ref' =>") && str_contains($auditWriter, "'ip_ref' =>") && str_contains($auditWriter, "cms_rate_limit_key('audit-user'") && str_contains($auditWriter, "cms_rate_limit_key('audit-ip'"), 'audit writer stores keyed pseudonymous references instead of raw usernames and IPs');
+$assert(str_contains($auditWriter, 'JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES') && str_contains($auditWriter, '"\\n";'), 'audit writer encodes each event as one strict JSONL line');
+$assert(str_contains($auditWriter, '8388608') && str_contains($auditWriter, '$originalSize + strlen($line)'), 'audit writer enforces the monthly log size ceiling');
+$assert(str_contains($auditWriter, 'if (!fsync($handle))') && str_contains($auditWriter, 'if (!fflush($handle))'), 'audit writer flushes and synchronizes completed appends');
+$assert(str_contains($auditWriter, 'cms_security_audit_rollback_append($handle, $originalSize, $path)') && str_contains($auditWriter, 'ftruncate($handle, $originalSize)'), 'audit writer attempts bounded rollback after a partial append');
+$assert(str_contains($auditWriter, 'return $truncated && $flushed && $synced && $metadataMatches;'), 'audit rollback succeeds only when truncation, sync and file identity checks all pass');
+$assert(str_contains($auditWriter, 'cms_security_audit_close_handle($handle)') && str_contains($auditWriter, 'finally {'), 'audit writer releases its file lock and handle in a finally cleanup path');
+
+echo "Content admin route contract tests passed (160 assertions).\n";
