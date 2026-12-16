@@ -362,6 +362,19 @@ function cms_content_json_save(
                 throw new RuntimeException('The private revision directory could not be created.');
             }
         }
+        clearstatcache(true, $paths['revisions']);
+        $revisionInfo = @lstat($paths['revisions']);
+        $revisionRealPath = realpath($paths['revisions']);
+        $revisionParent = realpath($paths['revision_directory']);
+        if (!is_array($revisionInfo) || (($revisionInfo['mode'] & 0170000) !== 0040000)
+            || $revisionRealPath === false || $revisionParent === false
+            || dirname($revisionRealPath) !== $revisionParent || is_link($paths['revisions'])
+            || !is_readable($paths['revisions']) || !is_writable($paths['revisions'])) {
+            throw new RuntimeException('The private revision directory failed its path or permission check.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($paths['revisions'], 0700)) {
+            throw new RuntimeException('Private revision directory permissions could not be secured.');
+        }
         $revisionPath = $paths['revisions'] . DIRECTORY_SEPARATOR . sprintf('%010d-%s.json', $revision, $hash);
         if (!file_exists($revisionPath) && !is_link($revisionPath)) {
             cms_content_json_write_new($revisionPath, $bytes);
