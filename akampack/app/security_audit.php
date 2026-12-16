@@ -14,6 +14,8 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'login_failure',
         'login_rate_limited',
         'login_csrf_rejected',
+        'logout_success',
+        'logout_csrf_rejected',
     ];
     if (!in_array($event, $allowedEvents, true)) {
         return false;
