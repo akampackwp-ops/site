@@ -19,11 +19,33 @@ if (!is_array($config) || empty($config['private_path']) || empty($config['db'])
     exit('تنظیمات سامانه معتبر نیست.');
 }
 
-$privatePath = realpath((string)$config['private_path']);
-$documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string)$_SERVER['DOCUMENT_ROOT']) : false;
-if ($privatePath === false || ($documentRoot !== false && str_starts_with($privatePath . DIRECTORY_SEPARATOR, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR))) {
+$privatePath = realpath((string) $config['private_path']);
+$documentRoot = isset($_SERVER['DOCUMENT_ROOT'])
+    ? realpath((string) $_SERVER['DOCUMENT_ROOT'])
+    : false;
+
+if ($privatePath === false) {
     http_response_code(503);
-    exit('سامانه مدیریت محتوا private storage path is not safely isolated.');
+    exit('مسیر فضای ذخیره‌سازی خصوصی معتبر نیست.');
+}
+
+if ($documentRoot !== false) {
+    $privateNormalized = rtrim(str_replace('\\\\', '/', $privatePath), '/');
+    $documentNormalized = rtrim(str_replace('\\\\', '/', $documentRoot), '/');
+
+    // Windows paths are case-insensitive; Unix paths are case-sensitive.
+    if (PHP_OS_FAMILY === 'Windows') {
+        $privateNormalized = strtolower($privateNormalized);
+        $documentNormalized = strtolower($documentNormalized);
+    }
+
+    $isInsideDocumentRoot = $privateNormalized === $documentNormalized
+        || str_starts_with($privateNormalized, $documentNormalized . '/');
+
+    if ($isInsideDocumentRoot) {
+        http_response_code(503);
+        exit('مسیر فضای ذخیره‌سازی خصوصی باید خارج از DocumentRoot باشد.');
+    }
 }
 
 define('CMS_INSTALLED', true);
