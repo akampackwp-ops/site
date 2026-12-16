@@ -323,7 +323,7 @@ NaN`realpath()` اعمال می‌شود.
 C:\xampp\php\php.exe tests\content_json_test.php
 ```
 
-این سرویس هنوز رابط مدیریت، اتصال تراکنشی metadata با SQL، preview یا انتشار HTML را به‌تنهایی فعال نمی‌کند. تا پیش از تکمیل آن لایه‌ها، ایجاد یا ویرایش محتوای واقعی از پنل در دسترس نیست.
+لایه repository و فرم‌های اولیه پنل اکنون ایجاد و ویرایش پیش‌نویس را برای کاربران دارای مجوز `content.manage` فراهم می‌کنند. ویرایشگر فعلی ساختار JSON است؛ صفحه‌ساز بصری، preview عمومی/خصوصی و انتشار HTML هنوز فعال نیستند.
 
 
 ## آزمون repository metadata محتوا
@@ -335,3 +335,15 @@ C:\xampp\php\php.exe tests\content_repository_test.php
 ```
 
 این آزمون در حالت SQLite حدود ۴۶ assertion دارد؛ بدون درایور SQLite فقط آزمون‌های اعتبارسنجی metadata اجرا می‌شوند. آزمون جایگزین روی MariaDB/PHP 8.5 و بررسی ACL/قفل فایل در Windows/Linux همچنان لازم است.
+
+
+## آزمون‌های فرم مدیریت محتوا
+
+آزمون مرز ورودی JSON و قرارداد امنیتی مسیرهای پنل:
+
+```bat
+C:\xampp\php\php.exe tests\content_admin_input_test.php
+C:\xampp\php\php.exe tests\content_admin_routes_test.php
+```
+
+آزمون ورودی JSON شامل ۱۰ assertion و آزمون ایستای قرارداد مسیرها شامل ۱۱ assertion است. این آزمون‌ها جایگزین اجرای دستی در مرورگر، بررسی CSRF/session، اجرای PHP 8.5 و آزمون یکپارچه MariaDB نیستند.
