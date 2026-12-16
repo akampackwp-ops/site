@@ -38,7 +38,9 @@ $page = min($page, $totalPages);
 $items = cms_content_repository_list($pdo, $type, $limit, ($page - 1) * $limit, $search, $status);
 $listUrl = CMS_BASE_PATH . '/admin/content.php?type=' . rawurlencode($type)
     . '&status=' . rawurlencode($status) . '&q=' . rawurlencode($search);
-$notice = cms_content_admin_flash_take($_SESSION);
+$notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
+    ? cms_content_admin_flash_take($_SESSION)
+    : null;
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
