@@ -22,7 +22,7 @@ function cms_security_audit_log_internal_diagnostic(string $message): void
  *
  * @param resource $handle Locked audit-log file handle.
  */
-function cms_security_audit_rollback_append($handle, int $originalSize): bool
+function cms_security_audit_rollback_append($handle, int $originalSize, string $path): bool
 {
     $truncated = false;
     try {
@@ -45,18 +45,37 @@ function cms_security_audit_rollback_append($handle, int $originalSize): bool
         $synced = false;
     }
 
-    $sizeMatches = false;
+    $metadataMatches = false;
     try {
-        $info = fstat($handle);
-        $sizeMatches = is_array($info)
-            && isset($info['size'])
-            && is_int($info['size'])
-            && $info['size'] === $originalSize;
+        clearstatcache(true, $path);
+        $handleInfo = fstat($handle);
+        $pathInfo = @lstat($path);
+        $resolvedInfo = @stat($path);
+        $metadataMatches = is_array($handleInfo)
+            && is_array($pathInfo)
+            && is_array($resolvedInfo)
+            && (($handleInfo['mode'] & 0170000) === 0100000)
+            && (($pathInfo['mode'] & 0170000) === 0100000)
+            && (($resolvedInfo['mode'] & 0170000) === 0100000)
+            && $handleInfo['dev'] === $pathInfo['dev']
+            && $handleInfo['ino'] === $pathInfo['ino']
+            && $handleInfo['dev'] === $resolvedInfo['dev']
+            && $handleInfo['ino'] === $resolvedInfo['ino']
+            && isset($handleInfo['size'], $pathInfo['size'], $resolvedInfo['size'])
+            && is_int($handleInfo['size'])
+            && $handleInfo['size'] === $originalSize
+            && $pathInfo['size'] === $originalSize
+            && $resolvedInfo['size'] === $originalSize;
+        if ($metadataMatches && PHP_OS_FAMILY !== 'Windows') {
+            $metadataMatches = (($handleInfo['mode'] & 0077) === 0)
+                && (($pathInfo['mode'] & 0077) === 0)
+                && (($resolvedInfo['mode'] & 0077) === 0);
+        }
     } catch (Throwable) {
-        $sizeMatches = false;
+        $metadataMatches = false;
     }
 
-    return $truncated && $flushed && $synced && $sizeMatches;
+    return $truncated && $flushed && $synced && $metadataMatches;
 }
 
 /**
@@ -289,7 +308,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
                     throw new RuntimeException('Audit log final size does not match the appended record.');
                 }
             } catch (Throwable $writeFailure) {
-                if (!cms_security_audit_rollback_append($handle, $originalSize)) {
+                if (!cms_security_audit_rollback_append($handle, $originalSize, $path)) {
                     cms_security_audit_log_internal_diagnostic('CMS security audit partial-write rollback failed.');
                 }
                 throw $writeFailure;
