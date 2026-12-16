@@ -4,6 +4,19 @@ declare(strict_types=1);
 require_once __DIR__ . '/rate_limit.php';
 
 /**
+ * Keep internal audit diagnostics best-effort. A custom PHP error handler or
+ * a broken error-log destination must not make audit failures escape.
+ */
+function cms_security_audit_log_internal_diagnostic(string $message): void
+{
+    try {
+        @error_log($message);
+    } catch (Throwable) {
+        // Audit logging must remain fail-soft, including its diagnostics.
+    }
+}
+
+/**
  * Append a privacy-preserving security event to private monthly JSONL logs.
  * Audit failures must never expose details to visitors or break authentication.
  */
@@ -152,7 +165,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
             }
             $originalSize = $info['size'];
             if ($originalSize + strlen($line) > 8388608) {
-                error_log('CMS security audit monthly file reached its size limit.');
+                cms_security_audit_log_internal_diagnostic('CMS security audit monthly file reached its size limit.');
                 return false;
             }
 
@@ -184,7 +197,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
                 }
             } catch (Throwable $writeFailure) {
                 if (!ftruncate($handle, $originalSize) || !fflush($handle)) {
-                    error_log('CMS security audit partial-write rollback failed.');
+                    cms_security_audit_log_internal_diagnostic('CMS security audit partial-write rollback failed.');
                 }
                 throw $writeFailure;
             }
@@ -196,7 +209,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
             }
         }
     } catch (Throwable) {
-        error_log('CMS security audit write failed.');
+        cms_security_audit_log_internal_diagnostic('CMS security audit write failed.');
         return false;
     }
 }
