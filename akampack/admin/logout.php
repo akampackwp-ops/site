@@ -5,7 +5,8 @@ require_once dirname(__DIR__) . '/app/auth.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 cms_auth_start();
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
     http_response_code(405);
     exit('درخواست معتبر نیست.');
 }
