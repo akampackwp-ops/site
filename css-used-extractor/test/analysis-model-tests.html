@@ -50,9 +50,9 @@ const parserCases=[
  {name:"کامنت واقعی بین selector و declaration حذف شود",css:'/* note */ .x { /* property */ color: red; }',check:r=>r.length===1&&r[0].selector===".x"&&r[0].declarations[0].property==="color"},
  {name:"قانون تو در تو برای گروه‌بندی ساده استخراج نشود",css:'@media (min-width: 700px) { .x { color: red; } }',check:r=>r.length===0},
  {name:"CSS ناقص و بدون آکولاد بسته نادیده گرفته شود",css:'.x { color: red;',check:r=>r.length===0},
- {name:"semicolon escape شده داخل مقدار جدا نشود",css:String.raw`.x { content: foo\\;bar; color: red; }`,check:r=>r.length===1&&r[0].declarations.length===2&&r[0].declarations[0].value===String.raw`foo\\;bar`},
- {name:"colon escape شده داخل مقدار جدا نشود",css:String.raw`.x { --token: foo\\:bar; color: red; }`,check:r=>r.length===1&&r[0].declarations[0].value===String.raw`foo\\:bar`},
- {name:"brace escape شده داخل selector مرز rule نشود",css:String.raw`.foo\\{bar { color: red; }`,check:r=>r.length===1&&r[0].selector===String.raw`.foo\\{bar`}
+ {name:"semicolon escape شده داخل مقدار جدا نشود",css:String.raw`.x { content: foo\;bar; color: red; }`,check:r=>r.length===1&&r[0].declarations.length===2&&r[0].declarations[0].value===String.raw`foo\;bar`},
+ {name:"colon escape شده داخل مقدار جدا نشود",css:String.raw`.x { --token: foo\:bar; color: red; }`,check:r=>r.length===1&&r[0].declarations[0].value===String.raw`foo\:bar`},
+ {name:"brace escape شده داخل selector مرز rule نشود",css:String.raw`.foo\{bar { color: red; }`,check:r=>r.length===1&&r[0].selector===String.raw`.foo\{bar`}
 ];
 const parserResults=parserCases.map(test=>{try{const result=CSS_FACTORIZATION_PARSER(test.css);return{name:test.name,pass:!!test.check(result)};}catch(error){return{name:test.name,pass:false,error:String(error)};}});
 results.push(...parserResults);
@@ -70,7 +70,7 @@ const selectorCases=[
  {name:"selector دارای :not(:hover) بدون حذف داخلی باقی بماند",selector:".a:not(:hover)",target:"element",states:[],relaxed:".a:not(:hover)",functional:true},
  {name:"selector دارای :has بدون ساده‌سازی خودکار باقی بماند",selector:".card:has(img)",target:"element",states:[],relaxed:".card:has(img)",functional:true},
  {name:"pseudo-element تابعی part شناسایی شود",selector:"x-card::part(label)",target:"::part(label)",states:[],relaxed:"x-card::part(label)",functional:true},
- {name:"escaped colon در نام class pseudo-state نباشد",selector:String.raw`.foo\\:hover`,target:"element",states:[],relaxed:String.raw`.foo\\:hover`},
+ {name:"escaped colon در نام class pseudo-state نباشد",selector:String.raw`.foo\:hover`,target:"element",states:[],relaxed:String.raw`.foo\:hover`},
  {name:"دو pseudo-state مستقل با هم حذف شوند",selector:".button:hover:focus-visible",target:"element",states:[":focus-visible",":hover"],relaxed:".button"},
  {name:"pseudo-element قدیمی و وضعیت پویا همزمان جدا شوند",selector:".x:active:before",target:"::before",states:[":active"],relaxed:".x"},
  {name:"تابع nth-child با of selector دست‌نخورده بماند",selector:"li:nth-child(2n of .item)",target:"element",states:[],relaxed:"li:nth-child(2n of .item)",functional:true},
