@@ -148,6 +148,16 @@ function cms_rate_limit_secret(): string
                 if (!fflush($handle)) {
                     throw new RuntimeException('ثبت کلید محدودسازی روی دیسک ناموفق بود.');
                 }
+                if (!fsync($handle)) {
+                    throw new RuntimeException('همگام‌سازی کلید محدودسازی ناموفق بود.');
+                }
+                $finalKeyInfo = fstat($handle);
+                if (!is_array($finalKeyInfo)
+                    || !isset($finalKeyInfo['size'])
+                    || !is_int($finalKeyInfo['size'])
+                    || $finalKeyInfo['size'] !== 32) {
+                    throw new RuntimeException('اندازه نهایی کلید محدودسازی معتبر نیست.');
+                }
             } finally {
                 fclose($handle);
             }
