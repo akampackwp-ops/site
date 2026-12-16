@@ -29,7 +29,7 @@ function pageAnalyzer(extraSheets){
   while(changed&&current.length>2){changed=false;for(let i=1;i<current.length-1;i++){const candidate=current.filter((_,j)=>j!==i).join(" ");if(sameSet(selector,candidate)){current=current.filter((_,j)=>j!==i);changed=true;break;}}}
   const candidate=current.join(" ");if(candidate!==selector&&sameSet(selector,candidate)){
    const equal=sameSpec(selector,candidate);
-   simplifications.push({from:selector,to:candidate,safe:equal,reason:equal?"همان عناصر و همان Specificity":"همان عناصر، اما Specificity تغییر می‌کند"});
+   simplifications.push({from:selector,to:candidate,safe:false,reason:equal?"در DOM فعلی همان عناصر و همان Specificity؛ حالت‌های دیگر صفحه هنوز باید آزموده شوند.":"در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."});
   }
  };
  const collect=(rules,source)=>{
@@ -86,15 +86,15 @@ function render(result){
  const warnings=[...(result.warnings||[])];if(result.inaccessible?.length)warnings.push("فایل‌های غیرقابل‌دسترسی: "+result.inaccessible.length);
  status.textContent="عنصر: "+result.selected+"\nقوانین: "+result.ruleCount+" | عناصر منطبق: "+result.matchedElements+" | منابع: "+result.sourceCount+" | declarationها: "+result.declarationCount+(warnings.length?"\nهشدار: "+warnings.join(" | "):"");
  $("simplifications").innerHTML=result.simplifications.length?result.simplifications.map(x=>'<div class="item"><span class="'+(x.safe?"good":"warn")+'">'+(x.safe?"ایمن":"نیازمند بررسی")+'</span><code>'+esc(x.from)+'\n↓\n'+esc(x.to)+'</code><div class="small">'+esc(x.reason)+'</div></div>').join(""):'<div class="item">برای selectorهای بررسی‌شده، مسیر ساده‌تری با تطبیق دقیق عناصر پیدا نشد. selectorهای پیچیده و دارای pseudo/attribute فعلاً عمداً ساده‌سازی نمی‌شوند.</div>';
- const duplicateHtml=result.duplicates.map(g=>'<div class="item"><b>تکرار declaration ('+g.length+' بار)</b><code>'+esc(g[0].property+": "+g[0].value+(g[0].important?" !important":""))+'</code><div class="small">'+g.map(x=>esc(x.selector)).join("<br>")+'</div></div>').join("");
+ const duplicateHtml=result.duplicates.map(g=>'<div class="item"><b>تکرار مشاهده‌شده ('+g.length+' مورد)</b><code>'+esc(g[0].property+": "+g[0].value+(g[0].important?" !important":""))+'</code><div class="small">'+g.map(x=>esc(x.selector)).join("<br>")+'</div></div>').join("");
  const conflictHtml=result.conflicts.map(g=>'<div class="item"><b>'+esc(g.property)+'</b>'+g.items.map(x=>'<code>'+esc(x.value+(x.important?" !important":""))+' — '+esc(x.selector)+'</code>').join("")+'</div>').join("");
  const htmlReport=$("htmlReport");
- htmlReport.innerHTML='<div class="item"><b>کلاس‌های مشکوک به اضافه بودن:</b> '+result.classFindings.length+' مورد <span class="tag">نیازمند بررسی دستی</span><p class="small">نبودن ارجاع در CSSهای قابل‌خواندن و متن JavaScript، اثبات بی‌استفاده بودن کلاس نیست. ممکن است کلاس پویا، در فایل خارجی یا در کد تولیدشده استفاده شود. این نسخه HTML را خودکار تغییر نمی‌دهد.</p></div>'+
+ htmlReport.innerHTML='<div class="item"><b>کلاس‌های مشکوک به اضافه بودن:</b> '+result.classFindings.length+' مورد <span class="tag">نیازمند بررسی دستی</span><p class="small">نبودن ارجاع قابل‌خواندن، اثبات بی‌استفاده بودن کلاس نیست. کلاس‌های پویا، فایل‌های JavaScript خارجی و کدهای تولیدشده ممکن است قابل‌تشخیص نباشند. هیچ کلاسی خودکار حذف نمی‌شود.</p></div>'+
  '<div class="item"><b>HTML فعلی</b><pre class="codebox">'+esc(result.originalHtml||"")+'</pre></div>'+
  '<div class="item"><b>HTML پیشنهادی (صرفاً پیش‌نمایش)</b><pre class="codebox">'+esc(result.proposedHtml||"")+'</pre><button id="copyHtml">کپی HTML پیشنهادی</button></div>'+
  (result.classFindings.length?result.classFindings.map(x=>'<div class="item"><b class="warn">کلاس نیازمند بررسی</b><code>'+esc("."+x.className)+'</code><div class="small">روی عنصر '+esc(x.tag)+'؛ ارجاع مستقیم در CSS/JavaScript قابل‌خواندن پیدا نشد.</div></div>').join(""):'<div class="item">کلاس مشکوکی در محدوده انتخاب‌شده پیدا نشد.</div>');
  const copyHtmlButton=$("copyHtml");if(copyHtmlButton)copyHtmlButton.addEventListener("click",()=>navigator.clipboard.writeText(result.proposedHtml||""));
- $("findings").innerHTML='<div class="item"><b>تکرارها:</b> '+result.duplicates.length+' گروه<br><b>ویژگی‌های دارای مقادیر متفاوت:</b> '+result.conflicts.length+' مورد<div class="small">این گزارش تعارض احتمالی را نشان می‌دهد؛ تشخیص برنده نهایی Cascade به ترتیب، لایه‌ها، media و specificity وابسته است.</div></div>'+(duplicateHtml||'<div class="item">تکرار declaration در قوانین منطبق پیدا نشد.</div>')+(conflictHtml||'<div class="item">تعارض مقداری در declarationهای منطبق پیدا نشد.</div>');
+ $("findings").innerHTML='<div class="item"><b>گروه‌های declaration هم‌مقدار روی عناصر مشترک:</b> '+result.duplicates.length+' گروه<br><b>ویژگی‌های دارای مقادیر متفاوت روی عناصر مشترک:</b> '+result.conflicts.length+' مورد<div class="small">این‌ها هم‌پوشانی‌های احتمالی در DOM فعلی هستند، نه حکم قطعی برای حذف. ترتیب Cascade، لایه‌ها، media، specificity و وضعیت‌های تعاملی باید جداگانه بررسی شوند.</div></div>'+(duplicateHtml||'<div class="item">تکرار declaration در قوانین منطبق پیدا نشد.</div>')+(conflictHtml||'<div class="item">تعارض مقداری در declarationهای منطبق پیدا نشد.</div>');
 }
 let busy=false;
 function run(){if(busy)return;busy=true;analyzeButton.disabled=true;status.textContent="در حال تحلیل CSS و بررسی selectorها…";
