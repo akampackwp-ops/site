@@ -4,7 +4,8 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/authorization.php';
 
 $actor = cms_require_permission('roles.manage');
-$directory = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'security' . DIRECTORY_SEPARATOR . 'audit';
+$securityDirectory = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'security';
+$directory = $securityDirectory . DIRECTORY_SEPARATOR . 'audit';
 $monthPattern = '/\\A[0-9]{4}-(0[1-9]|1[0-2])\\z/D';
 $selectedMonth = $_GET['month'] ?? gmdate('Y-m');
 if (!is_string($selectedMonth) || preg_match($monthPattern, $selectedMonth) !== 1) {
@@ -36,10 +37,13 @@ $eventLabels = [
     'user_role_changed' => 'تغییر نقش حساب',
 ];
 
-if (is_dir($directory) && !is_link($directory) && is_readable($directory)) {
+if (is_dir($directory) && !is_link($directory) && is_readable($directory)
+    && is_dir($securityDirectory) && !is_link($securityDirectory)) {
     $resolvedDirectory = realpath($directory);
-    $expectedParent = realpath(CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'security');
-    if ($resolvedDirectory === false || $expectedParent === false
+    $expectedParent = realpath($securityDirectory);
+    $privateRoot = realpath(CMS_PRIVATE_PATH);
+    if ($resolvedDirectory === false || $expectedParent === false || $privateRoot === false
+        || $expectedParent !== $privateRoot . DIRECTORY_SEPARATOR . 'security'
         || dirname($resolvedDirectory) !== $expectedParent) {
         $error = 'مسیر گزارش امنیتی قابل تأیید نیست.';
     } else {
