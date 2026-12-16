@@ -238,12 +238,32 @@ function cms_rate_limit_secret(): string
                 if (!fsync($handle)) {
                     throw new RuntimeException('همگام‌سازی کلید محدودسازی ناموفق بود.');
                 }
+                clearstatcache(true, $file);
                 $finalKeyInfo = fstat($handle);
-                if (!is_array($finalKeyInfo)
-                    || !isset($finalKeyInfo['size'])
-                    || !is_int($finalKeyInfo['size'])
-                    || $finalKeyInfo['size'] !== 32) {
+                $finalKeyPathInfo = @lstat($file);
+                $finalKeyResolvedInfo = @stat($file);
+                if (!is_array($finalKeyInfo) || !is_array($finalKeyPathInfo)
+                    || !is_array($finalKeyResolvedInfo)
+                    || (($finalKeyInfo['mode'] & 0170000) !== 0100000)
+                    || (($finalKeyPathInfo['mode'] & 0170000) !== 0100000)
+                    || (($finalKeyResolvedInfo['mode'] & 0170000) !== 0100000)
+                    || $finalKeyInfo['dev'] !== $finalKeyPathInfo['dev']
+                    || $finalKeyInfo['ino'] !== $finalKeyPathInfo['ino']
+                    || $finalKeyInfo['dev'] !== $finalKeyResolvedInfo['dev']
+                    || $finalKeyInfo['ino'] !== $finalKeyResolvedInfo['ino']) {
+                    throw new RuntimeException('هویت فایل کلید پس از ذخیره کامل معتبر نیست.');
+                }
+                if (!isset($finalKeyInfo['size']) || !is_int($finalKeyInfo['size'])
+                    || $finalKeyInfo['size'] !== 32
+                    || !isset($finalKeyPathInfo['size']) || $finalKeyPathInfo['size'] !== 32
+                    || !isset($finalKeyResolvedInfo['size']) || $finalKeyResolvedInfo['size'] !== 32) {
                     throw new RuntimeException('اندازه نهایی کلید محدودسازی معتبر نیست.');
+                }
+                if (PHP_OS_FAMILY !== 'Windows'
+                    && ((($finalKeyInfo['mode'] & 0077) !== 0)
+                        || (($finalKeyPathInfo['mode'] & 0077) !== 0)
+                        || (($finalKeyResolvedInfo['mode'] & 0077) !== 0))) {
+                    throw new RuntimeException('مجوز فایل کلید پس از ذخیره کامل بیش از حد باز است.');
                 }
             } finally {
                 if (!cms_rate_limit_close_stream($handle)) {
