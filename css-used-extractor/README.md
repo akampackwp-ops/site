@@ -1,4 +1,4 @@
-# Site Code Analyzer 2.8.2
+# Site Code Analyzer 2.8.3
 
 این افزونه برای تحلیل CSS صفحه واقعی از داخل Chrome DevTools ساخته شده است.
 
@@ -96,3 +96,7 @@ The third hardening pass adds token-aware pseudo parsing, conservative functiona
 - Response bodies are size-limited while streaming where supported.
 - The fourth 30-stage hardening record is in `test/ANALYSIS-FOURTH-30-STEPS.md`; the fifth is in `test/ANALYSIS-FIFTH-30-STEPS.md`.
 - The deterministic model/parser regression page executes 80 cases. Live Chrome integration remains a separate required test.
+
+
+## Selection-change reliability — 2.8.3
+Element selection changes received while an analysis is running are queued. After the active run finishes, the analyzer automatically reruns against the latest Elements selection instead of silently dropping the selection event.
