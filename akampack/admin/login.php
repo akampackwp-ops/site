@@ -29,6 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 session_regenerate_id(true);
                 $_SESSION['cms_user_id'] = (int) $user['id'];
                 $_SESSION['cms_authenticated_at'] = time();
+                $_SESSION['cms_last_activity'] = time();
+                $_SESSION['cms_session_rotated_at'] = time();
                 unset($_SESSION['cms_csrf']);
                 header('Location: ' . CMS_BASE_PATH . '/admin/', true, 303);
                 exit;
