@@ -11,6 +11,11 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     http_response_code(405);
     exit('روش درخواست مجاز نیست.');
 }
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
+    cms_security_audit_log('content_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+    http_response_code(403);
+    exit('درخواست معتبر نیست.');
+}
 $idSource = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
     ? ($_POST['public_id'] ?? '')
     : ($_GET['id'] ?? '');
@@ -41,11 +46,6 @@ $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
-        cms_security_audit_log('content_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        http_response_code(403);
-        exit('درخواست معتبر نیست.');
-    }
     $postedHash = $_POST['expected_hash'] ?? null;
     $postedHashValid = is_string($postedHash) && preg_match('/\A[a-f0-9]{64}\z/D', $postedHash) === 1;
     if (!$postedHashValid) {
