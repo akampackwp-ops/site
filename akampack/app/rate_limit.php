@@ -531,15 +531,22 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
         clearstatcache(true, $file);
         $recordInfo = fstat($handle);
         $recordPathInfo = @lstat($file);
-        if (!is_array($recordInfo) || !is_array($recordPathInfo)
+        $recordResolvedInfo = @stat($file);
+        if (!is_array($recordInfo) || !is_array($recordPathInfo) || !is_array($recordResolvedInfo)
             || (($recordInfo['mode'] & 0170000) !== 0100000)
             || (($recordPathInfo['mode'] & 0170000) !== 0100000)
+            || (($recordResolvedInfo['mode'] & 0170000) !== 0100000)
             || $recordInfo['dev'] !== $recordPathInfo['dev']
-            || $recordInfo['ino'] !== $recordPathInfo['ino']) {
+            || $recordInfo['ino'] !== $recordPathInfo['ino']
+            || $recordInfo['dev'] !== $recordResolvedInfo['dev']
+            || $recordInfo['ino'] !== $recordResolvedInfo['ino']) {
             throw new RuntimeException('هویت فایل رکورد محدودسازی پس از قفل‌گذاری تغییر کرده است.');
         }
-        if (PHP_OS_FAMILY !== 'Windows' && (($recordInfo['mode'] & 0077) !== 0)) {
-            throw new RuntimeException('مجوز handle رکورد محدودسازی بیش از حد باز است.');
+        if (PHP_OS_FAMILY !== 'Windows'
+            && ((($recordInfo['mode'] & 0077) !== 0)
+                || (($recordPathInfo['mode'] & 0077) !== 0)
+                || (($recordResolvedInfo['mode'] & 0077) !== 0))) {
+            throw new RuntimeException('مجوز فایل رکورد محدودسازی پس از قفل‌گذاری بیش از حد باز است.');
         }
 
         if (!is_array($recordInfo)
