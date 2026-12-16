@@ -32,6 +32,7 @@ $cases = [
     ['timezone offset', array_replace($valid, ['time' => '2026-12-17T10:20:30+00:00']), '2026-12', false],
     ['fractional seconds', array_replace($valid, ['time' => '2026-12-17T10:20:30.000Z']), '2026-12', false],
     ['array timestamp', array_replace($valid, ['time' => ['2026-12-17']]), '2026-12', false],
+    ['null byte timestamp', array_replace($valid, ['time' => "2026-12-17T10:20:30Z\0"]), '2026-12', false],
     ['uppercase digest', array_replace($valid, ['user_ref' => str_repeat('A', 64)]), '2026-12', false],
     ['short digest', array_replace($valid, ['user_ref' => 'abc']), '2026-12', false],
     ['array digest', array_replace($valid, ['ip_ref' => [$validReference]]), '2026-12', false],
