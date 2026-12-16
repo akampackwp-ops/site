@@ -1,0 +1,5806 @@
+[
+  {
+    "className": "sitehead",
+    "count": 1,
+    "tags": [
+      "header"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 0,
+        "tag": "header",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "wrap",
+    "count": 16,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 1,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 190,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 203,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 221,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 381,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "navinner",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 1,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "navbrand",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 2,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "mainnav",
+    "count": 1,
+    "tags": [
+      "nav"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 6,
+        "tag": "nav",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "navcta",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 10,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "mobilenav",
+    "count": 1,
+    "tags": [
+      "details"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 12,
+        "tag": "details",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-hero",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 23,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "back-dark",
+    "count": 6,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 23,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 50,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 76,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 96,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 170,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-wrap",
+    "count": 3,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 24,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 51,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 77,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "reveal",
+    "count": 49,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 24,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 51,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 77,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 97,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 132,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-hero-meta",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 25,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-hero-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 28,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-intro",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 29,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "eyebrow",
+    "count": 40,
+    "tags": [
+      "span",
+      "p"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 30,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 54,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 79,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 108,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 138,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-hero-image",
+    "count": 1,
+    "tags": [
+      "figure"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 37,
+        "tag": "figure",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-hero-aside",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 42,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-hero-foot",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 47,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-people",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 50,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "people",
+    "count": 2,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 50,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 189,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-heading",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 52,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-team-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 58,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-team-main",
+    "count": 1,
+    "tags": [
+      "figure"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 59,
+        "tag": "figure",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-team-note",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 62,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-team-office",
+    "count": 1,
+    "tags": [
+      "figure"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 67,
+        "tag": "figure",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-team-video",
+    "count": 1,
+    "tags": [
+      "button"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 69,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-team-detail",
+    "count": 1,
+    "tags": [
+      "figure"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 74,
+        "tag": "figure",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-future",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 76,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "future",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": false,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 76,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "no-static-reference-found",
+    "confidence": "low",
+    "note": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "className": "future-text",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 78,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-land-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 84,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-land-main",
+    "count": 1,
+    "tags": [
+      "figure"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 85,
+        "tag": "figure",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-land-note",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 88,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "profile-land-side",
+    "count": 1,
+    "tags": [
+      "figure"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 94,
+        "tag": "figure",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "story-hero",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 96,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "story-wrap",
+    "count": 3,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 97,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 132,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 149,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "story-meta",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 98,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "story-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 101,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "story-rail",
+    "count": 1,
+    "tags": [
+      "aside"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 102,
+        "tag": "aside",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "story-text",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 107,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "story-portraits",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 115,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "story-foot",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 128,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "story",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 131,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "story-layout",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 132,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "story-index",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 133,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "story-tile",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 142,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "land",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 148,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "heading",
+    "count": 4,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 150,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 249,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 711,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 828,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "split",
+    "count": 4,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 150,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 249,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 711,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 828,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "land-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 156,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "land-tile",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 160,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "leadership",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 170,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "leadership-wrap",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 171,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "leadership-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 171,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "leader-info",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 172,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "leadership-photos",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 178,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "leadership-mark",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 185,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "people-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 190,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "industry-orbit",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 195,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero",
+    "count": 4,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 202,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 220,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 380,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 699,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-portraits",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 202,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-visual",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 204,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 226,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "four",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 204,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "portrait",
+    "count": 5,
+    "tags": [
+      "figure"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 205,
+        "tag": "figure",
+        "id": ""
+      },
+      {
+        "nodeIndex": 208,
+        "tag": "figure",
+        "id": ""
+      },
+      {
+        "nodeIndex": 211,
+        "tag": "figure",
+        "id": ""
+      },
+      {
+        "nodeIndex": 214,
+        "tag": "figure",
+        "id": ""
+      },
+      {
+        "nodeIndex": 228,
+        "tag": "figure",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-foot",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 217,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 231,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-feature",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 220,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-heading",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 222,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "feature",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 226,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "feature-main",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 227,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "paper-intro",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 234,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "paper-wrap",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 235,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 248,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "intro-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 235,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "intro-index",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 236,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "intro-text",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 240,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 494,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "signature",
+    "count": 1,
+    "tags": [
+      "b"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 244,
+        "tag": "b",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "intro-photo",
+    "count": 1,
+    "tags": [
+      "figure"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 245,
+        "tag": "figure",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "paper-products",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 247,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "product-columns",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 254,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "management-note",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 275,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "light-wrap",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 276,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 287,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "management-note-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 276,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "management-quote",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 277,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "management-caption",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 282,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "land-blueprint",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 286,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "blueprint-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 287,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "blueprint",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 288,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "blueprint-label",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 293,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "blueprint-images",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 296,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "blueprint-stamp",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 299,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "manifesto",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 301,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "clean-wrap",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 302,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "manifesto-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 302,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "manifesto-title",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 303,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "manifesto-text",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 306,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "manifesto-tags",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 308,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "journey-opening",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 313,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "journey-panel",
+    "count": 4,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 313,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 324,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 333,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 344,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "journey-wrap",
+    "count": 4,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 314,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 325,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 334,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 345,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "has-visual",
+    "count": 3,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 314,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 334,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 345,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "journey-count",
+    "count": 4,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 315,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 326,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 335,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 346,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "journey",
+    "count": 4,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 318,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 329,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 338,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 349,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "visual",
+    "count": 5,
+    "tags": [
+      "figure"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 322,
+        "tag": "figure",
+        "id": ""
+      },
+      {
+        "nodeIndex": 342,
+        "tag": "figure",
+        "id": ""
+      },
+      {
+        "nodeIndex": 353,
+        "tag": "figure",
+        "id": ""
+      },
+      {
+        "nodeIndex": 365,
+        "tag": "figure",
+        "id": ""
+      },
+      {
+        "nodeIndex": 697,
+        "tag": "figure",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "journey-milestones",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 324,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "journey-office",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 333,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "journey-future",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 344,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "atelier-statement",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 355,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "atelier-panel",
+    "count": 2,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 355,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 367,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "atelier-wrap",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 356,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 368,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "atelier-side",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 357,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 369,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "atelier",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 361,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 373,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "atelier-identity",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 367,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "atelier-mark",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 377,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-frame",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 380,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-hero",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 380,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "frame-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 381,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "frame-image",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 382,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "frame",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 385,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "jump",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 391,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "frame-rule",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 393,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "message",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 395,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-root",
+    "count": 2,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 395,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 430,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "message-contact82",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 395,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "message-head",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 397,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "message-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 402,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "message-photo",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 403,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-form",
+    "count": 1,
+    "tags": [
+      "form"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 408,
+        "tag": "form",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "wide",
+    "count": 1,
+    "tags": [
+      "label"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 423,
+        "tag": "label",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "submit",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 426,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "visit",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 430,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "visit-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 431,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "one-intro",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": false,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 439,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "no-static-reference-found",
+    "confidence": "low",
+    "note": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "className": "one-wrap",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": false,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 440,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "no-static-reference-found",
+    "confidence": "low",
+    "note": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "className": "one-intro-inner",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": false,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 440,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "no-static-reference-found",
+    "confidence": "low",
+    "note": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "className": "one-mark",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": false,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 441,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "no-static-reference-found",
+    "confidence": "low",
+    "note": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "className": "one-lead",
+    "count": 1,
+    "tags": [
+      "p"
+    ],
+    "cssReferenced": false,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 447,
+        "tag": "p",
+        "id": ""
+      }
+    ],
+    "status": "no-static-reference-found",
+    "confidence": "low",
+    "note": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "className": "one-index",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": false,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 448,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "no-static-reference-found",
+    "confidence": "low",
+    "note": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "className": "contact-scene",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 452,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "layout-cutout",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 452,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "scene-inner",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 453,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "scene-heading",
+    "count": 1,
+    "tags": [
+      "header"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 454,
+        "tag": "header",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 459,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "grid",
+    "count": 5,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 459,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 532,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 560,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 588,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 794,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "cols4",
+    "count": 4,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 459,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 532,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 560,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 588,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "gap18",
+    "count": 3,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 459,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 532,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 560,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-card",
+    "count": 4,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 460,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 465,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 470,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 475,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-icon",
+    "count": 4,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 461,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 466,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 471,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 476,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-label",
+    "count": 4,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 462,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 467,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 472,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 477,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-value",
+    "count": 4,
+    "tags": [
+      "strong"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 463,
+        "tag": "strong",
+        "id": ""
+      },
+      {
+        "nodeIndex": 468,
+        "tag": "strong",
+        "id": ""
+      },
+      {
+        "nodeIndex": 473,
+        "tag": "strong",
+        "id": ""
+      },
+      {
+        "nodeIndex": 478,
+        "tag": "strong",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "card-mark",
+    "count": 4,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 464,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 469,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 474,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 479,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "three-hero",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 480,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "three-wrap",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 481,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "three-hero-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 481,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-intro",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 482,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "three-hero-side",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 488,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "three-vertical",
+    "count": 1,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 489,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "three-big-number",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 490,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-section",
+    "count": 3,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 492,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 671,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 690,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "staff",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 492,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "lead",
+    "count": 1,
+    "tags": [
+      "p"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 497,
+        "tag": "p",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "person",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 498,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "form-side",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 504,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "form-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 506,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "field",
+    "count": 10,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 507,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 509,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 511,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 513,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 519,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "field-message",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 519,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 636,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "actions",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 521,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "send",
+    "count": 2,
+    "tags": [
+      "button"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 523,
+        "tag": "button",
+        "id": ""
+      },
+      {
+        "nodeIndex": 640,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-mosaic",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 525,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "mosaic-heading",
+    "count": 1,
+    "tags": [
+      "header"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 527,
+        "tag": "header",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "mosaic-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 532,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "mosaic-card",
+    "count": 4,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 533,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 538,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 543,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 548,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "mosaic-icon",
+    "count": 4,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 534,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 539,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 544,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 549,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "mosaic-label",
+    "count": 4,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 535,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 540,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 545,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 550,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "mosaic-value",
+    "count": 4,
+    "tags": [
+      "strong"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 536,
+        "tag": "strong",
+        "id": ""
+      },
+      {
+        "nodeIndex": 541,
+        "tag": "strong",
+        "id": ""
+      },
+      {
+        "nodeIndex": 546,
+        "tag": "strong",
+        "id": ""
+      },
+      {
+        "nodeIndex": 551,
+        "tag": "strong",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "mosaic-mark",
+    "count": 4,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 537,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 542,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 547,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 552,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-options",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 553,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-heading",
+    "count": 1,
+    "tags": [
+      "header"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 555,
+        "tag": "header",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-options-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 560,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-option",
+    "count": 4,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 561,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 566,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 571,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 576,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "option-icon",
+    "count": 4,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 562,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 567,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 572,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 577,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "option-label",
+    "count": 4,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 563,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 568,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 573,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 578,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "option-value",
+    "count": 4,
+    "tags": [
+      "strong"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 564,
+        "tag": "strong",
+        "id": ""
+      },
+      {
+        "nodeIndex": 569,
+        "tag": "strong",
+        "id": ""
+      },
+      {
+        "nodeIndex": 574,
+        "tag": "strong",
+        "id": ""
+      },
+      {
+        "nodeIndex": 579,
+        "tag": "strong",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "option-mark",
+    "count": 4,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 565,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 570,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 575,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 580,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-tiles",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 581,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "tiles-heading",
+    "count": 1,
+    "tags": [
+      "header"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 583,
+        "tag": "header",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "tiles-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 588,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "featured-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 588,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "gap14",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 588,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-tile",
+    "count": 4,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 589,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 594,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 599,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 604,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-accent",
+    "count": 2,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 589,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 599,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-tile-icon",
+    "count": 4,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 590,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 595,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 600,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 605,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "scene",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 609,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "form-scene",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 609,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "intro",
+    "count": 1,
+    "tags": [
+      "header"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 611,
+        "tag": "header",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "composition",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 616,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "form-card",
+    "count": 1,
+    "tags": [
+      "form"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 617,
+        "tag": "form",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "fields",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 618,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "form-bottom",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 639,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hint",
+    "count": 1,
+    "tags": [
+      "p"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 643,
+        "tag": "p",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "art",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 644,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "art-icon",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 645,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "info-scene",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 648,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "layout-hatch-feature",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 648,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "info-wrap",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 649,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "scene-intro",
+    "count": 1,
+    "tags": [
+      "header"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 650,
+        "tag": "header",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "info-mosaic",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 654,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "tile",
+    "count": 5,
+    "tags": [
+      "div",
+      "a",
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 655,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 658,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 663,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 664,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 666,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "tile-hatch",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 655,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact",
+    "count": 3,
+    "tags": [
+      "a",
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 658,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 666,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 753,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "featured",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 658,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "tile-icon",
+    "count": 2,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 659,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 667,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "tile-title",
+    "count": 2,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 660,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 668,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "tile-titlebox",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 663,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-channels",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 671,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-wrap",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 672,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 691,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "channel-layout",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 672,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "section-text",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 673,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 692,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "channel-list",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 677,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "channel-icon",
+    "count": 2,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 679,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 685,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact-map",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 690,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "address-layout",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 691,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "text-link",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 696,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "production-hero",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 699,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "copy",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 701,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "pill",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 706,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "heroimg",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 707,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "brands",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 709,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "customers",
+    "count": 2,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 709,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 826,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "brand-grid",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 716,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 833,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "about",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 733,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "container",
+    "count": 4,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 734,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 754,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 794,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 827,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "about-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 734,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "about-visual",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 735,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "about-text",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 737,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "check-list",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 742,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "check",
+    "count": 4,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 743,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 745,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 747,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 749,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "btn",
+    "count": 2,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 751,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 759,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "cta",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 753,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "cta-panel",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 755,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "engineering",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 761,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "engineering-image",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 762,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "engineering-text",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 765,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "metrics",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 770,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "caveat",
+    "count": 1,
+    "tags": [
+      "p"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 780,
+        "tag": "p",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "development",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 781,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "points",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 789,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "splitbox",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 793,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "split-style1",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 793,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "companyintro",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 793,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "splitboxlead",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 795,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "cardgrid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 799,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "card-style1",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 799,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "card",
+    "count": 3,
+    "tags": [
+      "article"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 800,
+        "tag": "article",
+        "id": ""
+      },
+      {
+        "nodeIndex": 804,
+        "tag": "article",
+        "id": ""
+      },
+      {
+        "nodeIndex": 808,
+        "tag": "article",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "imagebox",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 812,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "img-style2",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 812,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "back-light",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 812,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "imagebox-01",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 812,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "imageboxmedia",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 813,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "imageboxpair",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 813,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "imageboxcontent",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 816,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "button",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 825,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "blue",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 825,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "sitefooter",
+    "count": 1,
+    "tags": [
+      "footer"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 852,
+        "tag": "footer",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "footermain",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 853,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "footerbrand",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 854,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "footerbottom",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 859,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  }
+]

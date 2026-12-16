@@ -1,0 +1,4486 @@
+[
+  {
+    "from": "main .imagebox.img-style2 .imageboxmedia",
+    "to": "main .imageboxmedia",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2 .imageboxcontent",
+    "to": "main .imageboxcontent",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2 .imageboxmedia",
+    "to": "main .imageboxmedia",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2 .imageboxmedia img",
+    "to": "main .imageboxmedia img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imageboxcontent li",
+    "to": "main li",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": false,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      0,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imageboxcontent ul",
+    "to": "main ul",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": false,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      0,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imageboxcontent li",
+    "to": "main li",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": false,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      0,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2 .imageboxmedia img",
+    "to": "main .imageboxmedia img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .splitbox.split-style1 .splitboxlead",
+    "to": "main .splitboxlead",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .splitbox.split-style1 .splitboxlead .eyebrow",
+    "to": "main .splitboxlead .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .splitbox.split-style1 .splitboxlead h2",
+    "to": "main .splitboxlead h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .splitbox.split-style1 .splitboxlead p",
+    "to": "main .splitboxlead p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .splitbox.split-style1 .cardgrid.card-style1",
+    "to": "main .cardgrid.card-style1",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxmedia.imageboxpair",
+    "to": "main .imageboxmedia.imageboxpair",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxmedia.imageboxpair img",
+    "to": "main .imageboxmedia.imageboxpair img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxcontent",
+    "to": "main .imageboxcontent",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxcontent .eyebrow",
+    "to": "main .imageboxcontent .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxcontent h2",
+    "to": "main .imageboxcontent h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxcontent p",
+    "to": "main .imageboxcontent p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxcontent li",
+    "to": "main li",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": false,
+    "specificityBefore": [
+      0,
+      4,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      0,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxcontent ul",
+    "to": "main ul",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": false,
+    "specificityBefore": [
+      0,
+      4,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      0,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxcontent li",
+    "to": "main li",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": false,
+    "specificityBefore": [
+      0,
+      4,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      0,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .splitbox.split-style1 .splitboxlead",
+    "to": "main .splitboxlead",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxcontent",
+    "to": "main .imageboxcontent",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxmedia",
+    "to": "main .imageboxmedia",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .splitbox.split-style1 .splitboxlead h2",
+    "to": "main .splitboxlead h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .splitbox.split-style1 .cardgrid.card-style1",
+    "to": "main .cardgrid.card-style1",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxmedia.imageboxpair",
+    "to": "main .imageboxmedia.imageboxpair",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxmedia.imageboxpair img",
+    "to": "main .imageboxmedia.imageboxpair img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": "main .imagebox.img-style2.back-light .imageboxcontent h2",
+    "to": "main .imageboxcontent h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".engineering .metrics strong",
+    "to": ".engineering strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".engineering .metrics small",
+    "to": ".engineering small",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".profile-intro h1 em",
+    "to": ".profile-intro em",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".future-text h2 em",
+    "to": ".future-text em",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".profile-hero-image figcaption b",
+    "to": ".profile-hero-image b",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".profile-people .profile-team-grid figure",
+    "to": ".profile-people figure",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".profile-people .profile-team-grid figure img",
+    "to": ".profile-people img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".profile-people .profile-heading p",
+    "to": ".profile-people p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".profile-people .profile-heading h2",
+    "to": ".profile-people h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".profile-people .profile-heading p",
+    "to": ".profile-people p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".land .heading .eyebrow",
+    "to": ".land .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".story-text h1 em",
+    "to": ".story-text em",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".land .heading h2",
+    "to": ".land h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".land .heading h2",
+    "to": ".land h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".land-grid figure img",
+    "to": ".land-grid img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".land .heading h2",
+    "to": ".land h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".paper-products .heading.split h2",
+    "to": ".paper-products h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".paper-products .heading.split h2",
+    "to": ".paper-products h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .visual img",
+    "to": ".atelier-panel img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier-side i",
+    "to": ".atelier-panel i",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier-side small",
+    "to": ".atelier-panel small",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier h1",
+    "to": ".atelier-panel h1",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier h2",
+    "to": ".atelier-panel h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier p",
+    "to": ".atelier-panel p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier-mark strong",
+    "to": ".atelier-panel strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier h1",
+    "to": ".atelier-panel h1",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier h2",
+    "to": ".atelier-panel h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-hero h1 strong",
+    "to": ".contact-hero strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-hero .jump b",
+    "to": ".contact-hero b",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-hero .frame-image img",
+    "to": ".contact-hero img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-hero .frame-rule i",
+    "to": ".contact-hero i",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .contact-form label",
+    "to": ".contact-root label",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .contact-form em",
+    "to": ".contact-root em",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .contact-form input",
+    "to": ".contact-root input",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .contact-form select",
+    "to": ".contact-root select",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .contact-form textarea",
+    "to": ".contact-root textarea",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .contact-form textarea",
+    "to": ".contact-root textarea",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .contact-form .wide",
+    "to": ".contact-root .wide",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .contact-form .submit",
+    "to": ".contact-root .submit",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .submit button",
+    "to": ".contact-root button",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .submit button b",
+    "to": ".contact-root button b",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      2
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .submit small",
+    "to": ".contact-root small",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .visit-grid a",
+    "to": ".contact-root a",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .contact-form .wide",
+    "to": ".contact-root .wide",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .contact-form .submit",
+    "to": ".contact-root .submit",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".three-hero h1 b",
+    "to": ".three-hero b",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".scene.form-scene .intro h2",
+    "to": ".scene.form-scene h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".scene.form-scene .field label",
+    "to": ".scene.form-scene label",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".scene.form-scene .field input",
+    "to": ".scene.form-scene input",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".scene.form-scene .field select",
+    "to": ".scene.form-scene select",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".scene.form-scene .field textarea",
+    "to": ".scene.form-scene textarea",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".scene.form-scene .field input",
+    "to": ".scene.form-scene input",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".scene.form-scene .field select",
+    "to": ".scene.form-scene select",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".scene.form-scene .field textarea",
+    "to": ".scene.form-scene textarea",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".scene.form-scene .send b",
+    "to": ".scene.form-scene b",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".scene.form-scene .art strong",
+    "to": ".scene.form-scene strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".scene.form-scene .art small",
+    "to": ".scene.form-scene small",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".scene.form-scene .intro h2",
+    "to": ".scene.form-scene h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-channels .channel-list a",
+    "to": ".contact-channels a",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-channels .channel-list b",
+    "to": ".contact-channels b",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-channels .channel-list b",
+    "to": ".contact-channels b",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-channels .channel-list i",
+    "to": ".contact-channels i",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-channels .channel-list a",
+    "to": ".contact-channels a",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-channels .channel-list b",
+    "to": ".contact-channels b",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-portraits .portrait img",
+    "to": ".hero.hero-portraits img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-portraits .portrait figcaption",
+    "to": ".hero.hero-portraits figcaption",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-portraits .hero-foot b",
+    "to": ".hero.hero-portraits b",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-scene.layout-cutout .scene-heading .eyebrow",
+    "to": ".contact-scene.layout-cutout .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-scene.layout-cutout .scene-heading h2",
+    "to": ".contact-scene.layout-cutout h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-scene.layout-cutout .scene-heading h2",
+    "to": ".contact-scene.layout-cutout h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".info-scene.layout-hatch-feature .scene-intro h2",
+    "to": ".info-scene.layout-hatch-feature h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".info-scene.layout-hatch-feature .scene-intro p",
+    "to": ".info-scene.layout-hatch-feature p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".info-scene.layout-hatch-feature .tile-hatch b",
+    "to": ".info-scene.layout-hatch-feature b",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".info-scene.layout-hatch-feature .tile.contact strong",
+    "to": ".info-scene.layout-hatch-feature strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".info-scene.layout-hatch-feature .tile.contact i",
+    "to": ".info-scene.layout-hatch-feature i",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".info-scene.layout-hatch-feature .tile-titlebox h3",
+    "to": ".info-scene.layout-hatch-feature h3",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".info-scene.layout-hatch-feature .scene-intro h2",
+    "to": ".info-scene.layout-hatch-feature h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".info-scene.layout-hatch-feature .tile.contact strong",
+    "to": ".info-scene.layout-hatch-feature strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".visit a b",
+    "to": ".visit b",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".management-note figure img",
+    "to": ".management-note img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".management-note .management-caption .eyebrow",
+    "to": ".management-note .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".management-note .management-caption h2",
+    "to": ".management-note h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".management-note .management-caption h2",
+    "to": ".management-note h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .message-head .eyebrow",
+    "to": ".message .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .message-head h2",
+    "to": ".message h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .message-head p",
+    "to": ".message p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .message-photo img",
+    "to": ".message img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .contact-form label",
+    "to": ".message label",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .contact-form em",
+    "to": ".message em",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .contact-form input",
+    "to": ".message input",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .contact-form select",
+    "to": ".message select",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .contact-form textarea",
+    "to": ".message textarea",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .contact-form .wide",
+    "to": ".message .wide",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .contact-form .submit",
+    "to": ".message .submit",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .contact-form textarea",
+    "to": ".message textarea",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .submit small",
+    "to": ".contact-root small",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-root .submit button",
+    "to": ".contact-root button",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .submit button",
+    "to": ".message button",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .submit small",
+    "to": ".message small",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .message-head p",
+    "to": ".message p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .contact-form .wide",
+    "to": ".message .wide",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".message .contact-form .submit",
+    "to": ".message .submit",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".brands .heading.split .eyebrow",
+    "to": ".brands .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".brands .brand-grid img",
+    "to": ".brands img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".brands .heading.split p",
+    "to": ".brands p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".customers .heading h2",
+    "to": ".customers h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".customers .heading p",
+    "to": ".customers p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".customers .brand-grid img",
+    "to": ".customers img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".customers .heading p",
+    "to": ".customers p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light .imageboxmedia.imageboxpair img",
+    "to": ".imagebox.img-style2.back-light img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light .imageboxcontent li",
+    "to": ".imagebox.img-style2.back-light li",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light .imageboxcontent li",
+    "to": ".imagebox.img-style2.back-light li",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".development figure img",
+    "to": ".development img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".journey-panel .journey-count i",
+    "to": ".journey-panel i",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".journey-panel .journey-count small",
+    "to": ".journey-panel small",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".journey-panel .journey .eyebrow",
+    "to": ".journey-panel .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".journey-panel .journey h1",
+    "to": ".journey-panel h1",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".journey-panel .journey h2",
+    "to": ".journey-panel h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".journey-panel .journey p",
+    "to": ".journey-panel p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".journey-panel figure.visual img",
+    "to": ".journey-panel img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier-side small",
+    "to": ".atelier-panel small",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier .eyebrow",
+    "to": ".atelier-panel .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier h1",
+    "to": ".atelier-panel h1",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier h2",
+    "to": ".atelier-panel h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel .atelier p",
+    "to": ".atelier-panel p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".atelier-panel figure.visual img",
+    "to": ".atelier-panel img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".land-blueprint .blueprint-images img",
+    "to": ".land-blueprint img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".paper-intro .intro-photo img",
+    "to": ".paper-intro img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".manifesto .manifesto-title .eyebrow",
+    "to": ".manifesto .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".manifesto .manifesto-title h2",
+    "to": ".manifesto h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".manifesto .manifesto-text p",
+    "to": ".manifesto p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".manifesto .manifesto-title h2",
+    "to": ".manifesto h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".manifesto .manifesto-text p",
+    "to": ".manifesto p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".journey-panel .journey h1",
+    "to": ".journey-panel h1",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".journey-panel .journey h2",
+    "to": ".journey-panel h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".journey-panel .journey h1",
+    "to": ".journey-panel h1",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".journey-panel .journey h2",
+    "to": ".journey-panel h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".customers .brand-grid img",
+    "to": ".customers img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-map .visual img",
+    "to": ".contact-map img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light .imageboxmedia.imageboxpair img",
+    "to": ".imagebox.img-style2.back-light img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light .imageboxmedia.imageboxpair img",
+    "to": ".imagebox.img-style2.back-light img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".info-scene.layout-hatch-feature .tile.contact strong",
+    "to": ".info-scene.layout-hatch-feature strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light .imageboxcontent ul",
+    "to": ".imagebox.img-style2.back-light ul",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light .imageboxcontent li",
+    "to": ".imagebox.img-style2.back-light li",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-feature .hero-heading h1",
+    "to": ".hero.hero-feature h1",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-feature .hero-heading p",
+    "to": ".hero.hero-feature p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-feature .feature-main .portrait",
+    "to": ".hero.hero-feature .portrait",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-feature .feature-main .portrait img",
+    "to": ".hero.hero-feature img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-feature .feature-main .portrait figcaption",
+    "to": ".hero.hero-feature figcaption",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-feature .hero-foot b",
+    "to": ".hero.hero-feature b",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-feature .feature-main .portrait",
+    "to": ".hero.hero-feature .portrait",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-feature .hero-heading h1",
+    "to": ".hero.hero-feature h1",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-feature .feature-main .portrait",
+    "to": ".hero.hero-feature .portrait",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.hero-portraits .portrait img",
+    "to": ".hero.hero-portraits img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".engineering .engineering-image img",
+    "to": ".engineering img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".engineering .engineering-text h2",
+    "to": ".engineering h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".engineering .metrics strong",
+    "to": ".engineering strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".engineering .metrics small",
+    "to": ".engineering small",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".engineering .engineering-text h2",
+    "to": ".engineering h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".engineering .metrics strong",
+    "to": ".engineering strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".engineering .metrics small",
+    "to": ".engineering small",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".splitbox.split-style1.companyintro .splitboxlead .eyebrow",
+    "to": ".splitbox.split-style1.companyintro .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      4,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".splitbox.split-style1.companyintro .splitboxlead h2",
+    "to": ".splitbox.split-style1.companyintro h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light.imagebox-01 .imageboxmedia.imageboxpair img",
+    "to": ".imagebox.img-style2.back-light.imagebox-01 img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      6,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      4,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light.imagebox-01 .imageboxcontent .eyebrow",
+    "to": ".imagebox.img-style2.back-light.imagebox-01 .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      6,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      5,
+      0
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light.imagebox-01 .imageboxcontent h2",
+    "to": ".imagebox.img-style2.back-light.imagebox-01 h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      4,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light.imagebox-01 .imageboxcontent p",
+    "to": ".imagebox.img-style2.back-light.imagebox-01 p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      4,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light.imagebox-01 .imageboxcontent ul",
+    "to": ".imagebox.img-style2.back-light.imagebox-01 ul",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      4,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light.imagebox-01 .imageboxcontent li",
+    "to": ".imagebox.img-style2.back-light.imagebox-01 li",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      4,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light.imagebox-01 .imageboxmedia.imageboxpair img",
+    "to": ".imagebox.img-style2.back-light.imagebox-01 img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      6,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      4,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light.imagebox-01 .imageboxmedia.imageboxpair img",
+    "to": ".imagebox.img-style2.back-light.imagebox-01 img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      6,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      4,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".imagebox.img-style2.back-light.imagebox-01 .imageboxcontent h2",
+    "to": ".imagebox.img-style2.back-light.imagebox-01 h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      5,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      4,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".hero.production-hero .heroimg img",
+    "to": ".hero.production-hero img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".about .about-visual img",
+    "to": ".about img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": false,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".about .about-text h2",
+    "to": ".about h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".about .about-text p",
+    "to": ".about p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": false,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".about .check i",
+    "to": ".about i",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".about .about-visual img",
+    "to": ".about img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": false,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".about .about-visual img",
+    "to": ".about img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": false,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".about .about-text h2",
+    "to": ".about h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".cta .cta-panel h2",
+    "to": ".cta h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".cta .cta-panel p",
+    "to": ".cta p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".cta .cta-panel h2",
+    "to": ".cta h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-section.staff .intro-text h2",
+    "to": ".contact-section.staff h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-section.staff .person strong",
+    "to": ".contact-section.staff strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-section.staff .person img",
+    "to": ".contact-section.staff img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-section.staff .person i",
+    "to": ".contact-section.staff i",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-section.staff .form-side form",
+    "to": ".contact-section.staff form",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-section.staff .field input",
+    "to": ".contact-section.staff input",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-section.staff .field select",
+    "to": ".contact-section.staff select",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-section.staff .field textarea",
+    "to": ".contact-section.staff textarea",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-section.staff .field textarea",
+    "to": ".contact-section.staff textarea",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-section.staff .person img",
+    "to": ".contact-section.staff img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-section.staff .person i",
+    "to": ".contact-section.staff i",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-section.staff .intro-text h2",
+    "to": ".contact-section.staff h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-tiles .tiles-heading h2",
+    "to": ".contact-tiles h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-tiles .tiles-heading h2",
+    "to": ".contact-tiles h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-tiles .tiles-heading p",
+    "to": ".contact-tiles p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-tiles .contact-tile strong",
+    "to": ".contact-tiles strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-tiles .contact-tile i",
+    "to": ".contact-tiles i",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-tiles .tiles-heading p",
+    "to": ".contact-tiles p",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-tiles .contact-tile strong",
+    "to": ".contact-tiles strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-tiles .tiles-heading h2",
+    "to": ".contact-tiles h2",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".contact-tiles .contact-tile strong",
+    "to": ".contact-tiles strong",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".brands .brand-grid img",
+    "to": ".brands img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "from": ".brands .brand-grid img",
+    "to": ".brands img",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": true,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  }
+]

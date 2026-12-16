@@ -1,0 +1,11 @@
+{
+  "cleanupFindings": [],
+  "ariaCleanup": [],
+  "cssRefactors": [],
+  "standards": [
+    {
+      "type": "physical-direction",
+      "message": "ویژگی‌های جهت‌دار چپ/راست پیدا شد؛ در صورت امکان از ویژگی‌های منطقی مانند margin-inline و padding-inline استفاده کن."
+    }
+  ]
+}
