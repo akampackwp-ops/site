@@ -168,6 +168,7 @@ if (!is_array($guardHandleInfo) || !is_array($guardPathInfo)
 @chmod($guardPath, 0600);
 
 $createdUsersTable = false;
+$createdMigrationsTable = false;
 $configActivated = false;
 $temporaryConfig = null;
 $installLockPath = $privatePath . DIRECTORY_SEPARATOR . 'installed.lock';
@@ -181,23 +182,43 @@ try {
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
 
-    $existing = $pdo->query("SHOW TABLES LIKE 'users'")->fetchColumn();
-    if ($existing !== false) {
-        installer_form('جدول users از قبل وجود دارد؛ برای جلوگیری از تغییر یا تخریب داده‌ها نصب خودکار متوقف شد.');
+    $existingTables = $pdo->query(
+        "SELECT table_name
+         FROM information_schema.tables
+         WHERE table_schema = DATABASE()
+           AND table_name IN ('users', 'schema_migrations')"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    if ($existingTables !== []) {
+        installer_form('دیتابیس خالی نیست یا جدول‌های پایه از قبل وجود دارند؛ برای جلوگیری از تغییر داده‌ها نصب متوقف شد.');
     }
 
-    $pdo->exec("CREATE TABLE users (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        username VARCHAR(64) NOT NULL,
-        password_hash VARCHAR(255) NOT NULL,
-        status VARCHAR(20) NOT NULL DEFAULT 'active',
-        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        PRIMARY KEY (id),
-        UNIQUE KEY users_username_unique (username),
-        KEY users_status_index (status)
+    $pdo->exec("CREATE TABLE schema_migrations (
+        version VARCHAR(100) NOT NULL,
+        checksum CHAR(64) NOT NULL,
+        applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (version)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $createdMigrationsTable = true;
+
+    $migrationPath = dirname(__DIR__) . '/database/migrations/001_create_users.sql';
+    $resolvedMigrationPath = realpath($migrationPath);
+    if (is_link($migrationPath) || $resolvedMigrationPath === false || !is_file($resolvedMigrationPath)) {
+        throw new RuntimeException('Initial database migration is missing or unsafe.');
+    }
+    $migrationSql = file_get_contents($resolvedMigrationPath);
+    if (!is_string($migrationSql) || trim($migrationSql) === '') {
+        throw new RuntimeException('Initial database migration is empty or unreadable.');
+    }
+    $pdo->exec($migrationSql);
     $createdUsersTable = true;
+
+    $migrationRecord = $pdo->prepare(
+        'INSERT INTO schema_migrations (version, checksum) VALUES (:version, :checksum)'
+    );
+    $migrationRecord->execute([
+        'version' => '001_create_users',
+        'checksum' => hash('sha256', $migrationSql),
+    ]);
 
     $passwordHash = password_hash($adminPassword, PASSWORD_DEFAULT);
     if (!is_string($passwordHash)) {
@@ -257,11 +278,20 @@ try {
         if ($installLockCreated && is_file($installLockPath) && !is_link($installLockPath)) {
             @unlink($installLockPath);
         }
-        if ($createdUsersTable && isset($pdo) && $pdo instanceof PDO) {
-            try {
-                $pdo->exec('DROP TABLE users');
-            } catch (Throwable) {
-                error_log('CMS installer cleanup could not remove its newly-created users table.');
+        if (isset($pdo) && $pdo instanceof PDO) {
+            if ($createdUsersTable) {
+                try {
+                    $pdo->exec('DROP TABLE users');
+                } catch (Throwable) {
+                    error_log('CMS installer cleanup could not remove its newly-created users table.');
+                }
+            }
+            if ($createdMigrationsTable) {
+                try {
+                    $pdo->exec('DROP TABLE schema_migrations');
+                } catch (Throwable) {
+                    error_log('CMS installer cleanup could not remove its newly-created migration table.');
+                }
             }
         }
     }
