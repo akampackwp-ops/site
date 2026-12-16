@@ -27,9 +27,53 @@ function cms_rate_limit_directory(): string
     return $directory;
 }
 
+function cms_rate_limit_secret(): string
+{
+    static $secret = null;
+
+    if (is_string($secret)) {
+        return $secret;
+    }
+
+    $directory = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'security';
+    if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
+        throw new RuntimeException('امکان ایجاد فضای کلید امنیتی وجود ندارد.');
+    }
+    if (is_link($directory) || !is_writable($directory)) {
+        throw new RuntimeException('مسیر کلید امنیتی معتبر یا امن نیست.');
+    }
+
+    $file = $directory . DIRECTORY_SEPARATOR . 'rate-limit.key';
+    if (is_link($file)) {
+        throw new RuntimeException('فایل کلید محدودسازی نمی‌تواند symbolic link باشد.');
+    }
+
+    $handle = @fopen($file, 'x+b');
+    if ($handle !== false) {
+        try {
+            $generated = random_bytes(32);
+            if (fwrite($handle, $generated) !== 32 || !fflush($handle)) {
+                throw new RuntimeException('ساخت کلید محدودسازی کامل نشد.');
+            }
+            @chmod($file, 0600);
+            $secret = $generated;
+        } finally {
+            fclose($handle);
+        }
+    } else {
+        $secret = @file_get_contents($file);
+    }
+
+    if (!is_string($secret) || strlen($secret) !== 32 || is_link($file)) {
+        throw new RuntimeException('کلید خصوصی محدودسازی ورود معتبر نیست.');
+    }
+
+    return $secret;
+}
+
 function cms_rate_limit_key(string $scope, string $identity): string
 {
-    return hash_hmac('sha256', $scope . "\\0" . $identity, hash('sha256', CMS_PRIVATE_PATH));
+    return hash_hmac('sha256', $scope . "\\0" . $identity, cms_rate_limit_secret());
 }
 
 /**
