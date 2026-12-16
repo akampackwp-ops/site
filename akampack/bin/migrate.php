@@ -153,7 +153,10 @@ try {
 } finally {
     if ($databaseLockAcquired && isset($pdo) && $pdo instanceof PDO) {
         try {
-            $pdo->query("SELECT RELEASE_LOCK('cms_schema_migrations')");
+            $released = $pdo->query("SELECT RELEASE_LOCK('cms_schema_migrations')")->fetchColumn();
+            if ($released !== 1 && $released !== '1') {
+                throw new RuntimeException('Database migration lock was not confirmed as released.');
+            }
         } catch (Throwable) {
             fwrite(STDERR, "Warning: database migration lock release could not be confirmed.\n");
             $exitCode = 1;
