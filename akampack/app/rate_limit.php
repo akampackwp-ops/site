@@ -24,6 +24,13 @@ function cms_rate_limit_directory(): string
     if (is_link($directory) || !is_writable($directory)) {
         throw new RuntimeException('فضای محدودسازی ورود امن یا قابل نوشتن نیست.');
     }
+    @chmod($directory, 0700);
+    clearstatcache(true, $directory);
+    $directoryInfo = @stat($directory);
+    if (PHP_OS_FAMILY !== 'Windows'
+        && (!is_array($directoryInfo) || (($directoryInfo['mode'] & 0077) !== 0))) {
+        throw new RuntimeException('مجوز پوشه محدودسازی ورود بیش از حد باز است.');
+    }
 
     return $directory;
 }
@@ -42,6 +49,13 @@ function cms_rate_limit_secret(): string
     }
     if (is_link($directory) || !is_writable($directory)) {
         throw new RuntimeException('مسیر کلید امنیتی معتبر یا امن نیست.');
+    }
+    @chmod($directory, 0700);
+    clearstatcache(true, $directory);
+    $securityDirectoryInfo = @stat($directory);
+    if (PHP_OS_FAMILY !== 'Windows'
+        && (!is_array($securityDirectoryInfo) || (($securityDirectoryInfo['mode'] & 0077) !== 0))) {
+        throw new RuntimeException('مجوز پوشه کلید امنیتی بیش از حد باز است.');
     }
 
     $file = $directory . DIRECTORY_SEPARATOR . 'rate-limit.key';
@@ -93,8 +107,14 @@ function cms_rate_limit_secret(): string
         }
 
         $loaded = @file_get_contents($file);
+        clearstatcache(true, $file);
+        $keyInfo = @stat($file);
         if (!is_string($loaded) || strlen($loaded) !== 32) {
             throw new RuntimeException('کلید خصوصی محدودسازی ورود معتبر نیست.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows'
+            && (!is_array($keyInfo) || (($keyInfo['mode'] & 0077) !== 0))) {
+            throw new RuntimeException('مجوز فایل کلید محدودسازی بیش از حد باز است.');
         }
 
         $secret = $loaded;
@@ -142,6 +162,13 @@ function cms_rate_limit_update(string $key, callable $update): mixed
         throw new RuntimeException('فایل رکورد محدودسازی در مسیر امن قرار ندارد.');
     }
     @chmod($file, 0600);
+    clearstatcache(true, $file);
+    $permissionInfo = @stat($file);
+    if (PHP_OS_FAMILY !== 'Windows'
+        && (!is_array($permissionInfo) || (($permissionInfo['mode'] & 0077) !== 0))) {
+        fclose($handle);
+        throw new RuntimeException('مجوز فایل رکورد محدودسازی بیش از حد باز است.');
+    }
 
     try {
         if (!flock($handle, LOCK_EX)) {
