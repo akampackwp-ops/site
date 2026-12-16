@@ -1,5 +1,6 @@
 /* Candidate styles absent from the three active HTML pages and their JavaScript. Temporarily disable this file to test. */
 
+.profile-hero-meta span:last-child{direction:ltr}
 
 .gap80{gap:80px!important}
 .one-kicker {
