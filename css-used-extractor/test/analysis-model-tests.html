@@ -66,7 +66,7 @@ const coverageCases=[
 ];
 results.push(...coverageCases.map(test=>{try{return{name:test.name,pass:CSS_SELECTOR_COVERAGE_KIND(test.selector,test.meta)===test.expected};}catch(error){return{name:test.name,pass:false,error:String(error)};}}));
 const parserCases=[
- {name:"دو بلوک یکسان متوالی جداگانه و با ترتیب اصلی استخراج شوند",css:".a { color: red; display: block; }\\n.b { color: red; display: block; }",check:r=>r.length===2&&r[0].selector===".a"&&r[1].selector===".b"&&JSON.stringify(r[0].declarations)===JSON.stringify(r[1].declarations)},
+ {name:"دو بلوک یکسان متوالی جداگانه و با ترتیب اصلی استخراج شوند",css:".a { color: red; display: block; }\n.b { color: red; display: block; }",check:r=>r.length===2&&r[0].selector===".a"&&r[1].selector===".b"&&JSON.stringify(r[0].declarations)===JSON.stringify(r[1].declarations)},
 
  {name:"سمی‌کالن داخل content رشته را جدا نکند",css:'.x { content: "a;b"; color: red; }',check:r=>r.length===1&&r[0].declarations.length===2&&r[0].declarations[0].value==='"a;b"'},
  {name:"colon و semicolon داخل url تو در تو حفظ شود",css:'.x { background: url("data:image/svg+xml;a:b"); color: red; }',check:r=>r[0].declarations[0].value.includes("data:image/svg+xml;a:b")},
