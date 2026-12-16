@@ -192,16 +192,16 @@ function analyzeAriaCleanup(doc,script,css,add){
   else if(value==="true"&&tag==="dialog"&&/\bshowModal\s*\(/.test(script)&&!referenced("aria-modal"))push(node,"aria-modal","حذف aria-modal","عنصر dialog با showModal() به‌صورت native modal می‌شود و مرورگر نقش modal را فراهم می‌کند.","safe");
   else if(value==="true"&&tag!=="dialog")add("review","HTML / دسترس‌پذیری","aria-modal=true روی عنصر سفارشی وجود دارد؛ فقط اگر واقعاً مودال فعال و پس‌زمینه غیرفعال است نگه دار.","aria-modal-check");
  }
- const nativeRoles={
-  button:["button"],a:["link"],nav:["navigation"],main:["main"],article:["article"],aside:["complementary"],
-  dialog:["dialog"],img:["img"],ul:["list"],ol:["list"],li:["listitem"],table:["table"],tr:["row"],
-  td:["cell"],th:["columnheader","rowheader"],textarea:["textbox"],select:["combobox","listbox"],
-  progress:["progressbar"],meter:["meter"],hr:["separator"],header:["banner"],footer:["contentinfo"]
- };
+ const nativeRoles={button:["button"],a:["link"],nav:["navigation"],main:["main"],article:["article"],dialog:["dialog"],img:["img"],ul:["list"],ol:["list"],li:["listitem"],table:["table"],tr:["row"],td:["cell"],textarea:["textbox"],progress:["progressbar"],meter:["meter"],hr:["separator"]};
  for(const node of Array.from(doc.querySelectorAll("[role]"))){
   const role=norm(node.getAttribute("role")).split(/\s+/)[0],tag=node.tagName.toLowerCase();
   if(referenced("role"))continue;
-  if((nativeRoles[tag]||[]).includes(role))push(node,"role","حذف role","تگ "+tag+" به‌صورت native همین نقش "+role+" را دارد؛ role تکراری است.","safe");
+  let native=(nativeRoles[tag]||[]).includes(role)&&!(tag==="a"&&!node.hasAttribute("href"));
+  if(tag==="th")native=role===(node.getAttribute("scope")==="row"?"rowheader":"columnheader");
+  if(tag==="select")native=role===((node.hasAttribute("multiple")||Number(node.getAttribute("size")||"1")>1)?"listbox":"combobox");
+  if(tag==="header")native=role==="banner"&&!node.closest("article,aside,main,nav,section");
+  if(tag==="footer")native=role==="contentinfo"&&!node.closest("article,aside,main,nav,section");
+  if(native)push(node,"role","حذف role","تگ "+tag+" به‌صورت native همین نقش "+role+" را دارد؛ role تکراری است.","safe");
   else if(role==="generic"&&["div","span"].includes(tag))push(node,"role","حذف role","نقش generic پیش‌فرض div/span است و نیازی به نوشتن آن نیست.","safe");
  }
  return suggestions;
