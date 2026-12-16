@@ -59,5 +59,8 @@ $assert(str_contains($create, 'name="source_json" spellcheck="false" autocapital
 $assert(str_contains($edit, 'name="source_json" spellcheck="false" autocapitalize="off"'), 'edit JSON editor preserves exact source text');
 $assert(str_contains($create, 'cms_escape($error)'), 'create error output remains escaped');
 $assert(str_contains($edit, 'cms_escape($error)'), 'edit error output remains escaped');
+$assert(str_contains($create, "\$typeSource = (\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST'"), 'create type source follows request method');
+$assert(str_contains($create, "? (\$_POST['content_type'] ?? 'page')"), 'POST type is taken only from submitted form');
+$assert(str_contains($create, ": (\$_GET['type'] ?? 'page')"), 'GET and HEAD type is taken only from query');
 
-echo "Content admin route contract tests passed (34 assertions).\n";
+echo "Content admin route contract tests passed (37 assertions).\n";
