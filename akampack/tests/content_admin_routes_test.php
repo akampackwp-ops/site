@@ -154,4 +154,15 @@ $assert(strpos($logout, "if (\($_SERVER['REQUEST_METHOD'] ?? ''\) !== 'POST')") 
 $assert(str_contains($logout, "header('Allow: POST');") && str_contains($logout, 'http_response_code(405);'), 'logout retains POST-only 405 response contract');
 $assert(str_contains($create, "cms_csrf_valid(\$_POST['csrf'] ?? null)") && str_contains($edit, "cms_csrf_valid(\$_POST['csrf'] ?? null)"), 'content create and edit retain POST CSRF validation');
 
-echo "Content admin route contract tests passed (110 assertions).\n";
+$assert(substr_count($auth, 'function cms_admin_security_headers(): void') === 1, 'shared admin security header helper is defined exactly once');
+$assert(strpos($auth, 'if (headers_sent())') < strpos($auth, "header('X-Content-Type-Options: nosniff')"), 'security header helper safely exits when headers are already sent');
+$assert(str_contains($auth, "header('X-Content-Type-Options: nosniff')"), 'security headers prevent MIME sniffing');
+$assert(str_contains($auth, "header('X-Frame-Options: DENY')"), 'security headers deny legacy frame embedding');
+$assert(str_contains($auth, "header('Cross-Origin-Resource-Policy: same-origin')"), 'security headers restrict cross-origin resource policy');
+$assert(str_contains($auth, "header('Referrer-Policy: strict-origin-when-cross-origin')"), 'security headers set a restrictive referrer policy');
+$assert(str_contains($auth, "header('Permissions-Policy: camera=(), microphone=(), geolocation=()')"), 'security headers disable unused sensitive browser capabilities');
+$assert(str_contains($auth, "header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0')") && str_contains($auth, "header('Pragma: no-cache')"), 'admin responses prohibit browser and intermediary caching');
+$assert(str_contains($auth, "header('X-Permitted-Cross-Domain-Policies: none')"), 'security headers disable legacy cross-domain policy files');
+$assert(str_contains($auth, "Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'"), 'content security policy keeps resources same-origin and blocks objects and framing');
+
+echo "Content admin route contract tests passed (120 assertions).\n";
