@@ -150,9 +150,20 @@ function cms_rate_limit_update(string $key, callable $update): mixed
 
         rewind($handle);
         $raw = stream_get_contents($handle);
-        $state = is_string($raw) && $raw !== '' ? json_decode($raw, true) : [];
-        if (!is_array($state)) {
+        if (!is_string($raw)) {
+            throw new RuntimeException('خواندن رکورد محدودسازی ورود ناموفق بود.');
+        }
+        if ($raw === '') {
             $state = [];
+        } else {
+            try {
+                $state = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
+            } catch (JsonException $exception) {
+                throw new RuntimeException('رکورد محدودسازی ورود خراب است؛ برای جلوگیری از بازنشانی ناامن، درخواست متوقف شد.', 0, $exception);
+            }
+            if (!is_array($state)) {
+                throw new RuntimeException('ساختار رکورد محدودسازی ورود معتبر نیست.');
+            }
         }
 
         $now = time();
@@ -164,10 +175,18 @@ function cms_rate_limit_update(string $key, callable $update): mixed
         }
 
         $encoded = json_encode($state, JSON_THROW_ON_ERROR);
-        if (fwrite($handle, $encoded) !== strlen($encoded)) {
-            throw new RuntimeException('ذخیره وضعیت محدودسازی ورود کامل نشد.');
+        $written = 0;
+        $length = strlen($encoded);
+        while ($written < $length) {
+            $count = fwrite($handle, substr($encoded, $written));
+            if ($count === false || $count === 0) {
+                throw new RuntimeException('ذخیره وضعیت محدودسازی ورود کامل نشد.');
+            }
+            $written += $count;
         }
-        fflush($handle);
+        if (!fflush($handle)) {
+            throw new RuntimeException('ثبت وضعیت محدودسازی ورود روی دیسک ناموفق بود.');
+        }
 
         return $result;
     } finally {
