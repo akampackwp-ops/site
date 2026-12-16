@@ -6,9 +6,14 @@ if (PHP_VERSION_ID < 80500) {
     exit('این سامانه به PHP 8.5 یا بالاتر نیاز دارد.');
 }
 
-
-$rootConfig = dirname(__DIR__) . '/config.php';
-if (is_link($rootConfig)) {
+require_once __DIR__ . '/installation_preflight.php';
+$applicationRoot = dirname(__DIR__);
+$rootConfig = $applicationRoot . '/config.php';
+$documentRootInput = isset($_SERVER['DOCUMENT_ROOT']) ? (string) $_SERVER['DOCUMENT_ROOT'] : '';
+if (cms_installation_path_has_symlink_component($applicationRoot)
+    || cms_installation_path_is_root((string) realpath($applicationRoot))
+    || ($documentRootInput !== '' && cms_installation_path_has_symlink_component($documentRootInput))
+    || cms_installation_path_has_symlink_component($rootConfig)) {
     http_response_code(503);
     exit('فایل تنظیمات اصلی نمی‌تواند symlink باشد.');
 }
@@ -47,7 +52,6 @@ if (!$configIsValid) {
     exit('تنظیمات سامانه معتبر نیست.');
 }
 
-require_once __DIR__ . '/installation_preflight.php';
 $privatePath = cms_installation_path_has_symlink_component($config['private_path'])
     ? false
     : realpath($config['private_path']);
