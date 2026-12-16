@@ -221,7 +221,8 @@ foreach (['json', 'security'] as $directoryName) {
         || (($directoryAfterChmod['mode'] & 0170000) !== 0040000)
         || $directoryBeforeChmod['dev'] !== $directoryAfterChmod['dev']
         || $directoryBeforeChmod['ino'] !== $directoryAfterChmod['ino']
-        || is_link($directory) || !is_dir($directory) || !is_writable($directory)) {
+        || is_link($directory) || !is_dir($directory) || !is_writable($directory)
+        || !cms_installation_directory_permissions_safe($directory)) {
         installer_form('هویت یا اعتبار پوشه خصوصی پس از تنظیم مجوز تغییر کرده است.');
     }
 }
