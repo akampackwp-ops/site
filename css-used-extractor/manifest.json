@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Site Code Analyzer",
-  "version": "2.8.6",
-  "description": "Analyze scoped HTML and CSS usage, rule identity, inline declarations, exact duplicates, shared declarations and conditional cascade overlaps.",
+  "version": "2.9.0",
+  "description": "Analyze scoped HTML and CSS usage, selector coverage, cascade winner assessments, duplicate rules, shared declarations and conditional overlaps.",
   "devtools_page": "devtools.html",
   "background": {
     "service_worker": "background.js"
