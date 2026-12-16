@@ -44,34 +44,66 @@ function cms_rate_limit_secret(): string
     }
 
     $file = $directory . DIRECTORY_SEPARATOR . 'rate-limit.key';
-    if (is_link($file)) {
-        throw new RuntimeException('فایل کلید محدودسازی نمی‌تواند symbolic link باشد.');
+    $lockFile = $directory . DIRECTORY_SEPARATOR . 'rate-limit-key.lock';
+    if (is_link($file) || is_link($lockFile)) {
+        throw new RuntimeException('فایل کلید یا قفل محدودسازی نمی‌تواند symbolic link باشد.');
     }
 
-    $handle = @fopen($file, 'x+b');
-    if ($handle !== false) {
-        @chmod($file, 0600);
-        try {
-            $generated = random_bytes(32);
-            if (fwrite($handle, $generated) !== 32 || !fflush($handle)) {
-                throw new RuntimeException('ساخت کلید محدودسازی کامل نشد.');
+    // Serialize first-run creation and reads: another PHP worker must never
+    // observe a newly-created but only partially-written key file.
+    $lock = @fopen($lockFile, 'c+b');
+    if ($lock === false) {
+        throw new RuntimeException('بازکردن قفل کلید محدودسازی ممکن نیست.');
+    }
+    @chmod($lockFile, 0600);
+
+    try {
+        if (!flock($lock, LOCK_EX)) {
+            throw new RuntimeException('قفل کلید محدودسازی در دسترس نیست.');
+        }
+
+        if (!is_file($file)) {
+            $handle = @fopen($file, 'x+b');
+            if ($handle === false) {
+                throw new RuntimeException('ساخت فایل کلید محدودسازی ناموفق بود.');
             }
             @chmod($file, 0600);
-            $secret = $generated;
-        } finally {
-            fclose($handle);
-        }
-    } else {
-        $secret = @file_get_contents($file);
-    }
 
-    if (!is_string($secret) || strlen($secret) !== 32 || is_link($file)) {
-        throw new RuntimeException('کلید خصوصی محدودسازی ورود معتبر نیست.');
+            try {
+                $generated = random_bytes(32);
+                $written = 0;
+                while ($written < 32) {
+                    $count = fwrite($handle, substr($generated, $written));
+                    if ($count === false || $count === 0) {
+                        throw new RuntimeException('ذخیره کامل کلید محدودسازی ناموفق بود.');
+                    }
+                    $written += $count;
+                }
+                if (!fflush($handle)) {
+                    throw new RuntimeException('ثبت کلید محدودسازی روی دیسک ناموفق بود.');
+                }
+            } finally {
+                fclose($handle);
+            }
+        }
+
+        if (is_link($file) || !is_file($file)) {
+            throw new RuntimeException('فایل کلید خصوصی معتبر نیست.');
+        }
+
+        $loaded = @file_get_contents($file);
+        if (!is_string($loaded) || strlen($loaded) !== 32) {
+            throw new RuntimeException('کلید خصوصی محدودسازی ورود معتبر نیست.');
+        }
+
+        $secret = $loaded;
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
     }
 
     return $secret;
 }
-
 function cms_rate_limit_key(string $scope, string $identity): string
 {
     return hash_hmac('sha256', $scope . "\\0" . $identity, cms_rate_limit_secret());
