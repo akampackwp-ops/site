@@ -2654,6 +2654,30 @@ main .table.spec.back-light{width:100%;max-width:none}
   main .directions .direction-grid{grid-template-columns:minmax(0,1fr)}
 }
 
+/* Stack media-text variants on tablet and mobile, with image first */
+@media(max-width:900px){
+  .media-text.process>.media-inner,
+  .media-text.structure>.media-inner{
+    grid-template-columns:minmax(0,1fr);
+    gap:24px;
+  }
+  .media-text.process>.media-inner>figure,
+  .media-text.structure>.media-inner>figure{
+    order:-1;
+    width:100%;
+    height:auto;
+    max-height:220px;
+    aspect-ratio:16/9;
+  }
+  .media-text.process>.media-inner>figure img,
+  .media-text.structure>.media-inner>figure img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    object-position:center;
+  }
+}
+
 /* Mobile media-text: compact uncropped image above the text */
 @media(max-width:560px){
   .media-text>.media-inner{grid-template-columns:minmax(0,1fr);gap:20px}
