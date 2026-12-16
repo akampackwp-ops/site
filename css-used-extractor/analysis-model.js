@@ -162,7 +162,8 @@ function classifySelectorCoverage(selector,metadata){
  if(/\s|[>+~]/.test(text))return "structural";
  return "broad";
 }
-root.CSS_SELECTOR_COVERAGE_KIND=classifySelectorCoverage;\nroot.CSS_CONDITION_EVALUATOR=evaluateCssConditions;
+root.CSS_SELECTOR_COVERAGE_KIND=classifySelectorCoverage;
+root.CSS_CONDITION_EVALUATOR=evaluateCssConditions;
 root.CSS_SELECTOR_LIST_SPLITTER=splitCssSelectorList;
 root.CSS_SELECTOR_METADATA=selectorMetadata;
 root.CSS_FACTORIZATION_PARSER=parseCssRulesForFactoring;
