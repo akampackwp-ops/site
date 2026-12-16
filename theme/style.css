@@ -2638,9 +2638,10 @@ main .table.spec.back-light{width:100%;max-width:none}
   .hide-orphan>:last-child:nth-child(odd){display:none}
 }
 
-/* Put the data table before its explanation on narrow screens */
+/* Stack text above the data table on narrow screens */
 @media(max-width:800px){
-  .text-table-inner>.table-wrap{order:-1}
+  .text-table-inner.wrap{grid-template-columns:minmax(0,1fr)}
+  .text-table-inner>.table-wrap{order:1}
 }
 
 /* Keep all three appearance options visible in a single mobile column */
