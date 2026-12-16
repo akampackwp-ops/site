@@ -34,3 +34,6 @@ h1{margin:0;font-size:25px}
 
 .account-link{color:#52636e;text-decoration:none}
 .account-link:hover{color:var(--accent)}
+
+.card h3 a{color:inherit;text-decoration:none}
+.card h3 a:hover{color:var(--accent)}
