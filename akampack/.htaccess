@@ -17,6 +17,6 @@ Options -Indexes
   RewriteRule ^(app|storage|private|tests|vendor|docs|database|migrations|\.git|\.github)(/|$) - [F,L,NC]
 
   # Hidden files and directories; allow ACME well-known challenges only.
-  RewriteCond %{REQUEST_URI} !^/\\.well-known/acme-challenge/
+  RewriteCond %{REQUEST_URI} !/\\.well-known/acme-challenge/
   RewriteRule (^|/)\\. - [F,L]
 </IfModule>
