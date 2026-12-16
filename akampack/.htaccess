@@ -1,12 +1,12 @@
 Options -Indexes
 
 # Deny private configuration, install markers, dependency manifests and dotfiles.
-<FilesMatch "(^\\.|(^|/)(config\\.php|installed\\.lock|composer\\.(json|lock)|phpunit\\.xml|Dockerfile|Makefile)$)">
+<FilesMatch "(^\.|(^|/)(config\.php|installed\.lock|composer\.(json|lock)|phpunit\.xml|Dockerfile|Makefile)$)">
   Require all denied
 </FilesMatch>
 
 # Deny source, operational and backup artifacts regardless of their directory.
-<FilesMatch "\\.(sql|sqlite|db|log|ini|ya?ml|toml|dist|bak|backup|old|orig|swp|tmp|env)$">
+<FilesMatch "\.(sql|sqlite|db|log|ini|ya?ml|toml|dist|bak|backup|old|orig|swp|tmp|env)$">
   Require all denied
 </FilesMatch>
 
@@ -16,7 +16,7 @@ Options -Indexes
   # Internal application code and non-public operational directories.
   RewriteRule ^(app|storage|private|tests|vendor|docs|database|migrations|\.git|\.github)(/|$) - [F,L,NC]
 
-  # Hidden files and directories; allow ACME well-known challenges only.
-  RewriteCond %{REQUEST_URI} !/\\.well-known/acme-challenge/
-  RewriteRule (^|/)\\. - [F,L]
+  # Hidden files and directories; allow ACME challenges under root or subpath installs.
+  RewriteCond %{REQUEST_URI} !/\.well-known/acme-challenge/
+  RewriteRule (^|/)\. - [F,L]
 </IfModule>
