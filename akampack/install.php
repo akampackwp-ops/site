@@ -7,11 +7,11 @@ $lockFile = $root . '/installed.lock';
 
 if (is_file($configFile) || is_file($lockFile)) {
     http_response_code(403);
-    exit('سامانه مدیریت محتوا is already installed. Remove this installer from the web root.');
+    exit('این سامانه قبلاً نصب شده است. فایل نصب را از ریشه وب حذف کنید.');
 }
 if (PHP_VERSION_ID < 80500 || !extension_loaded('pdo_mysql')) {
     http_response_code(500);
-    exit('سامانه مدیریت محتوا requires PHP 8.5+ and PDO MySQL.');
+    exit('این سامانه به PHP 8.5 یا بالاتر و افزونه PDO MySQL نیاز دارد.');
 }
 
 session_start();
