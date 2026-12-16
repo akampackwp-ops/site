@@ -55,10 +55,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new RuntimeException('مسیر خصوصی باید در خارج از document root باشد و پوشه والد آن از قبل وجود داشته باشد.');
         }
 
+        if (!is_dir($private) && !mkdir($private, 0700, true)) {
+            throw new RuntimeException('ساخت مسیر خصوصی ناموفق بود.');
+        }
+        foreach (['json/articles','json/pages','media','generated','cache','tmp','backups'] as $dir) {
+            $path = $private . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $dir);
+            if (!is_dir($path) && !mkdir($path, 0700, true)) {
+                throw new RuntimeException('ساخت یکی از پوشه‌های خصوصی ناموفق بود.');
+            }
+        }
+
         $pdo = new PDO("mysql:host={$host};dbname={$name};charset=utf8mb4", $user, $pass, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
+        if ((int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()")->fetchColumn() > 0) {
+            throw new RuntimeException('دیتابیس خالی نیست؛ برای نصب اولیه یک دیتابیس خالی انتخاب کنید.');
+        }
 
         $tables = [
             "CREATE TABLE users (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, username VARCHAR(64) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'active', created_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
@@ -83,16 +96,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $uid = (int)$pdo->lastInsertId();
         $pdo->exec("INSERT INTO user_roles(user_id,role_id) VALUES ({$uid},1)");
         $pdo->commit();
-
-        if (!mkdir($private, 0700, true) && !is_dir($private)) {
-            throw new RuntimeException('ساخت مسیر خصوصی ناموفق بود.');
-        }
-        foreach (['json/articles','json/pages','media','generated','cache','tmp','backups'] as $dir) {
-            $path = $private . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $dir);
-            if (!is_dir($path) && !mkdir($path, 0700, true)) {
-                throw new RuntimeException('ساخت یکی از پوشه‌های خصوصی ناموفق بود.');
-            }
-        }
 
         $config = "<?php\nreturn " . var_export([
             'site_name' => $siteName,
