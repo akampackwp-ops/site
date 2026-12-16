@@ -14,6 +14,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'login_failure',
         'login_rate_limited',
         'login_csrf_rejected',
+        'login_invalid_input',
         'logout_success',
         'logout_csrf_rejected',
     ];
