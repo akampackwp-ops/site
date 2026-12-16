@@ -64,7 +64,7 @@ const selectorListCases=[
  {name:"comma بین دو selector جدا شود",input:".a, .b",expected:[".a",".b"]},
  {name:"comma داخل attribute string جدا نشود",input:'[data-label="a,b"], .c',expected:['[data-label="a,b"]',".c"]},
  {name:"comma داخل تابع is جدا نشود",input:":is(.a, .b), .c",expected:[":is(.a, .b)",".c"]},
- {name:"comma escape شده در class حفظ شود",input:String.raw`.a\\,b, .c`,expected:[String.raw`.a\\,b`,".c"]},
+ {name:"comma escape شده در class حفظ شود",input:String.raw`.a\,b, .c`,expected:[String.raw`.a\,b`,".c"]},
  {name:"comma داخل رشته تک‌نقل‌قولی جدا نشود",input:"[data-label='x,y'], .z",expected:["[data-label='x,y']",".z"]}
 ];
 results.push(...selectorListCases.map(test=>{try{return{name:test.name,pass:JSON.stringify(CSS_SELECTOR_LIST_SPLITTER(test.input))===JSON.stringify(test.expected)};}catch(error){return{name:test.name,pass:false,error:String(error)};}}));
