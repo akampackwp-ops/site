@@ -406,7 +406,7 @@ function cms_login_rate_limit_clear(string $username, string $ip): void
         . strlen($ip) . ':' . $ip);
 
     cms_rate_limit_update($key, CMS_LOGIN_RATE_LIMIT_MAX, static function (array &$state, int $now): void {
-        $state = [];
+        $state = ['attempts' => []];
     });
 }
 
