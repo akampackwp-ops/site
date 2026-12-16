@@ -18,7 +18,21 @@ if (!is_string($type) || !in_array($type, ['page', 'article'], true)) {
 $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
 $page = $page !== false && $page > 0 && $page <= 33334 ? $page : 1;
 $limit = 30;
-$items = cms_content_repository_list(cms_auth_db(), $type, $limit, ($page - 1) * $limit);
+$search = $_GET['q'] ?? '';
+if (!is_string($search)) {
+    $search = '';
+}
+$search = trim($search);
+if (preg_match('//u', $search) !== 1 || (function_exists('mb_strlen') ? mb_strlen($search, 'UTF-8') : strlen($search)) > 120) {
+    $search = '';
+}
+$status = $_GET['status'] ?? 'all';
+if (!is_string($status) || !in_array($status, ['all', 'draft', 'published', 'archived'], true)) {
+    $status = 'all';
+}
+$items = cms_content_repository_list(cms_auth_db(), $type, $limit, ($page - 1) * $limit, $search, $status);
+$listUrl = CMS_BASE_PATH . '/admin/content.php?type=' . rawurlencode($type)
+    . '&status=' . rawurlencode($status) . '&q=' . rawurlencode($search);
 $created = ($_GET['created'] ?? null) === '1';
 $updated = ($_GET['updated'] ?? null) === '1';
 ?><!doctype html>
@@ -45,6 +59,13 @@ $updated = ($_GET['updated'] ?? null) === '1';
 </nav>
 <a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content-create.php?type=' . $type) ?>">ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
 </div>
+<form class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php') ?>">
+<input type="hidden" name="type" value="<?= cms_escape($type) ?>">
+<label>جست‌وجو در عنوان یا نشانی<input type="search" name="q" maxlength="120" value="<?= cms_escape($search) ?>" placeholder="عنوان یا slug"></label>
+<label>وضعیت<select name="status"><option value="all"<?= $status === 'all' ? ' selected' : '' ?>>همه وضعیت‌ها</option><option value="draft"<?= $status === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $status === 'published' ? ' selected' : '' ?>>منتشرشده</option><option value="archived"<?= $status === 'archived' ? ' selected' : '' ?>>بایگانی</option></select></label>
+<button class="secondary" type="submit">اعمال فیلتر</button>
+<a class="clear-filter" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $type) ?>">پاک‌کردن</a>
+</form>
 <section class="panel">
 <div class="table-wrap">
 <table>
@@ -65,9 +86,9 @@ $updated = ($_GET['updated'] ?? null) === '1';
 </div>
 <?php if ($page > 1 || count($items) === $limit): ?>
 <nav class="pagination" aria-label="صفحه‌بندی">
-<?php if ($page > 1): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $type . '&page=' . ($page - 1)) ?>">صفحه قبل</a><?php endif; ?>
+<?php if ($page > 1): ?><a href="<?= cms_escape($listUrl . '&page=' . ($page - 1)) ?>">صفحه قبل</a><?php endif; ?>
 <span>صفحه <?= (int) $page ?></span>
-<?php if (count($items) === $limit): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $type . '&page=' . ($page + 1)) ?>">صفحه بعد</a><?php endif; ?>
+<?php if (count($items) === $limit): ?><a href="<?= cms_escape($listUrl . '&page=' . ($page + 1)) ?>">صفحه بعد</a><?php endif; ?>
 </nav>
 <?php endif; ?>
 </section>
