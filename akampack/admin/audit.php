@@ -23,6 +23,7 @@ $eventLabels = [
     'login_csrf_rejected' => 'رد توکن امنیتی ورود',
     'login_invalid_input' => 'ورودی نامعتبر ورود',
     'login_rehash_conflict' => 'تعارض هنگام به‌روزرسانی hash گذرواژه',
+    'login_rehash_failed' => 'خطا در بازسازی امن hash گذرواژه',
     'logout_success' => 'خروج موفق',
     'logout_csrf_rejected' => 'رد توکن امنیتی خروج',
     'user_created' => 'ساخت حساب کاربری',
