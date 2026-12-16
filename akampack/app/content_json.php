@@ -408,3 +408,69 @@ function cms_content_json_save(
         fclose($lockHandle);
     }
 }
+
+
+/**
+ * Remove a just-created source after its SQL transaction failed.
+ * This is intentionally hash-bound and refuses to remove a changed document.
+ */
+function cms_content_json_discard_created(string $type, string $id, string $expectedHash): void
+{
+    if (preg_match('/\A[a-f0-9]{64}\z/D', $expectedHash) !== 1) {
+        throw new InvalidArgumentException('The cleanup hash is invalid.');
+    }
+    $paths = cms_content_json_paths($type, $id);
+    $lockHandle = @fopen($paths['lock'], 'c+b');
+    if ($lockHandle === false) {
+        throw new RuntimeException('Content cleanup lock could not be opened.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($paths['lock'], 0600)) {
+        fclose($lockHandle);
+        throw new RuntimeException('Content cleanup lock permissions could not be secured.');
+    }
+    if (!flock($lockHandle, LOCK_EX | LOCK_NB)) {
+        fclose($lockHandle);
+        throw new RuntimeException('Content cleanup is blocked by another operation.');
+    }
+
+    try {
+        $lockInfo = fstat($lockHandle);
+        $lockPathInfo = @lstat($paths['lock']);
+        if (!is_array($lockInfo) || !is_array($lockPathInfo)
+            || (($lockInfo['mode'] & 0170000) !== 0100000)
+            || $lockInfo['dev'] !== $lockPathInfo['dev']
+            || $lockInfo['ino'] !== $lockPathInfo['ino'] || is_link($paths['lock'])) {
+            throw new RuntimeException('Content cleanup lock identity is invalid.');
+        }
+
+        $current = cms_content_json_read_path($paths['current']);
+        if (!hash_equals($expectedHash, $current['hash'])) {
+            throw new RuntimeException('Content changed after creation; cleanup was refused.');
+        }
+        $document = json_decode($current['bytes'], true, 32, JSON_THROW_ON_ERROR);
+        cms_content_json_validate_document($document, $type, $id);
+        $revisionPath = $paths['revisions'] . DIRECTORY_SEPARATOR
+            . sprintf('%010d-%s.json', $document['revision'], $expectedHash);
+        if (is_link($revisionPath)) {
+            throw new RuntimeException('Content revision cleanup refused a symbolic link.');
+        }
+        if (is_file($revisionPath)) {
+            $revision = cms_content_json_read_path($revisionPath);
+            if (!hash_equals($expectedHash, $revision['hash']) || !@unlink($revisionPath)) {
+                throw new RuntimeException('Created content revision could not be safely removed.');
+            }
+        }
+        if (!@unlink($paths['current'])) {
+            throw new RuntimeException('Created current content source could not be removed.');
+        }
+        if (is_dir($paths['revisions'])) {
+            $remaining = array_diff(scandir($paths['revisions']) ?: [], ['.', '..']);
+            if ($remaining === [] && !@rmdir($paths['revisions'])) {
+                throw new RuntimeException('Empty content revision directory could not be removed.');
+            }
+        }
+    } finally {
+        flock($lockHandle, LOCK_UN);
+        fclose($lockHandle);
+    }
+}
