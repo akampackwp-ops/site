@@ -1,4 +1,4 @@
-# Site Code Analyzer 2.7.0
+# Site Code Analyzer 2.8.0
 
 ## نصب و به‌روزرسانی
 1. پوشه `css-used-extractor` را از مخزن دریافت کنید.
@@ -26,9 +26,10 @@
 ## فایل‌های هر گزارش
 - `report.json`: خلاصه و داده‌های اصلی تحلیل
 - `analysis-model.js`: مدل مشترک و قابل‌آزمون برای تشخیص تکراری‌ها و هم‌پوشانی‌ها
-- `test/analysis-model-tests.html`: اجرای ۵۰ آزمون رگرسیون
+- `test/analysis-model-tests.html`: اجرای ۷۹ آزمون رگرسیون
 - `test/ANALYSIS-30-STEPS.md`: فهرست ۳۰ مرحله اصلاح و کنترل
 - `test/ANALYSIS-SECOND-30-STEPS.md`: فهرست ۳۰ مرحله تکمیلی نسخه 2.7.0
+- `test/ANALYSIS-THIRD-30-STEPS.md`: فهرست ۳۰ مرحله تکمیلی نسخه 2.8.0
 - `used.css`: قوانین CSS شناسایی‌شده در محدوده انتخاب
 - `selected-original.html`: HTML اصلی عنصر انتخاب‌شده
 - `selected-proposed.html`: نسخه پیشنهادی؛ در این نسخه کلاس‌ها خودکار حذف نمی‌شوند
@@ -37,6 +38,10 @@
 - `duplicates-and-conflicts.json`: هم‌پوشانی‌های declaration و مقادیر متفاوت
 - `warnings.json`: هشدارها و stylesheetهای غیرقابل‌دسترسی
 - `README-fa.txt`: خلاصه فارسی گزارش
+
+## تکمیل تحلیل selectorها و شرایط CSS — نسخه 2.8.0
+
+در این نسخه pseudo-selectorهای تابعی با احتیاط تحلیل می‌شوند، تجزیه‌گر CSS escapeها و commentها را حفظ می‌کند، وضعیت شرط‌های media و supports ثبت می‌شود و context صفحه و مسیر عنصر انتخاب‌شده به گزارش اضافه می‌شود. ۷۹ آزمون رگرسیون در فایل آزمون موجود است.
 
 ## مدل جدید تحلیل تکراری‌ها و هم‌پوشانی — نسخه 2.7.0
 
