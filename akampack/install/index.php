@@ -148,12 +148,24 @@ foreach (['json', 'security'] as $directoryName) {
     if (is_link($directory) || !is_dir($directory) || !is_writable($directory)) {
         installer_form('یکی از پوشه‌های خصوصی معتبر یا قابل نوشتن نیست.');
     }
+    clearstatcache(true, $directory);
+    $directoryBeforeChmod = @lstat($directory);
+    if (!is_array($directoryBeforeChmod)
+        || (($directoryBeforeChmod['mode'] & 0170000) !== 0040000)
+        || is_link($directory)) {
+        installer_form('هویت پوشه خصوصی پیش از تنظیم مجوز قابل تأیید نیست.');
+    }
     if (!@chmod($directory, 0700)) {
         installer_form('مجوزهای امن پوشه خصوصی قابل تنظیم نیست؛ نصب متوقف شد.');
     }
     clearstatcache(true, $directory);
-    if (is_link($directory) || !is_dir($directory) || !is_writable($directory)) {
-        installer_form('اعتبار پوشه خصوصی پس از تنظیم مجوز قابل تأیید نیست.');
+    $directoryAfterChmod = @lstat($directory);
+    if (!is_array($directoryAfterChmod)
+        || (($directoryAfterChmod['mode'] & 0170000) !== 0040000)
+        || $directoryBeforeChmod['dev'] !== $directoryAfterChmod['dev']
+        || $directoryBeforeChmod['ino'] !== $directoryAfterChmod['ino']
+        || is_link($directory) || !is_dir($directory) || !is_writable($directory)) {
+        installer_form('هویت یا اعتبار پوشه خصوصی پس از تنظیم مجوز تغییر کرده است.');
     }
 }
 
