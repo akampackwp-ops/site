@@ -161,7 +161,7 @@ function cms_auth_clear_session(): void
 
     $_SESSION = [];
 
-    $cookieExpired = true;
+    $cookieExpired = !ini_get('session.use_cookies');
     if (ini_get('session.use_cookies')) {
         $params = session_get_cookie_params();
         if (!headers_sent()) {
@@ -173,6 +173,10 @@ function cms_auth_clear_session(): void
                 'httponly' => $params['httponly'],
                 'samesite' => $params['samesite'] ?? 'Lax',
             ]);
+        } else {
+            // The server record will still be destroyed below, but the
+            // browser cookie cannot be expired after response headers leave.
+            $cookieExpired = false;
         }
     }
 
