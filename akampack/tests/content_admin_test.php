@@ -27,6 +27,7 @@ $assert(cms_content_admin_flash_take($session, 1001) === 'created', 'valid flash
 $assert(!isset($session['cms_content_notice']), 'consumed notice erased');
 
 cms_content_admin_flash_set($session, 'updated', 1000);
+$assert(cms_content_admin_flash_take($session, 1120) === null, 'notice expires at exact expiry boundary');
 $assert(cms_content_admin_flash_take($session, 1121) === null, 'expired notice rejected');
 $assert(!isset($session['cms_content_notice']), 'expired notice erased');
 
