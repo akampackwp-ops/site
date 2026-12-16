@@ -90,10 +90,12 @@ try {
     $plan = cms_migration_build_plan($manifest, $appliedRows);
 
     $authVersionMigration = '006_add_user_auth_version';
+    $contentMigration = '007_create_content_items';
+    $allowedPending = [$authVersionMigration, $contentMigration];
     foreach ($plan['pending'] as $migration) {
-        if ($migration['version'] !== $authVersionMigration) {
+        if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner currently supports only migration 006 for existing installations; earlier or future pending migrations require an explicit reviewed upgrade path.'
+                'This runner supports only the reviewed upgrade path through migrations 006 and 007; another pending migration requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -107,6 +109,13 @@ try {
         throw new RuntimeException('Migration 006 is recorded but its auth_version column is missing.');
     }
 
+    $contentSchemaState = cms_migration_content_schema_state($pdo);
+    $contentMigrationIsRecorded = in_array($contentMigration, $plan['applied'], true);
+    if ($contentSchemaState === 'inconsistent'
+        || ($contentMigrationIsRecorded && $contentSchemaState !== 'present')) {
+        throw new RuntimeException('The content_items table does not match the recorded migration 007 schema.');
+    }
+
     fwrite(STDOUT, "Applied migrations: " . count($plan['applied']) . "\n");
     foreach ($plan['applied'] as $version) {
         fwrite(STDOUT, "  [applied] " . $version . "\n");
@@ -117,6 +126,7 @@ try {
     }
 
     fwrite(STDOUT, "Migration 006 schema state: " . $authVersionColumnState . "\n");
+    fwrite(STDOUT, "Migration 007 content schema state: " . $contentSchemaState . "\n");
 
     if (!$apply) {
         fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\n");
@@ -130,10 +140,18 @@ try {
                 if ($authVersionColumnState !== 'present') {
                     throw new RuntimeException('Migration 006 ran but its exact schema postcondition could not be verified; history was not recorded.');
                 }
+            } elseif ($migration['version'] === $contentMigration && $contentSchemaState === 'missing') {
+                // CREATE TABLE IF NOT EXISTS permits a safe retry if the process
+                // stopped after the table DDL committed but before history insert.
+                $pdo->exec($migration['sql']);
+                $contentSchemaState = cms_migration_content_schema_state($pdo);
+                if ($contentSchemaState !== 'present') {
+                    throw new RuntimeException('Migration 007 ran but its exact content schema postcondition could not be verified; history was not recorded.');
+                }
             }
 
-            // If the exact column already exists, this is a safe recovery from
-            // a crash after ALTER TABLE committed but before history was saved.
+            // Existing exact schema is accepted only as a crash-recovery
+            // postcondition; no destructive or corrective DDL is attempted.
             $record = $pdo->prepare(
                 'INSERT INTO schema_migrations (version, checksum) VALUES (:version, :checksum)'
             );
