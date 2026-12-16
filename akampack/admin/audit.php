@@ -149,7 +149,7 @@ if ($error === '' && in_array($selectedMonth, $months, true)) {
                             && isset($afterReadHandle['size'], $afterReadPath['size'], $afterReadResolved['size'])
                             && $afterReadHandle['size'] === $lockedSize
                             && $afterReadPath['size'] === $lockedSize
-                            && $afterReadResolved['size'] === $lockedSize;
+                            && $afterReadResolved['size'] === $lockedSize
                             && (PHP_OS_FAMILY === 'Windows'
                                 || ((($afterReadHandle['mode'] & 0077) === 0)
                                     && (($afterReadPath['mode'] & 0077) === 0)
