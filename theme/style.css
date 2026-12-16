@@ -2917,3 +2917,16 @@ main .table.spec.back-light{width:100%;max-width:none}
     line-height:1.9;
   }
 }
+
+
+/* Keep dividers between all product columns on mobile */
+@media(max-width:760px){
+  .paper-products .product-columns{border-inline-start:1px solid #dce3e7}
+  .paper-products .product-columns article{
+    border-inline-end:1px solid #dce3e7;
+    border-bottom:1px solid #dce3e7;
+    box-sizing:border-box;
+  }
+  .paper-products .product-columns article:nth-child(2n){border-inline-end:0}
+  .paper-products .product-columns article:nth-last-child(-n+2){border-bottom:0}
+}
