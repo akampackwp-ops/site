@@ -306,3 +306,11 @@ report-test-source.test-home-16T05-45-31-278Z
 - `proposed.css`: پیشنهادهای گروه‌بندی CSS؛ بلوک‌های کامل یکسان با برچسب کم‌ریسک و گروه‌بندی‌های جزئی با برچسب نیازمند بررسی.
 - `changes.json`: فهرست تغییرات پیشنهادی و وضعیت هرکدام؛ هیچ پیشنهاد CSS یا حذف کلاس خودکار روی سایت اعمال نمی‌شود.
 - `css-refactors.json` و `selector-coverage.json`: جزئیات پیشنهادهای بازآرایی و طبقه‌بندی پوشش Selector.
+
+
+### تفسیر پوشش Selector در نسخه 2.10.0
+- `matchedElements` و `elementCoverageRatio` فقط عناصر منطبق با Selectorهای `qualified` را می‌شمارند؛ مثل کلاس، شناسه، attribute و pseudo-class.
+- Selectorهای تگ‌محور عمومی مانند `body`، `main`، `div` و `:root` در گروه `broad` جداگانه‌اند.
+- Selectorهای دارای رابطه ساختاری/ترکیبی مانند `main article` یا `section > article` در گروه `structural` جدا هستند.
+- `selectorMatchedElements` تعداد عناصر منطبق با هر Selector غیر universal را نشان می‌دهد و معیار پوشش اختصاصی نیست.
+- هیچ‌یک از این نسبت‌ها به‌تنهایی اثبات نمی‌کند که declaration واقعاً در ظاهر نهایی عنصر برنده یا قابل‌مشاهده است.
