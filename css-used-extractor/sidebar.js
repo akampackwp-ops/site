@@ -134,8 +134,9 @@ function render(result){
  $("findings").innerHTML='<div class="item"><b>گروه‌های declaration هم‌مقدار روی عناصر مشترک:</b> '+result.duplicates.length+' گروه<br><b>ویژگی‌های دارای مقادیر متفاوت روی عناصر مشترک:</b> '+result.conflicts.length+' مورد<div class="small">این‌ها هم‌پوشانی‌های احتمالی در DOM فعلی هستند، نه حکم قطعی برای حذف. ترتیب Cascade، لایه‌ها، media، specificity و وضعیت‌های تعاملی باید جداگانه بررسی شوند.</div></div>'+(duplicateHtml||'<div class="item">تکرار declaration در قوانین منطبق پیدا نشد.</div>')+(conflictHtml||'<div class="item">تعارض مقداری در declarationهای منطبق پیدا نشد.</div>');
 }
 let busy=false;
+function analyzerExpression(extraSheets,extraScripts){return "(function(){const analyzeAriaCleanup="+analyzeAriaCleanup.toString()+";const analyzeCssFactoring="+analyzeCssFactoring.toString()+";return ("+pageAnalyzer.toString()+")("+JSON.stringify(extraSheets||[])+","+JSON.stringify(extraScripts||[])+");})()";}
 function run(){if(busy)return;busy=true;analyzeButton.disabled=true;status.textContent="در حال تحلیل CSS و بررسی selectorها…";
- const expr="("+pageAnalyzer.toString()+")([])";
+  const expr=analyzerExpression([],[]);
  chrome.devtools.inspectedWindow.eval(expr,{useContentScriptContext:false},(result,exceptionInfo)=>{
   if(exceptionInfo?.isException===true||result?.error){status.textContent=exceptionInfo?.description||exceptionInfo?.value||result?.error||"اجرای تحلیل در صفحه با خطا متوقف شد.";busy=false;analyzeButton.disabled=false;return;}
   if(!result||typeof result!=="object"){status.textContent="پاسخی از صفحه دریافت نشد. صفحه را تازه‌سازی کنید و دوباره عنصر را انتخاب کنید.";busy=false;analyzeButton.disabled=false;return;}
@@ -143,7 +144,7 @@ function run(){if(busy)return;busy=true;analyzeButton.disabled=true;status.textC
   chrome.runtime.sendMessage({type:"FETCH_RESOURCES",urls},fetched=>{
    if(chrome.runtime.lastError){render(result);status.textContent+="\\nدریافت فایل‌های خارجی ناموفق بود: "+chrome.runtime.lastError.message;busy=false;analyzeButton.disabled=false;return;}
    const resources=Array.isArray(fetched)?fetched:[],cssResources=resources.filter(item=>cssUrls.includes(item.url)),scriptResources=resources.filter(item=>scriptUrls.includes(item.url));
-   const expr2="("+pageAnalyzer.toString()+")("+JSON.stringify(cssResources)+","+JSON.stringify(scriptResources)+")";
+   const expr2=analyzerExpression(cssResources,scriptResources);
    chrome.devtools.inspectedWindow.eval(expr2,{useContentScriptContext:false},(complete,secondException)=>{
     if(secondException?.isException===true){render(result);status.textContent+="\\nتکمیل تحلیل فایل‌های خارجی ناموفق بود: "+(secondException.description||secondException.value||"خطای نامشخص");}
     else render(complete&&typeof complete==="object"?complete:result);
