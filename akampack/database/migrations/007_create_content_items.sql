@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS content_items (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    public_id CHAR(26) NOT NULL,
+    content_type ENUM('page', 'article') NOT NULL,
+    slug VARCHAR(190) NOT NULL,
+    title VARCHAR(360) NOT NULL,
+    excerpt TEXT NULL,
+    status ENUM('draft', 'published', 'archived') NOT NULL DEFAULT 'draft',
+    source_json_path VARCHAR(255) NOT NULL,
+    source_hash CHAR(64) NOT NULL,
+    seo_title VARCHAR(360) NULL,
+    seo_description VARCHAR(500) NULL,
+    author_id BIGINT UNSIGNED NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    published_at TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY content_items_public_id_unique (public_id),
+    UNIQUE KEY content_items_type_slug_unique (content_type, slug),
+    KEY content_items_status_updated_index (status, updated_at),
+    KEY content_items_type_status_index (content_type, status),
+    CONSTRAINT content_items_author_fk FOREIGN KEY (author_id) REFERENCES users (id) ON UPDATE RESTRICT ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
