@@ -2384,3 +2384,19 @@ header .primary-nav{width:min(340px,calc(100vw - 28px));padding:76px 16px 24px}
 }
 p:not(:first-child){margin-block-start:12px}
 :is(h1,h2,h3,h4,h5,h6):not(:last-child){margin-block-end:11px}
+
+/* Restored from the temporary removal review file. */
+.profile-hero-meta span:last-child{direction:ltr}
+
+.gap80{gap:80px!important}
+@media(max-width:560px){
+.mosaic-grid{gap:10px}
+}
+
+.one-kicker {
+}
+
+.industries.back-dark,.industries.back-dark2{background:var(--section-dark-bg);color:var(--section-dark-text)}
+.contact-section.back-dark{border-color:#29475b}
+.cols2.wide{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+:is(.table.compare,.table.spec,.text-table,.table.wide) .data-table.dark tbody tr:nth-child(2n):not(.data-table.compare tr){background:#f9fbfd}
