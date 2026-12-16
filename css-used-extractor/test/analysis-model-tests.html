@@ -52,7 +52,9 @@ const parserCases=[
  {name:"CSS ناقص و بدون آکولاد بسته نادیده گرفته شود",css:'.x { color: red;',check:r=>r.length===0},
  {name:"semicolon escape شده داخل مقدار جدا نشود",css:String.raw`.x { content: foo\;bar; color: red; }`,check:r=>r.length===1&&r[0].declarations.length===2&&r[0].declarations[0].value===String.raw`foo\;bar`},
  {name:"colon escape شده داخل مقدار جدا نشود",css:String.raw`.x { --token: foo\:bar; color: red; }`,check:r=>r.length===1&&r[0].declarations[0].value===String.raw`foo\:bar`},
- {name:"brace escape شده داخل selector مرز rule نشود",css:String.raw`.foo\{bar { color: red; }`,check:r=>r.length===1&&r[0].selector===String.raw`.foo\{bar`}
+ {name:"brace escape شده داخل selector مرز rule نشود",css:String.raw`.foo\{bar { color: red; }`,check:r=>r.length===1&&r[0].selector===String.raw`.foo\{bar`},
+ {name:"brace escape شده داخل مقدار rule را زود نبندد",css:String.raw`.x { content: foo\}bar; color: red; }`,check:r=>r.length===1&&r[0].declarations.length===2},
+ {name:"comment opener escape شده به‌عنوان comment حذف نشود",css:String.raw`.x { content: foo\/\*bar; color: red; }`,check:r=>r.length===1&&r[0].declarations[0].value===String.raw`foo\/\*bar`}
 ];
 const parserResults=parserCases.map(test=>{try{const result=CSS_FACTORIZATION_PARSER(test.css);return{name:test.name,pass:!!test.check(result)};}catch(error){return{name:test.name,pass:false,error:String(error)};}});
 results.push(...parserResults);
@@ -83,7 +85,10 @@ const selectorListCases=[
  {name:"comma داخل attribute string جدا نشود",input:'[data-label="a,b"], .c',expected:['[data-label="a,b"]',".c"]},
  {name:"comma داخل تابع is جدا نشود",input:":is(.a, .b), .c",expected:[":is(.a, .b)",".c"]},
  {name:"comma escape شده در class حفظ شود",input:String.raw`.a\,b, .c`,expected:[String.raw`.a\,b`,".c"]},
- {name:"comma داخل رشته تک‌نقل‌قولی جدا نشود",input:"[data-label='x,y'], .z",expected:["[data-label='x,y']",".z"]}
+ {name:"comma داخل رشته تک‌نقل‌قولی جدا نشود",input:"[data-label='x,y'], .z",expected:["[data-label='x,y']",".z"]},
+ {name:"comma داخل CSS comment جداکننده نباشد",input:".a/*, hidden */ , .b",expected:[".a/*, hidden */",".b"]},
+ {name:"comma داخل تابع تو در تو و رشته حفظ شود",input:":is(:not([data-x='a,b']), .c), .d",expected:[":is(:not([data-x='a,b']), .c)",".d"]},
+ {name:"comma escape شده بیرون رشته جداکننده نباشد",input:String.raw`.a\,b, .c`,expected:[String.raw`.a\,b`,".c"]}
 ];
 results.push(...selectorListCases.map(test=>{try{return{name:test.name,pass:JSON.stringify(CSS_SELECTOR_LIST_SPLITTER(test.input))===JSON.stringify(test.expected)};}catch(error){return{name:test.name,pass:false,error:String(error)};}}));
 const conditionCases=[
