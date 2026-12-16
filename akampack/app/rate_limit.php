@@ -175,7 +175,11 @@ function cms_rate_limit_secret(): string
 }
 function cms_rate_limit_key(string $scope, string $identity): string
 {
-    return hash_hmac('sha256', $scope . "\\0" . $identity, cms_rate_limit_secret());
+    // Length-prefix each field so arbitrary input bytes cannot create
+    // ambiguous scope/identity boundaries.
+    $message = strlen($scope) . ':' . $scope . strlen($identity) . ':' . $identity;
+
+    return hash_hmac('sha256', $message, cms_rate_limit_secret());
 }
 
 /**
@@ -286,7 +290,8 @@ function cms_rate_limit_update(string $key, callable $update): mixed
 
 function cms_login_rate_limit_status(string $username, string $ip): int
 {
-    $key = cms_rate_limit_key('login', strtolower(trim($username)) . "\\0" . $ip);
+    $key = cms_rate_limit_key('login', strlen(strtolower(trim($username))) . ':' . strtolower(trim($username))
+        . strlen($ip) . ':' . $ip);
 
     return cms_rate_limit_update($key, static function (array &$state, int $now): int {
         $blockedUntil = (int) ($state['blocked_until'] ?? 0);
@@ -310,7 +315,8 @@ function cms_login_rate_limit_status(string $username, string $ip): int
 
 function cms_login_rate_limit_fail(string $username, string $ip): int
 {
-    $key = cms_rate_limit_key('login', strtolower(trim($username)) . "\\0" . $ip);
+    $key = cms_rate_limit_key('login', strlen(strtolower(trim($username))) . ':' . strtolower(trim($username))
+        . strlen($ip) . ':' . $ip);
 
     return cms_rate_limit_update($key, static function (array &$state, int $now): int {
         $attempts = array_values(array_filter(
@@ -331,7 +337,8 @@ function cms_login_rate_limit_fail(string $username, string $ip): int
 
 function cms_login_rate_limit_clear(string $username, string $ip): void
 {
-    $key = cms_rate_limit_key('login', strtolower(trim($username)) . "\\0" . $ip);
+    $key = cms_rate_limit_key('login', strlen(strtolower(trim($username))) . ':' . strtolower(trim($username))
+        . strlen($ip) . ':' . $ip);
 
     cms_rate_limit_update($key, static function (array &$state, int $now): void {
         $state = [];
