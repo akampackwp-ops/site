@@ -24,11 +24,26 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
     }
 
     try {
-        $directory = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'security' . DIRECTORY_SEPARATOR . 'audit';
-        if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
+        $securityDirectory = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'security';
+        if (!is_dir($securityDirectory) && !mkdir($securityDirectory, 0700, true) && !is_dir($securityDirectory)) {
+            throw new RuntimeException('Audit parent directory unavailable.');
+        }
+        if (is_link($securityDirectory) || !is_dir($securityDirectory) || !is_writable($securityDirectory)) {
+            throw new RuntimeException('Audit parent directory is not safe.');
+        }
+        @chmod($securityDirectory, 0700);
+        clearstatcache(true, $securityDirectory);
+        $securityDirectoryInfo = @stat($securityDirectory);
+        if (PHP_OS_FAMILY !== 'Windows'
+            && (!is_array($securityDirectoryInfo) || (($securityDirectoryInfo['mode'] & 0077) !== 0))) {
+            throw new RuntimeException('Audit parent directory permissions are too broad.');
+        }
+
+        $directory = $securityDirectory . DIRECTORY_SEPARATOR . 'audit';
+        if (!is_dir($directory) && !mkdir($directory, 0700) && !is_dir($directory)) {
             throw new RuntimeException('Audit directory unavailable.');
         }
-        if (is_link($directory) || !is_writable($directory)) {
+        if (is_link($directory) || !is_dir($directory) || !is_writable($directory)) {
             throw new RuntimeException('Audit directory is not safe.');
         }
         @chmod($directory, 0700);
