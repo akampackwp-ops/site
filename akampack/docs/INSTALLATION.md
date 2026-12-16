@@ -495,7 +495,7 @@ C:\xampp\php\php.exe install\preflight.php --document-root="C:\xampp\htdocs" --p
 - افزونه‌های PDO، PDO MySQL، session، json و mbstring و درایور mysql؛
 - وجود مسیر پروژه، DocumentRoot و پوشه خصوصی؛
 - قرارداشتن پروژه زیر DocumentRoot و بیرون‌بودن فضای خصوصی از آن؛
-- رد مسیر خصوصی symlink یا ریشه درایو/فایل‌سیستم؛
+- رد symlink در تمام اجزای مسیر خصوصی (حتی والدهای مسیر و مسیر دارای جداکننده انتهایی) یا ریشه درایو/فایل‌سیستم؛
 - دسترسی خواندن/نوشتن هویت فعلی CLI و وضعیت پوشه‌های json و security؛
 - وجود فایل نصب و خالی‌بودن مقصد config.php و نشانگر installed.lock.
 
