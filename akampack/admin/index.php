@@ -91,9 +91,9 @@ $visibleModules = array_values(array_filter(
 <div class="grid">
 <?php foreach ($visibleModules as $module): ?>
 <article class="card">
-<h3><?= cms_escape($module['title']) ?></h3>
+<h3><?php if ($module['permission'] === 'content.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php') ?>"><?= cms_escape($module['title']) ?></a><?php else: ?><?= cms_escape($module['title']) ?><?php endif; ?></h3>
 <p><?= cms_escape($module['description']) ?></p>
-<span class="state">در حال آماده‌سازی</span>
+<?php if ($module['permission'] === 'content.manage'): ?><span class="state">فعال</span><?php else: ?><span class="state">در حال آماده‌سازی</span><?php endif; ?>
 </article>
 <?php endforeach; ?>
 </div>
