@@ -14,7 +14,7 @@ function analyzeDeclarationRelationships(input){
  const rules=[...ruleBuckets.values()].map(items=>{
   const first=items[0],declarations=new Map(),selectors=new Set(),elements=new Set();
   for(const d of items){selectors.add(d.selector||"");for(const node of arr(d.elements))elements.add(node);declarations.set(JSON.stringify([d.property,d.value,!!d.important]),{property:d.property,value:d.value,important:!!d.important});}
-  return{key:cssRuleKey(first),source:first.source||"",ruleId:first.ruleId,origin:first.origin||"author-stylesheet",selector:first.ruleSelectorText||[...selectors].join(", "),selectors:[...selectors],conditions:arr(first.conditions),declarations:[...declarations.values()].sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),declarationRows:items,elements};
+  return{key:cssRuleKey(first),source:first.source||"",ruleId:first.ruleId,origin:first.origin||"author-stylesheet",selector:first.ruleSelectorText||[...selectors].join(", "),selectors:[...selectors],conditions:arr(first.conditions),conditionEvaluation:arr(first.conditionEvaluation),declarations:[...declarations.values()].sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),declarationRows:items,elements};
  });
  const exactMap=new Map();
  for(const rule of rules){if(rule.origin!=="author-stylesheet")continue;const first=rule.declarationRows[0],signature=JSON.stringify([rule.selector,rule.conditions,first?.pseudoTarget||"element",arr(first?.pseudoStates),rule.declarations.map(d=>[d.property,d.value,d.important])]);if(!exactMap.has(signature))exactMap.set(signature,[]);exactMap.get(signature).push(rule);}
