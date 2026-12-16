@@ -133,9 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ورود مدیر</title>
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f2f5f7;color:#1c2932;font-family:Tahoma,Arial,sans-serif}.panel{width:min(100%,420px);padding:32px;background:#fff;border:1px solid #dfe6ea;border-radius:16px}h1{margin:0 0 8px;font-size:23px}p{color:#667680;font-size:13px;line-height:1.9}label{display:block;margin:18px 0 7px;font-size:13px}input{width:100%;padding:12px;border:1px solid #ccd6dc;border-radius:8px;font:inherit}button{width:100%;margin-top:22px;padding:12px;border:0;border-radius:8px;background:#183c50;color:#fff;font:inherit;cursor:pointer}.error{padding:10px;border-radius:8px;background:#fff0ef;color:#8b2924}
-</style>
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/login.css') ?>">
 </head>
 <body>
 <main class="panel">
