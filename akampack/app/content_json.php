@@ -212,10 +212,15 @@ function cms_content_json_load(string $type, string $id): array
 {
     $paths = cms_content_json_paths($type, $id);
     $lockHandle = @fopen($paths['lock'], 'c+b');
-    if ($lockHandle === false || !flock($lockHandle, LOCK_SH | LOCK_NB)) {
-        if (is_resource($lockHandle)) {
-            fclose($lockHandle);
-        }
+    if ($lockHandle === false) {
+        throw new RuntimeException('Content source lock could not be opened.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($paths['lock'], 0600)) {
+        fclose($lockHandle);
+        throw new RuntimeException('Content source lock permissions could not be secured.');
+    }
+    if (!flock($lockHandle, LOCK_SH | LOCK_NB)) {
+        fclose($lockHandle);
         throw new RuntimeException('Content source is currently locked.');
     }
     try {
@@ -289,10 +294,15 @@ function cms_content_json_save(
     }
 
     $lockHandle = @fopen($paths['lock'], 'c+b');
-    if ($lockHandle === false || !flock($lockHandle, LOCK_EX | LOCK_NB)) {
-        if (is_resource($lockHandle)) {
-            fclose($lockHandle);
-        }
+    if ($lockHandle === false) {
+        throw new RuntimeException('Content source lock could not be opened.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($paths['lock'], 0600)) {
+        fclose($lockHandle);
+        throw new RuntimeException('Content source lock permissions could not be secured.');
+    }
+    if (!flock($lockHandle, LOCK_EX | LOCK_NB)) {
+        fclose($lockHandle);
         throw new RuntimeException('Content source is currently locked by another writer.');
     }
     try {
