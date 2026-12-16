@@ -169,12 +169,17 @@ try {
 
 $helperSource = file_get_contents(dirname(__DIR__) . '/app/installation_preflight.php');
 $cliSource = file_get_contents(dirname(__DIR__) . '/install/preflight.php');
-$assert(is_string($helperSource) && is_string($cliSource), 'preflight sources are readable for contract checks');
+$installerSource = file_get_contents(dirname(__DIR__) . '/install/index.php');
+$bootstrapSource = file_get_contents(dirname(__DIR__) . '/app/bootstrap.php');
+$assert(is_string($helperSource) && is_string($cliSource) && is_string($installerSource) && is_string($bootstrapSource), 'preflight and installation sources are readable for contract checks');
 $assert(str_starts_with($cliSource, "<?php\ndeclare(strict_types=1);\n\nif (PHP_SAPI !== 'cli')"), 'CLI-only guard runs before loading the preflight helper');
 $assert(str_contains($cliSource, "'document-root'") && str_contains($cliSource, "'private-path'"), 'CLI requires explicit document and private paths');
 $assert(!str_contains($cliSource, 'db-password') && !str_contains($cliSource, 'password='), 'CLI does not accept or expose database credentials');
 $assert(!preg_match('/\b(?:mkdir|fopen|file_put_contents|chmod|unlink|link)\s*\(/', $helperSource), 'preflight helper does not mutate filesystem state');
 $assert(str_contains($helperSource, "'pdo_mysql'") && str_contains($helperSource, "'mbstring'"), 'preflight checks database and text-processing extensions');
 $assert(str_contains($helperSource, 'cms_installation_path_is_within') && str_contains($helperSource, 'cms_installation_path_is_root'), 'preflight uses explicit canonical path boundary checks');
+$assert(str_contains($installerSource, 'is_link($privateInput)'), 'browser installer independently rejects a symlinked private path');
+$assert(str_contains($bootstrapSource, "is_link($config['private_path'])"), 'runtime bootstrap independently rejects a symlinked private path');
+$assert(str_contains($bootstrapSource, '$isPrivateFilesystemRoot'), 'runtime bootstrap rejects a filesystem-root private path');
 
-echo 'Installation preflight tests passed (' . $assertions . " assertions).\\n";
+echo 'Installation preflight tests passed (' . $assertions . " assertions).\n";
