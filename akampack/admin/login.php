@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (!session_regenerate_id(true)) {
                         // Fail closed: valid credentials alone must not create
                         // an authenticated session if fixation protection fails.
-                        $_SESSION = [];
+                        cms_auth_clear_session();
                         cms_security_audit_log('login_session_regeneration_failed', $username, $ip);
                         $error = 'ورود در حال حاضر ممکن نیست. دوباره تلاش کنید.';
                     } else {
