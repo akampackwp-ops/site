@@ -179,7 +179,7 @@ function auditNewCode(){
   for(const cls of shared)add("review","HTML/CSS","کلاس ."+cls+" روی تمام tdهای مستقیم یک tr تکرار شده؛ در صورت یکسان بودن رفتار همه ردیف‌ها، selector والد مانند tr.test td را جایگزین کن.","html-repeated-child-class");
  }
  const rtlSelector=/(?:html\s*\[\s*lang\s*[*^$|~]?\s*=\s*["']?(?:fa|ar)|\[\s*lang\s*[*^$|~]?\s*=\s*["']?(?:fa|ar)|\[\s*dir\s*=\s*["']?rtl|:dir\(\s*rtl)/i;
- const rtlDeclaration=/(?:^|[;{])\s*(?:direction\s*:\s*rtl|unicode-bidi\s*:)/i;
+ const rtlDeclaration=/(?:^|[;{])\s*(?:direction\s*:\s*rtl|unicode-bidi\s*:|text-align\s*:\s*right\b)/i;
  const physical=/(?:^|[;{])\s*(?:margin|padding|border)-(?:left|right)\s*:|(?:^|[;{])\s*(?:left|right)\s*:/im;
  const checkCss=(source,area,destination)=>{
   if(!source)return;
