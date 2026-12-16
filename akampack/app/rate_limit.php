@@ -11,6 +11,7 @@ if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
 const CMS_LOGIN_RATE_LIMIT_MAX = 5;
 const CMS_LOGIN_RATE_LIMIT_WINDOW = 900;
 const CMS_LOGIN_RATE_LIMIT_LOCKOUT = 900;
+const CMS_LOGIN_RATE_LIMIT_RECORD_MAX_BYTES = 16384;
 
 function cms_rate_limit_directory(): string
 {
@@ -148,9 +149,13 @@ function cms_rate_limit_update(string $key, callable $update): mixed
         }
 
         rewind($handle);
-        $raw = stream_get_contents($handle);
-        if (!is_string($raw)) {
-            throw new RuntimeException('خواندن رکورد محدودسازی ورود ناموفق بود.');
+        $recordInfo = fstat($handle);
+        if (!is_array($recordInfo) || ($recordInfo['size'] ?? 0) > CMS_LOGIN_RATE_LIMIT_RECORD_MAX_BYTES) {
+            throw new RuntimeException('اندازه رکورد محدودسازی ورود غیرمجاز است.');
+        }
+        $raw = stream_get_contents($handle, CMS_LOGIN_RATE_LIMIT_RECORD_MAX_BYTES + 1);
+        if (!is_string($raw) || strlen($raw) > CMS_LOGIN_RATE_LIMIT_RECORD_MAX_BYTES) {
+            throw new RuntimeException('خواندن رکورد محدودسازی ورود ناموفق یا بیش از حد مجاز است.');
         }
         if ($raw === '') {
             $state = [];
@@ -160,8 +165,16 @@ function cms_rate_limit_update(string $key, callable $update): mixed
             } catch (JsonException $exception) {
                 throw new RuntimeException('رکورد محدودسازی ورود خراب است؛ برای جلوگیری از بازنشانی ناامن، درخواست متوقف شد.', 0, $exception);
             }
-            if (!is_array($state)) {
+            if (!is_array($state)
+                || (isset($state['blocked_until']) && (!is_int($state['blocked_until']) || $state['blocked_until'] < 0))
+                || (isset($state['attempts']) && !is_array($state['attempts']))
+                || count((array) ($state['attempts'] ?? [])) > CMS_LOGIN_RATE_LIMIT_MAX) {
                 throw new RuntimeException('ساختار رکورد محدودسازی ورود معتبر نیست.');
+            }
+            foreach ((array) ($state['attempts'] ?? []) as $attemptTime) {
+                if (!is_int($attemptTime) || $attemptTime < 0) {
+                    throw new RuntimeException('زمان تلاش در رکورد محدودسازی معتبر نیست.');
+                }
             }
         }
 
