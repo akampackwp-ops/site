@@ -1,0 +1,197 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/content_json.php';
+
+/**
+ * Validate content metadata before it reaches SQL.
+ * Slugs are deliberately canonical ASCII URL segments; display text remains Unicode.
+ */
+function cms_content_metadata_validate(array $input): array
+{
+    $type = $input['content_type'] ?? null;
+    $title = $input['title'] ?? null;
+    $slug = $input['slug'] ?? null;
+    $excerpt = $input['excerpt'] ?? null;
+    $seoTitle = $input['seo_title'] ?? null;
+    $seoDescription = $input['seo_description'] ?? null;
+
+    if (!is_string($type) || !cms_content_json_type_is_valid($type)
+        || !is_string($title) || !is_string($slug)
+        || ($excerpt !== null && !is_string($excerpt))
+        || ($seoTitle !== null && !is_string($seoTitle))
+        || ($seoDescription !== null && !is_string($seoDescription))) {
+        throw new InvalidArgumentException('Content metadata fields have invalid types.');
+    }
+
+    $title = trim($title);
+    $slug = strtolower(trim($slug));
+    $excerpt = $excerpt === null ? null : trim($excerpt);
+    $seoTitle = $seoTitle === null ? null : trim($seoTitle);
+    $seoDescription = $seoDescription === null ? null : trim($seoDescription);
+
+    $length = static function (string $value): int {
+        if (preg_match('//u', $value) !== 1) {
+            throw new InvalidArgumentException('Content metadata must be valid UTF-8.');
+        }
+        if (function_exists('mb_strlen')) {
+            return mb_strlen($value, 'UTF-8');
+        }
+        $characters = preg_split('//u', $value, -1, PREG_SPLIT_NO_EMPTY);
+        if (!is_array($characters)) {
+            throw new InvalidArgumentException('Content metadata length could not be checked.');
+        }
+        return count($characters);
+    };
+
+    if ($title === '' || $length($title) > 360
+        || preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1
+        || strlen($slug) > 190
+        || ($excerpt !== null && $length($excerpt) > 65535)
+        || ($seoTitle !== null && $length($seoTitle) > 360)
+        || ($seoDescription !== null && $length($seoDescription) > 500)) {
+        throw new InvalidArgumentException('Content title, slug, excerpt or SEO metadata is outside its allowed range.');
+    }
+
+    return [
+        'content_type' => $type,
+        'title' => $title,
+        'slug' => $slug,
+        'excerpt' => $excerpt === '' ? null : $excerpt,
+        'seo_title' => $seoTitle === '' ? null : $seoTitle,
+        'seo_description' => $seoDescription === '' ? null : $seoDescription,
+    ];
+}
+
+/**
+ * Create a draft and its private Persian source under one SQL transaction.
+ * Publishing is intentionally not supported by this repository yet.
+ */
+function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $metadata, array $content): array
+{
+    if ($authorId < 1 || !$pdo->inTransaction() === false) {
+        // The repository owns the transaction boundary; nested transactions are rejected.
+        if ($authorId < 1 || $pdo->inTransaction()) {
+            throw new InvalidArgumentException('A valid author and an idle database connection are required.');
+        }
+    }
+    $metadata = cms_content_metadata_validate($metadata);
+    $id = cms_content_json_new_id();
+    $source = null;
+    $commitAttempted = false;
+
+    $pdo->beginTransaction();
+    try {
+        $source = cms_content_json_save($metadata['content_type'], $id, $content);
+        $statement = $pdo->prepare(
+            "INSERT INTO content_items
+                (public_id, content_type, slug, title, excerpt, status,
+                 source_json_path, source_hash, seo_title, seo_description, author_id)
+             VALUES
+                (:public_id, :content_type, :slug, :title, :excerpt, 'draft',
+                 :source_json_path, :source_hash, :seo_title, :seo_description, :author_id)"
+        );
+        $statement->execute([
+            'public_id' => $id,
+            'content_type' => $metadata['content_type'],
+            'slug' => $metadata['slug'],
+            'title' => $metadata['title'],
+            'excerpt' => $metadata['excerpt'],
+            'source_json_path' => $source['relative_path'],
+            'source_hash' => $source['hash'],
+            'seo_title' => $metadata['seo_title'],
+            'seo_description' => $metadata['seo_description'],
+            'author_id' => $authorId,
+        ]);
+        $databaseId = (int) $pdo->lastInsertId();
+        $commitAttempted = true;
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        // A failed commit can have an ambiguous outcome. Never delete its source.
+        if ($source !== null && !$commitAttempted) {
+            try {
+                cms_content_json_discard_created(
+                    $metadata['content_type'],
+                    $id,
+                    $source['hash']
+                );
+            } catch (Throwable $cleanupException) {
+                error_log('Content source compensation failed: ' . $cleanupException->getMessage());
+            }
+        }
+        throw $exception;
+    }
+
+    return [
+        'id' => $databaseId,
+        'public_id' => $id,
+        'content_type' => $metadata['content_type'],
+        'slug' => $metadata['slug'],
+        'title' => $metadata['title'],
+        'status' => 'draft',
+        'source_hash' => $source['hash'],
+        'revision' => $source['revision'],
+    ];
+}
+
+/** Return a bounded, newest-first metadata list; body JSON is never loaded here. */
+function cms_content_repository_list(PDO $pdo, string $type, int $limit = 30, int $offset = 0): array
+{
+    if (!cms_content_json_type_is_valid($type) || $limit < 1 || $limit > 100 || $offset < 0 || $offset > 1000000) {
+        throw new InvalidArgumentException('Content list filters are invalid.');
+    }
+    $statement = $pdo->prepare(
+        'SELECT id, public_id, content_type, slug, title, excerpt, status,
+                source_hash, seo_title, seo_description, author_id,
+                created_at, updated_at, published_at
+         FROM content_items
+         WHERE content_type = :content_type
+         ORDER BY updated_at DESC, id DESC
+         LIMIT :row_limit OFFSET :row_offset'
+    );
+    $statement->bindValue(':content_type', $type, PDO::PARAM_STR);
+    $statement->bindValue(':row_limit', $limit, PDO::PARAM_INT);
+    $statement->bindValue(':row_offset', $offset, PDO::PARAM_INT);
+    $statement->execute();
+    return $statement->fetchAll();
+}
+
+/**
+ * Load one row and verify its canonical private source path and hash.
+ * This intentionally fails closed if SQL and file storage have diverged.
+ */
+function cms_content_repository_find(PDO $pdo, string $publicId): ?array
+{
+    if (!cms_content_json_id_is_valid($publicId)) {
+        throw new InvalidArgumentException('Content identifier is invalid.');
+    }
+    $statement = $pdo->prepare(
+        'SELECT id, public_id, content_type, slug, title, excerpt, status,
+                source_json_path, source_hash, seo_title, seo_description,
+                author_id, created_at, updated_at, published_at
+         FROM content_items WHERE public_id = :public_id LIMIT 1'
+    );
+    $statement->execute(['public_id' => $publicId]);
+    $row = $statement->fetch();
+    if (!is_array($row)) {
+        return null;
+    }
+
+    $expectedPath = ($row['content_type'] === 'page' ? 'pages/' : 'articles/')
+        . $publicId . '.json';
+    if (!hash_equals($expectedPath, (string) $row['source_json_path'])
+        || preg_match('/\A[a-f0-9]{64}\z/D', (string) $row['source_hash']) !== 1) {
+        throw new RuntimeException('Content metadata points to an invalid private source.');
+    }
+    $source = cms_content_json_load((string) $row['content_type'], $publicId);
+    if (!hash_equals((string) $row['source_hash'], $source['hash'])
+        || !hash_equals($expectedPath, $source['relative_path'])) {
+        throw new RuntimeException('Content metadata and private source hash do not match.');
+    }
+
+    $row['source_document'] = $source['document'];
+    return $row;
+}
