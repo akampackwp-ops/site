@@ -115,10 +115,10 @@ if ($privatePath === false || !is_dir($privatePath) || !is_readable($privatePath
     installer_form('پوشه خصوصی باید از قبل وجود داشته و برای PHP قابل خواندن و نوشتن باشد.');
 }
 if ($documentRoot === false) {
-    installer_form('تشخیص DocumentRoot وب‌سرور ممکن نیست؛ نصب متوقف شد.',);
+    installer_form('تشخیص DocumentRoot وب‌سرور ممکن نیست؛ نصب متوقف شد.');
 }
-$privateNormalized = rtrim(str_replace('\\\\', '/', $privatePath), '/');
-$documentNormalized = rtrim(str_replace('\\\\', '/', $documentRoot), '/');
+$privateNormalized = rtrim(str_replace('\\', '/', $privatePath), '/');
+$documentNormalized = rtrim(str_replace('\\', '/', $documentRoot), '/');
 if (PHP_OS_FAMILY === 'Windows') {
     $privateNormalized = strtolower($privateNormalized);
     $documentNormalized = strtolower($documentNormalized);
