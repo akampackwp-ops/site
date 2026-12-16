@@ -21,7 +21,7 @@ const cases=[
  {name:"تفاوت !important در گروه declaration حفظ شود",rows:[d(1,".x","color","red",[a]),d(2,".x","color","red",[a],{important:true})],check:r=>r.sharedDeclarations.length===0&&r.possibleOverlaps.length===1},
  {name:"قانون یکسان در media متفاوت، duplicate کامل نباشد",rows:[d(1,".card","display","grid",[a],{conditions:["@media (min-width: 700px)"]}),d(2,".card","display","grid",[a],{conditions:["@media (max-width: 699px)"]})],check:r=>r.exactDuplicateRules.length===0},
  {name:"بلوک layer متفاوت، هم‌پوشانی مستقیم قطعی نباشد",rows:[d(1,".card","position","relative",[a],{conditions:["@layer base"]}),d(2,".card","position","absolute",[a],{conditions:["@layer components"]})],check:r=>r.possibleOverlaps[0]?.classification==="non-equivalent-target-or-condition"},
- {name:"pseudo-elementهای متفاوت با هم تعارض مستقیم نداشته باشند",rows:[d(1,".card::before","content","none",[a],{pseudoTarget:"::before"}),d(2,".card::after","content","none",[a],{pseudoTarget:"::after"})],check:r=>r.possibleOverlaps[0]?.classification==="non-equivalent-target-or-condition"}
+ {name:"pseudo-elementهای متفاوت با هم تعارض مستقیم نداشته باشند",rows:[d(1,".card::before","content","before",[a],{pseudoTarget:"::before"}),d(2,".card::after","content","after",[a],{pseudoTarget:"::after"})],check:r=>r.possibleOverlaps[0]?.classification==="non-equivalent-target-or-condition"}
 ];
 const results=cases.map(test=>{try{const result=CSS_ANALYSIS_MODEL(test.rows);return{name:test.name,pass:!!test.check(result),result};}catch(error){return{name:test.name,pass:false,error:String(error)};}});
 document.getElementById("summary").textContent=results.filter(x=>x.pass).length+" از "+results.length+" آزمون موفق";
