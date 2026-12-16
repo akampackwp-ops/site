@@ -820,7 +820,8 @@ section.metrics{padding:28px 0}
 .appearance .eyebrow,.directions .eyebrow,.eco .eyebrow,.facts .eyebrow{display:inline-flex;align-items:center;gap:10px;color:#0b69b8;font-size:11px;font-weight:700}
 .appearance h3,.directions h3{font-size:16px;line-height:1.8;color:#17364f;margin:7px 0}
 .appearance .heading,.facts .heading{max-width:780px;margin-bottom:27px}
-.facts .fact-grid,.facts .heading p{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #d6e1e9;border-inline-end:1px solid #d6e1e9}
+.facts .fact-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #d6e1e9;border-inline-end:1px solid #d6e1e9}
+.facts .heading p{display:block;max-width:100%;border:0}
 .facts .fact-grid article{min-height:112px;padding:16px 18px;border-inline-start:1px solid #d6e1e9;border-bottom:1px solid #d6e1e9;display:flex;flex-direction:column;gap:5px}
 .facts .fact-grid small{font-size:10px;color:#0b69b8}
 .facts .fact-grid b{font-size:14px;color:#17364f}
