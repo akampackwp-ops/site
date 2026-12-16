@@ -152,7 +152,7 @@ if(standardsProfileStatus&&AKAM_PROFILE)standardsProfileStatus.textContent=AKAM_
 function analyzeAriaCleanup(doc,script,css,add){
  const suggestions=[];
  const norm=value=>(value||"").replace(/\s+/g," ").trim().toLowerCase();
- const referenced=attr=>new RegExp("\\[\\s*"+attr+"(?:\\s*[~|^$*]?=|\\s*\\])","i").test(css)||new RegExp("(?:getAttribute|hasAttribute|removeAttribute|setAttribute)\\s*\\(\\s*['\"]"+attr+"['\"]|['\"]"+attr+"['\"]\\s*\\]","i").test(script);
+ const referenced=attr=>new RegExp("\\[\\s*"+attr+"(?:\\s*[~|^$*]?=|\\s*\\])","i").test(css)||new RegExp("(?:getAttribute|hasAttribute|removeAttribute|setAttribute)\\s*\\(\\s*['\"]"+attr+"['\"]","i").test(script)||new RegExp("['\"]\\[\\s*"+attr+"(?:\\s*\\]|\\s*[~|^$*]?=)","i").test(script);
  const push=(node,attribute,action,reason,confidence="review")=>{
   const item={tag:node.tagName.toLowerCase(),id:node.id||"",className:node.className&&typeof node.className==="string"?node.className:"",attribute,value:node.getAttribute(attribute),action,reason,confidence};
   suggestions.push(item);
