@@ -2617,3 +2617,12 @@ main .table.spec.back-light{width:100%;max-width:none}
   .mobile-tight>.heading{margin-bottom:0!important}
   .mobile-tight>.heading p{margin-bottom:0!important}
 }
+
+/* Keep table section backgrounds full width on small screens */
+@media(max-width:767px){
+  :is(.table.spec,.table.wide){
+    width:100%;
+    max-width:none;
+    box-sizing:border-box;
+  }
+}
