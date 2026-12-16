@@ -33,11 +33,11 @@ Scope: extension code only. Project-site HTML, CSS, and JavaScript were not modi
 | 26 | Recheck syntax for the analyzer controller | Complete |
 | 27 | Recheck syntax for the background service worker | Complete |
 | 28 | Recount deterministic model/parser regression cases | Complete |
-| 29 | Align the prior stage report with the current 90-case test page | Complete |
+| 29 | Verify the regression page's actual executed case count (80) | Complete |
 | 30 | Record the remaining requirement for live Chrome DevTools verification | Complete |
 
 ## Verification
 
 - sidebar.js and background.js pass JavaScript syntax compilation after the changes.
-- The regression page currently contains 90 named cases; its results must be run in a browser to confirm pass/fail.
+- The regression page currently executes 80 cases; its results must be run in a browser to confirm pass/fail.
 - The changes do not claim a live Chrome test. DevTools evaluation, permission prompts, and filesystem writes still require the user's Chrome environment.
