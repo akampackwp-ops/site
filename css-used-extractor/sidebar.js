@@ -21,15 +21,16 @@ function pageAnalyzer(extraSheets,extraScripts){
  const addRule=(css,source)=>{const text=css.trim(),key=(source||"unknown")+"|"+text;if(!text||seenRules.has(key))return;seenRules.add(key);rulesOut.push(text);if(source)sources.add(source);};
  const specificity=selector=>{const s=selector.replace(/:where\([^)]*\)/g,"");const ids=(s.match(/#[\w-]+/g)||[]).length;const classes=(s.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+(?:\([^)]*\))?/g)||[]).length;const stripped=s.replace(/#[\w-]+|\.[\w-]+|\[[^\]]+\]|::?[\w-]+(?:\([^)]*\))?/g," ");const tags=(stripped.match(/(^|[\s>+~])(?:[a-zA-Z][\w-]*|\*)/g)||[]).filter(x=>x.trim()!=="*").length;return [ids,classes,tags];};
  const sameSpec=(a,b)=>specificity(a).join(",")===specificity(b).join(",");
- const sameSet=(a,b)=>{const x=query(a),y=query(b);if(!x||!y||x.length!==y.length)return false;const set=new Set(x);return y.every(n=>set.has(n));};
+ const sameSetGlobal=(a,b)=>{const x=query(a),y=query(b);if(!x||!y||x.length!==y.length)return false;const set=new Set(x);return y.every(n=>set.has(n));};
+ const sameSetInScope=(a,b)=>{const x=query(a),y=query(b);if(!x||!y)return false;const sx=x.filter(inScope),sy=y.filter(inScope);if(sx.length!==sy.length)return false;const set=new Set(sx);return sy.every(n=>set.has(n));};
  const simplify=selector=>{
   if(/[,:\[\]>+~]/.test(selector)||selector.includes("("))return;
   const tokens=selector.trim().split(/\s+/);if(tokens.length<3||tokens.some(t=>!t))return;
   let current=tokens.slice(),changed=true;
-  while(changed&&current.length>2){changed=false;for(let i=1;i<current.length-1;i++){const candidate=current.filter((_,j)=>j!==i).join(" ");if(sameSet(selector,candidate)){current=current.filter((_,j)=>j!==i);changed=true;break;}}}
-  const candidate=current.join(" ");if(candidate!==selector&&sameSet(selector,candidate)){
-   const equal=sameSpec(selector,candidate);
-   simplifications.push({from:selector,to:candidate,safe:false,reason:equal?"در DOM فعلی همان عناصر و همان Specificity؛ حالت‌های دیگر صفحه هنوز باید آزموده شوند.":"در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."});
+  while(changed&&current.length>2){changed=false;for(let i=1;i<current.length-1;i++){const candidate=current.filter((_,j)=>j!==i).join(" ");if(sameSetInScope(selector,candidate)){current=current.filter((_,j)=>j!==i);changed=true;break;}}}
+  const candidate=current.join(" ");if(candidate!==selector&&sameSetInScope(selector,candidate)){
+   const before=specificity(selector),after=specificity(candidate),equal=before.join(",")==after.join(","),globalEquivalent=sameSetGlobal(selector,candidate);
+   simplifications.push({from:selector,to:candidate,safe:false,scopeEquivalent:true,globalEquivalent,specificityBefore:before,specificityAfter:after,specificityChanged:!equal,reason:(equal?"در محدوده انتخاب‌شده عناصر و Specificity فعلی برابرند.":"در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند.")+(globalEquivalent?" تطبیق در کل DOM فعلی نیز برابر است.":" این برابری فقط در محدوده انتخاب‌شده برقرار است.")+" این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."});
   }
  };
  const collect=(rules,source)=>{
@@ -58,7 +59,7 @@ function pageAnalyzer(extraSheets,extraScripts){
  for(const sheet of Array.from(document.styleSheets)){const source=sheet.href||"inline <style>";try{const cssRules=sheet.cssRules,chunks=collect(cssRules,source);sourceInventory.push({source,kind:sheet.href?"external":"inline",status:"readable",topLevelRuleCount:cssRules.length,usedRuleCount:chunks.length});if(chunks.length)addRule(chunks.join("\n"),source);}catch(error){sourceInventory.push({source,kind:sheet.href?"external":"inline",status:"inaccessible",error:String(error),topLevelRuleCount:null,usedRuleCount:0});if(sheet.href)inaccessible.push(sheet.href);}}
  const inlineNodes=new Set();for(let n=root;n&&n.nodeType===1;n=n.parentElement)if(n.hasAttribute("style"))inlineNodes.add(n);root.querySelectorAll("[style]").forEach(n=>inlineNodes.add(n));
  for(const n of inlineNodes)addRule("/* inline style attribute: "+n.tagName.toLowerCase()+" */\n"+n.tagName.toLowerCase()+" { "+n.getAttribute("style")+" }","inline style attribute");
- for(const item of(Array.isArray(extraSheets)?extraSheets:[])){if(!item.text){sourceInventory.push({source:item.url||"unknown",kind:"fetched-external",status:"fetch-failed",error:item.error||"متن منبع دریافت نشد",topLevelRuleCount:null,usedRuleCount:0});warnings.push("خواندن نشد: "+item.url);continue;}try{const parsed=new CSSStyleSheet();parsed.replaceSync(item.text);const chunks=collect(parsed.cssRules,item.url);sourceInventory.push({source:item.url||"unknown",kind:"fetched-external",status:"readable-after-fetch",topLevelRuleCount:parsed.cssRules.length,usedRuleCount:chunks.length});if(chunks.length)addRule(chunks.join("\n"),item.url);}catch(error){sourceInventory.push({source:item.url||"unknown",kind:"fetched-external",status:"parse-error",error:String(error),topLevelRuleCount:null,usedRuleCount:0});warnings.push("خطا در CSS خارجی "+item.url+": "+String(error));}}
+ for(const item of(Array.isArray(extraSheets)?extraSheets:[])){if(!item.text){const prior=sourceInventory.find(entry=>entry.source===(item.url||"unknown"));if(prior)Object.assign(prior,{status:"fetch-failed",error:item.error||"متن منبع دریافت نشد"});else sourceInventory.push({source:item.url||"unknown",kind:"fetched-external",status:"fetch-failed",error:item.error||"متن منبع دریافت نشد",topLevelRuleCount:null,usedRuleCount:0});warnings.push("خواندن نشد: "+item.url);continue;}try{const parsed=new CSSStyleSheet();parsed.replaceSync(item.text);const chunks=collect(parsed.cssRules,item.url);const prior=sourceInventory.find(entry=>entry.source===(item.url||"unknown"));if(prior)Object.assign(prior,{status:"readable-after-fetch",error:null,topLevelRuleCount:parsed.cssRules.length,usedRuleCount:chunks.length});else sourceInventory.push({source:item.url||"unknown",kind:"fetched-external",status:"readable-after-fetch",topLevelRuleCount:parsed.cssRules.length,usedRuleCount:chunks.length});if(chunks.length)addRule(chunks.join("\n"),item.url);}catch(error){sourceInventory.push({source:item.url||"unknown",kind:"fetched-external",status:"parse-error",error:String(error),topLevelRuleCount:null,usedRuleCount:0});warnings.push("خطا در CSS خارجی "+item.url+": "+String(error));}}
  const fetchedUrls=new Set((Array.isArray(extraSheets)?extraSheets:[]).filter(item=>item&&item.text).map(item=>item.url));
  for(let i=inaccessible.length-1;i>=0;i--)if(fetchedUrls.has(inaccessible[i]))inaccessible.splice(i,1);
  const css=rulesOut.join("\n\n"),usedFonts=new Set();
@@ -104,7 +105,7 @@ function pageAnalyzer(extraSheets,extraScripts){
  const proposedRoot=root.cloneNode(true),proposedNodes=[proposedRoot,...proposedRoot.querySelectorAll("*")];
  for(const item of ariaCleanup)if(item.confidence==="safe"&&proposedNodes[item.nodeIndex])proposedNodes[item.nodeIndex].removeAttribute(item.attribute);
  const proposedHtml=proposedRoot.outerHTML;
- const cssRefactors=analyzeCssFactoring(css,()=>{},"CSS صفحه انتخاب‌شده",document);
+ const cssRefactors=analyzeCssFactoring(css,()=>{},"CSS محدوده انتخاب‌شده",scopeDoc);
  for(const item of cssRefactors)cleanupFindings.push({type:"css-refactor",className:item.selectors.join(", "),message:"ویژگی‌های مشترک در "+item.ruleCount+" قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",htmlSuggestion:item.modifierProposal?item.modifierProposal.rows.map(row=>row.oldClass+" → "+row.modifier).join("، "):"کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",cssSuggestion:item.modifierProposal?item.modifierProposal.proposedCss:item.proposedCss});
  const overlaps=(a,b)=>a.elements.some(node=>b.elements.includes(node));
  const groups=new Map();for(const d of declarations){const key=d.property+"|"+d.value+"|"+d.important;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(d);}
