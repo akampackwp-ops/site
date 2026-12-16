@@ -131,4 +131,15 @@ $assert(strpos($auth, 'function cms_current_user(): ?array') < strpos($auth, 'cm
 $assert(str_contains($dashboard, "['GET', 'HEAD']") && str_contains($list, "['GET', 'HEAD']"), 'dashboard and content list are read-only routes');
 $assert(str_contains($dashboard, 'cms_require_permission(\'dashboard.view\')') && str_contains($list, 'cms_require_permission(\'content.manage\')'), 'dashboard and content list retain permission enforcement');
 
-echo "Content admin route contract tests passed (89 assertions).\n";
+$assert(strpos($users, 'cms_admin_security_headers();') < strpos($users, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))"), 'user route applies security headers before method rejection');
+$assert(strpos($users, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($users, "cms_require_permission('users.manage')"), 'user route checks method before authentication and permission');
+$assert(substr_count($users, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") === 1, 'user route has exactly one method guard');
+$assert(strpos($roles, 'cms_admin_security_headers();') < strpos($roles, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))"), 'role route applies security headers before method rejection');
+$assert(strpos($roles, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($roles, "cms_require_permission('roles.manage')"), 'role route checks method before authentication and permission');
+$assert(substr_count($roles, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") === 1, 'role route has exactly one method guard');
+$assert(strpos($audit, 'cms_admin_security_headers();') < strpos($audit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))"), 'audit route applies security headers before method rejection');
+$assert(strpos($audit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") < strpos($audit, "cms_require_permission('roles.manage')"), 'audit route checks method before authentication and permission');
+$assert(str_contains($audit, "header('Allow: GET, HEAD')") && str_contains($audit, 'http_response_code(405);'), 'audit route preserves read-only 405 response contract');
+$assert(substr_count($audit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") === 1 && !str_contains($audit, "\$_SERVER['REQUEST_METHOD'] === 'POST'"), 'audit route has one method guard and remains read-only');
+
+echo "Content admin route contract tests passed (99 assertions).\n";
