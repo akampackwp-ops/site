@@ -47,8 +47,14 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     }
     if (ini_set('session.use_strict_mode', '1') === false
         || ini_get('session.use_strict_mode') !== '1'
+        || ini_set('session.use_cookies', '1') === false
+        || ini_get('session.use_cookies') !== '1'
         || ini_set('session.use_only_cookies', '1') === false
-        || ini_get('session.use_only_cookies') !== '1') {
+        || ini_get('session.use_only_cookies') !== '1'
+        || ini_set('session.use_trans_sid', '0') === false
+        || ini_get('session.use_trans_sid') !== '0'
+        || ini_set('session.cookie_httponly', '1') === false
+        || ini_get('session.cookie_httponly') !== '1') {
         installer_fail('تنظیمات امن نشست قابل اعمال نیست.', 503);
     }
     session_name('cms_install_session');
