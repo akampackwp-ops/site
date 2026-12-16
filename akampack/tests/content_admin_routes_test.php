@@ -24,6 +24,7 @@ $auditWriter = $read('app/security_audit.php');
 $auditPage = $read('admin/audit.php');
 $dashboard = $read('admin/index.php');
 $auth = $read('app/auth.php');
+$password = $read('admin/password.php');
 
 $assert(str_contains($list, "cms_require_permission('content.manage')"), 'list route checks content permission');
 $assert(str_contains($create, "cms_require_permission('content.manage')"), 'create route checks content permission');
@@ -87,4 +88,9 @@ $assert(str_contains($auth, "header('Pragma: no-cache')"), 'admin responses reta
 $assert(str_contains($auth, "header(\"Content-Security-Policy: default-src 'self'"), 'admin responses retain restrictive content security policy');
 $assert(str_contains($auth, 'cms_admin_security_headers();'), 'admin security headers are applied during session initialization');
 
-echo "Content admin route contract tests passed (57 assertions).\n";
+$assert(str_contains($password, "header('Allow: GET, HEAD, POST')"), 'password route declares allowed request methods');
+$assert(strpos($password, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($password, 'cms_require_login();'), 'password route rejects unsupported methods before authentication');
+$assert(strpos($password, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($password, 'cms_auth_db();'), 'password route rejects unsupported methods before database access');
+$assert(str_contains($password, "if (\$_SERVER['REQUEST_METHOD'] === 'POST')") && str_contains($password, 'cms_csrf_valid(\$_POST[\'csrf\'] ?? null)'), 'password route retains CSRF validation for POST');
+
+echo "Content admin route contract tests passed (61 assertions).\n";
