@@ -2648,3 +2648,21 @@ main .table.spec.back-light{width:100%;max-width:none}
 @media(max-width:560px){
   main .directions .direction-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Mobile media-text: compact uncropped image above the text */
+@media(max-width:560px){
+  .media-text>.media-inner{grid-template-columns:minmax(0,1fr);gap:20px}
+  .media-text>.media-inner>figure{
+    order:-1;
+    width:100%;
+    height:auto;
+    max-height:190px;
+    aspect-ratio:16/9;
+  }
+  .media-text>.media-inner>figure img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    object-position:center;
+  }
+}
