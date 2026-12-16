@@ -34,7 +34,7 @@ try {
     $assert(cms_content_json_type_is_valid('page'), 'page type accepted');
     $assert(cms_content_json_type_is_valid('article'), 'article type accepted');
     $assert(!cms_content_json_type_is_valid('user'), 'unknown type rejected');
-    $tests += 5;
+    $tests += 6;
 
     $initial = [
         'title' => 'صفحه آزمایشی',
@@ -52,7 +52,7 @@ try {
     $assert($loaded['document']['source_locale'] === 'fa-IR', 'source locale is Persian');
     $assert($loaded['document']['revision'] === 1, 'loaded revision');
     $assert($loaded['relative_path'] === $created['relative_path'], 'loaded relative path is stable');
-    $tests += 5;
+    $tests += 8;
 
     $updated = cms_content_json_save('page', $id, ['title' => 'ویرایش دوم'], $loaded['hash']);
     $assert($updated['revision'] === 2, 'revision increments');
