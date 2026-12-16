@@ -85,10 +85,10 @@ h1{margin:0;font-size:25px}
 <a class="active" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-current="page"><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'users.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>"><?= cms_escape($item['label']) ?></a>
+<?php elseif ($item['label'] === 'گزارش امنیتی' && $item['permission'] === 'roles.manage'): ?>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/audit.php') ?>"><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'roles.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/roles.php') ?>"><?= cms_escape($item['label']) ?></a>
-<?php elseif ($item['permission'] === 'roles.manage' && $item['label'] === 'گزارش امنیتی'): ?>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/audit.php') ?>"><?= cms_escape($item['label']) ?></a>
 <?php else: ?>
 <span aria-disabled="true" title="این بخش هنوز آماده نشده است"><?= cms_escape($item['label']) ?></span>
 <?php endif; ?>
