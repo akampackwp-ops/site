@@ -2638,3 +2638,8 @@ main .table.spec.back-light{width:100%;max-width:none}
 @media(max-width:800px){
   .text-table-inner>.table-wrap{order:-1}
 }
+
+/* Keep all three appearance options visible in a single mobile column */
+@media(max-width:560px){
+  main .appearance .sample-grid{grid-template-columns:minmax(0,1fr)}
+}
