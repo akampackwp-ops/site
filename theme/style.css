@@ -3237,3 +3237,35 @@ main .table.spec.back-light{width:100%;max-width:none}
     box-sizing:border-box;
   }
 }
+
+
+/* Equal-size two-column contact mosaic on mobile */
+@media(max-width:560px){
+  .cl-contact.info .info-mosaic{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:minmax(148px,1fr);
+    align-items:stretch;
+    gap:10px;
+  }
+  .cl-contact.info .info-mosaic>.tile{
+    width:100%;
+    min-width:0;
+    min-height:148px;
+    height:100%;
+    margin:0;
+    box-sizing:border-box;
+  }
+  .cl-contact.info .info-mosaic>.tile.contact{
+    justify-content:flex-end;
+    padding:14px 12px;
+  }
+  .cl-contact.info .info-mosaic>.tile.contact strong{
+    font-size:11px;
+    line-height:1.7;
+    overflow-wrap:anywhere;
+  }
+  .cl-contact.info .info-mosaic>.tile-titlebox{
+    justify-content:center;
+  }
+}
