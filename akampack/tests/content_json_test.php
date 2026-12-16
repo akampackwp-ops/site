@@ -64,7 +64,7 @@ try {
 
     $throws(static fn () => cms_content_json_save('page', $id, ['title' => 'stale'], $loaded['hash']), 'stale writer rejected');
     $throws(static fn () => cms_content_json_save('page', $id, ['title' => 'duplicate']), 'create over existing file rejected');
-    $throws(static fn () => cms_content_json_save('article', $id, ['title' => 'wrong type']), 'type path isolation');
+    $throws(static fn () => cms_content_json_load('article', $id), 'page source is not readable through article path');
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['sections' => ['not-a-list-key' => []]]), 'associative sections rejected');
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => new stdClass()]), 'object values rejected');
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => fopen('php://memory', 'r')]), 'resource values rejected');
