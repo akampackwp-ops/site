@@ -2783,3 +2783,12 @@ main .table.spec.back-light{width:100%;max-width:none}
     height:125px;
   }
 }
+
+/* Let the story feature tile span the full mobile content width */
+@media(max-width:560px){
+  .story-layout>.story-tile{
+    grid-column:1 / -1;
+    width:100%;
+    box-sizing:border-box;
+  }
+}
