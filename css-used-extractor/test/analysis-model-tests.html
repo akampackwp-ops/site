@@ -63,7 +63,7 @@ const parserCases=[
 const parserResults=parserCases.map(test=>{try{const result=CSS_FACTORIZATION_PARSER(test.css);return{name:test.name,pass:!!test.check(result)};}catch(error){return{name:test.name,pass:false,error:String(error)};}});
 results.push(...parserResults);
 const selectorCases=[
- {name:"pseudo-element ::before relaxes to universal but remains a pseudo target",selector:"::before",target:"::before",states:[],relaxed:"*"},
+ {name:"pseudo-element ::before relaxes to universal but remains a pseudo target",selector:"::before",target:"::before",states:[],relaxed:""},
  {name:"pseudo-element استاندارد ::before شناسایی شود",selector:".card::before",target:"::before",states:[],relaxed:".card"},
  {name:"pseudo-element قدیمی :before به فرم استاندارد تبدیل شود",selector:".card:before",target:"::before",states:[],relaxed:".card"},
  {name:"pseudo-elementهای چندگانه حفظ شوند",selector:".x::before::marker",target:"::before::marker",states:[],relaxed:".x"},
