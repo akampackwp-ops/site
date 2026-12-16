@@ -1088,7 +1088,7 @@
 - [x] بررسی PHP 8.5+ و SAPI واقعی CLI.
 - [x] بررسی افزونه‌های PDO، PDO MySQL، session، json و mbstring.
 - [x] بررسی وجود مسیر پروژه و قرارگرفتن آن زیر DocumentRoot.
-- [x] بررسی مسیر خصوصی canonical، خارج از DocumentRoot و غیرریشه.
+- [x] بررسی مسیر خصوصی canonical، خارج از DocumentRoot و غیرریشه؛ رد symlink در تمام اجزای مسیر.
 - [x] بررسی مجوز و symlink پوشه‌های خصوصی و زیرپوشه‌های موجود.
 - [x] بررسی مقصد خالی config.php و نشانگر نصب و وجود فایل installer.
 - [x] رد symlink فضای خصوصی در installer و bootstrap و رد filesystem root در bootstrap.
