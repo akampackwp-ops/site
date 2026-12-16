@@ -1604,7 +1604,21 @@ body>header:not([class]){position:relative;z-index:29;width:100%;border-bottom:1
 .people .industry-orbit>span:nth-of-type(2n){background:#dceaf2}
 @media (max-width:720px) {
 .people .people-grid{grid-template-columns:1fr}
-.people .industry-orbit{max-width:520px}
+.people .industry-orbit{
+  width:100%;
+  max-width:none;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  padding-inline:12px;
+}
+.people .industry-orbit>*{
+  width:100%;
+  min-width:0;
+  min-height:76px;
+  margin:0;
+  align-self:stretch;
+}
+.people .industry-orbit>b{min-height:76px;padding:19px 10px}
 }
 .hero.hero-portraits .hero-visual.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .hero.hero-portraits .portrait{position:relative;min-width:0;margin:0;overflow:hidden;background:#1c405a}
