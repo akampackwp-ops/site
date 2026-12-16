@@ -191,10 +191,11 @@ function cms_installation_preflight(array $options): array
                 continue;
             }
             $directoryValid = !is_link($directory) && is_dir($directory)
-                && is_readable($directory) && is_writable($directory);
+                && is_readable($directory) && is_writable($directory)
+                && cms_installation_directory_permissions_safe($directory);
             $add('Private subdirectory ' . $directoryName, $directoryValid, $directoryValid
                 ? 'Existing directory is usable.'
-                : 'Existing path must be a readable, writable directory and not a symlink.');
+                : 'Existing path must be a readable, writable directory, not a symlink, and have owner-only POSIX permissions.');
         }
     } else {
         $add('Private storage permissions', false, 'Cannot inspect private storage permissions.');
