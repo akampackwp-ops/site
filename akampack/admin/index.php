@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/app/auth.php';
-$user = cms_require_login();
+require_once dirname(__DIR__) . '/app/authorization.php';
+$user = cms_require_permission('dashboard.view');
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
