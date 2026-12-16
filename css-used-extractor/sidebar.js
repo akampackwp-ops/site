@@ -145,32 +145,92 @@ downloadButton.addEventListener("click",()=>{const blob=new Blob([output.value],
 
 
 let lastCodeAudit=null;
+const AKAM_PROFILE=window.AKAMPACK_STANDARDS||null;
 function auditNewCode(){
- const html=$("newHtml")?.value||"",css=$("newCss")?.value||"",script=$("newJs")?.value||"",findings=[];
+ const html=$("newHtml")?.value||"",css=$("newCss")?.value||"",rtlCss=$("newRtlCss")?.value||"",script=$("newJs")?.value||"",findings=[];
+ const profile=AKAM_PROFILE;
+ const add=(level,area,message,rule,destination)=>findings.push({level,area,message,rule:rule||"",destination:destination||""});
+ if(!profile)add("error","پروفایل","فایل standards.js بارگذاری نشده است؛ بررسی بر اساس استاندارد مرجع انجام نمی‌شود.","profile-missing");
  const doc=new DOMParser().parseFromString(html,"text/html"),classNodes=new Map();
- for(const node of Array.from(doc.querySelectorAll("*"))){
-  const tag=node.tagName.toLowerCase();
-  for(const cls of Array.from(node.classList||[])){if(!classNodes.has(cls))classNodes.set(cls,[]);classNodes.get(cls).push(node);}
-  if((tag==="body"||tag==="main")&&Array.from(node.classList||[]).some(cls=>/(?:^|[-_])(home|product|elem|about|contact|page)(?:$|[-_])/i.test(cls)))findings.push({area:"HTML",message:"کلاس نام صفحه روی body/main با ساختار عمومی پروژه سازگار نیست."});
-  if(node.hasAttribute("style"))findings.push({area:"HTML",message:"استایل inline پیدا شد؛ آن را به کلاس مشترک و CSS منتقل کن."});
-  for(const cls of Array.from(node.classList||[])){if(/^(?:c\d+|p\d+|b\d+|s\d+)-|-[a-z]\d+$|^(?:temp|test|tmp)-/i.test(cls))findings.push({area:"HTML",message:"نام کلاس موقت/شماره‌دار است: ."+cls});if(/^(?:akam|akampack)(?:[-_]|$)/i.test(cls))findings.push({area:"HTML",message:"نام برند در کلاس آمده است؛ نام عمومی انتخاب کن: ."+cls});}
-  if(tag==="section"&&node.classList.contains("section"))findings.push({area:"HTML/CSS",message:"section.section احتمالاً زائد است؛ اگر .section در CSS/JS لازم نیست، کلاس را حذف کن؛ در غیر این صورت selector را با بررسی specificity به section تبدیل کن."});
+ const allNodes=Array.from(doc.querySelectorAll("*"));
+ for(const node of allNodes){
+  const tag=node.tagName.toLowerCase(),classes=Array.from(node.classList||[]);
+  for(const cls of classes){if(!classNodes.has(cls))classNodes.set(cls,[]);classNodes.get(cls).push(node);}
+  if((tag==="body"||tag==="main")&&classes.some(cls=>/(?:^|[-_])(home|product|elem|about|contact|page)(?:$|[-_])/i.test(cls)))add("warning","HTML","کلاس نام صفحه روی "+tag+" آمده است؛ بدنه و main باید عمومی بمانند.","html-root-page-class");
+  if(node.hasAttribute("style"))add("warning","HTML","استایل inline روی "+tag+" پیدا شد؛ در صورت امکان به کلاس و CSS مشترک منتقل شود.","html-inline-style","theme/style.css");
+  if(tag==="section"&&node.classList.contains("section"))add("review","HTML","section.section احتمالاً کلاس زائد دارد؛ اگر نقش مستقلی ندارد از خود تگ section استفاده کن.","html-redundant-section");
+  if(tag==="iframe")add("warning","HTML","iframe برخلاف استاندارد فعلی پروژه است؛ فقط با استثنای مستند نگه داشته شود.","html-iframe");
+  for(const cls of classes){
+   if(/^(?:c\d+|p\d+|b\d+|s\d+)-|-[a-z]\d+$|^(?:temp|test|tmp)-/i.test(cls))add("warning","HTML","نام کلاس موقت یا شماره‌دار است: ."+cls,"html-temporary-class");
+   if(/^(?:akam|akampack)(?:[-_]|$)/i.test(cls))add("warning","HTML","نام برند در کلاس آمده است؛ نام عمومی و مستقل از برند انتخاب کن: ."+cls,"html-brand-class");
+  }
+  if(tag==="section"&&node.id){
+   const id=node.id,anchor=Array.from(doc.querySelectorAll("a[href]")).some(a=>a.getAttribute("href")==="#"+id),scriptUse=script.includes(id);
+   if(!anchor&&!scriptUse)add("review","HTML","شناسه section#"+id+" در لینک یا JavaScript واردشده استفاده نشده؛ طبق قاعده، id فقط برای ارجاع یا رفتار واقعی لازم است.","html-unused-section-id");
+  }
  }
- for(const [cls,nodes] of classNodes){if(nodes.every(node=>node.tagName.toLowerCase()===cls)&&!script.includes("."+cls)&&!script.includes("'"+cls+"'")&&!script.includes('"'+cls+'"'))findings.push({area:"HTML/CSS",message:"کلاس ."+cls+" روی تگ هم‌نام خودش استفاده شده؛ بررسی کن آیا می‌توان کلاس را حذف و selector را به "+cls+" تبدیل کرد."});}
- for(const row of Array.from(doc.querySelectorAll("tr"))){const cells=Array.from(row.children).filter(node=>node.tagName.toLowerCase()==="td");if(cells.length<2)continue;const shared=[...new Set(cells.flatMap(node=>Array.from(node.classList||[])))].filter(cls=>cells.every(node=>node.classList.contains(cls)));for(const cls of shared)findings.push({area:"HTML/CSS",message:"کلاس ."+cls+" روی تمام tdهای مستقیم یک tr تکرار شده؛ در صورت یکسان بودن الگو، آن را با selector والد مانند tr.test td جایگزین کن."});}
- if(/:scope\b|@scope\b/i.test(css))findings.push({area:"CSS",message:":scope یا @scope برخلاف استاندارد پروژه است؛ حذف و با ساختار/کلاس عمومی جایگزین شود."});
- if(/letter-spacing\s*:/i.test(css))findings.push({area:"CSS",message:"letter-spacing برخلاف استاندارد متن فارسی پروژه است؛ حذف شود."});
- if(/(?:margin|padding|border)-(?:left|right)\s*:|(?:^|[;{])\s*(?:left|right)\s*:/im.test(css))findings.push({area:"CSS",message:"ویژگی جهت‌دار چپ/راست پیدا شد؛ در صورت امکان از ویژگی‌های منطقی مانند margin-inline و padding-inline استفاده کن."});
- if(/<iframe\b/i.test(html))findings.push({area:"HTML",message:"iframe برخلاف استاندارد پروژه است؛ از ساختار جایگزین استفاده کن."});
- for(const m of css.matchAll(/\.([_a-zA-Z][\w-]*)/g)){if(/^(?:c\d+|p\d+|b\d+|s\d+)-|-[a-z]\d+$|^(?:temp|test|tmp)-/i.test(m[1]))findings.push({area:"CSS",message:"selector دارای کلاس موقت/شماره‌دار است: ."+m[1]});if(/^(?:akam|akampack)(?:[-_]|$)/i.test(m[1]))findings.push({area:"CSS",message:"نام برند در کلاس آمده است؛ نام عمومی انتخاب کن: ."+m[1]});}
- for(const m of script.matchAll(/(?:classList\.(?:add|remove|toggle|contains)|className\s*(?:\+?=)|setAttribute\s*\(\s*['"]class['"])[^;\n]{0,180}/g))for(const cls of m[0].matchAll(/\b(c\d+|p\d+|b\d+|s\d+)-[\w-]+/g))findings.push({area:"JavaScript",message:"کلاس موقت/شماره‌دار در JavaScript استفاده شده: "+cls[0]});
- for(const m of script.matchAll(/(?:classList\.(?:add|remove|toggle|contains)|className\s*(?:\+?=)|setAttribute\s*\(\s*['"]class['"])[^;\n]{0,180}/g))for(const cls of m[0].matchAll(/\b(?:akam|akampack)[-_][\w-]+/gi))findings.push({area:"JavaScript",message:"نام برند در کلاس JavaScript آمده است؛ نام عمومی انتخاب کن: "+cls[0]});
- const result={checkedAt:new Date().toISOString(),counts:{html:html.length,css:css.length,javascript:script.length},findings};
+ for(const [cls,nodes] of classNodes){
+  if(nodes.every(node=>node.tagName.toLowerCase()===cls)&&!script.includes("."+cls)&&!script.includes("'"+cls+"'")&&!script.includes('"'+cls+'"'))add("review","HTML/CSS","کلاس ."+cls+" روی تگ هم‌نام خودش استفاده شده؛ بررسی کن آیا می‌توان کلاس را حذف و selector را به "+cls+" تبدیل کرد.","html-class-same-as-tag");
+ }
+ for(const row of Array.from(doc.querySelectorAll("tr"))){
+  const cells=Array.from(row.children).filter(node=>node.tagName.toLowerCase()==="td");
+  if(cells.length<2)continue;
+  const shared=[...new Set(cells.flatMap(node=>Array.from(node.classList||[])))].filter(cls=>cells.every(node=>node.classList.contains(cls)));
+  for(const cls of shared)add("review","HTML/CSS","کلاس ."+cls+" روی تمام tdهای مستقیم یک tr تکرار شده؛ در صورت یکسان بودن رفتار همه ردیف‌ها، selector والد مانند tr.test td را جایگزین کن.","html-repeated-child-class");
+ }
+ const rtlSelector=/(?:html\s*\[\s*lang\s*[*^$|~]?\s*=\s*["']?(?:fa|ar)|\[\s*lang\s*[*^$|~]?\s*=\s*["']?(?:fa|ar)|\[\s*dir\s*=\s*["']?rtl|:dir\(\s*rtl)/i;
+ const rtlDeclaration=/(?:^|[;{])\s*(?:direction\s*:\s*rtl|unicode-bidi\s*:)/i;
+ const physical=/(?:^|[;{])\s*(?:margin|padding|border)-(?:left|right)\s*:|(?:^|[;{])\s*(?:left|right)\s*:/im;
+ const checkCss=(source,area,destination)=>{
+  if(!source)return;
+  if(/:scope\b|@scope\b/i.test(source))add("error",area,":scope و @scope در استاندارد پروژه مجاز نیستند.","css-scope",destination);
+  if(/letter-spacing\s*:/i.test(source))add("error",area,"letter-spacing در استاندارد پروژه ممنوع است.","css-letter-spacing",destination);
+  if(/!important\b/i.test(source))add("review",area,"!important پیدا شد؛ فقط در ضرورت واقعی و پس از بررسی cascade استفاده شود.","css-important",destination);
+  if(physical.test(source))add("review",area,"ویژگی‌های جهت‌دار left/right پیدا شد؛ تا جای ممکن از margin-inline، padding-inline، inset-inline و text-align:start استفاده کن.","css-physical-direction",destination);
+  if(/(?:#[0-9a-f]{3,8}\b|rgba?\([^)]*\))\s*[,)]?\s*(?:[^;{}]*)(?:gold|#ff(?:d[0-9a-f]|e[0-9a-f])|#(?:c[89a-f][0-9a-f]{4}|d[0-9a-f]{5}))/i.test(source)||/\b(?:gold|goldenrod)\b/i.test(source))add("review",area,"رنگ زرد/طلایی در کد پیدا شد؛ با پالت آبی، خنثی و رنگ‌های تأییدشده جایگزین شود.","css-gold-color",destination);
+  if(/(?:linear|radial)-gradient\s*\([^)]*(?:#000(?:000)?\b|black|rgba?\(\s*0\s*,\s*0\s*,\s*0)/i.test(source))add("review",area,"گرادیان تیره/سیاه پیدا شد؛ طبق جهت بصری پروژه از overlay ساده و کنترل‌شده استفاده کن.","css-black-gradient",destination);
+  for(const m of source.matchAll(/\.([_a-zA-Z][\w-]*)/g)){
+   if(/^(?:c\d+|p\d+|b\d+|s\d+)-|-[a-z]\d+$|^(?:temp|test|tmp)-/i.test(m[1]))add("warning",area,"selector دارای کلاس موقت/شماره‌دار است: ."+m[1],"css-temporary-class",destination);
+   if(/^(?:akam|akampack)(?:[-_]|$)/i.test(m[1]))add("warning",area,"نام برند در selector آمده است؛ نام عمومی انتخاب کن: ."+m[1],"css-brand-class",destination);
+  }
+  const vars=[...source.matchAll(/(--[\w-]+)\s*:/g)].map(m=>m[1]),seen=new Set();
+  for(const name of vars){if(seen.has(name))add("review",area,"متغیر CSS "+name+" بیش از یک بار تعریف شده؛ تعریف مرکزی موجود را بررسی کن.","css-duplicate-variable",destination);seen.add(name);}
+ };
+ checkCss(css,"CSS عمومی","theme/style.css");
+ checkCss(rtlCss,"CSS مخصوص RTL","theme/rtl.css");
+ if(rtlSelector.test(css)||rtlDeclaration.test(css))add("error","تفکیک CSS","قواعد مختص RTL داخل کادر CSS عمومی قرار گرفته‌اند؛ آن‌ها را فقط در کادر RTL و فایل theme/rtl.css نگه دار. این کد نباید به style.css منتقل شود.","rtl-in-shared-css","theme/rtl.css");
+ if(rtlCss){
+  const blocks=[...rtlCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m=>m[1].trim()).filter(sel=>sel&&!sel.startsWith("@"));
+  const generic=blocks.filter(sel=>!rtlSelector.test(sel)&&!/(?:^|[;{])\s*(?:direction\s*:\s*rtl|unicode-bidi\s*:)/i.test(sel));
+  if(generic.length)add("review","تفکیک CSS","در فایل RTL، "+generic.length+" selector بدون محدوده صریح fa/ar یا dir=rtl دیده شد. چون rtl.css فقط برای زبان راست‌به‌چپ بارگذاری می‌شود ممکن است عمدی باشد؛ اما مطمئن شو این قواعد عمومی نیستند و باید در style.css قرار بگیرند.","rtl-generic-selectors","theme/rtl.css");
+  if(/:scope\b|@scope\b/i.test(rtlCss))add("error","CSS مخصوص RTL","قواعد :scope و @scope در RTL نیز ممنوع‌اند.","css-scope","theme/rtl.css");
+ }
+ if(/(?:font-family\s*:\s*[^;]*(?:Yekan|Vazir|Tahoma|Arial)[^;]*;)/i.test(css))add("review","CSS عمومی","فونتی غیر از خانواده مرجع Dana در CSS عمومی پیدا شد؛ بررسی کن که override ناخواسته نباشد.","css-font-family","theme/style.css");
+ if(/<iframe\b/i.test(html)){} 
+ if(/(?:margin|padding|border)-(?:left|right)\s*:|(?:^|[;{])\s*(?:left|right)\s*:/im.test(css)){}
+ if(/classList\.(?:add|remove|toggle)\s*\([^)]*(?:akam|akampack)[-_][\w-]*/i.test(script))add("warning","JavaScript","نام برند در کلاس ساخته‌شده با classList آمده است؛ نام عمومی انتخاب کن.","js-brand-class");
+ if(/classList\.(?:add|remove|toggle)\s*\([^)]*(?:c\d+|p\d+|b\d+|s\d+)-[\w-]*/i.test(script))add("warning","JavaScript","کلاس شماره‌دار/موقت در classList استفاده شده است.","js-temporary-class");
+ if(/addEventListener\s*\(/g.test(script)&&!/(?:dataset|WeakSet|initialized|__init|data-ui)/i.test(script))add("review","JavaScript","listener اضافه شده؛ اجرای دوباره، وجود markup و جلوگیری از ثبت چندباره listener را بررسی کن.","js-idempotency");
+ if(/(?:style\s*\.\s*(?:left|right|marginLeft|marginRight|paddingLeft|paddingRight)\s*=|setAttribute\s*\(\s*["']style["'])/i.test(script))add("review","JavaScript","JavaScript در حال تولید استایل inline یا ویژگی فیزیکی چپ/راست است؛ تا جای ممکن از کلاس و ویژگی‌های منطقی CSS استفاده کن.","js-inline-style");
+ const result={
+  checkedAt:new Date().toISOString(),
+  profile:{id:profile?.id||"missing",version:profile?.version||"unknown",label:profile?.label||"پروفایل بارگذاری نشد"},
+  destinations:{html:"HTML صفحه",sharedCss:"theme/style.css",rtlCss:"theme/rtl.css",javascript:"theme/script.js"},
+  counts:{html:html.length,sharedCss:css.length,rtlCss:rtlCss.length,javascript:script.length,findings:findings.length},
+  findings,
+  policy:{rtlCssMustRemainSeparate:true,rtlRulesFoundInSharedCss:rtlSelector.test(css)||rtlDeclaration.test(css),automaticRewrite:false}
+ };
  lastCodeAudit=result;
  const target=$("codeAuditResult");
- target.innerHTML='<div class="item"><b>نتیجه بررسی کد</b><br>HTML: '+html.length+' نویسه | CSS: '+css.length+' نویسه | JS: '+script.length+' نویسه<br>موارد نیازمند بررسی: '+findings.length+'</div>'+
- (findings.map(f=>'<div class="item"><b>'+esc(f.area)+'</b><div class="small">'+esc(f.message)+'</div></div>').join("")||'<div class="item">موردی از قواعد فعلی پیدا نشد.</div>')+
- '<div class="small">این بررسی ایستا و مبتنی بر الگوهاست؛ پیش از جایگزینی کد، رفتار و specificity را بازبینی کن.</div>';
+ const severity={error:"خطا",warning:"هشدار",review:"بازبینی"};
+ target.innerHTML=
+  '<div class="item"><b>پروفایل: '+esc(result.profile.label)+' — '+esc(result.profile.version)+'</b><br>'+
+  'HTML: '+html.length+' | CSS عمومی: '+css.length+' | CSS RTL: '+rtlCss.length+' | JavaScript: '+script.length+
+  '<br>موارد: '+findings.length+'</div>'+
+  '<div class="item"><b>مسیر خروجی‌ها</b><div class="small">CSS عمومی ← theme/style.css<br>CSS راست‌به‌چپ ← theme/rtl.css<br>JavaScript ← theme/script.js</div></div>'+
+  (findings.map(f=>'<div class="item"><b>'+esc(severity[f.level]||f.level)+' — '+esc(f.area)+'</b><div class="small">'+esc(f.message)+'</div><div class="small">قاعده: '+esc(f.rule)+' | مقصد: '+esc(f.destination||"—")+'</div></div>').join("")||
+  '<div class="item">موردی از قواعد فعال پروفایل پیدا نشد.</div>')+
+  '<div class="small">این بررسی ایستا است. کد RTL هرگز در CSS عمومی ادغام نمی‌شود؛ ابزار فقط مسیر درست را مشخص می‌کند و بازنویسی خودکار انجام نمی‌دهد.</div>';
 }
 const auditCodeButton=$("auditCodeButton");
 if(auditCodeButton)auditCodeButton.addEventListener("click",auditNewCode);
