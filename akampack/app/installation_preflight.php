@@ -137,8 +137,11 @@ function cms_installation_preflight(array $options): array
     $documentRoot = is_string($documentInput) && $documentInput !== '' ? realpath($documentInput) : false;
     $privatePath = is_string($privateInput) && $privateInput !== '' ? realpath($privateInput) : false;
 
-    $projectValid = $projectRoot !== false && is_dir($projectRoot);
-    $documentValid = $documentRoot !== false && is_dir($documentRoot);
+    $projectValid = $projectRoot !== false && is_dir($projectRoot)
+        && is_string($projectInput) && !cms_installation_path_has_symlink_component($projectInput)
+        && !cms_installation_path_is_root($projectRoot);
+    $documentValid = $documentRoot !== false && is_dir($documentRoot)
+        && is_string($documentInput) && !cms_installation_path_has_symlink_component($documentInput);
     $privateValid = $privatePath !== false && is_dir($privatePath)
         && is_string($privateInput) && !cms_installation_path_has_symlink_component($privateInput);
 
