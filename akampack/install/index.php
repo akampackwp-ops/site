@@ -96,6 +96,12 @@ if (!is_string($postedToken) || !hash_equals((string) $_SESSION['installer_csrf'
     installer_form('درخواست معتبر نیست؛ صفحه را تازه‌سازی کنید.');
 }
 
+// Rotate the installer session identifier after validating the form token.
+if (!session_regenerate_id(true)) {
+    installer_form('تغییر شناسه امن نشست نصب ممکن نیست؛ دوباره صفحه را باز کنید.');
+}
+$_SESSION['installer_csrf'] = bin2hex(random_bytes(32));
+
 $siteName = trim((string) ($_POST['site_name'] ?? ''));
 $privateInput = trim((string) ($_POST['private_path'] ?? ''));
 $dbHost = trim((string) ($_POST['db_host'] ?? ''));
@@ -183,14 +189,11 @@ try {
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
 
-    $existingTables = $pdo->query(
-        "SELECT table_name
-         FROM information_schema.tables
-         WHERE table_schema = DATABASE()
-           AND table_name IN ('users', 'schema_migrations')"
-    )->fetchAll(PDO::FETCH_COLUMN);
-    if ($existingTables !== []) {
-        installer_form('دیتابیس خالی نیست یا جدول‌های پایه از قبل وجود دارند؛ برای جلوگیری از تغییر داده‌ها نصب متوقف شد.');
+    $existingTableCount = (int) $pdo->query(
+        'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()'
+    )->fetchColumn();
+    if ($existingTableCount !== 0) {
+        installer_form('دیتابیس باید کاملاً خالی باشد؛ برای جلوگیری از تغییر داده‌های موجود نصب متوقف شد.');
     }
 
     $pdo->exec("CREATE TABLE schema_migrations (
