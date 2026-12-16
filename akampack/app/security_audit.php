@@ -113,7 +113,19 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
                 throw new RuntimeException('Opened audit log permissions are too broad.');
             }
 
+            // Append mode writes at EOF regardless of the current pointer.
+            // Verify that the handle is still positioned at the locked file's
+            // actual end before measuring size and attempting the append.
+            if (fseek($handle, 0, SEEK_END) !== 0) {
+                throw new RuntimeException('Audit log end position could not be verified.');
+            }
+            $endPosition = ftell($handle);
             $info = fstat($handle);
+            if (!is_int($endPosition) || !is_array($info)
+                || !isset($info['size']) || !is_int($info['size'])
+                || $endPosition !== $info['size']) {
+                throw new RuntimeException('Audit log end position does not match file size.');
+            }
             if (!is_array($info) || !isset($info['size']) || !is_int($info['size'])) {
                 throw new RuntimeException('Audit log size could not be verified.');
             }
