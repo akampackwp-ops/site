@@ -2643,3 +2643,8 @@ main .table.spec.back-light{width:100%;max-width:none}
 @media(max-width:560px){
   main .appearance .sample-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Keep all three shrink-direction explanations visible in a single mobile column */
+@media(max-width:560px){
+  main .directions .direction-grid{grid-template-columns:minmax(0,1fr)}
+}
