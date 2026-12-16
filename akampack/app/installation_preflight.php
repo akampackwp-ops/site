@@ -70,11 +70,15 @@ function cms_installation_preflight(array $options): array
     $privateInput = $options['private_path'] ?? '';
     $projectRoot = is_string($projectInput) && $projectInput !== '' ? realpath($projectInput) : false;
     $documentRoot = is_string($documentInput) && $documentInput !== '' ? realpath($documentInput) : false;
+    $privateLinkCheckPath = is_string($privateInput) ? rtrim($privateInput, "/\\\\") : '';
+    if ($privateLinkCheckPath === '' || preg_match('/\\\\A[a-z]:\\\\z/i', $privateLinkCheckPath) === 1) {
+        $privateLinkCheckPath = $privateInput;
+    }
     $privatePath = is_string($privateInput) && $privateInput !== '' ? realpath($privateInput) : false;
 
     $projectValid = $projectRoot !== false && is_dir($projectRoot);
     $documentValid = $documentRoot !== false && is_dir($documentRoot);
-    $privateValid = $privatePath !== false && is_dir($privatePath) && !is_link($privateInput);
+    $privateValid = $privatePath !== false && is_dir($privatePath) && !is_link($privateLinkCheckPath);
 
     $add('Project directory', $projectValid, $projectValid
         ? 'Project directory exists.' : 'Project directory is missing or invalid.');
