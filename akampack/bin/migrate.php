@@ -107,7 +107,7 @@ try {
         throw new RuntimeException('Migration 006 is recorded but its auth_version column is missing.');
     }
 
-    fwrite(STDOUT, "Applied migrations: " . count($plan['applied']) . "\\n");
+    fwrite(STDOUT, "Applied migrations: " . count($plan['applied']) . "\n");
     foreach ($plan['applied'] as $version) {
         fwrite(STDOUT, "  [applied] " . $version . "\n");
     }
@@ -116,10 +116,10 @@ try {
         fwrite(STDOUT, "  [pending] " . $migration['version'] . "\n");
     }
 
-    fwrite(STDOUT, "Migration 006 schema state: " . $authVersionColumnState . "\\n");
+    fwrite(STDOUT, "Migration 006 schema state: " . $authVersionColumnState . "\n");
 
     if (!$apply) {
-        fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\\n");
+        fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\n");
         $exitCode = 0;
     } else {
         foreach ($plan['pending'] as $migration) {
@@ -141,9 +141,9 @@ try {
                 'version' => $migration['version'],
                 'checksum' => $migration['checksum'],
             ]);
-            fwrite(STDOUT, "done\\n");
+            fwrite(STDOUT, "done\n");
         }
-        fwrite(STDOUT, "Migration run completed.\\n");
+        fwrite(STDOUT, "Migration run completed.\n");
         $exitCode = 0;
     }
 } catch (Throwable $exception) {
