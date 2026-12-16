@@ -11,7 +11,10 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     http_response_code(405);
     exit('روش درخواست مجاز نیست.');
 }
-$type = $_GET['type'] ?? ($_POST['content_type'] ?? 'page');
+$typeSource = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+    ? ($_POST['content_type'] ?? 'page')
+    : ($_GET['type'] ?? 'page');
+$type = $typeSource;
 if (!is_string($type) || !in_array($type, ['page', 'article'], true)) {
     $type = 'page';
 }
