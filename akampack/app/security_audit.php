@@ -206,6 +206,15 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
             }
             @chmod($path, 0600);
             clearstatcache(true, $path);
+            $postChmodHandleInfo = fstat($handle);
+            $postChmodPathInfo = @lstat($path);
+            if (!is_array($postChmodHandleInfo) || !is_array($postChmodPathInfo)
+                || (($postChmodHandleInfo['mode'] & 0170000) !== 0100000)
+                || (($postChmodPathInfo['mode'] & 0170000) !== 0100000)
+                || $postChmodHandleInfo['dev'] !== $postChmodPathInfo['dev']
+                || $postChmodHandleInfo['ino'] !== $postChmodPathInfo['ino']) {
+                throw new RuntimeException('Audit log identity changed during permission validation.');
+            }
             $permissionInfo = @stat($path);
             if (PHP_OS_FAMILY !== 'Windows'
                 && (!is_array($permissionInfo) || (($permissionInfo['mode'] & 0077) !== 0))) {
