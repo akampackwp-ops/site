@@ -46,7 +46,7 @@ The analysis report separates four different concepts:
 
 Nested conditions such as `@media`, `@supports`, `@container` and `@layer` blocks are retained with each declaration. Pseudo-elements, pseudo-states and `!important` are considered separately.
 
-The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 11 deterministic regression cases.
+The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 14 deterministic regression cases.
 
 ## محدودیت‌ها و احتیاط‌ها
 
