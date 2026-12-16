@@ -36,6 +36,47 @@ function cms_rate_limit_directory(): string
     return $directory;
 }
 
+/**
+ * Close a private security stream, optionally releasing its advisory lock.
+ * Unlock and close are isolated so cleanup still attempts fclose after an
+ * unlock warning or exception.
+ *
+ * @param resource $handle Open security stream.
+ */
+function cms_rate_limit_close_stream($handle, bool $unlock = false): bool
+{
+    $unlocked = true;
+    if ($unlock) {
+        $unlocked = false;
+        try {
+            $unlocked = flock($handle, LOCK_UN);
+        } catch (Throwable) {
+            $unlocked = false;
+        }
+    }
+
+    $closed = false;
+    try {
+        $closed = fclose($handle);
+    } catch (Throwable) {
+        $closed = false;
+    }
+
+    return $unlocked && $closed;
+}
+
+/**
+ * Keep stream-cleanup diagnostics from replacing the primary security error.
+ */
+function cms_rate_limit_log_stream_close_failure(): void
+{
+    try {
+        @error_log('CMS rate-limit security stream cleanup failed.');
+    } catch (Throwable) {
+        // Cleanup diagnostics are best-effort.
+    }
+}
+
 function cms_rate_limit_secret(): string
 {
     static $secret = null;
@@ -78,7 +119,7 @@ function cms_rate_limit_secret(): string
         || (($pathLock['mode'] & 0170000) !== 0100000)
         || $openedLock['dev'] !== $pathLock['dev']
         || $openedLock['ino'] !== $pathLock['ino']) {
-        fclose($lock);
+        cms_rate_limit_close_stream($lock);
         throw new RuntimeException('فایل قفل کلید در مسیر امن قرار ندارد.');
     }
     @chmod($lockFile, 0600);
@@ -86,7 +127,7 @@ function cms_rate_limit_secret(): string
     $lockInfo = @stat($lockFile);
     if (PHP_OS_FAMILY !== 'Windows'
         && (!is_array($lockInfo) || (($lockInfo['mode'] & 0077) !== 0))) {
-        fclose($lock);
+        cms_rate_limit_close_stream($lock);
         throw new RuntimeException('مجوز فایل قفل کلید محدودسازی بیش از حد باز است.');
     }
 
@@ -159,7 +200,9 @@ function cms_rate_limit_secret(): string
                     throw new RuntimeException('اندازه نهایی کلید محدودسازی معتبر نیست.');
                 }
             } finally {
-                fclose($handle);
+                if (!cms_rate_limit_close_stream($handle)) {
+                    cms_rate_limit_log_stream_close_failure();
+                }
             }
         }
 
@@ -193,11 +236,14 @@ function cms_rate_limit_secret(): string
             }
             $secret = $loaded;
         } finally {
-            fclose($keyHandle);
+            if (!cms_rate_limit_close_stream($keyHandle)) {
+                cms_rate_limit_log_stream_close_failure();
+            }
         }
     } finally {
-        flock($lock, LOCK_UN);
-        fclose($lock);
+        if (!cms_rate_limit_close_stream($lock, true)) {
+            cms_rate_limit_log_stream_close_failure();
+        }
     }
 
     return $secret;
