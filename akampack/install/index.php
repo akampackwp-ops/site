@@ -142,9 +142,15 @@ if ($siteName === '' || strlen($siteName) > 360
     installer_form('یکی از ورودی‌ها معتبر نیست یا گذرواژه مدیر با تکرار آن یکسان نیست.');
 }
 
+$projectRootInput = dirname(__DIR__);
+$documentRootInput = isset($_SERVER['DOCUMENT_ROOT']) ? (string) $_SERVER['DOCUMENT_ROOT'] : '';
 $privatePath = realpath($privateInput);
-$documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string) $_SERVER['DOCUMENT_ROOT']) : false;
-if (cms_installation_path_has_symlink_component($privateInput) || $privatePath === false || !is_dir($privatePath) || !is_readable($privatePath) || !is_writable($privatePath)) {
+$documentRoot = $documentRootInput !== '' ? realpath($documentRootInput) : false;
+if (cms_installation_path_has_symlink_component($projectRootInput)
+    || cms_installation_path_has_symlink_component($documentRootInput)
+    || cms_installation_path_has_symlink_component($privateInput)
+    || cms_installation_path_is_root((string) realpath($projectRootInput))
+    || $privatePath === false || !is_dir($privatePath) || !is_readable($privatePath) || !is_writable($privatePath)) {
     installer_form('پوشه خصوصی باید از قبل وجود داشته و برای PHP قابل خواندن و نوشتن باشد.');
 }
 if ($documentRoot === false) {
