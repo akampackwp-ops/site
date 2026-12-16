@@ -3160,3 +3160,31 @@ main .table.spec.back-light{width:100%;max-width:none}
   }
   .hero.hero-frame.contact-hero .frame-rule{margin-top:24px}
 }
+
+
+/* Full-width submit button in the contact message form */
+.message .contact-form .submit{
+  width:100%;
+  min-width:0;
+  align-items:stretch;
+}
+.message .contact-form .submit button{
+  width:100%;
+  min-height:48px;
+  justify-content:center;
+  box-sizing:border-box;
+}
+.message .contact-form .submit small{
+  width:100%;
+  text-align:start;
+  box-sizing:border-box;
+}
+@media(max-width:820px){
+  .message .contact-form .submit{
+    width:100%;
+    align-items:stretch;
+    flex-direction:column;
+  }
+  .message .contact-form .submit button{width:100%}
+  .message .contact-form .submit small{width:100%}
+}
