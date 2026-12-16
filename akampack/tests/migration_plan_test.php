@@ -53,4 +53,50 @@ foreach ($invalidCases as [$label, $items, $history]) {
     throw new RuntimeException('Invalid migration history was accepted: ' . $label);
 }
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases)) . " cases).\n";
+
+$columnStateCases = [
+    ['column absent', null, 'missing'],
+    ['exact auth version column', [
+        'COLUMN_TYPE' => 'bigint unsigned',
+        'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => '1',
+        'EXTRA' => '',
+    ], 'applied_unrecorded'],
+    ['signed integer', [
+        'COLUMN_TYPE' => 'bigint',
+        'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => '1',
+        'EXTRA' => '',
+    ], 'inconsistent'],
+    ['nullable integer', [
+        'COLUMN_TYPE' => 'bigint unsigned',
+        'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => '1',
+        'EXTRA' => '',
+    ], 'inconsistent'],
+    ['wrong default', [
+        'COLUMN_TYPE' => 'bigint unsigned',
+        'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => '0',
+        'EXTRA' => '',
+    ], 'inconsistent'],
+    ['unexpected generated column', [
+        'COLUMN_TYPE' => 'bigint unsigned',
+        'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => '1',
+        'EXTRA' => 'VIRTUAL GENERATED',
+    ], 'inconsistent'],
+    ['missing metadata field', [
+        'COLUMN_TYPE' => 'bigint unsigned',
+        'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => '1',
+    ], 'inconsistent'],
+];
+foreach ($columnStateCases as [$label, $column, $expected]) {
+    $actual = cms_migration_auth_version_column_state($column);
+    if ($actual !== $expected) {
+        throw new RuntimeException('Auth version recovery test failed: ' . $label);
+    }
+}
+
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases)) . " cases).\n";
