@@ -86,6 +86,12 @@ function selectorMetadata(selector){
  const relaxed=text.replace(/::[\w-]+(?:\([^)]*\))?/g,"").replace(/:(?:before|after|first-line|first-letter)\b/g,"").replace(/:(?:hover|focus|focus-visible|focus-within|active|visited|link|target|checked|disabled|enabled|required|optional|valid|invalid|read-only|read-write)\b/g,"");
  return{pseudoTarget:pseudoTargets.join("")||"element",pseudoStates,relaxed};
 }
+function splitCssSelectorList(text){
+ const out=[];let start=0,depth=0,quote="",escape=false;const value=String(text||"");
+ for(let i=0;i<value.length;i++){const c=value[i];if(quote){if(escape)escape=false;else if(c==="\\")escape=true;else if(c===quote)quote="";continue;}if(c==="\\"){i++;continue;}if(c==='"'||c==="'")quote=c;else if(c==="("||c==="[")depth++;else if(c===")"||c==="]")depth=Math.max(0,depth-1);else if(c===","&&depth===0){out.push(value.slice(start,i).trim());start=i+1;}}
+ out.push(value.slice(start).trim());return out.filter(Boolean);
+}
+root.CSS_SELECTOR_LIST_SPLITTER=splitCssSelectorList;
 root.CSS_SELECTOR_METADATA=selectorMetadata;
 root.CSS_FACTORIZATION_PARSER=parseCssRulesForFactoring;
 root.CSS_ANALYSIS_MODEL=analyzeDeclarationRelationships;
