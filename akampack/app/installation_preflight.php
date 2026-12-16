@@ -16,6 +16,50 @@ function cms_installation_path_is_within(string $candidate, string $parent, bool
     return str_starts_with($candidate, $parent === '' ? '/' : $parent . '/');
 }
 
+/**
+ * Reject a path if any existing component is a symlink.
+ * Relative paths are rejected because installation paths must be explicit.
+ */
+function cms_installation_path_has_symlink_component(string $path): bool
+{
+    $normalized = str_replace('\\', '/', $path);
+    if (preg_match('/\A[a-z]:\//i', $normalized) === 1) {
+        $cursor = substr($normalized, 0, 3);
+        $remaining = substr($normalized, 3);
+    } elseif (str_starts_with($normalized, '//')) {
+        $parts = explode('/', ltrim($normalized, '/'));
+        if (count($parts) < 2 || $parts[0] === '' || $parts[1] === '') {
+            return true;
+        }
+        $cursor = '//' . $parts[0] . '/' . $parts[1];
+        if (is_link($cursor)) {
+            return true;
+        }
+        $remaining = implode('/', array_slice($parts, 2));
+    } elseif (str_starts_with($normalized, '/')) {
+        $cursor = '/';
+        $remaining = ltrim($normalized, '/');
+    } else {
+        return true;
+    }
+
+    foreach (explode('/', $remaining) as $segment) {
+        if ($segment === '' || $segment === '.') {
+            continue;
+        }
+        if ($segment === '..') {
+            $cursor = dirname($cursor);
+            continue;
+        }
+        $cursor = rtrim($cursor, '/') . '/' . $segment;
+        if (is_link($cursor)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 /** Return whether a canonical path identifies a filesystem or drive root. */
 function cms_installation_path_is_root(string $path, bool $windows = PHP_OS_FAMILY === 'Windows'): bool
 {
@@ -70,15 +114,12 @@ function cms_installation_preflight(array $options): array
     $privateInput = $options['private_path'] ?? '';
     $projectRoot = is_string($projectInput) && $projectInput !== '' ? realpath($projectInput) : false;
     $documentRoot = is_string($documentInput) && $documentInput !== '' ? realpath($documentInput) : false;
-    $privateLinkCheckPath = is_string($privateInput) ? rtrim($privateInput, "/\\\\") : '';
-    if ($privateLinkCheckPath === '' || preg_match('/\\\\A[a-z]:\\\\z/i', $privateLinkCheckPath) === 1) {
-        $privateLinkCheckPath = $privateInput;
-    }
     $privatePath = is_string($privateInput) && $privateInput !== '' ? realpath($privateInput) : false;
 
     $projectValid = $projectRoot !== false && is_dir($projectRoot);
     $documentValid = $documentRoot !== false && is_dir($documentRoot);
-    $privateValid = $privatePath !== false && is_dir($privatePath) && !is_link($privateLinkCheckPath);
+    $privateValid = $privatePath !== false && is_dir($privatePath)
+        && is_string($privateInput) && !cms_installation_path_has_symlink_component($privateInput);
 
     $add('Project directory', $projectValid, $projectValid
         ? 'Project directory exists.' : 'Project directory is missing or invalid.');
