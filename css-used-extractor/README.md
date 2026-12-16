@@ -149,3 +149,11 @@ Element selection changes received while an analysis is running are queued. Afte
 
 
 - Priority-only differences are reported separately from value conflicts and from unresolved overlaps.
+
+
+### Interpreting selector coverage in version 2.10.0
+- `matchedElements` and `elementCoverageRatio` count only elements matched by `qualified` selectors, such as class, ID, attribute and pseudo-class selectors.
+- Broad tag selectors such as `body`, `main`, `div` and `:root` are reported separately as `broad`.
+- Relational selectors such as `main article` and `section > article` are reported separately as `structural`.
+- `selectorMatchedElements` counts elements matched by any non-universal selector; it is not the qualified-coverage metric.
+- None of these ratios alone proves that a declaration wins the final cascade or is visibly applied.
