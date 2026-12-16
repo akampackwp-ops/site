@@ -77,12 +77,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         header('Location: ' . CMS_BASE_PATH . '/admin/', true, 303);
                         exit;
                     }
+                } else {
+                    cms_login_rate_limit_fail($username, $ip);
+                    cms_login_ip_rate_limit_fail($ip);
+                    cms_security_audit_log('login_failure', $username, $ip);
+                    $error = 'نام کاربری یا گذرواژه صحیح نیست.';
                 }
-
-                cms_login_rate_limit_fail($username, $ip);
-                cms_login_ip_rate_limit_fail($ip);
-                cms_security_audit_log('login_failure', $username, $ip);
-                $error = 'نام کاربری یا گذرواژه صحیح نیست.';
             }
         } else {
             // Malformed/oversized POST bodies must not bypass the IP-wide ceiling.
