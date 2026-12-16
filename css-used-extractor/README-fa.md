@@ -1,4 +1,4 @@
-# AkamPack CSS Analyzer 2.3.0
+# AkamPack CSS Analyzer 2.4.0
 
 ## نصب و به‌روزرسانی
 1. پوشه `css-used-extractor` را از مخزن دریافت کنید.
@@ -117,3 +117,43 @@
 - استفاده مجدد از رنگ‌هایی که از قبل به‌صورت custom property در CSS مرجع ثبت شده‌اند.
 - گزارش بررسی کد جدید حتی بدون اجرای تحلیل صفحه نیز قابل ذخیره است؛ دکمه ذخیره پس از بررسی کد فعال می‌شود.
 - فایل `new-code-inputs.json` متن کامل ورودی‌ها را نگه می‌دارد تا پس از Push به GitHub بتوان HTML، CSS عمومی، CSS RTL و JavaScript را مستقیماً بررسی کرد.
+
+
+## پاک‌سازی ویژگی‌های ARIA و یکپارچه‌سازی CSS — نسخه 2.4.0
+
+### بررسی ویژگی‌های ARIA
+ابزار ویژگی‌های `aria-label`، `aria-hidden`، `aria-modal` و `role` را بررسی می‌کند و فقط در صورت داشتن شواهد کافی پیشنهاد حذف می‌دهد:
+
+- `aria-label` وقتی با متن قابل مشاهده عنصر یکسان باشد، می‌تواند تکراری باشد.
+- `aria-hidden=false` و `aria-modal=false` معمولاً مقدار پیش‌فرض‌اند.
+- `role=button` روی `button`، `role=main` روی `main` و نقش‌های تکراری مشابه قابل حذف‌اند.
+- `aria-label` ضروری برای دکمه/لینک بدون متن، `aria-hidden=true` برای آیکون تزئینی و `aria-modal=true` برای مودال سفارشی نباید کورکورانه حذف شوند.
+- اگر CSS یا JavaScript به ویژگی موردنظر ارجاع داده باشد، پیشنهاد حذف آن محدود می‌شود.
+- نقش‌های بومی با توجه به تگ و context بررسی می‌شوند؛ برای مثال header/footer داخل بخش‌های معنایی الزاماً نقش banner/contentinfo ندارند.
+
+### یکپارچه‌سازی Declarationهای مشترک
+اگر چند قانون CSS متوالی و هم‌specificity ویژگی‌های یکسان داشته باشند، ابزار پیشنهاد می‌دهد Declarationهای مشترک در یک selector group قرار بگیرند و مقادیر متفاوت باقی بمانند.
+
+نمونه:
+```css
+.xxx { font-size: 19px; color: #fff; width: 100px; }
+.yyy { font-size: 19px; color: #fff; width: 150px; }
+.zzz { font-size: 19px; color: #fff; width: 200px; }
+```
+
+پیشنهاد گروه‌بندی:
+```css
+.xxx, .yyy, .zzz {
+  font-size: 19px;
+  color: #fff;
+}
+.xxx { width: 100px; }
+.yyy { width: 150px; }
+.zzz { width: 200px; }
+```
+
+اگر HTML نشان دهد عناصر واقعاً یک کامپوننت مشترک دارند (تگ یکسان و کلاس پایه مشترک)، پیشنهاد دقیق‌تر کلاس پایه و modifier نیز ساخته می‌شود؛ برای مثال `card with100`، `card with150` و `card with200`. ابزار هم تغییر کلاس‌های HTML و هم CSS متناظر را نشان می‌دهد.
+
+این پیشنهادها فقط برای قوانین ساده سطح اصلی CSS، متوالی و با specificity برابر ساخته می‌شوند. قوانین تو در توی media/supports، cascade پیچیده، shorthand/longhand و تفاوت‌های context نباید بدون بازبینی تغییر کنند. هیچ بازنویسی خودکاری انجام نمی‌شود.
+
+گزارش `new-code-audit.json` اکنون علاوه بر findings شامل `ariaCleanup` و `cssRefactors` نیز هست.
