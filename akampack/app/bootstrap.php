@@ -8,6 +8,11 @@ if (PHP_VERSION_ID < 80500) {
 
 
 $rootConfig = dirname(__DIR__) . '/config.php';
+if (is_link($rootConfig)) {
+    http_response_code(503);
+    exit('فایل تنظیمات اصلی نمی‌تواند symlink باشد.');
+}
+
 if (!is_file($rootConfig)) {
     define('CMS_INSTALLED', false);
     return;
@@ -65,6 +70,11 @@ if ($privatePath === false || !is_dir($privatePath)) {
 if (cms_installation_path_is_root($privatePath)) {
     http_response_code(503);
     exit('مسیر فضای ذخیره‌سازی خصوصی نمی‌تواند ریشه درایو یا فایل‌سیستم باشد.');
+}
+
+if (!cms_installation_directory_permissions_safe($privatePath)) {
+    http_response_code(503);
+    exit('مجوزهای پوشه اصلی فضای ذخیره‌سازی خصوصی باید محدود به مالک باشد.');
 }
 
 if (!is_readable($privatePath) || !is_writable($privatePath)) {
