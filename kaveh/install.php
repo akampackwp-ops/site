@@ -9,9 +9,9 @@ if (is_file($configFile) || is_file($lockFile)) {
     http_response_code(403);
     exit('Kaveh is already installed. Remove this installer from the web root.');
 }
-if (PHP_VERSION_ID < 80200 || !extension_loaded('pdo_mysql')) {
+if (PHP_VERSION_ID < 80500 || !extension_loaded('pdo_mysql')) {
     http_response_code(500);
-    exit('Kaveh requires PHP 8.2+ and PDO MySQL.');
+    exit('Kaveh requires PHP 8.5+ and PDO MySQL.');
 }
 
 session_start();
