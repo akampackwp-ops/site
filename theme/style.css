@@ -2567,17 +2567,21 @@ p:not(:first-child){margin-block-start:12px}
 }
 
 
-/* Keep split-media photos fully visible on mobile */
+/* Match split-media mobile image sizing to the story image */
 @media (max-width:750px) {
   .split-media figure{
+    width:min(100%,320px);
     height:auto;
+    max-height:none;
     aspect-ratio:auto;
+    margin-inline:auto;
     overflow:visible;
   }
   .split-media figure img{
+    display:block;
     width:100%;
     height:auto;
-    max-height:none;
+    max-height:260px;
     object-fit:contain;
     object-position:center;
   }
