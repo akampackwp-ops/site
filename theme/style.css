@@ -3288,3 +3288,37 @@ main .table.spec.back-light{width:100%;max-width:none}
     min-width:0;
   }
 }
+
+
+/* Real 16px mobile gutters on the inner content of the supplied sections */
+@media(max-width:560px){
+  .management-note,
+  .cl-story,
+  .cl-profile.identity,
+  .cl-contact.cutout,
+  .cl-contact.info,
+  .cta.contact{
+    padding-inline:0!important;
+  }
+  .management-note>.management-note-grid,
+  .cl-story>.layout,
+  .cl-profile.identity>.layout,
+  .cl-contact.cutout>.scene-inner,
+  .cl-contact.info>.info-wrap,
+  .cta.contact>.container{
+    display:block;
+    width:calc(100% - 32px)!important;
+    max-width:1240px!important;
+    margin-inline:auto!important;
+    box-sizing:border-box;
+  }
+  .cl-story>.layout{
+    display:grid;
+  }
+  .management-note>.management-note-grid{
+    display:grid;
+  }
+  .cl-profile.identity>.layout{
+    display:flex;
+  }
+}
