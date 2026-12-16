@@ -59,9 +59,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $values[$key] = $value;
     }
-    $sourceText = $_POST['source_json'] ?? $sourceText;
-    if (!is_string($sourceText) || strlen($sourceText) > 5242880) {
+    if (!array_key_exists('source_json', $_POST) || !is_string($_POST['source_json']) || strlen($_POST['source_json']) > 5242880) {
         $error = 'حجم یا قالب محتوای JSON معتبر نیست.';
+    } else {
+        $sourceText = $_POST['source_json'];
     }
     if ($error === '') {
         try {
