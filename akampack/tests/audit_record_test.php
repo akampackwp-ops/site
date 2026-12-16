@@ -64,4 +64,56 @@ foreach ($cases as [$label, $record, $month, $expected]) {
     }
 }
 
-echo 'Audit record tests passed (' . count($cases) . " cases).\n";
+
+$cleanupCases = 0;
+$cleanupAssert = static function (bool $condition, string $label) use (&$cleanupCases): void {
+    $cleanupCases++;
+    if (!$condition) {
+        throw new RuntimeException('Audit handle cleanup test failed: ' . $label);
+    }
+};
+
+$cleanupAssert(cms_audit_record_close_handle(null), 'null handle is harmless');
+$cleanupAssert(cms_audit_record_close_handle('not-a-resource'), 'non-resource handle is harmless');
+
+$tempPath = tempnam(sys_get_temp_dir(), 'cms-audit-reader-');
+if (!is_string($tempPath)) {
+    throw new RuntimeException('Could not create audit cleanup test file.');
+}
+try {
+    $handle = fopen($tempPath, 'c+b');
+    if (!is_resource($handle) || !flock($handle, LOCK_SH)) {
+        throw new RuntimeException('Could not prepare shared audit cleanup lock.');
+    }
+    fwrite($handle, 'preserve-this-record');
+    $cleanupAssert(cms_audit_record_close_handle($handle), 'shared lock and file handle close successfully');
+    $cleanupAssert(!is_resource($handle), 'successful cleanup closes the original handle');
+    $cleanupAssert(file_get_contents($tempPath) === 'preserve-this-record', 'cleanup does not alter audit file contents');
+
+    $exclusiveHandle = fopen($tempPath, 'c+b');
+    $exclusiveLock = is_resource($exclusiveHandle) && flock($exclusiveHandle, LOCK_EX);
+    $cleanupAssert($exclusiveLock, 'exclusive lock can be acquired after reader cleanup');
+    if (is_resource($exclusiveHandle)) {
+        cms_audit_record_close_handle($exclusiveHandle);
+    }
+
+    $closedHandle = fopen($tempPath, 'rb');
+    if (!is_resource($closedHandle)) {
+        throw new RuntimeException('Could not prepare already-closed handle test.');
+    }
+    fclose($closedHandle);
+    $cleanupAssert(cms_audit_record_close_handle($closedHandle), 'already-closed handle is harmless');
+    $cleanupAssert(cms_audit_record_close_handle($closedHandle), 'repeated cleanup is harmless');
+} finally {
+    @unlink($tempPath);
+}
+
+$memoryHandle = fopen('php://memory', 'r+');
+if (!is_resource($memoryHandle)) {
+    throw new RuntimeException('Could not prepare non-lockable stream test.');
+}
+$memoryCleanupResult = cms_audit_record_close_handle($memoryHandle);
+$cleanupAssert(!is_resource($memoryHandle), 'handle closes even when stream unlock is unsupported');
+$cleanupAssert($memoryCleanupResult === false, 'cleanup reports unsupported unlock while still closing the handle');
+
+echo 'Audit record tests passed (' . count($cases) . ' normalization cases, ' . $cleanupCases . " cleanup assertions).\n";
