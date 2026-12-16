@@ -18,13 +18,14 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
 }
 
 $user = cms_current_user();
+cms_auth_clear_session();
+
+// Record success only after the server-side session was actually destroyed.
 cms_security_audit_log(
     'logout_success',
     is_array($user) ? (string) $user['username'] : null,
     filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
 );
-
-cms_auth_clear_session();
 
 header('Location: ' . CMS_BASE_PATH . '/admin/login.php', true, 303);
 exit;
