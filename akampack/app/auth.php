@@ -51,7 +51,7 @@ function cms_auth_start(): void
 function cms_auth_db(): PDO
 {
     $config = require dirname(__DIR__) . '/config.php';
-    return cms_db($config['db']);
+    return cms_db($config);
 }
 
 function cms_csrf_token(): string
