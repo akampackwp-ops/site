@@ -2930,3 +2930,76 @@ main .table.spec.back-light{width:100%;max-width:none}
   .paper-products .product-columns article:nth-child(2n){border-inline-end:0}
   .paper-products .product-columns article:nth-last-child(-n+2){border-bottom:0}
 }
+
+
+/* Two portraits per slide with normal page gutters */
+.hero.hero-portraits .hero-visual.four{
+  display:block;
+  width:min(1240px,calc(100% - 48px));
+  height:auto;
+  margin:0 auto;
+  overflow:hidden;
+}
+.hero.hero-portraits .portrait-slides{
+  position:relative;
+  width:100%;
+  height:clamp(280px,36vw,460px);
+  overflow:hidden;
+}
+.hero.hero-portraits .portrait-slides>.portrait-pair{
+  position:absolute;
+  inset:0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  width:100%;
+  height:100%;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .55s ease,visibility 0s linear .55s;
+}
+.hero.hero-portraits .portrait-slides>.portrait-pair.is-active{
+  opacity:1;
+  visibility:visible;
+  transition:opacity .55s ease,visibility 0s;
+}
+.hero.hero-portraits .portrait-slides>.portrait-pair>.portrait{
+  position:relative;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  overflow:hidden;
+}
+.hero.hero-portraits .portrait-slides>.portrait-pair .portrait img{
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  object-fit:cover;
+  object-position:center 25%;
+}
+.hero.hero-portraits .portrait-slides>.portrait-pair .portrait figcaption{
+  position:absolute;
+  inset-inline:0;
+  bottom:0;
+  padding:22px 12px 9px;
+  background:linear-gradient(transparent,rgba(5,22,38,.82));
+  color:#fff;
+  font:700 10px/1.8 Dana,sans-serif;
+}
+.hero.hero-portraits .hero-foot{
+  width:min(1240px,calc(100% - 48px));
+  margin:16px auto 0;
+}
+@media(max-width:760px){
+  .hero.hero-portraits{padding-block:28px 24px}
+  .hero.hero-portraits .hero-visual.four{width:calc(100% - 32px)}
+  .hero.hero-portraits .portrait-slides{height:clamp(250px,72vw,330px)}
+  .hero.hero-portraits .portrait-slides>.portrait-pair{gap:9px}
+  .hero.hero-portraits .hero-foot{width:calc(100% - 32px);margin-top:12px}
+}
+@media(max-width:420px){
+  .hero.hero-portraits .portrait-slides{height:280px}
+}
