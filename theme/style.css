@@ -1195,8 +1195,7 @@ main .splitbox.split-style1 .splitboxlead{max-width:720px}
 main .imagebox.img-style2.back-light{grid-template-columns:1fr;gap:26px;padding:52px 0}
 main .imagebox.img-style2.back-light .imageboxcontent{order:1}
 main .imagebox.img-style2.back-light .imageboxmedia{order:2}
-.engineering{padding-inline:7vw;gap:30px}
-.engineering-image{height:390px}
+
 }
 @keyframes p83In {
 from{opacity:0;transform:translateY(10px)}
@@ -1510,7 +1509,6 @@ main .cta{padding:34px 15px}
 .contact-root .message-head p{margin-top:8px}
 }
 @media(max-width:600px) {
-.engineering{padding:0 20px 55px;grid-template-columns:1fr;gap:25px}
 .engineering-image{height:260px}
 .engineering .metrics{gap:6px}
 .engineering .metrics>div{padding:10px 7px}
@@ -1928,7 +1926,7 @@ body>header:not([class]){position:relative}
 .message .submit{align-items:flex-start;flex-direction:column}
 .engineering-image{min-height:250px}
 .engineering-text{padding:34px 18px}
-.development{padding:40px 16px}
+.development{padding-block:40px}
 .cl-profile,.cl-story{padding:38px 16px}
 .cl-profile .layout{grid-template-columns:38px minmax(0,1fr);gap:14px}
 .cl-profile .count span{font-size:21px}
