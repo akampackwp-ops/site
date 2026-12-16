@@ -346,4 +346,4 @@ C:\xampp\php\php.exe tests\content_admin_input_test.php
 C:\xampp\php\php.exe tests\content_admin_routes_test.php
 ```
 
-آزمون ورودی JSON شامل ۱۰ assertion و آزمون ایستای قرارداد مسیرها شامل ۱۱ assertion است. این آزمون‌ها جایگزین اجرای دستی در مرورگر، بررسی CSRF/session، اجرای PHP 8.5 و آزمون یکپارچه MariaDB نیستند.
+آزمون ورودی JSON شامل ۹ assertion و آزمون ایستای قرارداد مسیرها شامل ۱۱ assertion است. این آزمون‌ها جایگزین اجرای دستی در مرورگر، بررسی CSRF/session، اجرای PHP 8.5 و آزمون یکپارچه MariaDB نیستند.
