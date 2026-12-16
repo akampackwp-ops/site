@@ -3101,3 +3101,31 @@ main .table.spec.back-light{width:100%;max-width:none}
     grid-column:auto;
   }
 }
+
+
+/* Place the 1400 start-year marker below the identity text on mobile */
+@media(max-width:520px){
+  .cl-profile.identity .layout{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:16px;
+  }
+  .cl-profile.identity .layout>.content{
+    order:1;
+    width:100%;
+    max-width:none;
+  }
+  .cl-profile.identity .layout>.mark{
+    order:2;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    min-height:96px;
+    box-sizing:border-box;
+    padding:16px 20px;
+  }
+  .cl-profile.identity .layout>.mark strong{font-size:36px}
+}
