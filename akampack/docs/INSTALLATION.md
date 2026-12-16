@@ -54,13 +54,13 @@ C:\xampp\
 1. از دیتابیس و کل پوشه خصوصی خارج از DocumentRoot نسخه پشتیبان قابل‌بازیابی تهیه کنید.
 2. در CMD ویندوز وارد پوشه برنامه شوید و ابتدا فقط برنامه‌ریزی را اجرا کنید:
    ```bat
-   cd /d C:\xampp\\htdocs\\akampack
-   C:\xampp\\php\\php.exe bin\\migrate.php
+   cd /d C:\xampp\htdocs\akampack
+   C:\xampp\php\php.exe bin\migrate.php
    ```
 3. خروجی dry-run باید نسخه‌های ثبت‌شده و migrationهای در انتظار را دقیقاً نشان دهد. برای نصب فعلی که تا نسخه 005 ارتقا یافته، انتظار می‌رود فقط `006_add_user_auth_version` در فهرست pending باشد؛ اگر وضعیت دیگری دیدید، `--apply` اجرا نکنید.
 4. فقط پس از بررسی خروجی و تهیه backup، دستور صریح زیر را اجرا کنید:
    ```bat
-   C:\xampp\\php\\php.exe bin\\migrate.php --apply
+   C:\xampp\php\php.exe bin\migrate.php --apply
    ```
 5. پس از پایان، dry-run را دوباره اجرا کنید؛ باید هیچ migration در انتظاری باقی نمانده باشد.
 
