@@ -174,11 +174,11 @@ try {
     $throws(static fn () => cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page',
         'title' => 'تکراری',
-        'slug' => 'home',
+        'slug' => 'about',
     ], ['title' => 'این فایل باید پاک شود']), 'duplicate slug transaction rejected');
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM content_items')->fetchColumn() === 1, 'failed insert rolled back');
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM content_items')->fetchColumn() === 2, 'failed insert rolled back');
     $pageFiles = glob($jsonRoot . '/pages/*.json') ?: [];
-    $assert(count($pageFiles) === 1, 'failed transaction source compensated');
+    $assert(count($pageFiles) === 2, 'failed transaction source compensated');
     $tests += 3;
 
     $throws(static fn () => cms_content_repository_list($pdo, 'page', 101, 0), 'oversized page size rejected');
