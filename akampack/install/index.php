@@ -339,11 +339,27 @@ try {
         fclose($installLockHandle);
     }
 
-    if (!rename($temporaryConfig, $configFile)) {
-        throw new RuntimeException('Config file activation failed.');
+    // Publish by creating a hard link: unlike rename(), link() fails if the
+    // destination already exists, so a concurrent file cannot be overwritten.
+    // The temporary file and destination are siblings on the same filesystem.
+    if (!@link($temporaryConfig, $configFile)) {
+        throw new RuntimeException('Config file could not be published without replacement.');
     }
-    $temporaryConfig = null;
     $configActivated = true;
+
+    // The final config is already complete and active. Failure to remove the
+    // temporary name must not roll back or misreport the successful publish.
+    $temporaryPathInfo = @lstat($temporaryConfig);
+    $temporaryMatches = is_array($temporaryPathInfo)
+        && (($temporaryPathInfo['mode'] & 0170000) === 0100000)
+        && is_array($temporaryConfigIdentity)
+        && $temporaryPathInfo['dev'] === $temporaryConfigIdentity['dev']
+        && $temporaryPathInfo['ino'] === $temporaryConfigIdentity['ino'];
+    if ($temporaryMatches && @unlink($temporaryConfig)) {
+        $temporaryConfig = null;
+    } else {
+        error_log('CMS installer could not remove the temporary config name after publishing config.php.');
+    }
 
     flock($guardHandle, LOCK_UN);
     fclose($guardHandle);
