@@ -277,18 +277,26 @@ try {
     header('Location: ../admin/login.php', true, 303);
     exit;
 } catch (Throwable $exception) {
+    $cleanupComplete = true;
     if (!$configActivated) {
-        if (is_string($temporaryConfig) && is_file($temporaryConfig)) {
-            @unlink($temporaryConfig);
+        if (is_string($temporaryConfig) && file_exists($temporaryConfig)) {
+            if (is_link($temporaryConfig) || !@unlink($temporaryConfig)) {
+                $cleanupComplete = false;
+                error_log('CMS installer cleanup could not remove its temporary config file.');
+            }
         }
-        if ($installLockCreated && is_file($installLockPath) && !is_link($installLockPath)) {
-            @unlink($installLockPath);
+        if ($installLockCreated && file_exists($installLockPath)) {
+            if (is_link($installLockPath) || !@unlink($installLockPath)) {
+                $cleanupComplete = false;
+                error_log('CMS installer cleanup could not remove its install marker.');
+            }
         }
         if (isset($pdo) && $pdo instanceof PDO) {
             if ($createdUsersTable) {
                 try {
                     $pdo->exec('DROP TABLE users');
                 } catch (Throwable) {
+                    $cleanupComplete = false;
                     error_log('CMS installer cleanup could not remove its newly-created users table.');
                 }
             }
@@ -296,6 +304,7 @@ try {
                 try {
                     $pdo->exec('DROP TABLE schema_migrations');
                 } catch (Throwable) {
+                    $cleanupComplete = false;
                     error_log('CMS installer cleanup could not remove its newly-created migration table.');
                 }
             }
@@ -304,5 +313,8 @@ try {
     error_log('CMS installer failed: ' . get_class($exception));
     flock($guardHandle, LOCK_UN);
     fclose($guardHandle);
-    installer_form('نصب کامل نشد. اتصال دیتابیس، مجوز نوشتن فایل تنظیمات و فضای ذخیره‌سازی را بررسی کنید؛ خطای نیمه‌کاره به‌صورت خودکار پاک‌سازی شده است، مگر اینکه خطای پاک‌سازی در گزارش سرور ثبت شده باشد.');
+    $failureMessage = $cleanupComplete
+        ? 'نصب کامل نشد و منابع ایجادشده در این تلاش پاک‌سازی شدند. اتصال دیتابیس و مجوز نوشتن را بررسی کنید.'
+        : 'نصب کامل نشد و پاک‌سازی کامل تأیید نشد. پیش از تلاش دوباره، فایل‌های تنظیمات و نشانگر نصب و جدول‌های دیتابیس را بررسی کنید.';
+    installer_form($failureMessage);
 }
