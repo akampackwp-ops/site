@@ -1660,18 +1660,19 @@ body>header:not([class]){position:relative;z-index:29;width:100%;border-bottom:1
 .hero.hero-portraits .hero-visual.four{gap:9px}
 .hero.hero-portraits .hero-foot{flex-direction:column;gap:4px}
 }
-.cl-contact.cutout{/* padding:66px 24px; *//* background:#eaf0f4; *//* color:#17364b; */}
-.cl-contact.cutout .scene-heading .eyebrow{/* display:block; *//* margin-bottom:8px; *//* color:#28749b; *//* font:800 10px/1.8 Dana,sans-serif; */}
-.cl-contact.cutout .scene-heading h2{margin:0;color:#153950;font:800 27px/1.6 Dana,sans-serif}
-.cl-contact.cutout .scene-heading>p{max-width:340px;margin:0;color:#60798a;font:400 12px/2 Dana,sans-serif}
+.cl-contact.cutout{padding:68px 24px;background:#102b3e;color:#f5f8fa}
+.cl-contact.cutout .scene-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 30px;background:transparent;border:0}
+.cl-contact.cutout .scene-heading .eyebrow{display:block;margin:0 0 8px;color:#8bc4e2;font:800 10px/1.8 Dana,sans-serif}
+.cl-contact.cutout .scene-heading h2{margin:0;color:#fff;font:800 27px/1.6 Dana,sans-serif}
+.cl-contact.cutout .scene-heading>p{max-width:340px;margin:0;color:#b5c6d1;font:400 12px/2 Dana,sans-serif}
 .cl-contact.cutout .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.cl-contact.cutout .grid>a{display:flex;flex-direction:column;justify-content:flex-end;gap:9px;padding:22px 18px;border:1px solid #c8d8e2;background:#fff;color:#17364b;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));transition:background-color .2s,border-color .2s,transform .2s}
+.cl-contact.cutout .grid>a{display:flex;min-height:210px;flex-direction:column;justify-content:flex-end;gap:9px;padding:24px 20px;border:1px solid #35576b;background:#173b53;color:#fff;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));transition:background-color .2s,border-color .2s,transform .2s}
 .cl-contact.cutout .grid>a:hover{transform:translateY(-4px)}
-.cl-contact.cutout .grid>a:nth-child(2n){border-color:#173b53;background:#173b53;color:#fff}
+.cl-contact.cutout .grid>a:nth-child(2n){border-color:#28749b;background:#28749b;color:#fff}
 .cl-contact.cutout .grid>a>span:first-child{display:grid;place-items:center;width:40px;height:40px;margin-bottom:auto;font-size:19px;line-height:1}
-.cl-contact.cutout .grid>a>span:nth-child(2){color:#4383a2;font:700 11px/1.8 Dana,sans-serif}
+.cl-contact.cutout .grid>a>span:nth-child(2){color:#a9c8d9;font:700 11px/1.8 Dana,sans-serif}
 .cl-contact.cutout .grid>a>strong{display:block;max-inline-size:100%;overflow-wrap:anywhere;color:inherit;font:700 13px/1.8 Dana,sans-serif}
-.cl-contact.cutout .grid>a>span:last-child{position:absolute;top:17px;inset-inline-end:18px;opacity:.65;font-size:15px}
+.cl-contact.cutout .grid>a>span:last-child{position:absolute;top:17px;inset-inline-end:18px;opacity:.75;font-size:15px}
 .cl-contact.info{padding:64px 24px;background:#102f45;color:#fff}
 .cl-contact.info .scene-intro{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:24px;background:rgb(255,255,255,0);border:0}
 .cl-contact.info .scene-intro .eyebrow{display:block;margin-bottom:8px;color:#8fc6e1;font:800 10px/1.8 Dana,sans-serif}
