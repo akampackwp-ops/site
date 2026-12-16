@@ -9,6 +9,7 @@
   },
   "permissions": [],
   "host_permissions": [
-    "<all_urls>"
+    "<all_urls>",
+    "file:///*"
   ]
 }
