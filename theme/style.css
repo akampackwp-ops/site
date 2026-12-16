@@ -3029,3 +3029,22 @@ main .table.spec.back-light{width:100%;max-width:none}
   .hero.hero-portraits .hero-foot>span{text-align:left}
   .hero.hero-portraits .hero-foot>b{text-align:right}
 }
+
+
+/* Consistent mobile side gutters for management and story sections */
+@media(max-width:560px){
+  .management-note{padding-inline:20px}
+  .management-note>.management-note-grid{
+    width:100%;
+    max-width:1240px;
+    margin-inline:auto;
+    box-sizing:border-box;
+  }
+  .cl-story.intro{padding-inline:20px}
+  .cl-story.intro>.layout{
+    width:100%;
+    max-width:1240px;
+    margin-inline:auto;
+    box-sizing:border-box;
+  }
+}
