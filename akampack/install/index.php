@@ -148,7 +148,13 @@ foreach (['json', 'security'] as $directoryName) {
     if (is_link($directory) || !is_dir($directory) || !is_writable($directory)) {
         installer_form('یکی از پوشه‌های خصوصی معتبر یا قابل نوشتن نیست.');
     }
-    @chmod($directory, 0700);
+    if (!@chmod($directory, 0700)) {
+        installer_form('مجوزهای امن پوشه خصوصی قابل تنظیم نیست؛ نصب متوقف شد.');
+    }
+    clearstatcache(true, $directory);
+    if (is_link($directory) || !is_dir($directory) || !is_writable($directory)) {
+        installer_form('اعتبار پوشه خصوصی پس از تنظیم مجوز قابل تأیید نیست.');
+    }
 }
 
 $guardPath = $privatePath . DIRECTORY_SEPARATOR . 'installer.guard';
