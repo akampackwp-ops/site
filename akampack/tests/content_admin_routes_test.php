@@ -23,6 +23,7 @@ $edit = $read('admin/content-edit.php');
 $auditWriter = $read('app/security_audit.php');
 $auditPage = $read('admin/audit.php');
 $dashboard = $read('admin/index.php');
+$auth = $read('app/auth.php');
 
 $assert(str_contains($list, "cms_require_permission('content.manage')"), 'list route checks content permission');
 $assert(str_contains($create, "cms_require_permission('content.manage')"), 'create route checks content permission');
@@ -79,4 +80,11 @@ $assert(str_contains($edit, "!array_key_exists('source_json', \$_POST)"), 'edit 
 $assert(str_contains($edit, "!is_string(\$_POST['source_json'])"), 'edit route rejects a non-string JSON source');
 $assert(str_contains($edit, "else {\n        \$sourceText = \$_POST['source_json'];"), 'edit route uses only the explicitly submitted JSON source');
 
-echo "Content admin route contract tests passed (51 assertions).\n";
+$assert(str_contains($auth, "header('Cross-Origin-Resource-Policy: same-origin')"), 'admin responses restrict cross-origin resource embedding');
+$assert(str_contains($auth, "header('X-Permitted-Cross-Domain-Policies: none')"), 'admin responses disable legacy cross-domain policy files');
+$assert(str_contains($auth, "header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0')"), 'admin responses are not stored by caches');
+$assert(str_contains($auth, "header('Pragma: no-cache')"), 'admin responses retain legacy no-cache directive');
+$assert(str_contains($auth, "header(\"Content-Security-Policy: default-src 'self'"), 'admin responses retain restrictive content security policy');
+$assert(str_contains($auth, 'cms_admin_security_headers();'), 'admin security headers are applied during session initialization');
+
+echo "Content admin route contract tests passed (57 assertions).\n";
