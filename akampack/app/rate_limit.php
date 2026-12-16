@@ -1,0 +1,134 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/bootstrap.php';
+
+if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
+    http_response_code(503);
+    exit('سامانه نصب نشده است.');
+}
+
+const CMS_LOGIN_RATE_LIMIT_MAX = 5;
+const CMS_LOGIN_RATE_LIMIT_WINDOW = 900;
+const CMS_LOGIN_RATE_LIMIT_LOCKOUT = 900;
+
+function cms_rate_limit_directory(): string
+{
+    $directory = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'security' . DIRECTORY_SEPARATOR . 'rate-limits';
+
+    if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
+        throw new RuntimeException('امکان ایجاد فضای محدودسازی ورود وجود ندارد.');
+    }
+
+    if (is_link($directory) || !is_writable($directory)) {
+        throw new RuntimeException('فضای محدودسازی ورود امن یا قابل نوشتن نیست.');
+    }
+
+    return $directory;
+}
+
+function cms_rate_limit_key(string $scope, string $identity): string
+{
+    return hash_hmac('sha256', $scope . "\\0" . $identity, hash('sha256', CMS_PRIVATE_PATH));
+}
+
+/**
+ * Read and update one rate-limit record under an exclusive file lock.
+ * The stored filename is a keyed digest; raw usernames and IP addresses are
+ * never written to disk.
+ */
+function cms_rate_limit_update(string $key, callable $update): mixed
+{
+    $file = cms_rate_limit_directory() . DIRECTORY_SEPARATOR . $key . '.json';
+    $handle = fopen($file, 'c+');
+
+    if ($handle === false) {
+        throw new RuntimeException('خواندن وضعیت محدودسازی ورود ممکن نیست.');
+    }
+
+    try {
+        if (!flock($handle, LOCK_EX)) {
+            throw new RuntimeException('قفل‌گذاری وضعیت محدودسازی ورود ناموفق بود.');
+        }
+
+        rewind($handle);
+        $raw = stream_get_contents($handle);
+        $state = is_string($raw) && $raw !== '' ? json_decode($raw, true) : [];
+        if (!is_array($state)) {
+            $state = [];
+        }
+
+        $now = time();
+        $result = $update($state, $now);
+
+        rewind($handle);
+        if (!ftruncate($handle, 0)) {
+            throw new RuntimeException('به‌روزرسانی وضعیت محدودسازی ورود ناموفق بود.');
+        }
+
+        $encoded = json_encode($state, JSON_THROW_ON_ERROR);
+        if (fwrite($handle, $encoded) !== strlen($encoded)) {
+            throw new RuntimeException('ذخیره وضعیت محدودسازی ورود کامل نشد.');
+        }
+        fflush($handle);
+
+        return $result;
+    } finally {
+        flock($handle, LOCK_UN);
+        fclose($handle);
+    }
+}
+
+function cms_login_rate_limit_status(string $username, string $ip): int
+{
+    $key = cms_rate_limit_key('login', mb_strtolower(trim($username), 'UTF-8') . "\\0" . $ip);
+
+    return cms_rate_limit_update($key, static function (array &$state, int $now): int {
+        $blockedUntil = (int) ($state['blocked_until'] ?? 0);
+        if ($blockedUntil > $now) {
+            return $blockedUntil - $now;
+        }
+
+        if ($blockedUntil !== 0) {
+            $state = [];
+        }
+
+        $attempts = array_values(array_filter(
+            (array) ($state['attempts'] ?? []),
+            static fn ($time): bool => is_int($time) && $time > ($now - CMS_LOGIN_RATE_LIMIT_WINDOW)
+        ));
+        $state['attempts'] = $attempts;
+
+        return 0;
+    });
+}
+
+function cms_login_rate_limit_fail(string $username, string $ip): int
+{
+    $key = cms_rate_limit_key('login', mb_strtolower(trim($username), 'UTF-8') . "\\0" . $ip);
+
+    return cms_rate_limit_update($key, static function (array &$state, int $now): int {
+        $attempts = array_values(array_filter(
+            (array) ($state['attempts'] ?? []),
+            static fn ($time): bool => is_int($time) && $time > ($now - CMS_LOGIN_RATE_LIMIT_WINDOW)
+        ));
+        $attempts[] = $now;
+        $state['attempts'] = $attempts;
+
+        if (count($attempts) >= CMS_LOGIN_RATE_LIMIT_MAX) {
+            $state['blocked_until'] = $now + CMS_LOGIN_RATE_LIMIT_LOCKOUT;
+            return CMS_LOGIN_RATE_LIMIT_LOCKOUT;
+        }
+
+        return 0;
+    });
+}
+
+function cms_login_rate_limit_clear(string $username, string $ip): void
+{
+    $key = cms_rate_limit_key('login', mb_strtolower(trim($username), 'UTF-8') . "\\0" . $ip);
+
+    cms_rate_limit_update($key, static function (array &$state, int $now): void {
+        $state = [];
+    });
+}
