@@ -1,0 +1,66 @@
+[
+  {
+    "className": "test-elem",
+    "tag": "div",
+    "nodeIndex": 0,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "future",
+    "tag": "section",
+    "nodeIndex": 77,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "one-intro",
+    "tag": "section",
+    "nodeIndex": 440,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "one-wrap",
+    "tag": "div",
+    "nodeIndex": 441,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "one-intro-inner",
+    "tag": "div",
+    "nodeIndex": 441,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "one-mark",
+    "tag": "div",
+    "nodeIndex": 442,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "one-lead",
+    "tag": "p",
+    "nodeIndex": 448,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "one-index",
+    "tag": "div",
+    "nodeIndex": 449,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  }
+]

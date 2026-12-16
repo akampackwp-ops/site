@@ -1,0 +1,500 @@
+{
+  "cleanupFindings": [
+    {
+      "type": "css-refactor",
+      "className": ".hero-actions, .button",
+      "message": "ویژگی‌های مشترک در 2 قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",
+      "htmlSuggestion": "کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",
+      "cssSuggestion": ".hero-actions,\n.button {\n  align-items: center;\n}\n\n.hero-actions {\n  display: flex;\n  gap: 12px;\n  flex-wrap: wrap;\n  margin-top: 25px;\n}\n\n.button {\n  display: inline-flex;\n  min-height: 46px;\n  justify-content: center;\n  gap: 6px;\n  padding: 10px 20px;\n  border: 0px;\n  background: rgb(7, 86, 165);\n  color: rgb(255, 255, 255);\n  font-size: 12px;\n  font-weight: 700;\n  line-height: 1.4;\n  text-align: center;\n}"
+    },
+    {
+      "type": "css-refactor",
+      "className": ".hero-note b, .hero-note span",
+      "message": "ویژگی‌های مشترک در 2 قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",
+      "htmlSuggestion": "کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",
+      "cssSuggestion": ".hero-note b,\n.hero-note span {\n  display: block;\n}\n\n.hero-note b {\n  font-weight: 700;\n  font-size: 25px;\n  color: rgb(180, 215, 255);\n}\n\n.hero-note span {\n  line-height: 2;\n  margin-top: 5px;\n  font-size: 13px;\n  color: rgb(210, 229, 247);\n}"
+    },
+    {
+      "type": "css-refactor",
+      "className": ":is(.industries, .split-list) .split, .split-list .eco-points",
+      "message": "ویژگی‌های مشترک در 2 قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",
+      "htmlSuggestion": "کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",
+      "cssSuggestion": ":is(.industries, .split-list) .split,\n.split-list .eco-points {\n  display: grid;\n}\n\n:is(.industries, .split-list) .split {\n  grid-template-columns: 1fr 1fr;\n  gap: 58px;\n  align-items: center;\n}\n\n.split-list .eco-points {\n  gap: 10px;\n}"
+    },
+    {
+      "type": "css-refactor",
+      "className": ":is(.table.compare, .table.spec, .text-table, .table.wide) .table-wrap, :is(.table.compare, .table.spec, .text-table, .table.wide) .data-table",
+      "message": "ویژگی‌های مشترک در 2 قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",
+      "htmlSuggestion": "کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",
+      "cssSuggestion": ":is(.table.compare, .table.spec, .text-table, .table.wide) .table-wrap,\n:is(.table.compare, .table.spec, .text-table, .table.wide) .data-table {\n  width: 100%;\n}\n\n:is(.table.compare, .table.spec, .text-table, .table.wide) .table-wrap {\n  overflow-x: auto;\n}\n\n:is(.table.compare, .table.spec, .text-table, .table.wide) .data-table {\n  min-width: 640px;\n  border-collapse: collapse;\n  font-size: 12px;\n  line-height: 2;\n  text-align: start;\n}"
+    },
+    {
+      "type": "css-refactor",
+      "className": ".content-block.text-list .buying-list li strong, .content-block.text-list .buying-list li span",
+      "message": "ویژگی‌های مشترک در 2 قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",
+      "htmlSuggestion": "کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",
+      "cssSuggestion": ".content-block.text-list .buying-list li strong,\n.content-block.text-list .buying-list li span {\n  display: block;\n}\n\n.content-block.text-list .buying-list li strong {\n  margin-bottom: 3px;\n  color: rgb(41, 71, 98);\n  font-size: 12px;\n  font-weight: 800;\n  line-height: 1.9;\n}\n\n.content-block.text-list .buying-list li span {\n  color: rgb(113, 128, 146);\n  font-size: 11px;\n  line-height: 1.95;\n}"
+    },
+    {
+      "type": "css-refactor",
+      "className": ".content .wrap, .content .pictures",
+      "message": "ویژگی‌های مشترک در 2 قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",
+      "htmlSuggestion": "کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",
+      "cssSuggestion": ".content .wrap,\n.content .pictures {\n  display: grid;\n}\n\n.content .wrap {\n  grid-template-columns: 1fr 1fr;\n  gap: 6%;\n  align-items: center;\n}\n\n.content .pictures {\n  grid-template-columns: repeat(2, minmax(0px, 1fr));\n  gap: 10px;\n}"
+    },
+    {
+      "type": "css-refactor",
+      "className": ".eco .split, .eco .eco-points",
+      "message": "ویژگی‌های مشترک در 2 قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",
+      "htmlSuggestion": "کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",
+      "cssSuggestion": ".eco .split,\n.eco .eco-points {\n  display: grid;\n}\n\n.eco .split {\n  grid-template-columns: 1fr 1fr;\n  gap: 58px;\n  align-items: center;\n}\n\n.eco .eco-points {\n  gap: 10px;\n}"
+    }
+  ],
+  "ariaCleanup": [],
+  "cssRefactors": [
+    {
+      "selectors": [
+        ".hero-actions",
+        ".button"
+      ],
+      "commonDeclarations": [
+        {
+          "property": "align-items",
+          "value": "center"
+        }
+      ],
+      "remaining": [
+        {
+          "selector": ".hero-actions",
+          "declarations": [
+            {
+              "property": "display",
+              "value": "flex"
+            },
+            {
+              "property": "gap",
+              "value": "12px"
+            },
+            {
+              "property": "flex-wrap",
+              "value": "wrap"
+            },
+            {
+              "property": "margin-top",
+              "value": "25px"
+            }
+          ]
+        },
+        {
+          "selector": ".button",
+          "declarations": [
+            {
+              "property": "display",
+              "value": "inline-flex"
+            },
+            {
+              "property": "min-height",
+              "value": "46px"
+            },
+            {
+              "property": "justify-content",
+              "value": "center"
+            },
+            {
+              "property": "gap",
+              "value": "6px"
+            },
+            {
+              "property": "padding",
+              "value": "10px 20px"
+            },
+            {
+              "property": "border",
+              "value": "0px"
+            },
+            {
+              "property": "background",
+              "value": "rgb(7, 86, 165)"
+            },
+            {
+              "property": "color",
+              "value": "rgb(255, 255, 255)"
+            },
+            {
+              "property": "font-size",
+              "value": "12px"
+            },
+            {
+              "property": "font-weight",
+              "value": "700"
+            },
+            {
+              "property": "line-height",
+              "value": "1.4"
+            },
+            {
+              "property": "text-align",
+              "value": "center"
+            }
+          ]
+        }
+      ],
+      "specificity": 100,
+      "proposedCss": ".hero-actions,\n.button {\n  align-items: center;\n}\n\n.hero-actions {\n  display: flex;\n  gap: 12px;\n  flex-wrap: wrap;\n  margin-top: 25px;\n}\n\n.button {\n  display: inline-flex;\n  min-height: 46px;\n  justify-content: center;\n  gap: 6px;\n  padding: 10px 20px;\n  border: 0px;\n  background: rgb(7, 86, 165);\n  color: rgb(255, 255, 255);\n  font-size: 12px;\n  font-weight: 700;\n  line-height: 1.4;\n  text-align: center;\n}",
+      "ruleCount": 2,
+      "confidence": "review"
+    },
+    {
+      "selectors": [
+        ".hero-note b",
+        ".hero-note span"
+      ],
+      "commonDeclarations": [
+        {
+          "property": "display",
+          "value": "block"
+        }
+      ],
+      "remaining": [
+        {
+          "selector": ".hero-note b",
+          "declarations": [
+            {
+              "property": "font-weight",
+              "value": "700"
+            },
+            {
+              "property": "font-size",
+              "value": "25px"
+            },
+            {
+              "property": "color",
+              "value": "rgb(180, 215, 255)"
+            }
+          ]
+        },
+        {
+          "selector": ".hero-note span",
+          "declarations": [
+            {
+              "property": "line-height",
+              "value": "2"
+            },
+            {
+              "property": "margin-top",
+              "value": "5px"
+            },
+            {
+              "property": "font-size",
+              "value": "13px"
+            },
+            {
+              "property": "color",
+              "value": "rgb(210, 229, 247)"
+            }
+          ]
+        }
+      ],
+      "specificity": 101,
+      "proposedCss": ".hero-note b,\n.hero-note span {\n  display: block;\n}\n\n.hero-note b {\n  font-weight: 700;\n  font-size: 25px;\n  color: rgb(180, 215, 255);\n}\n\n.hero-note span {\n  line-height: 2;\n  margin-top: 5px;\n  font-size: 13px;\n  color: rgb(210, 229, 247);\n}",
+      "ruleCount": 2,
+      "confidence": "review"
+    },
+    {
+      "selectors": [
+        ":is(.industries, .split-list) .split",
+        ".split-list .eco-points"
+      ],
+      "commonDeclarations": [
+        {
+          "property": "display",
+          "value": "grid"
+        }
+      ],
+      "remaining": [
+        {
+          "selector": ":is(.industries, .split-list) .split",
+          "declarations": [
+            {
+              "property": "grid-template-columns",
+              "value": "1fr 1fr"
+            },
+            {
+              "property": "gap",
+              "value": "58px"
+            },
+            {
+              "property": "align-items",
+              "value": "center"
+            }
+          ]
+        },
+        {
+          "selector": ".split-list .eco-points",
+          "declarations": [
+            {
+              "property": "gap",
+              "value": "10px"
+            }
+          ]
+        }
+      ],
+      "specificity": 200,
+      "proposedCss": ":is(.industries, .split-list) .split,\n.split-list .eco-points {\n  display: grid;\n}\n\n:is(.industries, .split-list) .split {\n  grid-template-columns: 1fr 1fr;\n  gap: 58px;\n  align-items: center;\n}\n\n.split-list .eco-points {\n  gap: 10px;\n}",
+      "ruleCount": 2,
+      "confidence": "review"
+    },
+    {
+      "selectors": [
+        ":is(.table.compare, .table.spec, .text-table, .table.wide) .table-wrap",
+        ":is(.table.compare, .table.spec, .text-table, .table.wide) .data-table"
+      ],
+      "commonDeclarations": [
+        {
+          "property": "width",
+          "value": "100%"
+        }
+      ],
+      "remaining": [
+        {
+          "selector": ":is(.table.compare, .table.spec, .text-table, .table.wide) .table-wrap",
+          "declarations": [
+            {
+              "property": "overflow-x",
+              "value": "auto"
+            }
+          ]
+        },
+        {
+          "selector": ":is(.table.compare, .table.spec, .text-table, .table.wide) .data-table",
+          "declarations": [
+            {
+              "property": "min-width",
+              "value": "640px"
+            },
+            {
+              "property": "border-collapse",
+              "value": "collapse"
+            },
+            {
+              "property": "font-size",
+              "value": "12px"
+            },
+            {
+              "property": "line-height",
+              "value": "2"
+            },
+            {
+              "property": "text-align",
+              "value": "start"
+            }
+          ]
+        }
+      ],
+      "specificity": 200,
+      "proposedCss": ":is(.table.compare, .table.spec, .text-table, .table.wide) .table-wrap,\n:is(.table.compare, .table.spec, .text-table, .table.wide) .data-table {\n  width: 100%;\n}\n\n:is(.table.compare, .table.spec, .text-table, .table.wide) .table-wrap {\n  overflow-x: auto;\n}\n\n:is(.table.compare, .table.spec, .text-table, .table.wide) .data-table {\n  min-width: 640px;\n  border-collapse: collapse;\n  font-size: 12px;\n  line-height: 2;\n  text-align: start;\n}",
+      "ruleCount": 2,
+      "confidence": "review"
+    },
+    {
+      "selectors": [
+        ".content-block.text-list .buying-list li strong",
+        ".content-block.text-list .buying-list li span"
+      ],
+      "commonDeclarations": [
+        {
+          "property": "display",
+          "value": "block"
+        }
+      ],
+      "remaining": [
+        {
+          "selector": ".content-block.text-list .buying-list li strong",
+          "declarations": [
+            {
+              "property": "margin-bottom",
+              "value": "3px"
+            },
+            {
+              "property": "color",
+              "value": "rgb(41, 71, 98)"
+            },
+            {
+              "property": "font-size",
+              "value": "12px"
+            },
+            {
+              "property": "font-weight",
+              "value": "800"
+            },
+            {
+              "property": "line-height",
+              "value": "1.9"
+            }
+          ]
+        },
+        {
+          "selector": ".content-block.text-list .buying-list li span",
+          "declarations": [
+            {
+              "property": "color",
+              "value": "rgb(113, 128, 146)"
+            },
+            {
+              "property": "font-size",
+              "value": "11px"
+            },
+            {
+              "property": "line-height",
+              "value": "1.95"
+            }
+          ]
+        }
+      ],
+      "specificity": 302,
+      "proposedCss": ".content-block.text-list .buying-list li strong,\n.content-block.text-list .buying-list li span {\n  display: block;\n}\n\n.content-block.text-list .buying-list li strong {\n  margin-bottom: 3px;\n  color: rgb(41, 71, 98);\n  font-size: 12px;\n  font-weight: 800;\n  line-height: 1.9;\n}\n\n.content-block.text-list .buying-list li span {\n  color: rgb(113, 128, 146);\n  font-size: 11px;\n  line-height: 1.95;\n}",
+      "ruleCount": 2,
+      "confidence": "review"
+    },
+    {
+      "selectors": [
+        ".content .wrap",
+        ".content .pictures"
+      ],
+      "commonDeclarations": [
+        {
+          "property": "display",
+          "value": "grid"
+        }
+      ],
+      "remaining": [
+        {
+          "selector": ".content .wrap",
+          "declarations": [
+            {
+              "property": "grid-template-columns",
+              "value": "1fr 1fr"
+            },
+            {
+              "property": "gap",
+              "value": "6%"
+            },
+            {
+              "property": "align-items",
+              "value": "center"
+            }
+          ]
+        },
+        {
+          "selector": ".content .pictures",
+          "declarations": [
+            {
+              "property": "grid-template-columns",
+              "value": "repeat(2, minmax(0px, 1fr))"
+            },
+            {
+              "property": "gap",
+              "value": "10px"
+            }
+          ]
+        }
+      ],
+      "specificity": 200,
+      "proposedCss": ".content .wrap,\n.content .pictures {\n  display: grid;\n}\n\n.content .wrap {\n  grid-template-columns: 1fr 1fr;\n  gap: 6%;\n  align-items: center;\n}\n\n.content .pictures {\n  grid-template-columns: repeat(2, minmax(0px, 1fr));\n  gap: 10px;\n}",
+      "ruleCount": 2,
+      "confidence": "review"
+    },
+    {
+      "selectors": [
+        ".eco .split",
+        ".eco .eco-points"
+      ],
+      "commonDeclarations": [
+        {
+          "property": "display",
+          "value": "grid"
+        }
+      ],
+      "remaining": [
+        {
+          "selector": ".eco .split",
+          "declarations": [
+            {
+              "property": "grid-template-columns",
+              "value": "1fr 1fr"
+            },
+            {
+              "property": "gap",
+              "value": "58px"
+            },
+            {
+              "property": "align-items",
+              "value": "center"
+            }
+          ]
+        },
+        {
+          "selector": ".eco .eco-points",
+          "declarations": [
+            {
+              "property": "gap",
+              "value": "10px"
+            }
+          ]
+        }
+      ],
+      "specificity": 200,
+      "proposedCss": ".eco .split,\n.eco .eco-points {\n  display: grid;\n}\n\n.eco .split {\n  grid-template-columns: 1fr 1fr;\n  gap: 58px;\n  align-items: center;\n}\n\n.eco .eco-points {\n  gap: 10px;\n}",
+      "ruleCount": 2,
+      "confidence": "review"
+    }
+  ],
+  "standards": [
+    {
+      "type": "temporary-class-name",
+      "tag": "div",
+      "className": "test-source",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "temporary-class-name",
+      "tag": "div",
+      "className": "test-home",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "temporary-class-name",
+      "tag": "div",
+      "className": "test-source",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "temporary-class-name",
+      "tag": "div",
+      "className": "test-product",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "temporary-class-name",
+      "tag": "div",
+      "className": "test-source",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "temporary-class-name",
+      "tag": "div",
+      "className": "test-elem",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "temporary-class-name",
+      "tag": "section",
+      "className": "story-a1",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "physical-direction",
+      "message": "ویژگی‌های جهت‌دار چپ/راست پیدا شد؛ در صورت امکان از ویژگی‌های منطقی مانند margin-inline و padding-inline استفاده کن."
+    }
+  ]
+}

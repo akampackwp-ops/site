@@ -1,0 +1,104 @@
+[
+  {
+    "from": ".product-grid article img",
+    "to": ".product-grid img",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".product-grid article h3",
+    "to": ".product-grid h3",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".product-grid article p",
+    "to": ".product-grid p",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".product-grid article a",
+    "to": ".product-grid a",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".product-grid article img",
+    "to": ".product-grid img",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".product-grid article h3",
+    "to": ".product-grid h3",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".product-grid article p",
+    "to": ".product-grid p",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".cert-grid figcaption b",
+    "to": ".cert-grid b",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".product-grid article h3",
+    "to": ".product-grid h3",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".product-grid article img",
+    "to": ".product-grid img",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".product-grid article h3",
+    "to": ".product-grid h3",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".product-grid article p",
+    "to": ".product-grid p",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".brands .heading.split .eyebrow",
+    "to": ".brands .eyebrow",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".brands .brand-grid img",
+    "to": ".brands img",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".brands .heading.split p",
+    "to": ".brands p",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".brands .brand-grid img",
+    "to": ".brands img",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  },
+  {
+    "from": ".brands .brand-grid img",
+    "to": ".brands img",
+    "safe": false,
+    "reason": "در DOM فعلی همان عناصر، اما Specificity تغییر می‌کند؛ جایگزینی مستقیم توصیه نمی‌شود."
+  }
+]
