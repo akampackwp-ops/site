@@ -25,6 +25,7 @@ $auditPage = $read('admin/audit.php');
 $dashboard = $read('admin/index.php');
 $auth = $read('app/auth.php');
 $password = $read('admin/password.php');
+$logout = $read('admin/logout.php');
 $users = $read('admin/users.php');
 $roles = $read('admin/roles.php');
 $audit = $read('admin/audit.php');
@@ -106,4 +107,9 @@ $assert(strpos($audit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET',
 $assert(!str_contains($audit, "\$_SERVER['REQUEST_METHOD'] === 'POST'"), 'audit route remains read-only');
 $assert(str_contains($users, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)') && str_contains($roles, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'user and role mutations retain CSRF validation');
 
-echo "Content admin route contract tests passed (70 assertions).\n";
+$assert(str_contains($logout, "header('Allow: POST')") && str_contains($logout, 'http_response_code(405);'), 'logout route permits POST only');
+$assert(strpos($logout, "if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST')") < strpos($logout, 'cms_auth_start();'), 'logout route rejects unsupported methods before session startup');
+$assert(strpos($logout, 'cms_auth_start();') < strpos($logout, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'logout route starts session before validating its CSRF token');
+$assert(strpos($logout, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)') < strpos($logout, 'cms_auth_clear_session();'), 'logout route validates CSRF before clearing the session');
+
+echo "Content admin route contract tests passed (74 assertions).\n";
