@@ -189,7 +189,7 @@ $assert(str_contains($helperSource, "'pdo_mysql'") && str_contains($helperSource
 $assert(str_contains($helperSource, 'cms_installation_path_is_within') && str_contains($helperSource, 'cms_installation_path_is_root'), 'preflight uses explicit canonical path boundary checks');
 $assert(str_contains($installerSource, 'cms_installation_path_has_symlink_component($privateInput)'), 'browser installer independently rejects a symlinked private path');
 $assert(str_contains($bootstrapSource, 'cms_installation_path_has_symlink_component($config[\'private_path\'])'), 'runtime bootstrap independently rejects a symlinked private path');
-$assert(str_contains($bootstrapSource, '$isPrivateFilesystemRoot'), 'runtime bootstrap rejects a filesystem-root private path');
+$assert(str_contains($bootstrapSource, 'cms_installation_path_is_root($privatePath)'), 'runtime bootstrap rejects a filesystem-root private path');
 $assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
 
 echo 'Installation preflight tests passed (' . $assertions . " assertions).\n";
