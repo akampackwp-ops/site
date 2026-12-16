@@ -190,6 +190,8 @@
 - class-usage-audit.json: وضعیت ارجاع هر کلاس در CSS و JavaScript، تعداد و نمونه عناصر.
 - scope-metrics.json: آمار ساختاری محدوده انتخاب‌شده.
 - source-inventory.json: وضعیت خواندن هر منبع CSS و تعداد قوانین آن.
+- script-inventory.json: وضعیت خواندن JavaScriptهای inline و خارجی.
+- duplicates-and-conflicts.json: اطلاعات منبع، ترتیب، Specificity و نمونه عناصر برای بررسی Cascade.
 - analysis-metadata.json: نسخه schema، محدوده و محدودیت‌های تحلیل.
 - report.json: نمای یکپارچه همه داده‌ها و خلاصه مدیریتی.
 
