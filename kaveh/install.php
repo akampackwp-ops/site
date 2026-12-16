@@ -46,13 +46,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (strlen($adminPass) < 14) {
             throw new RuntimeException('گذرواژه مدیر باید حداقل ۱۴ کاراکتر باشد.');
         }
-        if ($private === '' || $private[0] !== DIRECTORY_SEPARATOR) {
-            throw new RuntimeException('مسیر storage باید مسیر مطلق سرور و خارج از public_html باشد.');
+        $isUnixAbsolute = str_starts_with($private, DIRECTORY_SEPARATOR);
+        $isWindowsAbsolute = (bool)preg_match('/^[A-Za-z]:[\\\\\\/]/', $private);
+        if ($private === '' || (!$isUnixAbsolute && !$isWindowsAbsolute)) {
+            throw new RuntimeException('مسیر storage باید یک مسیر مطلق معتبر در ویندوز یا لینوکس باشد.');
         }
         $parent = realpath(dirname($private));
         $docRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string)$_SERVER['DOCUMENT_ROOT']) : false;
-        if ($parent === false || ($docRoot !== false && ($parent === $docRoot || str_starts_with($parent . DIRECTORY_SEPARATOR, rtrim($docRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)))) {
-            throw new RuntimeException('مسیر خصوصی باید در خارج از document root باشد و پوشه والد آن از قبل وجود داشته باشد.');
+        if ($parent === false) {
+            throw new RuntimeException('پوشه والد مسیر خصوصی باید از قبل وجود داشته باشد.');
+        }
+        if ($docRoot !== false) {
+            $normalParent = rtrim(str_replace('\\\\', '/', $parent), '/');
+            $normalDocRoot = rtrim(str_replace('\\\\', '/', $docRoot), '/');
+            $windows = DIRECTORY_SEPARATOR === '\\\\';
+            if ($windows) {
+                $normalParent = strtolower($normalParent);
+                $normalDocRoot = strtolower($normalDocRoot);
+            }
+            if ($normalParent === $normalDocRoot || str_starts_with($normalParent . '/', $normalDocRoot . '/')) {
+                throw new RuntimeException('مسیر خصوصی باید خارج از document root باشد.');
+            }
         }
 
         if (!is_dir($private) && !mkdir($private, 0700, true)) {
