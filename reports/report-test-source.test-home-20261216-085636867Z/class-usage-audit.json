@@ -1,0 +1,1936 @@
+[
+  {
+    "className": "overlay",
+    "count": 1,
+    "tags": [
+      "header"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 0,
+        "tag": "header",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "wrap",
+    "count": 13,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 1,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 60,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 98,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 138,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 179,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "brand",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 2,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "menu-toggle",
+    "count": 1,
+    "tags": [
+      "button"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 4,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "primary-nav",
+    "count": 1,
+    "tags": [
+      "nav"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 7,
+        "tag": "nav",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "nav-close",
+    "count": 1,
+    "tags": [
+      "button"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 8,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "nav-backdrop",
+    "count": 1,
+    "tags": [
+      "button"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 53,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "button",
+    "count": 5,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 54,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 67,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 68,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 291,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 419,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "outline",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 54,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 57,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "top",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 57,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-media",
+    "count": 1,
+    "tags": [
+      "video"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 58,
+        "tag": "video",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-content",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 60,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "reveal",
+    "count": 15,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 60,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 99,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 104,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 139,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 180,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "visible",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 60,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 368,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "eyebrow",
+    "count": 8,
+    "tags": [
+      "span",
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 62,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 101,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 182,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 227,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 286,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-actions",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 66,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "primary",
+    "count": 3,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 67,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 291,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 419,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "secondary",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 68,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-note",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 69,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "feature-strip",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 73,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "back-dark",
+    "count": 2,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 73,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 137,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "feature-list",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 74,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "products",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": false,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 97,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "no-static-reference-found",
+    "confidence": "low",
+    "note": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "className": "back-light",
+    "count": 4,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 97,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 223,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 317,
+        "tag": "section",
+        "id": ""
+      },
+      {
+        "nodeIndex": 385,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "heading",
+    "count": 5,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 99,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 180,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 225,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 319,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 363,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "split",
+    "count": 5,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 99,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 180,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 225,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 319,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 363,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "product-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 104,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "grid",
+    "count": 5,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 104,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 169,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 187,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 230,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 368,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "cols4",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 104,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "gap16",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 104,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 169,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "process",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 137,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "process-layout",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 139,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "process-card",
+    "count": 1,
+    "tags": [
+      "article"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 140,
+        "tag": "article",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "process-slider",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 141,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "process-slides",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 142,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "is-active",
+    "count": 5,
+    "tags": [
+      "img",
+      "button",
+      "video"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 143,
+        "tag": "img",
+        "id": ""
+      },
+      {
+        "nodeIndex": 155,
+        "tag": "button",
+        "id": ""
+      },
+      {
+        "nodeIndex": 307,
+        "tag": "video",
+        "id": ""
+      },
+      {
+        "nodeIndex": 328,
+        "tag": "img",
+        "id": ""
+      },
+      {
+        "nodeIndex": 333,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "process-nav",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 153,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "process-dots",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 154,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "slider-dot",
+    "count": 14,
+    "tags": [
+      "button"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 155,
+        "tag": "button",
+        "id": ""
+      },
+      {
+        "nodeIndex": 156,
+        "tag": "button",
+        "id": ""
+      },
+      {
+        "nodeIndex": 157,
+        "tag": "button",
+        "id": ""
+      },
+      {
+        "nodeIndex": 158,
+        "tag": "button",
+        "id": ""
+      },
+      {
+        "nodeIndex": 159,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "process-info",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 165,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "process-photos",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 169,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "cols2",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 169,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "markets",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 178,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "line",
+    "count": 2,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 182,
+        "tag": "span",
+        "id": ""
+      },
+      {
+        "nodeIndex": 365,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "export-summary",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 184,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "market-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 187,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "cols7",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 187,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "industries",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 223,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "industry-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 230,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "cols3",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 230,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "gap10",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": false,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 230,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "no-static-reference-found",
+    "confidence": "low",
+    "note": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "className": "about",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 278,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "about-layout",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 279,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "about-media",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 280,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "about-frame",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 281,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "video-play",
+    "count": 1,
+    "tags": [
+      "button"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 283,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "about-actions",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 290,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "lightbox",
+    "count": 3,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 293,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 299,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 432,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "video-popup",
+    "count": 2,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 293,
+        "tag": "div",
+        "id": ""
+      },
+      {
+        "nodeIndex": 299,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "events-video",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 299,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "video-prev",
+    "count": 1,
+    "tags": [
+      "button"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 303,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "video-list",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 306,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "video-date",
+    "count": 1,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 313,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "video-next",
+    "count": 1,
+    "tags": [
+      "button"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 314,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "events",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": false,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 317,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "javascript-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در JavaScript خواندنی پیدا شد."
+  },
+  {
+    "className": "events-layout",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 324,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "events-photo",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 325,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "events-slides",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 326,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "events-dots",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 331,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "events-list",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 336,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "brands",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 361,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "brand-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 368,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "cols8",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 368,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "certificates",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": false,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 385,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "no-static-reference-found",
+    "confidence": "low",
+    "note": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "className": "cert-head",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 387,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "cert-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 390,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "site-footer",
+    "count": 1,
+    "tags": [
+      "footer"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 411,
+        "tag": "footer",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact",
+    "count": 1,
+    "tags": [
+      "footer"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 411,
+        "tag": "footer",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "footer-main",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 412,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "footer-brand",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 414,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "footer-links",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 421,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "footer-bottom",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 428,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "certificate-lightbox",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 432,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "lightbox-close",
+    "count": 1,
+    "tags": [
+      "button"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 433,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "lightbox-prev",
+    "count": 1,
+    "tags": [
+      "button"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 436,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "lightbox-body",
+    "count": 1,
+    "tags": [
+      "figure"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 439,
+        "tag": "figure",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "lightbox-next",
+    "count": 1,
+    "tags": [
+      "button"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 441,
+        "tag": "button",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "lightbox-count",
+    "count": 1,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 444,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  }
+]
