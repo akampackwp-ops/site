@@ -118,11 +118,43 @@ try {
     $tamper->execute(['hash' => $created['source_hash'], 'id' => $created['public_id']]);
     $tests += 5;
 
+    $updated = cms_content_repository_update_draft($pdo, $created['public_id'], $created['source_hash'], [
+        'title' => 'صفحه نخست ویرایش‌شده',
+        'slug' => 'home-updated',
+        'excerpt' => 'خلاصه جدید',
+        'seo_title' => 'SEO جدید',
+        'seo_description' => 'توضیح جدید',
+    ], ['title' => 'محتوای ویرایش‌شده']);
+    $assert($updated['revision'] === 2, 'draft update creates next JSON revision');
+    $assert($updated['title'] === 'صفحه نخست ویرایش‌شده', 'draft update returns changed metadata');
+    $assert($updated['source_hash'] !== $created['source_hash'], 'draft update changes source hash');
+    $tests += 3;
+
+    $throws(static fn () => cms_content_repository_update_draft($pdo, $created['public_id'], $created['source_hash'], [
+        'title' => 'قدیمی', 'slug' => 'old',
+    ], ['title' => 'نباید ذخیره شود']), 'stale draft hash rejected');
+    $current = cms_content_repository_find($pdo, $created['public_id']);
+    $assert($current['source_document']['content']['title'] === 'محتوای ویرایش‌شده', 'stale update does not overwrite current content');
+    $tests += 2;
+
     $list = cms_content_repository_list($pdo, 'page', 10, 0);
     $assert(count($list) === 1, 'list returns metadata row');
     $assert(!array_key_exists('source_json_path', $list[0]), 'list does not expose private file path');
     $assert(!array_key_exists('source_document', $list[0]), 'list does not load source bodies');
     $tests += 3;
+
+    $second = cms_content_repository_create_draft($pdo, 7, [
+        'content_type' => 'page', 'title' => 'درباره', 'slug' => 'about',
+    ], ['title' => 'درباره ما']);
+    $throws(static fn () => cms_content_repository_update_draft($pdo, $created['public_id'], $updated['source_hash'], [
+        'title' => 'عنوان تکراری', 'slug' => 'about',
+    ], ['title' => 'محتوای ناسازگار']), 'duplicate slug update rejected and compensated');
+    $restored = cms_content_repository_find($pdo, $created['public_id']);
+    $assert($restored['source_document']['content']['title'] === 'محتوای ویرایش‌شده', 'failed update restores previous JSON content');
+    $assert($restored['source_hash'] !== $updated['source_hash'], 'compensation creates a new immutable revision hash');
+    $assert($restored['source_hash'] === cms_content_json_load('page', $created['public_id'])['hash'], 'compensated SQL and JSON hashes match');
+    $assert($second['status'] === 'draft', 'second draft remains isolated');
+    $tests += 5;
 
     $throws(static fn () => cms_content_repository_find($pdo, '../invalid'), 'invalid public ID rejected');
     $tests++;
