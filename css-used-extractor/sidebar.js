@@ -148,6 +148,113 @@ let lastCodeAudit=null;
 const AKAM_PROFILE=window.AKAMPACK_STANDARDS||null;
 const standardsProfileStatus=$("standardsProfileStatus");
 if(standardsProfileStatus&&AKAM_PROFILE)standardsProfileStatus.textContent=AKAM_PROFILE.label+" — نسخه "+AKAM_PROFILE.version;
+
+function analyzeAriaCleanup(doc,script,css,add){
+ const suggestions=[];
+ const norm=value=>(value||"").replace(/\s+/g," ").trim().toLowerCase();
+ const referenced=attr=>new RegExp("\\\\[\\\\s*"+attr+"(?:\\\\s*[~|^$*]?=|\\\\s*\\\\])","i").test(css)||new RegExp("(?:getAttribute|hasAttribute|removeAttribute|setAttribute)\\\\s*\\\\(\\\\s*['\\\"]"+attr+"['\\\"]|['\\\"]"+attr+"['\\\"]\\\\s*\\\\]","i").test(script);
+ const push=(node,attribute,action,reason,confidence="review")=>{
+  const item={tag:node.tagName.toLowerCase(),id:node.id||"",className:node.className&&typeof node.className==="string"?node.className:"",attribute,value:node.getAttribute(attribute),action,reason,confidence};
+  suggestions.push(item);
+  add(confidence==="safe"?"review":"warning","HTML / دسترس‌پذیری",item.tag+(item.id?"#"+item.id:"")+(item.className?"."+String(item.className).trim().split(/\s+/).join("."):"")+" — "+reason,"aria-cleanup-"+attribute);
+ };
+ for(const node of Array.from(doc.querySelectorAll("[aria-label]"))){
+  const value=node.getAttribute("aria-label")||"",textContent=norm(node.textContent),tag=node.tagName.toLowerCase();
+  if(referenced("aria-label"))continue;
+  if(node.getAttribute("aria-hidden")==="true"){
+   push(node,"aria-label","حذف aria-label","عنصر از قبل با aria-hidden از درخت دسترس‌پذیری پنهان شده و این نام برای کاربر صفحه‌خوان قابل استفاده نیست.","safe");
+   continue;
+  }
+  if(textContent&&norm(value)===textContent){
+   push(node,"aria-label","حذف aria-label","نام دسترس‌پذیر با متن قابل مشاهده عنصر یکسان است؛ متن خود عنصر نام آن را تأمین می‌کند.","safe");
+  }else if(!textContent&&["button","a","input"].includes(tag)&&!node.getAttribute("aria-labelledby")){
+   add("review","HTML / دسترس‌پذیری","aria-label روی "+tag+" بدون متن قابل مشاهده وجود دارد و احتمالاً ضروری است؛ حذف نشود.","aria-label-required");
+  }else if(textContent&&norm(value)!==textContent){
+   push(node,"aria-label","بازبینی دستی","aria-label با متن قابل مشاهده متفاوت است و ممکن است توضیح دسترس‌پذیر مهمی باشد؛ خودکار حذف نشود.","review");
+  }
+ }
+ for(const node of Array.from(doc.querySelectorAll("[aria-hidden]"))){
+  const value=node.getAttribute("aria-hidden"),tag=node.tagName.toLowerCase();
+  if(value==="false"&&!referenced("aria-hidden")){
+   push(node,"aria-hidden","حذف aria-hidden","aria-hidden=false مقدار پیش‌فرض است و نیازی به نگهداری ندارد.","safe");
+   continue;
+  }
+  if(value!=="true"||referenced("aria-hidden"))continue;
+  const focusable=node.matches("a[href],button,input,select,textarea,[tabindex]:not([tabindex='-1'])")||node.querySelector("a[href],button,input,select,textarea,[tabindex]:not([tabindex='-1'])");
+  const visibleText=norm(node.textContent);
+  if(focusable)push(node,"aria-hidden","حذف یا اصلاح aria-hidden","عنصر یا فرزند آن قابل فوکوس است اما از صفحه‌خوان پنهان شده؛ حذف ویژگی یا اصلاح ساختار لازم است.","review");
+  else if(visibleText&&tag!=="svg")push(node,"aria-hidden","بازبینی حذف aria-hidden","محتوای متنی قابل مشاهده از صفحه‌خوان پنهان شده؛ اگر متن تزئینی نیست aria-hidden را حذف کن.","review");
+  else if(tag==="svg"||node.matches("i,[class*='icon'],[class*='decor']"))add("review","HTML / دسترس‌پذیری","aria-hidden=true روی عنصر تزئینی "+tag+" احتمالاً درست است؛ آن را فقط برای کم‌کردن تعداد ویژگی‌ها حذف نکن.","aria-hidden-decorative");
+ }
+ for(const node of Array.from(doc.querySelectorAll("[aria-modal]"))){
+  const value=node.getAttribute("aria-modal"),tag=node.tagName.toLowerCase();
+  if(value==="false"&&!referenced("aria-modal"))push(node,"aria-modal","حذف aria-modal","aria-modal=false حالت پیش‌فرض است و معمولاً اضافه محسوب می‌شود.","safe");
+  else if(value==="true"&&tag==="dialog"&&/\bshowModal\s*\(/.test(script)&&!referenced("aria-modal"))push(node,"aria-modal","حذف aria-modal","عنصر dialog با showModal() به‌صورت native modal می‌شود و مرورگر نقش modal را فراهم می‌کند.","safe");
+  else if(value==="true"&&tag!=="dialog")add("review","HTML / دسترس‌پذیری","aria-modal=true روی عنصر سفارشی وجود دارد؛ فقط اگر واقعاً مودال فعال و پس‌زمینه غیرفعال است نگه دار.","aria-modal-check");
+ }
+ const nativeRoles={
+  button:["button"],a:["link"],nav:["navigation"],main:["main"],article:["article"],aside:["complementary"],
+  dialog:["dialog"],img:["img"],ul:["list"],ol:["list"],li:["listitem"],table:["table"],tr:["row"],
+  td:["cell"],th:["columnheader","rowheader"],textarea:["textbox"],select:["combobox","listbox"],
+  progress:["progressbar"],meter:["meter"],hr:["separator"],header:["banner"],footer:["contentinfo"]
+ };
+ for(const node of Array.from(doc.querySelectorAll("[role]"))){
+  const role=norm(node.getAttribute("role")).split(/\s+/)[0],tag=node.tagName.toLowerCase();
+  if(referenced("role"))continue;
+  if((nativeRoles[tag]||[]).includes(role))push(node,"role","حذف role","تگ "+tag+" به‌صورت native همین نقش "+role+" را دارد؛ role تکراری است.","safe");
+  else if(role==="generic"&&["div","span"].includes(tag))push(node,"role","حذف role","نقش generic پیش‌فرض div/span است و نیازی به نوشتن آن نیست.","safe");
+ }
+ return suggestions;
+}
+function analyzeCssFactoring(source,add,destination){
+ const clean=source.replace(/\/\*[\s\S]*?\*\//g,"");
+ const rules=[];let depth=0,start=0,open=-1,quote="",escape=false;
+ for(let i=0;i<clean.length;i++){
+  const ch=clean[i];
+  if(quote){if(escape)escape=false;else if(ch==="\\")escape=true;else if(ch===quote)quote="";continue;}
+  if(ch==="'"||ch==='"'){quote=ch;continue;}
+  if(ch==="{"){if(depth===0)open=i;depth++;}
+  else if(ch==="}"){depth--;if(depth===0&&open>=0){
+   const selector=clean.slice(start,open).trim(),body=clean.slice(open+1,i).trim();
+   if(selector&&!selector.startsWith("@")){
+    const declarations=body.split(";").map(part=>{const at=part.indexOf(":");if(at<1)return null;return{property:part.slice(0,at).trim().toLowerCase(),value:part.slice(at+1).trim()};}).filter(Boolean);
+    if(declarations.length)rules.push({selector,body,declarations,sourceIndex:rules.length});
+   }
+   start=i+1;open=-1;
+  }}
+ }
+ const specificity=selector=>{
+  const noStrings=selector.replace(/(['"]).*?\1/g,"");
+  const ids=(noStrings.match(/#[\w-]+/g)||[]).length;
+  const classes=(noStrings.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+(?:\([^)]*\))?/g)||[]).length;
+  const elements=(noStrings.replace(/::[\w-]+/g,"").match(/(?:^|[\s>+~,(])(?:[a-z][\w-]*|\*)/gi)||[]).filter(x=>x.trim()!=="*").length;
+  return ids*10000+classes*100+elements;
+ };
+ const groups=[];
+ let i=0;
+ while(i<rules.length){
+  let j=i+1,base=specificity(rules[i].selector);
+  while(j<rules.length&&specificity(rules[j].selector)===base)j++;
+  if(j-i>=2){
+   const common=rules[i].declarations.filter(d=>rules.slice(i+1,j).every(rule=>rule.declarations.some(x=>x.property===d.property&&x.value===d.value)));
+   if(common.length){
+    const selectors=rules.slice(i,j).map(rule=>rule.selector);
+    const commonText=common.map(d=>"  "+d.property+": "+d.value+";").join("\n");
+    const proposed=[selectors.join(",\n")+" {\n"+commonText+"\n}"];
+    for(const rule of rules.slice(i,j)){
+     const remaining=rule.declarations.filter(d=>!common.some(c=>c.property===d.property&&c.value===d.value));
+     if(remaining.length)proposed.push(rule.selector+" {\n"+remaining.map(d=>"  "+d.property+": "+d.value+";").join("\n")+"\n}");
+    }
+    const group={selectors,commonDeclarations:common,remaining:rules.slice(i,j).map(rule=>({selector:rule.selector,declarations:rule.declarations.filter(d=>!common.some(c=>c.property===d.property&&c.value===d.value))})),specificity:base,proposedCss:proposed.join("\n\n"),ruleCount:j-i,confidence:"review"};
+    groups.push(group);
+    add("review","CSS / یکپارچه‌سازی","بین "+(j-i)+" قانون متوالی، "+common.length+" ویژگی مشترک پیدا شد. می‌توان آن‌ها را در یک selector گروهی قرار داد و فقط تفاوت‌ها را جدا نگه داشت؛ ترتیب cascade و media query را قبل از اعمال کنترل کن.","css-common-declaration-factor",destination);
+   }
+  }
+  i=j;
+ }
+ return groups;
+}
+
 function auditNewCode(){
  const html=$("newHtml")?.value||"",css=$("newCss")?.value||"",rtlCss=$("newRtlCss")?.value||"",script=$("newJs")?.value||"",findings=[];
  const profile=AKAM_PROFILE;
@@ -155,6 +262,7 @@ function auditNewCode(){
  if(!profile)add("error","پروفایل","فایل standards.js بارگذاری نشده است؛ بررسی بر اساس استاندارد مرجع انجام نمی‌شود.","profile-missing");
  const doc=new DOMParser().parseFromString(html,"text/html"),classNodes=new Map();
  const allNodes=Array.from(doc.querySelectorAll("*"));
+ const ariaCleanup=analyzeAriaCleanup(doc,script,css+"\\n"+rtlCss,add);
  const fullDocument=/<html\b/i.test(html);
  if(fullDocument){
   if(!/<html[^>]*\blang\s*=\s*["'][^"']+["']/i.test(html))add("warning","HTML","ویژگی lang معتبر برای سند HTML تعیین نشده است.","html-lang");
@@ -233,6 +341,7 @@ function auditNewCode(){
  };
  checkCss(css,"CSS عمومی","theme/style.css");
  checkCss(rtlCss,"CSS مخصوص RTL","theme/rtl.css");
+ const cssRefactors=[...analyzeCssFactoring(css,add,"theme/style.css"),...analyzeCssFactoring(rtlCss,add,"theme/rtl.css")];
  if(rtlSelector.test(css)||rtlDeclaration.test(css))add("error","تفکیک CSS","قواعد مختص RTL داخل کادر CSS عمومی قرار گرفته‌اند؛ آن‌ها را فقط در کادر RTL و فایل theme/rtl.css نگه دار. این کد نباید به style.css منتقل شود.","rtl-in-shared-css","theme/rtl.css");
  if(rtlCss){
   const blocks=[...rtlCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m=>m[1].trim()).filter(sel=>sel&&!sel.startsWith("@"));
@@ -258,6 +367,8 @@ function auditNewCode(){
   destinations:{html:"HTML صفحه",sharedCss:"theme/style.css",rtlCss:"theme/rtl.css",javascript:"theme/script.js"},
   counts:{html:html.length,sharedCss:css.length,rtlCss:rtlCss.length,javascript:script.length,findings:findings.length},
   findings,
+  ariaCleanup,
+  cssRefactors,
   policy:{rtlCssMustRemainSeparate:true,rtlRulesFoundInSharedCss:rtlSelector.test(css)||rtlDeclaration.test(css),automaticRewrite:false}
  };
  lastCodeAudit=result;
@@ -269,6 +380,8 @@ function auditNewCode(){
   'HTML: '+html.length+' | CSS عمومی: '+css.length+' | CSS RTL: '+rtlCss.length+' | JavaScript: '+script.length+
   '<br>موارد: '+findings.length+'</div>'+
   '<div class="item"><b>مسیر خروجی‌ها</b><div class="small">CSS عمومی ← theme/style.css<br>CSS راست‌به‌چپ ← theme/rtl.css<br>JavaScript ← theme/script.js</div></div>'+
+  (ariaCleanup.length?'<div class="item"><b>پیشنهادهای ویژگی‌های ARIA ('+ariaCleanup.length+')</b>'+ariaCleanup.map(x=>'<div class="small">'+esc(x.tag+(x.id?'#'+x.id:'')+' — '+x.attribute+': '+x.action+' — '+x.reason)+'</div>').join('')+'</div>':'')+
+  (cssRefactors.length?'<div class="item"><b>پیشنهاد یکپارچه‌سازی CSS ('+cssRefactors.length+')</b>'+cssRefactors.map(x=>'<pre class="small">'+esc(x.proposedCss)+'</pre>').join('')+'</div>':'')+
   (findings.map(f=>'<div class="item"><b>'+esc(severity[f.level]||f.level)+' — '+esc(f.area)+'</b><div class="small">'+esc(f.message)+'</div><div class="small">قاعده: '+esc(f.rule)+' | مقصد: '+esc(f.destination||"—")+'</div></div>').join("")||
   '<div class="item">موردی از قواعد فعال پروفایل پیدا نشد.</div>')+
   '<div class="small">این بررسی ایستا است. کد RTL هرگز در CSS عمومی ادغام نمی‌شود؛ ابزار فقط مسیر درست را مشخص می‌کند و بازنویسی خودکار انجام نمی‌دهد.</div>';
