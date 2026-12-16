@@ -45,6 +45,7 @@ function cms_rate_limit_update(string $key, callable $update): mixed
     if ($handle === false) {
         throw new RuntimeException('خواندن وضعیت محدودسازی ورود ممکن نیست.');
     }
+    @chmod($file, 0600);
 
     try {
         if (!flock($handle, LOCK_EX)) {
