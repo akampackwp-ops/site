@@ -23,6 +23,12 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         return false;
     }
 
+    // Bound caller-controlled values before normalization and HMAC work.
+    if (($username !== null && strlen($username) > 256)
+        || ($ip !== null && strlen($ip) > 45)) {
+        return false;
+    }
+
     try {
         $securityDirectory = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'security';
         if (!is_dir($securityDirectory) && !mkdir($securityDirectory, 0700, true) && !is_dir($securityDirectory)) {
