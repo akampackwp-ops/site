@@ -732,3 +732,11 @@
 - [x] حفظ escape پیام خطا در خروجی HTML.
 - [x] غیرفعال‌کردن spellcheck و autocapitalize برای slug و JSON.
 - [x] افزودن قراردادهای ایستای این رفتارها به آزمون مسیرهای پنل.
+
+### جداسازی منبع نوع محتوا بر اساس روش درخواست
+
+- [x] خواندن نوع محتوا از query در GET/HEAD.
+- [x] خواندن نوع محتوا از بدنه فرم در POST.
+- [x] جلوگیری از override شدن نوع POST توسط query string.
+- [x] حفظ allowlist نوع‌های page و article.
+- [x] افزودن سه assertion ایستای قرارداد route.
