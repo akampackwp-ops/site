@@ -56,6 +56,8 @@ try {
         chmod($privateRoot, 0755);
         clearstatcache(true, $privateRoot);
         $assert(!cms_installation_directory_permissions_safe($privateRoot), 'POSIX private storage with group/world permissions is rejected');
+        $unsafeReport = cms_installation_preflight($options);
+        $assert(!$unsafeReport['ok'] && $failedCheck($unsafeReport, 'Private storage permissions'), 'preflight fails when private root permissions are too broad');
         chmod($privateRoot, 0700);
         clearstatcache(true, $privateRoot);
     }
@@ -203,6 +205,8 @@ $assert(str_contains($bootstrapSource, 'cms_installation_path_is_root($privatePa
 $assert(str_contains($bootstrapSource, 'if (is_link($rootConfig))'), 'runtime bootstrap rejects a symlinked root config before requiring it');
 $assert(str_contains($bootstrapSource, 'cms_installation_directory_permissions_safe($privatePath)'), 'runtime bootstrap enforces private root directory permissions');
 $assert(str_contains($installerSource, 'chmod($privatePath, 0700)') && str_contains($installerSource, 'cms_installation_directory_permissions_safe($privatePath)'), 'installer tightens and verifies POSIX private root permissions');
+$assert(strpos($installerSource, '$isPrivateFilesystemRoot') < strpos($installerSource, 'chmod($privatePath, 0700)') && strpos($installerSource, 'str_starts_with($privateNormalized, $documentPrefix)') < strpos($installerSource, 'chmod($privatePath, 0700)'), 'installer verifies root and DocumentRoot isolation before changing permissions');
+$assert(strpos($bootstrapSource, 'if (is_link($rootConfig))') < strpos($bootstrapSource, '$config = require $rootConfig;'), 'bootstrap checks config symlink before loading configuration');
 $assert(str_contains($helperSource, "'Private storage permissions'"), 'preflight reports private root permission status');
 $assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
 
