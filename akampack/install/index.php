@@ -243,6 +243,7 @@ $createdRolesTable = false;
 $createdPermissionsTable = false;
 $createdRolePermissionsTable = false;
 $createdUserRolesTable = false;
+$createdContentItemsTable = false;
 $createdMigrationsTable = false;
 $configActivated = false;
 $temporaryConfig = null;
@@ -319,6 +320,7 @@ try {
         ['004_create_role_permissions', 'role_permissions', 'createdRolePermissionsTable'],
         ['005_create_user_roles', 'user_roles', 'createdUserRolesTable'],
         ['006_add_user_auth_version', 'users', 'createdUsersTable'],
+        ['007_create_content_items', 'content_items', 'createdContentItemsTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
@@ -540,6 +542,7 @@ try {
         }
         if (isset($pdo) && $pdo instanceof PDO) {
             foreach ([
+                'content_items' => $createdContentItemsTable,
                 'user_roles' => $createdUserRolesTable,
                 'role_permissions' => $createdRolePermissionsTable,
                 'permissions' => $createdPermissionsTable,
