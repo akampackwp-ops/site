@@ -1,0 +1,138 @@
+[
+  {
+    "className": "test-home",
+    "tag": "div",
+    "nodeIndex": 10,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "products",
+    "tag": "section",
+    "nodeIndex": 108,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "gap10",
+    "tag": "div",
+    "nodeIndex": 241,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "certificates",
+    "tag": "section",
+    "nodeIndex": 396,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "test-product",
+    "tag": "div",
+    "nodeIndex": 456,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "format",
+    "tag": "section",
+    "nodeIndex": 539,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "benefits",
+    "tag": "section",
+    "nodeIndex": 680,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "type-grid",
+    "tag": "div",
+    "nodeIndex": 975,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "questions",
+    "tag": "div",
+    "nodeIndex": 1323,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "test-elem",
+    "tag": "div",
+    "nodeIndex": 1368,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "future",
+    "tag": "section",
+    "nodeIndex": 1445,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "one-intro",
+    "tag": "section",
+    "nodeIndex": 1808,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "one-wrap",
+    "tag": "div",
+    "nodeIndex": 1809,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "one-intro-inner",
+    "tag": "div",
+    "nodeIndex": 1809,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "one-mark",
+    "tag": "div",
+    "nodeIndex": 1810,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "one-lead",
+    "tag": "p",
+    "nodeIndex": 1816,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  },
+  {
+    "className": "one-index",
+    "tag": "div",
+    "nodeIndex": 1817,
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "ارجاع مستقیم در CSS و JavaScript قابل‌خواندن پیدا نشد؛ این موضوع بی‌استفاده بودن کلاس را ثابت نمی‌کند."
+  }
+]
