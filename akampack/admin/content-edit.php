@@ -47,7 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     $postedHash = $_POST['expected_hash'] ?? null;
-    if (!is_string($postedHash) || preg_match('/\A[a-f0-9]{64}\z/D', $postedHash) !== 1) {
+    $postedHashValid = is_string($postedHash) && preg_match('/\A[a-f0-9]{64}\z/D', $postedHash) === 1;
+    if (!$postedHashValid) {
         $error = 'نسخه محتوای فرم معتبر نیست؛ صفحه را دوباره بارگذاری کنید.';
     }
     foreach (array_keys($values) as $key) {
@@ -84,7 +85,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'ذخیره انجام نشد؛ ممکن است نسخه تغییر کرده یا نشانی تکراری باشد. برای جلوگیری از بازنویسی نسخه جدید، صفحه را دوباره بارگذاری کنید.';
         }
     }
-    $expectedHash = is_string($postedHash ?? null) ? $postedHash : $expectedHash;
+    if ($postedHashValid) {
+        $expectedHash = $postedHash;
+    }
 }
 ?><!doctype html>
 <html lang="fa" dir="rtl">
