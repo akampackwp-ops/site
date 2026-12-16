@@ -151,27 +151,6 @@ if ($documentRoot === false) {
     installer_form('تشخیص DocumentRoot وب‌سرور ممکن نیست؛ نصب متوقف شد.');
 }
 
-clearstatcache(true, $privatePath);
-$privateRootBefore = @lstat($privatePath);
-if (!is_array($privateRootBefore)
-    || (($privateRootBefore['mode'] & 0170000) !== 0040000)
-    || is_link($privatePath)) {
-    installer_form('هویت پوشه اصلی فضای خصوصی معتبر نیست.');
-}
-if (PHP_OS_FAMILY !== 'Windows') {
-    if (!@chmod($privatePath, 0700)) {
-        installer_form('تنظیم مجوز 0700 برای پوشه اصلی فضای خصوصی ممکن نیست.');
-    }
-    clearstatcache(true, $privatePath);
-    $privateRootAfter = @lstat($privatePath);
-    if (!is_array($privateRootAfter)
-        || (($privateRootAfter['mode'] & 0170000) !== 0040000)
-        || $privateRootBefore['dev'] !== $privateRootAfter['dev']
-        || $privateRootBefore['ino'] !== $privateRootAfter['ino']
-        || !cms_installation_directory_permissions_safe($privatePath)) {
-        installer_form('مجوز یا هویت پوشه اصلی فضای خصوصی پس از تنظیم تغییر کرده است.');
-    }
-}
 $privateNormalized = rtrim(str_replace('\\', '/', $privatePath), '/');
 $documentNormalized = rtrim(str_replace('\\', '/', $documentRoot), '/');
 if (PHP_OS_FAMILY === 'Windows') {
@@ -194,6 +173,28 @@ $documentPrefix = $documentNormalized === ''
 if ($privateNormalized === $documentNormalized
     || str_starts_with($privateNormalized, $documentPrefix)) {
     installer_form('فضای ذخیره‌سازی خصوصی باید خارج از DocumentRoot باشد.');
+}
+
+clearstatcache(true, $privatePath);
+$privateRootBefore = @lstat($privatePath);
+if (!is_array($privateRootBefore)
+    || (($privateRootBefore['mode'] & 0170000) !== 0040000)
+    || is_link($privatePath)) {
+    installer_form('هویت پوشه اصلی فضای خصوصی معتبر نیست.');
+}
+if (PHP_OS_FAMILY !== 'Windows') {
+    if (!@chmod($privatePath, 0700)) {
+        installer_form('تنظیم مجوز 0700 برای پوشه اصلی فضای خصوصی ممکن نیست.');
+    }
+    clearstatcache(true, $privatePath);
+    $privateRootAfter = @lstat($privatePath);
+    if (!is_array($privateRootAfter)
+        || (($privateRootAfter['mode'] & 0170000) !== 0040000)
+        || $privateRootBefore['dev'] !== $privateRootAfter['dev']
+        || $privateRootBefore['ino'] !== $privateRootAfter['ino']
+        || !cms_installation_directory_permissions_safe($privatePath)) {
+        installer_form('مجوز یا هویت پوشه اصلی فضای خصوصی پس از تنظیم تغییر کرده است.');
+    }
 }
 
 foreach (['json', 'security'] as $directoryName) {
