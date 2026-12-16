@@ -1,0 +1,31 @@
+{
+  "root": {
+    "tag": "html",
+    "id": "",
+    "classes": [
+      "js",
+      "reveal-ready"
+    ],
+    "path": "html > ",
+    "attributes": [
+      "lang",
+      "dir",
+      "class"
+    ]
+  },
+  "elements": 2232,
+  "analyzedElements": 2232,
+  "matchedElements": 2197,
+  "allSelectorMatchedElements": 2232,
+  "universalOnlyMatchedElements": 35,
+  "unmatchedElements": 35,
+  "elementCoverageRatio": 0.9843189964157706,
+  "uniqueClasses": 463,
+  "uniqueIds": 0,
+  "duplicateIds": [],
+  "inlineStyleElements": 0,
+  "iframes": 0,
+  "shadowRootsDetected": 0,
+  "adoptedStyleSheetsDetected": 0,
+  "forms": 59
+}
