@@ -87,20 +87,7 @@ if (isset($_GET['changed'])) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>تغییر گذرواژه</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#f4f7f8;color:#1d2b35;font-family:Tahoma,Arial,sans-serif}
-main{width:min(520px,100%);margin:0 auto;padding:42px 20px}
-.panel{padding:26px;background:#fff;border:1px solid #e1e8ec;border-radius:12px}
-h1{margin:0 0 10px;font-size:22px}
-p{color:#71808a;font-size:12px;line-height:1.9}
-label{display:block;margin:18px 0 7px;font-size:12px}
-input{width:100%;padding:12px;border:1px solid #d5dfe4;border-radius:8px;font:inherit}
-button{width:100%;margin-top:22px;padding:12px;border:0;border-radius:8px;background:#234b60;color:#fff;font:inherit;cursor:pointer}
-.notice{padding:11px;border-radius:8px;background:#fff0ef;color:#8b2924;font-size:12px;line-height:1.9}
-.notice.ok{background:#edf6f0;color:#326344}
-.back{display:inline-block;margin-bottom:18px;color:#31566a;text-decoration:none;font-size:12px}
-</style>
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/password.css') ?>">
 </head>
 <body>
 <main>
