@@ -138,6 +138,35 @@ foreach (['json', 'security'] as $directoryName) {
     @chmod($directory, 0700);
 }
 
+$guardPath = $privatePath . DIRECTORY_SEPARATOR . 'installer.guard';
+if (is_link($guardPath)) {
+    installer_form('فایل قفل نصب معتبر نیست.');
+}
+$guardHandle = @fopen($guardPath, 'c+b');
+if ($guardHandle === false || !flock($guardHandle, LOCK_EX | LOCK_NB)) {
+    if (is_resource($guardHandle)) {
+        fclose($guardHandle);
+    }
+    installer_form('فرایند نصب دیگری در حال اجرا است؛ کمی بعد دوباره تلاش کنید.');
+}
+$guardHandleInfo = fstat($guardHandle);
+$guardPathInfo = @lstat($guardPath);
+if (!is_array($guardHandleInfo) || !is_array($guardPathInfo)
+    || (($guardHandleInfo['mode'] & 0170000) !== 0100000)
+    || (($guardPathInfo['mode'] & 0170000) !== 0100000)
+    || $guardHandleInfo['dev'] !== $guardPathInfo['dev']
+    || $guardHandleInfo['ino'] !== $guardPathInfo['ino']) {
+    fclose($guardHandle);
+    installer_form('هویت فایل قفل نصب معتبر نیست.');
+}
+@chmod($guardPath, 0600);
+
+$createdUsersTable = false;
+$configActivated = false;
+$temporaryConfig = null;
+$installLockPath = $privatePath . DIRECTORY_SEPARATOR . 'installed.lock';
+$installLockCreated = false;
+
 try {
     $dsn = sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $dbHost, $dbName);
     $pdo = new PDO($dsn, $dbUser, $dbPassword, [
@@ -162,6 +191,7 @@ try {
         UNIQUE KEY users_username_unique (username),
         KEY users_status_index (status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $createdUsersTable = true;
 
     $passwordHash = password_hash($adminPassword, PASSWORD_DEFAULT);
     if (!is_string($passwordHash)) {
@@ -181,7 +211,7 @@ try {
         ],
     ];
     $configSource = "<?php\ndeclare(strict_types=1);\n\nreturn " . var_export($config, true) . ";\n";
-    $temporaryConfig = $configFile . '.tmp-' . bin2hex(random_bytes(8));
+    $temporaryConfig = $configFile . '.' . bin2hex(random_bytes(8)) . '.tmp';
     if (is_link($configFile) || file_exists($configFile)) {
         throw new RuntimeException('Config destination already exists.');
     }
