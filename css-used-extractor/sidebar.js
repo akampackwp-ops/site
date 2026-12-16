@@ -296,7 +296,7 @@ function auditNewCode(){
  const ariaCleanup=analyzeAriaCleanup(doc,script,css+"\n"+rtlCss,add);
  const cleanupDoc=new DOMParser().parseFromString(html,"text/html"),cleanupNodes=Array.from(cleanupDoc.querySelectorAll("*"));
  for(const item of ariaCleanup)if(item.confidence==="safe"&&cleanupNodes[item.nodeIndex])cleanupNodes[item.nodeIndex].removeAttribute(item.attribute);
- const htmlCleanupProposal=fullDocument?((/^\s*<!doctype/i.test(html)?"<!doctype html>\n":"")+cleanupDoc.documentElement.outerHTML):cleanupDoc.body.innerHTML;
+ const htmlCleanupProposal=/<html\\b/i.test(html)?((/^\\s*<!doctype/i.test(html)?"<!doctype html>\\n":"")+cleanupDoc.documentElement.outerHTML):cleanupDoc.body.innerHTML;
  const fullDocument=/<html\b/i.test(html);
  if(fullDocument){
   if(!/<html[^>]*\blang\s*=\s*["'][^"']+["']/i.test(html))add("warning","HTML","ویژگی lang معتبر برای سند HTML تعیین نشده است.","html-lang");
