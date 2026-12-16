@@ -7,16 +7,16 @@ $lockFile = $root . '/installed.lock';
 
 if (is_file($configFile) || is_file($lockFile)) {
     http_response_code(403);
-    exit('Kaveh is already installed. Remove this installer from the web root.');
+    exit('سامانه مدیریت محتوا is already installed. Remove this installer from the web root.');
 }
 if (PHP_VERSION_ID < 80500 || !extension_loaded('pdo_mysql')) {
     http_response_code(500);
-    exit('Kaveh requires PHP 8.5+ and PDO MySQL.');
+    exit('سامانه مدیریت محتوا requires PHP 8.5+ and PDO MySQL.');
 }
 
 session_start();
-if (empty($_SESSION['kaveh_install_csrf'])) {
-    $_SESSION['kaveh_install_csrf'] = bin2hex(random_bytes(32));
+if (empty($_SESSION['cms_install_csrf'])) {
+    $_SESSION['cms_install_csrf'] = bin2hex(random_bytes(32));
 }
 $error = '';
 $done = false;
@@ -25,7 +25,7 @@ function esc(string $value): string { return htmlspecialchars($value, ENT_QUOTES
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
-        if (!hash_equals($_SESSION['kaveh_install_csrf'], (string)($_POST['csrf'] ?? ''))) {
+        if (!hash_equals($_SESSION['cms_install_csrf'], (string)($_POST['csrf'] ?? ''))) {
             throw new RuntimeException('درخواست معتبر نیست؛ صفحه را تازه‌سازی کنید.');
         }
         $host = trim((string)($_POST['db_host'] ?? ''));
@@ -130,19 +130,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?><!doctype html>
 <html lang="fa" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نصب Kaveh</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نصب سامانه مدیریت محتوا</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#18232c;font-family:Tahoma,Arial,sans-serif;line-height:1.8}.wrap{max-width:760px;margin:40px auto;padding:24px}.panel{background:#fff;border:1px solid #e1e7eb;border-radius:18px;padding:28px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-size:13px;margin:8px 0 4px}input{width:100%;padding:12px;border:1px solid #d5dee4;border-radius:9px;font:inherit}button{margin-top:20px;padding:12px 24px;border:0;border-radius:9px;background:#183c50;color:#fff;font:inherit;cursor:pointer}.error{background:#fff0ef;padding:12px;border-radius:8px;color:#8b2924}.ok{background:#edf8f1;padding:12px;border-radius:8px;color:#17633b}.hint{font-size:12px;color:#687781}.full{grid-column:1/-1}@media(max-width:600px){.grid{grid-template-columns:1fr}.wrap{padding:12px;margin:12px auto}.panel{padding:18px}}
 </style></head>
-<body><main class="wrap"><section class="panel"><h1>راه‌اندازی Kaveh</h1>
+<body><main class="wrap"><section class="panel"><h1>راه‌اندازی سامانه مدیریت محتوا</h1>
 <?php if ($done): ?><p class="ok">نصب اولیه انجام شد. اکنون install.php را از هاست حذف کنید. داشبورد در مرحله بعد توسعه داده می‌شود.</p>
 <?php else: ?>
 <p class="hint">از دیتابیس خالی استفاده کنید. مسیر ذخیره خصوصی باید خارج از public_html باشد.</p>
 <?php if ($error !== ''): ?><p class="error"><?=esc($error)?></p><?php endif; ?>
-<form method="post"><input type="hidden" name="csrf" value="<?=esc($_SESSION['kaveh_install_csrf'])?>">
+<form method="post"><input type="hidden" name="csrf" value="<?=esc($_SESSION['cms_install_csrf'])?>">
 <div class="grid">
 <div><label>نام سایت</label><input name="site_name" required></div>
-<div><label>مسیر مطلق storage خصوصی</label><input name="private_path" placeholder="/home/account/kaveh-private" required></div>
+<div><label>مسیر مطلق storage خصوصی</label><input name="private_path" placeholder="/home/account/cms-private" required></div>
 <div><label>DB Host</label><input name="db_host" value="localhost" required></div>
 <div><label>DB Name</label><input name="db_name" required></div>
 <div><label>DB User</label><input name="db_user" required></div>
