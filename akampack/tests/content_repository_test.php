@@ -154,6 +154,14 @@ try {
     $assert(!array_key_exists('source_json_path', $list[0]), 'list does not expose private file path');
     $assert(!array_key_exists('source_document', $list[0]), 'list does not load source bodies');
     $tests += 3;
+    $assert(cms_content_repository_count($pdo, 'page') === 1, 'count returns all page metadata rows');
+    $assert(cms_content_repository_count($pdo, 'article') === 0, 'count isolates content types');
+    $assert(cms_content_repository_count($pdo, 'page', '', 'draft') === 1, 'count applies status filter');
+    $assert(cms_content_repository_count($pdo, 'page', 'ویرایش‌شده') === 1, 'count applies Persian title search');
+    $throws(static fn () => cms_content_repository_count($pdo, 'page', str_repeat('x', 121)), 'count rejects oversized search');
+    $throws(static fn () => cms_content_repository_count($pdo, 'page', '', 'unknown'), 'count rejects unknown status');
+    $tests += 6;
+
     $searchTitle = cms_content_repository_list($pdo, 'page', 10, 0, 'ویرایش‌شده');
     $assert(count($searchTitle) === 1, 'search matches Persian title');
     $searchSlug = cms_content_repository_list($pdo, 'page', 10, 0, 'home-updated');
