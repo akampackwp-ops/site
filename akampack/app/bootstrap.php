@@ -82,6 +82,16 @@ if (!is_readable($privatePath) || !is_writable($privatePath)) {
     exit('دسترسی فضای ذخیره‌سازی خصوصی معتبر نیست.');
 }
 
+foreach (['json', 'security'] as $privateDirectoryName) {
+    $privateDirectory = $privatePath . DIRECTORY_SEPARATOR . $privateDirectoryName;
+    if (is_link($privateDirectory) || !is_dir($privateDirectory)
+        || !is_readable($privateDirectory) || !is_writable($privateDirectory)
+        || !cms_installation_directory_permissions_safe($privateDirectory)) {
+        http_response_code(503);
+        exit('یکی از پوشه‌های داخلی فضای ذخیره‌سازی خصوصی معتبر یا امن نیست.');
+    }
+}
+
 $installLockPath = $privatePath . DIRECTORY_SEPARATOR . 'installed.lock';
 if (is_link($installLockPath) || !is_file($installLockPath) || !is_readable($installLockPath)) {
     http_response_code(503);
