@@ -124,3 +124,59 @@ function cms_migration_build_plan(array $manifest, array $appliedRows): array
 
     return ['applied' => $applied, 'pending' => $pending];
 }
+
+
+/**
+ * Classify the auth_version column after an interrupted migration.
+ *
+ * Only the exact schema introduced by migration 006 is considered safely
+ * recoverable. A differently shaped pre-existing column is never overwritten.
+ *
+ * @param array<string,mixed>|null $column
+ */
+function cms_migration_auth_version_column_state(?array $column): string
+{
+    if ($column === null) {
+        return 'missing';
+    }
+
+    $expected = [
+        'COLUMN_TYPE' => 'bigint unsigned',
+        'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => '1',
+        'EXTRA' => '',
+    ];
+
+    foreach ($expected as $key => $value) {
+        if (!array_key_exists($key, $column)
+            || !is_string($column[$key])
+            || strtolower($column[$key]) !== strtolower($value)) {
+            return 'inconsistent';
+        }
+    }
+
+    return 'applied_unrecorded';
+}
+
+/**
+ * Read the exact postcondition for migration 006 without changing the schema.
+ */
+function cms_migration_auth_version_database_state(PDO $pdo): string
+{
+    $statement = $pdo->query(
+        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME = 'users'
+           AND COLUMN_NAME = 'auth_version'"
+    );
+    $column = $statement->fetch(PDO::FETCH_ASSOC);
+    if ($column === false) {
+        return 'missing';
+    }
+    if (!is_array($column)) {
+        return 'inconsistent';
+    }
+
+    return cms_migration_auth_version_column_state($column);
+}
