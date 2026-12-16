@@ -71,6 +71,13 @@ function cms_rate_limit_secret(): string
         throw new RuntimeException('بازکردن قفل کلید محدودسازی ممکن نیست.');
     }
     @chmod($lockFile, 0600);
+    clearstatcache(true, $lockFile);
+    $lockInfo = @stat($lockFile);
+    if (PHP_OS_FAMILY !== 'Windows'
+        && (!is_array($lockInfo) || (($lockInfo['mode'] & 0077) !== 0))) {
+        fclose($lock);
+        throw new RuntimeException('مجوز فایل قفل کلید محدودسازی بیش از حد باز است.');
+    }
 
     try {
         if (!flock($lock, LOCK_EX)) {
