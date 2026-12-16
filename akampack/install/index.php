@@ -239,6 +239,10 @@ if (!is_array($guardFinalInfo) || !is_array($guardFinalHandleInfo)
 }
 
 $createdUsersTable = false;
+$createdRolesTable = false;
+$createdPermissionsTable = false;
+$createdRolePermissionsTable = false;
+$createdUserRolesTable = false;
 $createdMigrationsTable = false;
 $configActivated = false;
 $temporaryConfig = null;
@@ -309,12 +313,75 @@ try {
         'checksum' => hash('sha256', $migrationSql),
     ]);
 
+    $additionalMigrations = [
+        ['002_create_roles', 'roles', 'createdRolesTable'],
+        ['003_create_permissions', 'permissions', 'createdPermissionsTable'],
+        ['004_create_role_permissions', 'role_permissions', 'createdRolePermissionsTable'],
+        ['005_create_user_roles', 'user_roles', 'createdUserRolesTable'],
+    ];
+    foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
+        $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
+        $resolvedMigrationPath = realpath($migrationPath);
+        if (is_link($migrationPath) || $resolvedMigrationPath === false || !is_file($resolvedMigrationPath)) {
+            throw new RuntimeException('An RBAC database migration is missing or unsafe.');
+        }
+        $migrationSql = file_get_contents($resolvedMigrationPath);
+        if (!is_string($migrationSql) || trim($migrationSql) === '') {
+            throw new RuntimeException('An RBAC database migration is empty or unreadable.');
+        }
+        $pdo->exec($migrationSql);
+        $createdFlag = true;
+        $migrationRecord->execute([
+            'version' => $version,
+            'checksum' => hash('sha256', $migrationSql),
+        ]);
+    }
+
+    $roleInsert = $pdo->prepare(
+        "INSERT INTO roles (name, slug, is_system) VALUES (:name, 'super_admin', 1)"
+    );
+    $roleInsert->execute(['name' => 'مدیر کل']);
+    $superAdminRoleId = (int) $pdo->lastInsertId();
+
+    $permissionDefinitions = [
+        ['مشاهده داشبورد', 'dashboard.view'],
+        ['مدیریت محتوا', 'content.manage'],
+        ['مدیریت رسانه', 'media.manage'],
+        ['مدیریت فهرست‌ها', 'menus.manage'],
+        ['مدیریت تنظیمات', 'settings.manage'],
+        ['مدیریت کاربران', 'users.manage'],
+        ['مدیریت ماژول‌ها', 'modules.manage'],
+        ['مدیریت صفحه‌ساز', 'builder.manage'],
+        ['مدیریت سئو', 'seo.manage'],
+        ['مدیریت ترجمه‌ها', 'translations.manage'],
+    ];
+    $permissionInsert = $pdo->prepare(
+        'INSERT INTO permissions (name, slug) VALUES (:name, :slug)'
+    );
+    $rolePermissionInsert = $pdo->prepare(
+        'INSERT INTO role_permissions (role_id, permission_id) VALUES (:role_id, :permission_id)'
+    );
+    foreach ($permissionDefinitions as [$permissionName, $permissionSlug]) {
+        $permissionInsert->execute(['name' => $permissionName, 'slug' => $permissionSlug]);
+        $rolePermissionInsert->execute([
+            'role_id' => $superAdminRoleId,
+            'permission_id' => (int) $pdo->lastInsertId(),
+        ]);
+    }
+
     $passwordHash = password_hash($adminPassword, PASSWORD_DEFAULT);
     if (!is_string($passwordHash)) {
         throw new RuntimeException('Password hashing failed.');
     }
     $insert = $pdo->prepare("INSERT INTO users (username, password_hash, status) VALUES (:username, :password_hash, 'active')");
     $insert->execute(['username' => $adminUsername, 'password_hash' => $passwordHash]);
+    $assignRole = $pdo->prepare(
+        'INSERT INTO user_roles (user_id, role_id) VALUES (:user_id, :role_id)'
+    );
+    $assignRole->execute([
+        'user_id' => (int) $pdo->lastInsertId(),
+        'role_id' => $superAdminRoleId,
+    ]);
 
     $config = [
         'site_name' => $siteName,
@@ -470,6 +537,21 @@ try {
             }
         }
         if (isset($pdo) && $pdo instanceof PDO) {
+            foreach ([
+                'user_roles' => $createdUserRolesTable,
+                'role_permissions' => $createdRolePermissionsTable,
+                'permissions' => $createdPermissionsTable,
+                'roles' => $createdRolesTable,
+            ] as $tableName => $wasCreated) {
+                if ($wasCreated) {
+                    try {
+                        $pdo->exec('DROP TABLE ' . $tableName);
+                    } catch (Throwable) {
+                        $cleanupComplete = false;
+                        error_log('CMS installer cleanup could not remove a newly-created RBAC table.');
+                    }
+                }
+            }
             if ($createdUsersTable) {
                 try {
                     $pdo->exec('DROP TABLE users');
