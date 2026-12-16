@@ -260,9 +260,11 @@ function cms_rate_limit_update(string $key, callable $update): mixed
             }
             if (!is_array($state)
                 || array_diff(array_keys($state), ['blocked_until', 'attempts']) !== []
-                || (isset($state['blocked_until']) && (!is_int($state['blocked_until']) || $state['blocked_until'] < 0))
-                || (isset($state['attempts']) && (!is_array($state['attempts']) || !array_is_list($state['attempts'])))
-                || count((array) ($state['attempts'] ?? [])) > 20) {
+                || !array_key_exists('attempts', $state)
+                || !is_array($state['attempts'])
+                || !array_is_list($state['attempts'])
+                || count($state['attempts']) > 20
+                || (isset($state['blocked_until']) && (!is_int($state['blocked_until']) || $state['blocked_until'] < 0))) {
                 throw new RuntimeException('ساختار رکورد محدودسازی ورود معتبر نیست.');
             }
             foreach ((array) ($state['attempts'] ?? []) as $attemptTime) {
