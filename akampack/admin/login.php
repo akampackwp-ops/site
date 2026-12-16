@@ -15,7 +15,11 @@ if (cms_current_user() !== null) {
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
-        cms_security_audit_log('login_csrf_rejected', null, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        $rejectedIp = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: 'unknown';
+        if (cms_login_ip_rate_limit_status($rejectedIp) === 0) {
+            cms_login_ip_rate_limit_fail($rejectedIp);
+        }
+        cms_security_audit_log('login_csrf_rejected', null, $rejectedIp);
         $error = 'درخواست معتبر نیست. صفحه را تازه‌سازی کنید.';
     } else {
         $username = trim((string) ($_POST['username'] ?? ''));
