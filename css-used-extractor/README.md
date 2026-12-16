@@ -46,7 +46,7 @@ The analysis report separates four different concepts:
 
 Nested conditions such as `@media`, `@supports`, `@container` and `@layer` blocks are retained with each declaration. Pseudo-elements, pseudo-states and `!important` are considered separately.
 
-The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 103 deterministic regression cases.
+The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 108 deterministic regression cases.
 
 ## Additional hardening — version 2.8.1
 
@@ -81,7 +81,7 @@ The third hardening pass adds token-aware pseudo parsing, conservative functiona
 - `devtools.html` و `devtools.js`: اتصال پنل به Chrome DevTools
 - `sidebar.html` و `sidebar.js`: رابط و موتور تحلیل
 - `analysis-model.js`: shared CSS duplicate/overlap model and safe declaration parser
-- `test/analysis-model-tests.html`: deterministic regression test page (103 cases)
+- `test/analysis-model-tests.html`: deterministic regression test page (108 cases)
 - `test/ANALYSIS-30-STEPS.md`: 30-stage hardening record
 - `test/ANALYSIS-SECOND-30-STEPS.md`: second 30-stage hardening record
 - `test/ANALYSIS-THIRD-30-STEPS.md`: third 30-stage hardening record
@@ -95,7 +95,7 @@ The third hardening pass adds token-aware pseudo parsing, conservative functiona
 - External CSS/JS fetching omits ambient cookies, rejects unsafe URL forms, and bounds URL count, response size, request duration, and concurrent fetches.
 - Response bodies are size-limited while streaming where supported.
 - The fourth 30-stage hardening record is in `test/ANALYSIS-FOURTH-30-STEPS.md`; the fifth is in `test/ANALYSIS-FIFTH-30-STEPS.md`.
-- The deterministic model/parser regression page executes 103 cases. Live Chrome integration remains a separate required test.
+- The deterministic model/parser regression page executes 108 cases. Live Chrome integration remains a separate required test.
 
 
 ## Selection-change reliability — 2.8.6
