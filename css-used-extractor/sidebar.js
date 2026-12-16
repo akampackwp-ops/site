@@ -107,7 +107,7 @@ function pageAnalyzer(extraSheets,extraScripts){
  const proposedRoot=root.cloneNode(true),proposedNodes=[proposedRoot,...proposedRoot.querySelectorAll("*")];
  for(const item of ariaCleanup)if(item.confidence==="safe"&&proposedNodes[item.nodeIndex])proposedNodes[item.nodeIndex].removeAttribute(item.attribute);
  const proposedHtml=proposedRoot.outerHTML;
- const cssRefactors=analyzeCssFactoring(css,()=>{},"CSS محدوده انتخاب‌شده",scopeDoc);
+ const cssRefactors=analyzeCssFactoring(css,()=>{},"CSS محدوده انتخاب‌شده",scopeDoc,sources.size);
  for(const item of cssRefactors)cleanupFindings.push({type:"css-refactor",className:item.selectors.join(", "),message:"ویژگی‌های مشترک در "+item.ruleCount+" قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",htmlSuggestion:item.modifierProposal?item.modifierProposal.rows.map(row=>row.oldClass+" → "+row.modifier).join("، "):"کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",cssSuggestion:item.modifierProposal?item.modifierProposal.proposedCss:item.proposedCss});
  const relationships=CSS_ANALYSIS_MODEL(declarations);const {sharedDeclarations,exactDuplicateRules,possibleOverlaps}=relationships;const duplicates=sharedDeclarations,conflicts=possibleOverlaps;
  return{css,originalHtml,proposedHtml,classFindings,classUsageAudit,selectorAudit,sourceInventory,scriptInventory,scopeMetrics,selectorsScanned,cleanupFindings,ariaCleanup,cssRefactors,standards,scriptUrls,ruleCount,matchedElements:matchedAuditNodes.length,sourceCount:sources.size,inaccessible:[...new Set(inaccessible)],warnings,simplifications,duplicates,conflicts,sharedDeclarations,exactDuplicateRules,possibleOverlaps,testHarnessExcludedRules,selected:root.tagName.toLowerCase()+(root.id?"#"+root.id:"")+(root.classList.length?"."+[...root.classList].join("."):""),declarationCount:declarations.length};
@@ -224,8 +224,9 @@ function analyzeAriaCleanup(doc,script,css,add){
  }
  return suggestions;
 }
-function analyzeCssFactoring(source,add,destination,doc){
+function analyzeCssFactoring(source,add,destination,doc,sourceCount){
  const clean=source.replace(/\/\*[\s\S]*?\*\//g,"");
+ if((sourceCount||0)>1||/@(?:media|supports|container|layer)\b/i.test(clean)){add("review","CSS / یکپارچه‌سازی","پیشنهاد گروه‌بندی خودکار تولید نشد؛ چند منبع CSS یا شرایط تو در تو وجود دارد و باید مرز منبع و Cascade حفظ شود.","css-factor-context-guard",destination);return [];}
  const rules=[];let depth=0,start=0,open=-1,quote="",escape=false;
  for(let i=0;i<clean.length;i++){
   const ch=clean[i];
@@ -254,6 +255,9 @@ function analyzeCssFactoring(source,add,destination,doc){
   let j=i+1,base=specificity(rules[i].selector);
   while(j<rules.length&&specificity(rules[j].selector)===base)j++;
   if(j-i>=2){
+   const candidateRules=rules.slice(i,j),matchedSets=candidateRules.map(rule=>{try{return doc?Array.from(doc.querySelectorAll(rule.selector)):null;}catch(_){return null;}});
+   const disjoint=!!doc&&matchedSets.every((nodes,index)=>nodes&&nodes.length>0&&matchedSets.slice(0,index).every(previous=>!nodes.some(node=>previous.includes(node))));
+   if(!disjoint){i=j;continue;}
    const common=rules[i].declarations.filter(d=>rules.slice(i+1,j).every(rule=>rule.declarations.some(x=>x.property===d.property&&x.value===d.value)));
    if(common.length){
     const segment=rules.slice(i,j);
