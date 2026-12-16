@@ -116,7 +116,7 @@ try {
     $tamper->execute(['hash' => str_repeat('0', 64), 'id' => $created['public_id']]);
     $throws(static fn () => cms_content_repository_find($pdo, $created['public_id']), 'SQL and JSON hash divergence rejected');
     $tamper->execute(['hash' => $created['source_hash'], 'id' => $created['public_id']]);
-    $tests += 5;
+    $tests += 4;
 
     $updated = cms_content_repository_update_draft($pdo, $created['public_id'], $created['source_hash'], [
         'title' => 'صفحه نخست ویرایش‌شده',
