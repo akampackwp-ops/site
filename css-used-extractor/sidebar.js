@@ -381,8 +381,6 @@ function auditNewCode(){
  for(const face of fontFaces){const family=(face[1].match(/font-family\s*:\s*([^;]+)/i)||[])[1]||"";if(!/Dana/i.test(family))add("review","CSS عمومی","@font-face برای خانواده‌ای غیر از Dana پیدا شد؛ پیش از افزودن فونت جدید، دارایی مرجع را بررسی کن.","css-new-font-face","theme/style.css");}
  if(/@font-face\s*\{/i.test(rtlCss))add("warning","CSS مخصوص RTL","تعریف @font-face در rtl.css دیده شد؛ فونت‌های مشترک Dana در style.css نگهداری شوند و در RTL فقط ارجاع فونت لازم باشد.","rtl-font-face","theme/style.css");
  if(/(?:font-family\s*:\s*[^;]*(?:Yekan|Vazir|Tahoma)[^;]*;)/i.test(css))add("review","CSS عمومی","فونتی غیر از خانواده مرجع Dana در CSS عمومی پیدا شد؛ بررسی کن که override ناخواسته نباشد.","css-font-family","theme/style.css");
- if(/<iframe\b/i.test(html)){} 
- if(/(?:margin|padding|border)-(?:left|right)\s*:|(?:^|[;{])\s*(?:left|right)\s*:/im.test(css)){}
  if(/classList\.(?:add|remove|toggle)\s*\([^)]*(?:akam|akampack)[-_][\w-]*/i.test(script))add("warning","JavaScript","نام برند در کلاس ساخته‌شده با classList آمده است؛ نام عمومی انتخاب کن.","js-brand-class");
  if(/classList\.(?:add|remove|toggle)\s*\([^)]*(?:c\d+|p\d+|b\d+|s\d+)-[\w-]*/i.test(script))add("warning","JavaScript","کلاس شماره‌دار/موقت در classList استفاده شده است.","js-temporary-class");
  if(/addEventListener\s*\(/g.test(script)&&!/(?:dataset|WeakSet|initialized|__init|data-ui)/i.test(script))add("review","JavaScript","listener اضافه شده؛ اجرای دوباره، وجود markup و جلوگیری از ثبت چندباره listener را بررسی کن.","js-idempotency");
