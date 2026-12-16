@@ -3129,3 +3129,34 @@ main .table.spec.back-light{width:100%;max-width:none}
   }
   .cl-profile.identity .layout>.mark strong{font-size:36px}
 }
+
+
+/* Prevent the contact hero from collapsing under the previous section on mobile */
+@media(max-width:600px){
+  .hero.hero-frame.contact-hero{
+    display:block;
+    height:auto;
+    min-height:0;
+    align-items:initial;
+    padding:112px 0 48px;
+    overflow:hidden;
+  }
+  .hero.hero-frame.contact-hero .frame-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:24px;
+    align-items:start;
+  }
+  .hero.hero-frame.contact-hero .frame-image{
+    order:-1;
+    width:100%;
+    height:260px;
+    min-height:0;
+    box-sizing:border-box;
+  }
+  .hero.hero-frame.contact-hero .frame{
+    padding:0;
+    min-width:0;
+  }
+  .hero.hero-frame.contact-hero .frame-rule{margin-top:24px}
+}
