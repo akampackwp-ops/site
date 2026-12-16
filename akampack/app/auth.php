@@ -75,7 +75,9 @@ function cms_auth_start(): void
         $expectedCookiePath = CMS_BASE_PATH !== '' ? CMS_BASE_PATH . '/' : '/';
         $expectedSecure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
         if (session_name() !== 'cms_session'
+            || (int) $activeCookieParams['lifetime'] !== 0
             || $activeCookieParams['path'] !== $expectedCookiePath
+            || (string) $activeCookieParams['domain'] !== ''
             || (bool) $activeCookieParams['secure'] !== $expectedSecure
             || !(bool) $activeCookieParams['httponly']
             || strcasecmp((string) ($activeCookieParams['samesite'] ?? ''), 'Lax') !== 0) {
