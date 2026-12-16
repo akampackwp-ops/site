@@ -13,6 +13,13 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 
 $actor = cms_require_permission('users.manage');
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
+    cms_security_audit_log('user_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+    http_response_code(403);
+    exit('درخواست معتبر نیست.');
+}
+
 $pdo = cms_auth_db();
 $canManageRoles = cms_user_has_permission((int) $actor['id'], 'roles.manage');
 $availableRoles = $canManageRoles
@@ -24,12 +31,6 @@ $success = '';
 
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
-        cms_security_audit_log('user_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        http_response_code(403);
-        exit('درخواست معتبر نیست.');
-    }
-
     $action = $_POST['action'] ?? null;
     if (!is_string($action)) {
         $error = 'درخواست معتبر نیست.';
