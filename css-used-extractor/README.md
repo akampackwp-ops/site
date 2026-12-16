@@ -46,7 +46,7 @@ The analysis report separates four different concepts:
 
 Nested conditions such as `@media`, `@supports`, `@container` and `@layer` blocks are retained with each declaration. Pseudo-elements, pseudo-states and `!important` are considered separately.
 
-The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 48 deterministic regression cases.
+The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 51 deterministic regression cases.
 
 ## Additional hardening — version 2.7.0
 
@@ -77,7 +77,7 @@ The combined test fixture's own CSS is excluded from project analysis when its d
 - `devtools.html` و `devtools.js`: اتصال پنل به Chrome DevTools
 - `sidebar.html` و `sidebar.js`: رابط و موتور تحلیل
 - `analysis-model.js`: shared CSS duplicate/overlap model and safe declaration parser
-- `test/analysis-model-tests.html`: deterministic regression test page (48 cases)
+- `test/analysis-model-tests.html`: deterministic regression test page (51 cases)
 - `test/ANALYSIS-30-STEPS.md`: 30-stage hardening record
 - `test/ANALYSIS-SECOND-30-STEPS.md`: second 30-stage hardening record
 - `background.js`: دریافت stylesheetهای خارجی
