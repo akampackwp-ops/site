@@ -3269,3 +3269,22 @@ main .table.spec.back-light{width:100%;max-width:none}
     justify-content:center;
   }
 }
+
+
+/* Enforce real mobile gutters on the complete contact info content */
+@media(max-width:560px){
+  .cl-contact.info{
+    padding-inline:0!important;
+    box-sizing:border-box;
+  }
+  .cl-contact.info>.info-wrap{
+    width:calc(100% - 32px)!important;
+    max-width:none;
+    margin-inline:auto!important;
+    box-sizing:border-box;
+  }
+  .cl-contact.info .info-mosaic{
+    width:100%;
+    min-width:0;
+  }
+}
