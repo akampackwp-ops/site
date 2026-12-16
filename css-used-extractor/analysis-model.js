@@ -100,7 +100,7 @@ function selectorMetadata(selector){
   if(hasArgs){functional=true;end=balancedEnd(end);}
   if(isElement){pseudoTargets.push("::"+name.text+(hasArgs?text.slice(name.end,end+1):""));removals.push([i,end+1]);}
   else if(!hasArgs&&stateNames.has(name.text.toLowerCase())){pseudoStates.push(":"+name.text.toLowerCase());removals.push([i,end]);}
-  if(hasArgs){i=end;}
+  if(hasArgs){i=end;}else if(double){i=name.end-1;}
  }
  const uniqueStates=[...new Set(pseudoStates)].sort();
  const relaxed=functional?text:removals.length?(()=>{let out="",last=0;for(const [start,end] of removals.sort((a,b)=>a[0]-b[0])){out+=text.slice(last,start);last=end;}return out+text.slice(last);})():text;
