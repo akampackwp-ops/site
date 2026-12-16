@@ -56,6 +56,11 @@ const cases=[
 const results=cases.map(test=>{try{const rows=test.build?test.build():test.rows,before=JSON.stringify(rows),result=CSS_ANALYSIS_MODEL(rows);return{name:test.name,pass:!!test.check(result,rows,before),metrics:result.metrics};}catch(error){return{name:test.name,pass:false,error:String(error)};}});
 const coverageCases=[
  {name:"selector universal جدا طبقه‌بندی شود",selector:"*",meta:{pseudoTarget:"element"},expected:"universal"},
+ {name:"body ساده broad باشد",selector:"body",meta:{pseudoTarget:"element"},expected:"broad"},
+ {name:"main ساده broad باشد",selector:"main",meta:{pseudoTarget:"element"},expected:"broad"},
+ {name:"div ساده broad باشد",selector:"div",meta:{pseudoTarget:"element"},expected:"broad"},
+ {name:"pseudo تابعی با کلاس داخلی qualified باشد",selector:":not(.disabled)",meta:{pseudoTarget:"element"},expected:"qualified"},
+ {name:"ترکیب چندتگی structural باشد",selector:"main article p",meta:{pseudoTarget:"element"},expected:"structural"},
  {name:"selector تگ ساده broad باشد",selector:"section",meta:{pseudoTarget:"element"},expected:"broad"},
  {name:"ریشه صفحه broad باشد",selector:":root",meta:{pseudoTarget:"element"},expected:"broad"},
  {name:"selector کلاس‌دار qualified باشد",selector:".card",meta:{pseudoTarget:"element"},expected:"qualified"},
