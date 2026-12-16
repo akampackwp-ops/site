@@ -230,11 +230,11 @@ function cms_content_repository_update_draft(
         throw new RuntimeException('Content metadata changed; reload before saving.');
     }
 
-    $metadata['content_type'] = $existing['content_type'];
-    $metadata = cms_content_metadata_validate($metadata);
-    if ($metadata['content_type'] !== $existing['content_type']) {
+    if (isset($metadata['content_type']) && $metadata['content_type'] !== $existing['content_type']) {
         throw new InvalidArgumentException('Content type cannot be changed.');
     }
+    $metadata['content_type'] = $existing['content_type'];
+    $metadata = cms_content_metadata_validate($metadata);
 
     $source = null;
     $commitAttempted = false;
