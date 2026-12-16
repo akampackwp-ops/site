@@ -979,7 +979,6 @@ section.metrics{padding:28px 0}
 .cols2.narrow{grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr)}
 .cols2.wide{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
 .gap45{gap:45px}
-.gap80{gap:80px!important}
 h2{font-size:22px;line-height:1.3;margin:3px 0 0}
 main button,main input,main select,main textarea{color:inherit;font:inherit}
 main .dark :where(a):focus-visible{outline-color:#8fd6d4}
@@ -1210,7 +1209,7 @@ to{opacity:1;transform:none}
 100%,80%{transform:scale(2.1);opacity:0}
 }
 [class*=leadership-] button,[class*=profile-] button,[class*=story-] button{font:inherit}
-.profile-hero-aside span:last-child,.profile-hero-image figcaption b,.profile-hero-meta span:last-child,.story-meta span:last-child{direction:ltr}
+.profile-hero-aside span:last-child,.profile-hero-image figcaption b,.story-meta span:last-child{direction:ltr}
 .profile-hero-grid{display:grid;grid-template-columns:1fr 1.1fr 90px;gap:48px;align-items:center;margin:38px 0 42px}
 .profile-future .heading.split>small,.profile-intro small{font-size:11px;color:#78b9df}
 .profile-intro h1{margin:13px 0 16px}
@@ -2243,11 +2242,6 @@ body>header:not([class]){position:relative}
     font-weight: 700;
     font-size: 34px!important;
 }
-.one-kicker {
-    /* margin: 54px 0 8px; */
-    /* color: #7bb9dd; */
-    /* font-size: 11px; */
-}
 
 
 
@@ -2316,7 +2310,7 @@ h1,h2,h3,h4{text-align:left}
 .cert-grid,.product-hero+.ribbon .ribbon-inner{grid-template-columns:repeat(2,minmax(0,1fr))}
 .about-layout,.cards .format-grid,.chips>.wrap,.contact-form,.contact-section.staff .form-grid,.events-layout,.form-grid,.hero-actions,.hero-content,.process-card{grid-template-columns:minmax(0,1fr)}
 .chips>.wrap{gap:20px}
-.cards .format-grid,.cl-contact.options-grid,.cl-contact.tiles .grid,.hero-actions,.mosaic-grid,.process-photos.grid.cols2{gap:10px}
+.cards .format-grid,.cl-contact.options-grid,.cl-contact.tiles .grid,.hero-actions,.process-photos.grid.cols2{gap:10px}
 .cards .format-grid article{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:16px}
 .rows .guide-row{grid-template-columns:32px minmax(0,1fr);gap:8px;padding-inline:4px}
 .rows .guide-row>:nth-child(n+3){grid-column:2}
