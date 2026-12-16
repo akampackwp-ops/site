@@ -42,7 +42,11 @@ if (!$configIsValid) {
     exit('تنظیمات سامانه معتبر نیست.');
 }
 
-$privatePath = is_link($config['private_path']) ? false : realpath($config['private_path']);
+$privateLinkCheckPath = rtrim($config['private_path'], "/\\\\");
+if ($privateLinkCheckPath === '' || preg_match('/\\\\A[a-z]:\\\\z/i', $privateLinkCheckPath) === 1) {
+    $privateLinkCheckPath = $config['private_path'];
+}
+$privatePath = is_link($privateLinkCheckPath) ? false : realpath($config['private_path']);
 $documentRoot = isset($_SERVER['DOCUMENT_ROOT'])
     ? realpath((string) $_SERVER['DOCUMENT_ROOT'])
     : false;
