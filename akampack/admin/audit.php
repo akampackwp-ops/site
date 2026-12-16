@@ -156,7 +156,6 @@ if ($error === '' && in_array($selectedMonth, $months, true)) {
                             $lines = preg_split('/\\r?\\n/', $contents, -1, PREG_SPLIT_NO_EMPTY);
                         }
                         if (is_array($lines ?? null)) {
-                        if (is_array($lines ?? null)) {
                             foreach ($lines as $line) {
                                 try {
                                     $record = json_decode($line, true, 8, JSON_THROW_ON_ERROR);
