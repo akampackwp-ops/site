@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Site Code Analyzer",
-  "version": "2.10.0",
-  "description": "Analyze HTML and CSS usage, qualified selector coverage, cascade winner assessments, duplicate rules, shared declarations and safe refactoring opportunities.",
+  "version": "2.11.0",
+  "description": "Analyze HTML and CSS usage, qualified selector coverage, cascade winner assessments, duplicate rules, shared declarations and safe refactoring opportunities, with managed report export.",
   "devtools_page": "devtools.html",
   "background": {
     "service_worker": "background.js"
