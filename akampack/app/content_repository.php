@@ -9,6 +9,12 @@ require_once __DIR__ . '/content_json.php';
  */
 function cms_content_metadata_validate(array $input): array
 {
+    $allowedKeys = ['content_type', 'title', 'slug', 'excerpt', 'seo_title', 'seo_description'];
+    foreach (array_keys($input) as $key) {
+        if (!is_string($key) || !in_array($key, $allowedKeys, true)) {
+            throw new InvalidArgumentException('Content metadata contains an unsupported field.');
+        }
+    }
     $type = $input['content_type'] ?? null;
     $title = $input['title'] ?? null;
     $slug = $input['slug'] ?? null;
