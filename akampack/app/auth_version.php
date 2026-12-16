@@ -13,6 +13,9 @@ function cms_auth_version_normalize(mixed $value): ?int
     if (!is_int($value) && !is_string($value)) {
         return null;
     }
+    if (is_string($value) && preg_match('/\\A[1-9][0-9]*\\z/D', $value) !== 1) {
+        return null;
+    }
 
     $version = filter_var($value, FILTER_VALIDATE_INT);
     if ($version === false || $version < 1) {
