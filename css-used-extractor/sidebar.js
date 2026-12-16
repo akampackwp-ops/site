@@ -244,7 +244,7 @@ function analyzeCssFactoring(source,add,destination,doc,sourceCount){
   let j=i+1,base=specificity(rules[i].selector);
   while(j<rules.length&&JSON.stringify(specificity(rules[j].selector))===JSON.stringify(base))j++;
   if(j-i>=2){
-   const candidateRules=rules.slice(i,j),simpleSelectorSet=candidateRules.every(rule=>/^(?:[a-zA-Z][\\w-]*|\\.[_a-zA-Z][\\w-]*)$/.test(rule.selector.trim()));if(!simpleSelectorSet){i=j;continue;}
+   const candidateRules=rules.slice(i,j),simpleSelectorSet=candidateRules.every(rule=>/^(?:[a-zA-Z][\w-]*|\.[_a-zA-Z][\w-]*)$/.test(rule.selector.trim()));if(!simpleSelectorSet){i=j;continue;}
    const matchedSets=candidateRules.map(rule=>{try{return doc?Array.from(doc.querySelectorAll(rule.selector)):null;}catch(_){return null;}});
    const disjoint=!!doc&&matchedSets.every((nodes,index)=>nodes&&nodes.length>0&&matchedSets.slice(0,index).every(previous=>!nodes.some(node=>previous.includes(node))));
    if(!disjoint){i=j;continue;}
