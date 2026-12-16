@@ -60,6 +60,31 @@ function cms_security_audit_rollback_append($handle, int $originalSize): bool
 }
 
 /**
+ * Attempt to unlock and close an audit handle independently. Audit cleanup
+ * remains fail-soft and must not replace the result of the logging attempt.
+ *
+ * @param resource $handle Locked audit-log file handle.
+ */
+function cms_security_audit_close_handle($handle): bool
+{
+    $unlocked = false;
+    try {
+        $unlocked = flock($handle, LOCK_UN);
+    } catch (Throwable) {
+        $unlocked = false;
+    }
+
+    $closed = false;
+    try {
+        $closed = fclose($handle);
+    } catch (Throwable) {
+        $closed = false;
+    }
+
+    return $unlocked && $closed;
+}
+
+/**
  * Append a privacy-preserving security event to private monthly JSONL logs.
  * Audit failures must never expose details to visitors or break authentication.
  */
@@ -246,9 +271,8 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
             }
             return true;
         } finally {
-            if (is_resource($handle)) {
-                flock($handle, LOCK_UN);
-                fclose($handle);
+            if (is_resource($handle) && !cms_security_audit_close_handle($handle)) {
+                cms_security_audit_log_internal_diagnostic('CMS security audit handle release failed.');
             }
         }
     } catch (Throwable) {
