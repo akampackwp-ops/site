@@ -1,0 +1,97 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/rate_limit.php';
+
+/**
+ * Append a privacy-preserving security event to private monthly JSONL logs.
+ * Audit failures must never expose details to visitors or break authentication.
+ */
+function cms_security_audit_log(string $event, ?string $username = null, ?string $ip = null): bool
+{
+    $allowedEvents = [
+        'login_success',
+        'login_failure',
+        'login_rate_limited',
+        'login_csrf_rejected',
+    ];
+    if (!in_array($event, $allowedEvents, true)) {
+        return false;
+    }
+
+    try {
+        $directory = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'security' . DIRECTORY_SEPARATOR . 'audit';
+        if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
+            throw new RuntimeException('Audit directory unavailable.');
+        }
+        if (is_link($directory) || !is_writable($directory)) {
+            throw new RuntimeException('Audit directory is not safe.');
+        }
+
+        $now = time();
+        $path = $directory . DIRECTORY_SEPARATOR . gmdate('Y-m', $now) . '.jsonl';
+        if (is_link($path)) {
+            throw new RuntimeException('Audit log cannot be a symbolic link.');
+        }
+
+        $record = [
+            'time' => gmdate('Y-m-d\TH:i:s\Z', $now),
+            'event' => $event,
+            'user_ref' => $username !== null && $username !== ''
+                ? cms_rate_limit_key('audit-user', strtolower(trim($username)))
+                : null,
+            'ip_ref' => $ip !== null && filter_var($ip, FILTER_VALIDATE_IP)
+                ? cms_rate_limit_key('audit-ip', $ip)
+                : null,
+        ];
+        $line = json_encode($record, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES) . "\n";
+
+        $handle = @fopen($path, 'ab');
+        if ($handle === false) {
+            throw new RuntimeException('Audit log cannot be opened.');
+        }
+
+        try {
+            $opened = fstat($handle);
+            $current = @lstat($path);
+            if (!is_array($opened) || !is_array($current)
+                || (($opened['mode'] & 0170000) !== 0100000)
+                || (($current['mode'] & 0170000) !== 0100000)
+                || $opened['dev'] !== $current['dev']
+                || $opened['ino'] !== $current['ino']) {
+                throw new RuntimeException('Audit log path changed.');
+            }
+            @chmod($path, 0600);
+            if (!flock($handle, LOCK_EX)) {
+                throw new RuntimeException('Audit log lock failed.');
+            }
+
+            $info = fstat($handle);
+            if (!is_array($info) || ($info['size'] ?? 0) + strlen($line) > 8388608) {
+                return false;
+            }
+
+            $written = 0;
+            $length = strlen($line);
+            while ($written < $length) {
+                $count = fwrite($handle, substr($line, $written));
+                if ($count === false || $count === 0) {
+                    throw new RuntimeException('Audit log write failed.');
+                }
+                $written += $count;
+            }
+            if (!fflush($handle)) {
+                throw new RuntimeException('Audit log flush failed.');
+            }
+            return true;
+        } finally {
+            if (is_resource($handle)) {
+                flock($handle, LOCK_UN);
+                fclose($handle);
+            }
+        }
+    } catch (Throwable) {
+        error_log('CMS security audit write failed.');
+        return false;
+    }
+}
