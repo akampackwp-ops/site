@@ -13,17 +13,18 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 
 $user = cms_require_login();
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
+    cms_security_audit_log('password_change_csrf_rejected', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+    http_response_code(403);
+    exit('درخواست معتبر نیست.');
+}
+
 $pdo = cms_auth_db();
 $error = '';
 $success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
-        cms_security_audit_log('password_change_csrf_rejected', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        http_response_code(403);
-        exit('درخواست معتبر نیست.');
-    }
-
     $currentPassword = $_POST['current_password'] ?? null;
     $newPassword = $_POST['new_password'] ?? null;
     $confirmation = $_POST['new_password_confirm'] ?? null;
