@@ -89,7 +89,25 @@ try {
     $manifest = cms_migration_load_manifest(dirname(__DIR__));
     $plan = cms_migration_build_plan($manifest, $appliedRows);
 
-    fwrite(STDOUT, "Applied migrations: " . count($plan['applied']) . "\n");
+    $authVersionMigration = '006_add_user_auth_version';
+    foreach ($plan['pending'] as $migration) {
+        if ($migration['version'] !== $authVersionMigration) {
+            throw new RuntimeException(
+                'This runner currently supports only migration 006 for existing installations; earlier or future pending migrations require an explicit reviewed upgrade path.'
+            );
+        }
+    }
+
+    $authVersionColumnState = cms_migration_auth_version_database_state($pdo);
+    if ($authVersionColumnState === 'inconsistent') {
+        throw new RuntimeException('The users.auth_version column exists but does not match migration 006 exactly.');
+    }
+    $authVersionIsRecorded = in_array($authVersionMigration, $plan['applied'], true);
+    if ($authVersionIsRecorded && $authVersionColumnState !== 'present') {
+        throw new RuntimeException('Migration 006 is recorded but its auth_version column is missing.');
+    }
+
+    fwrite(STDOUT, "Applied migrations: " . count($plan['applied']) . "\\n");
     foreach ($plan['applied'] as $version) {
         fwrite(STDOUT, "  [applied] " . $version . "\n");
     }
@@ -98,13 +116,24 @@ try {
         fwrite(STDOUT, "  [pending] " . $migration['version'] . "\n");
     }
 
+    fwrite(STDOUT, "Migration 006 schema state: " . $authVersionColumnState . "\\n");
+
     if (!$apply) {
-        fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\n");
+        fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\\n");
         $exitCode = 0;
     } else {
         foreach ($plan['pending'] as $migration) {
             fwrite(STDOUT, "Applying " . $migration['version'] . "... ");
-            $pdo->exec($migration['sql']);
+            if ($migration['version'] === $authVersionMigration && $authVersionColumnState === 'missing') {
+                $pdo->exec($migration['sql']);
+                $authVersionColumnState = cms_migration_auth_version_database_state($pdo);
+                if ($authVersionColumnState !== 'present') {
+                    throw new RuntimeException('Migration 006 ran but its exact schema postcondition could not be verified; history was not recorded.');
+                }
+            }
+
+            // If the exact column already exists, this is a safe recovery from
+            // a crash after ALTER TABLE committed but before history was saved.
             $record = $pdo->prepare(
                 'INSERT INTO schema_migrations (version, checksum) VALUES (:version, :checksum)'
             );
@@ -112,9 +141,9 @@ try {
                 'version' => $migration['version'],
                 'checksum' => $migration['checksum'],
             ]);
-            fwrite(STDOUT, "done\n");
+            fwrite(STDOUT, "done\\n");
         }
-        fwrite(STDOUT, "Migration run completed.\n");
+        fwrite(STDOUT, "Migration run completed.\\n");
         $exitCode = 0;
     }
 } catch (Throwable $exception) {
