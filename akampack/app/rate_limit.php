@@ -276,7 +276,7 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
             }
             $state = ['attempts' => $decoded->attempts];
             if (property_exists($decoded, 'blocked_until')) {
-                if (!is_int($decoded->blocked_until) || $decoded->blocked_until < 0) {
+                if (!is_int($decoded->blocked_until) || $decoded->blocked_until <= 0) {
                     throw new RuntimeException('زمان پایان مسدودسازی رکورد محدودسازی معتبر نیست.');
                 }
                 $state['blocked_until'] = $decoded->blocked_until;
@@ -316,7 +316,7 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
         }
         if (array_key_exists('blocked_until', $state)) {
             if (!is_int($state['blocked_until'])
-                || $state['blocked_until'] < 0
+                || $state['blocked_until'] <= 0
                 || $state['blocked_until'] > ($now + CMS_LOGIN_RATE_LIMIT_LOCKOUT)
                 || count($state['attempts']) < $maxAttempts) {
                 throw new RuntimeException('وضعیت تولیدشده قفل با آستانه محدودسازی سازگار نیست.');
