@@ -73,6 +73,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         cms_security_audit_log('login_session_regeneration_failed', $username, $ip);
                         $error = 'ورود در حال حاضر ممکن نیست. دوباره تلاش کنید.';
                     } else {
+                        // Do not carry anonymous-session data into the
+                        // authenticated context after rotating the session ID.
+                        $_SESSION = [];
                         cms_login_rate_limit_clear($username, $ip);
                         cms_security_audit_log('login_success', $username, $ip);
                         $_SESSION['cms_user_id'] = (int) $user['id'];
