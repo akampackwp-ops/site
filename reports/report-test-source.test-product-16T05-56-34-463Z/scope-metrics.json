@@ -1,0 +1,25 @@
+{
+  "root": {
+    "tag": "div",
+    "id": "",
+    "classes": [
+      "test-source",
+      "test-product"
+    ],
+    "attributes": [
+      "class",
+      "data-test-source"
+    ]
+  },
+  "elements": 912,
+  "analyzedElements": 911,
+  "matchedElements": 912,
+  "unmatchedElements": 0,
+  "elementCoverageRatio": 1,
+  "uniqueClasses": 153,
+  "uniqueIds": 0,
+  "duplicateIds": [],
+  "inlineStyleElements": 0,
+  "iframes": 0,
+  "forms": 3
+}
