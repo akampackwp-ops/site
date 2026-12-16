@@ -3,6 +3,10 @@
 .profile-hero-meta span:last-child{direction:ltr}
 
 .gap80{gap:80px!important}
+@media(max-width:560px){
+.mosaic-grid{gap:10px}
+}
+
 .one-kicker {
     /* margin: 54px 0 8px; */
     /* color: #7bb9dd; */
