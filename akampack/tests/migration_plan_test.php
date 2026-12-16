@@ -105,4 +105,53 @@ foreach ($columnStateCases as [$label, $column, $expected]) {
     }
 }
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases)) . " cases).\n";
+
+$expectedContentColumns = [
+    ['id', 'bigint unsigned', 'NO', null, 'auto_increment'],
+    ['public_id', 'char(26)', 'NO', null, ''],
+    ['content_type', "enum('page','article')", 'NO', null, ''],
+    ['slug', 'varchar(190)', 'NO', null, ''],
+    ['title', 'varchar(360)', 'NO', null, ''],
+    ['excerpt', 'text', 'YES', null, ''],
+    ['status', "enum('draft','published','archived')", 'NO', 'draft', ''],
+    ['source_json_path', 'varchar(255)', 'NO', null, ''],
+    ['source_hash', 'char(64)', 'NO', null, ''],
+    ['seo_title', 'varchar(360)', 'YES', null, ''],
+    ['seo_description', 'varchar(500)', 'YES', null, ''],
+    ['author_id', 'bigint unsigned', 'NO', null, ''],
+    ['created_at', 'timestamp', 'NO', 'current_timestamp()', ''],
+    ['updated_at', 'timestamp', 'NO', 'current_timestamp()', 'on update current_timestamp()'],
+    ['published_at', 'timestamp', 'YES', null, ''],
+];
+$validContentColumns = array_map(
+    static fn (array $column): array => [
+        'COLUMN_NAME' => $column[0],
+        'COLUMN_TYPE' => $column[1],
+        'IS_NULLABLE' => $column[2],
+        'COLUMN_DEFAULT' => $column[3],
+        'EXTRA' => $column[4],
+    ],
+    $expectedContentColumns
+);
+$contentTableInfo = ['ENGINE' => 'InnoDB', 'TABLE_COLLATION' => 'utf8mb4_unicode_ci'];
+$contentSchemaCases = [
+    ['valid schema', $contentTableInfo, $validContentColumns, 1, 1, 'present'],
+    ['MariaDB bigint width', $contentTableInfo, array_replace($validContentColumns, [0 => array_merge($validContentColumns[0], ['COLUMN_TYPE' => 'bigint(20) unsigned'])]), 1, 1, 'present'],
+    ['wrong storage engine', ['ENGINE' => 'MyISAM', 'TABLE_COLLATION' => 'utf8mb4_unicode_ci'], $validContentColumns, 1, 1, 'inconsistent'],
+    ['wrong collation', ['ENGINE' => 'InnoDB', 'TABLE_COLLATION' => 'latin1_swedish_ci'], $validContentColumns, 1, 1, 'inconsistent'],
+    ['missing column', $contentTableInfo, array_slice($validContentColumns, 1), 1, 1, 'inconsistent'],
+    ['extra column', $contentTableInfo, array_merge($validContentColumns, [['COLUMN_NAME' => 'unexpected']]), 1, 1, 'inconsistent'],
+    ['signed primary id', $contentTableInfo, array_replace($validContentColumns, [0 => array_merge($validContentColumns[0], ['COLUMN_TYPE' => 'bigint'])]), 1, 1, 'inconsistent'],
+    ['nullable title', $contentTableInfo, array_replace($validContentColumns, [4 => array_merge($validContentColumns[4], ['IS_NULLABLE' => 'YES'])]), 1, 1, 'inconsistent'],
+    ['wrong status default', $contentTableInfo, array_replace($validContentColumns, [6 => array_merge($validContentColumns[6], ['COLUMN_DEFAULT' => 'published'])]), 1, 1, 'inconsistent'],
+    ['missing primary key', $contentTableInfo, $validContentColumns, 0, 1, 'inconsistent'],
+    ['missing public id unique index', $contentTableInfo, $validContentColumns, 1, 0, 'inconsistent'],
+];
+foreach ($contentSchemaCases as [$label, $tableInfo, $columns, $primaryCount, $uniqueCount, $expected]) {
+    $actual = cms_migration_content_column_state($tableInfo, $columns, $primaryCount, $uniqueCount);
+    if ($actual !== $expected) {
+        throw new RuntimeException('Content schema validation test failed: ' . $label);
+    }
+}
+
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases)) . " cases).\n";
