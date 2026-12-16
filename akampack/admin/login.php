@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/auth.php';
 require_once dirname(__DIR__) . '/app/rate_limit.php';
+require_once dirname(__DIR__) . '/app/security_audit.php';
 
 cms_auth_start();
 
@@ -14,6 +15,7 @@ if (cms_current_user() !== null) {
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
+        cms_security_audit_log('login_csrf_rejected', null, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         $error = 'درخواست معتبر نیست. صفحه را تازه‌سازی کنید.';
     } else {
         $username = trim((string) ($_POST['username'] ?? ''));
@@ -27,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
 
             if ($wait > 0) {
+                cms_security_audit_log('login_rate_limited', $username, $ip);
                 $error = 'تلاش‌های ورود بیش از حد بوده است. چند دقیقه دیگر دوباره تلاش کنید.';
             } else {
                 $statement = cms_auth_db()->prepare(
@@ -42,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $rehash->execute(['password_hash' => $newHash, 'id' => (int) $user['id']]);
                     }
                     cms_login_rate_limit_clear($username, $ip);
+                    cms_security_audit_log('login_success', $username, $ip);
                     session_regenerate_id(true);
                     $_SESSION['cms_user_id'] = (int) $user['id'];
                     $_SESSION['cms_authenticated_at'] = time();
@@ -54,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 cms_login_rate_limit_fail($username, $ip);
                 cms_login_ip_rate_limit_fail($ip);
+                cms_security_audit_log('login_failure', $username, $ip);
                 $error = 'نام کاربری یا گذرواژه صحیح نیست.';
             }
         } else {
