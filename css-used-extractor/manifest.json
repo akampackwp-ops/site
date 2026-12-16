@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AkamPack CSS Analyzer",
-  "version": "2.2.0",
-  "description": "Audit HTML, CSS and JavaScript conventions, detect redundant classes and review scoped CSS in Chrome DevTools.",
+  "version": "2.3.0",
+  "description": "Apply AkamPack HTML, shared CSS, RTL CSS and JavaScript standards in Chrome DevTools.",
   "devtools_page": "devtools.html",
   "background": {
     "service_worker": "background.js"
