@@ -77,12 +77,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // authenticated context after rotating the session ID.
                         $_SESSION = [];
                         cms_login_rate_limit_clear($username, $ip);
-                        cms_security_audit_log('login_success', $username, $ip);
                         $_SESSION['cms_user_id'] = (int) $user['id'];
                         $_SESSION['cms_authenticated_at'] = time();
                         $_SESSION['cms_last_activity'] = time();
                         $_SESSION['cms_session_rotated_at'] = time();
                         unset($_SESSION['cms_csrf']);
+                        // Record success only after the new authenticated
+                        // session state has been fully initialized in memory.
+                        cms_security_audit_log('login_success', $username, $ip);
                         header('Location: ' . CMS_BASE_PATH . '/admin/', true, 303);
                         exit;
                     }
