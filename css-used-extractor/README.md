@@ -64,5 +64,8 @@ The combined test fixture's own CSS is excluded from project analysis when its d
 - `manifest.json`: تنظیمات افزونه
 - `devtools.html` و `devtools.js`: اتصال پنل به Chrome DevTools
 - `sidebar.html` و `sidebar.js`: رابط و موتور تحلیل
+- `analysis-model.js`: shared CSS duplicate/overlap classification model
+- `test/analysis-model-tests.html`: deterministic regression test page (11 cases)
+- `test/ANALYSIS-30-STEPS.md`: 30-stage hardening record
 - `background.js`: دریافت stylesheetهای خارجی
 - `test/combined-home-product-elem.html`: صفحه آزمایش ترکیبی سه صفحه نمونه پروژه
