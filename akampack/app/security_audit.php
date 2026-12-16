@@ -120,6 +120,14 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         }
         @chmod($securityDirectory, 0700);
         clearstatcache(true, $securityDirectory);
+        $securityDirectoryEntry = @lstat($securityDirectory);
+        $securityDirectoryResolvedAfterModeChange = realpath($securityDirectory);
+        if (!is_array($securityDirectoryEntry)
+            || (($securityDirectoryEntry['mode'] & 0170000) !== 0040000)
+            || $securityDirectoryResolvedAfterModeChange === false
+            || $securityDirectoryResolvedAfterModeChange !== $resolvedSecurityDirectory) {
+            throw new RuntimeException('Audit parent directory changed during permission validation.');
+        }
         $securityDirectoryInfo = @stat($securityDirectory);
         if (PHP_OS_FAMILY !== 'Windows'
             && (!is_array($securityDirectoryInfo) || (($securityDirectoryInfo['mode'] & 0077) !== 0))) {
@@ -150,6 +158,14 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         }
         @chmod($directory, 0700);
         clearstatcache(true, $directory);
+        $auditDirectoryEntry = @lstat($directory);
+        $auditDirectoryResolvedAfterModeChange = realpath($directory);
+        if (!is_array($auditDirectoryEntry)
+            || (($auditDirectoryEntry['mode'] & 0170000) !== 0040000)
+            || $auditDirectoryResolvedAfterModeChange === false
+            || $auditDirectoryResolvedAfterModeChange !== $resolvedAuditDirectory) {
+            throw new RuntimeException('Audit directory changed during permission validation.');
+        }
         $directoryInfo = @stat($directory);
         if (PHP_OS_FAMILY !== 'Windows' && (!is_array($directoryInfo) || (($directoryInfo['mode'] & 0077) !== 0))) {
             throw new RuntimeException('Audit directory permissions are too broad.');
