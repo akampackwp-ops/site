@@ -1,0 +1,215 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * First-run installer.
+ * This endpoint deliberately does not load the application bootstrap because
+ * config.php and the database schema do not exist yet.
+ */
+
+$configFile = dirname(__DIR__) . '/config.php';
+
+function installer_fail(string $message, int $status = 400): never
+{
+    http_response_code($status);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>نصب سامانه</title><body><main><h1>نصب سامانه</h1><p>'
+        . htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+        . '</p></main></body></html>';
+    exit;
+}
+
+if (PHP_VERSION_ID < 80500) {
+    installer_fail('این سامانه به PHP نسخه 8.5 یا بالاتر نیاز دارد.', 503);
+}
+
+if (is_file($configFile)) {
+    installer_fail('فایل تنظیمات وجود دارد؛ نصب‌کننده برای جلوگیری از بازنویسی تنظیمات غیرفعال شده است.', 404);
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET'
+    && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: GET, POST');
+    installer_fail('روش درخواست مجاز نیست.', 405);
+}
+
+header('Content-Type: text/html; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: no-referrer');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+
+$https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    if (session_status() !== PHP_SESSION_NONE) {
+        installer_fail('مدیریت نشست PHP در دسترس نیست.', 503);
+    }
+    if (ini_set('session.use_strict_mode', '1') === false
+        || ini_get('session.use_strict_mode') !== '1'
+        || ini_set('session.use_only_cookies', '1') === false
+        || ini_get('session.use_only_cookies') !== '1') {
+        installer_fail('تنظیمات امن نشست قابل اعمال نیست.', 503);
+    }
+    session_name('cms_install_session');
+    if (!session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $https,
+        'httponly' => true,
+        'samesite' => 'Strict',
+    ]) || !session_start()) {
+        installer_fail('شروع نشست نصب ممکن نیست.', 503);
+    }
+}
+
+if (!isset($_SESSION['installer_csrf']) || !is_string($_SESSION['installer_csrf'])) {
+    $_SESSION['installer_csrf'] = bin2hex(random_bytes(32));
+}
+
+function installer_escape(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function installer_form(string $error = ''): never
+{
+    $csrf = installer_escape((string) $_SESSION['installer_csrf']);
+    $errorHtml = $error !== '' ? '<p class="error">' . installer_escape($error) . '</p>' : '';
+    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نصب سامانه مدیریت محتوا</title><style>*{box-sizing:border-box}body{margin:0;padding:32px 16px;background:#f2f5f7;color:#20303a;font:15px Tahoma,Arial,sans-serif}main{max-width:680px;margin:auto;padding:28px;background:#fff;border:1px solid #dce4e9;border-radius:12px}h1{font-size:23px}p{line-height:1.9;color:#52636d}label{display:block;margin:16px 0 6px}input{width:100%;padding:11px;border:1px solid #cbd6dc;border-radius:7px;font:inherit}button{margin-top:22px;padding:12px 22px;border:0;border-radius:7px;background:#203d50;color:white;font:inherit;cursor:pointer}.error{padding:12px;background:#fff0f0;color:#8b2020;border-radius:7px}</style></head><body><main><h1>نصب سامانه مدیریت محتوا</h1><p>اطلاعات اتصال دیتابیس و حساب مدیر اولیه را وارد کنید. دیتابیس باید از قبل در MariaDB ساخته شده باشد.</p>' . $errorHtml . '<form method="post" autocomplete="off"><input type="hidden" name="csrf" value="' . $csrf . '"><label>نام سایت</label><input name="site_name" maxlength="120" required value="My Website"><label>مسیر کامل فضای ذخیره‌سازی خصوصی</label><input name="private_path" required value="C:\\xampp\\private\\akampack-storage"><label>میزبان دیتابیس</label><input name="db_host" required value="127.0.0.1"><label>نام دیتابیس</label><input name="db_name" required><label>نام کاربری دیتابیس</label><input name="db_user" required><label>گذرواژه دیتابیس</label><input name="db_password" type="password"><label>نام کاربری مدیر</label><input name="admin_username" maxlength="64" required><label>گذرواژه مدیر (حداقل 14 نویسه)</label><input name="admin_password" type="password" minlength="14" maxlength="4096" required><label>تکرار گذرواژه مدیر</label><input name="admin_password_confirm" type="password" minlength="14" maxlength="4096" required><button type="submit">بررسی و نصب</button></form></main></body></html>';
+    exit;
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    installer_form();
+}
+
+$postedToken = $_POST['csrf'] ?? null;
+if (!is_string($postedToken) || !hash_equals((string) $_SESSION['installer_csrf'], $postedToken)) {
+    installer_form('درخواست معتبر نیست؛ صفحه را تازه‌سازی کنید.');
+}
+
+$siteName = trim((string) ($_POST['site_name'] ?? ''));
+$privateInput = trim((string) ($_POST['private_path'] ?? ''));
+$dbHost = trim((string) ($_POST['db_host'] ?? ''));
+$dbName = trim((string) ($_POST['db_name'] ?? ''));
+$dbUser = trim((string) ($_POST['db_user'] ?? ''));
+$dbPassword = (string) ($_POST['db_password'] ?? '');
+$adminUsername = trim((string) ($_POST['admin_username'] ?? ''));
+$adminPassword = (string) ($_POST['admin_password'] ?? '');
+$adminPasswordConfirm = (string) ($_POST['admin_password_confirm'] ?? '');
+
+if ($siteName === '' || strlen($siteName) > 360
+    || $dbHost === '' || !preg_match('/\A[a-zA-Z0-9._:-]{1,255}\z/D', $dbHost)
+    || !preg_match('/\A[a-zA-Z0-9_]{1,64}\z/D', $dbName)
+    || $dbUser === '' || strlen($dbUser) > 128 || strlen($dbPassword) > 1024
+    || !preg_match('/\A[a-zA-Z0-9_.@-]{3,64}\z/D', $adminUsername)
+    || strlen($adminPassword) < 14 || strlen($adminPassword) > 4096
+    || !hash_equals($adminPassword, $adminPasswordConfirm)) {
+    installer_form('یکی از ورودی‌ها معتبر نیست یا گذرواژه مدیر با تکرار آن یکسان نیست.');
+}
+
+$privatePath = realpath($privateInput);
+$documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string) $_SERVER['DOCUMENT_ROOT']) : false;
+if ($privatePath === false || !is_dir($privatePath) || !is_readable($privatePath) || !is_writable($privatePath)) {
+    installer_form('پوشه خصوصی باید از قبل وجود داشته و برای PHP قابل خواندن و نوشتن باشد.');
+}
+if ($documentRoot === false) {
+    installer_form('تشخیص DocumentRoot وب‌سرور ممکن نیست؛ نصب متوقف شد.',);
+}
+$privateNormalized = rtrim(str_replace('\\\\', '/', $privatePath), '/');
+$documentNormalized = rtrim(str_replace('\\\\', '/', $documentRoot), '/');
+if (PHP_OS_FAMILY === 'Windows') {
+    $privateNormalized = strtolower($privateNormalized);
+    $documentNormalized = strtolower($documentNormalized);
+}
+if ($privateNormalized === $documentNormalized || str_starts_with($privateNormalized, $documentNormalized . '/')) {
+    installer_form('فضای ذخیره‌سازی خصوصی باید خارج از DocumentRoot باشد.');
+}
+
+foreach (['json', 'security'] as $directoryName) {
+    $directory = $privatePath . DIRECTORY_SEPARATOR . $directoryName;
+    if (!is_dir($directory) && !mkdir($directory, 0700) && !is_dir($directory)) {
+        installer_form('امکان آماده‌سازی پوشه‌های خصوصی وجود ندارد.');
+    }
+    if (is_link($directory) || !is_dir($directory) || !is_writable($directory)) {
+        installer_form('یکی از پوشه‌های خصوصی معتبر یا قابل نوشتن نیست.');
+    }
+    @chmod($directory, 0700);
+}
+
+try {
+    $dsn = sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $dbHost, $dbName);
+    $pdo = new PDO($dsn, $dbUser, $dbPassword, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]);
+
+    $existing = $pdo->query("SHOW TABLES LIKE 'users'")->fetchColumn();
+    if ($existing !== false) {
+        installer_form('جدول users از قبل وجود دارد؛ برای جلوگیری از تغییر یا تخریب داده‌ها نصب خودکار متوقف شد.');
+    }
+
+    $pdo->exec("CREATE TABLE users (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        username VARCHAR(64) NOT NULL,
+        password_hash VARCHAR(255) NOT NULL,
+        status VARCHAR(20) NOT NULL DEFAULT 'active',
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        UNIQUE KEY users_username_unique (username),
+        KEY users_status_index (status)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $passwordHash = password_hash($adminPassword, PASSWORD_DEFAULT);
+    if (!is_string($passwordHash)) {
+        throw new RuntimeException('Password hashing failed.');
+    }
+    $insert = $pdo->prepare("INSERT INTO users (username, password_hash, status) VALUES (:username, :password_hash, 'active')");
+    $insert->execute(['username' => $adminUsername, 'password_hash' => $passwordHash]);
+
+    $config = [
+        'site_name' => $siteName,
+        'private_path' => $privatePath,
+        'db' => [
+            'host' => $dbHost,
+            'name' => $dbName,
+            'user' => $dbUser,
+            'password' => $dbPassword,
+        ],
+    ];
+    $configSource = "<?php\ndeclare(strict_types=1);\n\nreturn " . var_export($config, true) . ";\n";
+    $temporaryConfig = $configFile . '.tmp-' . bin2hex(random_bytes(8));
+    if (is_link($configFile) || file_exists($configFile)) {
+        throw new RuntimeException('Config destination already exists.');
+    }
+    $written = file_put_contents($temporaryConfig, $configSource, LOCK_EX);
+    if ($written !== strlen($configSource)) {
+        @unlink($temporaryConfig);
+        throw new RuntimeException('Config file write failed.');
+    }
+    @chmod($temporaryConfig, 0600);
+    if (!rename($temporaryConfig, $configFile)) {
+        @unlink($temporaryConfig);
+        throw new RuntimeException('Config file activation failed.');
+    }
+
+    $lockPath = $privatePath . DIRECTORY_SEPARATOR . 'installed.lock';
+    $lockContents = "installed_at=" . gmdate('c') . "\n";
+    if (file_put_contents($lockPath, $lockContents, LOCK_EX) !== strlen($lockContents)) {
+        // Keep config in place: deleting a possibly active installation config
+        // automatically could make a partially completed install harder to recover.
+        throw new RuntimeException('Install lock creation failed.');
+    }
+    @chmod($lockPath, 0600);
+
+    $_SESSION = [];
+    session_destroy();
+    header('Location: ../admin/login.php', true, 303);
+    exit;
+} catch (Throwable $exception) {
+    error_log('CMS installer failed: ' . get_class($exception));
+    installer_form('نصب کامل نشد. اتصال دیتابیس، مجوز نوشتن فایل تنظیمات و فضای ذخیره‌سازی را بررسی کنید. اگر جدول users ساخته شده باشد، پیش از تلاش دوباره وضعیت دیتابیس باید بررسی شود.');
+}
