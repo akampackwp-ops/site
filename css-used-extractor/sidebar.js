@@ -17,12 +17,13 @@ function pageAnalyzer(extraSheets,extraScripts){
  const splitSelectors=text=>{const out=[];let start=0,depth=0,quote="";for(let i=0;i<text.length;i++){const c=text[i];if(quote){if(c===quote&&text[i-1]!=="\\")quote="";}else if(c==='"'||c==="'")quote=c;else if(c==="("||c==="[")depth++;else if(c===")"||c==="]")depth--;else if(c===","&&depth===0){out.push(text.slice(start,i).trim());start=i+1;}}out.push(text.slice(start).trim());return out.filter(Boolean);};
  const relax=selector=>selector.replace(/::[\w-]+(?:\([^)]*\))?/g,"").replace(/:(hover|focus|focus-visible|focus-within|active|visited|link|target|checked|disabled|enabled|required|optional|valid|invalid|read-only|read-write)\b/g,"");
  const query=selector=>{try{return [...document.querySelectorAll(selector||"*")];}catch(_){return null;}};
- const touches=selector=>{const nodes=query(relax(selector));return !!nodes&&nodes.some(n=>inScope(n)||ancestor(n));};
+ const scopedQuery=selector=>{const nodes=query(selector);if(!nodes)return null;try{if(root.matches(selector)&&!nodes.includes(root))nodes.unshift(root);}catch(_){}return nodes.filter(inScope);};
+ const touches=selector=>{const nodes=query(relax(selector));if(!nodes)return false;try{if(root.matches(relax(selector)))return true;}catch(_){}return nodes.some(n=>inScope(n)||ancestor(n));};
  const addRule=(css,source)=>{const text=css.trim(),key=(source||"unknown")+"|"+text;if(!text||seenRules.has(key))return;seenRules.add(key);rulesOut.push(text);if(source)sources.add(source);};
  const specificity=selector=>{const s=selector.replace(/:where\([^)]*\)/g,"");const ids=(s.match(/#[\w-]+/g)||[]).length;const classes=(s.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+(?:\([^)]*\))?/g)||[]).length;const stripped=s.replace(/#[\w-]+|\.[\w-]+|\[[^\]]+\]|::?[\w-]+(?:\([^)]*\))?/g," ");const tags=(stripped.match(/(^|[\s>+~])(?:[a-zA-Z][\w-]*|\*)/g)||[]).filter(x=>x.trim()!=="*").length;return [ids,classes,tags];};
  const sameSpec=(a,b)=>specificity(a).join(",")===specificity(b).join(",");
  const sameSetGlobal=(a,b)=>{const x=query(a),y=query(b);if(!x||!y||x.length!==y.length)return false;const set=new Set(x);return y.every(n=>set.has(n));};
- const sameSetInScope=(a,b)=>{const x=query(a),y=query(b);if(!x||!y)return false;const sx=x.filter(inScope),sy=y.filter(inScope);if(sx.length!==sy.length)return false;const set=new Set(sx);return sy.every(n=>set.has(n));};
+ const sameSetInScope=(a,b)=>{const sx=scopedQuery(a),sy=scopedQuery(b);if(!sx||!sy||sx.length!==sy.length)return false;const set=new Set(sx);return sy.every(n=>set.has(n));};
  const simplify=selector=>{
   if(/[,:\[\]>+~]/.test(selector)||selector.includes("("))return;
   const tokens=selector.trim().split(/\s+/);if(tokens.length<3||tokens.some(t=>!t))return;
@@ -41,13 +42,13 @@ function pageAnalyzer(extraSheets,extraScripts){
     if(relevant.length){
      chunks.push(rule.cssText);ruleCount++;const currentRuleId=ruleCount;
      for(const selector of relevant){
-      const relaxedSelector=relax(selector),nodes=query(relaxedSelector),selectorElements=nodes?nodes.filter(inScope):[],outsideElements=nodes?nodes.filter(n=>!inScope(n)):[];
+      const relaxedSelector=relax(selector),nodes=query(relaxedSelector),selectorElements=nodes?scopedQuery(relaxedSelector):[],outsideElements=nodes?nodes.filter(n=>!inScope(n)):[];
       selectorElements.forEach(n=>matched.add(n));
       const pseudoTarget=(selector.match(/::[\\w-]+(?:\\([^)]*\\))?/g)||[]).join("")||"element";const pseudoStates=(selector.match(/:(?:hover|focus|focus-visible|focus-within|active|visited|checked|disabled|enabled|target)\\b/g)||[]).sort();const hasPseudoState=pseudoStates.length>0;selectorAudit.push({selector,relaxedSelector,source,ruleId:currentRuleId,specificity:specificity(selector),conditions:conditionPath.slice(),pseudoTarget,pseudoStates,hasPseudoState,scopeMatchCount:selectorElements.length,outsideMatchCount:outsideElements.length,documentMatchCount:nodes?nodes.length:null,usesStateOrPseudo:relaxedSelector!==selector,matchMode:relaxedSelector!==selector?"pseudo-relaxed-dom-match":"current-dom-match",sampleElements:selectorElements.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node.id||"",classes:Array.from(node.classList||[]).slice(0,8)}))});
       simplify(selector);
       for(const declaration of Array.from(rule.style||[])){
        const value=rule.style.getPropertyValue(declaration).trim(),important=rule.style.getPropertyPriority(declaration)==="important";
-       declarations.push({property:declaration,value,important,selector,source,ruleId:currentRuleId,sourceOrder:currentRuleId,specificity:specificity(selector),conditions:conditionPath.slice(),pseudoTarget,pseudoStates,hasPseudoState,elements:selectorElements,sampleElements:selectorElements.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node.id||"",classes:Array.from(node.classList||[]).slice(0,6)}))});
+       declarations.push({property:declaration,value,important,selector,ruleSelectorText:rule.selectorText,source,ruleId:currentRuleId,sourceOrder:currentRuleId,specificity:specificity(selector),conditions:conditionPath.slice(),pseudoTarget,pseudoStates,hasPseudoState,elements:selectorElements,sampleElements:selectorElements.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node.id||"",classes:Array.from(node.classList||[]).slice(0,6)}))});
       }
      }
     }
