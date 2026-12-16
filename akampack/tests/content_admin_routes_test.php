@@ -71,4 +71,8 @@ $assert(str_contains($create, '$typeIsValid = is_string($typeSource) && in_array
 $assert(str_contains($create, 'if (!$typeIsValid) {\n        http_response_code(400);'), 'invalid POST content type is rejected instead of becoming a page');
 $assert(str_contains($create, "exit('نوع محتوا معتبر نیست.');"), 'invalid content type receives a clear client error');
 
-echo "Content admin route contract tests passed (45 assertions).\n";
+$assert(strpos($edit, "if ((\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid") < strpos($edit, '$pdo = cms_auth_db();'), 'edit POST CSRF is checked before database access');
+$assert(strpos($edit, 'cms_content_repository_find($pdo, $id)') > strpos($edit, '$pdo = cms_auth_db();'), 'edit repository lookup follows early request validation');
+$assert(substr_count($edit, "cms_csrf_valid(\$_POST['csrf'] ?? null)") === 1, 'edit route validates CSRF exactly once');
+
+echo "Content admin route contract tests passed (48 assertions).\n";
