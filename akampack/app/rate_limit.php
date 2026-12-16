@@ -124,9 +124,19 @@ function cms_rate_limit_secret(): string
         }
         @chmod($lockFile, 0600);
         clearstatcache(true, $lockFile);
+        $postChmodLockHandle = fstat($lock);
+        $postChmodLockPath = @lstat($lockFile);
+        if (!is_array($postChmodLockHandle) || !is_array($postChmodLockPath)
+            || (($postChmodLockHandle['mode'] & 0170000) !== 0100000)
+            || (($postChmodLockPath['mode'] & 0170000) !== 0100000)
+            || $postChmodLockHandle['dev'] !== $postChmodLockPath['dev']
+            || $postChmodLockHandle['ino'] !== $postChmodLockPath['ino']) {
+            throw new RuntimeException('هویت فایل قفل پس از تغییر مجوز معتبر نیست.');
+        }
         $lockInfo = @stat($lockFile);
         if (PHP_OS_FAMILY !== 'Windows'
-            && (!is_array($lockInfo) || (($lockInfo['mode'] & 0077) !== 0))) {
+            && (!is_array($lockInfo) || (($lockInfo['mode'] & 0077) !== 0)
+                || (($postChmodLockHandle['mode'] & 0077) !== 0))) {
             throw new RuntimeException('مجوز فایل قفل کلید محدودسازی بیش از حد باز است.');
         }
     } catch (Throwable $preflightFailure) {
