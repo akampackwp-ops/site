@@ -35,6 +35,18 @@ const cases=[
  {name:"مجموعه بزرگ selectorهای جدا بدون جفت‌سازی غیرضروری تحلیل شود",build:()=>Array.from({length:1500},(_,i)=>d(i,".n"+i,"width",i+"px",[node("n"+i)])),check:r=>r.metrics.distinctRuleCount===1500&&r.possibleOverlaps.length===0}
 ];
 const results=cases.map(test=>{try{const rows=test.build?test.build():test.rows,before=JSON.stringify(rows),result=CSS_ANALYSIS_MODEL(rows);return{name:test.name,pass:!!test.check(result,rows,before),metrics:result.metrics};}catch(error){return{name:test.name,pass:false,error:String(error)};}});
+const parserCases=[
+ {name:"سمی‌کالن داخل content رشته را جدا نکند",css:'.x { content: "a;b"; color: red; }',check:r=>r.length===1&&r[0].declarations.length===2&&r[0].declarations[0].value==='"a;b"'},
+ {name:"colon و semicolon داخل url تو در تو حفظ شود",css:'.x { background: url("data:image/svg+xml;a:b"); color: red; }',check:r=>r[0].declarations[0].value.includes("data:image/svg+xml;a:b")},
+ {name:"نام custom property حساس به حروف باقی بماند",css:'.x { --Theme: red; --theme: blue; }',check:r=>r[0].declarations.map(d=>d.property).join(",")==="--Theme,--theme"},
+ {name:"اولویت important جداگانه ثبت شود",css:'.x { color: red !important; }',check:r=>r[0].declarations[0].important&&r[0].declarations[0].value==="red"},
+ {name:"علامت comment داخل رشته حذف نشود",css:'.x { content: "/* keep */"; }',check:r=>r[0].declarations[0].value==='"/* keep */"'},
+ {name:"کامنت واقعی بین selector و declaration حذف شود",css:'/* note */ .x { /* property */ color: red; }',check:r=>r.length===1&&r[0].selector===".x"&&r[0].declarations[0].property==="color"},
+ {name:"قانون تو در تو برای گروه‌بندی ساده استخراج نشود",css:'@media (min-width: 700px) { .x { color: red; } }',check:r=>r.length===0},
+ {name:"CSS ناقص و بدون آکولاد بسته نادیده گرفته شود",css:'.x { color: red;',check:r=>r.length===0}
+];
+const parserResults=parserCases.map(test=>{try{const result=CSS_FACTORIZATION_PARSER(test.css);return{name:test.name,pass:!!test.check(result)};}catch(error){return{name:test.name,pass:false,error:String(error)};}});
+results.push(...parserResults);
 document.getElementById("summary").textContent=results.filter(x=>x.pass).length+" از "+results.length+" آزمون موفق";
 document.getElementById("results").innerHTML=results.map(x=>"<li class='"+(x.pass?"pass":"fail")+"'>"+(x.pass?"موفق":"ناموفق")+" — "+x.name+"</li>").join("");
 document.getElementById("details").textContent=JSON.stringify(results.map(({name,pass,error})=>({name,pass,error})),null,2);
