@@ -318,16 +318,17 @@ try {
         ['003_create_permissions', 'permissions', 'createdPermissionsTable'],
         ['004_create_role_permissions', 'role_permissions', 'createdRolePermissionsTable'],
         ['005_create_user_roles', 'user_roles', 'createdUserRolesTable'],
+        ['006_add_user_auth_version', 'users', 'createdUsersTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
         $resolvedMigrationPath = realpath($migrationPath);
         if (is_link($migrationPath) || $resolvedMigrationPath === false || !is_file($resolvedMigrationPath)) {
-            throw new RuntimeException('An RBAC database migration is missing or unsafe.');
+            throw new RuntimeException('A database migration is missing or unsafe.');
         }
         $migrationSql = file_get_contents($resolvedMigrationPath);
         if (!is_string($migrationSql) || trim($migrationSql) === '') {
-            throw new RuntimeException('An RBAC database migration is empty or unreadable.');
+            throw new RuntimeException('A database migration is empty or unreadable.');
         }
         $pdo->exec($migrationSql);
         $$createdFlag = true;
