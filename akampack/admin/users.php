@@ -104,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
 
                     if ($error === '') {
-                        $update = $pdo->prepare('UPDATE users SET status = :status WHERE id = :id');
+                        $update = $pdo->prepare('UPDATE users SET status = :status, auth_version = auth_version + 1 WHERE id = :id');
                         $update->execute(['status' => $newStatus, 'id' => $targetId]);
                         $pdo->commit();
                         cms_security_audit_log('user_status_changed', (string) $targetId, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
