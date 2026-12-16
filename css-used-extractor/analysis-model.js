@@ -107,8 +107,8 @@ function selectorMetadata(selector){
  return{pseudoTarget:pseudoTargets.join("")||"element",pseudoStates:uniqueStates,relaxed,hasFunctionalPseudo:functional,relaxationSafe:!functional};
 }
 function splitCssSelectorList(text){
- const out=[];let start=0,depth=0,quote="",escape=false;const value=String(text||"");
- for(let i=0;i<value.length;i++){const c=value[i];if(quote){if(escape)escape=false;else if(c==="\\")escape=true;else if(c===quote)quote="";continue;}if(c==="\\"){i++;continue;}if(c==='"'||c==="'")quote=c;else if(c==="("||c==="[")depth++;else if(c===")"||c==="]")depth=Math.max(0,depth-1);else if(c===","&&depth===0){out.push(value.slice(start,i).trim());start=i+1;}}
+ const out=[];let start=0,depth=0,quote="",escape=false,comment=false;const value=String(text||"");
+ for(let i=0;i<value.length;i++){const c=value[i],next=value[i+1];if(comment){if(c==="*"&&next==="/"){comment=false;i++;}continue;}if(quote){if(escape)escape=false;else if(c==="\\")escape=true;else if(c===quote)quote="";continue;}if(c==="\\"){i++;continue;}if(c==="/"&&next==="*"){comment=true;i++;continue;}if(c==='"'||c==="'")quote=c;else if(c==="("||c==="[")depth++;else if(c===")"||c==="]")depth=Math.max(0,depth-1);else if(c===","&&depth===0){out.push(value.slice(start,i).trim());start=i+1;}}
  out.push(value.slice(start).trim());return out.filter(Boolean);
 }
 function evaluateCssConditions(conditions,environment){
