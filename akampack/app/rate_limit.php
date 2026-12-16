@@ -300,6 +300,31 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
         $now = time();
         $result = $update($state, $now);
 
+        // Validate callback output too: malformed in-memory state must never
+        // be persisted as the next trusted record.
+        if (array_diff(array_keys($state), ['blocked_until', 'attempts']) !== []
+            || !array_key_exists('attempts', $state)
+            || !is_array($state['attempts'])
+            || !array_is_list($state['attempts'])
+            || count($state['attempts']) > 20) {
+            throw new RuntimeException('وضعیت تولیدشده محدودسازی ورود ساختار معتبری ندارد.');
+        }
+        foreach ($state['attempts'] as $attemptTime) {
+            if (!is_int($attemptTime) || $attemptTime < 0 || $attemptTime > $now) {
+                throw new RuntimeException('وضعیت تولیدشده شامل زمان تلاش نامعتبر است.');
+            }
+        }
+        if (array_key_exists('blocked_until', $state)) {
+            if (!is_int($state['blocked_until'])
+                || $state['blocked_until'] < 0
+                || $state['blocked_until'] > ($now + CMS_LOGIN_RATE_LIMIT_LOCKOUT)
+                || count($state['attempts']) < $maxAttempts) {
+                throw new RuntimeException('وضعیت تولیدشده قفل با آستانه محدودسازی سازگار نیست.');
+            }
+        } elseif (count($state['attempts']) >= $maxAttempts) {
+            throw new RuntimeException('وضعیت تولیدشده به آستانه قفل رسیده اما قفل نشده است.');
+        }
+
         // Serialize before truncating so an encoding failure cannot erase
         // the previous lockout record.
         $encoded = json_encode($state, JSON_THROW_ON_ERROR);
