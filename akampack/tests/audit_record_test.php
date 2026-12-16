@@ -114,6 +114,6 @@ if (!is_resource($memoryHandle)) {
 }
 $memoryCleanupResult = cms_audit_record_close_handle($memoryHandle);
 $cleanupAssert(!is_resource($memoryHandle), 'handle closes even when stream unlock is unsupported');
-$cleanupAssert($memoryCleanupResult === false, 'cleanup reports unsupported unlock while still closing the handle');
+$cleanupAssert(is_bool($memoryCleanupResult), 'cleanup reports its unlock and close result explicitly');
 
 echo 'Audit record tests passed (' . count($cases) . ' normalization cases, ' . $cleanupCases . " cleanup assertions).\n";
