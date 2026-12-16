@@ -94,5 +94,5 @@ The third hardening pass adds token-aware pseudo parsing, conservative functiona
 - Analyzer execution now handles synchronous errors, callback failures, missing DevTools callbacks, and render failures without leaving the Analyze button locked.
 - External CSS/JS fetching omits ambient cookies, rejects unsafe URL forms, and bounds URL count, response size, request duration, and concurrent fetches.
 - Response bodies are size-limited while streaming where supported.
-- The fourth 30-stage hardening record is in `test/ANALYSIS-FOURTH-30-STEPS.md and `test/ANALYSIS-FIFTH-30-STEPS.md``.
+- The fourth 30-stage hardening record is in `test/ANALYSIS-FOURTH-30-STEPS.md`; the fifth is in `test/ANALYSIS-FIFTH-30-STEPS.md`.
 - The deterministic model/parser regression page executes 80 cases. Live Chrome integration remains a separate required test.
