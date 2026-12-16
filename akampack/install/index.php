@@ -148,13 +148,27 @@ if ($privatePath === false || !is_dir($privatePath) || !is_readable($privatePath
 if ($documentRoot === false) {
     installer_form('تشخیص DocumentRoot وب‌سرور ممکن نیست؛ نصب متوقف شد.');
 }
-$privateNormalized = rtrim(str_replace('\\', '/', $privatePath), '/');
-$documentNormalized = rtrim(str_replace('\\', '/', $documentRoot), '/');
+$privateNormalized = rtrim(str_replace('\\\\', '/', $privatePath), '/');
+$documentNormalized = rtrim(str_replace('\\\\', '/', $documentRoot), '/');
 if (PHP_OS_FAMILY === 'Windows') {
     $privateNormalized = strtolower($privateNormalized);
     $documentNormalized = strtolower($documentNormalized);
 }
-if ($privateNormalized === $documentNormalized || str_starts_with($privateNormalized, $documentNormalized . '/')) {
+
+$isPrivateFilesystemRoot = $privateNormalized === '/'
+    || $privateNormalized === ''
+    || (PHP_OS_FAMILY === 'Windows'
+        && (preg_match('/\\A[a-z]:\\z/i', $privateNormalized) === 1
+            || preg_match('#\\A//[^/]+/[^/]+\\z#', $privateNormalized) === 1));
+if ($isPrivateFilesystemRoot) {
+    installer_form('فضای ذخیره‌سازی خصوصی نمی‌تواند ریشه یک درایو یا فایل‌سیستم باشد.');
+}
+
+$documentPrefix = $documentNormalized === ''
+    ? '/'
+    : $documentNormalized . '/';
+if ($privateNormalized === $documentNormalized
+    || str_starts_with($privateNormalized, $documentPrefix)) {
     installer_form('فضای ذخیره‌سازی خصوصی باید خارج از DocumentRoot باشد.');
 }
 
