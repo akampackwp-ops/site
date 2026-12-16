@@ -26,7 +26,7 @@
 ## فایل‌های هر گزارش
 - `report.json`: خلاصه و داده‌های اصلی تحلیل
 - `analysis-model.js`: مدل مشترک و قابل‌آزمون برای تشخیص تکراری‌ها و هم‌پوشانی‌ها
-- `test/analysis-model-tests.html`: اجرای ۱۱ آزمون رگرسیون
+- `test/analysis-model-tests.html`: اجرای ۱۴ آزمون رگرسیون
 - `test/ANALYSIS-30-STEPS.md`: فهرست ۳۰ مرحله اصلاح و کنترل
 - `used.css`: قوانین CSS شناسایی‌شده در محدوده انتخاب
 - `selected-original.html`: HTML اصلی عنصر انتخاب‌شده
