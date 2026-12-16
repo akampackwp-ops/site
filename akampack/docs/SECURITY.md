@@ -511,6 +511,6 @@ Workflow موجود در `.github/workflows/akampack-php-lint.yml` با PHP 8.5 
 
 ## اجرای ارتقای schema فقط از CLI
 
-ارتقای schema از طریق bin/migrate.php و فقط در SAPI نوع CLI مجاز است. حالت پیش‌فرض صرفاً dry-run است؛ اجرای SQL به --apply نیاز دارد. runner پیش از تغییر schema، registry ثابت migrationها، پیوستگی تاریخچه، یکتایی نسخه‌ها و تطبیق SHA-256 فایل‌های قبلاً اعمال‌شده را بررسی می‌کند. قفل انحصاری فایل در storage خصوصی همراه با advisory lock دیتابیس مانع اجرای هم‌زمان چند runner می‌شود. پوشه bin نیز در Apache با فایل .htaccess از HTTP مسدود شده است؛ در Nginx باید مسیر /bin/ با deny all مسدود شود. این لایه‌ها مکمل guard داخلی CLI هستند، نه جایگزین آن.
+ارتقای schema از طریق bin/migrate.php و فقط در SAPI نوع CLI مجاز است. حالت پیش‌فرض صرفاً dry-run است؛ اجرای SQL به --apply نیاز دارد. runner پیش از تغییر schema، registry ثابت migrationها، پیوستگی تاریخچه، یکتایی نسخه‌ها و تطبیق SHA-256 فایل‌های قبلاً اعمال‌شده را بررسی می‌کند. قفل انحصاری فایل در storage خصوصی همراه با advisory lock دیتابیس مانع اجرای هم‌زمان چند runner می‌شود. پوشه‌های app، database، tests و bin در Apache با فایل‌های .htaccess از HTTP مسدود شده‌اند؛ در Nginx نیز مسیرهای /app/، /database/، /tests/ و /bin/ باید با deny all مسدود شوند. این لایه‌ها مکمل guard داخلی CLI هستند، نه جایگزین آن.
 
 DDL ممکن است خارج از تراکنش اجرا شود؛ در نتیجه runner rollback ساختاری خودکار ندارد. شکست بین اجرای SQL و ثبت تاریخچه نیازمند بررسی دستی schema و schema_migrations است. اجرای migration باید با backup و ابتدا در staging انجام شود.
