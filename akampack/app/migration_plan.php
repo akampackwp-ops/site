@@ -140,8 +140,13 @@ function cms_migration_auth_version_column_state(?array $column): string
         return 'missing';
     }
 
+    if (!isset($column['COLUMN_TYPE'])
+        || !is_string($column['COLUMN_TYPE'])
+        || preg_match('/\\Abigint(?:\\(20\\))? unsigned\\z/i', trim($column['COLUMN_TYPE'])) !== 1) {
+        return 'inconsistent';
+    }
+
     $expected = [
-        'COLUMN_TYPE' => 'bigint unsigned',
         'IS_NULLABLE' => 'NO',
         'COLUMN_DEFAULT' => '1',
         'EXTRA' => '',
