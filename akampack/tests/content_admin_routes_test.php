@@ -17,6 +17,7 @@ $assert = static function (bool $condition, string $label): void {
 };
 
 $list = $read('admin/content.php');
+$contentAdmin = $read('app/content_admin.php');
 $create = $read('admin/content-create.php');
 $edit = $read('admin/content-edit.php');
 $auditWriter = $read('app/security_audit.php');
@@ -34,5 +35,9 @@ $assert(!str_contains($list, 'source_json_path') && !str_contains($list, 'source
 $assert(str_contains($auditWriter, '\'content_draft_created\'') && str_contains($auditWriter, '\'content_draft_updated\''), 'audit writer allow-lists content events');
 $assert(str_contains($auditPage, '\'content_draft_created\'') && str_contains($auditPage, '\'content_draft_updated\''), 'audit page labels content events');
 $assert(str_contains($dashboard, "'/admin/content.php'"), 'dashboard links to content management');
+$assert(str_contains($list, "($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'"), 'HEAD requests do not consume flash notices');
+$assert(str_contains($list, "cms_content_admin_flash_take($_SESSION)"), 'GET list consumes one-time flash notice');
+$assert(str_contains($list, "require_once dirname(__DIR__) . '/app/content_admin.php';"), 'list route loads notice helper');
+$assert(str_contains($contentAdmin, "$notice['expires_at'] <= ($now ?? time())"), 'flash expires at exact TTL boundary');
 
-echo "Content admin route contract tests passed (11 assertions).\n";
+echo "Content admin route contract tests passed (15 assertions).\n";
