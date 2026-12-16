@@ -133,3 +133,52 @@ function cms_login_rate_limit_clear(string $username, string $ip): void
         $state = [];
     });
 }
+
+/**
+ * A second, IP-wide ceiling prevents bypassing the account-specific counter
+ * by cycling through many guessed usernames. Successful login does not clear
+ * this counter; old attempts expire naturally with the rolling window.
+ */
+function cms_login_ip_rate_limit_status(string $ip): int
+{
+    $key = cms_rate_limit_key('login-ip', $ip);
+
+    return cms_rate_limit_update($key, static function (array &$state, int $now): int {
+        $blockedUntil = (int) ($state['blocked_until'] ?? 0);
+        if ($blockedUntil > $now) {
+            return $blockedUntil - $now;
+        }
+        if ($blockedUntil !== 0) {
+            $state = [];
+        }
+
+        $attempts = array_values(array_filter(
+            (array) ($state['attempts'] ?? []),
+            static fn ($time): bool => is_int($time) && $time > ($now - CMS_LOGIN_RATE_LIMIT_WINDOW)
+        ));
+        $state['attempts'] = $attempts;
+
+        return 0;
+    });
+}
+
+function cms_login_ip_rate_limit_fail(string $ip): int
+{
+    $key = cms_rate_limit_key('login-ip', $ip);
+
+    return cms_rate_limit_update($key, static function (array &$state, int $now): int {
+        $attempts = array_values(array_filter(
+            (array) ($state['attempts'] ?? []),
+            static fn ($time): bool => is_int($time) && $time > ($now - CMS_LOGIN_RATE_LIMIT_WINDOW)
+        ));
+        $attempts[] = $now;
+        $state['attempts'] = $attempts;
+
+        if (count($attempts) >= 20) {
+            $state['blocked_until'] = $now + CMS_LOGIN_RATE_LIMIT_LOCKOUT;
+            return CMS_LOGIN_RATE_LIMIT_LOCKOUT;
+        }
+
+        return 0;
+    });
+}
