@@ -238,6 +238,8 @@ function analyzeCssFactoring(source,add,destination,doc){
   if(j-i>=2){
    const common=rules[i].declarations.filter(d=>rules.slice(i+1,j).every(rule=>rule.declarations.some(x=>x.property===d.property&&x.value===d.value)));
    if(common.length){
+    const segment=rules.slice(i,j);
+    const residuals=segment.map(rule=>rule.declarations.filter(d=>!common.some(c=>c.property===d.property&&c.value===d.value)));
     const selectors=rules.slice(i,j).map(rule=>rule.selector);
     const commonText=common.map(d=>"  "+d.property+": "+d.value+";").join("\n");
     const proposed=[selectors.join(",\n")+" {\n"+commonText+"\n}"];
@@ -405,7 +407,7 @@ function auditNewCode(){
   '<br>موارد: '+findings.length+'</div>'+
   '<div class="item"><b>مسیر خروجی‌ها</b><div class="small">CSS عمومی ← theme/style.css<br>CSS راست‌به‌چپ ← theme/rtl.css<br>JavaScript ← theme/script.js</div></div>'+
   (ariaCleanup.length?'<div class="item"><b>پیشنهادهای ویژگی‌های ARIA ('+ariaCleanup.length+')</b>'+ariaCleanup.map(x=>'<div class="small">'+esc(x.tag+(x.id?'#'+x.id:'')+' — '+x.attribute+': '+x.action+' — '+x.reason)+'</div>').join('')+'</div>':'')+
-  (cssRefactors.length?'<div class="item"><b>پیشنهاد یکپارچه‌سازی CSS ('+cssRefactors.length+')</b>'+cssRefactors.map(x=>'<pre class="small">'+esc(x.proposedCss)+'</pre>').join('')+'</div>':'')+
+  (cssRefactors.length?'<div class="item"><b>پیشنهاد یکپارچه‌سازی CSS ('+cssRefactors.length+')</b>'+cssRefactors.map(x=>'<pre class="small">'+esc(x.proposedCss)+'</pre>'+(x.modifierProposal?'<div class="small">پیشنهاد modifier برای کلاس پایه '+esc(x.modifierProposal.baseClass)+': '+x.modifierProposal.rows.map(row=>esc(row.oldClass+' → '+row.modifier)).join('، ')+'</div><pre class="small">'+esc(x.modifierProposal.proposedCss)+'</pre>':'')).join('')+'</div>':'')+
   (findings.map(f=>'<div class="item"><b>'+esc(severity[f.level]||f.level)+' — '+esc(f.area)+'</b><div class="small">'+esc(f.message)+'</div><div class="small">قاعده: '+esc(f.rule)+' | مقصد: '+esc(f.destination||"—")+'</div></div>').join("")||
   '<div class="item">موردی از قواعد فعال پروفایل پیدا نشد.</div>')+
   '<div class="small">این بررسی ایستا است. کد RTL هرگز در CSS عمومی ادغام نمی‌شود؛ ابزار فقط مسیر درست را مشخص می‌کند و بازنویسی خودکار انجام نمی‌دهد.</div>';
