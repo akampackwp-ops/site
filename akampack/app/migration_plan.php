@@ -155,7 +155,7 @@ function cms_migration_auth_version_column_state(?array $column): string
         }
     }
 
-    return 'applied_unrecorded';
+    return 'present';
 }
 
 /**
