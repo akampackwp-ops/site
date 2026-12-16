@@ -199,3 +199,120 @@ function cms_content_repository_find(PDO $pdo, string $publicId): ?array
     $row['source_document'] = $source['document'];
     return $row;
 }
+
+
+/**
+ * Update a draft with optimistic file and SQL concurrency checks.
+ * On a definite pre-commit SQL failure, restore the previous source tree as
+ * a new immutable revision and synchronize its new hash back into SQL.
+ */
+function cms_content_repository_update_draft(
+    PDO $pdo,
+    string $publicId,
+    string $expectedHash,
+    array $metadata,
+    array $content
+): array {
+    if (!cms_content_json_id_is_valid($publicId)
+        || preg_match('/\A[a-f0-9]{64}\z/D', $expectedHash) !== 1
+        || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('A valid identifier, source hash and idle database connection are required.');
+    }
+
+    $existing = cms_content_repository_find($pdo, $publicId);
+    if ($existing === null) {
+        throw new RuntimeException('Content was not found.');
+    }
+    if ($existing['status'] !== 'draft') {
+        throw new RuntimeException('Only draft content can be edited through this operation.');
+    }
+    if (!hash_equals((string) $existing['source_hash'], $expectedHash)) {
+        throw new RuntimeException('Content metadata changed; reload before saving.');
+    }
+
+    $metadata['content_type'] = $existing['content_type'];
+    $metadata = cms_content_metadata_validate($metadata);
+    if ($metadata['content_type'] !== $existing['content_type']) {
+        throw new InvalidArgumentException('Content type cannot be changed.');
+    }
+
+    $source = null;
+    $commitAttempted = false;
+    $pdo->beginTransaction();
+    try {
+        $source = cms_content_json_save(
+            $existing['content_type'],
+            $publicId,
+            $content,
+            $expectedHash
+        );
+        $statement = $pdo->prepare(
+            "UPDATE content_items
+             SET slug = :slug, title = :title, excerpt = :excerpt,
+                 seo_title = :seo_title, seo_description = :seo_description,
+                 source_hash = :source_hash
+             WHERE public_id = :public_id AND status = 'draft' AND source_hash = :expected_hash"
+        );
+        $statement->execute([
+            'slug' => $metadata['slug'],
+            'title' => $metadata['title'],
+            'excerpt' => $metadata['excerpt'],
+            'seo_title' => $metadata['seo_title'],
+            'seo_description' => $metadata['seo_description'],
+            'source_hash' => $source['hash'],
+            'public_id' => $publicId,
+            'expected_hash' => $expectedHash,
+        ]);
+        if ($statement->rowCount() !== 1) {
+            throw new RuntimeException('Draft metadata changed during the save; reload before retrying.');
+        }
+        $commitAttempted = true;
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        // Only a definite failure before commit is eligible for compensation.
+        if ($source !== null && !$commitAttempted) {
+            try {
+                $restored = cms_content_json_save(
+                    $existing['content_type'],
+                    $publicId,
+                    $existing['source_document']['content'],
+                    $source['hash']
+                );
+                $pdo->beginTransaction();
+                $repair = $pdo->prepare(
+                    "UPDATE content_items SET source_hash = :source_hash
+                     WHERE public_id = :public_id AND status = 'draft' AND source_hash = :expected_hash"
+                );
+                $repair->execute([
+                    'source_hash' => $restored['hash'],
+                    'public_id' => $publicId,
+                    'expected_hash' => $expectedHash,
+                ]);
+                if ($repair->rowCount() !== 1) {
+                    throw new RuntimeException('Compensation metadata could not be synchronized.');
+                }
+                $pdo->commit();
+            } catch (Throwable $compensationException) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                error_log('Content draft compensation failed for ' . $publicId . ': ' . $compensationException->getMessage());
+            }
+        }
+        throw $exception;
+    }
+
+    return [
+        'public_id' => $publicId,
+        'content_type' => $existing['content_type'],
+        'slug' => $metadata['slug'],
+        'title' => $metadata['title'],
+        'status' => 'draft',
+        'source_hash' => $source['hash'],
+        'revision' => $source['revision'],
+    ];
+}
