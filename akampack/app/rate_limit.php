@@ -50,6 +50,7 @@ function cms_rate_limit_secret(): string
 
     $handle = @fopen($file, 'x+b');
     if ($handle !== false) {
+        @chmod($file, 0600);
         try {
             $generated = random_bytes(32);
             if (fwrite($handle, $generated) !== 32 || !fflush($handle)) {
