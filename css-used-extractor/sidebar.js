@@ -136,13 +136,19 @@ function render(result){
 let busy=false;
 function run(){if(busy)return;busy=true;analyzeButton.disabled=true;status.textContent="در حال تحلیل CSS و بررسی selectorها…";
  const expr="("+pageAnalyzer.toString()+")([])";
- chrome.devtools.inspectedWindow.eval(expr,{useContentScriptContext:false},(result,error)=>{
-  if(error||result?.error){status.textContent=error?.description||result?.error||"تحلیل انجام نشد.";busy=false;analyzeButton.disabled=false;return;}
+ chrome.devtools.inspectedWindow.eval(expr,{useContentScriptContext:false},(result,exceptionInfo)=>{
+  if(exceptionInfo?.isException===true||result?.error){status.textContent=exceptionInfo?.description||exceptionInfo?.value||result?.error||"اجرای تحلیل در صفحه با خطا متوقف شد.";busy=false;analyzeButton.disabled=false;return;}
+  if(!result||typeof result!=="object"){status.textContent="پاسخی از صفحه دریافت نشد. صفحه را تازه‌سازی کنید و دوباره عنصر را انتخاب کنید.";busy=false;analyzeButton.disabled=false;return;}
   const cssUrls=result.inaccessible||[],scriptUrls=result.scriptUrls||[],urls=[...new Set([...cssUrls,...scriptUrls])];if(!urls.length){render(result);busy=false;analyzeButton.disabled=false;return;}
   chrome.runtime.sendMessage({type:"FETCH_RESOURCES",urls},fetched=>{
+   if(chrome.runtime.lastError){render(result);status.textContent+="\\nدریافت فایل‌های خارجی ناموفق بود: "+chrome.runtime.lastError.message;busy=false;analyzeButton.disabled=false;return;}
    const resources=Array.isArray(fetched)?fetched:[],cssResources=resources.filter(item=>cssUrls.includes(item.url)),scriptResources=resources.filter(item=>scriptUrls.includes(item.url));
    const expr2="("+pageAnalyzer.toString()+")("+JSON.stringify(cssResources)+","+JSON.stringify(scriptResources)+")";
-   chrome.devtools.inspectedWindow.eval(expr2,{useContentScriptContext:false},(complete,err)=>{render(complete||result);if(err)status.textContent+="\n"+err.description;busy=false;analyzeButton.disabled=false;});
+   chrome.devtools.inspectedWindow.eval(expr2,{useContentScriptContext:false},(complete,secondException)=>{
+    if(secondException?.isException===true){render(result);status.textContent+="\\nتکمیل تحلیل فایل‌های خارجی ناموفق بود: "+(secondException.description||secondException.value||"خطای نامشخص");}
+    else render(complete&&typeof complete==="object"?complete:result);
+    busy=false;analyzeButton.disabled=false;
+   });
   });
  });
 }
