@@ -34,6 +34,27 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     currentReferenceLocation: "theme/style.css",
     doNotDuplicateFontFacesInRtlCss: true
   },
+  accessibility: [
+    "برای دکمه داخل فرم type صریح تعیین کن.",
+    "برای target=_blank از rel=noopener noreferrer استفاده کن.",
+    "تصویر محتوایی alt معنادار و تصویر تزئینی alt خالی داشته باشد.",
+    "فیلدهای فرم باید label واقعی یا نام دسترس‌پذیر معتبر داشته باشند.",
+    "tabindex مثبت استفاده نکن؛ ترتیب طبیعی DOM را حفظ کن.",
+    "ارجاع‌های aria-labelledby، aria-describedby و aria-controls باید به ID یکتا و موجود برسند.",
+    "aria-hidden نباید کنترل فوکوس‌پذیر فعال در خود داشته باشد.",
+    "فوکوس صفحه‌کلید باید واضح و با focus-visible قابل مشاهده باشد.",
+    "کنتراست متن معمولی با پس‌زمینه حداقل 4.5:1 باشد.",
+    "حرکت با prefers-reduced-motion کاهش یابد؛ autoplay اجباری در این حالت اجرا نشود.",
+    "زوم کاربر را با maximum-scale یا user-scalable=no محدود نکن."
+  ],
+  performance: [
+    "CSS عمومی و JavaScript مشترک فقط در فایل‌های مرکزی تعریف شوند؛ asset صفحه‌محور یا وابستگی غیرضروری اضافه نشود.",
+    "تصاویر width/height یا aspect-ratio رزرو‌شده داشته باشند؛ lazy loading فقط برای رسانه غیرحیاتی باشد.",
+    "گریدها از minmax(0,1fr) یا auto-fit/minmax استفاده کنند و فرزندان امکان کوچک‌شدن داشته باشند.",
+    "جدول عریض در wrapper مستقل اسکرول شود؛ viewport افقی سرریز نکند.",
+    "هسته JS سبک، idempotent و مقاوم به markup ناقص باشد.",
+    "آزمون ایستا، ساختاری، مرورگر واقعی و عملکرد جداگانه گزارش شوند."
+  ],
   javascriptArchitecture: {
     singleSharedFile: "theme/script.js",
     behaviorOnly: true,
@@ -118,6 +139,15 @@ window.AKAMPACK_STANDARDS = Object.freeze({
   referenceTokens: {
     colors: ["#174d75", "#2d2d2d", "#0d3765", "#081b2d", "#ebf2fb", "#ffffff", "#dce8f1"],
     fonts: ["Dana", "system-ui", "-apple-system", "Segoe UI", "Arial", "sans-serif"],
+    customPropertyValues: {
+      "--story-line": "#294257", "--story-blue": "#28749b", "--story-paper": "#eef0ef",
+      "--profile-blue": "#28749b", "--profile-line": "#294257", "--p9-pale": "#eff6fa",
+      "--blue": "#174d75", "--ink": "#2d2d2d", "--section-dark-bg": "#0d3765",
+      "--section-dark-bg2": "#081b2d", "--section-light-bg": "#ebf2fb",
+      "--section-dark-text": "#ffffff", "--section-dark-muted": "#dce8f1",
+      "--section-dark-surface": "#1d4b7d", "--n23-ink": "#142b47",
+      "--contact-tiles-blue": "#28749b", "--contact-tiles-line": "#cbd8df"
+    },
     customProperties: [
       "--story-line", "--story-blue", "--story-paper", "--profile-blue", "--profile-line",
       "--p9-pale", "--blue", "--ink", "--section-dark-bg", "--section-dark-bg2",
