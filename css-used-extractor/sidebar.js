@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-const analyzeButton=$("analyze"),copyButton=$("copy"),downloadButton=$("download"),reportButton=$("exportReport"),chooseFolderButton=$("chooseFolder"),output=$("output"),status=$("status"),folderStatus=$("folderStatus");
+const analyzeButton=$("analyze"),copyButton=$("copy"),downloadButton=$("download"),reportButton=$("exportReport"),chooseFolderButton=$("chooseFolder"),clearReportsButton=$("clearReports"),output=$("output"),status=$("status"),folderStatus=$("folderStatus");
 let lastResult=null,reportFolderHandle=null;
 document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===button));
@@ -542,4 +542,5 @@ async function restoreReportFolder(){
 
 if(chooseFolderButton)chooseFolderButton.addEventListener("click",()=>openReportExportPage("choose"));
 if(reportButton)reportButton.addEventListener("click",()=>openReportExportPage("save"));
+if(clearReportsButton)clearReportsButton.addEventListener("click",()=>chrome.tabs.create({url:chrome.runtime.getURL("folder-export.html")+"?mode=clear"}));
 restoreReportFolder();
