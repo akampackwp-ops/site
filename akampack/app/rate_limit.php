@@ -116,13 +116,32 @@ function cms_rate_limit_key(string $scope, string $identity): string
  */
 function cms_rate_limit_update(string $key, callable $update): mixed
 {
-    $file = cms_rate_limit_directory() . DIRECTORY_SEPARATOR . $key . '.json';
-    $handle = fopen($file, 'c+');
+    if (!preg_match('/^[a-f0-9]{64}$/D', $key)) {
+        throw new InvalidArgumentException('شناسه محدودسازی ورود معتبر نیست.');
+    }
 
+    $directory = cms_rate_limit_directory();
+    $file = $directory . DIRECTORY_SEPARATOR . $key . '.json';
+    if (is_link($file)) {
+        throw new RuntimeException('رکورد محدودسازی نمی‌تواند symbolic link باشد.');
+    }
+
+    $handle = @fopen($file, 'c+b');
     if ($handle === false) {
         throw new RuntimeException('خواندن وضعیت محدودسازی ورود ممکن نیست.');
     }
     @chmod($file, 0600);
+
+    $opened = fstat($handle);
+    $pathInfo = @lstat($file);
+    if (!is_array($opened) || !is_array($pathInfo)
+        || (($opened['mode'] & 0170000) !== 0100000)
+        || (($pathInfo['mode'] & 0170000) !== 0100000)
+        || $opened['dev'] !== $pathInfo['dev']
+        || $opened['ino'] !== $pathInfo['ino']) {
+        fclose($handle);
+        throw new RuntimeException('فایل رکورد محدودسازی در مسیر امن قرار ندارد.');
+    }
 
     try {
         if (!flock($handle, LOCK_EX)) {
