@@ -51,6 +51,14 @@ try {
     $assert(cms_installation_path_is_root('C:\\', true), 'Windows drive root is rejected as a private storage target');
     $assert(cms_installation_path_is_root('/', false), 'POSIX filesystem root is recognized');
     $assert(!cms_installation_path_has_symlink_component($privateRoot), 'normal absolute private path has no symlink components');
+    $assert(cms_installation_directory_permissions_safe($privateRoot), 'private storage with owner-only permissions is accepted');
+    if (PHP_OS_FAMILY !== 'Windows') {
+        chmod($privateRoot, 0755);
+        clearstatcache(true, $privateRoot);
+        $assert(!cms_installation_directory_permissions_safe($privateRoot), 'POSIX private storage with group/world permissions is rejected');
+        chmod($privateRoot, 0700);
+        clearstatcache(true, $privateRoot);
+    }
     $assert(cms_installation_path_has_symlink_component('relative/private-path'), 'relative private paths are rejected');
 
     $changed = $options;
@@ -192,6 +200,10 @@ $assert(str_contains($helperSource, 'cms_installation_path_is_within') && str_co
 $assert(str_contains($installerSource, 'cms_installation_path_has_symlink_component($privateInput)'), 'browser installer independently rejects a symlinked private path');
 $assert(str_contains($bootstrapSource, 'cms_installation_path_has_symlink_component($config[\'private_path\'])'), 'runtime bootstrap independently rejects a symlinked private path');
 $assert(str_contains($bootstrapSource, 'cms_installation_path_is_root($privatePath)'), 'runtime bootstrap rejects a filesystem-root private path');
+$assert(str_contains($bootstrapSource, 'if (is_link($rootConfig))'), 'runtime bootstrap rejects a symlinked root config before requiring it');
+$assert(str_contains($bootstrapSource, 'cms_installation_directory_permissions_safe($privatePath)'), 'runtime bootstrap enforces private root directory permissions');
+$assert(str_contains($installerSource, 'chmod($privatePath, 0700)') && str_contains($installerSource, 'cms_installation_directory_permissions_safe($privatePath)'), 'installer tightens and verifies POSIX private root permissions');
+$assert(str_contains($helperSource, "'Private storage permissions'"), 'preflight reports private root permission status');
 $assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
 
 echo 'Installation preflight tests passed (' . $assertions . " assertions).\n";
