@@ -439,8 +439,50 @@ function openSettingsDb(){return new Promise((resolve,reject)=>{const request=in
 async function storeFolderHandle(handle){const db=await openSettingsDb();await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,"readwrite");tx.objectStore(DB_STORE).put(handle,DB_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
 async function loadFolderHandle(){const db=await openSettingsDb();const value=await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,"readonly"),req=tx.objectStore(DB_STORE).get(DB_KEY);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return value;}
 function reportFiles(r){if(!lastResult&&lastCodeAudit){const stamp=new Date().toISOString(),audit=lastCodeAudit;const report={tool:"Site Code Analyzer",generatedAt:stamp,scope:"بررسی کد جدید",summary:audit.counts||{},warnings:[],newCodeAudit:audit,standardsProfile:PROJECT_PROFILE||null,htmlProposalPolicy:"No class is removed automatically."};const readme=["Site Code Analyzer — گزارش بررسی کد جدید","زمان تولید: "+stamp,"HTML: "+(audit.counts?.html||0),"CSS عمومی: "+(audit.counts?.sharedCss||0),"CSS RTL: "+(audit.counts?.rtlCss||0),"JavaScript: "+(audit.counts?.javascript||0),"موارد بررسی: "+(audit.findings||[]).length].join("\n");return{stamp,files:[["README-fa.txt",readme],["report.json",JSON.stringify(report,null,2)],["new-code-audit.json",JSON.stringify(audit,null,2)],["new-code-html-proposal.html",audit.htmlCleanupProposal||""],["new-code-inputs.json",JSON.stringify({html:$("newHtml")?.value||"",sharedCss:$("newCss")?.value||"",rtlCss:$("newRtlCss")?.value||"",javascript:$("newJs")?.value||""},null,2)],["standards-profile.json",JSON.stringify(PROJECT_PROFILE||{},null,2)]]};}const stamp=new Date().toISOString();const safe=(r.duplicates||[]).map(group=>group.map(d=>({property:d.property,value:d.value,important:d.important,selector:d.selector,source:d.source,ruleId:d.ruleId,matchedElementCount:d.elements?.length||0})));const conflicts=(r.conflicts||[]).map(group=>({property:group.property,items:group.items.map(d=>({value:d.value,important:d.important,selector:d.selector,source:d.source,matchedElementCount:d.elements?.length||0}))}));const report={tool:"Site Code Analyzer",generatedAt:stamp,scope:r.selected,summary:{rules:r.ruleCount,matchedElements:r.matchedElements,sources:r.sourceCount,declarations:r.declarationCount},warnings:r.warnings||[],inaccessibleStylesheets:r.inaccessible||[],selectorSimplifications:r.simplifications||[],suspectedExtraClasses:r.classFindings||[],cleanupFindings:r.cleanupFindings||[],ariaCleanup:r.ariaCleanup||[],cssRefactors:r.cssRefactors||[],codingStandards:r.standards||[],duplicateDeclarationGroups:safe,possibleConflicts:conflicts,standardsProfile:PROJECT_PROFILE||null,newCodeAudit:lastCodeAudit||null,htmlProposalPolicy:"No class is removed automatically. Missing a detectable CSS/JS reference is not proof that a class is unused."};const readme=["Site Code Analyzer — گزارش مستقل","زمان تولید: "+stamp,"عنصر انتخاب‌شده: "+(r.selected||""),"قوانین مرتبط: "+r.ruleCount,"عناصر منطبق: "+r.matchedElements,"منابع CSS: "+r.sourceCount,"Declarationها: "+r.declarationCount,"کلاس‌های نیازمند بررسی: "+(r.classFindings||[]).length,"گروه‌های declaration تکرارشده: "+safe.length,"گروه‌های مقادیر متفاوت: "+conflicts.length,"سیاست ایمنی: هیچ کلاسی خودکار از HTML حذف نشده است."].join("\n");return{stamp,files:[["README-fa.txt",readme],["report.json",JSON.stringify(report,null,2)],["used.css",r.css||""],["selected-original.html",r.originalHtml||""],["selected-proposed.html",r.proposedHtml||""],["selector-simplifications.json",JSON.stringify(r.simplifications||[],null,2)],["html-class-findings.json",JSON.stringify(r.classFindings||[],null,2)],["cleanup-suggestions.json",JSON.stringify({cleanupFindings:r.cleanupFindings||[],ariaCleanup:r.ariaCleanup||[],cssRefactors:r.cssRefactors||[],standards:r.standards||[]},null,2)],["duplicates-and-conflicts.json",JSON.stringify({duplicates:safe,conflicts},null,2)],["warnings.json",JSON.stringify({warnings:report.warnings,inaccessibleStylesheets:report.inaccessibleStylesheets},null,2)],...(lastCodeAudit?[["new-code-audit.json",JSON.stringify(lastCodeAudit,null,2)],["new-code-html-proposal.html",lastCodeAudit.htmlCleanupProposal||""],["new-code-inputs.json",JSON.stringify({html:$("newHtml")?.value||"",sharedCss:$("newCss")?.value||"",rtlCss:$("newRtlCss")?.value||"",javascript:$("newJs")?.value||""},null,2)]]:[]),["standards-profile.json",JSON.stringify(PROJECT_PROFILE||{},null,2)]]};}
-async function savePendingReport(pack){const db=await openSettingsDb();await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,"readwrite");tx.objectStore(DB_STORE).put(pack,"pending-report");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
-async function openReportExportPage(mode){try{if(mode==="choose"){chrome.tabs.create({url:chrome.runtime.getURL("folder-export.html")+"?mode=choose"});return;}if(!lastResult&&!lastCodeAudit){status.textContent="ابتدا تحلیل صفحه یا بررسی کد جدید را اجرا کنید؛ هنوز گزارشی برای ذخیره وجود ندارد.";return;}const reportSource=lastResult||{selected:"بررسی کد جدید",ruleCount:0,matchedElements:0,sourceCount:0,declarationCount:0,warnings:[],inaccessible:[],simplifications:[],classFindings:[],cleanupFindings:[],standards:[],duplicates:[],conflicts:[],css:"",originalHtml:"",proposedHtml:""};await savePendingReport(reportFiles(reportSource));chrome.tabs.create({url:chrome.runtime.getURL("folder-export.html")+"?mode=save"});}catch(error){status.textContent="آماده‌سازی گزارش ناموفق بود: "+(error?.message||String(error));}}
+async function saveReportDirectly(){
+ if(!lastResult&&!lastCodeAudit){status.textContent="ابتدا تحلیل صفحه یا بررسی کد جدید را اجرا کنید؛ هنوز گزارشی برای ذخیره وجود ندارد.";return;}
+ reportButton.disabled=true;
+ try{
+  const handle=await loadFolderHandle();
+  if(!handle){status.textContent="پوشه مقصد هنوز تنظیم نشده است. این کار فقط یک‌بار از «انتخاب پوشه گزارش‌ها» انجام می‌شود.";return;}
+  let permission=await handle.queryPermission({mode:"readwrite"});
+  if(permission!=="granted")permission=await handle.requestPermission({mode:"readwrite"});
+  if(permission!=="granted")throw new Error("اجازه نوشتن در پوشه داده نشد. پوشه مقصد را دوباره تنظیم کنید.");
+  const reportSource=lastResult||{selected:"بررسی کد جدید",ruleCount:0,matchedElements:0,sourceCount:0,declarationCount:0,warnings:[],inaccessible:[],simplifications:[],classFindings:[],cleanupFindings:[],standards:[],duplicates:[],conflicts:[],css:"",originalHtml:"",proposedHtml:""};
+  const pack=reportFiles(reportSource);
+  if(!pack||!Array.isArray(pack.files)||!pack.files.length)throw new Error("فایل‌های گزارش آماده نشدند.");
+  const selected=String(reportSource.selected||"new-code");
+  let scopeSlug=selected.replace(/^بررسی کد جدید$/,"new-code").replace(/[^a-zA-Z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").replace(/-+/g,"-");
+  if(/^div\.test-(home|product|elem)$/.test(scopeSlug))scopeSlug="test-source."+scopeSlug.slice(4);
+  if(!scopeSlug)scopeSlug="selected-element";
+  const timePart=String(pack.stamp||new Date().toISOString()).slice(8).replace(/[:.]/g,"-");
+  const folderName="report-"+scopeSlug+"-"+timePart;
+  const dir=await handle.getDirectoryHandle(folderName,{create:true});
+  for(const [name,content] of pack.files){
+   const file=await dir.getFileHandle(name,{create:true});
+   const writer=await file.createWritable();
+   await writer.write(new Blob([content],{type:"text/plain;charset=utf-8"}));
+   await writer.close();
+  }
+  folderStatus.textContent="پوشه مقصد: "+handle.name+" (آماده)";
+  status.textContent="گزارش با موفقیت ذخیره شد.\nپوشه گزارش: "+folderName+"\nتعداد فایل‌ها: "+pack.files.length;
+ }catch(error){status.textContent="ذخیره گزارش انجام نشد: "+(error?.message||String(error));}
+ finally{reportButton.disabled=false;}
+}
+async function openReportExportPage(mode){
+ try{
+  if(mode==="choose"){chrome.tabs.create({url:chrome.runtime.getURL("folder-export.html")+"?mode=choose"});return;}
+  await saveReportDirectly();
+ }catch(error){status.textContent="آماده‌سازی گزارش ناموفق بود: "+(error?.message||String(error));}
+}
+async function restoreReportFolder(){
+ try{
+  const handle=await loadFolderHandle();
+  if(!handle){folderStatus.textContent="پوشه گزارش هنوز تنظیم نشده است؛ آن را فقط یک‌بار انتخاب کنید.";return;}
+  const permission=await handle.queryPermission({mode:"readwrite"});
+  folderStatus.textContent="پوشه مقصد: "+handle.name+(permission==="granted"?" (آماده ذخیره مستقیم)":" (برای ذخیره بعدی ممکن است تأیید دسترسی لازم باشد)");
+ }catch(error){folderStatus.textContent="وضعیت پوشه قابل‌خواندن نیست؛ پوشه مقصد را دوباره انتخاب کنید.";}
+}
 
 if(chooseFolderButton)chooseFolderButton.addEventListener("click",()=>openReportExportPage("choose"));
 if(reportButton)reportButton.addEventListener("click",()=>openReportExportPage("save"));
