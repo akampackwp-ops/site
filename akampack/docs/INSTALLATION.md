@@ -518,3 +518,13 @@ http://localhost/akampack/install/
 \`\`\`bat
 C:\xampp\php\php.exe tests\installation_preflight_test.php
 \`\`\`
+
+### مجوز پوشه اصلی فضای خصوصی
+
+در Linux/Unix، پوشه ریشه فضای خصوصی باید پیش از اجرای preflight مجوز 0700 یا محدودتر داشته باشد؛ برای نمونه:
+
+```sh
+chmod 700 /absolute/path/to/private-storage
+```
+
+نصب‌کننده پس از تأیید مسیر canonical، غیرریشه‌بودن و خارج‌بودن آن از DocumentRoot، مجوز POSIX پوشه ریشه را به 0700 محدود و هویت inode را دوباره بررسی می‌کند. در هر درخواست عادی نیز bootstrap مجوزهای POSIX پوشه را کنترل می‌کند. روی Windows، بیت‌های mode در PHP نماینده قابل اتکایی برای ACLهای NTFS نیستند؛ بنابراین این کنترل خودکار جایگزین محدودکردن ACL به حساب سرویس وب‌سرور و مدیر سیستم نیست.
