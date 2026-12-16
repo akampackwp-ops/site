@@ -11,6 +11,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
 {
     $allowedEvents = [
         'login_success',
+        'login_session_regeneration_failed',
         'login_failure',
         'login_rate_limited',
         'login_csrf_rejected',
