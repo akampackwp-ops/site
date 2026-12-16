@@ -4,6 +4,12 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/audit_record.php';
 
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
+    header('Allow: GET, HEAD');
+    http_response_code(405);
+    exit('روش درخواست مجاز نیست.');
+}
+
 $actor = cms_require_permission('roles.manage');
 $securityDirectory = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'security';
 $directory = $securityDirectory . DIRECTORY_SEPARATOR . 'audit';
