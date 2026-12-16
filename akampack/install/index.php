@@ -215,6 +215,14 @@ $installLockPath = $privatePath . DIRECTORY_SEPARATOR . 'installed.lock';
 $installLockCreated = false;
 $installLockIdentity = null;
 
+// Detect an existing or dangling installation marker before touching the DB.
+// The later exclusive create remains authoritative against concurrent changes.
+if (file_exists($installLockPath) || is_link($installLockPath)) {
+    flock($guardHandle, LOCK_UN);
+    fclose($guardHandle);
+    installer_form('نشانگر نصب از قبل وجود دارد؛ برای جلوگیری از تغییر دیتابیس، نصب متوقف شد.');
+}
+
 try {
     $dsn = sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $dbHost, $dbName);
     $pdo = new PDO($dsn, $dbUser, $dbPassword, [
