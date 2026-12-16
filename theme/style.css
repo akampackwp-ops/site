@@ -3060,3 +3060,44 @@ main .table.spec.back-light{width:100%;max-width:none}
     box-sizing:border-box;
   }
 }
+
+
+/* Mobile layout for the statement profile: image first, fully visible */
+@media(max-width:560px){
+  .cl-profile.statement{padding:34px 0}
+  .cl-profile.statement .layout{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:18px;
+    width:calc(100% - 32px);
+    max-width:1240px;
+    margin-inline:auto;
+  }
+  .cl-profile.statement .layout>figure.visual{
+    order:-1;
+    width:100%;
+    height:auto;
+    min-height:0;
+    max-height:none;
+    margin:0;
+    overflow:visible;
+    background:transparent;
+  }
+  .cl-profile.statement .layout>figure.visual img{
+    display:block;
+    width:auto;
+    max-width:100%;
+    height:auto;
+    max-height:190px;
+    margin-inline:auto;
+    object-fit:contain;
+    object-position:center;
+  }
+  .cl-profile.statement .layout>.content{
+    order:0;
+    width:100%;
+    max-width:none;
+    grid-column:auto;
+  }
+}
