@@ -25,6 +25,7 @@ $projectRoot = $documentRoot . DIRECTORY_SEPARATOR . 'akampack';
 $privateRoot = $base . DIRECTORY_SEPARATOR . 'private' . DIRECTORY_SEPARATOR . 'akampack-storage';
 if (!mkdir($projectRoot . DIRECTORY_SEPARATOR . 'install', 0700, true)
     || !mkdir($privateRoot, 0700, true)
+    || !mkdir($privateRoot . DIRECTORY_SEPARATOR . 'nested', 0700, true)
     || file_put_contents($projectRoot . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'index.php', "<?php\n") === false) {
     throw new RuntimeException('Could not prepare installation preflight fixture.');
 }
@@ -49,6 +50,8 @@ try {
     $assert(cms_installation_path_is_within('C:\\XAMPP\\PRIVATE\\STORE', 'c:\\xampp', true), 'Windows path comparison is case insensitive');
     $assert(cms_installation_path_is_root('C:\\', true), 'Windows drive root is rejected as a private storage target');
     $assert(cms_installation_path_is_root('/', false), 'POSIX filesystem root is recognized');
+    $assert(!cms_installation_path_has_symlink_component($privateRoot), 'normal absolute private path has no symlink components');
+    $assert(cms_installation_path_has_symlink_component('relative/private-path'), 'relative private paths are rejected');
 
     $changed = $options;
     $changed['php_version_id'] = 80499;
@@ -131,6 +134,15 @@ try {
         unlink($privateLink);
     }
 
+    $ancestorLink = $documentRoot . DIRECTORY_SEPARATOR . 'private-alias';
+    if (@symlink($privateRoot, $ancestorLink)) {
+        $changed = $options;
+        $changed['private_path'] = $ancestorLink . DIRECTORY_SEPARATOR . 'nested';
+        $report = cms_installation_preflight($changed);
+        $assert(!$report['ok'] && $failedCheck($report, 'Private storage directory'), 'symlinked ancestor of private storage is rejected');
+        unlink($ancestorLink);
+    }
+
     $configPath = $projectRoot . DIRECTORY_SEPARATOR . 'config.php';
     if (@symlink($base . DIRECTORY_SEPARATOR . 'missing-target', $configPath)) {
         $report = cms_installation_preflight($options);
@@ -142,6 +154,7 @@ try {
         $privateRoot . DIRECTORY_SEPARATOR . 'json',
         $privateRoot . DIRECTORY_SEPARATOR . 'security',
         $privateRoot . DIRECTORY_SEPARATOR . 'installed.lock',
+        $privateRoot . DIRECTORY_SEPARATOR . 'nested',
         $projectRoot . DIRECTORY_SEPARATOR . 'config.php',
         $projectRoot . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'index.php',
     ];
@@ -173,9 +186,9 @@ $assert(!str_contains($cliSource, 'db-password') && !str_contains($cliSource, 'p
 $assert(!preg_match('/\b(?:mkdir|fopen|file_put_contents|chmod|unlink|link)\s*\(/', $helperSource), 'preflight helper does not mutate filesystem state');
 $assert(str_contains($helperSource, "'pdo_mysql'") && str_contains($helperSource, "'mbstring'"), 'preflight checks database and text-processing extensions');
 $assert(str_contains($helperSource, 'cms_installation_path_is_within') && str_contains($helperSource, 'cms_installation_path_is_root'), 'preflight uses explicit canonical path boundary checks');
-$assert(str_contains($installerSource, 'is_link($privateLinkCheckPath)'), 'browser installer independently rejects a symlinked private path');
-$assert(str_contains($bootstrapSource, 'is_link($privateLinkCheckPath)'), 'runtime bootstrap independently rejects a symlinked private path');
+$assert(str_contains($installerSource, 'cms_installation_path_has_symlink_component($privateInput)'), 'browser installer independently rejects a symlinked private path');
+$assert(str_contains($bootstrapSource, 'cms_installation_path_has_symlink_component($config[\'private_path\'])'), 'runtime bootstrap independently rejects a symlinked private path');
 $assert(str_contains($bootstrapSource, '$isPrivateFilesystemRoot'), 'runtime bootstrap rejects a filesystem-root private path');
-$assert(str_contains($installerSource, 'rtrim($privateInput') && str_contains($bootstrapSource, 'rtrim($config[\'private_path\']'), 'installer and bootstrap normalize trailing separators before symlink checks');
+$assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
 
 echo 'Installation preflight tests passed (' . $assertions . " assertions).\n";
