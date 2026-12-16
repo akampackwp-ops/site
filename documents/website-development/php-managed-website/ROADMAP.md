@@ -740,3 +740,11 @@
 - [x] جلوگیری از override شدن نوع POST توسط query string.
 - [x] حفظ allowlist نوع‌های page و article.
 - [x] افزودن سه assertion ایستای قرارداد route.
+
+### جداسازی منبع شناسه هدف در ویرایش محتوا
+
+- [x] خواندن شناسه از query فقط در GET/HEAD.
+- [x] خواندن public_id فقط از بدنه POST.
+- [x] جلوگیری از fallback شناسه POST به query string.
+- [x] حفظ اعتبارسنجی ULID و کنترل draft-only.
+- [x] افزودن سه assertion ایستای route.
