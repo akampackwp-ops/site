@@ -67,5 +67,8 @@ $assert(str_contains($edit, "? (\$_POST['public_id'] ?? '')"), 'POST edit identi
 $assert(str_contains($edit, ": (\$_GET['id'] ?? '')"), 'GET and HEAD edit identifier comes only from query');
 $assert(str_contains($edit, '$postedHashValid = is_string($postedHash) && preg_match'), 'edit hash validity is computed once');
 $assert(str_contains($edit, 'if ($postedHashValid) {\n        $expectedHash = $postedHash;'), 'invalid submitted hash is not reflected into the form');
+$assert(str_contains($create, '$typeIsValid = is_string($typeSource) && in_array($typeSource, [\'page\', \'article\'], true);'), 'create route validates submitted content type explicitly');
+$assert(str_contains($create, 'if (!$typeIsValid) {\n        http_response_code(400);'), 'invalid POST content type is rejected instead of becoming a page');
+$assert(str_contains($create, "exit('نوع محتوا معتبر نیست.');"), 'invalid content type receives a clear client error');
 
-echo "Content admin route contract tests passed (42 assertions).\n";
+echo "Content admin route contract tests passed (45 assertions).\n";
