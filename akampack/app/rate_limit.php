@@ -404,27 +404,28 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
     if ($handle === false) {
         throw new RuntimeException('خواندن وضعیت محدودسازی ورود ممکن نیست.');
     }
-    $opened = fstat($handle);
-    $pathInfo = @lstat($file);
-    if (!is_array($opened) || !is_array($pathInfo)
-        || (($opened['mode'] & 0170000) !== 0100000)
-        || (($pathInfo['mode'] & 0170000) !== 0100000)
-        || $opened['dev'] !== $pathInfo['dev']
-        || $opened['ino'] !== $pathInfo['ino']) {
+    try {
+        $opened = fstat($handle);
+        $pathInfo = @lstat($file);
+        if (!is_array($opened) || !is_array($pathInfo)
+            || (($opened['mode'] & 0170000) !== 0100000)
+            || (($pathInfo['mode'] & 0170000) !== 0100000)
+            || $opened['dev'] !== $pathInfo['dev']
+            || $opened['ino'] !== $pathInfo['ino']) {
+            throw new RuntimeException('فایل رکورد محدودسازی در مسیر امن قرار ندارد.');
+        }
+        @chmod($file, 0600);
+        clearstatcache(true, $file);
+        $permissionInfo = @stat($file);
+        if (PHP_OS_FAMILY !== 'Windows'
+            && (!is_array($permissionInfo) || (($permissionInfo['mode'] & 0077) !== 0))) {
+            throw new RuntimeException('مجوز فایل رکورد محدودسازی بیش از حد باز است.');
+        }
+    } catch (Throwable $preflightFailure) {
         if (!cms_rate_limit_close_stream($handle)) {
             cms_rate_limit_log_stream_close_failure();
         }
-        throw new RuntimeException('فایل رکورد محدودسازی در مسیر امن قرار ندارد.');
-    }
-    @chmod($file, 0600);
-    clearstatcache(true, $file);
-    $permissionInfo = @stat($file);
-    if (PHP_OS_FAMILY !== 'Windows'
-        && (!is_array($permissionInfo) || (($permissionInfo['mode'] & 0077) !== 0))) {
-        if (!cms_rate_limit_close_stream($handle)) {
-            cms_rate_limit_log_stream_close_failure();
-        }
-        throw new RuntimeException('مجوز فایل رکورد محدودسازی بیش از حد باز است.');
+        throw $preflightFailure;
     }
 
     try {
