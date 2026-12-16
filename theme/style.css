@@ -2243,6 +2243,7 @@ header .primary-nav{width:min(340px,calc(100vw - 28px));padding:76px 16px 24px}
 .product-hero{height:auto;min-height:calc(100svh - 150px);padding:82px 16px 18px!important}
 .product-hero .hero-inner{gap:14px}
 .product-hero .visual{height:clamp(170px,25svh,220px)}
+.product-hero .visual img{object-fit:contain;background:#fff}
 .product-hero+.ribbon{min-height:150px;display:flex;align-items:center;padding-block:10px!important}
 .product-hero+.ribbon .ribbon-inner article{padding:10px 8px;gap:9px}
 }
