@@ -140,23 +140,43 @@ function render(result){
 }
 let busy=false;
 function analyzerExpression(extraSheets,extraScripts){return "(function(){const analyzeAriaCleanup="+analyzeAriaCleanup.toString()+";const analyzeCssFactoring="+analyzeCssFactoring.toString()+";const CSS_ANALYSIS_MODEL="+CSS_ANALYSIS_MODEL.toString()+";const CSS_FACTORIZATION_PARSER="+CSS_FACTORIZATION_PARSER.toString()+";const CSS_SELECTOR_METADATA="+CSS_SELECTOR_METADATA.toString()+";const CSS_SELECTOR_LIST_SPLITTER="+CSS_SELECTOR_LIST_SPLITTER.toString()+";const CSS_CONDITION_EVALUATOR="+CSS_CONDITION_EVALUATOR.toString()+";return ("+pageAnalyzer.toString()+")("+JSON.stringify(extraSheets||[])+","+JSON.stringify(extraScripts||[])+");})()";}
-function run(){if(busy)return;busy=true;analyzeButton.disabled=true;status.textContent="در حال تحلیل CSS و بررسی selectorها…";
+function run(){
+ if(busy)return;
+ busy=true;analyzeButton.disabled=true;status.textContent="در حال تحلیل CSS و بررسی selectorها…";
+ let finished=false;
+ const finish=(result,message)=>{
+  if(finished)return;
+  finished=true;
+  try{
+   if(result&&typeof result==="object")render(result);
+   if(message)status.textContent+=(result?"\\n":"")+message;
+  }catch(error){status.textContent="نمایش نتیجه تحلیل با خطا مواجه شد: "+(error?.message||String(error));}
+  finally{busy=false;analyzeButton.disabled=false;}
+ };
+ try{
   const expr=analyzerExpression([],[]);
- chrome.devtools.inspectedWindow.eval(expr,{useContentScriptContext:false},(result,exceptionInfo)=>{
-  if(exceptionInfo?.isException===true||result?.error){status.textContent=exceptionInfo?.description||exceptionInfo?.value||result?.error||"اجرای تحلیل در صفحه با خطا متوقف شد.";busy=false;analyzeButton.disabled=false;return;}
-  if(!result||typeof result!=="object"){status.textContent="پاسخی از صفحه دریافت نشد. صفحه را تازه‌سازی کنید و دوباره عنصر را انتخاب کنید.";busy=false;analyzeButton.disabled=false;return;}
-  const cssUrls=result.inaccessible||[],scriptUrls=result.scriptUrls||[],urls=[...new Set([...cssUrls,...scriptUrls])];if(!urls.length){render(result);busy=false;analyzeButton.disabled=false;return;}
-  chrome.runtime.sendMessage({type:"FETCH_RESOURCES",urls},fetched=>{
-   if(chrome.runtime.lastError){render(result);status.textContent+="\\nدریافت فایل‌های خارجی ناموفق بود: "+chrome.runtime.lastError.message;busy=false;analyzeButton.disabled=false;return;}
-   const resources=Array.isArray(fetched)?fetched:[],cssResources=resources.filter(item=>cssUrls.includes(item.url)),scriptResources=resources.filter(item=>scriptUrls.includes(item.url));
-   const expr2=analyzerExpression(cssResources,scriptResources);
-   chrome.devtools.inspectedWindow.eval(expr2,{useContentScriptContext:false},(complete,secondException)=>{
-    if(secondException?.isException===true){render(result);status.textContent+="\\nتکمیل تحلیل فایل‌های خارجی ناموفق بود: "+(secondException.description||secondException.value||"خطای نامشخص");}
-    else render(complete&&typeof complete==="object"?complete:result);
-    busy=false;analyzeButton.disabled=false;
-   });
+  const timeout=setTimeout(()=>finish(null,"زمان انتظار تحلیل تمام شد؛ صفحه را تازه‌سازی و دوباره امتحان کنید."),45000);
+  const complete=(result,message)=>{clearTimeout(timeout);finish(result,message);};
+  chrome.devtools.inspectedWindow.eval(expr,{useContentScriptContext:false},(result,exceptionInfo)=>{
+   try{
+    if(exceptionInfo?.isException===true||result?.error){complete(null,exceptionInfo?.description||exceptionInfo?.value||result?.error||"اجرای تحلیل در صفحه با خطا متوقف شد.");return;}
+    if(!result||typeof result!=="object"){complete(null,"پاسخی از صفحه دریافت نشد. صفحه را تازه‌سازی کنید و دوباره عنصر را انتخاب کنید.");return;}
+    const cssUrls=Array.isArray(result.inaccessible)?result.inaccessible:[],scriptUrls=Array.isArray(result.scriptUrls)?result.scriptUrls:[],urls=[...new Set([...cssUrls,...scriptUrls])];
+    if(!urls.length){complete(result);return;}
+    chrome.runtime.sendMessage({type:"FETCH_RESOURCES",urls},fetched=>{
+     try{
+      if(chrome.runtime.lastError){complete(result,"دریافت فایل‌های خارجی ناموفق بود: "+chrome.runtime.lastError.message);return;}
+      const resources=Array.isArray(fetched)?fetched:[],cssResources=resources.filter(item=>item&&cssUrls.includes(item.url)),scriptResources=resources.filter(item=>item&&scriptUrls.includes(item.url));
+      const expr2=analyzerExpression(cssResources,scriptResources);
+      chrome.devtools.inspectedWindow.eval(expr2,{useContentScriptContext:false},(finalResult,secondException)=>{
+       if(secondException?.isException===true){complete(result,"تکمیل تحلیل فایل‌های خارجی ناموفق بود: "+(secondException.description||secondException.value||"خطای نامشخص"));return;}
+       complete(finalResult&&typeof finalResult==="object"?finalResult:result);
+      });
+     }catch(error){complete(result,"تکمیل منابع خارجی با خطا مواجه شد: "+(error?.message||String(error)));}
+    });
+   }catch(error){complete(null,"اجرای تحلیل با خطا مواجه شد: "+(error?.message||String(error)));}
   });
- });
+ }catch(error){finish(null,"شروع تحلیل ناموفق بود: "+(error?.message||String(error)));}
 }
 analyzeButton.addEventListener("click",run);
 chrome.runtime.onMessage.addListener(message=>{if(message?.type==="CSS_USED_SELECTION_CHANGED")run();});
