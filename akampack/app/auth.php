@@ -137,10 +137,11 @@ function cms_auth_clear_session(): void
 
     $_SESSION = [];
 
+    $cookieExpired = true;
     if (ini_get('session.use_cookies')) {
         $params = session_get_cookie_params();
         if (!headers_sent()) {
-            setcookie(session_name(), '', [
+            $cookieExpired = setcookie(session_name(), '', [
                 'expires' => time() - 42000,
                 'path' => $params['path'],
                 'domain' => $params['domain'],
@@ -153,10 +154,15 @@ function cms_auth_clear_session(): void
 
     // Destroy the server-side record even if the browser cookie cannot be
     // replaced because response headers were already sent. Never let callers
-    // continue as if the session was cleared when the handler reports failure.
-    if (!session_destroy()) {
+    // continue as if either cleanup operation failed.
+    $sessionDestroyed = session_destroy();
+    if (!$sessionDestroyed) {
         http_response_code(503);
         exit('ابطال نشست در حال حاضر ممکن نیست.');
+    }
+    if (!$cookieExpired) {
+        http_response_code(503);
+        exit('پاک‌سازی کوکی نشست در حال حاضر ممکن نیست.');
     }
 }
 
