@@ -4,16 +4,16 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/auth.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
-$user = cms_require_login();
-$pdo = cms_auth_db();
-$error = '';
-$success = '';
-
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
     header('Allow: GET, HEAD, POST');
     http_response_code(405);
     exit('روش درخواست مجاز نیست.');
 }
+
+$user = cms_require_login();
+$pdo = cms_auth_db();
+$error = '';
+$success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
