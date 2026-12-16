@@ -81,7 +81,7 @@ function cms_rate_limit_update(string $key, callable $update): mixed
 
 function cms_login_rate_limit_status(string $username, string $ip): int
 {
-    $key = cms_rate_limit_key('login', mb_strtolower(trim($username), 'UTF-8') . "\\0" . $ip);
+    $key = cms_rate_limit_key('login', strtolower(trim($username)) . "\\0" . $ip);
 
     return cms_rate_limit_update($key, static function (array &$state, int $now): int {
         $blockedUntil = (int) ($state['blocked_until'] ?? 0);
@@ -105,7 +105,7 @@ function cms_login_rate_limit_status(string $username, string $ip): int
 
 function cms_login_rate_limit_fail(string $username, string $ip): int
 {
-    $key = cms_rate_limit_key('login', mb_strtolower(trim($username), 'UTF-8') . "\\0" . $ip);
+    $key = cms_rate_limit_key('login', strtolower(trim($username)) . "\\0" . $ip);
 
     return cms_rate_limit_update($key, static function (array &$state, int $now): int {
         $attempts = array_values(array_filter(
@@ -126,7 +126,7 @@ function cms_login_rate_limit_fail(string $username, string $ip): int
 
 function cms_login_rate_limit_clear(string $username, string $ip): void
 {
-    $key = cms_rate_limit_key('login', mb_strtolower(trim($username), 'UTF-8') . "\\0" . $ip);
+    $key = cms_rate_limit_key('login', strtolower(trim($username)) . "\\0" . $ip);
 
     cms_rate_limit_update($key, static function (array &$state, int $now): void {
         $state = [];
