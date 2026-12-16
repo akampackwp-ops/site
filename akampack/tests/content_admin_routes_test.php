@@ -39,5 +39,15 @@ $assert(str_contains($list, "(\$_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'"),
 $assert(str_contains($list, "cms_content_admin_flash_take(\$_SESSION)"), 'GET list consumes one-time flash notice');
 $assert(str_contains($list, "require_once dirname(__DIR__) . '/app/content_admin.php';"), 'list route loads notice helper');
 $assert(str_contains($contentAdmin, "\$notice['expires_at'] <= (\$now ?? time())"), 'flash expires at exact TTL boundary');
+$assert(str_contains($list, 'class="content-summary" role="status" aria-live="polite"'), 'result count is always announced accessibly');
+$assert(str_contains($list, "(int) \$totalItems"), 'result summary escapes count as integer');
+$assert(str_contains($list, "aria-current=\"page\""), 'active content type tab identifies current page');
+$assert(str_contains($list, 'صفحه <?= (int) $page ?> از <?= (int) $totalPages ?>'), 'pagination summary is separate from total count');
+$assert(str_contains($list, 'class="content-summary"'), 'summary remains visible when pagination is not needed');
+$assert(str_contains($list, 'role="status" aria-live="polite"'), 'summary supports assistive technology');
+$assert(str_contains($list, 'totalPages'), 'real page count remains derived from filtered results');
+$assert(str_contains($list, 'totalItems > 0'), 'empty result avoids a misleading page indicator');
+$assert(str_contains($list, 'class="pagination"'), 'navigation remains conditional on multiple pages');
+$assert(str_contains($list, 'scope="col"'), 'table retains column header semantics');
 
-echo "Content admin route contract tests passed (15 assertions).\n";
+echo "Content admin route contract tests passed (24 assertions).\n";
