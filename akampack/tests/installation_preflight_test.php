@@ -131,15 +131,11 @@ try {
         unlink($privateLink);
     }
 
-    $projectLink = $projectRoot . DIRECTORY_SEPARATOR . 'config-link.php';
-    if (@symlink($base . DIRECTORY_SEPARATOR . 'missing-target', $projectLink)) {
-        $changed = $options;
-        $configPath = $projectRoot . DIRECTORY_SEPARATOR . 'config.php';
-        symlink($base . DIRECTORY_SEPARATOR . 'missing-target', $configPath);
-        $report = cms_installation_preflight($changed);
+    $configPath = $projectRoot . DIRECTORY_SEPARATOR . 'config.php';
+    if (@symlink($base . DIRECTORY_SEPARATOR . 'missing-target', $configPath)) {
+        $report = cms_installation_preflight($options);
         $assert(!$report['ok'] && $failedCheck($report, 'Fresh config destination'), 'dangling config symlink is rejected');
         unlink($configPath);
-        unlink($projectLink);
     }
 } finally {
     $paths = [
@@ -147,7 +143,6 @@ try {
         $privateRoot . DIRECTORY_SEPARATOR . 'security',
         $privateRoot . DIRECTORY_SEPARATOR . 'installed.lock',
         $projectRoot . DIRECTORY_SEPARATOR . 'config.php',
-        $projectRoot . DIRECTORY_SEPARATOR . 'config-link.php',
         $projectRoot . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'index.php',
     ];
     foreach ($paths as $pathToRemove) {
@@ -179,7 +174,7 @@ $assert(!preg_match('/\b(?:mkdir|fopen|file_put_contents|chmod|unlink|link)\s*\(
 $assert(str_contains($helperSource, "'pdo_mysql'") && str_contains($helperSource, "'mbstring'"), 'preflight checks database and text-processing extensions');
 $assert(str_contains($helperSource, 'cms_installation_path_is_within') && str_contains($helperSource, 'cms_installation_path_is_root'), 'preflight uses explicit canonical path boundary checks');
 $assert(str_contains($installerSource, 'is_link($privateInput)'), 'browser installer independently rejects a symlinked private path');
-$assert(str_contains($bootstrapSource, "is_link($config['private_path'])"), 'runtime bootstrap independently rejects a symlinked private path');
+$assert(str_contains($bootstrapSource, 'is_link($config[\'private_path\'])'), 'runtime bootstrap independently rejects a symlinked private path');
 $assert(str_contains($bootstrapSource, '$isPrivateFilesystemRoot'), 'runtime bootstrap rejects a filesystem-root private path');
 
 echo 'Installation preflight tests passed (' . $assertions . " assertions).\n";
