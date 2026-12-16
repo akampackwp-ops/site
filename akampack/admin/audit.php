@@ -38,6 +38,9 @@ $eventLabels = [
     'role_permissions_updated' => 'تغییر مجوزهای نقش',
     'role_management_csrf_rejected' => 'رد توکن امنیتی مدیریت نقش',
     'user_role_changed' => 'تغییر نقش حساب',
+    'content_management_csrf_rejected' => 'رد توکن امنیتی مدیریت محتوا',
+    'content_draft_created' => 'ایجاد پیش‌نویس محتوا',
+    'content_draft_updated' => 'ویرایش پیش‌نویس محتوا',
 ];
 
 if (is_dir($directory) && !is_link($directory) && is_readable($directory)
