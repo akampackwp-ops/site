@@ -67,7 +67,7 @@ $visibleModules = array_values(array_filter(
 <strong>نمای کلی</strong>
 <div class="account">
 <span><?= cms_escape((string) $user['username']) ?></span>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/password.php') ?>" style="color:#52636e;text-decoration:none">تغییر گذرواژه</a>
+<a class="account-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/password.php') ?>">تغییر گذرواژه</a>
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/logout.php') ?>">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <button class="logout" type="submit">خروج امن</button>
