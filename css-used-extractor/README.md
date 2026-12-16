@@ -79,5 +79,6 @@ The combined test fixture's own CSS is excluded from project analysis when its d
 - `analysis-model.js`: shared CSS duplicate/overlap model and safe declaration parser
 - `test/analysis-model-tests.html`: deterministic regression test page (36 cases)
 - `test/ANALYSIS-30-STEPS.md`: 30-stage hardening record
+- `test/ANALYSIS-SECOND-30-STEPS.md`: second 30-stage hardening record
 - `background.js`: دریافت stylesheetهای خارجی
 - `test/combined-home-product-elem.html`: صفحه آزمایش ترکیبی سه صفحه نمونه پروژه
