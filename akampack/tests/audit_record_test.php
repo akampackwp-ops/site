@@ -17,7 +17,7 @@ $valid = [
 
 $cases = [
     ['valid complete record', $valid, '2026-12', true],
-    ['valid null references', $valid + [], '2026-12', true],
+    ['valid null references', array_replace($valid, ['user_ref' => null, 'ip_ref' => null]), '2026-12', true],
     ['valid leap day', array_replace($valid, ['time' => '2024-02-29T00:00:00Z']), '2024-02', true],
     ['wrong selected month', $valid, '2026-11', false],
     ['unknown event', array_replace($valid, ['event' => 'unknown']), '2026-12', false],
