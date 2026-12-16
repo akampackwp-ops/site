@@ -125,7 +125,7 @@ try {
     $privateLink = $base . DIRECTORY_SEPARATOR . 'private-link';
     if (@symlink($privateRoot, $privateLink)) {
         $changed = $options;
-        $changed['private_path'] = $privateLink;
+        $changed['private_path'] = $privateLink . DIRECTORY_SEPARATOR;
         $report = cms_installation_preflight($changed);
         $assert(!$report['ok'] && $failedCheck($report, 'Private storage directory'), 'private storage symlink is rejected');
         unlink($privateLink);
@@ -173,8 +173,9 @@ $assert(!str_contains($cliSource, 'db-password') && !str_contains($cliSource, 'p
 $assert(!preg_match('/\b(?:mkdir|fopen|file_put_contents|chmod|unlink|link)\s*\(/', $helperSource), 'preflight helper does not mutate filesystem state');
 $assert(str_contains($helperSource, "'pdo_mysql'") && str_contains($helperSource, "'mbstring'"), 'preflight checks database and text-processing extensions');
 $assert(str_contains($helperSource, 'cms_installation_path_is_within') && str_contains($helperSource, 'cms_installation_path_is_root'), 'preflight uses explicit canonical path boundary checks');
-$assert(str_contains($installerSource, 'is_link($privateInput)'), 'browser installer independently rejects a symlinked private path');
-$assert(str_contains($bootstrapSource, 'is_link($config[\'private_path\'])'), 'runtime bootstrap independently rejects a symlinked private path');
+$assert(str_contains($installerSource, 'is_link($privateLinkCheckPath)'), 'browser installer independently rejects a symlinked private path');
+$assert(str_contains($bootstrapSource, 'is_link($privateLinkCheckPath)'), 'runtime bootstrap independently rejects a symlinked private path');
 $assert(str_contains($bootstrapSource, '$isPrivateFilesystemRoot'), 'runtime bootstrap rejects a filesystem-root private path');
+$assert(str_contains($installerSource, 'rtrim($privateInput') && str_contains($bootstrapSource, 'rtrim($config[\'private_path\']'), 'installer and bootstrap normalize trailing separators before symlink checks');
 
 echo 'Installation preflight tests passed (' . $assertions . " assertions).\n";
