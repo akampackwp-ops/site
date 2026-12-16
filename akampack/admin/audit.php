@@ -60,6 +60,12 @@ if (is_dir($directory) && !is_link($directory) && is_readable($directory)
         || $expectedParent !== $privateRoot . DIRECTORY_SEPARATOR . 'security'
         || dirname($resolvedDirectory) !== $expectedParent) {
         $error = 'مسیر گزارش امنیتی قابل تأیید نیست.';
+    } elseif (PHP_OS_FAMILY !== 'Windows'
+        && (($securityDirectoryInfo = @stat($securityDirectory)) === false
+            || (($securityDirectoryInfo['mode'] & 0077) !== 0)
+            || ($auditDirectoryInfo = @stat($directory)) === false
+            || (($auditDirectoryInfo['mode'] & 0077) !== 0))) {
+        $error = 'مجوزهای پوشه گزارش امنیتی بیش از حد باز است.';
     } else {
         $entries = scandir($directory);
         if ($entries === false) {
@@ -101,7 +107,8 @@ if ($error === '' && in_array($selectedMonth, $months, true)) {
                 || $resolvedPath === false
                 || dirname($resolvedPath) !== $resolvedDirectory
                 || !isset($opened['size']) || !is_int($opened['size'])
-                || $opened['size'] > 8388608) {
+                || $opened['size'] > 8388608
+                || (PHP_OS_FAMILY !== 'Windows' && (($opened['mode'] & 0077) !== 0))) {
                 $error = 'هویت یا اندازه فایل گزارش معتبر نیست.';
             } elseif (!flock($handle, LOCK_SH)) {
                 $error = 'قفل خواندن گزارش برقرار نشد.';
@@ -112,15 +119,44 @@ if ($error === '' && in_array($selectedMonth, $months, true)) {
                 if (!is_array($locked) || !is_array($lockedPath)
                     || $locked['dev'] !== $lockedPath['dev']
                     || $locked['ino'] !== $lockedPath['ino']
-                    || (($lockedPath['mode'] & 0170000) !== 0100000)) {
+                    || (($lockedPath['mode'] & 0170000) !== 0100000)
+                    || !isset($locked['size']) || !is_int($locked['size'])
+                    || $locked['size'] > 8388608
+                    || (PHP_OS_FAMILY !== 'Windows' && (($locked['mode'] & 0077) !== 0))) {
                     $error = 'فایل گزارش هنگام خواندن تغییر کرده است.';
                 } else {
+                    $lockedSize = $locked['size'];
                     $contents = stream_get_contents($handle, 8388609);
                     if (!is_string($contents) || strlen($contents) > 8388608) {
                         $error = 'محتوای گزارش از حد مجاز بیشتر است.';
                     } else {
-                        $lines = preg_split('/\\r?\\n/', $contents, -1, PREG_SPLIT_NO_EMPTY);
-                        if (is_array($lines)) {
+                        clearstatcache(true, $path);
+                        $afterReadHandle = fstat($handle);
+                        $afterReadPath = @lstat($path);
+                        $afterReadResolved = @stat($path);
+                        $readMetadataMatches = is_array($afterReadHandle)
+                            && is_array($afterReadPath)
+                            && is_array($afterReadResolved)
+                            && (($afterReadHandle['mode'] & 0170000) === 0100000)
+                            && (($afterReadPath['mode'] & 0170000) === 0100000)
+                            && (($afterReadResolved['mode'] & 0170000) === 0100000)
+                            && $afterReadHandle['dev'] === $locked['dev']
+                            && $afterReadHandle['ino'] === $locked['ino']
+                            && $afterReadPath['dev'] === $locked['dev']
+                            && $afterReadPath['ino'] === $locked['ino']
+                            && $afterReadResolved['dev'] === $locked['dev']
+                            && $afterReadResolved['ino'] === $locked['ino']
+                            && isset($afterReadHandle['size'], $afterReadPath['size'], $afterReadResolved['size'])
+                            && $afterReadHandle['size'] === $lockedSize
+                            && $afterReadPath['size'] === $lockedSize
+                            && $afterReadResolved['size'] === $lockedSize;
+                        if (!$readMetadataMatches) {
+                            $error = 'فایل گزارش هنگام خواندن تغییر کرده است.';
+                        } else {
+                            $lines = preg_split('/\\r?\\n/', $contents, -1, PREG_SPLIT_NO_EMPTY);
+                        }
+                        if (is_array($lines ?? null)) {
+                        if (is_array($lines ?? null)) {
                             foreach ($lines as $line) {
                                 try {
                                     $record = json_decode($line, true, 8, JSON_THROW_ON_ERROR);
@@ -142,10 +178,7 @@ if ($error === '' && in_array($selectedMonth, $months, true)) {
                 }
             }
         } finally {
-            if (is_resource($handle)) {
-                flock($handle, LOCK_UN);
-                fclose($handle);
-            }
+            cms_audit_record_close_handle($handle);
         }
     }
 }
