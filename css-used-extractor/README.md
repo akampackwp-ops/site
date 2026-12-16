@@ -1,4 +1,4 @@
-# Site Code Analyzer 2.6.0
+# Site Code Analyzer 2.7.0
 
 این افزونه برای تحلیل CSS صفحه واقعی از داخل Chrome DevTools ساخته شده است.
 
@@ -35,7 +35,7 @@
 - کپی HTML پیشنهادی برای بررسی دستی
 - کپی و ذخیره CSS استخراج‌شده
 
-## CSS relationship model — version 2.6.0
+## CSS relationship model — version 2.7.0
 
 The analysis report separates four different concepts:
 
@@ -46,7 +46,19 @@ The analysis report separates four different concepts:
 
 Nested conditions such as `@media`, `@supports`, `@container` and `@layer` blocks are retained with each declaration. Pseudo-elements, pseudo-states and `!important` are considered separately.
 
-The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 14 deterministic regression cases.
+The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 36 deterministic regression cases.
+
+## Additional hardening — version 2.7.0
+
+- Rule identity is based on stylesheet source and original CSS rule ID; selector-list members from one rule are not treated as separate CSS rules.
+- Exact duplicate detection compares the full original selector list, complete declaration set, conditions and pseudo target.
+- Shared declarations and overlap pairs are indexed by property and actual DOM element to avoid broad all-pairs scans.
+- Inline style declarations are analyzed as a separate author-inline origin. Ancestor inline styles are retained as context, not treated as declarations on descendants.
+- Source-order comparisons are marked unknown for fetched stylesheets and inline declarations when their original order cannot be established.
+- The selected root element is included in scoped selector matching.
+- The factor parser respects strings, comments, parentheses, colons, semicolons, case-sensitive custom properties and `!important`.
+- Selector-list splitting respects escaped commas.
+- The regression page runs 36 deterministic model and parser cases.
 
 ## محدودیت‌ها و احتیاط‌ها
 
@@ -64,8 +76,8 @@ The combined test fixture's own CSS is excluded from project analysis when its d
 - `manifest.json`: تنظیمات افزونه
 - `devtools.html` و `devtools.js`: اتصال پنل به Chrome DevTools
 - `sidebar.html` و `sidebar.js`: رابط و موتور تحلیل
-- `analysis-model.js`: shared CSS duplicate/overlap classification model
-- `test/analysis-model-tests.html`: deterministic regression test page (11 cases)
+- `analysis-model.js`: shared CSS duplicate/overlap model and safe declaration parser
+- `test/analysis-model-tests.html`: deterministic regression test page (36 cases)
 - `test/ANALYSIS-30-STEPS.md`: 30-stage hardening record
 - `background.js`: دریافت stylesheetهای خارجی
 - `test/combined-home-product-elem.html`: صفحه آزمایش ترکیبی سه صفحه نمونه پروژه
