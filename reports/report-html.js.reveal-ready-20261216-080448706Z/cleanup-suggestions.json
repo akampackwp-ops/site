@@ -1,0 +1,53 @@
+{
+  "cleanupFindings": [],
+  "ariaCleanup": [],
+  "cssRefactors": [],
+  "standards": [
+    {
+      "type": "temporary-class-name",
+      "tag": "div",
+      "className": "test-source",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "temporary-class-name",
+      "tag": "div",
+      "className": "test-home",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "temporary-class-name",
+      "tag": "div",
+      "className": "test-source",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "temporary-class-name",
+      "tag": "div",
+      "className": "test-product",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "temporary-class-name",
+      "tag": "div",
+      "className": "test-source",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "temporary-class-name",
+      "tag": "div",
+      "className": "test-elem",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "temporary-class-name",
+      "tag": "section",
+      "className": "story-a1",
+      "message": "کلاس دارای پیشوند شماره‌دار یا نام موقت است؛ نام عمومی و معنادار انتخاب شود."
+    },
+    {
+      "type": "physical-direction",
+      "message": "ویژگی‌های جهت‌دار چپ/راست پیدا شد؛ در صورت امکان از ویژگی‌های منطقی مانند margin-inline و padding-inline استفاده کن."
+    }
+  ]
+}

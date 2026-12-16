@@ -1,0 +1,121 @@
+[
+  {
+    "className": "future",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد.",
+    "sampleElements": [
+      {
+        "nodeIndex": 76,
+        "tag": "section",
+        "id": ""
+      }
+    ]
+  },
+  {
+    "className": "one-intro",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد.",
+    "sampleElements": [
+      {
+        "nodeIndex": 439,
+        "tag": "section",
+        "id": ""
+      }
+    ]
+  },
+  {
+    "className": "one-wrap",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد.",
+    "sampleElements": [
+      {
+        "nodeIndex": 440,
+        "tag": "div",
+        "id": ""
+      }
+    ]
+  },
+  {
+    "className": "one-intro-inner",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد.",
+    "sampleElements": [
+      {
+        "nodeIndex": 440,
+        "tag": "div",
+        "id": ""
+      }
+    ]
+  },
+  {
+    "className": "one-mark",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد.",
+    "sampleElements": [
+      {
+        "nodeIndex": 441,
+        "tag": "div",
+        "id": ""
+      }
+    ]
+  },
+  {
+    "className": "one-lead",
+    "count": 1,
+    "tags": [
+      "p"
+    ],
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد.",
+    "sampleElements": [
+      {
+        "nodeIndex": 447,
+        "tag": "p",
+        "id": ""
+      }
+    ]
+  },
+  {
+    "className": "one-index",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد.",
+    "sampleElements": [
+      {
+        "nodeIndex": 448,
+        "tag": "div",
+        "id": ""
+      }
+    ]
+  }
+]
