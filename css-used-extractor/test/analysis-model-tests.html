@@ -53,6 +53,18 @@ const cases=[
  {name:"گروه دارای ویژگی کاندید و ویژگی اولویت متفاوت فقط حل‌نشده شمرده شود",rows:[d(1,".a","color","red",[a]),d(1,".a","display","block",[a],{important:true}),d(2,".b","color","blue",[a]),d(2,".b","display","block",[a])],check:r=>r.possibleOverlaps.length===1&&r.cascadeCandidates.length===0&&r.unresolvedOverlaps.length===1},
 ];
 const results=cases.map(test=>{try{const rows=test.build?test.build():test.rows,before=JSON.stringify(rows),result=CSS_ANALYSIS_MODEL(rows);return{name:test.name,pass:!!test.check(result,rows,before),metrics:result.metrics};}catch(error){return{name:test.name,pass:false,error:String(error)};}});
+const coverageCases=[
+ {name:"selector universal جدا طبقه‌بندی شود",selector:"*",meta:{pseudoTarget:"element"},expected:"universal"},
+ {name:"selector تگ ساده broad باشد",selector:"section",meta:{pseudoTarget:"element"},expected:"broad"},
+ {name:"ریشه صفحه broad باشد",selector:":root",meta:{pseudoTarget:"element"},expected:"broad"},
+ {name:"selector کلاس‌دار qualified باشد",selector:".card",meta:{pseudoTarget:"element"},expected:"qualified"},
+ {name:"selector شناسه‌دار qualified باشد",selector:"#main",meta:{pseudoTarget:"element"},expected:"qualified"},
+ {name:"selector ویژگی‌دار qualified باشد",selector:"[data-state]",meta:{pseudoTarget:"element"},expected:"qualified"},
+ {name:"pseudo-state qualified باشد",selector:"button:hover",meta:{pseudoTarget:"element",pseudoStates:[":hover"]},expected:"qualified"},
+ {name:"selector ساختاری جدا ثبت شود",selector:"section > article",meta:{pseudoTarget:"element"},expected:"structural"},
+ {name:"pseudo-element از عناصر DOM جدا بماند",selector:".card::before",meta:{pseudoTarget:"::before"},expected:"pseudo-element"}
+];
+results.push(...coverageCases.map(test=>{try{return{name:test.name,pass:CSS_SELECTOR_COVERAGE_KIND(test.selector,test.meta)===test.expected};}catch(error){return{name:test.name,pass:false,error:String(error)};}}));
 const parserCases=[
  {name:"سمی‌کالن داخل content رشته را جدا نکند",css:'.x { content: "a;b"; color: red; }',check:r=>r.length===1&&r[0].declarations.length===2&&r[0].declarations[0].value==='"a;b"'},
  {name:"colon و semicolon داخل url تو در تو حفظ شود",css:'.x { background: url("data:image/svg+xml;a:b"); color: red; }',check:r=>r[0].declarations[0].value.includes("data:image/svg+xml;a:b")},
