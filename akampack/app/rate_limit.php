@@ -373,7 +373,7 @@ function cms_rate_limit_log_handle_close_failure(): void
  *
  * @param resource $handle Locked rate-limit record handle.
  */
-function cms_rate_limit_restore_record($handle, string $originalRaw): bool
+function cms_rate_limit_restore_record($handle, string $originalRaw, string $file): bool
 {
     $originalSize = strlen($originalRaw);
 
@@ -402,7 +402,7 @@ function cms_rate_limit_restore_record($handle, string $originalRaw): bool
                 $restoredBytes += $count;
             }
         } catch (Throwable) {
-            // Continue with flush, sync and size verification independently.
+            // Continue with flush, sync and metadata verification independently.
         }
     }
 
@@ -420,15 +420,34 @@ function cms_rate_limit_restore_record($handle, string $originalRaw): bool
         $synced = false;
     }
 
-    $sizeMatches = false;
+    $metadataMatches = false;
     try {
-        $info = fstat($handle);
-        $sizeMatches = is_array($info)
-            && isset($info['size'])
-            && is_int($info['size'])
-            && $info['size'] === $originalSize;
+        clearstatcache(true, $file);
+        $handleInfo = fstat($handle);
+        $pathInfo = @lstat($file);
+        $resolvedInfo = @stat($file);
+        $metadataMatches = is_array($handleInfo)
+            && is_array($pathInfo)
+            && is_array($resolvedInfo)
+            && (($handleInfo['mode'] & 0170000) === 0100000)
+            && (($pathInfo['mode'] & 0170000) === 0100000)
+            && (($resolvedInfo['mode'] & 0170000) === 0100000)
+            && $handleInfo['dev'] === $pathInfo['dev']
+            && $handleInfo['ino'] === $pathInfo['ino']
+            && $handleInfo['dev'] === $resolvedInfo['dev']
+            && $handleInfo['ino'] === $resolvedInfo['ino']
+            && isset($handleInfo['size'], $pathInfo['size'], $resolvedInfo['size'])
+            && is_int($handleInfo['size'])
+            && $handleInfo['size'] === $originalSize
+            && $pathInfo['size'] === $originalSize
+            && $resolvedInfo['size'] === $originalSize;
+        if ($metadataMatches && PHP_OS_FAMILY !== 'Windows') {
+            $metadataMatches = (($handleInfo['mode'] & 0077) === 0)
+                && (($pathInfo['mode'] & 0077) === 0)
+                && (($resolvedInfo['mode'] & 0077) === 0);
+        }
     } catch (Throwable) {
-        $sizeMatches = false;
+        $metadataMatches = false;
     }
 
     return $truncated
@@ -436,7 +455,7 @@ function cms_rate_limit_restore_record($handle, string $originalRaw): bool
         && $restoredBytes === $originalSize
         && $flushed
         && $synced
-        && $sizeMatches;
+        && $metadataMatches;
 }
 
 /**
@@ -692,7 +711,7 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
                 throw new RuntimeException('مجوز فایل رکورد محدودسازی پس از ذخیره بیش از حد باز است.');
             }
         } catch (Throwable $writeFailure) {
-            if (!cms_rate_limit_restore_record($handle, $originalRaw)) {
+            if (!cms_rate_limit_restore_record($handle, $originalRaw, $file)) {
                 cms_rate_limit_log_rollback_failure();
             }
             throw $writeFailure;
