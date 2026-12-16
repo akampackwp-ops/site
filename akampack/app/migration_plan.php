@@ -281,14 +281,24 @@ function cms_migration_content_schema_state(PDO $pdo): string
          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'"
     )->fetchAll(PDO::FETCH_ASSOC);
     $primary = (int) $pdo->query(
-        "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'
-           AND CONSTRAINT_NAME = 'PRIMARY' AND COLUMN_NAME = 'id'"
+        "SELECT COUNT(*) FROM (
+            SELECT CONSTRAINT_NAME
+            FROM information_schema.KEY_COLUMN_USAGE
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'
+              AND CONSTRAINT_NAME = 'PRIMARY'
+            GROUP BY CONSTRAINT_NAME
+            HAVING COUNT(*) = 1 AND MAX(COLUMN_NAME) = 'id'
+         ) AS valid_primary"
     )->fetchColumn();
     $uniqueId = (int) $pdo->query(
-        "SELECT COUNT(*) FROM information_schema.STATISTICS
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'
-           AND INDEX_NAME = 'content_items_public_id_unique' AND NON_UNIQUE = 0"
+        "SELECT COUNT(*) FROM (
+            SELECT INDEX_NAME
+            FROM information_schema.STATISTICS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'
+              AND INDEX_NAME = 'content_items_public_id_unique' AND NON_UNIQUE = 0
+            GROUP BY INDEX_NAME
+            HAVING COUNT(*) = 1 AND MAX(COLUMN_NAME) = 'public_id'
+         ) AS valid_public_id_index"
     )->fetchColumn();
 
     return is_array($columns)
