@@ -495,9 +495,24 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
         }
         @chmod($file, 0600);
         clearstatcache(true, $file);
+        $postChmodHandleInfo = fstat($handle);
+        $postChmodPathInfo = @lstat($file);
         $permissionInfo = @stat($file);
+        if (!is_array($postChmodHandleInfo) || !is_array($postChmodPathInfo)
+            || !is_array($permissionInfo)
+            || (($postChmodHandleInfo['mode'] & 0170000) !== 0100000)
+            || (($postChmodPathInfo['mode'] & 0170000) !== 0100000)
+            || (($permissionInfo['mode'] & 0170000) !== 0100000)
+            || $postChmodHandleInfo['dev'] !== $postChmodPathInfo['dev']
+            || $postChmodHandleInfo['ino'] !== $postChmodPathInfo['ino']
+            || $postChmodHandleInfo['dev'] !== $permissionInfo['dev']
+            || $postChmodHandleInfo['ino'] !== $permissionInfo['ino']) {
+            throw new RuntimeException('هویت فایل رکورد محدودسازی پس از تغییر مجوز معتبر نیست.');
+        }
         if (PHP_OS_FAMILY !== 'Windows'
-            && (!is_array($permissionInfo) || (($permissionInfo['mode'] & 0077) !== 0))) {
+            && ((($postChmodHandleInfo['mode'] & 0077) !== 0)
+                || (($postChmodPathInfo['mode'] & 0077) !== 0)
+                || (($permissionInfo['mode'] & 0077) !== 0))) {
             throw new RuntimeException('مجوز فایل رکورد محدودسازی بیش از حد باز است.');
         }
     } catch (Throwable $preflightFailure) {
