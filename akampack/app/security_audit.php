@@ -148,6 +148,10 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         if (is_link($securityDirectory) || !is_dir($securityDirectory) || !is_writable($securityDirectory)) {
             throw new RuntimeException('Audit parent directory is not safe.');
         }
+        $resolvedSecurityDirectory = realpath($securityDirectory);
+        if ($resolvedSecurityDirectory === false) {
+            throw new RuntimeException('Audit parent directory path cannot be resolved.');
+        }
         @chmod($securityDirectory, 0700);
         clearstatcache(true, $securityDirectory);
         $securityDirectoryEntry = @lstat($securityDirectory);
