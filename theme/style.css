@@ -3048,3 +3048,15 @@ main .table.spec.back-light{width:100%;max-width:none}
     box-sizing:border-box;
   }
 }
+
+
+/* Keep every story section clear of the mobile screen edges */
+@media(max-width:560px){
+  .cl-story{padding-inline:20px}
+  .cl-story>.layout{
+    width:100%;
+    max-width:1240px;
+    margin-inline:auto;
+    box-sizing:border-box;
+  }
+}
