@@ -9,6 +9,7 @@ if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
 }
 
 const CMS_LOGIN_RATE_LIMIT_MAX = 5;
+const CMS_LOGIN_IP_RATE_LIMIT_MAX = 20;
 const CMS_LOGIN_RATE_LIMIT_WINDOW = 900;
 const CMS_LOGIN_RATE_LIMIT_LOCKOUT = 900;
 const CMS_LOGIN_RATE_LIMIT_RECORD_MAX_BYTES = 16384;
@@ -187,8 +188,11 @@ function cms_rate_limit_key(string $scope, string $identity): string
  * The stored filename is a keyed digest; raw usernames and IP addresses are
  * never written to disk.
  */
-function cms_rate_limit_update(string $key, callable $update): mixed
+function cms_rate_limit_update(string $key, int $maxAttempts, callable $update): mixed
 {
+    if ($maxAttempts < 1 || $maxAttempts > 20) {
+        throw new InvalidArgumentException('آستانه محدودسازی ورود معتبر نیست.');
+    }
     if (!preg_match('/^[a-f0-9]{64}$/D', $key)) {
         throw new InvalidArgumentException('شناسه محدودسازی ورود معتبر نیست.');
     }
@@ -275,10 +279,10 @@ function cms_rate_limit_update(string $key, callable $update): mixed
             $validationNow = time();
             if (isset($state['blocked_until'])
                 && ($state['blocked_until'] > ($validationNow + CMS_LOGIN_RATE_LIMIT_LOCKOUT)
-                    || count($state['attempts']) < CMS_LOGIN_RATE_LIMIT_MAX)) {
+                    || count($state['attempts']) < $maxAttempts)) {
                 throw new RuntimeException('زمان یا وضعیت مسدودسازی رکورد محدودسازی معتبر نیست.');
             }
-            if (!isset($state['blocked_until']) && count($state['attempts']) >= CMS_LOGIN_RATE_LIMIT_MAX) {
+            if (!isset($state['blocked_until']) && count($state['attempts']) >= $maxAttempts) {
                 throw new RuntimeException('تعداد تلاش‌ها با وضعیت مسدودسازی رکورد سازگار نیست.');
             }
         }
@@ -319,7 +323,7 @@ function cms_login_rate_limit_status(string $username, string $ip): int
     $key = cms_rate_limit_key('login', strlen(strtolower(trim($username))) . ':' . strtolower(trim($username))
         . strlen($ip) . ':' . $ip);
 
-    return cms_rate_limit_update($key, static function (array &$state, int $now): int {
+    return cms_rate_limit_update($key, CMS_LOGIN_RATE_LIMIT_MAX, static function (array &$state, int $now): int {
         $blockedUntil = (int) ($state['blocked_until'] ?? 0);
         if ($blockedUntil > $now) {
             return $blockedUntil - $now;
@@ -344,7 +348,7 @@ function cms_login_rate_limit_fail(string $username, string $ip): int
     $key = cms_rate_limit_key('login', strlen(strtolower(trim($username))) . ':' . strtolower(trim($username))
         . strlen($ip) . ':' . $ip);
 
-    return cms_rate_limit_update($key, static function (array &$state, int $now): int {
+    return cms_rate_limit_update($key, CMS_LOGIN_RATE_LIMIT_MAX, static function (array &$state, int $now): int {
         $attempts = array_values(array_filter(
             (array) ($state['attempts'] ?? []),
             static fn ($time): bool => is_int($time) && $time > ($now - CMS_LOGIN_RATE_LIMIT_WINDOW)
@@ -366,7 +370,7 @@ function cms_login_rate_limit_clear(string $username, string $ip): void
     $key = cms_rate_limit_key('login', strlen(strtolower(trim($username))) . ':' . strtolower(trim($username))
         . strlen($ip) . ':' . $ip);
 
-    cms_rate_limit_update($key, static function (array &$state, int $now): void {
+    cms_rate_limit_update($key, CMS_LOGIN_RATE_LIMIT_MAX, static function (array &$state, int $now): void {
         $state = [];
     });
 }
@@ -380,7 +384,7 @@ function cms_login_ip_rate_limit_status(string $ip): int
 {
     $key = cms_rate_limit_key('login-ip', $ip);
 
-    return cms_rate_limit_update($key, static function (array &$state, int $now): int {
+    return cms_rate_limit_update($key, CMS_LOGIN_IP_RATE_LIMIT_MAX, static function (array &$state, int $now): int {
         $blockedUntil = (int) ($state['blocked_until'] ?? 0);
         if ($blockedUntil > $now) {
             return $blockedUntil - $now;
@@ -403,7 +407,7 @@ function cms_login_ip_rate_limit_fail(string $ip): int
 {
     $key = cms_rate_limit_key('login-ip', $ip);
 
-    return cms_rate_limit_update($key, static function (array &$state, int $now): int {
+    return cms_rate_limit_update($key, CMS_LOGIN_IP_RATE_LIMIT_MAX, static function (array &$state, int $now): int {
         $attempts = array_values(array_filter(
             (array) ($state['attempts'] ?? []),
             static fn ($time): bool => is_int($time) && $time > ($now - CMS_LOGIN_RATE_LIMIT_WINDOW)
@@ -411,7 +415,7 @@ function cms_login_ip_rate_limit_fail(string $ip): int
         $attempts[] = $now;
         $state['attempts'] = $attempts;
 
-        if (count($attempts) >= 20) {
+        if (count($attempts) >= CMS_LOGIN_IP_RATE_LIMIT_MAX) {
             $state['blocked_until'] = $now + CMS_LOGIN_RATE_LIMIT_LOCKOUT;
             return CMS_LOGIN_RATE_LIMIT_LOCKOUT;
         }
