@@ -6130,15 +6130,15 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 @media(max-width:560px){.clean-wrap{width:calc(100% - 32px)}}
 
 .cl-story.intro figure.visual{height:350px}
-.cl-story.timeline .journey{
+.cl-story.timeline .content{
   max-width:850px;
   border-inline-end:3px solid #28749b;
   padding:12px 25px;
 }
 
-  .cl-profile .visual img{width:100%;height:100%;object-fit:cover;display:block} .cl-profile .atelier-wrap{margin:auto}  .cl-profile:nth-child(even){background:#eaf0f3} .cl-profile .atelier-side{height:230px;justify-content:space-between;border-inline-start:1px solid #c1cfd6} .cl-profile .atelier-side span{font-size:27px} .cl-profile .atelier-side i{display:block;width:1px;height:70px;background:#a9bfcc}  .cl-profile .atelier h1, .cl-profile .atelier h2{font-size:25px;line-height:1.7;margin:8px 0} .cl-profile .atelier p{max-width:540px} .cl-profile .eyebrow{font-size:10px;color:#28749b} .cl-profile .visual{height:300px;margin:0} .cl-profile.statement .atelier-wrap{grid-template-columns:70px 1fr .8fr} .cl-profile.identity .atelier-wrap{grid-template-columns:70px 1.2fr .8fr}  .cl-profile .atelier-mark strong{font-size:46px;line-height:1.4} .cl-profile .atelier-mark span{font-size:11px}
-@media(max-width:760px){ .cl-profile .atelier-wrap{grid-template-columns:50px 1fr;gap:22px} .cl-profile .atelier{grid-column:2}.visual, .cl-profile .atelier-mark{grid-column:2} .cl-profile{padding:48px 0} .cl-profile .atelier h1, .cl-profile .atelier h2{font-size:23px} .cl-profile .atelier-side{height:190px}}
-@media(max-width:520px){ .cl-profile .atelier-wrap{width:calc(100% - 32px);grid-template-columns:1fr} .cl-profile .atelier-side{display:none} .cl-profile .atelier,.visual, .cl-profile .atelier-mark{grid-column:1} .cl-profile{padding:42px 0}}
+  .cl-profile .visual img{width:100%;height:100%;object-fit:cover;display:block} .cl-profile .layout{margin:auto}  .cl-profile:nth-child(even){background:#eaf0f3} .cl-profile .count{height:230px;justify-content:space-between;border-inline-start:1px solid #c1cfd6} .cl-profile .count span{font-size:27px} .cl-profile .count i{display:block;width:1px;height:70px;background:#a9bfcc}  .cl-profile .content h1, .cl-profile .content h2{font-size:25px;line-height:1.7;margin:8px 0} .cl-profile .content p{max-width:540px} .cl-profile .eyebrow{font-size:10px;color:#28749b} .cl-profile .visual{height:300px;margin:0} .cl-profile.statement .layout{grid-template-columns:70px 1fr .8fr} .cl-profile.identity .layout{grid-template-columns:70px 1.2fr .8fr}  .cl-profile .mark strong{font-size:46px;line-height:1.4} .cl-profile .mark span{font-size:11px}
+@media(max-width:760px){ .cl-profile .layout{grid-template-columns:50px 1fr;gap:22px} .cl-profile .content{grid-column:2}.visual, .cl-profile .mark{grid-column:2} .cl-profile{padding:48px 0} .cl-profile .content h1, .cl-profile .content h2{font-size:23px} .cl-profile .count{height:190px}}
+@media(max-width:520px){ .cl-profile .layout{width:calc(100% - 32px);grid-template-columns:1fr} .cl-profile .count{display:none} .cl-profile .content,.visual, .cl-profile .mark{grid-column:1} .cl-profile{padding:42px 0}}
 
 .contact-hero{
     margin:0;
@@ -7288,7 +7288,7 @@ body > header:not([class]){
  .cl-story:nth-of-type(even){
   background: #e9eef1;
 }
- .cl-story .journey-wrap{
+ .cl-story .layout{
   display:grid;
   grid-template-columns:58px minmax(0,.8fr) minmax(0,1.2fr);
   align-items:center;
@@ -7298,11 +7298,11 @@ body > header:not([class]){
   min-width:0;
   margin-inline:auto;
 }
- .cl-story .journey-wrap:not(.has-visual){
+ .cl-story .layout:not(.hasvisual){
   grid-template-columns:58px minmax(0,1fr);
   min-height:190px;
 }
- .cl-story .journey-count{
+ .cl-story .count{
   min-width:0;
   height:100%;
   display:flex;
@@ -7311,35 +7311,35 @@ body > header:not([class]){
   gap:10px;
   color:#23658d;
 }
- .cl-story .journey-count i{
+ .cl-story .count i{
   display:block;
   width:1px;
   height:64px;
   background:#9db6c6;
 }
- .cl-story .journey-count small{
+ .cl-story .count small{
   color:#78909f;
   font:700 8px/1.6 Dana,sans-serif;
   writing-mode:vertical-rl;
 
 }
- .cl-story .journey{
+ .cl-story .content{
   min-width:0;
   max-width:560px;
 }
- .cl-story .journey .eyebrow{
+ .cl-story .content .eyebrow{
   display:inline-block;
   margin-bottom:12px;
   color:#26729c;
   font:700 10px/1.8 Dana,sans-serif;
 }
- .cl-story .journey h1,
- .cl-story .journey h2{
+ .cl-story .content h1,
+ .cl-story .content h2{
   margin:0 0 14px;
   color:#17364b;
   font:800 clamp(23px,2.5vw,30px)/1.8 Dana,sans-serif;
 }
- .cl-story .journey p{
+ .cl-story .content p{
   margin:0;
   color:#607687;
   font:400 12px/2.25 Dana,sans-serif;
@@ -7373,7 +7373,7 @@ body > header:not([class]){
   background:#f2f5f6;
   color:#18364b;
 }
- .cl-profile .atelier-wrap{
+ .cl-profile .layout{
   display:grid;
   align-items:center;
   gap:clamp(22px,4vw,56px);
@@ -7383,36 +7383,36 @@ body > header:not([class]){
   margin-inline:auto;
   grid-template-columns: 70px 1fr .8fr;
 }
- .cl-profile .atelier-side{
+ .cl-profile .count{
   display:flex;
   flex-direction:column;
   align-items:center;
   gap:12px;
   color:#246b91;
 }
- .cl-profile .atelier-side small{
+ .cl-profile .count small{
   color:#7a909e;
   font:700 8px/1.5 Dana,sans-serif;
   writing-mode:vertical-rl;
 
 }
- .cl-profile .atelier{
+ .cl-profile .content{
   min-width:0;
   max-width:560px;
 }
- .cl-profile .atelier .eyebrow{
+ .cl-profile .content .eyebrow{
   display:inline-block;
   margin-bottom:12px;
   color:#26729c;
   font:700 10px/1.8 Dana,sans-serif;
 }
- .cl-profile .atelier h1,
- .cl-profile .atelier h2{
+ .cl-profile .content h1,
+ .cl-profile .content h2{
   margin:0 0 14px;
   color:#17364b;
   font:800 clamp(23px,2.5vw,30px)/1.8 Dana,sans-serif;
 }
- .cl-profile .atelier p{
+ .cl-profile .content p{
   margin:0;
   color:#607687;
   font:400 12px/2.25 Dana,sans-serif;
@@ -7430,7 +7430,7 @@ body > header:not([class]){
   height:100%;
   object-fit:cover;
 }
- .cl-profile .atelier-mark{
+ .cl-profile .mark{
   display:flex;
   flex-direction:column;
   align-items:flex-start;
@@ -7444,15 +7444,15 @@ body > header:not([class]){
   background:#fff;
 }
 @media(max-width:850px){
-   .cl-profile .atelier-wrap{
+   .cl-profile .layout{
     grid-template-columns:66px minmax(0,1fr);
     gap:22px;
   }
-   .cl-profile .atelier-wrap > figure.visual,
-   .cl-profile .atelier-wrap > .atelier-mark{
+   .cl-profile .layout > figure.visual,
+   .cl-profile .layout > .mark{
     grid-column:2;
   }
-   .cl-profile .atelier-wrap > figure.visual{
+   .cl-profile .layout > figure.visual{
     height:290px;
   }
 }
@@ -7460,17 +7460,17 @@ body > header:not([class]){
    .cl-profile{
     padding:38px 16px;
   }
-   .cl-profile .atelier-wrap{
+   .cl-profile .layout{
     grid-template-columns:38px minmax(0,1fr);
     gap:14px;
   }
-   .cl-profile .atelier-side span{
+   .cl-profile .count span{
     font-size:21px;
   }
-   .cl-profile .atelier-wrap > figure.visual{
+   .cl-profile .layout > figure.visual{
     height:225px;
   }
-   .cl-profile .atelier-wrap > .atelier-mark{
+   .cl-profile .layout > .mark{
     min-height:145px;
     padding:18px;
   }
@@ -7845,30 +7845,30 @@ body > header.sitehead .navbrand small{
 }
 
 @media(min-width:561px) and (max-width:760px){
-  .cl-story .journey-wrap{
+  .cl-story .layout{
     grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     gap:18px;
   }
-  .cl-story .journey-count{display:none}
-  .cl-story .journey{grid-column:1/-1}
+  .cl-story .count{display:none}
+  .cl-story .content{grid-column:1/-1}
   .cl-story figure.visual{height:230px}
-  .cl-story .journey h1,
-  .cl-story .journey h2{font-size:23px}
+  .cl-story .content h1,
+  .cl-story .content h2{font-size:23px}
 }
 @media(min-width:561px) and (max-width:760px){
   .cl-story{padding:48px 0}
 }
 @media(max-width:560px){
   .cl-story{padding:38px 16px}
-  .cl-story .journey-wrap{gap:14px}
-  .cl-story .journey-wrap{
+  .cl-story .layout{gap:14px}
+  .cl-story .layout{
     grid-template-columns:minmax(0,1fr);
   }
-  .cl-story .journey-count{display:none}
-  .cl-story .journey{grid-column:1/-1}
+  .cl-story .count{display:none}
+  .cl-story .content{grid-column:1/-1}
   .cl-story figure.visual{height:230px}
-  .cl-story .journey h1,
-  .cl-story .journey h2{font-size:23px}
+  .cl-story .content h1,
+  .cl-story .content h2{font-size:23px}
 }
 
 @media(max-width:900px){
