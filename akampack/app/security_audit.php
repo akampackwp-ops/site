@@ -93,6 +93,9 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
                 || $lockedHandleInfo['ino'] !== $lockedPathInfo['ino']) {
                 throw new RuntimeException('Audit log path changed after locking.');
             }
+            if (PHP_OS_FAMILY !== 'Windows' && (($lockedHandleInfo['mode'] & 0077) !== 0)) {
+                throw new RuntimeException('Opened audit log permissions are too broad.');
+            }
 
             $info = fstat($handle);
             if (!is_array($info) || ($info['size'] ?? 0) + strlen($line) > 8388608) {
