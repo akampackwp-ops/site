@@ -2558,7 +2558,7 @@ p:not(:first-child){margin-block-start:12px}
   .product-hero+.ribbon .ribbon-inner i svg{width:28px;height:28px}
   .product-hero+.ribbon .ribbon-inner article>div{width:100%}
   .product-hero+.ribbon .ribbon-inner b{font-size:11px;line-height:1.8}
-  .product-hero+.ribbon .ribbon-inner small{display:none}
+  .product-hero+.ribbon .ribbon-inner small{display:block;font-size:10px;line-height:1.7;color:inherit}
 }
 @media (max-width:420px) {
   .product-hero .visual{aspect-ratio:auto}
