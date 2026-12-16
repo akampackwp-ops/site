@@ -1,0 +1,144 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/content_repository.php';
+
+$assert = static function (bool $condition, string $label): void {
+    if (!$condition) {
+        throw new RuntimeException('Content repository test failed: ' . $label);
+    }
+};
+$throws = static function (callable $callback, string $label) use ($assert): void {
+    try {
+        $callback();
+    } catch (Throwable) {
+        return;
+    }
+    $assert(false, $label);
+};
+
+$tests = 0;
+$valid = cms_content_metadata_validate([
+    'content_type' => 'page',
+    'title' => 'صفحه نخست',
+    'slug' => 'home-page',
+    'excerpt' => 'توضیح کوتاه',
+    'seo_title' => 'عنوان سئو',
+    'seo_description' => 'توضیح سئو',
+]);
+$assert($valid['title'] === 'صفحه نخست', 'Persian title retained');
+$assert($valid['slug'] === 'home-page', 'canonical slug retained');
+$assert($valid['content_type'] === 'page', 'page type retained');
+$assert($valid['excerpt'] === 'توضیح کوتاه', 'excerpt retained');
+$tests += 4;
+
+foreach ([
+    ['content_type' => 'unknown', 'title' => 'x', 'slug' => 'x'],
+    ['content_type' => 'page', 'title' => '', 'slug' => 'x'],
+    ['content_type' => 'page', 'title' => 'x', 'slug' => '../x'],
+    ['content_type' => 'page', 'title' => 'x', 'slug' => 'x/other'],
+    ['content_type' => 'page', 'title' => 'x', 'slug' => '-leading'],
+    ['content_type' => 'page', 'title' => 'x', 'slug' => 'trailing-'],
+    ['content_type' => 'page', 'title' => 'x', 'slug' => 'two--hyphens'],
+    ['content_type' => 'page', 'title' => 'x', 'slug' => 'UPPER'],
+    ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'seo_description' => str_repeat('a', 501)],
+    ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'seo_title' => str_repeat('a', 361)],
+    ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'excerpt' => new stdClass()],
+]) as $invalid) {
+    $throws(static fn () => cms_content_metadata_validate($invalid), 'invalid metadata rejected');
+    $tests++;
+}
+
+if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) {
+    echo 'Content repository validation passed (' . $tests . " assertions); SQLite integration skipped (driver unavailable).\n";
+    exit(0);
+}
+
+$root = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'cms-content-repository-' . bin2hex(random_bytes(8));
+$jsonRoot = $root . DIRECTORY_SEPARATOR . 'json';
+if (!mkdir($root, 0700) || !mkdir($jsonRoot, 0700)) {
+    throw new RuntimeException('Could not create isolated repository test storage.');
+}
+define('CMS_PRIVATE_PATH', $root);
+define('CMS_JSON_PATH', $jsonRoot);
+
+try {
+    $pdo = new PDO('sqlite::memory:', options: [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ]);
+    $pdo->exec(
+        'CREATE TABLE content_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            public_id CHAR(26) NOT NULL UNIQUE,
+            content_type TEXT NOT NULL,
+            slug VARCHAR(190) NOT NULL,
+            title VARCHAR(360) NOT NULL,
+            excerpt TEXT NULL,
+            status TEXT NOT NULL DEFAULT "draft",
+            source_json_path VARCHAR(255) NOT NULL,
+            source_hash CHAR(64) NOT NULL,
+            seo_title VARCHAR(360) NULL,
+            seo_description VARCHAR(500) NULL,
+            author_id INTEGER NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            published_at TEXT NULL,
+            UNIQUE(content_type, slug)
+        )'
+    );
+
+    $created = cms_content_repository_create_draft($pdo, 7, [
+        'content_type' => 'page',
+        'title' => 'صفحه نخست',
+        'slug' => 'home',
+    ], ['title' => 'محتوای فارسی']);
+    $assert($created['status'] === 'draft', 'new content is always draft');
+    $assert($created['revision'] === 1, 'new repository content starts at revision one');
+    $assert($created['content_type'] === 'page', 'created type returned');
+    $tests += 3;
+
+    $row = cms_content_repository_find($pdo, $created['public_id']);
+    $assert(is_array($row), 'find returns row');
+    $assert($row['source_document']['content']['title'] === 'محتوای فارسی', 'find loads private Persian source');
+    $assert($row['source_hash'] === $created['source_hash'], 'SQL and file hashes match');
+    $tests += 3;
+
+    $list = cms_content_repository_list($pdo, 'page', 10, 0);
+    $assert(count($list) === 1, 'list returns metadata row');
+    $assert(!array_key_exists('source_json_path', $list[0]), 'list does not expose private file path');
+    $assert(!array_key_exists('source_document', $list[0]), 'list does not load source bodies');
+    $tests += 3;
+
+    $throws(static fn () => cms_content_repository_find($pdo, '../invalid'), 'invalid public ID rejected');
+    $tests++;
+
+    $throws(static fn () => cms_content_repository_create_draft($pdo, 7, [
+        'content_type' => 'page',
+        'title' => 'تکراری',
+        'slug' => 'home',
+    ], ['title' => 'این فایل باید پاک شود']), 'duplicate slug transaction rejected');
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM content_items')->fetchColumn() === 1, 'failed insert rolled back');
+    $pageFiles = glob($jsonRoot . '/pages/*.json') ?: [];
+    $assert(count($pageFiles) === 1, 'failed transaction source compensated');
+    $tests += 3;
+
+    $throws(static fn () => cms_content_repository_list($pdo, 'page', 101, 0), 'oversized page size rejected');
+    $throws(static fn () => cms_content_repository_list($pdo, 'article', 10, -1), 'negative offset rejected');
+    $tests += 2;
+
+    echo 'Content repository tests passed (' . $tests . " assertions).\n";
+} finally {
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST
+    );
+    foreach ($iterator as $item) {
+        if ($item->isDir() && !$item->isLink()) {
+            @rmdir($item->getPathname());
+        } else {
+            @unlink($item->getPathname());
+        }
+    }
+    @rmdir($root);
+}
