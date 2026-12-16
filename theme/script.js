@@ -385,7 +385,8 @@ if (heroVideo) {
   window.addEventListener('pagehide', () => heroVideo.pause());
 }
 document.querySelectorAll('[data-slider]').forEach(slider => {
-  const slides = [...slider.querySelectorAll('[data-slider-slides] img')];
+  const groupedSlides = [...slider.querySelectorAll('[data-slider-slides] [data-slide-item]')];
+  const slides = groupedSlides.length ? groupedSlides : [...slider.querySelectorAll('[data-slider-slides] img')];
   const dotsContainer = slider.querySelector('[data-slider-dots]');
   if (slides.length < 1 || !dotsContainer) return;
 
