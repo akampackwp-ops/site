@@ -125,6 +125,9 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'password_change_failed',
         'password_change_conflict',
         'password_change_success',
+        'role_created',
+        'role_permissions_updated',
+        'role_management_csrf_rejected',
     ];
     if (!in_array($event, $allowedEvents, true)) {
         return false;
