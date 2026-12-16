@@ -1,0 +1,957 @@
+<html lang="fa" dir="rtl" class="js reveal-ready"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AkamPack CSS Analyzer — Combined HTML Test</title>
+<link rel="stylesheet" href="../../theme/style.css">
+<link rel="stylesheet" href="../../theme/rtl.css">
+<style>
+/* Test harness only: visually separate the three original documents. */
+.test-source { position: relative; isolation: isolate; }
+.test-source::before {
+  content: attr(data-test-source) " — original page content";
+  display: block; padding: 8px 16px; background: #dce8f2; color: #17324d;
+  font: 600 12px/1.5 sans-serif; direction: ltr; text-align: left;
+}
+.test-source + .test-source { border-top: 8px solid #8799aa; }
+</style>
+</head>
+<body>
+
+<!-- BEGIN theme/home.html -->
+<div class="test-source" data-test-source="home">
+
+<header class="overlay">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="../../theme/img/logo.webp" alt="" width="36" height="36">آکام‌پک</a>
+    <button class="menu-toggle" type="button">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+    </button>
+    <!-- component: primary-nav -->
+    <nav class="primary-nav">
+      <button class="nav-close" type="button"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+      <a href="#products"><span><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"></path><path d="m4 7.5 8 4.6 8-4.6M12 12.1V21"></path></svg></span><span>محصولات</span></a>
+      <a href="#process"><span><svg viewBox="0 0 24 24"><path d="M3 21V9l6 3V8l6 4V5h6v16H3Z"></path><path d="M7 16h2m4 0h2m4 0h1"></path></svg></span><span>فرایند تولید</span></a>
+      <a href="#markets"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg></span><span>بازارها</span></a>
+      <a href="#industries"><span><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5M3 16l9 5 9-5"></path></svg></span><span>ویژگی محصولات</span></a>
+      <a href="#about"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5m0-8h.01"></path></svg></span><span>درباره آکام‌پک</span></a>
+      <a href="#events"><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18m-13 4h3m-3 3h7"></path></svg></span><span>نمایشگاه‌ها</span></a>
+      <a href="#contact"><span><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"></path><path d="M8 10h8m-8 4h5"></path></svg></span><span>ارتباط با ما</span></a>
+    </nav>
+    <button class="nav-backdrop" type="button"></button>
+
+    <a class="button outline" href="#contact">درخواست مشاوره<b>↗</b></a>
+  </div>
+</header>
+<main>
+
+<section class="hero top">
+ <video class="hero-media" autoplay="" muted="" loop="" playsinline="" preload="auto">
+    <source src="../../theme/../eraee/img/header.mp4" type="video/mp4">
+  </video>
+
+<div class="wrap hero-content reveal visible">
+  <div>
+    <span class="eyebrow">تولید فیلم‌های پلیمری بسته‌بندی</span>
+    <h1>از نخستین گام،<br>تا افق‌های تازه تولید</h1>
+    <p>آکام‌پک، برند گروه شرکت وطن گستر ایرانیان پارسیان، از سال ۱۴۰۰ فعالیت تولیدی خود را در زمینه فیلم‌های پلیمری و تولید محصولات بسته‌بندی برای کاربردهای صنعتی، تجاری و کشاورزی آغاز کرده است.</p>
+    <div class="hero-actions"><a class="button primary" href="#about">شکل‌گیری آکام‌پک</a><a class="button secondary" href="#process">توان تولید آکام‌پک</a></div>
+  </div>
+  <div class="hero-note">
+    <b>از ۱۴۰۰</b>
+    <span>آغاز فعالیت تولیدی<br>در صنعت فیلم‌های بسته‌بندی</span>
+  </div>
+</div>
+
+</section>
+
+<section class="feature-strip back-dark">
+  <div class="feature-list">
+
+    <article class="">
+      <span><svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12M8 20v-6h8v6M4 10h16M8 8v2m8-2v2"></path></svg></span>
+      <div>
+        <b>تولید تخصصی</b>
+        <p>تولید انواع فیلم‌های پلیمری با تمرکز بر پاسخ‌گویی به نیازهای متنوع صنایع</p>
+      </div>
+    </article>
+
+    <article class="">
+      <span><svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg></span>
+      <div>
+        <b>توجه به کیفیت</b>
+        <p>توجه به کیفیت مواد و نظارت بر فرایند تولید برای ارائه محصولی قابل‌اعتماد</p>
+      </div>
+    </article>
+
+    <article class="">
+      <span><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6M8 10h.01M16 10h.01"></path></svg></span>
+      <div>
+        <b>همراهی با صنعت</b>
+        <p>تأمین محصولات بسته‌بندی متناسب با کاربردهای صنعتی، تجاری و کشاورزی</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="back-light"><div class="wrap"><div class="heading split reveal"><div><span class="eyebrow">محصولات آکام‌پک</span><h2>چهار خانواده، چهار کارکرد</h2></div>
+
+<p>چهار خانواده محصول، با کاربردها و ویژگی‌هایی متمایز، برای پاسخ‌گویی به نیازهای متنوع بسته‌بندی در صنایع مختلف، بازارهای تجاری و بخش کشاورزی.</p>
+
+</div><div class="product-grid reveal grid cols4 gap16">
+<article><a href="https://akampack.com/فیلم-پلی-اتیلن-pe/"><img src="../../theme/img/5.webp" alt="سه رول بزرگ فیلم شفاف روی پالت چوبی در سالن تولید"></a><div><h3><a href="https://akampack.com/فیلم-پلی-اتیلن-pe/">فیلم پلی‌اتیلن</a></h3><p>برای پوشش و بسته‌بندی محصولات در کاربردهای گوناگون؛ با امکان انتخاب ضخامت، رنگ و قابلیت چاپ متناسب.</p><a href="https://akampack.com/فیلم-پلی-اتیلن-pe/">بررسی مشخصات ←</a></div></article>
+
+<article><a href="https://akampack.com/stretch-film2/"><img src="../../theme/img/4.webp" alt="رول فیلم شفاف به‌صورت ایستاده و افقی در سالن تولید"></a><div><h3><a href="https://akampack.com/stretch-film2/">فیلم استرچ شفاف</a></h3><p>برای مهار و تثبیت بار روی پالت؛ با پوششی شفاف و کشسان برای حفظ یکپارچگی محموله در انبارداری.</p><a href="https://akampack.com/stretch-film2/">بررسی مشخصات ←</a></div></article>
+
+<article><a href="https://akampack.com/استرچ-رنگی/"><img src="../../theme/img/3.webp" alt="رول فیلم سبزرنگ در سالن تولید"></a><div><h3><a href="https://akampack.com/استرچ-رنگی/">فیلم استرچ رنگی</a></h3><p>برای بسته‌بندی و تثبیت بار با پوشش رنگی؛ مناسب تفکیک و شناسایی محموله‌ها در فرایند انبارداری.</p><a href="https://akampack.com/استرچ-رنگی/">بررسی مشخصات ←</a></div></article>
+
+<article><a href="https://akampack.com/فیلم-شرینک/"><img src="../../theme/img/2.webp" alt="رول بزرگ فیلم شفاف روی پالت چوبی در سالن انبار"></a><div><h3><a href="https://akampack.com/فیلم-شرینک/">فیلم شیرینگ</a></h3><p>برای بسته‌بندی حرارتی و ایجاد پوششی پیرامون محصولات؛ با مشخصاتی متناسب با نوع کالا و دستگاه بسته‌بندی.</p><a href="https://akampack.com/فیلم-شرینک/">بررسی مشخصات ←</a></div></article>
+</div></div></section>
+
+<section class="process back-dark"><div class="wrap">
+
+<div class="process-layout reveal">
+<article class="process-card ">
+<div class="process-slider" data-slider="">
+  <div class="process-slides" data-slider-slides="">
+    <img src="../../theme/img/ceo/ceo1.webp" alt="مدیر مجموعه در کنار تجهیزات خط تولید فیلم" class="is-active">
+    <img src="../../theme/img/ceo/ceo2.webp" alt="بازدید مدیر مجموعه از تجهیزات و مسیر عبور فیلم در خط تولید">
+    <img src="../../theme/img/ceo/ceo3.webp" alt="گفت‌وگوی دو نفر در محوطه مجموعه صنعتی">
+    <img src="../../theme/img/ceo/ceo4.webp" alt="بازدید از سازه و تجهیزات صنعتی در محوطه کارخانه">
+ <img src="../../theme/img/ceo/ceo5.webp" alt="مدیر مجموعه در کنار تجهیزات خط تولید">
+    <img src="../../theme/img/ceo/ceo6.webp" alt="بازدید مدیر مجموعه از سازه صنعتی در محوطه کارخانه">
+    <img src="../../theme/img/ceo/ceo7.webp" alt="گفت‌وگوی مدیر مجموعه با همراه خود در محوطه کارخانه">
+    <img src="../../theme/img/ceo/ceo8.webp" alt="دو نفر در حال عبور از محوطه ساختمان صنعتی">
+ <img src="../../theme/img/ceo/ceo9.webp" alt="گروهی از افراد در محوطه کارخانه و کنار سازه صنعتی">
+    <img src="../../theme/img/ceo/ceo10.webp" alt="بازدید گروهی از سازه صنعتی در محوطه کارخانه">
+
+  </div>
+  <div class="process-nav">
+    <div class="process-dots" data-slider-dots=""><button type="button" class="slider-dot is-active" data-slide-index="0"></button><button type="button" class="slider-dot" data-slide-index="1"></button><button type="button" class="slider-dot" data-slide-index="2"></button><button type="button" class="slider-dot" data-slide-index="3"></button><button type="button" class="slider-dot" data-slide-index="4"></button><button type="button" class="slider-dot" data-slide-index="5"></button><button type="button" class="slider-dot" data-slide-index="6"></button><button type="button" class="slider-dot" data-slide-index="7"></button><button type="button" class="slider-dot" data-slide-index="8"></button><button type="button" class="slider-dot" data-slide-index="9"></button></div>
+  </div>
+</div>
+
+<div class="process-info">
+  <b>مدیریت و نظارت بر تولید</b>
+  <h3>کیفیت، حاصل نظارت و دقت در تولید</h3>
+  <p>از بررسی عملکرد تجهیزات تا نظارت بر مراحل تولید، هر بخش از فرایند با هدف حفظ کیفیت محصولات و بهبود مستمر عملکرد خطوط تولید دنبال می‌شود.</p>
+</div>
+
+</article>
+<div class="process-photos grid cols2 gap16"><figure class=""><img src="../../theme/img/ceo/ceo11.webp" alt="مدیر مجموعه در کنار دستگاه و تجهیزات خط تولید فیلم"></figure><figure class=""><img src="../../theme/img/12.webp" alt="دو نفر در حال بررسی رول‌های فیلم در انبار مجموعه"></figure><figure class=""><img src="../../theme/img/ceo/ceo12.webp" alt="مدیر مجموعه در حال بررسی لوله‌های مقوایی در سالن تولید"></figure><figure class=""><img src="../../theme/img/ceo/ceo13.webp" alt="مدیر مجموعه در کنار تجهیزات خط تولید فیلم"></figure></div>
+</div>
+</div></section>
+
+<section class="markets">
+<div class="wrap"><div class="heading split reveal"><div><span class="eyebrow line">بازارهای منطقه‌ای
+</span><h2>حضور در بازارهای منطقه‌ای</h2></div><div class="export-summary"><b>۷</b><span>همکاری با بازارهای بین‌المللی و تأمین نیاز مشتریان در کشورهای مختلف، افقی تازه‌ برای حضور آکام‌پک در بازارهای جهانی رقم می‌زند.</span></div></div>
+
+<div class="market-grid reveal grid cols7">
+<div><img src="../../theme/img/k1.webp" alt="پرچم عراق"><b>عراق</b><strong>۱۰۰<small> تن در ماه</small></strong></div>
+<div><img src="../../theme/img/k2.webp" alt="پرچم افغانستان"><b>افغانستان</b><strong>۳۰<small> تن در ماه</small></strong></div>
+<div><img src="../../theme/img/k3.webp" alt="پرچم روسیه"><b>روسیه</b><strong>۵۰<small> تن در ماه</small></strong></div>
+<div><img src="../../theme/img/k4.webp" alt="پرچم گرجستان"><b>گرجستان</b><strong>۳۰<small> تن در ماه</small></strong></div>
+<div><img src="../../theme/img/k5.webp" alt="پرچم ارمنستان"><b>ارمنستان</b><strong>۱۰<small> تن در ماه</small></strong></div>
+<div><img src="../../theme/img/k6.webp" alt="پرچم ترکمنستان"><b>ترکمنستان</b><strong>۸۰ <small>تن در ماه</small></strong></div>
+<div><img src="../../theme/img/k7.webp" alt="پرچم ترکیه"><b>ترکیه</b><strong>۲۵<small> تن در ماه</small></strong></div>
+</div>
+</div>
+</section>
+
+<section class="industries back-light"><div class="wrap"><div class="heading split reveal">
+
+  <div>
+        <div class="eyebrow">استانداردهای تولید</div>
+        <h2>ویژگی محصولات آکام‌پک
+</h2>
+      </div>
+      <p>محصولات با بهره‌گیری از فناوری تولید پیشرفته و مواد اولیه باکیفیت، برای ارائه عملکردی مطمئن، دوام بالا و بسته‌بندی مؤثر طراحی و تولید می‌شوند.</p>
+
+</div><div class="industry-grid grid cols3">
+      <div><span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M9 4v16M15 4v16M3 12h18" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></span><div><strong>بسته‌بندی بهینه</strong><span>صرفه‌جویی در زمان و هزینه</span></div></div>
+      <div><span><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h11M4 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle cx="18" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.8"></circle></svg></span><div><strong>دوام در برابر پارگی</strong><span>استحکام با ساختار چندلایه</span></div></div>
+      <div><span><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle></svg></span><div><strong>محافظت از سطح</strong><span>جلوگیری از گردوغبار و لغزش</span></div></div>
+      <div><span><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5l8 4.6 8-4.6M12 12.1V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></span><div><strong>امنیت حمل‌ونقل</strong><span>تثبیت بار در انبار و جابه‌جایی</span></div></div>
+      <div><span><svg viewBox="0 0 24 24"><path d="M12 21c-4.5-3.3-7-6.6-7-10.1A3.9 3.9 0 0 1 12 8.8a3.9 3.9 0 0 1 7 2.1C19 14.4 16.5 17.7 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M12 8.8v8.4" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg></span><div><strong>پایداری محیطی</strong><span>پایداری در برابر نور و رطوبت</span></div></div>
+      <div><span><svg viewBox="0 0 24 24"><path d="m12 3 8 9-8 9-8-9 8-9Z" fill="none" stroke="currentColor" stroke-width="1.8"></path><circle cx="12" cy="12" r="2.4" fill="currentColor"></circle></svg></span><div><strong>کشش و چسبندگی</strong><span>پوشش مطمئن و نگهداری بار</span></div></div>
+    </div></div></section>
+
+<section class="about">
+  <div class="wrap about-layout reveal">
+    <div class="about-media reveal"><div class="about-frame"><img src="../../theme/img/30.webp" alt="پرچم آکام‌پک در محوطه مجموعه"></div><button class="video-play" type="button"><span></span></button></div>
+    <div>
+      <span class="eyebrow">درباره آکام‌پک</span>
+     <h1>معرفی مجموعه؛<br>از تخصص تا توان تولید</h1>
+      <p>گروه شرکت وطن گستر ایرانیان پارسیان با برند آکام‌پک، فعالیت تولیدی خود را از سال ۱۴۰۰ آغاز کرده است. این مجموعه با تمرکز بر تولید انواع فیلم‌های بسته‌بندی، از جمله فیلم استرچ، شیرینگ، پلی‌اتیلن و استرچ سیلاژ، تلاش می‌کند نیاز صنایع مختلف را با تکیه بر توان تولیدی و شناخت کاربردهای متنوع بسته‌بندی پاسخ دهد.</p>
+      <div class="about-actions">
+  <a href="/about-us/" class="button primary">
+    آشنایی با آکام‌پک
+    <b>↗</b>
+  </a>
+</div>
+    </div>
+  </div>
+</section>
+<div class="lightbox video-popup"><button type="button"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button><video controls="" playsinline="" preload="none"><source src="../../theme/../eraee/img/final.mp4" type="video/mp4"></video></div>
+
+<div class="lightbox video-popup events-video">
+  <button type="button"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+  <button class="video-prev" type="button"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button>
+  <div class="video-list">
+    <video class="is-active" controls="" playsinline="" preload="none"><source src="../../theme/../eraee/img/shahrivar-1403.mp4" type="video/mp4"></video>
+    <video controls="" playsinline="" preload="none"><source src="../../theme/../eraee/img/dey-1403.mp4" type="video/mp4"></video>
+    <video controls="" playsinline="" preload="none"><source src="../../theme/../eraee/img/shahrivar-1404.mp4" type="video/mp4"></video>
+    <span class="video-date">شهریور ۱۴۰۳</span>
+  </div>
+  <button class="video-next" type="button"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button>
+</div>
+
+<section class="back-light"><div class="wrap">
+<div class="heading split reveal"><div><span class="eyebrow">رویدادهای تخصصی صنعت</span><h2>حضور در کنار فعالان صنعت</h2></div><p>آکام‌پک با حضور در نمایشگاه‌های تخصصی، محصولات و توانمندی‌های تولیدی خود را معرفی کرده و با فعالان صنعت بسته‌بندی تعامل می‌کند.</p></div>
+<div class="events-layout reveal"><div class="events-photo" data-slider="">
+  <div class="events-slides" data-slider-slides="">
+    <img src="../../theme/img/55.webp" alt="نمای کلی غرفه آکام‌پک با سازه و نمایشگرهای آبی در نمایشگاه" class="">
+    <img src="../../theme/img/56.webp" alt="بانویی در غرفه آکام‌پک در حال نوشتن یا ثبت اطلاعات کنار پرچم ایران" class="is-active">
+    <img src="../../theme/img/57.webp" alt="گفت‌وگوی بازدیدکنندگان با نماینده آکام‌پک در غرفه نمایشگاه" class="">
+    <img src="../../theme/img/58.webp" alt="مصاحبه با مدیرعامل آکام‌پک در غرفه نمایشگاه" class="">
+  </div>
+  <div class="events-dots" data-slider-dots=""><button type="button" class="slider-dot" data-slide-index="0"></button><button type="button" class="slider-dot is-active" data-slide-index="1"></button><button type="button" class="slider-dot" data-slide-index="2"></button><button type="button" class="slider-dot" data-slide-index="3"></button></div>
+</div><div class="events-list">
+<article><button type="button" data-video-index="0"><span></span><small>شهریور ۱۴۰۳</small></button><div><span>ایران‌پلاست</span><h3>هجدهمین نمایشگاه بین‌المللی ایران‌پلاست</h3><p>آکام‌پک در شهریور ۱۴۰۳ در هجدهمین نمایشگاه بین‌المللی ایران‌پلاست حضور یافت.</p></div></article>
+<article><button type="button" data-video-index="1"><span></span><small>دی ۱۴۰۳</small></button><div><span>چاپ و بسته‌بندی</span><h3>سی‌ویکمین نمایشگاه چاپ، بسته‌بندی و ماشین‌آلات وابسته</h3><p>آکام‌پک در دی ۱۴۰۳ محصولات خود را در نمایشگاه بین‌المللی چاپ و بسته‌بندی معرفی کرد.</p></div></article>
+<article><button type="button" data-video-index="2"><span></span><small>شهریور ۱۴۰۴</small></button><div><span>ایران‌پلاست</span><h3>نوزدهمین نمایشگاه بین‌المللی ایران‌پلاست</h3><p>آکام‌پک در سال ۱۴۰۴ در نوزدهمین نمایشگاه بین‌المللی ایران‌پلاست حضور داشت.</p></div></article>
+</div></div>
+
+</div></section>
+
+<section class="brands"><div class="wrap"><div class="heading split reveal"><div><span class="eyebrow line">برندها و مشتریان</span><h2>اعتماد در زنجیره تولید و تأمین</h2></div><p>نام برندهایی از صنایع گوناگون در سوابق معرفی مشتریان آکام‌پک دیده می‌شود؛ نشانه‌ای از ارتباط محصولات بسته‌بندی با نیازهای متنوع بازار.</p></div>
+  <div class="brand-grid reveal grid cols8 visible">
+<div><img src="../../theme/img/b1.webp" alt="عالیس"></div><div><img src="../../theme/img/b2.webp" alt="دماوند"></div><div><img src="../../theme/img/b3.webp" alt="زمزم"></div><div><img src="../../theme/img/b5.webp" alt="سایپا"></div><div><img src="../../theme/img/b6.webp" alt="الیس"></div><div><img src="../../theme/img/b7.webp" alt="بهنوش"></div><div><img src="../../theme/img/b4.webp" alt="نستله واترز"></div><div><img src="../../theme/img/b8.webp" alt="داروپخش"></div></div>
+  </div></section>
+
+<section class="back-light"><div class="wrap">
+<div class="cert-head reveal"><span class="eyebrow">آرشیو اسناد مجموعه</span><h2>گواهی‌نامه‌های استاندارد</h2></div>
+<div class="cert-grid reveal">
+<figure><button type="button"><img src="../../theme/img/t1.webp" alt="سند استاندارد ۹۰۰۱:۲۰۱۵"></button><figcaption><b>استاندارد ۹۰۰۱:۲۰۱۵</b></figcaption></figure>
+<figure><button type="button"><img src="../../theme/img/t2.webp" alt="سند استاندارد ۱۰۰۰۲:۲۰۱۸"></button><figcaption><b>استاندارد ۱۰۰۰۲:۲۰۱۸</b></figcaption></figure>
+<figure><button type="button"><img src="../../theme/img/t3.webp" alt="سند استاندارد ۴۵۰۰۱:۲۰۱۸"></button><figcaption><b>استاندارد ۴۵۰۰۱:۲۰۱۸</b></figcaption></figure>
+<figure><button type="button"><img src="../../theme/img/t4.webp" alt="سند استاندارد ۱۴۰۰۱:۲۰۱۵"></button><figcaption><b>استاندارد ۱۴۰۰۱:۲۰۱۵</b></figcaption></figure>
+</div>
+
+</div></section>
+
+</main>
+
+<footer class="site-footer contact">
+<div class="footer-main"><div class="wrap"><div class="footer-brand"><img src="../../theme/img/logo.webp" alt=""><div><b>آکام‌پک</b><span>گروه شرکت وطن گستر ایرانیان پارسیان</span></div></div><a class="button primary" href="mailto:info@akampack.com">درخواست مشاوره<b>↗</b></a></div></div>
+<div class="wrap footer-links"><nav><a href="#products">محصولات</a><a href="#about">درباره ما</a><a href="#markets">بازارهای صادراتی</a><a href="#process">توانمندی تولید</a></nav><a href="#top">بازگشت به بالا ↑</a></div>
+<div class="footer-bottom"><div class="wrap"><span>© کلیه حقوق برای مجموعه آکام‌پک محفوظ است.</span><span>آکام‌پک · ۲۰۲۶</span></div></div>
+</footer>
+
+<div class="lightbox certificate-lightbox">
+  <button class="lightbox-close" type="button">
+    <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+  </button>
+  <button class="lightbox-prev" type="button">
+    <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg>
+  </button>
+  <figure class="lightbox-body">
+    <img alt="">
+  </figure>
+  <button class="lightbox-next" type="button">
+    <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+  </button>
+  <span class="lightbox-count"></span>
+</div>
+
+
+
+</div>
+<!-- END theme/home.html -->
+
+
+<!-- BEGIN theme/product.html -->
+<div class="test-source" data-test-source="product">
+
+<header class="overlay top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="../../theme/img/logo.webp" alt="" width="36" height="36">آکام‌پک</a>
+    <button class="menu-toggle" type="button">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+    </button>
+    <nav class="primary-nav">
+<button class="nav-close" type="button"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+<a href="#story">معرفی محصول</a>
+<a href="#industries">کاربردها</a>
+<a href="#format">انواع فیلم</a>
+<a href="#mechanism">فرایند تولید</a>
+<a href="#specifications">مشخصات فنی</a>
+<a href="#pricing">قیمت‌گذاری</a>
+<a href="#faq">پرسش‌های متداول</a>
+</nav>
+    <button class="nav-backdrop" type="button"></button>
+
+    <a class="button outline" href="https://akampack.com/contact-us/">درخواست مشاوره<b>↗</b></a>
+  </div>
+</header>
+<main>
+
+<section class="product-hero"><div class="hero-inner reveal"><div class="product-intro"><span class="eyebrow">معرفی محصول آکام‌پک</span><h1>فیلم<span> شیرینگ</span></h1><p>تولید فیلم شیرینگ PE در ابعاد و ضخامت سفارشی، با مواد اولیه باکیفیت و قابلیت چاپ اختصاصی؛ مناسب بسته‌بندی صنایع غذایی، دارویی و صنعتی. آکام‌پک با ارائه مشاوره تخصصی، محصول را متناسب با نوع کالا و دستگاه بسته‌بندی تولید می‌کند.</p><div class="hero-actions">
+<a class="button primary" href="home.html#contact">مشاوره برای انتخاب رول <b>↗</b></a>
+<a class="text-link" href="#specifications">مشاهده مشخصات فنی <span>↓</span></a>
+</div>
+<div class="hero-note"><span>ساختار مواد</span><b>LDPE / LLDPE</b></div></div>
+<div class="hero-visual"><div class="visual"><img src="../../theme/img/2.webp" alt="رول صنعتی فیلم شیرینگ شفاف" fetchpriority="high">
+
+</div><div class="hero-rail"><span>انعطاف‌پذیری و مقاومت بالا</span><i></i><b>۰۱</b></div></div></div></section>
+
+<section class="ribbon"><div class="ribbon-inner">
+<article><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z M4 7.5l8 4.6 8-4.6M12 12.1V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></i><div><b>تنوع مواد اولیه</b><small>متناسب با نوع بسته‌بندی</small></div></article>
+<article><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 18h16M7 4v4m5-4v2m5-2v4M7 16v4m5-2v2m5-4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></i><div><b>ابعاد سفارشی</b><small>عرض و ضخامت متناسب با نیاز</small></div></article>
+<article><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5M6 17H4V9h16v8h-2M7 14h10v6H7zM8 12h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path></svg></i><div><b>چاپ اختصاصی</b><small>هماهنگ با سفارش مشتری</small></div></article>
+<article><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 3V8l6 4V5h6v16H3Z M7 16h2m4 0h2m4 0h1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path></svg></i><div><b>کاربرد صنعتی</b><small>برای بسته‌بندی گروهی و حمل</small></div></article>
+</div></section>
+
+<section class="story"><div class="story-body wrap reveal"><div class="story-text"><div class="story-title"><span>01</span><h2>فیلم شیرینگ چیست؟</h2></div><p>فیلم شیرینگ یا Shrink Film نوعی پوشش پلیمری حرارت‌پذیر است. برخلاف فیلم استرچ که با کشش دور بار پیچیده می‌شود، این فیلم ابتدا شل دور کالا یا مجموعه‌ای از کالاها قرار می‌گیرد و سپس با عبور از تونل یا کابین حرارتی جمع می‌شود و به شکل بسته می‌چسبد.
+
+نتیجه، لایه‌ای دوم و محافظ است که در برابر گردوغبار، رطوبت و دستکاری از محصول محافظت می‌کند و ظاهری مرتب به بسته می‌دهد. به همین دلیل شیرینگ حرارتی در گروه‌بندی قوطی، بطری، پک آب معدنی و کالاهای صنعتی بسیار پرکاربرد است.
+</p></div><img src="../../theme/img/product/sh1.webp" alt="رول‌های فیلم شیرینگ آکام‌پک"></div></section>
+
+<section class="cards back-light">
+<div class="wrap reveal">
+
+<div class="heading wide">
+<span class="eyebrow">انواع فیلم شیرینگ</span>
+<h2>انواع فیلم شیرینگ بر اساس جنس</h2>
+<p>فیلم‌های شیرینگ از مواد اولیه مختلفی تولید می‌شوند که هرکدام ویژگی‌ها و کاربردهای متفاوتی در بسته‌بندی دارند.</p>
+</div>
+
+<div class="format-grid">
+<article>
+<span class="format-mark">PVC</span>
+<div>
+<h3>فیلم شیرینگ PVC</h3>
+<p>با شفافیت بالا، برای بسته‌بندی محصولات سبک و فروشگاهی مانند لوازم آرایشی، جعبه‌ها و کالاهای تبلیغاتی مناسب است. حساسیت به دما و دشواری نسبی در بازیافت، از محدودیت‌های آن به شمار می‌روند.</p>
+<small>شفافیت بالا / محصولات سبک</small>
+</div>
+</article>
+<article>
+<span class="format-mark">POF</span>
+<div>
+<h3>فیلم شیرینگ POF</h3>
+<p>دارای شفافیت، براقیت و انعطاف‌پذیری مناسب برای بسته‌بندی‌های نمایشی و خرده‌فروشی. در کاربردهای غذایی، استفاده از گرید مناسب و تأییدیه تماس با مواد غذایی اهمیت دارد.</p>
+<small>ظاهر شفاف و براق / بسته‌بندی فروشگاهی</small>
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<section class="split-media"><div class="wrap reveal"><figure><img src="../../theme/img/product/sh1.webp" alt="نمونه فیلم شیرینگ حرارتی"></figure><div><span class="eyebrow">مکانیسم عملکرد فیلم</span><h2>شیرینگ حرارتی چگونه کار می‌کند؟
+</h2><p>خاصیت جمع‌شوندگی در مرحله تولید ایجاد می‌شود. فیلم شیرینگ تحت کشش کنترل‌شده قرار می‌گیرد و ساختار مولکولی آن در یک یا دو جهت جهت‌دهی و با سرد شدن تثبیت می‌شود. با قرار گرفتن مجدد در معرض حرارت مناسب، تنش ذخیره‌شده آزاد شده و زنجیره‌های پلیمری به حالت کم‌تنش‌تر بازمی‌گردند؛ در نتیجه فیلم جمع شده و به محصول می‌چسبد.</p><p>در خط تولید، بسته پس از پوشش با فیلم وارد تونل شیرینگ می‌شود. هوای گرم با دمای کنترل‌شده، فیلم را به‌طور یکنواخت جمع می‌کند. هماهنگی دما، سرعت خط و ضخامت فیلم برای جلوگیری از پارگی یا جمع‌شدن ناقص ضروری است.
+</p></div></div></section>
+
+<section class="split-list back-light">
+<div class="wrap split reveal">
+<div>
+<span class="eyebrow">انواع مواد اولیه</span>
+<h2>انواع پلی‌اتیلن در فیلم شیرینگ PE</h2>
+<p>فیلم پلی‌اتیلن بر اساس نوع مواد اولیه و ویژگی‌های موردنیاز، در سه گروه اصلی LLDPE، LDPE و HDPE تولید می‌شود. این مواد از نظر انعطاف‌پذیری، استحکام، مقاومت کششی و قابلیت فرآوری تفاوت دارند و ترکیب مناسب آن‌ها در کیفیت و عملکرد نهایی فیلم نقش مهمی دارد.</p>
+</div>
+<div class="eco-points">
+<article><b>۱</b><span>LLDPE؛ مقاومت کششی بالا، انعطاف‌پذیری و دوام مناسب</span></article>
+<article><b>۲</b><span>LDPE؛ انعطاف‌پذیری خوب و قابلیت فرآوری آسان</span></article>
+<article><b>۳</b><span>HDPE؛ استحکام و سفتی بیشتر در ساختار مواد</span></article>
+</div>
+</div>
+</section>
+
+<section class="table compare"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">مقایسه مواد</span><h2>فیلم شیرینگ پلی‌ اتیلن
+</h2><p>فیلم شیرینگ PE مقاومت کششی و پارگی بالا دارد و می‌توان آن را در ضخامت‌های زیاد تولید کرد. همین ویژگی‌ها آن را به گزینه اصلی بسته‌های چندتایی بطری و قوطی، پک آب معدنی و محصولات صنعتی و سنگین تبدیل کرده است. شفافیت PE معمولاً کمتر از POF و PVC است، اما در ازای آن استحکام بیشتری دارد.
+
+</p></div><div class="table-wrap" tabindex="0"><table class="data-table compare"><thead><tr><th scope="col">ویژگی</th><th scope="col">PVC</th><th scope="col">POF</th><th scope="col" class="pe">PE</th></tr></thead><tbody><tr><th scope="row">شفافیت</th><td>بالا</td><td>بسیار بالا</td><td>متوسط</td></tr><tr><th scope="row">مقاومت پارگی</th><td>متوسط</td><td>بالا</td><td>بسیار بالا</td></tr><tr><th scope="row">ضخامت رایج</th><td>۱۵ تا ۳۰ میکرون</td><td>۱۲ تا ۲۵ میکرون</td><td>۵۰ تا ۱۵۰ میکرون</td></tr><tr><th scope="row">قابلیت چاپ</th><td>خوب</td><td>عالی</td><td>خوب</td></tr><tr><th scope="row">کاربرد اصلی</th><td>محصولات سبک و فروشگاهی</td><td>بسته‌بندی نمایشی و خرده‌فروشی</td><td>بسته‌بندی صنعتی، سنگین و چندتایی</td></tr></tbody></table></div>
+
+</div></section>
+
+<section class="table spec back-light"><div class="wrap reveal">
+
+<div class="heading wide"><span class="eyebrow">بسته‌بندی مطمئن و یکپارچه</span><h2>مشخصات فنی فیلم شیرینگ
+</h2><p>فیلم شیرینگ آکام‌پک برای بسته‌بندی و محافظت از محصولات با حرارت، در مشخصات مختلف و به‌صورت سفارشی تولید می‌شود. امکان چاپ رنگی نیز آن را برای بسته‌بندی صنعتی و برندینگ مناسب می‌کند.
+</p></div>
+
+
+<div class="table-wrap specs-wrap"><table class="data-table spec-table">
+<thead><tr><th scope="col">مشخصات فنی</th><th scope="col">مقدار استاندارد</th><th scope="col">مشخصات فنی</th><th scope="col">مقدار استاندارد</th></tr></thead>
+<tbody>
+<tr><td><strong>نوع فیلم</strong></td><td>فیلم شیرینگ حرارتی</td><td><strong>دمای شیرینگ</strong></td><td>معمولاً ۱۵۰ تا ۲۰۰ درجه سانتی‌گراد</td></tr>
+<tr><td><strong>جنس</strong></td><td>پلی‌اتیلن (PE) از نوع LDPE و LLDPE</td><td><strong>مقاومت کششی و پارگی</strong></td><td>بالا، متناسب با ضخامت و فرمولاسیون</td></tr>
+<tr><td><strong>ضخامت</strong></td><td>۵۰ تا ۱۵۰ میکرون (۲۰۰ تا ۶۰۰ گیج)</td><td><strong>رنگ</strong></td><td>شفاف و رنگی</td></tr>
+<tr><td><strong>عرض رول</strong></td><td>سفارشی، متناسب با ابعاد بسته و دستگاه</td><td><strong>چاپ</strong></td><td>چندرنگ با طرح اختصاصی؛ فلکسو و هلیوگراور</td></tr>
+<tr><td><strong>فرم رول</strong></td><td>ساده (روده‌ای)، بغل‌باز، تک‌لا</td><td><strong>واحد فروش</strong></td><td>کیلوگرم</td></tr>
+<tr><td><strong>جهت جمع‌شوندگی</strong></td><td>طولی و عرضی؛ قابل تنظیم بر اساس کاربرد</td><td><strong>سفارش</strong></td><td>عمده و سفارشی؛ عرض، ضخامت، متراژ و وزن دلخواه</td></tr>
+</tbody>
+</table></div>
+</div>
+</section>
+
+<section class="content-block text-list">
+<div class="wrap reveal">
+    
+<div class="heading wide">
+<span class="eyebrow">مزایای استفاده از فیلم شیرینگ</span>
+<h2>مزایای استفاده از فیلم شیرینگ</h2>
+<p class="buying-intro">فیلم شیرینگ با جمع‌شدن دور محصول، علاوه بر ایجاد بسته‌بندی منظم، به محافظت و نگهداری بهتر کالا در زمان انبارداری و حمل‌ونقل کمک می‌کند.</p>
+</div>  
+    
+<div>
+<ul class="buying-list">
+<li><strong>محافظت در برابر رطوبت و گردوغبار:</strong><span>از محصول در برابر آلودگی، رطوبت و عوامل محیطی محافظت می‌کند.</span></li>
+<li><strong>افزایش زیبایی بسته‌بندی:</strong><span>شفافیت فیلم، محصول را بهتر نمایش می‌دهد و ظاهر بسته‌بندی را حرفه‌ای‌تر می‌کند.</span></li>
+<li><strong>جلوگیری از جابه‌جایی محصول:</strong><span>جمع‌شدن فیلم پیرامون کالا به یکپارچگی و پایداری بسته کمک می‌کند.</span></li>
+<li><strong>امکان چاپ اختصاصی:</strong><span>چاپ طرح، نشان تجاری و اطلاعات محصول برای بسته‌بندی اختصاصی امکان‌پذیر است.</span></li>
+<li><strong>کمک به حفظ کیفیت محصول:</strong><span>پوشش شیرینگ از تماس مستقیم محصول با گردوغبار و آلودگی‌های محیطی می‌کاهد.</span></li>
+<li><strong>بسته‌بندی تکی و گروهی:</strong><span>از محصولات کوچک تا پک‌های چندتایی و بسته‌های صنعتی قابل استفاده است.</span></li>
+</ul>
+</div>
+
+</div>
+</section>
+
+<section class="content-block media back-light">
+<div class="wrap reveal">
+<div class="section-text">
+<span class="eyebrow">فرایند تولید و عملکرد</span>
+<h2>فیلم شیرینگ چگونه تولید می‌شود؟</h2>
+<p>فیلم شیرینگ در فرایند تولید تحت کشش کنترل‌شده قرار می‌گیرد و در ساختار آن تنش ذخیره می‌شود. با اعمال حرارت، این تنش آزاد شده و فیلم جمع می‌شود تا به شکل محصول درآید.</p>
+<p>در بسته‌بندی صنعتی، رول پس از قرارگیری دور محصول وارد تونل حرارتی می‌شود. تنظیم دما و سرعت خط، جمع‌شوندگی یکنواخت و کیفیت بسته‌بندی را تضمین می‌کند. برخلاف فیلم استرچ که با کشش و پیچش عمل می‌کند، شیرینگ با حرارت جمع می‌شود.</p>
+</div>
+<div class="gallery-visual">
+<img src="../../theme/img/ceo/ceo2.webp" alt="بازدید مدیر مجموعه از تجهیزات و مسیر عبور فیلم در خط تولید">
+<img src="../../theme/img/59.webp" alt="رول فیلم شیرینگ آکام‌پک">
+</div>
+</div>
+</section>
+
+<section class="chips">
+<div class="wrap reveal">
+<div class="heading wide">
+<span class="eyebrow">فرم‌های عرضه</span>
+<h2>فرم‌های مختلف رول فیلم شیرینگ</h2>
+<p>رول‌های شیرینگ متناسب با نوع دستگاه بسته‌بندی و شیوه مصرف، در چند فرم تولید می‌شوند. انتخاب فرم مناسب، عملکرد صحیح دستگاه را تضمین کرده و از اتلاف فیلم جلوگیری می‌کند.</p>
+</div>
+<div class="price-chips">
+<b>رول ساده یا روده‌ای</b>
+<b>رول بغل‌باز</b>
+<b>رول تک‌لا</b>
+<b>رول نیم‌لا</b>
+</div>
+</div>
+</section>
+
+<section class="metrics back-light">
+<div class="wrap reveal">
+<div class="heading wide">
+<span class="eyebrow">کاربردهای صنعتی</span>
+<h2>کاربرد فیلم شیرینگ در صنایع</h2>
+<p>تنوع فیلم‌های شیرینگ از نظر ضخامت، جنس و شفافیت، آن را به گزینه‌ای مناسب برای صنایع مختلف تبدیل کرده است. انتخاب نوع فیلم به ویژگی محصول، الزامات بهداشتی، شرایط حمل‌ونقل و ظاهر بسته‌بندی بستگی دارد.
+</p>
+</div>
+<div class="fact-grid grid cols4 gap12 stack600">
+<article><small>صنایع غذایی و نوشیدنی</small><b>آب معدنی و محصولات غذایی</b><span>گروه‌بندی بطری و قوطی و بسته‌های چندتایی</span></article>
+<article><small>صنایع دارویی</small><b>دارویی و بهداشتی</b><span>بسته‌بندی ثانویه و گروه‌بندی محصولات.</span></article>
+<article><small>صنایع خودروسازی</small><b>قطعات خودرو</b><span>محافظت از قطعات در برابر گردوغبار و رطوبت.</span></article>
+<article><small>صنایع شیمیایی</small><b>پتروشیمی، رنگ و شوینده</b><span>بسته‌بندی گروهی ظروف و پالت‌های سنگین.</span></article>
+<article><small>کالاهای مصرفی</small><b>لوازم خانگی و مبلمان</b><span>حفاظت از محصولات، سرامیک و اسباب‌بازی در انبار و حمل‌ونقل.</span></article>
+<article><small>صنایع چاپ و فروش</small><b>کتاب و محصولات چاپی</b><span>شیرینگ ساده یا شیرینگ چاپی با برندینگ.</span></article>
+<article><small>توزیع و لجستیک</small><b>شرکت‌های پخش</b><span>گروه‌بندی محصولات و آماده‌سازی سریع بسته‌ها برای حمل.</span></article>
+<article><small>بسته‌بندی صنعتی</small><b>تجهیزات و ماشین‌آلات</b><span>پوشش و محافظت از قطعات بزرگ در زمان جابه‌جایی.</span></article>
+</div>
+
+</div>
+</section>
+
+<section class="content-block text-list">
+<div class="wrap reveal">
+<div class="heading wide">
+<span class="eyebrow">سفارش از آکام‌پک</span>
+<h2>خرید فیلم شیرینگ از آکام‌پک</h2>
+<p class="buying-intro">آکام‌پک با تمرکز بر تولید انواع نایلون شیرینگ و محصولات بسته‌بندی صنعتی، امکان سفارش فیلم شیرینگ متناسب با نیاز هر کسب‌وکار را فراهم کرده است.</p>
+</div>
+<ul class="buying-list">
+<li><strong>تولید در عرض و ضخامت سفارشی:</strong><span>رول شیرینگ متناسب با ابعاد محصول و مشخصات خط بسته‌بندی.</span></li>
+<li><strong>چاپ اختصاصی روی نایلون شیرینگ:</strong><span>امکان درج طرح و نشان تجاری متناسب با سفارش.</span></li>
+<li><strong>رول برای کاربردهای متنوع:</strong><span>ارائه فیلم شیرینگ برای مصارف صنعتی و غذایی.</span></li>
+<li><strong>مشاوره انتخاب فیلم شیرینگ PE:</strong><span>راهنمایی برای انتخاب مشخصات مناسب بر اساس نوع محصول و دستگاه.</span></li>
+<li><strong>مناسب برای بسته‌بندی‌های گوناگون:</strong><span>قابل استفاده در بسته‌بندی سبک، صنعتی و کشاورزی.</span></li>
+<li><strong>تأمین محصولات مکمل:</strong><span>عرضه انواع <a href="https://akampack.com/stretch-sillage-film/">فیلم استرچ سیلاژ</a> و پوشش‌های بسته‌بندی حرارتی.</span></li>
+</ul>
+</div>
+</section>
+
+<section class="table wide back-light"><div class="wrap reveal">
+<div class="heading wide">
+<span class="eyebrow">راهنمای مقایسه</span>
+<h2>تفاوت فیلم شیرینگ و استرچ چیست؟</h2>
+<p>هر دو فیلم برای یکپارچه‌سازی و محافظت از بار به کار می‌روند، اما شیوه عملکردشان متفاوت است. فیلم شیرینگ با حرارت جمع می‌شود، در حالی که فیلم استرچ با کشش و پیچیده شدن دور بار، بدون نیاز به حرارت، آن را ثابت نگه می‌دارد.</p>
+</div>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr><th scope="col">ویژگی</th><th scope="col">فیلم شیرینگ</th><th scope="col">فیلم استرچ</th></tr>
+</thead>
+<tbody>
+<tr><td>نحوه بسته‌بندی</td><td>جمع شدن در اثر حرارت</td><td>کشیده و پیچیده شدن</td></tr>
+<tr><td>نیاز به حرارت</td><td>دارد</td><td>ندارد</td></tr>
+<tr><td>کاربرد رایج</td><td>بسته‌بندی تکی و گروهی محصولات</td><td>تثبیت بار و پالت</td></tr>
+<tr><td>ظاهر بسته</td><td>یکپارچه و متناسب با شکل محصول</td><td>چند لایه پیچیده‌شده</td></tr>
+<tr><td>تجهیزات</td><td>تونل، کابین یا تفنگ حرارتی</td><td>دستی یا دستگاه استرچ</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="content-block text-list">
+<div class="wrap reveal">
+<div class="heading wide">
+<span class="eyebrow">راهنمای انتخاب فیلم شیرینگ</span>
+<h2>نکات مهم هنگام خرید فیلم شیرینگ</h2>
+<p class="buying-intro">انتخاب فیلم شیرینگ مناسب تنها به انتخاب متریال آن (PVC، POF یا PE) محدود نمی‌شود. در بسته‌بندی صنعتی، مشخصات فنی فیلم تأثیر مستقیمی بر کیفیت بسته‌بندی، سرعت تولید، میزان مصرف فیلم و ایمنی محصول در زمان حمل‌ونقل و انبارداری دارد. به همین دلیل، پیش از خرید لازم است چند پارامتر مهم فنی را بررسی کنید تا فیلم انتخاب‌شده، با نوع محصول و تجهیزات بسته‌بندی شما کاملاً سازگار باشد.</p>
+</div>
+<ul class="buying-list">
+<li><strong>جنس:</strong><span>PE، POF یا PVC را متناسب با محصول تعیین کنید.</span></li>
+<li><strong>ضخامت و عرض رول:</strong><span>با وزن، ابعاد بسته و دستگاه سازگار باشد؛ عرض نامناسب پرت فیلم را زیاد می‌کند.</span></li>
+<li><strong>نیروی انقباض (Shrink Force):</strong><span>برای کالاهای سنگین و صلب بالاتر، برای کالاهای حساس مثل نان و میوه پایین‌تر انتخاب شود.</span></li>
+<li><strong>جهت انقباض:</strong><span>فیلم دومحوره (Bi-Axial) در طول و عرض یکنواخت جمع می‌شود؛ فیلم جهت‌دار در یک جهت بیشتر.</span></li>
+<li><strong>درصد جمع‌شوندگی آزاد (Free Shrink):</strong><span>برای کالاهای نامنظم و گوشه‌دار اهمیت بیشتری دارد.</span></li>
+<li><strong>مقاومت پارگی و سوراخ‌شدگی:</strong><span>این دو با هم فرق دارند و هر دو باید متناسب با محصول بررسی شوند.</span></li>
+<li><strong>MVTR، Anti-Fog و مانع بو:</strong><span>برای محصولات غذایی، دارویی و حساس به رطوبت.</span></li>
+<li><strong>قابلیت چاپ و رنگ:</strong><span>اگر برند یا اطلاعات محصول روی فیلم درج می‌شود، پیش از سفارش هماهنگ شود.</span></li>
+<li><strong>سازگاری با دستگاه:</strong><span>دما، سرعت و نوع تونل یا کابین باید با فیلم همخوانی داشته باشد.</span></li>
+</ul>
+</div>
+</section>
+
+<section class="text-block back-light"><div class="wrap reveal">
+<div class="layer-info">
+<span class="eyebrow">ایمنی و الزامات زیست‌محیطی</span>
+<h2>استانداردهای ایمنی فیلم شیرینگ</h2>
+<p>انتخاب فیلم شیرینگ مناسب، علاوه بر ویژگی‌های فنی، به رعایت استانداردهای ایمنی و الزامات زیست‌محیطی نیز بستگی دارد. برای بسته‌بندی مواد غذایی و دارویی، باید از فیلم‌هایی با گرید مناسب و تأییدیه‌های معتبر تماس با مواد غذایی استفاده شود. فیلم‌های POF به دلیل شفافیت، انعطاف‌پذیری و ظاهر مناسب، کاربرد گسترده‌ای در این حوزه دارند.</p>
+<p>از نظر زیست‌محیطی، فیلم‌های PE و POF در صورت تفکیک و جمع‌آوری صحیح، قابلیت بازیافت دارند. در مقابل، بازیافت PVC به دلیل ساختار کلردار آن پیچیدگی بیشتری دارد. در نهایت، بررسی جنس فیلم، ضخامت، کاربرد و الزامات ایمنی به انتخاب محصولی متناسب با نیاز خط بسته‌بندی کمک می‌کند.</p>
+
+</div>
+</div>
+</section>
+
+<section class="text-table">
+<div class="wrap text-table-inner reveal">
+<div>
+<span class="eyebrow">واحدهای ضخامت</span>
+<h2>واحد گیج در فیلم شیرینگ</h2>
+<p>ضخامت فیلم شیرینگ با دو واحد میکرون و گیج (Gauge) بیان می‌شود. رابطه آن‌ها ساده است: هر ۱۰۰ گیج برابر ۱ میل و حدود ۲۵٫۴ میکرون است.</p>
+</div>
+<div class="table-wrap">
+<table class="data-table">
+<thead><tr><th scope="col">نوع فیلم</th><th scope="col">محدوده رایج گیج</th><th scope="col">معادل تقریبی</th></tr></thead>
+<tbody><tr><td>POF</td><td>۴۵ تا ۱۰۰ گیج</td><td>حدود ۱۲ تا ۲۵ میکرون</td></tr><tr><td>PVC</td><td>۶۰ تا ۱۲۰ گیج</td><td>حدود ۱۵ تا ۳۰ میکرون</td></tr><tr><td>PE</td><td>۲۰۰ تا ۶۰۰ گیج</td><td>حدود ۵۰ تا ۱۵۰ میکرون</td></tr></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="cards price back-light"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">قیمت‌گذاری</span><h2>قیمت فیلم شیرینگ به چه عواملی بستگی دارد؟</h2><p>قیمت نایلون شیرینگ عدد ثابتی نیست و به شرایط بازار مواد اولیه پتروشیمی و مشخصات سفارش وابسته است. فروش فیلم شیرینگ بر مبنای کیلوگرم انجام می‌شود و عوامل زیر در قیمت نهایی اثر دارند:</p></div><div class="price-cards">
+<article><b>۰۱</b><h3>جنس و گرید مواد اولیه</h3><p>نوع مواد و کیفیت ترکیب آن‌ها.</p></article>
+<article><b>۰۲</b><h3>ضخامت فیلم</h3><p>ضخامت موردنیاز و میزان مصرف مواد.</p></article>
+<article><b>۰۳</b><h3>عرض و ابعاد رول</h3><p>عرض، طول و اندازه رول سفارشی.</p></article>
+<article><b>۰۴</b><h3>وزن و حجم سفارش</h3><p>مقدار سفارش و تعداد رول‌ها.</p></article>
+<article><b>۰۵</b><h3>شفاف یا رنگی بودن</h3><p>رنگ، شفافیت و ظاهر نهایی فیلم.</p></article>
+<article><b>۰۶</b><h3>افزودنی‌های موردنیاز</h3><p>افزودنی‌ها برای بهبود عملکرد فیلم.</p></article>
+</div>
+<div class="price-cta"><div>
+<strong>قیمت واقعی را با مشخصات فنی بسنجید</strong><p>هنگام مقایسه قیمت، مشخصات فنی را هم مقایسه کنید. فیلم ارزان‌تر با ضخامت یا استحکام کمتر ممکن است مصرف و ضایعات بیشتری ایجاد کند و در عمل گران‌تر تمام شود.
+
+</p></div><a href="https://akampack.com/contact-us/">درخواست بررسی سفارش ←</a></div></div></section>
+
+<section class="faq">
+<div class="wrap reveal">
+<div class="heading wide">
+<span class="eyebrow">پرسش‌های متداول</span>
+<h2>پاسخ به پرسش‌های شما درباره فیلم شیرینگ</h2>
+</div>
+<div class="faq-list">
+<details open="">
+<summary>فیلم شیرینگ برای چه محصولاتی مناسب است؟</summary>
+<p>فیلم شیرینگ برای بسته‌بندی انواع محصولات غذایی، نوشیدنی، دارویی، آرایشی، قطعات صنعتی، لوازم خانگی و پک‌های چندتایی کاربرد دارد. نوع فیلم (PE، POF یا PVC) با توجه به وزن، ابعاد و کاربرد محصول انتخاب می‌شود.</p>
+</details>
+<details>
+<summary>تفاوت فیلم شیرینگ PE، POF و PVC چیست؟</summary>
+<p>فیلم PE برای بسته‌بندی‌های صنعتی و محصولات سنگین، POF برای محصولات غذایی و بسته‌بندی‌های شفاف و بهداشتی، و PVC بیشتر برای کالاهای سبک و فروشگاهی استفاده می‌شود.</p>
+</details>
+<details>
+<summary>آیا امکان چاپ اختصاصی روی فیلم شیرینگ وجود دارد؟</summary>
+<p>بله. امکان تولید فیلم شیرینگ چاپی با طرح، لوگو و اطلاعات اختصاصی برند، متناسب با نیاز مشتری وجود دارد. چاپ اختصاصی علاوه بر محافظت از محصول، به برندسازی و افزایش جذابیت بسته‌بندی کمک می‌کند.</p>
+</details>
+<details>
+<summary>چگونه ضخامت مناسب فیلم شیرینگ را انتخاب کنیم؟</summary>
+<p>ضخامت مناسب به عواملی مانند وزن محصول، ابعاد بسته، نوع دستگاه شیرینگ، شرایط حمل‌ونقل و میزان مقاومت موردنیاز بستگی دارد. کارشناسان آکام‌پک با بررسی این موارد، ضخامت مناسب هر کاربرد را پیشنهاد می‌کنند.</p>
+</details>
+<details>
+<summary> آیا آکام‌پک امکان تولید فیلم شیرینگ در ابعاد سفارشی را دارد؟ </summary>
+<p>بله. آکام‌پک به‌عنوان تولیدکننده فیلم شیرینگ، امکان تولید رول‌ها را در عرض، ضخامت، متراژ و مشخصات فنی سفارشی متناسب با خطوط بسته‌بندی و نیاز صنایع مختلف فراهم کرده است.
+
+</p>
+</details>
+</div>
+</div>
+</section>
+
+<!-- C5 PAGE CONTENT — APPENDED BELOW C1 -->
+<section class="cards tiles back-light"><div class="wrap material-inner reveal">
+ <div class="heading wide"><span class="eyebrow">مواد اولیه و ساختار</span><h2>پایه پلیمری و نقش آن در عملکرد فیلم</h2><p>در اطلاعات معرفی محصول، استفاده از مواد اولیه پلی‌اتیلنی و گرید LLDPE مطرح شده است. کیفیت مواد اولیه و یکنواختی فرایند تبدیل، بر کشش، شفافیت و رفتار فیلم هنگام پیچش اثر می‌گذارد.</p></div>
+ <div class="material-grid grid cols4 gap12 stacksmall">
+  <article class="material-card featured"><b>01</b><h3>انتخاب مواد اولیه</h3><p>مواد اولیه باید با نوع مصرف، شرایط نگهداری و میزان نیروی موردنیاز برای تثبیت بار متناسب باشند. ارزیابی نمونه در شرایط مصرف واقعی، تصویر دقیق‌تری از عملکرد ارائه می‌دهد.</p></article>
+  <article class="material-card"><b>02</b><h3>توزیع یکنواخت ضخامت</h3><p>تغییرات ضخامت در طول و عرض رول می‌تواند بر کشش و مصرف اثر بگذارد. یکنواختی فیلم به پیچش منظم و قابل پیش‌بینی کمک می‌کند.</p></article>
+  <article class="material-card"><b>03</b><h3>چسبندگی کنترل‌شده</h3><p>چسبندگی لایه‌ها باعث می‌شود دورهای پیچش در کنار یکدیگر باقی بمانند؛ میزان آن باید برای نوع کاربرد مناسب باشد.</p></article>
+  <article class="material-card"><b>04</b><h3>شفافیت و مشاهده بار</h3><p>شفافیت فیلم می‌تواند خوانایی برچسب‌ها و امکان مشاهده بسته‌های زیر پوشش را حفظ کند؛ البته رنگی بودن فیلم نیز برای برخی کاربردها قابل بررسی است.</p></article>
+ </div></div>
+</section>
+<section class="cards type back-light">
+
+ <div class="wrap reveal">
+ <div class="grid cols4 gap12 stacksmall">
+  <article class="type-card"><div class="type-number">01</div><figure class="type-image"><img src="https://akampack.com/wp-content/uploads/2026/08/استرچ-دستی-1.jpg" alt="رول و ابزار فیلم استرچ دستی"></figure><h3>فیلم استرچ دستی</h3><p>برای بسته‌بندی با نیروی اپراتور و ابزارهای دستی طراحی می‌شود. در انتخاب آن وزن رول، عرض، میزان کشش قابل کنترل و راحتی کار اهمیت دارد.</p><ul><li>مناسب حجم‌های کاری متنوع</li><li>قابل استفاده در انبار و واحدهای کوچک‌تر</li><li>نیازمند روش پیچش یکنواخت</li></ul></article>
+  <article class="type-card dark"><div class="type-number">02</div><figure class="type-image"><img src="https://akampack.com/wp-content/uploads/2026/08/استرچ-ماشینی-1.jpg" alt="رول‌های فیلم استرچ ماشینی"></figure><h3>فیلم استرچ ماشینی</h3><p>برای استفاده در دستگاه‌های بسته‌بندی و پالت‌پیچ به کار می‌رود. هماهنگی مشخصات فیلم با دستگاه، سرعت خط و تنظیمات کشش اهمیت زیادی دارد.</p><ul><li>مناسب خطوط بسته‌بندی</li><li>قابل ارزیابی با تنظیمات دستگاه</li><li>مناسب تکرارپذیری فرایند</li></ul></article>
+  <article class="type-card"><div class="type-number">03</div><figure class="type-image"><img src="https://akampack.com/wp-content/uploads/2026/08/استرچ-صنعتی-1.jpg" alt="رول‌های فیلم استرچ صنعتی"></figure><h3>فیلم استرچ صنعتی</h3><p>برای تثبیت بارهای بزرگ‌تر یا شرایط کاری دشوارتر انتخاب می‌شود. وزن و شکل بار، لبه‌ها و شرایط حمل در تعیین مشخصات آن اثر دارند.</p><ul><li>مناسب بارهای پالت‌شده</li><li>توجه به مقاومت و نیروی نگهدارنده</li><li>انتخاب متناسب با مسیر حمل</li></ul></article>
+  <article class="type-card"><div class="type-number">04</div><figure class="type-image"><img src="https://akampack.com/wp-content/uploads/2026/08/استرچ-رنگی-1.jpg" alt="فیلم استرچ رنگی و شفاف"></figure><h3>فیلم استرچ رنگی و شفاف</h3><p>فیلم شفاف امکان مشاهده محتوای بسته را حفظ می‌کند. فیلم رنگی می‌تواند برای تفکیک، شناسایی یا پوشاندن دید مستقیم به محتویات بررسی شود.</p><ul><li>انتخاب بر اساس نیاز شناسایی</li><li>توجه به میزان پوشانندگی</li><li>هماهنگی رنگ با کاربرد</li></ul></article>
+ </div>
+ </div>
+</section>
+<section class="cards matrix back-light"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">از نیاز تا انتخاب</span><h2>اولویت بسته‌بندی شما چیست؟</h2><p>این دسته‌بندی یک راهنمای اولیه است؛ مشخصات نهایی باید با آزمون و شرایط واقعی مصرف تأیید شود.</p></div><div class="matrix-grid grid cols4 gap12 stack"><article><span>۰۱</span><h3>سرعت عملیات</h3><p>اگر حجم پالت‌ها زیاد است، سازگاری فیلم با دستگاه و تنظیمات خط را در اولویت قرار دهید.</p></article><article><span>۰۲</span><h3>تنوع ابعاد بار</h3><p>برای بسته‌هایی با اندازه‌های متفاوت، انعطاف روش اجرا و سهولت کنترل پیچش اهمیت دارد.</p></article><article><span>۰۳</span><h3>حفاظت ظاهری</h3><p>در صورت نیاز به تفکیک یا کاهش دید مستقیم، رنگ و سطح پوشانندگی را مشخص کنید.</p></article><article><span>۰۴</span><h3>بار سنگین</h3><p>وزن، گوشه‌ها و پایداری چیدمان را همراه با مقاومت موردنیاز فیلم بررسی کنید.</p></article></div></div></section>
+<section class="cards compact"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">۴ / عوامل تعیین‌کننده</span><h2>پیش از سفارش، این موارد را مشخص کنید</h2></div><div class="factor-grid grid cols4 gap12 stacksmall"><article><b>01</b><h3>ابعاد رول</h3><p>عرض، طول و وزن رول متناسب با دستگاه یا ابزار مصرف.</p></article><article><b>02</b><h3>ویژگی بار</h3><p>وزن، ارتفاع، لبه‌ها و میزان لغزندگی بسته‌ها.</p></article><article><b>03</b><h3>شرایط مصرف</h3><p>سرعت عملیات، روش پیچش و تنظیمات پیش‌کشش.</p></article><article><b>04</b><h3>شرایط نگهداری</h3><p>مدت انبارش و شرایط محیطی تا زمان تحویل.</p></article></div></div></section>
+<section class="content text-section back-light"><div class="wrap reveal"><div class="section-text"><span class="eyebrow">بخش 01 / راهنمای فیلم استرچ</span><h2>ضخامت را متناسب با وزن و شکل بار بررسی کنید</h2><p>بازه‌های ضخامت می‌توانند نقطه شروعی برای دسته‌بندی کاربردها باشند، اما نسخه ثابت برای همه کالاها نیستند. دو پالت با وزن مشابه ممکن است به دلیل تفاوت در شکل کارتن‌ها، گوشه‌ها یا نحوه چیدمان، رفتار متفاوتی در زمان بسته‌بندی داشته باشند.</p></div><div class="pictures"><figure><img src="../../theme/img/4.webp" alt="تصویر مرتبط با فیلم استرچ"></figure><figure><img src="../../theme/img/21.webp" alt="تصویر مرتبط با فیلم استرچ"></figure></div></div></section>
+<section class="rows"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">03 / راهنمای رنگ‌ها</span><h2>کدام رنگ برای چه نیازی؟</h2><p>این دسته‌بندی، پیشنهاد کاربردی است و جایگزین بررسی نمونه واقعی فیلم در شرایط محیطی شما نیست.</p></div><div class="guide-rows"><article class="guide-row"><span class="color-chip chip black"></span><b>مشکی</b><p>برای کاهش دید مستقیم به محتویات برخی پالت‌ها و کالاهای ارزشمند.</p><small>پوشانندگی</small></article><article class="guide-row"><span class="color-chip chip white"></span><b>سفید</b><p>برای ظاهر روشن و یکدست یا تفکیک یک گروه کالایی.</p><small>یکدستی</small></article><article class="guide-row"><span class="color-chip chip blue"></span><b>آبی</b><p>برای تعریف شناسه رنگی در سفارش‌ها یا مسیرهای داخلی.</p><small>کدگذاری</small></article><article class="guide-row"><span class="color-chip chip green"></span><b>سبز</b><p>برای تفکیک یک خط تولید یا گروه مشخص از محصولات.</p><small>دسته‌بندی</small></article><article class="guide-row"><span class="color-chip chip custom">+</span><b>رنگ اختصاصی</b><p>برای هماهنگی با رنگ سازمانی یا کدگذاری ویژه؛ با امکان‌سنجی مقدار سفارش.</p><small>سفارشی</small></article></div></div></section>
+<section class="swatches back-light"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">۰۲ / راهنمای انتخاب</span><h2>رنگ‌ها را کنار هم ببینید</h2><p>این طیف، نمونه‌ای از رنگ‌های قابل بررسی برای سفارش است. موجودی، حداقل مقدار سفارش و امکان تولید رنگ اختصاصی باید پیش از ثبت سفارش با واحد فروش هماهنگ شود.</p></div><div class="swatches"><article class="swatch"><span class="chip black"></span><div class="swatch-info"><h3>مشکی</h3><p>پوشاندن نسبی محتویات و تفکیک محموله</p></div></article><article class="swatch"><span class="chip white"></span><div class="swatch-info"><h3>سفید</h3><p>نمای روشن و یکدست برای گروه‌های کالایی</p></div></article><article class="swatch"><span class="chip blue"></span><div class="swatch-info"><h3>آبی</h3><p>کدگذاری سفارش‌ها و مسیرهای ارسال</p></div></article><article class="swatch"><span class="chip green"></span><div class="swatch-info"><h3>سبز</h3><p>تمایز بصری گروه‌های محصول</p></div></article><article class="swatch"><span class="chip red"></span><div class="swatch-info"><h3>قرمز</h3><p>نشانه‌گذاری سریع و تفکیک داخلی</p></div></article><article class="swatch"><span class="chip custom"></span><div class="swatch-info"><h3>سفارشی</h3><p>هماهنگی رنگ با سیستم شناسایی مجموعه</p></div></article></div><p class="palette-note">نمایش رنگ روی صفحه‌نمایش ممکن است با رنگ واقعی فیلم تفاوت داشته باشد؛ تأیید نهایی رنگ باید بر اساس نمونه فیزیکی انجام شود.</p></div></section>
+
+<section class="guide-hero back-dark2"><div class="hero-inner reveal"><div class="hero-topline"><span>پیش از سفارش / ۱۵</span><span>راهنمای فیلم شیرینگ</span></div><div class="hero-grid"><div><span>فیلم شیرینگ پلی‌اتیلن</span><h2>پیش از سفارش،<br>این نکات را بدانید.</h2><p>پاسخ پرسش‌های متداول درباره کاربرد، مشخصات، فرم رول و اطلاعات لازم برای بررسی سفارش.</p><a href="#questions">مشاهده پرسش‌ها ↓</a></div><div class="guide-card"><b>راهنمای سریع</b><strong>محصول</strong><i>↓</i><strong>دستگاه</strong><i>↓</i><strong>مشخصات رول</strong></div></div></div></section>
+<section class="facts">
+ <div class="wrap reveal"><div class="heading wide"><span class="eyebrow">مشخصات منتشرشده</span><h2>اطلاعات فنی محصول در یک نگاه</h2><p>این موارد بر اساس اطلاعات عمومی صفحه محصول تنظیم شده‌اند. مشخصات نهایی و تلرانس هر سفارش باید در تأییدیه فنی همان سفارش ثبت شود.</p></div>
+ <div class="fact-grid grid cols4 gap12 stack600">
+  <article><small>جنس</small><b>پلی‌اتیلن</b><span>LDPE و LLDPE</span></article>
+  <article><small>ضخامت اعلام‌شده</small><b>۵۰ تا ۱۵۰ میکرون</b><span>حدود ۲۰۰ تا ۶۰۰ گیج</span></article>
+  <article><small>عرض رول</small><b>سفارشی</b><span>متناسب با کالا و دستگاه</span></article>
+  <article><small>فرم عرضه</small><b>روده‌ای، بغل‌باز، تک‌لا</b><span>فرم دقیق هنگام سفارش تطبیق شود</span></article>
+  <article><small>جمع‌شوندگی</small><b>طولی و عرضی</b><span>متناسب با کاربرد</span></article>
+  <article><small>رنگ و چاپ</small><b>شفاف و رنگی</b><span>چاپ اختصاصی طبق صفحه محصول</span></article>
+  <article><small>دمای تونل ذکرشده</small><b>۱۵۰ تا ۲۰۰ درجه</b><span>وابسته به خط و شرایط مصرف</span></article>
+  <article><small>واحد فروش</small><b>کیلوگرم</b><span>مقدار سفارش بر اساس وزن</span></article>
+ </div></div>
+</section>
+<section class="appearance">
+ <div class="wrap reveal"><div class="heading wide"><span class="eyebrow">ظاهر و هویت بصری</span><h2>شفاف، رنگی یا چاپ‌دار؛ انتخاب بر اساس هدف بسته</h2></div>
+ <div class="sample-grid grid cols3 gap16 stackmid"><article><span class="sample clear"></span><h3>شفاف</h3><p>برای نمایش محتویات و زمانی که دیده‌شدن کالا بخشی از تجربه خرید است.</p></article><article><span class="sample tint"></span><h3>رنگی</h3><p>برای تفکیک سری محصولات، کاهش دید مستقیم به محتویات یا هماهنگی بصری بسته.</p></article><article><span class="sample print"></span><h3>چاپ اختصاصی</h3><p>برای نمایش نام، نشان و عناصر گرافیکی؛ طرح باید با ابعاد و محل دوخت بسته هماهنگ شود.</p></article></div>
+ <p class="note">صفحه محصول امکان چاپ چندرنگ با روش‌های فلکسو و هلیوگراور را اعلام می‌کند. تعداد رنگ، عرض چاپ، حداقل تیراژ و نمونه نهایی باید جداگانه تأیید شوند.</p></div>
+</section>
+<section class="eco">
+ <div class="wrap split reveal"><div><span class="eyebrow">ملاحظات مصرف و بازیافت</span><h2>مصرف به‌اندازه و مدیریت درست ضایعات</h2><p>انتخاب عرض و ضخامت متناسب با بسته می‌تواند از مصرف غیرضروری فیلم و ایجاد ضایعات اضافه جلوگیری کند. تنظیم صحیح دستگاه و بررسی میزان فیلم مصرفی در هر بسته نیز به کنترل هزینه کمک می‌کند.</p><p>پلی‌اتیلن در بسیاری از سامانه‌ها در گروه مواد قابل بازیافت قرار می‌گیرد؛ بااین‌حال بازیافت‌پذیری بسته نهایی به ساختار، آلودگی، ترکیب مواد و امکانات جمع‌آوری و بازیافت محل مصرف وابسته است.</p></div><div class="eco-points"><article><b>۱</b><span>ابعاد فیلم را با بسته هماهنگ کنید.</span></article><article><b>۲</b><span>ضخامت را با آزمون واقعی انتخاب کنید.</span></article><article><b>۳</b><span>ضایعات تولید و مصرف را تفکیک و مدیریت کنید.</span></article></div></div>
+</section>
+<section class="directions">
+ <div class="wrap reveal"><div class="heading wide"><span class="eyebrow">جهت جمع‌شوندگی</span><h2>جمع‌شدن طولی و عرضی باید با فرم بسته هماهنگ باشد</h2><p>صفحه محصول به امکان جمع‌شوندگی در جهت طولی و عرضی اشاره می‌کند. میزان واقعی جمع‌شوندگی آزاد و نیروی انقباض باید در مشخصات فنی سفارش تعیین و با آزمون کنترل شود.</p></div><div class="direction-grid grid cols3 gap16 stackmid"><article><span>↔</span><h3>جهت عرضی</h3><p>در تناسب عرض فیلم با محیط و ابعاد عرضی محصول اهمیت دارد.</p></article><article><span>↕</span><h3>جهت طولی</h3><p>در کنترل تغییر طول فیلم و پوشش دو سر بسته مؤثر است.</p></article><article><span>✣</span><h3>رفتار دومحوره</h3><p>برای فرم‌هایی که جمع‌شدن در هر دو جهت اهمیت دارد، نمونه باید در شرایط واقعی ارزیابی شود.</p></article></div></div>
+</section>
+<section class="editorial"><div class="wrap editorial-grid reveal"><figure><img src="../../theme/img/2.webp" alt="رول فیلم بسته‌بندی در انبار"><figcaption>رول فیلم / آماده مصرف</figcaption></figure><div><span class="eyebrow">شناخت محصول</span><h2>از ویژگی فیلم تا کیفیت بسته نهایی</h2><p>فیلم شیرینگ در مرحله بسته‌بندی پیرامون محصول یا مجموعه کالاها قرار می‌گیرد. سپس با عبور از تونل حرارتی، جمع می‌شود و شکل چیدمان را دنبال می‌کند.</p><p>تناسب میان ضخامت، عرض رول، فرم بسته و تنظیمات دستگاه، در یکنواختی نتیجه نقش دارد. مشخصات باید با نمونه واقعی محصول بررسی شود.</p><blockquote>انتخاب فیلم مناسب از شناخت محصول و تجهیزات شروع می‌شود.</blockquote></div></div></section>
+
+<section class="layers back-light"><div class="wrap layers-inner reveal"><div class="layer-info"><span class="eyebrow">۰۳ / ساختار تولید</span><h2>تعداد لایه‌ها چه نقشی دارد؟</h2><p>فیلم تک‌لایه از یک ترکیب اصلی تشکیل می‌شود. در ساختارهای سه‌لایه یا پنج‌لایه می‌توان از ترکیب مواد مختلف برای ایجاد تعادل میان ویژگی‌هایی مانند استحکام، انعطاف، دوخت‌پذیری و عملکرد سطحی استفاده کرد.</p><p>انتخاب ساختار باید بر اساس هدف فنی صورت گیرد. تعداد لایه بیشتر، بدون طراحی مناسب و کنترل فرایند، لزوماً به معنای عملکرد بهتر نیست.</p></div><div class="layers-diagram"><div class="layer"><b>لایه بیرونی</b><span>سطح و چاپ</span></div><div class="layer two"><b>لایه میانی</b><span>ویژگی مکانیکی</span></div><div class="layer three"><b>لایه داخلی</b><span>دوخت و تماس</span></div><small>نمای شماتیک و غیرمقیاس از ساختار چندلایه</small></div></div></section>
+<section class="media-text structure"><div class="wrap media-inner reveal"><figure><img src="https://akampack.com/wp-content/uploads/2026/08/pe-film-03-1024x576.jpg" alt="نمونه فیلم پلی‌اتیلن"></figure><div><span class="eyebrow">03 / طراحی ساختار</span><h2>تعداد لایه‌ها چه چیزی را تغییر می‌دهد؟</h2><p>فیلم تک‌لایه از یک ترکیب اصلی تشکیل می‌شود. در ساختارهای چندلایه، امکان کنار هم قرار دادن مواد با ویژگی‌های متفاوت وجود دارد تا عملکردهای موردنیاز در لایه‌های مختلف توزیع شوند.</p><p>سه‌لایه یا پنج‌لایه بودن به‌تنهایی معیار کیفیت نیست؛ تناسب مواد، طراحی لایه‌ها و کنترل فرایند اهمیت بیشتری دارند. انتخاب ساختار باید با توجه به کاربرد نهایی و الزامات دستگاه انجام شود.</p><div class="layer-list"><span>تک‌لایه</span><span>سه‌لایه</span><span>پنج‌لایه</span></div></div></div></section>
+<section class="media-text process"><div class="wrap media-inner reveal"><figure><img src="https://akampack.com/wp-content/uploads/2026/08/pe-film-04-1024x576.jpg" alt="نمونه فیلم تولیدشده"></figure><div class="process-steps"><p><b>۱ — آماده‌سازی مواد</b> رزین و افزودنی‌ها برای فرایند آماده می‌شوند.</p><p><b>۲ — ذوب و خروج از قالب</b> مواد در اکسترودر ذوب شده و از قالب حلقوی عبور می‌کنند.</p><p><b>۳ — تشکیل حباب و خنک‌سازی</b> با دمش هوا حباب شکل می‌گیرد و سپس سرد می‌شود.</p><p><b>۴ — تخت‌کردن و رول‌پیچی</b> فیلم جمع شده و به شکل رول آماده مصرف درمی‌آید.</p></div></div></section>
+<section class="price"><div class="wrap price-inner reveal"><div><span>08 / عوامل قیمت</span><h2>چه مواردی هزینه نهایی را تعیین می‌کنند؟</h2><p>نوع و ترکیب مواد اولیه، ضخامت، عرض، تعداد لایه‌ها، حجم سفارش و خدماتی مانند چاپ یا لمینت در قیمت اثر دارند. برای مقایسه قیمت‌ها، مشخصات و واحد محاسبه را یکسان در نظر بگیرید.</p></div><div class="price-chips"><b>مواد اولیه</b><b>ابعاد رول</b><b>تعداد لایه</b><b>تیراژ</b><b>چاپ و لمینت</b></div></div></section>
+
+<section class="faq-section">
+  <div class="wrap faq-layout grid cols2 narrow gap45 stackwide reveal"><div><span class="eyebrow">پرسش‌های متداول</span><h2>پیش از انتخاب فیلم شیرینگ</h2></div><div class="faq-list">
+    <details><summary>فیلم شیرینگ چه تفاوتی با فیلم استرچ دارد؟</summary><p>شیرینگ با دریافت حرارت منقبض می‌شود؛ استرچ با کشیده‌شدن و پیچیدن به دور کالا یا پالت، بار را مهار می‌کند.</p></details>
+    <details><summary>ضخامت و عرض رول چگونه انتخاب می‌شود؟</summary><p>این موارد باید با ابعاد و وزن محصول، نحوه چیدمان و تجهیزات بسته‌بندی هماهنگ شوند؛ عرض رول در مشخصات محصول سفارشی است.</p></details>
+    <details><summary>امکان سفارش فیلم رنگی و چاپ‌دار وجود دارد؟</summary><p>در مشخصات منتشرشده، فیلم شفاف و رنگی و چاپ چندرنگ با روش‌های فلکسو و هلیوگراور ذکر شده است.</p></details>
+  </div></div>
+</section>
+
+
+<section class="guide">
+    <div class="wrap reveal grid cols2 gap45 stackwide">
+    
+    <aside><span class="eyebrow">01 / راهنمای کاربرد</span><h2>از مسئله واقعی خط شروع کنید.</h2><p>به‌جای انتخاب بر اساس یک مشخصه منفرد، محصول و فرایند را کنار هم ببینید.</p><img src="../../theme/img/5.webp" alt="فضای تولید فیلم"></aside><div class="guide-main"><div class="guide-question grid gap12"><b>پیش از انتخاب رول، چه چیزهایی را باید بدانیم؟</b><span>چهار محور کلیدی برای شروع بررسی</span></div><article class="grid colsauto gap14"><em>01</em><div><h3>ابعاد و چیدمان محصول</h3><p>اندازه هر کالا و تعداد اقلام در بسته نهایی.</p></div></article><article class="grid colsauto gap14"><em>02</em><div><h3>وزن و شکل بسته</h3><p>ویژگی‌هایی که در انتخاب ساختار و ابعاد فیلم اثر دارند.</p></div></article><article class="grid colsauto gap14"><em>03</em><div><h3>تجهیزات بسته‌بندی</h3><p>نوع دستگاه و شرایط حرارتی مورد استفاده.</p></div></article><article class="grid colsauto gap14"><em>04</em><div><h3>نمای مورد انتظار</h3><p>شفافیت، رنگ یا نیاز احتمالی به چاپ.</p></div></article></div>
+    
+    </div></section>
+
+<!-- END C5 PAGE CONTENT -->
+
+</main>
+
+
+</div>
+<!-- END theme/product.html -->
+
+
+<!-- BEGIN theme/elem.html -->
+<div class="test-source" data-test-source="elem">
+
+<header class="sitehead">
+ <div class="wrap navinner">
+  <a class="navbrand" href="#top"><img src="../../theme/img/logo.webp" alt="" width="44" height="44"><span>آکام‌پک<small>قدرت تولید، کیفیت ماندگار</small></span></a>
+  <nav class="mainnav"><a href="#industries">کاربرد در صنایع</a><a href="#customers">برندها و مشتریان</a><a href="#markets">بازارهای صادراتی</a></nav>
+  <a class="navcta" href="tel:02156869626">درخواست مشاوره <span>←</span></a>
+  <details class="mobilenav"><summary><span></span><span></span><span></span></summary><nav><a href="#industries">کاربرد در صنایع</a><a href="#customers">برندها و مشتریان</a><a href="#markets">بازارهای صادراتی</a><a href="tel:02156869626">تماس با ما</a></nav></details>
+ </div>
+</header>
+
+<main>
+
+<section class="profile-hero back-dark"><div class="profile-wrap reveal"><div class="profile-hero-meta"><span>گروه شرکت وطن گستر ایرانیان پارسیان</span><span>01 — ABOUT THE COMPANY</span></div><div class="profile-hero-grid"><div class="profile-intro"><span class="eyebrow">روایت یک مسیر تولیدی</span><h1>ساختن،<br><em>با نگاه به فردا.</em></h1><p>آکام‌پک از سال ۱۴۰۰ فعالیت خود را در حوزه تولید فیلم‌های بسته‌بندی آغاز کرد؛ مسیری که با شناخت نیاز صنایع و توسعه گام‌به‌گام ادامه دارد.</p><a href="#story">داستان آکام‌پک <b>↓</b></a></div><figure class="profile-hero-image"><img src="../../theme/img/ceo/ceo18.webp" alt="مدیریت مجموعه آکام‌پک" fetchpriority="high"><figcaption><b>AKAM PACK</b><span>تجربه، تصمیم، حرکت</span></figcaption></figure><div class="profile-hero-aside"><b>۱۴۰۰</b><span>آغاز فعالیت</span><i></i><span>PACKAGING FILMS</span></div></div><div class="profile-hero-foot"><span>قدرت تولید، کیفیت ماندگار</span><span>01 / 05</span></div></div></section>
+
+<section class="profile-people people back-dark"><div class="profile-wrap reveal"><div class="profile-heading"><div><span class="eyebrow">03 / THE PEOPLE</span><h2>آدم‌ها، بخش مهمی<br>از هر دستاوردند.</h2></div><p>پشت فرایندهای روزمره، همکاری همکارانی قرار دارد که هرکدام بخشی از حرکت مجموعه را پیش می‌برند.</p></div><div class="profile-team-grid"><figure class="profile-team-main"><img src="../../theme/img/personnel/4.webp" alt="همکاران آکام‌پک"><figcaption>همراهی در کار روزانه</figcaption></figure><div class="profile-team-note"><span>PEOPLE / CULTURE</span><b>یک مجموعه،<br>با تلاش‌های مشترک ساخته می‌شود.</b><small>AKAM PACK TEAM</small></div><figure class="profile-team-office"><img src="../../theme/img/office/3.webp" alt="فضای کاری آکام‌پک"></figure><button class="profile-team-video" data-open="b19-team-modal" type="button"><i>▶</i><span><b>از نزدیک با تیم آشنا شوید</b><small>WATCH TEAM FILM ↗</small></span></button><figure class="profile-team-detail"><img src="../../theme/img/personnel/10.webp" alt="یکی از همکاران آکام‌پک"></figure></div></div></section>
+
+<section class="profile-future back-dark"><div class="profile-wrap reveal"><div class="future-text"><span class="eyebrow">05 / NEXT CHAPTER</span><h2>یک افق تازه،<br><em>در مرحله‌ی آغاز.</em></h2><p>سایت تولیدی دوم در حال حاضر در مرحله زمین پروژه قرار دارد و ساخت کارخانه در این محل هنوز آغاز نشده است.</p></div><div class="profile-land-grid"><figure class="profile-land-main"><img src="../../theme/img/ceo/ceo47.webp" alt="زمین سایت تولیدی دوم"><figcaption>SECOND SITE / CURRENT LAND</figcaption></figure><div class="profile-land-note"><span>PROJECT 02</span><b>زیرساختِ توسعه<br>از برنامه‌ریزی آغاز می‌شود.</b><p>تصاویر، وضعیت فعلی زمین پروژه را پیش از شروع ساخت‌وساز نشان می‌دهند.</p><button type="button" data-open="b19-site-modal">▶ مشاهده ویدئوی بازدید</button></div><figure class="profile-land-side"><img src="../../theme/img/ceo/ceo53.webp" alt="نمای دیگر زمین پروژه"></figure></div></div></section>
+
+<section class="story-hero back-dark"><div class="story-wrap reveal"><div class="story-meta"><span>گروه شرکت وطن گستر ایرانیان پارسیان</span><span>01 — ABOUT THE COMPANY</span></div><div class="story-grid"><aside class="story-rail"><span>ABOUT AKAM PACK</span><i></i><b>۱۴۰۰</b><small>آغاز فعالیت</small></aside><div class="story-text"><span class="eyebrow">روایت یک مسیر تولیدی</span><h1>از شناخت نیاز،<br><em>تا ساختن راهکار.</em></h1><p>آکام‌پک از سال ۱۴۰۰ در حوزه تولید فیلم‌های بسته‌بندی فعالیت می‌کند؛ مسیری که با شناخت نیاز صنایع و توسعه گام‌به‌گام شکل گرفته است.</p><a href="#story">داستان آکام‌پک <b>↓</b></a></div><div class="story-portraits"><figure><img src="../../theme/img/ceo/ceo1.webp" alt="مدیریت آکام‌پک"><figcaption>مدیریت آکام‌پک</figcaption></figure><figure><img src="../../theme/img/ceo/ceo2.webp" alt="مدیریت مجموعه"><figcaption>نگاه مدیریتی</figcaption></figure><figure><img src="../../theme/img/ceo/ceo3.webp" alt="همراهان مجموعه"><figcaption>همراهان مسیر</figcaption></figure><figure><img src="../../theme/img/ceo/ceo4.webp" alt="مدیریت مجموعه"><figcaption>تجربه و تصمیم</figcaption></figure></div></div><div class="story-foot"><span>قدرت تولید، کیفیت ماندگار</span><span>01 / 05</span></div></div></section>
+
+<section class="story"><div class="story-wrap story-layout reveal"><div class="story-index"><b>02</b><i></i><small>OUR APPROACH</small></div><div><span class="eyebrow">نگاه ما به تولید</span><h2>محصول خوب،<br>از جزئیات شروع می‌شود.</h2><p>در آکام‌پک، انتخاب مواد اولیه، شناخت کاربرد و توجه به مشخصات فنی، بخش‌هایی از یک مسیر به‌هم‌پیوسته‌اند. هدف، ارائه فیلم بسته‌بندی متناسب با نیاز واقعی خطوط تولید و زنجیره تأمین است.</p></div><div class="story-tile"><svg viewBox="0 0 48 48"><path d="M8 14 24 5l16 9v20l-16 9L8 34V14Z M8 14l16 10 16-10 M24 24v19"></path></svg><b>شناخت کاربرد<br>پیش از انتخاب محصول</b><span>ENGINEERED FOR USE</span></div></div></section>
+
+<section class="land"><div class="story-wrap"><div class="heading split reveal"><div><span class="eyebrow">06 / NEXT HORIZON</span><h2>توسعه، پیش از ساخت<br>با برنامه‌ریزی آغاز می‌شود.</h2></div><p>سایت تولیدی دوم در مرحله زمین پروژه قرار دارد و ساخت کارخانه در این محل هنوز آغاز نشده است.</p></div><div class="land-grid"><figure><img src="../../theme/img/ceo/ceo47.webp" alt="زمین سایت تولیدی دوم"><figcaption>SECOND SITE / CURRENT LAND</figcaption></figure><div class="land-tile"><svg viewBox="0 0 48 48"><path d="M7 39 18 10l8 18 6-12 9 23H7Z M17 33h14"></path></svg><span>PROJECT 02</span><b>زیرساختِ توسعه<br>از برنامه‌ریزی آغاز می‌شود.</b><p>تصاویر، وضعیت فعلی زمین پروژه را پیش از شروع ساخت‌وساز نشان می‌دهند.</p><button data-open="ab22-site-modal" type="button">▶ مشاهده ویدئوی بازدید</button></div><figure><img src="../../theme/img/ceo/ceo53.webp" alt="نمای دیگر زمین پروژه"></figure></div></div></section>
+
+<section class="leadership back-dark"><div class="leadership-wrap leadership-grid reveal"><div class="leader-info"><span class="eyebrow">05 / MANAGEMENT</span><h2>تجربه، تصمیم<br>و نگاه بلندمدت.</h2><p>در کنار زیرساخت تولید، نگاه مدیریتی و همراهی اعضای مجموعه، مسیر رشد و توسعه آکام‌پک را شکل می‌دهد.</p><span>گروه شرکت وطن گستر ایرانیان پارسیان</span></div><div class="leadership-photos"><figure><img src="../../theme/img/ceo/ceo7.webp" alt="مدیریت آکام‌پک"><figcaption>مدیریت آکام‌پک</figcaption></figure><figure><img src="../../theme/img/ceo/ceo8.webp" alt="مدیریت مجموعه"><figcaption>همراهی در مسیر توسعه</figcaption></figure></div><div class="leadership-mark"><b>۱۴۰۰</b><i></i><small>ACTIVITY STARTED</small></div></div></section>
+
+<section class="people"><div class="wrap people-grid reveal"><div><span class="eyebrow">همراهی صنایع</span><h2>محصولی برای زنجیره‌های تولید متنوع</h2><p>آب معدنی و نوشیدنی، دارویی و بهداشتی، خودروسازی، غذایی، پتروشیمی و دیگر مجموعه‌های تولیدی از حوزه‌های مصرف این محصولات هستند.</p></div><div class="industry-orbit"><b>صنایع</b><span>نوشیدنی</span><span>دارویی</span><span>خودرو</span><span>غذایی</span><span>پتروشیمی</span></div></div></section>
+
+<section class="hero hero-portraits"><div class="wrap reveal"><div class="hero-visual four"><figure class="portrait"><img src="../../theme/img/ceo/ceo1.webp" alt="تصویر مدیر مجموعه"><figcaption>مدیریت آکام‌پک</figcaption></figure><figure class="portrait"><img src="../../theme/img/ceo/ceo2.webp" alt="تصویر مدیر مجموعه"><figcaption>مدیریت آکام‌پک</figcaption></figure><figure class="portrait"><img src="../../theme/img/ceo/ceo3.webp" alt="تصویر مدیر مجموعه"><figcaption>مدیریت آکام‌پک</figcaption></figure><figure class="portrait"><img src="../../theme/img/ceo/ceo4.webp" alt="تصویر مدیر مجموعه"><figcaption>مدیریت آکام‌پک</figcaption></figure></div><div class="hero-foot"><span>فعالیت تولیدی از سال ۱۴۰۰</span><b>گروه شرکت وطن گستر ایرانیان پارسیان</b></div></div></section>
+
+<section class="hero hero-feature"><div class="wrap reveal"><div class="hero-heading"><span class="eyebrow">درباره آکام‌پک</span><h1>نگاه‌های متفاوت، مسیر مشترک</h1><p>یک قاب شاخص در کنار سه قاب مکمل، با تناسب‌های ثابت و بدون شکست ارتفاع.</p></div><div class="hero-visual feature"><div class="feature-main"><figure class="portrait"><img src="../../theme/img/ceo/ceo10.webp" alt="تصویر مدیر مجموعه"><figcaption>مدیریت آکام‌پک</figcaption></figure></div></div><div class="hero-foot"><span>فعالیت تولیدی از سال ۱۴۰۰</span><b>گروه شرکت وطن گستر ایرانیان پارسیان</b></div></div></section>
+
+<section class="paper-intro"><div class="paper-wrap intro-grid reveal"><div class="intro-index"><span>01</span><i></i><small>از سال ۱۴۰۰</small></div><div class="intro-text"><span class="eyebrow">گروه شرکت وطن گستر ایرانیان پارسیان</span><h1>تولید، با تکیه بر شناخت و دقت</h1><p>آکام‌پک از سال ۱۴۰۰ مسیر تولید فیلم‌های بسته‌بندی را آغاز کرده است؛ مسیری که بر شناخت نیاز صنایع، توجه به جزئیات فنی و توسعه مرحله‌به‌مرحله استوار است.</p><b class="signature">آکامپک انتخابی تک</b></div><figure class="intro-photo"><img src="../../theme/img/ceo/ceo52.webp" alt="مدیریت آکام‌پک"></figure></div></section>
+
+<section class="paper-products"><div class="paper-wrap reveal"><div class="heading split reveal"><div><span class="eyebrow">سبد محصولات</span><h2>چهار راهکار برای نیازهای متفاوت</h2></div><p>محصولات آکام‌پک در چهار گروه اصلی، کاربردهای متنوع بسته‌بندی صنعتی و کشاورزی را پوشش می‌دهند.</p></div><div class="product-columns"><article><span>۰۱</span><h3>فیلم استرچ</h3><p>برای تثبیت بار، محافظت از کالا و سامان‌دهی بسته‌ها در انبارداری و حمل‌ونقل.</p><b>STRETCH FILM</b></article><article><span>۰۲</span><h3>فیلم شیرینگ</h3><p>پوشش حرارتی برای بسته‌بندی محصولات با توجه به نوع کالا و فرایند مصرف.</p><b>SHRINK FILM</b></article><article><span>۰۳</span><h3>فیلم پلی‌اتیلن</h3><p>راهکاری چندمنظوره برای بسته‌بندی و مصارف متنوع در محیط‌های تولیدی.</p><b>POLYETHYLENE</b></article><article><span>۰۴</span><h3>استرچ سیلاژ</h3><p>فیلم تخصصی برای بسته‌بندی علوفه و نگهداری سیلاژ.</p><b>SILAGE FILM</b></article></div></div></section>
+
+<section class="management-note"><div class="light-wrap management-note-grid reveal"><div class="management-quote"><span>“</span><p>توسعه پایدار، به تصمیم‌های سنجیده و همراهی مستمر نیاز دارد.</p></div><figure><img src="../../theme/img/ceo/ceo9.webp" alt="مدیریت مجموعه"></figure><div class="management-caption"><span class="eyebrow">مدیریت مجموعه</span><h2>تجربه در کنار نگاه بلندمدت</h2><p>هدایت مسیر توسعه، با توجه به توان تولید، نیاز مشتریان و فرصت‌های پیش‌رو انجام می‌شود.</p></div></div></section>
+
+<section class="land-blueprint"><div class="light-wrap blueprint-grid reveal"><div class="blueprint"><span class="eyebrow">پروژه توسعه</span><h2>زمین سایت دوم؛<br>آغاز یک برنامه آینده‌نگر</h2><p>سایت تولیدی دوم در وضعیت فعلی زمین پروژه است و هنوز عملیات ساخت کارخانه در آن شروع نشده است.</p><div class="blueprint-label"><b>02</b><span>SECOND SITE / LAND STAGE</span></div></div><div class="blueprint-images"><img src="../../theme/img/ceo/ceo48.webp" alt="زمین پروژه سایت دوم"><img src="../../theme/img/ceo/ceo53.webp" alt="نمای دیگری از زمین سایت دوم"></div><div class="blueprint-stamp">FUTURE<br>DEVELOPMENT</div></div></section>
+
+<section class="manifesto"><div class="clean-wrap manifesto-grid reveal"><div class="manifesto-title"><span class="eyebrow">رویکرد مجموعه</span><h2>محصول، فقط یک رول فیلم نیست.</h2></div><div class="manifesto-text"><p>هر محصول بسته‌بندی باید با کاربرد، شرایط نگهداری و مسیر جابه‌جایی کالا هماهنگ باشد. توجه به این جزئیات، نقطه شروع انتخاب و تولید محصول مناسب است.</p><div class="manifesto-tags"><span>کاربرد</span><span>مشخصات فنی</span><span>کیفیت</span><span>تأمین</span></div></div></div></section>
+
+<section class="journey-opening journey-panel"><div class="journey-wrap has-visual reveal"><div class="journey-count">01<i></i><small>AKAM PACK</small></div><div class="journey"><span class="eyebrow">معرفی مجموعه</span><h1>آغاز یک مسیر هدفمند</h1><p>آکام‌پک فعالیت خود را از سال ۱۴۰۰ آغاز کرد؛ با تمرکز بر تولید فیلم‌های بسته‌بندی و شناخت نیاز واقعی صنایع.</p></div><figure class="visual"><img src="../../theme/img/ceo/ceo52.webp" alt="آغاز یک مسیر هدفمند"></figure></div></section>
+
+<section class="journey-milestones journey-panel"><div class="journey-wrap reveal"><div class="journey-count">02<i></i><small>AKAM PACK</small></div><div class="journey"><span class="eyebrow">آکام‌پک / 02</span><h2>گام‌هایی که مسیر را ساختند</h2><p>توسعه مجموعه با تصمیم‌های مرحله‌ای، شناخت بازار و توجه به کیفیت محصول پیش رفته است.</p></div></div></section>
+
+<section class="journey-office journey-panel"><div class="journey-wrap has-visual reveal"><div class="journey-count">07<i></i><small>AKAM PACK</small></div><div class="journey"><span class="eyebrow">آکام‌پک / 07</span><h2>فضای هماهنگی و پیگیری</h2><p>ارتباط میان واحدها و پاسخ‌گویی منظم، بخشی از تجربه همکاری با مجموعه است.</p></div><figure class="visual"><img src="../../theme/img/office/5.webp" alt="فضای هماهنگی و پیگیری"></figure></div></section>
+
+<section class="journey-future journey-panel"><div class="journey-wrap has-visual reveal"><div class="journey-count">09<i></i><small>AKAM PACK</small></div><div class="journey"><span class="eyebrow">آکام‌پک / 09</span><h2>زمینه‌ای برای توسعه</h2><p>سایت تولیدی دوم در حال حاضر زمین پروژه است و به‌عنوان بخشی از برنامه توسعه آینده در نظر گرفته شده است.</p></div><figure class="visual"><img src="../../theme/img/ceo/ceo47.webp" alt="زمینه‌ای برای توسعه"></figure></div></section>
+
+<section class="atelier-statement atelier-panel"><div class="atelier-wrap reveal"><div class="atelier-side"><span>01</span><i></i><small>COMPANY PROFILE</small></div><div class="atelier"><span class="eyebrow">نگاهی به آکام‌پک</span><h1>تولید با شناخت آغاز می‌شود</h1><p>هر سفارش، کاربرد و شرایط خاص خود را دارد. شناخت این تفاوت‌ها، نقطه شروع انتخاب راهکار بسته‌بندی است.</p></div><figure class="visual"><img src="../../theme/img/product/sh5.webp" alt="تولید با شناخت آغاز می‌شود"></figure></div></section>
+
+<section class="atelier-identity atelier-panel"><div class="atelier-wrap reveal"><div class="atelier-side"><span>02</span><i></i><small>COMPANY PROFILE</small></div><div class="atelier"><span class="eyebrow">نگاهی به آکام‌پک</span><h2>هویت یک مجموعه تولیدی</h2><p>آکام‌پک، برند گروه شرکت وطن گستر ایرانیان پارسیان است؛ فعالیت مجموعه از سال ۱۴۰۰ آغاز شده است.</p></div><div class="atelier-mark"><strong>۱۴۰۰</strong><span>آغاز فعالیت</span></div></div></section>
+
+<section class="hero hero-frame contact-hero"><div class="wrap frame-grid reveal"><div class="frame-image"><img src="../../theme/img/personnel/7.webp" alt="همکار آکام‌پک"><span>AKAM PACK / CONTACT</span></div><div class="frame"><span class="eyebrow">LET'S MAKE THE CONNECTION</span><h1>از یک پرسش ساده،<br><strong>تا یک همکاری ماندگار.</strong></h1><p>هر مسیری با شنیدن نیاز شما آغاز می‌شود. برای گفت‌وگو درباره محصولات و همکاری، پیام بگذارید.</p><a class="jump" href="#message-contact82">با ما گفت‌وگو کنید <b>↓</b></a><div class="frame-rule">۰۱ <i></i> ۰۳</div></div></div></section>
+
+
+<section class="message contact-root message-contact82"><div class="wrap reveal"><div class="message-head"><div><span class="eyebrow">۰۲ / فرم ارتباط</span><h2>درخواستتان را برای ما بنویسید.</h2></div><p>اطلاعات تماس خود را وارد کنید تا امکان پیگیری درخواستتان فراهم شود.</p></div><div class="message-grid"><div class="message-photo"><img src="../../theme/img/personnel/8.webp" alt="همکار آکام‌پک"><div><b>در کنار شما هستیم</b><span>پاسخ‌گویی و همراهی</span></div></div><form class="contact-form" action="mailto:info@akampack.com" method="post" enctype="text/plain"><label>نام و نام خانوادگی <em>*</em><input type="text" name="نام و نام خانوادگی" autocomplete="name" required="" placeholder="نام شما"></label><label>شماره همراه <em>*</em><input name="شماره همراه" type="tel" autocomplete="tel" required="" placeholder="شماره تماس"></label><label>موضوع درخواست<select name="موضوع"><option>مشاوره و اطلاعات محصول</option><option>همکاری تجاری</option><option>پیگیری سفارش</option><option>سایر موارد</option></select></label><label>ایمیل<input name="ایمیل" type="email" autocomplete="email" placeholder="ایمیل شما"></label><label class="wide">متن پیام <em>*</em><textarea name="متن پیام" rows="4" required="" placeholder="پیام شما..."></textarea></label><div class="submit"><button type="submit">ارسال درخواست <b>↗</b></button><small>با انتخاب دکمه، نرم‌افزار ایمیل دستگاه شما باز می‌شود.</small></div></form></div></div></section>
+<section class="visit contact-root"><div class="wrap visit-grid reveal"><div><span class="eyebrow">۰۳ / نشانی مجموعه</span><h2>میزبان دیدار شما هستیم.</h2><p>تهران، شهرستان بهارستان، شهرک صنعتی قلعه‌میر، خیابان شهید شهریاری، پلاک ۱۲۲</p><a href="https://www.google.com/maps/search/?api=1&amp;query=%D8%B4%D9%87%D8%B1%DA%A9%20%D8%B5%D9%86%D8%B9%D8%AA%DB%8C%20%D9%82%D9%84%D8%B9%D9%87%E2%80%8C%D9%85%DB%8C%D8%B1" target="_blank" rel="noopener">مسیریابی <b>↗</b></a></div><img src="../../theme/img/office/2.webp" alt="فضای دفتر آکام‌پک"></div></section>
+
+<section class="">
+    <div class="reveal">
+      <div class="">AKAM PACK <span>CONTACT</span></div>
+      <p class="eyebrow">ارتباط مستقیم</p>
+      <h1>برای ارتباط،<br><em>یک مسیر روشن</em></h1>
+      <p class="">برای گفت‌وگو درباره محصولات و همکاری، از راه ارتباطی زیر با آکام‌پک در تماس باشید.</p>
+      <div class=""><span>01</span><i></i><span>CONTACT CHANNEL</span></div>
+    </div>
+  </section>
+
+<section class="contact-scene layout-cutout">
+   <div class="scene-inner reveal">
+    <header class="scene-heading"><div><span class="eyebrow">AKAM PACK · CONTACT</span><h2>مسیرهای ارتباط</h2></div><p>گوشه‌های بریده و سطح‌های رنگی برای حس پوستر گرافیکی.</p></header>
+    <div class="contact-grid grid cols4 gap18"><a class="contact-card" href="mailto:support@akampack.com">
+  <span class="contact-icon">↗</span>
+  <span class="contact-label">پشتیبانی</span>
+  <strong class="contact-value" dir="ltr">support@akampack.com</strong>
+  <span class="card-mark">↗</span>
+ </a>
+<a class="contact-card" href="tel:+982156869626">
+  <span class="contact-icon">☎</span>
+  <span class="contact-label">تلفن تماس</span>
+  <strong class="contact-value" dir="ltr">021 5686 9626</strong>
+  <span class="card-mark">↗</span>
+ </a>
+<a class="contact-card" href="mailto:info@akampack.com">
+  <span class="contact-icon">✉</span>
+  <span class="contact-label">ایمیل عمومی</span>
+  <strong class="contact-value" dir="ltr">info@akampack.com</strong>
+  <span class="card-mark">↗</span>
+ </a>
+<a class="contact-card" href="tel:+982156869696">
+  <span class="contact-icon">◉</span>
+  <span class="contact-label">خط دوم</span>
+  <strong class="contact-value" dir="ltr">021 5686 9696</strong>
+  <span class="card-mark">↗</span>
+ </a></div>
+   </div>
+  </section>
+
+<section class="three-hero">
+    <div class="three-wrap three-hero-grid reveal">
+      <div class="contact-intro"><span class="eyebrow">AKAM PACK / CONTACT</span><h1>همیشه راهی<br>برای <b>ارتباط</b> هست</h1><p>برای ارتباط با مجموعه آکام‌پک، از مسیرهای مستقیم تلفنی و ایمیل استفاده کنید.</p></div>
+      <div class="three-hero-side"><span class="three-vertical">CONTACT INFORMATION</span><div class="three-big-number">۲</div><small>مسیر تماس تلفنی</small></div>
+    </div>
+  </section>
+
+<section class="contact-section staff back-dark"><div class="wrap reveal"><div class="intro-text"><span class="eyebrow">AKAM PACK / CONTACT</span><h2>اطلاعات تماس</h2><p class="lead">راه ارتباط را وارد کنید تا پاسخ را به شما برسانیم.</p><div class="person"><img src="../../theme/img/personnel/13.webp" alt="همکار آکام‌پک"><i></i><div><strong>پاسخگوی شما</strong><small>همراه شما در مسیر ارتباط با آکام‌پک</small></div></div></div><div class="form-side"><form action="mailto:info@akampack.com" method="post" enctype="text/plain"><div class="form-grid"><div class="field"><input type="text" name="name" autocomplete="name" placeholder="نام و نام خانوادگی" required=""></div><div class="field"><input name="phone" type="tel" autocomplete="tel" placeholder="شماره تماس" required=""></div><div class="field"><input name="email" type="email" autocomplete="email" placeholder="ایمیل"></div><div class="field"><select name="subject"><option value="">انتخاب موضوع</option><option>مشاوره و استعلام قیمت</option><option>درخواست همکاری</option><option>پیگیری سفارش</option></select></div><div class="field field-message"><textarea name="message" placeholder="پیام خود را بنویسید..." required=""></textarea></div></div><div class="actions"><small>اطلاعات شما برای پیگیری درخواست استفاده می‌شود.</small><button class="send" type="submit">ارسال درخواست <span>↗</span></button></div></form></div></div></section>
+
+<section class="contact-mosaic">
+   <div class="wrap reveal">
+    <header class="mosaic-heading"><div><span class="eyebrow">AKAM PACK · CONTACT</span><h2>پاسخ‌گوی شما</h2></div><p>چهار کاشی رنگی/توخالی در ترکیب شطرنجی.</p></header>
+    <div class="mosaic-grid grid cols4 gap18"><a class="mosaic-card" href="mailto:support@akampack.com">
+  <span class="mosaic-icon">↗</span>
+  <span class="mosaic-label">پشتیبانی</span>
+  <strong class="mosaic-value" dir="ltr">support@akampack.com</strong>
+  <span class="mosaic-mark">↗</span>
+ </a>
+<a class="mosaic-card" href="tel:+982156869626">
+  <span class="mosaic-icon">☎</span>
+  <span class="mosaic-label">تلفن تماس</span>
+  <strong class="mosaic-value" dir="ltr">021 5686 9626</strong>
+  <span class="mosaic-mark">↗</span>
+ </a>
+<a class="mosaic-card" href="mailto:info@akampack.com">
+  <span class="mosaic-icon">✉</span>
+  <span class="mosaic-label">ایمیل عمومی</span>
+  <strong class="mosaic-value" dir="ltr">info@akampack.com</strong>
+  <span class="mosaic-mark">↗</span>
+ </a>
+<a class="mosaic-card" href="tel:+982156869696">
+  <span class="mosaic-icon">◉</span>
+  <span class="mosaic-label">خط دوم</span>
+  <strong class="mosaic-value" dir="ltr">021 5686 9696</strong>
+  <span class="mosaic-mark">↗</span>
+ </a></div>
+   </div>
+  </section>
+
+<section class="contact-options">
+   <div class="wrap reveal">
+    <header class="contact-heading"><div><span class="eyebrow">AKAM PACK · CONTACT</span><h2>راه‌های ارتباطی</h2></div><p>کارت‌های برجسته با حاشیه‌های نامتقارن.</p></header>
+    <div class="contact-options-grid grid cols4 gap18"><a class="contact-option" href="tel:+982156869626">
+  <span class="option-icon">☎</span>
+  <span class="option-label">تلفن تماس</span>
+  <strong class="option-value" dir="ltr">021 5686 9626</strong>
+  <span class="option-mark">↗</span>
+ </a>
+<a class="contact-option" href="mailto:info@akampack.com">
+  <span class="option-icon">✉</span>
+  <span class="option-label">ایمیل عمومی</span>
+  <strong class="option-value" dir="ltr">info@akampack.com</strong>
+  <span class="option-mark">↗</span>
+ </a>
+<a class="contact-option" href="tel:+982156869696">
+  <span class="option-icon">◉</span>
+  <span class="option-label">خط دوم</span>
+  <strong class="option-value" dir="ltr">021 5686 9696</strong>
+  <span class="option-mark">↗</span>
+ </a>
+<a class="contact-option" href="mailto:support@akampack.com">
+  <span class="option-icon">↗</span>
+  <span class="option-label">پشتیبانی</span>
+  <strong class="option-value" dir="ltr">support@akampack.com</strong>
+  <span class="option-mark">↗</span>
+ </a></div>
+   </div>
+  </section>
+
+<section class="contact-tiles"><div class="wrap reveal"><header class="tiles-heading"><div><small>راه‌های ارتباطی آکام‌پک</small><h2>یک تماس تا گفت‌وگو</h2></div><p>راه ارتباطی موردنظر خود را انتخاب کنید</p></header><div class="tiles-grid featured-grid grid cols4 gap14"><a class="contact-tile contact-accent" href="tel:+982156869696"><span class="contact-tile-icon">◉</span><small>خط دوم</small><strong dir="ltr">021 5686 9696</strong><i>↗</i></a><a class="contact-tile" href="mailto:support@akampack.com"><span class="contact-tile-icon">↗</span><small>پشتیبانی</small><strong dir="ltr">support@akampack.com</strong><i>↗</i></a><a class="contact-tile contact-accent" href="tel:+982156869626"><span class="contact-tile-icon">☎</span><small>تلفن تماس</small><strong dir="ltr">021 5686 9626</strong><i>↗</i></a><a class="contact-tile" href="mailto:support@akampack.com"><span class="contact-tile-icon">↗</span><small>پشتیبانی</small><strong dir="ltr">support@akampack.com</strong><i>↗</i></a></div></div></section>
+
+<section class="scene form-scene"><div class="wrap reveal"><header class="intro"><div><span class="eyebrow">AKAM PACK / CONTACT</span><h2>درخواست مشاوره</h2></div><p>برای ارتباط با آکام‌پک، فرم زیر را تکمیل کنید. همکاران ما درخواست شما را بررسی می‌کنند.</p></header><div class="composition"><form class="form-card" action="mailto:info@akampack.com" method="post" enctype="text/plain"><div class="fields">
+<div class="field"><label>نام و نام خانوادگی<input type="text" name="name" autocomplete="name" placeholder="نام شما" required=""></label></div>
+<div class="field"><label>شماره تماس<input name="phone" type="tel" autocomplete="tel" placeholder="09xxxxxxxxx" required=""></label></div>
+<div class="field"><label>ایمیل<input name="email" type="email" autocomplete="email" placeholder="name@example.com"></label></div>
+<div class="field"><label>موضوع درخواست<select name="subject"><option value="">موضوع را انتخاب کنید</option><option>مشاوره و استعلام قیمت</option><option>درخواست همکاری</option><option>پیگیری سفارش</option><option>سایر موارد</option></select></label></div>
+<div class="field field-message"><label>متن پیام<textarea name="message" rows="4" placeholder="توضیحات و درخواست خود را بنویسید..." required=""></textarea></label></div></div><div class="form-bottom"><button class="send" type="submit"><span>ارسال درخواست</span><b>↗</b></button><p class="hint">فیلدهای ستاره‌دار الزامی هستند.</p></div></form><div class="art"><div class="art-icon">◉</div><strong>در کنار شما هستیم</strong><small>AKAM PACK · 05</small></div></div></div></section>
+
+<section class="info-scene layout-hatch-feature"><div class="info-wrap reveal"><header class="scene-intro"><span class="eyebrow">AKAM PACK · CONTACT</span><h2>تلفن و ایمیل</h2><p>خانه هاشورخورده در کنار کارت رنگی و باکس اطلاعات.</p></header><div class="info-mosaic"><div class="tile tile-hatch"><b>AKAM PACK</b><span>CONTACT CHANNELS</span></div>
+<a class="tile contact featured" href="tel:+982156869696"><span class="tile-icon">◉</span><span class="tile-title">خط دوم</span><strong dir="ltr">021 5686 9696</strong><i>↗</i></a>
+<div class="tile tile-titlebox"><span class="eyebrow tile">AKAM PACK / CONTACT</span><h3>تلفن و ایمیل</h3></div>
+<a class="tile contact" href="mailto:support@akampack.com"><span class="tile-icon">↗</span><span class="tile-title">پشتیبانی</span><strong dir="ltr">support@akampack.com</strong><i>↗</i></a></div></div></section>
+
+<section class="contact-channels contact-section"><div class="contact-wrap channel-layout reveal"><div class="section-text"><small>راه‌های ارتباطی</small><h2>راه‌های ارتباط با آکام‌پک</h2><p>از طریق ایمیل سازمانی یا فرم پیام، درخواست خود را با ما در میان بگذارید.</p></div><div class="channel-list"><a href="mailto:info@akampack.com"><span class="channel-icon">✉</span><span><small>ایمیل عمومی</small><b>info@akampack.com</b></span><i>↗</i></a><a href="mailto:support@akampack.com"><span class="channel-icon">↗</span><span><small>پشتیبانی</small><b>support@akampack.com</b></span><i>↗</i></a></div></div></section>
+
+<section class="contact-map contact-section"><div class="contact-wrap address-layout reveal"><div class="section-text"><small>نشانی آکام‌پک</small><h2>موقعیت مجموعه</h2><p>برای برنامه‌ریزی مراجعه حضوری، نشانی مجموعه را پیش از حرکت بررسی کنید.</p><a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=%D8%B4%D9%87%D8%B1%DA%A9+%D8%B5%D9%86%D8%B9%D8%AA%DB%8C+%D9%82%D9%84%D8%B9%D9%87+%D9%85%DB%8C%D8%B1+%D8%AE%DB%8C%D8%A7%D8%A8%D8%A7%D9%86+%D8%B4%D9%87%DB%8C%D8%AF+%D8%B4%D9%87%D8%B1%DB%8C%D8%A7%D8%B1%DB%8C+122" target="_blank" rel="noopener">مشاهده موقعیت روی نقشه ↗</a></div><figure class="visual"><img src="../../theme/img/office/2.webp" alt="موقعیت مجموعه"></figure></div></section>
+
+<section class="hero production-hero"><div class="wrap reveal"><div class="copy"><span class="eyebrow">ENGINEERING / FILM TECHNOLOGY</span><h1>مهندسیِ دقیق،<br>تولیدِ هوشمندانه، کیفیتی ماندگار</h1><p>آکام‌پک فیلم‌های بسته‌بندی را برای کاربردهای متنوع صنعتی و تجاری تولید می‌کند. انتخاب ساختار و مشخصات هر فیلم، با توجه به نوع محصول و روش بسته‌بندی انجام می‌شود.</p><a class="pill" href="#shop">مشاهده توانمندی‌ها ↓</a></div><div class="heroimg"><img src="../../theme/img/12.webp" alt="سرپرست در حال بررسی رول‌های فیلم همراه با یکی از کارکنان در سالن کارخانه"></div></div></section>
+
+<section class="brands customers"><div class="wrap reveal"><div class="heading split reveal"><div><span class="eyebrow">برندها و مشتریان</span><h2>اعتماد در زنجیره تولید و تأمین</h2></div><p>نام برندهایی از صنایع گوناگون در سوابق معرفی مشتریان آکام‌پک دیده می‌شود؛ نشانه‌ای از ارتباط محصولات بسته‌بندی با نیازهای متنوع بازار.</p></div><div class="brand-grid reveal">
+<div><img src="../../theme/img/b1.webp" alt="لوگوی عالیس"></div><div><img src="../../theme/img/b2.webp" alt="لوگوی آب معدنی دماوند"></div><div><img src="../../theme/img/b3.webp" alt="لوگوی کاله"></div><div><img src="../../theme/img/b4.webp" alt="لوگوی نستله واترز"></div><div><img src="../../theme/img/b5.webp" alt="نشان سایپا"></div><div><img src="../../theme/img/b6.webp" alt="لوگوی زمزم"></div><div><img src="../../theme/img/b7.webp" alt="نشان بهنوش ایران"></div><div><img src="../../theme/img/b8.webp" alt="نشان داروپخش؛ موجود در آرشیو تصویری"></div>
+</div></div></section>
+
+<section class="about"><div class="container about-grid reveal"><div class="about-visual"><img src="../../theme/img/6.webp" alt="نمای بیرونی ساختمان و ورودی آکام‌پک با پرچم ایران"></div><div class="about-text"><span class="eyebrow">درباره آکام‌پک</span><h2>نگاه صنعتی،<br>تعهد به کیفیت تولید</h2><p>گروه شرکت وطن گسترایرانیان پارسیان با برند آکام‌پک از سال ۱۴۰۰ وارد عرصه تولید شده است. تمرکز ما بر تولید فیلم‌های پلی‌اتیلن، استرچ و شرینک و پاسخ‌گویی به نیازهای متنوع بسته‌بندی در صنایع مختلف است.</p><div class="check-list"><div class="check"><i>✓</i> تولید فیلم‌های بسته‌بندی</div><div class="check"><i>✓</i> تنوع خانواده‌های محصول</div><div class="check"><i>✓</i> کاربردهای صنعتی و کشاورزی</div><div class="check"><i>✓</i> بررسی نیاز هر سفارش</div></div><a class="btn" href="#contact">بیشتر درباره ما <span>←</span></a></div></div></section>
+
+<section class="cta contact"><div class="container reveal"><div class="cta-panel"><div><h2>انتخاب دقیق،آغاز همکاری مطمئن</h2><p>درباره محصول، روش مصرف و مشخصات موردنیاز خود با کارشناسان آکام‌پک گفت‌وگو کنید.</p></div><a class="btn" href="mailto:info@akampack.com">ارتباط با کارشناسان <span>←</span></a></div></div></section>
+
+<section class="engineering"><div class="engineering-image reveal"><img src="../../theme/img/22.webp" alt="نمای نزدیک رول و محور دستگاه تولید فیلم"><span>PROCESS DETAIL / ARCHIVE IMAGE</span></div><div class="engineering-text"><span class="eyebrow">03 / ENGINEERING APPROACH</span><h2>ساختار فیلم،<br>پایه عملکرد آن است</h2><p>فیلم استرچ آکام‌پک در محتوای معرفی محصول با ساختار پنج‌لایه توصیف شده است. ساختار چندلایه و ویژگی‌هایی مانند کشش، چسبندگی و مقاومت در برابر پارگی باید در کنار نوع بار، دستگاه بسته‌بندی و شرایط مصرف ارزیابی شوند.</p><div class="metrics"><div><strong>ساختار</strong><small>چندلایه برای فیلم استرچ</small></div><div><strong>کشش</strong><small>متناسب با نوع فیلم و کاربرد</small></div><div><strong>چسبندگی</strong><small>یکی از معیارهای ارزیابی عملکرد</small></div></div><p class="caveat">ارزیابی نهایی باید بر پایه مشخصات همان سفارش، روش آزمون و شرایط واقعی مصرف انجام شود.</p></div></section>
+
+<section class="development"><figure><img src="../../theme/img/ceo/ceo1.webp" alt="نمای نزدیک رول و محور دستگاه تولید فیلم"></figure><div class="reveal"><span class="eyebrow">03 / R&amp;D &amp; MATERIAL EFFICIENCY</span><h2>توسعه هدفمند،<br>برای عملکرد سنجیده</h2><p>در توسعه فیلم استرچ، امکان تنظیم ضخامت و بررسی افزودنی‌های تخصصی برای بهبود ویژگی‌هایی مانند مقاومت در برابر سوراخ‌شدگی مطرح است. مشخصات هر سفارش با توجه به کاربرد موردنظر تعریف می‌شود.</p><div class="points"><b>بهینه‌سازی ضخامت</b><b>بررسی افزودنی‌های تخصصی</b><b>تطبیق با شرایط مصرف</b></div></div></section>
+
+<section class="splitbox split-style1 story-a1">
+  <div class="container grid reveal">
+    <div class="splitboxlead">
+      <span class="eyebrow">درباره آکام‌پک</span>
+      <h2>تولید از سال ۱۴۰۰</h2>
+      <p>گروه شرکت وطن گستر ایرانیان پارسیان، با برند آکام‌پک، فعالیت خود را از سال ۱۴۰۰ آغاز کرده است. هدف ما تسهیل بسته‌بندی نهایی کالا و ارائه محصولاتی متناسب با نیاز صنایع غذایی، دارویی، نوشیدنی و صنعتی است.</p>
+    </div>
+    <!-- component: cardgrid | style: card-style1 | columns: 3 -->
+    <div class="cardgrid card-style1">
+      <article class="card"><b>۰۱</b><h3>کیفیت</h3><p>توجه به کشش، چسبندگی، ضخامت و ویژگی‌های موردنیاز</p></article>
+      <article class="card"><b>۰۲</b><h3>توان تولید</h3><p>تولید چهار خانواده فیلم برای صنایع گوناگون</p></article>
+      <article class="card"><b>۰۳</b><h3>همراهی</h3><p>تطبیق ویژگی‌های فیلم با شرایط مصرف</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="imagebox img-style2 back-light imagebox-01">
+  <div class="imageboxmedia imageboxpair reveal">
+    <img src="../../theme/img/10.webp" alt="دستگاه تونلی بسته‌بندی شرینک در حال عبور کارتن‌ها زیر فیلم">
+    <img src="../../theme/img/2.webp" alt="رول‌های فیلم شفاف آکام‌پک در فضای انبار">
+  </div>
+  <div class="imageboxcontent">
+    <span class="eyebrow">سبد محصولات</span>
+    <h2>از رول تا بسته‌بندی</h2>
+    <p>آکام‌پک فیلم‌های پلی‌اتیلن را در قالب رول تولید می‌کند تا در فرایندهای گوناگون بسته‌بندی به کار گرفته شوند. یکی از این کاربردها بسته‌بندی شرینک است؛ در این روش، فیلم دور محصولات یا مجموعه‌ای از کارتن‌ها قرار می‌گیرد و با عبور از تونل حرارتی، جمع می‌شود و آن‌ها را دربرمی‌گیرد.</p>
+    <ul>
+      <li>رول‌های فیلم پلی‌اتیلن شفاف برای مصارف بسته‌بندی</li>
+      <li>فیلم شرینک برای بسته‌بندی حرارتی محصولات و کارتن‌ها</li>
+      <li>جمع‌شدن فیلم بر اثر حرارت و شکل‌گیری پوشش دور کالا</li>
+      <li>تولید فیلم با مشخصات فنی متناسب با کاربرد و نیاز مشتری</li>
+    </ul>
+    <a class="button blue" href="mailto:info@akampack.com">مشاوره انتخاب محصول　↗</a>
+  </div>
+</section>
+
+<section class="customers">
+<div class="container reveal">
+<div class="heading split reveal"><div><span class="eyebrow">برندهای نام‌برده‌شده</span><h2>مشتریان و نام‌های تجاری معرفی‌شده</h2></div><p>نشان‌های تصویری آرشیوی در کنار نام برندها؛ نمایش آن‌ها به‌تنهایی وضعیت همکاری جاری یا مجوز مستقل استفاده را اثبات نمی‌کند.</p></div>
+<div class="brand-grid reveal">
+<div><img src="../../theme/img/b1.webp" alt="نشان عالیس"><span>عالیس</span></div>
+<div><img src="../../theme/img/b2.webp" alt="نشان آب معدنی دماوند"><span>دماوند</span></div>
+<div><img src="../../theme/img/b3.webp" alt="نشان کاله"><span>کاله</span></div>
+<div><img src="../../theme/img/b4.webp" alt="نشان نستله واترز ایران"><span>نستله واترز ایران</span></div>
+<div><img src="../../theme/img/b6.webp" alt="نشان زمزم"><span>زمزم</span></div>
+<div><img src="../../theme/img/b7.webp" alt="نشان بهنوش"><span>بهنوش</span></div>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer class="sitefooter"><div class="wrap footermain"><a class="footerbrand" href="#top"><img src="../../theme/img/logo.webp" alt="" width="42" height="42"><span>آکام‌پک<small>قدرت تولید، کیفیت ماندگار</small></span></a><p>تجلی کیفیت، قدرت تولید و نگاه آینده‌نگر در صنعت بسته‌بندی</p></div><div class="wrap footerbottom"><span>گروه شرکت وطن گستر ایرانیان پارسیان · آکام‌پک</span><a href="https://akampack.com/">akampack.com</a></div></footer>
+
+
+
+</div>
+<!-- END theme/elem.html -->
+
+<script src="../../theme/script.js" defer=""></script>
+
+
+</body></html>
