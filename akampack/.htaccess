@@ -16,6 +16,9 @@ Options -Indexes
   # Internal application code and non-public operational directories.
   RewriteRule ^(app|storage|private|tests|vendor|docs|database|migrations|\.git|\.github)(/|$) - [F,L,NC]
 
+  # The preflight entry point is CLI-only and must never be exposed over HTTP.
+  RewriteRule ^install/preflight\.php$ - [F,L,NC]
+
   # Hidden files and directories; allow ACME challenges under root or subpath installs.
   RewriteCond %{REQUEST_URI} !/\.well-known/acme-challenge/
   RewriteRule (^|/)\. - [F,L]
