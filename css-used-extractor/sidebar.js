@@ -164,6 +164,7 @@ function auditNewCode(){
  if(/<iframe\b/i.test(html))findings.push({area:"HTML",message:"iframe برخلاف استاندارد پروژه است؛ از ساختار جایگزین استفاده کن."});
  for(const m of css.matchAll(/\.([_a-zA-Z][\w-]*)/g)){if(/^(?:c\d+|p\d+|b\d+|s\d+)-|-[a-z]\d+$|^(?:temp|test|tmp)-/i.test(m[1]))findings.push({area:"CSS",message:"selector دارای کلاس موقت/شماره‌دار است: ."+m[1]});if(/^(?:akam|akampack)(?:[-_]|$)/i.test(m[1]))findings.push({area:"CSS",message:"نام برند در کلاس آمده است؛ نام عمومی انتخاب کن: ."+m[1]});}
  for(const m of script.matchAll(/(?:classList\.(?:add|remove|toggle|contains)|className\s*(?:\+?=)|setAttribute\s*\(\s*['"]class['"])[^;\n]{0,180}/g))for(const cls of m[0].matchAll(/\b(c\d+|p\d+|b\d+|s\d+)-[\w-]+/g))findings.push({area:"JavaScript",message:"کلاس موقت/شماره‌دار در JavaScript استفاده شده: "+cls[0]});
+ for(const m of script.matchAll(/(?:classList\.(?:add|remove|toggle|contains)|className\s*(?:\+?=)|setAttribute\s*\(\s*['"]class['"])[^;\n]{0,180}/g))for(const cls of m[0].matchAll(/\b(?:akam|akampack)[-_][\w-]+/gi))findings.push({area:"JavaScript",message:"نام برند در کلاس JavaScript آمده است؛ نام عمومی انتخاب کن: "+cls[0]});
  const result={checkedAt:new Date().toISOString(),counts:{html:html.length,css:css.length,javascript:script.length},findings};
  lastCodeAudit=result;
  const target=$("codeAuditResult");
