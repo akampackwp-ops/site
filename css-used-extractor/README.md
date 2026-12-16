@@ -46,7 +46,7 @@ The analysis report separates four different concepts:
 
 Nested conditions such as `@media`, `@supports`, `@container` and `@layer` blocks are retained with each declaration. Pseudo-elements, pseudo-states and `!important` are considered separately.
 
-The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 92 deterministic regression cases.
+The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 101 deterministic regression cases.
 
 ## Additional hardening — version 2.8.1
 
@@ -81,7 +81,7 @@ The third hardening pass adds token-aware pseudo parsing, conservative functiona
 - `devtools.html` و `devtools.js`: اتصال پنل به Chrome DevTools
 - `sidebar.html` و `sidebar.js`: رابط و موتور تحلیل
 - `analysis-model.js`: shared CSS duplicate/overlap model and safe declaration parser
-- `test/analysis-model-tests.html`: deterministic regression test page (92 cases)
+- `test/analysis-model-tests.html`: deterministic regression test page (101 cases)
 - `test/ANALYSIS-30-STEPS.md`: 30-stage hardening record
 - `test/ANALYSIS-SECOND-30-STEPS.md`: second 30-stage hardening record
 - `test/ANALYSIS-THIRD-30-STEPS.md`: third 30-stage hardening record
@@ -95,7 +95,7 @@ The third hardening pass adds token-aware pseudo parsing, conservative functiona
 - External CSS/JS fetching omits ambient cookies, rejects unsafe URL forms, and bounds URL count, response size, request duration, and concurrent fetches.
 - Response bodies are size-limited while streaming where supported.
 - The fourth 30-stage hardening record is in `test/ANALYSIS-FOURTH-30-STEPS.md`; the fifth is in `test/ANALYSIS-FIFTH-30-STEPS.md`.
-- The deterministic model/parser regression page executes 92 cases. Live Chrome integration remains a separate required test.
+- The deterministic model/parser regression page executes 101 cases. Live Chrome integration remains a separate required test.
 
 
 ## Selection-change reliability — 2.8.6
@@ -133,3 +133,9 @@ Element selection changes received while an analysis is running are queued. Afte
 - The primary coverage metric now counts elements matched by qualified selectors; broad selectors such as `section` or `:root` cannot inflate it on their own.
 - Source order is considered comparable only when both values are present and numeric.
 - Adds nine selector coverage classification regression cases.
+
+
+## Version 2.10.0 — Identical declaration block grouping
+- Adjacent rules with equal specificity and fully identical declaration blocks are separately marked as a low-risk grouping opportunity.
+- Partial factoring remains review-only because moving residual declarations can affect shorthand/longhand interactions and cascade order.
+- Grouping suggestions are suppressed when multiple sources or conditional/layer/structural at-rules are present.
