@@ -1,8 +1,8 @@
 {
   "schemaVersion": "2.10.0",
   "tool": "Site Code Analyzer",
-  "generatedAt": "2026-12-16T08:56:42.217Z",
-  "scope": "div.test-source.test-product",
+  "generatedAt": "2026-12-16T09:06:51.420Z",
+  "scope": "div.test-source.test-elem",
   "analysisLimits": {
     "selectorMatches": "DOM فعلی؛ pseudo-stateهای ساده relax می‌شوند، اما selectorهای تابعی دست‌نخورده و با specificity نامطمئن علامت می‌خورند.",
     "conditionalRules": "قواعد media و supports حتی در صورت inactive بودن حفظ می‌شوند؛ container و scope بدون context کامل unknown می‌مانند.",

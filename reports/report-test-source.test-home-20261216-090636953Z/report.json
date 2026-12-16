@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.10.0",
   "tool": "Site Code Analyzer",
-  "generatedAt": "2026-12-16T08:56:36.867Z",
+  "generatedAt": "2026-12-16T09:06:36.953Z",
   "scope": "div.test-source.test-home",
   "pageContext": {
     "title": "Combined Project Test Fixture",
