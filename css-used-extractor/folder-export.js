@@ -13,7 +13,7 @@ async function saveReport(){button.disabled=true;try{
  await writeValues({"report-folder":handle});
  if(mode==="choose"){status.textContent="پوشه گزارش با موفقیت انتخاب شد.\\nپوشه مقصد: "+handle.name+"\\nاکنون به پنل تحلیل برگردید و پس از اجرای تحلیل، «ذخیره گزارش در پوشه» را بزنید.";button.textContent="پوشه انتخاب شد";return;}
  const pack=await readValue("pending-report");if(!pack||!Array.isArray(pack.files)||!pack.files.length)throw new Error("گزارشی برای ذخیره پیدا نشد؛ ابتدا تحلیل را اجرا کنید.");
- const folderName="report-"+String(pack.stamp||new Date().toISOString()).replace(/[:.]/g,"-");
+ const folderName=pack.folderName||("report-"+String(pack.stamp||new Date().toISOString()).replace(/[:.]/g,"-"));
  const dir=await handle.getDirectoryHandle(folderName,{create:true});
  for(const [name,content] of pack.files){const file=await dir.getFileHandle(name,{create:true}),writer=await file.createWritable();await writer.write(new Blob([content],{type:"text/plain;charset=utf-8"}));await writer.close();}
  await writeValues({"pending-report":null});
