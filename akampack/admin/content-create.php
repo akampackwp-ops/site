@@ -50,7 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ];
             $created = cms_content_repository_create_draft(cms_auth_db(), (int) $actor['id'], $metadata, $document);
             cms_security_audit_log('content_draft_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            header('Location: ' . CMS_BASE_PATH . '/admin/content.php?type=' . $type . '&created=1', true, 303);
+            cms_content_admin_flash_set($_SESSION, 'created');
+            header('Location: ' . CMS_BASE_PATH . '/admin/content.php?type=' . $type, true, 303);
             exit;
         } catch (JsonException|InvalidArgumentException $exception) {
             $error = 'اطلاعات محتوا معتبر نیست؛ عنوان، نشانی و ساختار JSON را بررسی کنید.';
