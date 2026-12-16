@@ -91,7 +91,11 @@ function cms_auth_start(): void
 
     $lastRotation = filter_var($_SESSION['cms_session_rotated_at'] ?? null, FILTER_VALIDATE_INT);
     if (!$lastRotation || ($now - $lastRotation) >= CMS_SESSION_REGENERATE_INTERVAL) {
-        session_regenerate_id(true);
+        if (!session_regenerate_id(true)) {
+            // Never retain an authenticated session when ID rotation fails.
+            $_SESSION = [];
+            return;
+        }
         $_SESSION['cms_session_rotated_at'] = $now;
     }
 
@@ -100,12 +104,8 @@ function cms_auth_start(): void
 
 function cms_auth_clear_session(): void
 {
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        $_SESSION = [];
-        session_regenerate_id(true);
-        return;
-    }
-
+    // Clearing authentication state must not depend on session ID rotation:
+    // even if the session backend cannot rotate, no authenticated data remains.
     $_SESSION = [];
 }
 
