@@ -212,4 +212,16 @@ $assert(str_contains($auditWriter, 'cms_security_audit_rollback_append($handle, 
 $assert(str_contains($auditWriter, 'return $truncated && $flushed && $synced && $metadataMatches;'), 'audit rollback succeeds only when truncation, sync and file identity checks all pass');
 $assert(str_contains($auditWriter, 'cms_security_audit_close_handle($handle)') && str_contains($auditWriter, 'finally {'), 'audit writer releases its file lock and handle in a finally cleanup path');
 
-echo "Content admin route contract tests passed (161 assertions).\n";
+
+$assert(str_contains($auditPage, "cms_require_permission('roles.manage')") && str_contains($auditPage, "['GET', 'HEAD']"), 'audit reader is permission-gated and read-only');
+$assert(str_contains($auditPage, "preg_match('/\\\\A[0-9]{4}-(0[1-9]|1[0-2])\\\\z/D', $selectedMonth)") && str_contains($auditPage, "gmdate('Y-m')"), 'audit reader restricts the requested month to canonical year-month format');
+$assert(str_contains($auditPage, "!is_link($directory)") && str_contains($auditPage, "!is_link($securityDirectory)"), 'audit reader rejects symbolic links in the private directory chain');
+$assert(str_contains($auditPage, '$expectedParent !== $privateRoot . DIRECTORY_SEPARATOR . \\'security\\'') && str_contains($auditPage, 'dirname($resolvedDirectory) !== $expectedParent'), 'audit reader anchors the resolved log directory beneath private storage');
+$assert(str_contains($auditPage, "preg_match('/\\\\A[0-9]{4}-(0[1-9]|1[0-2])\\\\\\\\.jsonl\\\\z/D', $entry)") && str_contains($auditPage, 'is_link($candidate)'), 'audit reader enumerates only canonical monthly files and skips symlink entries');
+$assert(str_contains($auditPage, "($opened['mode'] & 0170000) !== 0100000") && str_contains($auditPage, "$opened['dev'] !== $pathInfo['dev']") && str_contains($auditPage, "$opened['size'] > 8388608"), 'audit reader checks regular-file identity and the initial size bound');
+$assert(str_contains($auditPage, 'flock($handle, LOCK_SH)') && str_contains($auditPage, "$locked['dev'] !== $lockedPath['dev']"), 'audit reader obtains a shared lock and rechecks file identity');
+$assert(str_contains($auditPage, 'stream_get_contents($handle, 8388609)') && str_contains($auditPage, 'strlen($contents) > 8388608'), 'audit reader applies a bounded read with an overflow sentinel byte');
+$assert(str_contains($auditPage, 'json_decode($line, true, 8, JSON_THROW_ON_ERROR)') && str_contains($auditPage, 'cms_audit_record_normalize('), 'audit reader bounds JSON nesting and normalizes records before display');
+$assert(str_contains($auditPage, 'array_slice(array_reverse($records), 0, 100)') && str_contains($auditPage, 'flock($handle, LOCK_UN)') && str_contains($auditPage, 'fclose($handle)'), 'audit reader limits display to the latest 100 records and releases resources');
+
+echo "Content admin route contract tests passed (171 assertions).\n";
