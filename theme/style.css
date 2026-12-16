@@ -1050,7 +1050,7 @@ main .button:not(:disabled):hover{transform:translateY(-2px)}
 @media (prefers-reduced-motion:reduce) {
 main *,main ::after,main ::before{scroll-behavior:auto!important;animation-duration:NaNs!important;animation-iteration-count:1!important;transition-duration:NaNs!important}
 main .lightbox-body img.slide-next,main .lightbox-body img.slide-prev{animation:none}
-main .js.reveal-ready .reveal{opacity:1;transform:none}
+.js.reveal-ready main .reveal{opacity:1;transform:none}
 }
 .imagebox.img-style2.back-light::before,main .imagebox.back-light::before,main .imagebox.img-style2.back-light:before{z-index:-1;inset-block:0;transform:translateX(-50%);content:""}
 main :where(input,select,textarea):invalid{border:2px solid #b42318;outline-color:#b42318}
