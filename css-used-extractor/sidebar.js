@@ -126,9 +126,10 @@ function run(){if(busy)return;busy=true;analyzeButton.disabled=true;status.textC
  const expr="("+pageAnalyzer.toString()+")([])";
  chrome.devtools.inspectedWindow.eval(expr,{useContentScriptContext:false},(result,error)=>{
   if(error||result?.error){status.textContent=error?.description||result?.error||"تحلیل انجام نشد.";busy=false;analyzeButton.disabled=false;return;}
-  const urls=result.inaccessible||[];if(!urls.length){render(result);busy=false;analyzeButton.disabled=false;return;}
-  chrome.runtime.sendMessage({type:"FETCH_CSS",urls},fetched=>{
-   const expr2="("+pageAnalyzer.toString()+")("+JSON.stringify(fetched||[])+")";
+  const cssUrls=result.inaccessible||[],scriptUrls=result.scriptUrls||[],urls=[...new Set([...cssUrls,...scriptUrls])];if(!urls.length){render(result);busy=false;analyzeButton.disabled=false;return;}
+  chrome.runtime.sendMessage({type:"FETCH_RESOURCES",urls},fetched=>{
+   const resources=Array.isArray(fetched)?fetched:[],cssResources=resources.filter(item=>cssUrls.includes(item.url)),scriptResources=resources.filter(item=>scriptUrls.includes(item.url));
+   const expr2="("+pageAnalyzer.toString()+")("+JSON.stringify(cssResources)+","+JSON.stringify(scriptResources)+")";
    chrome.devtools.inspectedWindow.eval(expr2,{useContentScriptContext:false},(complete,err)=>{render(complete||result);if(err)status.textContent+="\n"+err.description;busy=false;analyzeButton.disabled=false;});
   });
  });
