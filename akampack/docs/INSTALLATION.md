@@ -346,7 +346,7 @@ C:\xampp\php\php.exe tests\content_admin_input_test.php
 C:\xampp\php\php.exe tests\content_admin_routes_test.php
 ```
 
-آزمون ورودی JSON شامل ۹ assertion و آزمون ایستای قرارداد مسیرها شامل ۳۴ assertion است. این آزمون‌ها جایگزین اجرای دستی در مرورگر، بررسی CSRF/session، اجرای PHP 8.5 و آزمون یکپارچه MariaDB نیستند.
+آزمون ورودی JSON شامل ۹ assertion و آزمون ایستای قرارداد مسیرها شامل ۳۷ assertion است. این آزمون‌ها جایگزین اجرای دستی در مرورگر، بررسی CSRF/session، اجرای PHP 8.5 و آزمون یکپارچه MariaDB نیستند.
 
 
 ### فهرست محتوا: جست‌وجو و فیلتر
@@ -372,3 +372,5 @@ C:\xampp\php\php.exe tests\content_admin_test.php
 در فهرست محتوا، شمارش نتایج مستقل از وجود صفحه‌بندی نمایش داده می‌شود و تب نوع محتوای فعال با aria-current مشخص است.
 
 پیام خطای فرم ایجاد و ویرایش به‌صورت دسترس‌پذیر اعلام و به فرم متصل می‌شود؛ spellcheck و autocapitalize برای slug و JSON غیرفعال است.
+
+در مسیر ایجاد پیش‌نویس، نوع محتوا در درخواست GET/HEAD از query و در POST از فیلد فرم خوانده می‌شود تا پارامتر URL نتواند نوع ارسال فرم را override کند.
