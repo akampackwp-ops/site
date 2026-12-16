@@ -353,25 +353,56 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
             throw new RuntimeException('وضعیت تولیدشده به آستانه قفل رسیده اما قفل نشده است.');
         }
 
-        // Serialize before truncating so an encoding failure cannot erase
-        // the previous lockout record.
+        // Serialize before modifying the file, and retain the prior bytes
+        // so a failed update can attempt to restore the previous lockout state.
         $encoded = json_encode($state, JSON_THROW_ON_ERROR);
-        rewind($handle);
-        if (!ftruncate($handle, 0)) {
-            throw new RuntimeException('به‌روزرسانی وضعیت محدودسازی ورود ناموفق بود.');
-        }
-
-        $written = 0;
-        $length = strlen($encoded);
-        while ($written < $length) {
-            $count = fwrite($handle, substr($encoded, $written));
-            if ($count === false || $count === 0) {
-                throw new RuntimeException('ذخیره وضعیت محدودسازی ورود کامل نشد.');
+        $originalRaw = $raw;
+        $originalSize = strlen($originalRaw);
+        try {
+            rewind($handle);
+            if (!ftruncate($handle, 0)) {
+                throw new RuntimeException('به‌روزرسانی وضعیت محدودسازی ورود ناموفق بود.');
             }
-            $written += $count;
-        }
-        if (!fflush($handle)) {
-            throw new RuntimeException('ثبت وضعیت محدودسازی ورود روی دیسک ناموفق بود.');
+
+            $written = 0;
+            $length = strlen($encoded);
+            while ($written < $length) {
+                $count = fwrite($handle, substr($encoded, $written));
+                if ($count === false || $count === 0) {
+                    throw new RuntimeException('ذخیره وضعیت محدودسازی ورود کامل نشد.');
+                }
+                $written += $count;
+            }
+            if (!fflush($handle)) {
+                throw new RuntimeException('ثبت وضعیت محدودسازی ورود روی دیسک ناموفق بود.');
+            }
+            if (!fsync($handle)) {
+                throw new RuntimeException('همگام‌سازی وضعیت محدودسازی ورود ناموفق بود.');
+            }
+            $finalRecordInfo = fstat($handle);
+            if (!is_array($finalRecordInfo)
+                || !isset($finalRecordInfo['size'])
+                || !is_int($finalRecordInfo['size'])
+                || $finalRecordInfo['size'] !== $length) {
+                throw new RuntimeException('اندازه نهایی رکورد محدودسازی با داده نوشته‌شده مطابقت ندارد.');
+            }
+        } catch (Throwable $writeFailure) {
+            $restored = ftruncate($handle, 0) && rewind($handle) === true;
+            if ($restored && $originalSize > 0) {
+                $restoredBytes = 0;
+                while ($restoredBytes < $originalSize) {
+                    $count = fwrite($handle, substr($originalRaw, $restoredBytes));
+                    if ($count === false || $count === 0) {
+                        $restored = false;
+                        break;
+                    }
+                    $restoredBytes += $count;
+                }
+            }
+            if (!$restored || !fflush($handle) || !fsync($handle)) {
+                error_log('CMS rate-limit record rollback failed.');
+            }
+            throw $writeFailure;
         }
 
         return $result;
