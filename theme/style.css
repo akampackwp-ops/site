@@ -3333,3 +3333,12 @@ main .table.spec.back-light{width:100%;max-width:none}
     box-sizing:border-box;
   }
 }
+
+
+/* Hide the decorative profile index on mobile */
+@media(max-width:560px){
+  .cl-profile.statement .layout>.count,
+  .cl-profile.identity .layout>.count{
+    display:none!important;
+  }
+}
