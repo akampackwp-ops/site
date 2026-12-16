@@ -62,6 +62,12 @@ $columnStateCases = [
         'COLUMN_DEFAULT' => '1',
         'EXTRA' => '',
     ], 'present'],
+    ['MariaDB bigint display width', [
+        'COLUMN_TYPE' => 'bigint(20) unsigned',
+        'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => '1',
+        'EXTRA' => '',
+    ], 'present'],
     ['signed integer', [
         'COLUMN_TYPE' => 'bigint',
         'IS_NULLABLE' => 'NO',
