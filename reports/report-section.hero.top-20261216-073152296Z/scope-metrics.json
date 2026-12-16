@@ -1,0 +1,27 @@
+{
+  "root": {
+    "tag": "section",
+    "id": "",
+    "classes": [
+      "hero",
+      "top"
+    ],
+    "path": "html > body:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > section:nth-of-type(1)",
+    "attributes": [
+      "class"
+    ]
+  },
+  "elements": 16,
+  "analyzedElements": 16,
+  "matchedElements": 16,
+  "unmatchedElements": 0,
+  "elementCoverageRatio": 1,
+  "uniqueClasses": 13,
+  "uniqueIds": 0,
+  "duplicateIds": [],
+  "inlineStyleElements": 0,
+  "iframes": 0,
+  "shadowRootsDetected": 0,
+  "adoptedStyleSheetsDetected": 0,
+  "forms": 0
+}

@@ -1,0 +1,21 @@
+[
+  {
+    "from": "main .hero .eyebrow",
+    "to": "main .eyebrow",
+    "safe": false,
+    "scopeEquivalent": true,
+    "globalEquivalent": false,
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "specificityChanged": true,
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  }
+]

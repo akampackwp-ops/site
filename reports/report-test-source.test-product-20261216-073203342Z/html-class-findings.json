@@ -1,0 +1,70 @@
+[
+  {
+    "className": "format",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد.",
+    "sampleElements": [
+      {
+        "nodeIndex": 82,
+        "tag": "section",
+        "id": ""
+      }
+    ]
+  },
+  {
+    "className": "benefits",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد.",
+    "sampleElements": [
+      {
+        "nodeIndex": 223,
+        "tag": "section",
+        "id": ""
+      }
+    ]
+  },
+  {
+    "className": "type-grid",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد.",
+    "sampleElements": [
+      {
+        "nodeIndex": 518,
+        "tag": "div",
+        "id": ""
+      }
+    ]
+  },
+  {
+    "className": "questions",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "confidence": "low",
+    "status": "unverified",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد.",
+    "sampleElements": [
+      {
+        "nodeIndex": 866,
+        "tag": "div",
+        "id": ""
+      }
+    ]
+  }
+]
