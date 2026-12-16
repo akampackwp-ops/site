@@ -44,12 +44,14 @@ try {
     ];
     $created = cms_content_json_save('page', $id, $initial);
     $assert($created['revision'] === 1, 'first revision is one');
+    $assert($created['relative_path'] === 'pages/' . $id . '.json', 'canonical relative source path');
     $assert(preg_match('/\A[a-f0-9]{64}\z/D', $created['hash']) === 1, 'source hash generated');
     $loaded = cms_content_json_load('page', $id);
     $assert($loaded['hash'] === $created['hash'], 'loaded hash matches create hash');
     $assert($loaded['document']['content']['title'] === 'صفحه آزمایشی', 'Persian content round trip');
     $assert($loaded['document']['source_locale'] === 'fa-IR', 'source locale is Persian');
     $assert($loaded['document']['revision'] === 1, 'loaded revision');
+    $assert($loaded['relative_path'] === $created['relative_path'], 'loaded relative path is stable');
     $tests += 5;
 
     $updated = cms_content_json_save('page', $id, ['title' => 'ویرایش دوم'], $loaded['hash']);
@@ -60,7 +62,13 @@ try {
     $assert($current['document']['revision'] === 2, 'current revision is two');
     $assert(is_file($jsonRoot . '/pages/revisions/' . $id . '/0000000001-' . $loaded['hash'] . '.json'), 'immutable first revision exists');
     $assert(is_file($jsonRoot . '/pages/revisions/' . $id . '/0000000002-' . $updated['hash'] . '.json'), 'immutable second revision exists');
-    $tests += 6;
+    $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
+    $heldLock = fopen($lockPath, 'c+b');
+    $assert(is_resource($heldLock) && flock($heldLock, LOCK_EX | LOCK_NB), 'test writer lock acquired');
+    $throws(static fn () => cms_content_json_load('page', $id), 'reader rejected while writer lock is held');
+    flock($heldLock, LOCK_UN);
+    fclose($heldLock);
+    $tests += 8;
 
     $throws(static fn () => cms_content_json_save('page', $id, ['title' => 'stale'], $loaded['hash']), 'stale writer rejected');
     $throws(static fn () => cms_content_json_save('page', $id, ['title' => 'duplicate']), 'create over existing file rejected');
