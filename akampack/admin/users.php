@@ -244,6 +244,7 @@ foreach ($roleMapQuery->fetchAll() as $assignedRole) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مدیریت کاربران</title>
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/users.css') ?>">
 </head>
 <body>
