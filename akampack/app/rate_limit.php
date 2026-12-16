@@ -168,7 +168,7 @@ function cms_rate_limit_update(string $key, callable $update): mixed
             if (!is_array($state)
                 || (isset($state['blocked_until']) && (!is_int($state['blocked_until']) || $state['blocked_until'] < 0))
                 || (isset($state['attempts']) && !is_array($state['attempts']))
-                || count((array) ($state['attempts'] ?? [])) > CMS_LOGIN_RATE_LIMIT_MAX) {
+                || count((array) ($state['attempts'] ?? [])) > 20) {
                 throw new RuntimeException('ساختار رکورد محدودسازی ورود معتبر نیست.');
             }
             foreach ((array) ($state['attempts'] ?? []) as $attemptTime) {
