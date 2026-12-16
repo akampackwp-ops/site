@@ -49,5 +49,15 @@ $assert(str_contains($list, 'totalPages'), 'real page count remains derived from
 $assert(str_contains($list, 'totalItems > 0'), 'empty result avoids a misleading page indicator');
 $assert(str_contains($list, 'class="pagination"'), 'navigation remains conditional on multiple pages');
 $assert(str_contains($list, 'scope="col"'), 'table retains column header semantics');
+$assert(str_contains($create, 'id="form-error" role="alert" aria-live="assertive"'), 'create form errors are announced immediately');
+$assert(str_contains($edit, 'id="form-error" role="alert" aria-live="assertive"'), 'edit form errors are announced immediately');
+$assert(str_contains($create, 'aria-describedby="form-error"'), 'create form associates its error summary');
+$assert(str_contains($edit, 'aria-describedby="form-error"'), 'edit form associates its error summary');
+$assert(str_contains($create, 'autocapitalize="off" spellcheck="false"'), 'create slug input avoids unwanted automatic edits');
+$assert(str_contains($edit, 'autocapitalize="off" spellcheck="false"'), 'edit slug input avoids unwanted automatic edits');
+$assert(str_contains($create, 'name="source_json" spellcheck="false" autocapitalize="off"'), 'create JSON editor preserves exact source text');
+$assert(str_contains($edit, 'name="source_json" spellcheck="false" autocapitalize="off"'), 'edit JSON editor preserves exact source text');
+$assert(str_contains($create, 'cms_escape($error)'), 'create error output remains escaped');
+$assert(str_contains($edit, 'cms_escape($error)'), 'edit error output remains escaped');
 
-echo "Content admin route contract tests passed (24 assertions).\n";
+echo "Content admin route contract tests passed (34 assertions).\n";
