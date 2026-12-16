@@ -664,12 +664,32 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
             if (!fsync($handle)) {
                 throw new RuntimeException('همگام‌سازی وضعیت محدودسازی ورود ناموفق بود.');
             }
+            clearstatcache(true, $file);
             $finalRecordInfo = fstat($handle);
-            if (!is_array($finalRecordInfo)
-                || !isset($finalRecordInfo['size'])
-                || !is_int($finalRecordInfo['size'])
-                || $finalRecordInfo['size'] !== $length) {
+            $finalRecordPathInfo = @lstat($file);
+            $finalRecordResolvedInfo = @stat($file);
+            if (!is_array($finalRecordInfo) || !is_array($finalRecordPathInfo)
+                || !is_array($finalRecordResolvedInfo)
+                || (($finalRecordInfo['mode'] & 0170000) !== 0100000)
+                || (($finalRecordPathInfo['mode'] & 0170000) !== 0100000)
+                || (($finalRecordResolvedInfo['mode'] & 0170000) !== 0100000)
+                || $finalRecordInfo['dev'] !== $finalRecordPathInfo['dev']
+                || $finalRecordInfo['ino'] !== $finalRecordPathInfo['ino']
+                || $finalRecordInfo['dev'] !== $finalRecordResolvedInfo['dev']
+                || $finalRecordInfo['ino'] !== $finalRecordResolvedInfo['ino']) {
+                throw new RuntimeException('هویت فایل رکورد محدودسازی پس از ذخیره معتبر نیست.');
+            }
+            if (!isset($finalRecordInfo['size']) || !is_int($finalRecordInfo['size'])
+                || $finalRecordInfo['size'] !== $length
+                || !isset($finalRecordPathInfo['size']) || $finalRecordPathInfo['size'] !== $length
+                || !isset($finalRecordResolvedInfo['size']) || $finalRecordResolvedInfo['size'] !== $length) {
                 throw new RuntimeException('اندازه نهایی رکورد محدودسازی با داده نوشته‌شده مطابقت ندارد.');
+            }
+            if (PHP_OS_FAMILY !== 'Windows'
+                && ((($finalRecordInfo['mode'] & 0077) !== 0)
+                    || (($finalRecordPathInfo['mode'] & 0077) !== 0)
+                    || (($finalRecordResolvedInfo['mode'] & 0077) !== 0))) {
+                throw new RuntimeException('مجوز فایل رکورد محدودسازی پس از ذخیره بیش از حد باز است.');
             }
         } catch (Throwable $writeFailure) {
             if (!cms_rate_limit_restore_record($handle, $originalRaw)) {
