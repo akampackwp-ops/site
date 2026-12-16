@@ -18,6 +18,7 @@ textarea{width:100%;height:42vh;resize:vertical;direction:ltr;text-align:left;wh
 .item code{direction:ltr;display:block;text-align:left;white-space:pre-wrap;font:11px/1.5 Consolas,monospace;margin:4px 0}
 .good{color:#137333}.warn{color:#b06000}.bad{color:#b3261e}.small{color:#666;font-size:11px} .codebox{width:100%;min-height:110px;max-height:34vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;background:#f6f8fa;border:1px solid #dfe3e8;border-radius:5px;padding:8px;font:11px/1.5 Consolas,monospace} .tag{display:inline-block;padding:1px 5px;border-radius:3px;background:#fff2cc;color:#765500;font-size:10px}
 #findings{max-height:48vh;overflow:auto}
+ #folderStatus{font-size:11px;color:#5f6368;margin:5px 0 9px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -26,8 +27,11 @@ textarea{width:100%;height:42vh;resize:vertical;direction:ltr;text-align:left;wh
 <div class="actions">
 <button class="primary" id="analyze">تحلیل دوباره عنصر انتخاب‌شده</button>
 <button id="copy" disabled>کپی CSS</button>
-<button id="download" disabled>ذخیره CSS</button>\n<button class="primary" id="exportReport" disabled>دریافت ZIP گزارش کامل</button>
+<button id="download" disabled>ذخیره CSS</button>
+<button id="chooseFolder">انتخاب پوشه گزارش‌ها</button>
+<button class="primary" id="exportReport" disabled>ذخیره گزارش در پوشه</button>
 </div>
+<div id="folderStatus">پوشه گزارش هنوز انتخاب نشده است.</div>
 <div id="status">در انتظار انتخاب عنصر…</div>
 <div class="tabs">
 <button class="active" data-tab="css">CSS استخراج‌شده</button>
