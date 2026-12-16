@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/auth_version.php';
 
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     http_response_code(503);
@@ -245,11 +246,11 @@ function cms_current_user(): ?array
     $statement->execute(['id' => $userId]);
     $user = $statement->fetch();
 
-    $sessionAuthVersion = filter_var($_SESSION['cms_auth_version'] ?? null, FILTER_VALIDATE_INT);
     if (!$user || $user['status'] !== 'active'
-        || !$sessionAuthVersion
-        || !isset($user['auth_version'])
-        || (int) $user['auth_version'] !== $sessionAuthVersion) {
+        || !cms_auth_version_matches(
+            $user['auth_version'] ?? null,
+            $_SESSION['cms_auth_version'] ?? null
+        )) {
         cms_auth_clear_session();
         return null;
     }
