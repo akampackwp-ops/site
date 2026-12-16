@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AkamPack CSS Analyzer</title>
+<title>Site Code Analyzer</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:12px;background:#fff;color:#202124;font:12px/1.7 Arial,sans-serif}
 h2{font-size:15px;margin:0 0 5px}.muted{color:#5f6368;margin:0 0 10px}
@@ -22,7 +22,7 @@ textarea{width:100%;height:42vh;resize:vertical;direction:ltr;text-align:left;wh
 </style>
 </head>
 <body>
-<h2>AkamPack CSS Analyzer</h2>
+<h2>Site Code Analyzer</h2>
 <p class="muted">یک عنصر را در پنل Elements انتخاب کنید. تحلیل برای همان عنصر و تمام فرزندانش انجام می‌شود.</p>
 <div class="actions">
 <button class="primary" id="analyze">تحلیل دوباره عنصر انتخاب‌شده</button>
@@ -44,13 +44,13 @@ textarea{width:100%;height:42vh;resize:vertical;direction:ltr;text-align:left;wh
 <section class="panel" id="panel-html"><div id="htmlReport" class="small">پس از تحلیل، پیشنهادهای HTML اینجا نمایش داده می‌شوند.</div></section>
 <section class="panel" id="panel-cleanup">
 <div id="cleanupReport" class="small">پس از تحلیل، قواعد کدنویسی و پیشنهادهای پاکسازی صفحه اینجا نمایش داده می‌شوند.</div>
-<div class="item"><b id="standardsProfileStatus">پروفایل استاندارد آکام‌پک</b><div class="small">مرجع فایل‌ها: theme/style.css، theme/rtl.css و theme/script.js. CSS عمومی و RTL در دو خروجی جدا بررسی می‌شوند.</div></div>
+<div class="item"><b id="standardsProfileStatus">پروفایل استاندارد پروژه</b><div class="small">فایل‌های مرجع پروژه در صورت تنظیم‌شدن استفاده می‌شوند. CSS عمومی و RTL در دو خروجی جدا بررسی می‌شوند.</div></div>
 <div class="item"><b>بررسی کد جدید قبل از استفاده</b><p class="small">کد HTML، CSS و JavaScript پیشنهادی را اینجا قرار بده تا با قواعد پروژه بررسی شود. این بررسی فقط پیشنهاد می‌دهد و کد سایت را تغییر نمی‌دهد.</p>
 <label for="newHtml">HTML</label><textarea id="newHtml" spellcheck="false" placeholder="کد HTML پیشنهادی…"></textarea>
 <label for="newCss">CSS عمومی — مقصد: theme/style.css</label><textarea id="newCss" spellcheck="false" placeholder="فقط CSS مشترک و عمومی را اینجا قرار بده…"></textarea>
 <label for="newRtlCss">CSS مخصوص RTL — مقصد: theme/rtl.css</label><textarea id="newRtlCss" spellcheck="false" placeholder="فقط تفاوت‌های واقعی فارسی/RTL را اینجا قرار بده…"></textarea>
 <label for="newJs">JavaScript</label><textarea id="newJs" spellcheck="false" placeholder="کد JavaScript پیشنهادی…"></textarea>
-<button id="auditCodeButton" class="primary">بررسی کد با استاندارد آکام‌پک</button>
+<button id="auditCodeButton" class="primary">بررسی کد با استاندارد پروژه</button>
 <div id="codeAuditResult" class="small"></div></div>
 </section>
 <script src="standards.js"></script>
