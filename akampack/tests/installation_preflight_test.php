@@ -132,6 +132,18 @@ try {
     }
     rmdir($jsonPath);
 
+    $securityPath = $privateRoot . DIRECTORY_SEPARATOR . 'security';
+    mkdir($securityPath, 0700);
+    if (PHP_OS_FAMILY !== 'Windows') {
+        chmod($securityPath, 0755);
+        clearstatcache(true, $securityPath);
+        $report = cms_installation_preflight($options);
+        $assert(!$report['ok'] && $failedCheck($report, 'Private subdirectory security'), 'security subdirectory with broad POSIX permissions is rejected');
+        chmod($securityPath, 0700);
+        clearstatcache(true, $securityPath);
+    }
+    rmdir($securityPath);
+
     unlink($projectRoot . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'index.php');
     $report = cms_installation_preflight($options);
     $assert(!$report['ok'] && $failedCheck($report, 'Browser installer'), 'missing browser installer is rejected');
