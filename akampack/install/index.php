@@ -23,8 +23,8 @@ if (PHP_VERSION_ID < 80500) {
     installer_fail('این سامانه به PHP نسخه 8.5 یا بالاتر نیاز دارد.', 503);
 }
 
-if (is_file($configFile)) {
-    installer_fail('فایل تنظیمات وجود دارد؛ نصب‌کننده برای جلوگیری از بازنویسی تنظیمات غیرفعال شده است.', 404);
+if (is_link($configFile) || file_exists($configFile)) {
+    installer_fail('مسیر فایل تنظیمات از قبل وجود دارد؛ نصب‌کننده برای جلوگیری از جایگزینی فایل یا دنبال‌کردن symlink غیرفعال شده است.', 404);
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET'
