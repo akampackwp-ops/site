@@ -1,4 +1,4 @@
-# Site Code Analyzer 2.7.0
+# Site Code Analyzer 2.8.0
 
 این افزونه برای تحلیل CSS صفحه واقعی از داخل Chrome DevTools ساخته شده است.
 
@@ -46,7 +46,11 @@ The analysis report separates four different concepts:
 
 Nested conditions such as `@media`, `@supports`, `@container` and `@layer` blocks are retained with each declaration. Pseudo-elements, pseudo-states and `!important` are considered separately.
 
-The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 50 deterministic regression cases.
+The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 79 deterministic regression cases.
+
+## Additional hardening — version 2.8.0
+
+The third hardening pass adds token-aware pseudo parsing, conservative functional-pseudo specificity, escaped CSS delimiter handling, explicit media/supports/container/layer/scope condition status, and reproducible page/scope context in reports.
 
 ## Additional hardening — version 2.7.0
 
@@ -77,8 +81,9 @@ The combined test fixture's own CSS is excluded from project analysis when its d
 - `devtools.html` و `devtools.js`: اتصال پنل به Chrome DevTools
 - `sidebar.html` و `sidebar.js`: رابط و موتور تحلیل
 - `analysis-model.js`: shared CSS duplicate/overlap model and safe declaration parser
-- `test/analysis-model-tests.html`: deterministic regression test page (50 cases)
+- `test/analysis-model-tests.html`: deterministic regression test page (79 cases)
 - `test/ANALYSIS-30-STEPS.md`: 30-stage hardening record
 - `test/ANALYSIS-SECOND-30-STEPS.md`: second 30-stage hardening record
+- `test/ANALYSIS-THIRD-30-STEPS.md`: third 30-stage hardening record
 - `background.js`: دریافت stylesheetهای خارجی
 - `test/combined-home-product-elem.html`: صفحه آزمایش ترکیبی سه صفحه نمونه پروژه
