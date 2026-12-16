@@ -216,6 +216,19 @@ function cms_rate_limit_key(string $scope, string $identity): string
  * The stored filename is a keyed digest; raw usernames and IP addresses are
  * never written to disk.
  */
+/**
+ * Keep rollback diagnostics best-effort so a logging failure cannot replace
+ * the original storage exception returned to the caller.
+ */
+function cms_rate_limit_log_rollback_failure(): void
+{
+    try {
+        @cms_rate_limit_log_rollback_failure();
+    } catch (Throwable) {
+        // Preserve the original rate-limit storage failure.
+    }
+}
+
 function cms_rate_limit_update(string $key, int $maxAttempts, callable $update): mixed
 {
     if ($maxAttempts < 1 || $maxAttempts > 20) {
