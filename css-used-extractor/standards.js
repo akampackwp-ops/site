@@ -10,6 +10,7 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     "documents/website-development/DEVELOPMENT_STANDARDS.md",
     "documents/user-preferences/WEB_DEVELOPMENT_PREFERENCES.md",
     "documents/akam/website-development/AKAM_SITE_DESIGN_RULES.md",
+    "documents/akam/website-development/DESIGN_SYSTEM_MULTILINGUAL.md",
     "documents/akam/website-development/SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md"
   ],
   outputFiles: {
@@ -26,6 +27,12 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     loadOrder: ["style.css", "rtl.css"],
     sharedReference: "theme/style.css",
     rtlReference: "theme/rtl.css"
+  },
+  fontPolicy: {
+    primaryPersianFont: "Dana",
+    preserveExistingDanaWeights: [100, 200, 250, 300, 400, 500, 600, 700, 800, 900],
+    currentReferenceLocation: "theme/style.css",
+    doNotDuplicateFontFacesInRtlCss: true
   },
   javascriptArchitecture: {
     singleSharedFile: "theme/script.js",
