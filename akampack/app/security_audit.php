@@ -71,6 +71,12 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
                 throw new RuntimeException('Audit log path changed.');
             }
             @chmod($path, 0600);
+            clearstatcache(true, $path);
+            $permissionInfo = @stat($path);
+            if (PHP_OS_FAMILY !== 'Windows'
+                && (!is_array($permissionInfo) || (($permissionInfo['mode'] & 0077) !== 0))) {
+                throw new RuntimeException('Audit log permissions are too broad.');
+            }
             if (!flock($handle, LOCK_EX)) {
                 throw new RuntimeException('Audit log lock failed.');
             }
