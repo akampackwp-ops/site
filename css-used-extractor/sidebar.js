@@ -152,7 +152,7 @@ if(standardsProfileStatus&&AKAM_PROFILE)standardsProfileStatus.textContent=AKAM_
 function analyzeAriaCleanup(doc,script,css,add){
  const suggestions=[];
  const norm=value=>(value||"").replace(/\s+/g," ").trim().toLowerCase();
- const referenced=attr=>new RegExp("\\\\[\\\\s*"+attr+"(?:\\\\s*[~|^$*]?=|\\\\s*\\\\])","i").test(css)||new RegExp("(?:getAttribute|hasAttribute|removeAttribute|setAttribute)\\\\s*\\\\(\\\\s*['\\\"]"+attr+"['\\\"]|['\\\"]"+attr+"['\\\"]\\\\s*\\\\]","i").test(script);
+ const referenced=attr=>new RegExp("\\[\\s*"+attr+"(?:\\s*[~|^$*]?=|\\s*\\])","i").test(css)||new RegExp("(?:getAttribute|hasAttribute|removeAttribute|setAttribute)\\s*\\(\\s*['\"]"+attr+"['\"]|['\"]"+attr+"['\"]\\s*\\]","i").test(script);
  const push=(node,attribute,action,reason,confidence="review")=>{
   const item={tag:node.tagName.toLowerCase(),id:node.id||"",className:node.className&&typeof node.className==="string"?node.className:"",attribute,value:node.getAttribute(attribute),action,reason,confidence};
   suggestions.push(item);
@@ -206,7 +206,7 @@ function analyzeAriaCleanup(doc,script,css,add){
  }
  return suggestions;
 }
-function analyzeCssFactoring(source,add,destination){
+function analyzeCssFactoring(source,add,destination,doc){
  const clean=source.replace(/\/\*[\s\S]*?\*\//g,"");
  const rules=[];let depth=0,start=0,open=-1,quote="",escape=false;
  for(let i=0;i<clean.length;i++){
@@ -246,6 +246,30 @@ function analyzeCssFactoring(source,add,destination){
      if(remaining.length)proposed.push(rule.selector+" {\n"+remaining.map(d=>"  "+d.property+": "+d.value+";").join("\n")+"\n}");
     }
     const group={selectors,commonDeclarations:common,remaining:rules.slice(i,j).map(rule=>({selector:rule.selector,declarations:rule.declarations.filter(d=>!common.some(c=>c.property===d.property&&c.value===d.value))})),specificity:base,proposedCss:proposed.join("\n\n"),ruleCount:j-i,confidence:"review"};
+
+    const simple=segment.map((rule,index)=>{
+     const match=rule.selector.trim().match(/^\.([_a-zA-Z][\w-]*)$/);
+     if(!match||!doc)return null;
+     const nodes=Array.from(doc.querySelectorAll("."+CSS.escape(match[1])));
+     return nodes.length?{className:match[1],nodes}:null;
+    });
+    if(simple.every(Boolean)){
+     const nodes=simple.flatMap(item=>item.nodes),tags=new Set(nodes.map(node=>node.tagName.toLowerCase()));
+     const shared=[...nodes[0].classList].filter(cls=>nodes.every(node=>node.classList.contains(cls))&&!simple.some(item=>item.className===cls));
+     const propertySet=new Set(residuals.flat().map(d=>d.property));
+     if(tags.size===1&&shared.length&&propertySet.size===1&&residuals.every(list=>list.length===1)){
+      const property=[...propertySet][0],values=residuals.map(list=>list[0].value);
+      if(new Set(values).size===values.length){
+       const baseClass=shared[0];
+       const rows=simple.map((item,index)=>{
+        const value=values[index],number=(value.match(/[0-9]+(?:\.[0-9]+)?/)||[])[0],modifier="with"+(number||value.replace(/[^a-z0-9]+/gi,""));
+        return{oldClass:item.className,modifier,value,selector:"."+baseClass+"."+modifier,nodes:item.nodes.map(node=>({tag:node.tagName.toLowerCase(),oldClass:node.className,newClass:node.className.split(/\s+/).filter(cls=>cls!==item.className).concat(modifier).join(" ")}))};
+       });
+       group.modifierProposal={baseClass,property,rows,proposedCss:"."+baseClass+" {\n"+common.map(d=>"  "+d.property+": "+d.value+";").join("\n")+"\n}\n\n"+rows.map(row=>row.selector+" {\n  "+property+": "+row.value+";\n}").join("\n\n")};
+      }
+     }
+    }
+
     groups.push(group);
     add("review","CSS / یکپارچه‌سازی","بین "+(j-i)+" قانون متوالی، "+common.length+" ویژگی مشترک پیدا شد. می‌توان آن‌ها را در یک selector گروهی قرار داد و فقط تفاوت‌ها را جدا نگه داشت؛ ترتیب cascade و media query را قبل از اعمال کنترل کن.","css-common-declaration-factor",destination);
    }
@@ -341,7 +365,7 @@ function auditNewCode(){
  };
  checkCss(css,"CSS عمومی","theme/style.css");
  checkCss(rtlCss,"CSS مخصوص RTL","theme/rtl.css");
- const cssRefactors=[...analyzeCssFactoring(css,add,"theme/style.css"),...analyzeCssFactoring(rtlCss,add,"theme/rtl.css")];
+ const cssRefactors=[...analyzeCssFactoring(css,add,"theme/style.css",doc),...analyzeCssFactoring(rtlCss,add,"theme/rtl.css",doc)];
  if(rtlSelector.test(css)||rtlDeclaration.test(css))add("error","تفکیک CSS","قواعد مختص RTL داخل کادر CSS عمومی قرار گرفته‌اند؛ آن‌ها را فقط در کادر RTL و فایل theme/rtl.css نگه دار. این کد نباید به style.css منتقل شود.","rtl-in-shared-css","theme/rtl.css");
  if(rtlCss){
   const blocks=[...rtlCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m=>m[1].trim()).filter(sel=>sel&&!sel.startsWith("@"));
