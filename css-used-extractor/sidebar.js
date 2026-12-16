@@ -250,7 +250,7 @@ function analyzeAriaCleanup(doc,script,css,add){
 }
 function analyzeCssFactoring(source,add,destination,doc,sourceCount){
  const clean=source;
- if((sourceCount||0)>1||/@(?:media|supports|container|layer)\b/i.test(clean)){add("review","CSS / یکپارچه‌سازی","پیشنهاد گروه‌بندی خودکار تولید نشد؛ چند منبع CSS یا شرایط تو در تو وجود دارد و باید مرز منبع و Cascade حفظ شود.","css-factor-context-guard",destination);return [];}
+ if((sourceCount||0)>1||/@(?:media|supports|container|layer|scope|import|font-face|keyframes|starting-style|document|page|property)\b/i.test(clean)){add("review","CSS / یکپارچه‌سازی","پیشنهاد گروه‌بندی خودکار تولید نشد؛ چند منبع CSS یا شرایط تو در تو وجود دارد و باید مرز منبع و Cascade حفظ شود.","css-factor-context-guard",destination);return [];}
  const rules=CSS_FACTORIZATION_PARSER(clean);
  const specificity=selector=>{
   const noStrings=selector.replace(/(['"]).*?\1/g,"");
@@ -266,6 +266,16 @@ function analyzeCssFactoring(source,add,destination,doc,sourceCount){
   while(j<rules.length&&JSON.stringify(specificity(rules[j].selector))===JSON.stringify(base))j++;
   if(j-i>=2){
    const candidateRules=rules.slice(i,j),simpleSelectorSet=candidateRules.every(rule=>/^(?:[a-zA-Z][\w-]*|\.[_a-zA-Z][\w-]*)$/.test(rule.selector.trim()));if(!simpleSelectorSet){i=j;continue;}
+   const signatures=candidateRules.map(rule=>JSON.stringify(rule.declarations.map(d=>[d.property,d.value,d.important]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))));
+   const identicalBlocks=new Set(signatures).size===1&&new Set(candidateRules.map(rule=>rule.selector)).size===candidateRules.length;
+   if(identicalBlocks){
+    const selectors=candidateRules.map(rule=>rule.selector),declarations=candidateRules[0].declarations;
+    const declarationText=declarations.map(d=>"  "+d.property+": "+d.value+(d.important?" !important":"")+";").join("\\n");
+    const group={selectors,commonDeclarations:declarations,remaining:[],specificity:base,proposedCss:selectors.join(",\\n")+" {\\n"+declarationText+"\\n}",ruleCount:j-i,confidence:"high",safe:true,kind:"identical-full-declaration-blocks"};
+    groups.push(group);
+    add("good","CSS / یکپارچه‌سازی",""+(j-i)+" قانون متوالی با بلوک Declaration کاملاً یکسان و Specificity برابر پیدا شد؛ ادغام selectorها بدون جابه‌جایی ترتیب قوانین، گزینه‌ای کم‌ریسک است.","css-identical-block-group",destination);
+    i=j;continue;
+   }
    const matchedSets=candidateRules.map(rule=>{try{return doc?Array.from(doc.querySelectorAll(rule.selector)):null;}catch(_){return null;}});
    const disjoint=!!doc&&matchedSets.every((nodes,index)=>nodes&&nodes.length>0&&matchedSets.slice(0,index).every(previous=>!nodes.some(node=>previous.includes(node))));
    if(!disjoint){i=j;continue;}
