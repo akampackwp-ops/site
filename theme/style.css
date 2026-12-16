@@ -2263,3 +2263,208 @@ p:not(:first-child){margin-block-start:12px}
 .contact-section.back-dark{border-color:#29475b}
 .cols2.wide{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
 :is(.table.compare,.table.spec,.text-table,.table.wide) .data-table.dark tbody tr:nth-child(2n):not(.data-table.compare tr){background:#f9fbfd}
+
+/* Final responsive refinement: preserve useful card and information density. */
+@media (max-width:560px) {
+  main .cards.tiles .material-grid,
+  main .cards.type .type-grid,
+  main .cards.matrix .matrix-grid,
+  main .cards.compact .factor-grid,
+  main .appearance .sample-grid,
+  main .directions .direction-grid,
+  main .cards.price .price-cards,
+  main .metrics .fact-grid,
+  main .content-block.text-list .buying-list,
+  main .cl-contact.tiles .grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  main .cards.tiles .material-card,
+  main .cards.matrix .matrix-grid article,
+  main .cards.compact .factor-grid article,
+  main .cards.price .price-cards article,
+  main .metrics .fact-grid article,
+  main .appearance .sample-grid article,
+  main .directions .direction-grid article {
+    min-width:0;
+    min-height:0;
+  }
+
+  main .cards.tiles .material-card,
+  main .cards.matrix .matrix-grid article,
+  main .cards.compact .factor-grid article {
+    padding:14px 12px;
+  }
+
+  main .cards.price .price-cards article {
+    padding:13px 11px;
+  }
+
+  main .cards.price .price-cards h3,
+  main .cards.tiles .material-card h3,
+  main .cards.type .type-card h3,
+  main .cards.matrix .matrix-grid h3,
+  main .cards.compact .factor-grid h3,
+  main .appearance .sample-grid h3,
+  main .directions .direction-grid h3 {
+    font-size:12px;
+    line-height:1.8;
+  }
+
+  main .cards.tiles .material-card p,
+  main .cards.type .type-card p,
+  main .cards.matrix .matrix-grid p,
+  main .cards.compact .factor-grid p,
+  main .appearance .sample-grid p,
+  main .directions .direction-grid p,
+  main .cards.price .price-cards p {
+    font-size:10px;
+    line-height:1.9;
+  }
+
+  main .cards.type .type-card .type-image {
+    aspect-ratio:4/3;
+    height:auto;
+    min-height:0;
+  }
+
+  main .cards.type .type-card .type-image img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+
+  main .management-note>.management-note-grid {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:12px;
+  }
+
+  main .management-note .management-quote {
+    min-width:0;
+    padding:12px 10px;
+  }
+
+  main .management-note figure {
+    min-width:0;
+    height:210px;
+  }
+
+  main .management-note .management-caption {
+    grid-column:1/-1;
+  }
+
+  main .land-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:160px auto;
+    gap:10px;
+    min-height:0;
+  }
+
+  main .land-grid figure:first-child {
+    grid-column:1;
+    grid-row:1;
+    height:160px;
+  }
+
+  main .land-grid .land-tile {
+    grid-column:1/-1;
+    grid-row:2;
+    min-height:0;
+    padding:20px;
+  }
+
+  main .land-grid figure:last-child {
+    grid-column:2;
+    grid-row:1;
+    display:block;
+    height:160px;
+  }
+
+  main .engineering .metrics {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:7px;
+  }
+
+  main .engineering .metrics>div {
+    min-width:0;
+    padding:10px 7px;
+  }
+
+  main .engineering .metrics strong {
+    font-size:15px;
+  }
+
+  main .engineering .metrics small {
+    font-size:8px;
+    line-height:1.8;
+  }
+
+  main .cl-contact.tiles .grid>a {
+    min-width:0;
+    min-height:145px;
+    padding:13px 10px;
+  }
+
+  main .splitbox.split-style1.companyintro .cardgrid.card-style1 {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+
+  main .splitbox.split-style1.companyintro .cardgrid.card-style1>.card {
+    min-width:0;
+    min-height:0;
+    padding:14px 11px;
+  }
+
+  main .splitbox.split-style1.companyintro .cardgrid.card-style1>.card:last-child {
+    grid-column:1/-1;
+  }
+}
+
+@media (max-width:420px) {
+  main .cards.tiles .material-card,
+  main .cards.matrix .matrix-grid article,
+  main .cards.compact .factor-grid article,
+  main .cards.price .price-cards article,
+  main .metrics .fact-grid article,
+  main .appearance .sample-grid article,
+  main .directions .direction-grid article {
+    padding:11px 9px;
+  }
+
+  main .cards.tiles .material-card p,
+  main .cards.type .type-card p,
+  main .cards.matrix .matrix-grid p,
+  main .cards.compact .factor-grid p,
+  main .appearance .sample-grid p,
+  main .directions .direction-grid p,
+  main .cards.price .price-cards p {
+    font-size:9px;
+    line-height:1.85;
+  }
+
+  main .cards.type .type-card ul {
+    padding-inline-start:14px;
+    font-size:9px;
+    line-height:1.8;
+  }
+
+  main .land-grid {
+    grid-template-rows:140px auto;
+  }
+
+  main .land-grid figure:first-child,
+  main .land-grid figure:last-child {
+    height:140px;
+  }
+
+  main .management-note .management-quote>span {
+    font-size:42px;
+  }
+
+  main .management-note .management-quote p {
+    font-size:12px;
+    line-height:1.9;
+  }
+}
+
