@@ -328,7 +328,7 @@ C:\xampp\php\php.exe tests\content_json_test.php
 
 ## آزمون repository metadata محتوا
 
-آزمون اعتبارسنجی metadata و در صورت وجود PDO SQLite، آزمون یکپارچه ساخت draft، فهرست، تطبیق hash و جبران خطای تراکنش:
+آزمون اعتبارسنجی metadata و در صورت وجود PDO SQLite، آزمون یکپارچه ساخت و ویرایش draft، فهرست، تطبیق hash، رد ویرایش هم‌زمان و جبران خطای تراکنش:
 
 ```bat
 C:\xampp\php\php.exe tests\content_repository_test.php
