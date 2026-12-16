@@ -2626,3 +2626,9 @@ main .table.spec.back-light{width:100%;max-width:none}
     box-sizing:border-box;
   }
 }
+
+/* Hide an unmatched final item in two-column mobile grids */
+@media(max-width:560px){
+  .hide-orphan{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hide-orphan>:last-child:nth-child(odd){display:none}
+}
