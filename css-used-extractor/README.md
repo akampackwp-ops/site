@@ -1,4 +1,4 @@
-# Site Code Analyzer 2.8.3
+# Site Code Analyzer 2.8.4
 
 این افزونه برای تحلیل CSS صفحه واقعی از داخل Chrome DevTools ساخته شده است.
 
@@ -98,5 +98,11 @@ The third hardening pass adds token-aware pseudo parsing, conservative functiona
 - The deterministic model/parser regression page executes 80 cases. Live Chrome integration remains a separate required test.
 
 
-## Selection-change reliability — 2.8.3
+## Selection-change reliability — 2.8.4
 Element selection changes received while an analysis is running are queued. After the active run finishes, the analyzer automatically reruns against the latest Elements selection instead of silently dropping the selection event.
+
+
+### Version 2.8.4
+- Elements matched only by the universal `*` selector are separated from elements matched by specific selectors. Universal CSS rules remain in the extracted stylesheet.
+- Potential overlaps are grouped by selector pair, with affected properties listed together.
+- Same-context cascade candidates are separated from unresolved overlaps; currently inactive conditions are excluded from simultaneous-overlap findings. The winning cascade declaration is never guessed.
