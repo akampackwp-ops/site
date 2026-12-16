@@ -2882,3 +2882,38 @@ main .table.spec.back-light{width:100%;max-width:none}
   .hero.hero-portraits .hero-visual.four{gap:0}
   .hero.hero-portraits .portrait-slides{height:360px}
 }
+
+
+/* Mobile spacing and footer alignment for the feature hero */
+@media(max-width:520px){
+  .hero.hero-feature{padding:76px 0 22px!important}
+  .hero.hero-feature .hero-heading{margin-bottom:16px}
+  .hero.hero-feature .hero-visual.feature{
+    min-height:0;
+    margin:0;
+    gap:0;
+  }
+  .hero.hero-feature .feature-main{
+    min-height:0;
+  }
+  .hero.hero-feature .feature-main .portrait{
+    height:280px;
+    min-height:0;
+  }
+  .hero.hero-feature .hero-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-direction:row;
+    gap:14px;
+    width:100%;
+    margin:12px 0 0;
+  }
+  .hero.hero-feature .hero-foot>span,
+  .hero.hero-feature .hero-foot>b{
+    min-width:0;
+    max-width:48%;
+    font-size:10px;
+    line-height:1.9;
+  }
+}
