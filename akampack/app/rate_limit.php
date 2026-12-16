@@ -223,7 +223,7 @@ function cms_rate_limit_key(string $scope, string $identity): string
 function cms_rate_limit_log_rollback_failure(): void
 {
     try {
-        @cms_rate_limit_log_rollback_failure();
+        @error_log('CMS rate-limit record rollback failed.');
     } catch (Throwable) {
         // Preserve the original rate-limit storage failure.
     }
@@ -440,7 +440,7 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
                 $restored = false;
             }
             if (!$restored || !$rollbackFlushed || !$rollbackSynced) {
-                error_log('CMS rate-limit record rollback failed.');
+                cms_rate_limit_log_rollback_failure();
             }
             throw $writeFailure;
         }
