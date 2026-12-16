@@ -75,4 +75,8 @@ $assert(strpos($edit, "if ((\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cm
 $assert(strpos($edit, 'cms_content_repository_find($pdo, $id)') > strpos($edit, '$pdo = cms_auth_db();'), 'edit repository lookup follows early request validation');
 $assert(substr_count($edit, "cms_csrf_valid(\$_POST['csrf'] ?? null)") === 1, 'edit route validates CSRF exactly once');
 
-echo "Content admin route contract tests passed (48 assertions).\n";
+$assert(str_contains($edit, "!array_key_exists('source_json', \$_POST)"), 'edit route requires the JSON source field to be present');
+$assert(str_contains($edit, "!is_string(\$_POST['source_json'])"), 'edit route rejects a non-string JSON source');
+$assert(str_contains($edit, "else {\\n        \$sourceText = \$_POST['source_json'];"), 'edit route uses only the explicitly submitted JSON source');
+
+echo "Content admin route contract tests passed (51 assertions).\n";
