@@ -35,7 +35,7 @@ $values = [
     'seo_description' => (string) ($item['seo_description'] ?? ''),
 ];
 $expectedHash = (string) $item['source_hash'];
-$sourceText = json_encode($item['source_document']['content'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+$sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
