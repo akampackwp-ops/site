@@ -70,7 +70,11 @@ function cms_auth_start(): void
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
-    session_start();
+    if (!session_start() || session_status() !== PHP_SESSION_ACTIVE) {
+        // Do not continue with a non-persistent or partially initialized session.
+        http_response_code(503);
+        exit('سرویس نشست در دسترس نیست.');
+    }
 
     if (!isset($_SESSION['cms_user_id'])) {
         return;
