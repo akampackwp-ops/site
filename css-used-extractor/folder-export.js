@@ -4,6 +4,7 @@ const button=document.getElementById("save"),status=document.getElementById("sta
 function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(DB_STORE))req.result.createObjectStore(DB_STORE);};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function readValue(key){const db=await openDb();const value=await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,"readonly"),req=tx.objectStore(DB_STORE).get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return value;}
 async function writeValues(values){const db=await openDb();await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,"readwrite"),store=tx.objectStore(DB_STORE);for(const [key,value] of Object.entries(values))store.put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
+async function uniqueReportFolderName(handle,base){for(let index=0;index<1000;index++){const candidate=index?base+"-"+(index+1):base;try{await handle.getDirectoryHandle(candidate);}catch(error){if(error?.name==="NotFoundError")return candidate;throw error;}}throw new Error("برای گزارش، نام پوشه یکتای قابل‌استفاده پیدا نشد.");}
 async function saveReport(){button.disabled=true;try{
  const mode=new URLSearchParams(location.search).get("mode");
  let handle=await readValue("report-folder");
@@ -11,13 +12,14 @@ async function saveReport(){button.disabled=true;try{
  let permission=await handle.queryPermission({mode:"readwrite"});if(permission!=="granted")permission=await handle.requestPermission({mode:"readwrite"});
  if(permission!=="granted")throw new Error("اجازه نوشتن در پوشه داده نشد.");
  await writeValues({"report-folder":handle});
- if(mode==="choose"){status.textContent="پوشه گزارش با موفقیت انتخاب شد.\\nپوشه مقصد: "+handle.name+"\\nاکنون به پنل تحلیل برگردید و پس از اجرای تحلیل، «ذخیره گزارش در پوشه» را بزنید.";button.textContent="پوشه انتخاب شد";return;}
+ if(mode==="choose"){status.textContent="پوشه گزارش با موفقیت انتخاب شد.\nپوشه مقصد: "+handle.name+"\nاکنون به پنل تحلیل برگردید و پس از اجرای تحلیل، «ذخیره گزارش در پوشه» را بزنید.";button.textContent="پوشه انتخاب شد";return;}
  const pack=await readValue("pending-report");if(!pack||!Array.isArray(pack.files)||!pack.files.length)throw new Error("گزارشی برای ذخیره پیدا نشد؛ ابتدا تحلیل را اجرا کنید.");
- const folderName=pack.folderName||("report-"+String(pack.stamp||new Date().toISOString()).replace(/[:.]/g,"-"));
+ const folderBase=pack.folderName||("report-"+String(pack.stamp||new Date().toISOString()).replace(/[-:.]/g,"").replace("T","-"));
+ const folderName=await uniqueReportFolderName(handle,folderBase);
  const dir=await handle.getDirectoryHandle(folderName,{create:true});
  for(const [name,content] of pack.files){const file=await dir.getFileHandle(name,{create:true}),writer=await file.createWritable();await writer.write(new Blob([content],{type:"text/plain;charset=utf-8"}));await writer.close();}
  await writeValues({"pending-report":null});
- status.textContent="گزارش با موفقیت ذخیره شد.\\nپوشه مقصد: "+handle.name+"\\nپوشه گزارش: "+folderName+"\\nتعداد فایل‌ها: "+pack.files.length;
+ status.textContent="گزارش با موفقیت ذخیره شد.\nپوشه مقصد: "+handle.name+"\nپوشه گزارش: "+folderName+"\nتعداد فایل‌ها: "+pack.files.length;
  button.textContent="گزارش ذخیره شد";
  }catch(error){status.textContent="ذخیره گزارش انجام نشد: "+(error?.message||String(error));button.disabled=false;}}
 button.addEventListener("click",saveReport);
