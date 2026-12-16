@@ -18,6 +18,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '004_create_role_permissions',
         '005_create_user_roles',
         '006_add_user_auth_version',
+        '007_create_content_items',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
@@ -184,4 +185,96 @@ function cms_migration_auth_version_database_state(PDO $pdo): string
     }
 
     return cms_migration_auth_version_column_state($column);
+}
+
+
+/**
+ * Validate the metadata table created by migration 007.
+ *
+ * The runner may safely retry CREATE TABLE IF NOT EXISTS after a partial DDL
+ * failure, but it records the migration only when every required column and
+ * its essential definition match this reviewed schema.
+ */
+function cms_migration_content_schema_state(PDO $pdo): string
+{
+    $table = $pdo->prepare(
+        "SELECT ENGINE, TABLE_COLLATION
+         FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'"
+    );
+    $table->execute();
+    $tableInfo = $table->fetch(PDO::FETCH_ASSOC);
+    if ($tableInfo === false) {
+        return 'missing';
+    }
+    if (!is_array($tableInfo)
+        || ($tableInfo['ENGINE'] ?? null) !== 'InnoDB'
+        || !is_string($tableInfo['TABLE_COLLATION'] ?? null)
+        || !str_starts_with(strtolower($tableInfo['TABLE_COLLATION']), 'utf8mb4_')) {
+        return 'inconsistent';
+    }
+
+    $expected = [
+        'id' => ['bigint unsigned', 'NO', null, 'auto_increment'],
+        'public_id' => ['char(26)', 'NO', null, ''],
+        'content_type' => ["enum('page','article')", 'NO', null, ''],
+        'slug' => ['varchar(190)', 'NO', null, ''],
+        'title' => ['varchar(360)', 'NO', null, ''],
+        'excerpt' => ['text', 'YES', null, ''],
+        'status' => ["enum('draft','published','archived')", 'NO', 'draft', ''],
+        'source_json_path' => ['varchar(255)', 'NO', null, ''],
+        'source_hash' => ['char(64)', 'NO', null, ''],
+        'seo_title' => ['varchar(360)', 'YES', null, ''],
+        'seo_description' => ['varchar(500)', 'YES', null, ''],
+        'author_id' => ['bigint unsigned', 'NO', null, ''],
+        'created_at' => ['timestamp', 'NO', 'current_timestamp()', ''],
+        'updated_at' => ['timestamp', 'NO', 'current_timestamp()', 'on update current_timestamp()'],
+        'published_at' => ['timestamp', 'YES', null, ''],
+    ];
+
+    $columns = $pdo->query(
+        "SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (!is_array($columns) || count($columns) !== count($expected)) {
+        return 'inconsistent';
+    }
+
+    foreach ($columns as $column) {
+        if (!is_array($column) || !isset($expected[$column['COLUMN_NAME'] ?? ''])) {
+            return 'inconsistent';
+        }
+        [$type, $nullable, $default, $extra] = $expected[$column['COLUMN_NAME']];
+        $actualType = strtolower((string) ($column['COLUMN_TYPE'] ?? ''));
+        $typeMatches = $actualType === $type
+            || ($type === 'bigint unsigned' && $actualType === 'bigint(20) unsigned');
+        $actualDefault = $column['COLUMN_DEFAULT'] ?? null;
+        $defaultMatches = $default === null
+            ? $actualDefault === null
+            : is_string($actualDefault) && strtolower($actualDefault) === strtolower($default);
+        if (!$typeMatches
+            || ($column['IS_NULLABLE'] ?? null) !== $nullable
+            || !$defaultMatches
+            || strtolower((string) ($column['EXTRA'] ?? '')) !== strtolower($extra)) {
+            return 'inconsistent';
+        }
+    }
+
+    $primary = $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'
+           AND CONSTRAINT_NAME = 'PRIMARY' AND COLUMN_NAME = 'id'"
+    )->fetchColumn();
+    $uniqueId = $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.STATISTICS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'
+           AND INDEX_NAME = 'content_items_public_id_unique' AND NON_UNIQUE = 0"
+    )->fetchColumn();
+
+    if ((int) $primary !== 1 || (int) $uniqueId !== 1) {
+        return 'inconsistent';
+    }
+
+    return 'present';
 }
