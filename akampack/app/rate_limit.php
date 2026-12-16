@@ -27,9 +27,17 @@ function cms_rate_limit_directory(): string
     }
     @chmod($directory, 0700);
     clearstatcache(true, $directory);
+    $directoryPathInfo = @lstat($directory);
     $directoryInfo = @stat($directory);
+    if (!is_array($directoryPathInfo) || !is_array($directoryInfo)
+        || (($directoryPathInfo['mode'] & 0170000) !== 0040000)
+        || (($directoryInfo['mode'] & 0170000) !== 0040000)
+        || $directoryPathInfo['dev'] !== $directoryInfo['dev']
+        || $directoryPathInfo['ino'] !== $directoryInfo['ino']) {
+        throw new RuntimeException('هویت پوشه محدودسازی ورود پس از تغییر مجوز معتبر نیست.');
+    }
     if (PHP_OS_FAMILY !== 'Windows'
-        && (!is_array($directoryInfo) || (($directoryInfo['mode'] & 0077) !== 0))) {
+        && (($directoryInfo['mode'] & 0077) !== 0)) {
         throw new RuntimeException('مجوز پوشه محدودسازی ورود بیش از حد باز است.');
     }
 
