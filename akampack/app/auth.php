@@ -115,8 +115,9 @@ function cms_auth_start(): void
     $lastRotation = filter_var($_SESSION['cms_session_rotated_at'] ?? null, FILTER_VALIDATE_INT);
     if (!$lastRotation || ($now - $lastRotation) >= CMS_SESSION_REGENERATE_INTERVAL) {
         if (!session_regenerate_id(true)) {
-            // Never retain an authenticated session when ID rotation fails.
-            $_SESSION = [];
+            // Invalidate both server-side state and the browser cookie when
+            // periodic session ID rotation fails.
+            cms_auth_clear_session();
             return;
         }
         $_SESSION['cms_session_rotated_at'] = $now;
