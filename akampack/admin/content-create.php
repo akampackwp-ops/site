@@ -1,0 +1,97 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/app/content_repository.php';
+require_once dirname(__DIR__) . '/app/security_audit.php';
+
+$actor = cms_require_permission('content.manage');
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
+    header('Allow: GET, HEAD, POST');
+    http_response_code(405);
+    exit('روش درخواست مجاز نیست.');
+}
+$type = $_GET['type'] ?? ($_POST['content_type'] ?? 'page');
+if (!is_string($type) || !in_array($type, ['page', 'article'], true)) {
+    $type = 'page';
+}
+$error = '';
+$values = ['title' => '', 'slug' => '', 'excerpt' => '', 'seo_title' => '', 'seo_description' => ''];
+$sourceText = "{\n  \"title\": \"عنوان محتوا\",\n  \"body\": \"\"\n}";
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
+        cms_security_audit_log('content_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        http_response_code(403);
+        exit('درخواست معتبر نیست.');
+    }
+    foreach (array_keys($values) as $key) {
+        $value = $_POST[$key] ?? '';
+        if (!is_string($value)) {
+            $error = 'یکی از فیلدهای فرم معتبر نیست.';
+            break;
+        }
+        $values[$key] = $value;
+    }
+    $sourceText = $_POST['source_json'] ?? $sourceText;
+    if (!is_string($sourceText) || strlen($sourceText) > 5242880) {
+        $error = 'حجم یا قالب محتوای JSON معتبر نیست.';
+    }
+    if ($error === '') {
+        try {
+            $document = json_decode($sourceText, true, 32, JSON_THROW_ON_ERROR);
+            if (!is_array($document) || $document === [] || array_is_list($document)) {
+                throw new InvalidArgumentException('ساختار محتوا باید یک شیء JSON غیرخالی باشد.');
+            }
+            $metadata = [
+                'content_type' => $type,
+                'title' => $values['title'],
+                'slug' => $values['slug'],
+                'excerpt' => $values['excerpt'],
+                'seo_title' => $values['seo_title'],
+                'seo_description' => $values['seo_description'],
+            ];
+            $created = cms_content_repository_create_draft(cms_auth_db(), (int) $actor['id'], $metadata, $document);
+            cms_security_audit_log('content_draft_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            header('Location: ' . CMS_BASE_PATH . '/admin/content.php?type=' . $type . '&created=1', true, 303);
+            exit;
+        } catch (JsonException|InvalidArgumentException $exception) {
+            $error = 'اطلاعات محتوا معتبر نیست؛ عنوان، نشانی و ساختار JSON را بررسی کنید.';
+        } catch (Throwable $exception) {
+            error_log('CMS content draft creation failed: ' . $exception->getCode());
+            $error = 'ذخیره پیش‌نویس انجام نشد؛ ممکن است نشانی تکراری باشد.';
+        }
+    }
+}
+?><!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ایجاد پیش‌نویس</title>
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content.css') ?>">
+</head>
+<body>
+<main>
+<header><h1>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</h1><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $type) ?>">بازگشت به محتوا</a></header>
+<?php if ($error !== ''): ?><div class="notice"><?= cms_escape($error) ?></div><?php endif; ?>
+<section class="panel">
+<p class="hint">محتوا در این مرحله فقط به‌صورت پیش‌نویس خصوصی ذخیره می‌شود و هنوز در سایت عمومی نمایش داده نمی‌شود.</p>
+<form method="post" autocomplete="off">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
+<div class="form-grid">
+<label class="field">عنوان<input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
+<label class="field">نشانی انگلیسی<input name="slug" maxlength="190" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
+<label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label>
+<label class="field">توضیحات سئو<input name="seo_description" maxlength="500" value="<?= cms_escape($values['seo_description']) ?>"></label>
+</div>
+<label class="field">خلاصه<textarea name="excerpt" maxlength="65535"><?= cms_escape($values['excerpt']) ?></textarea></label>
+<label class="field">ساختار محتوای JSON<textarea class="json-source" name="source_json" spellcheck="false" required><?= cms_escape($sourceText) ?></textarea></label>
+<div class="form-actions"><button class="primary" type="submit">ذخیره پیش‌نویس</button><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $type) ?>">انصراف</a></div>
+</form>
+</section>
+</main>
+</body>
+</html>
