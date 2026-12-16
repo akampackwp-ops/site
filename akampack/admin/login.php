@@ -6,13 +6,16 @@ require_once dirname(__DIR__) . '/app/auth_version.php';
 require_once dirname(__DIR__) . '/app/rate_limit.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
-cms_auth_start();
+// Preserve hardening headers even when rejecting an unsupported method.
+cms_admin_security_headers();
 
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
     header('Allow: GET, HEAD, POST');
     http_response_code(405);
     exit('روش درخواست مجاز نیست.');
 }
+
+cms_auth_start();
 
 if (cms_current_user() !== null) {
     header('Location: ' . CMS_BASE_PATH . '/admin/', true, 302);
