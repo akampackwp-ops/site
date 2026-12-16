@@ -144,6 +144,7 @@ $assert(substr_count($audit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', [
 
 $assert(strpos($create, 'cms_admin_security_headers();') < strpos($create, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))"), 'content create applies security headers before method rejection');
 $assert(strpos($create, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($create, "cms_require_permission('content.manage')"), 'content create checks method before authorization');
+$assert(str_contains($edit, "!array_key_exists('source_json', \$_POST)") && str_contains($edit, "strlen(\$_POST['source_json']) > 5242880"), 'content edit requires explicit bounded JSON source');
 $assert(strpos($edit, 'cms_admin_security_headers();') < strpos($edit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))"), 'content edit applies security headers before method rejection');
 $assert(strpos($edit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($edit, "cms_require_permission('content.manage')"), 'content edit checks method before authorization');
 $assert(strpos($password, 'cms_admin_security_headers();') < strpos($password, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))"), 'password route applies security headers before method rejection');
@@ -153,4 +154,4 @@ $assert(strpos($logout, "if (\($_SERVER['REQUEST_METHOD'] ?? ''\) !== 'POST')") 
 $assert(str_contains($logout, "header('Allow: POST');") && str_contains($logout, 'http_response_code(405);'), 'logout retains POST-only 405 response contract');
 $assert(str_contains($create, "cms_csrf_valid(\$_POST['csrf'] ?? null)") && str_contains($edit, "cms_csrf_valid(\$_POST['csrf'] ?? null)"), 'content create and edit retain POST CSRF validation');
 
-echo "Content admin route contract tests passed (109 assertions).\n";
+echo "Content admin route contract tests passed (110 assertions).\n";
