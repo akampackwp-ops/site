@@ -26,7 +26,7 @@ function cms_installation_path_has_symlink_component(string $path): bool
     if (preg_match('/\A[a-z]:\//i', $normalized) === 1) {
         $cursor = substr($normalized, 0, 3);
         $remaining = substr($normalized, 3);
-    } elseif (str_starts_with($normalized, '//')) {
+    } elseif (PHP_OS_FAMILY === 'Windows' && str_starts_with($normalized, '//')) {
         $parts = explode('/', ltrim($normalized, '/'));
         if (count($parts) < 2 || $parts[0] === '' || $parts[1] === '') {
             return true;
