@@ -1,6 +1,12 @@
 <?php
 declare(strict_types=1);
 
+if (PHP_VERSION_ID < 80500) {
+    http_response_code(503);
+    exit('Kaveh requires PHP 8.5 or newer.');
+}
+
+
 $rootConfig = dirname(__DIR__) . '/config.php';
 if (!is_file($rootConfig)) {
     define('KAVEH_INSTALLED', false);
