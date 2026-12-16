@@ -1,0 +1,56 @@
+[
+  {
+    "id": "selector-simplification-1",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": "header nav a",
+    "to": "header a",
+    "specificityBefore": [
+      0,
+      0,
+      3
+    ],
+    "specificityAfter": [
+      0,
+      0,
+      2
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-2",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": "header nav a",
+    "to": "header a",
+    "specificityBefore": [
+      0,
+      0,
+      3
+    ],
+    "specificityAfter": [
+      0,
+      0,
+      2
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-3",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": "header.overlay nav a",
+    "to": "header.overlay a",
+    "specificityBefore": [
+      0,
+      1,
+      3
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      2
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  }
+]

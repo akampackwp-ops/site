@@ -1,0 +1,34 @@
+{
+  "root": {
+    "tag": "a",
+    "id": "",
+    "classes": [],
+    "path": "html > body:nth-of-type(1) > div:nth-of-type(2) > header:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(1) > a:nth-of-type(1)",
+    "attributes": [
+      "href"
+    ]
+  },
+  "elements": 1,
+  "analyzedElements": 1,
+  "matchedElements": 1,
+  "qualifiedMatchedElements": 1,
+  "structuralMatchedElements": 1,
+  "broadSelectorMatchedElements": 1,
+  "selectorMatchedElements": 1,
+  "allSelectorMatchedElements": 1,
+  "universalOnlyMatchedElements": 0,
+  "unmatchedElements": 0,
+  "qualifiedUnmatchedElements": 0,
+  "nonUniversalUnmatchedElements": 0,
+  "elementCoverageRatio": 1,
+  "qualifiedElementCoverageRatio": 1,
+  "selectorMatchCoverageRatio": 1,
+  "uniqueClasses": 0,
+  "uniqueIds": 0,
+  "duplicateIds": [],
+  "inlineStyleElements": 0,
+  "iframes": 0,
+  "shadowRootsDetected": 0,
+  "adoptedStyleSheetsDetected": 0,
+  "forms": 0
+}

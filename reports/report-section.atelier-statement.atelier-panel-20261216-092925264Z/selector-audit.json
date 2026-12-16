@@ -1,0 +1,3451 @@
+{
+  "selectorsScanned": 2796,
+  "matchedSelectors": 17,
+  "qualifiedMatchedSelectors": 17,
+  "structuralMatchedSelectors": 39,
+  "broadMatchedSelectors": 24,
+  "allMatchedSelectors": 85,
+  "items": [
+    {
+      "selector": "*",
+      "coverageKind": "universal",
+      "matchBreadth": "universal",
+      "ruleSelectorText": "*, ::before, ::after",
+      "relaxedSelector": "*",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 1,
+      "sourceOrder": 1,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 12,
+      "outsideMatchCount": 2220,
+      "documentMatchCount": 2232,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-wrap",
+            "reveal"
+          ]
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-side"
+          ]
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "classes": []
+        },
+        {
+          "tag": "i",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "::before",
+      "coverageKind": "pseudo-element",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "*, ::before, ::after",
+      "relaxedSelector": "",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 1,
+      "sourceOrder": 1,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "::before",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 12,
+      "outsideMatchCount": 2220,
+      "documentMatchCount": 2232,
+      "usesStateOrPseudo": true,
+      "matchMode": "pseudo-relaxed-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-wrap",
+            "reveal"
+          ]
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-side"
+          ]
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "classes": []
+        },
+        {
+          "tag": "i",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "::after",
+      "coverageKind": "pseudo-element",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "*, ::before, ::after",
+      "relaxedSelector": "",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 1,
+      "sourceOrder": 1,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "::after",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 12,
+      "outsideMatchCount": 2220,
+      "documentMatchCount": 2232,
+      "usesStateOrPseudo": true,
+      "matchMode": "pseudo-relaxed-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-wrap",
+            "reveal"
+          ]
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-side"
+          ]
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "classes": []
+        },
+        {
+          "tag": "i",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "html",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "html",
+      "relaxedSelector": "html",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 2,
+      "sourceOrder": 2,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": []
+    },
+    {
+      "selector": "body",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "body",
+      "relaxedSelector": "body",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 3,
+      "sourceOrder": 3,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": []
+    },
+    {
+      "selector": "h1",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "h1, h2, h3, h4, strong, small, code, pre, td, th",
+      "relaxedSelector": "h1",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 4,
+      "sourceOrder": 4,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 12,
+      "documentMatchCount": 13,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "h1",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "small",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "h1, h2, h3, h4, strong, small, code, pre, td, th",
+      "relaxedSelector": "small",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 4,
+      "sourceOrder": 4,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 68,
+      "documentMatchCount": 69,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "small",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "p",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "p, h1, h3, h4, figure",
+      "relaxedSelector": "p",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 5,
+      "sourceOrder": 5,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 171,
+      "documentMatchCount": 172,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "p",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "h1",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "p, h1, h3, h4, figure",
+      "relaxedSelector": "h1",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 5,
+      "sourceOrder": 5,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 12,
+      "documentMatchCount": 13,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "h1",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "figure",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "p, h1, h3, h4, figure",
+      "relaxedSelector": "figure",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 5,
+      "sourceOrder": 5,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 45,
+      "documentMatchCount": 46,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "figure",
+          "id": "",
+          "classes": [
+            "visual"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "p",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "p, li, dd, blockquote, a, button, label",
+      "relaxedSelector": "p",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 6,
+      "sourceOrder": 6,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 171,
+      "documentMatchCount": 172,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "p",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "h1",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "h1, h2, h3, h4",
+      "relaxedSelector": "h1",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 7,
+      "sourceOrder": 7,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 12,
+      "documentMatchCount": 13,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "h1",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "img",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "img, video",
+      "relaxedSelector": "img",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 8,
+      "sourceOrder": 8,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 114,
+      "documentMatchCount": 115,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "img",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "section:not(.hero):not(.feature-strip)",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "section:not(.hero):not(.feature-strip)",
+      "relaxedSelector": "section:not(.hero):not(.feature-strip)",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 9,
+      "sourceOrder": 9,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "unknown-functional-pseudo",
+      "hasFunctionalPseudo": true,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 85,
+      "documentMatchCount": 86,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".eyebrow",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".eyebrow",
+      "relaxedSelector": ".eyebrow",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 10,
+      "sourceOrder": 10,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 79,
+      "documentMatchCount": 80,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "span",
+          "id": "",
+          "classes": [
+            "eyebrow"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "body",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "body",
+      "relaxedSelector": "body",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 11,
+      "sourceOrder": 11,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 479.98px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 479.98px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": []
+    },
+    {
+      "selector": "body",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "body",
+      "relaxedSelector": "body",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 12,
+      "sourceOrder": 12,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media print"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media print",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": []
+    },
+    {
+      "selector": "body",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "body",
+      "relaxedSelector": "body",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 13,
+      "sourceOrder": 13,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (min-width: 2560px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (min-width: 2560px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": []
+    },
+    {
+      "selector": ":root",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ":root",
+      "relaxedSelector": ":root",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 14,
+      "sourceOrder": 14,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": []
+    },
+    {
+      "selector": "h1",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "h1",
+      "relaxedSelector": "h1",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 15,
+      "sourceOrder": 15,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 12,
+      "documentMatchCount": 13,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "h1",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "p",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "p",
+      "relaxedSelector": "p",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 16,
+      "sourceOrder": 16,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 171,
+      "documentMatchCount": 172,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "p",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".js.reveal-ready .reveal",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".js.reveal-ready .reveal",
+      "relaxedSelector": ".js.reveal-ready .reveal",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 17,
+      "sourceOrder": 17,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        3,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 100,
+      "documentMatchCount": 101,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-wrap",
+            "reveal"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "section:not(.hero):not(.feature-strip)",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "section:not(.hero):not(.feature-strip)",
+      "relaxedSelector": "section:not(.hero):not(.feature-strip)",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 18,
+      "sourceOrder": 18,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "unknown-functional-pseudo",
+      "hasFunctionalPseudo": true,
+      "conditions": [
+        "@media (max-width: 980px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 980px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 85,
+      "documentMatchCount": 86,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "section",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "section",
+      "relaxedSelector": "section",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 19,
+      "sourceOrder": 19,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 91,
+      "documentMatchCount": 92,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "main p",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "main p, main li, main dd, main blockquote, main a, main button, main label",
+      "relaxedSelector": "main p",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 20,
+      "sourceOrder": 20,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        2
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 170,
+      "documentMatchCount": 171,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "p",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "main *",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "main *, main ::before, main ::after",
+      "relaxedSelector": "main *",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 21,
+      "sourceOrder": 21,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (prefers-reduced-motion: reduce)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (prefers-reduced-motion: reduce)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 12,
+      "outsideMatchCount": 2060,
+      "documentMatchCount": 2072,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-wrap",
+            "reveal"
+          ]
+        },
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-side"
+          ]
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "classes": []
+        },
+        {
+          "tag": "i",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "main ::before",
+      "coverageKind": "pseudo-element",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "main *, main ::before, main ::after",
+      "relaxedSelector": "main ",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 21,
+      "sourceOrder": 21,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        2
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (prefers-reduced-motion: reduce)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (prefers-reduced-motion: reduce)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "::before",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 3,
+      "documentMatchCount": 3,
+      "usesStateOrPseudo": true,
+      "matchMode": "pseudo-relaxed-dom-match",
+      "sampleElements": []
+    },
+    {
+      "selector": "main ::after",
+      "coverageKind": "pseudo-element",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "main *, main ::before, main ::after",
+      "relaxedSelector": "main ",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 21,
+      "sourceOrder": 21,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        2
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (prefers-reduced-motion: reduce)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (prefers-reduced-motion: reduce)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "::after",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 3,
+      "documentMatchCount": 3,
+      "usesStateOrPseudo": true,
+      "matchMode": "pseudo-relaxed-dom-match",
+      "sampleElements": []
+    },
+    {
+      "selector": "main:has(.customers)",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "main:has(.customers)",
+      "relaxedSelector": "main:has(.customers)",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 22,
+      "sourceOrder": 22,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        1
+      ],
+      "specificityConfidence": "unknown-functional-pseudo",
+      "hasFunctionalPseudo": true,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": []
+    },
+    {
+      "selector": "main:has(.customers) h1",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "main:has(.customers) h1, main:has(.customers) h2",
+      "relaxedSelector": "main:has(.customers) h1",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 23,
+      "sourceOrder": 23,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        2
+      ],
+      "specificityConfidence": "unknown-functional-pseudo",
+      "hasFunctionalPseudo": true,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 9,
+      "documentMatchCount": 10,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "h1",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "main:has(.customers) .eyebrow",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "main:has(.customers) .eyebrow",
+      "relaxedSelector": "main:has(.customers) .eyebrow",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 24,
+      "sourceOrder": 24,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "unknown-functional-pseudo",
+      "hasFunctionalPseudo": true,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 39,
+      "documentMatchCount": 40,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "span",
+          "id": "",
+          "classes": [
+            "eyebrow"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "p:last-child",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "p:last-child",
+      "relaxedSelector": "p:last-child",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 25,
+      "sourceOrder": 25,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 116,
+      "documentMatchCount": 117,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "p",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .visual img",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .visual img",
+      "relaxedSelector": ".atelier-panel .visual img",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 26,
+      "sourceOrder": 26,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "img",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-wrap",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-wrap",
+      "relaxedSelector": ".atelier-panel .atelier-wrap",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 27,
+      "sourceOrder": 27,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-wrap",
+            "reveal"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel:nth-child(2n)",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel:nth-child(2n)",
+      "relaxedSelector": ".atelier-panel:nth-child(2n)",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 28,
+      "sourceOrder": 28,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "unknown-functional-pseudo",
+      "hasFunctionalPseudo": true,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-side",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-side",
+      "relaxedSelector": ".atelier-panel .atelier-side",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 29,
+      "sourceOrder": 29,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-side"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-side span",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-side span",
+      "relaxedSelector": ".atelier-panel .atelier-side span",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 30,
+      "sourceOrder": 30,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "span",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-side i",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-side i",
+      "relaxedSelector": ".atelier-panel .atelier-side i",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 31,
+      "sourceOrder": 31,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "i",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier h1",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier h1, .atelier-panel .atelier h2",
+      "relaxedSelector": ".atelier-panel .atelier h1",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 32,
+      "sourceOrder": 32,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "h1",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier p",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier p",
+      "relaxedSelector": ".atelier-panel .atelier p",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 33,
+      "sourceOrder": 33,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "p",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .eyebrow",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .eyebrow",
+      "relaxedSelector": ".atelier-panel .eyebrow",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 34,
+      "sourceOrder": 34,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "span",
+          "id": "",
+          "classes": [
+            "eyebrow"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .visual",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .visual",
+      "relaxedSelector": ".atelier-panel .visual",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 35,
+      "sourceOrder": 35,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "figure",
+          "id": "",
+          "classes": [
+            "visual"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel.atelier-statement .atelier-wrap",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel.atelier-statement .atelier-wrap",
+      "relaxedSelector": ".atelier-panel.atelier-statement .atelier-wrap",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 36,
+      "sourceOrder": 36,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        3,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-wrap",
+            "reveal"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-wrap",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-wrap",
+      "relaxedSelector": ".atelier-panel .atelier-wrap",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 37,
+      "sourceOrder": 37,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 760px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 760px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-wrap",
+            "reveal"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier",
+      "relaxedSelector": ".atelier-panel .atelier",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 38,
+      "sourceOrder": 38,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 760px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 760px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".visual",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".visual, .atelier-panel .atelier-mark",
+      "relaxedSelector": ".visual",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 39,
+      "sourceOrder": 39,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 760px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 760px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 5,
+      "documentMatchCount": 6,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "figure",
+          "id": "",
+          "classes": [
+            "visual"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel",
+      "relaxedSelector": ".atelier-panel",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 40,
+      "sourceOrder": 40,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 760px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 760px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier h1",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier h1, .atelier-panel .atelier h2",
+      "relaxedSelector": ".atelier-panel .atelier h1",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 41,
+      "sourceOrder": 41,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 760px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 760px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "h1",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-side",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-side",
+      "relaxedSelector": ".atelier-panel .atelier-side",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 42,
+      "sourceOrder": 42,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 760px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 760px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-side"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-wrap",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-wrap",
+      "relaxedSelector": ".atelier-panel .atelier-wrap",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 43,
+      "sourceOrder": 43,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 520px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 520px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-wrap",
+            "reveal"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-side",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-side",
+      "relaxedSelector": ".atelier-panel .atelier-side",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 44,
+      "sourceOrder": 44,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 520px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 520px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-side"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier, .visual, .atelier-panel .atelier-mark",
+      "relaxedSelector": ".atelier-panel .atelier",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 45,
+      "sourceOrder": 45,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 520px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 520px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".visual",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier, .visual, .atelier-panel .atelier-mark",
+      "relaxedSelector": ".visual",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 45,
+      "sourceOrder": 45,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 520px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 520px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 5,
+      "documentMatchCount": 6,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "figure",
+          "id": "",
+          "classes": [
+            "visual"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel",
+      "relaxedSelector": ".atelier-panel",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 46,
+      "sourceOrder": 46,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 520px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 520px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel",
+      "relaxedSelector": ".atelier-panel",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 47,
+      "sourceOrder": 47,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-wrap",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-wrap",
+      "relaxedSelector": ".atelier-panel .atelier-wrap",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 48,
+      "sourceOrder": 48,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-wrap",
+            "reveal"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-side",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-side",
+      "relaxedSelector": ".atelier-panel .atelier-side",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 49,
+      "sourceOrder": 49,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-side"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-side small",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-side small",
+      "relaxedSelector": ".atelier-panel .atelier-side small",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 50,
+      "sourceOrder": 50,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "small",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier",
+      "relaxedSelector": ".atelier-panel .atelier",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 51,
+      "sourceOrder": 51,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier .eyebrow",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier .eyebrow",
+      "relaxedSelector": ".atelier-panel .atelier .eyebrow",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 52,
+      "sourceOrder": 52,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        3,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "span",
+          "id": "",
+          "classes": [
+            "eyebrow"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier h1",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier h1, .atelier-panel .atelier h2",
+      "relaxedSelector": ".atelier-panel .atelier h1",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 53,
+      "sourceOrder": 53,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "h1",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier p",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier p",
+      "relaxedSelector": ".atelier-panel .atelier p",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 54,
+      "sourceOrder": 54,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "p",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel figure.visual",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel figure.visual",
+      "relaxedSelector": ".atelier-panel figure.visual",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 55,
+      "sourceOrder": 55,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "figure",
+          "id": "",
+          "classes": [
+            "visual"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel figure.visual img",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel figure.visual img",
+      "relaxedSelector": ".atelier-panel figure.visual img",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 56,
+      "sourceOrder": 56,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        2
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "img",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-wrap",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-wrap",
+      "relaxedSelector": ".atelier-panel .atelier-wrap",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 57,
+      "sourceOrder": 57,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 850px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 850px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-wrap",
+            "reveal"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-wrap > figure.visual",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-wrap > figure.visual, .atelier-panel .atelier-wrap > .atelier-mark",
+      "relaxedSelector": ".atelier-panel .atelier-wrap > figure.visual",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 58,
+      "sourceOrder": 58,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        3,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 850px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 850px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "figure",
+          "id": "",
+          "classes": [
+            "visual"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-wrap > figure.visual",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-wrap > figure.visual",
+      "relaxedSelector": ".atelier-panel .atelier-wrap > figure.visual",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 59,
+      "sourceOrder": 59,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        3,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 850px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 850px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "figure",
+          "id": "",
+          "classes": [
+            "visual"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel",
+      "relaxedSelector": ".atelier-panel",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 60,
+      "sourceOrder": 60,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 560px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 560px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-wrap",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-wrap",
+      "relaxedSelector": ".atelier-panel .atelier-wrap",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 61,
+      "sourceOrder": 61,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 560px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 560px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "div",
+          "id": "",
+          "classes": [
+            "atelier-wrap",
+            "reveal"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-side span",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-side span",
+      "relaxedSelector": ".atelier-panel .atelier-side span",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 62,
+      "sourceOrder": 62,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 560px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 560px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 2,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "span",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ".atelier-panel .atelier-wrap > figure.visual",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel .atelier-wrap > figure.visual",
+      "relaxedSelector": ".atelier-panel .atelier-wrap > figure.visual",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 63,
+      "sourceOrder": 63,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        3,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 560px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 560px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "figure",
+          "id": "",
+          "classes": [
+            "visual"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "main",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "main, .customers",
+      "relaxedSelector": "main",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 64,
+      "sourceOrder": 64,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 3,
+      "documentMatchCount": 3,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": []
+    },
+    {
+      "selector": ".atelier-panel.atelier-statement",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ".atelier-panel.atelier-statement",
+      "relaxedSelector": ".atelier-panel.atelier-statement",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 65,
+      "sourceOrder": 65,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 0,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "h1",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "h1, h2, h3, h4",
+      "relaxedSelector": "h1",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 66,
+      "sourceOrder": 66,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 560px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 560px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 12,
+      "documentMatchCount": 13,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "h1",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "section",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "section",
+      "relaxedSelector": "section",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 67,
+      "sourceOrder": 67,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 560px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 560px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 91,
+      "documentMatchCount": 92,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "section",
+          "id": "",
+          "classes": [
+            "atelier-statement",
+            "atelier-panel"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "img",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "img, video, iframe",
+      "relaxedSelector": "img",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 68,
+      "sourceOrder": 68,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 560px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 560px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 114,
+      "documentMatchCount": 115,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "img",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "h1",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "h1, h2, h3, p, a, strong, span",
+      "relaxedSelector": "h1",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 69,
+      "sourceOrder": 69,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 560px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 560px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 12,
+      "documentMatchCount": 13,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "h1",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "p",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "h1, h2, h3, p, a, strong, span",
+      "relaxedSelector": "p",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 69,
+      "sourceOrder": 69,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 560px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 560px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 171,
+      "documentMatchCount": 172,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "p",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "span",
+      "coverageKind": "broad",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "h1, h2, h3, p, a, strong, span",
+      "relaxedSelector": "span",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 69,
+      "sourceOrder": 69,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        0,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [
+        "@media (max-width: 560px)"
+      ],
+      "conditionEvaluation": [
+        {
+          "condition": "@media (max-width: 560px)",
+          "type": "media",
+          "status": "inactive"
+        }
+      ],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 2,
+      "outsideMatchCount": 313,
+      "documentMatchCount": 315,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "span",
+          "id": "",
+          "classes": []
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "classes": [
+            "eyebrow"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "p:not(:first-child)",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "p:not(:first-child)",
+      "relaxedSelector": "p:not(:first-child)",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 70,
+      "sourceOrder": 70,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        1
+      ],
+      "specificityConfidence": "unknown-functional-pseudo",
+      "hasFunctionalPseudo": true,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 169,
+      "documentMatchCount": 170,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "p",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": ":is(h1, h2, h3, h4, h5, h6):not(:last-child)",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": ":is(h1, h2, h3, h4, h5, h6):not(:last-child)",
+      "relaxedSelector": ":is(h1, h2, h3, h4, h5, h6):not(:last-child)",
+      "source": "file:///E:/site/theme/style.css",
+      "ruleId": 71,
+      "sourceOrder": 71,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        2,
+        0
+      ],
+      "specificityConfidence": "unknown-functional-pseudo",
+      "hasFunctionalPseudo": true,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 117,
+      "documentMatchCount": 118,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "h1",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "html[lang=\"fa\"]",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "html[lang=\"fa\"]",
+      "relaxedSelector": "html[lang=\"fa\"]",
+      "source": "file:///E:/site/theme/rtl.css",
+      "ruleId": 72,
+      "sourceOrder": 72,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": []
+    },
+    {
+      "selector": "html[lang=\"fa\"] body",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "html[lang=\"fa\"] body",
+      "relaxedSelector": "html[lang=\"fa\"] body",
+      "source": "file:///E:/site/theme/rtl.css",
+      "ruleId": 73,
+      "sourceOrder": 73,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        2
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": []
+    },
+    {
+      "selector": "html[lang=\"fa\"] :where(h1, h2, h3, h4)",
+      "coverageKind": "structural",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "html[lang=\"fa\"] :where(h1, h2, h3, h4)",
+      "relaxedSelector": "html[lang=\"fa\"] :where(h1, h2, h3, h4)",
+      "source": "file:///E:/site/theme/rtl.css",
+      "ruleId": 74,
+      "sourceOrder": 74,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        1
+      ],
+      "specificityConfidence": "unknown-functional-pseudo",
+      "hasFunctionalPseudo": true,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 1,
+      "outsideMatchCount": 141,
+      "documentMatchCount": 142,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": [
+        {
+          "tag": "h1",
+          "id": "",
+          "classes": []
+        }
+      ]
+    },
+    {
+      "selector": "html[lang=\"fa\"]",
+      "coverageKind": "qualified",
+      "matchBreadth": "specific",
+      "ruleSelectorText": "html[lang=\"fa\"]",
+      "relaxedSelector": "html[lang=\"fa\"]",
+      "source": "file:///E:/site/theme/rtl.css",
+      "ruleId": 75,
+      "sourceOrder": 75,
+      "sourceOrderKnown": false,
+      "origin": "author-stylesheet",
+      "specificity": [
+        0,
+        1,
+        1
+      ],
+      "specificityConfidence": "estimated-token-count",
+      "hasFunctionalPseudo": false,
+      "conditions": [],
+      "conditionEvaluation": [],
+      "pseudoTarget": "element",
+      "pseudoStates": [],
+      "hasPseudoState": false,
+      "scopeMatchCount": 0,
+      "outsideMatchCount": 1,
+      "documentMatchCount": 1,
+      "usesStateOrPseudo": false,
+      "matchMode": "current-dom-match",
+      "sampleElements": []
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+[
+  {
+    "className": "cta",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 0,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "contact",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 0,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "container",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 1,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "reveal",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 1,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "visible",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 1,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "cta-panel",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 2,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "btn",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 6,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  }
+]

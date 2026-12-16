@@ -1,0 +1,154 @@
+[
+  {
+    "className": "atelier-statement",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 0,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "atelier-panel",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 0,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "atelier-wrap",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 1,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "reveal",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 1,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "atelier-side",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 2,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "atelier",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 6,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "eyebrow",
+    "count": 1,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 7,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "visual",
+    "count": 1,
+    "tags": [
+      "figure"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 10,
+        "tag": "figure",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  }
+]

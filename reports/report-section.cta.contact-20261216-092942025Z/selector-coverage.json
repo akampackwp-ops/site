@@ -1,0 +1,629 @@
+{
+  "scopeMetrics": {
+    "root": {
+      "tag": "section",
+      "id": "",
+      "classes": [
+        "cta",
+        "contact"
+      ],
+      "path": "html > body:nth-of-type(1) > div:nth-of-type(3) > main:nth-of-type(1) > section:nth-of-type(39)",
+      "attributes": [
+        "class"
+      ]
+    },
+    "elements": 8,
+    "analyzedElements": 8,
+    "matchedElements": 4,
+    "qualifiedMatchedElements": 4,
+    "structuralMatchedElements": 8,
+    "broadSelectorMatchedElements": 5,
+    "selectorMatchedElements": 8,
+    "allSelectorMatchedElements": 8,
+    "universalOnlyMatchedElements": 0,
+    "unmatchedElements": 4,
+    "qualifiedUnmatchedElements": 4,
+    "nonUniversalUnmatchedElements": 0,
+    "elementCoverageRatio": 0.5,
+    "qualifiedElementCoverageRatio": 0.5,
+    "selectorMatchCoverageRatio": 1,
+    "uniqueClasses": 7,
+    "uniqueIds": 0,
+    "duplicateIds": [],
+    "inlineStyleElements": 0,
+    "iframes": 0,
+    "shadowRootsDetected": 0,
+    "adoptedStyleSheetsDetected": 0,
+    "forms": 0
+  },
+  "selectors": [
+    {
+      "selector": "*",
+      "coverageKind": "universal",
+      "scopeMatchCount": 8,
+      "documentMatchCount": 2232,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "::before",
+      "coverageKind": "pseudo-element",
+      "scopeMatchCount": 8,
+      "documentMatchCount": 2232,
+      "matchMode": "pseudo-relaxed-dom-match"
+    },
+    {
+      "selector": "::after",
+      "coverageKind": "pseudo-element",
+      "scopeMatchCount": 8,
+      "documentMatchCount": 2232,
+      "matchMode": "pseudo-relaxed-dom-match"
+    },
+    {
+      "selector": "html",
+      "coverageKind": "broad",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "body",
+      "coverageKind": "broad",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "h2",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 73,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "p",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 172,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "p",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 172,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "a",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 84,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "h2",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 73,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "a",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 84,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "a",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 84,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "section:not(.hero):not(.feature-strip)",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 86,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "a[href]",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 84,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "a[href]",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 84,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "body",
+      "coverageKind": "broad",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "body",
+      "coverageKind": "broad",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "body",
+      "coverageKind": "broad",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ":root",
+      "coverageKind": "broad",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "p",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 172,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".js.reveal-ready .reveal",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 101,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".js.reveal-ready .reveal.visible",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 98,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "section:not(.hero):not(.feature-strip)",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 86,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "a",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 84,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "section",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 92,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "h2",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 73,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .container",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 4,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .container > *",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 7,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main p",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 171,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main a",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 49,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .container",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 4,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .container",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 4,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .container",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 4,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .container",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 4,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .container",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 4,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .container",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 4,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main a[href]",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 49,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main a[href]",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 49,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main *",
+      "coverageKind": "structural",
+      "scopeMatchCount": 8,
+      "documentMatchCount": 2072,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main ::before",
+      "coverageKind": "pseudo-element",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 3,
+      "matchMode": "pseudo-relaxed-dom-match"
+    },
+    {
+      "selector": "main ::after",
+      "coverageKind": "pseudo-element",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 3,
+      "matchMode": "pseudo-relaxed-dom-match"
+    },
+    {
+      "selector": "main .container",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 4,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .cta-panel",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .cta-panel > div",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .cta-panel > a",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .cta-panel::after",
+      "coverageKind": "pseudo-element",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "pseudo-relaxed-dom-match"
+    },
+    {
+      "selector": "main .cta-panel h2",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .cta-panel p",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .cta",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .cta-panel",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main:has(.customers)",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main:has(.customers) h2",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 33,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .cta",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .cta > .container",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .cta",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main .cta",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".cta",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "p:last-child",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 117,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "main",
+      "coverageKind": "broad",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 3,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".cta",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".cta",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".cta > .container",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".cta .cta-panel",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".cta .cta-panel::after",
+      "coverageKind": "pseudo-element",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "pseudo-relaxed-dom-match"
+    },
+    {
+      "selector": ".cta .cta-panel h2",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".cta .cta-panel p",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".cta .cta-panel > a.btn",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".cta .cta-panel > a.btn:hover",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "pseudo-relaxed-dom-match"
+    },
+    {
+      "selector": ".cta",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".cta .cta-panel",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".cta .cta-panel h2",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ".cta .cta-panel > a.btn",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "h2",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 73,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "section",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 92,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "h2",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 73,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "p",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 172,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "a",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 84,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "span",
+      "coverageKind": "broad",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 315,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "p:not(:first-child)",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 170,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": ":is(h1, h2, h3, h4, h5, h6):not(:last-child)",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 118,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "html[lang=\"fa\"]",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "html[lang=\"fa\"] body",
+      "coverageKind": "structural",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "html[lang=\"fa\"] :where(h1, h2, h3, h4)",
+      "coverageKind": "structural",
+      "scopeMatchCount": 1,
+      "documentMatchCount": 142,
+      "matchMode": "current-dom-match"
+    },
+    {
+      "selector": "html[lang=\"fa\"]",
+      "coverageKind": "qualified",
+      "scopeMatchCount": 0,
+      "documentMatchCount": 1,
+      "matchMode": "current-dom-match"
+    }
+  ]
+}

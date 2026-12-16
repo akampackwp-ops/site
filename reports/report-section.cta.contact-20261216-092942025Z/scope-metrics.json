@@ -1,0 +1,37 @@
+{
+  "root": {
+    "tag": "section",
+    "id": "",
+    "classes": [
+      "cta",
+      "contact"
+    ],
+    "path": "html > body:nth-of-type(1) > div:nth-of-type(3) > main:nth-of-type(1) > section:nth-of-type(39)",
+    "attributes": [
+      "class"
+    ]
+  },
+  "elements": 8,
+  "analyzedElements": 8,
+  "matchedElements": 4,
+  "qualifiedMatchedElements": 4,
+  "structuralMatchedElements": 8,
+  "broadSelectorMatchedElements": 5,
+  "selectorMatchedElements": 8,
+  "allSelectorMatchedElements": 8,
+  "universalOnlyMatchedElements": 0,
+  "unmatchedElements": 4,
+  "qualifiedUnmatchedElements": 4,
+  "nonUniversalUnmatchedElements": 0,
+  "elementCoverageRatio": 0.5,
+  "qualifiedElementCoverageRatio": 0.5,
+  "selectorMatchCoverageRatio": 1,
+  "uniqueClasses": 7,
+  "uniqueIds": 0,
+  "duplicateIds": [],
+  "inlineStyleElements": 0,
+  "iframes": 0,
+  "shadowRootsDetected": 0,
+  "adoptedStyleSheetsDetected": 0,
+  "forms": 0
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "selector-simplification-1",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".atelier-panel .visual img",
+    "to": ".atelier-panel img",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-2",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".atelier-panel .atelier-side i",
+    "to": ".atelier-panel i",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-3",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".atelier-panel .atelier h1",
+    "to": ".atelier-panel h1",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-4",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".atelier-panel .atelier p",
+    "to": ".atelier-panel p",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-5",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".atelier-panel .atelier h1",
+    "to": ".atelier-panel h1",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-6",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".atelier-panel .atelier-side small",
+    "to": ".atelier-panel small",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-7",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".atelier-panel .atelier .eyebrow",
+    "to": ".atelier-panel .eyebrow",
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-8",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".atelier-panel .atelier h1",
+    "to": ".atelier-panel h1",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-9",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".atelier-panel .atelier p",
+    "to": ".atelier-panel p",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-10",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".atelier-panel figure.visual img",
+    "to": ".atelier-panel img",
+    "specificityBefore": [
+      0,
+      2,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  }
+]
