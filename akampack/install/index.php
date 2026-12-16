@@ -217,29 +217,50 @@ try {
     }
     $written = file_put_contents($temporaryConfig, $configSource, LOCK_EX);
     if ($written !== strlen($configSource)) {
-        @unlink($temporaryConfig);
         throw new RuntimeException('Config file write failed.');
     }
     @chmod($temporaryConfig, 0600);
-    if (!rename($temporaryConfig, $configFile)) {
-        @unlink($temporaryConfig);
-        throw new RuntimeException('Config file activation failed.');
-    }
 
-    $lockPath = $privatePath . DIRECTORY_SEPARATOR . 'installed.lock';
+    if (is_link($installLockPath) || file_exists($installLockPath)) {
+        throw new RuntimeException('Install marker already exists.');
+    }
     $lockContents = "installed_at=" . gmdate('c') . "\n";
-    if (file_put_contents($lockPath, $lockContents, LOCK_EX) !== strlen($lockContents)) {
-        // Keep config in place: deleting a possibly active installation config
-        // automatically could make a partially completed install harder to recover.
+    if (file_put_contents($installLockPath, $lockContents, LOCK_EX) !== strlen($lockContents)) {
         throw new RuntimeException('Install lock creation failed.');
     }
-    @chmod($lockPath, 0600);
+    $installLockCreated = true;
+    @chmod($installLockPath, 0600);
 
+    if (!rename($temporaryConfig, $configFile)) {
+        throw new RuntimeException('Config file activation failed.');
+    }
+    $temporaryConfig = null;
+    $configActivated = true;
+
+    flock($guardHandle, LOCK_UN);
+    fclose($guardHandle);
     $_SESSION = [];
     session_destroy();
     header('Location: ../admin/login.php', true, 303);
     exit;
 } catch (Throwable $exception) {
+    if (!$configActivated) {
+        if (is_string($temporaryConfig) && is_file($temporaryConfig)) {
+            @unlink($temporaryConfig);
+        }
+        if ($installLockCreated && is_file($installLockPath) && !is_link($installLockPath)) {
+            @unlink($installLockPath);
+        }
+        if ($createdUsersTable && isset($pdo) && $pdo instanceof PDO) {
+            try {
+                $pdo->exec('DROP TABLE users');
+            } catch (Throwable) {
+                error_log('CMS installer cleanup could not remove its newly-created users table.');
+            }
+        }
+    }
     error_log('CMS installer failed: ' . get_class($exception));
-    installer_form('نصب کامل نشد. اتصال دیتابیس، مجوز نوشتن فایل تنظیمات و فضای ذخیره‌سازی را بررسی کنید. اگر جدول users ساخته شده باشد، پیش از تلاش دوباره وضعیت دیتابیس باید بررسی شود.');
+    flock($guardHandle, LOCK_UN);
+    fclose($guardHandle);
+    installer_form('نصب کامل نشد. اتصال دیتابیس، مجوز نوشتن فایل تنظیمات و فضای ذخیره‌سازی را بررسی کنید؛ خطای نیمه‌کاره به‌صورت خودکار پاک‌سازی شده است، مگر اینکه خطای پاک‌سازی در گزارش سرور ثبت شده باشد.');
 }
