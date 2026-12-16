@@ -28,4 +28,4 @@ $throws(static fn () => cms_content_admin_decode_source(str_repeat('x', 5242881)
 $throws(static fn () => cms_content_admin_decode_source('{"sections":{}}'), 'sections object rejected');
 $throws(static fn () => cms_content_admin_decode_source('{"title":"bad"}' . "\xFF"), 'invalid UTF-8 rejected');
 
-echo "Content admin input tests passed (10 assertions).\n";
+echo "Content admin input tests passed (9 assertions).\n";
