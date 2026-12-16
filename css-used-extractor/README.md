@@ -69,7 +69,7 @@ The third hardening pass adds token-aware pseudo parsing, conservative functiona
 - این نسخه فقط پیشنهاد ساده‌سازی می‌دهد؛ selectorهای اصلی را در فایل سایت تغییر نمی‌دهد.
 - ساده‌سازی selectorهای دارای pseudo-class، pseudo-element، attribute selector، گروه selector و combinatorهای `>`, `+`, `~` عمداً محدود شده است.
 - یکسان بودن مجموعه عناصر انتخاب‌شده در DOM فعلی، به‌تنهایی تضمین نمی‌کند رفتار در DOM آینده یا همه stateهای JavaScript یکسان باشد.
-- گزارش تداخل، هشدار اولیه است و برنده نهایی Cascade را به‌طور کامل محاسبه نمی‌کند؛ ترتیب قوانین، cascade layers، media queries، inheritance و stateها می‌توانند نتیجه را تغییر دهند.
+- Cascade winner assessment is calculated only when origin, active conditions, specificity, and source order are comparable. Layer/origin uncertainty, inheritance, and interactive states outside the inspected DOM remain review constraints; unresolved cases stay unknown.
 - CSSهای تزریق‌شده در آینده توسط JavaScript و حالت‌هایی که در لحظه تست فعال نیستند ممکن است در استخراج فعلی دیده نشوند.
 - تحلیل ارجاع کلاس‌ها به stylesheetهای قابل‌خواندن و متن JavaScript موجود در صفحه محدود است؛ فایل‌های JavaScript خارجی، کلاس‌های ساخته‌شده در زمان اجرا، کدهای پویا و CSSهای غیرقابل‌دسترسی ممکن است ارجاع‌هایی داشته باشند که این نسخه نمی‌بیند.
 - پیش‌نمایش HTML ممکن است کلاس مهمی را به‌اشتباه کاندید حذف معرفی کند؛ هرگز آن را بدون مقایسه و تست دستی جایگزین HTML اصلی نکنید.
@@ -146,3 +146,6 @@ Element selection changes received while an analysis is running are queued. Afte
 - `proposed.css`: CSS grouping proposals, with fully identical blocks marked low-risk and partial factoring marked review-required.
 - `changes.json`: proposed changes and their status; no CSS proposal or class removal is automatically applied to the site.
 - `css-refactors.json` and `selector-coverage.json`: detailed refactoring proposals and selector coverage classifications.
+
+
+- Priority-only differences are reported separately from value conflicts and from unresolved overlaps.
