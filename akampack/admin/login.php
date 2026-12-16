@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/auth.php';
+require_once dirname(__DIR__) . '/app/rate_limit.php';
 
 cms_auth_start();
 
@@ -17,27 +18,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $username = trim((string) ($_POST['username'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
+        $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: 'unknown';
 
         if ($username !== '' && $password !== '') {
-            $statement = cms_auth_db()->prepare(
-                "SELECT id, password_hash, status FROM users WHERE username = :username LIMIT 1"
-            );
-            $statement->execute(['username' => $username]);
-            $user = $statement->fetch();
+            $wait = cms_login_rate_limit_status($username, $ip);
 
-            if ($user && $user['status'] === 'active' && password_verify($password, $user['password_hash'])) {
-                session_regenerate_id(true);
-                $_SESSION['cms_user_id'] = (int) $user['id'];
-                $_SESSION['cms_authenticated_at'] = time();
-                $_SESSION['cms_last_activity'] = time();
-                $_SESSION['cms_session_rotated_at'] = time();
-                unset($_SESSION['cms_csrf']);
-                header('Location: ' . CMS_BASE_PATH . '/admin/', true, 303);
-                exit;
+            if ($wait > 0) {
+                $error = 'تلاش‌های ورود بیش از حد بوده است. چند دقیقه دیگر دوباره تلاش کنید.';
+            } else {
+                $statement = cms_auth_db()->prepare(
+                    "SELECT id, password_hash, status FROM users WHERE username = :username LIMIT 1"
+                );
+                $statement->execute(['username' => $username]);
+                $user = $statement->fetch();
+
+                if ($user && $user['status'] === 'active' && password_verify($password, $user['password_hash'])) {
+                    cms_login_rate_limit_clear($username, $ip);
+                    session_regenerate_id(true);
+                    $_SESSION['cms_user_id'] = (int) $user['id'];
+                    $_SESSION['cms_authenticated_at'] = time();
+                    $_SESSION['cms_last_activity'] = time();
+                    $_SESSION['cms_session_rotated_at'] = time();
+                    unset($_SESSION['cms_csrf']);
+                    header('Location: ' . CMS_BASE_PATH . '/admin/', true, 303);
+                    exit;
+                }
+
+                cms_login_rate_limit_fail($username, $ip);
+                $error = 'نام کاربری یا گذرواژه صحیح نیست.';
             }
+        } else {
+            $error = 'نام کاربری یا گذرواژه صحیح نیست.';
         }
-
-        $error = 'نام کاربری یا گذرواژه صحیح نیست.';
     }
 }
 ?><!doctype html>
