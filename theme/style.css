@@ -3212,3 +3212,28 @@ main .table.spec.back-light{width:100%;max-width:none}
     text-align:right;
   }
 }
+
+
+/* Consistent side gutters for the remaining mobile profile and contact sections */
+@media(max-width:560px){
+  .cl-profile.identity .layout{
+    width:calc(100% - 40px);
+    max-width:1240px;
+    margin-inline:auto;
+    box-sizing:border-box;
+  }
+  .cl-contact.cutout,
+  .cl-contact.info,
+  .cta.contact{
+    padding-inline:20px;
+    box-sizing:border-box;
+  }
+  .cl-contact.cutout>.scene-inner,
+  .cl-contact.info>.info-wrap,
+  .cta.contact>.container{
+    width:100%;
+    max-width:1240px;
+    margin-inline:auto;
+    box-sizing:border-box;
+  }
+}
