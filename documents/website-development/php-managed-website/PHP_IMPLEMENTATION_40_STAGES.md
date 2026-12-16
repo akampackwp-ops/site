@@ -3857,7 +3857,7 @@
 
 ## مرحله ۲۹۹ — آزمون قرارداد و مستندسازی
 
-- [x] آزمون decoder ورودی JSON با ۱۰ assertion.
+- [x] آزمون decoder ورودی JSON با ۹ assertion.
 - [x] آزمون ایستای مسیرهای مجوز، CSRF، نویسنده، hash و audit با ۱۱ assertion.
 - [x] به‌روزرسانی راهنمای نصب، مرز امنیت و roadmap.
 - [ ] اجرای آزمون‌ها روی PHP 8.5/XAMPP، بررسی UI در مرورگر و integration با MariaDB؛ این اجرا هنوز تأیید نشده است.
