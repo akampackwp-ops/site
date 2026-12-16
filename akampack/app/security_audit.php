@@ -29,6 +29,12 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         if (is_link($directory) || !is_writable($directory)) {
             throw new RuntimeException('Audit directory is not safe.');
         }
+        @chmod($directory, 0700);
+        clearstatcache(true, $directory);
+        $directoryInfo = @stat($directory);
+        if (PHP_OS_FAMILY !== 'Windows' && (!is_array($directoryInfo) || (($directoryInfo['mode'] & 0077) !== 0))) {
+            throw new RuntimeException('Audit directory permissions are too broad.');
+        }
 
         $now = time();
         $path = $directory . DIRECTORY_SEPARATOR . gmdate('Y-m', $now) . '.jsonl';
@@ -70,6 +76,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
 
             $info = fstat($handle);
             if (!is_array($info) || ($info['size'] ?? 0) + strlen($line) > 8388608) {
+                error_log('CMS security audit monthly file reached its size limit.');
                 return false;
             }
 
