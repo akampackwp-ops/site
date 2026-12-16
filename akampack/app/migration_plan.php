@@ -19,8 +19,12 @@ function cms_migration_load_manifest(string $projectRoot): array
         '005_create_user_roles',
         '006_add_user_auth_version',
     ];
-    $directory = realpath($projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations');
-    if ($directory === false || !is_dir($directory) || is_link($directory)) {
+    $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
+    if (is_link($directoryPath)) {
+        throw new RuntimeException('Migration directory cannot be a symbolic link.');
+    }
+    $directory = realpath($directoryPath);
+    if ($directory === false || !is_dir($directory)) {
         throw new RuntimeException('Migration directory is unavailable or unsafe.');
     }
 
@@ -61,6 +65,10 @@ function cms_migration_load_manifest(string $projectRoot): array
  */
 function cms_migration_build_plan(array $manifest, array $appliedRows): array
 {
+    if (!array_is_list($manifest) || !array_is_list($appliedRows)) {
+        throw new RuntimeException('Migration manifest or history list is malformed.');
+    }
+
     $manifestByVersion = [];
     $orderedVersions = [];
     foreach ($manifest as $migration) {
@@ -72,6 +80,7 @@ function cms_migration_build_plan(array $manifest, array $appliedRows): array
             || preg_match('/\\A[a-f0-9]{64}\\z/D', $migration['checksum']) !== 1
             || !is_string($migration['sql'])
             || trim($migration['sql']) === ''
+            || !hash_equals($migration['checksum'], hash('sha256', $migration['sql']))
             || isset($manifestByVersion[$migration['version']])) {
             throw new RuntimeException('Migration manifest is invalid.');
         }
