@@ -199,18 +199,23 @@ function cms_auth_db(): PDO
 function cms_csrf_token(): string
 {
     cms_auth_start();
-    if (empty($_SESSION['cms_csrf'])) {
+    $storedToken = $_SESSION['cms_csrf'] ?? null;
+    if (!is_string($storedToken) || preg_match('/\\A[a-f0-9]{64}\\z/D', $storedToken) !== 1) {
         $_SESSION['cms_csrf'] = bin2hex(random_bytes(32));
     }
-    return (string) $_SESSION['cms_csrf'];
+    return $_SESSION['cms_csrf'];
 }
 
 function cms_csrf_valid(mixed $token): bool
 {
     cms_auth_start();
+    $storedToken = $_SESSION['cms_csrf'] ?? null;
+
     return is_string($token)
-        && isset($_SESSION['cms_csrf'])
-        && hash_equals((string) $_SESSION['cms_csrf'], $token);
+        && preg_match('/\\A[a-f0-9]{64}\\z/D', $token) === 1
+        && is_string($storedToken)
+        && preg_match('/\\A[a-f0-9]{64}\\z/D', $storedToken) === 1
+        && hash_equals($storedToken, $token);
 }
 
 function cms_current_user(): ?array
