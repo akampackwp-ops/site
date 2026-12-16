@@ -172,7 +172,21 @@ if (!is_array($guardHandleInfo) || !is_array($guardPathInfo)
     fclose($guardHandle);
     installer_form('هویت فایل قفل نصب معتبر نیست.');
 }
-@chmod($guardPath, 0600);
+if (!@chmod($guardPath, 0600)) {
+    flock($guardHandle, LOCK_UN);
+    fclose($guardHandle);
+    installer_form('مجوزهای امن فایل قفل نصب قابل تنظیم نیست؛ نصب متوقف شد.');
+}
+$guardFinalInfo = @lstat($guardPath);
+$guardFinalHandleInfo = fstat($guardHandle);
+if (!is_array($guardFinalInfo) || !is_array($guardFinalHandleInfo)
+    || (($guardFinalInfo['mode'] & 0170000) !== 0100000)
+    || $guardFinalInfo['dev'] !== $guardFinalHandleInfo['dev']
+    || $guardFinalInfo['ino'] !== $guardFinalHandleInfo['ino']) {
+    flock($guardHandle, LOCK_UN);
+    fclose($guardHandle);
+    installer_form('هویت فایل قفل نصب پس از تنظیم مجوز تغییر کرده است.');
+}
 
 $createdUsersTable = false;
 $createdMigrationsTable = false;
