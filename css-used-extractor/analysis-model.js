@@ -67,7 +67,7 @@ function analyzeDeclarationRelationships(input){
     else if(!String(a.specificityConfidence||"").startsWith("unknown")&&!String(b.specificityConfidence||"").startsWith("unknown")){
      const spec=compareSpec(a,b);
      if(spec!==0)cascadeResolution={status:"resolved",winner:spec>0?"first":"second",by:"specificity",reason:"Selector با Specificity بالاتر برنده می‌شود."};
-     else if(a.sourceOrderKnown!==false&&b.sourceOrderKnown!==false&&Number(a.sourceOrder)!==Number(b.sourceOrder))cascadeResolution={status:"resolved",winner:Number(a.sourceOrder)>Number(b.sourceOrder)?"first":"second",by:"source-order",reason:"با Specificity برابر، قانون دیرتر در ترتیب منبع برنده می‌شود."};
+     else if(a.sourceOrderKnown!==false&&b.sourceOrderKnown!==false&&Number.isFinite(Number(a.sourceOrder))&&Number.isFinite(Number(b.sourceOrder))&&Number(a.sourceOrder)!==Number(b.sourceOrder))cascadeResolution={status:"resolved",winner:Number(a.sourceOrder)>Number(b.sourceOrder)?"first":"second",by:"source-order",reason:"با Specificity برابر، قانون دیرتر در ترتیب منبع برنده می‌شود."};
      else cascadeResolution={status:"unknown",winner:null,by:null,reason:"Specificity برابر است یا ترتیب منبع قابل‌اعتماد نیست."};
     }else cascadeResolution={status:"unknown",winner:null,by:null,reason:"Specificity یکی از selectorها با اطمینان کافی قابل محاسبه نیست."};
    }
