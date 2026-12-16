@@ -1,28 +1,13 @@
-/* Canonical AkamPack coding profile. Keep shared CSS and RTL overrides as separate outputs. */
-window.AKAMPACK_STANDARDS = Object.freeze({
-  id: "akampack-web",
+/* Generic baseline web coding profile. Keep shared CSS and RTL overrides as separate outputs. */
+window.PROJECT_STANDARDS = Object.freeze({
+  id: "default-web",
   version: "1.1.0",
-  label: "استاندارد اصلی توسعه وب آکام‌پک",
-  sourceFiles: [
-    "theme/style.css",
-    "theme/rtl.css",
-    "theme/script.js",
-    "documents/website-development/DEVELOPMENT_STANDARDS.md",
-    "documents/user-preferences/WEB_DEVELOPMENT_PREFERENCES.md",
-    "documents/akam/website-development/AKAM_SITE_DESIGN_RULES.md",
-    "documents/akam/website-development/DESIGN_SYSTEM_MULTILINGUAL.md",
-    "documents/akam/website-development/SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md"
-  ],
-  referenceSnapshot: {
-    "theme/style.css": "cf2c4e04bbf3272057b71482034e2b94705bbd36",
-    "theme/rtl.css": "8144bb348cbfecad1a4f2fdfade46287378abc89",
-    "theme/script.js": "395d574bc33126f41d7e906a6873a3bb957b82b2"
-  },
+  label: "استاندارد پایه توسعه وب",
   outputFiles: {
     html: "صفحه HTML",
-    sharedCss: "theme/style.css",
-    rtlCss: "theme/rtl.css",
-    javascript: "theme/script.js"
+    sharedCss: "style.css",
+    rtlCss: "rtl.css",
+    javascript: "script.js"
   },
   cssArchitecture: {
     shared: "تمام قواعد عمومی، پایه، کامپوننت‌ها، رنگ، تایپوگرافی و responsive مشترک فقط در style.css قرار می‌گیرند.",
@@ -30,13 +15,13 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     neverMergeRtlIntoShared: true,
     rtlMustRemainSeparate: true,
     loadOrder: ["style.css", "rtl.css"],
-    sharedReference: "theme/style.css",
-    rtlReference: "theme/rtl.css"
+    sharedReference: "style.css",
+    rtlReference: "rtl.css"
   },
   fontPolicy: {
-    primaryPersianFont: "Dana",
-    preserveExistingDanaWeights: [100, 200, 250, 300, 400, 500, 600, 700, 800, 900],
-    currentReferenceLocation: "theme/style.css",
+    primaryPersianFont: "فونت پروژه",
+    preserveExistingفونت پروژهWeights: [100, 200, 250, 300, 400, 500, 600, 700, 800, 900],
+    currentReferenceLocation: "style.css",
     doNotDuplicateFontFacesInRtlCss: true
   },
   accessibility: [
@@ -65,7 +50,7 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     "آزمون ایستا، ساختاری، مرورگر واقعی و عملکرد جداگانه گزارش شوند."
   ],
   javascriptArchitecture: {
-    singleSharedFile: "theme/script.js",
+    singleSharedFile: "script.js",
     behaviorOnly: true,
     noLayoutOnlyScripts: true,
     idempotentInitialization: true,
@@ -87,8 +72,8 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     "محتوا، تصاویر، alt، لینک‌ها، ترتیب و رفتار موجود هنگام پاک‌سازی حفظ شوند."
   ],
   css: [
-    "تمام CSS عمومی و مشترک در یک فایل theme/style.css نگهداری شود.",
-    "قواعد RTL هرگز با CSS عمومی ادغام یا در style.css کپی نشوند؛ خروجی RTL فقط در theme/rtl.css باشد.",
+    "تمام CSS عمومی و مشترک در یک فایل style.css نگهداری شود.",
+    "قواعد RTL هرگز با CSS عمومی ادغام یا در style.css کپی نشوند؛ خروجی RTL فقط در rtl.css باشد.",
     "پیش از ساخت کلاس یا rule جدید، کلاس‌ها، توکن‌ها و کامپوننت‌های موجود در style.css بررسی شوند.",
     "قواعد تکراری در یک context، selector، specificity و media condition یکسان ادغام شوند؛ تفاوت cascade یا breakpoint حذف نشود.",
     "Declarationهای مشترک در selectorهای متوالی و هم‌specificity به یک selector group تبدیل شوند و declarationهای متفاوت جدا بمانند.",
@@ -103,7 +88,7 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     "کلاس عمومی را با تگ یا wrapper غیرضروری دوباره محدود نکن؛ specificity را بی‌دلیل افزایش نده.",
     "از !important فقط در ضرورت اثبات‌شده استفاده کن.",
     "از inline style، gradient سیاه سنگین، رنگ زرد/طلایی و letter-spacing استفاده نکن.",
-    "فونت پروژه Dana است؛ فونت یا وزن جدید بدون دلیل و دارایی تأییدشده اضافه نکن.",
+    "فونت پروژه فونت پروژه است؛ فونت یا وزن جدید بدون دلیل و دارایی تأییدشده اضافه نکن.",
     "تیترها و متن‌ها فشرده و خوانا باشند؛ H1 در حدود 29px به‌عنوان راهنمای پایه، نه مقدار اجباری تمام صفحات.",
     "عرض محتوای معمول در حدود 1240px و پس‌زمینه‌های سکشن می‌توانند تمام‌عرض باشند.",
     "هر سکشن به‌صورت پیش‌فرض روشن است؛ حالت تیره با modifier عمومی dark فعال می‌شود و در کلاس اختصاصی سکشن پنهان نمی‌شود.",
@@ -118,12 +103,12 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     "rtl.css فقط برای تفاوت‌های واقعی RTL است؛ قواعد عمومی و پایه باید در style.css بمانند.",
     "rtl.css بعد از style.css بارگذاری شود.",
     "قواعد ضروری RTL حتی اگر از نظر selector به style.css شباهت دارند حذف نشوند، اگر تفاوت جهت، ترتیب، موقعیت، حرکت یا safe-area دارند.",
-    "فونت Dana و تنظیمات فارسی فقط در محدوده زبان فارسی اعمال شوند؛ وزن‌ها و فایل‌های فونت مرجع بدون بررسی حذف نشوند.",
+    "فونت فونت پروژه و تنظیمات فارسی فقط در محدوده زبان فارسی اعمال شوند؛ وزن‌ها و فایل‌های فونت مرجع بدون بررسی حذف نشوند.",
     "منوی موبایل، کنترل‌های ویدئو/لایت‌باکس، ترتیب انیمیشن و اجزای جهت‌دار باید جداگانه در RTL بررسی شوند.",
     "قواعد RTL را به style.css منتقل نکن و rtl.css را با style.css ادغام نکن."
   ],
   javascript: [
-    "JavaScript مشترک فقط در theme/script.js نگهداری شود.",
+    "JavaScript مشترک فقط در script.js نگهداری شود.",
     "JS فقط رفتار واقعی و تعاملی را مدیریت کند؛ برای چیدمان صرف یا محتوای ثابت JS نساز.",
     "راه‌اندازی باید idempotent باشد و اجرای دوباره listener یا رفتار را تکثیر نکند.",
     "نبودن یک جزء در صفحه نباید باعث خطای سراسری شود؛ پیش از دسترسی، وجود markup بررسی شود.",
@@ -136,8 +121,7 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     forbidLetterSpacing: true,
     forbidInlineStyles: true,
     forbidIframes: true,
-    forbidBrandNamesInCodeIdentifiers: true,
-    forbidNumberedOrTemporaryClasses: true,
+      forbidNumberedOrTemporaryClasses: true,
     flagPageClassesOnBodyMain: true,
     flagRedundantTagClasses: true,
     flagRepeatedChildClasses: true,
@@ -152,25 +136,6 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     suggestValueModifiers: true
   },
   responsiveWidths: [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920, 2560, 3840],
-  referenceTokens: {
-    colors: ["#174d75", "#2d2d2d", "#0d3765", "#081b2d", "#ebf2fb", "#ffffff", "#dce8f1"],
-    fonts: ["Dana", "system-ui", "-apple-system", "Segoe UI", "Arial", "sans-serif"],
-    customPropertyValues: {
-      "--story-line": "#294257", "--story-blue": "#28749b", "--story-paper": "#eef0ef",
-      "--profile-blue": "#28749b", "--profile-line": "#294257", "--p9-pale": "#eff6fa",
-      "--blue": "#174d75", "--ink": "#2d2d2d", "--section-dark-bg": "#0d3765",
-      "--section-dark-bg2": "#081b2d", "--section-light-bg": "#ebf2fb",
-      "--section-dark-text": "#ffffff", "--section-dark-muted": "#dce8f1",
-      "--section-dark-surface": "#1d4b7d", "--n23-ink": "#142b47",
-      "--contact-tiles-blue": "#28749b", "--contact-tiles-line": "#cbd8df"
-    },
-    customProperties: [
-      "--story-line", "--story-blue", "--story-paper", "--profile-blue", "--profile-line",
-      "--p9-pale", "--blue", "--ink", "--section-dark-bg", "--section-dark-bg2",
-      "--section-light-bg", "--section-dark-text", "--section-dark-muted", "--section-dark-surface",
-      "--n23-ink", "--contact-tiles-blue", "--contact-tiles-line"
-    ]
-  },
   safety: {
     noAutomaticDeletion: true,
     ariaDeletionRequiresVerifiedRedundancy: true,
