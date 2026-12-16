@@ -28,11 +28,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         cms_security_audit_log('login_csrf_rejected', null, $rejectedIp);
         $error = 'درخواست معتبر نیست. صفحه را تازه‌سازی کنید.';
     } else {
-        $username = trim((string) ($_POST['username'] ?? ''));
-        $password = (string) ($_POST['password'] ?? '');
+        $usernameInput = $_POST['username'] ?? null;
+        $passwordInput = $_POST['password'] ?? null;
+        $username = is_string($usernameInput) ? trim($usernameInput) : '';
+        $password = is_string($passwordInput) ? $passwordInput : '';
         $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: 'unknown';
 
-        if ($username !== '' && $password !== '' && strlen($username) <= 64 && strlen($password) <= 4096) {
+        if (is_string($usernameInput) && is_string($passwordInput)
+            && $username !== '' && $password !== ''
+            && strlen($username) <= 64 && strlen($password) <= 4096) {
             $wait = max(
                 cms_login_rate_limit_status($username, $ip),
                 cms_login_ip_rate_limit_status($ip)
