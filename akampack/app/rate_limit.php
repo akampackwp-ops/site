@@ -229,6 +229,79 @@ function cms_rate_limit_log_rollback_failure(): void
     }
 }
 
+/**
+ * Attempt to restore the previous rate-limit record after a failed write.
+ * Each stream operation is isolated so a warning promoted to an exception
+ * cannot prevent the remaining best-effort recovery checks.
+ *
+ * @param resource $handle Locked rate-limit record handle.
+ */
+function cms_rate_limit_restore_record($handle, string $originalRaw): bool
+{
+    $originalSize = strlen($originalRaw);
+
+    $truncated = false;
+    try {
+        $truncated = ftruncate($handle, 0);
+    } catch (Throwable) {
+        $truncated = false;
+    }
+
+    $rewound = false;
+    try {
+        $rewound = rewind($handle);
+    } catch (Throwable) {
+        $rewound = false;
+    }
+
+    $restoredBytes = 0;
+    if ($truncated && $rewound) {
+        try {
+            while ($restoredBytes < $originalSize) {
+                $count = fwrite($handle, substr($originalRaw, $restoredBytes));
+                if ($count === false || $count === 0) {
+                    break;
+                }
+                $restoredBytes += $count;
+            }
+        } catch (Throwable) {
+            // Continue with flush, sync and size verification independently.
+        }
+    }
+
+    $flushed = false;
+    try {
+        $flushed = fflush($handle);
+    } catch (Throwable) {
+        $flushed = false;
+    }
+
+    $synced = false;
+    try {
+        $synced = fsync($handle);
+    } catch (Throwable) {
+        $synced = false;
+    }
+
+    $sizeMatches = false;
+    try {
+        $info = fstat($handle);
+        $sizeMatches = is_array($info)
+            && isset($info['size'])
+            && is_int($info['size'])
+            && $info['size'] === $originalSize;
+    } catch (Throwable) {
+        $sizeMatches = false;
+    }
+
+    return $truncated
+        && $rewound
+        && $restoredBytes === $originalSize
+        && $flushed
+        && $synced
+        && $sizeMatches;
+}
+
 function cms_rate_limit_update(string $key, int $maxAttempts, callable $update): mixed
 {
     if ($maxAttempts < 1 || $maxAttempts > 20) {
@@ -410,36 +483,7 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
                 throw new RuntimeException('اندازه نهایی رکورد محدودسازی با داده نوشته‌شده مطابقت ندارد.');
             }
         } catch (Throwable $writeFailure) {
-            $restored = ftruncate($handle, 0);
-            if ($restored && rewind($handle) !== true) {
-                $restored = false;
-            }
-            if ($restored && $originalSize > 0) {
-                $restoredBytes = 0;
-                while ($restoredBytes < $originalSize) {
-                    $count = fwrite($handle, substr($originalRaw, $restoredBytes));
-                    if ($count === false || $count === 0) {
-                        $restored = false;
-                        break;
-                    }
-                    $restoredBytes += $count;
-                }
-                if ($restoredBytes !== $originalSize) {
-                    $restored = false;
-                }
-            }
-
-            // Attempt durability checks even if restoration was already partial.
-            $rollbackFlushed = fflush($handle);
-            $rollbackSynced = fsync($handle);
-            $rollbackInfo = fstat($handle);
-            if (!is_array($rollbackInfo)
-                || !isset($rollbackInfo['size'])
-                || !is_int($rollbackInfo['size'])
-                || $rollbackInfo['size'] !== $originalSize) {
-                $restored = false;
-            }
-            if (!$restored || !$rollbackFlushed || !$rollbackSynced) {
+            if (!cms_rate_limit_restore_record($handle, $originalRaw)) {
                 cms_rate_limit_log_rollback_failure();
             }
             throw $writeFailure;
