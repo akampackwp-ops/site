@@ -3188,3 +3188,27 @@ main .table.spec.back-light{width:100%;max-width:none}
   .message .contact-form .submit button{width:100%}
   .message .contact-form .submit small{width:100%}
 }
+
+
+/* Compact, vertically centered mobile contact intro */
+@media(max-width:600px){
+  .one-intro{
+    min-height:0;
+    height:auto;
+    padding-block:54px;
+  }
+  .one-intro>.wrap{
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:stretch;
+    text-align:right;
+  }
+  .one-intro .eyebrow,
+  .one-intro h1,
+  .one-intro .one-lead,
+  .one-intro .one-index{
+    text-align:right;
+  }
+}
