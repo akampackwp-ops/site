@@ -162,8 +162,19 @@ try {
     @rmdir($documentRoot);
     @rmdir($privateRoot);
     @rmdir(dirname($privateRoot));
+    @unlink($base . DIRECTORY_SEPARATOR . 'private-link');
     @rmdir($base . DIRECTORY_SEPARATOR . 'symlink-target');
     @rmdir($base);
 }
+
+$helperSource = file_get_contents(dirname(__DIR__) . '/app/installation_preflight.php');
+$cliSource = file_get_contents(dirname(__DIR__) . '/install/preflight.php');
+$assert(is_string($helperSource) && is_string($cliSource), 'preflight sources are readable for contract checks');
+$assert(str_starts_with($cliSource, "<?php\ndeclare(strict_types=1);\n\nif (PHP_SAPI !== 'cli')"), 'CLI-only guard runs before loading the preflight helper');
+$assert(str_contains($cliSource, "'document-root'") && str_contains($cliSource, "'private-path'"), 'CLI requires explicit document and private paths');
+$assert(!str_contains($cliSource, 'db-password') && !str_contains($cliSource, 'password='), 'CLI does not accept or expose database credentials');
+$assert(!preg_match('/\b(?:mkdir|fopen|file_put_contents|chmod|unlink|link)\s*\(/', $helperSource), 'preflight helper does not mutate filesystem state');
+$assert(str_contains($helperSource, "'pdo_mysql'") && str_contains($helperSource, "'mbstring'"), 'preflight checks database and text-processing extensions');
+$assert(str_contains($helperSource, 'cms_installation_path_is_within') && str_contains($helperSource, 'cms_installation_path_is_root'), 'preflight uses explicit canonical path boundary checks');
 
 echo 'Installation preflight tests passed (' . $assertions . " assertions).\\n";
