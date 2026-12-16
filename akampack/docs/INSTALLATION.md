@@ -324,3 +324,14 @@ C:\xampp\php\php.exe tests\content_json_test.php
 ```
 
 این سرویس هنوز رابط مدیریت، اتصال تراکنشی metadata با SQL، preview یا انتشار HTML را به‌تنهایی فعال نمی‌کند. تا پیش از تکمیل آن لایه‌ها، ایجاد یا ویرایش محتوای واقعی از پنل در دسترس نیست.
+
+
+## آزمون repository metadata محتوا
+
+آزمون اعتبارسنجی metadata و در صورت وجود PDO SQLite، آزمون یکپارچه ساخت draft، فهرست، تطبیق hash و جبران خطای تراکنش:
+
+```bat
+C:\xampp\php\php.exe tests\content_repository_test.php
+```
+
+این آزمون در حالت SQLite حدود ۳۵ assertion دارد؛ بدون درایور SQLite فقط آزمون‌های اعتبارسنجی metadata اجرا می‌شوند. آزمون جایگزین روی MariaDB/PHP 8.5 و بررسی ACL/قفل فایل در Windows/Linux همچنان لازم است.
