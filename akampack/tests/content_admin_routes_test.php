@@ -188,4 +188,16 @@ $assert(str_contains($auth, "'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['
 $assert(str_contains($auth, "session_name('cms_session');") && str_contains($auth, "session_name() !== 'cms_session'"), 'authentication uses and verifies its dedicated session cookie name');
 $assert(str_contains($auth, "if (session_status() === PHP_SESSION_ACTIVE)") && str_contains($auth, '$activeCookieParams = session_get_cookie_params();') && str_contains($auth, '$activeCookieParams[\'path\'] !== $expectedCookiePath'), 'pre-existing sessions are checked against the required cookie configuration');
 
-echo "Content admin route contract tests passed (140 assertions).\n";
+
+$assert(strpos($login, 'session_regenerate_id(true)') < strpos($login, '$_SESSION = [];'), 'login rotates the anonymous session ID before clearing anonymous state');
+$assert(strpos($login, 'session_regenerate_id(true)') < strpos($login, "$_SESSION['cms_user_id']"), 'login establishes authenticated identity only after session ID rotation');
+$assert(str_contains($login, "$_SESSION['cms_authenticated_at'] = time();") && str_contains($login, "$_SESSION['cms_last_activity'] = time();") && str_contains($login, "$_SESSION['cms_session_rotated_at'] = time();"), 'login initializes all authenticated session clocks');
+$assert(str_contains($login, "$_SESSION['cms_auth_version'] = $authVersion;") && str_contains($login, "unset($_SESSION['cms_csrf']);"), 'login binds the account auth version and discards the anonymous CSRF token');
+$assert(strpos($password, '$update->rowCount() !== 1') < strpos($password, 'session_regenerate_id(true)'), 'password route rotates the session only after a successful conditional account update');
+$assert(strpos($password, 'session_regenerate_id(true)') < strpos($password, "$_SESSION['cms_auth_version'] ="), 'password route updates session auth version only after ID rotation');
+$assert(str_contains($password, "unset($_SESSION['cms_csrf']);") && str_contains($password, "$_SESSION['cms_session_rotated_at'] = time();") && str_contains($password, "$_SESSION['cms_last_activity'] = time();"), 'password change invalidates CSRF and refreshes session clocks');
+$assert(strpos($password, 'session_regenerate_id(true)') < strpos($password, "cms_security_audit_log('password_change_success'"), 'password success audit is written only after session rotation and state update');
+$assert(strpos($logout, "cms_csrf_valid($_POST['csrf'] ?? null)") < strpos($logout, 'cms_auth_clear_session();'), 'logout validates CSRF before destroying the authenticated session');
+$assert(strpos($logout, 'cms_auth_clear_session();') < strpos($logout, "cms_security_audit_log(\n    'logout_success'"), 'logout success audit is written only after session destruction');
+
+echo "Content admin route contract tests passed (150 assertions).\n";
