@@ -52,17 +52,39 @@ function cms_auth_start(): void
 {
     cms_admin_security_headers();
 
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        return;
-    }
-
     $requiredSessionSettings = [
         'session.use_strict_mode' => '1',
+        'session.use_cookies' => '1',
         'session.use_only_cookies' => '1',
         'session.use_trans_sid' => '0',
         'session.cookie_httponly' => '1',
         'session.cookie_samesite' => 'Lax',
     ];
+
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        // A session started by another include must not bypass this module's
+        // cookie and transport requirements.
+        foreach ($requiredSessionSettings as $directive => $value) {
+            if (ini_get($directive) !== $value) {
+                http_response_code(503);
+                exit('تنظیمات امن نشست در دسترس نیست.');
+            }
+        }
+
+        $activeCookieParams = session_get_cookie_params();
+        $expectedCookiePath = CMS_BASE_PATH !== '' ? CMS_BASE_PATH . '/' : '/';
+        $expectedSecure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        if (session_name() !== 'cms_session'
+            || $activeCookieParams['path'] !== $expectedCookiePath
+            || (bool) $activeCookieParams['secure'] !== $expectedSecure
+            || !(bool) $activeCookieParams['httponly']
+            || strcasecmp((string) ($activeCookieParams['samesite'] ?? ''), 'Lax') !== 0) {
+            http_response_code(503);
+            exit('تنظیمات امن نشست در دسترس نیست.');
+        }
+        return;
+    }
+
     foreach ($requiredSessionSettings as $directive => $value) {
         $previous = ini_set($directive, $value);
         if ($previous === false || ini_get($directive) !== $value) {
