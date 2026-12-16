@@ -2584,3 +2584,29 @@ p:not(:first-child){margin-block-start:12px}
 
 /* Full-width background for specification sections */
 main .table.spec.back-light{width:100%;max-width:none}
+
+/* Reveal horizontal table scrollbars only while interacting */
+@media (hover:hover) and (pointer:fine) {
+  :is(.table.compare,.table.spec,.text-table,.table.wide) .table-wrap{
+    scrollbar-width:thin;
+    scrollbar-color:transparent transparent;
+  }
+  :is(.table.compare,.table.spec,.text-table,.table.wide) .table-wrap:hover,
+  :is(.table.compare,.table.spec,.text-table,.table.wide) .table-wrap:focus-within{
+    scrollbar-color:#8295a5 transparent;
+  }
+  :is(.table.compare,.table.spec,.text-table,.table.wide) .table-wrap::-webkit-scrollbar{
+    height:7px;
+  }
+  :is(.table.compare,.table.spec,.text-table,.table.wide) .table-wrap::-webkit-scrollbar-track{
+    background:transparent;
+  }
+  :is(.table.compare,.table.spec,.text-table,.table.wide) .table-wrap::-webkit-scrollbar-thumb{
+    border-radius:8px;
+    background:transparent;
+  }
+  :is(.table.compare,.table.spec,.text-table,.table.wide) .table-wrap:hover::-webkit-scrollbar-thumb,
+  :is(.table.compare,.table.spec,.text-table,.table.wide) .table-wrap:focus-within::-webkit-scrollbar-thumb{
+    background:#8295a5;
+  }
+}
