@@ -111,6 +111,22 @@ function splitCssSelectorList(text){
  for(let i=0;i<value.length;i++){const c=value[i];if(quote){if(escape)escape=false;else if(c==="\\")escape=true;else if(c===quote)quote="";continue;}if(c==="\\"){i++;continue;}if(c==='"'||c==="'")quote=c;else if(c==="("||c==="[")depth++;else if(c===")"||c==="]")depth=Math.max(0,depth-1);else if(c===","&&depth===0){out.push(value.slice(start,i).trim());start=i+1;}}
  out.push(value.slice(start).trim());return out.filter(Boolean);
 }
+function evaluateCssConditions(conditions,environment){
+ const env=environment||{},rows=[];
+ for(const raw of Array.isArray(conditions)?conditions:[]){
+  const condition=String(raw||"").trim();let type="other",status="unknown",reason="";
+  try{
+   if(/^@media\b/i.test(condition)){type="media";const query=condition.replace(/^@media\s*/i,"");if(typeof env.media==="function")status=env.media(query)?"active":"inactive";}
+   else if(/^@supports\b/i.test(condition)){type="supports";const query=condition.replace(/^@supports\s*/i,"");if(typeof env.supports==="function")status=env.supports(query)?"active":"inactive";}
+   else if(/^@container\b/i.test(condition)){type="container";reason="وابسته به اندازه و context کانتینر است.";}
+   else if(/^@layer\b/i.test(condition)){type="layer";status="cascade-context";reason="ترتیب layer بر Cascade اثر دارد.";}
+   else if(/^@scope\b/i.test(condition)){type="scope";reason="محدوده @scope به context انتخابگر وابسته است.";}
+  }catch(error){reason=String(error);}
+  rows.push({condition,type,status,...(reason?{reason}:{})});
+ }
+ return rows;
+}
+root.CSS_CONDITION_EVALUATOR=evaluateCssConditions;
 root.CSS_SELECTOR_LIST_SPLITTER=splitCssSelectorList;
 root.CSS_SELECTOR_METADATA=selectorMetadata;
 root.CSS_FACTORIZATION_PARSER=parseCssRulesForFactoring;
