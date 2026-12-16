@@ -46,6 +46,7 @@ foreach ([
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'seo_title' => str_repeat('a', 361)],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'excerpt' => new stdClass()],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'excerpt' => str_repeat('سلام', 20000)],
+    ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'unexpected' => 'field'],
 ]) as $invalid) {
     $throws(static fn () => cms_content_metadata_validate($invalid), 'invalid metadata rejected');
     $tests++;
@@ -89,6 +90,13 @@ try {
             UNIQUE(content_type, slug)
         )'
     );
+
+    $pdo->beginTransaction();
+    $throws(static fn () => cms_content_repository_create_draft($pdo, 7, [
+        'content_type' => 'page', 'title' => 'Nested', 'slug' => 'nested',
+    ], ['title' => 'Nested']), 'nested transaction rejected');
+    $pdo->rollBack();
+    $tests++;
 
     $created = cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page',
