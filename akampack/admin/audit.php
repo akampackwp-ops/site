@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/app/audit_record.php';
 
 $actor = cms_require_permission('roles.manage');
 $securityDirectory = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'security';
@@ -115,23 +116,15 @@ if ($error === '' && in_array($selectedMonth, $months, true)) {
                                 } catch (JsonException) {
                                     continue;
                                 }
-                                if (!is_array($record)
-                                    || !isset($record['time'], $record['event'])
-                                    || !is_string($record['time'])
-                                    || !is_string($record['event'])
-                                    || !isset($eventLabels[$record['event']])
-                                    || preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\\z/D', $record['time']) !== 1
-                                    || substr($record['time'], 0, 7) !== $selectedMonth) {
+                                $normalizedRecord = cms_audit_record_normalize(
+                                    $record,
+                                    $eventLabels,
+                                    $selectedMonth
+                                );
+                                if ($normalizedRecord === null) {
                                     continue;
                                 }
-                                $records[] = [
-                                    'time' => $record['time'],
-                                    'event' => $eventLabels[$record['event']],
-                                    'user_ref' => isset($record['user_ref']) && is_string($record['user_ref'])
-                                        ? $record['user_ref'] : '—',
-                                    'ip_ref' => isset($record['ip_ref']) && is_string($record['ip_ref'])
-                                        ? $record['ip_ref'] : '—',
-                                ];
+                                $records[] = $normalizedRecord;
                             }
                         }
                     }
