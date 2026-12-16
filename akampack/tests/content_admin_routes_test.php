@@ -62,5 +62,8 @@ $assert(str_contains($edit, 'cms_escape($error)'), 'edit error output remains es
 $assert(str_contains($create, "\$typeSource = (\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST'"), 'create type source follows request method');
 $assert(str_contains($create, "? (\$_POST['content_type'] ?? 'page')"), 'POST type is taken only from submitted form');
 $assert(str_contains($create, ": (\$_GET['type'] ?? 'page')"), 'GET and HEAD type is taken only from query');
+$assert(str_contains($edit, "\$idSource = (\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST'"), 'edit identifier source follows request method');
+$assert(str_contains($edit, "? (\$_POST['public_id'] ?? '')"), 'POST edit identifier comes only from form body');
+$assert(str_contains($edit, ": (\$_GET['id'] ?? '')"), 'GET and HEAD edit identifier comes only from query');
 
-echo "Content admin route contract tests passed (37 assertions).\n";
+echo "Content admin route contract tests passed (40 assertions).\n";
