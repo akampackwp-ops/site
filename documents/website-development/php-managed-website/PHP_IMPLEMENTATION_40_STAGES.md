@@ -2208,3 +2208,20 @@
 **محدودیت:** cleanup همچنان best-effort است؛ آزمون runtime و fault-injection روی PHP 8.5 لازم است.
 
 **وضعیت مرحله:** کد و مستندات ثبت شده‌اند؛ آزمون runtime باقی است.
+
+
+## مرحله ۱۲۹ — محافظت از cleanup در preflight فایل قفل کلید
+
+**یافته بازبینی:** بعد از بازشدن فایل قفل کلید، عملیات `fstat`، `lstat`، `chmod`، `clearstatcache` و `stat` پیش از بلوک `try/finally` اصلی اجرا می‌شدند. یک `Throwable` ناشی از error handler یا خطای runtime می‌توانست handle را بدون تلاش cleanup باقی بگذارد.
+
+### اصلاح انجام‌شده
+
+1. بررسی اولیه هویت فایل قفل و مجوزهای آن داخل بلوک `try/catch` قرار گرفت.
+2. در هر خطای preflight، helper مشترک برای بستن handle فراخوانی می‌شود.
+3. شکست cleanup از مسیر تشخیصی fail-soft ثبت می‌شود.
+4. exception اصلی preflight بدون جایگزینی دوباره پرتاب می‌شود.
+5. مسیر lock و cleanup عادی پس از preflight بدون تغییر باقی می‌ماند.
+
+**محدودیت:** cleanup best-effort است؛ آزمون runtime و fault-injection روی PHP 8.5 و filesystem مقصد باقی است.
+
+**وضعیت مرحله:** کد و مستندات ثبت شده‌اند؛ آزمون runtime باقی است.
