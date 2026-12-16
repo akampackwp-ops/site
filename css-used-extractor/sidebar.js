@@ -153,6 +153,32 @@ function auditNewCode(){
  if(!profile)add("error","پروفایل","فایل standards.js بارگذاری نشده است؛ بررسی بر اساس استاندارد مرجع انجام نمی‌شود.","profile-missing");
  const doc=new DOMParser().parseFromString(html,"text/html"),classNodes=new Map();
  const allNodes=Array.from(doc.querySelectorAll("*"));
+ const fullDocument=/<html\b/i.test(html);
+ if(fullDocument){
+  if(!/<html[^>]*\blang\s*=\s*["'][^"']+["']/i.test(html))add("warning","HTML","ویژگی lang معتبر برای سند HTML تعیین نشده است.","html-lang");
+  if(!/<html[^>]*\bdir\s*=\s*["'](?:rtl|ltr)["']/i.test(html))add("warning","HTML","جهت سند باید با dir=rtl یا dir=ltr صریح باشد.","html-dir");
+  if(!/<meta[^>]+name=["']viewport["'][^>]+content=["'][^"']*width=device-width/i.test(html))add("warning","HTML","meta viewport با width=device-width پیدا نشد.","html-viewport");
+  const h1Count=doc.querySelectorAll("h1").length;if(h1Count!==1)add("review","HTML","در سند کامل باید یک H1 اصلی وجود داشته باشد؛ تعداد فعلی: "+h1Count,"html-h1-count");
+ }
+ for(const button of Array.from(doc.querySelectorAll("button"))){
+  if(button.closest("form")&&!button.hasAttribute("type"))add("warning","HTML","button داخل form باید type صریح داشته باشد.","html-button-type");
+  if(!button.textContent.trim()&&!button.getAttribute("aria-label")&&!button.getAttribute("aria-labelledby"))add("warning","HTML","دکمه بدون نام قابل دسترس پیدا شد.","html-button-name");
+ }
+ for(const link of Array.from(doc.querySelectorAll("a"))){
+  const href=link.getAttribute("href")||"";
+  if(!href.trim()||/^javascript:/i.test(href))add("warning","HTML","لینک خالی یا javascript: پیدا شد.","html-invalid-link");
+  if(link.getAttribute("target")==="_blank"&&!/\bnoopener\b/i.test(link.getAttribute("rel")||""))add("warning","HTML","لینک target=_blank باید rel=noopener داشته باشد؛ noreferrer نیز افزوده شود.","html-blank-rel");
+ }
+ for(const image of Array.from(doc.querySelectorAll("img")))if(!image.hasAttribute("alt"))add("warning","HTML","تصویر بدون ویژگی alt پیدا شد.","html-image-alt");
+ for(const node of allNodes){const tab=node.getAttribute("tabindex");if(tab!==null&&Number(tab)>0)add("warning","HTML","tabindex مثبت مجاز نیست؛ ترتیب طبیعی DOM را حفظ کن.","html-positive-tabindex");}
+ for(const control of Array.from(doc.querySelectorAll("input,select,textarea"))){
+  const id=control.id,hasLabel=(id&&doc.querySelector('label[for="'+CSS.escape(id)+'"]'))||control.closest("label")||control.getAttribute("aria-label")||control.getAttribute("aria-labelledby");
+  if(!hasLabel)add("warning","HTML","کنترل فرم بدون label یا نام دسترس‌پذیر پیدا شد.","html-form-label");
+ }
+ for(const node of Array.from(doc.querySelectorAll("[aria-labelledby],[aria-describedby],[aria-controls]"))){
+  for(const attr of ["aria-labelledby","aria-describedby","aria-controls"]){const value=node.getAttribute(attr);if(!value)continue;for(const id of value.trim().split(/\s+/))if(!doc.getElementById(id))add("warning","HTML",attr+" به شناسه ناموجود ارجاع می‌دهد: "+id,"html-invalid-idref");}
+ }
+ for(const hidden of Array.from(doc.querySelectorAll('[aria-hidden="true"]')))if(hidden.querySelector("a[href],button,input,select,textarea,[tabindex]:not([tabindex='-1'])"))add("warning","HTML","aria-hidden=true شامل کنترل فوکوس‌پذیر است.","html-aria-hidden-focus");
  for(const node of allNodes){
   const tag=node.tagName.toLowerCase(),classes=Array.from(node.classList||[]);
   for(const cls of classes){if(!classNodes.has(cls))classNodes.set(cls,[]);classNodes.get(cls).push(node);}
@@ -187,7 +213,7 @@ function auditNewCode(){
   if(/letter-spacing\s*:/i.test(source))add("error",area,"letter-spacing در استاندارد پروژه ممنوع است.","css-letter-spacing",destination);
   if(/!important\b/i.test(source))add("review",area,"!important پیدا شد؛ فقط در ضرورت واقعی و پس از بررسی cascade استفاده شود.","css-important",destination);
   if(physical.test(source))add("review",area,"ویژگی‌های جهت‌دار left/right پیدا شد؛ تا جای ممکن از margin-inline، padding-inline، inset-inline و text-align:start استفاده کن.","css-physical-direction",destination);
-  if(/(?:#[0-9a-f]{3,8}\b|rgba?\([^)]*\))\s*[,)]?\s*(?:[^;{}]*)(?:gold|#ff(?:d[0-9a-f]|e[0-9a-f])|#(?:c[89a-f][0-9a-f]{4}|d[0-9a-f]{5}))/i.test(source)||/\b(?:gold|goldenrod)\b/i.test(source))add("review",area,"رنگ زرد/طلایی در کد پیدا شد؛ با پالت آبی، خنثی و رنگ‌های تأییدشده جایگزین شود.","css-gold-color",destination);
+  if(/\b(?:gold|goldenrod)\b|#(?:ffd700|d4af37|c9a227)\b/i.test(source))add("review",area,"رنگ زرد/طلایی در کد پیدا شد؛ با پالت آبی، خنثی و رنگ‌های تأییدشده جایگزین شود.","css-gold-color",destination);
   if(/(?:linear|radial)-gradient\s*\([^)]*(?:#000(?:000)?\b|black|rgba?\(\s*0\s*,\s*0\s*,\s*0)/i.test(source))add("review",area,"گرادیان تیره/سیاه پیدا شد؛ طبق جهت بصری پروژه از overlay ساده و کنترل‌شده استفاده کن.","css-black-gradient",destination);
   for(const m of source.matchAll(/\.([_a-zA-Z][\w-]*)/g)){
    if(/^(?:c\d+|p\d+|b\d+|s\d+)-|-[a-z]\d+$|^(?:temp|test|tmp)-/i.test(m[1]))add("warning",area,"selector دارای کلاس موقت/شماره‌دار است: ."+m[1],"css-temporary-class",destination);
@@ -205,7 +231,12 @@ function auditNewCode(){
   if(generic.length)add("review","تفکیک CSS","در فایل RTL، "+generic.length+" selector بدون محدوده صریح fa/ar یا dir=rtl دیده شد. چون rtl.css فقط برای زبان راست‌به‌چپ بارگذاری می‌شود ممکن است عمدی باشد؛ اما مطمئن شو این قواعد عمومی نیستند و باید در style.css قرار بگیرند.","rtl-generic-selectors","theme/rtl.css");
   if(/:scope\b|@scope\b/i.test(rtlCss))add("error","CSS مخصوص RTL","قواعد :scope و @scope در RTL نیز ممنوع‌اند.","css-scope","theme/rtl.css");
  }
- if(/(?:font-family\s*:\s*[^;]*(?:Yekan|Vazir|Tahoma|Arial)[^;]*;)/i.test(css))add("review","CSS عمومی","فونتی غیر از خانواده مرجع Dana در CSS عمومی پیدا شد؛ بررسی کن که override ناخواسته نباشد.","css-font-family","theme/style.css");
+ if(/(?:animation|transition)\s*:/i.test(css)&&!/@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/i.test(css))add("review","CSS","حرکت یا transition تعریف شده اما prefers-reduced-motion: reduce پیدا نشد.","css-reduced-motion","theme/style.css");
+ if(/(?:button|a\[|input|select|textarea)/i.test(html)&&!/:focus-visible/i.test(css))add("review","CSS","کنترل تعاملی در HTML وجود دارد اما استایل focus-visible در CSS ورودی دیده نشد.","css-focus-visible","theme/style.css");
+ const fontFaces=[...css.matchAll(/@font-face\s*\{([^}]*)\}/gi)];
+ for(const face of fontFaces){const family=(face[1].match(/font-family\s*:\s*([^;]+)/i)||[])[1]||"";if(!/Dana/i.test(family))add("review","CSS عمومی","@font-face برای خانواده‌ای غیر از Dana پیدا شد؛ پیش از افزودن فونت جدید، دارایی مرجع را بررسی کن.","css-new-font-face","theme/style.css");}
+ if(/@font-face\s*\{/i.test(rtlCss))add("warning","CSS مخصوص RTL","تعریف @font-face در rtl.css دیده شد؛ فونت‌های مشترک Dana در style.css نگهداری شوند و در RTL فقط ارجاع فونت لازم باشد.","rtl-font-face","theme/style.css");
+ if(/(?:font-family\s*:\s*[^;]*(?:Yekan|Vazir|Tahoma)[^;]*;)/i.test(css))add("review","CSS عمومی","فونتی غیر از خانواده مرجع Dana در CSS عمومی پیدا شد؛ بررسی کن که override ناخواسته نباشد.","css-font-family","theme/style.css");
  if(/<iframe\b/i.test(html)){} 
  if(/(?:margin|padding|border)-(?:left|right)\s*:|(?:^|[;{])\s*(?:left|right)\s*:/im.test(css)){}
  if(/classList\.(?:add|remove|toggle)\s*\([^)]*(?:akam|akampack)[-_][\w-]*/i.test(script))add("warning","JavaScript","نام برند در کلاس ساخته‌شده با classList آمده است؛ نام عمومی انتخاب کن.","js-brand-class");
