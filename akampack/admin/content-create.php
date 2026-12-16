@@ -14,10 +14,8 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 $typeSource = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
     ? ($_POST['content_type'] ?? 'page')
     : ($_GET['type'] ?? 'page');
-$type = $typeSource;
-if (!is_string($type) || !in_array($type, ['page', 'article'], true)) {
-    $type = 'page';
-}
+$typeIsValid = is_string($typeSource) && in_array($typeSource, ['page', 'article'], true);
+$type = $typeIsValid ? $typeSource : 'page';
 $error = '';
 $values = ['title' => '', 'slug' => '', 'excerpt' => '', 'seo_title' => '', 'seo_description' => ''];
 $sourceText = "{\n  \"title\": \"عنوان محتوا\",\n  \"body\": \"\"\n}";
@@ -27,6 +25,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         cms_security_audit_log('content_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
+    }
+    if (!$typeIsValid) {
+        http_response_code(400);
+        exit('نوع محتوا معتبر نیست.');
     }
     foreach (array_keys($values) as $key) {
         $value = $_POST[$key] ?? '';
