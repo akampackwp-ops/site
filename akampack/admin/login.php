@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/auth.php';
+require_once dirname(__DIR__) . '/app/auth_version.php';
 require_once dirname(__DIR__) . '/app/rate_limit.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
@@ -65,11 +66,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $passwordMatches = password_verify($password, $hashToVerify);
 
                 $authVersion = is_array($user)
-                    ? filter_var($user['auth_version'] ?? null, FILTER_VALIDATE_INT)
-                    : false;
+                    ? cms_auth_version_normalize($user['auth_version'] ?? null)
+                    : null;
 
                 if ($user && $user['status'] === 'active' && $usableHash && $passwordMatches
-                    && $authVersion !== false && $authVersion > 0) {
+                    && $authVersion !== null) {
                     $rehashConflict = false;
                     if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
                         $newHash = password_hash($password, PASSWORD_DEFAULT);
