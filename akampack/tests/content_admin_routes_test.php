@@ -26,6 +26,7 @@ $dashboard = $read('admin/index.php');
 $auth = $read('app/auth.php');
 $password = $read('admin/password.php');
 $logout = $read('admin/logout.php');
+$login = $read('admin/login.php');
 $users = $read('admin/users.php');
 $roles = $read('admin/roles.php');
 $audit = $read('admin/audit.php');
@@ -112,4 +113,10 @@ $assert(strpos($logout, "if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST')") < 
 $assert(strpos($logout, 'cms_auth_start();') < strpos($logout, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'logout route starts session before validating its CSRF token');
 $assert(strpos($logout, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)') < strpos($logout, 'cms_auth_clear_session();'), 'logout route validates CSRF before clearing the session');
 
-echo "Content admin route contract tests passed (74 assertions).\n";
+$assert(str_contains($login, "header('Allow: GET, HEAD, POST')") && str_contains($login, 'http_response_code(405);'), 'login route declares supported request methods');
+$assert(strpos($login, 'cms_admin_security_headers();') < strpos($login, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))"), 'login route sends security headers before method rejection');
+$assert(strpos($login, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($login, 'cms_auth_start();'), 'login route rejects unsupported methods before session startup');
+$assert(strpos($login, 'cms_auth_start();') < strpos($login, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'login route starts session before POST CSRF validation');
+$assert(str_contains($login, "if (\$_SERVER['REQUEST_METHOD'] === 'POST')") && str_contains($login, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'login POST retains CSRF validation');
+
+echo "Content admin route contract tests passed (79 assertions).\n";
