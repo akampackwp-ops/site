@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Site Code Analyzer",
-  "version": "2.4.1",
-  "description": "Apply project coding standards, remove redundant ARIA suggestions and factor shared CSS into base and modifier classes.",
+  "version": "2.5.0",
+  "description": "Analyze scoped HTML and CSS usage, selector specificity, class references, stylesheet sources and safe refactoring evidence.",
   "devtools_page": "devtools.html",
   "background": {
     "service_worker": "background.js"
