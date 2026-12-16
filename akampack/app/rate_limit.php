@@ -130,8 +130,6 @@ function cms_rate_limit_update(string $key, callable $update): mixed
     if ($handle === false) {
         throw new RuntimeException('خواندن وضعیت محدودسازی ورود ممکن نیست.');
     }
-    @chmod($file, 0600);
-
     $opened = fstat($handle);
     $pathInfo = @lstat($file);
     if (!is_array($opened) || !is_array($pathInfo)
@@ -142,6 +140,7 @@ function cms_rate_limit_update(string $key, callable $update): mixed
         fclose($handle);
         throw new RuntimeException('فایل رکورد محدودسازی در مسیر امن قرار ندارد.');
     }
+    @chmod($file, 0600);
 
     try {
         if (!flock($handle, LOCK_EX)) {
