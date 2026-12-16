@@ -11,7 +11,10 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     http_response_code(405);
     exit('روش درخواست مجاز نیست.');
 }
-$id = $_POST['public_id'] ?? ($_GET['id'] ?? '');
+$idSource = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+    ? ($_POST['public_id'] ?? '')
+    : ($_GET['id'] ?? '');
+$id = $idSource;
 if (!is_string($id) || !cms_content_json_id_is_valid($id)) {
     http_response_code(400);
     exit('شناسه محتوا معتبر نیست.');
