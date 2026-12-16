@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $password = (string) ($_POST['password'] ?? '');
         $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: 'unknown';
 
-        if ($username !== '' && $password !== '') {
+        if ($username !== '' && $password !== '' && strlen($username) <= 64 && strlen($password) <= 4096) {
             $wait = max(
                 cms_login_rate_limit_status($username, $ip),
                 cms_login_ip_rate_limit_status($ip)
@@ -36,6 +36,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $user = $statement->fetch();
 
                 if ($user && $user['status'] === 'active' && password_verify($password, $user['password_hash'])) {
+                    if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
+                        $newHash = password_hash($password, PASSWORD_DEFAULT);
+                        $rehash = cms_auth_db()->prepare('UPDATE users SET password_hash = :password_hash WHERE id = :id');
+                        $rehash->execute(['password_hash' => $newHash, 'id' => (int) $user['id']]);
+                    }
                     cms_login_rate_limit_clear($username, $ip);
                     session_regenerate_id(true);
                     $_SESSION['cms_user_id'] = (int) $user['id'];
