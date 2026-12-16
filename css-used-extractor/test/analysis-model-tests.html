@@ -59,7 +59,7 @@ const selectorCases=[
  {name:"pseudo-state لینک شناسایی شود",selector:"a:visited",target:"element",states:[":visited"],relaxed:"a"},
  {name:"pseudo-state ترکیبی با pseudo-element تفکیک شود",selector:".item:hover::after",target:"::after",states:[":hover"],relaxed:".item"},
  {name:"placeholder-shown به‌عنوان وضعیت پویا ثبت شود",selector:"input:placeholder-shown",target:"element",states:[":placeholder-shown"],relaxed:"input"},
- {name:"open و user-invalid به‌عنوان وضعیت پویا ثبت شوند",selector:"dialog:open: user-invalid",target:"element",states:[":open",":user-invalid"],relaxed:"dialog: "}
+ {name:"open و user-invalid به‌عنوان وضعیت پویا ثبت شوند",selector:"dialog:open:user-invalid",target:"element",states:[":open",":user-invalid"],relaxed:"dialog"}
 ];
 results.push(...selectorCases.map(test=>{try{const meta=CSS_SELECTOR_METADATA(test.selector);return{name:test.name,pass:meta.pseudoTarget===test.target&&JSON.stringify(meta.pseudoStates)===JSON.stringify(test.states)&&meta.relaxed===test.relaxed};}catch(error){return{name:test.name,pass:false,error:String(error)};}}));
 const selectorListCases=[
