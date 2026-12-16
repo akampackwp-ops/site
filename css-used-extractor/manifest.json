@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AkamPack CSS Analyzer",
-  "version": "2.0.0",
-  "description": "Analyze used CSS, duplicates, conflicts and equivalent simpler selectors in Chrome DevTools.",
+  "version": "2.1.0",
+  "description": "Analyze scoped CSS and HTML in Chrome DevTools; export independent report files to a chosen folder.",
   "devtools_page": "devtools.html",
   "background": {
     "service_worker": "background.js"
