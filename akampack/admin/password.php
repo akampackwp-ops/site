@@ -49,13 +49,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'تغییر گذرواژه در حال حاضر ممکن نیست.';
             } else {
                 $update = $pdo->prepare(
-                    "UPDATE users SET password_hash = :new_hash
-                     WHERE id = :id AND status = 'active' AND password_hash = :old_hash"
+                    "UPDATE users SET password_hash = :new_hash, auth_version = auth_version + 1
+                     WHERE id = :id AND status = 'active' AND password_hash = :old_hash
+                       AND auth_version = :auth_version"
                 );
                 $update->execute([
                     'new_hash' => $newHash,
                     'id' => (int) $user['id'],
                     'old_hash' => $storedHash,
+                    'auth_version' => (int) ($_SESSION['cms_auth_version'] ?? 0),
                 ]);
 
                 if ($update->rowCount() !== 1) {
@@ -66,6 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     http_response_code(503);
                     exit('گذرواژه تغییر کرد، اما نوسازی نشست ناموفق بود؛ دوباره وارد شوید.');
                 } else {
+                    $_SESSION['cms_auth_version'] = (int) ($_SESSION['cms_auth_version'] ?? 0) + 1;
                     unset($_SESSION['cms_csrf']);
                     $_SESSION['cms_session_rotated_at'] = time();
                     $_SESSION['cms_last_activity'] = time();
