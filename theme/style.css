@@ -6129,16 +6129,16 @@ font: 14px / 1.95 Dana, Tahoma, sans-serif!important;
 }
 @media(max-width:560px){.clean-wrap{width:calc(100% - 32px)}}
 
-.journey-panel.journey-opening figure.visual{height:350px}
-.journey-panel.journey-milestones .journey{
+.cl-story.intro figure.visual{height:350px}
+.cl-story.timeline .journey{
   max-width:850px;
   border-inline-end:3px solid #28749b;
   padding:12px 25px;
 }
 
-  .atelier-panel .visual img{width:100%;height:100%;object-fit:cover;display:block} .atelier-panel .atelier-wrap{margin:auto}  .atelier-panel:nth-child(even){background:#eaf0f3} .atelier-panel .atelier-side{height:230px;justify-content:space-between;border-inline-start:1px solid #c1cfd6} .atelier-panel .atelier-side span{font-size:27px} .atelier-panel .atelier-side i{display:block;width:1px;height:70px;background:#a9bfcc}  .atelier-panel .atelier h1, .atelier-panel .atelier h2{font-size:25px;line-height:1.7;margin:8px 0} .atelier-panel .atelier p{max-width:540px} .atelier-panel .eyebrow{font-size:10px;color:#28749b} .atelier-panel .visual{height:300px;margin:0} .atelier-panel.atelier-statement .atelier-wrap{grid-template-columns:70px 1fr .8fr} .atelier-panel.atelier-identity .atelier-wrap{grid-template-columns:70px 1.2fr .8fr}  .atelier-panel .atelier-mark strong{font-size:46px;line-height:1.4} .atelier-panel .atelier-mark span{font-size:11px}
-@media(max-width:760px){ .atelier-panel .atelier-wrap{grid-template-columns:50px 1fr;gap:22px} .atelier-panel .atelier{grid-column:2}.visual, .atelier-panel .atelier-mark{grid-column:2} .atelier-panel{padding:48px 0} .atelier-panel .atelier h1, .atelier-panel .atelier h2{font-size:23px} .atelier-panel .atelier-side{height:190px}}
-@media(max-width:520px){ .atelier-panel .atelier-wrap{width:calc(100% - 32px);grid-template-columns:1fr} .atelier-panel .atelier-side{display:none} .atelier-panel .atelier,.visual, .atelier-panel .atelier-mark{grid-column:1} .atelier-panel{padding:42px 0}}
+  .cl-profile .visual img{width:100%;height:100%;object-fit:cover;display:block} .cl-profile .atelier-wrap{margin:auto}  .cl-profile:nth-child(even){background:#eaf0f3} .cl-profile .atelier-side{height:230px;justify-content:space-between;border-inline-start:1px solid #c1cfd6} .cl-profile .atelier-side span{font-size:27px} .cl-profile .atelier-side i{display:block;width:1px;height:70px;background:#a9bfcc}  .cl-profile .atelier h1, .cl-profile .atelier h2{font-size:25px;line-height:1.7;margin:8px 0} .cl-profile .atelier p{max-width:540px} .cl-profile .eyebrow{font-size:10px;color:#28749b} .cl-profile .visual{height:300px;margin:0} .cl-profile.statement .atelier-wrap{grid-template-columns:70px 1fr .8fr} .cl-profile.identity .atelier-wrap{grid-template-columns:70px 1.2fr .8fr}  .cl-profile .atelier-mark strong{font-size:46px;line-height:1.4} .cl-profile .atelier-mark span{font-size:11px}
+@media(max-width:760px){ .cl-profile .atelier-wrap{grid-template-columns:50px 1fr;gap:22px} .cl-profile .atelier{grid-column:2}.visual, .cl-profile .atelier-mark{grid-column:2} .cl-profile{padding:48px 0} .cl-profile .atelier h1, .cl-profile .atelier h2{font-size:23px} .cl-profile .atelier-side{height:190px}}
+@media(max-width:520px){ .cl-profile .atelier-wrap{width:calc(100% - 32px);grid-template-columns:1fr} .cl-profile .atelier-side{display:none} .cl-profile .atelier,.visual, .cl-profile .atelier-mark{grid-column:1} .cl-profile{padding:42px 0}}
 
 .contact-hero{
     margin:0;
@@ -7271,7 +7271,7 @@ body > header:not([class]){
   .development figure{height:240px}
 } 
 
- .journey-panel{
+ .cl-story{
   position:relative;
   width:100%;
   min-width:0;
@@ -7285,10 +7285,10 @@ body > header:not([class]){
   background: #f7f8f8;
   color:#18364b;
 }
- .journey-panel:nth-of-type(even){
+ .cl-story:nth-of-type(even){
   background: #e9eef1;
 }
- .journey-panel .journey-wrap{
+ .cl-story .journey-wrap{
   display:grid;
   grid-template-columns:58px minmax(0,.8fr) minmax(0,1.2fr);
   align-items:center;
@@ -7298,11 +7298,11 @@ body > header:not([class]){
   min-width:0;
   margin-inline:auto;
 }
- .journey-panel .journey-wrap:not(.has-visual){
+ .cl-story .journey-wrap:not(.has-visual){
   grid-template-columns:58px minmax(0,1fr);
   min-height:190px;
 }
- .journey-panel .journey-count{
+ .cl-story .journey-count{
   min-width:0;
   height:100%;
   display:flex;
@@ -7311,47 +7311,47 @@ body > header:not([class]){
   gap:10px;
   color:#23658d;
 }
- .journey-panel .journey-count i{
+ .cl-story .journey-count i{
   display:block;
   width:1px;
   height:64px;
   background:#9db6c6;
 }
- .journey-panel .journey-count small{
+ .cl-story .journey-count small{
   color:#78909f;
   font:700 8px/1.6 Dana,sans-serif;
   writing-mode:vertical-rl;
 
 }
- .journey-panel .journey{
+ .cl-story .journey{
   min-width:0;
   max-width:560px;
 }
- .journey-panel .journey .eyebrow{
+ .cl-story .journey .eyebrow{
   display:inline-block;
   margin-bottom:12px;
   color:#26729c;
   font:700 10px/1.8 Dana,sans-serif;
 }
- .journey-panel .journey h1,
- .journey-panel .journey h2{
+ .cl-story .journey h1,
+ .cl-story .journey h2{
   margin:0 0 14px;
   color:#17364b;
   font:800 clamp(23px,2.5vw,30px)/1.8 Dana,sans-serif;
 }
- .journey-panel .journey p{
+ .cl-story .journey p{
   margin:0;
   color:#607687;
   font:400 12px/2.25 Dana,sans-serif;
 }
- .journey-panel figure.visual{
+ .cl-story figure.visual{
   min-width:0;
   margin:0;
   overflow:hidden;
   background:#cbd9e2;
   height: 290px;
 }
- .journey-panel figure.visual img{
+ .cl-story figure.visual img{
   display:block;
   width:100%;
   max-inline-size:100%;
@@ -7360,7 +7360,7 @@ body > header:not([class]){
   object-fit:cover;
 }
 
- .atelier-panel{
+ .cl-profile{
   width:100%;
   min-width:0;
   min-height:270px;
@@ -7373,7 +7373,7 @@ body > header:not([class]){
   background:#f2f5f6;
   color:#18364b;
 }
- .atelier-panel .atelier-wrap{
+ .cl-profile .atelier-wrap{
   display:grid;
   align-items:center;
   gap:clamp(22px,4vw,56px);
@@ -7383,54 +7383,54 @@ body > header:not([class]){
   margin-inline:auto;
   grid-template-columns: 70px 1fr .8fr;
 }
- .atelier-panel .atelier-side{
+ .cl-profile .atelier-side{
   display:flex;
   flex-direction:column;
   align-items:center;
   gap:12px;
   color:#246b91;
 }
- .atelier-panel .atelier-side small{
+ .cl-profile .atelier-side small{
   color:#7a909e;
   font:700 8px/1.5 Dana,sans-serif;
   writing-mode:vertical-rl;
 
 }
- .atelier-panel .atelier{
+ .cl-profile .atelier{
   min-width:0;
   max-width:560px;
 }
- .atelier-panel .atelier .eyebrow{
+ .cl-profile .atelier .eyebrow{
   display:inline-block;
   margin-bottom:12px;
   color:#26729c;
   font:700 10px/1.8 Dana,sans-serif;
 }
- .atelier-panel .atelier h1,
- .atelier-panel .atelier h2{
+ .cl-profile .atelier h1,
+ .cl-profile .atelier h2{
   margin:0 0 14px;
   color:#17364b;
   font:800 clamp(23px,2.5vw,30px)/1.8 Dana,sans-serif;
 }
- .atelier-panel .atelier p{
+ .cl-profile .atelier p{
   margin:0;
   color:#607687;
   font:400 12px/2.25 Dana,sans-serif;
 }
- .atelier-panel figure.visual{
+ .cl-profile figure.visual{
   min-width:0;
   height:330px;
   margin:0;
   overflow:hidden;
   background:#d7e1e7;
 }
- .atelier-panel figure.visual img{
+ .cl-profile figure.visual img{
   display:block;
   width:100%;
   height:100%;
   object-fit:cover;
 }
- .atelier-panel .atelier-mark{
+ .cl-profile .atelier-mark{
   display:flex;
   flex-direction:column;
   align-items:flex-start;
@@ -7440,37 +7440,37 @@ body > header:not([class]){
   padding: 30px;
   min-height: 180px;
 }
- .atelier-panel.atelier-identity{
+ .cl-profile.identity{
   background:#fff;
 }
 @media(max-width:850px){
-   .atelier-panel .atelier-wrap{
+   .cl-profile .atelier-wrap{
     grid-template-columns:66px minmax(0,1fr);
     gap:22px;
   }
-   .atelier-panel .atelier-wrap > figure.visual,
-   .atelier-panel .atelier-wrap > .atelier-mark{
+   .cl-profile .atelier-wrap > figure.visual,
+   .cl-profile .atelier-wrap > .atelier-mark{
     grid-column:2;
   }
-   .atelier-panel .atelier-wrap > figure.visual{
+   .cl-profile .atelier-wrap > figure.visual{
     height:290px;
   }
 }
 @media(max-width:560px){
-   .atelier-panel{
+   .cl-profile{
     padding:38px 16px;
   }
-   .atelier-panel .atelier-wrap{
+   .cl-profile .atelier-wrap{
     grid-template-columns:38px minmax(0,1fr);
     gap:14px;
   }
-   .atelier-panel .atelier-side span{
+   .cl-profile .atelier-side span{
     font-size:21px;
   }
-   .atelier-panel .atelier-wrap > figure.visual{
+   .cl-profile .atelier-wrap > figure.visual{
     height:225px;
   }
-   .atelier-panel .atelier-wrap > .atelier-mark{
+   .cl-profile .atelier-wrap > .atelier-mark{
     min-height:145px;
     padding:18px;
   }
@@ -7845,35 +7845,30 @@ body > header.sitehead .navbrand small{
 }
 
 @media(min-width:561px) and (max-width:760px){
-  .journey-panel .journey-wrap,
-  .journey-panel .journey-wrap.has-visual,
-  .journey-panel.journey-office .journey-wrap,
-  .journey-panel.journey-future .journey-wrap{
+  .cl-story .journey-wrap{
     grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     gap:18px;
   }
-  .journey-panel .journey-count{display:none}
-  .journey-panel .journey{grid-column:1/-1}
-  .journey-panel figure.visual{height:230px}
-  .journey-panel .journey h1,
-  .journey-panel .journey h2{font-size:23px}
+  .cl-story .journey-count{display:none}
+  .cl-story .journey{grid-column:1/-1}
+  .cl-story figure.visual{height:230px}
+  .cl-story .journey h1,
+  .cl-story .journey h2{font-size:23px}
 }
 @media(min-width:561px) and (max-width:760px){
-  .journey-panel{padding:48px 0}
+  .cl-story{padding:48px 0}
 }
 @media(max-width:560px){
-  .journey-panel{padding:38px 16px}
-  .journey-panel .journey-wrap{gap:14px}
-  .journey-panel .journey-wrap,
-  .journey-panel .journey-wrap.has-visual,
-  .journey-panel .journey-wrap:not(.has-visual){
+  .cl-story{padding:38px 16px}
+  .cl-story .journey-wrap{gap:14px}
+  .cl-story .journey-wrap{
     grid-template-columns:minmax(0,1fr);
   }
-  .journey-panel .journey-count{display:none}
-  .journey-panel .journey{grid-column:1/-1}
-  .journey-panel figure.visual{height:230px}
-  .journey-panel .journey h1,
-  .journey-panel .journey h2{font-size:23px}
+  .cl-story .journey-count{display:none}
+  .cl-story .journey{grid-column:1/-1}
+  .cl-story figure.visual{height:230px}
+  .cl-story .journey h1,
+  .cl-story .journey h2{font-size:23px}
 }
 
 @media(max-width:900px){
@@ -8316,7 +8311,7 @@ body > header.sitehead .mobilenav nav a:active{
   color:#17364b !important;
 }
 
- .atelier-panel.atelier-statement{
+ .cl-profile.statement{
   background:#ffffff !important;
   background-image:none !important;
   color:#18364b;
