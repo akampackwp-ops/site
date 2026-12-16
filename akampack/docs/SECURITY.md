@@ -514,3 +514,14 @@ Workflow موجود در `.github/workflows/akampack-php-lint.yml` با PHP 8.5 
 ارتقای schema از طریق bin/migrate.php و فقط در SAPI نوع CLI مجاز است. حالت پیش‌فرض صرفاً dry-run است؛ اجرای SQL به --apply نیاز دارد. runner پیش از تغییر schema، registry ثابت migrationها، پیوستگی تاریخچه، یکتایی نسخه‌ها و تطبیق SHA-256 فایل‌های قبلاً اعمال‌شده را بررسی می‌کند. قفل انحصاری فایل در storage خصوصی همراه با advisory lock دیتابیس مانع اجرای هم‌زمان چند runner می‌شود. پوشه‌های app، database، tests و bin در Apache با فایل‌های .htaccess از HTTP مسدود شده‌اند؛ در Nginx نیز مسیرهای /app/، /database/، /tests/ و /bin/ باید با deny all مسدود شوند. این لایه‌ها مکمل guard داخلی CLI هستند، نه جایگزین آن.
 
 DDL ممکن است خارج از تراکنش اجرا شود؛ در نتیجه runner rollback ساختاری خودکار ندارد. شکست بین اجرای SQL و ثبت تاریخچه نیازمند بررسی دستی schema و schema_migrations است. اجرای migration باید با backup و ابتدا در staging انجام شود.
+
+
+## بازیابی امن migration شماره 006 پس از توقف ناگهانی
+
+در مسیر ارتقای نصب موجود، فقط migration شماره 006 مجاز است. runner پیش از اجرا، schema واقعی ستون users.auth_version را از information_schema می‌خواند:
+- اگر ستون وجود نداشته باشد، ALTER TABLE اجرا و سپس postcondition دقیق schema دوباره بررسی می‌شود؛ فقط بعد از موفقیت بررسی، checksum در schema_migrations ثبت می‌شود.
+- اگر ستون با تعریف دقیق migration 006 از قبل وجود داشته ولی رکورد تاریخچه وجود نداشته باشد، اجرای ALTER تکرار نمی‌شود و فقط ثبت تاریخچه ترمیم می‌شود. این حالت، crash پس از commit شدن DDL و پیش از درج رکورد تاریخچه را پوشش می‌دهد.
+- اگر ستون وجود داشته باشد اما نوع، nullability، default یا ویژگی آن متفاوت باشد، یا تاریخچه migration 006 را اعمال‌شده بداند ولی ستون موجود نباشد، runner fail-closed متوقف می‌شود.
+- migrationهای pending غیر از 006 در ارتقای نصب موجود فعلی اجرا نمی‌شوند؛ افزودن هر نسخه جدید به registry مستلزم طراحی و بازبینی مسیر ارتقای اختصاصی آن است.
+
+این بازیابی جایگزین backup نیست و فقط وضعیت دقیق migration 006 را پوشش می‌دهد؛ هیچ تلاش خودکاری برای اصلاح schema متفاوت انجام نمی‌شود.
