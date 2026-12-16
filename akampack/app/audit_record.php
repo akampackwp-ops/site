@@ -25,17 +25,25 @@ function cms_audit_record_normalize(mixed $record, array $eventLabels, string $s
         return null;
     }
 
-    $timestamp = DateTimeImmutable::createFromFormat(
-        '!Y-m-d\\TH:i:s\\Z',
-        $record['time'],
-        new DateTimeZone('UTC')
-    );
-    $dateErrors = DateTimeImmutable::getLastErrors();
+    if (preg_match('/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\\z/D', $record['time']) !== 1
+        || substr($record['time'], 0, 7) !== $selectedMonth) {
+        return null;
+    }
+
+    try {
+        $timestamp = DateTimeImmutable::createFromFormat(
+            '!Y-m-d\\TH:i:s\\Z',
+            $record['time'],
+            new DateTimeZone('UTC')
+        );
+        $dateErrors = DateTimeImmutable::getLastErrors();
+    } catch (Throwable) {
+        return null;
+    }
     if (!$timestamp instanceof DateTimeImmutable
         || ($dateErrors !== false
             && ($dateErrors['warning_count'] !== 0 || $dateErrors['error_count'] !== 0))
-        || $timestamp->format('Y-m-d\\TH:i:s\\Z') !== $record['time']
-        || substr($record['time'], 0, 7) !== $selectedMonth) {
+        || $timestamp->format('Y-m-d\\TH:i:s\\Z') !== $record['time']) {
         return null;
     }
 
