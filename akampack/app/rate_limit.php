@@ -227,8 +227,22 @@ function cms_rate_limit_update(string $key, callable $update): mixed
             throw new RuntimeException('قفل‌گذاری وضعیت محدودسازی ورود ناموفق بود.');
         }
 
-        rewind($handle);
+        // Revalidate the actual locked record handle and its pathname.
+        clearstatcache(true, $file);
         $recordInfo = fstat($handle);
+        $recordPathInfo = @lstat($file);
+        if (!is_array($recordInfo) || !is_array($recordPathInfo)
+            || (($recordInfo['mode'] & 0170000) !== 0100000)
+            || (($recordPathInfo['mode'] & 0170000) !== 0100000)
+            || $recordInfo['dev'] !== $recordPathInfo['dev']
+            || $recordInfo['ino'] !== $recordPathInfo['ino']) {
+            throw new RuntimeException('هویت فایل رکورد محدودسازی پس از قفل‌گذاری تغییر کرده است.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && (($recordInfo['mode'] & 0077) !== 0)) {
+            throw new RuntimeException('مجوز handle رکورد محدودسازی بیش از حد باز است.');
+        }
+
+        rewind($handle);
         if (!is_array($recordInfo) || ($recordInfo['size'] ?? 0) > CMS_LOGIN_RATE_LIMIT_RECORD_MAX_BYTES) {
             throw new RuntimeException('اندازه رکورد محدودسازی ورود غیرمجاز است.');
         }
