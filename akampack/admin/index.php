@@ -2,6 +2,14 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/authorization.php';
+
+cms_admin_security_headers();
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
+    header('Allow: GET, HEAD');
+    http_response_code(405);
+    exit('روش درخواست مجاز نیست.');
+}
+
 $user = cms_require_permission('dashboard.view');
 
 $navigation = [
