@@ -42,19 +42,35 @@ function analyzeDeclarationRelationships(input){
   for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){
    const a=entries[i],b=entries[j];if(cssRuleKey(a)===cssRuleKey(b))continue;
    if(a.value===b.value&&!!a.important===!!b.important)continue;
-   const [ka,kb]=sortedPair(selectorKey(a),selectorKey(b)),key=JSON.stringify([property,ka,kb]);
-   if(!overlapMap.has(key))overlapMap.set(key,{property,first:a,second:b,nodes:new Set()});
-   overlapMap.get(key).nodes.add(node);
+   const [ka,kb]=sortedPair(selectorKey(a),selectorKey(b)),key=JSON.stringify([ka,kb]);
+   if(!overlapMap.has(key))overlapMap.set(key,{first:a,second:b,properties:new Map(),elements:new Set()});
+   const pair=overlapMap.get(key);pair.elements.add(node);
+   const propertyKey=JSON.stringify([property,a.value,!!a.important,b.value,!!b.important]);
+   if(!pair.properties.has(propertyKey))pair.properties.set(propertyKey,{property,firstValue:a.value,firstImportant:!!a.important,secondValue:b.value,secondImportant:!!b.important,nodes:new Set(),priorityOnly:a.value===b.value&&!!a.important!==!!b.important});
+   pair.properties.get(propertyKey).nodes.add(node);
   }
  }
- const possibleOverlaps=[...overlapMap.values()].map(({property,first:a,second:b,nodes})=>{
-  const samePseudoTarget=pseudoKey(a)===pseudoKey(b),sameConditions=conditionKey(a)===conditionKey(b),sameValue=a.value===b.value;
-  const priorityOnly=sameValue&&!!a.important!==!!b.important;
-  const classification=priorityOnly?"priority-difference":samePseudoTarget&&sameConditions?"cascade-candidate":!samePseudoTarget&&!sameConditions?"conditional-and-pseudo-overlap-unresolved":!samePseudoTarget?"different-pseudo-target":"conditional-overlap-unresolved";
-  const shared=[...nodes];
-  return{property,items:[a,b],sharedElementCount:shared.length,sampleElements:shared.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node?.id||"",classes:Array.from(node?.classList||[]).slice(0,6)})),samePseudoTarget,sameConditions,sameValue,priorityOnly,importantDifference:!!a.important!==!!b.important,specificityComparable:(a.origin||"author-stylesheet")===(b.origin||"author-stylesheet")&&!String(a.specificityConfidence||"").startsWith("unknown")&&!String(b.specificityConfidence||"").startsWith("unknown"),specificityComparison:(a.origin||"author-stylesheet")===(b.origin||"author-stylesheet")&&!String(a.specificityConfidence||"").startsWith("unknown")&&!String(b.specificityConfidence||"").startsWith("unknown")?compareSpec(a,b):null,firstSpecificityConfidence:a.specificityConfidence||"estimated",secondSpecificityConfidence:b.specificityConfidence||"estimated",firstOrigin:a.origin||"author-stylesheet",secondOrigin:b.origin||"author-stylesheet",sourceOrderComparable:a.sourceOrderKnown!==false&&b.sourceOrderKnown!==false,sourceOrderComparison:a.sourceOrderKnown!==false&&b.sourceOrderKnown!==false?(Number(a.sourceOrder)||0)-(Number(b.sourceOrder)||0):null,classification,cascadeWinner:"not-inferred",reason:priorityOnly?"مقدار یکسان است اما اولویت !important متفاوت است.":samePseudoTarget&&sameConditions?"دو مقدار متفاوت روی عنصر و هدف یکسان و در شرایط ثبت‌شده یکسان دیده شده‌اند؛ نتیجه نهایی Cascade به origin، layer، specificity و ترتیب وابسته است.":"شرایط یا هدف pseudo یکسان نیست؛ امکان هم‌زمانی و نتیجه Cascade بدون ارزیابی محیط کامل قطعی نیست."};
- });
- return{exactDuplicateRules,sharedDeclarations,possibleOverlaps,metrics:{declarationCount:rows.length,distinctRuleCount:rules.length,sharedDeclarationGroupCount:sharedDeclarations.length,possibleOverlapPairCount:possibleOverlaps.length,exactDuplicateRuleGroupCount:exactDuplicateRules.length}};
+ const possibleOverlaps=[...overlapMap.values()].map(({first:a,second:b,properties,elements})=>{
+  const samePseudoTarget=pseudoKey(a)===pseudoKey(b),sameConditions=conditionKey(a)===conditionKey(b);
+  const specificityComparable=(a.origin||"author-stylesheet")===(b.origin||"author-stylesheet")&&!String(a.specificityConfidence||"").startsWith("unknown")&&!String(b.specificityConfidence||"").startsWith("unknown");
+  const sourceOrderComparable=a.sourceOrderKnown!==false&&b.sourceOrderKnown!==false;
+  const propertyRows=[...properties.values()].map(p=>{
+   const sameContext=samePseudoTarget&&sameConditions;
+   const conditions=[...arr(a.conditionEvaluation),...arr(b.conditionEvaluation)];
+   const inactive=conditions.some(c=>c.status==="inactive");
+   const fullyActive=conditions.every(c=>(c.status==="active"||c.status==="")&&c.type!=="layer");
+   const resolvedContext=sameContext&&fullyActive&&(a.origin||"author-stylesheet")===(b.origin||"author-stylesheet");
+   const classification=p.priorityOnly?"priority-difference":resolvedContext?"cascade-candidate":!samePseudoTarget?"different-pseudo-target":"conditional-overlap-unresolved";
+   return{property:p.property,firstValue:p.firstValue,firstImportant:p.firstImportant,secondValue:p.secondValue,secondImportant:p.secondImportant,sharedElementCount:p.nodes.size,classification,inactiveConditions:inactive,reason:inactive?"حداقل یکی از شرط‌های ثبت‌شده در محیط فعلی غیرفعال است؛ این دو declaration هم‌زمان اعمال نمی‌شوند.":p.priorityOnly?"مقدار یکسان است اما اولویت !important متفاوت است.":resolvedContext?"دو مقدار متفاوت برای یک ویژگی روی عناصر مشترک، با هدف pseudo و شرط‌های فعال یکسان دیده شده‌اند؛ برنده نهایی Cascade هنوز محاسبه نشده است.":"هم‌پوشانی عناصر دیده شده، اما تفاوت context، pseudo یا شرط‌ها مانع نتیجه‌گیری قطعی است."};
+  }).filter(p=>!p.inactiveConditions);
+  const shared=[...elements],propertyRowsAll=[...properties.values()].map(p=>({property:p.property,firstValue:p.firstValue,firstImportant:p.firstImportant,secondValue:p.secondValue,secondImportant:p.secondImportant,sharedElementCount:p.nodes.size,priorityOnly:p.priorityOnly}));
+  const primary=propertyRows[0]||null;
+  return{property:primary?.property||"",propertyCount:propertyRows.length,properties:propertyRows,allProperties:propertyRowsAll,items:[a,b],sharedElementCount:shared.length,sampleElements:shared.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node?.id||"",classes:Array.from(node?.classList||[]).slice(0,6)})),samePseudoTarget,sameConditions,specificityComparable,specificityComparison:specificityComparable?compareSpec(a,b):null,firstSpecificityConfidence:a.specificityConfidence||"estimated",secondSpecificityConfidence:b.specificityConfidence||"estimated",sourceOrderComparable,sourceOrderComparison:sourceOrderComparable?(Number(a.sourceOrder)||0)-(Number(b.sourceOrder)||0):null,classification:propertyRows.some(p=>p.classification==="cascade-candidate")?"cascade-candidate":propertyRows[0]?.classification||"conditional-overlap-unresolved",cascadeCandidateProperties:propertyRows.filter(p=>p.classification==="cascade-candidate").length,unresolvedProperties:propertyRows.filter(p=>p.classification!=="cascade-candidate").length,cascadeWinner:"not-inferred",reason:propertyRows.map(p=>p.property+": "+p.reason).join(" ")};
+ }).filter(group=>group.properties.length);
+ const cascadeCandidates=possibleOverlaps.filter(group=>group.cascadeCandidateProperties>0);
+ const unresolvedOverlaps=possibleOverlaps.filter(group=>group.unresolvedProperties>0);
+
+ return{exactDuplicateRules,sharedDeclarations,possibleOverlaps,cascadeCandidates,unresolvedOverlaps,metrics:{declarationCount:rows.length,distinctRuleCount:rules.length,sharedDeclarationGroupCount:sharedDeclarations.length,possibleOverlapPairCount:possibleOverlaps.length,cascadeCandidateCount:cascadeCandidates.length,unresolvedOverlapCount:unresolvedOverlaps.length,exactDuplicateRuleGroupCount:exactDuplicateRules.length}};
 }
 function parseCssRulesForFactoring(source){
  const raw=String(source||"");let text="",stripQuote="",stripEscape=false,stripComment=false;for(let i=0;i<raw.length;i++){const ch=raw[i],next=raw[i+1];if(stripComment){if(ch==="*"&&next==="/"){stripComment=false;i++;text+=" ";}continue;}if(stripQuote){text+=ch;if(stripEscape)stripEscape=false;else if(ch.charCodeAt(0)===92)stripEscape=true;else if(ch===stripQuote)stripQuote="";continue;}if(ch==="\\"){text+=ch;if(next!==undefined){text+=next;i++;}continue;}if(ch.charCodeAt(0)===39||ch.charCodeAt(0)===34){stripQuote=ch;text+=ch;continue;}if(ch==="/"&&next==="*"){stripComment=true;i++;continue;}text+=ch;}const rules=[];
