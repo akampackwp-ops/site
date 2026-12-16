@@ -73,20 +73,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
 <main>
 <header><h1>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</h1><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $type) ?>">بازگشت به محتوا</a></header>
-<?php if ($error !== ''): ?><div class="notice"><?= cms_escape($error) ?></div><?php endif; ?>
+<?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel">
 <p class="hint">محتوا در این مرحله فقط به‌صورت پیش‌نویس خصوصی ذخیره می‌شود و هنوز در سایت عمومی نمایش داده نمی‌شود.</p>
-<form method="post" autocomplete="off">
+<form method="post" autocomplete="off"<?= $error !== '' ? ' aria-describedby="form-error"' : '' ?>>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
 <div class="form-grid">
 <label class="field">عنوان<input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
-<label class="field">نشانی انگلیسی<input name="slug" maxlength="190" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
+<label class="field">نشانی انگلیسی<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
 <label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label>
 <label class="field">توضیحات سئو<input name="seo_description" maxlength="500" value="<?= cms_escape($values['seo_description']) ?>"></label>
 </div>
 <label class="field">خلاصه<textarea name="excerpt" maxlength="65535"><?= cms_escape($values['excerpt']) ?></textarea></label>
-<label class="field">ساختار محتوای JSON<textarea class="json-source" name="source_json" spellcheck="false" required><?= cms_escape($sourceText) ?></textarea></label>
+<label class="field">ساختار محتوای JSON<textarea class="json-source" name="source_json" spellcheck="false" autocapitalize="off" required><?= cms_escape($sourceText) ?></textarea></label>
 <div class="form-actions"><button class="primary" type="submit">ذخیره پیش‌نویس</button><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $type) ?>">انصراف</a></div>
 </form>
 </section>
