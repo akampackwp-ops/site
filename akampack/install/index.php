@@ -140,9 +140,13 @@ if ($siteName === '' || strlen($siteName) > 360
     installer_form('یکی از ورودی‌ها معتبر نیست یا گذرواژه مدیر با تکرار آن یکسان نیست.');
 }
 
+$privateLinkCheckPath = rtrim($privateInput, "/\\\\");
+if ($privateLinkCheckPath === '' || preg_match('/\\\\A[a-z]:\\\\z/i', $privateLinkCheckPath) === 1) {
+    $privateLinkCheckPath = $privateInput;
+}
 $privatePath = realpath($privateInput);
 $documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string) $_SERVER['DOCUMENT_ROOT']) : false;
-if (is_link($privateInput) || $privatePath === false || !is_dir($privatePath) || !is_readable($privatePath) || !is_writable($privatePath)) {
+if (is_link($privateLinkCheckPath) || $privatePath === false || !is_dir($privatePath) || !is_readable($privatePath) || !is_writable($privatePath)) {
     installer_form('پوشه خصوصی باید از قبل وجود داشته و برای PHP قابل خواندن و نوشتن باشد.');
 }
 if ($documentRoot === false) {
