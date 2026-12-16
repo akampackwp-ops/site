@@ -285,14 +285,27 @@ function cms_rate_limit_secret(): string
             $openedKey = fstat($keyHandle);
             clearstatcache(true, $file);
             $pathKey = @lstat($file);
-            if (!is_array($openedKey) || !is_array($pathKey)
+            $resolvedKey = @stat($file);
+            if (!is_array($openedKey) || !is_array($pathKey) || !is_array($resolvedKey)
                 || (($openedKey['mode'] & 0170000) !== 0100000)
                 || (($pathKey['mode'] & 0170000) !== 0100000)
+                || (($resolvedKey['mode'] & 0170000) !== 0100000)
                 || $openedKey['dev'] !== $pathKey['dev']
-                || $openedKey['ino'] !== $pathKey['ino']) {
+                || $openedKey['ino'] !== $pathKey['ino']
+                || $openedKey['dev'] !== $resolvedKey['dev']
+                || $openedKey['ino'] !== $resolvedKey['ino']) {
                 throw new RuntimeException('هویت فایل بازشده کلید محدودسازی معتبر نیست.');
             }
-            if (PHP_OS_FAMILY !== 'Windows' && (($openedKey['mode'] & 0077) !== 0)) {
+            if (!isset($openedKey['size']) || !is_int($openedKey['size'])
+                || $openedKey['size'] !== 32
+                || !isset($pathKey['size']) || $pathKey['size'] !== 32
+                || !isset($resolvedKey['size']) || $resolvedKey['size'] !== 32) {
+                throw new RuntimeException('اندازه فایل کلید محدودسازی معتبر نیست.');
+            }
+            if (PHP_OS_FAMILY !== 'Windows'
+                && ((($openedKey['mode'] & 0077) !== 0)
+                    || (($pathKey['mode'] & 0077) !== 0)
+                    || (($resolvedKey['mode'] & 0077) !== 0))) {
                 throw new RuntimeException('مجوز فایل کلید محدودسازی بیش از حد باز است.');
             }
 
