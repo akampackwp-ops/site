@@ -86,6 +86,17 @@ const selectorListCases=[
  {name:"comma داخل رشته تک‌نقل‌قولی جدا نشود",input:"[data-label='x,y'], .z",expected:["[data-label='x,y']",".z"]}
 ];
 results.push(...selectorListCases.map(test=>{try{return{name:test.name,pass:JSON.stringify(CSS_SELECTOR_LIST_SPLITTER(test.input))===JSON.stringify(test.expected)};}catch(error){return{name:test.name,pass:false,error:String(error)};}}));
+const conditionCases=[
+ {name:"media فعال به‌درستی تشخیص داده شود",conditions:["@media (min-width: 700px)"],env:{media:q=>q==="(min-width: 700px)"},type:"media",status:"active"},
+ {name:"media غیرفعال حفظ اما غیرفعال علامت‌گذاری شود",conditions:["@media (max-width: 600px)"],env:{media:()=>false},type:"media",status:"inactive"},
+ {name:"supports با قابلیت CSS ارزیابی شود",conditions:["@supports (display: grid)"],env:{supports:()=>true},type:"supports",status:"active"},
+ {name:"container بدون اندازه واقعی حدس زده نشود",conditions:["@container card (min-width: 400px)"],env:{},type:"container",status:"unknown"},
+ {name:"layer به‌عنوان context کاسکید گزارش شود",conditions:["@layer components"],env:{},type:"layer",status:"cascade-context"},
+ {name:"scope بدون context عناصر حل‌نشده بماند",conditions:["@scope (.card)"],env:{},type:"scope",status:"unknown"},
+ {name:"خطای ارزیابی شرط بدون توقف گزارش ثبت شود",conditions:["@media (broken)"],env:{media:()=>{throw Error("test");}},type:"media",status:"unknown"},
+ {name:"ترتیب شرط‌های تو در تو حفظ شود",conditions:["@media all","@supports (display: grid)"],env:{media:()=>true,supports:()=>false},type:"supports",status:"inactive",count:2}
+];
+results.push(...conditionCases.map(test=>{try{const rows=CSS_CONDITION_EVALUATOR(test.conditions,test.env);const last=rows[rows.length-1];return{name:test.name,pass:rows.length===(test.count||1)&&last.type===test.type&&last.status===test.status};}catch(error){return{name:test.name,pass:false,error:String(error)};}}));
 document.getElementById("summary").textContent=results.filter(x=>x.pass).length+" از "+results.length+" آزمون موفق";
 document.getElementById("results").innerHTML=results.map(x=>"<li class='"+(x.pass?"pass":"fail")+"'>"+(x.pass?"موفق":"ناموفق")+" — "+x.name+"</li>").join("");
 document.getElementById("details").textContent=JSON.stringify(results.map(({name,pass,error})=>({name,pass,error})),null,2);
