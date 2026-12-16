@@ -138,10 +138,10 @@ function render(result){
  const copyHtmlButton=$("copyHtml");if(copyHtmlButton)copyHtmlButton.addEventListener("click",()=>navigator.clipboard.writeText(result.proposedHtml||""));
  $("findings").innerHTML='<div class="item"><b>قوانین کاملاً تکراری:</b> '+(result.exactDuplicateRules||[]).length+' مورد<br><b>گروه‌های Declaration مشترک:</b> '+result.duplicates.length+' گروه<br><b>هم‌پوشانی‌های احتمالی:</b> '+result.conflicts.length+' جفت<div class="small">فقط قوانین دارای selector، کل Declarationها و شرایط یکسان تکراری کامل شمرده می‌شوند. هم‌پوشانی‌ها به‌تنهایی تعارض قطعی نیستند و برنده Cascade حدس زده نمی‌شود. CSS محیط آزمایش حذف‌شده: '+(result.testHarnessExcludedRules||0)+' قانون.</div></div>'+(exactHtml||'<div class="item">قانون کاملاً تکراری پیدا نشد.</div>')+(duplicateHtml||'<div class="item">Declaration مشترکی در قوانین منطبق پیدا نشد.</div>')+(conflictHtml||'<div class="item">هم‌پوشانی مقداری روی عنصر مشترک پیدا نشد.</div>');
 }
-let busy=false;
+let busy=false,rerunRequested=false;
 function analyzerExpression(extraSheets,extraScripts){return "(function(){const analyzeAriaCleanup="+analyzeAriaCleanup.toString()+";const analyzeCssFactoring="+analyzeCssFactoring.toString()+";const CSS_ANALYSIS_MODEL="+CSS_ANALYSIS_MODEL.toString()+";const CSS_FACTORIZATION_PARSER="+CSS_FACTORIZATION_PARSER.toString()+";const CSS_SELECTOR_METADATA="+CSS_SELECTOR_METADATA.toString()+";const CSS_SELECTOR_LIST_SPLITTER="+CSS_SELECTOR_LIST_SPLITTER.toString()+";const CSS_CONDITION_EVALUATOR="+CSS_CONDITION_EVALUATOR.toString()+";return ("+pageAnalyzer.toString()+")("+JSON.stringify(extraSheets||[])+","+JSON.stringify(extraScripts||[])+");})()";}
 function run(){
- if(busy)return;
+ if(busy){rerunRequested=true;return;}
  busy=true;analyzeButton.disabled=true;status.textContent="در حال تحلیل CSS و بررسی selectorها…";
  let finished=false;
  const finish=(result,message)=>{
@@ -151,7 +151,7 @@ function run(){
    if(result&&typeof result==="object")render(result);
    if(message)status.textContent+=(result?"\n":"")+message;
   }catch(error){status.textContent="نمایش نتیجه تحلیل با خطا مواجه شد: "+(error?.message||String(error));}
-  finally{busy=false;analyzeButton.disabled=false;}
+  finally{busy=false;analyzeButton.disabled=false;if(rerunRequested){rerunRequested=false;setTimeout(run,0);}}
  };
  try{
   const expr=analyzerExpression([],[]);
