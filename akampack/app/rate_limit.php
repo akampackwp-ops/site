@@ -258,18 +258,28 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
             $state = [];
         } else {
             try {
-                $state = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
+                // Decode objects as stdClass so an empty JSON object cannot
+                // be mistaken for an empty PHP list when associative=true.
+                $decoded = json_decode($raw, false, 16, JSON_THROW_ON_ERROR);
             } catch (JsonException $exception) {
                 throw new RuntimeException('رکورد محدودسازی ورود خراب است؛ برای جلوگیری از بازنشانی ناامن، درخواست متوقف شد.', 0, $exception);
             }
-            if (!is_array($state)
-                || array_diff(array_keys($state), ['blocked_until', 'attempts']) !== []
-                || !array_key_exists('attempts', $state)
-                || !is_array($state['attempts'])
-                || !array_is_list($state['attempts'])
-                || count($state['attempts']) > 20
-                || (isset($state['blocked_until']) && (!is_int($state['blocked_until']) || $state['blocked_until'] < 0))) {
+            if (!$decoded instanceof stdClass) {
+                throw new RuntimeException('ریشه رکورد محدودسازی باید یک JSON object باشد.');
+            }
+            $properties = get_object_vars($decoded);
+            if (array_diff(array_keys($properties), ['blocked_until', 'attempts']) !== []
+                || !property_exists($decoded, 'attempts')
+                || !is_array($decoded->attempts)
+                || count($decoded->attempts) > 20) {
                 throw new RuntimeException('ساختار رکورد محدودسازی ورود معتبر نیست.');
+            }
+            $state = ['attempts' => $decoded->attempts];
+            if (property_exists($decoded, 'blocked_until')) {
+                if (!is_int($decoded->blocked_until) || $decoded->blocked_until < 0) {
+                    throw new RuntimeException('زمان پایان مسدودسازی رکورد محدودسازی معتبر نیست.');
+                }
+                $state['blocked_until'] = $decoded->blocked_until;
             }
             foreach ($state['attempts'] as $attemptTime) {
                 if (!is_int($attemptTime) || $attemptTime < 0 || $attemptTime > time()) {
