@@ -39,6 +39,17 @@ $cases = [
     ['integer digest', array_replace($valid, ['ip_ref' => 123]), '2026-12', false],
     ['null reference allowed', array_replace($valid, ['user_ref' => null, 'ip_ref' => null]), '2026-12', true],
     ['noncanonical selected month', $valid, '02026-12', false],
+
+    ['empty record', [], '2026-12', false],
+    ['scalar record', 'not-an-object', '2026-12', false],
+    ['too few schema fields', array_diff_key($valid, ['ip_ref' => true]), '2026-12', false],
+    ['empty event name', array_replace($valid, ['event' => '']), '2026-12', false],
+    ['empty user digest', array_replace($valid, ['user_ref' => '']), '2026-12', false],
+    ['invalid IP digest characters', array_replace($valid, ['ip_ref' => str_repeat('g', 64)]), '2026-12', false],
+    ['hour outside range', array_replace($valid, ['time' => '2026-12-17T24:00:00Z']), '2026-12', false],
+    ['minute outside range', array_replace($valid, ['time' => '2026-12-17T10:60:00Z']), '2026-12', false],
+    ['second outside range', array_replace($valid, ['time' => '2026-12-17T10:20:60Z']), '2026-12', false],
+    ['timestamp with trailing whitespace', array_replace($valid, ['time' => '2026-12-17T10:20:30Z ']), '2026-12', false],
 ];
 
 foreach ($cases as [$label, $record, $month, $expected]) {
