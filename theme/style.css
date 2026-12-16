@@ -2727,3 +2727,13 @@ main .table.spec.back-light{width:100%;max-width:none}
   }
   .rows .guide-row small{display:none}
 }
+
+/* Full-width team video action below the two mobile columns */
+@media(max-width:560px){
+  .profile-people .profile-team-video{
+    grid-column:1 / -1;
+    grid-row:auto;
+    min-height:82px;
+    justify-content:center;
+  }
+}
