@@ -187,9 +187,18 @@ function cms_rate_limit_secret(): string
                 @chmod($file, 0600);
                 clearstatcache(true, $file);
                 $createdHandleInfo = fstat($handle);
+                $createdPathInfo = @lstat($file);
+                if (!is_array($createdHandleInfo) || !is_array($createdPathInfo)
+                    || (($createdHandleInfo['mode'] & 0170000) !== 0100000)
+                    || (($createdPathInfo['mode'] & 0170000) !== 0100000)
+                    || $createdHandleInfo['dev'] !== $createdPathInfo['dev']
+                    || $createdHandleInfo['ino'] !== $createdPathInfo['ino']) {
+                    throw new RuntimeException('هویت فایل کلید پس از تغییر مجوز معتبر نیست.');
+                }
                 if (PHP_OS_FAMILY !== 'Windows'
-                    && (!is_array($createdHandleInfo) || (($createdHandleInfo['mode'] & 0077) !== 0))) {
-                    throw new RuntimeException('مجوز handle فایل تازه‌ساخته‌شده کلید محدودسازی بیش از حد باز است.');
+                    && ((($createdHandleInfo['mode'] & 0077) !== 0)
+                        || (($createdPathInfo['mode'] & 0077) !== 0))) {
+                    throw new RuntimeException('مجوز فایل تازه‌ساخته‌شده کلید محدودسازی بیش از حد باز است.');
                 }
 
                 $generated = random_bytes(32);
