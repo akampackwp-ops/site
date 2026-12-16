@@ -40,6 +40,9 @@ $invalidCases = [
     ['duplicate manifest version', [$one, $one], []],
     ['invalid manifest version', [$makeMigration('../outside', 'SELECT 1;')], []],
     ['empty migration SQL', [['version' => '001_create_users', 'checksum' => hash('sha256', ''), 'sql' => ' ']], []],
+    ['manifest checksum does not match SQL', [['version' => '001_create_users', 'checksum' => str_repeat('a', 64), 'sql' => 'SELECT 1;']], []],
+    ['associative manifest array', ['first' => $one], []],
+    ['associative history array', $manifest, ['first' => ['version' => $one['version'], 'checksum' => $one['checksum']]]],
 ];
 foreach ($invalidCases as [$label, $items, $history]) {
     try {
