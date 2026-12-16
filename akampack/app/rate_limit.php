@@ -149,9 +149,15 @@ function cms_rate_limit_secret(): string
             || $postChmodLockHandle['ino'] !== $postChmodLockPath['ino']) {
             throw new RuntimeException('هویت فایل قفل پس از تغییر مجوز معتبر نیست.');
         }
-        $lockInfo = @stat($lockFile);
+        $lockPathInfo = @stat($lockFile);
+        if (!is_array($lockPathInfo)
+            || (($lockPathInfo['mode'] & 0170000) !== 0100000)
+            || $postChmodLockHandle['dev'] !== $lockPathInfo['dev']
+            || $postChmodLockHandle['ino'] !== $lockPathInfo['ino']) {
+            throw new RuntimeException('هویت مقصد resolveشده فایل قفل پس از تغییر مجوز معتبر نیست.');
+        }
         if (PHP_OS_FAMILY !== 'Windows'
-            && (!is_array($lockInfo) || (($lockInfo['mode'] & 0077) !== 0)
+            && ((($lockPathInfo['mode'] & 0077) !== 0)
                 || (($postChmodLockHandle['mode'] & 0077) !== 0))) {
             throw new RuntimeException('مجوز فایل قفل کلید محدودسازی بیش از حد باز است.');
         }
