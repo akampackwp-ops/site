@@ -80,11 +80,31 @@ function parseCssRulesForFactoring(source){
  return rules;
 }
 function selectorMetadata(selector){
- const text=String(selector||"");
- const pseudoTargets=(text.match(/::[\w-]+(?:\([^)]*\))?|:(?:before|after|first-line|first-letter)\b/g)||[]).map(value=>value.startsWith("::")?value:"::"+value.slice(1));
- const pseudoStates=(text.match(/:(?:hover|focus|focus-visible|focus-within|active|visited|link|target|checked|indeterminate|disabled|enabled|default|required|optional|valid|invalid|in-range|out-of-range|read-only|read-write|placeholder-shown|autofill|user-valid|user-invalid|open|modal|popover-open|fullscreen|picture-in-picture|playing|paused|seeking|buffering|stalled|muted|volume-locked|current|past|future)\b/g)||[]).sort();
- const relaxed=text.replace(/::[\w-]+(?:\([^)]*\))?/g,"").replace(/:(?:before|after|first-line|first-letter)\b/g,"").replace(/:(?:hover|focus|focus-visible|focus-within|active|visited|link|target|checked|indeterminate|disabled|enabled|default|required|optional|valid|invalid|in-range|out-of-range|read-only|read-write|placeholder-shown|autofill|user-valid|user-invalid|open|modal|popover-open|fullscreen|picture-in-picture|playing|paused|seeking|buffering|stalled|muted|volume-locked|current|past|future)\b/g,"");
- return{pseudoTarget:pseudoTargets.join("")||"element",pseudoStates,relaxed};
+ const text=String(selector||""),pseudoTargets=[],pseudoStates=[],removals=[];
+ let quote="",escape=false,bracket=0,functional=false;
+ const stateNames=new Set("hover focus focus-visible focus-within active visited link target checked indeterminate disabled enabled default required optional valid invalid in-range out-of-range read-only read-write placeholder-shown autofill user-valid user-invalid open modal popover-open fullscreen picture-in-picture playing paused seeking buffering stalled muted volume-locked current past future".split(" "));
+ const legacyElements=new Set(["before","after","first-line","first-letter"]);
+ const readName=start=>{let i=start;while(i<text.length&&/[\w-]/.test(text[i]))i++;return{text:text.slice(start,i),end:i};};
+ const balancedEnd=start=>{let depth=0,q="",esc=false;for(let i=start;i<text.length;i++){const c=text[i];if(q){if(esc)esc=false;else if(c==="\\")esc=true;else if(c===q)q="";continue;}if(c==="'"||c==='"'){q=c;continue;}if(c==="(")depth++;else if(c===")"&&--depth===0)return i;}return text.length-1;};
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(quote){if(escape)escape=false;else if(c==="\\")escape=true;else if(c===quote)quote="";continue;}
+  if(c==="'"||c==='"'){quote=c;continue;}
+  if(c==="\\"){i++;continue;}
+  if(c==="["){bracket++;continue;}if(c==="]"){bracket=Math.max(0,bracket-1);continue;}
+  if(c!==":"||bracket)continue;
+  const double=text[i+1]===":",nameStart=i+(double?2:1),name=readName(nameStart);
+  if(!name.text)continue;
+  const isLegacy=!double&&legacyElements.has(name.text.toLowerCase()),isElement=double||isLegacy;
+  let end=name.end,hasArgs=text[end]==="(";
+  if(hasArgs){functional=true;end=balancedEnd(end);}
+  if(isElement){pseudoTargets.push("::"+name.text+(hasArgs?text.slice(name.end,end+1):""));removals.push([i,end+1]);}
+  else if(!hasArgs&&stateNames.has(name.text.toLowerCase())){pseudoStates.push(":"+name.text.toLowerCase());removals.push([i,end]);}
+  if(hasArgs){i=end;}
+ }
+ const uniqueStates=[...new Set(pseudoStates)].sort();
+ const relaxed=functional?text:removals.length?(()=>{let out="",last=0;for(const [start,end] of removals.sort((a,b)=>a[0]-b[0])){out+=text.slice(last,start);last=end;}return out+text.slice(last);})():text;
+ return{pseudoTarget:pseudoTargets.join("")||"element",pseudoStates:uniqueStates,relaxed,hasFunctionalPseudo:functional,relaxationSafe:!functional};
 }
 function splitCssSelectorList(text){
  const out=[];let start=0,depth=0,quote="",escape=false;const value=String(text||"");
