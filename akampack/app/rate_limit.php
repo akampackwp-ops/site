@@ -267,10 +267,13 @@ function cms_rate_limit_update(string $key, callable $update): mixed
                 || (isset($state['blocked_until']) && (!is_int($state['blocked_until']) || $state['blocked_until'] < 0))) {
                 throw new RuntimeException('ساختار رکورد محدودسازی ورود معتبر نیست.');
             }
-            foreach ((array) ($state['attempts'] ?? []) as $attemptTime) {
-                if (!is_int($attemptTime) || $attemptTime < 0) {
+            foreach ($state['attempts'] as $attemptTime) {
+                if (!is_int($attemptTime) || $attemptTime < 0 || $attemptTime > time()) {
                     throw new RuntimeException('زمان تلاش در رکورد محدودسازی معتبر نیست.');
                 }
+            }
+            if (isset($state['blocked_until']) && $state['blocked_until'] > (time() + CMS_LOGIN_RATE_LIMIT_LOCKOUT)) {
+                throw new RuntimeException('زمان پایان مسدودسازی رکورد محدودسازی معتبر نیست.');
             }
         }
 
