@@ -38,6 +38,6 @@ Scope: extension code only. No project-site HTML, CSS, or JavaScript files were 
 
 ## Verification
 
-The deterministic test page currently contains 43 cases covering the relationship model and CSS declaration parser. The checks include grouped selectors, cross-source rule IDs, inline-vs-stylesheet comparisons, source-order uncertainty, non-transitive overlaps, custom properties, strings, comments, nested rules, and a 1,500-rule scale case.
+The deterministic test page currently contains 48 cases covering the relationship model and CSS declaration parser. The checks include grouped selectors, cross-source rule IDs, inline-vs-stylesheet comparisons, source-order uncertainty, non-transitive overlaps, custom properties, strings, comments, nested rules, and a 1,500-rule scale case.
 
 JavaScript syntax and report serialization must be checked again after the final commit. Chrome DevTools integration still requires a real browser run after reloading the extension.
