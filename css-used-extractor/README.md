@@ -139,3 +139,10 @@ Element selection changes received while an analysis is running are queued. Afte
 - Adjacent rules with equal specificity and fully identical declaration blocks are separately marked as a low-risk grouping opportunity.
 - Partial factoring remains review-only because moving residual declarations can affect shorthand/longhand interactions and cascade order.
 - Grouping suggestions are suppressed when multiple sources or conditional/layer/structural at-rules are present.
+
+
+### Version 2.10.0 proposal artifacts
+- `proposed.html`: proposed HTML; only high-confidence ARIA cleanup is applied to this preview.
+- `proposed.css`: CSS grouping proposals, with fully identical blocks marked low-risk and partial factoring marked review-required.
+- `changes.json`: proposed changes and their status; no CSS proposal or class removal is automatically applied to the site.
+- `css-refactors.json` and `selector-coverage.json`: detailed refactoring proposals and selector coverage classifications.
