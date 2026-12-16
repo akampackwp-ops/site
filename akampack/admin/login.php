@@ -61,12 +61,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $passwordMatches = password_verify($password, $hashToVerify);
 
                 if ($user && $user['status'] === 'active' && $usableHash && $passwordMatches) {
+                    $rehashConflict = false;
                     if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
                         $newHash = password_hash($password, PASSWORD_DEFAULT);
-                        $rehash = cms_auth_db()->prepare('UPDATE users SET password_hash = :password_hash WHERE id = :id');
-                        $rehash->execute(['password_hash' => $newHash, 'id' => (int) $user['id']]);
+                        $rehash = cms_auth_db()->prepare(
+                            "UPDATE users
+                             SET password_hash = :new_hash
+                             WHERE id = :id
+                               AND password_hash = :verified_hash
+                               AND status = 'active'"
+                        );
+                        $rehash->execute([
+                            'new_hash' => $newHash,
+                            'id' => (int) $user['id'],
+                            'verified_hash' => $user['password_hash'],
+                        ]);
+                        // A concurrent password/status change must never be
+                        // overwritten by a rehash based on the stale row.
+                        $rehashConflict = $rehash->rowCount() !== 1;
                     }
-                    if (!session_regenerate_id(true)) {
+
+                    if ($rehashConflict) {
+                        cms_security_audit_log('login_rehash_conflict', $username, $ip);
+                        $error = 'اطلاعات حساب تغییر کرده است. دوباره تلاش کنید.';
+                    } elseif (!session_regenerate_id(true)) {
                         // Fail closed: valid credentials alone must not create
                         // an authenticated session if fixation protection fails.
                         cms_auth_clear_session();
