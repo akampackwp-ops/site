@@ -212,4 +212,4 @@ $assert(str_contains($auditWriter, 'cms_security_audit_rollback_append($handle, 
 $assert(str_contains($auditWriter, 'return $truncated && $flushed && $synced && $metadataMatches;'), 'audit rollback succeeds only when truncation, sync and file identity checks all pass');
 $assert(str_contains($auditWriter, 'cms_security_audit_close_handle($handle)') && str_contains($auditWriter, 'finally {'), 'audit writer releases its file lock and handle in a finally cleanup path');
 
-echo "Content admin route contract tests passed (160 assertions).\n";
+echo "Content admin route contract tests passed (161 assertions).\n";
