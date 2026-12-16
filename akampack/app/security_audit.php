@@ -81,6 +81,19 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
                 throw new RuntimeException('Audit log lock failed.');
             }
 
+            // Re-check the pathname after acquiring the handle lock. This
+            // detects replacement between the initial open and the write.
+            clearstatcache(true, $path);
+            $lockedHandleInfo = fstat($handle);
+            $lockedPathInfo = @lstat($path);
+            if (!is_array($lockedHandleInfo) || !is_array($lockedPathInfo)
+                || (($lockedHandleInfo['mode'] & 0170000) !== 0100000)
+                || (($lockedPathInfo['mode'] & 0170000) !== 0100000)
+                || $lockedHandleInfo['dev'] !== $lockedPathInfo['dev']
+                || $lockedHandleInfo['ino'] !== $lockedPathInfo['ino']) {
+                throw new RuntimeException('Audit log path changed after locking.');
+            }
+
             $info = fstat($handle);
             if (!is_array($info) || ($info['size'] ?? 0) + strlen($line) > 8388608) {
                 error_log('CMS security audit monthly file reached its size limit.');
