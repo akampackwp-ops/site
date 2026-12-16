@@ -91,6 +91,6 @@ $assert(str_contains($auth, 'cms_admin_security_headers();'), 'admin security he
 $assert(str_contains($password, "header('Allow: GET, HEAD, POST')"), 'password route declares allowed request methods');
 $assert(strpos($password, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($password, 'cms_require_login();'), 'password route rejects unsupported methods before authentication');
 $assert(strpos($password, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($password, 'cms_auth_db();'), 'password route rejects unsupported methods before database access');
-$assert(str_contains($password, "if (\$_SERVER['REQUEST_METHOD'] === 'POST')") && str_contains($password, 'cms_csrf_valid(\$_POST[\'csrf\'] ?? null)'), 'password route retains CSRF validation for POST');
+$assert(str_contains($password, "if (\$_SERVER['REQUEST_METHOD'] === 'POST')") && str_contains($password, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'password route retains CSRF validation for POST');
 
 echo "Content admin route contract tests passed (61 assertions).\n";
