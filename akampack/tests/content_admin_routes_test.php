@@ -186,6 +186,6 @@ $assert(str_contains($auth, "'session.cookie_httponly' => '1'") && str_contains(
 $assert(str_contains($auth, "'lifetime' => 0") && str_contains($auth, "'path' => CMS_BASE_PATH !== '' ? CMS_BASE_PATH . '/' : '/'"), 'session cookie is browser-session scoped to the application path');
 $assert(str_contains($auth, "'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'") && str_contains($auth, "'httponly' => true") && str_contains($auth, "'samesite' => 'Lax'"), 'session cookie transport and browser protections are configured together');
 $assert(str_contains($auth, "session_name('cms_session');") && str_contains($auth, "session_name() !== 'cms_session'"), 'authentication uses and verifies its dedicated session cookie name');
-$assert(str_contains($auth, "if (session_status() === PHP_SESSION_ACTIVE)") && str_contains($auth, '$activeCookieParams = session_get_cookie_params();') && str_contains($auth, "$activeCookieParams['path'] !== $expectedCookiePath"), 'pre-existing sessions are checked against the required cookie configuration');
+$assert(str_contains($auth, "if (session_status() === PHP_SESSION_ACTIVE)") && str_contains($auth, '$activeCookieParams = session_get_cookie_params();') && str_contains($auth, '$activeCookieParams[\\'path\\'] !== $expectedCookiePath'), 'pre-existing sessions are checked against the required cookie configuration');
 
 echo "Content admin route contract tests passed (140 assertions).\n";
