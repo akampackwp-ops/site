@@ -195,20 +195,13 @@ function cms_migration_auth_version_database_state(PDO $pdo): string
  * failure, but it records the migration only when every required column and
  * its essential definition match this reviewed schema.
  */
-function cms_migration_content_schema_state(PDO $pdo): string
-{
-    $table = $pdo->prepare(
-        "SELECT ENGINE, TABLE_COLLATION
-         FROM information_schema.TABLES
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'"
-    );
-    $table->execute();
-    $tableInfo = $table->fetch(PDO::FETCH_ASSOC);
-    if ($tableInfo === false) {
-        return 'missing';
-    }
-    if (!is_array($tableInfo)
-        || ($tableInfo['ENGINE'] ?? null) !== 'InnoDB'
+function cms_migration_content_column_state(
+    array $tableInfo,
+    array $columns,
+    int $primaryCount,
+    int $uniqueIdCount
+): string {
+    if (($tableInfo['ENGINE'] ?? null) !== 'InnoDB'
         || !is_string($tableInfo['TABLE_COLLATION'] ?? null)
         || !str_starts_with(strtolower($tableInfo['TABLE_COLLATION']), 'utf8mb4_')) {
         return 'inconsistent';
@@ -232,12 +225,7 @@ function cms_migration_content_schema_state(PDO $pdo): string
         'published_at' => ['timestamp', 'YES', null, ''],
     ];
 
-    $columns = $pdo->query(
-        "SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
-         FROM information_schema.COLUMNS
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'"
-    )->fetchAll(PDO::FETCH_ASSOC);
-    if (!is_array($columns) || count($columns) !== count($expected)) {
+    if (count($columns) !== count($expected)) {
         return 'inconsistent';
     }
 
@@ -261,20 +249,49 @@ function cms_migration_content_schema_state(PDO $pdo): string
         }
     }
 
-    $primary = $pdo->query(
+    return $primaryCount === 1 && $uniqueIdCount === 1 ? 'present' : 'inconsistent';
+}
+
+/**
+ * Validate the metadata table created by migration 007.
+ *
+ * The runner may safely retry CREATE TABLE IF NOT EXISTS after a partial DDL
+ * failure, but records the migration only when every required column and its
+ * essential definition match this reviewed schema.
+ */
+function cms_migration_content_schema_state(PDO $pdo): string
+{
+    $table = $pdo->prepare(
+        "SELECT ENGINE, TABLE_COLLATION
+         FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'"
+    );
+    $table->execute();
+    $tableInfo = $table->fetch(PDO::FETCH_ASSOC);
+    if ($tableInfo === false) {
+        return 'missing';
+    }
+    if (!is_array($tableInfo)) {
+        return 'inconsistent';
+    }
+
+    $columns = $pdo->query(
+        "SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $primary = (int) $pdo->query(
         "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'
            AND CONSTRAINT_NAME = 'PRIMARY' AND COLUMN_NAME = 'id'"
     )->fetchColumn();
-    $uniqueId = $pdo->query(
+    $uniqueId = (int) $pdo->query(
         "SELECT COUNT(*) FROM information_schema.STATISTICS
          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'
            AND INDEX_NAME = 'content_items_public_id_unique' AND NON_UNIQUE = 0"
     )->fetchColumn();
 
-    if ((int) $primary !== 1 || (int) $uniqueId !== 1) {
-        return 'inconsistent';
-    }
-
-    return 'present';
+    return is_array($columns)
+        ? cms_migration_content_column_state($tableInfo, $columns, $primary, $uniqueId)
+        : 'inconsistent';
 }
