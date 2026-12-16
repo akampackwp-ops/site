@@ -1,0 +1,356 @@
+{
+  "cleanupFindings": [
+    {
+      "type": "css-refactor",
+      "className": ".hero .hero-media, .hero::before",
+      "message": "ویژگی‌های مشترک در 2 قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",
+      "htmlSuggestion": "کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",
+      "cssSuggestion": ".hero .hero-media,\n.hero::before {\n  position: absolute;\n  inset: 0px;\n}\n\n.hero .hero-media {\n  z-index: -2;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  opacity: 0.55;\n}\n\n.hero::before {\n  z-index: -1;\n  background: linear-gradient(0deg, rgba(7, 34, 46, 0.9), rgba(7, 34, 46, 0) 55%);\n  content: \"\";\n}"
+    },
+    {
+      "type": "css-refactor",
+      "className": ".industry-grid > div strong, .industry-grid > div span",
+      "message": "ویژگی‌های مشترک در 2 قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",
+      "htmlSuggestion": "کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",
+      "cssSuggestion": ".industry-grid > div strong,\n.industry-grid > div span {\n  display: block;\n  line-height: 1.8;\n}\n\n.industry-grid > div strong {\n  min-height: 2em;\n  font-size: 13px;\n}\n\n.industry-grid > div span {\n  min-height: 1.8em;\n  font-size: 10px;\n  color: rgb(102, 120, 134);\n}"
+    },
+    {
+      "type": "css-refactor",
+      "className": ".process-card, .process-layout",
+      "message": "ویژگی‌های مشترک در 2 قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",
+      "htmlSuggestion": "کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",
+      "cssSuggestion": ".process-card,\n.process-layout {\n  display: grid;\n  grid-template-columns: 1.05fr 0.85fr;\n}\n\n.process-card {\n  min-height: 320px;\n  min-width: 0px;\n  overflow: hidden;\n  background: var(--section-dark-surface);\n}\n\n.process-layout {\n  gap: 16px;\n}"
+    },
+    {
+      "type": "css-refactor",
+      "className": ".process-nav, .process-dots",
+      "message": "ویژگی‌های مشترک در 2 قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",
+      "htmlSuggestion": "کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",
+      "cssSuggestion": ".process-nav,\n.process-dots {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  height: auto;\n  padding: 0px;\n  margin: 0px;\n  align-self: auto;\n}\n\n.process-nav {\n  position: absolute;\n  inset: auto 0px 16px;\n  z-index: 5;\n  width: 100%;\n}\n\n.process-dots {\n  gap: 9px;\n  width: auto;\n}"
+    },
+    {
+      "type": "css-refactor",
+      "className": ".events-dots, .video-list",
+      "message": "ویژگی‌های مشترک در 2 قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",
+      "htmlSuggestion": "کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",
+      "cssSuggestion": ".events-dots,\n.video-list {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n\n.events-dots {\n  position: absolute;\n  z-index: 3;\n  inset: auto 0px 16px;\n  gap: 9px;\n}\n\n.video-list {\n  flex-direction: column;\n  gap: 16px;\n  width: min(1100px, 100% - 110px);\n}"
+    }
+  ],
+  "ariaCleanup": [],
+  "cssRefactors": [
+    {
+      "selectors": [
+        ".hero .hero-media",
+        ".hero::before"
+      ],
+      "commonDeclarations": [
+        {
+          "property": "position",
+          "value": "absolute"
+        },
+        {
+          "property": "inset",
+          "value": "0px"
+        }
+      ],
+      "remaining": [
+        {
+          "selector": ".hero .hero-media",
+          "declarations": [
+            {
+              "property": "z-index",
+              "value": "-2"
+            },
+            {
+              "property": "width",
+              "value": "100%"
+            },
+            {
+              "property": "height",
+              "value": "100%"
+            },
+            {
+              "property": "object-fit",
+              "value": "cover"
+            },
+            {
+              "property": "opacity",
+              "value": "0.55"
+            }
+          ]
+        },
+        {
+          "selector": ".hero::before",
+          "declarations": [
+            {
+              "property": "z-index",
+              "value": "-1"
+            },
+            {
+              "property": "background",
+              "value": "linear-gradient(0deg, rgba(7, 34, 46, 0.9), rgba(7, 34, 46, 0) 55%)"
+            },
+            {
+              "property": "content",
+              "value": "\"\""
+            }
+          ]
+        }
+      ],
+      "specificity": 200,
+      "proposedCss": ".hero .hero-media,\n.hero::before {\n  position: absolute;\n  inset: 0px;\n}\n\n.hero .hero-media {\n  z-index: -2;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  opacity: 0.55;\n}\n\n.hero::before {\n  z-index: -1;\n  background: linear-gradient(0deg, rgba(7, 34, 46, 0.9), rgba(7, 34, 46, 0) 55%);\n  content: \"\";\n}",
+      "ruleCount": 2,
+      "confidence": "review"
+    },
+    {
+      "selectors": [
+        ".industry-grid > div strong",
+        ".industry-grid > div span"
+      ],
+      "commonDeclarations": [
+        {
+          "property": "display",
+          "value": "block"
+        },
+        {
+          "property": "line-height",
+          "value": "1.8"
+        }
+      ],
+      "remaining": [
+        {
+          "selector": ".industry-grid > div strong",
+          "declarations": [
+            {
+              "property": "min-height",
+              "value": "2em"
+            },
+            {
+              "property": "font-size",
+              "value": "13px"
+            }
+          ]
+        },
+        {
+          "selector": ".industry-grid > div span",
+          "declarations": [
+            {
+              "property": "min-height",
+              "value": "1.8em"
+            },
+            {
+              "property": "font-size",
+              "value": "10px"
+            },
+            {
+              "property": "color",
+              "value": "rgb(102, 120, 134)"
+            }
+          ]
+        }
+      ],
+      "specificity": 102,
+      "proposedCss": ".industry-grid > div strong,\n.industry-grid > div span {\n  display: block;\n  line-height: 1.8;\n}\n\n.industry-grid > div strong {\n  min-height: 2em;\n  font-size: 13px;\n}\n\n.industry-grid > div span {\n  min-height: 1.8em;\n  font-size: 10px;\n  color: rgb(102, 120, 134);\n}",
+      "ruleCount": 2,
+      "confidence": "review"
+    },
+    {
+      "selectors": [
+        ".process-card",
+        ".process-layout"
+      ],
+      "commonDeclarations": [
+        {
+          "property": "display",
+          "value": "grid"
+        },
+        {
+          "property": "grid-template-columns",
+          "value": "1.05fr 0.85fr"
+        }
+      ],
+      "remaining": [
+        {
+          "selector": ".process-card",
+          "declarations": [
+            {
+              "property": "min-height",
+              "value": "320px"
+            },
+            {
+              "property": "min-width",
+              "value": "0px"
+            },
+            {
+              "property": "overflow",
+              "value": "hidden"
+            },
+            {
+              "property": "background",
+              "value": "var(--section-dark-surface)"
+            }
+          ]
+        },
+        {
+          "selector": ".process-layout",
+          "declarations": [
+            {
+              "property": "gap",
+              "value": "16px"
+            }
+          ]
+        }
+      ],
+      "specificity": 100,
+      "proposedCss": ".process-card,\n.process-layout {\n  display: grid;\n  grid-template-columns: 1.05fr 0.85fr;\n}\n\n.process-card {\n  min-height: 320px;\n  min-width: 0px;\n  overflow: hidden;\n  background: var(--section-dark-surface);\n}\n\n.process-layout {\n  gap: 16px;\n}",
+      "ruleCount": 2,
+      "confidence": "review"
+    },
+    {
+      "selectors": [
+        ".process-nav",
+        ".process-dots"
+      ],
+      "commonDeclarations": [
+        {
+          "property": "display",
+          "value": "flex"
+        },
+        {
+          "property": "align-items",
+          "value": "center"
+        },
+        {
+          "property": "justify-content",
+          "value": "center"
+        },
+        {
+          "property": "height",
+          "value": "auto"
+        },
+        {
+          "property": "padding",
+          "value": "0px"
+        },
+        {
+          "property": "margin",
+          "value": "0px"
+        },
+        {
+          "property": "align-self",
+          "value": "auto"
+        }
+      ],
+      "remaining": [
+        {
+          "selector": ".process-nav",
+          "declarations": [
+            {
+              "property": "position",
+              "value": "absolute"
+            },
+            {
+              "property": "inset",
+              "value": "auto 0px 16px"
+            },
+            {
+              "property": "z-index",
+              "value": "5"
+            },
+            {
+              "property": "width",
+              "value": "100%"
+            }
+          ]
+        },
+        {
+          "selector": ".process-dots",
+          "declarations": [
+            {
+              "property": "gap",
+              "value": "9px"
+            },
+            {
+              "property": "width",
+              "value": "auto"
+            }
+          ]
+        }
+      ],
+      "specificity": 100,
+      "proposedCss": ".process-nav,\n.process-dots {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  height: auto;\n  padding: 0px;\n  margin: 0px;\n  align-self: auto;\n}\n\n.process-nav {\n  position: absolute;\n  inset: auto 0px 16px;\n  z-index: 5;\n  width: 100%;\n}\n\n.process-dots {\n  gap: 9px;\n  width: auto;\n}",
+      "ruleCount": 2,
+      "confidence": "review"
+    },
+    {
+      "selectors": [
+        ".events-dots",
+        ".video-list"
+      ],
+      "commonDeclarations": [
+        {
+          "property": "display",
+          "value": "flex"
+        },
+        {
+          "property": "justify-content",
+          "value": "center"
+        },
+        {
+          "property": "align-items",
+          "value": "center"
+        }
+      ],
+      "remaining": [
+        {
+          "selector": ".events-dots",
+          "declarations": [
+            {
+              "property": "position",
+              "value": "absolute"
+            },
+            {
+              "property": "z-index",
+              "value": "3"
+            },
+            {
+              "property": "inset",
+              "value": "auto 0px 16px"
+            },
+            {
+              "property": "gap",
+              "value": "9px"
+            }
+          ]
+        },
+        {
+          "selector": ".video-list",
+          "declarations": [
+            {
+              "property": "flex-direction",
+              "value": "column"
+            },
+            {
+              "property": "gap",
+              "value": "16px"
+            },
+            {
+              "property": "width",
+              "value": "min(1100px, 100% - 110px)"
+            }
+          ]
+        }
+      ],
+      "specificity": 100,
+      "proposedCss": ".events-dots,\n.video-list {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n\n.events-dots {\n  position: absolute;\n  z-index: 3;\n  inset: auto 0px 16px;\n  gap: 9px;\n}\n\n.video-list {\n  flex-direction: column;\n  gap: 16px;\n  width: min(1100px, 100% - 110px);\n}",
+      "ruleCount": 2,
+      "confidence": "review"
+    }
+  ],
+  "standards": [
+    {
+      "type": "physical-direction",
+      "message": "ویژگی‌های جهت‌دار چپ/راست پیدا شد؛ در صورت امکان از ویژگی‌های منطقی مانند margin-inline و padding-inline استفاده کن."
+    }
+  ]
+}
