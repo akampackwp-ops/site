@@ -240,12 +240,16 @@ function cms_current_user(): ?array
     }
 
     $statement = cms_auth_db()->prepare(
-        "SELECT id, username, status FROM users WHERE id = :id LIMIT 1"
+        "SELECT id, username, status, auth_version FROM users WHERE id = :id LIMIT 1"
     );
     $statement->execute(['id' => $userId]);
     $user = $statement->fetch();
 
-    if (!$user || $user['status'] !== 'active') {
+    $sessionAuthVersion = filter_var($_SESSION['cms_auth_version'] ?? null, FILTER_VALIDATE_INT);
+    if (!$user || $user['status'] !== 'active'
+        || !$sessionAuthVersion
+        || !isset($user['auth_version'])
+        || (int) $user['auth_version'] !== $sessionAuthVersion) {
         cms_auth_clear_session();
         return null;
     }
