@@ -3003,3 +3003,29 @@ main .table.spec.back-light{width:100%;max-width:none}
 @media(max-width:420px){
   .hero.hero-portraits .portrait-slides{height:280px}
 }
+
+
+/* Keep portrait hero footer in two side-by-side columns on mobile */
+@media(max-width:760px){
+  .hero.hero-portraits .hero-foot{
+    display:flex;
+    flex-direction:row!important;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    direction:ltr;
+  }
+  .hero.hero-portraits .hero-foot>span,
+  .hero.hero-portraits .hero-foot>b{
+    display:block;
+    flex:1 1 0;
+    min-width:0;
+    max-width:50%;
+    margin:0;
+    direction:rtl;
+    font-size:10px;
+    line-height:1.9;
+  }
+  .hero.hero-portraits .hero-foot>span{text-align:left}
+  .hero.hero-portraits .hero-foot>b{text-align:right}
+}
