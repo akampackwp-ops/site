@@ -181,12 +181,14 @@ function cms_rate_limit_update(string $key, callable $update): mixed
         $now = time();
         $result = $update($state, $now);
 
+        // Serialize before truncating so an encoding failure cannot erase
+        // the previous lockout record.
+        $encoded = json_encode($state, JSON_THROW_ON_ERROR);
         rewind($handle);
         if (!ftruncate($handle, 0)) {
             throw new RuntimeException('به‌روزرسانی وضعیت محدودسازی ورود ناموفق بود.');
         }
 
-        $encoded = json_encode($state, JSON_THROW_ON_ERROR);
         $written = 0;
         $length = strlen($encoded);
         while ($written < $length) {
