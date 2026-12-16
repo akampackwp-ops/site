@@ -2581,3 +2581,6 @@ p:not(:first-child){margin-block-start:12px}
     object-position:center;
   }
 }
+
+/* Full-width background for specification sections */
+main .table.spec.back-light{width:100%;max-width:none}
