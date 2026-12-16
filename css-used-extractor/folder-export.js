@@ -33,13 +33,16 @@ async function clearPreviousReports(){
   let permission=await handle.queryPermission({mode:"readwrite"});
   if(permission!=="granted")permission=await handle.requestPermission({mode:"readwrite"});
   if(permission!=="granted")throw new Error("اجازه حذف از پوشه مقصد داده نشد.");
-  let removed=0;const failures=[];
+  const reportFolders=[],failures=[];
   for await(const [name,entry] of handle.entries()){
-   if(!name.startsWith("report-")||entry.kind!=="directory")continue;
+   if(name.startsWith("report-")&&entry.kind==="directory")reportFolders.push(name);
+  }
+  let removed=0;
+  for(const name of reportFolders){
    try{await handle.removeEntry(name,{recursive:true});removed++;}
    catch(error){failures.push(name+": "+(error?.message||String(error)));}
   }
-  status.textContent="پاک‌سازی گزارش‌ها انجام شد.\\nتعداد پوشه‌های حذف‌شده: "+removed+(failures.length?"\\nموارد حذف‌نشده:\\n"+failures.join("\\n"):"");
+  status.textContent="پاک‌سازی گزارش‌ها انجام شد.\nتعداد پوشه‌های حذف‌شده: "+removed+(failures.length?"\nموارد حذف‌نشده:\n"+failures.join("\n"):"");
  }catch(error){status.textContent="پاک‌سازی انجام نشد: "+(error?.message||String(error));}
  finally{clearButton.disabled=false;}
 }
