@@ -38,6 +38,6 @@ Scope: extension code only. Project-site HTML, CSS, and JavaScript were not modi
 
 ## Verification
 
-The deterministic regression page contains 90 cases covering declaration relationships, selector metadata, selector-list parsing, escaped CSS tokens, media/supports/container/layer/scope condition evaluation, and large rule sets.
+The deterministic regression page contains 80 cases covering declaration relationships, selector metadata, selector-list parsing, escaped CSS tokens, media/supports/container/layer/scope condition evaluation, and large rule sets.
 
 Static syntax, expression-injection, report serialization, and browser integration must be checked separately. A real Chrome DevTools run is still required before treating the extension as browser-verified.
