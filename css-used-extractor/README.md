@@ -126,3 +126,10 @@ Element selection changes received while an analysis is running are queued. Afte
 - Keeps the result `unknown` when specificity, source order, layers, or conditions are insufficient; it never guesses a winner.
 - Multi-property groups can report a consistent winner, `mixed` winners, or an unknown/partial result.
 - Adds regression coverage for priority, specificity, source order, and uncertainty.
+
+
+## Version 2.10.0 — Qualified selector coverage
+- Element coverage is no longer based on every non-universal selector. Matches are separated into qualified, structural, broad tag, and universal categories.
+- The primary coverage metric now counts elements matched by qualified selectors; broad selectors such as `section` or `:root` cannot inflate it on their own.
+- Source order is considered comparable only when both values are present and numeric.
+- Adds nine selector coverage classification regression cases.
