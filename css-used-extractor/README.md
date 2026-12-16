@@ -1,4 +1,4 @@
-# Site Code Analyzer 2.8.6
+# Site Code Analyzer 2.9.0
 
 این افزونه برای تحلیل CSS صفحه واقعی از داخل Chrome DevTools ساخته شده است.
 
@@ -119,3 +119,10 @@ Element selection changes received while an analysis is running are queued. Afte
 ### Version 2.8.6
 - Cascade-candidate and unresolved-overlap groups are now mutually exclusive. If any property in a selector-pair group still needs priority review, the entire group is placed in unresolved rather than counted twice.
 - Added a regression case to verify the two buckets do not overlap.
+
+
+## Version 2.9.0 — Cascade winner assessment
+- Adds per-property winner assessment for overlapping declarations in the same active context, using `!important`, specificity, and known source order.
+- Keeps the result `unknown` when specificity, source order, layers, or conditions are insufficient; it never guesses a winner.
+- Multi-property groups can report a consistent winner, `mixed` winners, or an unknown/partial result.
+- Adds regression coverage for priority, specificity, source order, and uncertainty.
