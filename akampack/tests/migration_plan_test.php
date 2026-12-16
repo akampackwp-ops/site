@@ -61,7 +61,7 @@ $columnStateCases = [
         'IS_NULLABLE' => 'NO',
         'COLUMN_DEFAULT' => '1',
         'EXTRA' => '',
-    ], 'applied_unrecorded'],
+    ], 'present'],
     ['signed integer', [
         'COLUMN_TYPE' => 'bigint',
         'IS_NULLABLE' => 'NO',
