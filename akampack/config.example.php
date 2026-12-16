@@ -1,0 +1,18 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * Copy this file to config.php for a fresh local installation.
+ * Never commit config.php: it contains per-site secrets and paths.
+ * Keep private_path outside the public document root.
+ */
+return [
+    'site_name' => 'My Website',
+    'private_path' => '/absolute/path/outside/document-root/site-storage',
+    'db' => [
+        'host' => '127.0.0.1',
+        'name' => 'database_name',
+        'user' => 'database_user',
+        'password' => 'replace-with-a-unique-secret',
+    ],
+];
