@@ -1,0 +1,254 @@
+[
+  {
+    "className": "hero",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 0,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "top",
+    "count": 1,
+    "tags": [
+      "section"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 0,
+        "tag": "section",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-media",
+    "count": 1,
+    "tags": [
+      "video"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 1,
+        "tag": "video",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "wrap",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 3,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-content",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 3,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "reveal",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 3,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "visible",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": true,
+    "sampleElements": [
+      {
+        "nodeIndex": 3,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "eyebrow",
+    "count": 1,
+    "tags": [
+      "span"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 5,
+        "tag": "span",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-actions",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 9,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "button",
+    "count": 2,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 10,
+        "tag": "a",
+        "id": ""
+      },
+      {
+        "nodeIndex": 11,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "primary",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 10,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "secondary",
+    "count": 1,
+    "tags": [
+      "a"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 11,
+        "tag": "a",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  },
+  {
+    "className": "hero-note",
+    "count": 1,
+    "tags": [
+      "div"
+    ],
+    "cssReferenced": true,
+    "javascriptReferenced": false,
+    "sampleElements": [
+      {
+        "nodeIndex": 12,
+        "tag": "div",
+        "id": ""
+      }
+    ],
+    "status": "css-referenced",
+    "confidence": "observed-reference",
+    "note": "ارجاع کلاس در CSS خواندنی پیدا شد."
+  }
+]
