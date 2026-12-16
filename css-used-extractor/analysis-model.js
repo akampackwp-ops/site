@@ -82,8 +82,8 @@ function parseCssRulesForFactoring(source){
 function selectorMetadata(selector){
  const text=String(selector||"");
  const pseudoTargets=(text.match(/::[\w-]+(?:\([^)]*\))?|:(?:before|after|first-line|first-letter)\b/g)||[]).map(value=>value.startsWith("::")?value:"::"+value.slice(1));
- const pseudoStates=(text.match(/:(?:hover|focus|focus-visible|focus-within|active|visited|link|target|checked|disabled|enabled|required|optional|valid|invalid|read-only|read-write)\b/g)||[]).sort();
- const relaxed=text.replace(/::[\w-]+(?:\([^)]*\))?/g,"").replace(/:(?:before|after|first-line|first-letter)\b/g,"").replace(/:(?:hover|focus|focus-visible|focus-within|active|visited|link|target|checked|disabled|enabled|required|optional|valid|invalid|read-only|read-write)\b/g,"");
+ const pseudoStates=(text.match(/:(?:hover|focus|focus-visible|focus-within|active|visited|link|target|checked|indeterminate|disabled|enabled|default|required|optional|valid|invalid|in-range|out-of-range|read-only|read-write|placeholder-shown|autofill|user-valid|user-invalid|open|modal|popover-open|fullscreen|picture-in-picture|playing|paused|seeking|buffering|stalled|muted|volume-locked|current|past|future)\b/g)||[]).sort();
+ const relaxed=text.replace(/::[\w-]+(?:\([^)]*\))?/g,"").replace(/:(?:before|after|first-line|first-letter)\b/g,"").replace(/:(?:hover|focus|focus-visible|focus-within|active|visited|link|target|checked|indeterminate|disabled|enabled|default|required|optional|valid|invalid|in-range|out-of-range|read-only|read-write|placeholder-shown|autofill|user-valid|user-invalid|open|modal|popover-open|fullscreen|picture-in-picture|playing|paused|seeking|buffering|stalled|muted|volume-locked|current|past|future)\b/g,"");
  return{pseudoTarget:pseudoTargets.join("")||"element",pseudoStates,relaxed};
 }
 function splitCssSelectorList(text){
