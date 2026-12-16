@@ -350,6 +350,7 @@ try {
         ['مدیریت فهرست‌ها', 'menus.manage'],
         ['مدیریت تنظیمات', 'settings.manage'],
         ['مدیریت کاربران', 'users.manage'],
+        ['مدیریت نقش‌ها', 'roles.manage'],
         ['مدیریت ماژول‌ها', 'modules.manage'],
         ['مدیریت صفحه‌ساز', 'builder.manage'],
         ['مدیریت سئو', 'seo.manage'],
