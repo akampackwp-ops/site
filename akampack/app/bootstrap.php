@@ -42,7 +42,7 @@ if (!$configIsValid) {
     exit('تنظیمات سامانه معتبر نیست.');
 }
 
-$privatePath = realpath($config['private_path']);
+$privatePath = is_link($config['private_path']) ? false : realpath($config['private_path']);
 $documentRoot = isset($_SERVER['DOCUMENT_ROOT'])
     ? realpath((string) $_SERVER['DOCUMENT_ROOT'])
     : false;
@@ -57,6 +57,17 @@ if (PHP_SAPI !== 'cli' && $documentRoot === false) {
 if ($privatePath === false || !is_dir($privatePath)) {
     http_response_code(503);
     exit('مسیر فضای ذخیره‌سازی خصوصی معتبر نیست.');
+}
+
+$privateNormalizedForRoot = rtrim(str_replace('\\', '/', $privatePath), '/');
+$isPrivateFilesystemRoot = $privateNormalizedForRoot === ''
+    || $privateNormalizedForRoot === '/'
+    || (PHP_OS_FAMILY === 'Windows'
+        && (preg_match('/\\A[a-z]:\\z/i', $privateNormalizedForRoot) === 1
+            || preg_match('#\\A//[^/]+/[^/]+\\z#', $privateNormalizedForRoot) === 1));
+if ($isPrivateFilesystemRoot) {
+    http_response_code(503);
+    exit('مسیر فضای ذخیره‌سازی خصوصی نمی‌تواند ریشه درایو یا فایل‌سیستم باشد.');
 }
 
 if (!is_readable($privatePath) || !is_writable($privatePath)) {
