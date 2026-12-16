@@ -103,7 +103,7 @@ function pageAnalyzer(extraSheets,extraScripts){
  if(/(?:margin|padding|border)-(?:left|right)\s*:|(?:^|[;{])\s*(?:left|right)\s*:/im.test(styleText))standards.push({type:"physical-direction",message:"ویژگی‌های جهت‌دار چپ/راست پیدا شد؛ در صورت امکان از ویژگی‌های منطقی مانند margin-inline و padding-inline استفاده کن."});
  if(auditNodes.some(node=>String(node?.tagName||"").toLowerCase()==="iframe"))standards.push({type:"iframe",message:"iframe در صفحه پیدا شد؛ طبق استاندارد پروژه از iframe استفاده نشود."});
  for(const node of auditNodes){if(String(node?.tagName||"").toLowerCase()!=="section"||!node.id)continue;const id=node.id,anchor=Array.from(scopeDoc.querySelectorAll("a[href]")).some(a=>a.getAttribute("href")==="#"+id),cssUse=new RegExp("#"+id+"(?:\\b|[^\\w-])").test(styleText),jsUse=scriptTexts.some(source=>source.includes(id));if(!anchor&&!cssUse&&!jsUse)standards.push({type:"unneeded-section-id",id,message:"برای این section شناسه‌ای پیدا شد که در لینک، CSS یا JavaScript قابل‌خواندن استفاده نشده؛ در صورت نداشتن کاربرد مستقیم حذفش کن."});}
- const ariaCleanup=analyzeAriaCleanup(scopeDoc,scriptTexts.join("\\n"),styleText,()=>{});
+ const ariaCleanup=analyzeAriaCleanup(scopeDoc,scriptTexts.join("\n"),styleText,()=>{});
  for(const item of ariaCleanup)cleanupFindings.push({type:"aria-cleanup",className:item.className||item.tag,attribute:item.attribute,parent:item.id?"#"+item.id:item.tag,confidence:item.confidence,message:item.reason,htmlSuggestion:item.action+" "+item.attribute,cssSuggestion:"پیش از حذف، نبود ارجاع در CSS و JavaScript بررسی شده است."});
  if(scriptUrls.length&&!(Array.isArray(extraScripts)&&extraScripts.length))warnings.push("فایل JavaScript خارجی در صفحه وجود دارد اما محتوای آن هنوز بررسی نشده است.");for(const item of(Array.isArray(extraScripts)?extraScripts:[]))if(item?.error)warnings.push("خواندن JavaScript خارجی ممکن نشد: "+item.url);
  const originalHtml=root.outerHTML;
@@ -149,7 +149,7 @@ function run(){
   finished=true;
   try{
    if(result&&typeof result==="object")render(result);
-   if(message)status.textContent+=(result?"\\n":"")+message;
+   if(message)status.textContent+=(result?"\n":"")+message;
   }catch(error){status.textContent="نمایش نتیجه تحلیل با خطا مواجه شد: "+(error?.message||String(error));}
   finally{busy=false;analyzeButton.disabled=false;}
  };
@@ -467,6 +467,7 @@ async function storePendingReport(pack){
  });
  db.close();
 }
+async function uniqueReportFolderName(handle,base){for(let index=0;index<1000;index++){const candidate=index?base+"-"+(index+1):base;try{await handle.getDirectoryHandle(candidate);}catch(error){if(error?.name==="NotFoundError")return candidate;throw error;}}throw new Error("برای گزارش، نام پوشه یکتای قابل‌استفاده پیدا نشد.");}
 async function saveReportDirectly(){
  if(!lastResult&&!lastCodeAudit){status.textContent="ابتدا تحلیل صفحه یا بررسی کد جدید را اجرا کنید؛ هنوز گزارشی برای ذخیره وجود ندارد.";return;}
  reportButton.disabled=true;
@@ -480,8 +481,9 @@ async function saveReportDirectly(){
   let scopeSlug=selected.replace(/^بررسی کد جدید$/,"new-code").replace(/[^a-zA-Z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").replace(/-+/g,"-");
   if(/^div\.test-source\.test-(home|product|elem)$/.test(scopeSlug))scopeSlug="test-source.test-"+scopeSlug.slice("div.test-source.test-".length);
   if(!scopeSlug)scopeSlug="selected-element";
-  const timePart=String(pack.stamp||new Date().toISOString()).slice(8).replace(/[:.]/g,"-");
-  const folderName="report-"+scopeSlug+"-"+timePart;
+  const timePart=String(pack.stamp||new Date().toISOString()).replace(/[-:.]/g,"").replace("T","-");
+  const folderBase="report-"+scopeSlug+"-"+timePart;
+  const folderName=await uniqueReportFolderName(handle,folderBase);
   pack.folderName=folderName;
   let permission="prompt";try{permission=await handle.queryPermission({mode:"readwrite"});}catch(_){permission="prompt";}
   if(permission!=="granted"){
@@ -498,7 +500,7 @@ async function saveReportDirectly(){
    await writer.close();
   }
   folderStatus.textContent="پوشه مقصد: "+handle.name+" (آماده)";
-  status.textContent="گزارش با موفقیت ذخیره شد.\\nپوشه گزارش: "+folderName+"\\nتعداد فایل‌ها: "+pack.files.length;
+  status.textContent="گزارش با موفقیت ذخیره شد.\nپوشه گزارش: "+folderName+"\nتعداد فایل‌ها: "+pack.files.length;
  }catch(error){status.textContent="ذخیره گزارش انجام نشد: "+(error?.message||String(error));}
  finally{reportButton.disabled=false;}
 }
