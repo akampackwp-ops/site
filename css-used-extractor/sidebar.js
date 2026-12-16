@@ -462,7 +462,7 @@ async function saveReportDirectly(){
   const timePart=String(pack.stamp||new Date().toISOString()).slice(8).replace(/[:.]/g,"-");
   const folderName="report-"+scopeSlug+"-"+timePart;
   pack.folderName=folderName;
-  let permission=await handle.queryPermission({mode:"readwrite"});
+  let permission="prompt";try{permission=await handle.queryPermission({mode:"readwrite"});}catch(_){permission="prompt";}
   if(permission!=="granted"){
    await storePendingReport(pack);
    chrome.tabs.create({url:chrome.runtime.getURL("folder-export.html")+"?mode=save"});
