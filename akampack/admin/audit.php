@@ -150,6 +150,10 @@ if ($error === '' && in_array($selectedMonth, $months, true)) {
                             && $afterReadHandle['size'] === $lockedSize
                             && $afterReadPath['size'] === $lockedSize
                             && $afterReadResolved['size'] === $lockedSize;
+                            && (PHP_OS_FAMILY === 'Windows'
+                                || ((($afterReadHandle['mode'] & 0077) === 0)
+                                    && (($afterReadPath['mode'] & 0077) === 0)
+                                    && (($afterReadResolved['mode'] & 0077) === 0)));
                         if (!$readMetadataMatches) {
                             $error = 'فایل گزارش هنگام خواندن تغییر کرده است.';
                         } else {
