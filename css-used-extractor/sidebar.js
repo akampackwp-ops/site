@@ -48,7 +48,7 @@ function pageAnalyzer(extraSheets,extraScripts){
       simplify(selector);
       for(const declaration of Array.from(rule.style||[])){
        const value=rule.style.getPropertyValue(declaration).trim(),important=rule.style.getPropertyPriority(declaration)==="important";
-       declarations.push({property:declaration,value,important,selector,ruleSelectorText:rule.selectorText,source,ruleId:currentRuleId,sourceOrder:currentRuleId,specificity:specificity(selector),conditions:conditionPath.slice(),pseudoTarget,pseudoStates,hasPseudoState,elements:selectorElements,sampleElements:selectorElements.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node.id||"",classes:Array.from(node.classList||[]).slice(0,6)}))});
+       declarations.push({property:declaration,value,important,selector,ruleSelectorText:rule.selectorText,source,ruleId:currentRuleId,sourceOrder:currentRuleId,origin:"author-stylesheet",specificity:specificity(selector),conditions:conditionPath.slice(),pseudoTarget,pseudoStates,hasPseudoState,elements:selectorElements,sampleElements:selectorElements.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node.id||"",classes:Array.from(node.classList||[]).slice(0,6)}))});
       }
      }
     }
