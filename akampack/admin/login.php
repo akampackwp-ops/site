@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'تلاش‌های ورود بیش از حد بوده است. چند دقیقه دیگر دوباره تلاش کنید.';
             } else {
                 $statement = cms_auth_db()->prepare(
-                    "SELECT id, password_hash, status FROM users WHERE username = :username LIMIT 1"
+                    "SELECT id, password_hash, status, auth_version FROM users WHERE username = :username LIMIT 1"
                 );
                 $statement->execute(['username' => $username]);
                 $user = $statement->fetch();
@@ -100,6 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $_SESSION = [];
                         cms_login_rate_limit_clear($username, $ip);
                         $_SESSION['cms_user_id'] = (int) $user['id'];
+                        $_SESSION['cms_auth_version'] = (int) $user['auth_version'];
                         $_SESSION['cms_authenticated_at'] = time();
                         $_SESSION['cms_last_activity'] = time();
                         $_SESSION['cms_session_rotated_at'] = time();
