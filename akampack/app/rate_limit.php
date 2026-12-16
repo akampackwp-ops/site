@@ -259,8 +259,9 @@ function cms_rate_limit_update(string $key, callable $update): mixed
                 throw new RuntimeException('رکورد محدودسازی ورود خراب است؛ برای جلوگیری از بازنشانی ناامن، درخواست متوقف شد.', 0, $exception);
             }
             if (!is_array($state)
+                || array_diff(array_keys($state), ['blocked_until', 'attempts']) !== []
                 || (isset($state['blocked_until']) && (!is_int($state['blocked_until']) || $state['blocked_until'] < 0))
-                || (isset($state['attempts']) && !is_array($state['attempts']))
+                || (isset($state['attempts']) && (!is_array($state['attempts']) || !array_is_list($state['attempts'])))
                 || count((array) ($state['attempts'] ?? [])) > 20) {
                 throw new RuntimeException('ساختار رکورد محدودسازی ورود معتبر نیست.');
             }
