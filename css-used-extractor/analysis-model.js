@@ -71,7 +71,7 @@ function analyzeDeclarationRelationships(input){
      else cascadeResolution={status:"unknown",winner:null,by:null,reason:"Specificity برابر است یا ترتیب منبع قابل‌اعتماد نیست."};
     }else cascadeResolution={status:"unknown",winner:null,by:null,reason:"Specificity یکی از selectorها با اطمینان کافی قابل محاسبه نیست."};
    }
-   const classification=p.priorityOnly?"priority-difference":resolvedContext?"cascade-candidate":!samePseudoTarget?"different-pseudo-target":"conditional-overlap-unresolved";
+   const classification=p.priorityOnly?(cascadeResolution.status==="resolved"?"priority-difference":"priority-difference-unresolved"):cascadeResolution.status==="resolved"?"cascade-candidate":!samePseudoTarget?"different-pseudo-target":resolvedContext?"cascade-resolution-unknown":"conditional-overlap-unresolved";
    return{property:p.property,firstValue:p.firstValue,firstImportant:p.firstImportant,secondValue:p.secondValue,secondImportant:p.secondImportant,sharedElementCount:p.nodes.size,sharedNodes:[...p.nodes],classification,cascadeResolution,inactiveConditions:inactive,reason:inactive?"حداقل یکی از شرط‌های ثبت‌شده در محیط فعلی غیرفعال است؛ این دو declaration هم‌زمان اعمال نمی‌شوند.":resolvedContext?cascadeResolution.reason:"هم‌پوشانی عناصر دیده شده، اما تفاوت context، pseudo یا شرط‌ها مانع نتیجه‌گیری قطعی است."};
   }).filter(p=>!p.inactiveConditions);
   const shared=[...new Set(propertyRows.flatMap(p=>p.sharedNodes))],cleanProperties=propertyRows.map(({sharedNodes,...p})=>p),propertyRowsAll=[...properties.values()].map(p=>({property:p.property,firstValue:p.firstValue,firstImportant:p.firstImportant,secondValue:p.secondValue,secondImportant:p.secondImportant,sharedElementCount:p.nodes.size,priorityOnly:p.priorityOnly}));
