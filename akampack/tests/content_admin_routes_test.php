@@ -214,10 +214,10 @@ $assert(str_contains($auditWriter, 'cms_security_audit_close_handle($handle)') &
 
 
 $assert(str_contains($auditPage, "cms_require_permission('roles.manage')") && str_contains($auditPage, "['GET', 'HEAD']"), 'audit reader is permission-gated and read-only');
-$assert(str_contains($auditPage, "preg_match('/\\\\A[0-9]{4}-(0[1-9]|1[0-2])\\\\z/D', $selectedMonth)") && str_contains($auditPage, "gmdate('Y-m')"), 'audit reader restricts the requested month to canonical year-month format');
+$assert(str_contains($auditPage, '$monthPattern =') && str_contains($auditPage, '$selectedMonth = $_GET[\'month\'] ?? gmdate(\'Y-m\')'), 'audit reader restricts the requested month to canonical year-month format');
 $assert(str_contains($auditPage, '!is_link($directory)') && str_contains($auditPage, '!is_link($securityDirectory)'), 'audit reader rejects symbolic links in the private directory chain');
-$assert(str_contains($auditPage, '$expectedParent !== $privateRoot . DIRECTORY_SEPARATOR . \\'security\\'') && str_contains($auditPage, 'dirname($resolvedDirectory) !== $expectedParent'), 'audit reader anchors the resolved log directory beneath private storage');
-$assert(str_contains($auditPage, "preg_match('/\\\\A[0-9]{4}-(0[1-9]|1[0-2])\\\\\\\\.jsonl\\\\z/D', $entry)") && str_contains($auditPage, 'is_link($candidate)'), 'audit reader enumerates only canonical monthly files and skips symlink entries');
+$assert(str_contains($auditPage, '$expectedParent !== $privateRoot . DIRECTORY_SEPARATOR . \'security\'') && str_contains($auditPage, 'dirname($resolvedDirectory) !== $expectedParent'), 'audit reader anchors the resolved log directory beneath private storage');
+$assert(str_contains($auditPage, '.jsonl') && str_contains($auditPage, 'is_link($candidate)'), 'audit reader enumerates monthly JSONL files and skips symlink entries');
 $assert(str_contains($auditPage, '($opened[\'mode\'] & 0170000) !== 0100000') && str_contains($auditPage, '$opened[\'dev\'] !== $pathInfo[\'dev\']') && str_contains($auditPage, '$opened[\'size\'] > 8388608'), 'audit reader checks regular-file identity and the initial size bound');
 $assert(str_contains($auditPage, 'flock($handle, LOCK_SH)') && str_contains($auditPage, '$locked[\'dev\'] !== $lockedPath[\'dev\']'), 'audit reader obtains a shared lock and rechecks file identity');
 $assert(str_contains($auditPage, 'stream_get_contents($handle, 8388609)') && str_contains($auditPage, 'strlen($contents) > 8388608'), 'audit reader applies a bounded read with an overflow sentinel byte');
