@@ -71,7 +71,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'seo_description' => $values['seo_description'],
             ], $document);
             cms_security_audit_log('content_draft_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            header('Location: ' . CMS_BASE_PATH . '/admin/content.php?type=' . $item['content_type'] . '&updated=1', true, 303);
+            cms_content_admin_flash_set($_SESSION, 'updated');
+            header('Location: ' . CMS_BASE_PATH . '/admin/content.php?type=' . $item['content_type'], true, 303);
             exit;
         } catch (JsonException|InvalidArgumentException $exception) {
             $error = 'اطلاعات محتوا معتبر نیست؛ ساختار JSON و فیلدها را بررسی کنید.';
