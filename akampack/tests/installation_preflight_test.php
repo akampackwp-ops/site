@@ -1,0 +1,169 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/installation_preflight.php';
+
+$assertions = 0;
+$assert = static function (bool $condition, string $label) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) {
+        throw new RuntimeException('Installation preflight test failed: ' . $label);
+    }
+};
+$failedCheck = static function (array $report, string $label): bool {
+    foreach ($report['checks'] as $check) {
+        if ($check['label'] === $label && !$check['ok']) {
+            return true;
+        }
+    }
+    return false;
+};
+
+$base = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'cms-install-preflight-' . bin2hex(random_bytes(8));
+$documentRoot = $base . DIRECTORY_SEPARATOR . 'htdocs';
+$projectRoot = $documentRoot . DIRECTORY_SEPARATOR . 'akampack';
+$privateRoot = $base . DIRECTORY_SEPARATOR . 'private' . DIRECTORY_SEPARATOR . 'akampack-storage';
+if (!mkdir($projectRoot . DIRECTORY_SEPARATOR . 'install', 0700, true)
+    || !mkdir($privateRoot, 0700, true)
+    || file_put_contents($projectRoot . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'index.php', "<?php\n") === false) {
+    throw new RuntimeException('Could not prepare installation preflight fixture.');
+}
+
+$options = [
+    'project_root' => $projectRoot,
+    'document_root' => $documentRoot,
+    'private_path' => $privateRoot,
+    'php_version_id' => 80500,
+    'sapi' => 'cli',
+    'extensions' => ['PDO', 'pdo_mysql', 'session', 'json', 'mbstring'],
+    'pdo_drivers' => ['mysql'],
+];
+
+try {
+    $report = cms_installation_preflight($options);
+    $assert($report['ok'], 'valid fresh-install paths and runtime pass');
+    $assert(count($report['checks']) >= 16, 'preflight reports every required category');
+    $assert(cms_installation_path_is_within($projectRoot, $documentRoot), 'project nested under DocumentRoot is recognized');
+    $assert(cms_installation_path_is_within($documentRoot, $documentRoot), 'path equal to DocumentRoot is recognized as inside');
+    $assert(!cms_installation_path_is_within($documentRoot . '-backup', $documentRoot), 'path prefix without separator is not treated as inside');
+    $assert(cms_installation_path_is_within('C:\\XAMPP\\PRIVATE\\STORE', 'c:\\xampp', true), 'Windows path comparison is case insensitive');
+    $assert(cms_installation_path_is_root('C:\\', true), 'Windows drive root is rejected as a private storage target');
+    $assert(cms_installation_path_is_root('/', false), 'POSIX filesystem root is recognized');
+
+    $changed = $options;
+    $changed['php_version_id'] = 80499;
+    $report = cms_installation_preflight($changed);
+    $assert(!$report['ok'] && $failedCheck($report, 'PHP version'), 'PHP below 8.5 fails');
+
+    $changed = $options;
+    $changed['sapi'] = 'apache2handler';
+    $report = cms_installation_preflight($changed);
+    $assert(!$report['ok'] && $failedCheck($report, 'CLI only'), 'web SAPI is rejected');
+
+    $changed = $options;
+    $changed['extensions'] = ['PDO', 'session', 'json', 'mbstring'];
+    $report = cms_installation_preflight($changed);
+    $assert(!$report['ok'] && $failedCheck($report, 'Extension pdo_mysql'), 'missing PDO MySQL extension fails');
+
+    $changed = $options;
+    $changed['pdo_drivers'] = [];
+    $report = cms_installation_preflight($changed);
+    $assert(!$report['ok'] && $failedCheck($report, 'PDO MySQL driver'), 'missing PDO MySQL driver fails');
+
+    $changed = $options;
+    $changed['private_path'] = $projectRoot;
+    $report = cms_installation_preflight($changed);
+    $assert(!$report['ok'] && $failedCheck($report, 'Private storage isolation'), 'private storage inside DocumentRoot fails');
+
+    $changed = $options;
+    $changed['project_root'] = $base . DIRECTORY_SEPARATOR . 'outside-project';
+    $report = cms_installation_preflight($changed);
+    $assert(!$report['ok'] && $failedCheck($report, 'Project directory'), 'missing project directory fails');
+
+    $changed = $options;
+    $changed['private_path'] = $base . DIRECTORY_SEPARATOR . 'missing-private';
+    $report = cms_installation_preflight($changed);
+    $assert(!$report['ok'] && $failedCheck($report, 'Private storage directory'), 'missing private directory fails');
+
+    $changed = $options;
+    $changed['document_root'] = $base . DIRECTORY_SEPARATOR . 'missing-document-root';
+    $report = cms_installation_preflight($changed);
+    $assert(!$report['ok'] && $failedCheck($report, 'Apache document root'), 'missing DocumentRoot fails');
+
+    $configPath = $projectRoot . DIRECTORY_SEPARATOR . 'config.php';
+    file_put_contents($configPath, "<?php return [];\n");
+    $report = cms_installation_preflight($options);
+    $assert(!$report['ok'] && $failedCheck($report, 'Fresh config destination'), 'existing config is never treated as fresh');
+    unlink($configPath);
+
+    $markerPath = $privateRoot . DIRECTORY_SEPARATOR . 'installed.lock';
+    file_put_contents($markerPath, "installed\n");
+    $report = cms_installation_preflight($options);
+    $assert(!$report['ok'] && $failedCheck($report, 'Fresh installation marker'), 'existing installation marker blocks fresh install');
+    unlink($markerPath);
+
+    $jsonPath = $privateRoot . DIRECTORY_SEPARATOR . 'json';
+    file_put_contents($jsonPath, 'not a directory');
+    $report = cms_installation_preflight($options);
+    $assert(!$report['ok'] && $failedCheck($report, 'Private subdirectory json'), 'file at json directory path is rejected');
+    unlink($jsonPath);
+
+    unlink($projectRoot . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'index.php');
+    $report = cms_installation_preflight($options);
+    $assert(!$report['ok'] && $failedCheck($report, 'Browser installer'), 'missing browser installer is rejected');
+    file_put_contents($projectRoot . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'index.php', "<?php\n");
+
+    $symlinkPath = $privateRoot . DIRECTORY_SEPARATOR . 'security';
+    $symlinkTarget = $base . DIRECTORY_SEPARATOR . 'symlink-target';
+    mkdir($symlinkTarget, 0700);
+    if (@symlink($symlinkTarget, $symlinkPath)) {
+        $report = cms_installation_preflight($options);
+        $assert(!$report['ok'] && $failedCheck($report, 'Private subdirectory security'), 'security subdirectory symlink is rejected');
+        unlink($symlinkPath);
+    }
+
+    $privateLink = $base . DIRECTORY_SEPARATOR . 'private-link';
+    if (@symlink($privateRoot, $privateLink)) {
+        $changed = $options;
+        $changed['private_path'] = $privateLink;
+        $report = cms_installation_preflight($changed);
+        $assert(!$report['ok'] && $failedCheck($report, 'Private storage directory'), 'private storage symlink is rejected');
+        unlink($privateLink);
+    }
+
+    $projectLink = $projectRoot . DIRECTORY_SEPARATOR . 'config-link.php';
+    if (@symlink($base . DIRECTORY_SEPARATOR . 'missing-target', $projectLink)) {
+        $changed = $options;
+        $configPath = $projectRoot . DIRECTORY_SEPARATOR . 'config.php';
+        symlink($base . DIRECTORY_SEPARATOR . 'missing-target', $configPath);
+        $report = cms_installation_preflight($changed);
+        $assert(!$report['ok'] && $failedCheck($report, 'Fresh config destination'), 'dangling config symlink is rejected');
+        unlink($configPath);
+        unlink($projectLink);
+    }
+} finally {
+    $paths = [
+        $privateRoot . DIRECTORY_SEPARATOR . 'json',
+        $privateRoot . DIRECTORY_SEPARATOR . 'security',
+        $privateRoot . DIRECTORY_SEPARATOR . 'installed.lock',
+        $projectRoot . DIRECTORY_SEPARATOR . 'config.php',
+        $projectRoot . DIRECTORY_SEPARATOR . 'config-link.php',
+        $projectRoot . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'index.php',
+    ];
+    foreach ($paths as $pathToRemove) {
+        if (is_link($pathToRemove) || is_file($pathToRemove)) {
+            @unlink($pathToRemove);
+        } elseif (is_dir($pathToRemove)) {
+            @rmdir($pathToRemove);
+        }
+    }
+    @rmdir($projectRoot . DIRECTORY_SEPARATOR . 'install');
+    @rmdir($projectRoot);
+    @rmdir($documentRoot);
+    @rmdir($privateRoot);
+    @rmdir(dirname($privateRoot));
+    @rmdir($base . DIRECTORY_SEPARATOR . 'symlink-target');
+    @rmdir($base);
+}
+
+echo 'Installation preflight tests passed (' . $assertions . " assertions).\\n";
