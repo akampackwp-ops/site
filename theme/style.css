@@ -1139,7 +1139,7 @@ main .splitbox.split-style1 .cardgrid.card-style1>.card b{color:#28749b;font:800
 main .splitbox.split-style1 .cardgrid.card-style1>.card h3{margin:12px 0 7px;color:#17364b;font:700 14px/1.7 Dana,sans-serif}
 main .splitbox.split-style1 .cardgrid.card-style1>.card p{margin:0;color:#71808d;font:400 10px/2 Dana,sans-serif}
 main .imagebox.img-style2.back-light{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(28px,5vw,64px);width:min(1240px,calc(100% - 48px));margin:0 auto;padding:76px 0;color:#18364b}
-main .imagebox.img-style2.back-light:before{position:absolute;inset-inline-start:50%;width:100vw;background:#eef3f6}
+main .imagebox.img-style2.back-light:before{position:absolute;inset-inline-start:auto;inset-inline-end:auto;left:50%;right:auto;width:100vw;background:#eef3f6}
 main .imagebox.img-style2.back-light .imageboxmedia.imageboxpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;min-width:0;overflow:visible;background:0 0}
 main .imagebox.img-style2.back-light .imageboxmedia.imageboxpair img{display:block;width:100%;height:330px;min-height:0;object-fit:cover}
 main .imagebox.img-style2.back-light .imageboxcontent{min-width:0;order:2}
