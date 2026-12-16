@@ -4,7 +4,7 @@ const MAX_RESOURCE_BYTES=5*1024*1024;
 const MAX_CONCURRENT_FETCHES=6;
 const RESOURCE_TIMEOUT_MS=15000;
 function validResourceUrl(value){
- try{const url=new URL(value);return (url.protocol==="https:"||url.protocol==="http:")&&!url.username&&!url.password;}
+ try{const url=new URL(value);return (url.protocol==="https:"||url.protocol==="http:"||url.protocol==="file:")&&!url.username&&!url.password;}
  catch(_){return false;}
 }
 async function readBoundedText(response){
