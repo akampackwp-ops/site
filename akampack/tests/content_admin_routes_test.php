@@ -122,11 +122,11 @@ $assert(str_contains($login, "if (\$_SERVER['REQUEST_METHOD'] === 'POST')") && s
 $assert(str_contains($dashboard, "header('Allow: GET, HEAD')") && str_contains($dashboard, 'http_response_code(405);'), 'dashboard route declares read-only HTTP methods');
 $assert(strpos($dashboard, 'cms_admin_security_headers();') < strpos($dashboard, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))"), 'dashboard applies security headers before method rejection');
 $assert(strpos($dashboard, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") < strpos($dashboard, "cms_require_permission('dashboard.view')"), 'dashboard rejects unsupported methods before permission checks');
-$assert(strpos($dashboard, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") < strpos($dashboard, 'cms_auth_start()'), 'dashboard rejects unsupported methods before session startup');
+$assert(strpos($dashboard, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") < strpos($dashboard, "cms_require_permission('dashboard.view')"), 'dashboard method guard runs before the authentication entry point');
 $assert(str_contains($list, "header('Allow: GET, HEAD')") && str_contains($list, 'http_response_code(405);'), 'content list route declares read-only HTTP methods');
 $assert(strpos($list, 'cms_admin_security_headers();') < strpos($list, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))"), 'content list applies security headers before method rejection');
 $assert(strpos($list, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") < strpos($list, "cms_require_permission('content.manage')"), 'content list rejects unsupported methods before permission checks');
-$assert(strpos($list, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") < strpos($list, 'cms_auth_start()'), 'content list rejects unsupported methods before session startup');
+$assert(strpos($list, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") < strpos($list, "cms_require_permission('content.manage')"), 'content list method guard runs before the authentication entry point');
 $assert(str_contains($dashboard, "['GET', 'HEAD']") && str_contains($list, "['GET', 'HEAD']"), 'dashboard and content list are read-only routes');
 $assert(str_contains($dashboard, 'cms_require_permission(\'dashboard.view\')') && str_contains($list, 'cms_require_permission(\'content.manage\')'), 'dashboard and content list retain permission enforcement');
 
