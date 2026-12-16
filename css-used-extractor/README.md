@@ -1,4 +1,4 @@
-# Site Code Analyzer 2.4.1
+# Site Code Analyzer 2.6.0
 
 این افزونه برای تحلیل CSS صفحه واقعی از داخل Chrome DevTools ساخته شده است.
 
@@ -35,6 +35,19 @@
 - کپی HTML پیشنهادی برای بررسی دستی
 - کپی و ذخیره CSS استخراج‌شده
 
+## CSS relationship model — version 2.6.0
+
+The analysis report separates four different concepts:
+
+- **Exact duplicate rules**: the selector, complete declaration set, pseudo target and recorded conditions must match.
+- **Shared declarations**: the same property/value appears in separate rules; this is not counted as a complete duplicate rule.
+- **Possible overlaps**: differing values for the same property match at least one common DOM element. Pairs are reported independently to avoid transitive, unrelated groups.
+- **Cascade candidates**: only pairs with the same pseudo target and recorded conditions are marked as candidates. The analyzer does not guess the winning declaration.
+
+Nested conditions such as `@media`, `@supports`, `@container` and `@layer` blocks are retained with each declaration. Pseudo-elements, pseudo-states and `!important` are considered separately.
+
+The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 11 deterministic regression cases.
+
 ## محدودیت‌ها و احتیاط‌ها
 
 - این نسخه فقط پیشنهاد ساده‌سازی می‌دهد؛ selectorهای اصلی را در فایل سایت تغییر نمی‌دهد.
@@ -52,4 +65,4 @@
 - `devtools.html` و `devtools.js`: اتصال پنل به Chrome DevTools
 - `sidebar.html` و `sidebar.js`: رابط و موتور تحلیل
 - `background.js`: دریافت stylesheetهای خارجی
-- `test/combined.html`: صفحه آزمایش ترکیبی سه صفحه نمونه پروژه
+- `test/combined-home-product-elem.html`: صفحه آزمایش ترکیبی سه صفحه نمونه پروژه
