@@ -159,9 +159,23 @@ function classifySelectorCoverage(selector,metadata){
  const text=String(selector||"").trim(),meta=metadata||{};
  if(!text||text==="*")return "universal";
  if((meta.pseudoTarget||"element")!=="element")return "pseudo-element";
+ let depth=0,quote="",escaped=false,pendingSpace=false,hasRelation=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(escaped){escaped=false;continue;}
+  if(ch==="\\"){escaped=true;continue;}
+  if(quote){if(ch===quote)quote="";continue;}
+  if(ch==="\""||ch==="'"){quote=ch;continue;}
+  if(ch==="("||ch==="["){depth++;continue;}
+  if(ch===")"||ch==="]"){depth=Math.max(0,depth-1);continue;}
+  if(depth!==0)continue;
+  if(/\s/.test(ch)){if(i>0)pendingSpace=true;continue;}
+  if(/[>+~]/.test(ch)){hasRelation=true;pendingSpace=false;continue;}
+  if(pendingSpace){hasRelation=true;pendingSpace=false;}
+ }
+ if(hasRelation)return "structural";
  if(/[.#\[]/.test(text)||(Array.isArray(meta.pseudoStates)&&meta.pseudoStates.length>0))return "qualified";
  if(/:(?!root\b)[a-zA-Z-]+/.test(text))return "qualified";
- if(/\s|[>+~]/.test(text))return "structural";
  return "broad";
 }
 root.CSS_SELECTOR_COVERAGE_KIND=classifySelectorCoverage;
