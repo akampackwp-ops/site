@@ -240,6 +240,15 @@ if (file_exists($installLockPath) || is_link($installLockPath)) {
     installer_form('نشانگر نصب از قبل وجود دارد؛ برای جلوگیری از تغییر دیتابیس، نصب متوقف شد.');
 }
 
+// Recheck the public config destination after obtaining the installer lock and
+// immediately before any database connection or schema mutation.
+clearstatcache(true, $configFile);
+if (is_link($configFile) || file_exists($configFile)) {
+    flock($guardHandle, LOCK_UN);
+    fclose($guardHandle);
+    installer_form('مسیر فایل تنظیمات پس از شروع درخواست نصب ایجاد شده است؛ هیچ تغییری در دیتابیس انجام نشد.');
+}
+
 try {
     $dsn = sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $dbHost, $dbName);
     $pdo = new PDO($dsn, $dbUser, $dbPassword, [
