@@ -1,4 +1,4 @@
-# Site Code Analyzer 2.8.0
+# Site Code Analyzer 2.8.1
 
 این افزونه برای تحلیل CSS صفحه واقعی از داخل Chrome DevTools ساخته شده است.
 
@@ -48,7 +48,7 @@ Nested conditions such as `@media`, `@supports`, `@container` and `@layer` block
 
 The combined test fixture's own CSS is excluded from project analysis when its dedicated harness comment is detected. It remains visible in `source-inventory.json` with status `excluded`. Run `test/analysis-model-tests.html` in a browser to execute the 80 deterministic regression cases.
 
-## Additional hardening — version 2.8.0
+## Additional hardening — version 2.8.1
 
 The third hardening pass adds token-aware pseudo parsing, conservative functional-pseudo specificity, escaped CSS delimiter handling, explicit media/supports/container/layer/scope condition status, and reproducible page/scope context in reports.
 
@@ -87,3 +87,12 @@ The third hardening pass adds token-aware pseudo parsing, conservative functiona
 - `test/ANALYSIS-THIRD-30-STEPS.md`: third 30-stage hardening record
 - `background.js`: دریافت stylesheetهای خارجی
 - `test/combined-home-product-elem.html`: صفحه آزمایش ترکیبی سه صفحه نمونه پروژه
+
+
+## Runtime and resource-fetch hardening — version 2.8.1
+
+- Analyzer execution now handles synchronous errors, callback failures, missing DevTools callbacks, and render failures without leaving the Analyze button locked.
+- External CSS/JS fetching omits ambient cookies, rejects unsafe URL forms, and bounds URL count, response size, request duration, and concurrent fetches.
+- Response bodies are size-limited while streaming where supported.
+- The fourth 30-stage hardening record is in `test/ANALYSIS-FOURTH-30-STEPS.md`.
+- The deterministic model/parser regression page executes 80 cases. Live Chrome integration remains a separate required test.
