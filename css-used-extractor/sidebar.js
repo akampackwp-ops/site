@@ -24,6 +24,17 @@ function pageAnalyzer(extraSheets,extraScripts){
  const sameSpec=(a,b)=>specificity(a).join(",")===specificity(b).join(",");
  const sameSetGlobal=(a,b)=>{const x=query(a),y=query(b);if(!x||!y||x.length!==y.length)return false;const set=new Set(x);return y.every(n=>set.has(n));};
  const sameSetInScope=(a,b)=>{const sx=scopedQuery(a),sy=scopedQuery(b);if(!sx||!sy||sx.length!==sy.length)return false;const set=new Set(sx);return sy.every(n=>set.has(n));};
+ const evaluateConditions=conditions=>(conditions||[]).map(condition=>{
+  const text=String(condition||"").trim();
+  try{
+   if(/^@media\\b/i.test(text)){const queryText=text.replace(/^@media\\s*/i,"");return{condition:text,type:"media",status:typeof matchMedia==="function"?(matchMedia(queryText).matches?"active":"inactive"):"unknown"};}
+   if(/^@supports\\b/i.test(text)){const queryText=text.replace(/^@supports\\s*/i,"");return{condition:text,type:"supports",status:typeof CSS!=="undefined"&&typeof CSS.supports==="function"?(CSS.supports(queryText)?"active":"inactive"):"unknown"};}
+   if(/^@container\\b/i.test(text))return{condition:text,type:"container",status:"unknown",reason:"وابسته به اندازه و context کانتینر است."};
+   if(/^@layer\\b/i.test(text))return{condition:text,type:"layer",status:"cascade-context",reason:"ترتیب layer بر Cascade اثر دارد و از تطبیق DOM به‌تنهایی نتیجه نمی‌شود."};
+   if(/^@scope\\b/i.test(text))return{condition:text,type:"scope",status:"unknown",reason:"محدوده @scope به context انتخابگر وابسته است."};
+   return{condition:text,type:"other",status:"unknown"};
+  }catch(error){return{condition:text,type:"unknown",status:"unknown",error:String(error)};}
+ });
  const simplify=selector=>{
   if(/[,:\[\]>+~]/.test(selector)||selector.includes("("))return;
   const tokens=selector.trim().split(/\s+/);if(tokens.length<3||tokens.some(t=>!t))return;
@@ -44,11 +55,11 @@ function pageAnalyzer(extraSheets,extraScripts){
      for(const selector of relevant){
       const relaxedSelector=relax(selector),nodes=query(relaxedSelector),selectorElements=nodes?scopedQuery(relaxedSelector):[],outsideElements=nodes?nodes.filter(n=>!inScope(n)):[];
       selectorElements.forEach(n=>matched.add(n));
-      const selectorMeta=CSS_SELECTOR_METADATA(selector),pseudoTarget=selectorMeta.pseudoTarget,pseudoStates=selectorMeta.pseudoStates,hasPseudoState=pseudoStates.length>0,specificityConfidence=selectorMeta.hasFunctionalPseudo?"unknown-functional-pseudo":"estimated-token-count";selectorAudit.push({selector,ruleSelectorText:rule.selectorText,relaxedSelector,source,ruleId:currentRuleId,sourceOrder:currentRuleId,sourceOrderKnown,origin:"author-stylesheet",specificity:specificity(selector),specificityConfidence,hasFunctionalPseudo:selectorMeta.hasFunctionalPseudo,conditions:conditionPath.slice(),pseudoTarget,pseudoStates,hasPseudoState,scopeMatchCount:selectorElements.length,outsideMatchCount:outsideElements.length,documentMatchCount:nodes?nodes.length:null,usesStateOrPseudo:relaxedSelector!==selector,matchMode:relaxedSelector!==selector?"pseudo-relaxed-dom-match":"current-dom-match",sampleElements:selectorElements.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node.id||"",classes:Array.from(node.classList||[]).slice(0,8)}))});
+      const selectorMeta=CSS_SELECTOR_METADATA(selector),pseudoTarget=selectorMeta.pseudoTarget,pseudoStates=selectorMeta.pseudoStates,hasPseudoState=pseudoStates.length>0,specificityConfidence=selectorMeta.hasFunctionalPseudo?"unknown-functional-pseudo":"estimated-token-count";selectorAudit.push({selector,ruleSelectorText:rule.selectorText,relaxedSelector,source,ruleId:currentRuleId,sourceOrder:currentRuleId,sourceOrderKnown,origin:"author-stylesheet",specificity:specificity(selector),specificityConfidence,hasFunctionalPseudo:selectorMeta.hasFunctionalPseudo,conditions:conditionPath.slice(),conditionEvaluation:evaluateConditions(conditionPath),pseudoTarget,pseudoStates,hasPseudoState,scopeMatchCount:selectorElements.length,outsideMatchCount:outsideElements.length,documentMatchCount:nodes?nodes.length:null,usesStateOrPseudo:relaxedSelector!==selector,matchMode:relaxedSelector!==selector?"pseudo-relaxed-dom-match":"current-dom-match",sampleElements:selectorElements.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node.id||"",classes:Array.from(node.classList||[]).slice(0,8)}))});
       simplify(selector);
       for(const declaration of Array.from(rule.style||[])){
        const value=rule.style.getPropertyValue(declaration).trim(),important=rule.style.getPropertyPriority(declaration)==="important";
-       declarations.push({property:declaration,value,important,selector,ruleSelectorText:rule.selectorText,source,ruleId:currentRuleId,sourceOrder:currentRuleId,sourceOrderKnown,origin:"author-stylesheet",specificity:specificity(selector),specificityConfidence,hasFunctionalPseudo:selectorMeta.hasFunctionalPseudo,conditions:conditionPath.slice(),pseudoTarget,pseudoStates,hasPseudoState,elements:selectorElements,sampleElements:selectorElements.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node.id||"",classes:Array.from(node.classList||[]).slice(0,6)}))});
+       declarations.push({property:declaration,value,important,selector,ruleSelectorText:rule.selectorText,source,ruleId:currentRuleId,sourceOrder:currentRuleId,sourceOrderKnown,origin:"author-stylesheet",specificity:specificity(selector),specificityConfidence,hasFunctionalPseudo:selectorMeta.hasFunctionalPseudo,conditions:conditionPath.slice(),conditionEvaluation:evaluateConditions(conditionPath),pseudoTarget,pseudoStates,hasPseudoState,elements:selectorElements,sampleElements:selectorElements.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node.id||"",classes:Array.from(node.classList||[]).slice(0,6)}))});
       }
      }
     }
