@@ -13,14 +13,17 @@ $documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string) $_SERVER['D
 $basePath = '';
 
 if ($rootPath !== false && $documentRoot !== false) {
-    $rootNormal = str_replace('\\\\', '/', $rootPath);
-    $documentNormal = rtrim(str_replace('\\\\', '/', $documentRoot), '/');
-    if (strncasecmp($rootNormal, $documentNormal, strlen($documentNormal)) === 0) {
+    $rootNormal = str_replace('\\', '/', $rootPath);
+    $documentNormal = rtrim(str_replace('\\', '/', $documentRoot), '/');
+
+    if (strcasecmp($rootNormal, $documentNormal) === 0) {
+        $basePath = '';
+    } elseif (strncasecmp($rootNormal, $documentNormal . '/', strlen($documentNormal) + 1) === 0) {
         $basePath = substr($rootNormal, strlen($documentNormal));
     }
 }
 
-$basePath = '/' . trim(str_replace('\\\\', '/', $basePath), '/');
+$basePath = '/' . trim(str_replace('\\', '/', $basePath), '/');
 if ($basePath === '/') {
     $basePath = '';
 }
