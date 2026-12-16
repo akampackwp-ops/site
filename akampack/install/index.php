@@ -330,7 +330,7 @@ try {
             throw new RuntimeException('An RBAC database migration is empty or unreadable.');
         }
         $pdo->exec($migrationSql);
-        $createdFlag = true;
+        $$createdFlag = true;
         $migrationRecord->execute([
             'version' => $version,
             'checksum' => hash('sha256', $migrationSql),
