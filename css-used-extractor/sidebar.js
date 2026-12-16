@@ -107,7 +107,7 @@ function pageAnalyzer(extraSheets,extraScripts){
  const duplicates=[...groups.values()].map(g=>g.filter((d,i)=>g.some((other,j)=>i!==j&&d.ruleId!==other.ruleId&&overlaps(d,other)))).filter(g=>g.length>1);
  const byProperty=new Map();for(const d of declarations){if(!byProperty.has(d.property))byProperty.set(d.property,[]);byProperty.get(d.property).push(d);}
  const conflicts=[...byProperty.entries()].map(([property,items])=>({property,items:items.filter((d,i)=>items.some((other,j)=>i!==j&&d.ruleId!==other.ruleId&&(d.value!==other.value||d.important!==other.important)&&overlaps(d,other)))})).filter(x=>x.items.length>1);
- return{css,originalHtml,proposedHtml,classFindings,cleanupFindings,ariaCleanup,scopeAriaCleanup,cssRefactors,standards,scriptUrls,ruleCount,matchedElements:matched.size,sourceCount:sources.size,inaccessible:[...new Set(inaccessible)],warnings,simplifications,duplicates,conflicts,selected:root.tagName.toLowerCase()+(root.id?"#"+root.id:"")+(root.classList.length?"."+[...root.classList].join("."):""),declarationCount:declarations.length};
+ return{css,originalHtml,proposedHtml,classFindings,cleanupFindings,ariaCleanup,cssRefactors,standards,scriptUrls,ruleCount,matchedElements:matched.size,sourceCount:sources.size,inaccessible:[...new Set(inaccessible)],warnings,simplifications,duplicates,conflicts,selected:root.tagName.toLowerCase()+(root.id?"#"+root.id:"")+(root.classList.length?"."+[...root.classList].join("."):""),declarationCount:declarations.length};
 }
 function render(result){
  lastResult=result;output.value=result.css||"";copyButton.disabled=!result.css;downloadButton.disabled=!result.css;if(reportButton)reportButton.disabled=false;
