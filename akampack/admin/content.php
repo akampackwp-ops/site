@@ -56,7 +56,7 @@ $updated = ($_GET['updated'] ?? null) === '1';
 <td dir="ltr"><?= cms_escape((string) $item['slug']) ?></td>
 <td><?= $item['status'] === 'draft' ? 'پیش‌نویس' : ($item['status'] === 'published' ? 'منتشرشده' : 'بایگانی') ?></td>
 <td><?= cms_escape((string) $item['updated_at']) ?></td>
-<td><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/content-edit.php?id=' . rawurlencode((string) $item['public_id'])) ?>">ویرایش پیش‌نویس</a></td>
+<td><?php if ($item['status'] === 'draft'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/content-edit.php?id=' . rawurlencode((string) $item['public_id'])) ?>">ویرایش پیش‌نویس</a><?php else: ?>—<?php endif; ?></td>
 </tr>
 <?php endforeach; ?>
 <?php if ($items === []): ?><tr><td colspan="5">هنوز محتوایی در این بخش ثبت نشده است.</td></tr><?php endif; ?>
