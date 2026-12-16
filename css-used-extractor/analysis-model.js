@@ -157,9 +157,9 @@ function classifySelectorCoverage(selector,metadata){
  const text=String(selector||"").trim(),meta=metadata||{};
  if(!text||text==="*")return "universal";
  if((meta.pseudoTarget||"element")!=="element")return "pseudo-element";
- if(/[.#\\[]/.test(text)||(Array.isArray(meta.pseudoStates)&&meta.pseudoStates.length>0))return "qualified";
- if(/:(?!root\\b)[a-zA-Z-]+/.test(text))return "qualified";
- if(/\\s|[>+~]/.test(text))return "structural";
+ if(/[.#\[]/.test(text)||(Array.isArray(meta.pseudoStates)&&meta.pseudoStates.length>0))return "qualified";
+ if(/:(?!root\b)[a-zA-Z-]+/.test(text))return "qualified";
+ if(/\s|[>+~]/.test(text))return "structural";
  return "broad";
 }
 root.CSS_SELECTOR_COVERAGE_KIND=classifySelectorCoverage;\nroot.CSS_CONDITION_EVALUATOR=evaluateCssConditions;
