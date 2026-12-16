@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/authorization.php';
-require_once dirname(__DIR__) . '/app/content_repository.php';
+require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
 $actor = cms_require_permission('content.manage');
@@ -61,10 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if ($error === '') {
         try {
-            $document = json_decode($sourceText, true, 32, JSON_THROW_ON_ERROR);
-            if (!is_array($document) || $document === [] || array_is_list($document)) {
-                throw new InvalidArgumentException('Content must be a non-empty JSON object.');
-            }
+            $document = cms_content_admin_decode_source($sourceText);
             cms_content_repository_update_draft($pdo, $id, $postedHash, [
                 'content_type' => $item['content_type'],
                 'title' => $values['title'],
