@@ -121,6 +121,17 @@ try {
     $assert(!$report['ok'] && $failedCheck($report, 'Private subdirectory json'), 'file at json directory path is rejected');
     unlink($jsonPath);
 
+    mkdir($jsonPath, 0700);
+    if (PHP_OS_FAMILY !== 'Windows') {
+        chmod($jsonPath, 0755);
+        clearstatcache(true, $jsonPath);
+        $report = cms_installation_preflight($options);
+        $assert(!$report['ok'] && $failedCheck($report, 'Private subdirectory json'), 'existing private subdirectory with broad POSIX permissions is rejected');
+        chmod($jsonPath, 0700);
+        clearstatcache(true, $jsonPath);
+    }
+    rmdir($jsonPath);
+
     unlink($projectRoot . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'index.php');
     $report = cms_installation_preflight($options);
     $assert(!$report['ok'] && $failedCheck($report, 'Browser installer'), 'missing browser installer is rejected');
@@ -204,6 +215,10 @@ $assert(str_contains($bootstrapSource, 'cms_installation_path_has_symlink_compon
 $assert(str_contains($bootstrapSource, 'cms_installation_path_is_root($privatePath)'), 'runtime bootstrap rejects a filesystem-root private path');
 $assert(str_contains($bootstrapSource, 'if (is_link($rootConfig))'), 'runtime bootstrap rejects a symlinked root config before requiring it');
 $assert(str_contains($bootstrapSource, 'cms_installation_directory_permissions_safe($privatePath)'), 'runtime bootstrap enforces private root directory permissions');
+$assert(str_contains($bootstrapSource, "foreach (['json', 'security'] as $privateDirectoryName)"), 'runtime bootstrap validates both private subdirectories');
+$assert(str_contains($bootstrapSource, 'cms_installation_directory_permissions_safe($privateDirectory)'), 'runtime bootstrap enforces private subdirectory permissions');
+$assert(str_contains($installerSource, 'cms_installation_directory_permissions_safe($directory)'), 'installer verifies private subdirectory mode after chmod');
+$assert(str_contains($helperSource, '&& cms_installation_directory_permissions_safe($directory)'), 'preflight rejects existing private subdirectories with broad permissions');
 $assert(str_contains($installerSource, 'chmod($privatePath, 0700)') && str_contains($installerSource, 'cms_installation_directory_permissions_safe($privatePath)'), 'installer tightens and verifies POSIX private root permissions');
 $assert(strpos($installerSource, '$isPrivateFilesystemRoot') < strpos($installerSource, 'chmod($privatePath, 0700)') && strpos($installerSource, 'str_starts_with($privateNormalized, $documentPrefix)') < strpos($installerSource, 'chmod($privatePath, 0700)'), 'installer verifies root and DocumentRoot isolation before changing permissions');
 $assert(strpos($bootstrapSource, 'if (is_link($rootConfig))') < strpos($bootstrapSource, '$config = require $rootConfig;'), 'bootstrap checks config symlink before loading configuration');
