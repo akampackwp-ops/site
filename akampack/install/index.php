@@ -102,15 +102,32 @@ if (!session_regenerate_id(true)) {
 }
 $_SESSION['installer_csrf'] = bin2hex(random_bytes(32));
 
-$siteName = trim((string) ($_POST['site_name'] ?? ''));
-$privateInput = trim((string) ($_POST['private_path'] ?? ''));
-$dbHost = trim((string) ($_POST['db_host'] ?? ''));
-$dbName = trim((string) ($_POST['db_name'] ?? ''));
-$dbUser = trim((string) ($_POST['db_user'] ?? ''));
-$dbPassword = (string) ($_POST['db_password'] ?? '');
-$adminUsername = trim((string) ($_POST['admin_username'] ?? ''));
-$adminPassword = (string) ($_POST['admin_password'] ?? '');
-$adminPasswordConfirm = (string) ($_POST['admin_password_confirm'] ?? '');
+$requiredStringFields = [
+    'site_name',
+    'private_path',
+    'db_host',
+    'db_name',
+    'db_user',
+    'db_password',
+    'admin_username',
+    'admin_password',
+    'admin_password_confirm',
+];
+foreach ($requiredStringFields as $fieldName) {
+    if (!isset($_POST[$fieldName]) || !is_string($_POST[$fieldName])) {
+        installer_form('ساختار یکی از ورودی‌ها معتبر نیست؛ فرم را دوباره ارسال کنید.');
+    }
+}
+
+$siteName = trim($_POST['site_name']);
+$privateInput = trim($_POST['private_path']);
+$dbHost = trim($_POST['db_host']);
+$dbName = trim($_POST['db_name']);
+$dbUser = trim($_POST['db_user']);
+$dbPassword = $_POST['db_password'];
+$adminUsername = trim($_POST['admin_username']);
+$adminPassword = $_POST['admin_password'];
+$adminPasswordConfirm = $_POST['admin_password_confirm'];
 
 if ($siteName === '' || strlen($siteName) > 360
     || $dbHost === '' || !preg_match('/\A[a-zA-Z0-9._:-]{1,255}\z/D', $dbHost)
