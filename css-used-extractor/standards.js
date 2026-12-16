@@ -13,6 +13,11 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     "documents/akam/website-development/DESIGN_SYSTEM_MULTILINGUAL.md",
     "documents/akam/website-development/SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md"
   ],
+  referenceSnapshot: {
+    "theme/style.css": "cf2c4e04bbf3272057b71482034e2b94705bbd36",
+    "theme/rtl.css": "8144bb348cbfecad1a4f2fdfade46287378abc89",
+    "theme/script.js": "395d574bc33126f41d7e906a6873a3bb957b82b2"
+  },
   outputFiles: {
     html: "صفحه HTML",
     sharedCss: "theme/style.css",
