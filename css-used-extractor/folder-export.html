@@ -9,13 +9,13 @@
 main{max-width:620px;margin:8vh auto;background:#fff;border:1px solid #e0e4e8;border-radius:12px;padding:24px}
 h1{font-size:20px;margin:0 0 8px}p{color:#5f6368}
 button{border:0;border-radius:6px;padding:11px 18px;background:#1769d2;color:#fff;font:inherit;cursor:pointer}
-button:disabled{opacity:.55;cursor:default}#status{margin-top:16px;padding:10px;background:#f5f7fa;border-radius:6px;white-space:pre-wrap}
+button:disabled{opacity:.55;cursor:default}.actions{display:flex;flex-wrap:wrap;gap:8px}.danger{background:#fff1f0;border:1px solid #e6b8b5;color:#a61b1b}#status{margin-top:16px;padding:10px;background:#f5f7fa;border-radius:6px;white-space:pre-wrap}
 </style>
 </head>
 <body><main>
 <h1>انتخاب پوشه گزارش‌ها</h1>
 <p>ابتدا پوشه مقصد را انتخاب کنید. انتخاب پوشه فقط مسیر ذخیره را ثبت می‌کند و هیچ گزارش خالی نمی‌سازد. پس از اجرای تحلیل، گزارش واقعی در همین پوشه ذخیره خواهد شد.</p>
-<button id="save">انتخاب پوشه مقصد</button>
+<div class="actions"><button id="save">انتخاب پوشه مقصد</button><button id="clear" class="danger" hidden>حذف گزارش‌های قبلی</button></div>
 <div id="status">در انتظار انتخاب پوشه…</div>
 </main><script src="folder-export.js"></script></body>
 </html>
