@@ -285,11 +285,13 @@ foreach ($roleMapQuery->fetchAll() as $assignedRole) {
 <input type="hidden" name="action" value="role">
 <input type="hidden" name="user_id" value="<?= (int) $item['id'] ?>">
 <select name="role_id" aria-label="انتخاب نقش برای <?= cms_escape((string) $item['username']) ?>" required>
+<option value="" selected disabled>انتخاب نقش</option>
 <?php foreach ($availableRoles as $availableRole): ?>
 <option value="<?= (int) $availableRole['id'] ?>"><?= cms_escape((string) $availableRole['name']) ?></option>
 <?php endforeach; ?>
 </select>
 <select name="role_operation" aria-label="عملیات نقش برای <?= cms_escape((string) $item['username']) ?>" required>
+<option value="" selected disabled>انتخاب عملیات</option>
 <option value="add">افزودن نقش</option>
 <option value="remove">حذف نقش</option>
 </select>
