@@ -154,6 +154,7 @@ try {
         $privateRoot . DIRECTORY_SEPARATOR . 'json',
         $privateRoot . DIRECTORY_SEPARATOR . 'security',
         $privateRoot . DIRECTORY_SEPARATOR . 'installed.lock',
+        $documentRoot . DIRECTORY_SEPARATOR . 'private-alias',
         $privateRoot . DIRECTORY_SEPARATOR . 'nested',
         $projectRoot . DIRECTORY_SEPARATOR . 'config.php',
         $projectRoot . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'index.php',
