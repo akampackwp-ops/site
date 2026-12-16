@@ -178,6 +178,7 @@ $createdUsersTable = false;
 $createdMigrationsTable = false;
 $configActivated = false;
 $temporaryConfig = null;
+$temporaryConfigIdentity = null;
 $installLockPath = $privatePath . DIRECTORY_SEPARATOR . 'installed.lock';
 $installLockCreated = false;
 $installLockIdentity = null;
@@ -245,15 +246,52 @@ try {
         ],
     ];
     $configSource = "<?php\ndeclare(strict_types=1);\n\nreturn " . var_export($config, true) . ";\n";
-    $temporaryConfig = $configFile . '.' . bin2hex(random_bytes(8)) . '.tmp';
+    $temporaryConfig = $configFile . '.' . bin2hex(random_bytes(16)) . '.tmp';
     if (is_link($configFile) || file_exists($configFile)) {
         throw new RuntimeException('Config destination already exists.');
     }
-    $written = file_put_contents($temporaryConfig, $configSource, LOCK_EX);
-    if ($written !== strlen($configSource)) {
-        throw new RuntimeException('Config file write failed.');
+    // Exclusive creation avoids following or truncating a pre-existing path.
+    $configHandle = @fopen($temporaryConfig, 'x+b');
+    if ($configHandle === false) {
+        throw new RuntimeException('Temporary config could not be created exclusively.');
     }
-    @chmod($temporaryConfig, 0600);
+    try {
+        $configHandleInfo = fstat($configHandle);
+        $configPathInfo = @lstat($temporaryConfig);
+        if (!is_array($configHandleInfo) || !is_array($configPathInfo)
+            || (($configHandleInfo['mode'] & 0170000) !== 0100000)
+            || (($configPathInfo['mode'] & 0170000) !== 0100000)
+            || $configHandleInfo['dev'] !== $configPathInfo['dev']
+            || $configHandleInfo['ino'] !== $configPathInfo['ino']) {
+            throw new RuntimeException('Temporary config identity check failed.');
+        }
+        $temporaryConfigIdentity = [
+            'dev' => $configHandleInfo['dev'],
+            'ino' => $configHandleInfo['ino'],
+        ];
+        if (!@chmod($temporaryConfig, 0600)) {
+            throw new RuntimeException('Temporary config permissions could not be secured.');
+        }
+        $offset = 0;
+        $configLength = strlen($configSource);
+        while ($offset < $configLength) {
+            $written = fwrite($configHandle, substr($configSource, $offset));
+            if (!is_int($written) || $written < 1) {
+                throw new RuntimeException('Temporary config write failed.');
+            }
+            $offset += $written;
+        }
+        if (!fflush($configHandle)
+            || (function_exists('fsync') && !fsync($configHandle))) {
+            throw new RuntimeException('Temporary config flush failed.');
+        }
+        $configFinalInfo = fstat($configHandle);
+        if (!is_array($configFinalInfo) || $configFinalInfo['size'] !== $configLength) {
+            throw new RuntimeException('Temporary config verification failed.');
+        }
+    } finally {
+        fclose($configHandle);
+    }
 
     // Create the marker exclusively so an existing file or symlink cannot be
     // followed or overwritten between a prior existence check and the write.
@@ -316,10 +354,16 @@ try {
 } catch (Throwable $exception) {
     $cleanupComplete = true;
     if (!$configActivated) {
-        if (is_string($temporaryConfig) && file_exists($temporaryConfig)) {
-            if (is_link($temporaryConfig) || !@unlink($temporaryConfig)) {
+        if (is_string($temporaryConfig)) {
+            $temporaryPathInfo = @lstat($temporaryConfig);
+            $temporaryMatches = is_array($temporaryPathInfo)
+                && (($temporaryPathInfo['mode'] & 0170000) === 0100000)
+                && is_array($temporaryConfigIdentity)
+                && $temporaryPathInfo['dev'] === $temporaryConfigIdentity['dev']
+                && $temporaryPathInfo['ino'] === $temporaryConfigIdentity['ino'];
+            if (!$temporaryMatches || !@unlink($temporaryConfig)) {
                 $cleanupComplete = false;
-                error_log('CMS installer cleanup could not remove its temporary config file.');
+                error_log('CMS installer cleanup could not safely remove its temporary config file.');
             }
         }
         if ($installLockCreated) {
