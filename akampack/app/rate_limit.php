@@ -273,7 +273,7 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
             throw new RuntimeException('خواندن رکورد محدودسازی ورود ناموفق یا بیش از حد مجاز است.');
         }
         if ($raw === '') {
-            $state = [];
+            $state = ['attempts' => []];
         } else {
             try {
                 // Decode objects as stdClass so an empty JSON object cannot
@@ -383,7 +383,7 @@ function cms_login_rate_limit_status(string $username, string $ip): int
         }
 
         if ($blockedUntil !== 0) {
-            $state = [];
+            $state = ['attempts' => []];
         }
 
         $attempts = array_values(array_filter(
@@ -443,7 +443,7 @@ function cms_login_ip_rate_limit_status(string $ip): int
             return $blockedUntil - $now;
         }
         if ($blockedUntil !== 0) {
-            $state = [];
+            $state = ['attempts' => []];
         }
 
         $attempts = array_values(array_filter(
