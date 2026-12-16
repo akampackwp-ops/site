@@ -156,6 +156,9 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
                 if (!fflush($handle)) {
                     throw new RuntimeException('Audit log flush failed.');
                 }
+                if (!fsync($handle)) {
+                    throw new RuntimeException('Audit log sync failed.');
+                }
                 clearstatcache(true, $path);
                 $afterWriteInfo = fstat($handle);
                 if (!is_array($afterWriteInfo)
