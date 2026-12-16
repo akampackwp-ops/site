@@ -142,6 +142,13 @@ try {
     $assert($current['source_document']['content']['title'] === 'محتوای ویرایش‌شده', 'stale update does not overwrite current content');
     $tests += 2;
 
+    $pdo->prepare("UPDATE content_items SET status = 'published' WHERE public_id = :id")->execute(['id' => $created['public_id']]);
+    $throws(static fn () => cms_content_repository_update_draft($pdo, $created['public_id'], $updated['source_hash'], [
+        'title' => 'نباید ویرایش شود', 'slug' => 'published-edit',
+    ], ['title' => 'محتوای منتشرشده']), 'published content cannot use draft update');
+    $pdo->prepare("UPDATE content_items SET status = 'draft' WHERE public_id = :id")->execute(['id' => $created['public_id']]);
+    $tests++;
+
     $list = cms_content_repository_list($pdo, 'page', 10, 0);
     $assert(count($list) === 1, 'list returns metadata row');
     $assert(!array_key_exists('source_json_path', $list[0]), 'list does not expose private file path');
