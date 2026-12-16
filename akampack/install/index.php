@@ -193,7 +193,9 @@ try {
         'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()'
     )->fetchColumn();
     if ($existingTableCount !== 0) {
-        installer_form('دیتابیس باید کاملاً خالی باشد؛ برای جلوگیری از تغییر داده‌های موجود نصب متوقف شد.');
+        // Throw into the shared failure path so the installer always releases
+        // its exclusive guard and performs the same cleanup/error handling.
+        throw new RuntimeException('Installation requires an empty database.');
     }
 
     $pdo->exec("CREATE TABLE schema_migrations (
