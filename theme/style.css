@@ -1,3 +1,8 @@
+html,
+body {
+  margin: 0;
+}
+
 .heading.wide p,.rows .guide-row p,.table.compare .heading p,body,figure,h1,h3,h4,p,p:last-child{margin:0}
 canvas,iframe,img,picture,svg,video{display:block;max-inline-size:100%}
 .hero-content,section:not(.hero):not(.feature-strip){padding-block:80px;padding-inline:0}
