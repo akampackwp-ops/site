@@ -53,7 +53,7 @@ function analyzeDeclarationRelationships(input){
  const possibleOverlaps=[...overlapMap.values()].map(({first:a,second:b,properties,elements})=>{
   const samePseudoTarget=pseudoKey(a)===pseudoKey(b),sameConditions=conditionKey(a)===conditionKey(b);
   const specificityComparable=(a.origin||"author-stylesheet")===(b.origin||"author-stylesheet")&&!String(a.specificityConfidence||"").startsWith("unknown")&&!String(b.specificityConfidence||"").startsWith("unknown");
-  const sourceOrderComparable=a.sourceOrderKnown!==false&&b.sourceOrderKnown!==false;
+  const sourceOrderComparable=a.sourceOrderKnown!==false&&b.sourceOrderKnown!==false&&Number.isFinite(Number(a.sourceOrder))&&Number.isFinite(Number(b.sourceOrder));
   const propertyRows=[...properties.values()].map(p=>{
    const sameContext=samePseudoTarget&&sameConditions;
    const conditions=[...arr(a.conditionEvaluation),...arr(b.conditionEvaluation)];
@@ -76,7 +76,7 @@ function analyzeDeclarationRelationships(input){
   }).filter(p=>!p.inactiveConditions);
   const shared=[...new Set(propertyRows.flatMap(p=>p.sharedNodes))],cleanProperties=propertyRows.map(({sharedNodes,...p})=>p),propertyRowsAll=[...properties.values()].map(p=>({property:p.property,firstValue:p.firstValue,firstImportant:p.firstImportant,secondValue:p.secondValue,secondImportant:p.secondImportant,sharedElementCount:p.nodes.size,priorityOnly:p.priorityOnly}));
   const primary=propertyRows[0]||null;
-  return{property:primary?.property||"",propertyCount:cleanProperties.length,properties:cleanProperties,allProperties:propertyRowsAll,items:[a,b],sharedElementCount:shared.length,sampleElements:shared.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node?.id||"",classes:Array.from(node?.classList||[]).slice(0,6)})),samePseudoTarget,sameConditions,specificityComparable,specificityComparison:specificityComparable?compareSpec(a,b):null,firstSpecificityConfidence:a.specificityConfidence||"estimated",secondSpecificityConfidence:b.specificityConfidence||"estimated",sourceOrderComparable,sourceOrderComparison:sourceOrderComparable?(Number(a.sourceOrder)||0)-(Number(b.sourceOrder)||0):null,classification:propertyRows.some(p=>p.classification==="cascade-candidate")?"cascade-candidate":propertyRows[0]?.classification||"conditional-overlap-unresolved",cascadeCandidateProperties:cleanProperties.filter(p=>p.classification==="cascade-candidate").length,unresolvedProperties:cleanProperties.filter(p=>p.classification!=="cascade-candidate").length,cascadeWinner:cleanProperties.every(p=>p.cascadeResolution?.status==="resolved")?(new Set(cleanProperties.map(p=>p.cascadeResolution.winner)).size===1?cleanProperties[0].cascadeResolution.winner:"mixed"):"unknown",cascadeResolutionStatus:cleanProperties.every(p=>p.cascadeResolution?.status==="resolved")?"resolved":"partial-or-unknown",reason:cleanProperties.map(p=>p.property+": "+p.reason).join(" ")};
+  return{property:primary?.property||"",propertyCount:cleanProperties.length,properties:cleanProperties,allProperties:propertyRowsAll,items:[a,b],sharedElementCount:shared.length,sampleElements:shared.slice(0,5).map(node=>({tag:String(node?.tagName||"").toLowerCase(),id:node?.id||"",classes:Array.from(node?.classList||[]).slice(0,6)})),samePseudoTarget,sameConditions,specificityComparable,specificityComparison:specificityComparable?compareSpec(a,b):null,firstSpecificityConfidence:a.specificityConfidence||"estimated",secondSpecificityConfidence:b.specificityConfidence||"estimated",sourceOrderComparable,sourceOrderComparison:sourceOrderComparable?Number(a.sourceOrder)-Number(b.sourceOrder):null,classification:propertyRows.some(p=>p.classification==="cascade-candidate")?"cascade-candidate":propertyRows[0]?.classification||"conditional-overlap-unresolved",cascadeCandidateProperties:cleanProperties.filter(p=>p.classification==="cascade-candidate").length,unresolvedProperties:cleanProperties.filter(p=>p.classification!=="cascade-candidate").length,cascadeWinner:cleanProperties.every(p=>p.cascadeResolution?.status==="resolved")?(new Set(cleanProperties.map(p=>p.cascadeResolution.winner)).size===1?cleanProperties[0].cascadeResolution.winner:"mixed"):"unknown",cascadeResolutionStatus:cleanProperties.every(p=>p.cascadeResolution?.status==="resolved")?"resolved":"partial-or-unknown",reason:cleanProperties.map(p=>p.property+": "+p.reason).join(" ")};
  }).filter(group=>group.properties.length);
  const cascadeCandidates=possibleOverlaps.filter(group=>group.cascadeCandidateProperties>0&&group.unresolvedProperties===0);
  const unresolvedOverlaps=possibleOverlaps.filter(group=>group.unresolvedProperties>0);
@@ -153,7 +153,16 @@ function evaluateCssConditions(conditions,environment){
  }
  return rows;
 }
-root.CSS_CONDITION_EVALUATOR=evaluateCssConditions;
+function classifySelectorCoverage(selector,metadata){
+ const text=String(selector||"").trim(),meta=metadata||{};
+ if(!text||text==="*")return "universal";
+ if((meta.pseudoTarget||"element")!=="element")return "pseudo-element";
+ if(/[.#\\[]/.test(text)||(Array.isArray(meta.pseudoStates)&&meta.pseudoStates.length>0))return "qualified";
+ if(/:(?!root\\b)[a-zA-Z-]+/.test(text))return "qualified";
+ if(/\\s|[>+~]/.test(text))return "structural";
+ return "broad";
+}
+root.CSS_SELECTOR_COVERAGE_KIND=classifySelectorCoverage;\nroot.CSS_CONDITION_EVALUATOR=evaluateCssConditions;
 root.CSS_SELECTOR_LIST_SPLITTER=splitCssSelectorList;
 root.CSS_SELECTOR_METADATA=selectorMetadata;
 root.CSS_FACTORIZATION_PARSER=parseCssRulesForFactoring;
