@@ -367,7 +367,9 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
         $originalRaw = $raw;
         $originalSize = strlen($originalRaw);
         try {
-            rewind($handle);
+            if (rewind($handle) !== true) {
+                throw new RuntimeException('بازنشانی موقعیت نوشتن رکورد محدودسازی ناموفق بود.');
+            }
             if (!ftruncate($handle, 0)) {
                 throw new RuntimeException('به‌روزرسانی وضعیت محدودسازی ورود ناموفق بود.');
             }
