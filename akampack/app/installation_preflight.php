@@ -1,0 +1,173 @@
+<?php
+declare(strict_types=1);
+
+/** Compare canonical paths using the selected platform's path semantics. */
+function cms_installation_path_is_within(string $candidate, string $parent, bool $windows = PHP_OS_FAMILY === 'Windows'): bool
+{
+    $candidate = rtrim(str_replace('\\', '/', $candidate), '/');
+    $parent = rtrim(str_replace('\\', '/', $parent), '/');
+    if ($windows) {
+        $candidate = strtolower($candidate);
+        $parent = strtolower($parent);
+    }
+    if ($candidate === $parent) {
+        return true;
+    }
+    return str_starts_with($candidate, $parent === '' ? '/' : $parent . '/');
+}
+
+/** Return whether a canonical path identifies a filesystem or drive root. */
+function cms_installation_path_is_root(string $path, bool $windows = PHP_OS_FAMILY === 'Windows'): bool
+{
+    $normalized = str_replace('\\', '/', $path);
+    if ($windows) {
+        return preg_match('/\A[a-z]:\/?\z/i', $normalized) === 1
+            || preg_match('#\A//[^/]+/[^/]+/?\z#', $normalized) === 1;
+    }
+    return $normalized === '/' || $normalized === '';
+}
+
+/**
+ * Build a read-only report before the browser installer is opened.
+ *
+ * @param array{
+ *   project_root:string, document_root:string, private_path:string,
+ *   php_version_id?:int, sapi?:string, extensions?:list<string>, pdo_drivers?:list<string>
+ * } $options
+ * @return array{ok:bool,checks:list<array{label:string,ok:bool,detail:string}>}
+ */
+function cms_installation_preflight(array $options): array
+{
+    $checks = [];
+    $add = static function (string $label, bool $ok, string $detail) use (&$checks): void {
+        $checks[] = ['label' => $label, 'ok' => $ok, 'detail' => $detail];
+    };
+
+    $phpVersionId = $options['php_version_id'] ?? PHP_VERSION_ID;
+    $sapi = $options['sapi'] ?? PHP_SAPI;
+    $extensions = array_map('strtolower', $options['extensions'] ?? get_loaded_extensions());
+    $pdoDrivers = array_map('strtolower', $options['pdo_drivers'] ?? (
+        class_exists(PDO::class) ? PDO::getAvailableDrivers() : []
+    ));
+
+    $add('PHP version', $phpVersionId >= 80500, $phpVersionId >= 80500
+        ? 'PHP 8.5 or newer is available.' : 'PHP 8.5 or newer is required.');
+    $add('CLI only', $sapi === 'cli', $sapi === 'cli'
+        ? 'Running from command line.' : 'Run this preflight from CLI, not through Apache.');
+
+    foreach (['pdo', 'pdo_mysql', 'session', 'json', 'mbstring'] as $extension) {
+        $present = in_array($extension, $extensions, true);
+        $add('Extension ' . $extension, $present, $present
+            ? 'Extension is loaded.' : 'Required PHP extension is not loaded.');
+    }
+
+    $mysqlDriver = in_array('mysql', $pdoDrivers, true);
+    $add('PDO MySQL driver', $mysqlDriver, $mysqlDriver
+        ? 'PDO reports the MySQL driver.' : 'PDO MySQL driver is unavailable.');
+
+    $projectInput = $options['project_root'] ?? '';
+    $documentInput = $options['document_root'] ?? '';
+    $privateInput = $options['private_path'] ?? '';
+    $projectRoot = is_string($projectInput) && $projectInput !== '' ? realpath($projectInput) : false;
+    $documentRoot = is_string($documentInput) && $documentInput !== '' ? realpath($documentInput) : false;
+    $privatePath = is_string($privateInput) && $privateInput !== '' ? realpath($privateInput) : false;
+
+    $projectValid = $projectRoot !== false && is_dir($projectRoot);
+    $documentValid = $documentRoot !== false && is_dir($documentRoot);
+    $privateValid = $privatePath !== false && is_dir($privatePath) && !is_link($privateInput);
+
+    $add('Project directory', $projectValid, $projectValid
+        ? 'Project directory exists.' : 'Project directory is missing or invalid.');
+    $add('Apache document root', $documentValid, $documentValid
+        ? 'DocumentRoot exists.' : 'DocumentRoot is missing or invalid.');
+    $add('Private storage directory', $privateValid, $privateValid
+        ? 'Private storage exists and is not a symlink.'
+        : 'Create the private storage directory and use its real path; symlinks are not accepted.');
+
+    if ($projectValid && $documentValid) {
+        $projectInside = cms_installation_path_is_within($projectRoot, $documentRoot);
+        $add('Project location', $projectInside, $projectInside
+            ? 'Project is inside Apache DocumentRoot.'
+            : 'Project must be deployed inside the configured DocumentRoot.');
+    } else {
+        $add('Project location', false, 'Cannot compare project and DocumentRoot until both paths are valid.');
+    }
+
+    if ($privateValid && $documentValid) {
+        $privateOutside = !cms_installation_path_is_within($privatePath, $documentRoot);
+        $privateNotRoot = !cms_installation_path_is_root($privatePath);
+        $isolated = $privateOutside && $privateNotRoot;
+        $add('Private storage isolation', $isolated, $isolated
+            ? 'Private storage is outside DocumentRoot and is not a filesystem root.'
+            : 'Private storage must be outside DocumentRoot and must not be a drive/filesystem root.');
+    } else {
+        $add('Private storage isolation', false, 'Cannot verify private storage isolation until both paths are valid.');
+    }
+
+    if ($privateValid) {
+        $privateAccess = is_readable($privatePath) && is_writable($privatePath);
+        $add('Private storage access', $privateAccess, $privateAccess
+            ? 'Current CLI identity can read and write private storage.'
+            : 'Current CLI identity cannot read and write private storage.');
+
+        foreach (['json', 'security'] as $directoryName) {
+            $directory = $privatePath . DIRECTORY_SEPARATOR . $directoryName;
+            if (!file_exists($directory) && !is_link($directory)) {
+                $add('Private subdirectory ' . $directoryName, true,
+                    'Directory does not exist yet; installer will create it.');
+                continue;
+            }
+            $directoryValid = !is_link($directory) && is_dir($directory)
+                && is_readable($directory) && is_writable($directory);
+            $add('Private subdirectory ' . $directoryName, $directoryValid, $directoryValid
+                ? 'Existing directory is usable.'
+                : 'Existing path must be a readable, writable directory and not a symlink.');
+        }
+    } else {
+        foreach (['json', 'security'] as $directoryName) {
+            $add('Private subdirectory ' . $directoryName, false,
+                'Cannot inspect private subdirectory without valid private storage.');
+        }
+    }
+
+    if ($projectValid) {
+        $projectWritable = is_writable($projectRoot);
+        $add('Project directory write access', $projectWritable, $projectWritable
+            ? 'Current CLI identity can write the project directory.'
+            : 'Project directory is not writable by the current CLI identity; config.php publication may fail.');
+
+        $configPath = $projectRoot . DIRECTORY_SEPARATOR . 'config.php';
+        $configAvailable = !file_exists($configPath) && !is_link($configPath);
+        $add('Fresh config destination', $configAvailable, $configAvailable
+            ? 'config.php does not exist; installer can publish it.'
+            : 'config.php already exists or is a symlink; installer will refuse to overwrite it.');
+
+        $installerPath = $projectRoot . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'index.php';
+        $installerAvailable = is_file($installerPath) && !is_link($installerPath);
+        $add('Browser installer', $installerAvailable, $installerAvailable
+            ? 'install/index.php is present.' : 'Browser installer file is missing or unsafe.');
+    } else {
+        $add('Project directory write access', false, 'Cannot inspect project write access.');
+        $add('Fresh config destination', false, 'Cannot inspect config.php destination.');
+        $add('Browser installer', false, 'Cannot inspect installer file.');
+    }
+
+    if ($privateValid) {
+        $markerPath = $privatePath . DIRECTORY_SEPARATOR . 'installed.lock';
+        $freshMarker = !file_exists($markerPath) && !is_link($markerPath);
+        $add('Fresh installation marker', $freshMarker, $freshMarker
+            ? 'installed.lock is absent.'
+            : 'installed.lock already exists or is a symlink; do not run a fresh installation.');
+    } else {
+        $add('Fresh installation marker', false, 'Cannot inspect installed.lock without valid private storage.');
+    }
+
+    $allPassed = true;
+    foreach ($checks as $check) {
+        if (!$check['ok']) {
+            $allPassed = false;
+            break;
+        }
+    }
+    return ['ok' => $allPassed, 'checks' => $checks];
+}
