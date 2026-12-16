@@ -94,6 +94,21 @@ function cms_rate_limit_secret(): string
             throw new RuntimeException('قفل کلید محدودسازی در دسترس نیست.');
         }
 
+        // Verify the locked handle itself, not only the pathname metadata.
+        clearstatcache(true, $lockFile);
+        $lockedHandleInfo = fstat($lock);
+        $lockedPathInfo = @lstat($lockFile);
+        if (!is_array($lockedHandleInfo) || !is_array($lockedPathInfo)
+            || (($lockedHandleInfo['mode'] & 0170000) !== 0100000)
+            || (($lockedPathInfo['mode'] & 0170000) !== 0100000)
+            || $lockedHandleInfo['dev'] !== $lockedPathInfo['dev']
+            || $lockedHandleInfo['ino'] !== $lockedPathInfo['ino']) {
+            throw new RuntimeException('هویت فایل قفل پس از قفل‌گذاری تغییر کرده است.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && (($lockedHandleInfo['mode'] & 0077) !== 0)) {
+            throw new RuntimeException('مجوز handle فایل قفل کلید بیش از حد باز است.');
+        }
+
         if (!is_file($file)) {
             $handle = @fopen($file, 'x+b');
             if ($handle === false) {
