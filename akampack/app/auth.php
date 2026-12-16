@@ -152,8 +152,12 @@ function cms_auth_clear_session(): void
     }
 
     // Destroy the server-side record even if the browser cookie cannot be
-    // replaced because response headers were already sent.
-    session_destroy();
+    // replaced because response headers were already sent. Never let callers
+    // continue as if the session was cleared when the handler reports failure.
+    if (!session_destroy()) {
+        http_response_code(503);
+        exit('ابطال نشست در حال حاضر ممکن نیست.');
+    }
 }
 
 function cms_auth_db(): PDO
