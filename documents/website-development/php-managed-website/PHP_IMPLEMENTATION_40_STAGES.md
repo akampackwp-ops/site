@@ -3464,10 +3464,10 @@
 
 ## مرحله ۲۳۸ — بستن مسیر HTTP و مستندسازی عملیات
 
-- [x] افزودن bin/.htaccess برای مسدودکردن درخواست مستقیم در Apache.
+- [x] افزودن app/.htaccess، database/.htaccess، tests/.htaccess و bin/.htaccess برای مسدودکردن فایل‌های داخلی در Apache.
 - [x] مستندسازی دستور dry-run و اجرای صریح در XAMPP.
 - [x] ثبت الزام backup، staging، قفل‌ها و محدودیت DDL در راهنمای نصب و امنیت.
-- [x] ثبت دستور مسدودسازی /bin/ برای Nginx.
+- [x] ثبت الزام مسدودسازی /app/، /database/، /tests/ و /bin/ برای Nginx.
 
 ## مرحله ۲۳۹ — بازبینی نهایی migration runner
 
