@@ -1,0 +1,25 @@
+[
+  {
+    "source": "file:///E:/site/theme/style.css",
+    "kind": "external",
+    "status": "readable-after-fetch",
+    "error": null,
+    "topLevelRuleCount": 1735,
+    "usedRuleCount": 499
+  },
+  {
+    "source": "file:///E:/site/theme/rtl.css",
+    "kind": "external",
+    "status": "readable-after-fetch",
+    "error": null,
+    "topLevelRuleCount": 11,
+    "usedRuleCount": 6
+  },
+  {
+    "source": "inline <style>",
+    "kind": "inline",
+    "status": "readable",
+    "topLevelRuleCount": 3,
+    "usedRuleCount": 3
+  }
+]
