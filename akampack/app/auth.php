@@ -51,6 +51,8 @@ function cms_admin_security_headers(): void
 
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
+    header('Cross-Origin-Resource-Policy: same-origin');
+    header('X-Permitted-Cross-Domain-Policies: none');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
