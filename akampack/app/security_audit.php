@@ -121,6 +121,10 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'user_created',
         'user_status_changed',
         'user_management_csrf_rejected',
+        'password_change_csrf_rejected',
+        'password_change_failed',
+        'password_change_conflict',
+        'password_change_success',
     ];
     if (!in_array($event, $allowedEvents, true)) {
         return false;
