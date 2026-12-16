@@ -142,4 +142,15 @@ $assert(strpos($audit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET',
 $assert(str_contains($audit, "header('Allow: GET, HEAD')") && str_contains($audit, 'http_response_code(405);'), 'audit route preserves read-only 405 response contract');
 $assert(substr_count($audit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") === 1 && !str_contains($audit, "\$_SERVER['REQUEST_METHOD'] === 'POST'"), 'audit route has one method guard and remains read-only');
 
-echo "Content admin route contract tests passed (99 assertions).\n";
+$assert(strpos($create, 'cms_admin_security_headers();') < strpos($create, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))"), 'content create applies security headers before method rejection');
+$assert(strpos($create, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($create, "cms_require_permission('content.manage')"), 'content create checks method before authorization');
+$assert(strpos($edit, 'cms_admin_security_headers();') < strpos($edit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))"), 'content edit applies security headers before method rejection');
+$assert(strpos($edit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($edit, "cms_require_permission('content.manage')"), 'content edit checks method before authorization');
+$assert(strpos($password, 'cms_admin_security_headers();') < strpos($password, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))"), 'password route applies security headers before method rejection');
+$assert(strpos($password, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($password, 'cms_require_login()'), 'password route checks method before login requirement');
+$assert(strpos($logout, 'cms_admin_security_headers();') < strpos($logout, "if (\($_SERVER['REQUEST_METHOD'] ?? ''\) !== 'POST')"), 'logout route applies security headers before method rejection');
+$assert(strpos($logout, "if (\($_SERVER['REQUEST_METHOD'] ?? ''\) !== 'POST')") < strpos($logout, 'cms_auth_start()'), 'logout route checks method before session startup');
+$assert(str_contains($logout, "header('Allow: POST');") && str_contains($logout, 'http_response_code(405);'), 'logout retains POST-only 405 response contract');
+$assert(str_contains($create, "cms_csrf_valid(\$_POST['csrf'] ?? null)") && str_contains($edit, "cms_csrf_valid(\$_POST['csrf'] ?? null)"), 'content create and edit retain POST CSRF validation');
+
+echo "Content admin route contract tests passed (109 assertions).\n";
