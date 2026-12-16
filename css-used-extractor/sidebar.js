@@ -96,7 +96,12 @@ function pageAnalyzer(extraSheets,extraScripts){
  const ariaCleanup=analyzeAriaCleanup(document,scriptTexts.join("\\n"),styleText,()=>{});
  for(const item of ariaCleanup)cleanupFindings.push({type:"aria-cleanup",className:item.className||item.tag,attribute:item.attribute,parent:item.id?"#"+item.id:item.tag,confidence:item.confidence,message:item.reason,htmlSuggestion:item.action+" "+item.attribute,cssSuggestion:"پیش از حذف، نبود ارجاع در CSS و JavaScript بررسی شده است."});
  if(scriptUrls.length&&!(Array.isArray(extraScripts)&&extraScripts.length))warnings.push("فایل JavaScript خارجی در صفحه وجود دارد اما محتوای آن هنوز بررسی نشده است.");for(const item of(Array.isArray(extraScripts)?extraScripts:[]))if(item?.error)warnings.push("خواندن JavaScript خارجی ممکن نشد: "+item.url);
- const originalHtml=root.outerHTML,proposedHtml=originalHtml;
+ const originalHtml=root.outerHTML;
+ const scopeDoc={querySelectorAll:selector=>{let nodes=[];try{if(root.matches(selector))nodes.push(root);}catch(_){}return nodes.concat(Array.from(root.querySelectorAll(selector)));}};
+ const scopeAriaCleanup=analyzeAriaCleanup(scopeDoc,scriptTexts.join("\n"),styleText,()=>{});
+ const proposedRoot=root.cloneNode(true),proposedNodes=[proposedRoot,...proposedRoot.querySelectorAll("*")];
+ for(const item of scopeAriaCleanup)if(item.confidence==="safe"&&proposedNodes[item.nodeIndex])proposedNodes[item.nodeIndex].removeAttribute(item.attribute);
+ const proposedHtml=proposedRoot.outerHTML;
  const cssRefactors=analyzeCssFactoring(css,()=>{},"CSS صفحه انتخاب‌شده",document);
  for(const item of cssRefactors)cleanupFindings.push({type:"css-refactor",className:item.selectors.join(", "),message:"ویژگی‌های مشترک در "+item.ruleCount+" قانون پیدا شد؛ امکان گروه‌بندی وجود دارد.",htmlSuggestion:item.modifierProposal?item.modifierProposal.rows.map(row=>row.oldClass+" → "+row.modifier).join("، "):"کلاس‌های فعلی حفظ شوند؛ فقط CSS گروه‌بندی شود.",cssSuggestion:item.modifierProposal?item.modifierProposal.proposedCss:item.proposedCss});
  const overlaps=(a,b)=>a.elements.some(node=>b.elements.includes(node));
@@ -104,7 +109,7 @@ function pageAnalyzer(extraSheets,extraScripts){
  const duplicates=[...groups.values()].map(g=>g.filter((d,i)=>g.some((other,j)=>i!==j&&d.ruleId!==other.ruleId&&overlaps(d,other)))).filter(g=>g.length>1);
  const byProperty=new Map();for(const d of declarations){if(!byProperty.has(d.property))byProperty.set(d.property,[]);byProperty.get(d.property).push(d);}
  const conflicts=[...byProperty.entries()].map(([property,items])=>({property,items:items.filter((d,i)=>items.some((other,j)=>i!==j&&d.ruleId!==other.ruleId&&(d.value!==other.value||d.important!==other.important)&&overlaps(d,other)))})).filter(x=>x.items.length>1);
- return{css,originalHtml,proposedHtml,classFindings,cleanupFindings,ariaCleanup,cssRefactors,standards,scriptUrls,ruleCount,matchedElements:matched.size,sourceCount:sources.size,inaccessible:[...new Set(inaccessible)],warnings,simplifications,duplicates,conflicts,selected:root.tagName.toLowerCase()+(root.id?"#"+root.id:"")+(root.classList.length?"."+[...root.classList].join("."):""),declarationCount:declarations.length};
+ return{css,originalHtml,proposedHtml,classFindings,cleanupFindings,ariaCleanup,scopeAriaCleanup,cssRefactors,standards,scriptUrls,ruleCount,matchedElements:matched.size,sourceCount:sources.size,inaccessible:[...new Set(inaccessible)],warnings,simplifications,duplicates,conflicts,selected:root.tagName.toLowerCase()+(root.id?"#"+root.id:"")+(root.classList.length?"."+[...root.classList].join("."):""),declarationCount:declarations.length};
 }
 function render(result){
  lastResult=result;output.value=result.css||"";copyButton.disabled=!result.css;downloadButton.disabled=!result.css;if(reportButton)reportButton.disabled=false;
