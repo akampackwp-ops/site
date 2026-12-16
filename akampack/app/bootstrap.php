@@ -3,34 +3,34 @@ declare(strict_types=1);
 
 if (PHP_VERSION_ID < 80500) {
     http_response_code(503);
-    exit('Kaveh requires PHP 8.5 or newer.');
+    exit('سامانه مدیریت محتوا requires PHP 8.5 or newer.');
 }
 
 
 $rootConfig = dirname(__DIR__) . '/config.php';
 if (!is_file($rootConfig)) {
-    define('KAVEH_INSTALLED', false);
+    define('CMS_INSTALLED', false);
     return;
 }
 
 $config = require $rootConfig;
 if (!is_array($config) || empty($config['private_path']) || empty($config['db'])) {
     http_response_code(503);
-    exit('Kaveh configuration is invalid.');
+    exit('سامانه مدیریت محتوا configuration is invalid.');
 }
 
 $privatePath = realpath((string)$config['private_path']);
 $documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string)$_SERVER['DOCUMENT_ROOT']) : false;
 if ($privatePath === false || ($documentRoot !== false && str_starts_with($privatePath . DIRECTORY_SEPARATOR, rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR))) {
     http_response_code(503);
-    exit('Kaveh private storage path is not safely isolated.');
+    exit('سامانه مدیریت محتوا private storage path is not safely isolated.');
 }
 
-define('KAVEH_INSTALLED', true);
-define('KAVEH_PRIVATE_PATH', $privatePath);
-define('KAVEH_JSON_PATH', $privatePath . DIRECTORY_SEPARATOR . 'json');
+define('CMS_INSTALLED', true);
+define('CMS_PRIVATE_PATH', $privatePath);
+define('CMS_JSON_PATH', $privatePath . DIRECTORY_SEPARATOR . 'json');
 
-function kaveh_db(array $config): PDO
+function cms_db(array $config): PDO
 {
     static $pdo = null;
     if ($pdo instanceof PDO) {
