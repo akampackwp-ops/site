@@ -50,6 +50,16 @@ const parserCases=[
 ];
 const parserResults=parserCases.map(test=>{try{const result=CSS_FACTORIZATION_PARSER(test.css);return{name:test.name,pass:!!test.check(result)};}catch(error){return{name:test.name,pass:false,error:String(error)};}});
 results.push(...parserResults);
+const selectorCases=[
+ {name:"pseudo-element استاندارد ::before شناسایی شود",selector:".card::before",target:"::before",states:[],relaxed:".card"},
+ {name:"pseudo-element قدیمی :before به فرم استاندارد تبدیل شود",selector:".card:before",target:"::before",states:[],relaxed:".card"},
+ {name:"pseudo-elementهای چندگانه حفظ شوند",selector:".x::before::marker",target:"::before::marker",states:[],relaxed:".x"},
+ {name:"pseudo-state hover جداگانه ثبت شود",selector:".button:hover",target:"element",states:[":hover"],relaxed:".button"},
+ {name:"pseudo-stateهای فرم شناسایی شوند",selector:"input:required:invalid",target:"element",states:[":invalid",":required"],relaxed:"input"},
+ {name:"pseudo-state لینک شناسایی شود",selector:"a:visited",target:"element",states:[":visited"],relaxed:"a"},
+ {name:"pseudo-state ترکیبی با pseudo-element تفکیک شود",selector:".item:hover::after",target:"::after",states:[":hover"],relaxed:".item"}
+];
+results.push(...selectorCases.map(test=>{try{const meta=CSS_SELECTOR_METADATA(test.selector);return{name:test.name,pass:meta.pseudoTarget===test.target&&JSON.stringify(meta.pseudoStates)===JSON.stringify(test.states)&&meta.relaxed===test.relaxed};}catch(error){return{name:test.name,pass:false,error:String(error)};}}));
 document.getElementById("summary").textContent=results.filter(x=>x.pass).length+" از "+results.length+" آزمون موفق";
 document.getElementById("results").innerHTML=results.map(x=>"<li class='"+(x.pass?"pass":"fail")+"'>"+(x.pass?"موفق":"ناموفق")+" — "+x.name+"</li>").join("");
 document.getElementById("details").textContent=JSON.stringify(results.map(({name,pass,error})=>({name,pass,error})),null,2);
