@@ -232,8 +232,8 @@ $assert(str_contains($auditPage, '($locked[\'mode\'] & 0077) !== 0'), 'audit rea
 $assert(str_contains($auditPage, '$locked[\'size\'] > 8388608') && str_contains($auditPage, '$lockedSize = $locked[\'size\']'), 'audit reader revalidates the bounded file size while locked');
 $assert(str_contains($auditPage, '$afterReadHandle = fstat($handle)') && str_contains($auditPage, '$afterReadPath = @lstat($path)'), 'audit reader captures handle and pathname metadata after reading');
 $assert(str_contains($auditPage, '$afterReadResolved = @stat($path)') && str_contains($auditPage, '$readMetadataMatches = is_array($afterReadHandle)'), 'audit reader verifies resolved pathname metadata after reading');
-$assert(str_contains($auditPage, '$afterReadHandle[\\'dev\\'] === $locked[\\'dev\\']') && str_contains($auditPage, '$afterReadPath[\\'ino\\'] === $locked[\\'ino\\']'), 'audit reader ensures device and inode identity remain stable throughout the read');
-$assert(str_contains($auditPage, '$afterReadHandle[\\'size\\'] === $lockedSize') && str_contains($auditPage, '$afterReadResolved[\\'size\\'] === $lockedSize'), 'audit reader rejects files whose size changes during the read');
+$assert(str_contains($auditPage, '$afterReadHandle[\'dev\'] === $locked[\'dev\']') && str_contains($auditPage, '$afterReadPath[\'ino\'] === $locked[\'ino\']'), 'audit reader ensures device and inode identity remain stable throughout the read');
+$assert(str_contains($auditPage, '$afterReadHandle[\'size\'] === $lockedSize') && str_contains($auditPage, '$afterReadResolved[\'size\'] === $lockedSize'), 'audit reader rejects files whose size changes during the read');
 $assert(str_contains($auditPage, 'cms_audit_record_close_handle($handle)') && str_contains($read('app/audit_record.php'), 'catch (Throwable)'), 'audit reader cleanup independently catches unlock and close failures');
 
 echo "Content admin route contract tests passed (181 assertions).\n";
