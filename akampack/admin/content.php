@@ -37,8 +37,7 @@ $page = min($page, $totalPages);
 $items = cms_content_repository_list($pdo, $type, $limit, ($page - 1) * $limit, $search, $status);
 $listUrl = CMS_BASE_PATH . '/admin/content.php?type=' . rawurlencode($type)
     . '&status=' . rawurlencode($status) . '&q=' . rawurlencode($search);
-$created = ($_GET['created'] ?? null) === '1';
-$updated = ($_GET['updated'] ?? null) === '1';
+$notice = cms_content_admin_flash_take($_SESSION);
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -54,8 +53,7 @@ $updated = ($_GET['updated'] ?? null) === '1';
 <h1><?= $type === 'page' ? 'مدیریت برگه‌ها' : 'مدیریت مقالات' ?></h1>
 <a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a>
 </header>
-<?php if ($created): ?><div class="notice ok">پیش‌نویس با موفقیت ایجاد شد.</div><?php endif; ?>
-<?php if ($updated): ?><div class="notice ok">پیش‌نویس با موفقیت ذخیره شد.</div><?php endif; ?>
+<?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ذخیره شد.</div><?php endif; ?>
 <div class="content-toolbar">
 <nav class="content-tabs" aria-label="نوع محتوا">
 <a class="<?= $type === 'page' ? 'selected' : '' ?>" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=page') ?>">برگه‌ها</a>
