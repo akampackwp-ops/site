@@ -64,7 +64,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     : '$2y$12$LzfRlQAYikgQJDRr2C7D4.rRuWYncKXWrvohagRmflG1vS2pGa76u';
                 $passwordMatches = password_verify($password, $hashToVerify);
 
-                if ($user && $user['status'] === 'active' && $usableHash && $passwordMatches) {
+                $authVersion = is_array($user)
+                    ? filter_var($user['auth_version'] ?? null, FILTER_VALIDATE_INT)
+                    : false;
+
+                if ($user && $user['status'] === 'active' && $usableHash && $passwordMatches
+                    && $authVersion !== false && $authVersion > 0) {
                     $rehashConflict = false;
                     if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
                         $newHash = password_hash($password, PASSWORD_DEFAULT);
@@ -100,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $_SESSION = [];
                         cms_login_rate_limit_clear($username, $ip);
                         $_SESSION['cms_user_id'] = (int) $user['id'];
-                        $_SESSION['cms_auth_version'] = (int) $user['auth_version'];
+                        $_SESSION['cms_auth_version'] = $authVersion;
                         $_SESSION['cms_authenticated_at'] = time();
                         $_SESSION['cms_last_activity'] = time();
                         $_SESSION['cms_session_rotated_at'] = time();
