@@ -62,6 +62,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'نام کاربری یا گذرواژه صحیح نیست.';
             }
         } else {
+            // Malformed/oversized POST bodies must not bypass the IP-wide ceiling.
+            if (cms_login_ip_rate_limit_status($ip) === 0) {
+                cms_login_ip_rate_limit_fail($ip);
+            }
+            cms_security_audit_log('login_invalid_input', $username !== '' ? $username : null, $ip);
             $error = 'نام کاربری یا گذرواژه صحیح نیست.';
         }
     }
