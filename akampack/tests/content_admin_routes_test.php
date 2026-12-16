@@ -176,4 +176,16 @@ $assert(strpos($password, 'cms_require_login();') < strpos($password, "if ((\$_S
 $assert(str_contains($password, "cms_security_audit_log('password_change_csrf_rejected'") && str_contains($password, 'http_response_code(403);'), 'password route preserves CSRF rejection audit and 403 response');
 $assert(!str_contains($users, "if ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    if (!cms_csrf_valid") && !str_contains($roles, "if ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    if (!cms_csrf_valid") && !str_contains($password, "if ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    if (!cms_csrf_valid"), 'admin CSRF validation is not deferred until after route database setup');
 
-echo "Content admin route contract tests passed (130 assertions).\n";
+
+$assert(str_contains($auth, 'const CMS_SESSION_IDLE_TIMEOUT = 1800;'), 'authentication enforces the documented 30-minute idle timeout');
+$assert(str_contains($auth, 'const CMS_SESSION_ABSOLUTE_TIMEOUT = 43200;'), 'authentication enforces the documented 12-hour absolute timeout');
+$assert(str_contains($auth, 'const CMS_SESSION_REGENERATE_INTERVAL = 900;'), 'authentication rotates session identifiers every 15 minutes');
+$assert(str_contains($auth, "'session.use_strict_mode' => '1'"), 'session strict mode is mandatory');
+$assert(str_contains($auth, "'session.use_cookies' => '1'") && str_contains($auth, "'session.use_only_cookies' => '1'") && str_contains($auth, "'session.use_trans_sid' => '0'"), 'session identifiers are accepted only through cookies');
+$assert(str_contains($auth, "'session.cookie_httponly' => '1'") && str_contains($auth, "'session.cookie_samesite' => 'Lax'"), 'session cookie ini policy requires HttpOnly and SameSite Lax');
+$assert(str_contains($auth, "'lifetime' => 0") && str_contains($auth, "'path' => CMS_BASE_PATH !== '' ? CMS_BASE_PATH . '/' : '/'"), 'session cookie is browser-session scoped to the application path');
+$assert(str_contains($auth, "'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'") && str_contains($auth, "'httponly' => true") && str_contains($auth, "'samesite' => 'Lax'"), 'session cookie transport and browser protections are configured together');
+$assert(str_contains($auth, "session_name('cms_session');") && str_contains($auth, "session_name() !== 'cms_session'"), 'authentication uses and verifies its dedicated session cookie name');
+$assert(str_contains($auth, "if (session_status() === PHP_SESSION_ACTIVE)") && str_contains($auth, '$activeCookieParams = session_get_cookie_params();') && str_contains($auth, "$activeCookieParams['path'] !== $expectedCookiePath"), 'pre-existing sessions are checked against the required cookie configuration');
+
+echo "Content admin route contract tests passed (140 assertions).\n";
