@@ -146,6 +146,8 @@ downloadButton.addEventListener("click",()=>{const blob=new Blob([output.value],
 
 let lastCodeAudit=null;
 const AKAM_PROFILE=window.AKAMPACK_STANDARDS||null;
+const standardsProfileStatus=$("standardsProfileStatus");
+if(standardsProfileStatus&&AKAM_PROFILE)standardsProfileStatus.textContent=AKAM_PROFILE.label+" — نسخه "+AKAM_PROFILE.version;
 function auditNewCode(){
  const html=$("newHtml")?.value||"",css=$("newCss")?.value||"",rtlCss=$("newRtlCss")?.value||"",script=$("newJs")?.value||"",findings=[];
  const profile=AKAM_PROFILE;
@@ -218,6 +220,13 @@ function auditNewCode(){
   for(const m of source.matchAll(/\.([_a-zA-Z][\w-]*)/g)){
    if(/^(?:c\d+|p\d+|b\d+|s\d+)-|-[a-z]\d+$|^(?:temp|test|tmp)-/i.test(m[1]))add("warning",area,"selector دارای کلاس موقت/شماره‌دار است: ."+m[1],"css-temporary-class",destination);
    if(/^(?:akam|akampack)(?:[-_]|$)/i.test(m[1]))add("warning",area,"نام برند در selector آمده است؛ نام عمومی انتخاب کن: ."+m[1],"css-brand-class",destination);
+  }
+  const tokenValues=profile?.referenceTokens?.customPropertyValues||{};
+  for(const [name,value] of Object.entries(tokenValues)){
+   const escapedName=name.replace(/-/g,"\\-");
+   const definition=new RegExp(escapedName+"\\s*:\\s*"+value.replace(/[#]/g,"\\#"),"i");
+   const withoutDefinition=source.replace(definition,"");
+   if(withoutDefinition.toLowerCase().includes(String(value).toLowerCase())&&!source.includes("var("+name+")"))add("review",area,"رنگ "+value+" از قبل در توکن "+name+" موجود است؛ به‌جای مقدار تکراری از var("+name+") استفاده کن.","css-existing-color-token",destination);
   }
   const vars=[...source.matchAll(/(--[\w-]+)\s*:/g)].map(m=>m[1]),seen=new Set();
   for(const name of vars){if(seen.has(name))add("review",area,"متغیر CSS "+name+" بیش از یک بار تعریف شده؛ تعریف مرکزی موجود را بررسی کن.","css-duplicate-variable",destination);seen.add(name);}
