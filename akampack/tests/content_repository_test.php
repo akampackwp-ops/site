@@ -29,8 +29,10 @@ $valid = cms_content_metadata_validate([
 $assert($valid['title'] === 'صفحه نخست', 'Persian title retained');
 $assert($valid['slug'] === 'home-page', 'canonical slug retained');
 $assert($valid['content_type'] === 'page', 'page type retained');
+$normalized = cms_content_metadata_validate(['content_type' => 'page', 'title' => 'عنوان', 'slug' => 'HOME']);
+$assert($normalized['slug'] === 'home', 'uppercase slug normalized to canonical lowercase');
 $assert($valid['excerpt'] === 'توضیح کوتاه', 'excerpt retained');
-$tests += 4;
+$tests += 5;
 
 foreach ([
     ['content_type' => 'unknown', 'title' => 'x', 'slug' => 'x'],
@@ -40,10 +42,10 @@ foreach ([
     ['content_type' => 'page', 'title' => 'x', 'slug' => '-leading'],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'trailing-'],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'two--hyphens'],
-    ['content_type' => 'page', 'title' => 'x', 'slug' => 'UPPER'],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'seo_description' => str_repeat('a', 501)],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'seo_title' => str_repeat('a', 361)],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'excerpt' => new stdClass()],
+    ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'excerpt' => str_repeat('سلام', 20000)],
 ]) as $invalid) {
     $throws(static fn () => cms_content_metadata_validate($invalid), 'invalid metadata rejected');
     $tests++;
