@@ -117,6 +117,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'login_csrf_rejected',
         'login_invalid_input',
         'login_rehash_conflict',
+        'login_rehash_failed',
         'logout_success',
         'logout_csrf_rejected',
         'user_created',
