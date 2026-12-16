@@ -419,6 +419,7 @@ function auditNewCode(){
   '<br>موارد: '+findings.length+'</div>'+
   '<div class="item"><b>مسیر خروجی‌ها</b><div class="small">CSS عمومی ← theme/style.css<br>CSS راست‌به‌چپ ← theme/rtl.css<br>JavaScript ← theme/script.js</div></div>'+
   (ariaCleanup.length?'<div class="item"><b>پیشنهادهای ویژگی‌های ARIA ('+ariaCleanup.length+')</b>'+ariaCleanup.map(x=>'<div class="small">'+esc(x.tag+(x.id?'#'+x.id:'')+' — '+x.attribute+': '+x.action+' — '+x.reason)+'</div>').join('')+'</div>':'')+
+  (ariaCleanup.some(x=>x.confidence==="safe")?'<div class="item"><b>HTML پیشنهادی با حذف ویژگی‌های زائد</b><pre class="codebox">'+esc(htmlCleanupProposal)+'</pre></div>':'')+
   (cssRefactors.length?'<div class="item"><b>پیشنهاد یکپارچه‌سازی CSS ('+cssRefactors.length+')</b>'+cssRefactors.map(x=>'<pre class="small">'+esc(x.proposedCss)+'</pre>'+(x.modifierProposal?'<div class="small">پیشنهاد modifier برای کلاس پایه '+esc(x.modifierProposal.baseClass)+': '+x.modifierProposal.rows.map(row=>esc(row.oldClass+' → '+row.modifier)).join('، ')+'</div><pre class="small">'+esc(x.modifierProposal.proposedCss)+'</pre>':'')).join('')+'</div>':'')+
   (findings.map(f=>'<div class="item"><b>'+esc(severity[f.level]||f.level)+' — '+esc(f.area)+'</b><div class="small">'+esc(f.message)+'</div><div class="small">قاعده: '+esc(f.rule)+' | مقصد: '+esc(f.destination||"—")+'</div></div>').join("")||
   '<div class="item">موردی از قواعد فعال پروفایل پیدا نشد.</div>')+
