@@ -40,8 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($host === '' || !preg_match('/^[a-zA-Z0-9_]+$/', $name) || $user === '' || $siteName === '') {
             throw new RuntimeException('اطلاعات دیتابیس یا نام سایت معتبر نیست.');
         }
-        if (!preg_match('/^[a-zA-Z0-9._-]{4,64}$/', $admin)) {
-            throw new RuntimeException('نام کاربری مدیر باید ۴ تا ۶۴ کاراکتر و فقط شامل حروف انگلیسی، عدد، نقطه، خط تیره یا زیرخط باشد.');
+        if (!preg_match('/^[a-zA-Z0-9._-]{3,64}$/', $admin)) {
+            throw new RuntimeException('نام کاربری مدیر باید ۳ تا ۶۴ کاراکتر و فقط شامل حروف انگلیسی، عدد، نقطه، خط تیره یا زیرخط باشد.');
         }
         if (strlen($adminPass) < 14) {
             throw new RuntimeException('گذرواژه مدیر باید حداقل ۱۴ کاراکتر باشد.');
