@@ -180,6 +180,7 @@ $configActivated = false;
 $temporaryConfig = null;
 $installLockPath = $privatePath . DIRECTORY_SEPARATOR . 'installed.lock';
 $installLockCreated = false;
+$installLockIdentity = null;
 
 try {
     $dsn = sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $dbHost, $dbName);
@@ -254,15 +255,51 @@ try {
     }
     @chmod($temporaryConfig, 0600);
 
-    if (is_link($installLockPath) || file_exists($installLockPath)) {
-        throw new RuntimeException('Install marker already exists.');
+    // Create the marker exclusively so an existing file or symlink cannot be
+    // followed or overwritten between a prior existence check and the write.
+    $installLockHandle = @fopen($installLockPath, 'x+b');
+    if ($installLockHandle === false) {
+        throw new RuntimeException('Install marker could not be created exclusively.');
     }
-    $lockContents = "installed_at=" . gmdate('c') . "\n";
     $installLockCreated = true;
-    if (file_put_contents($installLockPath, $lockContents, LOCK_EX) !== strlen($lockContents)) {
-        throw new RuntimeException('Install lock creation failed.');
+    try {
+        $markerHandleInfo = fstat($installLockHandle);
+        $markerPathInfo = @lstat($installLockPath);
+        if (!is_array($markerHandleInfo) || !is_array($markerPathInfo)
+            || (($markerHandleInfo['mode'] & 0170000) !== 0100000)
+            || (($markerPathInfo['mode'] & 0170000) !== 0100000)
+            || $markerHandleInfo['dev'] !== $markerPathInfo['dev']
+            || $markerHandleInfo['ino'] !== $markerPathInfo['ino']) {
+            throw new RuntimeException('Install marker identity check failed.');
+        }
+        $installLockIdentity = [
+            'dev' => $markerHandleInfo['dev'],
+            'ino' => $markerHandleInfo['ino'],
+        ];
+        if (!@chmod($installLockPath, 0600)) {
+            throw new RuntimeException('Install marker permissions could not be secured.');
+        }
+        $lockContents = "installed_at=" . gmdate('c') . "\n";
+        $offset = 0;
+        $length = strlen($lockContents);
+        while ($offset < $length) {
+            $written = fwrite($installLockHandle, substr($lockContents, $offset));
+            if (!is_int($written) || $written < 1) {
+                throw new RuntimeException('Install marker write failed.');
+            }
+            $offset += $written;
+        }
+        if (!fflush($installLockHandle)
+            || (function_exists('fsync') && !fsync($installLockHandle))) {
+            throw new RuntimeException('Install marker flush failed.');
+        }
+        $markerFinalInfo = fstat($installLockHandle);
+        if (!is_array($markerFinalInfo) || $markerFinalInfo['size'] !== $length) {
+            throw new RuntimeException('Install marker verification failed.');
+        }
+    } finally {
+        fclose($installLockHandle);
     }
-    @chmod($installLockPath, 0600);
 
     if (!rename($temporaryConfig, $configFile)) {
         throw new RuntimeException('Config file activation failed.');
@@ -285,10 +322,16 @@ try {
                 error_log('CMS installer cleanup could not remove its temporary config file.');
             }
         }
-        if ($installLockCreated && file_exists($installLockPath)) {
-            if (is_link($installLockPath) || !@unlink($installLockPath)) {
+        if ($installLockCreated) {
+            $markerPathInfo = @lstat($installLockPath);
+            $markerMatches = is_array($markerPathInfo)
+                && (($markerPathInfo['mode'] & 0170000) === 0100000)
+                && is_array($installLockIdentity)
+                && $markerPathInfo['dev'] === $installLockIdentity['dev']
+                && $markerPathInfo['ino'] === $installLockIdentity['ino'];
+            if (!$markerMatches || !@unlink($installLockPath)) {
                 $cleanupComplete = false;
-                error_log('CMS installer cleanup could not remove its install marker.');
+                error_log('CMS installer cleanup could not safely remove its install marker.');
             }
         }
         if (isset($pdo) && $pdo instanceof PDO) {
