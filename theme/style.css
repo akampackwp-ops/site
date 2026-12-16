@@ -2610,3 +2610,10 @@ main .table.spec.back-light{width:100%;max-width:none}
     background:#8295a5;
   }
 }
+
+/* Utility: compact vertical spacing when mobile layouts stack */
+@media(max-width:750px){
+  .mobile-tight{gap:12px!important}
+  .mobile-tight>.heading{margin-bottom:0!important}
+  .mobile-tight>.heading p{margin-bottom:0!important}
+}
