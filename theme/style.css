@@ -3322,3 +3322,14 @@ main .table.spec.back-light{width:100%;max-width:none}
     display:flex;
   }
 }
+
+
+/* Keep the people section heading inside the same mobile page gutter */
+@media(max-width:720px){
+  .people .people-grid{
+    width:calc(100% - 32px)!important;
+    max-width:1240px;
+    margin-inline:auto;
+    box-sizing:border-box;
+  }
+}
