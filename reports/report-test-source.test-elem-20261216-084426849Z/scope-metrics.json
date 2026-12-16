@@ -1,0 +1,38 @@
+{
+  "root": {
+    "tag": "div",
+    "id": "",
+    "classes": [
+      "test-source",
+      "test-elem"
+    ],
+    "path": "html > body:nth-of-type(1) > div:nth-of-type(3)",
+    "attributes": [
+      "class",
+      "data-test-source"
+    ]
+  },
+  "elements": 863,
+  "analyzedElements": 862,
+  "matchedElements": 379,
+  "qualifiedMatchedElements": 379,
+  "structuralMatchedElements": 858,
+  "broadSelectorMatchedElements": 528,
+  "selectorMatchedElements": 862,
+  "allSelectorMatchedElements": 862,
+  "universalOnlyMatchedElements": 0,
+  "unmatchedElements": 483,
+  "qualifiedUnmatchedElements": 483,
+  "nonUniversalUnmatchedElements": 0,
+  "elementCoverageRatio": 0.4396751740139211,
+  "qualifiedElementCoverageRatio": 0.4396751740139211,
+  "selectorMatchCoverageRatio": 1,
+  "uniqueClasses": 265,
+  "uniqueIds": 0,
+  "duplicateIds": [],
+  "inlineStyleElements": 0,
+  "iframes": 0,
+  "shadowRootsDetected": 0,
+  "adoptedStyleSheetsDetected": 0,
+  "forms": 24
+}

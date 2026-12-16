@@ -1,0 +1,1902 @@
+[
+  {
+    "id": "selector-simplification-1",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".faq .faq-list details",
+    "to": ".faq details",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-2",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".faq .faq-list summary",
+    "to": ".faq summary",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-3",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".faq .faq-list p",
+    "to": ".faq p",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-4",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards .format-grid small",
+    "to": ".cards small",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-5",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".split-list .eco-points article",
+    "to": ".split-list article",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-6",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".split-list .eco-points b",
+    "to": ".split-list b",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-7",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".table.compare .heading p",
+    "to": ".table.compare p",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-8",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.price .price-cards article",
+    "to": ".cards.price article",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-9",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.price .price-cards b",
+    "to": ".cards.price b",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-10",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.price .price-cards h3",
+    "to": ".cards.price h3",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-11",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.price .price-cta a",
+    "to": ".cards.price a",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-12",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".text-block .layer-info p",
+    "to": ".text-block p",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-13",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".chips .price-chips b",
+    "to": ".chips b",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-14",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".chips .price-chips b",
+    "to": ".chips b",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-15",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".table.compare .data-table.compare tbody th",
+    "to": ".table.compare tbody th",
+    "specificityBefore": [
+      0,
+      4,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      2
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-16",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".table.compare .data-table.compare thead th.pe",
+    "to": ".table.compare th.pe",
+    "specificityBefore": [
+      0,
+      5,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      3,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-17",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".table.compare .data-table.compare th",
+    "to": ".table.compare th",
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-18",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".table.compare .data-table.compare td",
+    "to": ".table.compare td",
+    "specificityBefore": [
+      0,
+      4,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-19",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .product-intro h1 span",
+    "to": ".product-hero h1 span",
+    "specificityBefore": [
+      0,
+      2,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      2
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-20",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .product-intro .hero-actions",
+    "to": ".product-hero .hero-actions",
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-21",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .hero-rail i",
+    "to": ".product-hero i",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-22",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .product-intro h1",
+    "to": ".product-hero h1",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-23",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".content-block.text-list .buying-list li",
+    "to": ".content-block.text-list li",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-24",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".content-block.text-list .buying-list li strong",
+    "to": ".content-block.text-list strong",
+    "specificityBefore": [
+      0,
+      3,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-25",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".content-block.text-list .buying-list li span",
+    "to": ".content-block.text-list li span",
+    "specificityBefore": [
+      0,
+      3,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      2
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-26",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".content-block.text-list .buying-list a",
+    "to": ".content-block.text-list a",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-27",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .product-intro h1",
+    "to": ".product-hero h1",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-28",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .product-intro h1",
+    "to": ".product-hero h1",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-29",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .product-intro .hero-actions",
+    "to": ".product-hero .hero-actions",
+    "specificityBefore": [
+      0,
+      3,
+      0
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      0
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-30",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .product-intro .hero-actions a",
+    "to": ".product-hero a",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-31",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .hero-rail i",
+    "to": ".product-hero i",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-32",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".story .story-body p",
+    "to": ".story p",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-33",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".text-block .layer-info p",
+    "to": ".text-block p",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-34",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.price .price-cards article",
+    "to": ".cards.price article",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-35",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.price .price-cards b",
+    "to": ".cards.price b",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-36",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.price .price-cta a",
+    "to": ".cards.price a",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-37",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".faq .faq-list summary",
+    "to": ".faq summary",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-38",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".faq .faq-list p",
+    "to": ".faq p",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-39",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .product-intro h1",
+    "to": ".product-hero h1",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-40",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .product-intro h1",
+    "to": ".product-hero h1",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-41",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .product-intro h1",
+    "to": ".product-hero h1",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-42",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .visual img",
+    "to": ".product-hero img",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-43",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .product-intro h1",
+    "to": ".product-hero h1",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-44",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".product-hero .hero-rail i",
+    "to": ".product-hero i",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-45",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".story .story-title span",
+    "to": ".story span",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-46",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".story .story-body p",
+    "to": ".story p",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-47",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".story .story-body img",
+    "to": ".story img",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-48",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".story .story-body img",
+    "to": ".story img",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-49",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".metrics .fact-grid article",
+    "to": ".metrics article",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-50",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".metrics .fact-grid small",
+    "to": ".metrics small",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. این برابری فقط در محدوده انتخاب‌شده برقرار است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-51",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".metrics .fact-grid b",
+    "to": ".metrics b",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-52",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.tiles .material-card b",
+    "to": ".cards.tiles b",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-53",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.tiles .material-card h3",
+    "to": ".cards.tiles h3",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-54",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.type .type-card h3",
+    "to": ".cards.type h3",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-55",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.type .type-card p",
+    "to": ".cards.type p",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-56",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.type .type-card li",
+    "to": ".cards.type li",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-57",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.type .type-card ul",
+    "to": ".cards.type ul",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-58",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.type .type-image img",
+    "to": ".cards.type img",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-59",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.matrix .matrix-grid article",
+    "to": ".cards.matrix article",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-60",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.matrix .matrix-grid h3",
+    "to": ".cards.matrix h3",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-61",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.matrix .matrix-grid article",
+    "to": ".cards.matrix article",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-62",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.compact .factor-grid article",
+    "to": ".cards.compact article",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-63",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.compact .factor-grid b",
+    "to": ".cards.compact b",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-64",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.compact .factor-grid h3",
+    "to": ".cards.compact h3",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-65",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".cards.compact .factor-grid p",
+    "to": ".cards.compact p",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-66",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".content .pictures figure",
+    "to": ".content figure",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-67",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".content .pictures figure",
+    "to": ".content figure",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-68",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".content .pictures figure",
+    "to": ".content figure",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-69",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".rows .guide-row b",
+    "to": ".rows b",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-70",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".rows .guide-row small",
+    "to": ".rows small",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-71",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".rows .guide-row small",
+    "to": ".rows small",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-72",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".guide-hero .guide-card strong",
+    "to": ".guide-hero strong",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-73",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".guide-hero .guide-card i",
+    "to": ".guide-hero i",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-74",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".facts .heading p",
+    "to": ".facts p",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-75",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".facts .fact-grid article",
+    "to": ".facts article",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-76",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".facts .fact-grid small",
+    "to": ".facts small",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-77",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".facts .fact-grid b",
+    "to": ".facts b",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-78",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".appearance .sample-grid article",
+    "to": ".appearance article",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-79",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".eco .eco-points article",
+    "to": ".eco article",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-80",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".eco .eco-points b",
+    "to": ".eco b",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-81",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".facts .fact-grid article",
+    "to": ".facts article",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-82",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".directions .direction-grid article",
+    "to": ".directions article",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-83",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".faq-section .faq-list details",
+    "to": ".faq-section details",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-84",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".faq-section .faq-list summary",
+    "to": ".faq-section summary",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-85",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".faq-section .faq-list details p",
+    "to": ".faq-section p",
+    "specificityBefore": [
+      0,
+      2,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-86",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".guide aside img",
+    "to": ".guide img",
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-87",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".guide .guide-question b",
+    "to": ".guide b",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-88",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".guide .guide-main article",
+    "to": ".guide article",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-89",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".guide .guide-main article em",
+    "to": ".guide em",
+    "specificityBefore": [
+      0,
+      2,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-90",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".guide .guide-main article h3",
+    "to": ".guide h3",
+    "specificityBefore": [
+      0,
+      2,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-91",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".guide .guide-main article p",
+    "to": ".guide article p",
+    "specificityBefore": [
+      0,
+      2,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      2
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-92",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".media-text figure img",
+    "to": ".media-text img",
+    "specificityBefore": [
+      0,
+      1,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-93",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".layers .layer b",
+    "to": ".layers b",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-94",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".layers .layers-diagram small",
+    "to": ".layers small",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-95",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".layers .layers-diagram small",
+    "to": ".layers small",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-96",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".swatches .swatch-info h3",
+    "to": ".swatches h3",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-97",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".layers .layer b",
+    "to": ".layers b",
+    "specificityBefore": [
+      0,
+      2,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      1,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-98",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".content.text-section .pictures figure",
+    "to": ".content.text-section figure",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-99",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".content.text-section .pictures figure img",
+    "to": ".content.text-section img",
+    "specificityBefore": [
+      0,
+      3,
+      2
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-100",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".content.text-section .pictures figure",
+    "to": ".content.text-section figure",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-101",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".content.text-section .pictures figure",
+    "to": ".content.text-section figure",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-102",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".media-text.process .process-steps p",
+    "to": ".media-text.process p",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-103",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".media-text.process .process-steps b",
+    "to": ".media-text.process b",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "selector-simplification-104",
+    "type": "selector-simplification",
+    "status": "review-required",
+    "from": ".content-block.text-list .buying-list li",
+    "to": ".content-block.text-list li",
+    "specificityBefore": [
+      0,
+      3,
+      1
+    ],
+    "specificityAfter": [
+      0,
+      2,
+      1
+    ],
+    "reason": "در محدوده انتخاب‌شده عناصر برابرند اما Specificity تغییر می‌کند. تطبیق در کل DOM فعلی نیز برابر است. این نتیجه رفتارهای دیگر، media queryها و وضعیت‌های تعاملی را اثبات نمی‌کند؛ جایگزینی مستقیم هنوز ایمن اعلام نمی‌شود."
+  },
+  {
+    "id": "class-review-1",
+    "type": "html-class-review",
+    "status": "unverified",
+    "className": "format",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "id": "class-review-2",
+    "type": "html-class-review",
+    "status": "unverified",
+    "className": "benefits",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "id": "class-review-3",
+    "type": "html-class-review",
+    "status": "unverified",
+    "className": "type-grid",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  },
+  {
+    "id": "class-review-4",
+    "type": "html-class-review",
+    "status": "unverified",
+    "className": "questions",
+    "reason": "در منابع قابل‌خواندن ارجاع ایستا پیدا نشد؛ ممکن است کلاس پویا، مربوط به وضعیت تعاملی، یا وابسته به منبع/کد غیرقابل‌دسترسی باشد."
+  }
+]
