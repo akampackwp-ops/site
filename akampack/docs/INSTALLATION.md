@@ -334,7 +334,7 @@ C:\xampp\php\php.exe tests\content_json_test.php
 C:\xampp\php\php.exe tests\content_repository_test.php
 ```
 
-این آزمون در حالت SQLite حدود ۴۶ assertion دارد؛ بدون درایور SQLite فقط آزمون‌های اعتبارسنجی metadata اجرا می‌شوند. آزمون جایگزین روی MariaDB/PHP 8.5 و بررسی ACL/قفل فایل در Windows/Linux همچنان لازم است.
+این آزمون در حالت SQLite حدود ۵۲ assertion دارد؛ بدون درایور SQLite فقط آزمون‌های اعتبارسنجی metadata اجرا می‌شوند. آزمون جایگزین روی MariaDB/PHP 8.5 و بررسی ACL/قفل فایل در Windows/Linux همچنان لازم است.
 
 
 ## آزمون‌های فرم مدیریت محتوا
