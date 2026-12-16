@@ -57,8 +57,8 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         if ($resolvedSecurityDirectory === false || $resolvedAuditDirectory === false) {
             throw new RuntimeException('Audit directory path cannot be resolved.');
         }
-        $normalizedSecurityDirectory = rtrim(str_replace('\\\\', '/', $resolvedSecurityDirectory), '/');
-        $normalizedAuditDirectory = str_replace('\\\\', '/', $resolvedAuditDirectory);
+        $normalizedSecurityDirectory = rtrim(str_replace('\\', '/', $resolvedSecurityDirectory), '/');
+        $normalizedAuditDirectory = str_replace('\\', '/', $resolvedAuditDirectory);
         $expectedAuditDirectory = $normalizedSecurityDirectory . '/audit';
         if (PHP_OS_FAMILY === 'Windows') {
             $normalizedAuditDirectory = strtolower($normalizedAuditDirectory);
