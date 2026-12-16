@@ -190,7 +190,7 @@ foreach ($mappingQuery->fetchAll() as $mapping) {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save">
 <input type="hidden" name="role_id" value="<?= (int) $role['id'] ?>">
-<div class="checks">
+<div class="checks" role="group" aria-label="مجوزهای نقش">
 <?php foreach ($permissions as $permission): ?>
 <label class="check">
 <input type="checkbox" name="permissions[]" value="<?= (int) $permission['id'] ?>" <?= in_array((int) $permission['id'], $rolePermissions[(int) $role['id']] ?? [], true) ? 'checked' : '' ?>>
@@ -216,7 +216,7 @@ foreach ($mappingQuery->fetchAll() as $mapping) {
 <label class="field" for="role-slug">شناسه انگلیسی نقش</label>
 <input id="role-slug" type="text" name="slug" minlength="3" maxlength="64" pattern="[a-z][a-z0-9_-]{2,63}" required>
 <p class="hint">نمونه: content_editor</p>
-<div class="checks">
+<div class="checks" role="group" aria-label="مجوزهای نقش جدید">
 <?php foreach ($permissions as $permission): ?>
 <label class="check">
 <input type="checkbox" name="permissions[]" value="<?= (int) $permission['id'] ?>">
