@@ -411,7 +411,9 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
         || (($pathInfo['mode'] & 0170000) !== 0100000)
         || $opened['dev'] !== $pathInfo['dev']
         || $opened['ino'] !== $pathInfo['ino']) {
-        fclose($handle);
+        if (!cms_rate_limit_close_stream($handle)) {
+            cms_rate_limit_log_stream_close_failure();
+        }
         throw new RuntimeException('فایل رکورد محدودسازی در مسیر امن قرار ندارد.');
     }
     @chmod($file, 0600);
@@ -419,7 +421,9 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
     $permissionInfo = @stat($file);
     if (PHP_OS_FAMILY !== 'Windows'
         && (!is_array($permissionInfo) || (($permissionInfo['mode'] & 0077) !== 0))) {
-        fclose($handle);
+        if (!cms_rate_limit_close_stream($handle)) {
+            cms_rate_limit_log_stream_close_failure();
+        }
         throw new RuntimeException('مجوز فایل رکورد محدودسازی بیش از حد باز است.');
     }
 
