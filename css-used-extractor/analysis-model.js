@@ -9,6 +9,7 @@ function analyzeDeclarationRelationships(input){
  const pseudoKey=d=>JSON.stringify([d.pseudoTarget||"element",arr(d.pseudoStates)]);
  const sortedPair=(a,b)=>a<b?[a,b]:[b,a];
  const compareSpec=(a,b)=>{const x=arr(a.specificity),y=arr(b.specificity);for(let i=0;i<3;i++){const n=(Number(x[i])||0)-(Number(y[i])||0);if(n)return n;}return 0;};
+ const hasSourceOrder=d=>d.sourceOrder!==null&&d.sourceOrder!==undefined&&d.sourceOrder!==""&&Number.isFinite(Number(d.sourceOrder));
  const ruleBuckets=new Map();
  for(const d of rows){const key=cssRuleKey(d);if(!ruleBuckets.has(key))ruleBuckets.set(key,[]);ruleBuckets.get(key).push(d);}
  const rules=[...ruleBuckets.values()].map(items=>{
@@ -53,7 +54,7 @@ function analyzeDeclarationRelationships(input){
  const possibleOverlaps=[...overlapMap.values()].map(({first:a,second:b,properties,elements})=>{
   const samePseudoTarget=pseudoKey(a)===pseudoKey(b),sameConditions=conditionKey(a)===conditionKey(b);
   const specificityComparable=(a.origin||"author-stylesheet")===(b.origin||"author-stylesheet")&&!String(a.specificityConfidence||"").startsWith("unknown")&&!String(b.specificityConfidence||"").startsWith("unknown");
-  const sourceOrderComparable=a.sourceOrderKnown!==false&&b.sourceOrderKnown!==false&&Number.isFinite(Number(a.sourceOrder))&&Number.isFinite(Number(b.sourceOrder));
+  const sourceOrderComparable=a.sourceOrderKnown!==false&&b.sourceOrderKnown!==false&&hasSourceOrder(a)&&hasSourceOrder(b);
   const propertyRows=[...properties.values()].map(p=>{
    const sameContext=samePseudoTarget&&sameConditions;
    const conditions=[...arr(a.conditionEvaluation),...arr(b.conditionEvaluation)];
@@ -67,7 +68,7 @@ function analyzeDeclarationRelationships(input){
     else if(!String(a.specificityConfidence||"").startsWith("unknown")&&!String(b.specificityConfidence||"").startsWith("unknown")){
      const spec=compareSpec(a,b);
      if(spec!==0)cascadeResolution={status:"resolved",winner:spec>0?"first":"second",by:"specificity",reason:"Selector با Specificity بالاتر برنده می‌شود."};
-     else if(a.sourceOrderKnown!==false&&b.sourceOrderKnown!==false&&Number.isFinite(Number(a.sourceOrder))&&Number.isFinite(Number(b.sourceOrder))&&Number(a.sourceOrder)!==Number(b.sourceOrder))cascadeResolution={status:"resolved",winner:Number(a.sourceOrder)>Number(b.sourceOrder)?"first":"second",by:"source-order",reason:"با Specificity برابر، قانون دیرتر در ترتیب منبع برنده می‌شود."};
+     else if(a.sourceOrderKnown!==false&&b.sourceOrderKnown!==false&&hasSourceOrder(a)&&hasSourceOrder(b)&&Number(a.sourceOrder)!==Number(b.sourceOrder))cascadeResolution={status:"resolved",winner:Number(a.sourceOrder)>Number(b.sourceOrder)?"first":"second",by:"source-order",reason:"با Specificity برابر، قانون دیرتر در ترتیب منبع برنده می‌شود."};
      else cascadeResolution={status:"unknown",winner:null,by:null,reason:"Specificity برابر است یا ترتیب منبع قابل‌اعتماد نیست."};
     }else cascadeResolution={status:"unknown",winner:null,by:null,reason:"Specificity یکی از selectorها با اطمینان کافی قابل محاسبه نیست."};
    }
