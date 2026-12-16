@@ -54,9 +54,14 @@ if (PHP_SAPI !== 'cli' && $documentRoot === false) {
     exit('تشخیص مسیر عمومی وب‌سرور ممکن نیست. تنظیمات استقرار را بررسی کنید.');
 }
 
-if ($privatePath === false) {
+if ($privatePath === false || !is_dir($privatePath)) {
     http_response_code(503);
     exit('مسیر فضای ذخیره‌سازی خصوصی معتبر نیست.');
+}
+
+if (!is_readable($privatePath) || !is_writable($privatePath)) {
+    http_response_code(503);
+    exit('دسترسی فضای ذخیره‌سازی خصوصی معتبر نیست.');
 }
 
 if ($documentRoot !== false) {
