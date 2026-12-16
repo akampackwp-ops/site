@@ -28,6 +28,7 @@
 - `analysis-model.js`: مدل مشترک و قابل‌آزمون برای تشخیص تکراری‌ها و هم‌پوشانی‌ها
 - `test/analysis-model-tests.html`: اجرای ۱۴ آزمون رگرسیون
 - `test/ANALYSIS-30-STEPS.md`: فهرست ۳۰ مرحله اصلاح و کنترل
+- `test/ANALYSIS-SECOND-30-STEPS.md`: فهرست ۳۰ مرحله تکمیلی نسخه 2.7.0
 - `used.css`: قوانین CSS شناسایی‌شده در محدوده انتخاب
 - `selected-original.html`: HTML اصلی عنصر انتخاب‌شده
 - `selected-proposed.html`: نسخه پیشنهادی؛ در این نسخه کلاس‌ها خودکار حذف نمی‌شوند
