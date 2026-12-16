@@ -114,22 +114,35 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
             }
 
             $info = fstat($handle);
-            if (!is_array($info) || ($info['size'] ?? 0) + strlen($line) > 8388608) {
+            if (!is_array($info) || !isset($info['size']) || !is_int($info['size'])) {
+                throw new RuntimeException('Audit log size could not be verified.');
+            }
+            $originalSize = $info['size'];
+            if ($originalSize + strlen($line) > 8388608) {
                 error_log('CMS security audit monthly file reached its size limit.');
                 return false;
             }
 
-            $written = 0;
-            $length = strlen($line);
-            while ($written < $length) {
-                $count = fwrite($handle, substr($line, $written));
-                if ($count === false || $count === 0) {
-                    throw new RuntimeException('Audit log write failed.');
+            // Keep each JSONL event all-or-nothing. If a short write or flush
+            // failure occurs, roll the file back to its pre-append length.
+            try {
+                $written = 0;
+                $length = strlen($line);
+                while ($written < $length) {
+                    $count = fwrite($handle, substr($line, $written));
+                    if ($count === false || $count === 0) {
+                        throw new RuntimeException('Audit log write failed.');
+                    }
+                    $written += $count;
                 }
-                $written += $count;
-            }
-            if (!fflush($handle)) {
-                throw new RuntimeException('Audit log flush failed.');
+                if (!fflush($handle)) {
+                    throw new RuntimeException('Audit log flush failed.');
+                }
+            } catch (Throwable $writeFailure) {
+                if (!ftruncate($handle, $originalSize) || !fflush($handle)) {
+                    error_log('CMS security audit partial-write rollback failed.');
+                }
+                throw $writeFailure;
             }
             return true;
         } finally {
