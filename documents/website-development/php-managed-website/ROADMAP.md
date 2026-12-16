@@ -54,7 +54,8 @@
 - [x] فیلدهای SEO و تاریخ‌های محتوای زبان مبدأ.
 - [x] مسیر نصب تازه و ارتقای CLI برای migration 007 با کنترل schema پس از اجرا.
 - [x] هسته اولیه سرویس JSON خصوصی با revision تغییرناپذیر، hash و کنترل هم‌زمانی خوش‌بینانه.
-- [ ] اتصال تراکنشی سرویس JSON به metadata SQL و بازیابی crash بین دو منبع.
+- [x] repository اولیه برای ساخت draft، فهرست metadata محدود و دریافت با تطبیق hash/مسیر canonical؛ جبران خطای INSERT قبل از commit.
+- [ ] بازیابی crash/orphan و reconcile دوطرفه JSON/SQL؛ خطای مبهم commit و آزمون staging.
 - [ ] فرم مدیریت برگه‌ها و مقالات، دسته‌ها/تگ‌ها و فیلترها.
 - [ ] preview خصوصی، revision/restore و انتشار امن.
 - [ ] تولید و تحویل HTML فیزیکی برای زبان مبدأ و سپس مسیر worker ترجمه.
