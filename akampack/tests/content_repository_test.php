@@ -118,6 +118,11 @@ try {
     $tamper->execute(['hash' => $created['source_hash'], 'id' => $created['public_id']]);
     $tests += 4;
 
+    $throws(static fn () => cms_content_repository_update_draft($pdo, $created['public_id'], $created['source_hash'], [
+        'content_type' => 'article', 'title' => 'نوع نادرست', 'slug' => 'wrong-type',
+    ], ['title' => 'نباید ذخیره شود']), 'content type mutation rejected');
+    $tests++;
+
     $updated = cms_content_repository_update_draft($pdo, $created['public_id'], $created['source_hash'], [
         'title' => 'صفحه نخست ویرایش‌شده',
         'slug' => 'home-updated',
