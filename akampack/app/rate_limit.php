@@ -274,13 +274,21 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
             throw new RuntimeException('مجوز handle رکورد محدودسازی بیش از حد باز است.');
         }
 
-        rewind($handle);
-        if (!is_array($recordInfo) || ($recordInfo['size'] ?? 0) > CMS_LOGIN_RATE_LIMIT_RECORD_MAX_BYTES) {
+        if (!is_array($recordInfo)
+            || !isset($recordInfo['size'])
+            || !is_int($recordInfo['size'])
+            || $recordInfo['size'] < 0
+            || $recordInfo['size'] > CMS_LOGIN_RATE_LIMIT_RECORD_MAX_BYTES) {
             throw new RuntimeException('اندازه رکورد محدودسازی ورود غیرمجاز است.');
         }
+        if (rewind($handle) !== true) {
+            throw new RuntimeException('بازنشانی موقعیت خواندن رکورد محدودسازی ناموفق بود.');
+        }
         $raw = stream_get_contents($handle, CMS_LOGIN_RATE_LIMIT_RECORD_MAX_BYTES + 1);
-        if (!is_string($raw) || strlen($raw) > CMS_LOGIN_RATE_LIMIT_RECORD_MAX_BYTES) {
-            throw new RuntimeException('خواندن رکورد محدودسازی ورود ناموفق یا بیش از حد مجاز است.');
+        if (!is_string($raw)
+            || strlen($raw) > CMS_LOGIN_RATE_LIMIT_RECORD_MAX_BYTES
+            || strlen($raw) !== $recordInfo['size']) {
+            throw new RuntimeException('طول داده خوانده‌شده با اندازه فایل رکورد محدودسازی مطابقت ندارد.');
         }
         if ($raw === '') {
             $state = ['attempts' => []];
