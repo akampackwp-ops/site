@@ -236,15 +236,16 @@ function analyzeCssFactoring(source,add,destination,doc,sourceCount){
   const ids=(noStrings.match(/#[\w-]+/g)||[]).length;
   const classes=(noStrings.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+(?:\([^)]*\))?/g)||[]).length;
   const elements=(noStrings.replace(/::[\w-]+/g,"").match(/(?:^|[\s>+~,(])(?:[a-z][\w-]*|\*)/gi)||[]).filter(x=>x.trim()!=="*").length;
-  return ids*10000+classes*100+elements;
+  return [ids,classes,elements];
  };
  const groups=[];
  let i=0;
  while(i<rules.length){
   let j=i+1,base=specificity(rules[i].selector);
-  while(j<rules.length&&specificity(rules[j].selector)===base)j++;
+  while(j<rules.length&&JSON.stringify(specificity(rules[j].selector))===JSON.stringify(base))j++;
   if(j-i>=2){
-   const candidateRules=rules.slice(i,j),matchedSets=candidateRules.map(rule=>{try{return doc?Array.from(doc.querySelectorAll(rule.selector)):null;}catch(_){return null;}});
+   const candidateRules=rules.slice(i,j),simpleSelectorSet=candidateRules.every(rule=>/^(?:[a-zA-Z][\\w-]*|\\.[_a-zA-Z][\\w-]*)$/.test(rule.selector.trim()));if(!simpleSelectorSet){i=j;continue;}
+   const matchedSets=candidateRules.map(rule=>{try{return doc?Array.from(doc.querySelectorAll(rule.selector)):null;}catch(_){return null;}});
    const disjoint=!!doc&&matchedSets.every((nodes,index)=>nodes&&nodes.length>0&&matchedSets.slice(0,index).every(previous=>!nodes.some(node=>previous.includes(node))));
    if(!disjoint){i=j;continue;}
    const common=rules[i].declarations.filter(d=>rules.slice(i+1,j).every(rule=>rule.declarations.some(x=>x.property===d.property&&x.value===d.value&&x.important===d.important)));
@@ -271,14 +272,14 @@ function analyzeCssFactoring(source,add,destination,doc,sourceCount){
      const shared=[...nodes[0].classList].filter(cls=>nodes.every(node=>node.classList.contains(cls))&&!simple.some(item=>item.className===cls));
      const propertySet=new Set(residuals.flat().map(d=>d.property));
      if(tags.size===1&&shared.length&&propertySet.size===1&&residuals.every(list=>list.length===1)){
-      const property=[...propertySet][0],values=residuals.map(list=>list[0].value);
-      if(new Set(values).size===values.length){
+      const property=[...propertySet][0],values=residuals.map(list=>list[0].value),priorities=residuals.map(list=>!!list[0].important);
+      if(new Set(values).size===values.length&&new Set(priorities).size===1){
        const baseClass=shared[0];
        const rows=simple.map((item,index)=>{
         const value=values[index],number=(value.match(/[0-9]+(?:\.[0-9]+)?/)||[])[0],modifier="with"+(number?number.replace(".","-")+(value.match(/[a-z%]+$/i)?.[0]||"").replace(/^px$/i,""):value.replace(/[^a-z0-9]+/gi,""));
         return{oldClass:item.className,modifier,value,selector:"."+baseClass+"."+modifier,nodes:item.nodes.map(node=>({tag:String(node?.tagName||"").toLowerCase(),oldClass:node.className,newClass:node.className.split(/\s+/).filter(cls=>cls!==item.className).concat(modifier).join(" ")}))};
        });
-       group.modifierProposal={baseClass,property,rows,proposedCss:"."+baseClass+" {\n"+common.map(d=>"  "+d.property+": "+d.value+(d.important?" !important":"")+";").join("\n")+"\n}\n\n"+rows.map(row=>row.selector+" {\n  "+property+": "+row.value+";\n}").join("\n\n")};
+       group.modifierProposal={baseClass,property,rows,proposedCss:"."+baseClass+" {\n"+common.map(d=>"  "+d.property+": "+d.value+(d.important?" !important":"")+";").join("\n")+"\n}\n\n"+rows.map(row=>row.selector+" {\n  "+property+": "+row.value+(priorities[0]?" !important":"")+";\n}").join("\n\n")};
       }
      }
     }
