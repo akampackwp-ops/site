@@ -56,20 +56,39 @@ function cms_auth_start(): void
         return;
     }
 
-    ini_set('session.use_strict_mode', '1');
-    ini_set('session.use_only_cookies', '1');
-    ini_set('session.use_trans_sid', '0');
-    ini_set('session.cookie_httponly', '1');
-    ini_set('session.cookie_samesite', 'Lax');
+    $requiredSessionSettings = [
+        'session.use_strict_mode' => '1',
+        'session.use_only_cookies' => '1',
+        'session.use_trans_sid' => '0',
+        'session.cookie_httponly' => '1',
+        'session.cookie_samesite' => 'Lax',
+    ];
+    foreach ($requiredSessionSettings as $directive => $value) {
+        $previous = ini_set($directive, $value);
+        if ($previous === false || ini_get($directive) !== $value) {
+            http_response_code(503);
+            exit('تنظیمات امن نشست در دسترس نیست.');
+        }
+    }
 
     session_name('cms_session');
-    session_set_cookie_params([
+    if (session_name() !== 'cms_session') {
+        http_response_code(503);
+        exit('نام امن نشست قابل اعمال نیست.');
+    }
+
+    $cookieParamsSet = session_set_cookie_params([
         'lifetime' => 0,
         'path' => CMS_BASE_PATH !== '' ? CMS_BASE_PATH . '/' : '/',
         'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
+    if (!$cookieParamsSet) {
+        http_response_code(503);
+        exit('تنظیمات کوکی امن نشست قابل اعمال نیست.');
+    }
+
     if (!session_start() || session_status() !== PHP_SESSION_ACTIVE) {
         // Do not continue with a non-persistent or partially initialized session.
         http_response_code(503);
