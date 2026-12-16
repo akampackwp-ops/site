@@ -23,19 +23,7 @@ cms_security_audit_log(
     filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
 );
 
-$_SESSION = [];
-if (ini_get('session.use_cookies')) {
-    $params = session_get_cookie_params();
-    setcookie(session_name(), '', [
-        'expires' => time() - 42000,
-        'path' => $params['path'],
-        'domain' => $params['domain'],
-        'secure' => $params['secure'],
-        'httponly' => $params['httponly'],
-        'samesite' => 'Lax',
-    ]);
-}
-session_destroy();
+cms_auth_clear_session();
 
 header('Location: ' . CMS_BASE_PATH . '/admin/login.php', true, 303);
 exit;
