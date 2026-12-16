@@ -21,7 +21,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: 'unknown';
 
         if ($username !== '' && $password !== '') {
-            $wait = cms_login_rate_limit_status($username, $ip);
+            $wait = max(
+                cms_login_rate_limit_status($username, $ip),
+                cms_login_ip_rate_limit_status($ip)
+            );
 
             if ($wait > 0) {
                 $error = 'تلاش‌های ورود بیش از حد بوده است. چند دقیقه دیگر دوباره تلاش کنید.';
@@ -45,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 cms_login_rate_limit_fail($username, $ip);
+                cms_login_ip_rate_limit_fail($ip);
                 $error = 'نام کاربری یا گذرواژه صحیح نیست.';
             }
         } else {
