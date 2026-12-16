@@ -56,5 +56,29 @@ function analyzeDeclarationRelationships(input){
  });
  return{exactDuplicateRules,sharedDeclarations,possibleOverlaps,metrics:{declarationCount:rows.length,distinctRuleCount:rules.length,sharedDeclarationGroupCount:sharedDeclarations.length,possibleOverlapPairCount:possibleOverlaps.length,exactDuplicateRuleGroupCount:exactDuplicateRules.length}};
 }
+function parseCssRulesForFactoring(source){
+ const text=String(source||"");const rules=[];
+ const split=(value,delimiter)=>{const parts=[];let start=0,quote="",escape=false,round=0,square=0;for(let i=0;i<value.length;i++){const ch=value[i];if(quote){if(escape)escape=false;else if(ch==="\\")escape=true;else if(ch===quote)quote="";continue;}if(ch==="'"||ch==='"'){quote=ch;continue;}if(ch==="(")round++;else if(ch===")")round=Math.max(0,round-1);else if(ch==="[")square++;else if(ch==="]")square=Math.max(0,square-1);else if(ch===delimiter&&round===0&&square===0){parts.push(value.slice(start,i));start=i+1;}}parts.push(value.slice(start));return parts;};
+ const declarations=body=>split(body,";").map(part=>{const pair=split(part,":");if(pair.length<2)return null;const property=pair.shift().trim();let value=pair.join(":").trim();if(!property||!value)return null;const important=/\s*!important\s*$/i.test(value);if(important)value=value.replace(/\s*!important\s*$/i,"").trim();return{property:property.startsWith("--")?property:property.toLowerCase(),value,important};}).filter(Boolean);
+ let i=0,start=0,quote="",escape=false,comment=false,round=0,square=0;
+ while(i<text.length){
+  const ch=text[i],next=text[i+1];
+  if(comment){if(ch==="*"&&next==="/"){comment=false;i+=2;continue;}i++;continue;}
+  if(quote){if(escape)escape=false;else if(ch==="\\")escape=true;else if(ch===quote)quote="";i++;continue;}
+  if(ch==="/"&&next==="*"){comment=true;i+=2;continue;}
+  if(ch==="'"||ch==='"'){quote=ch;i++;continue;}
+  if(ch==="(")round++;else if(ch===")")round=Math.max(0,round-1);else if(ch==="[")square++;else if(ch==="]")square=Math.max(0,square-1);
+  if(ch==="{"&&round===0&&square===0){
+   const selector=text.slice(start,i).trim();let j=i+1,depth=1,q="",esc=false,com=false,nested=false;
+   for(;j<text.length&&depth>0;j++){const c=text[j],n=text[j+1];if(com){if(c==="*"&&n==="/"){com=false;j++;}continue;}if(q){if(esc)esc=false;else if(c==="\\")esc=true;else if(c===q)q="";continue;}if(c==="/"&&n==="*"){com=true;j++;continue;}if(c==="'"||c==='"'){q=c;continue;}if(c==="{"){depth++;nested=true;}else if(c==="}")depth--;}
+   if(depth===0&&!selector.startsWith("@")&&!nested){const body=text.slice(i+1,j-1);const parsed=declarations(body);if(parsed.length)rules.push({selector,body,declarations:parsed,sourceIndex:rules.length});}
+   start=j;i=j;continue;
+  }
+  if(ch==="}"&&round===0&&square===0){start=i+1;}
+  i++;
+ }
+ return rules;
+}
+root.CSS_FACTORIZATION_PARSER=parseCssRulesForFactoring;
 root.CSS_ANALYSIS_MODEL=analyzeDeclarationRelationships;
 })(window);
