@@ -49,7 +49,10 @@ const parserCases=[
  {name:"علامت comment داخل رشته حذف نشود",css:'.x { content: "/* keep */"; }',check:r=>r[0].declarations[0].value==='"/* keep */"'},
  {name:"کامنت واقعی بین selector و declaration حذف شود",css:'/* note */ .x { /* property */ color: red; }',check:r=>r.length===1&&r[0].selector===".x"&&r[0].declarations[0].property==="color"},
  {name:"قانون تو در تو برای گروه‌بندی ساده استخراج نشود",css:'@media (min-width: 700px) { .x { color: red; } }',check:r=>r.length===0},
- {name:"CSS ناقص و بدون آکولاد بسته نادیده گرفته شود",css:'.x { color: red;',check:r=>r.length===0}
+ {name:"CSS ناقص و بدون آکولاد بسته نادیده گرفته شود",css:'.x { color: red;',check:r=>r.length===0},
+ {name:"semicolon escape شده داخل مقدار جدا نشود",css:String.raw`.x { content: foo\\;bar; color: red; }`,check:r=>r.length===1&&r[0].declarations.length===2&&r[0].declarations[0].value===String.raw`foo\\;bar`},
+ {name:"colon escape شده داخل مقدار جدا نشود",css:String.raw`.x { --token: foo\\:bar; color: red; }`,check:r=>r.length===1&&r[0].declarations[0].value===String.raw`foo\\:bar`},
+ {name:"brace escape شده داخل selector مرز rule نشود",css:String.raw`.foo\\{bar { color: red; }`,check:r=>r.length===1&&r[0].selector===String.raw`.foo\\{bar`}
 ];
 const parserResults=parserCases.map(test=>{try{const result=CSS_FACTORIZATION_PARSER(test.css);return{name:test.name,pass:!!test.check(result)};}catch(error){return{name:test.name,pass:false,error:String(error)};}});
 results.push(...parserResults);
