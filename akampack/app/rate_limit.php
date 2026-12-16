@@ -123,18 +123,34 @@ function cms_rate_limit_secret(): string
             throw new RuntimeException('فایل کلید خصوصی معتبر نیست.');
         }
 
-        $loaded = @file_get_contents($file);
-        clearstatcache(true, $file);
-        $keyInfo = @stat($file);
-        if (!is_string($loaded) || strlen($loaded) !== 32) {
-            throw new RuntimeException('کلید خصوصی محدودسازی ورود معتبر نیست.');
+        // Read through one validated handle rather than reopening the path.
+        $keyHandle = @fopen($file, 'rb');
+        if ($keyHandle === false) {
+            throw new RuntimeException('بازکردن فایل کلید محدودسازی ناموفق بود.');
         }
-        if (PHP_OS_FAMILY !== 'Windows'
-            && (!is_array($keyInfo) || (($keyInfo['mode'] & 0077) !== 0))) {
-            throw new RuntimeException('مجوز فایل کلید محدودسازی بیش از حد باز است.');
-        }
+        try {
+            $openedKey = fstat($keyHandle);
+            clearstatcache(true, $file);
+            $pathKey = @lstat($file);
+            if (!is_array($openedKey) || !is_array($pathKey)
+                || (($openedKey['mode'] & 0170000) !== 0100000)
+                || (($pathKey['mode'] & 0170000) !== 0100000)
+                || $openedKey['dev'] !== $pathKey['dev']
+                || $openedKey['ino'] !== $pathKey['ino']) {
+                throw new RuntimeException('هویت فایل بازشده کلید محدودسازی معتبر نیست.');
+            }
+            if (PHP_OS_FAMILY !== 'Windows' && (($openedKey['mode'] & 0077) !== 0)) {
+                throw new RuntimeException('مجوز فایل کلید محدودسازی بیش از حد باز است.');
+            }
 
-        $secret = $loaded;
+            $loaded = stream_get_contents($keyHandle, 33);
+            if (!is_string($loaded) || strlen($loaded) !== 32) {
+                throw new RuntimeException('کلید خصوصی محدودسازی ورود معتبر نیست.');
+            }
+            $secret = $loaded;
+        } finally {
+            fclose($keyHandle);
+        }
     } finally {
         flock($lock, LOCK_UN);
         fclose($lock);
