@@ -5,12 +5,14 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/content_repository.php';
 
-$actor = cms_require_permission('content.manage');
+cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     header('Allow: GET, HEAD');
     http_response_code(405);
     exit('روش درخواست مجاز نیست.');
 }
+
+$actor = cms_require_permission('content.manage');
 
 $type = $_GET['type'] ?? 'page';
 if (!is_string($type) || !in_array($type, ['page', 'article'], true)) {
