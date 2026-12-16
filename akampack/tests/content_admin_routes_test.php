@@ -203,7 +203,7 @@ $assert(strpos($logout, 'cms_auth_clear_session();') < strpos($logout, "cms_secu
 
 $assert(str_contains($auditWriter, "if (!in_array(\$event, $allowedEvents, true))") && str_contains($auditWriter, "return false;"), 'audit writer rejects event names outside its explicit allowlist');
 $assert(str_contains($auditWriter, 'strlen($username) > 256') && str_contains($auditWriter, 'strlen($ip) > 45'), 'audit writer bounds caller-controlled identity values before normalization');
-$assert(str_contains($auditWriter, "'time' => gmdate('Y-m-d\\TH:i:s\\Z', $now)") && str_contains($auditWriter, "'event' => \$event"), 'audit writer emits canonical UTC timestamps and allowlisted event identifiers');
+$assert(str_contains($auditWriter, "'time' => gmdate('Y-m-d\\TH:i:s\\Z', \$now)") && str_contains($auditWriter, "'event' => \$event"), 'audit writer emits canonical UTC timestamps and allowlisted event identifiers');
 $assert(str_contains($auditWriter, "'user_ref' =>") && str_contains($auditWriter, "'ip_ref' =>") && str_contains($auditWriter, "cms_rate_limit_key('audit-user'") && str_contains($auditWriter, "cms_rate_limit_key('audit-ip'"), 'audit writer stores keyed pseudonymous references instead of raw usernames and IPs');
 $assert(str_contains($auditWriter, 'JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES') && str_contains($auditWriter, '"\\n";'), 'audit writer encodes each event as one strict JSONL line');
 $assert(str_contains($auditWriter, '8388608') && str_contains($auditWriter, '$originalSize + strlen($line)'), 'audit writer enforces the monthly log size ceiling');
