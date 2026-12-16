@@ -387,7 +387,10 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
                 throw new RuntimeException('اندازه نهایی رکورد محدودسازی با داده نوشته‌شده مطابقت ندارد.');
             }
         } catch (Throwable $writeFailure) {
-            $restored = ftruncate($handle, 0) && rewind($handle) === true;
+            $restored = ftruncate($handle, 0);
+            if ($restored && rewind($handle) !== true) {
+                $restored = false;
+            }
             if ($restored && $originalSize > 0) {
                 $restoredBytes = 0;
                 while ($restoredBytes < $originalSize) {
@@ -398,8 +401,22 @@ function cms_rate_limit_update(string $key, int $maxAttempts, callable $update):
                     }
                     $restoredBytes += $count;
                 }
+                if ($restoredBytes !== $originalSize) {
+                    $restored = false;
+                }
             }
-            if (!$restored || !fflush($handle) || !fsync($handle)) {
+
+            // Attempt durability checks even if restoration was already partial.
+            $rollbackFlushed = fflush($handle);
+            $rollbackSynced = fsync($handle);
+            $rollbackInfo = fstat($handle);
+            if (!is_array($rollbackInfo)
+                || !isset($rollbackInfo['size'])
+                || !is_int($rollbackInfo['size'])
+                || $rollbackInfo['size'] !== $originalSize) {
+                $restored = false;
+            }
+            if (!$restored || !$rollbackFlushed || !$rollbackSynced) {
                 error_log('CMS rate-limit record rollback failed.');
             }
             throw $writeFailure;
