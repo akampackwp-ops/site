@@ -180,8 +180,10 @@ $helperSource = file_get_contents(dirname(__DIR__) . '/app/installation_prefligh
 $cliSource = file_get_contents(dirname(__DIR__) . '/install/preflight.php');
 $installerSource = file_get_contents(dirname(__DIR__) . '/install/index.php');
 $bootstrapSource = file_get_contents(dirname(__DIR__) . '/app/bootstrap.php');
-$assert(is_string($helperSource) && is_string($cliSource) && is_string($installerSource) && is_string($bootstrapSource), 'preflight and installation sources are readable for contract checks');
+$htaccessSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
+$assert(is_string($helperSource) && is_string($cliSource) && is_string($installerSource) && is_string($bootstrapSource) && is_string($htaccessSource), 'preflight and installation sources are readable for contract checks');
 $assert(str_starts_with($cliSource, "<?php\ndeclare(strict_types=1);\n\nif (PHP_SAPI !== 'cli')"), 'CLI-only guard runs before loading the preflight helper');
+$assert(str_contains($htaccessSource, 'RewriteRule ^install/preflight\\.php$ - [F,L,NC]'), 'Apache denies HTTP access to the CLI-only preflight script');
 $assert(str_contains($cliSource, "'document-root'") && str_contains($cliSource, "'private-path'"), 'CLI requires explicit document and private paths');
 $assert(!str_contains($cliSource, 'db-password') && !str_contains($cliSource, 'password='), 'CLI does not accept or expose database credentials');
 $assert(!preg_match('/\b(?:mkdir|fopen|file_put_contents|chmod|unlink|link)\s*\(/', $helperSource), 'preflight helper does not mutate filesystem state');
