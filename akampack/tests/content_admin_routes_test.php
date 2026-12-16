@@ -236,7 +236,6 @@ $assert(str_contains($auditPage, '$afterReadHandle[\'dev\'] === $locked[\'dev\']
 $assert(str_contains($auditPage, '$afterReadHandle[\'size\'] === $lockedSize') && str_contains($auditPage, '$afterReadResolved[\'size\'] === $lockedSize'), 'audit reader rejects files whose size changes during the read');
 $assert(str_contains($auditPage, 'cms_audit_record_close_handle($handle)') && str_contains($read('app/audit_record.php'), 'catch (Throwable)'), 'audit reader cleanup independently catches unlock and close failures');
 
-echo "
 $assert(str_contains($read('app/audit_record.php'), 'function cms_audit_record_close_handle($handle): bool'), 'audit reader cleanup helper is defined with an explicit result');
 $assert(str_contains($read('app/audit_record.php'), 'if (!is_resource($handle))') && str_contains($read('app/audit_record.php'), 'return true;'), 'audit cleanup treats absent or already-closed handles as harmless');
 $assert(str_contains($read('app/audit_record.php'), '@flock($handle, LOCK_UN)'), 'audit cleanup explicitly attempts to release the file lock');
@@ -247,4 +246,4 @@ $assert(str_contains($read('tests/audit_record_test.php'), '$cleanupAssert(cms_a
 $assert(str_contains($read('tests/audit_record_test.php'), '$cleanupAssert(cms_audit_record_close_handle($closedHandle)') && str_contains($read('tests/audit_record_test.php'), 'repeated cleanup is harmless'), 'audit cleanup runtime tests cover already-closed and repeated handles');
 $assert(str_contains($read('tests/audit_record_test.php'), 'flock($exclusiveHandle, LOCK_EX)') && str_contains($read('tests/audit_record_test.php'), 'exclusive lock can be acquired after reader cleanup'), 'audit cleanup runtime tests verify lock release permits a later writer');
 $assert(str_contains($read('tests/audit_record_test.php'), 'handle closes even when stream unlock is unsupported') && str_contains($read('tests/audit_record_test.php'), 'cleanup reports its unlock and close result explicitly'), 'audit cleanup runtime tests cover streams without regular-file locking');
-Content admin route contract tests passed (191 assertions).\n";
+echo "Content admin route contract tests passed (191 assertions).\n";
