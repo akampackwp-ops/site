@@ -225,10 +225,10 @@ try {
         throw new RuntimeException('Install marker already exists.');
     }
     $lockContents = "installed_at=" . gmdate('c') . "\n";
+    $installLockCreated = true;
     if (file_put_contents($installLockPath, $lockContents, LOCK_EX) !== strlen($lockContents)) {
         throw new RuntimeException('Install lock creation failed.');
     }
-    $installLockCreated = true;
     @chmod($installLockPath, 0600);
 
     if (!rename($temporaryConfig, $configFile)) {
