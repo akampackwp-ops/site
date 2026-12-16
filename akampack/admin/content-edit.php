@@ -1,0 +1,120 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/app/content_repository.php';
+require_once dirname(__DIR__) . '/app/security_audit.php';
+
+$actor = cms_require_permission('content.manage');
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
+    header('Allow: GET, HEAD, POST');
+    http_response_code(405);
+    exit('روش درخواست مجاز نیست.');
+}
+$id = $_POST['public_id'] ?? ($_GET['id'] ?? '');
+if (!is_string($id) || !cms_content_json_id_is_valid($id)) {
+    http_response_code(400);
+    exit('شناسه محتوا معتبر نیست.');
+}
+$pdo = cms_auth_db();
+$item = cms_content_repository_find($pdo, $id);
+if ($item === null) {
+    http_response_code(404);
+    exit('محتوا پیدا نشد.');
+}
+if ($item['status'] !== 'draft') {
+    http_response_code(409);
+    exit('در این مرحله فقط پیش‌نویس‌ها قابل ویرایش هستند.');
+}
+$error = '';
+$values = [
+    'title' => (string) $item['title'],
+    'slug' => (string) $item['slug'],
+    'excerpt' => (string) ($item['excerpt'] ?? ''),
+    'seo_title' => (string) ($item['seo_title'] ?? ''),
+    'seo_description' => (string) ($item['seo_description'] ?? ''),
+];
+$expectedHash = (string) $item['source_hash'];
+$sourceText = json_encode($item['source_document']['content'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
+        cms_security_audit_log('content_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        http_response_code(403);
+        exit('درخواست معتبر نیست.');
+    }
+    $postedHash = $_POST['expected_hash'] ?? null;
+    if (!is_string($postedHash) || preg_match('/\A[a-f0-9]{64}\z/D', $postedHash) !== 1) {
+        $error = 'نسخه محتوای فرم معتبر نیست؛ صفحه را دوباره بارگذاری کنید.';
+    }
+    foreach (array_keys($values) as $key) {
+        $value = $_POST[$key] ?? '';
+        if (!is_string($value)) {
+            $error = 'یکی از فیلدهای فرم معتبر نیست.';
+            break;
+        }
+        $values[$key] = $value;
+    }
+    $sourceText = $_POST['source_json'] ?? $sourceText;
+    if (!is_string($sourceText) || strlen($sourceText) > 5242880) {
+        $error = 'حجم یا قالب محتوای JSON معتبر نیست.';
+    }
+    if ($error === '') {
+        try {
+            $document = json_decode($sourceText, true, 32, JSON_THROW_ON_ERROR);
+            if (!is_array($document) || $document === [] || array_is_list($document)) {
+                throw new InvalidArgumentException('Content must be a non-empty JSON object.');
+            }
+            cms_content_repository_update_draft($pdo, $id, $postedHash, [
+                'content_type' => $item['content_type'],
+                'title' => $values['title'],
+                'slug' => $values['slug'],
+                'excerpt' => $values['excerpt'],
+                'seo_title' => $values['seo_title'],
+                'seo_description' => $values['seo_description'],
+            ], $document);
+            cms_security_audit_log('content_draft_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            header('Location: ' . CMS_BASE_PATH . '/admin/content.php?type=' . $item['content_type'] . '&updated=1', true, 303);
+            exit;
+        } catch (JsonException|InvalidArgumentException $exception) {
+            $error = 'اطلاعات محتوا معتبر نیست؛ ساختار JSON و فیلدها را بررسی کنید.';
+        } catch (Throwable $exception) {
+            error_log('CMS content draft update failed: ' . $exception->getCode());
+            $error = 'ذخیره انجام نشد؛ ممکن است نسخه محتوا تغییر کرده یا نشانی تکراری شده باشد.';
+        }
+    }
+    $expectedHash = is_string($postedHash ?? null) ? $postedHash : $expectedHash;
+}
+?><!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ویرایش پیش‌نویس</title>
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content.css') ?>">
+</head>
+<body>
+<main>
+<header><h1>ویرایش پیش‌نویس</h1><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $item['content_type']) ?>">بازگشت به محتوا</a></header>
+<?php if ($error !== ''): ?><div class="notice"><?= cms_escape($error) ?></div><?php endif; ?>
+<section class="panel">
+<p class="hint">این محتوا عمومی نیست. اگر نسخه آن در نشست دیگری تغییر کرده باشد، ذخیره با hash قدیمی رد می‌شود.</p>
+<form method="post" autocomplete="off">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
+<input type="hidden" name="expected_hash" value="<?= cms_escape($expectedHash) ?>">
+<div class="form-grid">
+<label class="field">عنوان<input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
+<label class="field">نشانی انگلیسی<input name="slug" maxlength="190" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
+<label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label>
+<label class="field">توضیحات سئو<input name="seo_description" maxlength="500" value="<?= cms_escape($values['seo_description']) ?>"></label>
+</div>
+<label class="field">خلاصه<textarea name="excerpt" maxlength="65535"><?= cms_escape($values['excerpt']) ?></textarea></label>
+<label class="field">ساختار محتوای JSON<textarea class="json-source" name="source_json" spellcheck="false" required><?= cms_escape($sourceText) ?></textarea></label>
+<div class="form-actions"><button class="primary" type="submit">ذخیره تغییرات</button><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $item['content_type']) ?>">انصراف</a></div>
+</form>
+</section>
+</main>
+</body>
+</html>
