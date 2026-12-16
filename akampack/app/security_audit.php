@@ -118,6 +118,9 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'login_invalid_input',
         'logout_success',
         'logout_csrf_rejected',
+        'user_created',
+        'user_status_changed',
+        'user_management_csrf_rejected',
     ];
     if (!in_array($event, $allowedEvents, true)) {
         return false;
