@@ -25,6 +25,9 @@ $auditPage = $read('admin/audit.php');
 $dashboard = $read('admin/index.php');
 $auth = $read('app/auth.php');
 $password = $read('admin/password.php');
+$users = $read('admin/users.php');
+$roles = $read('admin/roles.php');
+$audit = $read('admin/audit.php');
 
 $assert(str_contains($list, "cms_require_permission('content.manage')"), 'list route checks content permission');
 $assert(str_contains($create, "cms_require_permission('content.manage')"), 'create route checks content permission');
@@ -93,4 +96,14 @@ $assert(strpos($password, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GE
 $assert(strpos($password, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($password, 'cms_auth_db();'), 'password route rejects unsupported methods before database access');
 $assert(str_contains($password, "if (\$_SERVER['REQUEST_METHOD'] === 'POST')") && str_contains($password, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'password route retains CSRF validation for POST');
 
-echo "Content admin route contract tests passed (61 assertions).\n";
+$assert(str_contains($users, "header('Allow: GET, HEAD, POST')") && str_contains($roles, "header('Allow: GET, HEAD, POST')"), 'user and role routes declare their allowed methods');
+$assert(strpos($users, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($users, "cms_require_permission('users.manage')"), 'user route rejects unsupported methods before permission checks');
+$assert(strpos($users, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($users, 'cms_auth_db();'), 'user route rejects unsupported methods before database access');
+$assert(strpos($roles, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($roles, "cms_require_permission('roles.manage')"), 'role route rejects unsupported methods before permission checks');
+$assert(strpos($roles, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true))") < strpos($roles, 'cms_auth_db();'), 'role route rejects unsupported methods before database access');
+$assert(str_contains($audit, "header('Allow: GET, HEAD')") && str_contains($audit, 'http_response_code(405);'), 'audit route explicitly permits read-only methods');
+$assert(strpos($audit, "if (!in_array(\$_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true))") < strpos($audit, "cms_require_permission('roles.manage')"), 'audit route rejects non-read methods before authorization');
+$assert(!str_contains($audit, "\$_SERVER['REQUEST_METHOD'] === 'POST'"), 'audit route remains read-only');
+$assert(str_contains($users, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)') && str_contains($roles, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'user and role mutations retain CSRF validation');
+
+echo "Content admin route contract tests passed (70 assertions).\n";
