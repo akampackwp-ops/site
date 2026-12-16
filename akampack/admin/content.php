@@ -59,8 +59,8 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ذخیره شد.</div><?php endif; ?>
 <div class="content-toolbar">
 <nav class="content-tabs" aria-label="نوع محتوا">
-<a class="<?= $type === 'page' ? 'selected' : '' ?>" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=page') ?>">برگه‌ها</a>
-<a class="<?= $type === 'article' ? 'selected' : '' ?>" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=article') ?>">مقالات</a>
+<a class="<?= $type === 'page' ? 'selected' : '' ?>"<?= $type === 'page' ? ' aria-current="page"' : '' ?> href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=page') ?>">برگه‌ها</a>
+<a class="<?= $type === 'article' ? 'selected' : '' ?>"<?= $type === 'article' ? ' aria-current="page"' : '' ?> href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=article') ?>">مقالات</a>
 </nav>
 <a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content-create.php?type=' . $type) ?>">ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
 </div>
@@ -72,6 +72,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <a class="clear-filter" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $type) ?>">پاک‌کردن</a>
 </form>
 <section class="panel">
+<p class="content-summary" role="status" aria-live="polite">تعداد <?= (int) $totalItems ?> مورد<?= $totalItems > 0 ? ' · صفحه ' . (int) $page . ' از ' . (int) $totalPages : '' ?></p>
 <div class="table-wrap">
 <table>
 <thead><tr><th scope="col">عنوان</th><th scope="col">نشانی</th><th scope="col">وضعیت</th><th scope="col">آخرین تغییر</th><th scope="col">عملیات</th></tr></thead>
@@ -92,7 +93,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <?php if ($totalPages > 1): ?>
 <nav class="pagination" aria-label="صفحه‌بندی">
 <?php if ($page > 1): ?><a href="<?= cms_escape($listUrl . '&page=' . ($page - 1)) ?>">صفحه قبل</a><?php endif; ?>
-<span>صفحه <?= (int) $page ?> از <?= (int) $totalPages ?> · <?= (int) $totalItems ?> مورد</span>
+<span>صفحه <?= (int) $page ?> از <?= (int) $totalPages ?></span>
 <?php if ($page < $totalPages): ?><a href="<?= cms_escape($listUrl . '&page=' . ($page + 1)) ?>">صفحه بعد</a><?php endif; ?>
 </nav>
 <?php endif; ?>
