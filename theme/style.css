@@ -2469,3 +2469,11 @@ p:not(:first-child){margin-block-start:12px}
   }
 }
 
+/* Product hero image slider */
+.product-hero .visual{position:relative;overflow:hidden;background:#fff}
+.product-hero .visual .process-slides{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.product-hero .visual .process-slides img{object-fit:contain;background:#fff}
+.product-hero .visual .process-nav{inset:auto 0 14px;justify-content:center}
+.product-hero .visual .process-dots{padding:7px 10px;border-radius:30px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px)}
+.product-hero .visual .slider-dot{width:8px;height:8px}
+.product-hero .visual .slider-dot.is-active{width:22px}
