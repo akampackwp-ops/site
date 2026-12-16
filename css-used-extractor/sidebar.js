@@ -24,17 +24,7 @@ function pageAnalyzer(extraSheets,extraScripts){
  const sameSpec=(a,b)=>specificity(a).join(",")===specificity(b).join(",");
  const sameSetGlobal=(a,b)=>{const x=query(a),y=query(b);if(!x||!y||x.length!==y.length)return false;const set=new Set(x);return y.every(n=>set.has(n));};
  const sameSetInScope=(a,b)=>{const sx=scopedQuery(a),sy=scopedQuery(b);if(!sx||!sy||sx.length!==sy.length)return false;const set=new Set(sx);return sy.every(n=>set.has(n));};
- const evaluateConditions=conditions=>(conditions||[]).map(condition=>{
-  const text=String(condition||"").trim();
-  try{
-   if(/^@media\\b/i.test(text)){const queryText=text.replace(/^@media\\s*/i,"");return{condition:text,type:"media",status:typeof matchMedia==="function"?(matchMedia(queryText).matches?"active":"inactive"):"unknown"};}
-   if(/^@supports\\b/i.test(text)){const queryText=text.replace(/^@supports\\s*/i,"");return{condition:text,type:"supports",status:typeof CSS!=="undefined"&&typeof CSS.supports==="function"?(CSS.supports(queryText)?"active":"inactive"):"unknown"};}
-   if(/^@container\\b/i.test(text))return{condition:text,type:"container",status:"unknown",reason:"وابسته به اندازه و context کانتینر است."};
-   if(/^@layer\\b/i.test(text))return{condition:text,type:"layer",status:"cascade-context",reason:"ترتیب layer بر Cascade اثر دارد و از تطبیق DOM به‌تنهایی نتیجه نمی‌شود."};
-   if(/^@scope\\b/i.test(text))return{condition:text,type:"scope",status:"unknown",reason:"محدوده @scope به context انتخابگر وابسته است."};
-   return{condition:text,type:"other",status:"unknown"};
-  }catch(error){return{condition:text,type:"unknown",status:"unknown",error:String(error)};}
- });
+ const evaluateConditions=conditions=>CSS_CONDITION_EVALUATOR(conditions,{media:query=>typeof matchMedia==="function"&&matchMedia(query).matches,supports:query=>typeof CSS!=="undefined"&&typeof CSS.supports==="function"&&CSS.supports(query)});
  const simplify=selector=>{
   if(/[,:\[\]>+~]/.test(selector)||selector.includes("("))return;
   const tokens=selector.trim().split(/\s+/);if(tokens.length<3||tokens.some(t=>!t))return;
@@ -149,7 +139,7 @@ function render(result){
  $("findings").innerHTML='<div class="item"><b>قوانین کاملاً تکراری:</b> '+(result.exactDuplicateRules||[]).length+' مورد<br><b>گروه‌های Declaration مشترک:</b> '+result.duplicates.length+' گروه<br><b>هم‌پوشانی‌های احتمالی:</b> '+result.conflicts.length+' جفت<div class="small">فقط قوانین دارای selector، کل Declarationها و شرایط یکسان تکراری کامل شمرده می‌شوند. هم‌پوشانی‌ها به‌تنهایی تعارض قطعی نیستند و برنده Cascade حدس زده نمی‌شود. CSS محیط آزمایش حذف‌شده: '+(result.testHarnessExcludedRules||0)+' قانون.</div></div>'+(exactHtml||'<div class="item">قانون کاملاً تکراری پیدا نشد.</div>')+(duplicateHtml||'<div class="item">Declaration مشترکی در قوانین منطبق پیدا نشد.</div>')+(conflictHtml||'<div class="item">هم‌پوشانی مقداری روی عنصر مشترک پیدا نشد.</div>');
 }
 let busy=false;
-function analyzerExpression(extraSheets,extraScripts){return "(function(){const analyzeAriaCleanup="+analyzeAriaCleanup.toString()+";const analyzeCssFactoring="+analyzeCssFactoring.toString()+";const CSS_ANALYSIS_MODEL="+CSS_ANALYSIS_MODEL.toString()+";const CSS_FACTORIZATION_PARSER="+CSS_FACTORIZATION_PARSER.toString()+";const CSS_SELECTOR_METADATA="+CSS_SELECTOR_METADATA.toString()+";const CSS_SELECTOR_LIST_SPLITTER="+CSS_SELECTOR_LIST_SPLITTER.toString()+";return ("+pageAnalyzer.toString()+")("+JSON.stringify(extraSheets||[])+","+JSON.stringify(extraScripts||[])+");})()";}
+function analyzerExpression(extraSheets,extraScripts){return "(function(){const analyzeAriaCleanup="+analyzeAriaCleanup.toString()+";const analyzeCssFactoring="+analyzeCssFactoring.toString()+";const CSS_ANALYSIS_MODEL="+CSS_ANALYSIS_MODEL.toString()+";const CSS_FACTORIZATION_PARSER="+CSS_FACTORIZATION_PARSER.toString()+";const CSS_SELECTOR_METADATA="+CSS_SELECTOR_METADATA.toString()+";const CSS_SELECTOR_LIST_SPLITTER="+CSS_SELECTOR_LIST_SPLITTER.toString()+";const CSS_CONDITION_EVALUATOR="+CSS_CONDITION_EVALUATOR.toString()+";return ("+pageAnalyzer.toString()+")("+JSON.stringify(extraSheets||[])+","+JSON.stringify(extraScripts||[])+");})()";}
 function run(){if(busy)return;busy=true;analyzeButton.disabled=true;status.textContent="در حال تحلیل CSS و بررسی selectorها…";
   const expr=analyzerExpression([],[]);
  chrome.devtools.inspectedWindow.eval(expr,{useContentScriptContext:false},(result,exceptionInfo)=>{
