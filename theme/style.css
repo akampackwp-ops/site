@@ -2564,3 +2564,20 @@ p:not(:first-child){margin-block-start:12px}
   .product-hero+.ribbon .ribbon-inner{width:calc(100% - 24px);gap:4px}
   .product-hero+.ribbon .ribbon-inner article{padding-inline:2px}
 }
+
+
+/* Keep split-media photos fully visible on mobile */
+@media (max-width:750px) {
+  .split-media figure{
+    height:auto;
+    aspect-ratio:auto;
+    overflow:visible;
+  }
+  .split-media figure img{
+    width:100%;
+    height:auto;
+    max-height:none;
+    object-fit:contain;
+    object-position:center;
+  }
+}
