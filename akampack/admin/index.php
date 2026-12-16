@@ -81,6 +81,8 @@ h1{margin:0;font-size:25px}
 <?php foreach ($visibleNavigation as $item): ?>
 <?php if (!empty($item['active'])): ?>
 <a class="active" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-current="page"><?= cms_escape($item['label']) ?></a>
+<?php elseif ($item['permission'] === 'users.manage'): ?>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>"><?= cms_escape($item['label']) ?></a>
 <?php else: ?>
 <span aria-disabled="true" title="این بخش هنوز آماده نشده است"><?= cms_escape($item['label']) ?></span>
 <?php endif; ?>
