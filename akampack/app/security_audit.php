@@ -52,6 +52,21 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         if (is_link($directory) || !is_dir($directory) || !is_writable($directory)) {
             throw new RuntimeException('Audit directory is not safe.');
         }
+        $resolvedSecurityDirectory = realpath($securityDirectory);
+        $resolvedAuditDirectory = realpath($directory);
+        if ($resolvedSecurityDirectory === false || $resolvedAuditDirectory === false) {
+            throw new RuntimeException('Audit directory path cannot be resolved.');
+        }
+        $normalizedSecurityDirectory = rtrim(str_replace('\\\\', '/', $resolvedSecurityDirectory), '/');
+        $normalizedAuditDirectory = str_replace('\\\\', '/', $resolvedAuditDirectory);
+        $expectedAuditDirectory = $normalizedSecurityDirectory . '/audit';
+        if (PHP_OS_FAMILY === 'Windows') {
+            $normalizedAuditDirectory = strtolower($normalizedAuditDirectory);
+            $expectedAuditDirectory = strtolower($expectedAuditDirectory);
+        }
+        if ($normalizedAuditDirectory !== $expectedAuditDirectory) {
+            throw new RuntimeException('Audit directory resolves outside its expected parent.');
+        }
         @chmod($directory, 0700);
         clearstatcache(true, $directory);
         $directoryInfo = @stat($directory);
