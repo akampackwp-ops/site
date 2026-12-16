@@ -30,8 +30,8 @@ if ($privatePath === false) {
 }
 
 if ($documentRoot !== false) {
-    $privateNormalized = rtrim(str_replace('\\\\', '/', $privatePath), '/');
-    $documentNormalized = rtrim(str_replace('\\\\', '/', $documentRoot), '/');
+    $privateNormalized = rtrim(str_replace('\\', '/', $privatePath), '/');
+    $documentNormalized = rtrim(str_replace('\\', '/', $documentRoot), '/');
 
     // Windows paths are case-insensitive; Unix paths are case-sensitive.
     if (PHP_OS_FAMILY === 'Windows') {
