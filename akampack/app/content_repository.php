@@ -185,6 +185,42 @@ function cms_content_repository_list(
     return $statement->fetchAll();
 }
 
+/** Count matching metadata rows without loading private JSON source documents. */
+function cms_content_repository_count(
+    PDO $pdo,
+    string $type,
+    string $search = '',
+    string $status = 'all'
+): int {
+    if (!cms_content_json_type_is_valid($type)
+        || !in_array($status, ['all', 'draft', 'published', 'archived'], true)
+        || !is_string($search)
+        || preg_match('//u', $search) !== 1
+        || (function_exists('mb_strlen') ? mb_strlen($search, 'UTF-8') : strlen($search)) > 120) {
+        throw new InvalidArgumentException('Content count filters are invalid.');
+    }
+    $search = trim($search);
+    $sql = 'SELECT COUNT(*) FROM content_items WHERE content_type = :content_type';
+    if ($status !== 'all') {
+        $sql .= ' AND status = :status';
+    }
+    if ($search !== '') {
+        $sql .= ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
+    }
+    $statement = $pdo->prepare($sql);
+    $statement->bindValue(':content_type', $type, PDO::PARAM_STR);
+    if ($status !== 'all') {
+        $statement->bindValue(':status', $status, PDO::PARAM_STR);
+    }
+    if ($search !== '') {
+        $statement->bindValue(':title_search', $search, PDO::PARAM_STR);
+        $statement->bindValue(':slug_search', $search, PDO::PARAM_STR);
+    }
+    $statement->execute();
+    return (int) $statement->fetchColumn();
+}
+
+
 /**
  * Load one row and verify its canonical private source path and hash.
  * This intentionally fails closed if SQL and file storage have diverged.
