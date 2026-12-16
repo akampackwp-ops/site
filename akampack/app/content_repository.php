@@ -69,11 +69,9 @@ function cms_content_metadata_validate(array $input): array
  */
 function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $metadata, array $content): array
 {
-    if ($authorId < 1 || !$pdo->inTransaction() === false) {
-        // The repository owns the transaction boundary; nested transactions are rejected.
-        if ($authorId < 1 || $pdo->inTransaction()) {
-            throw new InvalidArgumentException('A valid author and an idle database connection are required.');
-        }
+    // The repository owns the transaction boundary; nested transactions are rejected.
+    if ($authorId < 1 || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('A valid author and an idle database connection are required.');
     }
     $metadata = cms_content_metadata_validate($metadata);
     $id = cms_content_json_new_id();
