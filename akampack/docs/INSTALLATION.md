@@ -392,3 +392,8 @@ C:\xampp\php\php.exe tests\content_admin_test.php
 ### هدرهای منابع و cache مدیریت
 
 پاسخ‌های مدیریت باید سیاست `Cross-Origin-Resource-Policy: same-origin` و `X-Permitted-Cross-Domain-Policies: none` را حفظ کنند. هدرهای `Cache-Control: no-store` و `Pragma: no-cache` نیز برای جلوگیری از cache شدن محتوای خصوصی فعال‌اند. آزمون قرارداد routeها اکنون ۵۷ assertion ایستا دارد؛ این بررسی جایگزین کنترل هدرهای واقعی در مرورگر، reverse proxy و محیط PHP 8.5 نیست.
+
+
+### ترتیب کنترل روش درخواست در صفحه گذرواژه
+
+صفحه تغییر گذرواژه ابتدا فقط روش‌های `GET`، `HEAD` و `POST` را می‌پذیرد و پیش از احراز هویت و اتصال DB، سایر روش‌ها را با `405` رد می‌کند. هدر `Allow` نیز روش‌های مجاز را اعلام می‌کند. آزمون قرارداد مسیرها اکنون ۶۱ assertion ایستا دارد؛ اجرای runtime روی PHP 8.5/XAMPP همچنان لازم است.
