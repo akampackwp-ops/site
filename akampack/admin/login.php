@@ -1,0 +1,66 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/auth.php';
+
+cms_auth_start();
+
+if (cms_current_user() !== null) {
+    header('Location: ' . CMS_BASE_PATH . '/admin/', true, 302);
+    exit;
+}
+
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
+        $error = 'درخواست معتبر نیست. صفحه را تازه‌سازی کنید.';
+    } else {
+        $username = trim((string) ($_POST['username'] ?? ''));
+        $password = (string) ($_POST['password'] ?? '');
+
+        if ($username !== '' && $password !== '') {
+            $statement = cms_auth_db()->prepare(
+                "SELECT id, password_hash, status FROM users WHERE username = :username LIMIT 1"
+            );
+            $statement->execute(['username' => $username]);
+            $user = $statement->fetch();
+
+            if ($user && $user['status'] === 'active' && password_verify($password, $user['password_hash'])) {
+                session_regenerate_id(true);
+                $_SESSION['cms_user_id'] = (int) $user['id'];
+                $_SESSION['cms_authenticated_at'] = time();
+                unset($_SESSION['cms_csrf']);
+                header('Location: ' . CMS_BASE_PATH . '/admin/', true, 303);
+                exit;
+            }
+        }
+
+        $error = 'نام کاربری یا گذرواژه صحیح نیست.';
+    }
+}
+?><!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ورود مدیر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f2f5f7;color:#1c2932;font-family:Tahoma,Arial,sans-serif}.panel{width:min(100%,420px);padding:32px;background:#fff;border:1px solid #dfe6ea;border-radius:16px}h1{margin:0 0 8px;font-size:23px}p{color:#667680;font-size:13px;line-height:1.9}label{display:block;margin:18px 0 7px;font-size:13px}input{width:100%;padding:12px;border:1px solid #ccd6dc;border-radius:8px;font:inherit}button{width:100%;margin-top:22px;padding:12px;border:0;border-radius:8px;background:#183c50;color:#fff;font:inherit;cursor:pointer}.error{padding:10px;border-radius:8px;background:#fff0ef;color:#8b2924}
+</style>
+</head>
+<body>
+<main class="panel">
+<h1>ورود به مدیریت</h1>
+<p>برای ورود، اطلاعات حساب مدیر را وارد کنید.</p>
+<?php if ($error !== ''): ?><p class="error"><?= cms_escape($error) ?></p><?php endif; ?>
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/login.php') ?>" autocomplete="on">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<label for="username">نام کاربری</label>
+<input id="username" name="username" type="text" maxlength="64" autocomplete="username" required autofocus>
+<label for="password">گذرواژه</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<button type="submit">ورود</button>
+</form>
+</main>
+</body>
+</html>
