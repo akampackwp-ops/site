@@ -112,23 +112,28 @@ function cms_rate_limit_secret(): string
     if ($lock === false) {
         throw new RuntimeException('بازکردن قفل کلید محدودسازی ممکن نیست.');
     }
-    $openedLock = fstat($lock);
-    $pathLock = @lstat($lockFile);
-    if (!is_array($openedLock) || !is_array($pathLock)
-        || (($openedLock['mode'] & 0170000) !== 0100000)
-        || (($pathLock['mode'] & 0170000) !== 0100000)
-        || $openedLock['dev'] !== $pathLock['dev']
-        || $openedLock['ino'] !== $pathLock['ino']) {
-        cms_rate_limit_close_stream($lock);
-        throw new RuntimeException('فایل قفل کلید در مسیر امن قرار ندارد.');
-    }
-    @chmod($lockFile, 0600);
-    clearstatcache(true, $lockFile);
-    $lockInfo = @stat($lockFile);
-    if (PHP_OS_FAMILY !== 'Windows'
-        && (!is_array($lockInfo) || (($lockInfo['mode'] & 0077) !== 0))) {
-        cms_rate_limit_close_stream($lock);
-        throw new RuntimeException('مجوز فایل قفل کلید محدودسازی بیش از حد باز است.');
+    try {
+        $openedLock = fstat($lock);
+        $pathLock = @lstat($lockFile);
+        if (!is_array($openedLock) || !is_array($pathLock)
+            || (($openedLock['mode'] & 0170000) !== 0100000)
+            || (($pathLock['mode'] & 0170000) !== 0100000)
+            || $openedLock['dev'] !== $pathLock['dev']
+            || $openedLock['ino'] !== $pathLock['ino']) {
+            throw new RuntimeException('فایل قفل کلید در مسیر امن قرار ندارد.');
+        }
+        @chmod($lockFile, 0600);
+        clearstatcache(true, $lockFile);
+        $lockInfo = @stat($lockFile);
+        if (PHP_OS_FAMILY !== 'Windows'
+            && (!is_array($lockInfo) || (($lockInfo['mode'] & 0077) !== 0))) {
+            throw new RuntimeException('مجوز فایل قفل کلید محدودسازی بیش از حد باز است.');
+        }
+    } catch (Throwable $preflightFailure) {
+        if (!cms_rate_limit_close_stream($lock)) {
+            cms_rate_limit_log_stream_close_failure();
+        }
+        throw $preflightFailure;
     }
 
     try {
