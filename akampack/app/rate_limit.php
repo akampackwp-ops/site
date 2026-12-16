@@ -115,9 +115,27 @@ function cms_rate_limit_secret(): string
             if ($handle === false) {
                 throw new RuntimeException('ساخت فایل کلید محدودسازی ناموفق بود.');
             }
-            @chmod($file, 0600);
-
             try {
+                // Validate the newly-created handle before writing any secret.
+                $createdHandleInfo = fstat($handle);
+                clearstatcache(true, $file);
+                $createdPathInfo = @lstat($file);
+                if (!is_array($createdHandleInfo) || !is_array($createdPathInfo)
+                    || (($createdHandleInfo['mode'] & 0170000) !== 0100000)
+                    || (($createdPathInfo['mode'] & 0170000) !== 0100000)
+                    || $createdHandleInfo['dev'] !== $createdPathInfo['dev']
+                    || $createdHandleInfo['ino'] !== $createdPathInfo['ino']) {
+                    throw new RuntimeException('هویت فایل تازه‌ساخته‌شده کلید محدودسازی معتبر نیست.');
+                }
+
+                @chmod($file, 0600);
+                clearstatcache(true, $file);
+                $createdHandleInfo = fstat($handle);
+                if (PHP_OS_FAMILY !== 'Windows'
+                    && (!is_array($createdHandleInfo) || (($createdHandleInfo['mode'] & 0077) !== 0))) {
+                    throw new RuntimeException('مجوز handle فایل تازه‌ساخته‌شده کلید محدودسازی بیش از حد باز است.');
+                }
+
                 $generated = random_bytes(32);
                 $written = 0;
                 while ($written < 32) {
