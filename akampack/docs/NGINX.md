@@ -1,0 +1,86 @@
+# راهنمای محافظت Nginx برای نصب CMS
+
+این فایل یک الگوی استقرار است، نه پیکربندی آماده برای کپی بدون بازبینی. مسیرهای واقعی هر سرور، نسخه PHP-FPM، socket، دامنه و محل public root باید توسط مدیر سرور تعیین شوند.
+
+## اصل‌های لازم
+
+- فقط پوشه عمومی برنامه در `root` قرار بگیرد؛ private storage و فایل تنظیمات خارج از document root بمانند.
+- فایل‌های مخفی، کد داخلی، مستندات، فایل‌های پشتیبان، خروجی دیتابیس و تنظیمات از HTTP قابل دسترسی نباشند.
+- اجرای PHP فقط برای فایل‌های PHP موردنیاز و با مسیر واقعی معتبر انجام شود.
+- `cgi.fix_pathinfo=0` در PHP-FPM تنظیم شود.
+- HTTPS در production اجباری باشد و هدرهای پراکسی فقط از پراکسی‌های مورداعتماد پذیرفته شوند.
+- این الگو جایگزین آزمون روی نسخه واقعی Nginx/PHP-FPM نیست.
+
+## قطعه پیشنهادی داخل server
+
+مقادیر `root`، `server_name` و `fastcgi_pass` را با مقادیر واقعی سرور جایگزین کنید. اگر بسته در ریشه دامنه نیست، locationها را با پیشوند نصب تطبیق دهید.
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name example.com;
+
+    root /var/www/example/public;
+    index index.php;
+
+    autoindex off;
+    server_tokens off;
+
+    # Hidden files are denied; ACME challenge path is the only exception.
+    location ~* (^|/)\.(?!well-known/acme-challenge/) {
+        deny all;
+    }
+
+    # Never serve configuration, source maps, manifests, dumps or backups.
+    location ~* \.(?:env|ini|log|sql|sqlite|db|ya?ml|toml|dist|bak|backup|old|orig|swp|tmp)$ {
+        deny all;
+    }
+
+    location ~* /(app|storage|private|tests|vendor|docs|database|migrations|\.git|\.github)(/|$) {
+        deny all;
+    }
+
+    location = /config.php { deny all; }
+    location = /installed.lock { deny all; }
+    location ~* ^/(?:composer\.(?:json|lock)|phpunit\.xml|Dockerfile|Makefile)$ {
+        deny all;
+    }
+
+    # Do not execute arbitrary PHP files uploaded or placed in public folders.
+    # Extend this allowlist only when a reviewed public PHP endpoint is added.
+    location ~ ^/(?:index|admin/index|admin/login|admin/logout)\.php$ {
+        try_files $uri =404;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_pass unix:/run/php/php-fpm.sock;
+    }
+
+    location ~ \.php(?:$|/) {
+        return 404;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+```
+
+## نکات تطبیق
+
+1. مسیر socket نمونه است؛ آن را از تنظیمات واقعی PHP-FPM بخوانید.
+2. اگر CMS به‌صورت front-controller یا زیرمسیر نصب شود، routing باید جداگانه و با مسیرهای دقیق طراحی و آزموده شود. در وضعیت فعلی، صفحه عمومی هنوز renderer واقعی ندارد.
+3. اگر مسیرهای admin در آینده endpointهای PHP دیگری پیدا کردند، فقط همان endpointهای بررسی‌شده به allowlist افزوده شوند؛ بازکردن عمومی تمام فایل‌های `.php` توصیه نمی‌شود.
+4. مسیر `/.well-known/acme-challenge/` فقط برای اعتبارسنجی گواهی است و نباید به‌عنوان مسیر عمومی فایل‌های دیگر استفاده شود.
+5. محدودیت‌های Nginx با `.htaccess` اعمال نمی‌شوند. نصب روی Nginx باید این قواعد را در سطح virtual host داشته باشد.
+6. بعد از هر تغییر، `nginx -t` و آزمون HTTP برای فایل‌های مجاز و غیرمجاز اجرا شود.
+
+## آزمون‌های ضروری قبل از انتشار
+
+- درخواست مستقیم به `/config.php`، `/installed.lock`، `/app/auth.php` و فایل‌های داخل `/docs/` باید رد شود.
+- فایل‌های dotfile، dump دیتابیس، log و backup نباید پاسخ محتوایی بدهند.
+- مسیرهای login، admin و logout باید فقط از endpointهای مشخص‌شده عبور کنند.
+- فایل PHP دلخواه در پوشه عمومی نباید اجرا شود.
+- نصب در ریشه دامنه و زیرمسیر، پس از تنظیم دقیق locationها، جداگانه آزموده شود.
+- HTTPS، کوکی Secure، خطاهای PHP-FPM و لاگ‌های Nginx بررسی شوند.
+
+**وضعیت:** این سند الگوی سخت‌سازی است. تا زمانی که روی سرور واقعی اجرا و آزمون نشده، پشتیبانی عملیاتی Nginx تأییدشده محسوب نمی‌شود.
