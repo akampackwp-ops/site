@@ -77,6 +77,6 @@ $assert(substr_count($edit, "cms_csrf_valid(\$_POST['csrf'] ?? null)") === 1, 'e
 
 $assert(str_contains($edit, "!array_key_exists('source_json', \$_POST)"), 'edit route requires the JSON source field to be present');
 $assert(str_contains($edit, "!is_string(\$_POST['source_json'])"), 'edit route rejects a non-string JSON source');
-$assert(str_contains($edit, "else {\\n        \$sourceText = \$_POST['source_json'];"), 'edit route uses only the explicitly submitted JSON source');
+$assert(str_contains($edit, "else {\n        \$sourceText = \$_POST['source_json'];"), 'edit route uses only the explicitly submitted JSON source');
 
 echo "Content admin route contract tests passed (51 assertions).\n";
