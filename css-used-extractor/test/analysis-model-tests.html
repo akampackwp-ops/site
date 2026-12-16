@@ -58,10 +58,20 @@ const selectorCases=[
  {name:"pseudo-stateهای فرم شناسایی شوند",selector:"input:required:invalid",target:"element",states:[":invalid",":required"],relaxed:"input"},
  {name:"pseudo-state لینک شناسایی شود",selector:"a:visited",target:"element",states:[":visited"],relaxed:"a"},
  {name:"pseudo-state ترکیبی با pseudo-element تفکیک شود",selector:".item:hover::after",target:"::after",states:[":hover"],relaxed:".item"},
+ {name:"pseudo در attribute string به‌اشتباه state تشخیص داده نشود",selector:'[data-state=":hover"]',target:"element",states:[],relaxed:'[data-state=":hover"]'},
+ {name:"pseudo در attribute value تک‌نقل‌قولی نادیده گرفته شود",selector:"[data-state=':focus']",target:"element",states:[],relaxed:"[data-state=':focus']"},
+ {name:"selector دارای :is بدون دستکاری معنایی باقی بماند",selector:":is(.a, .b)",target:"element",states:[],relaxed:":is(.a, .b)",functional:true},
+ {name:"selector دارای :not(:hover) بدون حذف داخلی باقی بماند",selector:".a:not(:hover)",target:"element",states:[],relaxed:".a:not(:hover)",functional:true},
+ {name:"selector دارای :has بدون ساده‌سازی خودکار باقی بماند",selector:".card:has(img)",target:"element",states:[],relaxed:".card:has(img)",functional:true},
+ {name:"pseudo-element تابعی part شناسایی شود",selector:"x-card::part(label)",target:"::part(label)",states:[],relaxed:"x-card::part(label)",functional:true},
+ {name:"escaped colon در نام class pseudo-state نباشد",selector:String.raw`.foo\\:hover`,target:"element",states:[],relaxed:String.raw`.foo\\:hover`},
+ {name:"دو pseudo-state مستقل با هم حذف شوند",selector:".button:hover:focus-visible",target:"element",states:[":focus-visible",":hover"],relaxed:".button"},
+ {name:"pseudo-element قدیمی و وضعیت پویا همزمان جدا شوند",selector:".x:active:before",target:"::before",states:[":active"],relaxed:".x"},
+ {name:"تابع nth-child با of selector دست‌نخورده بماند",selector:"li:nth-child(2n of .item)",target:"element",states:[],relaxed:"li:nth-child(2n of .item)",functional:true}
  {name:"placeholder-shown به‌عنوان وضعیت پویا ثبت شود",selector:"input:placeholder-shown",target:"element",states:[":placeholder-shown"],relaxed:"input"},
  {name:"open و user-invalid به‌عنوان وضعیت پویا ثبت شوند",selector:"dialog:open:user-invalid",target:"element",states:[":open",":user-invalid"],relaxed:"dialog"}
 ];
-results.push(...selectorCases.map(test=>{try{const meta=CSS_SELECTOR_METADATA(test.selector);return{name:test.name,pass:meta.pseudoTarget===test.target&&JSON.stringify(meta.pseudoStates)===JSON.stringify(test.states)&&meta.relaxed===test.relaxed};}catch(error){return{name:test.name,pass:false,error:String(error)};}}));
+results.push(...selectorCases.map(test=>{try{const meta=CSS_SELECTOR_METADATA(test.selector);return{name:test.name,pass:meta.pseudoTarget===test.target&&JSON.stringify(meta.pseudoStates)===JSON.stringify(test.states)&&meta.relaxed===test.relaxed&&!!meta.hasFunctionalPseudo===!!test.functional};}catch(error){return{name:test.name,pass:false,error:String(error)};}}));
 const selectorListCases=[
  {name:"comma بین دو selector جدا شود",input:".a, .b",expected:[".a",".b"]},
  {name:"comma داخل attribute string جدا نشود",input:'[data-label="a,b"], .c',expected:['[data-label="a,b"]',".c"]},
