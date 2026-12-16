@@ -60,16 +60,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $rehash = cms_auth_db()->prepare('UPDATE users SET password_hash = :password_hash WHERE id = :id');
                         $rehash->execute(['password_hash' => $newHash, 'id' => (int) $user['id']]);
                     }
-                    cms_login_rate_limit_clear($username, $ip);
-                    cms_security_audit_log('login_success', $username, $ip);
-                    session_regenerate_id(true);
-                    $_SESSION['cms_user_id'] = (int) $user['id'];
-                    $_SESSION['cms_authenticated_at'] = time();
-                    $_SESSION['cms_last_activity'] = time();
-                    $_SESSION['cms_session_rotated_at'] = time();
-                    unset($_SESSION['cms_csrf']);
-                    header('Location: ' . CMS_BASE_PATH . '/admin/', true, 303);
-                    exit;
+                    if (!session_regenerate_id(true)) {
+                        // Fail closed: valid credentials alone must not create
+                        // an authenticated session if fixation protection fails.
+                        $_SESSION = [];
+                        cms_security_audit_log('login_session_regeneration_failed', $username, $ip);
+                        $error = 'ورود در حال حاضر ممکن نیست. دوباره تلاش کنید.';
+                    } else {
+                        cms_login_rate_limit_clear($username, $ip);
+                        cms_security_audit_log('login_success', $username, $ip);
+                        $_SESSION['cms_user_id'] = (int) $user['id'];
+                        $_SESSION['cms_authenticated_at'] = time();
+                        $_SESSION['cms_last_activity'] = time();
+                        $_SESSION['cms_session_rotated_at'] = time();
+                        unset($_SESSION['cms_csrf']);
+                        header('Location: ' . CMS_BASE_PATH . '/admin/', true, 303);
+                        exit;
+                    }
                 }
 
                 cms_login_rate_limit_fail($username, $ip);
