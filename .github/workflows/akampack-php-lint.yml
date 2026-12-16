@@ -1,0 +1,42 @@
+name: AkamPack PHP syntax
+
+on:
+  push:
+    paths:
+      - "akampack/**/*.php"
+      - ".github/workflows/akampack-php-lint.yml"
+  pull_request:
+    paths:
+      - "akampack/**/*.php"
+      - ".github/workflows/akampack-php-lint.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-lint:
+    name: PHP 8.5 syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          coverage: none
+
+      - name: Lint all PHP files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' php_files < <(find akampack -type f -name '*.php' -print0)
+          if [ "${#php_files[@]}" -eq 0 ]; then
+            echo "No PHP files found."
+            exit 1
+          fi
+          for file in "${php_files[@]}"; do
+            php -l "$file"
+          done
