@@ -31,3 +31,6 @@ h1{margin:0;font-size:25px}
 .empty{padding:22px;background:#fff;border:1px dashed #d5dfe4;border-radius:12px;color:var(--muted);font-size:13px;line-height:1.9}
 @media(max-width:900px){.layout{grid-template-columns:200px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.layout{display:block}.sidebar{gap:14px;padding:16px;border-left:0;border-bottom:1px solid var(--line)}.brand{padding-bottom:12px}.nav{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar-note{display:none}.topbar{padding:14px 18px}.content{padding:26px 18px 40px}.heading{display:block}.grid{grid-template-columns:1fr}}
+
+.account-link{color:#52636e;text-decoration:none}
+.account-link:hover{color:var(--accent)}
