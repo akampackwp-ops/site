@@ -73,7 +73,7 @@ const selectorCases=[
  {name:"escaped colon در نام class pseudo-state نباشد",selector:String.raw`.foo\\:hover`,target:"element",states:[],relaxed:String.raw`.foo\\:hover`},
  {name:"دو pseudo-state مستقل با هم حذف شوند",selector:".button:hover:focus-visible",target:"element",states:[":focus-visible",":hover"],relaxed:".button"},
  {name:"pseudo-element قدیمی و وضعیت پویا همزمان جدا شوند",selector:".x:active:before",target:"::before",states:[":active"],relaxed:".x"},
- {name:"تابع nth-child با of selector دست‌نخورده بماند",selector:"li:nth-child(2n of .item)",target:"element",states:[],relaxed:"li:nth-child(2n of .item)",functional:true}
+ {name:"تابع nth-child با of selector دست‌نخورده بماند",selector:"li:nth-child(2n of .item)",target:"element",states:[],relaxed:"li:nth-child(2n of .item)",functional:true},
  {name:"placeholder-shown به‌عنوان وضعیت پویا ثبت شود",selector:"input:placeholder-shown",target:"element",states:[":placeholder-shown"],relaxed:"input"},
  {name:"open و user-invalid به‌عنوان وضعیت پویا ثبت شوند",selector:"dialog:open:user-invalid",target:"element",states:[":open",":user-invalid"],relaxed:"dialog"}
 ];
