@@ -301,11 +301,31 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
                 }
                 clearstatcache(true, $path);
                 $afterWriteInfo = fstat($handle);
-                if (!is_array($afterWriteInfo)
-                    || !isset($afterWriteInfo['size'])
-                    || !is_int($afterWriteInfo['size'])
-                    || $afterWriteInfo['size'] !== $originalSize + $length) {
-                    throw new RuntimeException('Audit log final size does not match the appended record.');
+                $afterWritePathInfo = @lstat($path);
+                $afterWriteResolvedInfo = @stat($path);
+                $expectedFinalSize = $originalSize + $length;
+                $afterWriteMetadataMatches = is_array($afterWriteInfo)
+                    && is_array($afterWritePathInfo)
+                    && is_array($afterWriteResolvedInfo)
+                    && (($afterWriteInfo['mode'] & 0170000) === 0100000)
+                    && (($afterWritePathInfo['mode'] & 0170000) === 0100000)
+                    && (($afterWriteResolvedInfo['mode'] & 0170000) === 0100000)
+                    && $afterWriteInfo['dev'] === $afterWritePathInfo['dev']
+                    && $afterWriteInfo['ino'] === $afterWritePathInfo['ino']
+                    && $afterWriteInfo['dev'] === $afterWriteResolvedInfo['dev']
+                    && $afterWriteInfo['ino'] === $afterWriteResolvedInfo['ino']
+                    && isset($afterWriteInfo['size'], $afterWritePathInfo['size'], $afterWriteResolvedInfo['size'])
+                    && is_int($afterWriteInfo['size'])
+                    && $afterWriteInfo['size'] === $expectedFinalSize
+                    && $afterWritePathInfo['size'] === $expectedFinalSize
+                    && $afterWriteResolvedInfo['size'] === $expectedFinalSize;
+                if ($afterWriteMetadataMatches && PHP_OS_FAMILY !== 'Windows') {
+                    $afterWriteMetadataMatches = (($afterWriteInfo['mode'] & 0077) === 0)
+                        && (($afterWritePathInfo['mode'] & 0077) === 0)
+                        && (($afterWriteResolvedInfo['mode'] & 0077) === 0);
+                }
+                if (!$afterWriteMetadataMatches) {
+                    throw new RuntimeException('Audit log final path identity, permissions or size verification failed.');
                 }
             } catch (Throwable $writeFailure) {
                 if (!cms_security_audit_rollback_append($handle, $originalSize, $path)) {
