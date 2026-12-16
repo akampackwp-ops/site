@@ -142,21 +142,43 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
 }
 
 /** Return a bounded, newest-first metadata list; body JSON is never loaded here. */
-function cms_content_repository_list(PDO $pdo, string $type, int $limit = 30, int $offset = 0): array
-{
-    if (!cms_content_json_type_is_valid($type) || $limit < 1 || $limit > 100 || $offset < 0 || $offset > 1000000) {
+function cms_content_repository_list(
+    PDO $pdo,
+    string $type,
+    int $limit = 30,
+    int $offset = 0,
+    string $search = '',
+    string $status = 'all'
+): array {
+    if (!cms_content_json_type_is_valid($type) || $limit < 1 || $limit > 100
+        || $offset < 0 || $offset > 1000000
+        || !in_array($status, ['all', 'draft', 'published', 'archived'], true)
+        || preg_match('//u', $search) !== 1
+        || (function_exists('mb_strlen') ? mb_strlen($search, 'UTF-8') : strlen($search)) > 120) {
         throw new InvalidArgumentException('Content list filters are invalid.');
     }
-    $statement = $pdo->prepare(
-        'SELECT id, public_id, content_type, slug, title, excerpt, status,
-                source_hash, seo_title, seo_description, author_id,
-                created_at, updated_at, published_at
-         FROM content_items
-         WHERE content_type = :content_type
-         ORDER BY updated_at DESC, id DESC
-         LIMIT :row_limit OFFSET :row_offset'
-    );
+    $search = trim($search);
+    $sql = 'SELECT id, public_id, content_type, slug, title, excerpt, status,
+                   source_hash, seo_title, seo_description, author_id,
+                   created_at, updated_at, published_at
+            FROM content_items WHERE content_type = :content_type';
+    if ($status !== 'all') {
+        $sql .= ' AND status = :status';
+    }
+    if ($search !== '') {
+        // INSTR avoids treating user-supplied percent/underscore as LIKE wildcards.
+        $sql .= ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
+    }
+    $sql .= ' ORDER BY updated_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset';
+    $statement = $pdo->prepare($sql);
     $statement->bindValue(':content_type', $type, PDO::PARAM_STR);
+    if ($status !== 'all') {
+        $statement->bindValue(':status', $status, PDO::PARAM_STR);
+    }
+    if ($search !== '') {
+        $statement->bindValue(':title_search', $search, PDO::PARAM_STR);
+        $statement->bindValue(':slug_search', $search, PDO::PARAM_STR);
+    }
     $statement->bindValue(':row_limit', $limit, PDO::PARAM_INT);
     $statement->bindValue(':row_offset', $offset, PDO::PARAM_INT);
     $statement->execute();
