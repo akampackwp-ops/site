@@ -117,6 +117,7 @@ function cms_content_json_paths(string $type, string $id): array
     }
     return [
         'current' => $base,
+        'relative' => $folderName . '/' . $id . '.json',
         'lock' => $lock,
         'revisions' => $revisionBase,
         'revision_directory' => $revisionFolder,
@@ -235,7 +236,7 @@ function cms_content_json_load(string $type, string $id): array
         $file = cms_content_json_read_path($paths['current']);
         $document = json_decode($file['bytes'], true, 32, JSON_THROW_ON_ERROR);
         cms_content_json_validate_document($document, $type, $id);
-        return ['document' => $document, 'hash' => $file['hash']];
+        return ['document' => $document, 'hash' => $file['hash'], 'relative_path' => $paths['relative']];
     } finally {
         flock($lockHandle, LOCK_UN);
         fclose($lockHandle);
@@ -383,7 +384,12 @@ function cms_content_json_save(
         if (!hash_equals($hash, $saved['hash'])) {
             throw new RuntimeException('The saved content failed its post-write hash check.');
         }
-        return ['document' => $document, 'hash' => $hash, 'revision' => $revision];
+        return [
+            'document' => $document,
+            'hash' => $hash,
+            'revision' => $revision,
+            'relative_path' => $paths['relative'],
+        ];
     } finally {
         flock($lockHandle, LOCK_UN);
         fclose($lockHandle);
