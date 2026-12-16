@@ -444,18 +444,16 @@ try {
         // have succeeded. Otherwise a failed DROP could leave an unmarked,
         // partially installed database that looks like a fresh installation.
         if ($cleanupComplete && $installLockCreated) {
-            if ($installLockCreated) {
-                        $markerPathInfo = @lstat($installLockPath);
-                        $markerMatches = is_array($markerPathInfo)
-                            && (($markerPathInfo['mode'] & 0170000) === 0100000)
-                            && is_array($installLockIdentity)
-                            && $markerPathInfo['dev'] === $installLockIdentity['dev']
-                            && $markerPathInfo['ino'] === $installLockIdentity['ino'];
-                        if (!$markerMatches || !@unlink($installLockPath)) {
-                            $cleanupComplete = false;
-                            error_log('CMS installer cleanup could not safely remove its install marker.');
-                        }
-                    }
+            $markerPathInfo = @lstat($installLockPath);
+            $markerMatches = is_array($markerPathInfo)
+                && (($markerPathInfo['mode'] & 0170000) === 0100000)
+                && is_array($installLockIdentity)
+                && $markerPathInfo['dev'] === $installLockIdentity['dev']
+                && $markerPathInfo['ino'] === $installLockIdentity['ino'];
+            if (!$markerMatches || !@unlink($installLockPath)) {
+                $cleanupComplete = false;
+                error_log('CMS installer cleanup could not safely remove its install marker.');
+            }
         }
     }
     error_log('CMS installer failed: ' . get_class($exception));
