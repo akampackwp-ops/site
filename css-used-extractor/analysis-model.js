@@ -79,6 +79,14 @@ function parseCssRulesForFactoring(source){
  }
  return rules;
 }
+function selectorMetadata(selector){
+ const text=String(selector||"");
+ const pseudoTargets=(text.match(/::[\w-]+(?:\([^)]*\))?|:(?:before|after|first-line|first-letter)\b/g)||[]).map(value=>value.startsWith("::")?value:"::"+value.slice(1));
+ const pseudoStates=(text.match(/:(?:hover|focus|focus-visible|focus-within|active|visited|link|target|checked|disabled|enabled|required|optional|valid|invalid|read-only|read-write)\b/g)||[]).sort();
+ const relaxed=text.replace(/::[\w-]+(?:\([^)]*\))?/g,"").replace(/:(?:before|after|first-line|first-letter)\b/g,"").replace(/:(?:hover|focus|focus-visible|focus-within|active|visited|link|target|checked|disabled|enabled|required|optional|valid|invalid|read-only|read-write)\b/g,"");
+ return{pseudoTarget:pseudoTargets.join("")||"element",pseudoStates,relaxed};
+}
+root.CSS_SELECTOR_METADATA=selectorMetadata;
 root.CSS_FACTORIZATION_PARSER=parseCssRulesForFactoring;
 root.CSS_ANALYSIS_MODEL=analyzeDeclarationRelationships;
 })(window);
