@@ -225,11 +225,11 @@ $assert(str_contains($auditPage, 'json_decode($line, true, 8, JSON_THROW_ON_ERRO
 $assert(str_contains($auditPage, 'array_slice(array_reverse($records), 0, 100)') && str_contains($auditPage, 'flock($handle, LOCK_UN)') && str_contains($auditPage, 'fclose($handle)'), 'audit reader limits display to the latest 100 records and releases resources');
 
 
-$assert(str_contains($auditPage, "@stat($securityDirectory)") && str_contains($auditPage, "@stat($directory)"), 'audit reader inspects private directory permission metadata');
-$assert(str_contains($auditPage, "($securityDirectoryInfo['mode'] & 0077) !== 0") && str_contains($auditPage, "($auditDirectoryInfo['mode'] & 0077) !== 0"), 'audit reader rejects group or world access to private audit directories');
-$assert(str_contains($auditPage, "($opened['mode'] & 0077) !== 0"), 'audit reader rejects a monthly file with overly broad permissions before locking');
-$assert(str_contains($auditPage, "($locked['mode'] & 0077) !== 0"), 'audit reader rechecks opened file permissions after acquiring the shared lock');
-$assert(str_contains($auditPage, "$locked['size'] > 8388608") && str_contains($auditPage, '$lockedSize = $locked[\\'size\\']'), 'audit reader revalidates the bounded file size while locked');
+$assert(str_contains($auditPage, '@stat($securityDirectory)') && str_contains($auditPage, '@stat($directory)'), 'audit reader inspects private directory permission metadata');
+$assert(str_contains($auditPage, '($securityDirectoryInfo[\'mode\'] & 0077) !== 0') && str_contains($auditPage, '($auditDirectoryInfo[\'mode\'] & 0077) !== 0'), 'audit reader rejects group or world access to private audit directories');
+$assert(str_contains($auditPage, '($opened[\'mode\'] & 0077) !== 0'), 'audit reader rejects a monthly file with overly broad permissions before locking');
+$assert(str_contains($auditPage, '($locked[\'mode\'] & 0077) !== 0'), 'audit reader rechecks opened file permissions after acquiring the shared lock');
+$assert(str_contains($auditPage, '$locked[\'size\'] > 8388608') && str_contains($auditPage, '$lockedSize = $locked[\'size\']'), 'audit reader revalidates the bounded file size while locked');
 $assert(str_contains($auditPage, '$afterReadHandle = fstat($handle)') && str_contains($auditPage, '$afterReadPath = @lstat($path)'), 'audit reader captures handle and pathname metadata after reading');
 $assert(str_contains($auditPage, '$afterReadResolved = @stat($path)') && str_contains($auditPage, '$readMetadataMatches = is_array($afterReadHandle)'), 'audit reader verifies resolved pathname metadata after reading');
 $assert(str_contains($auditPage, '$afterReadHandle[\\'dev\\'] === $locked[\\'dev\\']') && str_contains($auditPage, '$afterReadPath[\\'ino\\'] === $locked[\\'ino\\']'), 'audit reader ensures device and inode identity remain stable throughout the read');
