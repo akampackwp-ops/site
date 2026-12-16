@@ -272,8 +272,14 @@ function cms_rate_limit_update(string $key, callable $update): mixed
                     throw new RuntimeException('زمان تلاش در رکورد محدودسازی معتبر نیست.');
                 }
             }
-            if (isset($state['blocked_until']) && $state['blocked_until'] > (time() + CMS_LOGIN_RATE_LIMIT_LOCKOUT)) {
-                throw new RuntimeException('زمان پایان مسدودسازی رکورد محدودسازی معتبر نیست.');
+            $validationNow = time();
+            if (isset($state['blocked_until'])
+                && ($state['blocked_until'] > ($validationNow + CMS_LOGIN_RATE_LIMIT_LOCKOUT)
+                    || count($state['attempts']) < CMS_LOGIN_RATE_LIMIT_MAX)) {
+                throw new RuntimeException('زمان یا وضعیت مسدودسازی رکورد محدودسازی معتبر نیست.');
+            }
+            if (!isset($state['blocked_until']) && count($state['attempts']) >= CMS_LOGIN_RATE_LIMIT_MAX) {
+                throw new RuntimeException('تعداد تلاش‌ها با وضعیت مسدودسازی رکورد سازگار نیست.');
             }
         }
 
