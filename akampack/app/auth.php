@@ -29,6 +29,10 @@ if ($basePath === '/') {
 }
 define('CMS_BASE_PATH', $basePath);
 
+const CMS_SESSION_IDLE_TIMEOUT = 1800;
+const CMS_SESSION_ABSOLUTE_TIMEOUT = 43200;
+const CMS_SESSION_REGENERATE_INTERVAL = 900;
+
 function cms_auth_start(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
@@ -37,6 +41,10 @@ function cms_auth_start(): void
 
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
+    ini_set('session.use_trans_sid', '0');
+    ini_set('session.cookie_httponly', '1');
+    ini_set('session.cookie_samesite', 'Lax');
+
     session_name('cms_session');
     session_set_cookie_params([
         'lifetime' => 0,
@@ -46,6 +54,52 @@ function cms_auth_start(): void
         'samesite' => 'Lax',
     ]);
     session_start();
+
+    if (!isset($_SESSION['cms_user_id'])) {
+        return;
+    }
+
+    $now = time();
+    $authenticatedAt = filter_var($_SESSION['cms_authenticated_at'] ?? null, FILTER_VALIDATE_INT);
+    $lastActivity = filter_var($_SESSION['cms_last_activity'] ?? null, FILTER_VALIDATE_INT);
+
+    if (!$authenticatedAt || !$lastActivity
+        || ($now - $lastActivity) > CMS_SESSION_IDLE_TIMEOUT
+        || ($now - $authenticatedAt) > CMS_SESSION_ABSOLUTE_TIMEOUT
+        || $lastActivity > $now
+        || $authenticatedAt > $now) {
+        cms_auth_clear_session();
+        return;
+    }
+
+    $lastRotation = filter_var($_SESSION['cms_session_rotated_at'] ?? null, FILTER_VALIDATE_INT);
+    if (!$lastRotation || ($now - $lastRotation) >= CMS_SESSION_REGENERATE_INTERVAL) {
+        session_regenerate_id(true);
+        $_SESSION['cms_session_rotated_at'] = $now;
+    }
+
+    $_SESSION['cms_last_activity'] = $now;
+}
+
+function cms_auth_clear_session(): void
+{
+    $_SESSION = [];
+
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', [
+            'expires' => time() - 42000,
+            'path' => $params['path'],
+            'domain' => $params['domain'],
+            'secure' => $params['secure'],
+            'httponly' => $params['httponly'],
+            'samesite' => $params['samesite'] ?? 'Lax',
+        ]);
+    }
+
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_destroy();
+    }
 }
 
 function cms_auth_db(): PDO
@@ -86,7 +140,7 @@ function cms_current_user(): ?array
     $user = $statement->fetch();
 
     if (!$user || $user['status'] !== 'active') {
-        unset($_SESSION['cms_user_id']);
+        cms_auth_clear_session();
         return null;
     }
 
