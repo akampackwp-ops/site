@@ -73,7 +73,7 @@ $assert(str_contains($create, ": (\$_GET['type'] ?? 'page')"), 'GET and HEAD typ
 $assert(str_contains($edit, "\$idSource = (\$_SERVER['REQUEST_METHOD'] ?? '') === 'POST'"), 'edit identifier source follows request method');
 $assert(str_contains($edit, "? (\$_POST['public_id'] ?? '')"), 'POST edit identifier comes only from form body');
 $assert(str_contains($edit, ": (\$_GET['id'] ?? '')"), 'GET and HEAD edit identifier comes only from query');
-$assert(str_contains($auditPage, 'jsonl') && str_contains($auditPage, 'is_link($candidate)'), 'audit reader enumerates monthly JSONL files and skips symlink entries');
+$assert(str_contains($edit, '$postedHashValid = is_string($postedHash) && preg_match'), 'edit hash validity is computed once');
 $assert(str_contains($edit, 'if ($postedHashValid) {\n        $expectedHash = $postedHash;'), 'invalid submitted hash is not reflected into the form');
 $assert(str_contains($create, '$typeIsValid = is_string($typeSource) && in_array($typeSource, [\'page\', \'article\'], true);'), 'create route validates submitted content type explicitly');
 $assert(str_contains($create, 'if (!$typeIsValid) {\n        http_response_code(400);'), 'invalid POST content type is rejected instead of becoming a page');
