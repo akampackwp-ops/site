@@ -483,8 +483,7 @@ async function saveReportDirectly(){
   if(!scopeSlug)scopeSlug="selected-element";
   const timePart=String(pack.stamp||new Date().toISOString()).replace(/[-:.]/g,"").replace("T","-");
   const folderBase="report-"+scopeSlug+"-"+timePart;
-  const folderName=await uniqueReportFolderName(handle,folderBase);
-  pack.folderName=folderName;
+  pack.folderName=folderBase;
   let permission="prompt";try{permission=await handle.queryPermission({mode:"readwrite"});}catch(_){permission="prompt";}
   if(permission!=="granted"){
    await storePendingReport(pack);
@@ -492,6 +491,8 @@ async function saveReportDirectly(){
    status.textContent="دسترسی نوشتن نیاز به تأیید در صفحه مستقل دارد؛ گزارش آماده شده و پس از تأیید همان‌جا ذخیره می‌شود.";
    return;
   }
+  const folderName=await uniqueReportFolderName(handle,folderBase);
+  pack.folderName=folderName;
   const dir=await handle.getDirectoryHandle(folderName,{create:true});
   for(const [name,content] of pack.files){
    const file=await dir.getFileHandle(name,{create:true});
