@@ -112,7 +112,11 @@ try {
     $assert(is_array($row), 'find returns row');
     $assert($row['source_document']['content']['title'] === 'محتوای فارسی', 'find loads private Persian source');
     $assert($row['source_hash'] === $created['source_hash'], 'SQL and file hashes match');
-    $tests += 3;
+    $tamper = $pdo->prepare('UPDATE content_items SET source_hash = :hash WHERE public_id = :id');
+    $tamper->execute(['hash' => str_repeat('0', 64), 'id' => $created['public_id']]);
+    $throws(static fn () => cms_content_repository_find($pdo, $created['public_id']), 'SQL and JSON hash divergence rejected');
+    $tamper->execute(['hash' => $created['source_hash'], 'id' => $created['public_id']]);
+    $tests += 5;
 
     $list = cms_content_repository_list($pdo, 'page', 10, 0);
     $assert(count($list) === 1, 'list returns metadata row');
