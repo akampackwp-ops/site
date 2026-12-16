@@ -102,9 +102,17 @@ function cms_rate_limit_secret(): string
     }
     @chmod($directory, 0700);
     clearstatcache(true, $directory);
+    $securityDirectoryPathInfo = @lstat($directory);
     $securityDirectoryInfo = @stat($directory);
+    if (!is_array($securityDirectoryPathInfo) || !is_array($securityDirectoryInfo)
+        || (($securityDirectoryPathInfo['mode'] & 0170000) !== 0040000)
+        || (($securityDirectoryInfo['mode'] & 0170000) !== 0040000)
+        || $securityDirectoryPathInfo['dev'] !== $securityDirectoryInfo['dev']
+        || $securityDirectoryPathInfo['ino'] !== $securityDirectoryInfo['ino']) {
+        throw new RuntimeException('هویت پوشه کلید امنیتی پس از تغییر مجوز معتبر نیست.');
+    }
     if (PHP_OS_FAMILY !== 'Windows'
-        && (!is_array($securityDirectoryInfo) || (($securityDirectoryInfo['mode'] & 0077) !== 0))) {
+        && (($securityDirectoryInfo['mode'] & 0077) !== 0)) {
         throw new RuntimeException('مجوز پوشه کلید امنیتی بیش از حد باز است.');
     }
 
