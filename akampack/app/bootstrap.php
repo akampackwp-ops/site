@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 if (PHP_VERSION_ID < 80500) {
     http_response_code(503);
-    exit('سامانه مدیریت محتوا requires PHP 8.5 or newer.');
+    exit('این سامانه به PHP 8.5 یا بالاتر نیاز دارد.');
 }
 
 
@@ -16,7 +16,7 @@ if (!is_file($rootConfig)) {
 $config = require $rootConfig;
 if (!is_array($config) || empty($config['private_path']) || empty($config['db'])) {
     http_response_code(503);
-    exit('سامانه مدیریت محتوا configuration is invalid.');
+    exit('تنظیمات سامانه معتبر نیست.');
 }
 
 $privatePath = realpath((string)$config['private_path']);
