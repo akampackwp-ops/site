@@ -61,6 +61,9 @@ const coverageCases=[
  {name:"div ساده broad باشد",selector:"div",meta:{pseudoTarget:"element"},expected:"broad"},
  {name:"pseudo تابعی با کلاس داخلی qualified باشد",selector:":not(.disabled)",meta:{pseudoTarget:"element"},expected:"qualified"},
  {name:"ترکیب چندتگی structural باشد",selector:"main article p",meta:{pseudoTarget:"element"},expected:"structural"},
+ {name:"selector رابطه‌ای کلاس‌دار structural باشد",selector:".container .item",meta:{pseudoTarget:"element"},expected:"structural"},
+ {name:"فاصله داخل pseudo تابعی رابطه بیرونی نسازد",selector:":is(.a, .b)",meta:{pseudoTarget:"element"},expected:"qualified"},
+
  {name:"selector تگ ساده broad باشد",selector:"section",meta:{pseudoTarget:"element"},expected:"broad"},
  {name:"ریشه صفحه broad باشد",selector:":root",meta:{pseudoTarget:"element"},expected:"broad"},
  {name:"selector کلاس‌دار qualified باشد",selector:".card",meta:{pseudoTarget:"element"},expected:"qualified"},
