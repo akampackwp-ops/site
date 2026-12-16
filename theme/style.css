@@ -2496,21 +2496,33 @@ p:not(:first-child){margin-block-start:12px}
   .product-hero .visual{
     width:100%;
     height:auto!important;
-    aspect-ratio:4/3;
+    aspect-ratio:auto;
     overflow:hidden;
+    background:transparent;
   }
   .product-hero .visual .process-slides{
+    position:relative;
+    inset:auto;
+    width:100%;
+    height:auto;
+    overflow:visible;
+  }
+  .product-hero .visual .process-slides img{
     position:absolute;
     inset:0;
     width:100%;
-    height:100%;
-  }
-  .product-hero .visual .process-slides img{
-    width:100%;
-    height:100%;
+    height:auto;
     object-fit:contain!important;
     object-position:center;
     background:transparent!important;
+  }
+  .product-hero .visual .process-slides img.is-active{
+    position:relative;
+    inset:auto;
+    display:block;
+    width:100%;
+    height:auto;
+    object-fit:contain!important;
   }
   .product-hero .hero-rail{display:none}
   .product-hero .product-intro{
@@ -2545,10 +2557,10 @@ p:not(:first-child){margin-block-start:12px}
   .product-hero+.ribbon .ribbon-inner i svg{width:28px;height:28px}
   .product-hero+.ribbon .ribbon-inner article>div{width:100%}
   .product-hero+.ribbon .ribbon-inner b{font-size:11px;line-height:1.8}
-  .product-hero+.ribbon .ribbon-inner small{font-size:10px;line-height:1.8}
+  .product-hero+.ribbon .ribbon-inner small{display:none}
 }
 @media (max-width:420px) {
-  .product-hero .visual{aspect-ratio:4/3}
+  .product-hero .visual{aspect-ratio:auto}
   .product-hero+.ribbon .ribbon-inner{width:calc(100% - 24px);gap:4px}
   .product-hero+.ribbon .ribbon-inner article{padding-inline:2px}
 }
