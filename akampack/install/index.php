@@ -287,14 +287,18 @@ try {
     ];
     $configSource = "<?php\ndeclare(strict_types=1);\n\nreturn " . var_export($config, true) . ";\n";
     $temporaryConfig = $configFile . '.' . bin2hex(random_bytes(16)) . '.tmp';
+    $temporaryConfigCreated = false;
     if (is_link($configFile) || file_exists($configFile)) {
         throw new RuntimeException('Config destination already exists.');
     }
     // Exclusive creation avoids following or truncating a pre-existing path.
     $configHandle = @fopen($temporaryConfig, 'x+b');
     if ($configHandle === false) {
+        // Exclusive creation failed: this process does not own the path and
+        // must never attempt to remove a pre-existing colliding file.
         throw new RuntimeException('Temporary config could not be created exclusively.');
     }
+    $temporaryConfigCreated = true;
     try {
         $configHandleInfo = fstat($configHandle);
         $configPathInfo = @lstat($temporaryConfig);
@@ -410,7 +414,7 @@ try {
 } catch (Throwable $exception) {
     $cleanupComplete = true;
     if (!$configActivated) {
-        if (is_string($temporaryConfig)) {
+        if ($temporaryConfigCreated && is_string($temporaryConfig)) {
             $temporaryPathInfo = @lstat($temporaryConfig);
             $temporaryMatches = is_array($temporaryPathInfo)
                 && (($temporaryPathInfo['mode'] & 0170000) === 0100000)
@@ -420,6 +424,8 @@ try {
             if (!$temporaryMatches || !@unlink($temporaryConfig)) {
                 $cleanupComplete = false;
                 error_log('CMS installer cleanup could not safely remove its temporary config file.');
+            } else {
+                $temporaryConfigCreated = false;
             }
         }
         if (isset($pdo) && $pdo instanceof PDO) {
