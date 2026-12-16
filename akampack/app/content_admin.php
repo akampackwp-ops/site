@@ -53,3 +53,37 @@ function cms_content_admin_decode_source(mixed $source): array
 
     return $document;
 }
+
+
+/**
+ * Store a short-lived, allowlisted content-management notice in the authenticated
+ * session. User input is never accepted as a notice code or display text.
+ */
+function cms_content_admin_flash_set(array &$session, string $code, ?int $now = null): void
+{
+    if (!in_array($code, ['created', 'updated'], true)) {
+        throw new InvalidArgumentException('Content notice code is not allowed.');
+    }
+    $session['cms_content_notice'] = [
+        'code' => $code,
+        'expires_at' => ($now ?? time()) + 120,
+    ];
+}
+
+/**
+ * Consume the one-time notice. Invalid, expired and malformed values are erased.
+ */
+function cms_content_admin_flash_take(array &$session, ?int $now = null): ?string
+{
+    $notice = $session['cms_content_notice'] ?? null;
+    unset($session['cms_content_notice']);
+    if (!is_array($notice)
+        || !isset($notice['code'], $notice['expires_at'])
+        || !is_string($notice['code'])
+        || !in_array($notice['code'], ['created', 'updated'], true)
+        || !is_int($notice['expires_at'])
+        || $notice['expires_at'] < ($now ?? time())) {
+        return null;
+    }
+    return $notice['code'];
+}
