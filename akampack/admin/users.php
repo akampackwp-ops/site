@@ -264,7 +264,7 @@ foreach ($roleMapQuery->fetchAll() as $assignedRole) {
 <tbody>
 <?php foreach ($users as $item): ?>
 <tr>
-<td><?= cms_escape((string) $item['username']) ?></td>
+<th scope="row"><?= cms_escape((string) $item['username']) ?></th>
 <td><?= implode('، ', array_map(static fn (array $role): string => cms_escape((string) $role['name']), $userRoles[(int) $item['id']] ?? [])) ?: 'بدون نقش' ?></td>
 <td class="<?= $item['status'] === 'active' ? 'status' : 'disabled' ?>"><?= $item['status'] === 'active' ? 'فعال' : 'غیرفعال' ?></td>
 <td class="actions">
@@ -274,7 +274,7 @@ foreach ($roleMapQuery->fetchAll() as $assignedRole) {
 <input type="hidden" name="action" value="status">
 <input type="hidden" name="user_id" value="<?= (int) $item['id'] ?>">
 <input type="hidden" name="status" value="<?= $item['status'] === 'active' ? 'disabled' : 'active' ?>">
-<button type="submit"><?= $item['status'] === 'active' ? 'غیرفعال‌کردن' : 'فعال‌کردن' ?></button>
+<button type="submit" aria-label="<?= cms_escape(($item['status'] === 'active' ? 'غیرفعال‌کردن حساب ' : 'فعال‌کردن حساب ') . (string) $item['username']) ?>"><?= $item['status'] === 'active' ? 'غیرفعال‌کردن' : 'فعال‌کردن' ?></button>
 </form>
 <?php else: ?>حساب فعلی<?php endif; ?>
 </td>
