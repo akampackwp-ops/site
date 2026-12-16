@@ -1,7 +1,7 @@
 /* Canonical AkamPack coding profile. Keep shared CSS and RTL overrides as separate outputs. */
 window.AKAMPACK_STANDARDS = Object.freeze({
   id: "akampack-web",
-  version: "1.0.0",
+  version: "1.1.0",
   label: "استاندارد اصلی توسعه وب آکام‌پک",
   sourceFiles: [
     "theme/style.css",
@@ -46,6 +46,10 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     "فیلدهای فرم باید label واقعی یا نام دسترس‌پذیر معتبر داشته باشند.",
     "tabindex مثبت استفاده نکن؛ ترتیب طبیعی DOM را حفظ کن.",
     "ارجاع‌های aria-labelledby، aria-describedby و aria-controls باید به ID یکتا و موجود برسند.",
+    "ویژگی‌های aria-label، aria-hidden، aria-modal و role فقط وقتی نگه داشته شوند که نام دسترس‌پذیر، پنهان‌سازی تزئینی، مودال واقعی یا نقش سفارشی را تأمین کنند.",
+    "aria-label تکراری با متن قابل مشاهده، aria-hidden=false، aria-modal=false و role تکراری با semantics بومی تگ، در صورت نبود ارجاع CSS/JS پیشنهاد حذف شوند.",
+    "aria-hidden=true روی SVG/آیکون تزئینی و aria-label ضروری کنترل بدون متن نباید حذف شوند.",
+    "role=button روی div یا role=dialog روی عنصر سفارشی ممکن است ضروری باشد؛ بدون جایگزین native حذف نشود.",
     "aria-hidden نباید کنترل فوکوس‌پذیر فعال در خود داشته باشد.",
     "فوکوس صفحه‌کلید باید واضح و با focus-visible قابل مشاهده باشد.",
     "کنتراست متن معمولی با پس‌زمینه حداقل 4.5:1 باشد.",
@@ -87,6 +91,9 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     "قواعد RTL هرگز با CSS عمومی ادغام یا در style.css کپی نشوند؛ خروجی RTL فقط در theme/rtl.css باشد.",
     "پیش از ساخت کلاس یا rule جدید، کلاس‌ها، توکن‌ها و کامپوننت‌های موجود در style.css بررسی شوند.",
     "قواعد تکراری در یک context، selector، specificity و media condition یکسان ادغام شوند؛ تفاوت cascade یا breakpoint حذف نشود.",
+    "Declarationهای مشترک در selectorهای متوالی و هم‌specificity به یک selector group تبدیل شوند و declarationهای متفاوت جدا بمانند.",
+    "برای کامپوننت‌های هم‌ساختار با کلاس پایه مشترک، تفاوت مقادیر با modifierهای معنادار مانند with100 و with150 تعریف شود؛ HTML و CSS باید هم‌زمان پیشنهاد شوند.",
+    "تبدیل کلاس‌های مستقل به کلاس پایه و modifier فقط وقتی پیشنهاد شود که عناصر HTML تگ یکسان و کلاس پایه مشترک داشته باشند؛ نام و نقش کامپوننت حدس زده نشود.",
     "از :scope و @scope استفاده نشود.",
     "letter-spacing در پروژه استفاده نشود.",
     "ویژگی‌های منطقی مانند margin-inline، padding-inline، inset-inline و text-align:start بر left/right و جهت فیزیکی ترجیح دارند.",
@@ -138,7 +145,11 @@ window.AKAMPACK_STANDARDS = Object.freeze({
     flagPhysicalDirectionalProperties: true,
     requireSeparateRtlCss: true,
     forbidRtlRulesInSharedCss: true,
-    flagCommonRulesInRtlCss: true
+    flagCommonRulesInRtlCss: true,
+    flagRedundantAriaAttributes: true,
+    flagNativeRedundantRoles: true,
+    factorSharedCssDeclarations: true,
+    suggestValueModifiers: true
   },
   responsiveWidths: [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920, 2560, 3840],
   referenceTokens: {
@@ -162,6 +173,7 @@ window.AKAMPACK_STANDARDS = Object.freeze({
   },
   safety: {
     noAutomaticDeletion: true,
+    ariaDeletionRequiresVerifiedRedundancy: true,
     noAutomaticSelectorRewrite: true,
     specificityMustBeReviewed: true,
     runtimeAndVisualTestsMustBeReportedSeparately: true
