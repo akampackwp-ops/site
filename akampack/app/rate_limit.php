@@ -420,6 +420,24 @@ function cms_rate_limit_restore_record($handle, string $originalRaw, string $fil
         $synced = false;
     }
 
+    $contentMatches = false;
+    try {
+        if (fseek($handle, 0, SEEK_SET) === 0) {
+            $restoredRaw = '';
+            while (strlen($restoredRaw) < $originalSize) {
+                $chunk = fread($handle, min(8192, $originalSize - strlen($restoredRaw)));
+                if ($chunk === false || $chunk === '') {
+                    break;
+                }
+                $restoredRaw .= $chunk;
+            }
+            $contentMatches = strlen($restoredRaw) === $originalSize
+                && hash_equals($originalRaw, $restoredRaw);
+        }
+    } catch (Throwable) {
+        $contentMatches = false;
+    }
+
     $metadataMatches = false;
     try {
         clearstatcache(true, $file);
@@ -455,6 +473,7 @@ function cms_rate_limit_restore_record($handle, string $originalRaw, string $fil
         && $restoredBytes === $originalSize
         && $flushed
         && $synced
+        && $contentMatches
         && $metadataMatches;
 }
 
