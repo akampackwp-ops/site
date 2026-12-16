@@ -63,3 +63,32 @@ function cms_audit_record_normalize(mixed $record, array $eventLabels, string $s
         'ip_ref' => $record['ip_ref'] ?? '—',
     ];
 }
+
+
+/**
+ * Best-effort release of a shared audit reader handle.
+ *
+ * @param resource $handle
+ */
+function cms_audit_record_close_handle($handle): bool
+{
+    if (!is_resource($handle)) {
+        return true;
+    }
+
+    $unlocked = false;
+    try {
+        $unlocked = @flock($handle, LOCK_UN);
+    } catch (Throwable) {
+        $unlocked = false;
+    }
+
+    $closed = false;
+    try {
+        $closed = @fclose($handle);
+    } catch (Throwable) {
+        $closed = false;
+    }
+
+    return $unlocked && $closed;
+}
