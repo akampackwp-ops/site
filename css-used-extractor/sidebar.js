@@ -467,7 +467,7 @@ async function storePendingReport(pack){
  });
  db.close();
 }
-async function uniqueReportFolderName(handle,base){for(let index=0;index<1000;index++){const candidate=index?base+"-"+(index+1):base;try{await handle.getDirectoryHandle(candidate);}catch(error){if(error?.name==="NotFoundError")return candidate;throw error;}}throw new Error("برای گزارش، نام پوشه یکتای قابل‌استفاده پیدا نشد.");}
+async function uniqueReportFolderName(handle,base){for(let index=0;index<1000;index++){const candidate=index?base+"-"+(index+1):base;try{await handle.getDirectoryHandle(candidate);}catch(error){if(error?.name==="NotFoundError")return candidate;if(error?.name==="TypeMismatchError")continue;throw error;}}throw new Error("برای گزارش، نام پوشه یکتای قابل‌استفاده پیدا نشد.");}
 async function saveReportDirectly(){
  if(!lastResult&&!lastCodeAudit){status.textContent="ابتدا تحلیل صفحه یا بررسی کد جدید را اجرا کنید؛ هنوز گزارشی برای ذخیره وجود ندارد.";return;}
  reportButton.disabled=true;
