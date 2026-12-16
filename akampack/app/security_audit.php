@@ -128,6 +128,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'role_created',
         'role_permissions_updated',
         'role_management_csrf_rejected',
+        'user_role_changed',
     ];
     if (!in_array($event, $allowedEvents, true)) {
         return false;
