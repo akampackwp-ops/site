@@ -64,6 +64,12 @@ if (!is_readable($privatePath) || !is_writable($privatePath)) {
     exit('دسترسی فضای ذخیره‌سازی خصوصی معتبر نیست.');
 }
 
+$installLockPath = $privatePath . DIRECTORY_SEPARATOR . 'installed.lock';
+if (is_link($installLockPath) || !is_file($installLockPath) || !is_readable($installLockPath)) {
+    http_response_code(503);
+    exit('نصب سامانه کامل نشده یا نشانگر نصب معتبر نیست.');
+}
+
 if ($documentRoot !== false) {
     $privateNormalized = rtrim(str_replace('\\', '/', $privatePath), '/');
     $documentNormalized = rtrim(str_replace('\\', '/', $documentRoot), '/');
