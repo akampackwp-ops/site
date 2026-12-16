@@ -137,7 +137,7 @@ function render(result){
  $("findings").innerHTML='<div class="item"><b>قوانین کاملاً تکراری:</b> '+(result.exactDuplicateRules||[]).length+' مورد<br><b>گروه‌های Declaration مشترک:</b> '+result.duplicates.length+' گروه<br><b>هم‌پوشانی‌های احتمالی:</b> '+result.conflicts.length+' جفت<div class="small">فقط قوانین دارای selector، کل Declarationها و شرایط یکسان تکراری کامل شمرده می‌شوند. هم‌پوشانی‌ها به‌تنهایی تعارض قطعی نیستند و برنده Cascade حدس زده نمی‌شود. CSS محیط آزمایش حذف‌شده: '+(result.testHarnessExcludedRules||0)+' قانون.</div></div>'+(exactHtml||'<div class="item">قانون کاملاً تکراری پیدا نشد.</div>')+(duplicateHtml||'<div class="item">Declaration مشترکی در قوانین منطبق پیدا نشد.</div>')+(conflictHtml||'<div class="item">هم‌پوشانی مقداری روی عنصر مشترک پیدا نشد.</div>');
 }
 let busy=false;
-function analyzerExpression(extraSheets,extraScripts){return "(function(){const analyzeAriaCleanup="+analyzeAriaCleanup.toString()+";const analyzeCssFactoring="+analyzeCssFactoring.toString()+";const CSS_ANALYSIS_MODEL="+CSS_ANALYSIS_MODEL.toString()+";return ("+pageAnalyzer.toString()+")("+JSON.stringify(extraSheets||[])+","+JSON.stringify(extraScripts||[])+");})()";}
+function analyzerExpression(extraSheets,extraScripts){return "(function(){const analyzeAriaCleanup="+analyzeAriaCleanup.toString()+";const analyzeCssFactoring="+analyzeCssFactoring.toString()+";const CSS_ANALYSIS_MODEL="+CSS_ANALYSIS_MODEL.toString()+";const CSS_FACTORIZATION_PARSER="+CSS_FACTORIZATION_PARSER.toString()+";return ("+pageAnalyzer.toString()+")("+JSON.stringify(extraSheets||[])+","+JSON.stringify(extraScripts||[])+");})()";}
 function run(){if(busy)return;busy=true;analyzeButton.disabled=true;status.textContent="در حال تحلیل CSS و بررسی selectorها…";
   const expr=analyzerExpression([],[]);
  chrome.devtools.inspectedWindow.eval(expr,{useContentScriptContext:false},(result,exceptionInfo)=>{
@@ -229,21 +229,7 @@ function analyzeAriaCleanup(doc,script,css,add){
 function analyzeCssFactoring(source,add,destination,doc,sourceCount){
  const clean=source.replace(/\/\*[\s\S]*?\*\//g,"");
  if((sourceCount||0)>1||/@(?:media|supports|container|layer)\b/i.test(clean)){add("review","CSS / یکپارچه‌سازی","پیشنهاد گروه‌بندی خودکار تولید نشد؛ چند منبع CSS یا شرایط تو در تو وجود دارد و باید مرز منبع و Cascade حفظ شود.","css-factor-context-guard",destination);return [];}
- const rules=[];let depth=0,start=0,open=-1,quote="",escape=false;
- for(let i=0;i<clean.length;i++){
-  const ch=clean[i];
-  if(quote){if(escape)escape=false;else if(ch==="\\")escape=true;else if(ch===quote)quote="";continue;}
-  if(ch==="'"||ch==='"'){quote=ch;continue;}
-  if(ch==="{"){if(depth===0)open=i;depth++;}
-  else if(ch==="}"){depth--;if(depth===0&&open>=0){
-   const selector=clean.slice(start,open).trim(),body=clean.slice(open+1,i).trim();
-   if(selector&&!selector.startsWith("@")){
-    const declarations=body.split(";").map(part=>{const at=part.indexOf(":");if(at<1)return null;return{property:part.slice(0,at).trim().toLowerCase(),value:part.slice(at+1).trim()};}).filter(Boolean);
-    if(declarations.length)rules.push({selector,body,declarations,sourceIndex:rules.length});
-   }
-   start=i+1;open=-1;
-  }}
- }
+ const rules=CSS_FACTORIZATION_PARSER(clean);
  const specificity=selector=>{
   const noStrings=selector.replace(/(['"]).*?\1/g,"");
   const ids=(noStrings.match(/#[\w-]+/g)||[]).length;
@@ -260,18 +246,18 @@ function analyzeCssFactoring(source,add,destination,doc,sourceCount){
    const candidateRules=rules.slice(i,j),matchedSets=candidateRules.map(rule=>{try{return doc?Array.from(doc.querySelectorAll(rule.selector)):null;}catch(_){return null;}});
    const disjoint=!!doc&&matchedSets.every((nodes,index)=>nodes&&nodes.length>0&&matchedSets.slice(0,index).every(previous=>!nodes.some(node=>previous.includes(node))));
    if(!disjoint){i=j;continue;}
-   const common=rules[i].declarations.filter(d=>rules.slice(i+1,j).every(rule=>rule.declarations.some(x=>x.property===d.property&&x.value===d.value)));
+   const common=rules[i].declarations.filter(d=>rules.slice(i+1,j).every(rule=>rule.declarations.some(x=>x.property===d.property&&x.value===d.value&&x.important===d.important)));
    if(common.length){
     const segment=rules.slice(i,j);
-    const residuals=segment.map(rule=>rule.declarations.filter(d=>!common.some(c=>c.property===d.property&&c.value===d.value)));
+    const residuals=segment.map(rule=>rule.declarations.filter(d=>!common.some(c=>c.property===d.property&&c.value===d.value&&c.important===d.important)));
     const selectors=rules.slice(i,j).map(rule=>rule.selector);
-    const commonText=common.map(d=>"  "+d.property+": "+d.value+";").join("\n");
+    const commonText=common.map(d=>"  "+d.property+": "+d.value+(d.important?" !important":"")+";").join("\n");
     const proposed=[selectors.join(",\n")+" {\n"+commonText+"\n}"];
     for(const rule of rules.slice(i,j)){
-     const remaining=rule.declarations.filter(d=>!common.some(c=>c.property===d.property&&c.value===d.value));
-     if(remaining.length)proposed.push(rule.selector+" {\n"+remaining.map(d=>"  "+d.property+": "+d.value+";").join("\n")+"\n}");
+     const remaining=rule.declarations.filter(d=>!common.some(c=>c.property===d.property&&c.value===d.value&&c.important===d.important));
+     if(remaining.length)proposed.push(rule.selector+" {\n"+remaining.map(d=>"  "+d.property+": "+d.value+(d.important?" !important":"")+";").join("\n")+"\n}");
     }
-    const group={selectors,commonDeclarations:common,remaining:rules.slice(i,j).map(rule=>({selector:rule.selector,declarations:rule.declarations.filter(d=>!common.some(c=>c.property===d.property&&c.value===d.value))})),specificity:base,proposedCss:proposed.join("\n\n"),ruleCount:j-i,confidence:"review"};
+    const group={selectors,commonDeclarations:common,remaining:rules.slice(i,j).map(rule=>({selector:rule.selector,declarations:rule.declarations.filter(d=>!common.some(c=>c.property===d.property&&c.value===d.value&&c.important===d.important))})),specificity:base,proposedCss:proposed.join("\n\n"),ruleCount:j-i,confidence:"review"};
 
     const simple=segment.map((rule,index)=>{
      const match=rule.selector.trim().match(/^\.([_a-zA-Z][\w-]*)$/);
@@ -291,7 +277,7 @@ function analyzeCssFactoring(source,add,destination,doc,sourceCount){
         const value=values[index],number=(value.match(/[0-9]+(?:\.[0-9]+)?/)||[])[0],modifier="with"+(number?number.replace(".","-")+(value.match(/[a-z%]+$/i)?.[0]||"").replace(/^px$/i,""):value.replace(/[^a-z0-9]+/gi,""));
         return{oldClass:item.className,modifier,value,selector:"."+baseClass+"."+modifier,nodes:item.nodes.map(node=>({tag:String(node?.tagName||"").toLowerCase(),oldClass:node.className,newClass:node.className.split(/\s+/).filter(cls=>cls!==item.className).concat(modifier).join(" ")}))};
        });
-       group.modifierProposal={baseClass,property,rows,proposedCss:"."+baseClass+" {\n"+common.map(d=>"  "+d.property+": "+d.value+";").join("\n")+"\n}\n\n"+rows.map(row=>row.selector+" {\n  "+property+": "+row.value+";\n}").join("\n\n")};
+       group.modifierProposal={baseClass,property,rows,proposedCss:"."+baseClass+" {\n"+common.map(d=>"  "+d.property+": "+d.value+(d.important?" !important":"")+";").join("\n")+"\n}\n\n"+rows.map(row=>row.selector+" {\n  "+property+": "+row.value+";\n}").join("\n\n")};
       }
      }
     }
