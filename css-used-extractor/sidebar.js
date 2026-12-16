@@ -264,7 +264,7 @@ function analyzeCssFactoring(source,add,destination,doc){
       if(new Set(values).size===values.length){
        const baseClass=shared[0];
        const rows=simple.map((item,index)=>{
-        const value=values[index],number=(value.match(/[0-9]+(?:\.[0-9]+)?/)||[])[0],modifier="with"+(number||value.replace(/[^a-z0-9]+/gi,""));
+        const value=values[index],number=(value.match(/[0-9]+(?:\.[0-9]+)?/)||[])[0],modifier="with"+(number?number.replace(".","-")+(value.match(/[a-z%]+$/i)?.[0]||"").replace(/^px$/i,""):value.replace(/[^a-z0-9]+/gi,""));
         return{oldClass:item.className,modifier,value,selector:"."+baseClass+"."+modifier,nodes:item.nodes.map(node=>({tag:node.tagName.toLowerCase(),oldClass:node.className,newClass:node.className.split(/\s+/).filter(cls=>cls!==item.className).concat(modifier).join(" ")}))};
        });
        group.modifierProposal={baseClass,property,rows,proposedCss:"."+baseClass+" {\n"+common.map(d=>"  "+d.property+": "+d.value+";").join("\n")+"\n}\n\n"+rows.map(row=>row.selector+" {\n  "+property+": "+row.value+";\n}").join("\n\n")};
@@ -288,7 +288,7 @@ function auditNewCode(){
  if(!profile)add("error","پروفایل","فایل standards.js بارگذاری نشده است؛ بررسی بر اساس استاندارد مرجع انجام نمی‌شود.","profile-missing");
  const doc=new DOMParser().parseFromString(html,"text/html"),classNodes=new Map();
  const allNodes=Array.from(doc.querySelectorAll("*"));
- const ariaCleanup=analyzeAriaCleanup(doc,script,css+"\\n"+rtlCss,add);
+ const ariaCleanup=analyzeAriaCleanup(doc,script,css+"\n"+rtlCss,add);
  const fullDocument=/<html\b/i.test(html);
  if(fullDocument){
   if(!/<html[^>]*\blang\s*=\s*["'][^"']+["']/i.test(html))add("warning","HTML","ویژگی lang معتبر برای سند HTML تعیین نشده است.","html-lang");
