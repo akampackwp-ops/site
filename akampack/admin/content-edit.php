@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'اطلاعات محتوا معتبر نیست؛ ساختار JSON و فیلدها را بررسی کنید.';
         } catch (Throwable $exception) {
             error_log('CMS content draft update failed: ' . $exception->getCode());
-            $error = 'ذخیره انجام نشد؛ ممکن است نسخه محتوا تغییر کرده یا نشانی تکراری شده باشد.';
+            $error = 'ذخیره انجام نشد؛ ممکن است نسخه تغییر کرده یا نشانی تکراری باشد. برای جلوگیری از بازنویسی نسخه جدید، صفحه را دوباره بارگذاری کنید.';
         }
     }
     $expectedHash = is_string($postedHash ?? null) ? $postedHash : $expectedHash;
