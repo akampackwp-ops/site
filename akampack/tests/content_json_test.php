@@ -1,0 +1,105 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/content_json.php';
+
+$root = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'cms-content-json-' . bin2hex(random_bytes(8));
+$jsonRoot = $root . DIRECTORY_SEPARATOR . 'json';
+if (!mkdir($root, 0700) || !mkdir($jsonRoot, 0700)) {
+    throw new RuntimeException('Could not create isolated content JSON test storage.');
+}
+define('CMS_PRIVATE_PATH', $root);
+define('CMS_JSON_PATH', $jsonRoot);
+
+$assert = static function (bool $condition, string $label): void {
+    if (!$condition) {
+        throw new RuntimeException('Content JSON test failed: ' . $label);
+    }
+};
+$throws = static function (callable $callback, string $label) use ($assert): void {
+    try {
+        $callback();
+    } catch (Throwable) {
+        return;
+    }
+    $assert(false, $label);
+};
+
+$tests = 0;
+try {
+    $id = cms_content_json_new_id(1760000000000);
+    $assert(cms_content_json_id_is_valid($id), 'generated ULID format');
+    $assert(strlen($id) === 26, 'ULID length');
+    $assert(!cms_content_json_id_is_valid('../etc/passwd'), 'path traversal ID rejected');
+    $assert(cms_content_json_type_is_valid('page'), 'page type accepted');
+    $assert(cms_content_json_type_is_valid('article'), 'article type accepted');
+    $assert(!cms_content_json_type_is_valid('user'), 'unknown type rejected');
+    $tests += 5;
+
+    $initial = [
+        'title' => 'صفحه آزمایشی',
+        'sections' => [
+            ['id' => 'section-one', 'type' => 'hero', 'data' => ['heading' => 'سلام']],
+        ],
+    ];
+    $created = cms_content_json_save('page', $id, $initial);
+    $assert($created['revision'] === 1, 'first revision is one');
+    $assert(preg_match('/\A[a-f0-9]{64}\z/D', $created['hash']) === 1, 'source hash generated');
+    $loaded = cms_content_json_load('page', $id);
+    $assert($loaded['hash'] === $created['hash'], 'loaded hash matches create hash');
+    $assert($loaded['document']['content']['title'] === 'صفحه آزمایشی', 'Persian content round trip');
+    $assert($loaded['document']['source_locale'] === 'fa-IR', 'source locale is Persian');
+    $assert($loaded['document']['revision'] === 1, 'loaded revision');
+    $tests += 5;
+
+    $updated = cms_content_json_save('page', $id, ['title' => 'ویرایش دوم'], $loaded['hash']);
+    $assert($updated['revision'] === 2, 'revision increments');
+    $assert($updated['hash'] !== $loaded['hash'], 'hash changes after update');
+    $current = cms_content_json_load('page', $id);
+    $assert($current['document']['content']['title'] === 'ویرایش دوم', 'current document replaced');
+    $assert($current['document']['revision'] === 2, 'current revision is two');
+    $assert(is_file($jsonRoot . '/pages/revisions/' . $id . '/0000000001-' . $loaded['hash'] . '.json'), 'immutable first revision exists');
+    $assert(is_file($jsonRoot . '/pages/revisions/' . $id . '/0000000002-' . $updated['hash'] . '.json'), 'immutable second revision exists');
+    $tests += 6;
+
+    $throws(static fn () => cms_content_json_save('page', $id, ['title' => 'stale'], $loaded['hash']), 'stale writer rejected');
+    $throws(static fn () => cms_content_json_save('page', $id, ['title' => 'duplicate']), 'create over existing file rejected');
+    $throws(static fn () => cms_content_json_save('article', $id, ['title' => 'wrong type']), 'type path isolation');
+    $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['sections' => ['not-a-list-key' => []]]), 'associative sections rejected');
+    $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => new stdClass()]), 'object values rejected');
+    $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => fopen('php://memory', 'r')]), 'resource values rejected');
+    $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), []), 'empty content rejected');
+    $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => INF]), 'non-finite float rejected');
+    $throws(static fn () => cms_content_json_save('page', $id, ['title' => 'bad hash'], 'bad'), 'malformed concurrency hash rejected');
+    $tests += 9;
+
+    $articleId = cms_content_json_new_id();
+    $article = cms_content_json_save('article', $articleId, ['title' => 'مقاله']);
+    $articleLoaded = cms_content_json_load('article', $articleId);
+    $assert($articleLoaded['hash'] === $article['hash'], 'article storage path works');
+    $assert(!is_file($jsonRoot . '/pages/' . $articleId . '.json'), 'article not written under pages');
+    $tests += 2;
+
+    $currentPath = $jsonRoot . '/pages/' . $id . '.json';
+    $bytes = file_get_contents($currentPath);
+    file_put_contents($currentPath, '{"broken":');
+    $throws(static fn () => cms_content_json_load('page', $id), 'corrupt JSON rejected');
+    file_put_contents($currentPath, $bytes);
+    $assert(hash('sha256', file_get_contents($currentPath)) === $updated['hash'], 'restored source hash');
+    $tests += 2;
+
+    echo 'Content JSON tests passed (' . $tests . " assertions).\n";
+} finally {
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST
+    );
+    foreach ($iterator as $item) {
+        if ($item->isDir() && !$item->isLink()) {
+            @rmdir($item->getPathname());
+        } else {
+            @unlink($item->getPathname());
+        }
+    }
+    @rmdir($root);
+}
