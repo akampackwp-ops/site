@@ -16,9 +16,18 @@ if ($rootPath !== false && $documentRoot !== false) {
     $rootNormal = str_replace('\\', '/', $rootPath);
     $documentNormal = rtrim(str_replace('\\', '/', $documentRoot), '/');
 
-    if (strcasecmp($rootNormal, $documentNormal) === 0) {
+    // Filesystem path comparison follows the host OS: Windows paths are
+    // case-insensitive, while Unix paths must remain case-sensitive.
+    $sameRoot = PHP_OS_FAMILY === 'Windows'
+        ? strcasecmp($rootNormal, $documentNormal) === 0
+        : $rootNormal === $documentNormal;
+    $rootIsInsideDocumentRoot = PHP_OS_FAMILY === 'Windows'
+        ? strncasecmp($rootNormal, $documentNormal . '/', strlen($documentNormal) + 1) === 0
+        : strncmp($rootNormal, $documentNormal . '/', strlen($documentNormal) + 1) === 0;
+
+    if ($sameRoot) {
         $basePath = '';
-    } elseif (strncasecmp($rootNormal, $documentNormal . '/', strlen($documentNormal) + 1) === 0) {
+    } elseif ($rootIsInsideDocumentRoot) {
         $basePath = substr($rootNormal, strlen($documentNormal));
     }
 }
