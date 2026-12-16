@@ -72,26 +72,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($user && $user['status'] === 'active' && $usableHash && $passwordMatches
                     && $authVersion !== null) {
                     $rehashConflict = false;
+                    $rehashFailed = false;
                     if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
                         $newHash = password_hash($password, PASSWORD_DEFAULT);
-                        $rehash = cms_auth_db()->prepare(
-                            "UPDATE users
-                             SET password_hash = :new_hash
-                             WHERE id = :id
-                               AND password_hash = :verified_hash
-                               AND status = 'active'"
-                        );
-                        $rehash->execute([
-                            'new_hash' => $newHash,
-                            'id' => (int) $user['id'],
-                            'verified_hash' => $user['password_hash'],
-                        ]);
-                        // A concurrent password/status change must never be
-                        // overwritten by a rehash based on the stale row.
-                        $rehashConflict = $rehash->rowCount() !== 1;
+                        if (!is_string($newHash)) {
+                            error_log('CMS login password hash refresh failed.');
+                            $rehashFailed = true;
+                        } else {
+                            $rehash = cms_auth_db()->prepare(
+                                "UPDATE users
+                                 SET password_hash = :new_hash
+                                 WHERE id = :id
+                                   AND password_hash = :verified_hash
+                                   AND status = 'active'
+                                   AND auth_version = :auth_version"
+                            );
+                            $rehash->execute([
+                                'new_hash' => $newHash,
+                                'id' => (int) $user['id'],
+                                'verified_hash' => $user['password_hash'],
+                                'auth_version' => $authVersion,
+                            ]);
+                            // A concurrent password, status or session-version
+                            // change must never be overwritten by a stale rehash.
+                            $rehashConflict = $rehash->rowCount() !== 1;
+                        }
                     }
 
-                    if ($rehashConflict) {
+                    if ($rehashFailed) {
+                        cms_security_audit_log('login_rehash_failed', $username, $ip);
+                        $error = 'ورود در حال حاضر ممکن نیست. دوباره تلاش کنید.';
+                    } elseif ($rehashConflict) {
                         cms_security_audit_log('login_rehash_conflict', $username, $ip);
                         $error = 'اطلاعات حساب تغییر کرده است. دوباره تلاش کنید.';
                     } elseif (!session_regenerate_id(true)) {
