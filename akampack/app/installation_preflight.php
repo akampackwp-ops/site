@@ -60,6 +60,27 @@ function cms_installation_path_has_symlink_component(string $path): bool
     return false;
 }
 
+/**
+ * Check POSIX permission bits for a private directory.
+ * Windows ACLs are not represented reliably by PHP mode bits and need a
+ * separate deployment-level ACL review.
+ */
+function cms_installation_directory_permissions_safe(string $path, bool $windows = PHP_OS_FAMILY === 'Windows'): bool
+{
+    if (is_link($path) || !is_dir($path)) {
+        return false;
+    }
+    if ($windows) {
+        return true;
+    }
+
+    clearstatcache(true, $path);
+    $info = @lstat($path);
+    return is_array($info)
+        && (($info['mode'] & 0170000) === 0040000)
+        && (($info['mode'] & 0077) === 0);
+}
+
 /** Return whether a canonical path identifies a filesystem or drive root. */
 function cms_installation_path_is_root(string $path, bool $windows = PHP_OS_FAMILY === 'Windows'): bool
 {
@@ -155,6 +176,13 @@ function cms_installation_preflight(array $options): array
             ? 'Current CLI identity can read and write private storage.'
             : 'Current CLI identity cannot read and write private storage.');
 
+        $privateModeSafe = cms_installation_directory_permissions_safe($privatePath);
+        $add('Private storage permissions', $privateModeSafe, $privateModeSafe
+            ? (PHP_OS_FAMILY === 'Windows'
+                ? 'Directory is usable; Windows ACLs require deployment-level review.'
+                : 'POSIX directory grants no group or world permissions.')
+            : 'POSIX private directory must be mode 0700 or stricter and must not be a symlink.');
+
         foreach (['json', 'security'] as $directoryName) {
             $directory = $privatePath . DIRECTORY_SEPARATOR . $directoryName;
             if (!file_exists($directory) && !is_link($directory)) {
@@ -169,6 +197,7 @@ function cms_installation_preflight(array $options): array
                 : 'Existing path must be a readable, writable directory and not a symlink.');
         }
     } else {
+        $add('Private storage permissions', false, 'Cannot inspect private storage permissions.');
         foreach (['json', 'security'] as $directoryName) {
             $add('Private subdirectory ' . $directoryName, false,
                 'Cannot inspect private subdirectory without valid private storage.');
