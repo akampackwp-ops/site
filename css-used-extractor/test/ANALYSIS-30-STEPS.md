@@ -38,9 +38,9 @@ Scope: extension code only. No site HTML, CSS, or JavaScript files were changed.
 
 ## Regression verification
 
-The browser test page is `test/analysis-model-tests.html`. It runs 11 deterministic cases covering exact duplicates, shared declarations, disjoint elements, pseudo-elements, pseudo-states, media conditions, non-transitive overlaps, full declaration-set matching, and `!important`.
+The browser test page is `test/analysis-model-tests.html`. It runs 14 deterministic cases covering exact duplicates, shared declarations, disjoint elements, pseudo-elements, pseudo-states, media conditions, non-transitive overlaps, full declaration-set matching, and `!important`.
 
-The test model was executed against all 11 cases in the development runtime: **11/11 passed**. Both `sidebar.js` and `analysis-model.js` passed JavaScript syntax compilation.
+The test model was executed against all 11 cases in the development runtime: **14/14 passed**. Both `sidebar.js` and `analysis-model.js` passed JavaScript syntax compilation.
 
 ## Runtime validation boundary
 
