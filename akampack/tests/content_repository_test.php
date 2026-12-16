@@ -154,6 +154,17 @@ try {
     $assert(!array_key_exists('source_json_path', $list[0]), 'list does not expose private file path');
     $assert(!array_key_exists('source_document', $list[0]), 'list does not load source bodies');
     $tests += 3;
+    $searchTitle = cms_content_repository_list($pdo, 'page', 10, 0, 'ویرایش‌شده');
+    $assert(count($searchTitle) === 1, 'search matches Persian title');
+    $searchSlug = cms_content_repository_list($pdo, 'page', 10, 0, 'home-updated');
+    $assert(count($searchSlug) === 1, 'search matches slug');
+    $searchLiteral = cms_content_repository_list($pdo, 'page', 10, 0, '%');
+    $assert(count($searchLiteral) === 0, 'search wildcard characters are treated literally');
+    $draftOnly = cms_content_repository_list($pdo, 'page', 10, 0, '', 'draft');
+    $assert(count($draftOnly) === 1, 'status filter returns only draft');
+    $throws(static fn () => cms_content_repository_list($pdo, 'page', 10, 0, str_repeat('x', 121)), 'oversized search rejected');
+    $throws(static fn () => cms_content_repository_list($pdo, 'page', 10, 0, '', 'unknown'), 'unknown status rejected');
+    $tests += 6;
 
     $second = cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page', 'title' => 'درباره', 'slug' => 'about',
