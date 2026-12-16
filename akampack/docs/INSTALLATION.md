@@ -286,4 +286,4 @@ NaN`realpath()` اعمال می‌شود.
 
 ### اعتبارسنجی ورودی گزارش امنیتی
 
-صفحه گزارش قبل از نمایش هر رکورد، schema ثابت JSONL، allow-list رویداد، تاریخ UTC واقعی و قالب digestهای HMAC را در `app/audit_record.php` بررسی می‌کند. آزمون مستقل این قرارداد در `tests/audit_record_test.php` با دستور `php tests/audit_record_test.php` اجرا می‌شود و شامل ۲۲ حالت است.
+صفحه گزارش قبل از نمایش هر رکورد، schema ثابت JSONL، allow-list رویداد، تاریخ UTC واقعی و قالب digestهای HMAC را در `app/audit_record.php` بررسی می‌کند. آزمون مستقل این قرارداد در `tests/audit_record_test.php` با دستور `php tests/audit_record_test.php` اجرا می‌شود و شامل ۲۳ حالت است.
