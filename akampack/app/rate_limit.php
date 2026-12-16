@@ -70,6 +70,16 @@ function cms_rate_limit_secret(): string
     if ($lock === false) {
         throw new RuntimeException('بازکردن قفل کلید محدودسازی ممکن نیست.');
     }
+    $openedLock = fstat($lock);
+    $pathLock = @lstat($lockFile);
+    if (!is_array($openedLock) || !is_array($pathLock)
+        || (($openedLock['mode'] & 0170000) !== 0100000)
+        || (($pathLock['mode'] & 0170000) !== 0100000)
+        || $openedLock['dev'] !== $pathLock['dev']
+        || $openedLock['ino'] !== $pathLock['ino']) {
+        fclose($lock);
+        throw new RuntimeException('فایل قفل کلید در مسیر امن قرار ندارد.');
+    }
     @chmod($lockFile, 0600);
     clearstatcache(true, $lockFile);
     $lockInfo = @stat($lockFile);
