@@ -41,11 +41,10 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 
 $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    if (session_status() !== PHP_SESSION_NONE) {
-        installer_fail('مدیریت نشست PHP در دسترس نیست.', 503);
-    }
-    if (ini_set('session.use_strict_mode', '1') === false
+if (session_status() !== PHP_SESSION_NONE) {
+    installer_fail('نشست از قبل توسط بخش دیگری آغاز شده است؛ نصب متوقف شد.', 503);
+}
+if (ini_set('session.use_strict_mode', '1') === false
         || ini_get('session.use_strict_mode') !== '1'
         || ini_set('session.use_cookies', '1') === false
         || ini_get('session.use_cookies') !== '1'
@@ -57,16 +56,18 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
         || ini_get('session.cookie_httponly') !== '1') {
         installer_fail('تنظیمات امن نشست قابل اعمال نیست.', 503);
     }
-    session_name('cms_install_session');
-    if (!session_set_cookie_params([
+session_name('cms_install_session');
+if (session_name() !== 'cms_install_session') {
+    installer_fail('نام امن نشست نصب قابل اعمال نیست.', 503);
+}
+if (!session_set_cookie_params([
         'lifetime' => 0,
         'path' => '/',
         'secure' => $https,
         'httponly' => true,
         'samesite' => 'Strict',
-    ]) || !session_start()) {
-        installer_fail('شروع نشست نصب ممکن نیست.', 503);
-    }
+]) || !session_start()) {
+    installer_fail('شروع نشست نصب ممکن نیست.', 503);
 }
 
 if (!isset($_SESSION['installer_csrf']) || !is_string($_SESSION['installer_csrf'])) {
