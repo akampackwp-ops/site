@@ -82,7 +82,7 @@ function cms_content_admin_flash_take(array &$session, ?int $now = null): ?strin
         || !is_string($notice['code'])
         || !in_array($notice['code'], ['created', 'updated'], true)
         || !is_int($notice['expires_at'])
-        || $notice['expires_at'] < ($now ?? time())) {
+        || $notice['expires_at'] <= ($now ?? time())) {
         return null;
     }
     return $notice['code'];
