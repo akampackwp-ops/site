@@ -1,4 +1,4 @@
-# AkamPack CSS Analyzer 2.0
+# Site Code Analyzer 2.4.1
 
 این افزونه برای تحلیل CSS صفحه واقعی از داخل Chrome DevTools ساخته شده است.
 
@@ -10,14 +10,14 @@
 4. روی **Load unpacked** بزنید.
 5. پوشه `css-used-extractor` را انتخاب کنید.
 6. صفحه تست را باز کنید:
-   `css-used-extractor/test/combined.html`
+   `css-used-extractor/test/combined-home-product-elem.html`
 7. DevTools را با F12 باز کنید، به تب **Elements** بروید و یک سکشن یا عنصر را انتخاب کنید.
-8. در ستون کناری Elements، پنل **AkamPack CSS Analyzer** را باز کنید. اگر پنل دیده نمی‌شود، پنل‌های کناری را اسکرول کنید.
+8. در ستون کناری Elements، پنل **Site Code Analyzer** را باز کنید. اگر پنل دیده نمی‌شود، پنل‌های کناری را اسکرول کنید.
 9. برای تحلیل دوباره، دکمه «تحلیل دوباره عنصر انتخاب‌شده» را بزنید.
 
 ## صفحه تست ترکیبی
 
-فایل `test/combined.html` محتوای اصلی `theme/home.html`، `theme/product.html` و `theme/elem.html` را در یک صفحه گردآوری می‌کند و مستقیماً از `theme/style.css` و `theme/rtl.css` استفاده می‌کند. فایل‌های اصلی سایت تغییر نکرده‌اند. مسیر تصاویر در نسخه تست به پوشه اصلی `theme/img` اشاره می‌کند.
+فایل `test/combined-home-product-elem.html` محتوای اصلی `theme/home.html`، `theme/product.html` و `theme/elem.html` را در یک صفحه گردآوری می‌کند و مستقیماً از `theme/style.css` و `theme/rtl.css` استفاده می‌کند. فایل‌های اصلی سایت تغییر نکرده‌اند. مسیر تصاویر در نسخه تست به پوشه اصلی `theme/img` اشاره می‌کند.
 
 این فایل یک محیط تست CSS است؛ اسکریپت اصلی سایت عمداً اجرا نمی‌شود تا تداخل تعاملات سه صفحه روی آزمایش selectorها اثر نگذارد.
 
@@ -52,4 +52,4 @@
 - `devtools.html` و `devtools.js`: اتصال پنل به Chrome DevTools
 - `sidebar.html` و `sidebar.js`: رابط و موتور تحلیل
 - `background.js`: دریافت stylesheetهای خارجی
-- `test/combined.html`: صفحه آزمایش ترکیبی سه صفحه آکام‌پک
+- `test/combined.html`: صفحه آزمایش ترکیبی سه صفحه نمونه پروژه
