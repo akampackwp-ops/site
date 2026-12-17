@@ -209,12 +209,20 @@ return [
         'deactivate' => static function (array $context): void {
             $root = realpath(dirname(__DIR__, 2));
             if ($root === false) return;
-            $marker = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . '.multilingual-active';
+            $pdo = ($context['database'])();
+            cms_multilingual_build_sitemap($pdo, false);
+            $published = $root . DIRECTORY_SEPARATOR . 'published';
+            $map = $published . DIRECTORY_SEPARATOR . 'locale-map.html';
+            if (is_link($map)) throw new RuntimeException('نقشه مسیر زبان نمی‌تواند symlink باشد.');
+            if (is_file($map) && !@unlink($map)) {
+                throw new RuntimeException('نقشه مسیر زبان حذف نشد.');
+            }
+            $marker = $published . DIRECTORY_SEPARATOR . '.multilingual-active';
             if (is_link($marker)) throw new RuntimeException('نشانگر ماژول نمی‌تواند symlink باشد.');
             if (is_file($marker) && !@unlink($marker)) {
                 throw new RuntimeException('نشانگر فعال‌بودن ماژول حذف نشد.');
             }
-            // Translation data and generated files remain intact; public routes fall back safely.
+            // Translation data and generated page files remain intact; only multilingual routing is disabled.
         },
         'update' => static function (array $context): void {
             $pdo = ($context['database'])();
