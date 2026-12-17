@@ -167,7 +167,9 @@ function cms_content_repository_list(
     }
     if ($search !== '') {
         // INSTR avoids treating user-supplied percent/underscore as LIKE wildcards.
-        $sql .= ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
+        $sql .= $type === 'article'
+            ? ' AND INSTR(title, :title_search) > 0'
+            : ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
     }
     $sql .= $status === 'published'
         ? ' ORDER BY published_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset'
@@ -207,7 +209,9 @@ function cms_content_repository_count(
         $sql .= ' AND status = :status';
     }
     if ($search !== '') {
-        $sql .= ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
+        $sql .= $type === 'article'
+            ? ' AND INSTR(title, :title_search) > 0'
+            : ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
     }
     $statement = $pdo->prepare($sql);
     $statement->bindValue(':content_type', $type, PDO::PARAM_STR);
