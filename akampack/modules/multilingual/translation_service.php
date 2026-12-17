@@ -1079,7 +1079,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $categories = $pdo->prepare(
         "SELECT DISTINCT c.name, c.slug FROM mod_multilingual_categories c
          INNER JOIN mod_multilingual_entries e ON e.category_id = c.id
-         WHERE c.locale = :locale AND e.locale = :entry_locale AND e.status = 'published'
+         WHERE c.locale = :locale AND e.locale = :entry_locale AND e.content_type = 'article' AND e.status = 'published'
          ORDER BY c.name ASC LIMIT 100"
     );
     $categories->execute(['locale' => $locale, 'entry_locale' => $locale]);
