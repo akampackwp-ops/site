@@ -1624,6 +1624,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) {
         if (!@unlink($backupPath)) error_log('Multilingual publish backup cleanup failed: ' . $backupPath);
     }
+    $redirectCreated = !$slugChanged;
     if ($slugChanged) {
         try {
             cms_multilingual_record_slug_redirect(
@@ -1633,14 +1634,15 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
                 (string) $entry['slug'],
                 $publishSlug
             );
+            $redirectCreated = true;
         } catch (Throwable $exception) {
             // Keep the old public file below if the redirect cannot be recorded.
             error_log('Multilingual slug redirect creation failed: ' . $exception->getMessage());
         }
     }
-    // Retire old generated files only after the new output and metadata are committed.
+    // Retire old generated files only after the new output, metadata and redirect are committed.
     $oldPublic = (string) ($entry['html_path'] ?? '');
-    if ($oldPublic !== '' && $oldPublic !== $publicRelative
+    if ($redirectCreated && $oldPublic !== '' && $oldPublic !== $publicRelative
         && preg_match('/\\Apublished\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[a-z0-9-]+\\/index\\.html\\z/D', $oldPublic) === 1) {
         $oldFile = $publicRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldPublic);
         if (!is_link($oldFile) && is_file($oldFile)
