@@ -78,7 +78,7 @@ function cms_content_admin_decode_source(mixed $source): array
             if (!empty($section['image_url'])) {
                 $imageUrl = $section['image_url'];
                 $isLocalImage = is_string($imageUrl) && str_starts_with($imageUrl, '/') && !str_starts_with($imageUrl, '//')
-                    && !str_contains($imageUrl, '\\\\') && preg_match('/[\x00-\x20]/', $imageUrl) !== 1;
+                    && !str_contains($imageUrl, '\\') && preg_match('/[\x00-\x20]/', $imageUrl) !== 1;
                 $imageParts = is_string($imageUrl) ? parse_url($imageUrl) : false;
                 $isHttpsImage = is_array($imageParts) && ($imageParts['scheme'] ?? '') === 'https'
                     && isset($imageParts['host']) && !isset($imageParts['user']) && !isset($imageParts['pass']);
