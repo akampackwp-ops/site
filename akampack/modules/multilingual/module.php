@@ -82,6 +82,36 @@ return [
                     is_source = VALUES(is_source), is_enabled = VALUES(is_enabled)"
             );
             $source->execute();
+            $pdo->exec(
+                "CREATE TABLE IF NOT EXISTS mod_multilingual_shared (
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                    component_key VARCHAR(190) NOT NULL,
+                    locale VARCHAR(35) NOT NULL,
+                    source_hash CHAR(64) NOT NULL,
+                    translation TEXT NOT NULL,
+                    status ENUM('draft','approved') NOT NULL DEFAULT 'draft',
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    PRIMARY KEY (id),
+                    UNIQUE KEY mod_multilingual_shared_key_locale_unique (component_key, locale),
+                    KEY mod_multilingual_shared_locale_status_index (locale, status)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            );
+            $pdo->exec(
+                "CREATE TABLE IF NOT EXISTS mod_multilingual_build_queue (
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                    target_type ENUM('entry','shared','site') NOT NULL,
+                    target_key VARCHAR(190) NOT NULL,
+                    locale VARCHAR(35) NOT NULL,
+                    reason VARCHAR(80) NOT NULL,
+                    status ENUM('pending','processing','done','failed') NOT NULL DEFAULT 'pending',
+                    attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    PRIMARY KEY (id),
+                    UNIQUE KEY mod_multilingual_queue_unique (target_type, target_key, locale, status),
+                    KEY mod_multilingual_queue_pending_index (status, id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            );
             $targets = $pdo->prepare(
                 "INSERT INTO mod_multilingual_languages
                     (locale, native_name, english_name, direction, is_source, is_enabled)
