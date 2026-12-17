@@ -38,6 +38,7 @@ try {
     exit;
 }
 
+@ini_set('zlib.output_compression', '0');
 $size = (int) $item['file_size'];
 $etag = '"' . hash('sha256', $id . ':' . (string) $item['stored_name'] . ':' . $size) . '"';
 $extension = match ($item['mime_type']) {
@@ -109,6 +110,10 @@ if ($handle === false || fseek($handle, $start) !== 0) {
     http_response_code(404);
     exit;
 }
+@set_time_limit(0);
+while (ob_get_level() > 0) {
+    ob_end_clean();
+}
 $remaining = $length;
 while ($remaining > 0 && !feof($handle)) {
     $chunk = fread($handle, min(1024 * 1024, $remaining));
@@ -116,6 +121,7 @@ while ($remaining > 0 && !feof($handle)) {
         break;
     }
     echo $chunk;
+    flush();
     $remaining -= strlen($chunk);
     if (connection_aborted()) {
         break;
