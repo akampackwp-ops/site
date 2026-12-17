@@ -182,6 +182,9 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         throw new InvalidArgumentException('فراداده منبع یا زبان مقصد معتبر نیست.');
     }
 
+    static $sourceDocumentCache = [];
+    static $enabledLocaleCache = [];
+    $connectionKey = (string) spl_object_id($pdo);
     $sourceRowQuery = $pdo->prepare(
         'SELECT content_type, source_hash, status FROM content_items WHERE public_id = :id LIMIT 1'
     );
@@ -190,14 +193,24 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     if (!is_array($sourceRow) || $sourceRow['content_type'] !== $type) {
         throw new InvalidArgumentException('نوع محتوای منبع با شناسه آن مطابقت ندارد.');
     }
-    $targetEnabled = $pdo->prepare(
-        'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
-    );
-    $targetEnabled->execute(['locale' => $locale]);
-    if ($targetEnabled->fetchColumn() === false) {
+    $localeCacheKey = $connectionKey . ':' . $locale;
+    if (!array_key_exists($localeCacheKey, $enabledLocaleCache)) {
+        $targetEnabled = $pdo->prepare(
+            'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
+        );
+        $targetEnabled->execute(['locale' => $locale]);
+        $enabledLocaleCache[$localeCacheKey] = $targetEnabled->fetchColumn() !== false;
+    }
+    if (!$enabledLocaleCache[$localeCacheKey]) {
         throw new InvalidArgumentException('زبان مقصد بسته ترجمه فعال نیست.');
     }
-    $loaded = cms_content_json_load($type, $id);
+    $sourceCacheKey = $connectionKey . ':' . $id;
+    if (!isset($sourceDocumentCache[$sourceCacheKey])) {
+        // Packages are exported in source-ID order; retain only one source document at a time.
+        $sourceDocumentCache = [];
+        $sourceDocumentCache[$sourceCacheKey] = cms_content_json_load($type, $id);
+    }
+    $loaded = $sourceDocumentCache[$sourceCacheKey];
     if ($loaded['document']['revision'] !== $source['revision']
         || !hash_equals($loaded['hash'], $source['sha256'])
         || !hash_equals((string) $sourceRow['source_hash'], $loaded['hash'])) {
