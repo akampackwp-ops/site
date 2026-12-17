@@ -125,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <header class="editor-header"><h1>ویرایش برگه</h1><div class="content-actions"><a class="back" target="_blank" rel="noopener" href="<?= cms_escape($item['status'] === 'published' ? CMS_BASE_PATH . '/index.php?page=' . rawurlencode((string) $item['slug']) : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id)) ?>">مشاهده صفحه</a><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت</a></div></header>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel">
-<p class="hint">این محتوا عمومی نیست. اگر نسخه آن در نشست دیگری تغییر کرده باشد، ذخیره با hash قدیمی رد می‌شود.</p>
+
 <form method="post" autocomplete="off"<?= $error !== '' ? ' aria-describedby="form-error"' : '' ?>>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
@@ -147,9 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <ol class="builder-outline" data-builder-outline aria-label="فهرست سکشن‌های صفحه"></ol>
 <div class="builder-canvas" data-builder-canvas></div>
 
-<details class="builder-advanced"><summary>ویرایش پیشرفته ساختار محتوا (JSON)</summary>
-<label class="field">ساختار محتوا<textarea class="json-source" name="source_json" spellcheck="false" autocapitalize="off"><?= cms_escape($sourceText) ?></textarea></label>
-</details>
+
 </section>
 <script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js') ?>" defer></script>
 
