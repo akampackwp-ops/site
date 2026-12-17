@@ -4,6 +4,11 @@ import { readFileSync } from 'node:fs';
 const source = readFileSync('akampack/admin/assets/builder.js', 'utf8');
 const required = [
   "const reorder=",
+  "const chooseMediaForSection=i=>mediaPicker(item=>",
+  "if(!image){status.textContent='نشانی تصویر انتخاب‌شده معتبر نیست؛ تصویر قبلی حفظ شد.';return;}",
+  "img.addEventListener('click',editImageUrl)",
+  "placeholder.addEventListener('click',()=>chooseMediaForSection(i))",
+  "chooseImage.addEventListener('click',()=>{if(!sourceInvalid)chooseMediaForSection(i);})",
   "drag.addEventListener('dragstart'",
   "card.addEventListener('drop'",
   "card.addEventListener('contextmenu'",
