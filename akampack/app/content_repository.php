@@ -450,8 +450,8 @@ function cms_content_repository_set_archive_state(
 
 
 /**
- * Publish a draft or withdraw a published item using optimistic concurrency.
- * The caller validates the source document with the public renderer first.
+ * Publish a draft using optimistic concurrency.
+ * Returning published content to draft is handled by the editor save operation.
  */
 function cms_content_repository_set_publish_state(
     PDO $pdo,
@@ -464,21 +464,15 @@ function cms_content_repository_set_publish_state(
     if (!cms_content_json_id_is_valid($publicId)
         || !cms_content_json_type_is_valid($contentType)
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedHash) !== 1
-        || !(($expectedStatus === 'draft' && $targetStatus === 'published')
-            || ($expectedStatus === 'published' && $targetStatus === 'draft'))
+        || $expectedStatus !== 'draft' || $targetStatus !== 'published'
         || $pdo->inTransaction()) {
         throw new InvalidArgumentException('Publish transition parameters are invalid.');
     }
 
-    $sql = $targetStatus === 'published'
-        ? "UPDATE content_items
-           SET status = 'published', published_at = COALESCE(published_at, CURRENT_TIMESTAMP)
-           WHERE public_id = :public_id AND content_type = :content_type
-             AND status = 'draft' AND source_hash = :expected_hash"
-        : "UPDATE content_items
-           SET status = 'draft', published_at = NULL
-           WHERE public_id = :public_id AND content_type = :content_type
-             AND status = 'published' AND source_hash = :expected_hash";
+    $sql = "UPDATE content_items
+            SET status = 'published', published_at = COALESCE(published_at, CURRENT_TIMESTAMP)
+            WHERE public_id = :public_id AND content_type = :content_type
+              AND status = 'draft' AND source_hash = :expected_hash";
     $statement = $pdo->prepare($sql);
     $statement->execute([
         'public_id' => $publicId,
