@@ -425,9 +425,9 @@ try {
     $projectRootReal = realpath($projectRootInput);
     $basePath = '';
     if ($projectRootReal !== false && cms_installation_path_is_within($projectRootReal, $documentRoot)
-        && rtrim(str_replace('\\\\', '/', $projectRootReal), '/') !== rtrim(str_replace('\\\\', '/', $documentRoot), '/')) {
-        $projectNormalized = rtrim(str_replace('\\\\', '/', $projectRootReal), '/');
-        $documentNormalized = rtrim(str_replace('\\\\', '/', $documentRoot), '/');
+        && rtrim(str_replace('\\', '/', $projectRootReal), '/') !== rtrim(str_replace('\\', '/', $documentRoot), '/')) {
+        $projectNormalized = rtrim(str_replace('\\', '/', $projectRootReal), '/');
+        $documentNormalized = rtrim(str_replace('\\', '/', $documentRoot), '/');
         $basePath = '/' . trim(substr($projectNormalized, strlen($documentNormalized)), '/');
     }
 
