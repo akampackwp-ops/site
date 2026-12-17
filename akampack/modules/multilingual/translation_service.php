@@ -484,9 +484,11 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         || !is_string($direction) || !in_array($direction, ['ltr', 'rtl'], true)) {
         throw new InvalidArgumentException('تنظیمات زبان مقصد معتبر نیست.');
     }
-    $existing = $pdo->prepare('SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
+    $existing = $pdo->prepare('SELECT is_enabled, url_prefix FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
     $existing->execute(['locale' => $locale]);
-    $wasEnabled = $existing->fetchColumn();
+    $existingRow = $existing->fetch(PDO::FETCH_ASSOC);
+    $wasEnabled = is_array($existingRow) ? $existingRow['is_enabled'] : false;
+    $oldPrefix = is_array($existingRow) ? (string) $existingRow['url_prefix'] : null;
     if (!$enabled) {
         $pdo->prepare(
             "UPDATE mod_multilingual_translation_jobs
@@ -520,6 +522,9 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     cms_multilingual_queue_source_chrome($pdo);
     if ($enabled && ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null)) {
         cms_multilingual_queue_locale_refresh($pdo, $locale);
+    } elseif ($enabled && $oldPrefix !== null && $oldPrefix !== $urlPrefix) {
+        cms_multilingual_build_shared_chrome($pdo, $locale, true);
+        cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
     }
 }
 
@@ -2096,6 +2101,36 @@ function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
     $translations->execute(['locale' => $locale]);
     cms_multilingual_queue_shared_job($pdo, $locale);
     return $statement->rowCount() + $translations->rowCount();
+}
+
+/** Rebuild only HTML shells affected by a locale URL-prefix change; never enqueue translations. */
+function cms_multilingual_queue_locale_url_rebuild(PDO $pdo, string $locale): int
+{
+    $queue = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         SELECT 'entry', e.source_content_id, e.locale, 'locale-prefix-changed', 'pending'
+         FROM mod_multilingual_entries e
+         WHERE e.locale = :locale AND e.status = 'published'
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $queue->execute(['locale' => $locale]);
+    $count = $queue->rowCount();
+    $sourceQueue = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         SELECT 'entry', public_id, 'fa-IR', 'locale-prefix-changed', 'pending'
+         FROM content_items WHERE status = 'published'
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $sourceQueue->execute();
+    $count += $sourceQueue->rowCount();
+    $siteQueue = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         VALUES ('site', 'shared-chrome', :locale, 'locale-prefix-changed', 'pending'),
+                ('site', 'source-chrome', 'fa-IR', 'locale-prefix-changed', 'pending')
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $siteQueue->execute(['locale' => $locale]);
+    return $count + $siteQueue->rowCount();
 }
 
 function cms_multilingual_queue_shared_refresh(PDO $pdo): void
