@@ -200,7 +200,8 @@ const openContextMenu=(index,x,y)=>{
   if(!items.length)return;
   const current=items.indexOf(document.activeElement);
   if(event.key==='Tab'){
-   if(event.shiftKey&&current===0){event.preventDefault();items[items.length-1].focus();}
+   if(current===-1){event.preventDefault();(event.shiftKey?items[items.length-1]:items[0]).focus();}
+   else if(event.shiftKey&&current===0){event.preventDefault();items[items.length-1].focus();}
    else if(!event.shiftKey&&current===items.length-1){event.preventDefault();items[0].focus();}
    return;
   }
