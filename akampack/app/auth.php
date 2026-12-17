@@ -9,35 +9,7 @@ if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     exit('سامانه نصب نشده است.');
 }
 
-$rootPath = realpath(dirname(__DIR__));
-$documentRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string) $_SERVER['DOCUMENT_ROOT']) : false;
-$basePath = '';
-
-if ($rootPath !== false && $documentRoot !== false) {
-    $rootNormal = str_replace('\\', '/', $rootPath);
-    $documentNormal = rtrim(str_replace('\\', '/', $documentRoot), '/');
-
-    // Filesystem path comparison follows the host OS: Windows paths are
-    // case-insensitive, while Unix paths must remain case-sensitive.
-    $sameRoot = PHP_OS_FAMILY === 'Windows'
-        ? strcasecmp($rootNormal, $documentNormal) === 0
-        : $rootNormal === $documentNormal;
-    $rootIsInsideDocumentRoot = PHP_OS_FAMILY === 'Windows'
-        ? strncasecmp($rootNormal, $documentNormal . '/', strlen($documentNormal) + 1) === 0
-        : strncmp($rootNormal, $documentNormal . '/', strlen($documentNormal) + 1) === 0;
-
-    if ($sameRoot) {
-        $basePath = '';
-    } elseif ($rootIsInsideDocumentRoot) {
-        $basePath = substr($rootNormal, strlen($documentNormal));
-    }
-}
-
-$basePath = '/' . trim(str_replace('\\', '/', $basePath), '/');
-if ($basePath === '/') {
-    $basePath = '';
-}
-define('CMS_BASE_PATH', $basePath);
+// CMS_BASE_PATH is defined centrally by app/bootstrap.php.
 
 const CMS_SESSION_IDLE_TIMEOUT = 1800;
 const CMS_SESSION_ABSOLUTE_TIMEOUT = 43200;
