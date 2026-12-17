@@ -87,7 +87,7 @@ try {
         static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => "\xB1\x31"]),
         'invalid UTF-8 content rejected'
     );
-    $invalidKeyContent = ["\\xB1" => 'value'];
+    $invalidKeyContent = ["\xB1" => 'value'];
     $throws(
         static fn () => cms_content_json_save('page', cms_content_json_new_id(), $invalidKeyContent),
         'invalid UTF-8 object key rejected'
