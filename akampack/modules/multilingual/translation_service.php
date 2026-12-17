@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/app/content_json.php';
+require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
 
 /** Escape one JSON Pointer token according to RFC 6901. */
 function cms_multilingual_pointer_token(string $token): string
@@ -364,12 +365,7 @@ function cms_multilingual_import_shared(PDO $pdo, array $package): int
     if (count($package['segments']) !== count($current)) {
         throw new RuntimeException('اجزای مشترک سایت پس از تهیه بسته تغییر کرده‌اند؛ خروجی جدید بگیرید.');
     }
-    $upsert = $pdo->prepare(
-        "INSERT INTO mod_multilingual_shared (component_key, locale, source_hash, translation, status)
-         VALUES (:component_key, :locale, :source_hash, :translation, 'approved')
-         ON DUPLICATE KEY UPDATE source_hash = VALUES(source_hash),
-            translation = VALUES(translation), status = 'approved'"
-    );
+    $validated = [];
     $seen = [];
     foreach ($package['segments'] as $segment) {
         if (!is_array($segment)
@@ -389,13 +385,39 @@ function cms_multilingual_import_shared(PDO $pdo, array $package): int
             throw new InvalidArgumentException('یک یا چند ترجمه مشترک ناقص، تکراری یا قدیمی است.');
         }
         $seen[$segment['key']] = true;
-        $upsert->execute([
-            'component_key' => $segment['key'],
-            'locale' => $locale,
-            'source_hash' => $segment['source_hash'],
-            'translation' => trim($segment['translation']),
-        ]);
+        $validated[] = $segment;
     }
+    if ($pdo->inTransaction()) throw new RuntimeException('ورود ترجمه مشترک به اتصال بدون تراکنش نیاز دارد.');
+    $pdo->beginTransaction();
+    try {
+        $upsert = $pdo->prepare(
+            "INSERT INTO mod_multilingual_shared (component_key, locale, source_hash, translation, status)
+             VALUES (:component_key, :locale, :source_hash, :translation, 'approved')
+             ON DUPLICATE KEY UPDATE source_hash = VALUES(source_hash),
+                translation = VALUES(translation), status = 'approved'"
+        );
+        foreach ($validated as $segment) {
+            $upsert->execute([
+                'component_key' => $segment['key'],
+                'locale' => $locale,
+                'source_hash' => $segment['source_hash'],
+                'translation' => trim($segment['translation']),
+            ]);
+        }
+        $queue = $pdo->prepare(
+            "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+             VALUES ('site', 'shared-chrome', :locale, 'shared-translation-updated', 'pending')
+             ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+        );
+        $queue->execute(['locale' => $locale]);
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $exception;
+    }
+    return count($seen);
+}
+
     $queue = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'shared-chrome', :locale, 'shared-translation-updated', 'pending')
