@@ -20,6 +20,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '006_add_user_auth_version',
         '007_create_content_items',
         '008_create_media_items',
+        '009_add_media_visibility',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
@@ -331,12 +332,24 @@ function cms_migration_media_column_state(
         'width' => ['int unsigned', 'YES', null, ''],
         'height' => ['int unsigned', 'YES', null, ''],
         'alt_text' => ['varchar(500)', 'NO', '', ''],
+        'visibility' => ["enum('private','public')", 'NO', 'private', ''],
         'created_by' => ['bigint unsigned', 'NO', null, ''],
         'created_at' => ['timestamp', 'NO', 'current_timestamp()', ''],
     ];
 
-    if (count($columns) !== count($expected)) {
+    $hasVisibility = false;
+    foreach ($columns as $column) {
+        if (($column['COLUMN_NAME'] ?? null) === 'visibility') {
+            $hasVisibility = true;
+            break;
+        }
+    }
+    $expectedCount = $hasVisibility ? count($expected) : count($expected) - 1;
+    if (count($columns) !== $expectedCount) {
         return 'inconsistent';
+    }
+    if (!$hasVisibility) {
+        unset($expected['visibility']);
     }
     foreach ($columns as $column) {
         $name = $column['COLUMN_NAME'] ?? null;
@@ -369,6 +382,20 @@ function cms_migration_media_column_state(
 function cms_migration_media_constraints_state(int $createdAtIndexCount, int $authorForeignKeyCount): string
 {
     return $createdAtIndexCount === 1 && $authorForeignKeyCount === 1
+        ? 'present'
+        : 'inconsistent';
+}
+
+/** Classify the exact media visibility column introduced by migration 009. */
+function cms_migration_media_visibility_column_state(?array $column): string
+{
+    if ($column === null) {
+        return 'missing';
+    }
+    return strtolower((string) ($column['COLUMN_TYPE'] ?? '')) === "enum('private','public')"
+        && ($column['IS_NULLABLE'] ?? null) === 'NO'
+        && strtolower((string) ($column['COLUMN_DEFAULT'] ?? '')) === 'private'
+        && (string) ($column['EXTRA'] ?? '') === ''
         ? 'present'
         : 'inconsistent';
 }
@@ -451,3 +478,16 @@ function cms_migration_media_schema_state(PDO $pdo): string
 
     return cms_migration_media_constraints_state($createdAtIndex, $authorForeignKey);
 }
+/** Inspect the visibility column added by migration 009 without mutating schema. */
+function cms_migration_media_visibility_schema_state(PDO $pdo): string
+{
+    $statement = $pdo->query(
+        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_items'
+           AND COLUMN_NAME = 'visibility'"
+    );
+    $column = $statement->fetch(PDO::FETCH_ASSOC);
+    return cms_migration_media_visibility_column_state(is_array($column) ? $column : null);
+}
+

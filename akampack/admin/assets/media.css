@@ -40,3 +40,12 @@
 
 .media-upload-status{grid-column:1/-1;margin:0;color:#31566a;font-size:12px}
 .media-upload-status:empty{display:none}
+
+.media-visibility{margin:8px 0;padding:6px 8px;border-radius:6px;font-size:11px}
+.media-visibility.is-public{background:#eaf5ee;color:#245a38}
+.media-visibility.is-private{background:#f1f4f6;color:#536975}
+.media-visibility-form{margin:0 0 10px}
+.media-visibility-form button{width:100%;margin:0;font-size:11px}
+.media-visibility-form button.danger{background:#fff0f0;color:#922c2c}
+
+.media-private-note{margin:10px 0;color:#6b7880;font-size:11px;line-height:1.8}

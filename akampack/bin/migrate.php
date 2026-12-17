@@ -92,11 +92,12 @@ try {
     $authVersionMigration = '006_add_user_auth_version';
     $contentMigration = '007_create_content_items';
     $mediaMigration = '008_create_media_items';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration];
+    $mediaVisibilityMigration = '009_add_media_visibility';
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $mediaVisibilityMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only the reviewed upgrade path through migrations 006, 007 and 008; another pending migration requires a separately reviewed upgrade path.'
+                'This runner supports only the reviewed upgrade path through migrations 006, 007, 008 and 009; another pending migration requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -124,6 +125,13 @@ try {
         throw new RuntimeException('The media_items table does not match the recorded migration 008 schema.');
     }
 
+    $mediaVisibilityState = cms_migration_media_visibility_schema_state($pdo);
+    $mediaVisibilityMigrationIsRecorded = in_array($mediaVisibilityMigration, $plan['applied'], true);
+    if ($mediaVisibilityState === 'inconsistent'
+        || ($mediaVisibilityMigrationIsRecorded && $mediaVisibilityState !== 'present')) {
+        throw new RuntimeException('The media_items.visibility column does not match the recorded migration 009 schema.');
+    }
+
     fwrite(STDOUT, "Applied migrations: " . count($plan['applied']) . "\n");
     foreach ($plan['applied'] as $version) {
         fwrite(STDOUT, "  [applied] " . $version . "\n");
@@ -136,6 +144,7 @@ try {
     fwrite(STDOUT, "Migration 006 schema state: " . $authVersionColumnState . "\n");
     fwrite(STDOUT, "Migration 007 content schema state: " . $contentSchemaState . "\n");
     fwrite(STDOUT, "Migration 008 media schema state: " . $mediaSchemaState . "\n");
+    fwrite(STDOUT, "Migration 009 media visibility state: " . $mediaVisibilityState . "\n");
 
     if (!$apply) {
         fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\n");
@@ -163,6 +172,14 @@ try {
                 $mediaSchemaState = cms_migration_media_schema_state($pdo);
                 if ($mediaSchemaState !== 'present') {
                     throw new RuntimeException('Migration 008 ran but its exact media schema postcondition could not be verified; history was not recorded.');
+                }
+            }
+ else if ($migration['version'] === $mediaVisibilityMigration && $mediaVisibilityState === 'missing') {
+                // The default keeps all existing media private after this additive upgrade.
+                $pdo->exec($migration['sql']);
+                $mediaVisibilityState = cms_migration_media_visibility_schema_state($pdo);
+                if ($mediaVisibilityState !== 'present') {
+                    throw new RuntimeException('Migration 009 ran but its exact visibility postcondition could not be verified; history was not recorded.');
                 }
             }
 

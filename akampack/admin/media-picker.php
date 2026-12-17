@@ -19,7 +19,7 @@ cms_require_permission('content.manage');
 try {
     $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
     $page = is_int($page) && $page > 0 ? min($page, 100000) : 1;
-    $filters = cms_media_repository_filters($_GET['q'] ?? '', $_GET['type'] ?? '');
+    $filters = cms_media_repository_filters($_GET['q'] ?? '', $_GET['type'] ?? '', 'public');
     $pdo = cms_auth_db();
     $total = cms_media_repository_count($pdo, $filters);
     $perPage = 36;

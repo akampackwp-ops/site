@@ -106,7 +106,7 @@ function cms_media_repository_find(PDO $pdo, string $publicId): ?array
     }
     $statement = $pdo->prepare(
         'SELECT id, public_id, stored_name, original_name, mime_type, file_size,
-                width, height, alt_text, created_by, created_at
+                width, height, alt_text, visibility, created_by, created_at
          FROM media_items WHERE public_id = :public_id LIMIT 1'
     );
     $statement->execute(['public_id' => $publicId]);
@@ -114,23 +114,44 @@ function cms_media_repository_find(PDO $pdo, string $publicId): ?array
     return is_array($item) ? $item : null;
 }
 
-/** Validate bounded library filters before building a parameterized query. */
-function cms_media_repository_filters(mixed $search, mixed $mimeType): array
+/** Explicitly change whether an image may be delivered without an admin session. */
+function cms_media_repository_update_visibility(PDO $pdo, string $publicId, mixed $visibility): bool
 {
-    if (!is_string($search) || !is_string($mimeType)
+    if (!cms_media_public_id_is_valid($publicId)
+        || !is_string($visibility)
+        || !in_array($visibility, ['private', 'public'], true)) {
+        throw new InvalidArgumentException('وضعیت انتشار رسانه معتبر نیست.');
+    }
+    $statement = $pdo->prepare(
+        'UPDATE media_items SET visibility = :visibility WHERE public_id = :public_id'
+    );
+    $statement->execute(['visibility' => $visibility, 'public_id' => $publicId]);
+    if ($statement->rowCount() > 0) {
+        return true;
+    }
+    $exists = $pdo->prepare('SELECT 1 FROM media_items WHERE public_id = :public_id LIMIT 1');
+    $exists->execute(['public_id' => $publicId]);
+    return $exists->fetchColumn() !== false;
+}
+
+/** Validate bounded library filters before building a parameterized query. */
+function cms_media_repository_filters(mixed $search, mixed $mimeType, mixed $visibility = ''): array
+{
+    if (!is_string($search) || !is_string($mimeType) || !is_string($visibility)
         || preg_match('//u', $search) !== 1
         || preg_match('/[\\x00-\\x1F\\x7F]/', $search) === 1
         || strlen($search) > 200
-        || !in_array($mimeType, ['', 'image/jpeg', 'image/png', 'image/webp'], true)) {
+        || !in_array($mimeType, ['', 'image/jpeg', 'image/png', 'image/webp'], true)
+        || !in_array($visibility, ['', 'private', 'public'], true)) {
         throw new InvalidArgumentException('فیلترهای کتابخانه رسانه معتبر نیستند.');
     }
-    return ['search' => trim($search), 'mime_type' => $mimeType];
+    return ['search' => trim($search), 'mime_type' => $mimeType, 'visibility' => $visibility];
 }
 
 /** Build only fixed, allow-listed WHERE clauses for media search and MIME filtering. */
 function cms_media_repository_where(array $filters): array
 {
-    $filters = cms_media_repository_filters($filters['search'] ?? '', $filters['mime_type'] ?? '');
+    $filters = cms_media_repository_filters($filters['search'] ?? '', $filters['mime_type'] ?? '', $filters['visibility'] ?? '');
     $conditions = [];
     $parameters = [];
     if ($filters['search'] !== '') {
@@ -142,6 +163,10 @@ function cms_media_repository_where(array $filters): array
     if ($filters['mime_type'] !== '') {
         $conditions[] = 'mime_type = :mime_type';
         $parameters['mime_type'] = $filters['mime_type'];
+    }
+    if ($filters['visibility'] !== '') {
+        $conditions[] = 'visibility = :visibility';
+        $parameters['visibility'] = $filters['visibility'];
     }
     return [
         'sql' => $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions),
@@ -168,7 +193,7 @@ function cms_media_repository_list(PDO $pdo, int $page = 1, int $perPage = 48, a
     $where = cms_media_repository_where($filters);
     $offset = ($page - 1) * $perPage;
     $statement = $pdo->prepare(
-        'SELECT public_id, original_name, mime_type, file_size, width, height, alt_text, created_at
+        'SELECT public_id, original_name, mime_type, file_size, width, height, alt_text, visibility, created_at
          FROM media_items' . $where['sql'] . ' ORDER BY id DESC LIMIT :limit OFFSET :offset'
     );
     foreach ($where['parameters'] as $name => $value) {

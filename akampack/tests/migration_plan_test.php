@@ -3,6 +3,22 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/migration_plan.php';
 
+
+$registeredMigrations = cms_migration_load_manifest(dirname(__DIR__));
+if (count($registeredMigrations) !== 9
+    || ($registeredMigrations[8]['version'] ?? null) !== '009_add_media_visibility'
+    || !str_contains($registeredMigrations[8]['sql'], "DEFAULT 'private'")) {
+    throw new RuntimeException('Migration registry must include the private-by-default media visibility upgrade.');
+}
+
+
+$runnerSource = file_get_contents(dirname(__DIR__) . '/bin/migrate.php');
+if (!is_string($runnerSource)
+    || !str_contains($runnerSource, "'009_add_media_visibility'")
+    || !str_contains($runnerSource, 'cms_migration_media_visibility_schema_state')) {
+    throw new RuntimeException('Migration runner must safely apply and verify media visibility migration 009.');
+}
+
 $makeMigration = static function (string $version, string $sql): array {
     return ['version' => $version, 'checksum' => hash('sha256', $sql), 'sql' => $sql];
 };
@@ -196,7 +212,18 @@ $validMediaColumns = array_map(
     $mediaColumns
 );
 $mediaTableInfo = ['ENGINE' => 'InnoDB', 'TABLE_COLLATION' => 'utf8mb4_unicode_ci'];
+$visibilityColumn = [
+    'COLUMN_NAME' => 'visibility',
+    'COLUMN_TYPE' => "enum('private','public')",
+    'IS_NULLABLE' => 'NO',
+    'COLUMN_DEFAULT' => 'private',
+    'EXTRA' => '',
+];
 $mediaSchemaCases = [
+    ['media schema before visibility upgrade', $mediaTableInfo, $validMediaColumns, 1, 1, 1, 'present'],
+    ['media schema after visibility upgrade', $mediaTableInfo, array_merge($validMediaColumns, [$visibilityColumn]), 1, 1, 1, 'present'],
+    ['wrong visibility default', $mediaTableInfo, array_merge($validMediaColumns, [array_merge($visibilityColumn, ['COLUMN_DEFAULT' => 'public'])]), 1, 1, 1, 'inconsistent'],
+
     ['valid media schema', $mediaTableInfo, $validMediaColumns, 1, 1, 1, 'present'],
     ['MariaDB integer display widths', $mediaTableInfo, array_replace(
         $validMediaColumns,
@@ -229,4 +256,18 @@ foreach ($mediaConstraintCases as [$label, $createdAtIndex, $authorForeignKey, $
     }
 }
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + 2) . " cases).\n";
+
+$mediaVisibilityCases = [
+    ['visibility migration not yet applied', null, 'missing'],
+    ['valid private-by-default visibility', $visibilityColumn, 'present'],
+    ['unsafe public-by-default visibility', array_merge($visibilityColumn, ['COLUMN_DEFAULT' => 'public']), 'inconsistent'],
+    ['nullable visibility is rejected', array_merge($visibilityColumn, ['IS_NULLABLE' => 'YES']), 'inconsistent'],
+];
+foreach ($mediaVisibilityCases as [$label, $column, $expected]) {
+    $actual = cms_migration_media_visibility_column_state($column);
+    if ($actual !== $expected) {
+        throw new RuntimeException('Media visibility migration test failed: ' . $label);
+    }
+}
+
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + count($mediaVisibilityCases) + 2) . " cases).\n";

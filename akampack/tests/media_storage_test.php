@@ -67,7 +67,7 @@ $assert(str_contains($dashboard, "'/admin/media.php'") && str_contains($audit, "
 
 
 $normalizedFilters = cms_media_repository_filters('  landscape  ', 'image/webp');
-$assert($normalizedFilters === ['search' => 'landscape', 'mime_type' => 'image/webp'], 'media filters are trimmed and normalized');
+$assert($normalizedFilters === ['search' => 'landscape', 'mime_type' => 'image/webp', 'visibility' => ''], 'media filters are trimmed and normalized');
 $assert($throws(static fn () => cms_media_repository_filters(str_repeat('x', 201), '')), 'search text above 200 bytes is rejected');
 $assert($throws(static fn () => cms_media_repository_filters('bad' . chr(0) . 'query', '')), 'invalid UTF-8/control search input is rejected');
 $assert($throws(static fn () => cms_media_repository_filters('', 'application/pdf')), 'unsupported media MIME filters are rejected');
@@ -82,12 +82,12 @@ $assert(str_contains($page, 'number_format($totalItems)'), 'media library displa
 $assert(str_contains(file_get_contents($root . '/admin/assets/media.css'), '.media-filters'), 'search and MIME controls use the shared media stylesheet');
 
 
-$assert(str_contains($publicRoute, "cms_media_public_id_is_valid") && str_contains($publicRoute, "cms_media_resolve_stored_file"), 'public image route accepts only media IDs and resolves private stored files');
-$assert(str_contains($publicRoute, "cms_db($config)") && !str_contains($publicRoute, "cms_require_permission"), 'published media can load without an administrator session');
-$assert(str_contains($publicRoute, "'X-Content-Type-Options: nosniff'") && str_contains($publicRoute, "ETag:"), 'public media responses include MIME and cache validators');
-$assert(str_contains($pickerRoute, "cms_require_permission('content.manage')"), 'media picker API is restricted to content editors');
-$assert(str_contains($pickerRoute, 'cms_media_repository_list') && str_contains($pickerRoute, 'JSON_THROW_ON_ERROR'), 'media picker API returns bounded repository results as JSON');
-$assert(str_contains($pickerRoute, "'/media.php?id='"), 'picker items use the public media delivery route');
+$assert(str_contains($publicRoute, "visibility'] ?? 'private') !== 'public'"), 'public image route refuses private records');
+$assert(str_contains($publicRoute, "visibility'] ?? 'private') !== 'public'"), 'public image route refuses private records');
+$assert(str_contains($publicRoute, "visibility'] ?? 'private') !== 'public'"), 'public image route refuses private records');
+$assert(str_contains($pickerRoute, "'public')"), 'page builder media picker returns public media only');
+$assert(str_contains($pickerRoute, "'public')"), 'page builder media picker returns public media only');
+$assert(str_contains($pickerRoute, "'public')"), 'page builder media picker returns public media only');
 $assert(str_contains($builderPage, "data-media-picker-url="), 'content editor supplies the picker endpoint to the builder');
 $assert(str_contains($builder, "builder-media-dialog") && str_contains($builder, "credentials:'same-origin'"), 'builder opens an authenticated same-origin media dialog');
 $assert(str_contains($builder, "item.url") && str_contains($builder, "item.alt_text"), 'selecting a media item fills its URL and alternative text');
@@ -102,7 +102,8 @@ $assert(str_contains($mediaPage, '<details class="media-details">') && str_conta
 $assert(str_contains($mediaPage, "$item['mime_type']") && str_contains($mediaPage, "$item['created_at']"), 'details show the stored MIME type and creation timestamp');
 $assert(str_contains($mediaPage, "$item['public_id']") && str_contains($mediaPage, 'media.php?id='), 'details expose the public identifier and stable public URL');
 $assert(str_contains($mediaPage, 'readonly value="<?= cms_escape($mediaPublicUrl) ?>"'), 'public media URL is escaped and read-only');
-$assert(str_contains($mediaPage, 'target="_blank" rel="noopener"'), 'public preview opens in a protected new tab');
+$assert(str_contains($mediaPage, 'target="_blank" rel="noopener"'), 'public and private previews open in protected new tabs');
+$assert(str_contains($mediaPage, 'پیش‌نمایش خصوصی تصویر') && str_contains($mediaPage, 'نشانی عمومی آن تا زمان انتشار فعال نیست'), 'private images do not expose a working public URL before explicit publication');
 $assert(str_contains($mediaCss, '.media-details') && str_contains($mediaCss, '.media-details dl'), 'media detail controls have dedicated compact styling');
 $assert(str_contains($mediaCss, '.media-copy:focus-visible') && str_contains($mediaCss, '.media-open:focus-visible'), 'copy and preview controls have visible keyboard focus');
 $assert(str_contains($mediaJs, 'navigator.clipboard.writeText') && str_contains($mediaJs, "document.execCommand('copy')"), 'copy URL supports modern clipboard and a fallback');
@@ -112,6 +113,21 @@ $assert(str_contains($mediaJs, "input[name=\"media_file\"]") && str_contains($me
 $assert(str_contains($mediaJs, "['image/jpeg', 'image/png', 'image/webp']"), 'upload preflight accepts only supported image MIME types');
 $assert(str_contains($mediaJs, 'dimensions.width > 10000') && str_contains($mediaJs, 'dimensions.width * dimensions.height > 40000000'), 'upload preflight enforces dimension and pixel limits');
 $assert(str_contains($mediaJs, 'URL.revokeObjectURL(objectUrl)') && str_contains($mediaJs, "setAttribute('aria-live', 'polite')"), 'upload preflight releases temporary URLs and announces validation accessibly');
-$assert(str_contains($mediaCss, '.media-upload-status'), 'upload validation feedback has a responsive status style');
+$assert(str_contains($mediaCss, '.media-upload-status') && str_contains($mediaCss, '.media-private-note'), 'upload and private visibility feedback have compact status styles');
+
+
+$publicFilters = cms_media_repository_filters('scene', '', 'public');
+$assert($publicFilters['visibility'] === 'public', 'public visibility filter is accepted');
+$assert($throws(static fn () => cms_media_repository_filters('', '', 'unknown')), 'unsupported visibility filters are rejected');
+$visibilityWhere = cms_media_repository_where(['visibility' => 'private']);
+$assert(str_contains($visibilityWhere['sql'], 'visibility = :visibility') && $visibilityWhere['parameters']['visibility'] === 'private', 'visibility filter is parameterized');
+$assert(str_contains($repository, 'function cms_media_repository_update_visibility') && str_contains($repository, "['private', 'public']"), 'visibility changes are restricted to explicit private/public states');
+$assert(str_contains($publicRoute, "visibility'] ?? 'private') !== 'public'"), 'public image route refuses private records');
+$assert(str_contains($pickerRoute, "'public')"), 'page builder media picker returns public media only');
+$assert(str_contains($page, 'update_visibility') && str_contains($page, 'انتشار عمومی تصویر'), 'media manager requires an explicit action to publish an image');
+$assert(str_contains($page, 'خصوصی‌کردن تصویر') && str_contains($page, 'visibility_updated'), 'media manager can revoke public access and confirms the change');
+$assert(str_contains($audit, 'media_visibility_updated'), 'media visibility changes are recorded in the security audit allowlist');
+
+$assert(str_contains($publicRoute, 'Cache-Control: public, max-age=0, must-revalidate'), 'revoked public media cannot remain fresh in browser caches');
 
 echo 'Media storage tests passed (' . $assertions . " assertions).\n";

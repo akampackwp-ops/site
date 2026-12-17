@@ -39,6 +39,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             header('Location: ' . CMS_BASE_PATH . '/admin/media.php?uploaded=1', true, 303);
             exit;
         }
+        if ($action === 'update_visibility') {
+            $id = $_POST['public_id'] ?? null;
+            $visibility = $_POST['visibility'] ?? null;
+            if (!is_string($id) || !cms_media_public_id_is_valid($id)
+                || !cms_media_repository_update_visibility($pdo, $id, $visibility)) {
+                throw new InvalidArgumentException('رسانه پیدا نشد یا وضعیت انتشار تغییر نکرد.');
+            }
+            cms_security_audit_log('media_visibility_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            header('Location: ' . CMS_BASE_PATH . '/admin/media.php?visibility_updated=1', true, 303);
+            exit;
+        }
         if ($action === 'update_alt') {
             $id = $_POST['public_id'] ?? null;
             if (!is_string($id) || !cms_media_public_id_is_valid($id)
@@ -68,7 +79,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-foreach (['uploaded' => 'فایل با موفقیت به کتابخانه اضافه شد.', 'updated' => 'متن جایگزین ذخیره شد.', 'deleted' => 'رسانه حذف شد.'] as $key => $message) {
+foreach (['uploaded' => 'فایل با موفقیت به کتابخانه اضافه شد.', 'updated' => 'متن جایگزین ذخیره شد.', 'deleted' => 'رسانه حذف شد.', 'visibility_updated' => 'وضعیت دسترسی تصویر تغییر کرد.'] as $key => $message) {
     if (isset($_GET[$key]) && $_GET[$key] === '1') {
         $notice = $message;
         break;
@@ -78,10 +89,11 @@ $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
 $page = is_int($page) && $page > 0 ? min($page, 100000) : 1;
 $search = $_GET['q'] ?? '';
 $mimeType = $_GET['type'] ?? '';
+$visibility = $_GET['visibility'] ?? '';
 try {
-    $filters = cms_media_repository_filters($search, $mimeType);
+    $filters = cms_media_repository_filters($search, $mimeType, $visibility);
 } catch (InvalidArgumentException) {
-    $filters = ['search' => '', 'mime_type' => ''];
+    $filters = ['search' => '', 'mime_type' => '', 'visibility' => ''];
     $error = 'فیلتر جست‌وجو معتبر نیست.';
 }
 $totalItems = cms_media_repository_count($pdo, $filters);
@@ -91,6 +103,7 @@ $items = cms_media_repository_list($pdo, $page, 48, $filters);
 $filterQuery = http_build_query(array_filter([
     'q' => $filters['search'],
     'type' => $filters['mime_type'],
+    'visibility' => $filters['visibility'],
 ], static fn (string $value): bool => $value !== ''));
 ?><!doctype html>
 <html lang="fa" dir="rtl">
@@ -123,6 +136,7 @@ $filterQuery = http_build_query(array_filter([
 <form method="get" class="media-filters">
 <label>جست‌وجوی نام یا متن جایگزین<input type="search" name="q" maxlength="200" value="<?= cms_escape($filters['search']) ?>" placeholder="جست‌وجو در کتابخانه"></label>
 <label>نوع فایل<select name="type"><option value="">همه تصویرها</option><option value="image/jpeg"<?= $filters['mime_type'] === 'image/jpeg' ? ' selected' : '' ?>>JPEG</option><option value="image/png"<?= $filters['mime_type'] === 'image/png' ? ' selected' : '' ?>>PNG</option><option value="image/webp"<?= $filters['mime_type'] === 'image/webp' ? ' selected' : '' ?>>WebP</option></select></label>
+<label>دسترسی عمومی<select name="visibility"><option value="">همه</option><option value="private"<?= $filters['visibility'] === 'private' ? ' selected' : '' ?>>خصوصی</option><option value="public"<?= $filters['visibility'] === 'public' ? ' selected' : '' ?>>عمومی</option></select></label>
 <button type="submit">اعمال فیلتر</button>
 <?php if ($filterQuery !== ''): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>">پاک‌کردن فیلتر</a><?php endif; ?>
 </form>
@@ -151,10 +165,23 @@ try {
 <div><dt>شناسه رسانه</dt><dd><code><?= cms_escape((string) $item['public_id']) ?></code></dd></div>
 <div><dt>تاریخ ثبت</dt><dd dir="ltr"><?= cms_escape($mediaCreatedAt) ?></dd></div>
 </dl>
+<?php if (($item['visibility'] ?? 'private') === 'public'): ?>
 <label class="media-url-label">نشانی عمومی تصویر<input type="url" readonly value="<?= cms_escape($mediaPublicUrl) ?>" class="media-public-url" dir="ltr"></label>
 <button type="button" class="media-copy" aria-live="polite">کپی نشانی تصویر</button>
 <a class="media-open" href="<?= cms_escape($mediaPublicUrl) ?>" target="_blank" rel="noopener">نمایش تصویر عمومی</a>
+<?php else: ?>
+<p class="media-private-note">این تصویر خصوصی است و نشانی عمومی آن تا زمان انتشار فعال نیست.</p>
+<a class="media-open" href="<?= cms_escape(CMS_BASE_PATH . '/admin/media-file.php?id=' . rawurlencode((string) $item['public_id'])) ?>" target="_blank" rel="noopener">پیش‌نمایش خصوصی تصویر</a>
+<?php endif; ?>
 </details>
+<p class="media-visibility <?= ($item['visibility'] ?? 'private') === 'public' ? 'is-public' : 'is-private' ?>"><?= ($item['visibility'] ?? 'private') === 'public' ? 'قابل نمایش عمومی' : 'خصوصی؛ فقط مدیران' ?></p>
+<form method="post" class="media-visibility-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="update_visibility">
+<input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
+<input type="hidden" name="visibility" value="<?= ($item['visibility'] ?? 'private') === 'public' ? 'private' : 'public' ?>">
+<button type="submit" class="<?= ($item['visibility'] ?? 'private') === 'public' ? 'danger' : '' ?>"><?= ($item['visibility'] ?? 'private') === 'public' ? 'خصوصی‌کردن تصویر' : 'انتشار عمومی تصویر' ?></button>
+</form>
 <form method="post" class="media-edit">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="update_alt">
