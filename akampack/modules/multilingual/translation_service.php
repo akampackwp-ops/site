@@ -49,6 +49,15 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         throw new InvalidArgumentException('شناسه محتوا یا زبان مقصد معتبر نیست.');
     }
 
+    $enabledLocale = $pdo->prepare(
+        'SELECT 1 FROM mod_multilingual_languages
+         WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
+    );
+    $enabledLocale->execute(['locale' => $targetLocale]);
+    if ($enabledLocale->fetchColumn() === false) {
+        throw new InvalidArgumentException('زبان مقصد فعال نیست.');
+    }
+
     $query = $pdo->prepare(
         'SELECT public_id, content_type, title, excerpt, seo_title, seo_description, status
          FROM content_items WHERE public_id = :public_id LIMIT 1'
@@ -85,6 +94,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'excerpt' => '',
             'slug' => '',
             'category' => '',
+            'category_slug' => '',
             'seo_title' => '',
             'seo_description' => '',
         ],
@@ -318,6 +328,12 @@ function cms_multilingual_export_shared(PDO $pdo, string $targetLocale): array
         || $targetLocale === 'fa-IR') {
         throw new InvalidArgumentException('زبان مقصد معتبر نیست.');
     }
+    $enabledLocale = $pdo->prepare(
+        'SELECT 1 FROM mod_multilingual_languages
+         WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
+    );
+    $enabledLocale->execute(['locale' => $targetLocale]);
+    if ($enabledLocale->fetchColumn() === false) throw new InvalidArgumentException('زبان مقصد فعال نیست.');
     $segments = [];
     foreach (cms_multilingual_shared_sources($pdo) as $item) {
         $segments[] = [
