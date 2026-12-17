@@ -1,0 +1,403 @@
+{
+  "version": 1,
+  "source": "../elem.html",
+  "description": "۴۴ سکشن نمونه از elem.html؛ منو و فوتر این فایل عضو کتابخانه نیستند. پیش‌نمایش‌ها به‌صورت SVG symbol مشترک نگهداری می‌شوند.",
+  "sections": [
+    {
+      "id": "section-01",
+      "title": "ساختن، با نگاه به فردا.",
+      "source_file": "../elem.html",
+      "source_index": 0,
+      "source_class": "profile-hero back-dark2",
+      "preview": "previews.svg#section-01",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-02",
+      "title": "آدم‌ها، بخش مهمیاز هر دستاوردند.",
+      "source_file": "../elem.html",
+      "source_index": 1,
+      "source_class": "profile-people people back-dark2",
+      "preview": "previews.svg#section-02",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-03",
+      "title": "یک افق تازه، در مرحله‌ی آغاز.",
+      "source_file": "../elem.html",
+      "source_index": 2,
+      "source_class": "profile-future back-dark2",
+      "preview": "previews.svg#section-03",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-04",
+      "title": "از شناخت نیاز، تا ساختن راهکار.",
+      "source_file": "../elem.html",
+      "source_index": 3,
+      "source_class": "story-hero back-dark2",
+      "preview": "previews.svg#section-04",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-05",
+      "title": "محصول خوب، از جزئیات شروع می‌شود.",
+      "source_file": "../elem.html",
+      "source_index": 4,
+      "source_class": "story",
+      "preview": "previews.svg#section-05",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-06",
+      "title": "توسعه، پیش از ساخت با برنامه‌ریزی آغاز می‌شود.",
+      "source_file": "../elem.html",
+      "source_index": 5,
+      "source_class": "land",
+      "preview": "previews.svg#section-06",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-07",
+      "title": "تجربه، تصمیم و نگاه بلندمدت.",
+      "source_file": "../elem.html",
+      "source_index": 6,
+      "source_class": "leadership back-dark2",
+      "preview": "previews.svg#section-07",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-08",
+      "title": "محصولی برای زنجیره‌های تولید متنوع",
+      "source_file": "../elem.html",
+      "source_index": 7,
+      "source_class": "people",
+      "preview": "previews.svg#section-08",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-09",
+      "title": "سکشن بدون عنوان",
+      "source_file": "../elem.html",
+      "source_index": 8,
+      "source_class": "hero hero-portraits back-dark2",
+      "preview": "previews.svg#section-09",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-10",
+      "title": "نگاه‌های متفاوت، مسیر مشترک",
+      "source_file": "../elem.html",
+      "source_index": 9,
+      "source_class": "hero hero-feature back-dark2",
+      "preview": "previews.svg#section-10",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-11",
+      "title": "تولید، با تکیه بر شناخت و دقت",
+      "source_file": "../elem.html",
+      "source_index": 10,
+      "source_class": "paper-intro",
+      "preview": "previews.svg#section-11",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-12",
+      "title": "چهار راهکار برای نیازهای متفاوت",
+      "source_file": "../elem.html",
+      "source_index": 11,
+      "source_class": "paper-products",
+      "preview": "previews.svg#section-12",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-13",
+      "title": "تجربه در کنار نگاه بلندمدت",
+      "source_file": "../elem.html",
+      "source_index": 12,
+      "source_class": "management-note",
+      "preview": "previews.svg#section-13",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-14",
+      "title": "زمین سایت دوم؛ آغاز یک برنامه آینده‌نگر",
+      "source_file": "../elem.html",
+      "source_index": 13,
+      "source_class": "land-blueprint",
+      "preview": "previews.svg#section-14",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-15",
+      "title": "محصول، فقط یک رول فیلم نیست.",
+      "source_file": "../elem.html",
+      "source_index": 14,
+      "source_class": "manifesto back-light",
+      "preview": "previews.svg#section-15",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-16",
+      "title": "آغاز یک مسیر هدفمند",
+      "source_file": "../elem.html",
+      "source_index": 15,
+      "source_class": "cl-story intro back-light",
+      "preview": "previews.svg#section-16",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-17",
+      "title": "گام‌هایی که مسیر را ساختند",
+      "source_file": "../elem.html",
+      "source_index": 16,
+      "source_class": "cl-story timeline",
+      "preview": "previews.svg#section-17",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-18",
+      "title": "فضای هماهنگی و پیگیری",
+      "source_file": "../elem.html",
+      "source_index": 17,
+      "source_class": "cl-story",
+      "preview": "previews.svg#section-18",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-19",
+      "title": "زمینه‌ای برای توسعه",
+      "source_file": "../elem.html",
+      "source_index": 18,
+      "source_class": "cl-story",
+      "preview": "previews.svg#section-19",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-20",
+      "title": "تولید با شناخت آغاز می‌شود",
+      "source_file": "../elem.html",
+      "source_index": 19,
+      "source_class": "cl-profile statement",
+      "preview": "previews.svg#section-20",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-21",
+      "title": "هویت یک مجموعه تولیدی",
+      "source_file": "../elem.html",
+      "source_index": 20,
+      "source_class": "cl-profile identity",
+      "preview": "previews.svg#section-21",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-22",
+      "title": "از یک پرسش ساده، تا یک همکاری ماندگار.",
+      "source_file": "../elem.html",
+      "source_index": 21,
+      "source_class": "hero hero-frame contact-hero back-dark2",
+      "preview": "previews.svg#section-22",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-23",
+      "title": "درخواستتان را برای ما بنویسید.",
+      "source_file": "../elem.html",
+      "source_index": 22,
+      "source_class": "message contact-root back-dark2",
+      "preview": "previews.svg#section-23",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-24",
+      "title": "میزبان دیدار شما هستیم.",
+      "source_file": "../elem.html",
+      "source_index": 23,
+      "source_class": "visit contact-root back-dark2",
+      "preview": "previews.svg#section-24",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-25",
+      "title": "برای ارتباط، یک مسیر روشن",
+      "source_file": "../elem.html",
+      "source_index": 24,
+      "source_class": "one-intro back-dark2",
+      "preview": "previews.svg#section-25",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-26",
+      "title": "مسیرهای ارتباط",
+      "source_file": "../elem.html",
+      "source_index": 25,
+      "source_class": "cl-contact cutout back-dark2",
+      "preview": "previews.svg#section-26",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-27",
+      "title": "همیشه راهی برای ارتباط هست",
+      "source_file": "../elem.html",
+      "source_index": 26,
+      "source_class": "three-hero",
+      "preview": "previews.svg#section-27",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-28",
+      "title": "اطلاعات تماس",
+      "source_file": "../elem.html",
+      "source_index": 27,
+      "source_class": "contact-section staff back-dark2",
+      "preview": "previews.svg#section-28",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-29",
+      "title": "چهار خانواده، چهار کارکرد",
+      "source_file": "../elem.html",
+      "source_index": 28,
+      "source_class": "cl-contact mosaic back-dark2",
+      "preview": "previews.svg#section-29",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-30",
+      "title": "یک تماس تا گفت‌وگو",
+      "source_file": "../elem.html",
+      "source_index": 29,
+      "source_class": "cl-contact options back-dark2",
+      "preview": "previews.svg#section-30",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-31",
+      "title": "یک تماس تا گفت‌وگو",
+      "source_file": "../elem.html",
+      "source_index": 30,
+      "source_class": "cl-contact tiles",
+      "preview": "previews.svg#section-31",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-32",
+      "title": "درخواست مشاوره",
+      "source_file": "../elem.html",
+      "source_index": 31,
+      "source_class": "scene form-scene",
+      "preview": "previews.svg#section-32",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-33",
+      "title": "یک تماس تا گفت‌وگو",
+      "source_file": "../elem.html",
+      "source_index": 32,
+      "source_class": "cl-contact info back-dark2",
+      "preview": "previews.svg#section-33",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-34",
+      "title": "راه‌های ارتباط با آکام‌پک",
+      "source_file": "../elem.html",
+      "source_index": 33,
+      "source_class": "cl-contact channels",
+      "preview": "previews.svg#section-34",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-35",
+      "title": "موقعیت مجموعه",
+      "source_file": "../elem.html",
+      "source_index": 34,
+      "source_class": "cl-contact map",
+      "preview": "previews.svg#section-35",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-36",
+      "title": "مهندسیِ دقیق، تولیدِ هوشمندانه، کیفیتی ماندگار",
+      "source_file": "../elem.html",
+      "source_index": 35,
+      "source_class": "hero production-hero back-dark2",
+      "preview": "previews.svg#section-36",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-37",
+      "title": "اعتماد در زنجیره تولید و تأمین",
+      "source_file": "../elem.html",
+      "source_index": 36,
+      "source_class": "brands customers",
+      "preview": "previews.svg#section-37",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-38",
+      "title": "نگاه صنعتی، تعهد به کیفیت تولید",
+      "source_file": "../elem.html",
+      "source_index": 37,
+      "source_class": "about",
+      "preview": "previews.svg#section-38",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-39",
+      "title": "انتخاب دقیق،آغاز همکاری مطمئن",
+      "source_file": "../elem.html",
+      "source_index": 38,
+      "source_class": "cta contact",
+      "preview": "previews.svg#section-39",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-40",
+      "title": "ساختار فیلم، پایه عملکرد آن است",
+      "source_file": "../elem.html",
+      "source_index": 39,
+      "source_class": "engineering",
+      "preview": "previews.svg#section-40",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-41",
+      "title": "توسعه هدفمند، برای عملکرد سنجیده",
+      "source_file": "../elem.html",
+      "source_index": 40,
+      "source_class": "development",
+      "preview": "previews.svg#section-41",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-42",
+      "title": "تولید از سال ۱۴۰۰",
+      "source_file": "../elem.html",
+      "source_index": 41,
+      "source_class": "splitbox split-style1 companyintro",
+      "preview": "previews.svg#section-42",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-43",
+      "title": "از رول تا بسته‌بندی",
+      "source_file": "../elem.html",
+      "source_index": 42,
+      "source_class": "imagebox img-style2 back-light",
+      "preview": "previews.svg#section-43",
+      "status": "catalogued"
+    },
+    {
+      "id": "section-44",
+      "title": "مشتریان و نام‌های تجاری معرفی‌شده",
+      "source_file": "../elem.html",
+      "source_index": 43,
+      "source_class": "customers back-light",
+      "preview": "previews.svg#section-44",
+      "status": "catalogued"
+    }
+  ]
+}
