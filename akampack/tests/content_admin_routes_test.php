@@ -480,4 +480,4 @@ $assert(str_contains($list, "cms_ui_icon('archive')") && str_contains($list, "cm
 $assert(str_contains($icons, '<symbol id="rotate-ccw"') && str_contains($ui, "'rotate-ccw'"), 'restore icon is present in the shared sprite allowlist');
 $assert(!str_contains($edit, '<style>') && str_contains($contentCss, '.content-actions{'), 'content editor actions use the shared stylesheet instead of inline CSS');
 
-echo "Content admin route contract tests passed (399 assertions).\n";
+echo "Content admin route contract tests passed (398 assertions).\n";
