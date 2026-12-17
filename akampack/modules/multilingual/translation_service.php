@@ -410,12 +410,19 @@ function cms_multilingual_shared_sources(PDO $pdo): array
             if ($value !== '') $sources[] = ['key' => $key, 'source' => $value];
         }
     }
-    $menuRows = $pdo->query(
-        "SELECT m.slug, i.id, i.title
-         FROM site_menus m INNER JOIN site_menu_items i ON i.menu_id = m.id
-         WHERE m.status = 'published' AND i.status = 'active'
-         ORDER BY m.slug, i.sort_order, i.id"
-    )->fetchAll(PDO::FETCH_ASSOC);
+    $menuSlug = is_string($settings['primary_menu_slug'] ?? null)
+        ? trim($settings['primary_menu_slug']) : '';
+    $menuRows = [];
+    if ($menuSlug !== '') {
+        $menuQuery = $pdo->prepare(
+            "SELECT m.slug, i.id, i.title
+             FROM site_menus m INNER JOIN site_menu_items i ON i.menu_id = m.id
+             WHERE m.slug = :slug AND m.status = 'published' AND i.status = 'active'
+             ORDER BY i.sort_order, i.id"
+        );
+        $menuQuery->execute(['slug' => $menuSlug]);
+        $menuRows = $menuQuery->fetchAll(PDO::FETCH_ASSOC);
+    }
     foreach ($menuRows as $row) {
         $sources[] = [
             'key' => 'menu:' . $row['slug'] . ':item:' . (int) $row['id'] . ':title',
@@ -440,6 +447,7 @@ function cms_multilingual_shared_sources(PDO $pdo): array
         'blog:next_page' => 'بعدی',
         'blog:previous_page' => 'قبلی',
     ] as $key => $value) {
+        if ($key === 'nav:menu_toggle' && $menuRows === []) continue;
         $sources[] = ['key' => $key, 'source' => $value];
     }
     return array_values(array_filter($sources, static fn (array $item): bool =>
