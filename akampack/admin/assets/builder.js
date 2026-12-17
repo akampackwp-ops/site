@@ -48,7 +48,7 @@ const stopServerPreview=message=>{previewSequence++;window.clearTimeout(previewT
 const maxPreviewBytes=33554432;
 const readPreviewHtml=async response=>{
  const declaredLength=response.headers.get('content-length');
- if(declaredLength!==null&&/^\\d+$/.test(declaredLength)&&Number(declaredLength)>maxPreviewBytes)throw new Error('preview response exceeds the 32 MiB display limit');
+ if(declaredLength!==null&&/^\d+$/.test(declaredLength)&&Number(declaredLength)>maxPreviewBytes)throw new Error('preview response exceeds the 32 MiB display limit');
  if(!response.body||typeof response.body.getReader!=='function')throw new Error('streaming preview response reading is unavailable');
  const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true}),parts=[];
  let total=0;
