@@ -100,6 +100,9 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
             throw new InvalidArgumentException('Unsupported section presentation option.');
         }
 
+        if ($type !== 'cards' && array_key_exists('items', $section)) {
+            throw new InvalidArgumentException('Card items are only supported by card sections.');
+        }
         if ($type === 'cards') {
             $items = $section['items'] ?? null;
             if (!is_array($items) || !array_is_list($items) || count($items) < 1 || count($items) > 6) {
