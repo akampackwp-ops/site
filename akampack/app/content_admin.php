@@ -134,7 +134,7 @@ function cms_content_admin_decode_source(mixed $source): array
  */
 function cms_content_admin_flash_set(array &$session, string $code, ?int $now = null): void
 {
-    if (!in_array($code, ['created', 'updated', 'archived', 'restored', 'published'], true)) {
+    if (!in_array($code, ['created', 'updated', 'archived', 'restored', 'published', 'deleted', 'bulk_completed'], true)) {
         throw new InvalidArgumentException('Content notice code is not allowed.');
     }
     $session['cms_content_notice'] = [
