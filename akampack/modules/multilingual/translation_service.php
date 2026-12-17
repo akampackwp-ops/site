@@ -1434,21 +1434,9 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
             } elseif ($job['target_type'] === 'shared' && $job['locale'] !== 'fa-IR') {
                 cms_multilingual_build_archive($pdo, (string) $job['locale']);
             } elseif ($job['target_type'] === 'site' && $job['locale'] === 'fa-IR') {
-                $sources = $pdo->query(
-                    "SELECT public_id FROM content_items WHERE status = 'published' ORDER BY id ASC"
-                )->fetchAll(PDO::FETCH_COLUMN);
-                foreach ($sources as $sourceId) cms_multilingual_build_source_entry($pdo, (string) $sourceId);
                 cms_multilingual_build_source_archive($pdo);
                 $sourceArchiveDirty = false;
             } elseif ($job['target_type'] === 'site') {
-                $query = $pdo->prepare(
-                    "SELECT * FROM mod_multilingual_entries
-                     WHERE locale = :locale AND status = 'published' ORDER BY id ASC"
-                );
-                $query->execute(['locale' => $job['locale']]);
-                foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $entry) {
-                    cms_multilingual_rebuild_published_entry($pdo, $entry);
-                }
                 cms_multilingual_build_archive($pdo, (string) $job['locale']);
             }
             $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
@@ -1486,6 +1474,12 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
 /** Mark shared chrome as changed whenever the menu or public site settings are edited. */
 function cms_multilingual_queue_source_chrome(PDO $pdo): void
 {
+    $pdo->exec(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         SELECT 'entry', public_id, 'fa-IR', 'language-list-changed', 'pending'
+         FROM content_items WHERE status = 'published'
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
     $statement = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'source-chrome', 'fa-IR', 'language-list-changed', 'pending')
@@ -1494,19 +1488,43 @@ function cms_multilingual_queue_source_chrome(PDO $pdo): void
     $statement->execute();
 }
 
-/** Mark shared chrome as changed whenever the menu or public site settings are edited. */
-function cms_multilingual_queue_shared_refresh(PDO $pdo): void
+/** Queue every published entry and archive for one target locale. */
+function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): void
 {
-    $locales = $pdo->query(
-        'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
-    )->fetchAll(PDO::FETCH_COLUMN);
-    $locales[] = 'fa-IR';
-    $statement = $pdo->prepare(
+    $entries = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         SELECT 'entry', source_content_id, :locale, 'shared-source-changed', 'pending'
+         FROM mod_multilingual_entries WHERE locale = :entry_locale AND status = 'published'
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $entries->execute(['locale' => $locale, 'entry_locale' => $locale]);
+    $archive = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'shared-chrome', :locale, 'shared-source-changed', 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
-    foreach ($locales as $locale) $statement->execute(['locale' => $locale]);
+    $archive->execute(['locale' => $locale]);
+}
+
+/** Mark shared chrome as changed whenever the menu or public site settings are edited. */
+function cms_multilingual_queue_shared_refresh(PDO $pdo): void
+{
+    $pdo->exec(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         SELECT 'entry', public_id, 'fa-IR', 'shared-source-changed', 'pending'
+         FROM content_items WHERE status = 'published'
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $sourceArchive = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         VALUES ('site', 'source-chrome', 'fa-IR', 'shared-source-changed', 'pending')
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $sourceArchive->execute();
+    $locales = $pdo->query(
+        'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
+    )->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($locales as $locale) cms_multilingual_queue_locale_refresh($pdo, (string) $locale);
 }
 
 /** Queue all translations of one source item after its content or publication state changes. */
