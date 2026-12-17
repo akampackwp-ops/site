@@ -380,6 +380,10 @@ $assert(str_contains($builder, "const headingTag=s.heading&&!hasPrimaryHeading?'
 $assert(str_contains($builder, "heading.addEventListener('blur',()=>render())"), 'builder recalculates heading levels after inline heading edits');
 $assert(str_contains($builder, "setAttribute('aria-pressed',String(i===selected))"), 'builder outline exposes selected section state to assistive technology');
 $assert(str_contains($builder, "card.addEventListener('keydown'"), 'builder sections can be selected using keyboard focus and Enter or Space');
+$assert(str_contains($builder, "canvas.querySelector('[data-section-index=\"'+n+'\"]')?.focus()"), 'builder restores focus to the moved section');
+$assert(str_contains($builder, "setAttribute('aria-label','حذف سکشن '+(i+1))"), 'builder delete controls have section-specific accessible names');
+$assert(str_contains($builder, "setAttribute('aria-label','انتقال سکشن '+(i+1)"), 'builder move controls have direction-aware accessible names');
+$assert(str_contains($builderCss, '.builder-section:focus-visible') && str_contains($builderCss, '.builder-tool-button:focus-visible'), 'builder keyboard focus has a visible indicator');
 $assert(str_contains($builder, "if(imageNode)imageNode.alt=altInput.value"), 'builder updates the canvas image alternative text immediately when edited');
 $assert(str_contains($renderer, 'strlen($html) > $maxOutputBytes') && str_contains($renderer, 'throw new LengthException'), 'shared renderer stops accumulating sections after the output byte ceiling');
 $assert(str_contains($preview, 'catch (LengthException $exception)') && str_contains($preview, 'http_response_code(413)'), 'all preview modes map oversized rendered output to HTTP 413');
@@ -422,4 +426,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (348 assertions).\n";
+echo "Content admin route contract tests passed (352 assertions).\n";
