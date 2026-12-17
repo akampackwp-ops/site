@@ -73,7 +73,7 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
             && is_string($redirect['slug'] ?? null)
             && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $redirect['slug']) === 1
             && $redirect['slug'] !== $slug) {
-            $basePath = str_replace('\\\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
+            $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
             $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
             $target = $locale === 'fa-IR'
                 ? $basePath . '/' . $type . '/' . $redirect['slug'] . '/'
