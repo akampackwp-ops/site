@@ -83,8 +83,28 @@ function cms_module_state_read(): array
     if (!is_file($path) || !is_readable($path)) throw new RuntimeException('فایل وضعیت ماژول‌ها قابل‌خواندن نیست.');
     $raw = file_get_contents($path);
     $state = is_string($raw) ? json_decode($raw, true, 32, JSON_THROW_ON_ERROR) : null;
-    if (!is_array($state) || ($state['schema'] ?? null) !== 1 || !is_array($state['modules'] ?? null)) {
+    if (!is_array($state) || array_is_list($state)
+        || ($state['schema'] ?? null) !== 1
+        || !is_array($state['modules'] ?? null)
+        || ($state['modules'] !== [] && array_is_list($state['modules']))) {
         throw new RuntimeException('ساختار وضعیت ذخیره‌شده ماژول‌ها معتبر نیست.');
+    }
+    foreach ($state['modules'] as $slug => $record) {
+        if (!is_string($slug) || !cms_module_slug_valid($slug) || !is_array($record)
+            || array_is_list($record)
+            || array_diff(array_keys($record), ['version', 'status', 'installed_at', 'updated_at']) !== []
+            || count($record) !== 4
+            || !is_string($record['version'] ?? null)
+            || preg_match('/\\A[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][a-zA-Z0-9.-]+)?\\z/D', $record['version']) !== 1
+            || !in_array($record['status'] ?? null, ['active', 'inactive'], true)) {
+            throw new RuntimeException('رکورد وضعیت یکی از ماژول‌ها معتبر نیست.');
+        }
+        foreach (['installed_at', 'updated_at'] as $timestamp) {
+            $value = $record[$timestamp] ?? null;
+            if (!is_string($value) || strlen($value) > 40 || strtotime($value) === false) {
+                throw new RuntimeException('زمان ثبت‌شده برای وضعیت ماژول معتبر نیست.');
+            }
+        }
     }
     return $state['modules'];
 }
