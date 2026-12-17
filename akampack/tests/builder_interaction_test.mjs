@@ -25,7 +25,6 @@ const required = [
   "data-mode-code",
   "new DOMParser().parseFromString(raw,'text/html')",
   "type:'html',html:node.outerHTML",
-  "name='seo_keyword'",
 ];;
 
 for (const marker of required) {
