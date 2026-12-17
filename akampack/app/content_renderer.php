@@ -18,8 +18,17 @@ function cms_content_render_image_url_is_valid(string $url): bool
     }
 
     if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
-        $decoded = rawurldecode($url);
-        if (str_contains($decoded, '\\') || preg_match('/[\x00-\x20\x7f]/', $decoded) === 1) {
+        $decoded = $url;
+        for ($decodePass = 0; $decodePass < 8; $decodePass++) {
+            $nextDecoded = rawurldecode($decoded);
+            if ($nextDecoded === $decoded) {
+                break;
+            }
+            $decoded = $nextDecoded;
+        }
+        if (rawurldecode($decoded) !== $decoded
+            || str_contains($decoded, '\\')
+            || preg_match('/[\x00-\x20\x7f]/', $decoded) === 1) {
             return false;
         }
         $path = parse_url($decoded, PHP_URL_PATH);
