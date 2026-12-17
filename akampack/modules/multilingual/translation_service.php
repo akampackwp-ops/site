@@ -681,6 +681,10 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     $language = $enabled->fetch(PDO::FETCH_ASSOC);
     if (!is_array($language)) throw new InvalidArgumentException('زبان مقصد فعال نیست.');
 
+    if ($pdo->inTransaction()) {
+        throw new RuntimeException('ورود ترجمه به اتصال بدون تراکنش نیاز دارد.');
+    }
+
     $categorySlug = null;
     if ($result['metadata']['category'] !== '') {
         $categorySlug = $package['target']['category_slug'] ?? '';
@@ -713,12 +717,8 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     $path = cms_multilingual_write_html($directory, $filename, $html);
     $relative = 'translations/' . $result['locale'] . '/' . $result['content_type'] . '/' . $filename;
 
-    if ($pdo->inTransaction()) {
-        @unlink($path);
-        throw new RuntimeException('ورود ترجمه به اتصال بدون تراکنش نیاز دارد.');
-    }
-    $pdo->beginTransaction();
     try {
+        $pdo->beginTransaction();
         $categoryId = null;
         if ($categorySlug !== null) {
             $category = $pdo->prepare(
