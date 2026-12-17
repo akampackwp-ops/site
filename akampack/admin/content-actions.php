@@ -92,6 +92,7 @@ foreach (array_keys($uniqueIds) as $id) {
             cms_content_render_document($item['source_document']['content']);
             cms_content_repository_set_publish_state(
                 $pdo,
+                (int) $actor['id'],
                 $id,
                 $type,
                 $hashes[$id],
@@ -107,6 +108,7 @@ foreach (array_keys($uniqueIds) as $id) {
             }
             cms_content_repository_set_archive_state(
                 $pdo,
+                (int) $actor['id'],
                 $id,
                 $type,
                 $hashes[$id],
