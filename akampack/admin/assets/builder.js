@@ -5,7 +5,7 @@ if(!root||!source||!source.form)return;
 const canvas=root.querySelector('[data-builder-canvas]'),outline=root.querySelector('[data-builder-outline]'),status=root.querySelector('[data-builder-status]');
 const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero','text','image_text']);
 const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=5242880;
-let data={},selected=-1;
+let data={},selected=-1,previewSequence=0;
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const validImage=value=>{
  if(typeof value!=='string'||value.length>2048||/[\u0000-\u0020\u007f\\]/.test(value))return '';
@@ -44,11 +44,13 @@ const normalize=value=>{
 };
 let sourceInvalid=false,previewTimer=0,previewController=null;
 const previewContent=root.querySelector('[data-builder-preview-content]'),previewStatus=root.querySelector('[data-builder-preview-status]');
-const stopServerPreview=message=>{window.clearTimeout(previewTimer);previewController?.abort();if(previewStatus)previewStatus.textContent=message;};
+const stopServerPreview=message=>{previewSequence++;window.clearTimeout(previewTimer);previewController?.abort();previewContent?.removeAttribute('aria-busy');if(previewStatus)previewStatus.textContent=message;};
 const scheduleServerPreview=()=>{
  if(!previewContent||!previewStatus||!root.dataset.previewUrl||sourceInvalid)return;
+ const sequence=++previewSequence;
  window.clearTimeout(previewTimer);
  previewController?.abort();
+ previewContent.setAttribute('aria-busy','true');
  previewStatus.textContent='پیش‌نمایش در صف به‌روزرسانی است…';
  previewTimer=window.setTimeout(async()=>{
   const csrf=root.closest('form')?.querySelector('[name="csrf"]')?.value||'';
@@ -61,11 +63,13 @@ const scheduleServerPreview=()=>{
    if(!response.ok)throw new Error('preview request failed');
    if(!(response.headers.get('content-type')||'').includes('text/html'))throw new Error('unexpected preview response');
    const html=await response.text();
-   if(controller.signal.aborted)return;
+   if(controller.signal.aborted||sequence!==previewSequence)return;
    previewContent.innerHTML=html;
+   previewContent.removeAttribute('aria-busy');
    previewStatus.textContent='این بخش با رندر مشترک سمت سرور ساخته شده است.';
   }catch(error){
-   if(error.name==='AbortError')return;
+   if(error.name==='AbortError'||sequence!==previewSequence)return;
+   previewContent.removeAttribute('aria-busy');
    previewStatus.textContent='پیش‌نمایش سرور در دسترس نیست؛ تغییرات فرم همچنان حفظ شده‌اند.';
   }
  },350);
