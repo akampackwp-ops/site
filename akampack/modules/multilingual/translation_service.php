@@ -1860,6 +1860,65 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     return true;
 }
 
+/** Rebuild every published locale version for one source so canonical and hreflang stay reciprocal. */
+function cms_multilingual_rebuild_source_equivalents(PDO $pdo, string $sourceId): int
+{
+    if (!cms_content_json_id_is_valid($sourceId)) throw new InvalidArgumentException('شناسه محتوای منبع معتبر نیست.');
+    $query = $pdo->prepare(
+        "SELECT * FROM mod_multilingual_entries
+         WHERE source_content_id = :source_id AND status = 'published'
+         ORDER BY locale"
+    );
+    $query->execute(['source_id' => $sourceId]);
+    $count = 0;
+    foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $entry) {
+        cms_multilingual_rebuild_published_entry($pdo, $entry);
+        $count++;
+    }
+    return $count;
+}
+
+/** Queue every published locale version for a source after its URL or publication state changes. */
+function cms_multilingual_queue_source_equivalent_rebuilds(PDO $pdo, string $sourceId, string $reason): int
+{
+    if (!cms_content_json_id_is_valid($sourceId)
+        || preg_match('/\\A[a-z0-9-]{1,80}\\z/D', $reason) !== 1) {
+        throw new InvalidArgumentException('پارامترهای بازسازی نسخه‌های زبان معتبر نیستند.');
+    }
+    $statement = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         SELECT 'entry', source_content_id, locale, :reason, 'pending'
+         FROM mod_multilingual_entries
+         WHERE source_content_id = :source_id AND status = 'published'
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $statement->execute(['reason' => $reason, 'source_id' => $sourceId]);
+    return $statement->rowCount();
+}
+
+/** Refresh source and target language switchers when the active language set changes. */
+function cms_multilingual_queue_all_switcher_rebuilds(PDO $pdo, string $reason = 'language-list-changed'): int
+{
+    if (preg_match('/\\A[a-z0-9-]{1,80}\\z/D', $reason) !== 1) {
+        throw new InvalidArgumentException('علت بازسازی زبان‌ها معتبر نیست.');
+    }
+    $source = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         SELECT 'entry', public_id, 'fa-IR', :reason, 'pending'
+         FROM content_items WHERE status = 'published'
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $source->execute(['reason' => $reason]);
+    $targets = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         SELECT 'entry', source_content_id, locale, :reason, 'pending'
+         FROM mod_multilingual_entries WHERE status = 'published'
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $targets->execute(['reason' => $reason]);
+    return $source->rowCount() + $targets->rowCount();
+}
+
 /** Rebuild a published entry's outer HTML shell while retaining its translated HTML fragment. */
 function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
 {
@@ -1890,11 +1949,8 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
         }
         return false;
     }
-    // A changed but still-published source does not take the previous translation offline.
-    // The automatic translation job will replace it only after the new candidate is ready.
-    if (!hash_equals((string) $entry['source_hash'], (string) $sourceRow['source_hash'])) {
-        return false;
-    }
+    // Keep the old translated body live while refreshing only canonical and alternate links.
+    // The translation job replaces the body after the new candidate has been validated.
 
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     $bodyPath = (string) ($entry['body_html_path'] ?? '');
