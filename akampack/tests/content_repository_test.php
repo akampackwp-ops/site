@@ -166,6 +166,7 @@ try {
     $assert(cms_content_repository_count($pdo, 'article') === 0, 'count isolates content types');
     $assert(cms_content_repository_count($pdo, 'page', '', 'draft') === 1, 'count applies status filter');
     $assert(cms_content_repository_count($pdo, 'page', 'ویرایش‌شده') === 1, 'count applies Persian title search');
+    $assert(cms_content_repository_count($pdo, 'page', 'home-updated') === 1, 'page count search includes slug text');
     $throws(static fn () => cms_content_repository_count($pdo, 'page', str_repeat('x', 121)), 'count rejects oversized search');
     $throws(static fn () => cms_content_repository_count($pdo, 'page', '', 'unknown'), 'count rejects unknown status');
     $tests += 6;
@@ -191,6 +192,8 @@ try {
         'article search does not match slug text');
     $assert(cms_content_repository_count($pdo, 'article', 'private-slug-token') === 0,
         'article count search does not match slug text');
+    $assert(cms_content_repository_count($pdo, 'article', 'عنوان مستقل') === 1,
+        'article count search matches title text');
     $assert(count(cms_content_repository_list($pdo, 'article', 10, 0, 'عنوان مستقل')) === 1,
         'article search matches title text');
     $tests += 3;
