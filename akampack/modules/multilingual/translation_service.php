@@ -345,7 +345,60 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     }
 }
 
-/** Read the small, shared Persian UI strings and navigation labels that are translated once per site. */
+/** Read and validate the shared-component registry declared by this module. */
+function cms_multilingual_shared_registry(): array
+{
+    static $registry = null;
+    if (is_array($registry)) return $registry;
+    $path = __DIR__ . DIRECTORY_SEPARATOR . 'module.json';
+    if (is_link($path) || !is_file($path) || !is_readable($path)) {
+        throw new RuntimeException('تعریف اجزای مشترک ماژول چندزبانه در دسترس نیست.');
+    }
+    $raw = file_get_contents($path);
+    $manifest = is_string($raw) ? json_decode($raw, true, 32, JSON_THROW_ON_ERROR) : null;
+    $components = is_array($manifest) ? ($manifest['shared_components'] ?? null) : null;
+    $strings = is_array($manifest) ? ($manifest['shared_strings'] ?? null) : null;
+    if (!is_array($components) || array_is_list($components)
+        || !is_array($strings) || !array_is_list($strings)) {
+        throw new RuntimeException('فهرست اجزای مشترک در manifest معتبر نیست.');
+    }
+    foreach ($components as $name => $patterns) {
+        if (!is_string($name) || preg_match('/\\A[a-z][a-z0-9_]{1,47}\\z/D', $name) !== 1
+            || !is_array($patterns) || !array_is_list($patterns) || $patterns === []) {
+            throw new RuntimeException('تعریف یکی از اجزای مشترک معتبر نیست.');
+        }
+        foreach ($patterns as $pattern) {
+            if (!is_string($pattern) || $pattern === ''
+                || preg_match('/\\A[a-z][a-z0-9_:-]{0,100}\\*?\\z/D', $pattern) !== 1) {
+                throw new RuntimeException('الگوی شناسایی جزء مشترک معتبر نیست.');
+            }
+        }
+    }
+    foreach ($strings as $key) {
+        if (!is_string($key) || preg_match('/\\A[a-z][a-z0-9_:-]{0,100}\\z/D', $key) !== 1) {
+            throw new RuntimeException('شناسه رشته مشترک معتبر نیست.');
+        }
+    }
+    return $registry = ['components' => $components, 'strings' => array_fill_keys($strings, true)];
+}
+
+function cms_multilingual_shared_key_is_registered(string $key): bool
+{
+    $registry = cms_multilingual_shared_registry();
+    if (isset($registry['strings'][$key])) return true;
+    foreach ($registry['components'] as $patterns) {
+        foreach ($patterns as $pattern) {
+            if (str_ends_with($pattern, '*')) {
+                if (str_starts_with($key, substr($pattern, 0, -1))) return true;
+            } elseif ($key === $pattern) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+/** Read shared Persian UI strings declared by this module's manifest. */
 function cms_multilingual_shared_sources(PDO $pdo): array
 {
     require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
@@ -389,7 +442,9 @@ function cms_multilingual_shared_sources(PDO $pdo): array
     ] as $key => $value) {
         $sources[] = ['key' => $key, 'source' => $value];
     }
-    return $sources;
+    return array_values(array_filter($sources, static fn (array $item): bool =>
+        cms_multilingual_shared_key_is_registered((string) $item['key'])
+    ));
 }
 
 /** Export one translation bundle for all reusable site chrome, including each menu only once. */
