@@ -50,6 +50,7 @@ try {
         http_response_code(404);
         exit('زبان موردنظر فعال نیست.');
     }
+    $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
 
     $categoryId = null;
     if ($categorySlug !== '') {
@@ -137,7 +138,7 @@ try {
     $body .= '<div class="public-items">';
     foreach ($entries as $entry) {
         $type = $entry['content_type'] === 'article' ? 'article' : 'page';
-        $url = cms_multilingual_base_path() . '/' . $locale . '/' . $type . '/' . rawurlencode((string) $entry['slug']) . '/';
+        $url = cms_multilingual_base_path() . '/' . $urlPrefix . '/' . $type . '/' . rawurlencode((string) $entry['slug']) . '/';
         $body .= '<article class="public-item"><h2><a href="' . cms_content_render_escape($url) . '">'
             . cms_content_render_escape((string) $entry['title']) . '</a></h2>';
         if (is_string($entry['category_name'] ?? null) && $entry['category_name'] !== '') {
@@ -181,7 +182,7 @@ try {
         $heading . ' — ' . $siteName,
         '',
         $body,
-        $locale . '/articles/',
+        $urlPrefix . '/articles/',
         'article',
         ''
     );
