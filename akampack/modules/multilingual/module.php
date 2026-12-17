@@ -141,5 +141,9 @@ return [
         'translation.export_package' => 'cms_multilingual_export_package',
         'translation.import_package' => 'cms_multilingual_import_package',
         'translation.languages' => 'cms_multilingual_languages',
+        'translation.save_language' => 'cms_multilingual_save_language',
+        'translation.export_shared' => 'cms_multilingual_export_shared',
+        'translation.import_shared' => 'cms_multilingual_import_shared',
+        'translation.queue_rebuild' => 'cms_multilingual_queue_rebuild',
     ],
 ];
