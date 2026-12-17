@@ -307,7 +307,7 @@ $assert(str_contains($read('app/content_admin.php'), "['left', 'right']"), 'serv
 $preview = $read('admin/content-preview.php');
 $renderer = $read('app/content_renderer.php');
 $assert(str_contains($preview, "cms_require_permission('content.manage')"), 'private preview requires content permission');
-$assert(str_contains($preview, "require_once dirname(__DIR__) . '/app/content_repository.php';"), 'preview loads the private repository and JSON source helpers');
+$assert(str_contains($preview, "require_once dirname(__DIR__) . '/app/content_admin.php';"), 'preview loads the shared content validator and repository dependencies');
 $assert(str_contains($preview, "header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0')"), 'private preview explicitly disables caching');
 $assert(str_contains($preview, "['GET', 'HEAD', 'POST']") && str_contains($preview, "header('Allow: GET, HEAD, POST')"), 'preview route allows only safe reads and the protected form submission');
 $assert(str_contains($preview, "\$item['status'] !== 'draft'"), 'preview refuses non-draft content');
