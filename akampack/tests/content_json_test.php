@@ -123,7 +123,7 @@ try {
                 'cleanup rejects symbolic link lock'
             );
             $assert(file_get_contents($lockTarget) === 'not a lock', 'symbolic link target remains unchanged');
-            $assert(is_file($currentPath = $jsonRoot . '/pages/' . $id . '.json'), 'symbolic link lock preserves source');
+            $assert(is_file($jsonRoot . '/pages/' . $id . '.json'), 'symbolic link lock preserves source');
             unlink($lockPath);
         }
     }
