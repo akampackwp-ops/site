@@ -110,7 +110,7 @@ try {
 <?php if ($description !== ''): ?><meta property="og:description" content="<?= $escape($description) ?>"><?php endif; ?>
 <meta name="twitter:card" content="summary">
 <base href="<?= $escape($themeBase) ?>">
-<link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/style.css') ?>">
+<link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/style.css?v=background-picker-2') ?>">
 <link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/rtl.css') ?>">
 <link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/content-renderer.css?v=video-3') ?>">
 <link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/public.css') ?>">
