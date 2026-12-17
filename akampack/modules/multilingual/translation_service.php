@@ -294,7 +294,7 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
          WHERE is_enabled = 1 AND is_source = 0 ORDER BY url_prefix'
     )->fetchAll(PDO::FETCH_ASSOC);
     $map = [];
-    $reservedPrefixes = ['api','admin','published','static','assets','media','install','login','logout','sitemap','robots','search','contact','about','about-us','products','product','blog','news','faq','privacy','terms','articles','uploads','storage','app','docs','modules','favicon','index','home'];
+    $reservedPrefixes = ['api','admin','published','static','assets','media','install','login','logout','sitemap','robots','search','contact','about','about-us','products','product','blog','news','faq','privacy','terms','articles','article','page','uploads','storage','app','docs','modules','favicon','index','home'];
     foreach ($rows as $row) {
         $prefix = (string) $row['url_prefix'];
         $locale = (string) $row['locale'];
