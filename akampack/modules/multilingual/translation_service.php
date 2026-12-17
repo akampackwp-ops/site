@@ -356,6 +356,15 @@ function cms_multilingual_shared_sources(PDO $pdo): array
         'navigation:back_home' => 'بازگشت به صفحه اصلی',
         'content:not_found' => 'صفحه پیدا نشد',
         'blog:empty' => 'هنوز مطلبی منتشر نشده است.',
+        'blog:search_label' => 'جستجو در مطالب',
+        'blog:search_placeholder' => 'عبارت موردنظر',
+        'blog:filter_label' => 'دسته‌بندی',
+        'blog:category_all' => 'همه دسته‌ها',
+        'blog:search_button' => 'جستجو',
+        'blog:results_heading' => 'نتایج جستجو',
+        'blog:no_results' => 'نتیجه‌ای پیدا نشد',
+        'blog:next_page' => 'بعدی',
+        'blog:previous_page' => 'قبلی',
     ] as $key => $value) {
         $sources[] = ['key' => $key, 'source' => $value];
     }
@@ -1011,7 +1020,31 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $heading = cms_multilingual_shared_value($pdo, $locale, 'blog:published_heading', 'مطالب منتشرشده');
     $articleLabel = cms_multilingual_shared_value($pdo, $locale, 'content:article_label', 'مقاله');
     $pageLabel = cms_multilingual_shared_value($pdo, $locale, 'content:page_label', 'برگه');
-    $body = '<section class="public-list"><h1>' . cms_content_render_escape($heading) . '</h1><div class="public-items">';
+    $categories = $pdo->prepare(
+        "SELECT DISTINCT c.name, c.slug FROM mod_multilingual_categories c
+         INNER JOIN mod_multilingual_entries e ON e.category_id = c.id
+         WHERE c.locale = :locale AND e.locale = :entry_locale AND e.status = 'published'
+         ORDER BY c.name ASC LIMIT 100"
+    );
+    $categories->execute(['locale' => $locale, 'entry_locale' => $locale]);
+    $categoryRows = $categories->fetchAll(PDO::FETCH_ASSOC);
+    $searchLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:search_label', 'جستجو در مطالب');
+    $filterLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:filter_label', 'دسته‌بندی');
+    $allLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:category_all', 'همه دسته‌ها');
+    $searchPlaceholder = cms_multilingual_shared_value($pdo, $locale, 'blog:search_placeholder', 'عبارت موردنظر');
+    $searchButton = cms_multilingual_shared_value($pdo, $locale, 'blog:search_button', 'جستجو');
+    $searchForm = '<form class="public-search" method="get" action="' . cms_content_render_escape($basePath . '/search.php') . '">'
+        . '<input type="hidden" name="locale" value="' . cms_content_render_escape($locale) . '">'
+        . '<label>' . cms_content_render_escape($searchLabel)
+        . '<input type="search" name="q" maxlength="120" placeholder="' . cms_content_render_escape($searchPlaceholder) . '"></label>'
+        . '<label>' . cms_content_render_escape($filterLabel) . '<select name="category"><option value="">' . cms_content_render_escape($allLabel) . '</option>';
+    foreach ($categoryRows as $category) {
+        $searchForm .= '<option value="' . cms_content_render_escape((string) $category['slug']) . '">'
+            . cms_content_render_escape((string) $category['name']) . '</option>';
+    }
+    $searchForm .= '</select></label><button type="submit">' . cms_content_render_escape($searchButton) . '</button></form>';
+    $body = '<section class="public-list"><h1>' . cms_content_render_escape($heading) . '</h1>'
+        . $searchForm . '<div class="public-items">';
     foreach ($entries as $entry) {
         $type = $entry['content_type'] === 'article' ? 'article' : 'page';
         $label = $type === 'article' ? $articleLabel : $pageLabel;
