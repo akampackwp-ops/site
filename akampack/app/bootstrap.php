@@ -72,8 +72,8 @@ if (PHP_SAPI !== 'cli' && $documentRoot === false) {
 
 $applicationRootReal = realpath($applicationRoot);
 if ($documentRoot !== false && $applicationRootReal !== false) {
-    $documentRootPath = rtrim(str_replace('\\\\', '/', $documentRoot), '/');
-    $applicationRootPath = rtrim(str_replace('\\\\', '/', $applicationRootReal), '/');
+    $documentRootPath = rtrim(str_replace('\\', '/', $documentRoot), '/');
+    $applicationRootPath = rtrim(str_replace('\\', '/', $applicationRootReal), '/');
     $comparisonDocumentRoot = PHP_OS_FAMILY === 'Windows' ? strtolower($documentRootPath) : $documentRootPath;
     $comparisonApplicationRoot = PHP_OS_FAMILY === 'Windows' ? strtolower($applicationRootPath) : $applicationRootPath;
 
@@ -81,7 +81,7 @@ if ($documentRoot !== false && $applicationRootReal !== false) {
         $basePath = '';
     } elseif (str_starts_with($comparisonApplicationRoot, $comparisonDocumentRoot . '/')) {
         $basePath = substr($applicationRootPath, strlen($documentRootPath));
-        $basePath = '/' . trim(str_replace('\\\\', '/', $basePath), '/');
+        $basePath = '/' . trim(str_replace('\\', '/', $basePath), '/');
     } else {
         http_response_code(503);
         exit('مسیر نصب سامانه باید داخل ریشه عمومی وب‌سرور باشد.');
