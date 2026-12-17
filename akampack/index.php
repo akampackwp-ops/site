@@ -118,7 +118,7 @@ try {
 </head>
 <body class="public-site">
 <header class="public-header">
-  <a class="public-brand" href="./"><?= $escape($siteName) ?></a>
+  <a class="public-brand" href="<?= $escape($basePath . '/') ?>"><?= $escape($siteName) ?></a>
   <?php if (is_array($primaryMenu) && $primaryMenu['items'] !== []): ?>
   <?php
     $menuItemsByParent = [];
@@ -177,6 +177,6 @@ try {
 <?php if ($contactEmail !== ''): ?><a href="mailto:<?= $escape($contactEmail) ?>"><?= $escape($contactEmail) ?></a><?php endif; ?>
 <?php if ($phoneLink !== ''): ?><a href="tel:<?= $escape($phoneLink) ?>"><?= $escape($contactPhone) ?></a><?php endif; ?>
 </footer>
-<script src="assets/public.js" defer></script>
+<script src="<?= $escape(CMS_BASE_PATH . '/assets/public.js') ?>" defer></script>
 </body>
 </html>
