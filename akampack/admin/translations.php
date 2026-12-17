@@ -23,7 +23,8 @@ $pendingChanges = (int) $pdo->query(
      LEFT JOIN mod_multilingual_entries e
        ON e.source_content_id = c.public_id AND e.locale = l.locale
      WHERE c.status = 'published'
-       AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash)"
+       AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
+            OR e.status <> 'published' OR e.equivalence_verified <> 1)"
 )->fetchColumn();
 $sharedChanged = false;
 $sharedSources = cms_multilingual_shared_sources($pdo);
