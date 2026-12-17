@@ -816,3 +816,11 @@ CMS همچنان با PHP و منبع محتوای اصلی کار می‌کند
 - الگوهای کلید هر جزء در manifest مشخص است. رشته‌های ثابت رابط آرشیو که جزء مستقل منو/فوتر نیستند، در فهرست جداگانه `shared_strings` ثبت می‌شوند.
 - سرویس ترجمه کلیدهای مشترک را فقط در صورت ثبت در manifest وارد بسته می‌کند؛ توسعه اجزای مشترک بعدی نیازمند تغییر قالب بسته نیست.
 - مسیرهای مدیریت زبان، دریافت بسته، ورود بسته و ذخیره زبان از مجوز اختصاصی `translations.manage` استفاده می‌کنند.
+
+
+## D-066 — Multilingual translation staging and bounded worker retries
+
+- Imported translations are staged in module-owned pending columns; they do not overwrite the currently published body, metadata, or public HTML before successful publication.
+- Publishing promotes the validated pending metadata/body atomically at the database-record level, clears pending fields, and only then retires superseded private/public files.
+- Queue jobs use bounded retries (maximum five attempts), exponential delay, and stale-worker recovery. Exhausted jobs remain visibly failed instead of retrying forever.
+- Existing installations receive the pending columns through the multilingual module update lifecycle; fresh installations create them with the module schema.
