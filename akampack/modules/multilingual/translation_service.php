@@ -2920,7 +2920,6 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     // Validate the entire bundle before writing any translated body or shared data.
     $seenContent = [];
     $seenSlugs = [];
-    $validatedPackages = [];
     $slugsByLocale = [];
     foreach ($bundle['content_packages'] as $package) {
         if (!is_array($package)) throw new InvalidArgumentException('یکی از بسته‌های محتوا معتبر نیست.');
@@ -2936,12 +2935,6 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         $seenContent[$contentKey] = true;
         $seenSlugs[$slugKey] = true;
         $slugsByLocale[$validated['locale']][$validated['metadata']['slug']] = $validated['source_content_id'];
-        // Retain only small metadata during preflight; never hold thousands of full translated documents in memory.
-        $validatedPackages[] = [
-            'source_content_id' => $validated['source_content_id'],
-            'locale' => $validated['locale'],
-            'metadata' => $validated['metadata'],
-        ];
     }
     // Check existing slug ownership in bounded queries rather than one query per page.
     foreach ($slugsByLocale as $locale => $localeSlugs) {
