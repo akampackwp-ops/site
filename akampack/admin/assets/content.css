@@ -35,3 +35,10 @@ tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
 
 .content-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .content-actions a,.content-actions button{display:inline-flex;align-items:center;gap:6px}
+
+.page-fields{margin-top:4px}
+.seo-fields{margin:22px 0 18px;padding:18px 0;border-top:1px solid #e8edef}
+.seo-fields h2{margin:0 0 14px;color:#425965;font-size:14px;font-weight:600}
+.seo-fields .field textarea{min-height:84px}
+.page-fields .field input{min-height:44px}
+@media(max-width:650px){.seo-fields{padding-top:14px}}
