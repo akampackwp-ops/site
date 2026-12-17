@@ -117,7 +117,7 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <form class="translation-form" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-language.php') ?>">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="locale" value="<?= cms_escape($language['locale']) ?>">
-<input type="hidden" name="url_prefix" value="<?= cms_escape((string) $language['url_prefix']) ?>">
+<label>پیشوند URL<input name="url_prefix" value="<?= cms_escape((string) $language['url_prefix']) ?>" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="35" required dir="ltr"></label>
 <input type="hidden" name="native_name" value="<?= cms_escape($language['native_name']) ?>">
 <input type="hidden" name="english_name" value="<?= cms_escape($language['english_name']) ?>">
 <input type="hidden" name="direction" value="<?= cms_escape($language['direction']) ?>">
