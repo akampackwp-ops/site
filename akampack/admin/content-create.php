@@ -19,7 +19,7 @@ $typeSource = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
 $typeIsValid = is_string($typeSource) && in_array($typeSource, ['page', 'article'], true);
 $type = $typeIsValid ? $typeSource : 'page';
 $error = '';
-$values = ['title' => '', 'slug' => '', 'excerpt' => '', 'seo_title' => '', 'seo_description' => ''];
+$values = ['title' => '', 'slug' => '', 'seo_keyword' => '', 'seo_title' => '', 'seo_description' => ''];
 $sourceText = json_encode(['title' => 'عنوان محتوا', 'sections' => [['type' => 'hero', 'eyebrow' => 'معرفی', 'heading' => 'عنوان اصلی صفحه', 'body' => 'متن معرفی را اینجا بنویسید.', 'image_url' => '', 'image_alt' => '', 'image_caption' => '', 'image_position' => 'right', 'palette' => 'light']]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -51,7 +51,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'content_type' => $type,
                 'title' => $values['title'],
                 'slug' => $values['slug'],
-                'excerpt' => $values['excerpt'],
+                'excerpt' => '',
+                'seo_keyword' => $values['seo_keyword'],
                 'seo_title' => $values['seo_title'],
                 'seo_description' => $values['seo_description'],
             ];
@@ -88,14 +89,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <form method="post" autocomplete="off"<?= $error !== '' ? ' aria-describedby="form-error"' : '' ?>>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
-<div class="form-grid">
-<label class="field">عنوان<input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
-<label class="field">نشانی انگلیسی<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
-<label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label>
-<label class="field">توضیحات سئو<input name="seo_description" maxlength="500" value="<?= cms_escape($values['seo_description']) ?>"></label>
+<div class="form-grid page-fields">
+<label class="field">عنوان صفحه<input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
+<label class="field">آدرس صفحه<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
 </div>
-<label class="field">خلاصه<textarea name="excerpt" maxlength="65535"><?= cms_escape($values['excerpt']) ?></textarea></label>
-<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" aria-label="صفحه‌ساز">
+<section class="seo-fields" aria-label="تنظیمات سئو">
+<h2>سئو</h2>
+<label class="field">کلمه کلیدی<input name="seo_keyword" maxlength="255" value="<?= cms_escape($values['seo_keyword']) ?>"></label>
+<label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label>
+<label class="field">توضیح سئو<textarea name="seo_description" maxlength="500"><?= cms_escape($values['seo_description']) ?></textarea></label>
+</section>
+<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-theme-base="<?= cms_escape(rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" aria-label="صفحه‌ساز">
 <div class="builder-mode-switch" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div><label class="field builder-html-label" hidden>کد کامل HTML صفحه<textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="کل HTML صفحه را اینجا قرار دهید…"></textarea></label>\n<div class="builder-toolbar" aria-label="افزودن سکشن">
 <button type="button" data-add-section="hero">افزودن معرفی</button>
 <button type="button" data-add-section="text">افزودن متن</button>
