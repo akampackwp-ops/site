@@ -35,6 +35,32 @@ foreach ($recentEvents as $event) {
         throw new RuntimeException('Audit event is not visible in the admin log: ' . $event);
     }
 }
+
+$writerStart = strpos($writer, '$allowedEvents = [');
+$pageStart = strpos($auditPage, '$eventLabels = [');
+if ($writerStart === false || $pageStart === false) {
+    throw new RuntimeException('Audit event registries could not be located.');
+}
+$writerEnd = strpos($writer, '];', $writerStart);
+$pageEnd = strpos($auditPage, '];', $pageStart);
+if ($writerEnd === false || $pageEnd === false) {
+    throw new RuntimeException('Audit event registries are incomplete.');
+}
+$writerRegistry = substr($writer, $writerStart, $writerEnd - $writerStart);
+$pageRegistry = substr($auditPage, $pageStart, $pageEnd - $pageStart);
+preg_match_all("/'([a-z][a-z0-9_]*)'/", $writerRegistry, $writerMatches);
+preg_match_all("/'([a-z][a-z0-9_]*)'\\s*=>/", $pageRegistry, $pageMatches);
+$writerEvents = $writerMatches[1] ?? [];
+$pageEvents = $pageMatches[1] ?? [];
+$sortedWriterEvents = $writerEvents;
+$sortedPageEvents = $pageEvents;
+sort($sortedWriterEvents);
+sort($sortedPageEvents);
+if (count($writerEvents) !== count(array_unique($writerEvents))
+    || count($pageEvents) !== count(array_unique($pageEvents))
+    || $sortedWriterEvents !== $sortedPageEvents) {
+    throw new RuntimeException('Audit writer events and admin labels must match exactly without duplicates.');
+}
 $validReference = str_repeat('a', 64);
 $valid = [
     'time' => '2026-12-17T10:20:30Z',
