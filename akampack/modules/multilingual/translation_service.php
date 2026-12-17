@@ -308,6 +308,14 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     $localeDirectory = $publishedRoot . DIRECTORY_SEPARATOR . $locale;
     if (is_link($localeDirectory)) throw new RuntimeException('پوشه خروجی زبان symlink است و حذف نشد.');
     if (is_dir($localeDirectory)) {
+        $sharedDirectory = $localeDirectory . DIRECTORY_SEPARATOR . '_shared';
+        if (is_link($sharedDirectory)) throw new RuntimeException('پوشه اجزای مشترک زبان symlink است و حذف نشد.');
+        if (is_dir($sharedDirectory)) {
+            $sharedReal = realpath($sharedDirectory);
+            if ($sharedReal === false || !cms_multilingual_path_within($sharedReal, $publishedRoot)) {
+                throw new RuntimeException('پوشه اجزای مشترک خارج از مسیر مجاز است.');
+            }
+        }
         foreach (['_shared/header.html', '_shared/footer.html', '_redirects.html'] as $relative) {
             $file = $localeDirectory . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
             if (is_link($file)) throw new RuntimeException('فایل مشترک زبان symlink است و حذف نشد.');
