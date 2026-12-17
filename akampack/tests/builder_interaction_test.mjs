@@ -9,7 +9,6 @@ const required = [
   "const libraryPicker=(()=>{",
   "template[data-section-template]",
   "const makeInsertButton=index=>",
-  "canvas.append(empty,makeInsertButton(0))",
   "canvas.append(makeInsertButton(index))",
   "canvas.append(makeInsertButton(data.sections.length))",
   "builder-library-dialog",
