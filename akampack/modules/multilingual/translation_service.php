@@ -341,7 +341,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
 
     cms_multilingual_queue_source_chrome($pdo);
     if ($enabled && ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null)) {
-        cms_multilingual_queue_shared_refresh($pdo);
+        cms_multilingual_queue_locale_refresh($pdo, $locale);
     }
 }
 
@@ -492,12 +492,7 @@ function cms_multilingual_import_shared(PDO $pdo, array $package): int
                 'translation' => trim($segment['translation']),
             ]);
         }
-        $queue = $pdo->prepare(
-            "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-             VALUES ('site', 'shared-chrome', :locale, 'shared-translation-updated', 'pending')
-             ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
-        );
-        $queue->execute(['locale' => $locale]);
+        cms_multilingual_queue_locale_refresh($pdo, $locale);
         $pdo->commit();
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
@@ -528,7 +523,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
         $sourceFile = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR'
             . DIRECTORY_SEPARATOR . $sourceRow['content_type'] . DIRECTORY_SEPARATOR . $sourceRow['slug']
             . DIRECTORY_SEPARATOR . 'index.html';
-        if (!$force && (is_link($sourceFile) || !is_file($sourceFile))) {
+        if ($force || is_link($sourceFile) || !is_file($sourceFile)) {
             $insert->execute([
                 'target_type' => 'entry',
                 'target_key' => $sourceRow['public_id'],
