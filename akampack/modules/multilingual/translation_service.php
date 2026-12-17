@@ -302,6 +302,19 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
         }
     }
 
+    $publishedRoot = $publicRoot . DIRECTORY_SEPARATOR . 'published';
+    if (is_link($publishedRoot)) throw new RuntimeException('ریشه خروجی زبان symlink است و حذف نشد.');
+    cms_multilingual_remove_locale_outputs($locale, $entries);
+    $localeDirectory = $publishedRoot . DIRECTORY_SEPARATOR . $locale;
+    if (is_link($localeDirectory)) throw new RuntimeException('پوشه خروجی زبان symlink است و حذف نشد.');
+    if (is_dir($localeDirectory)) {
+        foreach (['_shared/header.html', '_shared/footer.html', '_redirects.html'] as $relative) {
+            $file = $localeDirectory . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+            if (is_link($file)) throw new RuntimeException('فایل مشترک زبان symlink است و حذف نشد.');
+            if (is_file($file) && !@unlink($file)) throw new RuntimeException('حذف فایل مشترک زبان ناموفق بود.');
+        }
+    }
+
     if ($pdo->inTransaction()) throw new RuntimeException('حذف زبان به اتصال بدون تراکنش نیاز دارد.');
     $pdo->beginTransaction();
     try {
@@ -330,15 +343,7 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
             }
         }
     }
-    cms_multilingual_remove_locale_outputs($locale, $entries);
-    $localeDirectory = $publicRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale;
-    if (is_link($localeDirectory)) throw new RuntimeException('پوشه خروجی زبان symlink است و حذف نشد.');
     if (is_dir($localeDirectory)) {
-        foreach (['_shared/header.html', '_shared/footer.html', '_redirects.html'] as $relative) {
-            $file = $localeDirectory . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
-            if (is_link($file)) throw new RuntimeException('فایل مشترک زبان symlink است و حذف نشد.');
-            if (is_file($file) && !@unlink($file)) throw new RuntimeException('حذف فایل مشترک زبان ناموفق بود.');
-        }
         $sharedDirectory = $localeDirectory . DIRECTORY_SEPARATOR . '_shared';
         if (is_dir($sharedDirectory) && !is_link($sharedDirectory)) @rmdir($sharedDirectory);
         @rmdir($localeDirectory);
