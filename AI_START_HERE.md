@@ -22,6 +22,7 @@
 - [تحویل و آخرین وضعیت پروژه](documents/akam/PROJECT_HANDOFF.md)
 - [نمای کلی پروژه آکام‌پک](documents/akam/PROJECT_README.md)
 - [استانداردهای عمومی توسعه وب](documents/website-development/README.md)
+- [پروژه CMS مستقل Kaveh — تصمیم‌ها، نقشه راه و وضعیت واقعی](documents/website-development/php-managed-website/README.md)
 - [ترجیحات عمومی همکاری](documents/user-preferences/README.md)
 
 ## محدودیت مهم
