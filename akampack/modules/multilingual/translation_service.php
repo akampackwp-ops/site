@@ -1851,7 +1851,8 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
     $language->execute(['locale' => $entry['locale']]);
     $direction = $language->fetchColumn();
     if (!is_string($direction)) return false;
-    $canonicalPath = $entry['locale'] . '/' . $entry['content_type'] . '/' . $entry['slug'] . '/';
+    $entryPrefix = cms_multilingual_language_prefix($pdo, (string) $entry['locale']);
+    $canonicalPath = ($entryPrefix !== '' ? $entryPrefix . '/' : '') . $entry['content_type'] . '/' . $entry['slug'] . '/';
     $document = cms_multilingual_build_document(
         $pdo,
         (string) $entry['locale'],
@@ -1883,15 +1884,15 @@ function cms_multilingual_build_sitemap(PDO $pdo): string
     if ($origin === '') throw new RuntimeException('دامنه اصلی سایت برای ساخت sitemap تنظیم نشده است.');
     $basePath = cms_multilingual_base_path();
     $languages = $pdo->query(
-        "SELECT locale FROM mod_multilingual_languages
+        "SELECT locale, url_prefix FROM mod_multilingual_languages
          WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale"
-    )->fetchAll(PDO::FETCH_COLUMN);
+    )->fetchAll(PDO::FETCH_ASSOC);
     $sourceRows = $pdo->query(
         "SELECT public_id, content_type, slug FROM content_items
          WHERE status = 'published' ORDER BY public_id"
     )->fetchAll(PDO::FETCH_ASSOC);
     $translations = $pdo->prepare(
-        "SELECT e.locale, e.content_type, e.slug
+        "SELECT e.locale, e.content_type, e.slug, l.url_prefix
          FROM mod_multilingual_entries e
          INNER JOIN mod_multilingual_languages l
            ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
@@ -1904,7 +1905,7 @@ function cms_multilingual_build_sitemap(PDO $pdo): string
         . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
         . ' xmlns:xhtml="http://www.w3.org/1999/xhtml">';
     $homeUrls = ['fa-IR' => $origin . $basePath . '/'];
-    foreach ($languages as $locale) $homeUrls[(string) $locale] = $origin . $basePath . '/' . $locale . '/';
+    foreach ($languages as $language) $homeUrls[(string) $language['locale']] = $origin . $basePath . '/' . $language['url_prefix'] . '/';
     foreach ($homeUrls as $locale => $url) {
         $xml .= '<url><loc>' . $escape($url) . '</loc>';
         foreach ($homeUrls as $alternateLocale => $alternateUrl) {
@@ -1924,7 +1925,7 @@ function cms_multilingual_build_sitemap(PDO $pdo): string
         foreach ($translations->fetchAll(PDO::FETCH_ASSOC) as $translation) {
             if ($translation['content_type'] !== $type) continue;
             $versions[(string) $translation['locale']] = $origin . $basePath . '/'
-                . $translation['locale'] . '/' . $type . '/' . $translation['slug'] . '/';
+                . $translation['url_prefix'] . '/' . $type . '/' . $translation['slug'] . '/';
         }
         foreach ($versions as $url) {
             $xml .= '<url><loc>' . $escape($url) . '</loc>';
