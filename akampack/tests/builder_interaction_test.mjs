@@ -95,6 +95,16 @@ const required = [
   "event.shiftKey&&current===0",
   "!event.shiftKey&&current===items.length-1",
   "[['بالا',-1],['پایین',1]]",
+  "allowed=new Set(['hero','text','image_text','cards'])",
+  "if(s.type==='cards')",
+  "s.items.length<1||s.items.length>6",
+  "const grid=el('div','builder-cards')",
+  "const addCard=el('button','builder-card-add','افزودن کارت')",
+  "section.items=[{title:'عنوان اول',body:'توضیح کارت اول.'}",
+  "data-add-section=\"cards\"",
+  "builder-card-remove",
+  "data-media-picker-url=",
+
 ];
 
 for (const marker of required) {
