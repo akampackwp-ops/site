@@ -2156,3 +2156,13 @@
 **معیار مهم مقیاس:** تغییر منو یا فوتر نباید باعث بازنویسی ۹۰۰۰ صفحه شود؛ هر زبان فقط دو fragment مشترک دارد و dispatcher آن‌ها را در پاسخ HTML نهایی جای‌گذاری می‌کند. تغییر یک صفحه نیز فقط همان صفحه را وارد بسته delta می‌کند.
 
 **وضعیت:** پیاده‌سازی کد و رابط ماژول چندزبانه در شاخه اصلی تکمیل شده و تعریف اجزای مشترک به manifest منتقل شده است. ماژول هنوز پذیرش نهایی نشده است: آزمون اجرایی روی نصب محلی، مرورگر، وب‌سرور و بار ۹۰۰۰ خروجی باید انجام شود؛ تا آن زمان تیک‌های کدنویسی به معنی تأیید runtime یا مقیاس نیستند.
+
+
+### Multilingual reliability follow-up
+
+- [x] Stage imported translations separately from the active published version.
+- [x] Promote staged translation metadata and HTML only when publication succeeds.
+- [x] Retain the previous published output while a replacement is being translated or reviewed.
+- [x] Add bounded exponential retry and stale-worker recovery to the build queue.
+- [ ] Execute the module update and full import/publish/recovery acceptance tests on the target XAMPP/MariaDB installation.
+- [ ] Verify 3000-source × 3-locale throughput, public routing, SEO alternates and real generated outputs.
