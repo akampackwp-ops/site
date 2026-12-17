@@ -65,17 +65,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             header('Location: ' . CMS_BASE_PATH . '/admin/media.php?uploaded=' . $uploadedCount . '&failed=' . $failedCount, true, 303);
             exit;
         }
-        if ($action === 'update_visibility') {
-            $id = $_POST['public_id'] ?? null;
-            $visibility = $_POST['visibility'] ?? null;
-            if (!is_string($id) || !cms_media_public_id_is_valid($id)
-                || !cms_media_repository_update_visibility($pdo, $id, $visibility)) {
-                throw new InvalidArgumentException('رسانه پیدا نشد یا وضعیت انتشار تغییر نکرد.');
-            }
-            cms_security_audit_log('media_visibility_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            header('Location: ' . CMS_BASE_PATH . '/admin/media.php?visibility_updated=1', true, 303);
-            exit;
-        }
         if ($action === 'update_alt') {
             $id = $_POST['public_id'] ?? null;
             if (!is_string($id) || !cms_media_public_id_is_valid($id)
@@ -101,7 +90,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $error = $exception->getMessage();
     } catch (Throwable $exception) {
         error_log('CMS media operation failed: ' . $exception->getCode());
-        $error = 'عملیات رسانه انجام نشد. تنظیمات فضای خصوصی و محدودیت‌های آپلود سرور را بررسی کنید.';
+        $error = 'عملیات رسانه انجام نشد. مسیر فضای ذخیره‌سازی و محدودیت‌های آپلود سرور را بررسی کنید.';
     }
 }
 
@@ -123,11 +112,10 @@ $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
 $page = is_int($page) && $page > 0 ? min($page, 100000) : 1;
 $search = $_GET['q'] ?? '';
 $mimeType = $_GET['type'] ?? '';
-$visibility = $_GET['visibility'] ?? '';
 try {
-    $filters = cms_media_repository_filters($search, $mimeType, $visibility);
+    $filters = cms_media_repository_filters($search, $mimeType);
 } catch (InvalidArgumentException) {
-    $filters = ['search' => '', 'mime_type' => '', 'visibility' => ''];
+    $filters = ['search' => '', 'mime_type' => ''];
     $error = 'فیلتر جست‌وجو معتبر نیست.';
 }
 $totalItems = cms_media_repository_count($pdo, $filters);
@@ -137,7 +125,6 @@ $items = cms_media_repository_list($pdo, $page, 48, $filters);
 $filterQuery = http_build_query(array_filter([
     'q' => $filters['search'],
     'type' => $filters['mime_type'],
-    'visibility' => $filters['visibility'],
 ], static fn (string $value): bool => $value !== ''));
 ?><!doctype html>
 <html lang="fa" dir="rtl">
@@ -171,7 +158,6 @@ $filterQuery = http_build_query(array_filter([
 <form method="get" class="media-filters">
 <label>جست‌وجوی نام یا متن جایگزین<input type="search" name="q" maxlength="200" value="<?= cms_escape($filters['search']) ?>" placeholder="جست‌وجو در کتابخانه"></label>
 <label>نوع فایل<select name="type"><option value="">همه تصویرها</option><option value="image/jpeg"<?= $filters['mime_type'] === 'image/jpeg' ? ' selected' : '' ?>>JPEG</option><option value="image/png"<?= $filters['mime_type'] === 'image/png' ? ' selected' : '' ?>>PNG</option><option value="image/webp"<?= $filters['mime_type'] === 'image/webp' ? ' selected' : '' ?>>WebP</option></select></label>
-<label>دسترسی عمومی<select name="visibility"><option value="">همه</option><option value="private"<?= $filters['visibility'] === 'private' ? ' selected' : '' ?>>خصوصی</option><option value="public"<?= $filters['visibility'] === 'public' ? ' selected' : '' ?>>عمومی</option></select></label>
 <button type="submit">اعمال فیلتر</button>
 <?php if ($filterQuery !== ''): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>">پاک‌کردن فیلتر</a><?php endif; ?>
 </form>
@@ -179,7 +165,7 @@ $filterQuery = http_build_query(array_filter([
 <div class="media-grid">
 <?php foreach ($items as $item): ?>
 <article class="media-card">
-<img src="<?= cms_escape(CMS_BASE_PATH . (($item['visibility'] ?? 'private') === 'public' ? '/media.php?id=' : '/admin/media-file.php?id=') . rawurlencode((string) $item['public_id'])) ?>" alt="<?= cms_escape((string) $item['alt_text']) ?>" loading="lazy" width="<?= max(1, (int) $item['width']) ?>" height="<?= max(1, (int) $item['height']) ?>">
+<img src="<?= cms_escape(CMS_BASE_PATH . '/media.php?id=' . rawurlencode((string) $item['public_id'])) ?>" alt="<?= cms_escape((string) $item['alt_text']) ?>" loading="lazy" width="<?= max(1, (int) $item['width']) ?>" height="<?= max(1, (int) $item['height']) ?>">
 <form method="post" class="media-edit">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="update_alt">
