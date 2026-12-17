@@ -52,9 +52,7 @@ $assert($roleOptionsFilter !== false, 'Super-admin role must be hidden from non-
 
 $rolesPermissionLocks = preg_match_all('/\$actorPermissionLock = \$pdo->prepare\(/', $rolesSource);
 $rolesPermissionDenied = substr_count($rolesSource, 'Role-management permission was revoked.');
-$rolesCreateTransaction = strpos($rolesSource, "'create'");
-$rolesSaveTransaction = strpos($rolesSource, "'save'");
-$rolesCreateGuard = strpos($rolesSource, "if ($actorPermissionLock->fetchColumn() === false)");
+$rolesCreateGuard = strpos($rolesSource, 'if ($actorPermissionLock->fetchColumn() === false)');
 $assert($rolesPermissionLocks === 2, 'Both role creation and role permission updates must revalidate roles.manage inside their transactions.');
 $assert($rolesPermissionDenied === 2, 'Both role-management transactions must reject a revoked permission.');
 $assert($rolesCreateGuard !== false, 'Role-management transactions must stop before mutating roles when permission is revoked.');
