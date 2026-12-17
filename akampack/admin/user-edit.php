@@ -12,6 +12,15 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 $actor = cms_require_permission('users.manage');
 $canManageRoles = cms_user_has_permission((int) $actor['id'], 'roles.manage');
+$pdo = cms_auth_db();
+$actorSuperAdminQuery = $pdo->prepare(
+    "SELECT 1 FROM user_roles ur
+     INNER JOIN roles r ON r.id = ur.role_id
+     WHERE ur.user_id = :user_id AND r.slug = 'super_admin'
+     LIMIT 1"
+);
+$actorSuperAdminQuery->execute(['user_id' => (int) $actor['id']]);
+$canManageSuperAdmin = $actorSuperAdminQuery->fetchColumn() !== false;
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('user_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
@@ -29,7 +38,6 @@ if (!$userId || $userId < 1) {
     http_response_code(400);
     exit('شناسه کاربر معتبر نیست.');
 }
-$pdo = cms_auth_db();
 $userQuery = $pdo->prepare('SELECT id, username, status, created_at FROM users WHERE id = :id');
 $userQuery->execute(['id' => $userId]);
 $target = $userQuery->fetch();
@@ -37,7 +45,11 @@ if (!$target) {
     http_response_code(404);
     exit('کاربر پیدا نشد.');
 }
-$roles = $pdo->query('SELECT id, name, slug FROM roles ORDER BY is_system DESC, name ASC')->fetchAll();
+$roles = $pdo->query(
+    $canManageSuperAdmin
+        ? 'SELECT id, name, slug FROM roles ORDER BY is_system DESC, name ASC'
+        : "SELECT id, name, slug FROM roles WHERE slug <> 'super_admin' ORDER BY is_system DESC, name ASC"
+)->fetchAll();
 $roleIds = array_map(static fn (array $role): int => (int) $role['id'], $roles);
 $assignedQuery = $pdo->prepare(
     'SELECT r.id, r.name, r.slug FROM user_roles ur
@@ -85,6 +97,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $currentQuery->execute(['id' => $userId]);
                 $lockedCurrentIds = array_map('intval', $currentQuery->fetchAll(PDO::FETCH_COLUMN));
                 sort($lockedCurrentIds);
+
+                // Only an existing super administrator may grant or revoke that role.
+                // For other role managers, preserve an existing assignment unchanged.
+                if (!$canManageSuperAdmin && $superRoleId !== false
+                    && in_array((int) $superRoleId, $lockedCurrentIds, true)) {
+                    $selectedIds[] = (int) $superRoleId;
+                    $selectedIds = array_values(array_unique($selectedIds));
+                    sort($selectedIds);
+                }
 
                 if ($selectedIds === $lockedCurrentIds) {
                     $pdo->commit();
