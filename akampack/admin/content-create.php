@@ -77,6 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.css') ?>">
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/content-renderer.css') ?>">
 </head>
 <body>
 <main>
@@ -94,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="field">توضیحات سئو<input name="seo_description" maxlength="500" value="<?= cms_escape($values['seo_description']) ?>"></label>
 </div>
 <label class="field">خلاصه<textarea name="excerpt" maxlength="65535"><?= cms_escape($values['excerpt']) ?></textarea></label>
-<section class="builder" data-content-builder aria-label="صفحه‌ساز">
+<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" aria-label="صفحه‌ساز">
 <div class="builder-toolbar" aria-label="افزودن سکشن">
 <button type="button" data-add-section="hero">افزودن معرفی</button>
 <button type="button" data-add-section="text">افزودن متن</button>
@@ -103,6 +104,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <p class="builder-status" data-builder-status role="status" aria-live="polite">روی متن پیش‌نمایش کلیک کنید تا همان‌جا ویرایش شود. برای تصویر روی جایگاه آن کلیک کنید.</p>
 <ol class="builder-outline" data-builder-outline aria-label="فهرست سکشن‌های صفحه"></ol>
 <div class="builder-canvas" data-builder-canvas></div>
+<details class="builder-server-preview">
+<summary>پیش‌نمایش با قالب واقعی سایت</summary>
+<p class="builder-preview-status" data-builder-preview-status role="status" aria-live="polite">در حال آماده‌سازی پیش‌نمایش…</p>
+<div class="builder-preview-content" data-builder-preview-content></div>
+</details>
 <details class="builder-advanced"><summary>ویرایش پیشرفته ساختار محتوا (JSON)</summary>
 <label class="field">ساختار محتوا<textarea class="json-source" name="source_json" spellcheck="false" autocapitalize="off"><?= cms_escape($sourceText) ?></textarea></label>
 </details>
