@@ -99,6 +99,9 @@ if (class_exists(DOMDocument::class)) {
     $safeHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section class="hero"><h2>عنوان</h2><script>alert(1)</script><img src="javascript:alert(1)" onerror="alert(1)"></section>']]]);
     $assert(str_contains($safeHtml, 'class="hero"') && str_contains($safeHtml, '<h2>عنوان</h2>'), 'HTML section preserves safe structure and classes');
     $assert(!str_contains($safeHtml, '<script>') && !str_contains($safeHtml, 'onerror') && !str_contains($safeHtml, 'javascript:'), 'HTML section removes scripts, event handlers and unsafe URLs');
+    $styledHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section class="hero"><style>.hero{color:#123}</style><h2>عنوان</h2></section>']]]);
+    $assert(str_contains($styledHtml, '<style>.hero{color:#123}</style>'), 'HTML section preserves safe embedded CSS');
+    $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section><style>.x{background:url(https://evil.test/a)}</style></section>']]]), 'HTML section rejects CSS external resource loading');
 }
 
 echo 'OK: ' . $checks . " assertions\n";
