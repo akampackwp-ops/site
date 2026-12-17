@@ -243,12 +243,12 @@ const render=()=>{
    const frame=el('iframe','builder-html-preview');frame.setAttribute('sandbox','allow-same-origin');frame.title='پیش‌نمایش و ویرایش دیداری سکشن '+(index+1);
    const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
    const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
-   const head='<base href="'+base+'"><style>html,body{margin:0!important;padding:0!important}body{overflow:hidden!important}</style><link rel="stylesheet" href="'+assetBase+'style.css?v=1"><link rel="stylesheet" href="'+assetBase+'rtl.css?v=1">'+importedStyles;
+   const head='<base href="'+base+'"><style>html,body{margin:0!important;padding:0!important;overflow:hidden!important}body{min-height:0!important}</style><link rel="stylesheet" href="'+assetBase+'style.css?v=1"><link rel="stylesheet" href="'+assetBase+'rtl.css?v=1">'+importedStyles;
    frame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head>'+head+'</head><body>'+section.html+'</body></html>';
    frame.addEventListener('load',()=>{
     try{
      const doc=frame.contentDocument;if(!doc)return;
-     const resize=()=>{const height=Math.max(doc.documentElement.scrollHeight,doc.body.scrollHeight,1);frame.style.height=Math.min(height,4000)+'px';};resize();doc.querySelectorAll('img').forEach(img=>img.addEventListener('load',resize,{once:true}));
+     let resizeFrame=0;const resize=()=>{if(resizeFrame)cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;const height=Math.ceil(Math.max(doc.documentElement.scrollHeight,doc.documentElement.offsetHeight,doc.body.scrollHeight,doc.body.offsetHeight,doc.body.getBoundingClientRect().height,1));frame.style.height=height+'px';});};resize();const resizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;resizeObserver?.observe(doc.documentElement);resizeObserver?.observe(doc.body);const mutationObserver=new MutationObserver(resize);mutationObserver.observe(doc.body,{subtree:true,childList:true,attributes:true,characterData:true});doc.querySelectorAll('img').forEach(img=>{if(!img.complete)img.addEventListener('load',resize);});doc.fonts?.ready.then(resize).catch(()=>{});frame.addEventListener('load',resize);
      const saveVisualEdit=()=>{const updated=doc.body.innerHTML;if(utf8Bytes(updated)<=1048576){section.html=updated;sync();resize();return true;}status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return false;};
      doc.body.contentEditable='true';doc.body.spellcheck=true;
      doc.body.addEventListener('input',saveVisualEdit);
