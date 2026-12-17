@@ -50,6 +50,16 @@ return [
                     html_path VARCHAR(255) NULL,
                     body_html_path VARCHAR(255) NULL,
                     body_html_hash CHAR(64) NULL,
+                    pending_category_id BIGINT UNSIGNED NULL,
+                    pending_slug VARCHAR(190) NULL,
+                    pending_title VARCHAR(360) NULL,
+                    pending_excerpt VARCHAR(1000) NULL,
+                    pending_body_html_path VARCHAR(255) NULL,
+                    pending_body_html_hash CHAR(64) NULL,
+                    pending_source_revision INT UNSIGNED NULL,
+                    pending_source_hash CHAR(64) NULL,
+                    pending_seo_title VARCHAR(360) NULL,
+                    pending_seo_description VARCHAR(500) NULL,
                     html_hash CHAR(64) NULL,
                     source_revision INT UNSIGNED NOT NULL,
                     source_hash CHAR(64) NOT NULL,
@@ -194,6 +204,23 @@ return [
             }
             if (!in_array('body_html_hash', $columns, true)) {
                 $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN body_html_hash CHAR(64) NULL AFTER body_html_path');
+            }
+            $pendingColumns = [
+                'pending_category_id' => 'BIGINT UNSIGNED NULL',
+                'pending_slug' => 'VARCHAR(190) NULL',
+                'pending_title' => 'VARCHAR(360) NULL',
+                'pending_excerpt' => 'VARCHAR(1000) NULL',
+                'pending_body_html_path' => 'VARCHAR(255) NULL',
+                'pending_body_html_hash' => 'CHAR(64) NULL',
+                'pending_source_revision' => 'INT UNSIGNED NULL',
+                'pending_source_hash' => 'CHAR(64) NULL',
+                'pending_seo_title' => 'VARCHAR(360) NULL',
+                'pending_seo_description' => 'VARCHAR(500) NULL',
+            ];
+            foreach ($pendingColumns as $column => $definition) {
+                if (!in_array($column, $columns, true)) {
+                    $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN ' . $column . ' ' . $definition);
+                }
             }
             $pdo->exec(
                 "CREATE TABLE IF NOT EXISTS mod_multilingual_shared (
