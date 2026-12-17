@@ -50,8 +50,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'size' => $files['size'][$index] ?? null,
                 ];
                 try {
-                    $item = cms_media_repository_create($pdo, (int) $actor['id'], $upload, '');
-                    cms_media_repository_update_visibility($pdo, (string) $item['public_id'], 'public');
+                    cms_media_repository_create($pdo, (int) $actor['id'], $upload, '');
                     $uploadedCount++;
                 } catch (Throwable $uploadException) {
                     $failedCount++;
