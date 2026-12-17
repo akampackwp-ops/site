@@ -43,10 +43,10 @@ const normalize=value=>{
  return Object.assign({},value,{title:typeof value.title==='string'?value.title:(titleInput?.value||'عنوان محتوا'),sections:normalized});
 };
 let sourceInvalid=false,previewTimer=0,previewController=null;
-const previewContent=root.querySelector('[data-builder-preview-content]'),previewStatus=root.querySelector('[data-builder-preview-status]');
+const previewDetails=root.querySelector('.builder-server-preview'),previewContent=root.querySelector('[data-builder-preview-content]'),previewStatus=root.querySelector('[data-builder-preview-status]');
 const stopServerPreview=message=>{previewSequence++;window.clearTimeout(previewTimer);previewController?.abort();previewContent?.removeAttribute('aria-busy');if(previewStatus)previewStatus.textContent=message;};
 const scheduleServerPreview=()=>{
- if(!previewContent||!previewStatus||!root.dataset.previewUrl||sourceInvalid)return;
+ if(!previewDetails||!previewDetails.open||!previewContent||!previewStatus||!root.dataset.previewUrl||sourceInvalid)return;
  const sequence=++previewSequence;
  window.clearTimeout(previewTimer);
  previewController?.abort();
@@ -124,5 +124,6 @@ source.addEventListener('change',()=>{try{if(utf8Bytes(source.value)>maxSourceBy
 source.form.addEventListener('submit',event=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;sync();}catch(error){event.preventDefault();sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';stopServerPreview('پیش‌نمایش متوقف شد؛ ابتدا خطای ساختار JSON را اصلاح کنید.');}});
 if(!sourceInvalid)source.value=JSON.stringify(data,null,2);
 render();
-scheduleServerPreview();
+previewDetails?.addEventListener('toggle',()=>{if(previewDetails.open){scheduleServerPreview();}else{stopServerPreview('پیش‌نمایش بسته است؛ برای کاهش درخواست‌ها هنگام بازکردن دوباره به‌روزرسانی می‌شود.');}});
+if(previewDetails?.open)scheduleServerPreview();
 })();
