@@ -38,4 +38,4 @@ foreach ($checks as $label => $passed) {
     }
 }
 
-echo 'Active-session validation source checks passed (' . count($checks) . " checks).\\n";
+echo 'Active-session validation source checks passed (' . count($checks) . " checks).\n";
