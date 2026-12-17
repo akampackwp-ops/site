@@ -186,3 +186,11 @@
 
 .builder-link-label[hidden]{display:none}
 .builder-link-dialog .builder-link-label{margin:0 0 12px}
+
+.builder-background-control{position:relative;display:inline-flex;align-items:center}
+.builder-background-toggle{display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(120,145,158,.45);border-radius:5px;background:linear-gradient(135deg,#17364f 0 33%,#0b2d4b 33% 66%,#f0f5f8 66%);cursor:pointer;list-style:none}
+.builder-background-toggle::-webkit-details-marker{display:none}
+.builder-background-menu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:30;display:grid;gap:4px;min-width:145px;padding:7px;border:1px solid #dce5e9;border-radius:8px;background:#fff;box-shadow:0 6px 20px rgba(20,40,50,.12)}
+.builder-background-option{padding:7px 9px;border:0;border-radius:5px;background:#f2f6f8;color:#34566a;text-align:right;font:inherit;font-size:11px;cursor:pointer}
+.builder-background-option:hover{background:#e5edf1}
+.builder-background-option.is-media{background:#e8f0f4;font-weight:600}
