@@ -53,6 +53,20 @@ $eventLabels = [
     'content_restored' => 'بازگردانی محتوا به پیش‌نویس',
     'content_published' => 'انتشار محتوا',
     'content_unpublished' => 'خروج محتوا از انتشار',
+    'media_upload_success' => 'بارگذاری رسانه',
+    'media_alt_updated' => 'ویرایش متن جایگزین تصویر',
+    'media_visibility_updated' => 'تغییر وضعیت انتشار رسانه',
+    'media_deleted' => 'حذف رسانه',
+    'media_management_csrf_rejected' => 'رد توکن امنیتی مدیریت رسانه',
+    'menu_management_csrf_rejected' => 'رد توکن امنیتی مدیریت منو',
+    'menu_created' => 'ساخت منو',
+    'menu_status_changed' => 'تغییر وضعیت منو',
+    'menu_item_created' => 'افزودن پیوند به منو',
+    'menu_item_updated' => 'ویرایش پیوند منو',
+    'menu_item_deleted' => 'حذف پیوند منو',
+    'menu_deleted' => 'حذف منو',
+    'settings_management_csrf_rejected' => 'رد توکن امنیتی تنظیمات',
+    'site_settings_updated' => 'به‌روزرسانی تنظیمات سایت',
 ];
 
 if (is_dir($directory) && !is_link($directory) && is_readable($directory)
