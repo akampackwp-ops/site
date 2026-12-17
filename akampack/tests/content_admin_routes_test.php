@@ -339,4 +339,7 @@ $assert(str_contains($preview, "\$item['status'] !== 'draft'"), 'unsaved edit pr
 $assert(str_contains($create, 'formaction="<?= cms_escape(CMS_BASE_PATH . \'/admin/content-preview.php\') ?>"') && str_contains($edit, 'formaction="<?= cms_escape(CMS_BASE_PATH . \'/admin/content-preview.php\') ?>"'), 'create and edit forms submit a separate no-save preview action');
 $assert(str_contains($edit, 'name="content_type"') && str_contains($edit, 'name="expected_hash"'), 'edit preview carries type and optimistic version identity');
 $assert(str_contains($renderer, 'htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, \'UTF-8\')'), 'shared renderer escapes user content');
+$assert(str_contains($renderer, 'function cms_content_render_image_url_is_valid(string $url): bool'), 'renderer centralizes image URL validation');
+$assert(str_contains($renderer, 'rawurldecode($url)') && str_contains($renderer, "$segment === '..'"), 'renderer rejects encoded local path traversal');
+$assert(str_contains($renderer, "str_contains($decoded, '\\\\')"), 'renderer rejects encoded backslashes after URL decoding');
 echo "Content admin route contract tests passed (267 assertions).\n";
