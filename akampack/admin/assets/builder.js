@@ -181,15 +181,46 @@ const iconPicker=(()=>{
  return async(target,doc,onSave)=>{activeTarget=target;activeDocument=doc;saveCallback=onSave;opener=document.activeElement instanceof HTMLElement?document.activeElement:null;const frame=opener?.tagName==='IFRAME'?opener:null,frameView=frame?.contentWindow||null;scrollSnapshot={top:window.scrollY,left:window.scrollX,frame,frameView,frameTop:frameView?.scrollY||0,frameLeft:frameView?.scrollX||0};search.value='';dialog.showModal();requestAnimationFrame(restorePageScroll);if(await load())render();search.focus({preventScroll:true});requestAnimationFrame(restorePageScroll);};
 })();
 const linkPicker=(()=>{
- const dialog=el('dialog','builder-link-dialog'),heading=el('h2','','ویرایش پیوند'),label=el('label','builder-link-label','نشانی مقصد'),input=el('input','builder-link-input'),message=el('p','builder-link-message','نشانی داخلی، HTTPS، ایمیل یا تلفن را وارد کنید.'),actions=el('div','builder-link-actions'),save=el('button','','ثبت پیوند'),remove=el('button','','حذف پیوند'),close=el('button','','انصراف');
- heading.id='builder-link-title';dialog.setAttribute('aria-labelledby',heading.id);input.type='url';input.inputMode='url';input.maxLength=2048;input.placeholder='https://example.com یا /contact/';label.append(input);save.type=remove.type=close.type='button';save.className='is-primary';actions.append(save,remove,close);dialog.append(heading,label,message,actions);document.body.append(dialog);
- let anchor=null,onSave=null,opener=null;
- const finish=()=>{dialog.close();anchor=null;onSave=null;};
- save.addEventListener('click',()=>{const value=safeLink(input.value.trim());if(!value){message.textContent='نشانی واردشده معتبر یا امن نیست.';input.focus();return;}onSave?.(value);finish();});
- remove.addEventListener('click',()=>{if(anchor){const parent=anchor.parentNode;while(anchor.firstChild)parent.insertBefore(anchor.firstChild,anchor);anchor.remove();onSave?.('');}finish();});
+ const dialog=el('dialog','builder-link-dialog'),heading=el('h2','','ویرایش متن و پیوند'),textLabel=el('label','builder-link-label','متن نمایشی'),textInput=el('input','builder-link-input'),urlLabel=el('label','builder-link-label','نشانی مقصد'),urlInput=el('input','builder-link-input'),message=el('p','builder-link-message','متن و مقصد را ویرایش کنید.'),actions=el('div','builder-link-actions'),save=el('button','','ذخیره تغییرات'),remove=el('button','','حذف پیوند'),close=el('button','','انصراف');
+ heading.id='builder-link-title';dialog.setAttribute('aria-labelledby',heading.id);
+ textInput.type='text';textInput.maxLength=500;textInput.autocomplete='off';textInput.placeholder='متن عنوان یا دکمه';
+ urlInput.type='url';urlInput.inputMode='url';urlInput.maxLength=2048;urlInput.placeholder='https://example.com یا /contact/';
+ textLabel.append(textInput);urlLabel.append(urlInput);
+ save.type=remove.type=close.type='button';save.className='is-primary';actions.append(save,remove,close);
+ dialog.append(heading,textLabel,urlLabel,message,actions);document.body.append(dialog);
+ let target=null,onSave=null,opener=null,isButton=false;
+ const readText=node=>node?.textContent?.replace(/\\s+/g,' ').trim()||'';
+ const setText=(node,value)=>{
+  const doc=node.ownerDocument,walker=doc.createTreeWalker(node,NodeFilter.SHOW_TEXT),nodes=[];let current;
+  while((current=walker.nextNode()))nodes.push(current);
+  if(nodes.length){nodes[0].nodeValue=value;nodes.slice(1).forEach(item=>{item.nodeValue='';});}
+  else node.appendChild(doc.createTextNode(value));
+ };
+ const finish=()=>{dialog.close();target=null;onSave=null;};
+ save.addEventListener('click',()=>{
+  const textValue=textInput.value.trim();
+  if(!textValue){message.textContent='متن عنوان یا دکمه نمی‌تواند خالی باشد.';textInput.focus();return;}
+  if(isButton){onSave?.('',textValue);finish();return;}
+  const value=safeLink(urlInput.value.trim());
+  if(!value){message.textContent='نشانی واردشده معتبر یا امن نیست.';urlInput.focus();return;}
+  onSave?.(value,textValue);finish();
+ });
+ remove.addEventListener('click',()=>{
+  if(target&&!isButton){const parent=target.parentNode;while(target.firstChild)parent.insertBefore(target.firstChild,target);target.remove();onSave?.('',readText(target));}
+  finish();
+ });
  close.addEventListener('click',finish);
- dialog.addEventListener('close',()=>{if(opener?.isConnected)opener.focus();opener=null;anchor=null;onSave=null;});
- return (target,callback)=>{anchor=target;onSave=callback;remove.disabled=!target;opener=document.activeElement instanceof HTMLElement?document.activeElement:null;input.value=target?.getAttribute('href')||'';message.textContent='نشانی مقصد را وارد یا اصلاح کنید.';dialog.showModal();input.focus();input.select();};
+ dialog.addEventListener('click',event=>{if(event.target===dialog)finish();});
+ dialog.addEventListener('close',()=>{if(opener?.isConnected)opener.focus({preventScroll:true});opener=null;target=null;onSave=null;});
+ return (node,callback)=>{
+  target=node;onSave=callback;isButton=node?.matches?.('button,[role="button"]')&&!node?.matches?.('a');
+  opener=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  textInput.value=readText(node);
+  urlLabel.hidden=isButton;urlInput.value=isButton?'':node?.getAttribute('href')||'';
+  remove.hidden=isButton;remove.disabled=!node||isButton;
+  message.textContent=isButton?'متن دکمه را تغییر دهید.':'متن نمایشی و نشانی مقصد را ویرایش کنید.';
+  dialog.showModal();textInput.focus();textInput.select();
+ };
 })();
 const chooseMediaForSection=i=>mediaPicker(item=>{
  if(!data.sections[i])return;
@@ -333,7 +364,9 @@ const render=()=>{
       }
       if(background&&background!==doc.body){event.preventDefault();event.stopPropagation();imagePickerForElement(background);return;}
       const anchor=target.closest('a');
-      if(anchor){event.preventDefault();event.stopPropagation();linkPicker(anchor,value=>{if(value)anchor.setAttribute('href',value);else anchor.removeAttribute('href');saveVisualEdit();});}
+      if(anchor){event.preventDefault();event.stopPropagation();linkPicker(anchor,(value,textValue)=>{if(textValue!==undefined){const walker=doc.createTreeWalker(anchor,NodeFilter.SHOW_TEXT),nodes=[];let node;while((node=walker.nextNode()))nodes.push(node);if(nodes.length){nodes[0].nodeValue=textValue;nodes.slice(1).forEach(item=>{item.nodeValue='';});}else anchor.appendChild(doc.createTextNode(textValue));}if(value)anchor.setAttribute('href',value);else anchor.removeAttribute('href');saveVisualEdit();});return;}
+      const button=target.closest('button,[role="button"]');
+      if(button){event.preventDefault();event.stopPropagation();linkPicker(button,(_value,textValue)=>{if(textValue!==undefined){const walker=doc.createTreeWalker(button,NodeFilter.SHOW_TEXT),nodes=[];let node;while((node=walker.nextNode()))nodes.push(node);if(nodes.length){nodes[0].nodeValue=textValue;nodes.slice(1).forEach(item=>{item.nodeValue='';});}else button.appendChild(doc.createTextNode(textValue));}saveVisualEdit();});}
      },true);
     }catch(_){status.textContent='ویرایش دیداری این سکشن در دسترس نیست؛ از حالت کد استفاده کن.';}
    });
