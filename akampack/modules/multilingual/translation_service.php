@@ -833,3 +833,187 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     ]);
     return ['path' => $publicRelative, 'url' => $canonicalPath];
 }
+
+
+/** Generate the locale's latest-articles archive from SQL metadata, never from translated body text. */
+function cms_multilingual_build_archive(PDO $pdo, string $locale): string
+{
+    $language = $pdo->prepare(
+        'SELECT direction FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0'
+    );
+    $language->execute(['locale' => $locale]);
+    $direction = $language->fetchColumn();
+    if (!is_string($direction)) throw new InvalidArgumentException('زبان آرشیو فعال نیست.');
+
+    $rows = $pdo->prepare(
+        "SELECT title, slug, excerpt, content_type, published_at
+         FROM mod_multilingual_entries
+         WHERE locale = :locale AND status = 'published'
+         ORDER BY published_at DESC, id DESC LIMIT 50"
+    );
+    $rows->execute(['locale' => $locale]);
+    $entries = $rows->fetchAll(PDO::FETCH_ASSOC);
+    $basePath = defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '';
+    $heading = cms_multilingual_shared_value($pdo, $locale, 'blog:published_heading', 'مطالب منتشرشده');
+    $articleLabel = cms_multilingual_shared_value($pdo, $locale, 'content:article_label', 'مقاله');
+    $pageLabel = cms_multilingual_shared_value($pdo, $locale, 'content:page_label', 'برگه');
+    $body = '<section class="public-list"><h1>' . cms_content_render_escape($heading) . '</h1><div class="public-items">';
+    foreach ($entries as $entry) {
+        $type = $entry['content_type'] === 'article' ? 'article' : 'page';
+        $label = $type === 'article' ? $articleLabel : $pageLabel;
+        $url = $basePath . '/' . $locale . '/' . $type . '/' . rawurlencode((string) $entry['slug']) . '/';
+        $body .= '<article class="public-item"><span>' . cms_content_render_escape($label) . '</span><h2><a href="'
+            . cms_content_render_escape($url) . '">' . cms_content_render_escape((string) $entry['title']) . '</a></h2>';
+        if (is_string($entry['excerpt']) && $entry['excerpt'] !== '') {
+            $body .= '<p>' . cms_content_render_escape($entry['excerpt']) . '</p>';
+        }
+        $body .= '</article>';
+    }
+    if ($entries === []) {
+        $empty = cms_multilingual_shared_value($pdo, $locale, 'blog:empty', 'هنوز مطلبی منتشر نشده است.');
+        $body .= '<p>' . cms_content_render_escape($empty) . '</p>';
+    }
+    $body .= '</div></section>';
+    $settings = cms_settings_repository_get($pdo);
+    $siteName = cms_multilingual_shared_value($pdo, $locale, 'site:footer:site_name', (string) $settings['site_name']);
+    $document = cms_multilingual_build_document(
+        $pdo,
+        $locale,
+        $direction,
+        $heading . ' — ' . $siteName,
+        (string) $settings['site_tagline'],
+        $body,
+        $locale . '/articles/',
+        'article',
+        ''
+    );
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $directory = cms_multilingual_ensure_directory($root, ['published', $locale, 'articles']);
+    cms_multilingual_write_html($directory, 'index.html', $document);
+    $localeDirectory = cms_multilingual_ensure_directory($root, ['published', $locale]);
+    cms_multilingual_write_html($localeDirectory, 'index.html', $document);
+    return 'published/' . $locale . '/articles/index.html';
+}
+
+/** Rebuild a published entry's outer HTML shell while retaining its translated HTML fragment. */
+function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
+{
+    $source = $pdo->prepare('SELECT source_hash, status FROM content_items WHERE public_id = :id');
+    $source->execute(['id' => $entry['source_content_id']]);
+    $sourceRow = $source->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($sourceRow) || !hash_equals((string) $entry['source_hash'], (string) $sourceRow['source_hash'])
+        || $sourceRow['status'] !== 'published') {
+        $pdo->prepare(
+            "UPDATE mod_multilingual_entries SET status = 'review', equivalence_verified = 0,
+             verified_by = NULL, verified_at = NULL WHERE id = :id"
+        )->execute(['id' => (int) $entry['id']]);
+        $oldPath = (string) ($entry['html_path'] ?? '');
+        if (preg_match('/\\Apublished\\/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\/(?:page|article)\\/[a-z0-9-]+\\/index\\.html\\z/D', $oldPath) === 1) {
+            $root = realpath(dirname(__DIR__, 2));
+            $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldPath);
+            if (!is_link($file) && is_file($file) && cms_multilingual_path_within(realpath($file) ?: '', $root)) @unlink($file);
+        }
+        return false;
+    }
+
+    $privateRoot = realpath(CMS_PRIVATE_PATH);
+    $bodyPath = (string) ($entry['body_html_path'] ?? '');
+    if ($privateRoot === false
+        || preg_match('/\\Atranslations\\/' . preg_quote((string) $entry['locale'], '/') . '\\/' . preg_quote((string) $entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $bodyPath) !== 1) {
+        throw new RuntimeException('مسیر بدنه HTML ترجمه معتبر نیست.');
+    }
+    $bodyFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $bodyPath);
+    if (is_link($bodyFile) || !is_file($bodyFile) || !cms_multilingual_path_within(realpath($bodyFile) ?: '', $privateRoot)) {
+        throw new RuntimeException('بدنه HTML ترجمه پیدا نشد.');
+    }
+    $body = file_get_contents($bodyFile);
+    if (!is_string($body) || !hash_equals((string) $entry['html_hash'], hash('sha256', $body))) {
+        throw new RuntimeException('هش بدنه HTML ترجمه با فایل ذخیره‌شده مطابقت ندارد.');
+    }
+    $language = $pdo->prepare('SELECT direction FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1');
+    $language->execute(['locale' => $entry['locale']]);
+    $direction = $language->fetchColumn();
+    if (!is_string($direction)) return false;
+    $canonicalPath = $entry['locale'] . '/' . $entry['content_type'] . '/' . $entry['slug'] . '/';
+    $document = cms_multilingual_build_document(
+        $pdo,
+        (string) $entry['locale'],
+        $direction,
+        (string) (($entry['seo_title'] ?? '') !== '' ? $entry['seo_title'] : $entry['title']),
+        (string) ($entry['seo_description'] ?? $entry['excerpt'] ?? ''),
+        $body,
+        $canonicalPath,
+        (string) $entry['content_type'],
+        (string) $entry['source_content_id']
+    );
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $directory = cms_multilingual_ensure_directory(
+        $root,
+        ['published', (string) $entry['locale'], (string) $entry['content_type'], (string) $entry['slug']]
+    );
+    cms_multilingual_write_html($directory, 'index.html', $document);
+    $relative = 'published/' . $entry['locale'] . '/' . $entry['content_type'] . '/' . $entry['slug'] . '/index.html';
+    $pdo->prepare('UPDATE mod_multilingual_entries SET html_path = :path, html_hash = :hash WHERE id = :id')
+        ->execute(['path' => $relative, 'hash' => hash('sha256', $document), 'id' => (int) $entry['id']]);
+    return true;
+}
+
+/** Process a bounded batch of rebuild jobs; invoke from a scheduled CLI worker, not a web request. */
+function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
+{
+    if ($limit < 1 || $limit > 100 || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('اندازه دسته بازسازی یا وضعیت تراکنش معتبر نیست.');
+    }
+    $jobs = $pdo->query(
+        "SELECT id, target_type, target_key, locale, reason
+         FROM mod_multilingual_build_queue WHERE status = 'pending'
+         ORDER BY id ASC LIMIT " . (int) $limit
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $completed = 0;
+    $failed = 0;
+    foreach ($jobs as $job) {
+        $claim = $pdo->prepare(
+            "UPDATE mod_multilingual_build_queue SET status = 'processing', attempts = attempts + 1
+             WHERE id = :id AND status = 'pending'"
+        );
+        $claim->execute(['id' => (int) $job['id']]);
+        if ($claim->rowCount() !== 1) continue;
+        try {
+            if ($job['target_type'] === 'entry') {
+                $query = $pdo->prepare(
+                    "SELECT * FROM mod_multilingual_entries
+                     WHERE source_content_id = :source_id AND locale = :locale LIMIT 1"
+                );
+                $query->execute(['source_id' => $job['target_key'], 'locale' => $job['locale']]);
+                $entry = $query->fetch(PDO::FETCH_ASSOC);
+                if (is_array($entry) && $entry['status'] === 'published') {
+                    cms_multilingual_rebuild_published_entry($pdo, $entry);
+                }
+            } elseif ($job['target_type'] === 'site') {
+                $query = $pdo->prepare(
+                    "SELECT * FROM mod_multilingual_entries
+                     WHERE locale = :locale AND status = 'published' ORDER BY id ASC"
+                );
+                $query->execute(['locale' => $job['locale']]);
+                foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $entry) {
+                    cms_multilingual_rebuild_published_entry($pdo, $entry);
+                }
+                cms_multilingual_build_archive($pdo, (string) $job['locale']);
+            }
+            $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
+                ->execute(['id' => (int) $job['id']]);
+            $completed++;
+        } catch (Throwable $exception) {
+            error_log('Multilingual rebuild job failed: ' . $exception->getMessage());
+            $pdo->prepare(
+                "UPDATE mod_multilingual_build_queue SET status = 'failed' WHERE id = :id"
+            )->execute(['id' => (int) $job['id']]);
+            $failed++;
+        }
+    }
+    return ['processed' => $completed, 'failed' => $failed, 'remaining' => (int) $pdo->query(
+        "SELECT COUNT(*) FROM mod_multilingual_build_queue WHERE status = 'pending'"
+    )->fetchColumn()];
+}
