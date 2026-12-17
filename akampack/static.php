@@ -22,7 +22,7 @@ $moduleActive = $root !== false && !is_link($published) && !is_link($marker)
 
 $locale = $_GET['locale'] ?? 'fa-IR';
 $localePrefixMap = [];
-$mapFile = $published . DIRECTORY_SEPARATOR . '.locale-map.html';
+$mapFile = $published . DIRECTORY_SEPARATOR . 'locale-map.html';
 if ($moduleActive && !is_link($mapFile) && is_file($mapFile)
     && filesize($mapFile) <= 65536 && is_readable($mapFile)) {
     $mapRaw = file_get_contents($mapFile);
