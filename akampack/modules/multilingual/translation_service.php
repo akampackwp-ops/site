@@ -623,6 +623,31 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     }
 }
 
+/** Save robots policy for the immutable Persian source locale. */
+function cms_multilingual_save_source_robots(PDO $pdo, string $robots): void
+{
+    if (!in_array($robots, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true)) {
+        throw new InvalidArgumentException('تنظیم robots زبان فارسی معتبر نیست.');
+    }
+    $update = $pdo->prepare(
+        "UPDATE mod_multilingual_languages SET robots = :robots WHERE locale = 'fa-IR' AND is_source = 1"
+    );
+    $update->execute(['robots' => $robots]);
+    if ($update->rowCount() === 0) {
+        $current = $pdo->query("SELECT robots FROM mod_multilingual_languages WHERE locale = 'fa-IR' AND is_source = 1")->fetchColumn();
+        if (!is_string($current)) throw new RuntimeException('تنظیم زبان مبدأ پیدا نشد.');
+        if ($current !== $robots) throw new RuntimeException('تنظیم robots زبان مبدأ ذخیره نشد.');
+    }
+    $sourceQueue = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         SELECT 'entry', public_id, 'fa-IR', 'robots-changed', 'pending'
+         FROM content_items WHERE status = 'published'
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $sourceQueue->execute();
+    cms_multilingual_queue_source_chrome($pdo);
+}
+
 /** Read and validate the shared-component registry declared by this module. */
 function cms_multilingual_shared_registry(): array
 {
