@@ -110,6 +110,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new InvalidArgumentException('رسانه پیدا نشد یا متن جایگزین تغییر نکرد.');
             }
             cms_security_audit_log('media_alt_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest'
+                && str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
+                header('Content-Type: application/json; charset=utf-8');
+                header('Cache-Control: no-store');
+                echo json_encode(['ok' => true, 'message' => 'ذخیره شد.'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+                exit;
+            }
             header('Location: ' . CMS_BASE_PATH . '/admin/media.php?updated=1', true, 303);
             exit;
         }
@@ -158,8 +165,8 @@ $items = cms_media_repository_list($pdo, 1, 48);
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>کتابخانه رسانه</title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.css?v=upload-fix-2') ?>">
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js?v=upload-fix-3') ?>" defer></script>
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.css?v=gallery-layout-4') ?>">
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js?v=gallery-layout-4') ?>" defer></script>
 </head>
 <body>
 <main class="media-page">
@@ -194,8 +201,8 @@ $items = cms_media_repository_list($pdo, 1, 48);
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="update_alt">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<input type="text" name="alt_text" maxlength="500" value="<?= cms_escape((string) $item['alt_text']) ?>" placeholder="توضیح یا متن جایگزین رسانه" aria-label="توضیح رسانه">
-<button type="submit">ذخیره متن</button>
+<input type="text" name="alt_text" maxlength="500" value="<?= cms_escape((string) $item['alt_text']) ?>" placeholder="توضیح یا متن جایگزین رسانه" aria-label="توضیح رسانه" autocomplete="off">
+<small class="media-edit-status" data-alt-status aria-live="polite"></small>
 </form>
 <form method="post" class="media-delete" data-media-delete>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
