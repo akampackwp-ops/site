@@ -7,12 +7,16 @@
     const status = form?.querySelector('[data-upload-status]');
 
     const validateFiles = async files => {
-        const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+        const allowed = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
         if (!files.length) return 'هنوز تصویری انتخاب نشده است.';
         if (files.length > 20) return 'در هر بار حداکثر ۲۰ تصویر انتخاب کن.';
         for (const file of files) {
             if (!allowed.includes(file.type)) return 'فرمت همه فایل‌ها باید JPEG، PNG یا WebP باشد.';
-            if (file.size < 1 || file.size > 10485760) return 'حجم هر تصویر باید حداکثر ۱۰ مگابایت باشد.';
+            if (file.size < 1 || file.size > (file.type.startsWith('video/') ? 104857600 : 10485760)) return file.type.startsWith('video/') ? 'حجم هر ویدئو باید حداکثر ۱۰۰ مگابایت باشد.' : 'حجم هر تصویر باید حداکثر ۱۰ مگابایت باشد.';
+            if (file.type.startsWith('video/')) {
+                if (!['video/mp4', 'video/webm'].includes(file.type)) return 'فقط ویدئوی MP4 یا WebM پذیرفته می‌شود.';
+                continue;
+            }
             const url = URL.createObjectURL(file);
             try {
                 const dimensions = await new Promise((resolve, reject) => {
@@ -39,7 +43,7 @@
         if (!input || !status) return;
         const files = Array.from(input.files || []);
         if (!files.length) {
-            status.textContent = 'تصاویر را اینجا رها کن یا روی + بزن؛ امکان انتخاب هم‌زمان تا ۲۰ تصویر وجود دارد.';
+            status.textContent = 'تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل در هر نوبت.';
             return;
         }
         status.textContent = 'در حال بررسی ' + files.length + ' تصویر…';
