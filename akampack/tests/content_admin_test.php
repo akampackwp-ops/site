@@ -46,6 +46,10 @@ $assert(cms_content_admin_flash_take($session, 1001) === null, 'missing notice r
 $builderDocument = cms_content_admin_decode_source('{"title":"صفحه نمونه","sections":[{"type":"hero","heading":"سلام","body":"متن","palette":"dark"},{"type":"image_text","heading":"تصویر","image_url":"/media/sample.webp","image_position":"left"}]}');
 $assert(count($builderDocument['sections']) === 2, 'builder accepts ordered supported sections');
 $assert($builderDocument['sections'][1]['image_position'] === 'left', 'builder preserves image position option');
+$altDocument = cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/sample.webp","image_alt":"نمای نزدیک محصول"}]}');
+$assert($altDocument['sections'][0]['image_alt'] === 'نمای نزدیک محصول', 'admin decoder preserves explicit image alternative text');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_alt":12}]}'), 'admin decoder rejects non-string image alternative text');
+$throws(static fn () => cms_content_admin_decode_source(json_encode(['sections' => [['type' => 'image_text', 'image_alt' => str_repeat('x', 501)]]], JSON_THROW_ON_ERROR)), 'admin decoder rejects image alternative text beyond 500 UTF-8 bytes');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"unknown"}]}'), 'builder rejects unknown section types');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"text","palette":"rainbow"}]}'), 'builder rejects unknown palette values');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"javascript:alert(1)"}]}'), 'builder rejects executable image URL schemes');
