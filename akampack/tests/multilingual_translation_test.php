@@ -55,4 +55,38 @@ if (!$rejected) {
     throw new RuntimeException('Non-translatable structural fields must not be replaceable.');
 }
 
+$keys = array_column($segments, 'path');
+if (in_array('/sections/0/palette', $keys, true)
+    || in_array('/sections/1/image_url', $keys, true)) {
+    throw new RuntimeException('Presentation and media URL fields must not be exported for translation.');
+}
+
+$tempRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-multilingual-test-' . bin2hex(random_bytes(6));
+if (!mkdir($tempRoot, 0700)) {
+    throw new RuntimeException('Could not create temporary multilingual test root.');
+}
+try {
+    $directory = cms_multilingual_ensure_directory($tempRoot, ['translations', 'en', 'article']);
+    $file = cms_multilingual_write_html($directory, 'sample-123456789abc.html', '<article>Translated body</article>');
+    if (!is_file($file) || file_get_contents($file) !== '<article>Translated body</article>'
+        || !cms_multilingual_path_within(realpath($file) ?: '', realpath($tempRoot) ?: '')) {
+        throw new RuntimeException('Private HTML fragment storage failed.');
+    }
+    if (cms_multilingual_path_within($tempRoot . '-sibling', $tempRoot)) {
+        throw new RuntimeException('Path containment accepted a sibling directory.');
+    }
+} finally {
+    $file = $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en'
+        . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'sample-123456789abc.html';
+    if (is_file($file) && !is_link($file)) unlink($file);
+    foreach ([
+        $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'article',
+        $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en',
+        $tempRoot . DIRECTORY_SEPARATOR . 'translations',
+    ] as $directory) {
+        if (is_dir($directory) && !is_link($directory)) rmdir($directory);
+    }
+    if (is_dir($tempRoot)) rmdir($tempRoot);
+}
+
 echo "Multilingual translation tests passed.\n";
