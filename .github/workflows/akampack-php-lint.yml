@@ -40,3 +40,18 @@ jobs:
           for file in "${php_files[@]}"; do
             php -l "$file"
           done
+
+      - name: Run isolated PHP contract and unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' test_files < <(find akampack/tests -type f -name '*_test.php' -print0 | sort -z)
+          if [ "${#test_files[@]}" -eq 0 ]; then
+            echo "No PHP tests found."
+            exit 1
+          fi
+          for test_file in "${test_files[@]}"; do
+            echo "::group::${test_file}"
+            php "$test_file"
+            echo "::endgroup::"
+          done
