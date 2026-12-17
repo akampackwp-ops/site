@@ -80,8 +80,8 @@ function cms_content_render_sanitize_html(string $source): string
         if (!$root instanceof DOMElement) {
             throw new InvalidArgumentException('HTML root could not be found.');
         }
-        $allowed = ['section','div','header','footer','main','article','aside','nav','link','button','video','source','svg','path','circle','rect','line','polyline','polygon','ellipse','g','defs','lineargradient','stop','clippath','h1','h2','h3','h4','h5','h6','p','span','strong','b','em','i','u','s','small','blockquote','ul','ol','li','dl','dt','dd','figure','figcaption','picture','img','a','br','hr','table','thead','tbody','tfoot','tr','th','td'];
-        $drop = ['script','style','iframe','object','embed','form','input','textarea','select','option','meta','base','template','math'];
+        $allowed = ['section','div','header','footer','main','article','aside','nav','link','style','button','video','source','svg','path','circle','rect','line','polyline','polygon','ellipse','g','defs','lineargradient','stop','clippath','h1','h2','h3','h4','h5','h6','p','span','strong','b','em','i','u','s','small','blockquote','ul','ol','li','dl','dt','dd','figure','figcaption','picture','img','a','br','hr','table','thead','tbody','tfoot','tr','th','td'];
+        $drop = ['script','iframe','object','embed','form','input','textarea','select','option','meta','base','template','math'];
         $walk = static function (DOMNode $parent) use (&$walk, $allowed, $drop): void {
             for ($node = $parent->firstChild; $node !== null;) {
                 $next = $node->nextSibling;
@@ -95,6 +95,11 @@ function cms_content_render_sanitize_html(string $source): string
                             $parent->insertBefore($node->firstChild, $node);
                         }
                         $parent->removeChild($node);
+                    } elseif ($tag === 'style') {
+                        $css = $node->textContent;
+                        if (strlen($css) > 65536 || preg_match('~@import|url\\s*\\(|expression\\s*\\(|behavior\\s*:|-moz-binding|javascript\\s*:|data\\s*:~i', $css) === 1) {
+                            throw new InvalidArgumentException('HTML section contains unsupported or unsafe CSS.');
+                        }
                     } elseif ($tag === 'link' && ($node->getAttribute('rel') !== 'stylesheet' || !$node->hasAttribute('href'))) {
                         $parent->removeChild($node);
                     } else {
