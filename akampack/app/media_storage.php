@@ -217,8 +217,8 @@ function cms_media_store_upload(array $upload): array
         'original_name' => (string) $validated['original_name'],
         'mime_type' => (string) $validated['mime_type'],
         'file_size' => (int) $validated['file_size'],
-        'width' => (int) $validated['width'],
-        'height' => (int) $validated['height'],
+        'width' => $validated['width'] === null ? null : (int) $validated['width'],
+        'height' => $validated['height'] === null ? null : (int) $validated['height'],
     ];
 }
 
