@@ -1361,3 +1361,15 @@
 - [ ] بررسی jobهای CI و رفع هر خطای قابل بازتولید؛ failure بدون step log به‌تنهایی نتیجه تست محسوب نمی‌شود.
 
 **وضعیت:** ده سناریوی مرزی به tests/content_renderer_test.php افزوده شدند؛ هیچ ادعایی درباره اجرای runtime آن‌ها وجود ندارد.
+
+### سخت‌سازی URL تصویر در renderer — مرحله‌های ۷۹۰ تا ۷۹۹
+
+- [x] جداسازی اعتبارسنجی URL تصویر در تابع مستقل و قابل آزمون.
+- [x] رد backslash و کاراکترهای کنترلی در URL محلی و HTTPS.
+- [x] پذیرش scheme HTTPS بدون حساسیت به case، همراه با الزام host و منع credential.
+- [x] مدیریت امن خطای parse_url و حفظ رد URLهای protocol-relative.
+- [x] افزودن آزمون URL خارجی دارای backslash، scheme بزرگ و کاراکتر DEL.
+- [ ] اجرای runtime تست renderer با PHP 8.5/XAMPP و تأیید همه assertionها.
+- [ ] بررسی بصری renderer در مرورگر و اتصال canvas به خروجی مشترک.
+
+**وضعیت:** کد renderer و آزمون‌های مرزی به‌روزرسانی شدند؛ نتیجه اجرای runtime هنوز تأیید نشده است.
