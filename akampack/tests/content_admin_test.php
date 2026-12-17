@@ -42,4 +42,17 @@ $assert(!isset($session['cms_content_notice']), 'unknown notice erased');
 $throws(static fn () => cms_content_admin_flash_set($session, 'html:<script>', 1000), 'untrusted notice code rejected');
 $assert(cms_content_admin_flash_take($session, 1001) === null, 'missing notice returns null');
 
+
+$builderDocument = cms_content_admin_decode_source('{"title":"صفحه نمونه","sections":[{"type":"hero","heading":"سلام","body":"متن","palette":"dark"},{"type":"image_text","heading":"تصویر","image_url":"/media/sample.webp","image_position":"left"}]}');
+$assert(count($builderDocument['sections']) === 2, 'builder accepts ordered supported sections');
+$assert($builderDocument['sections'][1]['image_position'] === 'left', 'builder preserves image position option');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"unknown"}]}'), 'builder rejects unknown section types');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"text","palette":"rainbow"}]}'), 'builder rejects unknown palette values');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"javascript:alert(1)"}]}'), 'builder rejects executable image URL schemes');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"//evil.example/image.png"}]}'), 'builder rejects protocol-relative image URLs');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"text","unexpected":"value"}]}'), 'builder rejects unknown section properties');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"text","heading":12}]}'), 'builder rejects non-string section text');
+$tooMany = ['sections' => array_fill(0, 51, ['type' => 'text'])];
+$throws(static fn () => cms_content_admin_decode_source(json_encode($tooMany, JSON_THROW_ON_ERROR)), 'builder rejects more than fifty sections');
+
 echo 'OK: ' . $tests . " assertions\\n";
