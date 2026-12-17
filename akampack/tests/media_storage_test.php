@@ -114,7 +114,8 @@ $assert(str_contains($builderPage, 'data-icon-picker-url=') && str_contains($bui
 $assert(str_contains($builder, 'activeTarget.replaceWith(replacement)') && str_contains($builder, 'iconPicker(vector,doc,saveVisualEdit)'), 'choosing an icon replaces only the clicked SVG and saves the section');
 $assert(str_contains($builderCss, '.builder-icon-dialog') && str_contains($builderCss, '.builder-icon-list'), 'icon picker has a responsive searchable icon grid');
 $assert(str_contains($builder, 'item.url') && str_contains($builder, 'item.alt_text'), 'selecting media fills its URL and alternative text');
-$assert(str_contains($builder, 'انتخاب از کتابخانه رسانه') && str_contains($builder, 'URLSearchParams'), 'builder offers searchable media selection');
+$assert(str_contains($builder, 'انتخاب از کتابخانه رسانه') && str_contains($builder, 'URLSearchParams'), 'builder media picker loads paginated media records');
+$assert(!str_contains($builder, 'builder-media-filter') && !str_contains($builder, 'جست‌وجو در نام') && !str_contains($pickerRoute, "\$_GET['q']") && !str_contains($pickerRoute, "\$_GET['type']"), 'builder media picker has no search or MIME filters');
 $assert(!str_contains($builder, 'item.visibility') && !str_contains($builder, 'privatePath') && !str_contains($builder, 'mediaCsrf'), 'builder has no media visibility or publish handling');
 $assert(str_contains($builderCss, '.builder-media-dialog') && str_contains($builderCss, '.builder-media-list'), 'media picker dialog and grid retain responsive styles');
 $assert(str_contains($builder, 'انتخاب چند تصویر') && str_contains($builder, 'تأیید انتخاب‌ها'), 'media picker supports explicit multi-image selection');
