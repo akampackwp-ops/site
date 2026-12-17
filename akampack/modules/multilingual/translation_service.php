@@ -2184,7 +2184,8 @@ function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
          LEFT JOIN mod_multilingual_entries e
            ON e.source_content_id = c.public_id AND e.locale = :entry_locale
          WHERE c.status = 'published'
-           AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash)
+           AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
+                OR e.status <> 'published' OR e.equivalence_verified <> 1)
          ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP"
     );
     $translations->execute(['locale' => $locale, 'entry_locale' => $locale]);
