@@ -29,7 +29,7 @@ if (is_array($files)) {
         }
         $icons[] = [
             'name' => $name,
-            'url' => (CMS_BASE_PATH === '' ? '' : CMS_BASE_PATH) . '/theme/fonts/lucide-icons-1.75.0/icons/' . rawurlencode($name) . '.svg',
+            'url' => (CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') . 'fonts/lucide-icons-1.75.0/icons/' . rawurlencode($name) . '.svg',
         ];
     }
 }
