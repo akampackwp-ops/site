@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $name = trim($name);
                 $slug = trim($slug);
-                if ($name === '' || strlen($name) > 360
+                if ($name === '' || preg_match('//u', $name) !== 1 || mb_strlen($name, 'UTF-8') > 120
                     || preg_match('/\A[a-z][a-z0-9_-]{2,63}\z/D', $slug) !== 1
                     || $slug === 'super_admin') {
                     $error = 'نام یا شناسه نقش با شرایط مجاز مطابقت ندارد.';
@@ -246,7 +246,7 @@ foreach ($mappingQuery->fetchAll() as $mapping) {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="create">
 <label class="field" for="role-name">نام نقش</label>
-<input id="role-name" type="text" name="name" maxlength="360" required>
+<input id="role-name" type="text" name="name" maxlength="120" required>
 <label class="field" for="role-slug">شناسه انگلیسی نقش</label>
 <input id="role-slug" type="text" name="slug" minlength="3" maxlength="64" pattern="[a-z][a-z0-9_-]{2,63}" required>
 <p class="hint">نمونه: content_editor</p>
