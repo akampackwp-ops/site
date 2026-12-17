@@ -2142,6 +2142,8 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
 
     $completed = 0;
     $failed = 0;
+    $localesToRefresh = [];
+    $sourceIdsToRefresh = [];
     $claim = $pdo->prepare(
         "UPDATE mod_multilingual_translation_jobs
          SET status = 'processing', attempts = attempts + 1
@@ -2197,8 +2199,10 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
                 (string) $job['source_content_id'],
                 (string) $job['locale'],
                 0,
-                false
+                true
             );
+            $localesToRefresh[(string) $job['locale']] = true;
+            $sourceIdsToRefresh[(string) $job['source_content_id']] = true;
             $pdo->prepare(
                 "UPDATE mod_multilingual_translation_jobs
                  SET status = 'done', last_error = NULL WHERE id = :id AND status = 'processing'"
@@ -2222,6 +2226,45 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
                 'id' => (int) $job['id'],
             ]);
             $failed++;
+        }
+    }
+
+    foreach (array_keys($localesToRefresh) as $locale) {
+        try {
+            cms_multilingual_build_archive($pdo, (string) $locale);
+        } catch (Throwable $exception) {
+            error_log('Multilingual archive rebuild after automatic translation failed: ' . $exception->getMessage());
+            $pdo->prepare(
+                "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+                 VALUES ('site', 'shared-chrome', :locale, 'translation-archive-retry', 'pending')
+                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+            )->execute(['locale' => $locale]);
+        }
+    }
+    foreach (array_keys($sourceIdsToRefresh) as $sourceId) {
+        try {
+            cms_multilingual_build_source_entry($pdo, (string) $sourceId);
+        } catch (Throwable $exception) {
+            error_log('Persian language switcher rebuild after automatic translation failed: ' . $exception->getMessage());
+            $pdo->prepare(
+                "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+                 VALUES ('entry', :source_id, 'fa-IR', 'translation-switcher-retry', 'pending')
+                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+            )->execute(['source_id' => $sourceId]);
+        }
+    }
+    if ($sourceIdsToRefresh !== []) {
+        try {
+            cms_multilingual_build_source_archive($pdo);
+        } catch (Throwable $exception) {
+            error_log('Persian archive rebuild after automatic translation failed: ' . $exception->getMessage());
+        }
+    }
+    if ($completed > 0) {
+        try {
+            cms_multilingual_build_sitemap($pdo);
+        } catch (Throwable $exception) {
+            error_log('Multilingual sitemap rebuild after automatic translation failed: ' . $exception->getMessage());
         }
     }
 
