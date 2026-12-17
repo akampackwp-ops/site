@@ -91,6 +91,7 @@ try {
             status TEXT NOT NULL DEFAULT "draft",
             source_json_path VARCHAR(255) NOT NULL,
             source_hash CHAR(64) NOT NULL,
+            seo_keyword VARCHAR(255) NULL,
             seo_title VARCHAR(360) NULL,
             seo_description VARCHAR(500) NULL,
             author_id INTEGER NOT NULL,
