@@ -259,7 +259,7 @@ const render=()=>{
   body.append(eyebrow,heading,copy);
   if(s.type==='cards'){
    card.append(body);
-   const grid=el('div','builder-cards');
+   const grid=el('div','builder-cards columns-'+s.columns);
    s.items.forEach((item,j)=>{
     const article=el('article','builder-card'),cardHeading=el('h3','builder-card-heading',item.title),cardCopy=el('p','builder-card-copy',item.body);
     [[cardHeading,'title',240],[cardCopy,'body',3000]].forEach(([node,key,limit])=>{node.contentEditable='true';node.setAttribute('role','textbox');node.setAttribute('aria-multiline','true');node.setAttribute('aria-label',(key==='title'?'عنوان':'متن')+' کارت '+(j+1));node.addEventListener('input',()=>{const value=node.textContent||'';if(utf8Bytes(value)>limit){node.textContent=item[key];status.textContent='حجم متن کارت از حد مجاز بیشتر است؛ مقدار قبلی حفظ شد.';return;}item[key]=value;sync();});});
