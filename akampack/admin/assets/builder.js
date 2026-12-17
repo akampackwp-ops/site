@@ -5,6 +5,7 @@ if(!root||!source||!source.form)return;
 const canvas=root.querySelector('[data-builder-canvas]'),outline=root.querySelector('[data-builder-outline]'),status=root.querySelector('[data-builder-status]');
 const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero','text','image_text']);
 const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=5242880;
+const utf8Prefix=(value,maxBytes)=>{let result='',bytes=0;for(const character of value){const size=utf8Bytes(character);if(bytes+size>maxBytes)break;result+=character;bytes+=size;}return result;};
 let data={},selected=-1,previewSequence=0,draggedSectionIndex=-1;
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const validImage=value=>{
@@ -127,7 +128,7 @@ const mediaPicker=(()=>{
  const load=async(page=1)=>{
   if(!mediaEndpoint){message.textContent='مسیر امن کتابخانه رسانه پیکربندی نشده است.';return;}
   const sequence=++requestSequence;requestController?.abort();requestController=new AbortController();message.textContent='در حال دریافت تصاویر…';list.replaceChildren();pages.replaceChildren();
-  const params=new URLSearchParams({page:String(Number.isSafeInteger(page)&&page>0?Math.min(page,100000):1),q:search.value.slice(0,200),type:type.value});
+  const params=new URLSearchParams({page:String(Number.isSafeInteger(page)&&page>0?Math.min(page,100000):1),q:utf8Prefix(search.value,200),type:type.value});
   try{
    const response=await fetch(mediaEndpoint.requestUrl+'?'+params.toString(),{credentials:'same-origin',cache:'no-store',signal:requestController.signal,headers:{Accept:'application/json'}});
    if(!response.ok||response.redirected)throw new Error('media picker request failed or redirected');
