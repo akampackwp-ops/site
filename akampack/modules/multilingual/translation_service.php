@@ -1611,14 +1611,34 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
     if ($limit < 1 || $limit > 100 || $pdo->inTransaction()) {
         throw new InvalidArgumentException('اندازه دسته بازسازی یا وضعیت تراکنش معتبر نیست.');
     }
-    // A worker crash must not leave a job locked forever. Exhausted jobs become
-    // terminally failed; other stale claims return to the retry queue.
-    $pdo->exec(
-        "UPDATE mod_multilingual_build_queue
-         SET status = CASE WHEN attempts >= 5 THEN 'failed' ELSE 'pending' END,
-             updated_at = CURRENT_TIMESTAMP
+    // A worker crash must not leave a job locked forever. The queue permits
+    // a separate pending row while an older row is processing.
+    $staleJobs = $pdo->query(
+        "SELECT id, target_type, target_key, locale, attempts
+         FROM mod_multilingual_build_queue
          WHERE status = 'processing' AND updated_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 10 MINUTE)"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $pendingDuplicate = $pdo->prepare(
+        "SELECT 1 FROM mod_multilingual_build_queue
+         WHERE target_type = :type AND target_key = :target AND locale = :locale
+           AND status = 'pending' LIMIT 1"
     );
+    $recoverStale = $pdo->prepare(
+        "UPDATE mod_multilingual_build_queue SET status = :status, updated_at = CURRENT_TIMESTAMP
+         WHERE id = :id AND status = 'processing'"
+    );
+    foreach ($staleJobs as $stale) {
+        $pendingDuplicate->execute([
+            'type' => $stale['target_type'],
+            'target' => $stale['target_key'],
+            'locale' => $stale['locale'],
+        ]);
+        $hasPending = $pendingDuplicate->fetchColumn() !== false;
+        $recoverStale->execute([
+            'status' => ((int) $stale['attempts'] >= 5 || $hasPending) ? 'failed' : 'pending',
+            'id' => (int) $stale['id'],
+        ]);
+    }
     // Exponential retry delay: 1, 2, 4 and 8 minutes. Five attempts maximum.
     $jobs = $pdo->query(
         "SELECT id, target_type, target_key, locale, reason
@@ -1676,12 +1696,19 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
             $completed++;
         } catch (Throwable $exception) {
             error_log('Multilingual rebuild job failed: ' . $exception->getMessage());
+            $pendingDuplicate->execute([
+                'type' => $job['target_type'],
+                'target' => $job['target_key'],
+                'locale' => $job['locale'],
+            ]);
+            $hasPending = $pendingDuplicate->fetchColumn() !== false;
             $pdo->prepare(
                 "UPDATE mod_multilingual_build_queue
-                 SET status = CASE WHEN attempts >= 5 THEN 'failed' ELSE 'pending' END,
-                     updated_at = CURRENT_TIMESTAMP
-                 WHERE id = :id"
-            )->execute(['id' => (int) $job['id']]);
+                 SET status = :status, updated_at = CURRENT_TIMESTAMP WHERE id = :id"
+            )->execute([
+                'status' => ((int) $job['attempts'] + 1 >= 5 || $hasPending) ? 'failed' : 'pending',
+                'id' => (int) $job['id'],
+            ]);
             $failed++;
         }
     }
