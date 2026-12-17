@@ -152,6 +152,36 @@ try {
     $assert(is_file($jsonRoot . '/pages/' . $missingRevisionId . '.json'), 'missing revision cleanup preserves current source');
 
     if (PHP_OS_FAMILY !== 'Windows' && function_exists('symlink')) {
+        $revisionDirectoryId = cms_content_json_new_id();
+        $revisionDirectorySource = cms_content_json_save('page', $revisionDirectoryId, ['title' => 'revision directory link']);
+        $revisionDirectoryPath = $jsonRoot . '/pages/revisions/' . $revisionDirectoryId;
+        $revisionDirectoryBackup = $root . '/revision-directory-backup';
+        $revisionDirectoryTarget = $root . '/revision-directory-target';
+        mkdir($revisionDirectoryTarget, 0700);
+        file_put_contents($revisionDirectoryTarget . '/sentinel', 'outside revision directory');
+        if (rename($revisionDirectoryPath, $revisionDirectoryBackup)) {
+            if (symlink($revisionDirectoryTarget, $revisionDirectoryPath)) {
+                $throws(
+                    static fn () => cms_content_json_load('page', $revisionDirectoryId),
+                    'reader rejects symbolic per-content revision directory'
+                );
+                $throws(
+                    static fn () => cms_content_json_save('page', $revisionDirectoryId, ['title' => 'must not write'], $revisionDirectorySource['hash']),
+                    'writer rejects symbolic per-content revision directory'
+                );
+                $assert(
+                    file_get_contents($revisionDirectoryTarget . '/sentinel') === 'outside revision directory',
+                    'symbolic per-content revision directory target remains unchanged'
+                );
+                unlink($revisionDirectoryPath);
+            }
+            if (!rename($revisionDirectoryBackup, $revisionDirectoryPath)) {
+                throw new RuntimeException('Could not restore per-content revision directory.');
+            }
+        }
+    }
+
+    if (PHP_OS_FAMILY !== 'Windows' && function_exists('symlink')) {
         $revisionLinkId = cms_content_json_new_id();
         $revisionLinkSource = cms_content_json_save('page', $revisionLinkId, ['title' => 'revision link']);
         $revisionLinkPath = $jsonRoot . '/pages/revisions/' . $revisionLinkId . '/'
