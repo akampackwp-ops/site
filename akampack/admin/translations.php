@@ -114,6 +114,17 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <p dir="ltr">مسیر عمومی: <?= (string) ($language['url_prefix'] ?? '') !== '' ? '/' . cms_escape((string) $language['url_prefix']) . '/' : '/' ?></p>
 <?php if ((bool) $language['is_source']): ?>
 <span class="hint">زبان اصلی · همیشه فعال</span>
+<form class="translation-form" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-language.php') ?>">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="operation" value="source-robots">
+<label>تنظیم robots<select name="robots">
+<option value="index,follow" <?= $language['robots'] === 'index,follow' ? 'selected' : '' ?>>Index, Follow</option>
+<option value="index,nofollow" <?= $language['robots'] === 'index,nofollow' ? 'selected' : '' ?>>Index, Nofollow</option>
+<option value="noindex,follow" <?= $language['robots'] === 'noindex,follow' ? 'selected' : '' ?>>Noindex, Follow</option>
+<option value="noindex,nofollow" <?= $language['robots'] === 'noindex,nofollow' ? 'selected' : '' ?>>Noindex, Nofollow</option>
+</select></label>
+<button type="submit">ذخیره تنظیم robots</button>
+</form>
 <?php else: ?>
 <form class="translation-form" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-language.php') ?>">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
