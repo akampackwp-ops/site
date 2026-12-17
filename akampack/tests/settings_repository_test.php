@@ -50,5 +50,18 @@ $assert(is_string($page) && str_contains($page, "cms_require_permission('setting
 $assert(str_contains($page, 'cms_csrf_valid') && str_contains($page, 'cms_settings_repository_update') && str_contains($page, 'primary_menu_slug') && str_contains($page, 'cms_menu_repository_list_published'), 'settings update is CSRF-protected and uses repository validation');
 $assert(str_contains($dashboard, '/admin/settings.php'), 'dashboard links to the settings page');
 $assert(str_contains($audit, 'site_settings_updated'), 'settings updates are included in security audit allowlist');
+
+$authorization = file_get_contents($root . '/app/authorization.php');
+$beginAt = strpos($page, '$pdo->beginTransaction();');
+$permissionAt = strpos($page, "cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')");
+$writeAt = strpos($page, 'cms_settings_repository_update($pdo, $_POST, (int) $actor[\'id\'])');
+$commitAt = strpos($page, '$pdo->commit();');
+$assert(is_string($authorization) && str_contains($authorization, 'function cms_authorization_lock_permission'), 'shared transaction-scoped permission guard exists');
+$assert(str_contains($authorization, 'if ($userId < 1 || !$pdo->inTransaction()') && str_contains($authorization, 'LIMIT 1' . PHP_EOL . '         FOR UPDATE'), 'permission guard requires a transaction and performs a locking read');
+$assert(is_int($beginAt) && is_int($permissionAt) && is_int($writeAt) && is_int($commitAt)
+    && $beginAt < $permissionAt && $permissionAt < $writeAt && $writeAt < $commitAt, 'settings permission is revalidated and locked before the settings write commits');
+$assert(str_contains($page, "throw new RuntimeException('Settings-management permission was revoked.')"), 'revoked settings permission aborts the transaction');
+$assert(substr_count($page, '$pdo->rollBack();') >= 2, 'settings validation and runtime failures roll back the transaction');
+
 $assert(str_contains(file_get_contents($root . '/app/settings_repository.php'), "status = 'published'"), 'settings repository refuses draft menus as the public primary menu');
 echo 'Settings tests passed: ' . $assertions . " assertions\n";
