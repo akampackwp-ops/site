@@ -46,7 +46,7 @@ function cms_media_validate_upload(array $file): array
     }
     if (!is_string($file['tmp_name']) || !is_int($file['error'])
         || !is_int($file['size']) || $file['error'] !== UPLOAD_ERR_OK
-        || $file['size'] < 1 || $file['size'] > CMS_MEDIA_MAX_BYTES
+        || $file['size'] < 1 || $file['size'] > CMS_MEDIA_MAX_VIDEO_BYTES
         || !is_uploaded_file($file['tmp_name'])) {
         throw new InvalidArgumentException('بارگذاری فایل ناموفق است یا حجم آن مجاز نیست.');
     }
@@ -63,6 +63,9 @@ function cms_media_validate_upload(array $file): array
         throw new InvalidArgumentException('فقط تصویرهای JPEG، PNG، WebP و ویدئوهای MP4 یا WebM پذیرفته می‌شوند.');
     }
     if (isset($images[$mime])) {
+        if ((int) $file['size'] > CMS_MEDIA_MAX_BYTES) {
+            throw new InvalidArgumentException('حجم هر تصویر نباید از ۱۰ مگابایت بیشتر باشد.');
+        }
         if (!function_exists('getimagesize')) {
             throw new RuntimeException('سرویس بررسی تصویر در دسترس نیست.');
         }
