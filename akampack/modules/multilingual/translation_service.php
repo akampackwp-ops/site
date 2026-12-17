@@ -705,6 +705,22 @@ function cms_multilingual_localize_url(PDO $pdo, string $locale, string $url, st
     return $url;
 }
 
+/** Resolve the installation URL prefix in both HTTP and CLI rebuild contexts. */
+function cms_multilingual_base_path(): string
+{
+    if (defined('CMS_BASE_PATH')) return CMS_BASE_PATH;
+    $configPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'config.php';
+    if (is_link($configPath) || !is_file($configPath) || !is_readable($configPath)) return '';
+    $config = require $configPath;
+    $base = is_array($config) && is_string($config['base_path'] ?? null) ? $config['base_path'] : '';
+    if ($base === '') return '';
+    if (strlen($base) > 512 || $base[0] !== '/' || str_contains($base, '\\\\')
+        || preg_match('~(?:^|/)\\.\\.?(/|$)|[?#<>\\x00-\\x20]~', $base) === 1) {
+        throw new RuntimeException('پیشوند مسیر نصب در تنظیمات معتبر نیست.');
+    }
+    return rtrim($base, '/');
+}
+
 /** Assemble a complete standalone HTML document with one shared translated menu and footer. */
 function cms_multilingual_build_document(
     PDO $pdo,
@@ -721,7 +737,7 @@ function cms_multilingual_build_document(
     require_once dirname(__DIR__, 2) . '/app/menu_repository.php';
     require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
     $settings = cms_settings_repository_get($pdo);
-    $basePath = defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '';
+    $basePath = cms_multilingual_base_path();
     $siteNameSource = (string) $settings['site_name'];
     $taglineSource = (string) $settings['site_tagline'];
     $siteName = cms_multilingual_shared_value($pdo, $locale, 'site:footer:site_name', $siteNameSource);
