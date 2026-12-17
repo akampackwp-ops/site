@@ -141,7 +141,7 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
         'content_type' => $metadata['content_type'],
         'slug' => $metadata['slug'],
         'title' => $metadata['title'],
-        'status' => 'draft',
+        'status' => $targetStatus,
         'source_hash' => $source['hash'],
         'revision' => $source['revision'],
     ];
@@ -276,16 +276,17 @@ function cms_content_repository_find(PDO $pdo, string $publicId): ?array
 
 
 /**
- * Update a draft with optimistic file and SQL concurrency checks.
+ * Update content with optimistic file and SQL concurrency checks, optionally publishing it.
  * On a definite pre-commit SQL failure, restore the previous source tree as
  * a new immutable revision and synchronize its new hash back into SQL.
  */
-function cms_content_repository_update_draft(
+function cms_content_repository_update(
     PDO $pdo,
     string $publicId,
     string $expectedHash,
     array $metadata,
-    array $content
+    array $content,
+    string $targetStatus = 'draft'
 ): array {
     if (!cms_content_json_id_is_valid($publicId)
         || preg_match('/\A[a-f0-9]{64}\z/D', $expectedHash) !== 1
@@ -297,8 +298,8 @@ function cms_content_repository_update_draft(
     if ($existing === null) {
         throw new RuntimeException('Content was not found.');
     }
-    if ($existing['status'] !== 'draft') {
-        throw new RuntimeException('Only draft content can be edited through this operation.');
+    if (!in_array($existing['status'], ['draft', 'published', 'archived'], true)) {
+        throw new RuntimeException('This content status cannot be edited.');
     }
     if (!hash_equals((string) $existing['source_hash'], $expectedHash)) {
         throw new RuntimeException('Content metadata changed; reload before saving.');
@@ -320,12 +321,15 @@ function cms_content_repository_update_draft(
             $content,
             $expectedHash
         );
+        $statusSql = $targetStatus === 'published'
+            ? "status = 'published', published_at = COALESCE(published_at, CURRENT_TIMESTAMP)"
+            : "status = 'draft', published_at = NULL";
         $statement = $pdo->prepare(
             "UPDATE content_items
              SET slug = :slug, title = :title, excerpt = :excerpt,
                  seo_keyword = :seo_keyword, seo_title = :seo_title, seo_description = :seo_description,
-                 source_hash = :source_hash
-             WHERE public_id = :public_id AND status = 'draft' AND source_hash = :expected_hash"
+                 {$statusSql}, source_hash = :source_hash
+             WHERE public_id = :public_id AND status = :expected_status AND source_hash = :expected_hash"
         );
         $statement->execute([
             'slug' => $metadata['slug'],
@@ -336,6 +340,7 @@ function cms_content_repository_update_draft(
             'seo_description' => $metadata['seo_description'],
             'source_hash' => $source['hash'],
             'public_id' => $publicId,
+            'expected_status' => $existing['status'],
             'expected_hash' => $expectedHash,
         ]);
         if ($statement->rowCount() !== 1) {
@@ -360,11 +365,12 @@ function cms_content_repository_update_draft(
                 $pdo->beginTransaction();
                 $repair = $pdo->prepare(
                     "UPDATE content_items SET source_hash = :source_hash
-                     WHERE public_id = :public_id AND status = 'draft' AND source_hash = :expected_hash"
+                     WHERE public_id = :public_id AND status = :expected_status AND source_hash = :expected_hash"
                 );
                 $repair->execute([
                     'source_hash' => $restored['hash'],
                     'public_id' => $publicId,
+                    'expected_status' => $existing['status'],
                     'expected_hash' => $expectedHash,
                 ]);
                 if ($repair->rowCount() !== 1) {
