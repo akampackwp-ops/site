@@ -268,7 +268,7 @@ $assert(strpos($auditPage, 'if (!$readMetadataMatches)') < strpos($auditPage, '$
 
 $assert(str_contains($users, "CMS_BASE_PATH . '/admin/user-edit.php?id='"), 'user list opens an individual user management page');
 $assert(!str_contains($users, 'name="role_ids[]"') && !str_contains($users, 'role_operation') && !str_contains($users, '$canManageRoles'), 'user list does not contain inline role controls');
-$assert(str_contains($users, '<th>عملیات</th>') && !str_contains($users, '<th>واگذاری نقش</th>'), 'user list presents one action column instead of a role assignment column');
+$assert(str_contains($users, '<th>عملیات</th>') && !str_contains($users, '<th>واگذاری نقش</th>') && substr_count($users, '<td class=\"actions\">') === 1, 'user list presents one action column instead of a role assignment column');
 $assert(str_contains($userEdit, "cms_require_permission('users.manage')"), 'individual user page requires user management permission');
 $assert(str_contains($userEdit, "cms_user_has_permission((int) \$actor['id'], 'roles.manage')"), 'role editing is additionally permission-gated');
 $assert(str_contains($userEdit, "cms_csrf_valid(\$_POST['csrf'] ?? null)"), 'individual user role form validates CSRF');
