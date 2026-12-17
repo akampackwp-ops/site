@@ -50,6 +50,8 @@ $altDocument = cms_content_admin_decode_source('{"sections":[{"type":"image_text
 $assert($altDocument['sections'][0]['image_alt'] === 'نمای نزدیک محصول', 'admin decoder preserves explicit image alternative text');
 $captionDocument = cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_caption":"نمای محصول"}]}');
 $assert($captionDocument['sections'][0]['image_caption'] === 'نمای محصول', 'admin decoder preserves an explicit image caption');
+$zeroCaptionDocument = cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/a.webp","image_caption":"0"}]}');
+$assert($zeroCaptionDocument['sections'][0]['image_caption'] === '0', 'admin decoder preserves numeric-looking non-empty caption text');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_caption":"زیرنویس بدون تصویر"}]}'), 'admin decoder rejects captions without an image URL');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"text","image_url":"/media/a.webp","image_caption":"زیرنویس"}]}'), 'admin decoder rejects captions on non-image sections');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_caption":false}]}'), 'admin decoder rejects non-string image captions');
