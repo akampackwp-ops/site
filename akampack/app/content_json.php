@@ -495,6 +495,12 @@ function cms_content_json_purge_locked(array $paths, string $type, string $id, s
     if (!is_array($entries)) {
         throw new RuntimeException('Content revisions could not be enumerated.');
     }
+    if (!$currentExists && count($entries) === 2) {
+        if (!@rmdir($revisionDirectory)) {
+            throw new RuntimeException('The empty content revision directory could not be removed.');
+        }
+        return;
+    }
     $revisionFiles = [];
     $currentRevisionPath = null;
     foreach ($entries as $entry) {
