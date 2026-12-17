@@ -881,6 +881,7 @@ function cms_multilingual_site_origin(): string
         $origin = $scheme . '://' . $_SERVER['HTTP_HOST'];
     }
     if ($origin === '') return '';
+    $origin = rtrim($origin, '/');
     $parts = parse_url($origin);
     if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
         || !isset($parts['host']) || $parts['host'] === ''
