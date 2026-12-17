@@ -36,7 +36,7 @@ if (!$moduleActive && $locale !== 'fa-IR') {
     exit('خروجی زبان مقصد فعال نیست.');
 }
 
-if (($type === 'page' || $type === 'article')
+if ($moduleActive && ($type === 'page' || $type === 'article')
     && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) === 1) {
     $redirectFile = $root !== false
         ? $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html'
