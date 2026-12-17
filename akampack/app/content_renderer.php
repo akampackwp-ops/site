@@ -103,7 +103,7 @@ function cms_content_render_sanitize_html(string $source): string
                             $keep = in_array($name, ['class','id','title','alt','width','height','loading','decoding','role','colspan','rowspan','scope'], true)
                                 || str_starts_with($name, 'aria-') || str_starts_with($name, 'data-');
                             if (in_array($name, ['href','src'], true)) {
-                                $keep = ($value !== '' && !preg_match('/[\x00-\x20\x7f]/', $value)
+                                $keep = ($value !== '' && !str_contains($value, '\\') && !preg_match('/[\x00-\x20\x7f]/', $value)
                                     && (str_starts_with($value, '/') && !str_starts_with($value, '//')
                                         || preg_match('~\Ahttps://~i', $value) === 1));
                             }
