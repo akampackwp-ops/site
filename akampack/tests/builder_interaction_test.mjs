@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 
 const source = readFileSync('akampack/admin/assets/builder.js', 'utf8');
 const styles = readFileSync('akampack/admin/assets/builder.css', 'utf8');
+const createForm = readFileSync('akampack/admin/content-create.php', 'utf8');
+const editForm = readFileSync('akampack/admin/content-edit.php', 'utf8');
 const required = [
   "card.setAttribute('aria-haspopup','menu');",
   "const reorder=",
@@ -100,5 +102,7 @@ for (const marker of required) {
 }
 
 assert.ok(styles.includes('.builder-context-menu{position:fixed;z-index:10000;display:grid;min-width:170px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;'), 'Context menu must remain usable within narrow and short viewports');
+assert.ok(createForm.includes('data-media-picker-url=') && createForm.includes("'/admin/media-picker.php'"), 'new content builder must configure the media picker endpoint');
+assert.ok(editForm.includes('data-media-picker-url=') && editForm.includes("'/admin/media-picker.php'"), 'existing content builder must configure the media picker endpoint');
 
 console.log('OK: builder drag/drop, context menu, long-press, duplicate and keyboard hooks');
