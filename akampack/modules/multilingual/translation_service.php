@@ -2160,15 +2160,6 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
         throw new InvalidArgumentException('اندازه دسته ترجمه یا وضعیت تراکنش معتبر نیست.');
     }
     $configuration = cms_multilingual_provider_configuration();
-    if ($configuration === null) {
-        return [
-            'processed' => 0,
-            'failed' => 0,
-            'remaining' => (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_translation_jobs WHERE status = 'pending'")->fetchColumn(),
-            'provider_configured' => false,
-        ];
-    }
-
     $staleJobs = $pdo->query(
         "SELECT id, source_content_id, locale, source_hash, attempts
          FROM mod_multilingual_translation_jobs
@@ -2194,6 +2185,15 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
             'status' => ((int) $stale['attempts'] >= 5 || $hasPending) ? 'failed' : 'pending',
             'id' => (int) $stale['id'],
         ]);
+    }
+
+    if ($configuration === null) {
+        return [
+            'processed' => 0,
+            'failed' => 0,
+            'remaining' => (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_translation_jobs WHERE status = 'pending'")->fetchColumn(),
+            'provider_configured' => false,
+        ];
     }
 
     $jobs = $pdo->query(
