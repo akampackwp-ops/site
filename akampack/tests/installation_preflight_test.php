@@ -77,11 +77,14 @@ try {
     $assert(cms_installation_path_is_within($documentRoot, $documentRoot), 'path equal to DocumentRoot is recognized as inside');
     $assert(!cms_installation_path_is_within($documentRoot . '-backup', $documentRoot), 'path prefix without separator is not treated as inside');
     $assert(cms_installation_path_is_within('C:\\XAMPP\\PRIVATE\\STORE', 'c:\\xampp', true), 'Windows path comparison is case insensitive');
+    $assert(cms_installation_path_input_is_valid('C:\\xampp\\private', true), 'valid UTF-8 Windows paths are accepted');
+    $assert(!cms_installation_path_input_is_valid("C:\\xampp\\private\\x\xFF", true), 'invalid UTF-8 Windows paths are rejected');
+    $assert(!cms_installation_path_is_within('/var/www-backup', '/var/www', false), 'POSIX path containment remains case-sensitive and component-aware');
     if (function_exists('mb_strtolower')) {
         $assert(cms_installation_path_is_within('C:\\XAMPP\\ÄRGER\\PRIVATE', 'c:\\xampp\\ärger', true), 'Windows path comparison folds Unicode case');
         $assert(!cms_installation_path_is_within('C:\\XAMPP\\ÄRGER-OTHER\\PRIVATE', 'c:\\xampp\\ärger', true), 'Unicode case folding preserves component boundaries');
     } else {
-        $assert(cms_installation_path_is_within('C:\\XAMPP\\PRIVATE\\STORE', 'c:\\xampp', true), 'Windows containment fails closed when Unicode case folding is unavailable');
+        $assert(cms_installation_path_is_within('D:\\private\\storage', 'C:\\xampp\\htdocs', true), 'Windows containment fails closed when Unicode case folding is unavailable');
     }
     $assert(cms_installation_path_is_root('C:\\', true), 'Windows drive root is rejected as a private storage target');
     $assert(cms_installation_path_is_root('/', false), 'POSIX filesystem root is recognized');
@@ -292,7 +295,7 @@ $assert(str_contains($bootstrapSource, 'cms_installation_directory_permissions_s
 $assert(str_contains($installerSource, 'cms_installation_directory_permissions_safe($directory)'), 'installer verifies private subdirectory mode after chmod');
 $assert(str_contains($helperSource, '&& cms_installation_directory_permissions_safe($directory)'), 'preflight rejects existing private subdirectories with broad permissions');
 $assert(str_contains($installerSource, 'chmod($privatePath, 0700)') && str_contains($installerSource, 'cms_installation_directory_permissions_safe($privatePath)'), 'installer tightens and verifies POSIX private root permissions');
-$assert(strpos($installerSource, '$isPrivateFilesystemRoot') < strpos($installerSource, 'chmod($privatePath, 0700)') && strpos($installerSource, 'str_starts_with($privateNormalized, $documentPrefix)') < strpos($installerSource, 'chmod($privatePath, 0700)'), 'installer verifies root and DocumentRoot isolation before changing permissions');
+$assert(strpos($installerSource, 'cms_installation_path_is_root($privatePath)') < strpos($installerSource, 'chmod($privatePath, 0700)') && strpos($installerSource, 'cms_installation_path_is_within($privatePath, $documentRoot)') < strpos($installerSource, 'chmod($privatePath, 0700)'), 'installer verifies root and shared DocumentRoot isolation before changing permissions');
 $assert(strpos($bootstrapSource, 'if (is_link($rootConfig))') < strpos($bootstrapSource, '$config = require $rootConfig;'), 'bootstrap checks config symlink before loading configuration');
 $assert(str_contains($helperSource, "'Private storage permissions'"), 'preflight reports private root permission status');
 $assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
