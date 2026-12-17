@@ -450,8 +450,8 @@ function cms_multilingual_import_shared(PDO $pdo, array $package): int
     }
     $current = [];
     foreach (cms_multilingual_shared_sources($pdo) as $item) $current[$item['key']] = $item['source'];
-    if (count($package['segments']) !== count($current)) {
-        throw new RuntimeException('اجزای مشترک سایت پس از تهیه بسته تغییر کرده‌اند؛ خروجی جدید بگیرید.');
+    if (count($package['segments']) > count($current)) {
+        throw new RuntimeException('تعداد اجزای بسته مشترک معتبر نیست.');
     }
     $validated = [];
     $seen = [];
@@ -1638,4 +1638,125 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
         $queue->execute(['source_id' => $sourceId, 'locale' => $locale, 'reason' => $reason]);
         $archiveQueue->execute(['locale' => $locale, 'reason' => $reason]);
     }
+}
+
+
+/** Build one delta package containing only changed source entries and shared strings. */
+function cms_multilingual_export_bundle(PDO $pdo): array
+{
+    $locales = $pdo->query(
+        'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $sources = $pdo->query(
+        "SELECT public_id, source_hash FROM content_items WHERE status = 'published' ORDER BY public_id"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $entryLookup = $pdo->prepare(
+        'SELECT source_hash FROM mod_multilingual_entries WHERE source_content_id = :id AND locale = :locale LIMIT 1'
+    );
+    $contentPackages = [];
+    $sharedPackages = [];
+    $pending = 0;
+
+    foreach ($locales as $locale) {
+        foreach ($sources as $source) {
+            $entryLookup->execute(['id' => $source['public_id'], 'locale' => $locale]);
+            $knownHash = $entryLookup->fetchColumn();
+            if (is_string($knownHash) && hash_equals((string) $source['source_hash'], $knownHash)) {
+                continue;
+            }
+            $contentPackages[] = cms_multilingual_export_package($pdo, (string) $source['public_id'], (string) $locale);
+            $pending++;
+        }
+
+        $shared = cms_multilingual_export_shared($pdo, (string) $locale);
+        $knownShared = $pdo->prepare(
+            "SELECT source_hash FROM mod_multilingual_shared
+             WHERE locale = :locale AND component_key = :key AND status = 'approved' LIMIT 1"
+        );
+        $deltaSegments = [];
+        foreach ($shared['segments'] as $segment) {
+            $knownShared->execute(['locale' => $locale, 'key' => $segment['key']]);
+            $knownHash = $knownShared->fetchColumn();
+            if (!is_string($knownHash) || !hash_equals($segment['source_hash'], $knownHash)) {
+                $deltaSegments[] = $segment;
+                $pending++;
+            }
+        }
+        if ($deltaSegments !== []) {
+            $shared['segments'] = $deltaSegments;
+            $shared['delta'] = true;
+            $sharedPackages[] = $shared;
+        }
+    }
+
+    return [
+        'format' => 'kaveh-translation-bundle',
+        'schema' => 1,
+        'source_locale' => 'fa-IR',
+        'created_at' => gmdate('c'),
+        'pending_count' => $pending,
+        'content_packages' => $contentPackages,
+        'shared_packages' => $sharedPackages,
+        'instructions' => [
+            'This is a delta bundle. Translate only the included content packages and shared segments.',
+            'Each content package has its own fixed target.locale. Never mix target languages.',
+            'Preserve every segment id, path, source and source hash. Fill translation fields and target metadata.',
+            'Shared segments are global navigation/footer/site strings. Translate each key once; never duplicate them per page.',
+            'Return this exact bundle structure as valid UTF-8 JSON. Do not remove unchanged or unknown fields.',
+        ],
+    ];
+}
+
+/** Validate and import a delta bundle, then publish only its changed translated entries. */
+function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): array
+{
+    if (($bundle['format'] ?? null) !== 'kaveh-translation-bundle'
+        || ($bundle['schema'] ?? null) !== 1
+        || ($bundle['source_locale'] ?? null) !== 'fa-IR'
+        || !is_array($bundle['content_packages'] ?? null)
+        || !array_is_list($bundle['content_packages'])
+        || !is_array($bundle['shared_packages'] ?? null)
+        || !array_is_list($bundle['shared_packages'])
+        || $actorId < 1
+        || count($bundle['content_packages']) > 5000
+        || count($bundle['shared_packages']) > 100) {
+        throw new InvalidArgumentException('ساختار بسته یکپارچه ترجمه معتبر نیست.');
+    }
+
+    // Validate all page packages before writing any translated body files.
+    foreach ($bundle['content_packages'] as $package) {
+        if (!is_array($package)) throw new InvalidArgumentException('یکی از بسته‌های محتوا معتبر نیست.');
+        cms_multilingual_import_package($pdo, $package);
+    }
+    foreach ($bundle['shared_packages'] as $package) {
+        if (!is_array($package)
+            || ($package['format'] ?? null) !== 'kaveh-shared-translation-package'
+            || ($package['schema'] ?? null) !== 1
+            || !is_string($package['target_locale'] ?? null)
+            || !is_array($package['segments'] ?? null)
+            || !array_is_list($package['segments'])) {
+            throw new InvalidArgumentException('یکی از بسته‌های اجزای مشترک معتبر نیست.');
+        }
+    }
+
+    $published = 0;
+    $sharedCount = 0;
+    foreach ($bundle['content_packages'] as $package) {
+        $result = cms_multilingual_import_and_store($pdo, $package);
+        cms_multilingual_publish_entry($pdo, $result['source_content_id'], $result['locale'], $actorId);
+        $published++;
+    }
+    foreach ($bundle['shared_packages'] as $package) {
+        $sharedCount += cms_multilingual_import_shared($pdo, $package);
+        cms_multilingual_build_archive($pdo, (string) $package['target_locale']);
+    }
+
+    return [
+        'content_count' => $published,
+        'shared_count' => $sharedCount,
+        'locale_count' => count(array_unique(array_merge(
+            array_map(static fn (array $package): string => (string) $package['target']['locale'], $bundle['content_packages']),
+            array_map(static fn (array $package): string => (string) $package['target_locale'], $bundle['shared_packages'])
+        ))),
+    ];
 }
