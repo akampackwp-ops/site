@@ -22,7 +22,7 @@ if (!is_string($id) || !cms_media_public_id_is_valid($id)) {
 
 try {
     $item = cms_media_repository_find(cms_db($config), $id);
-    if ($item === null || ($item['visibility'] ?? 'private') !== 'public' || !in_array($item['mime_type'], ['image/jpeg', 'image/png', 'image/webp'], true)) {
+    if ($item === null || !in_array($item['mime_type'], ['image/jpeg', 'image/png', 'image/webp'], true)) {
         http_response_code(404);
         exit;
     }
