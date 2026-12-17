@@ -93,6 +93,18 @@ $assert($statusUsersPermissionLock !== false && $statusTransaction !== false && 
 $assert($editUsersPermissionLock !== false && strpos($roleEditSource, 'مجوز مدیریت کاربران دیگر برای این حساب فعال نیست.') !== false, 'Role editing must reject a revoked users.manage permission.');
 $assert($editUsersPermissionLock !== false && $roleEditTargetLock !== false && $editUsersPermissionLock < $roleEditTargetLock, 'Role editing must revalidate users.manage before locking the target account.');
 
+$roleEditTransaction = strpos($roleEditSource, '$pdo->beginTransaction();');
+$roleEditRolePermissionLock = strpos($roleEditSource, '$actorPermissionLock = $pdo->prepare(');
+$roleEditUserPermissionLock = strpos($roleEditSource, '$actorUsersPermissionLock = $pdo->prepare(');
+$assert($roleEditTransaction !== false && $roleEditRolePermissionLock !== false && $roleEditTransaction < $roleEditRolePermissionLock, 'Role editing must revalidate roles.manage only after its transaction begins.');
+$assert($roleEditRolePermissionLock !== false && $roleEditUserPermissionLock !== false && $roleEditRolePermissionLock < $roleEditUserPermissionLock, 'Role editing must revalidate roles.manage before users.manage.');
+$assert($roleEditUserPermissionLock !== false && $roleEditTargetLock !== false && $roleEditUserPermissionLock < $roleEditTargetLock, 'Both actor permissions must be checked before the target account is locked.');
+
+$createTransaction = strpos($usersSource, '$pdo->beginTransaction();');
+$createUserPermissionLock = strpos($usersSource, '$actorUsersPermissionLock = $pdo->prepare(');
+$assert($createTransaction !== false && $createPermissionLock !== false && $createTransaction < $createPermissionLock, 'Account creation must begin its transaction before checking role-assignment authority.');
+$assert($createPermissionLock !== false && $createUserPermissionLock !== false && $createPermissionLock < $createUserPermissionLock, 'Account creation must check role-assignment authority before user-management authority.');
+
 $createPermissionLock = strpos($usersSource, 'INNER JOIN role_permissions rp ON rp.role_id = ur.role_id');
 $createPermissionDenied = strpos($usersSource, 'Role-management permission was revoked.');
 $createInsert = strpos($usersSource, 'INSERT INTO users (username, password_hash, status)');
