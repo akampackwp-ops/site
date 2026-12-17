@@ -77,6 +77,16 @@ try {
     );
     $assert(is_file($jsonRoot . '/pages/revisions/' . $id . '/0000000001-' . $loaded['hash'] . '.json'), 'immutable first revision exists');
     $assert(is_file($jsonRoot . '/pages/revisions/' . $id . '/0000000002-' . $updated['hash'] . '.json'), 'immutable second revision exists');
+
+    $purgeId = cms_content_json_new_id();
+    $purgeCreated = cms_content_json_save('page', $purgeId, ['title' => 'صفحه برای پاک‌سازی']);
+    $purgeUpdated = cms_content_json_save('page', $purgeId, ['title' => 'نسخه نهایی'], $purgeCreated['hash']);
+    $purgePaths = cms_content_json_paths('page', $purgeId);
+    $assert(@unlink($purgePaths['current']), 'simulate interruption after current source removal');
+    cms_content_json_purge_locked($purgePaths, 'page', $purgeId, $purgeUpdated['hash']);
+    $assert(!file_exists($purgePaths['current']) && !file_exists($purgePaths['revisions']), 'purge resumes from the immutable current revision after source removal');
+    cms_content_json_purge_locked($purgePaths, 'page', $purgeId, $purgeUpdated['hash']);
+    $assert(!file_exists($purgePaths['revisions']), 'completed purge is safe to retry');
     $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
     $heldLock = fopen($lockPath, 'c+b');
     $assert(is_resource($heldLock) && flock($heldLock, LOCK_EX | LOCK_NB), 'test writer lock acquired');
