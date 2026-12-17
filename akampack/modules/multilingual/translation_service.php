@@ -1565,11 +1565,13 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     if ($entry['source_type'] !== $entry['content_type'] || $entry['source_status'] !== 'published') {
         throw new RuntimeException('ابتدا محتوای فارسی را منتشر کنید.');
     }
-    $currentSource = $pdo->prepare('SELECT source_hash FROM content_items WHERE public_id = :id');
+    $currentSource = $pdo->prepare('SELECT source_hash, status FROM content_items WHERE public_id = :id');
     $currentSource->execute(['id' => $sourceId]);
-    $currentHash = $currentSource->fetchColumn();
-    if (!is_string($currentHash) || !hash_equals($publishSourceHash, $currentHash)) {
-        throw new RuntimeException('منبع فارسی تغییر کرده است؛ ترجمه باید به‌روزرسانی شود.');
+    $currentSourceRow = $currentSource->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($currentSourceRow) || $currentSourceRow['status'] !== 'published'
+        || !is_string($currentSourceRow['source_hash'])
+        || !hash_equals($publishSourceHash, $currentSourceRow['source_hash'])) {
+        throw new RuntimeException('منبع فارسی تغییر کرده یا از انتشار خارج شده است؛ ترجمه باید به‌روزرسانی شود.');
     }
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
