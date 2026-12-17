@@ -2507,6 +2507,17 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     foreach ($bundle['shared_packages'] as $package) {
         $sharedCount += cms_multilingual_import_shared($pdo, $package, true);
         $locale = (string) $package['target_locale'];
+        $sharedHash = cms_multilingual_shared_source_hash($pdo, $locale);
+        $pdo->prepare(
+            "UPDATE mod_multilingual_translation_jobs
+             SET status = 'done', last_error = NULL
+             WHERE source_content_id = :shared_id AND locale = :locale
+               AND source_hash = :source_hash AND status IN ('pending','failed')"
+        )->execute([
+            'shared_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+            'locale' => $locale,
+            'source_hash' => $sharedHash,
+        ]);
         $localesToRefresh[$locale] = true;
         $localesWithSharedChanges[$locale] = true;
     }
