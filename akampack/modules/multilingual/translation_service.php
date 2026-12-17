@@ -578,6 +578,11 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         }
         error_log('Locale map rebuild failed after language settings change: ' . $exception->getMessage());
     }
+    try {
+        cms_multilingual_build_sitemap($pdo);
+    } catch (Throwable $exception) {
+        error_log('Multilingual sitemap refresh after language settings change failed: ' . $exception->getMessage());
+    }
     if (!$enabled) {
         $pdo->prepare(
             "UPDATE mod_multilingual_translation_jobs
