@@ -67,7 +67,7 @@ const required = [
   "chooseImage.addEventListener('click',()=>{if(!sourceInvalid)chooseMediaForSection(i);})",
   "draggedSectionIndex=-1;",
   "draggedSectionIndex=i;event.dataTransfer.setData('text/plain',String(i));",
-  "if(draggedSectionIndex<0||!event.dataTransfer?.types.includes('text/plain'))return;",
+  "if(draggedSectionIndex<0||!Array.from(event.dataTransfer?.types||[]).includes('text/plain'))return;",
   "from===draggedSectionIndex&&from!==i",
   "canvas.querySelector('[data-section-index='+selected+']')?.focus();",
   "else buttons[0]?.focus();",
