@@ -180,7 +180,7 @@ $filterQuery = http_build_query(array_filter([
 <div class="media-grid">
 <?php foreach ($items as $item): ?>
 <article class="media-card">
-<img src="<?= cms_escape(CMS_BASE_PATH . '/media.php?id=' . rawurlencode((string) $item['public_id'])) ?>" alt="<?= cms_escape((string) $item['alt_text']) ?>" loading="lazy" width="<?= max(1, (int) $item['width']) ?>" height="<?= max(1, (int) $item['height']) ?>">
+<img src="<?= cms_escape(CMS_BASE_PATH . (($item['visibility'] ?? 'private') === 'public' ? '/media.php?id=' : '/admin/media-file.php?id=') . rawurlencode((string) $item['public_id'])) ?>" alt="<?= cms_escape((string) $item['alt_text']) ?>" loading="lazy" width="<?= max(1, (int) $item['width']) ?>" height="<?= max(1, (int) $item['height']) ?>">
 <form method="post" class="media-edit">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="update_alt">
