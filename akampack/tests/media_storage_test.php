@@ -68,6 +68,10 @@ $assert(str_contains($storage, '@chmod($directory, 0700)'), 'media storage direc
 $assert(str_contains($storage, "'temporary' => $temporary"), 'uploads use a protected staging directory');
 $assert(str_contains($repository, 'A failed commit may have reached the server'), 'ambiguous database commits preserve the uploaded file');
 $assert(str_contains($repository, 'cms_media_delete_stored_file'), 'failed inserts compensate by removing the staged media file');
+$createStart = strpos($repository, 'function cms_media_repository_create');
+$createEnd = strpos($repository, '/** Fetch one media record', $createStart === false ? 0 : $createStart);
+$createSource = $createStart !== false && $createEnd !== false ? substr($repository, $createStart, $createEnd - $createStart) : '';
+$assert($createSource !== '' && strpos($createSource, 'try {') < strpos($createSource, '$publicId = cms_media_new_public_id();') && strpos($createSource, '$publicId = cms_media_new_public_id();') < strpos($createSource, 'catch (Throwable $exception)'), 'public ID generation is covered by file compensation on entropy failure');
 $assert(str_contains($repository, 'function cms_media_repository_create') && !str_contains($repository, 'visibility'), 'media records no longer store or query access visibility');
 $assert(str_contains($repository, 'function cms_media_repository_filters(mixed $search, mixed $mimeType)') && str_contains($repository, "'video/mp4'") && str_contains($repository, "'video/webm'"), 'media filters accept image and video MIME types');
 $assert(str_contains($repository, "mime_type LIKE 'video/%'") && str_contains($repository, "mime_type LIKE 'image/%'"), 'media library supports image-only and video-only category filters');
