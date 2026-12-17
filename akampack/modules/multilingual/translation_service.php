@@ -2096,13 +2096,25 @@ function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
     $statement->execute(['locale' => $locale]);
     $translations = $pdo->prepare(
         "INSERT INTO mod_multilingual_translation_jobs (source_content_id, locale, source_hash, status)
-         SELECT public_id, :locale, source_hash, 'pending'
-         FROM content_items WHERE status = 'published'
+         SELECT c.public_id, :locale, c.source_hash, 'pending'
+         FROM content_items c
+         LEFT JOIN mod_multilingual_entries e
+           ON e.source_content_id = c.public_id AND e.locale = :entry_locale
+         WHERE c.status = 'published'
+           AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash)
          ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP"
     );
-    $translations->execute(['locale' => $locale]);
+    $translations->execute(['locale' => $locale, 'entry_locale' => $locale]);
+    $restorePublished = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         SELECT 'entry', source_content_id, locale, 'locale-reactivated', 'pending'
+         FROM mod_multilingual_entries
+         WHERE locale = :locale AND status = 'published'
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $restorePublished->execute(['locale' => $locale]);
     cms_multilingual_queue_shared_job($pdo, $locale);
-    return $statement->rowCount() + $translations->rowCount();
+    return $statement->rowCount() + $translations->rowCount() + $restorePublished->rowCount();
 }
 
 /** Rebuild only HTML shells affected by a locale URL-prefix change; never enqueue translations. */
