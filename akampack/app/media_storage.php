@@ -125,8 +125,9 @@ function cms_media_storage_directories(): array
 }
 
 /** Move a verified PHP upload to a random, extension-free private filename. */
-function cms_media_store_upload(array $validated): array
+function cms_media_store_upload(array $upload): array
 {
+    $validated = cms_media_validate_upload($upload);
     $directories = cms_media_storage_directories();
     $temporaryPath = $validated['temporary_path'] ?? null;
     if (!is_string($temporaryPath) || !is_uploaded_file($temporaryPath)

@@ -44,8 +44,7 @@ function cms_media_repository_create(PDO $pdo, int $authorId, array $upload, str
         throw new InvalidArgumentException('شناسه کاربر یا وضعیت تراکنش معتبر نیست.');
     }
     $altText = cms_media_alt_text_validate($altText);
-    $validated = cms_media_validate_upload($upload);
-    $stored = cms_media_store_upload($validated);
+    $stored = cms_media_store_upload($upload);
     $publicId = cms_media_new_public_id();
     $commitAttempted = false;
 

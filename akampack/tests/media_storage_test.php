@@ -42,6 +42,7 @@ $fileRoute = file_get_contents($root . '/admin/media-file.php');
 $dashboard = file_get_contents($root . '/admin/index.php');
 $audit = file_get_contents($root . '/app/security_audit.php');
 $assert(is_string($storage) && str_contains($storage, 'is_uploaded_file($file[\'tmp_name\'])'), 'upload validation requires an actual HTTP upload');
+$assert(str_contains($storage, '$validated = cms_media_validate_upload($upload)'), 'storage revalidates the original HTTP upload before moving it');
 $assert(str_contains($storage, 'new finfo(FILEINFO_MIME_TYPE)'), 'server-side MIME detection is used');
 $assert(str_contains($storage, "'image/jpeg' => 'jpg'") && str_contains($storage, "'image/png' => 'png'") && str_contains($storage, "'image/webp' => 'webp'"), 'only JPEG PNG and WebP are accepted');
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_BYTES = 10_485_760'), 'upload size is capped at ten MiB');
