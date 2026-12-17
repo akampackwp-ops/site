@@ -218,7 +218,7 @@ $assert(strpos($password, '$update->rowCount() !== 1') < strpos($password, 'sess
 $assert(strpos($password, 'session_regenerate_id(true)') < strpos($password, '$_SESSION[\'cms_auth_version\'] ='), 'password route updates session auth version only after ID rotation');
 $assert(str_contains($password, 'unset($_SESSION[\'cms_csrf\']);') && str_contains($password, '$_SESSION[\'cms_session_rotated_at\'] = time();') && str_contains($password, '$_SESSION[\'cms_last_activity\'] = time();'), 'password change invalidates CSRF and refreshes session clocks');
 $assert(strpos($password, 'session_regenerate_id(true)') < strpos($password, "cms_security_audit_log('password_change_success'"), 'password success audit is written only after session rotation and state update');
-$assert(strpos($logout, "cms_csrf_valid($_POST['csrf'] ?? null)") < strpos($logout, 'cms_auth_clear_session();'), 'logout validates CSRF before destroying the authenticated session');
+$assert(strpos($logout, "cms_csrf_valid(\$_POST['csrf'] ?? null)") < strpos($logout, 'cms_auth_clear_session();'), 'logout validates CSRF before destroying the authenticated session');
 $assert(strpos($logout, 'cms_auth_clear_session();') < strpos($logout, "cms_security_audit_log(\n    'logout_success'"), 'logout success audit is written only after session destruction');
 
 
@@ -309,7 +309,7 @@ $renderer = $read('app/content_renderer.php');
 $assert(str_contains($preview, "cms_require_permission('content.manage')"), 'private preview requires content permission');
 $assert(str_contains($preview, "require_once dirname(__DIR__) . '/app/content_repository.php';"), 'preview loads the private repository and JSON source helpers');
 $assert(str_contains($preview, "header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0')"), 'private preview explicitly disables caching');
-$assert(str_contains($preview, "['GET', 'HEAD']") && str_contains($preview, "header('Allow: GET, HEAD')"), 'preview route is read-only');
+$assert(str_contains($preview, "['GET', 'HEAD', 'POST']") && str_contains($preview, "header('Allow: GET, HEAD, POST')"), 'preview route allows only safe reads and the protected form submission');
 $assert(str_contains($preview, "\$item['status'] !== 'draft'"), 'preview refuses non-draft content');
 $assert(str_contains($preview, 'cms_content_repository_find(cms_auth_db(), $id)'), 'preview loads canonical repository content');
 $assert(str_contains($preview, 'cms_content_render_document($item[\'source_document\'][\'content\'])'), 'preview uses the shared server-side renderer');
@@ -317,11 +317,11 @@ $assert(str_contains($preview, '/assets/content-renderer.css'), 'preview loads s
 $assert(str_contains($edit, '/admin/content-preview.php?id=') && str_contains($edit, 'target="_blank"'), 'draft editor links to its saved private preview');
 $assert(str_contains($preview, "['GET', 'HEAD', 'POST']"), 'preview accepts only read requests and protected form previews');
 $assert(str_contains($preview, "cms_csrf_valid($_POST['csrf'] ?? null)"), 'unsaved preview validates CSRF');
-$assert(str_contains($preview, "cms_content_admin_decode_source($sourceText)"), 'unsaved preview validates submitted JSON with the content schema');
-$assert(str_contains($preview, "cms_content_render_document($document)"), 'unsaved preview renders with the exact shared server renderer');
-$assert(str_contains($preview, "hash_equals((string) $item['source_hash'], $postedHash)"), 'edit preview refuses stale source versions');
-$assert(str_contains($preview, "$item['status'] !== 'draft'"), 'unsaved edit preview is restricted to drafts');
+$assert(str_contains($preview, "cms_content_admin_decode_source(\$sourceText)"), 'unsaved preview validates submitted JSON with the content schema');
+$assert(str_contains($preview, "cms_content_render_document(\$document)"), 'unsaved preview renders with the exact shared server renderer');
+$assert(str_contains($preview, "hash_equals((string) \$item['source_hash'], \$postedHash)"), 'edit preview refuses stale source versions');
+$assert(str_contains($preview, "\$item['status'] !== 'draft'"), 'unsaved edit preview is restricted to drafts');
 $assert(str_contains($create, 'formaction="<?= cms_escape(CMS_BASE_PATH . \'/admin/content-preview.php\') ?>"') && str_contains($edit, 'formaction="<?= cms_escape(CMS_BASE_PATH . \'/admin/content-preview.php\') ?>"'), 'create and edit forms submit a separate no-save preview action');
 $assert(str_contains($edit, 'name="content_type"') && str_contains($edit, 'name="expected_hash"'), 'edit preview carries type and optimistic version identity');
 $assert(str_contains($renderer, 'htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, \'UTF-8\')'), 'shared renderer escapes user content');
-echo "Content admin route contract tests passed (257 assertions).\n";
+echo "Content admin route contract tests passed (256 assertions).\n";
