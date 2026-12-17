@@ -177,7 +177,7 @@ try {
     $assert(cms_content_repository_count($pdo, 'page', 'home-updated') === 1, 'page count search includes slug text');
     $throws(static fn () => cms_content_repository_count($pdo, 'page', str_repeat('x', 121)), 'count rejects oversized search');
     $throws(static fn () => cms_content_repository_count($pdo, 'page', '', 'unknown'), 'count rejects unknown status');
-    $tests += 6;
+    $tests += 7;
 
     $searchTitle = cms_content_repository_list($pdo, 'page', 10, 0, 'ویرایش‌شده');
     $assert(count($searchTitle) === 1, 'search matches Persian title');
@@ -264,7 +264,7 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
         && $publishedList[1]['public_id'] === $created['public_id'],
         'published list sorts by publication timestamp instead of last update');
     $pdo->prepare("UPDATE content_items SET status = 'draft', published_at = NULL WHERE public_id = :id")->execute(['id' => $second['public_id']]);
-    $tests++;
+    $tests += 10;
 
     $throws(static fn () => cms_content_repository_set_publish_state(
         $pdo, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
@@ -275,7 +275,7 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
     $assert($unpublished['status'] === 'draft', 'published content can be withdrawn to draft');
     $unpublishedAt = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
     $assert($unpublishedAt === null, 'withdrawing content clears its publication timestamp');
-    $tests += 5;
+    $tests += 3;
 
     $throws(static fn () => cms_content_repository_find($pdo, '../invalid'), 'invalid public ID rejected');
     $tests++;
