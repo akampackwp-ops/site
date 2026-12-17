@@ -1617,7 +1617,11 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         }
         try {
             cms_multilingual_build_source_entry($pdo, (string) $entry['source_content_id']);
-            cms_multilingual_rebuild_source_equivalents($pdo, (string) $entry['source_content_id']);
+            cms_multilingual_queue_source_equivalent_rebuilds(
+                $pdo,
+                (string) $entry['source_content_id'],
+                'translation-published'
+            );
         } catch (Throwable $exception) {
             error_log('Multilingual alternate-link refresh was queued: ' . $exception->getMessage());
             cms_multilingual_queue_source_change($pdo, (string) $entry['source_content_id'], 'translation-published');
