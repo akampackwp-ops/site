@@ -1067,7 +1067,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $rows = $pdo->prepare(
         "SELECT title, slug, excerpt, content_type, published_at
          FROM mod_multilingual_entries
-         WHERE locale = :locale AND status = 'published'
+         WHERE locale = :locale AND content_type = 'article' AND status = 'published'
          ORDER BY published_at DESC, id DESC LIMIT 50"
     );
     $rows->execute(['locale' => $locale]);
@@ -1145,7 +1145,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     $settings = cms_settings_repository_get($pdo);
     $rows = $pdo->query(
         "SELECT title, slug, excerpt, content_type, published_at
-         FROM content_items WHERE status = 'published'
+         FROM content_items WHERE content_type = 'article' AND status = 'published'
          ORDER BY published_at DESC, id DESC LIMIT 50"
     )->fetchAll(PDO::FETCH_ASSOC);
     $heading = 'مطالب منتشرشده';
