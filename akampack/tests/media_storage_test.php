@@ -99,6 +99,7 @@ $assert(!str_contains($page, 'media-filters') && !str_contains($page, 'name="q"'
 $assert(str_contains($page, 'cms_media_repository_list($pdo, 1, 48)') && !str_contains($page, 'pagination'), 'media gallery lists newest files directly without filtered pagination');
 $assert(str_contains($page, 'post_max_size') && str_contains($page, 'UPLOAD_ERR_INI_SIZE') && str_contains($page, 'UPLOAD_ERR_NO_TMP_DIR'), 'upload page explains PHP request-size and individual upload errors');
 $assert(str_contains($mediaJs, 'extensionTypes[extension]'), 'client upload validation accepts known file extensions when the browser omits MIME type');
+$assert(substr_count($mediaJs, "replace(/\\s+/g") === 2 && !str_contains($mediaJs, 'replace(/\\\\s+/g'), 'media save diagnostics normalize actual whitespace rather than literal backslash-s text');
 $assert(str_contains($page, '$totalPages') && !str_contains($page, '$filterQuery'), 'media gallery pagination is unfiltered');
 $assert(str_contains($page, 'number_format($totalItems)'), 'media library displays the matching result count');
 
