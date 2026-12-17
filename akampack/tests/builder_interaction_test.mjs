@@ -26,6 +26,8 @@ const required = [
   "new InputEvent('input',{bubbles:true,inputType:'insertFromPaste',data:text})",
   "event.dataTransfer?.getData('text/plain')||''",
   "inputType:'insertFromDrop',data:text",
+  "if(!Array.from(transfer.types||[]).includes('text/plain'))",
+  "if(transfer.files?.length)event.preventDefault();return;",
   "const utf8Prefix=(value,maxBytes)=>",
   "q:utf8Prefix(search.value,200)",
   "heading.id='builder-media-title';message.id='builder-media-description';dialog.setAttribute('aria-labelledby',heading.id);dialog.setAttribute('aria-describedby',message.id);",
