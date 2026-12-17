@@ -824,3 +824,10 @@ CMS همچنان با PHP و منبع محتوای اصلی کار می‌کند
 - Publishing promotes the validated pending metadata/body atomically at the database-record level, clears pending fields, and only then retires superseded private/public files.
 - Queue jobs use bounded retries (maximum five attempts), exponential delay, and stale-worker recovery. Exhausted jobs remain visibly failed instead of retrying forever.
 - Existing installations receive the pending columns through the multilingual module update lifecycle; fresh installations create them with the module schema.
+
+
+## D-067 — اجرای Worker چندزبانه فقط از CLI
+
+- صف بازسازی ماژول چندزبانه با فایل `bin/multilingual-worker.php` اجرا می‌شود؛ اجرای HTTP ممنوع است.
+- Worker با قفل خصوصی مانع اجرای هم‌زمان چند پردازش می‌شود و برای زمان‌بندی سیستم‌عامل طراحی شده است.
+- هر اجرا محدود و قابل کنترل است؛ خطاها در صف ثبت می‌شوند و سیاست retry محدود به پنج تلاش با فاصله افزایشی است.
