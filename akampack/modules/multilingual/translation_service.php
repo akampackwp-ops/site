@@ -1363,8 +1363,14 @@ function cms_multilingual_build_document(
     string $canonicalPath,
     string $contentType,
     string $sourceId,
-    string $robots = 'index,follow'
+    ?string $robots = null
 ): string {
+    if ($robots === null) {
+        $robotsQuery = $pdo->prepare('SELECT robots FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
+        $robotsQuery->execute(['locale' => $locale]);
+        $configuredRobots = $robotsQuery->fetchColumn();
+        $robots = is_string($configuredRobots) ? $configuredRobots : 'index,follow';
+    }
     if (!in_array($robots, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true)) {
         throw new InvalidArgumentException('تنظیم robots خروجی چندزبانه معتبر نیست.');
     }
@@ -2198,7 +2204,7 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
         $canonicalPath,
         (string) $entry['content_type'],
         (string) $entry['source_content_id'],
-        (int) ($entry['equivalence_verified'] ?? 0) === 1 ? 'index,follow' : 'noindex,follow'
+        (int) ($entry['equivalence_verified'] ?? 0) === 1 ? null : 'noindex,follow'
     );
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
