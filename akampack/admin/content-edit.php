@@ -137,8 +137,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <title><?= $item['content_type'] === 'page' ? 'ویرایش برگه' : 'ویرایش مقاله' ?></title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.css?v=media-video-5') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/content-renderer.css?v=video-2') ?>">
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.css?v=media-video-6') ?>">
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/content-renderer.css?v=video-3') ?>">
 
 </head>
 <body>
@@ -172,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
 </section>
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js?v=media-video-5') ?>" defer></script>
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js?v=media-video-6') ?>" defer></script>
 
 </form>
 </section>
