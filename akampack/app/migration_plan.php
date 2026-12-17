@@ -365,6 +365,14 @@ function cms_migration_media_column_state(
         : 'inconsistent';
 }
 
+/** Require the media creation-time index and the exact author foreign key. */
+function cms_migration_media_constraints_state(int $createdAtIndexCount, int $authorForeignKeyCount): string
+{
+    return $createdAtIndexCount === 1 && $authorForeignKeyCount === 1
+        ? 'present'
+        : 'inconsistent';
+}
+
 /** Inspect migration 008's exact media table postcondition. */
 function cms_migration_media_schema_state(PDO $pdo): string
 {
@@ -403,13 +411,43 @@ function cms_migration_media_schema_state(PDO $pdo): string
         $indexes[$indexName] = (int) $statement->fetchColumn();
     }
 
-    return is_array($columns)
-        ? cms_migration_media_column_state(
-            $table,
-            $columns,
-            $indexes['PRIMARY'],
-            $indexes['media_items_public_id_unique'],
-            $indexes['media_items_stored_name_unique']
-        )
-        : 'inconsistent';
+    if (!is_array($columns) || cms_migration_media_column_state(
+        $table,
+        $columns,
+        $indexes['PRIMARY'],
+        $indexes['media_items_public_id_unique'],
+        $indexes['media_items_stored_name_unique']
+    ) !== 'present') {
+        return 'inconsistent';
+    }
+
+    $createdAtIndex = (int) $pdo->query(
+        "SELECT COUNT(*) FROM (
+            SELECT INDEX_NAME FROM information_schema.STATISTICS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_items'
+              AND INDEX_NAME = 'media_items_created_at_index'
+              AND NON_UNIQUE = 1
+            GROUP BY INDEX_NAME
+            HAVING COUNT(*) = 1 AND MAX(COLUMN_NAME) = 'created_at'
+        ) AS valid_index"
+    )->fetchColumn();
+    $authorForeignKey = (int) $pdo->query(
+        "SELECT COUNT(*)
+         FROM information_schema.KEY_COLUMN_USAGE kcu
+         INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS rc
+           ON rc.CONSTRAINT_SCHEMA = kcu.CONSTRAINT_SCHEMA
+          AND rc.TABLE_NAME = kcu.TABLE_NAME
+          AND rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME
+         WHERE kcu.CONSTRAINT_SCHEMA = DATABASE()
+           AND kcu.TABLE_NAME = 'media_items'
+           AND kcu.CONSTRAINT_NAME = 'media_items_author_fk'
+           AND kcu.COLUMN_NAME = 'created_by'
+           AND kcu.REFERENCED_TABLE_SCHEMA = DATABASE()
+           AND kcu.REFERENCED_TABLE_NAME = 'users'
+           AND kcu.REFERENCED_COLUMN_NAME = 'id'
+           AND rc.DELETE_RULE = 'RESTRICT'
+           AND rc.UPDATE_RULE = 'RESTRICT'"
+    )->fetchColumn();
+
+    return cms_migration_media_constraints_state($createdAtIndex, $authorForeignKey);
 }

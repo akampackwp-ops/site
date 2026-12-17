@@ -215,4 +215,18 @@ foreach ($mediaSchemaCases as [$label, $tableInfo, $columns, $primary, $publicUn
     }
 }
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases) + count($mediaSchemaCases) + 2) . " cases).\n";
+
+$mediaConstraintCases = [
+    ['complete media constraints', 1, 1, 'present'],
+    ['missing creation-time index', 0, 1, 'inconsistent'],
+    ['missing author foreign key', 1, 0, 'inconsistent'],
+    ['duplicate matching constraints', 2, 1, 'inconsistent'],
+];
+foreach ($mediaConstraintCases as [$label, $createdAtIndex, $authorForeignKey, $expected]) {
+    $actual = cms_migration_media_constraints_state($createdAtIndex, $authorForeignKey);
+    if ($actual !== $expected) {
+        throw new RuntimeException('Media constraint validation test failed: ' . $label);
+    }
+}
+
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + 2) . " cases).\n";
