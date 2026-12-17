@@ -181,7 +181,9 @@ function cms_content_repository_list(
     }
     if ($search !== '') {
         $statement->bindValue(':title_search', $search, PDO::PARAM_STR);
-        $statement->bindValue(':slug_search', $search, PDO::PARAM_STR);
+        if ($type !== 'article') {
+            $statement->bindValue(':slug_search', $search, PDO::PARAM_STR);
+        }
     }
     $statement->bindValue(':row_limit', $limit, PDO::PARAM_INT);
     $statement->bindValue(':row_offset', $offset, PDO::PARAM_INT);
@@ -220,7 +222,9 @@ function cms_content_repository_count(
     }
     if ($search !== '') {
         $statement->bindValue(':title_search', $search, PDO::PARAM_STR);
-        $statement->bindValue(':slug_search', $search, PDO::PARAM_STR);
+        if ($type !== 'article') {
+            $statement->bindValue(':slug_search', $search, PDO::PARAM_STR);
+        }
     }
     $statement->execute();
     return (int) $statement->fetchColumn();
