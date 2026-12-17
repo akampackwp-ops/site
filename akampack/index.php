@@ -41,7 +41,7 @@ try {
         ? cms_menu_repository_find_published_by_slug($pdo, $primaryMenuSlug)
         : null;
     $basePath = rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
-    $themeBase = rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/';
+    $themeBase = CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/';
     $pageSlug = $_GET['page'] ?? null;
     $articleSlug = $_GET['article'] ?? null;
     if (($pageSlug !== null && !is_string($pageSlug))
