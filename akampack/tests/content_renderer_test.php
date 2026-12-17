@@ -33,7 +33,7 @@ $throws(static fn () => cms_content_render_sections(['sections' => [['type' => '
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => 'https://user:pass@example.com/image.webp']]]), 'credential-bearing HTTPS image URLs rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => "/media/bad\\\\image.webp"]]]), 'backslashes in local image paths rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_position' => 'center']]]), 'unsupported image positions rejected');
-$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'heading' => "\\xB1"]]]), 'invalid UTF-8 section text rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'heading' => "\xB1"]]]), 'invalid UTF-8 section text rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'heading' => str_repeat('x', 361)]]]), 'oversized section heading rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'unexpected' => 'value']]]), 'unknown section keys rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => ['not-an-object']]), 'non-object section entries rejected');
