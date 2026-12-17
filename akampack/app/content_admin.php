@@ -57,10 +57,10 @@ function cms_content_admin_decode_source(mixed $source): array
         if (!is_array($document['sections']) || !array_is_list($document['sections']) || count($document['sections']) > 50) {
             throw new InvalidArgumentException('Content sections must be an ordered list of at most 50 sections.');
         }
-        $allowedSectionKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette'];
+        $allowedSectionKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette', 'items'];
         foreach ($document['sections'] as $section) {
             if (!is_array($section) || array_is_list($section) || !isset($section['type'])
-                || !is_string($section['type']) || !in_array($section['type'], ['hero', 'text', 'image_text'], true)
+                || !is_string($section['type']) || !in_array($section['type'], ['hero', 'text', 'image_text', 'cards'], true)
                 || array_diff(array_keys($section), $allowedSectionKeys) !== []) {
                 throw new InvalidArgumentException('Content section structure is not supported.');
             }
@@ -84,6 +84,20 @@ function cms_content_admin_decode_source(mixed $source): array
             }
             if (isset($section['image_caption']) && $section['image_caption'] !== '' && ($section['type'] !== 'image_text' || empty($section['image_url']))) {
                 throw new InvalidArgumentException('Image captions require an image-text section with an image URL.');
+            }
+            if ($section['type'] === 'cards') {
+                $items = $section['items'] ?? null;
+                if (!is_array($items) || !array_is_list($items) || count($items) < 1 || count($items) > 6) {
+                    throw new InvalidArgumentException('Card sections require one to six ordered items.');
+                }
+                foreach ($items as $item) {
+                    if (!is_array($item) || array_is_list($item) || array_diff(array_keys($item), ['title', 'body']) !== []
+                        || !isset($item['title'], $item['body']) || !is_string($item['title']) || !is_string($item['body'])
+                        || strlen($item['title']) > 240 || strlen($item['body']) > 3000
+                        || preg_match('//u', $item['title']) !== 1 || preg_match('//u', $item['body']) !== 1) {
+                        throw new InvalidArgumentException('Card item text is invalid or oversized.');
+                    }
+                }
             }
         }
     }
