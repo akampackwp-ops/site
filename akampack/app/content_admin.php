@@ -47,7 +47,7 @@ function cms_content_admin_decode_source(mixed $source): array
     if (!cms_content_json_validate_value($document, 0, $nodes)) {
         throw new InvalidArgumentException('Content JSON contains unsupported or oversized values.');
     }
-    if (isset($document['sections'])
+    if (array_key_exists('sections', $document)
         && (!is_array($document['sections']) || !array_is_list($document['sections']))) {
         throw new InvalidArgumentException('Content sections must be an ordered JSON array.');
     }
