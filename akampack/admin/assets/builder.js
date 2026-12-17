@@ -35,10 +35,11 @@ const normalize=value=>{
   }
   const image=typeof s.image_url==='string'?s.image_url:'';
   if(image&&validImage(image)!==image)throw new Error('نشانی تصویر باید مسیر داخلی یا HTTPS معتبر باشد.');
-  if(s.image_caption!==''&&(s.type!=='image_text'||!image))throw new Error('برای ثبت زیرنویس، ابتدا یک تصویر به سکشن تصویری اضافه کنید.');
+  const caption=Object.prototype.hasOwnProperty.call(s,'image_caption')?s.image_caption:'';
+  if(caption!==''&&(s.type!=='image_text'||!image))throw new Error('برای ثبت زیرنویس، ابتدا یک تصویر به سکشن تصویری اضافه کنید.');
   if(s.palette!==undefined&&!['light','muted','dark'].includes(s.palette))throw new Error('رنگ زمینه سکشن پشتیبانی نمی‌شود.');
   if(s.image_position!==undefined&&!['left','right'].includes(s.image_position))throw new Error('جایگاه تصویر پشتیبانی نمی‌شود.');
-  return {type:s.type,eyebrow:s.eyebrow||'',heading:s.heading??'عنوان بخش',body:s.body||'',image_url:image,image_alt:Object.prototype.hasOwnProperty.call(s,'image_alt')?s.image_alt:(s.heading||''),image_caption:s.image_caption||'',image_position:s.image_position||'right',palette:s.palette||'light'};
+  return {type:s.type,eyebrow:s.eyebrow||'',heading:s.heading??'عنوان بخش',body:s.body||'',image_url:image,image_alt:Object.prototype.hasOwnProperty.call(s,'image_alt')?s.image_alt:(s.heading||''),image_caption:caption,image_position:s.image_position||'right',palette:s.palette||'light'};
  });
  if(normalized.length===0&&!Object.prototype.hasOwnProperty.call(value,'sections')&&typeof value.body==='string'&&value.body!=='')normalized.push({type:'text',eyebrow:'',heading:typeof value.heading==='string'?value.heading:(typeof value.title==='string'?value.title:'متن'),body:value.body,image_url:'',image_alt:'',image_caption:'',image_position:'right',palette:'light'});
  return Object.assign({},value,{title:typeof value.title==='string'?value.title:(titleInput?.value||'عنوان محتوا'),sections:normalized});
@@ -134,12 +135,12 @@ const render=()=>{
   body.append(eyebrow,heading,copy);
   if(s.type==='image_text'){
    const wrap=el('div','builder-image-wrap'),src=validImage(s.image_url);
-   if(src){const img=el('img','builder-image');img.src=src;img.alt=s.image_alt||'';img.loading='lazy';img.addEventListener('click',()=>{const input=wrap.querySelector('input');input.hidden=false;input.focus();});wrap.append(img);}
+   if(src){const img=el('img','builder-image');img.src=src;img.alt=s.image_alt||'';img.loading='lazy';img.addEventListener('click',()=>{const input=wrap.querySelector('input');input.hidden=false;input.focus();});wrap.append(img);if(s.image_caption!=='')wrap.append(el('figcaption','builder-image-caption',s.image_caption));}
    else{const placeholder=el('button','builder-image-placeholder','برای افزودن تصویر کلیک کنید');placeholder.type='button';placeholder.addEventListener('click',()=>{const input=wrap.querySelector('input');input.hidden=false;input.focus();});wrap.append(placeholder);}
    const input=el('input','builder-image-input');input.type='url';input.maxLength=2048;input.placeholder='نشانی تصویر (HTTPS یا مسیر داخلی)';input.value=src;input.hidden=true;input.setAttribute('aria-label','نشانی تصویر');
    input.addEventListener('change',()=>{const clean=validImage(input.value.trim());if(input.value.trim()&&!clean){input.setCustomValidity('فقط نشانی HTTPS یا مسیر داخلی مجاز است.');input.reportValidity();return;}input.setCustomValidity('');setField(i,'image_url',clean);render();});
    const altLabel=el('label','builder-image-alt-label','متن جایگزین تصویر'),altInput=el('input','builder-image-input');altInput.type='text';altInput.maxLength=500;altInput.value=s.image_alt;altInput.placeholder='توضیح کوتاه و معنادار برای تصویر';altInput.setAttribute('aria-label','متن جایگزین تصویر');altInput.addEventListener('change',()=>{const imageNode=wrap.querySelector('img');if(imageNode)imageNode.alt=altInput.value;setField(i,'image_alt',altInput.value);});altLabel.append(altInput);
-   const captionLabel=el('label','builder-image-alt-label','زیرنویس تصویر'),captionInput=el('input','builder-image-input');captionInput.type='text';captionInput.maxLength=1000;captionInput.value=s.image_caption;captionInput.placeholder='زیرنویس نمایشی تصویر (اختیاری)';captionInput.setAttribute('aria-label','زیرنویس تصویر');captionInput.addEventListener('change',()=>setField(i,'image_caption',captionInput.value));captionLabel.append(captionInput);
+   const captionLabel=el('label','builder-image-alt-label','زیرنویس تصویر'),captionInput=el('input','builder-image-input');captionInput.type='text';captionInput.maxLength=1000;captionInput.value=s.image_caption;captionInput.placeholder='زیرنویس نمایشی تصویر (اختیاری)';captionInput.setAttribute('aria-label','زیرنویس تصویر');captionInput.addEventListener('input',()=>{const value=captionInput.value;let captionNode=wrap.querySelector('.builder-image-caption');if(value===''){captionNode?.remove();}else if(captionNode){captionNode.textContent=value;}else if(wrap.querySelector('img')){captionNode=el('figcaption','builder-image-caption',value);wrap.insertBefore(captionNode,altLabel);}setField(i,'image_caption',value);});captionLabel.append(captionInput);
    wrap.append(input,altLabel,captionLabel);card.append(wrap,body);
   }else card.append(body);
   const options=el('div','builder-section-options'),paletteLabel=el('label','','زمینه'),palette=el('select','');
