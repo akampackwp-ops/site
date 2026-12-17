@@ -9,4 +9,6 @@
 @font-face{font-family:Dana;src:url(fonts/DanaFaNum-Hairline.woff2) format("woff2");font-style:normal;font-weight:100;font-display:swap}
 @font-face{font-family:Dana;src:url(fonts/DanaFaNum-UltraLight.woff2) format("woff2");font-style:normal;font-weight:250;font-display:swap}
 
+body{font-family:Dana,Tahoma,Arial,sans-serif}
+
 .icon{display:inline-block;width:1.2em;height:1.2em;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

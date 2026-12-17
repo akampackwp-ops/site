@@ -1,3 +1,4 @@
+@import url("typography.css");
 html,body{margin:0}
 .heading.wide p,.rows .guide-row p,.table.compare .heading p,body,figure,h1,h3,h4,p,p:last-child{margin:0}
 canvas,iframe,img,picture,svg,video{display:block;max-inline-size:100%}
@@ -448,12 +449,6 @@ header .wrap{gap:8px}
 .footer-main>.wrap>a{min-height:35px;padding:7px 8px;font-size:9px}
 .footer-links nav a{font-size:8px}
 }
-@font-face{font-family:Dana;src:url(fonts/DanaFaNum-Light.woff2) format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:Dana;src:url(fonts/DanaFaNum-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Dana;src:url(fonts/DanaFaNum-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:Dana;src:url(fonts/DanaFaNum-DemiBold.woff2) format("woff2");font-style:normal;font-weight:600;font-display:swap}
-@font-face{font-family:Dana;src:url(fonts/DanaFaNum-ExtraBold.woff2) format("woff2");font-style:normal;font-weight:800;font-display:swap}
-@font-face{font-family:Dana;src:url(fonts/DanaFaNum-Black.woff2) format("woff2");font-style:normal;font-weight:900;font-display:swap}
 .product-hero .text-link{display:inline-flex;align-items:center;gap:10px;color:#dce9f4;font-size:11px}
 :is(.table.spec,.table.wide) p{font-size:13px;line-height:2.35;color:#61798e;margin:0 0 25px}
 .faq,.split-media{margin:0;background:#fff}
@@ -1156,10 +1151,6 @@ main .cta{position:relative;width:100%;padding:58px 24px;background:#eaf0f3}
 @media(max-width:700px) {
 main .cta{padding:42px 18px}
 }
-@font-face{font-family:Dana;src:url(fonts/DanaFaNum-Medium.woff2) format("woff2");font-style:normal;font-weight:500;font-display:swap}
-@font-face{font-family:Dana;src:url(fonts/DanaFaNum-Thin.woff2) format("woff2");font-style:normal;font-weight:200;font-display:swap}
-@font-face{font-family:Dana;src:url(fonts/DanaFaNum-Hairline.woff2) format("woff2");font-style:normal;font-weight:100;font-display:swap}
-@font-face{font-family:Dana;src:url(fonts/DanaFaNum-UltraLight.woff2) format("woff2");font-style:normal;font-weight:250;font-display:swap}
 input,select,textarea{text-align:start}
 [dir=ltr]{unicode-bidi:plaintext}
 [data-fa-heading-subtitle]{max-width:58ch;margin:.65rem 0 1.5rem;font-size:clamp(1rem,1.25vw,1.2rem);font-weight:400;line-height:1.9;opacity:.82;text-wrap:pretty}

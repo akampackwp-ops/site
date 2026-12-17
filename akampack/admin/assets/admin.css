@@ -8,7 +8,7 @@ button{font:inherit}
 .brand{padding:4px 10px 20px;border-bottom:1px solid var(--line);font-size:17px;font-weight:700}
 .brand small{display:block;margin-top:8px;color:var(--muted);font-size:11px;font-weight:400}
 .nav{display:grid;gap:6px}
-.nav a,.nav span{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:9px;color:#52636e;text-decoration:none;font-size:13px}
+.nav a,.nav span{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;border-radius:9px;color:#52636e;text-decoration:none;font-size:13px}
 .nav a.active{background:#eaf1f4;color:var(--accent);font-weight:700}
 .nav span{color:#a1abb1;cursor:not-allowed}
 .sidebar-note{margin-top:auto;padding:12px;color:var(--muted);font-size:11px;line-height:1.9}
@@ -26,7 +26,7 @@ h1{margin:0;font-size:25px}
 .section-title{margin:30px 0 14px;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .card{min-height:140px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
-.card h3{margin:0 0 10px;font-size:14px}
+.card h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px}
 .card p{margin:0;color:var(--muted);font-size:12px;line-height:1.9}
 .state{display:inline-flex;margin-top:18px;padding:5px 9px;border-radius:20px;background:#f1f3f4;color:#75828a;font-size:10px}
 .empty{padding:22px;background:#fff;border:1px dashed #d5dfe4;border-radius:12px;color:var(--muted);font-size:13px;line-height:1.9}
