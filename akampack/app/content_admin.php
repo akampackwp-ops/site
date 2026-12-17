@@ -1,3 +1,6 @@
+<?php
+declare(strict_types=1);
+
 /**
  * Convert a Gregorian date to the Solar Hijri calendar.
  */
@@ -149,9 +152,6 @@ function cms_content_admin_jalali_datetime_to_utc(mixed $value): string
     }
     return $local->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
 }
-
-<?php
-declare(strict_types=1);
 
 require_once __DIR__ . '/content_repository.php';
 require_once __DIR__ . '/content_renderer.php';
