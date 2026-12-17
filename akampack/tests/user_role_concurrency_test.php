@@ -61,6 +61,11 @@ $assert($rolesPermissionDenied === 2, 'Both role-management transactions must re
 $assert($rolesCreateGuard !== false && $rolesSaveGuard !== false, 'Both role-management transactions must contain a permission-denial guard.');
 $assert(substr_count($rolesSource, 'LIMIT 1 FOR UPDATE') === 2, 'Both role-management permission checks must lock the authority rows.');
 $assert(substr_count($rolesSource, "u.status = 'active'") === 2, 'Both role-management permission checks must require an active actor account.');
+$rolesCreateTransaction = strpos($rolesSource, '$pdo->beginTransaction();');
+$rolesCreatePermissionLock = strpos($rolesSource, '$actorPermissionLock = $pdo->prepare(');
+$rolesCreateRoleInsert = strpos($rolesSource, 'INSERT INTO roles');
+$assert($rolesCreateTransaction !== false && $rolesCreatePermissionLock !== false && $rolesCreateTransaction < $rolesCreatePermissionLock, 'Role creation must revalidate authority after opening its transaction.');
+$assert($rolesCreatePermissionLock !== false && $rolesCreateRoleInsert !== false && $rolesCreatePermissionLock < $rolesCreateRoleInsert, 'Role creation must lock actor authority before inserting the new role.');
 $assert($rolesCreateGuard !== false && $rolesCreateMutation !== false && $rolesCreateGuard < $rolesCreateMutation, 'Role creation must revalidate authority before inserting the role.');
 $assert($rolesSaveGuard !== false && $rolesSaveMutation !== false && $rolesSaveGuard < $rolesSaveMutation, 'Role permission replacement must revalidate authority before deleting existing permissions.');
 $rolesSaveTargetLock = strpos($rolesSource, 'SELECT id, slug, is_system FROM roles WHERE id = :id FOR UPDATE');
