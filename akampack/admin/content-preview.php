@@ -181,7 +181,7 @@ $backUrl = $id !== null
 <?php if ($seoDescription !== ''): ?><meta name="description" content="<?= cms_escape($seoDescription) ?>"><?php endif; ?>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/style.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/rtl.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/content-renderer.css?v=video-1') ?>">
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/content-renderer.css?v=video-2') ?>">
 </head><body class="content-preview">
 <div class="content-preview__notice">این پیش‌نمایش خصوصی است؛ تغییرات فرم هنوز ذخیره یا منتشر نشده‌اند.
 <a href="<?= cms_escape($backUrl) ?>">بازگشت به ویرایش</a></div>
