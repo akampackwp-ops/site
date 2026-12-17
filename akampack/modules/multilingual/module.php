@@ -82,6 +82,19 @@ return [
                     is_source = VALUES(is_source), is_enabled = VALUES(is_enabled)"
             );
             $source->execute();
+            $targets = $pdo->prepare(
+                "INSERT INTO mod_multilingual_languages
+                    (locale, native_name, english_name, direction, is_source, is_enabled)
+                 VALUES (:locale, :native_name, :english_name, :direction, 0, 1)
+                 ON DUPLICATE KEY UPDATE native_name = VALUES(native_name),
+                    english_name = VALUES(english_name), direction = VALUES(direction)"
+            );
+            foreach ([
+                ['locale' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
+                ['locale' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
+            ] as $language) {
+                $targets->execute($language);
+            }
         },
         'activate' => static function (array $context): void {
             // Schema and data are created only during install; activation is intentionally lightweight.
