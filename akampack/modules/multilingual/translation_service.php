@@ -865,6 +865,33 @@ function cms_multilingual_base_path(): string
     return rtrim($base, '/');
 }
 
+/** Resolve the canonical site origin in HTTP and CLI contexts. */
+function cms_multilingual_site_origin(): string
+{
+    $origin = '';
+    $configPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'config.php';
+    if (!is_link($configPath) && is_file($configPath) && is_readable($configPath)) {
+        $config = require $configPath;
+        if (is_array($config) && is_string($config['site_origin'] ?? null)) {
+            $origin = trim($config['site_origin']);
+        }
+    }
+    if ($origin === '' && isset($_SERVER['HTTP_HOST']) && is_string($_SERVER['HTTP_HOST'])) {
+        $scheme = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off') ? 'https' : 'http';
+        $origin = $scheme . '://' . $_SERVER['HTTP_HOST'];
+    }
+    if ($origin === '') return '';
+    $parts = parse_url($origin);
+    if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
+        || !isset($parts['host']) || $parts['host'] === ''
+        || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
+        || isset($parts['path']) && $parts['path'] !== '') {
+        throw new RuntimeException('مبدأ دامنه سایت در تنظیمات معتبر نیست.');
+    }
+    return strtolower((string) $parts['scheme']) . '://' . $parts['host']
+        . (isset($parts['port']) ? ':' . (int) $parts['port'] : '');
+}
+
 /** Assemble a complete standalone HTML document with one shared translated menu and footer. */
 function cms_multilingual_build_document(
     PDO $pdo,
@@ -923,7 +950,7 @@ function cms_multilingual_build_document(
     $email = (string) ($settings['contact_email'] ?? '');
     $phone = (string) ($settings['contact_phone'] ?? '');
     $phoneLink = preg_replace('/[^+0-9]/', '', $phone) ?: '';
-    $canonical = rtrim($basePath, '/') . '/' . ltrim($canonicalPath, '/');
+    $canonical = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/' . ltrim($canonicalPath, '/');
     $escapedTitle = cms_content_render_escape($title);
     $escapedSite = cms_content_render_escape($siteName);
     $html = '<!doctype html><html lang="' . cms_content_render_escape($locale) . '" dir="'
@@ -939,7 +966,7 @@ function cms_multilingual_build_document(
         $sourceQuery->execute(['id' => $sourceId]);
         $sourceRow = $sourceQuery->fetch(PDO::FETCH_ASSOC);
         if (is_array($sourceRow)) {
-            $sourcePath = $basePath . '/' . $sourceRow['content_type'] . '/' . $sourceRow['slug'] . '/';
+            $sourcePath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/' . $sourceRow['content_type'] . '/' . $sourceRow['slug'] . '/';
             $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">';
             $alternates = $pdo->prepare(
                 "SELECT locale, content_type, slug FROM mod_multilingual_entries
@@ -948,7 +975,7 @@ function cms_multilingual_build_document(
             );
             $alternates->execute(['source_id' => $sourceId]);
             foreach ($alternates->fetchAll(PDO::FETCH_ASSOC) as $alternate) {
-                $path = $basePath . '/' . $alternate['locale'] . '/' . $alternate['content_type'] . '/' . $alternate['slug'] . '/';
+                $path = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/' . $alternate['locale'] . '/' . $alternate['content_type'] . '/' . $alternate['slug'] . '/';
                 $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($alternate['locale'])
                     . '" href="' . cms_content_render_escape($path) . '">';
             }
