@@ -126,6 +126,7 @@ const mediaPicker=(()=>{
   try{const url=new URL(item.url,window.location.href);return url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.size===1&&url.searchParams.getAll('id').length===1&&url.searchParams.get('id')===item.id&&!url.hash;}catch(_){return false;}
  };
  const load=async(page=1)=>{
+  window.clearTimeout(searchTimer);searchTimer=0;
   if(!mediaEndpoint){message.textContent='مسیر امن کتابخانه رسانه پیکربندی نشده است.';return;}
   const sequence=++requestSequence;requestController?.abort();requestController=new AbortController();message.textContent='در حال دریافت تصاویر…';list.replaceChildren();pages.replaceChildren();
   const params=new URLSearchParams({page:String(Number.isSafeInteger(page)&&page>0?Math.min(page,100000):1),q:utf8Prefix(search.value,200),type:type.value});
