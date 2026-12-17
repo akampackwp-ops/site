@@ -1646,27 +1646,29 @@ function cms_multilingual_export_bundle(PDO $pdo): array
     $locales = $pdo->query(
         'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
     )->fetchAll(PDO::FETCH_COLUMN);
-    $sources = $pdo->query(
-        "SELECT public_id, source_hash FROM content_items WHERE status = 'published' ORDER BY public_id"
+    $deltaRows = $pdo->query(
+        "SELECT c.public_id, l.locale
+         FROM content_items c
+         INNER JOIN mod_multilingual_languages l ON l.is_enabled = 1 AND l.is_source = 0
+         LEFT JOIN mod_multilingual_entries e
+           ON e.source_content_id = c.public_id AND e.locale = l.locale
+         WHERE c.status = 'published'
+           AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash)
+         ORDER BY l.locale, c.public_id"
     )->fetchAll(PDO::FETCH_ASSOC);
-    $entryLookup = $pdo->prepare(
-        'SELECT source_hash FROM mod_multilingual_entries WHERE source_content_id = :id AND locale = :locale LIMIT 1'
-    );
     $contentPackages = [];
     $sharedPackages = [];
     $pending = 0;
+    foreach ($deltaRows as $delta) {
+        $contentPackages[] = cms_multilingual_export_package(
+            $pdo,
+            (string) $delta['public_id'],
+            (string) $delta['locale']
+        );
+        $pending++;
+    }
 
     foreach ($locales as $locale) {
-        foreach ($sources as $source) {
-            $entryLookup->execute(['id' => $source['public_id'], 'locale' => $locale]);
-            $knownHash = $entryLookup->fetchColumn();
-            if (is_string($knownHash) && hash_equals((string) $source['source_hash'], $knownHash)) {
-                continue;
-            }
-            $contentPackages[] = cms_multilingual_export_package($pdo, (string) $source['public_id'], (string) $locale);
-            $pending++;
-        }
-
         $shared = cms_multilingual_export_shared($pdo, (string) $locale);
         $knownShared = $pdo->prepare(
             "SELECT source_hash FROM mod_multilingual_shared
