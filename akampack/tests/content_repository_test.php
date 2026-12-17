@@ -304,9 +304,17 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
     $assert(count($pageFiles) === 2, 'failed transaction source compensated');
     $tests += 3;
 
-    $assert(strpos($repositorySource, "cms_authorization_lock_permission($pdo, $actorId, 'content.manage')") !== false
-        && strpos($repositorySource, '$pdo->beginTransaction();') < strpos($repositorySource, "cms_authorization_lock_permission($pdo, $actorId, 'content.manage')"),
-        'content status mutations revalidate permission inside their transactions');
+    $archiveStart = strpos($repositorySource, 'function cms_content_repository_set_archive_state(');
+    $publishStart = strpos($repositorySource, 'function cms_content_repository_set_publish_state(');
+    $publicLookupStart = strpos($repositorySource, 'function cms_content_repository_find_published_by_slug(');
+    $archiveSource = is_int($archiveStart) && is_int($publishStart) ? substr($repositorySource, $archiveStart, $publishStart - $archiveStart) : '';
+    $publishSource = is_int($publishStart) && is_int($publicLookupStart) ? substr($repositorySource, $publishStart, $publicLookupStart - $publishStart) : '';
+    $assert($archiveSource !== '' && $publishSource !== ''
+        && strpos($archiveSource, '$pdo->beginTransaction();') < strpos($archiveSource, "cms_authorization_lock_permission($pdo, $actorId, 'content.manage')")
+        && strpos($publishSource, '$pdo->beginTransaction();') < strpos($publishSource, "cms_authorization_lock_permission($pdo, $actorId, 'content.manage')")
+        && str_contains($archiveSource, '$pdo->rollBack();')
+        && str_contains($publishSource, '$pdo->rollBack();'),
+        'publish and archive revalidate permission inside their own transactions and roll back on failure');
     $tests++;
 
     $throws(static fn () => cms_content_repository_list($pdo, 'page', 101, 0), 'oversized page size rejected');
