@@ -54,6 +54,26 @@ if ($locale !== 'fa-IR'
     exit('خروجی زبان مقصد فعال نیست.');
 }
 
+if ($moduleActive && $locale !== 'fa-IR' && !isset($_GET['locale_prefix'])) {
+    $currentPrefix = '';
+    foreach ($localePrefixMap as $candidatePrefix => $candidateLocale) {
+        if ($candidateLocale === $locale) { $currentPrefix = (string) $candidatePrefix; break; }
+    }
+    if ($currentPrefix !== '') {
+        $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
+        $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
+        if ($type === 'home') {
+            $target = $basePath . '/' . $currentPrefix . '/';
+        } elseif ($type === 'archive') {
+            $target = $basePath . '/' . $currentPrefix . '/articles/';
+        } else {
+            $target = $basePath . '/' . $currentPrefix . '/' . $type . '/' . rawurlencode($slug) . '/';
+        }
+        header('Location: ' . $target, true, 301);
+        exit;
+    }
+}
+
 if ($moduleActive && ($type === 'page' || $type === 'article')
     && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) === 1) {
     $redirectFile = $root !== false
