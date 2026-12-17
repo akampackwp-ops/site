@@ -95,7 +95,7 @@ const required = [
   "event.shiftKey&&current===0",
   "!event.shiftKey&&current===items.length-1",
   "[['بالا',-1],['پایین',1]]",
-  "allowed=new Set(['hero','text','image_text','cards'])",
+  "allowed=new Set(['hero','text','image_text','cards','html'])",
   "if(s.type==='cards')",
   "s.items.length<1||s.items.length>6",
   "const grid=el('div','builder-cards')",
@@ -109,7 +109,7 @@ const required = [
   "type:'html',html:node.outerHTML",
   "frame.setAttribute('sandbox','')",
   "builder-html-preview",
-  "HTML به "+"sections.length",
+  "status.textContent='HTML به '+sections.length",
 
 
 ];
