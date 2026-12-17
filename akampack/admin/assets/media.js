@@ -8,10 +8,10 @@
 
     const validateFiles = async files => {
         const allowed = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
-        if (!files.length) return 'هنوز تصویری انتخاب نشده است.';
-        if (files.length > 20) return 'در هر بار حداکثر ۲۰ تصویر انتخاب کن.';
+        if (!files.length) return 'هنوز فایلی انتخاب نشده است.';
+        if (files.length > 20) return 'در هر بار حداکثر ۲۰ فایل انتخاب کن.';
         for (const file of files) {
-            if (!allowed.includes(file.type)) return 'فرمت همه فایل‌ها باید JPEG، PNG یا WebP باشد.';
+            if (!allowed.includes(file.type)) return 'فقط JPEG، PNG، WebP، MP4 و WebM پذیرفته می‌شوند.';
             if (file.size < 1 || file.size > (file.type.startsWith('video/') ? 104857600 : 10485760)) return file.type.startsWith('video/') ? 'حجم هر ویدئو باید حداکثر ۱۰۰ مگابایت باشد.' : 'حجم هر تصویر باید حداکثر ۱۰ مگابایت باشد.';
             if (file.type.startsWith('video/')) {
                 if (!['video/mp4', 'video/webm'].includes(file.type)) return 'فقط ویدئوی MP4 یا WebM پذیرفته می‌شود.';
