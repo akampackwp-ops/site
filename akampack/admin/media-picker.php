@@ -9,17 +9,38 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
 header('Vary: Cookie');
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
-    header('Allow: GET');
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'POST'], true)) {
+    header('Allow: GET, POST');
     http_response_code(405);
     exit;
 }
 cms_require_permission('content.manage');
 
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
+        http_response_code(403);
+        echo json_encode(['error' => 'درخواست معتبر نیست.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $id = $_POST['id'] ?? null;
+    if (($_POST['action'] ?? null) !== 'publish' || !is_string($id)
+        || !cms_media_public_id_is_valid($id)
+        || !cms_media_repository_update_visibility(cms_auth_db(), $id, 'public')) {
+        http_response_code(400);
+        echo json_encode(['error' => 'انتشار تصویر انتخاب‌شده انجام نشد.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    echo json_encode([
+        'url' => CMS_BASE_PATH . '/media.php?id=' . rawurlencode($id),
+        'visibility' => 'public',
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 try {
     $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
     $page = is_int($page) && $page > 0 ? min($page, 100000) : 1;
-    $filters = cms_media_repository_filters($_GET['q'] ?? '', $_GET['type'] ?? '', 'public');
+    $filters = cms_media_repository_filters($_GET['q'] ?? '', $_GET['type'] ?? '', '');
     $pdo = cms_auth_db();
     $total = cms_media_repository_count($pdo, $filters);
     $perPage = 36;
@@ -34,7 +55,8 @@ try {
             'alt_text' => (string) $item['alt_text'],
             'width' => (int) $item['width'],
             'height' => (int) $item['height'],
-            'url' => CMS_BASE_PATH . '/media.php?id=' . rawurlencode((string) $item['public_id']),
+            'visibility' => (string) ($item['visibility'] ?? 'private'),
+            'url' => CMS_BASE_PATH . (($item['visibility'] ?? 'private') === 'public' ? '/media.php?id=' : '/admin/media-file.php?id=') . rawurlencode((string) $item['public_id']),
         ], $items),
         'page' => $page,
         'total_pages' => $totalPages,
