@@ -60,8 +60,9 @@ const scheduleServerPreview=()=>{
   previewStatus.textContent='در حال ساخت پیش‌نمایش با رندر سرور…';
   try{
    const response=await fetch(root.dataset.previewUrl,{method:'POST',credentials:'same-origin',cache:'no-store',signal:controller.signal,headers:{'X-Requested-With':'XMLHttpRequest'},body});
-   if(!response.ok)throw new Error('preview request failed');
-   if(!(response.headers.get('content-type')||'').includes('text/html'))throw new Error('unexpected preview response');
+   if(!response.ok||response.redirected)throw new Error('preview request failed or redirected');
+   if(response.headers.get('X-CMS-Preview-Fragment')!=='1')throw new Error('unexpected preview response marker');
+   if(!(response.headers.get('content-type')||'').includes('text/html'))throw new Error('unexpected preview content type');
    const html=await response.text();
    if(controller.signal.aborted||sequence!==previewSequence)return;
    previewContent.innerHTML=html;
