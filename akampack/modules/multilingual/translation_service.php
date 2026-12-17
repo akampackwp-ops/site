@@ -498,13 +498,14 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
     $count = 0;
-    $sourceRoot = realpath(dirname(__DIR__, 2));
-    if ($sourceRoot === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+
     $sourceRows = $pdo->query(
         "SELECT public_id, content_type, slug FROM content_items WHERE status = 'published'"
     )->fetchAll(PDO::FETCH_ASSOC);
     foreach ($sourceRows as $sourceRow) {
-        $sourceFile = $sourceRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR'
+        $sourceFile = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR'
             . DIRECTORY_SEPARATOR . $sourceRow['content_type'] . DIRECTORY_SEPARATOR . $sourceRow['slug']
             . DIRECTORY_SEPARATOR . 'index.html';
         if (!$force && (is_link($sourceFile) || !is_file($sourceFile))) {
@@ -517,7 +518,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
             $count += $insert->rowCount() > 0 ? 1 : 0;
         }
     }
-    $sourceArchive = $sourceRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR'
+    $sourceArchive = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR'
         . DIRECTORY_SEPARATOR . 'index.html';
     if ($force || is_link($sourceArchive) || !is_file($sourceArchive)) {
         $insert->execute([
@@ -530,32 +531,55 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
     }
 
     $entries = $pdo->query(
-        "SELECT source_content_id, locale, source_hash
-         FROM mod_multilingual_entries WHERE status IN ('published','review','draft')"
+        "SELECT source_content_id, locale, content_type, slug, source_hash, html_path
+         FROM mod_multilingual_entries WHERE status = 'published'"
     )->fetchAll(PDO::FETCH_ASSOC);
     foreach ($entries as $entry) {
         if (!in_array($entry['locale'], $locales, true)) continue;
         $source = $pdo->prepare('SELECT source_hash FROM content_items WHERE public_id = :id');
         $source->execute(['id' => $entry['source_content_id']]);
         $currentHash = $source->fetchColumn();
-        if (!$force && (!is_string($currentHash) || !hash_equals((string) $entry['source_hash'], $currentHash))) {
+        $output = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $entry['locale']
+            . DIRECTORY_SEPARATOR . $entry['content_type'] . DIRECTORY_SEPARATOR . $entry['slug']
+            . DIRECTORY_SEPARATOR . 'index.html';
+        if ($force || !is_string($currentHash) || !hash_equals((string) $entry['source_hash'], $currentHash)
+            || is_link($output) || !is_file($output)) {
             $insert->execute([
                 'target_type' => 'entry',
                 'target_key' => $entry['source_content_id'],
                 'locale' => $entry['locale'],
-                'reason' => $force ? 'forced-rebuild' : 'source-changed',
+                'reason' => $force ? 'forced-rebuild' : 'entry-outdated-or-missing',
             ]);
             $count += $insert->rowCount() > 0 ? 1 : 0;
         }
     }
+
+    $sharedSources = cms_multilingual_shared_sources($pdo);
     foreach ($locales as $locale) {
-        $insert->execute([
-            'target_type' => 'site',
-            'target_key' => 'shared-chrome',
-            'locale' => $locale,
-            'reason' => $force ? 'forced-rebuild' : 'consistency-check',
-        ]);
-        $count += $insert->rowCount() > 0 ? 1 : 0;
+        $needsSharedRefresh = false;
+        $sharedLookup = $pdo->prepare(
+            "SELECT source_hash FROM mod_multilingual_shared
+             WHERE locale = :locale AND component_key = :component_key AND status = 'approved' LIMIT 1"
+        );
+        foreach ($sharedSources as $shared) {
+            $sharedLookup->execute(['locale' => $locale, 'component_key' => $shared['key']]);
+            $storedHash = $sharedLookup->fetchColumn();
+            if (!is_string($storedHash) || !hash_equals(hash('sha256', $shared['source']), $storedHash)) {
+                $needsSharedRefresh = true;
+                break;
+            }
+        }
+        $archive = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
+            . DIRECTORY_SEPARATOR . 'articles' . DIRECTORY_SEPARATOR . 'index.html';
+        if ($force || $needsSharedRefresh || is_link($archive) || !is_file($archive)) {
+            $insert->execute([
+                'target_type' => 'site',
+                'target_key' => 'shared-chrome',
+                'locale' => $locale,
+                'reason' => $force ? 'forced-rebuild' : 'archive-or-shared-outdated',
+            ]);
+            $count += $insert->rowCount() > 0 ? 1 : 0;
+        }
     }
     return $count;
 }
