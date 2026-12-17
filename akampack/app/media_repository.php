@@ -121,7 +121,7 @@ function cms_media_repository_filters(mixed $search, mixed $mimeType): array
         || preg_match('//u', $search) !== 1
         || preg_match('/[\\x00-\\x1F\\x7F]/', $search) === 1
         || strlen($search) > 200
-        || !in_array($mimeType, ['', 'image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'video'], true)) {
+        || !in_array($mimeType, ['', 'image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'video', 'image'], true)) {
         throw new InvalidArgumentException('فیلترهای کتابخانه رسانه معتبر نیستند.');
     }
     return ['search' => trim($search), 'mime_type' => $mimeType];
@@ -141,6 +141,8 @@ function cms_media_repository_where(array $filters): array
     }
     if ($filters['mime_type'] === 'video') {
         $conditions[] = "mime_type LIKE 'video/%'";
+    } elseif ($filters['mime_type'] === 'image') {
+        $conditions[] = "mime_type LIKE 'image/%'";
     } elseif ($filters['mime_type'] !== '') {
         $conditions[] = 'mime_type = :mime_type';
         $parameters['mime_type'] = $filters['mime_type'];
