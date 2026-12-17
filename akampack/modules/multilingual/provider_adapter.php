@@ -60,6 +60,79 @@ function cms_multilingual_provider_configuration(): ?array
     ];
 }
 
+/** Translate registered shared navigation/footer strings through the same provider. */
+function cms_multilingual_provider_translate_shared(array $package): array
+{
+    $config = cms_multilingual_provider_configuration();
+    if ($config === null) throw new RuntimeException('سرویس ترجمه خودکار پیکربندی نشده است.');
+    if (!function_exists('curl_init')) throw new RuntimeException('افزونه cURL برای اتصال امن سرویس ترجمه فعال نیست.');
+    $locale = $package['target_locale'] ?? null;
+    if (!is_string($locale) || $locale === '' || !is_array($package['segments'] ?? null)) {
+        throw new InvalidArgumentException('بسته اجزای مشترک برای ترجمه معتبر نیست.');
+    }
+    $instruction = [
+        'task' => 'Translate shared website navigation, footer and interface strings.',
+        'target_locale' => $locale,
+        'rules' => [
+            'Return only the exact original shared package JSON schema.',
+            'Translate only each segments[].translation value.',
+            'Preserve every id, key, source, source_hash and order exactly.',
+            'Never translate URL, href, src, identifiers, product codes or placeholders.',
+            'Do not add, remove or rename segments.',
+        ],
+        'package' => $package,
+    ];
+    $payload = json_encode([
+        'model' => $config['model'],
+        'temperature' => 0.1,
+        'response_format' => ['type' => 'json_object'],
+        'messages' => [
+            ['role' => 'system', 'content' => 'You are a precise professional website translator. Output valid JSON only.'],
+            ['role' => 'user', 'content' => json_encode($instruction, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)],
+        ],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $response = '';
+    $handle = curl_init($config['endpoint']);
+    if ($handle === false) throw new RuntimeException('ساخت اتصال سرویس ترجمه ناموفق بود.');
+    curl_setopt_array($handle, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_HTTPHEADER => [
+            'Authorization: Bearer ' . $config['api_key'],
+            'Content-Type: application/json',
+            'Accept: application/json',
+        ],
+        CURLOPT_RETURNTRANSFER => false,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 90,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_RESOLVE => [$config['resolve_entry']],
+        CURLOPT_WRITEFUNCTION => static function ($curl, string $chunk) use (&$response): int {
+            if (strlen($response) + strlen($chunk) > 2_097_152) return 0;
+            $response .= $chunk;
+            return strlen($chunk);
+        },
+    ]);
+    $ok = curl_exec($handle);
+    $status = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    $error = curl_error($handle);
+    curl_close($handle);
+    if ($ok !== true || $status < 200 || $status >= 300) {
+        throw new RuntimeException('سرویس ترجمه مشترک پاسخ معتبر نداد (HTTP ' . $status . '). ' . substr($error, 0, 300));
+    }
+    $envelope = json_decode($response, true, 64, JSON_THROW_ON_ERROR);
+    $content = $envelope['choices'][0]['message']['content'] ?? null;
+    if (!is_string($content) || trim($content) === '') throw new RuntimeException('پاسخ سرویس ترجمه مشترک خالی است.');
+    $translated = json_decode($content, true, 64, JSON_THROW_ON_ERROR);
+    if (!is_array($translated) || array_is_list($translated)) {
+        throw new RuntimeException('ساختار پاسخ ترجمه مشترک معتبر نیست.');
+    }
+    return $translated;
+}
+
 /** Send one fixed-locale package and accept only a JSON package response. */
 function cms_multilingual_provider_translate(array $package): array
 {
