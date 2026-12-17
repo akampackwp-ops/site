@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const source = readFileSync('akampack/admin/assets/builder.js', 'utf8');
 const styles = readFileSync('akampack/admin/assets/builder.css', 'utf8');
 const required = [
+  "card.setAttribute('aria-haspopup','menu');",
   "const reorder=",
   "contextInvoker=null,longPressTimer=0,longPressTriggered=false;",
   "const closeContextMenu=(restoreFocus=true)=>",
