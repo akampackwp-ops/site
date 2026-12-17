@@ -228,8 +228,8 @@ return [
             $languageColumns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_languages')->fetchAll(PDO::FETCH_COLUMN);
             if (!in_array('url_prefix', $languageColumns, true)) {
                 $pdo->exec("ALTER TABLE mod_multilingual_languages ADD COLUMN url_prefix VARCHAR(35) NOT NULL DEFAULT '' AFTER locale");
-                $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = LOWER(REPLACE(locale, '_', '-')) WHERE is_source = 0 AND url_prefix = ''");
             }
+            $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = LOWER(REPLACE(locale, '_', '-')) WHERE is_source = 0 AND url_prefix = ''");
             $languageIndexes = $pdo->query('SHOW INDEX FROM mod_multilingual_languages')->fetchAll(PDO::FETCH_COLUMN, 2);
             if (!in_array('mod_multilingual_languages_prefix_unique', $languageIndexes, true)) {
                 $pdo->exec("ALTER TABLE mod_multilingual_languages ADD UNIQUE KEY mod_multilingual_languages_prefix_unique (url_prefix)");
