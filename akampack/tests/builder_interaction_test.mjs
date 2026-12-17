@@ -45,6 +45,7 @@ const required = [
   "['ArrowDown','ArrowUp','Home','End'].includes(event.key)",
   "menu.querySelectorAll('button:not(:disabled)')",
   "if(event.key==='Tab')",
+  "if(current===-1){event.preventDefault();(event.shiftKey?items[items.length-1]:items[0]).focus();}",
   "event.shiftKey&&current===0",
   "!event.shiftKey&&current===items.length-1",
   "[['بالا',-1],['پایین',1]]",
