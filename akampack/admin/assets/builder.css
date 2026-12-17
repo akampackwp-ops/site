@@ -4,3 +4,5 @@
 .builder-preview-content[aria-busy="true"]{opacity:.62;cursor:progress;transition:opacity .15s ease}.builder-preview-content[aria-busy="true"]::after{content:'در حال به‌روزرسانی…';display:block;padding:12px;text-align:center;color:#667984;font-size:11px}
 
 .builder-section:focus-visible,.builder-outline-link:focus-visible,.builder-tool-button:focus-visible{outline:2px solid #547f93;outline-offset:3px}
+
+.builder-image-caption{margin:0;color:#667984;font-size:12px;line-height:1.9;overflow-wrap:anywhere}.palette-dark .builder-image-caption{color:#d0dce2}
