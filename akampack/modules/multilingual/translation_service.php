@@ -1890,27 +1890,27 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
 }
 
 /** Build a multilingual XML sitemap from published source and verified target metadata. */
-function cms_multilingual_build_sitemap(PDO $pdo): string
+function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): string
 {
     $origin = cms_multilingual_site_origin();
     if ($origin === '') throw new RuntimeException('دامنه اصلی سایت برای ساخت sitemap تنظیم نشده است.');
     $basePath = cms_multilingual_base_path();
-    $languages = $pdo->query(
+    $languages = $includeTargets ? $pdo->query(
         "SELECT locale, url_prefix FROM mod_multilingual_languages
          WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale"
-    )->fetchAll(PDO::FETCH_ASSOC);
+    )->fetchAll(PDO::FETCH_ASSOC) : [];
     $sourceRows = $pdo->query(
         "SELECT public_id, content_type, slug FROM content_items
          WHERE status = 'published' ORDER BY public_id"
     )->fetchAll(PDO::FETCH_ASSOC);
-    $translationRows = $pdo->query(
+    $translationRows = $includeTargets ? $pdo->query(
         "SELECT e.source_content_id, e.locale, e.content_type, e.slug, l.url_prefix
          FROM mod_multilingual_entries e
          INNER JOIN mod_multilingual_languages l
            ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
          WHERE e.status = 'published' AND e.equivalence_verified = 1
          ORDER BY e.source_content_id, e.locale"
-    )->fetchAll(PDO::FETCH_ASSOC);
+    )->fetchAll(PDO::FETCH_ASSOC) : [];
     $translationsBySource = [];
     foreach ($translationRows as $translationRow) {
         $translationsBySource[(string) $translationRow['source_content_id']][] = $translationRow;
