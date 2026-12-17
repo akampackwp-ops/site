@@ -402,20 +402,39 @@ function cms_content_json_save(
             throw new RuntimeException('The immutable content revision already exists.');
         }
 
-        $temporary = $paths['current'] . '.tmp-' . bin2hex(random_bytes(12));
-        cms_content_json_write_new($temporary, $bytes);
-        if (is_link($paths['current'])) {
-            @unlink($temporary);
-            throw new RuntimeException('The current content path became a symbolic link.');
-        }
-        if (!@rename($temporary, $paths['current'])) {
-            @unlink($temporary);
-            throw new RuntimeException('Atomic replacement of the current content file failed.');
-        }
-        clearstatcache(true, $paths['current']);
-        $saved = cms_content_json_read_path($paths['current']);
-        if (!hash_equals($hash, $saved['hash'])) {
-            throw new RuntimeException('The saved content failed its post-write hash check.');
+        try {
+            $temporary = $paths['current'] . '.tmp-' . bin2hex(random_bytes(12));
+            cms_content_json_write_new($temporary, $bytes);
+            if (is_link($paths['current'])) {
+                @unlink($temporary);
+                throw new RuntimeException('The current content path became a symbolic link.');
+            }
+            if (!@rename($temporary, $paths['current'])) {
+                @unlink($temporary);
+                throw new RuntimeException('Atomic replacement of the current content file failed.');
+            }
+            clearstatcache(true, $paths['current']);
+            $saved = cms_content_json_read_path($paths['current']);
+            if (!hash_equals($hash, $saved['hash'])) {
+                throw new RuntimeException('The saved content failed its post-write hash check.');
+            }
+        } catch (Throwable $exception) {
+            // Keep the immutable revision only if it became the current source.
+            // Otherwise it is an orphan and would pollute the revision history.
+            clearstatcache(true, $paths['current']);
+            $currentIsNew = false;
+            if (!is_link($paths['current']) && is_file($paths['current'])) {
+                try {
+                    $afterFailure = cms_content_json_read_path($paths['current']);
+                    $currentIsNew = hash_equals($hash, $afterFailure['hash']);
+                } catch (Throwable) {
+                    // An unreadable current source is not safe evidence to delete a revision.
+                }
+            }
+            if (!$currentIsNew) {
+                @unlink($revisionPath);
+            }
+            throw $exception;
         }
         return [
             'document' => $document,
