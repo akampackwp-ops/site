@@ -396,6 +396,7 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $exception;
     }
+    cms_multilingual_build_locale_map($pdo);
 
     // Database deletion commits first; file cleanup is deliberately afterwards.
     // A failed transaction therefore never destroys still-referenced published output.
@@ -420,7 +421,6 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     if (is_dir($privateTranslationsRoot) && !is_link($privateTranslationsRoot)) {
         @rmdir($privateTranslationsRoot);
     }
-    cms_multilingual_build_locale_map($pdo);
     try {
         cms_multilingual_build_sitemap($pdo);
     } catch (Throwable $exception) {
