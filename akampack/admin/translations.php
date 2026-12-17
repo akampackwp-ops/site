@@ -140,7 +140,7 @@ foreach ([
 </section>
 <section class="translation-card">
 <h2>ورود فایل ترجمه محتوا</h2>
-<p>فایل ترجمه‌شده را بارگذاری کن. سامانه نسخه منبع و تمام شناسه‌ها را کنترل می‌کند و HTML مستقل می‌سازد؛ سپس برای بازبینی آماده می‌شود.</p>
+<p>فایل ترجمه‌شده را که توسط مترجم یا دستیار تکمیل شده بارگذاری کن. سامانه زبان مقصد، نسخه منبع و تمام شناسه‌ها را کنترل می‌کند و HTML مستقل می‌سازد؛ سپس برای بازبینی آماده می‌شود.</p>
 <form class="translation-form" method="post" enctype="multipart/form-data" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-import.php') ?>">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <label>فایل بسته ترجمه JSON<input type="file" name="package" accept=".json,application/json" required></label>
