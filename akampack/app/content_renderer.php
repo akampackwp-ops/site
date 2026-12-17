@@ -90,6 +90,9 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
         }
 
         $type = $section['type'];
+        if (!empty($section['image_caption']) && ($type !== 'image_text' || empty($section['image_url']))) {
+            throw new InvalidArgumentException('Image captions require an image-text section with an image URL.');
+        }
         $palette = $section['palette'] ?? 'light';
         $position = $section['image_position'] ?? 'right';
         if (!is_string($palette) || !in_array($palette, $allowedPalettes, true)
