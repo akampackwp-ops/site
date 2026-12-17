@@ -74,14 +74,14 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <p class="content-summary" role="status" aria-live="polite">تعداد <?= (int) $totalItems ?> مورد<?= $totalItems > 0 ? ' · صفحه ' . (int) $page . ' از ' . (int) $totalPages : '' ?></p>
 <div class="table-wrap">
 <table>
-<thead><tr><th scope="col">عنوان</th><th scope="col">نشانی</th><th scope="col">وضعیت</th><th scope="col">آخرین تغییر</th><th scope="col">عملیات</th></tr></thead>
+<thead><tr><th scope="col">عنوان</th><th scope="col">نشانی</th><th scope="col">وضعیت</th><th scope="col">تاریخ</th><th scope="col">عملیات</th></tr></thead>
 <tbody>
 <?php foreach ($items as $item): ?>
 <tr>
 <th scope="row"><?= cms_escape((string) $item['title']) ?></th>
 <td dir="ltr"><?= cms_escape((string) $item['slug']) ?></td>
 <td><?= $item['status'] === 'draft' ? 'پیش‌نویس' : ($item['status'] === 'published' ? 'منتشرشده' : 'بایگانی') ?></td>
-<td><?= cms_escape((string) $item['updated_at']) ?></td>
+<td><?= cms_escape((string) ($item['status'] === 'published' ? ($item['published_at'] ?? $item['updated_at']) : $item['updated_at'])) ?></td>
 <td class="content-actions">
 <?php if ($item['status'] === 'draft'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode((string) $item['public_id'])) ?>"> <?= cms_ui_icon('pencil') ?>ویرایش پیش‌نویس</a>
