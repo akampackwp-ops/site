@@ -1201,3 +1201,17 @@
 - [x] افزودن تست‌های مثبت و منفی برای UNC و نام دستگاه.
 - [ ] اجرای runtime مرز طول و parser در PHP 8.5 روی Windows و POSIX.
 - [ ] بررسی هماهنگی سقف بایت با محدودیت‌های مسیر و ورودی فرم در میزبان واقعی.
+
+
+### مراحل ۶۷۰ تا ۶۷۹ — مقایسه Unicode-aware مسیرهای Windows
+
+- [x] استخراج کلید مقایسه مسیر با حفظ semantics سیستم‌عامل.
+- [x] حفظ مقایسه case-sensitive در POSIX.
+- [x] استفاده از Unicode case folding برای مسیرهای Windows.
+- [x] رد مسیر Windows با UTF-8 نامعتبر پیش از resolve.
+- [x] fail-closed کردن مقایسه Windows در نبود قابلیت case folding.
+- [x] انتقال کنترل private storage در installer به helper مشترک.
+- [x] انتقال کنترل private storage در bootstrap به همان helper.
+- [x] افزودن تست Unicode case folding در صورت فعال بودن mbstring و تست fallback امن.
+- [x] افزودن assertion برای حذف مقایسه ASCII-only از installer و bootstrap.
+- [ ] اجرای runtime روی Windows/PHP 8.5 با mbstring و بررسی مسیرهای فارسی/لاتین روی NTFS.
