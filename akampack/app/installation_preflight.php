@@ -4,14 +4,14 @@ declare(strict_types=1);
 /** Reject empty, relative, or control-character-containing filesystem input before PHP path APIs run. */
 function cms_installation_path_input_is_valid(mixed $path): bool
 {
-    return is_string($path)
-        && trim($path) !== ''
-        && preg_match('/[\\x00-\\x1F\\x7F]/', $path) !== 1
-        && (preg_match('/\\A[a-z]:[\\\\\\/]/i', $path) === 1
-            || str_starts_with($path, '/')
-            || (PHP_OS_FAMILY === 'Windows' && str_starts_with(str_replace('\\\\', '/', $path), '//')));
-}
+    if (!is_string($path) || trim($path) === '' || preg_match('/[\x00-\x1F\x7F]/', $path) === 1) {
+        return false;
+    }
 
+    $normalized = str_replace('\\', '/', $path);
+    return preg_match('/\A[a-z]:\//i', $normalized) === 1
+        || str_starts_with($normalized, '/');
+}
 /** Compare canonical paths using the selected platform's path semantics. */
 function cms_installation_path_is_within(string $candidate, string $parent, bool $windows = PHP_OS_FAMILY === 'Windows'): bool
 {
