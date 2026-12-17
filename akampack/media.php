@@ -40,9 +40,17 @@ try {
 
 $size = (int) $item['file_size'];
 $etag = '"' . hash('sha256', $id . ':' . (string) $item['stored_name'] . ':' . $size) . '"';
+$extension = match ($item['mime_type']) {
+    'image/jpeg' => 'jpg',
+    'image/png' => 'png',
+    'image/webp' => 'webp',
+    'video/mp4' => 'mp4',
+    'video/webm' => 'webm',
+    default => 'bin',
+};
 header('Content-Type: ' . $item['mime_type']);
 header('Accept-Ranges: bytes');
-header('Content-Disposition: inline; filename="media-' . $id . '.' . ($item['mime_type'] === 'video/mp4' ? 'mp4' : ($item['mime_type'] === 'video/webm' ? 'webm' : 'bin')) . '"');
+header('Content-Disposition: inline; filename="media-' . $id . '.' . $extension . '"');
 header('Cache-Control: public, max-age=0, must-revalidate');
 header('ETag: ' . $etag);
 header('X-Content-Type-Options: nosniff');
