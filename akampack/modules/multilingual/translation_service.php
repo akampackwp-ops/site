@@ -1626,34 +1626,21 @@ function cms_multilingual_queue_shared_refresh(PDO $pdo): void
 function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string $reason = 'source-changed'): void
 {
     if (!cms_content_json_id_is_valid($sourceId)) return;
+    // Keep source HTML current, but do not rebuild or invalidate translated pages
+    // automatically. Their changed source hashes are collected by the next delta package.
     $sourceQueue = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('entry', :source_id, 'fa-IR', :reason, 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
     $sourceQueue->execute(['source_id' => $sourceId, 'reason' => $reason]);
-    $entries = $pdo->prepare(
-        'SELECT locale FROM mod_multilingual_entries WHERE source_content_id = :source_id'
-    );
-    $entries->execute(['source_id' => $sourceId]);
-    $queue = $pdo->prepare(
-        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         VALUES ('entry', :source_id, :locale, :reason, 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
-    );
     $archiveQueue = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         VALUES ('shared', 'archive', :locale, :reason, 'pending')
+         VALUES ('site', 'source-chrome', 'fa-IR', :reason, 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
-    foreach ($entries->fetchAll(PDO::FETCH_COLUMN) as $locale) {
-        $queue->execute(['source_id' => $sourceId, 'locale' => $locale, 'reason' => $reason]);
-        $archiveQueue->execute(['locale' => $locale, 'reason' => $reason]);
-    }
+    $archiveQueue->execute(['reason' => $reason]);
 }
-
-
-/** Build one delta package containing only changed source entries and shared strings. */
 function cms_multilingual_export_bundle(PDO $pdo): array
 {
     $locales = $pdo->query(
