@@ -507,7 +507,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
         $sourceFile = $sourceRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR'
             . DIRECTORY_SEPARATOR . $sourceRow['content_type'] . DIRECTORY_SEPARATOR . $sourceRow['slug']
             . DIRECTORY_SEPARATOR . 'index.html';
-        if (is_link($sourceFile) || !is_file($sourceFile)) {
+        if (!$force && (is_link($sourceFile) || !is_file($sourceFile))) {
             $insert->execute([
                 'target_type' => 'entry',
                 'target_key' => $sourceRow['public_id'],
