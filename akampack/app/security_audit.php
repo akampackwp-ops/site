@@ -141,6 +141,13 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'media_visibility_updated',
         'media_deleted',
         'media_management_csrf_rejected',
+        'menu_management_csrf_rejected',
+        'menu_created',
+        'menu_status_changed',
+        'menu_item_created',
+        'menu_item_updated',
+        'menu_item_deleted',
+        'menu_deleted',
     ];
     if (!in_array($event, $allowedEvents, true)) {
         return false;

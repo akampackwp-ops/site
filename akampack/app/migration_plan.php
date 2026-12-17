@@ -21,6 +21,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '007_create_content_items',
         '008_create_media_items',
         '009_add_media_visibility',
+        '010_create_site_menus',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
@@ -478,6 +479,129 @@ function cms_migration_media_schema_state(PDO $pdo): string
 
     return cms_migration_media_constraints_state($createdAtIndex, $authorForeignKey);
 }
+/** Verify both menu tables, their required columns, indexes and relationships. */
+function cms_migration_menus_schema_state(PDO $pdo): string
+{
+    $tables = $pdo->query(
+        "SELECT TABLE_NAME, ENGINE, TABLE_COLLATION
+         FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME IN ('site_menus', 'site_menu_items')"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (!is_array($tables) || $tables === []) {
+        return 'missing';
+    }
+    if (count($tables) !== 2) {
+        return 'inconsistent';
+    }
+    foreach ($tables as $table) {
+        if (($table['ENGINE'] ?? null) !== 'InnoDB'
+            || !is_string($table['TABLE_COLLATION'] ?? null)
+            || !str_starts_with(strtolower($table['TABLE_COLLATION']), 'utf8mb4_')) {
+            return 'inconsistent';
+        }
+    }
+
+    $expected = [
+        'site_menus' => [
+            'id' => 'bigint unsigned', 'name' => 'varchar(120)', 'slug' => 'varchar(64)',
+            'status' => "enum('draft','published')", 'created_at' => 'timestamp', 'updated_at' => 'timestamp',
+        ],
+        'site_menu_items' => [
+            'id' => 'bigint unsigned', 'menu_id' => 'bigint unsigned', 'parent_id' => 'bigint unsigned',
+            'title' => 'varchar(120)', 'url' => 'varchar(2048)', 'target' => "enum('_self','_blank')",
+            'status' => "enum('active','disabled')", 'sort_order' => 'int unsigned',
+            'created_at' => 'timestamp', 'updated_at' => 'timestamp',
+        ],
+    ];
+    $columns = $pdo->query(
+        "SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME IN ('site_menus', 'site_menu_items')"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (!is_array($columns)) {
+        return 'inconsistent';
+    }
+    $actual = [];
+    foreach ($columns as $column) {
+        $table = $column['TABLE_NAME'] ?? '';
+        $name = $column['COLUMN_NAME'] ?? '';
+        if (!isset($expected[$table][$name])) {
+            return 'inconsistent';
+        }
+        $type = strtolower((string) ($column['COLUMN_TYPE'] ?? ''));
+        $wanted = $expected[$table][$name];
+        if ($type !== $wanted
+            && !($wanted === 'bigint unsigned' && $type === 'bigint(20) unsigned')
+            && !($wanted === 'int unsigned' && $type === 'int(10) unsigned')) {
+            return 'inconsistent';
+        }
+        $actual[$table][$name] = true;
+    }
+    foreach ($expected as $table => $fields) {
+        if (count($actual[$table] ?? []) !== count($fields)) {
+            return 'inconsistent';
+        }
+    }
+
+    $constraints = (int) $pdo->query(
+        "SELECT COUNT(*) FROM (
+            SELECT k.CONSTRAINT_NAME
+            FROM information_schema.KEY_COLUMN_USAGE k
+            INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+              ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+             AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+             AND r.TABLE_NAME = k.TABLE_NAME
+            WHERE k.CONSTRAINT_SCHEMA = DATABASE()
+              AND k.TABLE_NAME = 'site_menu_items'
+              AND (
+                (k.CONSTRAINT_NAME = 'site_menu_items_menu_fk' AND k.COLUMN_NAME = 'menu_id'
+                 AND k.REFERENCED_TABLE_NAME = 'site_menus' AND k.REFERENCED_COLUMN_NAME = 'id')
+                OR
+                (k.CONSTRAINT_NAME = 'site_menu_items_parent_fk' AND k.COLUMN_NAME = 'parent_id'
+                 AND k.REFERENCED_TABLE_NAME = 'site_menu_items' AND k.REFERENCED_COLUMN_NAME = 'id')
+              )
+              AND r.UPDATE_RULE = 'RESTRICT' AND r.DELETE_RULE = 'CASCADE'
+            GROUP BY k.CONSTRAINT_NAME
+            HAVING COUNT(*) = 1
+        ) AS valid_menu_foreign_keys"
+    )->fetchColumn();
+    $indexes = (int) $pdo->query(
+        "SELECT COUNT(*) FROM (
+            SELECT INDEX_NAME FROM information_schema.STATISTICS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_menus'
+              AND INDEX_NAME = 'site_menus_slug_unique' AND NON_UNIQUE = 0
+            GROUP BY INDEX_NAME HAVING COUNT(*) = 1 AND MAX(COLUMN_NAME) = 'slug'
+         ) AS valid_menu_slug"
+    )->fetchColumn();
+    $itemIndexes = (int) $pdo->query(
+        "SELECT COUNT(*) FROM (
+            SELECT INDEX_NAME FROM information_schema.STATISTICS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_menu_items'
+              AND (
+                (INDEX_NAME = 'site_menu_items_menu_order_index' AND NON_UNIQUE = 1
+                 AND COLUMN_NAME IN ('menu_id', 'sort_order', 'id'))
+                OR (INDEX_NAME = 'site_menu_items_parent_index' AND NON_UNIQUE = 1 AND COLUMN_NAME = 'parent_id')
+              )
+            GROUP BY INDEX_NAME
+            HAVING (INDEX_NAME = 'site_menu_items_menu_order_index' AND COUNT(*) = 3)
+                OR (INDEX_NAME = 'site_menu_items_parent_index' AND COUNT(*) = 1)
+         ) AS valid_menu_item_indexes"
+    )->fetchColumn();
+    $primaryKeys = (int) $pdo->query(
+        "SELECT COUNT(*) FROM (
+            SELECT TABLE_NAME FROM information_schema.KEY_COLUMN_USAGE
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('site_menus', 'site_menu_items')
+              AND CONSTRAINT_NAME = 'PRIMARY' AND COLUMN_NAME = 'id'
+            GROUP BY TABLE_NAME HAVING COUNT(*) = 1
+         ) AS valid_menu_primary_keys"
+    )->fetchColumn();
+    return $constraints === 2 && $indexes === 1 && $itemIndexes === 2 && $primaryKeys === 2
+        ? 'present'
+        : 'inconsistent';
+}
+
 /** Inspect the visibility column added by migration 009 without mutating schema. */
 function cms_migration_media_visibility_schema_state(PDO $pdo): string
 {

@@ -266,6 +266,7 @@ $createdRolePermissionsTable = false;
 $createdUserRolesTable = false;
 $createdContentItemsTable = false;
 $createdMediaItemsTable = false;
+$createdSiteMenusTable = false;
 $createdMigrationsTable = false;
 $configActivated = false;
 $temporaryConfig = null;
@@ -344,6 +345,8 @@ try {
         ['006_add_user_auth_version', 'users', 'createdUsersTable'],
         ['007_create_content_items', 'content_items', 'createdContentItemsTable'],
         ['008_create_media_items', 'media_items', 'createdMediaItemsTable'],
+        ['009_add_media_visibility', 'media_items', 'createdMediaItemsTable'],
+        ['010_create_site_menus', 'site_menus', 'createdSiteMenusTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
@@ -355,8 +358,12 @@ try {
         if (!is_string($migrationSql) || trim($migrationSql) === '') {
             throw new RuntimeException('A database migration is empty or unreadable.');
         }
+        if ($version === '010_create_site_menus') {
+            // Mark before DDL so partial two-table creation is cleaned up safely.
+            $createdSiteMenusTable = true;
+        }
         $pdo->exec($migrationSql);
-        $$createdFlag = true;
+        $createdFlag = true;
         $migrationRecord->execute([
             'version' => $version,
             'checksum' => hash('sha256', $migrationSql),
@@ -564,6 +571,16 @@ try {
             }
         }
         if (isset($pdo) && $pdo instanceof PDO) {
+            if ($createdSiteMenusTable) {
+                foreach (['site_menu_items', 'site_menus'] as $menuTable) {
+                    try {
+                        $pdo->exec('DROP TABLE IF EXISTS ' . $menuTable);
+                    } catch (Throwable) {
+                        $cleanupComplete = false;
+                        error_log('CMS installer cleanup could not remove a newly-created menu table.');
+                    }
+                }
+            }
             foreach ([
                 'media_items' => $createdMediaItemsTable,
                 'content_items' => $createdContentItemsTable,

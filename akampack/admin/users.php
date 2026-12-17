@@ -13,6 +13,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 
 $actor = cms_require_permission('users.manage');
+$canManageRoles = cms_user_has_permission((int) $actor['id'], 'roles.manage');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
     cms_security_audit_log('user_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
@@ -23,8 +24,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csr
 $pdo = cms_auth_db();
 $error = '';
 $success = '';
-
-
+$availableRoles = [];
+if ($canManageRoles) {
+    $availableRoles = $pdo->query(
+        "SELECT id, name FROM roles WHERE slug <> 'super_admin' ORDER BY is_system DESC, name ASC"
+    )->fetchAll();
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? null;
@@ -41,19 +46,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 || strlen($password) < 14 || strlen($password) > 4096) {
                 $error = 'نام کاربری یا گذرواژه با شرایط امنیتی مطابقت ندارد.';
             } else {
+                $selectedRoleIds = [];
+                if ($canManageRoles) {
+                    $submittedRoles = $_POST['role_ids'] ?? [];
+                    $allowedRoleIds = array_fill_keys(
+                        array_map(static fn (array $role): int => (int) $role['id'], $availableRoles),
+                        true
+                    );
+                    if (!is_array($submittedRoles) || count($submittedRoles) > count($availableRoles)) {
+                        $error = 'فهرست نقش‌های انتخاب‌شده معتبر نیست.';
+                    } else {
+                        foreach ($submittedRoles as $rawRoleId) {
+                            $roleId = filter_var($rawRoleId, FILTER_VALIDATE_INT);
+                            if (!$roleId || !isset($allowedRoleIds[$roleId])) {
+                                $error = 'یکی از نقش‌های انتخاب‌شده معتبر نیست.';
+                                break;
+                            }
+                            $selectedRoleIds[$roleId] = $roleId;
+                        }
+                    }
+                }
                 $hash = password_hash($password, PASSWORD_DEFAULT);
-                if (!is_string($hash)) {
+                if ($error === '' && !is_string($hash)) {
                     $error = 'ساخت حساب در حال حاضر ممکن نیست.';
-                } else {
+                } elseif ($error === '') {
                     try {
+                        $pdo->beginTransaction();
                         $insert = $pdo->prepare(
                             "INSERT INTO users (username, password_hash, status) VALUES (:username, :password_hash, 'active')"
                         );
                         $insert->execute(['username' => $username, 'password_hash' => $hash]);
+                        $newUserId = (int) $pdo->lastInsertId();
+                        if ($selectedRoleIds !== []) {
+                            $assign = $pdo->prepare(
+                                'INSERT INTO user_roles (user_id, role_id) VALUES (:user_id, :role_id)'
+                            );
+                            foreach ($selectedRoleIds as $roleId) {
+                                $assign->execute(['user_id' => $newUserId, 'role_id' => $roleId]);
+                            }
+                        }
+                        $pdo->commit();
                         cms_security_audit_log('user_created', (string) $username, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                        if ($selectedRoleIds !== []) {
+                            cms_security_audit_log('user_role_changed', (string) $newUserId . ':' . implode(',', $selectedRoleIds), filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                        }
                         header('Location: ' . CMS_BASE_PATH . '/admin/users.php?created=1', true, 303);
                         exit;
-                    } catch (PDOException $exception) {
+                    } catch (Throwable $exception) {
+                        if ($pdo->inTransaction()) {
+                            $pdo->rollBack();
+                        }
                         error_log('CMS user account creation failed: ' . $exception->getCode());
                         $error = 'ساخت حساب انجام نشد؛ ممکن است نام کاربری تکراری باشد.';
                     }
@@ -201,6 +243,15 @@ $users = $usersQuery->fetchAll();
 <input id="username" name="username" type="text" minlength="3" maxlength="64" pattern="[A-Za-z0-9_.@-]{3,64}" autocomplete="off" required>
 <label for="password">گذرواژه موقت</label>
 <input id="password" name="password" type="password" minlength="14" maxlength="4096" autocomplete="new-password" required>
+<?php if ($canManageRoles): ?>
+<h3 class="role-heading">نقش‌های حساب جدید</h3>
+<p class="hint">نقش‌های موردنیاز را همین‌جا تعیین کنید. نقش مدیرکل فقط از فرم مدیریت همان کاربر قابل واگذاری است.</p>
+<div class="role-options">
+<?php foreach ($availableRoles as $role): ?>
+<label class="role-option"><input type="checkbox" name="role_ids[]" value="<?= (int) $role['id'] ?>"><span><?= cms_escape((string) $role['name']) ?></span></label>
+<?php endforeach; ?>
+</div>
+<?php endif; ?>
 <button class="primary" type="submit">ساخت حساب</button>
 </form>
 </section>

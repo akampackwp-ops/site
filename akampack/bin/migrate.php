@@ -93,11 +93,12 @@ try {
     $contentMigration = '007_create_content_items';
     $mediaMigration = '008_create_media_items';
     $mediaVisibilityMigration = '009_add_media_visibility';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $mediaVisibilityMigration];
+    $menusMigration = '010_create_site_menus';
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $mediaVisibilityMigration, $menusMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only the reviewed upgrade path through migrations 006, 007, 008 and 009; another pending migration requires a separately reviewed upgrade path.'
+                'This runner supports only the reviewed upgrade path through migrations 006, 007, 008, 009 and 010; another pending migration requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -132,6 +133,13 @@ try {
         throw new RuntimeException('The media_items.visibility column does not match the recorded migration 009 schema.');
     }
 
+    $menusSchemaState = cms_migration_menus_schema_state($pdo);
+    $menusMigrationIsRecorded = in_array($menusMigration, $plan['applied'], true);
+    if ($menusSchemaState === 'inconsistent'
+        || ($menusMigrationIsRecorded && $menusSchemaState !== 'present')) {
+        throw new RuntimeException('The site menu tables do not match the recorded migration 010 schema.');
+    }
+
     fwrite(STDOUT, "Applied migrations: " . count($plan['applied']) . "\n");
     foreach ($plan['applied'] as $version) {
         fwrite(STDOUT, "  [applied] " . $version . "\n");
@@ -145,6 +153,7 @@ try {
     fwrite(STDOUT, "Migration 007 content schema state: " . $contentSchemaState . "\n");
     fwrite(STDOUT, "Migration 008 media schema state: " . $mediaSchemaState . "\n");
     fwrite(STDOUT, "Migration 009 media visibility state: " . $mediaVisibilityState . "\n");
+    fwrite(STDOUT, "Migration 010 menu schema state: " . $menusSchemaState . "\n");
 
     if (!$apply) {
         fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\n");
@@ -179,7 +188,13 @@ try {
                 $mediaVisibilityState = cms_migration_media_visibility_schema_state($pdo);
                 if ($mediaVisibilityState !== 'present') {
                     throw new RuntimeException('Migration 009 ran but its exact visibility postcondition could not be verified; history was not recorded.');
+                } elseif ($migration['version'] === $menusMigration && $menusSchemaState === 'missing') {
+                $pdo->exec($migration['sql']);
+                $menusSchemaState = cms_migration_menus_schema_state($pdo);
+                if ($menusSchemaState !== 'present') {
+                    throw new RuntimeException('Migration 010 ran but its exact menu schema postcondition could not be verified; history was not recorded.');
                 }
+            }
             }
 
             // Existing exact schema is accepted only as a crash-recovery
