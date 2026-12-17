@@ -226,10 +226,12 @@ return [
                     throw new RuntimeException('sitemap چندزبانه حذف نشد.');
                 }
             }
-            $map = $published . DIRECTORY_SEPARATOR . 'locale-map.html';
-            if (is_link($map)) throw new RuntimeException('نقشه مسیر زبان نمی‌تواند symlink باشد.');
-            if (is_file($map) && !@unlink($map)) {
-                throw new RuntimeException('نقشه مسیر زبان حذف نشد.');
+            foreach (['locale-map.html', 'locale-redirects.html'] as $mapName) {
+                $map = $published . DIRECTORY_SEPARATOR . $mapName;
+                if (is_link($map)) throw new RuntimeException('نقشه مسیر زبان نمی‌تواند symlink باشد.');
+                if (is_file($map) && !@unlink($map)) {
+                    throw new RuntimeException('نقشه مسیر زبان حذف نشد.');
+                }
             }
             $marker = $published . DIRECTORY_SEPARATOR . '.multilingual-active';
             if (is_link($marker)) throw new RuntimeException('نشانگر ماژول نمی‌تواند symlink باشد.');
