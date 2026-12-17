@@ -77,6 +77,20 @@ $assert(str_contains($repository, 'function cms_media_repository_filters(mixed $
 $assert(str_contains($repository, "mime_type LIKE 'video/%'") && str_contains($repository, "mime_type LIKE 'image/%'"), 'media library supports image-only and video-only category filters');
 $assert(!str_contains($repository, 'cms_media_repository_update_visibility'), 'media visibility mutation function is removed');
 $assert(str_contains($page, "cms_require_permission('media.manage')") && str_contains($page, 'cms_csrf_valid'), 'media management remains authenticated and CSRF protected');
+
+$altBegin = strpos($page, "if (\$action === 'update_alt')");
+$altTransaction = strpos($page, '$pdo->beginTransaction();', $altBegin);
+$altGuard = strpos($page, "cms_authorization_lock_permission(\$pdo, (int) \$actor['id'], 'media.manage')", $altBegin);
+$altWrite = strpos($page, 'cms_media_repository_update_alt(', $altBegin);
+$altCommit = strpos($page, '$pdo->commit();', $altBegin);
+$assert(is_int($altBegin) && is_int($altTransaction) && is_int($altGuard) && is_int($altWrite) && is_int($altCommit)
+    && $altBegin < $altTransaction && $altTransaction < $altGuard && $altGuard < $altWrite && $altWrite < $altCommit,
+    'media alternative-text updates revalidate permission inside a transaction before writing');
+$assert(str_contains($page, "throw new RuntimeException('Media-management permission was revoked.')"),
+    'media alternative-text updates abort after permission revocation');
+$assert(substr_count($page, '$pdo->rollBack();') >= 2,
+    'media management rolls back open transactions on both validation and unexpected failures');
+
 $assert(str_contains($page, 'name="media_files[]"') && str_contains($page, 'multiple') && str_contains($page, 'video/mp4') && str_contains($page, 'video/webm'), 'media form supports batch image and video upload');
 $assert(str_contains($page, '<video src=') && str_contains($page, "str_starts_with((string) \$item['mime_type'], 'video/')"), 'media library previews uploaded videos with native playback controls');
 $assert(str_contains($page, 'توضیح یا متن جایگزین رسانه') && str_contains($page, 'name="alt_text"'), 'each image has an editable alternative text field');
