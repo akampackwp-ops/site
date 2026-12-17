@@ -26,3 +26,8 @@ tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
 
 .content-summary{margin:0 0 12px;color:#52636e;font-size:12px;line-height:1.8}
 .content-tabs a:focus-visible,.pagination a:focus-visible,.content-filters a:focus-visible,.content-filters button:focus-visible,.content-filters input:focus-visible,.content-filters select:focus-visible{outline:2px solid #31576a;outline-offset:3px}
+
+.content-actions{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.content-actions form{display:inline-flex;margin:0}
+.content-actions .text-action{padding:0;border:0;background:transparent;color:#8a4c38;font:inherit;font-size:12px;cursor:pointer}
+.content-actions a:focus-visible,.content-actions button:focus-visible{outline:2px solid #31576a;outline-offset:3px}
