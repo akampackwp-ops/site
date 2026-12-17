@@ -194,7 +194,7 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
     || !str_contains($migrationRunner, 'cms_migration_media_schema_state($pdo)')
     || !str_contains($installerSource, "['008_create_media_items', 'media_items', 'createdMediaItemsTable']")
     || !str_contains($installerSource, "'media_items' => $createdMediaItemsTable")
-    || !str_contains($installerSource, '$$createdFlag = true;')
+    || !str_contains($installerSource, '${$createdFlag} = true;')
     || !str_contains($installerSource, '$createdSiteSettingsTable')
     || !str_contains($installerSource, 'DROP TABLE IF EXISTS site_settings')) {
     throw new RuntimeException('Media migration runner or installer integration is incomplete.');
