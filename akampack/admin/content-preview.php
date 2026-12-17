@@ -55,13 +55,17 @@ if ($method === 'POST') {
         }
         try {
             $fragmentDocument = cms_content_admin_decode_source($fragmentSource);
-            header('Content-Type: text/html; charset=utf-8');
-            header('X-CMS-Preview-Fragment: 1');
-            echo cms_content_render_document($fragmentDocument);
+            $fragmentHtml = cms_content_render_document($fragmentDocument);
+        } catch (LengthException $exception) {
+            http_response_code(413);
+            exit('حجم خروجی پیش‌نمایش بیش از حد مجاز است.');
         } catch (Throwable $exception) {
             http_response_code(422);
             exit('ساختار محتوای پیش‌نمایش معتبر نیست.');
         }
+        header('Content-Type: text/html; charset=utf-8');
+        header('X-CMS-Preview-Fragment: 1');
+        echo $fragmentHtml;
         exit;
     }
     $type = $_POST['content_type'] ?? 'page';
@@ -124,6 +128,9 @@ if ($method === 'POST') {
         $document = cms_content_admin_decode_source($sourceText);
         $document['title'] = $title;
         $body = cms_content_render_document($document);
+    } catch (LengthException $exception) {
+        http_response_code(413);
+        exit('حجم خروجی پیش‌نمایش بیش از حد مجاز است.');
     } catch (Throwable $exception) {
         http_response_code(422);
         exit('ساختار محتوای پیش‌نمایش معتبر نیست.');
@@ -153,6 +160,9 @@ if ($method === 'POST') {
     $seoDescription = (string) ($item['seo_description'] ?? $description);
     try {
         $body = cms_content_render_document($item['source_document']['content']);
+    } catch (LengthException $exception) {
+        http_response_code(413);
+        exit('حجم خروجی پیش‌نمایش بیش از حد مجاز است.');
     } catch (Throwable $exception) {
         error_log('CMS private preview rendering failed.');
         http_response_code(422);
