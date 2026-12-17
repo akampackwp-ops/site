@@ -11,6 +11,7 @@ return [
                 "CREATE TABLE IF NOT EXISTS mod_multilingual_languages (
                     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
                     locale VARCHAR(35) NOT NULL,
+                    url_prefix VARCHAR(35) NOT NULL DEFAULT '',
                     native_name VARCHAR(100) NOT NULL,
                     english_name VARCHAR(100) NOT NULL,
                     direction ENUM('ltr','rtl') NOT NULL DEFAULT 'ltr',
@@ -20,6 +21,7 @@ return [
                     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                     PRIMARY KEY (id),
                     UNIQUE KEY mod_multilingual_languages_locale_unique (locale),
+                    UNIQUE KEY mod_multilingual_languages_prefix_unique (url_prefix),
                     KEY mod_multilingual_languages_enabled_index (is_enabled, locale)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
@@ -99,8 +101,8 @@ return [
             );
             $source = $pdo->prepare(
                 "INSERT INTO mod_multilingual_languages
-                    (locale, native_name, english_name, direction, is_source, is_enabled)
-                 VALUES ('fa-IR', 'فارسی', 'Persian', 'rtl', 1, 1)
+                    (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
+                 VALUES ('fa-IR', '', 'فارسی', 'Persian', 'rtl', 1, 1)
                  ON DUPLICATE KEY UPDATE native_name = VALUES(native_name),
                     english_name = VALUES(english_name), direction = VALUES(direction),
                     is_source = VALUES(is_source), is_enabled = VALUES(is_enabled)"
@@ -167,14 +169,14 @@ return [
             );
             $targets = $pdo->prepare(
                 "INSERT INTO mod_multilingual_languages
-                    (locale, native_name, english_name, direction, is_source, is_enabled)
-                 VALUES (:locale, :native_name, :english_name, :direction, 0, 0)
+                    (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
+                 VALUES (:locale, :url_prefix, :native_name, :english_name, :direction, 0, 0)
                  ON DUPLICATE KEY UPDATE native_name = VALUES(native_name),
                     english_name = VALUES(english_name), direction = VALUES(direction)"
             );
             foreach ([
-                ['locale' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
-                ['locale' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
+                ['locale' => 'en', 'url_prefix' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
+                ['locale' => 'ar', 'url_prefix' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
             ] as $language) {
                 $targets->execute($language);
             }
@@ -221,6 +223,15 @@ return [
             }
             if (!in_array('body_html_hash', $columns, true)) {
                 $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN body_html_hash CHAR(64) NULL AFTER body_html_path');
+            }
+            $languageColumns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_languages')->fetchAll(PDO::FETCH_COLUMN);
+            if (!in_array('url_prefix', $languageColumns, true)) {
+                $pdo->exec("ALTER TABLE mod_multilingual_languages ADD COLUMN url_prefix VARCHAR(35) NOT NULL DEFAULT '' AFTER locale");
+                $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = LOWER(REPLACE(locale, '_', '-')) WHERE is_source = 0 AND url_prefix = ''");
+            }
+            $languageIndexes = $pdo->query('SHOW INDEX FROM mod_multilingual_languages')->fetchAll(PDO::FETCH_COLUMN, 2);
+            if (!in_array('mod_multilingual_languages_prefix_unique', $languageIndexes, true)) {
+                $pdo->exec("ALTER TABLE mod_multilingual_languages ADD UNIQUE KEY mod_multilingual_languages_prefix_unique (url_prefix)");
             }
             $pendingColumns = [
                 'pending_category_id' => 'BIGINT UNSIGNED NULL',
