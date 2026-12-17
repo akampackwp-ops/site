@@ -70,6 +70,8 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
 
     $sourceCacheKey = $connectionKey . ':' . $sourceContentId;
     if (!isset($sourceCache[$sourceCacheKey])) {
+        // Keep only the current source in memory; export rows are ordered by source ID and locale.
+        $sourceCache = [];
         $query = $pdo->prepare(
             'SELECT public_id, content_type, slug, title, excerpt, seo_title, seo_description, status, source_hash
              FROM content_items WHERE public_id = :public_id LIMIT 1'
@@ -2858,7 +2860,7 @@ function cms_multilingual_export_bundle(PDO $pdo): array
          WHERE c.status = 'published'
            AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
                 OR e.status <> 'published' OR e.equivalence_verified <> 1)
-         ORDER BY l.locale, c.public_id"
+         ORDER BY c.public_id, l.locale"
     )->fetchAll(PDO::FETCH_ASSOC);
     if (count($deltaRows) > 20000) {
         throw new RuntimeException('بسته ترجمه از سقف ۲۰٬۰۰۰ محتوای تغییرکرده عبور کرده است؛ خروجی را به چند نوبت تقسیم کنید.');
