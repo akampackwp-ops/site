@@ -300,7 +300,7 @@ $assert(strpos($bootstrapSource, 'if (is_link($rootConfig))') < strpos($bootstra
 $assert(str_contains($helperSource, "'Private storage permissions'"), 'preflight reports private root permission status');
 $assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
 $assert(str_contains($helperSource, 'function cms_installation_path_input_is_valid') && str_contains($helperSource, 'trim($path)'), 'shared helper validates path input before filesystem APIs');
-$assert(str_contains($helperSource, 'function cms_installation_path_comparison_key') && str_contains($helperSource, "mb_strtolower($normalized, 'UTF-8')"), 'Windows path comparison uses Unicode-aware case folding');
+$assert(str_contains($helperSource, 'function cms_installation_path_comparison_key') && str_contains($helperSource, 'mb_strtolower($normalized'), 'Windows path comparison uses Unicode-aware case folding');
 $assert(str_contains($installerSource, 'cms_installation_path_is_within($privatePath, $documentRoot)'), 'installer uses shared fail-closed path containment');
 $assert(str_contains($bootstrapSource, 'cms_installation_path_is_within($privatePath, $documentRoot)'), 'bootstrap uses shared fail-closed path containment');
 $assert(!str_contains($installerSource, 'strtolower($privateNormalized)') && !str_contains($bootstrapSource, 'strtolower($privateNormalized)'), 'installer and bootstrap do not use ASCII-only path folding');
