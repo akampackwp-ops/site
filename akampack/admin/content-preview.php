@@ -37,6 +37,10 @@ if ($method === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     if (($_POST['preview_fragment'] ?? null) === '1') {
+        if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'XMLHttpRequest') {
+            http_response_code(400);
+            exit('درخواست پیش‌نمایش معتبر نیست.');
+        }
         $fragmentType = $_POST['content_type'] ?? null;
         $fragmentSource = $_POST['source_json'] ?? null;
         if (!is_string($fragmentType) || !in_array($fragmentType, ['page', 'article'], true)
