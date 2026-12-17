@@ -50,6 +50,7 @@ $assert(str_contains($repository, 'function cms_content_repository_set_publish_s
 $assert(str_contains($statusRoute, 'cms_content_render_document($document)'), 'publishing validates the saved source with the public renderer');
 $assert(str_contains($statusRoute, 'cms_content_repository_set_publish_state'), 'publishing uses an optimistic repository transition');
 $assert(str_contains($list, 'value="publish"') && str_contains($list, 'value="unpublish"'), 'content list exposes publish and withdraw actions for the correct states');
+$assert(str_contains($list, "\$type === 'article' ? 'عنوان مقاله' : 'عنوان یا نشانی'") && str_contains($list, "\$type === 'article' ? 'عنوان مقاله' : 'عنوان یا slug'"), 'content list explains that article search is title-only while page search also includes slug');
 $assert(str_contains($list, "'published_at' ?? \$item['updated_at']") && str_contains($list, 'تاریخ</th>'), 'published rows display their publication date while drafts show last update');
 $assert(str_contains($contentAdmin, "'published', 'unpublished'"), 'flash notices include publishing transitions');
 $assert(str_contains($contentAdmin, "!in_array($notice['code'], ['created', 'updated', 'archived', 'restored', 'published', 'unpublished'], true)"), 'flash consumer accepts every notice code emitted by content status actions');
