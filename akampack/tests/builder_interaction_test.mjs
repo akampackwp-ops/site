@@ -19,6 +19,8 @@ const required = [
   "contentEditable='true'",
   "mediaPicker(item=>",
   "linkPicker(anchor,value=>",
+  "افزودن پیوند به متن انتخاب‌شده",
+  "range.extractContents()",
   "const safeLink=value=>",
   "const linkPicker=(()=>{",
   "const anchor=target.closest('a')",
