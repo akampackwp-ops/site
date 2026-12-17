@@ -440,6 +440,7 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
         foreach ([
             'DELETE FROM mod_multilingual_translation_jobs WHERE locale = :locale',
             'DELETE FROM mod_multilingual_build_queue WHERE locale = :locale',
+            'DELETE FROM mod_multilingual_prefix_redirects WHERE locale = :locale',
             'DELETE FROM mod_multilingual_entries WHERE locale = :locale',
             'DELETE FROM mod_multilingual_shared WHERE locale = :locale',
             'DELETE FROM mod_multilingual_categories WHERE locale = :locale',
@@ -542,6 +543,13 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         'direction' => $direction,
         'enabled' => $enabled ? 1 : 0,
     ]);
+    if ($oldPrefix !== null && $oldPrefix !== $urlPrefix) {
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_prefix_redirects (old_prefix, locale)
+             VALUES (:old_prefix, :locale)
+             ON DUPLICATE KEY UPDATE locale = VALUES(locale)"
+        )->execute(['old_prefix' => $oldPrefix, 'locale' => $locale]);
+    }
 
     try {
         cms_multilingual_build_locale_map($pdo);
