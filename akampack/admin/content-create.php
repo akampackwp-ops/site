@@ -94,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 <label class="field">خلاصه<textarea name="excerpt" maxlength="65535"><?= cms_escape($values['excerpt']) ?></textarea></label>
 <label class="field">ساختار محتوای JSON<textarea class="json-source" name="source_json" spellcheck="false" autocapitalize="off" required><?= cms_escape($sourceText) ?></textarea></label>
-<div class="form-actions"><button class="primary" type="submit">ذخیره پیش‌نویس</button><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $type) ?>">انصراف</a></div>
+<div class="form-actions"><button class="primary" type="submit">ذخیره پیش‌نویس</button><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'pages.php' : 'articles.php')) ?>">انصراف</a></div>
 </form>
 </section>
 </main>
