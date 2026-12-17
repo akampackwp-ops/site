@@ -28,6 +28,10 @@ $assert($clean['site_name'] === $valid['site_name'], 'Persian site names are ret
 $assert($clean['language'] === 'fa' && $clean['timezone'] === 'Europe/Berlin', 'language and timezone are validated');
 $assert($clean['contact_email'] === 'info@example.com', 'valid contact email is retained');
 $assert($clean['contact_phone'] === '+49 30 123456', 'valid phone is retained');
+$assert(cms_settings_validate(array_merge($valid, ['primary_menu_slug' => 'primary']))['primary_menu_slug'] === 'primary', 'published menu slug format is accepted');
+$assert(cms_settings_validate(array_merge($valid, ['primary_menu_slug' => '']))['primary_menu_slug'] === null, 'empty menu selection disables public navigation');
+$assert($throws(static fn () => cms_settings_validate(array_merge($valid, ['primary_menu_slug' => '../bad']))), 'invalid menu slug is rejected');
+
 $assert(cms_settings_validate($valid + [])['contact_email'] !== null, 'complete settings are accepted');
 $assert(cms_settings_validate(array_merge($valid, ['contact_email' => '', 'contact_phone' => '']))['contact_email'] === null, 'empty contact fields are normalized to null');
 $assert($throws(static fn () => cms_settings_validate(array_merge($valid, ['site_name' => '']))), 'empty site name is rejected');
@@ -43,7 +47,8 @@ $page = file_get_contents($root . '/admin/settings.php');
 $dashboard = file_get_contents($root . '/admin/index.php');
 $audit = file_get_contents($root . '/app/security_audit.php');
 $assert(is_string($page) && str_contains($page, "cms_require_permission('settings.manage')"), 'settings page enforces settings permission');
-$assert(str_contains($page, 'cms_csrf_valid') && str_contains($page, 'cms_settings_repository_update'), 'settings update is CSRF-protected and uses repository validation');
+$assert(str_contains($page, 'cms_csrf_valid') && str_contains($page, 'cms_settings_repository_update') && str_contains($page, 'primary_menu_slug') && str_contains($page, 'cms_menu_repository_list_published'), 'settings update is CSRF-protected and uses repository validation');
 $assert(str_contains($dashboard, '/admin/settings.php'), 'dashboard links to the settings page');
 $assert(str_contains($audit, 'site_settings_updated'), 'settings updates are included in security audit allowlist');
+$assert(str_contains(file_get_contents($root . '/app/settings_repository.php'), "status = 'published'"), 'settings repository refuses draft menus as the public primary menu');
 echo 'Settings tests passed: ' . $assertions . " assertions\n";

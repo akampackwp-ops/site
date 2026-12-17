@@ -23,6 +23,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '009_add_media_visibility',
         '010_create_site_menus',
         '011_create_site_settings',
+        '012_add_primary_menu_setting',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
@@ -218,8 +219,11 @@ function cms_migration_settings_schema_state(PDO $pdo): string
         "SELECT COLUMN_NAME, COLUMN_TYPE FROM information_schema.COLUMNS
          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'"
     )->fetchAll(PDO::FETCH_ASSOC);
-    if (!is_array($columns) || count($columns) !== count($expected)) {
+    if (!is_array($columns) || !in_array(count($columns), [count($expected), count($expected) + 1], true)) {
         return 'inconsistent';
+    }
+    if (count($columns) === count($expected) + 1) {
+        $expected['primary_menu_slug'] = 'varchar(64)';
     }
     foreach ($columns as $column) {
         $name = $column['COLUMN_NAME'] ?? '';
@@ -244,6 +248,33 @@ function cms_migration_settings_schema_state(PDO $pdo): string
     )->fetchColumn();
     return $primary === 1 && $foreign === 1 ? 'present' : 'inconsistent';
 }
+
+/** Verify the optional primary-menu selector and its foreign-key relation. */
+function cms_migration_primary_menu_setting_schema_state(PDO $pdo): string
+{
+    $column = $pdo->query(
+        "SELECT COLUMN_TYPE, IS_NULLABLE
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND COLUMN_NAME = 'primary_menu_slug'"
+    )->fetch(PDO::FETCH_ASSOC);
+    if ($column === false) {
+        return 'missing';
+    }
+    if (!is_array($column) || strtolower((string) ($column['COLUMN_TYPE'] ?? '')) !== 'varchar(64)'
+        || ($column['IS_NULLABLE'] ?? null) !== 'YES') {
+        return 'inconsistent';
+    }
+    $foreign = (int) $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
+         WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND CONSTRAINT_NAME = 'site_settings_primary_menu_fk'
+           AND COLUMN_NAME = 'primary_menu_slug' AND REFERENCED_TABLE_NAME = 'site_menus'
+           AND REFERENCED_COLUMN_NAME = 'slug'"
+    )->fetchColumn();
+    return $foreign === 1 ? 'present' : 'inconsistent';
+}
+
 
 /**
  * Validate the metadata table created by migration 007.

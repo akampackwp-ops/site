@@ -271,3 +271,13 @@ function cms_menu_repository_find_published_by_slug(PDO $pdo, string $slug): ?ar
     $menu['items'] = $items->fetchAll(PDO::FETCH_ASSOC);
     return $menu;
 }
+
+
+/** List only published menus for public-facing settings selectors. */
+function cms_menu_repository_list_published(PDO $pdo): array
+{
+    return $pdo->query(
+        "SELECT id, name, slug FROM site_menus
+         WHERE status = 'published' ORDER BY name ASC, id ASC"
+    )->fetchAll(PDO::FETCH_ASSOC);
+}

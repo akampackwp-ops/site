@@ -26,7 +26,7 @@ $assert(str_contains($index, 'http_response_code(404)'), 'missing or malformed p
 $assert(str_contains($repository, 'function cms_content_repository_find_published_by_slug'), 'repository verifies public status and canonical slug');
 $assert(str_contains($menuRepository, 'function cms_menu_repository_find_published_by_slug'), 'public menu repository only resolves published menus');
 $assert(str_contains($menuRepository, "status = 'active'"), 'public menus omit disabled links');
-$assert(str_contains($index, "cms_menu_repository_find_published_by_slug") && str_contains($index, "'primary'"), 'public shell loads the published primary menu');
+$assert(str_contains($index, "cms_menu_repository_find_published_by_slug") && str_contains($index, "primary_menu_slug"), 'public shell loads the published primary menu');
 $assert(str_contains($index, 'noopener noreferrer'), 'new-tab menu links prevent opener access');
 $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links respect subdirectory installations');
 $assert(str_contains($rewrite, '^page/') && str_contains($rewrite, '^article/'), 'Apache rewrites canonical page and article paths');
@@ -36,6 +36,8 @@ $assert(str_contains($index, 'Cache-Control: public, max-age=0, must-revalidate'
 $assert(str_contains($index, 'X-Robots-Tag: noindex, nofollow'), 'missing content is excluded from search indexing');
 $assert(str_contains($index, 'og:title') && str_contains($index, 'twitter:card'), 'public content emits social sharing metadata');
 $assert(str_contains($index, 'mailto:') && str_contains($index, 'tel:'), 'validated public contact settings are rendered as contact links');
+$assert(str_contains($index, "((\$settings['updated_at'] ?? null) === null ? 'primary' : '')"), 'legacy primary menu fallback is used only before settings are saved');
+$assert(str_contains($index, "\$config['site_name']"), 'installer site name is shown before the settings row is first saved');
 
 
 echo 'Public route tests passed: ' . $assertions . " assertions\\n";

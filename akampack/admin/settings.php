@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
+require_once dirname(__DIR__) . '/app/menu_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
 cms_admin_security_headers();
@@ -13,6 +14,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 $actor = cms_require_permission('settings.manage');
 $pdo = cms_auth_db();
+$publishedMenus = cms_menu_repository_list_published($pdo);
 $error = '';
 $notice = '';
 
@@ -29,7 +31,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } catch (InvalidArgumentException $exception) {
         $error = $exception->getMessage();
         $submitted = array_intersect_key($_POST, array_flip([
-            'site_name', 'site_tagline', 'language', 'timezone', 'contact_email', 'contact_phone',
+            'site_name', 'site_tagline', 'language', 'timezone', 'contact_email', 'contact_phone', 'primary_menu_slug',
         ]));
         $submitted = array_filter($submitted, static fn (mixed $value): bool => is_string($value));
         $settings = array_merge(cms_settings_repository_get($pdo), $submitted);
@@ -77,6 +79,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <div class="fields">
 <label>زبان پیش‌فرض<select name="language"><option value="fa"<?= $settings['language'] === 'fa' ? ' selected' : '' ?>>فارسی</option><option value="en"<?= $settings['language'] === 'en' ? ' selected' : '' ?>>English</option></select></label>
 <label>منطقه زمانی<input name="timezone" maxlength="64" dir="ltr" value="<?= cms_escape((string) $settings['timezone']) ?>" placeholder="Asia/Tehran" required><small>نمونه: Asia/Tehran، Europe/Berlin، UTC</small></label>
+</div>
+</section>
+<section>
+<h2>ناوبری عمومی</h2>
+<p class="hint">فهرستی که در هدر سایت نمایش داده می‌شود را انتخاب کنید. فقط فهرست‌های منتشرشده قابل انتخاب هستند.</p>
+<div class="fields">
+<label>فهرست اصلی سایت<select name="primary_menu_slug"><option value="">بدون فهرست</option><?php foreach ($publishedMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>"<?= ($settings['primary_menu_slug'] ?? null) === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></label>
 </div>
 </section>
 <section>

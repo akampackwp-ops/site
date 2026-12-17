@@ -30,8 +30,16 @@ try {
     $language = ($settings['language'] ?? 'fa') === 'en' ? 'en' : 'fa';
     $direction = $language === 'fa' ? 'rtl' : 'ltr';
     $siteName = is_string($settings['site_name'] ?? null) ? $settings['site_name'] : 'وب‌سایت شما';
+    if (($settings['updated_at'] ?? null) === null && is_string($config['site_name'] ?? null)) {
+        $siteName = $config['site_name'];
+    }
     $tagline = is_string($settings['site_tagline'] ?? null) ? $settings['site_tagline'] : '';
-    $primaryMenu = cms_menu_repository_find_published_by_slug($pdo, 'primary');
+    $primaryMenuSlug = is_string($settings['primary_menu_slug'] ?? null)
+        ? $settings['primary_menu_slug']
+        : (($settings['updated_at'] ?? null) === null ? 'primary' : '');
+    $primaryMenu = $primaryMenuSlug !== ''
+        ? cms_menu_repository_find_published_by_slug($pdo, $primaryMenuSlug)
+        : null;
     $basePath = rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
     $pageSlug = $_GET['page'] ?? null;
     $articleSlug = $_GET['article'] ?? null;

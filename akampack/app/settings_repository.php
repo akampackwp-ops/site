@@ -34,6 +34,11 @@ function cms_settings_validate(array $input): array
         throw new InvalidArgumentException('تلفن تماس فقط می‌تواند شامل رقم و نشانه‌های متداول تلفن باشد.');
     }
 
+    $menuSlug = $input['primary_menu_slug'] ?? '';
+    if (!is_string($menuSlug) || ($menuSlug !== '' && preg_match('/\\A[a-z][a-z0-9_-]{2,63}\\z/D', $menuSlug) !== 1)) {
+        throw new InvalidArgumentException('فهرست اصلی سایت معتبر نیست.');
+    }
+
     return [
         'site_name' => $name,
         'site_tagline' => $tagline,
@@ -41,6 +46,7 @@ function cms_settings_validate(array $input): array
         'timezone' => $timezone,
         'contact_email' => $email === '' ? null : $email,
         'contact_phone' => $phone === '' ? null : $phone,
+        'primary_menu_slug' => $menuSlug === '' ? null : $menuSlug,
     ];
 }
 
@@ -48,7 +54,7 @@ function cms_settings_validate(array $input): array
 function cms_settings_repository_get(PDO $pdo): array
 {
     $row = $pdo->query(
-        'SELECT site_name, site_tagline, language, timezone, contact_email, contact_phone, updated_at
+        'SELECT site_name, site_tagline, language, timezone, contact_email, contact_phone, primary_menu_slug, updated_at
          FROM site_settings WHERE id = 1'
     )->fetch(PDO::FETCH_ASSOC);
     return is_array($row) ? $row : [
@@ -58,6 +64,7 @@ function cms_settings_repository_get(PDO $pdo): array
         'timezone' => 'UTC',
         'contact_email' => null,
         'contact_phone' => null,
+        'primary_menu_slug' => null,
         'updated_at' => null,
     ];
 }
@@ -69,15 +76,22 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
         throw new InvalidArgumentException('شناسه کاربر معتبر نیست.');
     }
     $settings = cms_settings_validate($input);
+    if ($settings['primary_menu_slug'] !== null) {
+        $menu = $pdo->prepare("SELECT 1 FROM site_menus WHERE slug = :slug AND status = 'published'");
+        $menu->execute(['slug' => $settings['primary_menu_slug']]);
+        if ($menu->fetchColumn() === false) {
+            throw new InvalidArgumentException('فهرست اصلی باید از میان فهرست‌های منتشرشده انتخاب شود.');
+        }
+    }
     $statement = $pdo->prepare(
         'INSERT INTO site_settings
-            (id, site_name, site_tagline, language, timezone, contact_email, contact_phone, updated_by)
-         VALUES (1, :site_name, :site_tagline, :language, :timezone, :contact_email, :contact_phone, :updated_by)
+            (id, site_name, site_tagline, language, timezone, contact_email, contact_phone, primary_menu_slug, updated_by)
+         VALUES (1, :site_name, :site_tagline, :language, :timezone, :contact_email, :contact_phone, :primary_menu_slug, :updated_by)
          ON DUPLICATE KEY UPDATE
             site_name = VALUES(site_name), site_tagline = VALUES(site_tagline),
             language = VALUES(language), timezone = VALUES(timezone),
             contact_email = VALUES(contact_email), contact_phone = VALUES(contact_phone),
-            updated_by = VALUES(updated_by)'
+            primary_menu_slug = VALUES(primary_menu_slug), updated_by = VALUES(updated_by)'
     );
     $statement->execute($settings + ['updated_by' => $actorId]);
     return cms_settings_repository_get($pdo);

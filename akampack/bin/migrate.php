@@ -95,11 +95,12 @@ try {
     $mediaVisibilityMigration = '009_add_media_visibility';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $mediaVisibilityMigration, $menusMigration, $settingsMigration];
+    $primaryMenuSettingMigration = '012_add_primary_menu_setting';
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $mediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only the reviewed upgrade path through migrations 006 to 011; another pending migration requires a separately reviewed upgrade path.'
+                'This runner supports only the reviewed upgrade path through migrations 006 to 012; another pending migration requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -146,6 +147,13 @@ try {
     if ($settingsSchemaState === 'inconsistent'
         || ($settingsMigrationIsRecorded && $settingsSchemaState !== 'present')) {
         throw new RuntimeException('The site_settings table does not match the recorded migration 011 schema.');
+    }
+
+    $primaryMenuSettingState = cms_migration_primary_menu_setting_schema_state($pdo);
+    $primaryMenuSettingIsRecorded = in_array($primaryMenuSettingMigration, $plan['applied'], true);
+    if ($primaryMenuSettingState === 'inconsistent'
+        || ($primaryMenuSettingIsRecorded && $primaryMenuSettingState !== 'present')) {
+        throw new RuntimeException('The primary menu setting does not match the recorded migration 012 schema.');
     }
 
     fwrite(STDOUT, "Applied migrations: " . count($plan['applied']) . "\n");
@@ -209,6 +217,12 @@ try {
                 $settingsSchemaState = cms_migration_settings_schema_state($pdo);
                 if ($settingsSchemaState !== 'present') {
                     throw new RuntimeException('Migration 011 ran but its exact settings schema postcondition could not be verified; history was not recorded.');
+                }
+            } elseif ($migration['version'] === $primaryMenuSettingMigration && $primaryMenuSettingState === 'missing') {
+                $pdo->exec($migration['sql']);
+                $primaryMenuSettingState = cms_migration_primary_menu_setting_schema_state($pdo);
+                if ($primaryMenuSettingState !== 'present') {
+                    throw new RuntimeException('Migration 012 ran but its exact primary menu setting postcondition could not be verified; history was not recorded.');
                 }
             }
 
