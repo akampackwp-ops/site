@@ -30,6 +30,10 @@ $throws(static fn () => cms_content_render_sections(['sections' => [['type' => '
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'palette' => 'neon']]]), 'unknown palettes rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => 'javascript:alert(1)']]]), 'executable image schemes rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '//cdn.example/image.webp']]]), 'protocol-relative image URLs rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/../private/file.webp']]]), 'local image path traversal rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/%2e%2e/private/file.webp']]]), 'percent-encoded local image traversal rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/%5cprivate/file.webp']]]), 'percent-encoded local backslashes rejected');
+
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => 'https://example.com\\\\@evil.test/image.webp']]]), 'backslashes in HTTPS image URLs rejected');
 $assert(cms_content_render_image_url_is_valid('HTTPS://example.com/image.webp'), 'HTTPS scheme matching is case-insensitive');
 $assert(!cms_content_render_image_url_is_valid("https://example.com/image.webp\x7f"), 'DEL control bytes in image URLs rejected');
