@@ -590,7 +590,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     $statement = $pdo->prepare(
         "INSERT INTO mod_multilingual_entries
             (source_content_id, content_type, locale, category_id, slug, title, excerpt, status,
-             body_html_path, html_hash, source_revision, source_hash, seo_title, seo_description)
+             body_html_path, body_html_hash, source_revision, source_hash, seo_title, seo_description)
          VALUES
             (:source_content_id, :content_type, :locale, :category_id, :slug, :title, :excerpt, 'review',
              :body_html_path, :body_html_hash, :source_revision, :source_hash, :seo_title, :seo_description)
