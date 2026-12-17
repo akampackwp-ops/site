@@ -1302,7 +1302,7 @@ function cms_multilingual_build_document(
         $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR">'
             . cms_content_render_escape($sourceName) . '</a>';
         $alternates = $pdo->prepare(
-            "SELECT e.locale, e.content_type, e.slug, l.native_name
+            "SELECT e.locale, e.content_type, e.slug, l.native_name, l.url_prefix
              FROM mod_multilingual_entries e
              INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
              WHERE e.source_content_id = :source_id AND e.status = 'published'
@@ -1322,12 +1322,12 @@ function cms_multilingual_build_document(
         $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR">'
             . cms_content_render_escape(is_string($sourceLanguage) ? $sourceLanguage : 'فارسی') . '</a>';
         $alternates = $pdo->query(
-            "SELECT locale, native_name FROM mod_multilingual_languages
+            "SELECT locale, native_name, url_prefix FROM mod_multilingual_languages
              WHERE is_enabled = 1 AND is_source = 0 ORDER BY native_name"
         )->fetchAll(PDO::FETCH_ASSOC);
         foreach ($alternates as $alternate) {
             $path = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
-                . $alternate['locale'] . '/articles/';
+                . $alternate['url_prefix'] . '/articles/';
             $languageLinks[] = '<a href="' . cms_content_render_escape($path) . '" hreflang="'
                 . cms_content_render_escape($alternate['locale']) . '">' . cms_content_render_escape($alternate['native_name']) . '</a>';
         }
