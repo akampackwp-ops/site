@@ -38,7 +38,8 @@ $totalItems = cms_content_repository_count($pdo, $type, $search, $status);
 $totalPages = max(1, (int) ceil($totalItems / $limit));
 $page = min($page, $totalPages);
 $items = cms_content_repository_list($pdo, $type, $limit, ($page - 1) * $limit, $search, $status);
-$listUrl = CMS_BASE_PATH . '/admin/content.php?type=' . rawurlencode($type)
+$listPath = $type === 'page' ? 'pages.php' : 'articles.php';
+$listUrl = CMS_BASE_PATH . '/admin/' . $listPath
     . '&status=' . rawurlencode($status) . '&q=' . rawurlencode($search);
 $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
     ? cms_content_admin_flash_take($_SESSION)
@@ -60,18 +61,18 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 </header>
 <?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ذخیره شد.</div><?php endif; ?>
 <div class="content-toolbar">
-<nav class="content-tabs" aria-label="نوع محتوا">
-<a class="<?= $type === 'page' ? 'selected' : '' ?>"<?= $type === 'page' ? ' aria-current="page"' : '' ?> href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=page') ?>">برگه‌ها</a>
-<a class="<?= $type === 'article' ? 'selected' : '' ?>"<?= $type === 'article' ? ' aria-current="page"' : '' ?> href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=article') ?>">مقالات</a>
+<nav class="content-tabs" aria-label="بخش محتوا">
+<a class="<?= $type === 'page' ? 'selected' : '' ?>"<?= $type === 'page' ? ' aria-current="page"' : '' ?> href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>">برگه‌ها</a>
+<a class="<?= $type === 'article' ? 'selected' : '' ?>"<?= $type === 'article' ? ' aria-current="page"' : '' ?> href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>">مقالات</a>
 </nav>
 <a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content-create.php?type=' . $type) ?>">ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
 </div>
-<form class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php') ?>">
+<form class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">
 <input type="hidden" name="type" value="<?= cms_escape($type) ?>">
 <label>جست‌وجو در عنوان یا نشانی<input type="search" name="q" maxlength="120" value="<?= cms_escape($search) ?>" placeholder="عنوان یا slug"></label>
 <label>وضعیت<select name="status"><option value="all"<?= $status === 'all' ? ' selected' : '' ?>>همه وضعیت‌ها</option><option value="draft"<?= $status === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $status === 'published' ? ' selected' : '' ?>>منتشرشده</option><option value="archived"<?= $status === 'archived' ? ' selected' : '' ?>>بایگانی</option></select></label>
 <button class="secondary" type="submit">اعمال فیلتر</button>
-<a class="clear-filter" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $type) ?>">پاک‌کردن</a>
+<a class="clear-filter" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">پاک‌کردن</a>
 </form>
 <section class="panel">
 <p class="content-summary" role="status" aria-live="polite">تعداد <?= (int) $totalItems ?> مورد<?= $totalItems > 0 ? ' · صفحه ' . (int) $page . ' از ' . (int) $totalPages : '' ?></p>
