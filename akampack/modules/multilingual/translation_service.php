@@ -1029,7 +1029,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
             . $renderItems($grouped['root'] ?? []) . '</nav>';
     }
     if ($tagline !== '') $header .= '<p>' . cms_content_render_escape($tagline) . '</p>';
-    $header .= '</header>';
+    // The page-specific language switcher is inserted before the shared header closes.
 
     $email = (string) ($settings['contact_email'] ?? '');
     $phone = (string) ($settings['contact_phone'] ?? '');
@@ -1135,7 +1135,7 @@ function cms_multilingual_build_document(
     cms_multilingual_build_shared_chrome($pdo, $locale);
     $html .= '<link rel="canonical" href="' . cms_content_render_escape($canonical) . '">' . $alternateLinks
         . '<link rel="stylesheet" href="assets/content-renderer.css"><link rel="stylesheet" href="assets/public.css">'
-        . '</head><body class="public-site"><!--KAVEH_SHARED_HEADER-->' . $languageSwitcher
+        . '</head><body class="public-site"><!--KAVEH_SHARED_HEADER-->' . $languageSwitcher . '</header>'
         . '<main><article class="public-content">' . $bodyHtml . '</article></main><!--KAVEH_SHARED_FOOTER-->'
         . '<script src="assets/public.js" defer></script></body></html>';
     return $html;
