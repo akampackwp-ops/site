@@ -305,7 +305,7 @@ $assert(str_contains($installerSource, 'cms_installation_path_is_within($private
 $assert(str_contains($bootstrapSource, 'cms_installation_path_is_within($privatePath, $documentRoot)'), 'bootstrap uses shared fail-closed path containment');
 $assert(!str_contains($installerSource, 'strtolower($privateNormalized)') && !str_contains($bootstrapSource, 'strtolower($privateNormalized)'), 'installer and bootstrap do not use ASCII-only path folding');
 $assert(str_contains($helperSource, 'strlen($path) > 4096'), 'shared path validator enforces a byte-bounded input length');
-$assert(str_contains($helperSource, 'if ($windows) {') && str_contains($helperSource, 'return cms_installation_windows_path_is_safe($normalized);'), 'shared helper delegates Windows paths to the strict platform parser');
+$assert(str_contains($helperSource, 'if ($windows) {') && str_contains($helperSource, '&& cms_installation_windows_path_is_safe($normalized);'), 'shared helper delegates Windows paths to the strict platform parser');
 $assert(str_contains($helperSource, 'function cms_installation_windows_path_is_safe') && str_contains($helperSource, 'CONOUT') && str_contains($helperSource, "'//?/'"), 'Windows path helper rejects device namespaces and reserved path components');
 $assert(str_contains($installerSource, '$privateInput = $_POST[\'private_path\'];'), 'installer preserves the raw private path until validation');
 $assert(str_contains($installerSource, '!cms_installation_path_input_is_valid($privateInput)'), 'installer rejects raw private path control bytes before path resolution');
