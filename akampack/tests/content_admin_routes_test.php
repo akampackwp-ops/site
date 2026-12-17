@@ -297,6 +297,10 @@ $assert(!str_contains($create, 'name="source_json" required') && !str_contains($
 $assert(str_contains($create, "assets/builder.js") && str_contains($edit, "assets/builder.js"), 'builder behavior is loaded in both content workflows');
 $assert(str_contains($create, 'data-add-section="hero"') && str_contains($create, 'data-add-section="image_text"'), 'builder exposes reusable section insertion controls');
 $assert(str_contains($edit, 'ویرایش پیشرفته ساختار محتوا (JSON)'), 'advanced JSON editing remains available as fallback');
+$assert(str_contains($read('admin/assets/builder.js'), 'Object.assign({},value,{title:'), 'builder preserves legacy top-level content fields when normalizing');
+$assert(str_contains($read('admin/assets/builder.js'), "typeof value.body==='string'") && str_contains($read('admin/assets/builder.js'), "normalized.push({type:'text'"), 'builder migrates legacy body text into an editable section');
+$assert(str_contains($read('admin/assets/builder.js'), "source.addEventListener('change'") && str_contains($read('admin/assets/builder.js'), 'sourceInvalid'), 'advanced JSON edits are parsed and invalid JSON blocks submission');
+
 $assert(str_contains($read('app/content_admin.php'), "['hero', 'text', 'image_text']"), 'server validates an explicit allowlist of section types');
 $assert(str_contains($read('app/content_admin.php'), "['light', 'muted', 'dark']"), 'server validates section palette options');
 $assert(str_contains($read('app/content_admin.php'), "['left', 'right']"), 'server validates image placement options');
