@@ -592,10 +592,10 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
              body_html_path, html_hash, source_revision, source_hash, seo_title, seo_description)
          VALUES
             (:source_content_id, :content_type, :locale, :category_id, :slug, :title, :excerpt, 'review',
-             :body_html_path, :html_hash, :source_revision, :source_hash, :seo_title, :seo_description)
+             :body_html_path, :body_html_hash, :source_revision, :source_hash, :seo_title, :seo_description)
          ON DUPLICATE KEY UPDATE category_id = VALUES(category_id), slug = VALUES(slug),
             title = VALUES(title), excerpt = VALUES(excerpt), status = 'review', html_path = NULL,
-            body_html_path = VALUES(body_html_path), html_hash = VALUES(html_hash),
+            body_html_path = VALUES(body_html_path), body_html_hash = VALUES(body_html_hash), html_hash = NULL,
             source_revision = VALUES(source_revision), source_hash = VALUES(source_hash),
             seo_title = VALUES(seo_title), seo_description = VALUES(seo_description),
             equivalence_verified = 0, verified_by = NULL, verified_at = NULL"
@@ -609,7 +609,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         'title' => $result['metadata']['title'],
         'excerpt' => $result['metadata']['excerpt'] !== '' ? $result['metadata']['excerpt'] : null,
         'body_html_path' => $relative,
-        'html_hash' => $htmlHash,
+        'body_html_hash' => $htmlHash,
         'source_revision' => $result['source_revision'],
         'source_hash' => $result['source_hash'],
         'seo_title' => $result['metadata']['seo_title'] !== '' ? $result['metadata']['seo_title'] : null,
@@ -789,7 +789,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     }
     $bodyHtml = file_get_contents($sourceHtml);
     if (!is_string($bodyHtml) || strlen($bodyHtml) > 33554432
-        || !hash_equals((string) $entry['html_hash'], hash('sha256', $bodyHtml))) {
+        || !hash_equals((string) $entry['body_html_hash'], hash('sha256', $bodyHtml))) {
         throw new RuntimeException('فایل HTML ترجمه تغییر کرده یا معتبر نیست.');
     }
     $language = $pdo->prepare('SELECT direction FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1');
@@ -928,7 +928,7 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
         throw new RuntimeException('بدنه HTML ترجمه پیدا نشد.');
     }
     $body = file_get_contents($bodyFile);
-    if (!is_string($body) || !hash_equals((string) $entry['html_hash'], hash('sha256', $body))) {
+    if (!is_string($body) || !hash_equals((string) $entry['body_html_hash'], hash('sha256', $body))) {
         throw new RuntimeException('هش بدنه HTML ترجمه با فایل ذخیره‌شده مطابقت ندارد.');
     }
     $language = $pdo->prepare('SELECT direction FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1');
