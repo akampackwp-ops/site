@@ -13,6 +13,55 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     exit('روش درخواست مجاز نیست.');
 }
 
+function cms_content_admin_gregorian_to_jalali(int $gy, int $gm, int $gd): array
+{
+    $monthDays = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    $jy = $gy > 1600 ? 979 : 0;
+    $gy -= $gy > 1600 ? 1600 : 621;
+    $gy2 = $gm > 2 ? $gy + 1 : $gy;
+    $days = 365 * $gy
+        + intdiv($gy2 + 3, 4)
+        - intdiv($gy2 + 99, 100)
+        + intdiv($gy2 + 399, 400)
+        - 80 + $gd + $monthDays[$gm - 1];
+    $jy += 33 * intdiv($days, 12053);
+    $days %= 12053;
+    $jy += 4 * intdiv($days, 1461);
+    $days %= 1461;
+    if ($days > 365) {
+        $jy += intdiv($days - 1, 365);
+        $days = ($days - 1) % 365;
+    }
+    if ($days < 186) {
+        $jm = 1 + intdiv($days, 31);
+        $jd = 1 + ($days % 31);
+    } else {
+        $jm = 7 + intdiv($days - 186, 30);
+        $jd = 1 + (($days - 186) % 30);
+    }
+    return [$jy, $jm, $jd];
+}
+
+function cms_content_admin_tehran_datetime(mixed $value): string
+{
+    if (!is_string($value) || trim($value) === '') {
+        return '—';
+    }
+    try {
+        $date = (new DateTimeImmutable($value, new DateTimeZone('UTC')))
+            ->setTimezone(new DateTimeZone('Asia/Tehran'));
+        [$year, $month, $day] = cms_content_admin_gregorian_to_jalali(
+            (int) $date->format('Y'),
+            (int) $date->format('n'),
+            (int) $date->format('j')
+        );
+        $formatted = sprintf('%04d/%02d/%02d · %s', $year, $month, $day, $date->format('H:i'));
+        return strtr($formatted, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
+    } catch (Throwable) {
+        return '—';
+    }
+}
+
 $actor = cms_require_permission('content.manage');
 
 $type = $_GET['type'] ?? 'page';
@@ -60,12 +109,12 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <h1><?= $type === 'page' ? 'مدیریت برگه‌ها' : 'مدیریت مقالات' ?></h1>
 <a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a>
 </header>
-<?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ذخیره شد.</div><?php elseif ($notice === 'archived'): ?><div class="notice ok" role="status">محتوا بایگانی شد.</div><?php elseif ($notice === 'restored'): ?><div class="notice ok" role="status">محتوا به پیش‌نویس بازگردانده شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php elseif ($notice === 'unpublished'): ?><div class="notice ok" role="status">محتوا از انتشار خارج شد.</div><?php endif; ?>
+<?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ذخیره شد.</div><?php elseif ($notice === 'archived'): ?><div class="notice ok" role="status">محتوا بایگانی شد.</div><?php elseif ($notice === 'restored'): ?><div class="notice ok" role="status">محتوا به پیش‌نویس بازگردانده شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php endif; ?>
 <div class="content-toolbar">
 <a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-create.php' : 'article-create.php')) ?>"> <?= cms_ui_icon('plus') ?>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
 </div>
 <form class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">
-<label>جست‌وجو در <?= $type === 'article' ? 'عنوان مقاله' : 'عنوان یا نشانی' ?><input type="search" name="q" maxlength="120" value="<?= cms_escape($search) ?>" placeholder="<?= $type === 'article' ? 'عنوان مقاله' : 'عنوان یا slug' ?>"></label>
+<label>جست‌وجو در <?= $type === 'article' ? 'عنوان مقاله' : 'عنوان برگه' ?><input type="search" name="q" maxlength="120" value="<?= cms_escape($search) ?>" placeholder="<?= $type === 'article' ? 'عنوان مقاله' : 'عنوان برگه' ?>"></label>
 <label>وضعیت<select name="status"><option value="all"<?= $status === 'all' ? ' selected' : '' ?>>همه وضعیت‌ها</option><option value="draft"<?= $status === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $status === 'published' ? ' selected' : '' ?>>منتشرشده</option><option value="archived"<?= $status === 'archived' ? ' selected' : '' ?>>بایگانی</option></select></label>
 <button class="secondary" type="submit">اعمال فیلتر</button>
 <a class="clear-filter" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">پاک‌کردن</a>
@@ -74,52 +123,23 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <p class="content-summary" role="status" aria-live="polite">تعداد <?= (int) $totalItems ?> مورد<?= $totalItems > 0 ? ' · صفحه ' . (int) $page . ' از ' . (int) $totalPages : '' ?></p>
 <div class="table-wrap">
 <table>
-<thead><tr><th scope="col">عنوان</th><th scope="col">نشانی</th><th scope="col">وضعیت</th><th scope="col">تاریخ</th><th scope="col">عملیات</th></tr></thead>
+<thead><tr><th scope="col">عنوان</th><th scope="col">وضعیت</th><th scope="col">تاریخ و ساعت</th></tr></thead>
 <tbody>
 <?php foreach ($items as $item): ?>
+<?php
+$editUrl = CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode((string) $item['public_id']);
+$viewUrl = CMS_BASE_PATH . '/index.php?' . ($type === 'page' ? 'page=' : 'article=') . rawurlencode((string) $item['slug']);
+?>
 <tr>
-<th scope="row"><?= cms_escape((string) $item['title']) ?></th>
-<td dir="ltr"><?= cms_escape((string) $item['slug']) ?></td>
+<th scope="row" class="content-title-cell">
+<a class="content-title-edit" href="<?= cms_escape($editUrl) ?>"><?= cms_escape((string) $item['title']) ?></a>
+<?php if ($item['status'] === 'published'): ?><a class="content-title-view" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">نمایش</a><?php endif; ?>
+</th>
 <td><?= $item['status'] === 'draft' ? 'پیش‌نویس' : ($item['status'] === 'published' ? 'منتشرشده' : 'بایگانی') ?></td>
-<td><?= cms_escape((string) ($item['status'] === 'published' ? ($item['published_at'] ?? $item['updated_at']) : $item['updated_at'])) ?></td>
-<td class="content-actions">
-<?php if ($item['status'] === 'draft'): ?>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode((string) $item['public_id'])) ?>"> <?= cms_ui_icon('pencil') ?>ویرایش پیش‌نویس</a>
-<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content-status.php') ?>">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
-<input type="hidden" name="expected_hash" value="<?= cms_escape((string) $item['source_hash']) ?>">
-<input type="hidden" name="action" value="publish">
-<button class="text-action" type="submit"> <?= cms_ui_icon('eye') ?>انتشار</button></form>
-<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content-status.php') ?>">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
-<input type="hidden" name="expected_hash" value="<?= cms_escape((string) $item['source_hash']) ?>">
-<input type="hidden" name="action" value="archive">
-<button class="text-action" type="submit"> <?= cms_ui_icon('archive') ?>بایگانی</button></form>
-<?php elseif ($item['status'] === 'archived'): ?>
-<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content-status.php') ?>">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
-<input type="hidden" name="expected_hash" value="<?= cms_escape((string) $item['source_hash']) ?>">
-<input type="hidden" name="action" value="restore">
-<button class="text-action" type="submit"> <?= cms_ui_icon('rotate-ccw') ?>بازگردانی به پیش‌نویس</button></form>
-<?php elseif ($item['status'] === 'published'): ?>
-<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content-status.php') ?>">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
-<input type="hidden" name="expected_hash" value="<?= cms_escape((string) $item['source_hash']) ?>">
-<input type="hidden" name="action" value="unpublish">
-<button class="text-action" type="submit"> <?= cms_ui_icon('rotate-ccw') ?>خروج از انتشار</button></form>
-<?php else: ?>—<?php endif; ?>
-</td>
+<td class="content-date" dir="rtl"><?= cms_escape(cms_content_admin_tehran_datetime($item['updated_at'] ?? null)) ?></td>
 </tr>
 <?php endforeach; ?>
-<?php if ($items === []): ?><tr><td colspan="5"><?= ($search !== '' || $status !== 'all') ? 'محتوایی با فیلترهای انتخاب‌شده پیدا نشد.' : 'هنوز محتوایی در این بخش ثبت نشده است.' ?></td></tr><?php endif; ?>
+<?php if ($items === []): ?><tr><td colspan="3"><?= ($search !== '' || $status !== 'all') ? 'محتوایی با فیلترهای انتخاب‌شده پیدا نشد.' : 'هنوز محتوایی در این بخش ثبت نشده است.' ?></td></tr><?php endif; ?>
 </tbody>
 </table>
 </div>
