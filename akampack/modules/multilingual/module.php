@@ -1,0 +1,102 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/translation_service.php';
+
+return [
+    'lifecycle' => [
+        'install' => static function (array $context): void {
+            $pdo = ($context['database'])();
+            $pdo->exec(
+                "CREATE TABLE IF NOT EXISTS mod_multilingual_languages (
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                    locale VARCHAR(35) NOT NULL,
+                    native_name VARCHAR(100) NOT NULL,
+                    english_name VARCHAR(100) NOT NULL,
+                    direction ENUM('ltr','rtl') NOT NULL DEFAULT 'ltr',
+                    is_source TINYINT(1) NOT NULL DEFAULT 0,
+                    is_enabled TINYINT(1) NOT NULL DEFAULT 1,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    PRIMARY KEY (id),
+                    UNIQUE KEY mod_multilingual_languages_locale_unique (locale),
+                    KEY mod_multilingual_languages_enabled_index (is_enabled, locale)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            );
+            $pdo->exec(
+                "CREATE TABLE IF NOT EXISTS mod_multilingual_categories (
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                    locale VARCHAR(35) NOT NULL,
+                    name VARCHAR(190) NOT NULL,
+                    slug VARCHAR(190) NOT NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    PRIMARY KEY (id),
+                    UNIQUE KEY mod_multilingual_categories_locale_slug_unique (locale, slug),
+                    KEY mod_multilingual_categories_locale_name_index (locale, name)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            );
+            $pdo->exec(
+                "CREATE TABLE IF NOT EXISTS mod_multilingual_entries (
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                    source_content_id CHAR(26) NOT NULL,
+                    content_type ENUM('page','article') NOT NULL,
+                    locale VARCHAR(35) NOT NULL,
+                    category_id BIGINT UNSIGNED NULL,
+                    slug VARCHAR(190) NOT NULL,
+                    title VARCHAR(360) NOT NULL,
+                    excerpt VARCHAR(1000) NULL,
+                    status ENUM('draft','review','published','archived') NOT NULL DEFAULT 'draft',
+                    html_path VARCHAR(255) NULL,
+                    html_hash CHAR(64) NULL,
+                    source_revision INT UNSIGNED NOT NULL,
+                    source_hash CHAR(64) NOT NULL,
+                    seo_title VARCHAR(360) NULL,
+                    seo_description VARCHAR(500) NULL,
+                    equivalence_verified TINYINT(1) NOT NULL DEFAULT 0,
+                    verified_by BIGINT UNSIGNED NULL,
+                    verified_at TIMESTAMP NULL DEFAULT NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    published_at TIMESTAMP NULL DEFAULT NULL,
+                    PRIMARY KEY (id),
+                    UNIQUE KEY mod_multilingual_entries_source_locale_unique (source_content_id, locale),
+                    UNIQUE KEY mod_multilingual_entries_locale_slug_unique (locale, slug),
+                    KEY mod_multilingual_entries_locale_status_published_index (locale, status, published_at),
+                    KEY mod_multilingual_entries_category_index (category_id, status, published_at),
+                    KEY mod_multilingual_entries_source_index (source_content_id),
+                    CONSTRAINT mod_multilingual_entries_category_fk
+                        FOREIGN KEY (category_id) REFERENCES mod_multilingual_categories (id)
+                        ON UPDATE RESTRICT ON DELETE SET NULL,
+                    CONSTRAINT mod_multilingual_entries_verified_by_fk
+                        FOREIGN KEY (verified_by) REFERENCES users (id)
+                        ON UPDATE RESTRICT ON DELETE SET NULL
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            );
+            $source = $pdo->prepare(
+                "INSERT INTO mod_multilingual_languages
+                    (locale, native_name, english_name, direction, is_source, is_enabled)
+                 VALUES ('fa-IR', 'فارسی', 'Persian', 'rtl', 1, 1)
+                 ON DUPLICATE KEY UPDATE native_name = VALUES(native_name),
+                    english_name = VALUES(english_name), direction = VALUES(direction),
+                    is_source = VALUES(is_source), is_enabled = VALUES(is_enabled)"
+            );
+            $source->execute();
+        },
+        'activate' => static function (array $context): void {
+            // Schema and data are created only during install; activation is intentionally lightweight.
+        },
+        'deactivate' => static function (array $context): void {
+            // Preserve all language metadata, translation HTML and review history.
+        },
+        'update' => static function (array $context): void {
+            // Versioned schema upgrades are added as forward-only migrations.
+        },
+    ],
+    'routes' => [],
+    'services' => [
+        'translation.export_package' => 'cms_multilingual_export_package',
+        'translation.import_package' => 'cms_multilingual_import_package',
+        'translation.languages' => 'cms_multilingual_languages',
+    ],
+];
