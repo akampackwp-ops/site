@@ -343,6 +343,8 @@ $assert(str_contains($preview, "strlen(\$sourceText) > 5242880"), 'preview enfor
 
 $assert(str_contains($preview, "cms_content_render_document(\$document)"), 'unsaved preview renders with the exact shared server renderer');
 $assert(str_contains($preview, "($_POST['preview_fragment'] ?? null) === '1'"), 'preview route exposes a dedicated fragment response mode');
+$assert(str_contains($preview, "\$_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'XMLHttpRequest'"), 'fragment preview requires the explicit same-origin AJAX request marker');
+$assert(strpos($preview, "HTTP_X_REQUESTED_WITH") < strpos($preview, "\$fragmentSource = \$_POST['source_json'] ?? null"), 'fragment requests are rejected before decoding or rendering submitted source');
 $assert(strpos($preview, "cms_csrf_valid(\$_POST['csrf'] ?? null)") < strpos($preview, "($_POST['preview_fragment'] ?? null) === '1'"), 'server-rendered fragment mode is protected by CSRF validation');
 $assert(str_contains($preview, "cms_content_admin_decode_source(\$fragmentSource)") && str_contains($preview, "cms_content_render_document(\$fragmentDocument)"), 'fragment mode validates JSON and renders only through the shared renderer');
 $assert(str_contains($preview, "header('Content-Type: text/html; charset=utf-8')"), 'fragment mode declares an explicit UTF-8 HTML response');
@@ -388,4 +390,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (314 assertions).\n";
+echo "Content admin route contract tests passed (316 assertions).\n";
