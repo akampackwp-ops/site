@@ -152,7 +152,7 @@ const mediaPicker=(()=>{
     card.append(preview);list.append(card);
    });
    if(result.total_pages>1){const previous=el('button','','صفحه قبل');previous.type='button';previous.disabled=result.page<=1;previous.addEventListener('click',()=>load(result.page-1));const current=el('span','',result.page+' از '+result.total_pages);const next=el('button','','صفحه بعد');next.type='button';next.disabled=result.page>=result.total_pages;next.addEventListener('click',()=>load(result.page+1));pages.append(previous,current,next);}
-  }catch(error){if(sequence!==requestSequence||error.name==='AbortError')return;message.textContent=failureMessage;}
+  }catch(error){if(sequence!==requestSequence||error.name==='AbortError')return;const detail=error&&typeof error.message==='string'?error.message.slice(0,160):'خطای نامشخص';message.textContent=failureMessage+' (جزئیات: '+detail+')';}
  };
  multiToggle.addEventListener('change',()=>{multiple=multiToggle.checked;selectedItems.clear();confirm.hidden=!multiple;confirm.disabled=true;confirm.textContent='تأیید انتخاب‌ها';load(1);});
 
