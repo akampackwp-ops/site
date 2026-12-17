@@ -1,6 +1,13 @@
 <?php
 declare(strict_types=1);
 
+if (!function_exists('cms_authorization_lock_permission')) {
+    function cms_authorization_lock_permission(PDO $pdo, int $userId, string $permission): bool
+    {
+        return $pdo->inTransaction() && $userId > 0 && $permission === 'content.manage';
+    }
+}
+
 require_once dirname(__DIR__) . '/app/content_repository.php';
 
 $assert = static function (bool $condition, string $label): void {
@@ -219,9 +226,9 @@ try {
     $assert($second['status'] === 'draft', 'second draft remains isolated');
     $tests += 5;
 
-    $archived = cms_content_repository_set_archive_state($pdo, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived');
+    $archived = cms_content_repository_set_archive_state($pdo, 7, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived');
     $assert($archived['status'] === 'archived', 'draft can be archived');
-    $throws(static fn () => cms_content_repository_set_archive_state($pdo, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived'), 'stale archive transition rejected');
+    $throws(static fn () => cms_content_repository_set_archive_state($pdo, 7, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived'), 'stale archive transition rejected');
     $throws(static fn () => cms_content_repository_set_archive_state($pdo, $second['public_id'], 'page', $second['source_hash'], 'archived', 'published'), 'archive API cannot publish content');
     $throws(static fn () => cms_content_repository_set_archive_state($pdo, $second['public_id'], 'article', $second['source_hash'], 'archived', 'draft'), 'archive transition cannot cross content types');
     $restoredSecond = cms_content_repository_set_archive_state($pdo, $second['public_id'], 'page', $second['source_hash'], 'archived', 'draft');
@@ -229,7 +236,8 @@ try {
     $tests += 5;
 
     $throws(static fn () => cms_content_repository_set_publish_state(
-        $pdo, $second['public_id'], 'page', $second['source_hash'], 'archived', 'published'
+        $pdo,
+        7, $second['public_id'], 'page', $second['source_hash'], 'archived', 'published'
     ), 'archived content cannot be published directly');
     $throws(static fn () => cms_content_repository_set_publish_state(
         $pdo, $second['public_id'], 'article', $second['source_hash'], 'draft', 'published'
@@ -289,6 +297,11 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
     $pageFiles = glob($jsonRoot . '/pages/*.json') ?: [];
     $assert(count($pageFiles) === 2, 'failed transaction source compensated');
     $tests += 3;
+
+    $assert(strpos($repositorySource, "cms_authorization_lock_permission($pdo, $actorId, 'content.manage')") !== false
+        && strpos($repositorySource, '$pdo->beginTransaction();') < strpos($repositorySource, "cms_authorization_lock_permission($pdo, $actorId, 'content.manage')"),
+        'content status mutations revalidate permission inside their transactions');
+    $tests++;
 
     $throws(static fn () => cms_content_repository_list($pdo, 'page', 101, 0), 'oversized page size rejected');
     $throws(static fn () => cms_content_repository_list($pdo, 'article', 10, -1), 'negative offset rejected');
