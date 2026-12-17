@@ -155,5 +155,6 @@ return [
         'translation.import_shared' => 'cms_multilingual_import_shared',
         'translation.queue_rebuild' => 'cms_multilingual_queue_rebuild',
         'translation.publish_entry' => 'cms_multilingual_publish_entry',
+        'translation.process_queue' => 'cms_multilingual_process_queue',
     ],
 ];
