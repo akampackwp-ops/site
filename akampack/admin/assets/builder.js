@@ -158,7 +158,31 @@ const renderOutline=()=>{
   li.append(b);outline.append(li);
  });
 };
-const move=(i,d)=>{const n=i+d;if(n<0||n>=data.sections.length)return;[data.sections[i],data.sections[n]]=[data.sections[n],data.sections[i]];selected=n;sync();render();canvas.querySelector('[data-section-index="'+n+'"]')?.focus();};
+const reorder=(from,to)=>{if(from<0||from>=data.sections.length||to<0||to>=data.sections.length||from===to)return;const [item]=data.sections.splice(from,1);data.sections.splice(to,0,item);selected=to;sync();render();canvas.querySelector('[data-section-index="'+to+'"]')?.focus();};
+const move=(i,d)=>reorder(i,i+d);
+let contextMenu=null,contextMenuCleanup=null,longPressTimer=0,longPressTriggered=false;
+const closeContextMenu=()=>{if(contextMenuCleanup){contextMenuCleanup();contextMenuCleanup=null;}contextMenu?.remove();contextMenu=null;};
+const openContextMenu=(index,x,y)=>{
+ if(!data.sections[index])return;
+ closeContextMenu();selected=index;renderOutline();
+ const menu=el('div','builder-context-menu');menu.setAttribute('role','menu');menu.setAttribute('aria-label','عملیات سکشن');
+ const actions=[
+  ['تکثیر سکشن',()=>{if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن مجاز است.';return;}data.sections.splice(index+1,0,JSON.parse(JSON.stringify(data.sections[index])));selected=index+1;sync();render();}],
+  ['انتقال به بالا',()=>{if(index>0)reorder(index,index-1);}],
+  ['انتقال به پایین',()=>{if(index<data.sections.length-1)reorder(index,index+1);}],
+  ['حذف سکشن',()=>{if(confirm('این سکشن حذف شود؟')){data.sections.splice(index,1);selected=Math.min(index,data.sections.length-1);sync();render();}}]
+ ];
+ actions.forEach(([label,action],i)=>{const button=el('button',i===3?'is-danger':'',label);button.type='button';button.setAttribute('role','menuitem');button.disabled=(i===1&&index===0)||(i===2&&index===data.sections.length-1)||(i===3&&data.sections.length===0);button.addEventListener('click',()=>{closeContextMenu();action();});menu.append(button);});
+ document.body.append(menu);contextMenu=menu;
+ const left=Math.max(8,Math.min(x,window.innerWidth-menu.offsetWidth-8)),top=Math.max(8,Math.min(y,window.innerHeight-menu.offsetHeight-8));
+ menu.style.left=left+'px';menu.style.top=top+'px';
+ const first=menu.querySelector('button');first?.focus();
+ const outside=event=>{if(!menu.contains(event.target))closeContextMenu();};
+ const keydown=event=>{if(event.key==='Escape'){event.preventDefault();closeContextMenu();}};
+ const cleanup=()=>{document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keydown,true);};
+ contextMenuCleanup=cleanup;
+ document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',keydown,true);
+};
 const render=()=>{
  canvas.replaceChildren();
  if(!data.sections.length){const empty=el('div','builder-empty');empty.append(el('strong','','صفحه هنوز سکشنی ندارد.'),el('p','','از دکمه‌های بالا یک سکشن اضافه کنید؛ پیش‌نمایش بلافاصله ساخته می‌شود.'));canvas.append(empty);}
@@ -166,6 +190,20 @@ const render=()=>{
  data.sections.forEach((s,i)=>{
   const card=el('section','builder-section palette-'+s.palette+(s.type==='hero'?' is-hero':'')+(s.type==='image_text'?' image-'+s.image_position:''));card.dataset.sectionIndex=String(i);card.setAttribute('aria-label','سکشن '+(i+1));card.tabIndex=0;
   const tools=el('div','builder-section-tools');tools.append(el('span','builder-section-name',(i+1)+' · '+(s.type==='hero'?'معرفی':s.type==='image_text'?'متن و تصویر':'متن')));
+  const drag=el('button','builder-tool-button builder-drag-handle','جابجایی');drag.type='button';drag.draggable=true;drag.setAttribute('aria-label','کشیدن برای جابه‌جایی سکشن '+(i+1));drag.title='برای جابه‌جایی، بکشید و رها کنید';
+  drag.addEventListener('dragstart',event=>{event.dataTransfer?.setData('text/plain',String(i));if(event.dataTransfer)event.dataTransfer.effectAllowed='move';card.classList.add('is-dragging');});
+  drag.addEventListener('dragend',()=>{card.classList.remove('is-dragging');canvas.querySelectorAll('.is-drop-target').forEach(node=>node.classList.remove('is-drop-target'));});
+  card.addEventListener('dragover',event=>{if(!event.dataTransfer?.types.includes('text/plain'))return;event.preventDefault();event.dataTransfer.dropEffect='move';card.classList.add('is-drop-target');});
+  card.addEventListener('dragleave',event=>{if(!card.contains(event.relatedTarget))card.classList.remove('is-drop-target');});
+  card.addEventListener('drop',event=>{event.preventDefault();card.classList.remove('is-drop-target');const from=Number(event.dataTransfer?.getData('text/plain'));if(Number.isInteger(from)&&from!==i)reorder(from,i);});
+  drag.addEventListener('click',()=>{selected=i;renderOutline();status.textContent='برای جابه‌جایی، دکمه‌های بالا و پایین یا کشیدن این دستگیره را استفاده کنید.';});
+  tools.append(drag);
+  card.addEventListener('contextmenu',event=>{event.preventDefault();openContextMenu(i,event.clientX,event.clientY);});
+  card.addEventListener('pointerdown',event=>{if(event.pointerType!=='touch'||event.target.closest('button,input,select,a'))return;longPressTriggered=false;window.clearTimeout(longPressTimer);longPressTimer=window.setTimeout(()=>{longPressTriggered=true;openContextMenu(i,event.clientX,event.clientY);},550);});
+  ['pointerup','pointercancel','pointerleave'].forEach(name=>card.addEventListener(name,()=>window.clearTimeout(longPressTimer)));
+  card.addEventListener('click',event=>{if(longPressTriggered){event.preventDefault();event.stopPropagation();longPressTriggered=false;}});
+  card.addEventListener('keydown',event=>{if((event.shiftKey&&event.key==='F10')||event.key==='ContextMenu'){event.preventDefault();const rect=card.getBoundingClientRect();openContextMenu(i,rect.left+24,rect.top+24);}});
+
   [['بالا',-1],['پایین',1]].forEach(([label,delta])=>{const b=el('button','builder-tool-button',label);b.type='button';b.disabled=i+delta<0||i+delta>=data.sections.length;b.setAttribute('aria-label','انتقال سکشن '+(i+1)+(delta<0?' به بالا':' به پایین'));b.addEventListener('click',()=>move(i,delta));tools.append(b);});
   const remove=el('button','builder-tool-button is-danger','حذف');remove.type='button';remove.setAttribute('aria-label','حذف سکشن '+(i+1));remove.addEventListener('click',()=>{if(confirm('این سکشن حذف شود؟')){data.sections.splice(i,1);selected=Math.min(i,data.sections.length-1);sync();render();const next=canvas.querySelector('[data-section-index="'+selected+'"]');(next||buttons[0])?.focus();}});tools.append(remove);card.append(tools);
   const body=el('div','builder-section-body');
