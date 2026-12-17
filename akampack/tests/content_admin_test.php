@@ -25,7 +25,7 @@ cms_content_admin_flash_set($session, 'created', 1000);
 $assert(isset($session['cms_content_notice']), 'flash notice stored in session');
 $assert(cms_content_admin_flash_take($session, 1001) === 'created', 'valid flash notice consumed');
 $assert(!isset($session['cms_content_notice']), 'consumed notice erased');
-foreach (['archived', 'restored'] as $noticeCode) {
+foreach (['archived', 'restored', 'published', 'unpublished', 'updated'] as $noticeCode) {
     cms_content_admin_flash_set($session, $noticeCode, 1000);
     $assert(cms_content_admin_flash_take($session, 1001) === $noticeCode, $noticeCode . ' flash notice can be consumed');
 }
