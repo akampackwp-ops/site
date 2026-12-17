@@ -1655,13 +1655,15 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
             throw new RuntimeException('منبع فارسی هنگام انتشار تغییر کرده است؛ ترجمه باید دوباره ساخته شود.');
         }
         $lockedLanguage = $pdo->prepare(
-            'SELECT is_enabled, is_source FROM mod_multilingual_languages WHERE locale = :locale FOR UPDATE'
+            'SELECT is_enabled, is_source, url_prefix, direction FROM mod_multilingual_languages WHERE locale = :locale FOR UPDATE'
         );
         $lockedLanguage->execute(['locale' => $locale]);
         $lockedLanguageRow = $lockedLanguage->fetch(PDO::FETCH_ASSOC);
         if (!is_array($lockedLanguageRow) || (int) $lockedLanguageRow['is_enabled'] !== 1
-            || (int) $lockedLanguageRow['is_source'] === 1) {
-            throw new RuntimeException('زبان مقصد هنگام انتشار غیرفعال شده است.');
+            || (int) $lockedLanguageRow['is_source'] === 1
+            || (string) $lockedLanguageRow['url_prefix'] !== $urlPrefix
+            || (string) $lockedLanguageRow['direction'] !== $direction) {
+            throw new RuntimeException('تنظیمات زبان مقصد هنگام انتشار تغییر کرده است؛ خروجی باید دوباره ساخته شود.');
         }
         $update = $pdo->prepare(
             "UPDATE mod_multilingual_entries
