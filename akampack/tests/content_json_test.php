@@ -13,6 +13,7 @@ define('CMS_JSON_PATH', $jsonRoot);
 
 $tests = 0;
 $assert = static function (bool $condition, string $label) use (&$tests): void {
+    $tests++;
 
     if (!$condition) {
         throw new RuntimeException('Content JSON test failed: ' . $label);
