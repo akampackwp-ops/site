@@ -44,4 +44,13 @@ $assert($grantGuard !== false, 'A non-super-admin role manager must not be able 
 $assert($preserveGuard !== false, 'A non-super-admin role manager must not remove an existing super-admin assignment.');
 $assert($roleOptionsFilter !== false, 'Super-admin role must be hidden from non-super-admin role managers.');
 
+$csrfCheck = strpos($roleEditSource, "if (!cms_csrf_valid($_POST['csrf'] ?? null))");
+$databaseConnect = strpos($roleEditSource, '$pdo = cms_auth_db();');
+$idValidation = strpos($roleEditSource, "if (!$userId || $userId < 1)");
+$transactionStart = strpos($roleEditSource, '$pdo->beginTransaction();');
+$assert($csrfCheck !== false && $databaseConnect !== false && $csrfCheck < $databaseConnect, 'Role edit route must reject invalid CSRF before its role lookup query.');
+$assert($idValidation !== false && $databaseConnect !== false && $idValidation < $databaseConnect, 'Role edit route must validate target ID before opening its database connection.');
+$assert($transactionStart !== false && $roleEditRoleLock !== false && $transactionStart < $roleEditRoleLock, 'Super-admin role lock must be acquired inside the role update transaction.');
+$assert(strpos($roleEditSource, "if (!$canManageRoles)") !== false, 'Only users with role-management permission may submit role changes.');
+
 echo 'User role concurrency source checks passed (' . $assertions . " assertions).\n";
