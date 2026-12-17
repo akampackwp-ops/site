@@ -1,5 +1,7 @@
 'use strict';
 
+document.documentElement.classList.add('js');
+
 const toggle = document.querySelector('.public-menu-toggle');
 const header = toggle?.closest('.public-header');
 const navigation = document.getElementById('public-navigation');
