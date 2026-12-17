@@ -169,7 +169,9 @@ function cms_content_repository_list(
         // INSTR avoids treating user-supplied percent/underscore as LIKE wildcards.
         $sql .= ' AND (INSTR(title, :title_search) > 0 OR INSTR(slug, :slug_search) > 0)';
     }
-    $sql .= ' ORDER BY updated_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset';
+    $sql .= $status === 'published'
+        ? ' ORDER BY published_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset'
+        : ' ORDER BY updated_at DESC, id DESC LIMIT :row_limit OFFSET :row_offset';
     $statement = $pdo->prepare($sql);
     $statement->bindValue(':content_type', $type, PDO::PARAM_STR);
     if ($status !== 'all') {
