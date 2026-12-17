@@ -16,6 +16,9 @@ if ($rotation === false || $reset === false || $identity === false
 
 $checks = [
     'session ID is regenerated before authentication state is populated' => true,
+    'account rate-limit reset occurs after rotation and before authentication state' =>
+        strpos($source, 'cms_login_rate_limit_clear($username, $ip)') > $rotation
+        && strpos($source, 'cms_login_rate_limit_clear($username, $ip)') < $identity,
     'authenticated user ID is stored' => str_contains($source, "\$_SESSION['cms_user_id'] ="),
     'account authentication version is stored' => str_contains($source, "\$_SESSION['cms_auth_version'] ="),
     'absolute session start timestamp is stored' => str_contains($source, "\$_SESSION['cms_authenticated_at'] = time();"),
