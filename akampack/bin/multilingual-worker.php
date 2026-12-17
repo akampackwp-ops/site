@@ -22,9 +22,14 @@ if (PHP_VERSION_ID < 80500) {
 }
 
 $limit = 20;
+$retryFailed = false;
 foreach (array_slice($argv, 1) as $argument) {
+    if ($argument === '--retry-failed') {
+        $retryFailed = true;
+        continue;
+    }
     if (preg_match('/\\A--limit=([0-9]{1,3})\\z/D', $argument, $match) !== 1) {
-        fwrite(STDERR, "Usage: php bin/multilingual-worker.php [--limit=1..100]\n");
+        fwrite(STDERR, "Usage: php bin/multilingual-worker.php [--limit=1..100] [--retry-failed]\\n");
         exit(2);
     }
     $limit = (int) $match[1];
@@ -73,6 +78,36 @@ try {
     }
     $config = require dirname(__DIR__) . '/config.php';
     $pdo = cms_db($config);
+    if ($retryFailed) {
+        $pdo->exec(
+            "DELETE failed FROM mod_multilingual_build_queue failed
+             INNER JOIN mod_multilingual_build_queue active
+               ON active.target_type = failed.target_type
+              AND active.target_key = failed.target_key
+              AND active.locale = failed.locale
+              AND active.status IN ('pending','processing')
+             WHERE failed.status = 'failed'"
+        );
+        $pdo->exec(
+            "UPDATE mod_multilingual_build_queue
+             SET status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP
+             WHERE status = 'failed'"
+        );
+        $pdo->exec(
+            "DELETE failed FROM mod_multilingual_translation_jobs failed
+             INNER JOIN mod_multilingual_translation_jobs active
+               ON active.source_content_id = failed.source_content_id
+              AND active.locale = failed.locale
+              AND active.source_hash = failed.source_hash
+              AND active.status IN ('pending','processing')
+             WHERE failed.status = 'failed'"
+        );
+        $pdo->exec(
+            "UPDATE mod_multilingual_translation_jobs
+             SET status = 'pending', attempts = 0, last_error = NULL, updated_at = CURRENT_TIMESTAMP
+             WHERE status = 'failed'"
+        );
+    }
     $buildResult = $buildService($pdo, $limit);
     $translationResult = $translationService($pdo, min($limit, 25));
     fwrite(
