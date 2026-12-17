@@ -1612,15 +1612,21 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         $pdo->commit();
     } catch (Throwable $exception) {
         if ($transactionStarted && $pdo->inTransaction()) $pdo->rollBack();
+        $backupRestored = false;
         if ($swapped) {
             if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) {
-                @copy($backupPath, $output);
+                $backupRestored = @copy($backupPath, $output);
+                if (!$backupRestored) $backupRestored = @rename($backupPath, $output);
+                if (!$backupRestored) {
+                    error_log('Critical: previous multilingual output could not be restored from ' . $backupPath);
+                }
             } elseif (is_file($output) && !is_link($output)) {
                 @unlink($output);
             }
         }
         if (is_file($stagePath) && !is_link($stagePath)) @unlink($stagePath);
-        if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) @unlink($backupPath);
+        if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)
+            && (!$swapped || $backupRestored)) @unlink($backupPath);
         throw $exception;
     }
     if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) {
