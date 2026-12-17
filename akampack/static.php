@@ -29,14 +29,23 @@ if ($moduleActive && !is_link($mapFile) && is_file($mapFile)
     $decodedMap = is_string($mapRaw) ? json_decode($mapRaw, true) : null;
     if (is_array($decodedMap)) $localePrefixMap = $decodedMap;
 }
+$legacyLocaleRoute = false;
 if (isset($_GET['locale_prefix'])) {
     $prefix = $_GET['locale_prefix'];
-    if (!is_string($prefix) || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1
-        || !is_string($localePrefixMap[$prefix] ?? null)) {
+    if (!is_string($prefix) || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1) {
         http_response_code(404);
         exit('زبان موردنظر فعال نیست.');
     }
-    $locale = $localePrefixMap[$prefix];
+    if (is_string($localePrefixMap[$prefix] ?? null)) {
+        $locale = $localePrefixMap[$prefix];
+    } elseif (in_array($prefix, $localePrefixMap, true)) {
+        // A lowercase locale code may be shadowed by the generic prefix rewrite.
+        $locale = $prefix;
+        $legacyLocaleRoute = true;
+    } else {
+        http_response_code(404);
+        exit('زبان موردنظر فعال نیست.');
+    }
 }
 $type = $_GET['type'] ?? 'home';
 $slug = $_GET['slug'] ?? '';
@@ -54,7 +63,7 @@ if ($locale !== 'fa-IR'
     exit('خروجی زبان مقصد فعال نیست.');
 }
 
-if ($moduleActive && $locale !== 'fa-IR' && !isset($_GET['locale_prefix'])) {
+if ($moduleActive && $locale !== 'fa-IR' && ($legacyLocaleRoute || !isset($_GET['locale_prefix']))) {
     $currentPrefix = '';
     foreach ($localePrefixMap as $candidatePrefix => $candidateLocale) {
         if ($candidateLocale === $locale) { $currentPrefix = (string) $candidatePrefix; break; }
