@@ -1220,21 +1220,32 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     );
     $query->execute(['source_id' => $sourceId, 'locale' => $locale]);
     $entry = $query->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($entry) || $entry['status'] !== 'review') {
+    if (!is_array($entry)
+        || (($entry['pending_body_html_path'] ?? null) === null && $entry['status'] !== 'review')) {
         throw new RuntimeException('ترجمه برای بازبینی یا انتشار آماده نیست.');
     }
+    // Pending values are staged separately so an already-published translation
+    // remains live until its replacement has passed validation and is published.
+    $publishSlug = (string) (($entry['pending_slug'] ?? '') !== '' ? $entry['pending_slug'] : $entry['slug']);
+    $publishTitle = (string) (($entry['pending_title'] ?? '') !== '' ? $entry['pending_title'] : $entry['title']);
+    $publishExcerpt = (string) (($entry['pending_excerpt'] ?? '') !== '' ? $entry['pending_excerpt'] : ($entry['excerpt'] ?? ''));
+    $publishSeoTitle = (string) (($entry['pending_seo_title'] ?? '') !== '' ? $entry['pending_seo_title'] : ($entry['seo_title'] ?? ''));
+    $publishSeoDescription = (string) (($entry['pending_seo_description'] ?? '') !== '' ? $entry['pending_seo_description'] : ($entry['seo_description'] ?? ''));
+    $publishCategoryId = $entry['pending_category_id'] ?? $entry['category_id'];
+    $publishSourceHash = (string) (($entry['pending_source_hash'] ?? '') !== '' ? $entry['pending_source_hash'] : $entry['source_hash']);
+    $publishSourceRevision = $entry['pending_source_revision'] ?? $entry['source_revision'];
     if ($entry['source_type'] !== $entry['content_type'] || $entry['source_status'] !== 'published') {
         throw new RuntimeException('ابتدا محتوای فارسی را منتشر کنید.');
     }
     $currentSource = $pdo->prepare('SELECT source_hash FROM content_items WHERE public_id = :id');
     $currentSource->execute(['id' => $sourceId]);
     $currentHash = $currentSource->fetchColumn();
-    if (!is_string($currentHash) || !hash_equals((string) $entry['source_hash'], $currentHash)) {
+    if (!is_string($currentHash) || !hash_equals($publishSourceHash, $currentHash)) {
         throw new RuntimeException('منبع فارسی تغییر کرده است؛ ترجمه باید به‌روزرسانی شود.');
     }
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
-    $relative = (string) $entry['body_html_path'];
+    $relative = (string) (($entry['pending_body_html_path'] ?? '') !== '' ? $entry['pending_body_html_path'] : $entry['body_html_path']);
     if (preg_match('/\\Atranslations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $relative) !== 1) {
         throw new RuntimeException('مسیر HTML ترجمه معتبر نیست.');
     }
@@ -1244,7 +1255,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     }
     $bodyHtml = file_get_contents($sourceHtml);
     if (!is_string($bodyHtml) || strlen($bodyHtml) > 33554432
-        || !hash_equals((string) $entry['body_html_hash'], hash('sha256', $bodyHtml))) {
+        || !hash_equals((string) (($entry['pending_body_html_hash'] ?? '') !== '' ? $entry['pending_body_html_hash'] : $entry['body_html_hash']), hash('sha256', $bodyHtml))) {
         throw new RuntimeException('فایل HTML ترجمه تغییر کرده یا معتبر نیست.');
     }
     $language = $pdo->prepare('SELECT direction FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1');
@@ -1252,13 +1263,13 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     $direction = $language->fetchColumn();
     if (!is_string($direction)) throw new RuntimeException('زبان مقصد غیرفعال است.');
 
-    $canonicalPath = $locale . '/' . $entry['content_type'] . '/' . $entry['slug'] . '/';
+    $canonicalPath = $locale . '/' . $entry['content_type'] . '/' . $publishSlug . '/';
     $document = cms_multilingual_build_document(
         $pdo,
         $locale,
         $direction,
-        (string) (($entry['seo_title'] ?? '') !== '' ? $entry['seo_title'] : $entry['title']),
-        (string) ($entry['seo_description'] ?? $entry['excerpt'] ?? ''),
+        ($publishSeoTitle !== '' ? $publishSeoTitle : $publishTitle),
+        ($publishSeoDescription !== '' ? $publishSeoDescription : $publishExcerpt),
         $bodyHtml,
         $canonicalPath,
         $entry['content_type'],
@@ -1269,23 +1280,56 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     if ($publicRoot === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     $outputDir = cms_multilingual_ensure_directory(
         $publicRoot,
-        ['published', $locale, $entry['content_type'], $entry['slug']]
+        ['published', $locale, $entry['content_type'], $publishSlug]
     );
     $output = cms_multilingual_write_html($outputDir, 'index.html', $document);
-    $publicRelative = 'published/' . $locale . '/' . $entry['content_type'] . '/' . $entry['slug'] . '/index.html';
+    $publicRelative = 'published/' . $locale . '/' . $entry['content_type'] . '/' . $publishSlug . '/index.html';
     $update = $pdo->prepare(
         "UPDATE mod_multilingual_entries
-         SET status = 'published', html_path = :html_path, html_hash = :html_hash,
+         SET category_id = :category_id, slug = :slug, title = :title, excerpt = :excerpt,
+             body_html_path = :body_html_path, body_html_hash = :body_html_hash,
+             source_revision = :source_revision, source_hash = :source_hash,
+             seo_title = :seo_title, seo_description = :seo_description,
+             pending_category_id = NULL, pending_slug = NULL, pending_title = NULL,
+             pending_excerpt = NULL, pending_body_html_path = NULL, pending_body_html_hash = NULL,
+             pending_source_revision = NULL, pending_source_hash = NULL,
+             pending_seo_title = NULL, pending_seo_description = NULL,
+             status = 'published', html_path = :html_path, html_hash = :html_hash,
              equivalence_verified = 1, verified_by = :actor, verified_at = CURRENT_TIMESTAMP,
              published_at = CURRENT_TIMESTAMP
          WHERE id = :id"
     );
     $update->execute([
+        'category_id' => $publishCategoryId !== null ? (int) $publishCategoryId : null,
+        'slug' => $publishSlug,
+        'title' => $publishTitle,
+        'excerpt' => $publishExcerpt !== '' ? $publishExcerpt : null,
+        'body_html_path' => $relative,
+        'body_html_hash' => hash('sha256', $bodyHtml),
+        'source_revision' => (int) $publishSourceRevision,
+        'source_hash' => $publishSourceHash,
+        'seo_title' => $publishSeoTitle !== '' ? $publishSeoTitle : null,
+        'seo_description' => $publishSeoDescription !== '' ? $publishSeoDescription : null,
         'html_path' => $publicRelative,
         'html_hash' => hash('sha256', $document),
         'actor' => $actorId,
         'id' => (int) $entry['id'],
     ]);
+    // Retire old generated files only after the new output and metadata are committed.
+    $oldPublic = (string) ($entry['html_path'] ?? '');
+    if ($oldPublic !== '' && $oldPublic !== $publicRelative
+        && preg_match('/\\Apublished\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[a-z0-9-]+\\/index\\.html\\z/D', $oldPublic) === 1) {
+        $oldFile = $publicRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldPublic);
+        if (!is_link($oldFile) && is_file($oldFile)
+            && cms_multilingual_path_within(realpath($oldFile) ?: '', $publicRoot)) @unlink($oldFile);
+    }
+    $oldBody = (string) ($entry['body_html_path'] ?? '');
+    if ($oldBody !== '' && $oldBody !== $relative
+        && preg_match('/\\Atranslations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $oldBody) === 1) {
+        $oldFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldBody);
+        if (!is_link($oldFile) && is_file($oldFile)
+            && cms_multilingual_path_within(realpath($oldFile) ?: '', $privateRoot)) @unlink($oldFile);
+    }
     if (!$deferRelatedBuilds) {
         try {
             cms_multilingual_build_archive($pdo, $locale);
