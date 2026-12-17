@@ -2188,12 +2188,20 @@ function cms_multilingual_queue_shared_job(PDO $pdo, string $locale): void
     ]);
     $pdo->prepare(
         "INSERT INTO mod_multilingual_translation_jobs (source_content_id, locale, source_hash, status)
-         VALUES (:shared_id, :locale, :source_hash, 'pending')
+         SELECT :shared_id, :locale, :source_hash, 'pending'
+         WHERE NOT EXISTS (
+             SELECT 1 FROM mod_multilingual_translation_jobs
+             WHERE source_content_id = :check_shared_id AND locale = :check_locale
+               AND source_hash = :check_source_hash AND status IN ('pending','processing')
+         )
          ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP"
     )->execute([
         'shared_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
         'locale' => $locale,
         'source_hash' => $sourceHash,
+        'check_shared_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+        'check_locale' => $locale,
+        'check_source_hash' => $sourceHash,
     ]);
 }
 
@@ -2214,9 +2222,14 @@ function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
          WHERE c.status = 'published'
            AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
                 OR e.status <> 'published' OR e.equivalence_verified <> 1)
+           AND NOT EXISTS (
+               SELECT 1 FROM mod_multilingual_translation_jobs j
+               WHERE j.source_content_id = c.public_id AND j.locale = :job_locale
+                 AND j.source_hash = c.source_hash AND j.status IN ('pending','processing')
+           )
          ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP"
     );
-    $translations->execute(['locale' => $locale, 'entry_locale' => $locale]);
+    $translations->execute(['locale' => $locale, 'entry_locale' => $locale, 'job_locale' => $locale]);
     $restorePublished = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          SELECT 'entry', source_content_id, locale, 'locale-reactivated', 'pending'
