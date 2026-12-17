@@ -2125,6 +2125,16 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
             $actorId,
             true
         );
+        $pdo->prepare(
+            "UPDATE mod_multilingual_translation_jobs
+             SET status = 'done', last_error = NULL
+             WHERE source_content_id = :source_id AND locale = :locale
+               AND source_hash = :source_hash AND status IN ('pending','failed')"
+        )->execute([
+            'source_id' => (string) $package['source']['content_id'],
+            'locale' => (string) $package['target']['locale'],
+            'source_hash' => (string) $package['source']['sha256'],
+        ]);
     }
     foreach (array_keys($localesToRefresh) as $locale) {
         if ($locale !== 'fa-IR') cms_multilingual_build_archive($pdo, $locale);
