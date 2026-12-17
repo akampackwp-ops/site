@@ -83,6 +83,12 @@ try {
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => fopen('php://memory', 'r')]), 'resource values rejected');
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), []), 'empty content rejected');
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => INF]), 'non-finite float rejected');
+    $oversizedId = cms_content_json_new_id();
+    $throws(
+        static fn () => cms_content_json_save('page', $oversizedId, ['body' => str_repeat('x', CMS_CONTENT_JSON_MAX_BYTES)]),
+        'document envelope size limit enforced'
+    );
+    $assert(!is_file($jsonRoot . '/pages/' . $oversizedId . '.json'), 'oversized document is not persisted');
     $throws(static fn () => cms_content_json_save('page', $id, ['title' => 'bad hash'], 'bad'), 'malformed concurrency hash rejected');
 
     $articleId = cms_content_json_new_id();
