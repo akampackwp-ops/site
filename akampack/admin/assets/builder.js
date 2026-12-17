@@ -261,9 +261,9 @@ const render=()=>{
      doc.body.contentEditable='true';doc.body.spellcheck=true;
      doc.body.addEventListener('input',saveVisualEdit);
      const imagePickerForElement=element=>{
-      const sliderSelector='[data-slider],[data-carousel],.swiper,.swiper-wrapper,.slick-slider,.slick-track,.splide,.splide__list,[class*="slider"],[class*="carousel"]';
-      const candidate=element.matches('img')?element.parentElement?.closest(sliderSelector):element.closest(sliderSelector);
-      const sliderImages=candidate?Array.from(candidate.querySelectorAll('img')).filter(image=>image.closest(sliderSelector)===candidate):[];
+      const sliderSelector='[data-slider],[data-carousel],.swiper,.swiper-wrapper,.slick-slider,.slick-track,.splide,.splide__list,[class*="carousel"],[class~="slider"],[class*="-slider"],[class*="slider-"]';
+      let candidate=element.parentElement;while(candidate&&candidate!==doc.body){const marked=candidate.matches(sliderSelector);if(marked&&candidate.querySelectorAll('img').length>1)break;candidate=candidate.parentElement;}if(!candidate||candidate===doc.body)candidate=null;
+      const sliderImages=candidate?Array.from(candidate.querySelectorAll('img')):[];
       const isSlider=element.matches('img')&&sliderImages.length>1;
       const applyImage=(target,item)=>{const url=validImage(item?.url);if(!url)return false;if(target.matches('img')){const picture=target.closest('picture');target.removeAttribute('srcset');target.removeAttribute('sizes');target.src=url;target.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';picture?.querySelectorAll('source').forEach(source=>{source.removeAttribute('srcset');source.removeAttribute('sizes');});}else target.style.backgroundImage='url("'+url+'")';return true;};
       mediaPicker(selection=>{
