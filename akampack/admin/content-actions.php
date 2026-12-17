@@ -127,7 +127,9 @@ if ($completed === 0) {
     exit('هیچ موردی تغییر نکرد؛ ممکن است وضعیت یا نسخه محتوا عوض شده باشد. فهرست را تازه‌سازی کنید.');
 }
 
-$notice = $action === 'delete' ? 'deleted' : 'bulk_completed';
+$notice = $action === 'delete' && $singleId !== null
+    ? 'deleted'
+    : ($skipped > 0 ? 'bulk_partial' : ($action === 'delete' ? 'deleted' : 'bulk_completed'));
 cms_content_admin_flash_set($_SESSION, $notice);
 $listPath = $type === 'page' ? 'pages.php' : 'articles.php';
 header('Location: ' . CMS_BASE_PATH . '/admin/' . $listPath, true, 303);
