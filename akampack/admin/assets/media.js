@@ -14,7 +14,7 @@
         for (const file of files) {
             const extension = (file.name.split('.').pop() || '').toLowerCase();
             const extensionTypes = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm' };
-            const mime = allowed.includes(file.type) ? file.type : (file.type === '' ? (extensionTypes[extension] || '') : file.type);
+            const mime = allowed.includes(file.type) ? file.type : (extensionTypes[extension] || '');
             if (!allowed.includes(mime)) return 'فقط JPEG، PNG، WebP، MP4 و WebM پذیرفته می‌شوند.';
             if (file.size < 1 || file.size > (mime.startsWith('video/') ? 104857600 : 10485760)) return mime.startsWith('video/') ? 'حجم هر ویدئو باید حداکثر ۱۰۰ مگابایت باشد.' : 'حجم هر تصویر باید حداکثر ۱۰ مگابایت باشد.';
             if (mime.startsWith('video/')) {
