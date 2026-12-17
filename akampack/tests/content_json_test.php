@@ -65,6 +65,11 @@ try {
         static fn () => cms_content_json_validate_document($invalidTimestampDocument, 'page', $id),
         'invalid calendar timestamp rejected'
     );
+    $invalidTimestampDocument['updated_at'] = "2026-01-01T00:00:00+00:00\\0";
+    $throws(
+        static fn () => cms_content_json_validate_document($invalidTimestampDocument, 'page', $id),
+        'timestamp containing null byte rejected'
+    );
     $assert(is_file($jsonRoot . '/pages/revisions/' . $id . '/0000000001-' . $loaded['hash'] . '.json'), 'immutable first revision exists');
     $assert(is_file($jsonRoot . '/pages/revisions/' . $id . '/0000000002-' . $updated['hash'] . '.json'), 'immutable second revision exists');
     $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
