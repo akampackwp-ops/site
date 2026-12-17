@@ -447,3 +447,376 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
     }
     return $count;
 }
+
+
+/** Create a private directory tree one segment at a time; symbolic links are never followed. */
+function cms_multilingual_ensure_directory(string $root, array $segments): string
+{
+    if (is_link($root) || !is_dir($root) || realpath($root) === false) {
+        throw new RuntimeException('ریشه ذخیره‌سازی ترجمه معتبر نیست.');
+    }
+    $path = rtrim($root, DIRECTORY_SEPARATOR);
+    foreach ($segments as $segment) {
+        if (!is_string($segment) || $segment === '' || $segment === '.' || $segment === '..'
+            || preg_match('/\\A[a-zA-Z0-9_-]+\\z/D', $segment) !== 1) {
+            throw new InvalidArgumentException('بخش مسیر فایل ترجمه معتبر نیست.');
+        }
+        $path .= DIRECTORY_SEPARATOR . $segment;
+        if (is_link($path)) throw new RuntimeException('مسیر ذخیره ترجمه نمی‌تواند symlink باشد.');
+        if (!is_dir($path) && !@mkdir($path, 0700) && !is_dir($path)) {
+            throw new RuntimeException('پوشه ذخیره ترجمه ساخته نشد.');
+        }
+        if (is_link($path) || realpath($path) === false
+            || !cms_multilingual_path_within(realpath($path), realpath($root))) {
+            throw new RuntimeException('مسیر ذخیره ترجمه از ریشه مجاز خارج شده است.');
+        }
+    }
+    return $path;
+}
+
+function cms_multilingual_path_within(string $path, string $root): bool
+{
+    $path = rtrim(str_replace('\\', '/', $path), '/');
+    $root = rtrim(str_replace('\\', '/', $root), '/');
+    return $path === $root || str_starts_with($path, $root . '/');
+}
+
+/** Atomically replace one generated HTML file with a checked regular file. */
+function cms_multilingual_write_html(string $directory, string $filename, string $html): string
+{
+    if (preg_match('/\\A[a-zA-Z0-9_-]+\\.html\\z/D', $filename) !== 1
+        || is_link($directory) || !is_dir($directory) || !is_writable($directory)
+        || preg_match('//u', $html) !== 1 || strlen($html) > 33554432) {
+        throw new InvalidArgumentException('مقصد یا محتوای HTML ترجمه معتبر نیست.');
+    }
+    $path = $directory . DIRECTORY_SEPARATOR . $filename;
+    if (is_link($path) || (file_exists($path) && !is_file($path))) {
+        throw new RuntimeException('فایل مقصد HTML معتبر نیست.');
+    }
+    $temporary = $path . '.tmp.' . bin2hex(random_bytes(8));
+    $handle = @fopen($temporary, 'x+b');
+    if ($handle === false) throw new RuntimeException('فایل موقت HTML ساخته نشد.');
+    try {
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
+            throw new RuntimeException('مجوز فایل موقت HTML امن نشد.');
+        }
+        $length = strlen($html);
+        $written = 0;
+        while ($written < $length) {
+            $count = fwrite($handle, substr($html, $written));
+            if (!is_int($count) || $count < 1) throw new RuntimeException('نوشتن HTML کامل نشد.');
+            $written += $count;
+        }
+        if (!fflush($handle) || (function_exists('fsync') && !fsync($handle))) {
+            throw new RuntimeException('همگام‌سازی HTML ناموفق بود.');
+        }
+    } catch (Throwable $exception) {
+        fclose($handle);
+        @unlink($temporary);
+        throw $exception;
+    }
+    fclose($handle);
+    if (is_link($path) || !@rename($temporary, $path)) {
+        @unlink($temporary);
+        throw new RuntimeException('انتشار اتمیک فایل HTML ناموفق بود.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+    return $path;
+}
+
+/** Save a validated translation as an HTML fragment and index only its metadata in SQL. */
+function cms_multilingual_import_and_store(PDO $pdo, array $package): array
+{
+    $result = cms_multilingual_import_package($pdo, $package);
+    $enabled = $pdo->prepare(
+        'SELECT direction FROM mod_multilingual_languages
+         WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
+    );
+    $enabled->execute(['locale' => $result['locale']]);
+    $language = $enabled->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($language)) throw new InvalidArgumentException('زبان مقصد فعال نیست.');
+
+    $html = cms_content_render_document($result['content']);
+    $privateRoot = realpath(CMS_PRIVATE_PATH);
+    if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
+    $directory = cms_multilingual_ensure_directory(
+        $privateRoot,
+        ['translations', $result['locale'], $result['content_type']]
+    );
+    $filename = $result['metadata']['slug'] . '.html';
+    $path = cms_multilingual_write_html($directory, $filename, $html);
+    $relative = 'translations/' . $result['locale'] . '/' . $result['content_type'] . '/' . $filename;
+    $htmlHash = hash('sha256', $html);
+
+    $categoryId = null;
+    if ($result['metadata']['category'] !== '') {
+        $categorySlug = $package['target']['category_slug'] ?? '';
+        if (!is_string($categorySlug)
+            || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $categorySlug) !== 1
+            || strlen($categorySlug) > 190) {
+            throw new InvalidArgumentException('برای دسته ترجمه‌شده، نامک لاتین معتبر لازم است.');
+        }
+        $category = $pdo->prepare(
+            'INSERT INTO mod_multilingual_categories (locale, name, slug)
+             VALUES (:locale, :name, :slug)
+             ON DUPLICATE KEY UPDATE name = VALUES(name)'
+        );
+        $category->execute([
+            'locale' => $result['locale'],
+            'name' => $result['metadata']['category'],
+            'slug' => $categorySlug,
+        ]);
+        $findCategory = $pdo->prepare(
+            'SELECT id FROM mod_multilingual_categories WHERE locale = :locale AND slug = :slug'
+        );
+        $findCategory->execute(['locale' => $result['locale'], 'slug' => $categorySlug]);
+        $categoryId = (int) $findCategory->fetchColumn();
+    }
+
+    $statement = $pdo->prepare(
+        "INSERT INTO mod_multilingual_entries
+            (source_content_id, content_type, locale, category_id, slug, title, excerpt, status,
+             html_path, html_hash, source_revision, source_hash, seo_title, seo_description)
+         VALUES
+            (:source_content_id, :content_type, :locale, :category_id, :slug, :title, :excerpt, 'review',
+             :html_path, :html_hash, :source_revision, :source_hash, :seo_title, :seo_description)
+         ON DUPLICATE KEY UPDATE category_id = VALUES(category_id), slug = VALUES(slug),
+            title = VALUES(title), excerpt = VALUES(excerpt), status = 'review',
+            html_path = VALUES(html_path), html_hash = VALUES(html_hash),
+            source_revision = VALUES(source_revision), source_hash = VALUES(source_hash),
+            seo_title = VALUES(seo_title), seo_description = VALUES(seo_description),
+            equivalence_verified = 0, verified_by = NULL, verified_at = NULL"
+    );
+    $statement->execute([
+        'source_content_id' => $result['source_content_id'],
+        'content_type' => $result['content_type'],
+        'locale' => $result['locale'],
+        'category_id' => $categoryId,
+        'slug' => $result['metadata']['slug'],
+        'title' => $result['metadata']['title'],
+        'excerpt' => $result['metadata']['excerpt'] !== '' ? $result['metadata']['excerpt'] : null,
+        'html_path' => $relative,
+        'html_hash' => $htmlHash,
+        'source_revision' => $result['source_revision'],
+        'source_hash' => $result['source_hash'],
+        'seo_title' => $result['metadata']['seo_title'] !== '' ? $result['metadata']['seo_title'] : null,
+        'seo_description' => $result['metadata']['seo_description'] !== '' ? $result['metadata']['seo_description'] : null,
+    ]);
+
+    return [
+        'source_content_id' => $result['source_content_id'],
+        'locale' => $result['locale'],
+        'title' => $result['metadata']['title'],
+        'status' => 'review',
+        'html_path' => $relative,
+        'html_hash' => $htmlHash,
+    ];
+}
+
+/** Return one reusable UI translation only while its Persian source hash still matches. */
+function cms_multilingual_shared_value(PDO $pdo, string $locale, string $key, string $source): string
+{
+    if ($locale === 'fa-IR') return $source;
+    $statement = $pdo->prepare(
+        "SELECT translation FROM mod_multilingual_shared
+         WHERE locale = :locale AND component_key = :component_key
+           AND source_hash = :source_hash AND status = 'approved' LIMIT 1"
+    );
+    $statement->execute([
+        'locale' => $locale,
+        'component_key' => $key,
+        'source_hash' => hash('sha256', $source),
+    ]);
+    $translation = $statement->fetchColumn();
+    return is_string($translation) && $translation !== '' ? $translation : $source;
+}
+
+/** Translate a menu URL to its locale-specific page/article slug when a translation exists. */
+function cms_multilingual_localize_url(PDO $pdo, string $locale, string $url, string $basePath): string
+{
+    if (preg_match('/\\A/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?\\z/D', $url, $match) === 1) {
+        $query = $pdo->prepare(
+            'SELECT slug FROM mod_multilingual_entries
+             WHERE locale = :locale AND content_type = :type AND source_content_id = (
+                 SELECT public_id FROM content_items WHERE content_type = :type2 AND slug = :source_slug LIMIT 1
+             ) AND status = \'published\' LIMIT 1'
+        );
+        $type = $match[1] === 'page' ? 'page' : 'article';
+        $query->execute([
+            'locale' => $locale,
+            'type' => $type,
+            'type2' => $type,
+            'source_slug' => $match[2],
+        ]);
+        $translatedSlug = $query->fetchColumn();
+        if (is_string($translatedSlug) && $translatedSlug !== '') {
+            return $basePath . '/' . $locale . '/' . $type . '/' . $translatedSlug . '/';
+        }
+    }
+    if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
+        return $basePath . '/' . $locale . $url;
+    }
+    return $url;
+}
+
+/** Assemble a complete standalone HTML document with one shared translated menu and footer. */
+function cms_multilingual_build_document(
+    PDO $pdo,
+    string $locale,
+    string $direction,
+    string $title,
+    string $description,
+    string $bodyHtml,
+    string $canonicalPath,
+    string $contentType,
+    string $sourceId
+): string {
+    require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
+    require_once dirname(__DIR__, 2) . '/app/menu_repository.php';
+    require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
+    $settings = cms_settings_repository_get($pdo);
+    $basePath = defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '';
+    $siteNameSource = (string) $settings['site_name'];
+    $taglineSource = (string) $settings['site_tagline'];
+    $siteName = cms_multilingual_shared_value($pdo, $locale, 'site:footer:site_name', $siteNameSource);
+    $tagline = $taglineSource !== ''
+        ? cms_multilingual_shared_value($pdo, $locale, 'site:footer:tagline', $taglineSource)
+        : '';
+    $menu = null;
+    if (is_string($settings['primary_menu_slug'] ?? null) && $settings['primary_menu_slug'] !== '') {
+        $menu = cms_menu_repository_find_published_by_slug($pdo, $settings['primary_menu_slug']);
+    }
+    $menuHtml = '';
+    if (is_array($menu) && $menu['items'] !== []) {
+        $grouped = [];
+        foreach ($menu['items'] as $menuItem) {
+            $parent = $menuItem['parent_id'] === null ? 'root' : (string) $menuItem['parent_id'];
+            $grouped[$parent][] = $menuItem;
+        }
+        $renderItems = static function (array $items) use (&$renderItems, $grouped, $pdo, $locale, $basePath): string {
+            $html = '<ul>';
+            foreach ($items as $item) {
+                $key = 'menu:' . $GLOBALS['cms_multilingual_current_menu_slug'] . ':item:' . (int) $item['id'] . ':title';
+                $label = cms_multilingual_shared_value($pdo, $locale, $key, (string) $item['title']);
+                $url = cms_multilingual_localize_url($pdo, $locale, (string) $item['url'], $basePath);
+                $target = $item['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+                $html .= '<li><a href="' . cms_content_render_escape($url) . '"' . $target . '>'
+                    . cms_content_render_escape($label) . '</a>';
+                $children = $grouped[(string) $item['id']] ?? [];
+                if ($children !== []) $html .= $renderItems($children);
+                $html .= '</li>';
+            }
+            return $html . '</ul>';
+        };
+        $GLOBALS['cms_multilingual_current_menu_slug'] = (string) $menu['slug'];
+        $menuHtml = '<nav class="public-nav">' . $renderItems($grouped['root'] ?? []) . '</nav>';
+        unset($GLOBALS['cms_multilingual_current_menu_slug']);
+    }
+    $email = (string) ($settings['contact_email'] ?? '');
+    $phone = (string) ($settings['contact_phone'] ?? '');
+    $phoneLink = preg_replace('/[^+0-9]/', '', $phone) ?: '';
+    $canonical = rtrim($basePath, '/') . '/' . ltrim($canonicalPath, '/');
+    $escapedTitle = cms_content_render_escape($title);
+    $escapedSite = cms_content_render_escape($siteName);
+    $html = '<!doctype html><html lang="' . cms_content_render_escape($locale) . '" dir="'
+        . cms_content_render_escape($direction) . '"><head><meta charset="utf-8">'
+        . '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<base href="' . cms_content_render_escape(($basePath === '' ? '/' : $basePath . '/')) . '">'
+        . '<title>' . $escapedTitle . '</title>';
+    if ($description !== '') $html .= '<meta name="description" content="' . cms_content_render_escape($description) . '">';
+    $html .= '<link rel="canonical" href="' . cms_content_render_escape($canonical) . '">'
+        . '<link rel="stylesheet" href="assets/content-renderer.css"><link rel="stylesheet" href="assets/public.css">'
+        . '</head><body class="public-site"><header class="public-header">'
+        . '<a class="public-brand" href="' . cms_content_render_escape($basePath . '/' . $locale . '/') . '">' . $escapedSite . '</a>'
+        . $menuHtml;
+    if ($tagline !== '') $html .= '<p>' . cms_content_render_escape($tagline) . '</p>';
+    $html .= '</header><main><article class="public-content">' . $bodyHtml . '</article></main><footer class="public-footer">'
+        . '<span>' . $escapedSite . '</span>';
+    if ($email !== '') $html .= '<a href="mailto:' . cms_content_render_escape($email) . '">' . cms_content_render_escape($email) . '</a>';
+    if ($phoneLink !== '') $html .= '<a href="tel:' . cms_content_render_escape($phoneLink) . '">' . cms_content_render_escape($phone) . '</a>';
+    $html .= '</footer><script src="assets/public.js" defer></script></body></html>';
+    return $html;
+}
+
+/** Publish a reviewed translation into a locale-specific static HTML path. */
+function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId): array
+{
+    if (!cms_content_json_id_is_valid($sourceId) || $actorId < 1) {
+        throw new InvalidArgumentException('شناسه محتوا یا کاربر معتبر نیست.');
+    }
+    $query = $pdo->prepare(
+        "SELECT e.*, c.content_type AS source_type, c.slug AS source_slug, c.status AS source_status
+         FROM mod_multilingual_entries e
+         INNER JOIN content_items c ON c.public_id = e.source_content_id
+         WHERE e.source_content_id = :source_id AND e.locale = :locale LIMIT 1"
+    );
+    $query->execute(['source_id' => $sourceId, 'locale' => $locale]);
+    $entry = $query->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($entry) || $entry['status'] !== 'review') {
+        throw new RuntimeException('ترجمه برای بازبینی یا انتشار آماده نیست.');
+    }
+    if ($entry['source_type'] !== $entry['content_type'] || $entry['source_status'] !== 'published') {
+        throw new RuntimeException('ابتدا محتوای فارسی را منتشر کنید.');
+    }
+    $currentSource = $pdo->prepare('SELECT source_hash FROM content_items WHERE public_id = :id');
+    $currentSource->execute(['id' => $sourceId]);
+    $currentHash = $currentSource->fetchColumn();
+    if (!is_string($currentHash) || !hash_equals((string) $entry['source_hash'], $currentHash)) {
+        throw new RuntimeException('منبع فارسی تغییر کرده است؛ ترجمه باید به‌روزرسانی شود.');
+    }
+    $privateRoot = realpath(CMS_PRIVATE_PATH);
+    if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
+    $relative = (string) $entry['html_path'];
+    if (preg_match('/\\Atranslations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $relative) !== 1) {
+        throw new RuntimeException('مسیر HTML ترجمه معتبر نیست.');
+    }
+    $sourceHtml = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+    if (is_link($sourceHtml) || !is_file($sourceHtml) || !cms_multilingual_path_within(realpath($sourceHtml) ?: '', $privateRoot)) {
+        throw new RuntimeException('فایل HTML ترجمه پیدا نشد یا امن نیست.');
+    }
+    $bodyHtml = file_get_contents($sourceHtml);
+    if (!is_string($bodyHtml) || strlen($bodyHtml) > 33554432
+        || !hash_equals((string) $entry['html_hash'], hash('sha256', $bodyHtml))) {
+        throw new RuntimeException('فایل HTML ترجمه تغییر کرده یا معتبر نیست.');
+    }
+    $language = $pdo->prepare('SELECT direction FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1');
+    $language->execute(['locale' => $locale]);
+    $direction = $language->fetchColumn();
+    if (!is_string($direction)) throw new RuntimeException('زبان مقصد غیرفعال است.');
+
+    $canonicalPath = $locale . '/' . $entry['content_type'] . '/' . $entry['slug'] . '/';
+    $document = cms_multilingual_build_document(
+        $pdo,
+        $locale,
+        $direction,
+        (string) (($entry['seo_title'] ?? '') !== '' ? $entry['seo_title'] : $entry['title']),
+        (string) ($entry['seo_description'] ?? $entry['excerpt'] ?? ''),
+        $bodyHtml,
+        $canonicalPath,
+        $entry['content_type'],
+        $sourceId
+    );
+    $appRoot = dirname(__DIR__, 2);
+    $publicRoot = realpath($appRoot);
+    if ($publicRoot === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $outputDir = cms_multilingual_ensure_directory(
+        $publicRoot,
+        ['published', $locale, $entry['content_type'], $entry['slug']]
+    );
+    $output = cms_multilingual_write_html($outputDir, 'index.html', $document);
+    $publicRelative = 'published/' . $locale . '/' . $entry['content_type'] . '/' . $entry['slug'] . '/index.html';
+    $update = $pdo->prepare(
+        "UPDATE mod_multilingual_entries
+         SET status = 'published', html_path = :html_path, html_hash = :html_hash,
+             equivalence_verified = 1, verified_by = :actor, verified_at = CURRENT_TIMESTAMP,
+             published_at = CURRENT_TIMESTAMP
+         WHERE id = :id"
+    );
+    $update->execute([
+        'html_path' => $publicRelative,
+        'html_hash' => hash('sha256', $document),
+        'actor' => $actorId,
+        'id' => (int) $entry['id'],
+    ]);
+    return ['path' => $publicRelative, 'url' => $canonicalPath];
+}
