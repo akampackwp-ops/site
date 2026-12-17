@@ -27,7 +27,7 @@ Options -Indexes
   RewriteRule ^(?!api(?:/|$)|admin(?:/|$)|published(?:/|$)|assets(?:/|$)|media(?:/|$)|install(?:/|$)|login(?:/|$)|logout(?:/|$)|search(?:/|$)|contact(?:/|$)|about(?:/|$)|about-us(?:/|$)|products?(?:/|$)|blog(?:/|$)|news(?:/|$)|faq(?:/|$)|privacy(?:/|$)|terms(?:/|$)|articles(?:/|$)|uploads?(?:/|$)|storage(?:/|$)|app(?:/|$)|docs?(?:/|$)|modules?(?:/|$)|favicon(?:/|$)|index(?:/|$)|home(?:/|$))([a-z0-9]+(?:-[a-z0-9]+)*)/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ static.php?locale_prefix=$1&type=$2&slug=$3 [QSA,END]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^(?!api(?:/|$)|admin(?:/|$)|published(?:/|$)|assets(?:/|$)|media(?:/|$)|install(?:/|$)|login(?:/|$)|logout(?:/|$))([a-z0-9]+(?:-[a-z0-9]+)*)/articles/?$ static.php?locale_prefix=$1&type=archive [QSA,END]
+  RewriteRule ^(?!api(?:/|$)|admin(?:/|$)|published(?:/|$)|assets(?:/|$)|media(?:/|$)|install(?:/|$)|login(?:/|$)|logout(?:/|$)|search(?:/|$)|contact(?:/|$)|about(?:/|$)|about-us(?:/|$)|products?(?:/|$)|blog(?:/|$)|news(?:/|$)|faq(?:/|$)|privacy(?:/|$)|terms(?:/|$)|articles(?:/|$)|uploads?(?:/|$)|storage(?:/|$)|app(?:/|$)|docs?(?:/|$)|modules?(?:/|$)|favicon(?:/|$)|index(?:/|$)|home(?:/|$))([a-z0-9]+(?:-[a-z0-9]+)*)/articles/?$ static.php?locale_prefix=$1&type=archive [QSA,END]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^(?!api(?:/|$)|admin(?:/|$)|published(?:/|$)|assets(?:/|$)|media(?:/|$)|install(?:/|$)|login(?:/|$)|logout(?:/|$))([a-z0-9]+(?:-[a-z0-9]+)*)/?$ static.php?locale_prefix=$1&type=home [QSA,END]
