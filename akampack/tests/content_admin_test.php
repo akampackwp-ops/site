@@ -85,4 +85,11 @@ $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"t
 $tooMany = ['sections' => array_fill(0, 51, ['type' => 'text'])];
 $throws(static fn () => cms_content_admin_decode_source(json_encode($tooMany, JSON_THROW_ON_ERROR)), 'builder rejects more than fifty sections');
 
+$assert(cms_content_admin_decode_source('{"sections":[{"type":"cards","heading":"ویژگی‌ها","items":[{"title":"کیفیت","body":"کنترل‌شده"},{"title":"تولید","body":"پیوسته"}]}]}')['sections'][0]['items'][1]['title'] === 'تولید', 'admin decoder accepts and preserves reusable card items');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"cards","items":[]}]}'), 'admin decoder rejects empty card collections');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"cards","items":[{"title":"عنوان","body":"متن","extra":"ناشناخته"}]}]}'), 'admin decoder rejects unknown card item properties');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"cards","items":[{"title":12,"body":"متن"}]}]}'), 'admin decoder rejects non-string card titles');
+$throws(static fn () => cms_content_admin_decode_source(json_encode(['sections' => [['type' => 'cards', 'items' => [['title' => 'عنوان', 'body' => str_repeat('x', 3001)]]]], JSON_THROW_ON_ERROR)), 'admin decoder rejects oversized card descriptions');
+$throws(static fn () => cms_content_admin_decode_source(json_encode(['sections' => [['type' => 'cards', 'items' => array_fill(0, 7, ['title' => 'عنوان', 'body' => 'متن'])]]], JSON_THROW_ON_ERROR)), 'admin decoder rejects more than six cards');
+
 echo 'OK: ' . $tests . " assertions\n";
