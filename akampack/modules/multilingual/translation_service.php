@@ -2353,7 +2353,12 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
     $translationLocales = $locales->fetchAll(PDO::FETCH_COLUMN);
     $translationQueue = $pdo->prepare(
         "INSERT INTO mod_multilingual_translation_jobs (source_content_id, locale, source_hash, status)
-         VALUES (:source_id, :locale, :source_hash, 'pending')
+         SELECT :source_id, :locale, :source_hash, 'pending'
+         WHERE NOT EXISTS (
+             SELECT 1 FROM mod_multilingual_translation_jobs
+             WHERE source_content_id = :check_source_id AND locale = :check_locale
+               AND source_hash = :check_source_hash AND status IN ('pending','processing')
+         )
          ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP"
     );
     foreach ($translationLocales as $locale) {
@@ -2361,6 +2366,9 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
             'source_id' => $sourceId,
             'locale' => (string) $locale,
             'source_hash' => $source['source_hash'],
+            'check_source_id' => $sourceId,
+            'check_locale' => (string) $locale,
+            'check_source_hash' => $source['source_hash'],
         ]);
     }
 }
