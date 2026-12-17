@@ -144,9 +144,13 @@ if ($siteName === '' || strlen($siteName) > 360
 
 $projectRootInput = dirname(__DIR__);
 $documentRootInput = isset($_SERVER['DOCUMENT_ROOT']) ? (string) $_SERVER['DOCUMENT_ROOT'] : '';
-$privatePath = realpath($privateInput);
-$documentRoot = $documentRootInput !== '' ? realpath($documentRootInput) : false;
-if (cms_installation_path_has_symlink_component($projectRootInput)
+$projectRootInputValid = cms_installation_path_input_is_valid($projectRootInput);
+$documentRootInputValid = cms_installation_path_input_is_valid($documentRootInput);
+$privateInputValid = cms_installation_path_input_is_valid($privateInput);
+$privatePath = $privateInputValid ? realpath($privateInput) : false;
+$documentRoot = $documentRootInputValid ? realpath($documentRootInput) : false;
+if (!$projectRootInputValid || !$documentRootInputValid || !$privateInputValid
+    || cms_installation_path_has_symlink_component($projectRootInput)
     || cms_installation_path_has_symlink_component($documentRootInput)
     || cms_installation_path_has_symlink_component($privateInput)
     || cms_installation_path_is_root((string) realpath($projectRootInput))
