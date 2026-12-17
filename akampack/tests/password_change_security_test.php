@@ -23,4 +23,4 @@ foreach ($checks as $label => $passed) {
     }
 }
 
-echo 'Password-change security source checks passed (' . count($checks) . " assertions).\\n";
+echo 'Password-change security source checks passed (' . count($checks) . " assertions).\n";
