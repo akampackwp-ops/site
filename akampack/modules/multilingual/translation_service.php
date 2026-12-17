@@ -531,7 +531,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
     }
 
     $entries = $pdo->query(
-        "SELECT source_content_id, locale, content_type, slug, source_hash, html_path
+        "SELECT source_content_id, locale, content_type, slug, source_hash, html_hash, html_path
          FROM mod_multilingual_entries WHERE status = 'published'"
     )->fetchAll(PDO::FETCH_ASSOC);
     foreach ($entries as $entry) {
@@ -542,8 +542,10 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
         $output = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $entry['locale']
             . DIRECTORY_SEPARATOR . $entry['content_type'] . DIRECTORY_SEPARATOR . $entry['slug']
             . DIRECTORY_SEPARATOR . 'index.html';
+        $outputHash = !is_link($output) && is_file($output) ? hash_file('sha256', $output) : false;
         if ($force || !is_string($currentHash) || !hash_equals((string) $entry['source_hash'], $currentHash)
-            || is_link($output) || !is_file($output)) {
+            || is_link($output) || !is_file($output) || !is_string($outputHash)
+            || !is_string($entry['html_hash']) || !hash_equals((string) $entry['html_hash'], $outputHash)) {
             $insert->execute([
                 'target_type' => 'entry',
                 'target_key' => $entry['source_content_id'],
