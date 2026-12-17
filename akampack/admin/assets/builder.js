@@ -248,7 +248,7 @@ const render=()=>{
    frame.addEventListener('load',()=>{
     try{
      const doc=frame.contentDocument;if(!doc)return;
-     const resize=()=>{const height=Math.max(doc.documentElement.scrollHeight,doc.body.scrollHeight,180);frame.style.height=Math.min(height+8,4000)+'px';};resize();doc.querySelectorAll('img').forEach(img=>img.addEventListener('load',resize,{once:true}));
+     const resize=()=>{const height=Math.max(doc.documentElement.scrollHeight,doc.body.scrollHeight,1);frame.style.height=Math.min(height,4000)+'px';};resize();doc.querySelectorAll('img').forEach(img=>img.addEventListener('load',resize,{once:true}));
      const saveVisualEdit=()=>{const updated=doc.body.innerHTML;if(utf8Bytes(updated)<=1048576){section.html=updated;sync();resize();return true;}status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return false;};
      doc.body.contentEditable='true';doc.body.spellcheck=true;
      doc.body.addEventListener('input',saveVisualEdit);
