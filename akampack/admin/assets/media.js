@@ -113,13 +113,16 @@
                     cache: 'no-store',
                     headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
                 });
-                if (!response.ok || response.redirected) throw new Error('save failed');
-                const result = await response.json();
-                if (!result || result.ok !== true) throw new Error('invalid response');
+                if (response.redirected) throw new Error('پاسخ سرور به صفحه دیگری منتقل شد؛ احتمالاً نشست مدیریت منقضی شده است.');
+                const responseText = await response.text();
+                if (!response.ok) throw new Error('HTTP ' + response.status + (responseText ? ': ' + responseText.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 180) : ''));
+                let result;
+                try { result = JSON.parse(responseText); } catch (_) { throw new Error('پاسخ سرور JSON معتبر نیست: ' + responseText.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 140)); }
+                if (!result || result.ok !== true) throw new Error('سرور ذخیره را تأیید نکرد.');
                 lastSaved = submittedValue;
                 status.textContent = 'ذخیره شد';
-            } catch (_) {
-                status.textContent = 'ذخیره نشد؛ دوباره تلاش کن.';
+            } catch (error) {
+                status.textContent = 'ذخیره نشد؛ ' + (error?.message || 'خطای نامشخص');
             } finally {
                 saving = false;
                 if (saveAgain || field.value !== lastSaved) {
