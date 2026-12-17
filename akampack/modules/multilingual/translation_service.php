@@ -407,7 +407,17 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $exception;
     }
-    cms_multilingual_build_locale_map($pdo);
+    try {
+        cms_multilingual_build_locale_map($pdo);
+    } catch (Throwable $exception) {
+        // Fail closed: never leave a stale public prefix pointing at a deleted locale.
+        $mapPath = $publicRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-map.html';
+        if (is_link($mapPath)) throw new RuntimeException('نقشه مسیر زبان symlink است؛ حذف متوقف شد.');
+        if (is_file($mapPath) && !@unlink($mapPath)) {
+            throw new RuntimeException('نقشه مسیر زبان بازسازی یا غیرفعال نشد.');
+        }
+        error_log('Locale map rebuild failed after language deletion; multilingual routes were disabled: ' . $exception->getMessage());
+    }
 
     // Database deletion commits first; the entire locale tree is removed afterwards.
     // A failed transaction therefore never destroys still-referenced published output.
