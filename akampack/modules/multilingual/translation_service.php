@@ -301,7 +301,7 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     $directory = cms_multilingual_ensure_directory($root, ['published']);
     $json = json_encode($map, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-    return cms_multilingual_write_html($directory, '.locale-map.html', $json);
+    return cms_multilingual_write_html($directory, 'locale-map.html', $json);
 }
 
 /** Remove a generated locale directory without following symlinks or leaving its allowed root. */
