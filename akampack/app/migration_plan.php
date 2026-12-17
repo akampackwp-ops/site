@@ -286,7 +286,18 @@ function cms_migration_default_matches(mixed $actual, ?string $expected): bool
         return $actual === null || (is_string($actual) && strtoupper(trim($actual)) === 'NULL');
     }
 
-    return is_string($actual) && strtolower($actual) === strtolower($expected);
+    if (!is_string($actual)) {
+        return false;
+    }
+
+    $actual = trim($actual);
+    // MariaDB may return character defaults with SQL quotes included,
+    // such as "'draft'" or "''", through information_schema.
+    if (strlen($actual) >= 2 && $actual[0] === "'" && $actual[strlen($actual) - 1] === "'") {
+        $actual = str_replace("''", "'", substr($actual, 1, -1));
+    }
+
+    return strtolower($actual) === strtolower($expected);
 }
 
 /**
