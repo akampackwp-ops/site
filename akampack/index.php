@@ -7,6 +7,8 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+header("Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; style-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+header('Cache-Control: public, max-age=0, must-revalidate');
 header('Content-Type: text/html; charset=utf-8');
 
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
@@ -46,17 +48,23 @@ try {
         $slug = is_string($pageSlug) ? $pageSlug : $articleSlug;
         if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1 || strlen($slug) > 190) {
             http_response_code(404);
+            header('X-Robots-Tag: noindex, nofollow', true);
         } else {
             $item = cms_content_repository_find_published_by_slug($pdo, $type, $slug);
         }
         if ($item === null) {
             http_response_code(404);
+            header('X-Robots-Tag: noindex, nofollow', true);
         }
     }
 
     $pageTitle = is_array($item)
         ? ((string) (($item['seo_title'] ?? '') !== '' ? $item['seo_title'] : $item['title']))
         : $siteName;
+    $socialType = is_array($item) && $item['content_type'] === 'article' ? 'article' : 'website';
+    $contactEmail = is_string($settings['contact_email'] ?? null) ? $settings['contact_email'] : '';
+    $contactPhone = is_string($settings['contact_phone'] ?? null) ? $settings['contact_phone'] : '';
+    $phoneLink = preg_replace('/[^+0-9]/', '', $contactPhone) ?: '';
     $description = is_array($item) && is_string($item['seo_description'] ?? null)
         && $item['seo_description'] !== ''
         ? $item['seo_description']
@@ -87,6 +95,11 @@ try {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= $escape($pageTitle) ?></title>
 <?php if ($description !== ''): ?><meta name="description" content="<?= $escape($description) ?>"><?php endif; ?>
+<meta property="og:site_name" content="<?= $escape($siteName) ?>">
+<meta property="og:title" content="<?= $escape($pageTitle) ?>">
+<meta property="og:type" content="<?= $socialType ?>">
+<?php if ($description !== ''): ?><meta property="og:description" content="<?= $escape($description) ?>"><?php endif; ?>
+<meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="assets/content-renderer.css">
 <link rel="stylesheet" href="assets/public.css">
 </head>
@@ -146,6 +159,9 @@ try {
   </section>
 <?php endif; ?>
 </main>
-<footer class="public-footer"><span><?= $escape($siteName) ?></span></footer>
+<footer class="public-footer"><span><?= $escape($siteName) ?></span>
+<?php if ($contactEmail !== ''): ?><a href="mailto:<?= $escape($contactEmail) ?>"><?= $escape($contactEmail) ?></a><?php endif; ?>
+<?php if ($phoneLink !== ''): ?><a href="tel:<?= $escape($phoneLink) ?>"><?= $escape($contactPhone) ?></a><?php endif; ?>
+</footer>
 </body>
 </html>

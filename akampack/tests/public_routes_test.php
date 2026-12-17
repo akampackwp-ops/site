@@ -31,5 +31,11 @@ $assert(str_contains($index, 'noopener noreferrer'), 'new-tab menu links prevent
 $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links respect subdirectory installations');
 $assert(str_contains($rewrite, '^page/') && str_contains($rewrite, '^article/'), 'Apache rewrites canonical page and article paths');
 $assert(str_contains($index, '$entryType ?>/'), 'home list links use canonical content paths');
+$assert(str_contains($index, 'Content-Security-Policy:'), 'public pages receive a restrictive content security policy');
+$assert(str_contains($index, 'Cache-Control: public, max-age=0, must-revalidate'), 'public content is revalidated so withdrawals are not left cached');
+$assert(str_contains($index, 'X-Robots-Tag: noindex, nofollow'), 'missing content is excluded from search indexing');
+$assert(str_contains($index, 'og:title') && str_contains($index, 'twitter:card'), 'public content emits social sharing metadata');
+$assert(str_contains($index, 'mailto:') && str_contains($index, 'tel:'), 'validated public contact settings are rendered as contact links');
+
 
 echo 'Public route tests passed: ' . $assertions . " assertions\\n";

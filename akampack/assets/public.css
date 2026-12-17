@@ -27,3 +27,6 @@
 .public-nav a:hover{text-decoration:underline}
 .public-nav li ul{display:grid;gap:2px;min-width:180px;padding:8px 12px;background:#fff;border:1px solid #e1e9ed;border-radius:7px}
 .public-nav li li a{font-size:12px}
+
+.public-footer a{color:#526875;text-decoration:none}
+.public-footer a:hover{text-decoration:underline}
