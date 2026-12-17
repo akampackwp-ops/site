@@ -100,7 +100,7 @@ if ($canServe) {
             if (preg_match('/<nav class="public-language-switcher"[^>]*>.*?<\/nav>/s', $oldHeader[0], $switcher) === 1) {
                 $languageSwitcher = $switcher[0];
             }
-            $replacementHeader = str_replace('</header>', $languageSwitcher . '</header>', $sharedHeader);
+            $replacementHeader = $sharedHeader . $languageSwitcher . '</header>';
             $html = preg_replace('/<header class="public-header">.*?<\/header>/s', $replacementHeader, $html, 1) ?? $html;
         }
         $html = preg_replace('/<footer class="public-footer">.*?<\/footer>/s', $sharedFooter, $html, 1) ?? $html;
