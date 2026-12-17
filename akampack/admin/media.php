@@ -103,7 +103,7 @@ foreach (['updated' => 'متن تصویر ذخیره شد.', 'deleted' => 'رس�
 $uploadedCount = filter_var($_GET['uploaded'] ?? 0, FILTER_VALIDATE_INT);
 $failedCount = filter_var($_GET['failed'] ?? 0, FILTER_VALIDATE_INT);
 if (is_int($uploadedCount) && $uploadedCount > 0) {
-    $notice = number_format($uploadedCount) . ' تصویر به کتابخانه اضافه شد.';
+    $notice = number_format($uploadedCount) . ' فایل رسانه به کتابخانه اضافه شد.';
     if (is_int($failedCount) && $failedCount > 0) {
         $notice .= ' بارگذاری ' . number_format($failedCount) . ' تصویر ناموفق بود.';
     }
@@ -174,14 +174,14 @@ $filterQuery = http_build_query(array_filter([
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="update_alt">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<input type="text" name="alt_text" maxlength="500" value="<?= cms_escape((string) $item['alt_text']) ?>" placeholder="متن تصویر را وارد کنید" aria-label="متن تصویر را وارد کنید">
+<input type="text" name="alt_text" maxlength="500" value="<?= cms_escape((string) $item['alt_text']) ?>" placeholder="توضیح یا متن جایگزین رسانه" aria-label="توضیح رسانه">
 <button type="submit">ذخیره متن</button>
 </form>
 <form method="post" class="media-delete" data-media-delete>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="delete">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<button type="submit" class="danger" aria-label="حذف تصویر">حذف</button>
+<button type="submit" class="danger" aria-label="حذف رسانه">حذف</button>
 </form>
 </article>
 <?php endforeach; ?>
