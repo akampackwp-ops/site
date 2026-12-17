@@ -263,6 +263,93 @@ function cms_multilingual_languages(PDO $pdo): array
 }
 
 
+/** Permanently remove one target locale and all module-owned data/output after explicit confirmation. */
+function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confirmed): void
+{
+    if (!$confirmed) throw new InvalidArgumentException('برای حذف زبان، تأیید صریح لازم است.');
+    if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
+        || $locale === 'fa-IR') {
+        throw new InvalidArgumentException('زبان مبدأ یا کد زبان نامعتبر است.');
+    }
+    $language = $pdo->prepare(
+        'SELECT is_source FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1'
+    );
+    $language->execute(['locale' => $locale]);
+    $isSource = $language->fetchColumn();
+    if ($isSource === false) throw new RuntimeException('زبان موردنظر پیدا نشد.');
+    if ((int) $isSource === 1) throw new RuntimeException('زبان مبدأ قابل حذف نیست.');
+
+    $entriesQuery = $pdo->prepare(
+        'SELECT content_type, slug, body_html_path, pending_body_html_path
+         FROM mod_multilingual_entries WHERE locale = :locale'
+    );
+    $entriesQuery->execute(['locale' => $locale]);
+    $entries = $entriesQuery->fetchAll(PDO::FETCH_ASSOC);
+    $privateRoot = realpath(CMS_PRIVATE_PATH);
+    $publicRoot = realpath(dirname(__DIR__, 2));
+    if ($privateRoot === false || $publicRoot === false) {
+        throw new RuntimeException('ریشه فایل‌های زبان معتبر نیست.');
+    }
+    $privateFiles = [];
+    foreach ($entries as $entry) {
+        foreach (['body_html_path', 'pending_body_html_path'] as $field) {
+            $relative = (string) ($entry[$field] ?? '');
+            if ($relative === '') continue;
+            if (preg_match('/\\Atranslations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote((string) $entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $relative) !== 1) {
+                throw new RuntimeException('مسیر فایل خصوصی زبان برای حذف معتبر نیست.');
+            }
+            $privateFiles[] = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+        }
+    }
+
+    if ($pdo->inTransaction()) throw new RuntimeException('حذف زبان به اتصال بدون تراکنش نیاز دارد.');
+    $pdo->beginTransaction();
+    try {
+        foreach ([
+            'DELETE FROM mod_multilingual_translation_jobs WHERE locale = :locale',
+            'DELETE FROM mod_multilingual_build_queue WHERE locale = :locale',
+            'DELETE FROM mod_multilingual_entries WHERE locale = :locale',
+            'DELETE FROM mod_multilingual_shared WHERE locale = :locale',
+            'DELETE FROM mod_multilingual_categories WHERE locale = :locale',
+            'DELETE FROM mod_multilingual_languages WHERE locale = :locale AND is_source = 0',
+        ] as $sql) {
+            $pdo->prepare($sql)->execute(['locale' => $locale]);
+        }
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $exception;
+    }
+
+    foreach ($privateFiles as $file) {
+        if (is_link($file)) throw new RuntimeException('فایل خصوصی زبان symlink است و حذف نشد.');
+        if (is_file($file)) {
+            $real = realpath($file);
+            if ($real === false || !cms_multilingual_path_within($real, $privateRoot) || !@unlink($real)) {
+                throw new RuntimeException('پاک‌سازی فایل خصوصی زبان کامل نشد.');
+            }
+        }
+    }
+    cms_multilingual_remove_locale_outputs($locale, $entries);
+    $localeDirectory = $publicRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale;
+    if (is_link($localeDirectory)) throw new RuntimeException('پوشه خروجی زبان symlink است و حذف نشد.');
+    if (is_dir($localeDirectory)) {
+        foreach (['_shared/header.html', '_shared/footer.html', '_redirects.html'] as $relative) {
+            $file = $localeDirectory . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+            if (is_link($file)) throw new RuntimeException('فایل مشترک زبان symlink است و حذف نشد.');
+            if (is_file($file) && !@unlink($file)) throw new RuntimeException('حذف فایل مشترک زبان ناموفق بود.');
+        }
+        $sharedDirectory = $localeDirectory . DIRECTORY_SEPARATOR . '_shared';
+        if (is_dir($sharedDirectory) && !is_link($sharedDirectory)) @rmdir($sharedDirectory);
+        @rmdir($localeDirectory);
+    }
+    try {
+        cms_multilingual_build_sitemap($pdo);
+    } catch (Throwable $exception) {
+        error_log('Multilingual sitemap rebuild after locale deletion failed: ' . $exception->getMessage());
+    }
+}
+
 /** Validate and persist an optional target locale. The Persian source locale cannot be disabled. */
 function cms_multilingual_remove_locale_outputs(string $locale, array $entries): void
 {
