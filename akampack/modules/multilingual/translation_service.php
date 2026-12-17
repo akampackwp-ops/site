@@ -418,15 +418,6 @@ function cms_multilingual_import_shared(PDO $pdo, array $package): int
     return count($seen);
 }
 
-    $queue = $pdo->prepare(
-        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         VALUES ('site', 'shared-chrome', :locale, 'shared-translation-updated', 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
-    );
-    $queue->execute(['locale' => $locale]);
-    return count($seen);
-}
-
 /** Queue all currently known translations for a safe, bounded background rebuild. */
 function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
 {
