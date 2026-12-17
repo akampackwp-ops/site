@@ -68,7 +68,7 @@ try {
     cms_modules_boot();
     if (!is_callable($GLOBALS['cms_module_routes']['test_fixture.items.index'] ?? null)
         || ($GLOBALS['cms_module_services']['test_fixture.stock'] ?? null) === null
-        || !in_array('test_fixture.inventory.view', array_keys($GLOBALS['cms_module_permissions']), true)) {
+        || ($GLOBALS['cms_module_tables']['test_fixture'][0] ?? null) !== 'mod_test_fixture_items') {
         throw new RuntimeException('Active module registrations were not namespaced and exposed.');
     }
 
