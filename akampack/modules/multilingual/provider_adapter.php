@@ -25,10 +25,26 @@ function cms_multilingual_provider_configuration(): ?array
         throw new RuntimeException('تنظیمات اتصال سرویس ترجمه معتبر نیست.');
     }
     $host = strtolower((string) $parts['host']);
-    if ($host === 'localhost' || str_ends_with($host, '.local')
-        || filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false
-            && filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+    if ($host === 'localhost' || str_ends_with($host, '.local')) {
         throw new RuntimeException('میزبان سرویس ترجمه مجاز نیست.');
+    }
+    $resolved = [];
+    if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+        $resolved[] = $host;
+    } else {
+        if (filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+            throw new RuntimeException('نام میزبان سرویس ترجمه معتبر نیست.');
+        }
+        foreach ((array) @dns_get_record($host, DNS_A | DNS_AAAA) as $record) {
+            if (isset($record['ip'])) $resolved[] = $record['ip'];
+            if (isset($record['ipv6'])) $resolved[] = $record['ipv6'];
+        }
+    }
+    if ($resolved === []) throw new RuntimeException('نشانی سرویس ترجمه قابل resolve نیست.');
+    foreach ($resolved as $ip) {
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+            throw new RuntimeException('میزبان سرویس ترجمه به نشانی شبکه خصوصی یا رزروشده اشاره می‌کند.');
+        }
     }
     return ['endpoint' => trim($endpoint), 'api_key' => trim($apiKey), 'model' => trim($model)];
 }
