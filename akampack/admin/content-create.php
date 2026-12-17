@@ -20,7 +20,7 @@ $typeIsValid = is_string($typeSource) && in_array($typeSource, ['page', 'article
 $type = $typeIsValid ? $typeSource : 'page';
 $error = '';
 $values = ['title' => '', 'slug' => '', 'excerpt' => '', 'seo_title' => '', 'seo_description' => ''];
-$sourceText = json_encode(['title' => 'عنوان محتوا', 'sections' => [['type' => 'hero', 'eyebrow' => 'معرفی', 'heading' => 'عنوان اصلی صفحه', 'body' => 'متن معرفی را اینجا بنویسید.', 'image_url' => '', 'image_alt' => '', 'image_position' => 'right', 'palette' => 'light']]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
+$sourceText = json_encode(['title' => 'عنوان محتوا', 'sections' => [['type' => 'hero', 'eyebrow' => 'معرفی', 'heading' => 'عنوان اصلی صفحه', 'body' => 'متن معرفی را اینجا بنویسید.', 'image_url' => '', 'image_alt' => '', 'image_caption' => '', 'image_position' => 'right', 'palette' => 'light']]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
