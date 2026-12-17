@@ -85,6 +85,9 @@ function cms_content_admin_decode_source(mixed $source): array
             if (isset($section['image_caption']) && $section['image_caption'] !== '' && ($section['type'] !== 'image_text' || empty($section['image_url']))) {
                 throw new InvalidArgumentException('Image captions require an image-text section with an image URL.');
             }
+            if ($section['type'] !== 'cards' && array_key_exists('items', $section)) {
+                throw new InvalidArgumentException('Card items are only supported by card sections.');
+            }
             if ($section['type'] === 'cards') {
                 $items = $section['items'] ?? null;
                 if (!is_array($items) || !array_is_list($items) || count($items) < 1 || count($items) > 6) {
