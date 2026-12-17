@@ -6,11 +6,11 @@ require_once dirname(__DIR__) . '/app/content_renderer.php';
 cms_admin_security_headers();
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
-header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'");
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     header('Allow: GET, HEAD'); http_response_code(405); exit('روش درخواست مجاز نیست.');
 }
 cms_require_permission('content.manage');
+header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'");
 $id = $_GET['id'] ?? null;
 if (!is_string($id) || !cms_content_json_id_is_valid($id)) { http_response_code(400); exit('شناسه محتوا معتبر نیست.'); }
 try { $item = cms_content_repository_find(cms_auth_db(), $id); }
