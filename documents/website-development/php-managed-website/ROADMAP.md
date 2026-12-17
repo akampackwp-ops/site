@@ -1373,3 +1373,15 @@
 - [ ] بررسی بصری renderer در مرورگر و اتصال canvas به خروجی مشترک.
 
 **وضعیت:** کد renderer و آزمون‌های مرزی به‌روزرسانی شدند؛ نتیجه اجرای runtime هنوز تأیید نشده است.
+
+### محافظت مسیر تصویر محلی در برابر traversal — مرحله‌های ۸۰۰ تا ۸۰۹
+
+- [x] بررسی مسیر محلی پس از percent-decoding و استخراج path.
+- [x] رد segmentهای مستقل `.` و `..` و backslashهای رمزگذاری‌شده.
+- [x] رد کاراکترهای کنترلی/فاصله که پس از decode آشکار می‌شوند.
+- [x] حفظ محدودیت مسیر absolute محلی و رد protocol-relative.
+- [x] افزودن سه آزمون traversal مستقیم، encoded traversal و encoded backslash.
+- [ ] اجرای runtime تست renderer روی PHP 8.5/XAMPP.
+- [ ] اتصال canvas صفحه‌ساز به خروجی server-rendered مشترک و بررسی یکسانی بصری.
+
+**وضعیت:** کد renderer و آزمون‌های مستقل به‌روزرسانی شدند؛ اجرای runtime هنوز تأیید نشده است.
