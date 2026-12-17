@@ -352,6 +352,8 @@ $assert(str_contains($builderScript, 'scheduleServerPreview') && str_contains($b
 $assert(str_contains($builderScript, 'credentials:\'same-origin\'') && str_contains($builderScript, "body.append('preview_fragment','1')"), 'builder fragment requests stay same-origin and explicitly select fragment mode');
 $assert(str_contains($builderScript, 'const body=new FormData()') && !str_contains($builderScript, 'new URLSearchParams({preview_fragment'), 'builder uses multipart form data to avoid percent-encoding expansion for Persian text');
 $assert(str_contains($builderScript, 'previewController?.abort()') && str_contains($builderScript, 'signal:controller.signal'), 'builder cancels stale preview requests while newer edits are pending');
+$assert(str_contains($builderScript, 'const stopServerPreview=message=>') && str_contains($builderScript, 'window.clearTimeout(previewTimer)'), 'builder can stop pending preview timers when the source becomes invalid');
+$assert(substr_count($builderScript, 'stopServerPreview(\'پیش‌نمایش متوقف شد؛ ابتدا خطای ساختار JSON را اصلاح کنید.\')') === 2, 'invalid advanced JSON cancels server preview on change and submit');
 $assert(str_contains($builderScript, 'previewContent.innerHTML=html'), 'builder inserts only the authenticated server-rendered fragment into the preview surface');
 $assert(str_contains($preview, "hash_equals((string) \$item['source_hash'], \$postedHash)"), 'edit preview refuses stale source versions');
 $assert(str_contains($preview, "\$item['status'] !== 'draft'"), 'unsaved edit preview is restricted to drafts');
@@ -377,4 +379,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (304 assertions).\n";
+echo "Content admin route contract tests passed (306 assertions).\n";
