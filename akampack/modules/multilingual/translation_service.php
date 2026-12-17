@@ -524,8 +524,15 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         'SELECT locale FROM mod_multilingual_prefix_redirects WHERE old_prefix = :prefix AND locale <> :locale LIMIT 1'
     );
     $prefixAliasOwner->execute(['prefix' => $urlPrefix, 'locale' => $locale]);
-    if ($prefixAliasOwner->fetchColumn() !== false) {
-        throw new InvalidArgumentException('این پیشوند قبلاً نشانی قدیمی زبان دیگری بوده است و قابل استفاده مجدد نیست.');
+    $aliasOwner = $prefixAliasOwner->fetchColumn();
+    $redirectTargetOwner = $pdo->prepare(
+        'SELECT r.locale FROM mod_multilingual_prefix_redirects r
+         INNER JOIN mod_multilingual_languages l ON l.locale = r.locale
+         WHERE l.url_prefix = :prefix AND r.locale <> :locale LIMIT 1'
+    );
+    $redirectTargetOwner->execute(['prefix' => $urlPrefix, 'locale' => $locale]);
+    if ($aliasOwner !== false || $redirectTargetOwner->fetchColumn() !== false) {
+        throw new InvalidArgumentException('این پیشوند در تاریخچه تغییر مسیر زبان دیگری استفاده شده و قابل استفاده مجدد نیست.');
     }
     $existing = $pdo->prepare('SELECT is_enabled, url_prefix, direction, native_name, english_name FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
     $existing->execute(['locale' => $locale]);
