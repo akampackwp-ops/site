@@ -446,9 +446,12 @@ $assert(str_contains($builder, "event.key==='Enter'||event.key===' '"), 'builder
 $assert(str_contains($builder, "fallback.setAttribute('aria-live','polite')"), 'builder announces image load failure through a live region');
 $assert(str_contains($builder, "تصویر بارگذاری نشد؛ برای اصلاح نشانی کلیک کنید"), 'builder provides an accessible recovery action for broken image URLs');
 $assert(str_contains($builderCss, '.builder-image-error'), 'builder styles the image loading recovery action');
+$assert(str_contains($builderCss, '.builder-image:focus-visible'), 'builder image edit control has a visible keyboard focus indicator');
+$assert(str_contains($builderCss, '.builder-image-placeholder:focus-visible'), 'builder empty image placeholder has a visible keyboard focus indicator');
+$assert(str_contains($builderCss, '.builder-image-error:focus-visible'), 'builder image recovery control has a visible keyboard focus indicator');
 $assert(str_contains($builder, "if(!clean&&data.sections[i].image_caption!=='')"), 'builder prevents removing an image while a non-empty caption depends on it');
 $assert(str_contains($builder, "برای حذف تصویر، ابتدا زیرنویس آن را پاک کنید."), 'builder explains how to resolve an image-caption dependency before removal');
 $assert(str_contains($builder, "altInput.addEventListener('input'"), 'builder synchronizes alternative text while the user types');
 $assert(str_contains($builder, "setField(i,'image_alt',altInput.value,altInput)"), 'builder restores oversized alternative text before it enters the source model');
 $assert(str_contains($builderCss, '.builder-image-caption') && str_contains($builderCss, '.palette-dark .builder-image-caption'), 'builder image captions remain readable on light and dark section palettes');
-echo "Content admin route contract tests passed (377 assertions).\n";
+echo "Content admin route contract tests passed (380 assertions).\n";
