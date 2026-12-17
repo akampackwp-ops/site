@@ -36,6 +36,31 @@ if (!$moduleActive && $locale !== 'fa-IR') {
     exit('خروجی زبان مقصد فعال نیست.');
 }
 
+if (($type === 'page' || $type === 'article')
+    && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) === 1) {
+    $redirectFile = $root !== false
+        ? $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html'
+        : '';
+    if ($redirectFile !== '' && !is_link($redirectFile) && is_file($redirectFile)
+        && filesize($redirectFile) <= 1_048_576) {
+        $redirectRaw = file_get_contents($redirectFile);
+        $redirectMap = is_string($redirectRaw) ? json_decode($redirectRaw, true) : null;
+        $redirect = is_array($redirectMap) ? ($redirectMap[$type . ':' . $slug] ?? null) : null;
+        if (is_array($redirect) && in_array((int) ($redirect['status'] ?? 0), [301, 302], true)
+            && is_string($redirect['slug'] ?? null)
+            && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $redirect['slug']) === 1
+            && $redirect['slug'] !== $slug) {
+            $basePath = str_replace('\\\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
+            $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
+            $target = $locale === 'fa-IR'
+                ? $basePath . '/' . $type . '/' . $redirect['slug'] . '/'
+                : $basePath . '/' . $locale . '/' . $type . '/' . $redirect['slug'] . '/';
+            header('Location: ' . $target, true, (int) $redirect['status']);
+            exit;
+        }
+    }
+}
+
 $segments = ['published', $locale];
 if ($type === 'archive') {
     $segments[] = 'articles';
