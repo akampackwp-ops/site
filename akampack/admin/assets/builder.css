@@ -30,3 +30,13 @@
 .builder-media-close{display:block;margin-inline-start:auto}
 .builder-image-choose:focus-visible,.builder-media-dialog button:focus-visible,.builder-media-dialog input:focus-visible,.builder-media-dialog select:focus-visible{outline:2px solid #28617a;outline-offset:2px}
 @media(max-width:600px){.builder-media-dialog{padding:14px}.builder-media-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.builder-drag-handle{cursor:grab;touch-action:pan-y}
+.builder-drag-handle:active{cursor:grabbing}
+.builder-section.is-dragging{opacity:.42}
+.builder-section.is-drop-target{outline:2px dashed #6e91a2;outline-offset:3px}
+.builder-context-menu{position:fixed;z-index:10000;display:grid;min-width:170px;gap:4px;padding:7px;border:1px solid #d5e0e5;border-radius:9px;background:#fff;box-shadow:0 8px 28px rgba(24,48,60,.18);direction:rtl}
+.builder-context-menu button{padding:9px 11px;border:0;border-radius:6px;background:transparent;color:#345364;text-align:right;font:inherit;font-size:12px;cursor:pointer}
+.builder-context-menu button:hover,.builder-context-menu button:focus-visible{background:#edf3f6;outline:none}
+.builder-context-menu button.is-danger{color:#a34848}
+.builder-context-menu button:disabled{opacity:.4;cursor:not-allowed}
