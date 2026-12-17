@@ -84,6 +84,10 @@ try {
         || !cms_multilingual_path_within(realpath($file) ?: '', realpath($tempRoot) ?: '')) {
         throw new RuntimeException('Private HTML fragment storage failed.');
     }
+    cms_multilingual_write_html($directory, 'sample-123456789abc.html', '<article>Replacement body</article>');
+    if (file_get_contents($file) !== '<article>Replacement body</article>') {
+        throw new RuntimeException('Atomic HTML replacement did not replace the previous content.');
+    }
     if (cms_multilingual_path_within($tempRoot . '-sibling', $tempRoot)) {
         throw new RuntimeException('Path containment accepted a sibling directory.');
     }
@@ -92,12 +96,14 @@ try {
     cms_multilingual_record_slug_redirect($tempRoot, 'en', 'article', 'old-slug', 'new-slug', 301);
     cms_multilingual_record_slug_redirect($tempRoot, 'en', 'article', 'new-slug', null, 410);
     cms_multilingual_clear_slug_redirect($tempRoot, 'en', 'article', 'new-slug');
+    cms_multilingual_record_slug_redirect($tempRoot, 'en', 'article', 'still-unpublished', null, 410);
     $redirectFile = $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
         . DIRECTORY_SEPARATOR . '_redirects.html';
     $redirects = json_decode((string) file_get_contents($redirectFile), true);
     if (($redirects['article:old-slug']['status'] ?? null) !== 301
         || ($redirects['article:old-slug']['slug'] ?? null) !== 'new-slug'
-        || isset($redirects['article:new-slug'])) {
+        || isset($redirects['article:new-slug'])
+        || ($redirects['article:still-unpublished']['status'] ?? null) !== 410) {
         throw new RuntimeException('Republished slugs must clear stale 410 redirects without losing 301 history.');
     }
 } finally {
