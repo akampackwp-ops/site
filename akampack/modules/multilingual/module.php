@@ -361,6 +361,7 @@ return [
         'translation.import_package' => 'cms_multilingual_import_and_store',
         'translation.languages' => 'cms_multilingual_languages',
         'translation.save_language' => 'cms_multilingual_save_language',
+        'translation.save_source_robots' => 'cms_multilingual_save_source_robots',
         'translation.delete_language' => 'cms_multilingual_delete_language',
         'translation.export_shared' => 'cms_multilingual_export_shared',
         'translation.import_shared' => 'cms_multilingual_import_shared',
