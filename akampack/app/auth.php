@@ -32,6 +32,39 @@ function cms_admin_security_headers(): void
     header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'");
 }
 
+function cms_auth_validate_active_session(): void
+{
+        if (!isset($_SESSION['cms_user_id'])) {
+            return;
+        }
+    
+        $now = time();
+        $authenticatedAt = filter_var($_SESSION['cms_authenticated_at'] ?? null, FILTER_VALIDATE_INT);
+        $lastActivity = filter_var($_SESSION['cms_last_activity'] ?? null, FILTER_VALIDATE_INT);
+    
+        if (!$authenticatedAt || !$lastActivity
+            || ($now - $lastActivity) > CMS_SESSION_IDLE_TIMEOUT
+            || ($now - $authenticatedAt) > CMS_SESSION_ABSOLUTE_TIMEOUT
+            || $lastActivity > $now
+            || $authenticatedAt > $now) {
+            cms_auth_clear_session();
+            return;
+        }
+    
+        $lastRotation = filter_var($_SESSION['cms_session_rotated_at'] ?? null, FILTER_VALIDATE_INT);
+        if (!$lastRotation || ($now - $lastRotation) >= CMS_SESSION_REGENERATE_INTERVAL) {
+            if (!session_regenerate_id(true)) {
+                // Invalidate both server-side state and the browser cookie when
+                // periodic session ID rotation fails.
+                cms_auth_clear_session();
+                return;
+            }
+            $_SESSION['cms_session_rotated_at'] = $now;
+        }
+    
+        $_SESSION['cms_last_activity'] = $now;
+}
+
 function cms_auth_start(): void
 {
     cms_admin_security_headers();
@@ -68,6 +101,7 @@ function cms_auth_start(): void
             http_response_code(503);
             exit('تنظیمات امن نشست در دسترس نیست.');
         }
+        cms_auth_validate_active_session();
         return;
     }
 
@@ -103,35 +137,7 @@ function cms_auth_start(): void
         exit('سرویس نشست در دسترس نیست.');
     }
 
-    if (!isset($_SESSION['cms_user_id'])) {
-        return;
-    }
-
-    $now = time();
-    $authenticatedAt = filter_var($_SESSION['cms_authenticated_at'] ?? null, FILTER_VALIDATE_INT);
-    $lastActivity = filter_var($_SESSION['cms_last_activity'] ?? null, FILTER_VALIDATE_INT);
-
-    if (!$authenticatedAt || !$lastActivity
-        || ($now - $lastActivity) > CMS_SESSION_IDLE_TIMEOUT
-        || ($now - $authenticatedAt) > CMS_SESSION_ABSOLUTE_TIMEOUT
-        || $lastActivity > $now
-        || $authenticatedAt > $now) {
-        cms_auth_clear_session();
-        return;
-    }
-
-    $lastRotation = filter_var($_SESSION['cms_session_rotated_at'] ?? null, FILTER_VALIDATE_INT);
-    if (!$lastRotation || ($now - $lastRotation) >= CMS_SESSION_REGENERATE_INTERVAL) {
-        if (!session_regenerate_id(true)) {
-            // Invalidate both server-side state and the browser cookie when
-            // periodic session ID rotation fails.
-            cms_auth_clear_session();
-            return;
-        }
-        $_SESSION['cms_session_rotated_at'] = $now;
-    }
-
-    $_SESSION['cms_last_activity'] = $now;
+    cms_auth_validate_active_session();
 }
 
 function cms_auth_clear_session(): void
