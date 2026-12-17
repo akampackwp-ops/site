@@ -49,7 +49,7 @@ $assert(str_contains($create, "cms_require_permission('content.manage')"), 'crea
 $assert(str_contains($pageCreateRoute, "\$_GET['type'] = 'page'") && str_contains($pageCreateRoute, "\$_POST['content_type'] = 'page'"), 'page creation route pins content type server-side');
 $assert(str_contains($articleCreateRoute, "\$_GET['type'] = 'article'") && str_contains($articleCreateRoute, "\$_POST['content_type'] = 'article'"), 'article creation route pins content type server-side');
 $assert(str_contains($pageEditRoute, "\$_GET['content_type'] = 'page'") && str_contains($articleEditRoute, "\$_GET['content_type'] = 'article'"), 'edit entry points pin their content type server-side');
-$assert(str_contains($edit, "$expectedType") && str_contains($edit, "$item['content_type'] !== $expectedType"), 'shared edit service rejects cross-type content identifiers');
+$assert(str_contains($edit, "\$expectedType = \$_GET['content_type'] ?? null;") && str_contains($edit, "\$item['content_type'] !== \$expectedType"), 'shared edit service rejects cross-type content identifiers');
 $assert(str_contains($edit, "cms_require_permission('content.manage')"), 'edit route checks content permission');
 $assert(str_contains($create, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'create route validates CSRF');
 $assert(str_contains($edit, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'edit route validates CSRF');
@@ -70,7 +70,7 @@ $assert(str_contains($pagesRoute, "\$_GET['type'] = 'page'") && str_contains($ar
 $assert(str_contains($create, "'pages.php'") && str_contains($create, "'articles.php'") && str_contains($edit, "'pages.php'") && str_contains($edit, "'articles.php'"), 'create and edit workflows return to the correct content area');
 $assert(str_contains($list, 'class="content-summary" role="status" aria-live="polite"'), 'result count is always announced accessibly');
 $assert(str_contains($list, "(int) \$totalItems"), 'result summary escapes count as integer');
-$assert(str_contains($list, "aria-current=\"page\""), 'active content type tab identifies current page');
+$assert(str_contains($list, "$type === 'page' ? 'مدیریت برگه‌ها' : 'مدیریت مقالات'"), 'each content route presents its own section heading');
 $assert(str_contains($list, 'صفحه <?= (int) $page ?> از <?= (int) $totalPages ?>'), 'pagination summary is separate from total count');
 $assert(str_contains($list, 'class="content-summary"'), 'summary remains visible when pagination is not needed');
 $assert(str_contains($list, 'role="status" aria-live="polite"'), 'summary supports assistive technology');
