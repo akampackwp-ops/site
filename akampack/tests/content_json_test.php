@@ -208,6 +208,22 @@ try {
         }
     }
 
+    if (PHP_OS_FAMILY !== 'Windows' && function_exists('symlink')) {
+        $relocatedRoot = $root . '-relocated';
+        if (rename($root, $relocatedRoot)) {
+            if (symlink($relocatedRoot, $root)) {
+                $throws(
+                    static fn () => cms_content_json_load('page', $id),
+                    'private storage parent symbolic link rejected'
+                );
+                unlink($root);
+            }
+            if (!rename($relocatedRoot, $root)) {
+                throw new RuntimeException('Could not restore isolated content JSON test storage.');
+            }
+        }
+    }
+
     echo 'Content JSON tests passed (' . $tests . " assertions).\n";
 } finally {
     $iterator = new RecursiveIteratorIterator(
