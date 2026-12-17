@@ -56,6 +56,18 @@ try {
     $assert(cms_installation_path_input_is_valid('\\\\server\\share\\htdocs', true), 'complete Windows UNC path is accepted');
     $assert(!cms_installation_path_input_is_valid('/xampp/htdocs', true), 'Windows drive-relative-root path is rejected');
     $assert(!cms_installation_path_input_is_valid('\\\\server', true), 'incomplete Windows UNC path is rejected');
+    $assert(!cms_installation_path_input_is_valid('\\\\?\\C:\\xampp', true), 'Windows extended device namespace is rejected');
+    $assert(!cms_installation_path_input_is_valid('\\\\.\\PhysicalDrive0', true), 'Windows device namespace is rejected');
+    $assert(!cms_installation_path_input_is_valid('C:\\xampp\\folder.\\private', true), 'Windows trailing-dot path component is rejected');
+    $assert(!cms_installation_path_input_is_valid('C:\\xampp\\folder \\private', true), 'Windows trailing-space path component is rejected');
+    $assert(!cms_installation_path_input_is_valid('C:\\xampp\\CON\\private', true), 'Windows reserved DOS device component is rejected');
+    $assert(!cms_installation_path_input_is_valid('C:\\xampp\\NUL.txt', true), 'Windows reserved device names with extensions are rejected');
+    $assert(!cms_installation_path_input_is_valid('C:\\xampp\\private:stream', true), 'Windows alternate data stream syntax is rejected');
+    $assert(!cms_installation_path_input_is_valid('C:\\xampp\\folder\\..\\private', true), 'Windows parent traversal components are rejected');
+    $assert(!cms_installation_path_input_is_valid('C:\\xampp\\folder//private', true), 'Windows repeated separators are rejected');
+    $assert(cms_installation_path_input_is_valid('C:\\xampp\\private storage', true), 'Windows path components may contain ordinary spaces');
+    $assert(cms_installation_path_input_is_valid('C:\\', true), 'Windows drive root syntax remains valid for later root-target rejection');
+
     $assert(cms_installation_path_input_is_valid('/var/www', false), 'POSIX absolute path is accepted');
     $assert(cms_installation_path_is_within($documentRoot, $documentRoot), 'path equal to DocumentRoot is recognized as inside');
     $assert(!cms_installation_path_is_within($documentRoot . '-backup', $documentRoot), 'path prefix without separator is not treated as inside');
@@ -275,6 +287,7 @@ $assert(str_contains($helperSource, "'Private storage permissions'"), 'preflight
 $assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
 $assert(str_contains($helperSource, 'function cms_installation_path_input_is_valid') && str_contains($helperSource, 'trim($path)'), 'shared helper validates path input before filesystem APIs');
 $assert(str_contains($helperSource, 'if ($windows) {') && str_contains($helperSource, "preg_match('#\\A//[^/]+/[^/]+"), 'shared helper distinguishes Windows drive/UNC paths from POSIX absolute paths');
+$assert(str_contains($helperSource, 'function cms_installation_windows_path_is_safe') && str_contains($helperSource, 'CONOUT') && str_contains($helperSource, "'//?/'"), 'Windows path helper rejects device namespaces and reserved path components');
 $assert(str_contains($installerSource, '$privateInput = $_POST[\'private_path\'];'), 'installer preserves the raw private path until validation');
 $assert(str_contains($installerSource, '!cms_installation_path_input_is_valid($privateInput)'), 'installer rejects raw private path control bytes before path resolution');
 $assert(str_contains($installerSource, '$privateInputValid ? realpath($privateInput) : false'), 'installer validates path bytes before realpath');
