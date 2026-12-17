@@ -2382,6 +2382,7 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
     $archiveQueue->execute(['reason' => $reason]);
+    cms_multilingual_queue_source_equivalent_rebuilds($pdo, $sourceId, 'source-equivalent-changed');
     if (!is_string($source['source_hash'])) return;
     if ($source['status'] !== 'published') {
         $pdo->prepare(
