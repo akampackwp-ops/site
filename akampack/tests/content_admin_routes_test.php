@@ -17,6 +17,8 @@ $assert = static function (bool $condition, string $label): void {
 };
 
 $list = $read('admin/content.php');
+$pagesRoute = $read('admin/pages.php');
+$articlesRoute = $read('admin/articles.php');
 $contentAdmin = $read('app/content_admin.php');
 $create = $read('admin/content-create.php');
 $edit = $read('admin/content-edit.php');
@@ -49,7 +51,7 @@ $assert(str_contains($list, "(\$_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'"),
 $assert(str_contains($list, "cms_content_admin_flash_take(\$_SESSION)"), 'GET list consumes one-time flash notice');
 $assert(str_contains($list, "require_once dirname(__DIR__) . '/app/content_admin.php';"), 'list route loads notice helper');
 $assert(str_contains($contentAdmin, "\$notice['expires_at'] <= (\$now ?? time())"), 'flash expires at exact TTL boundary');
-$assert(str_contains($list, "'$listPath'") || str_contains($list, "'/admin/' . $listPath), 'content list uses its distinct page or article route');
+$assert(str_contains($list, "'$listPath'") && str_contains($list, "'pages.php'") && str_contains($list, "'articles.php'"), 'content list builds dedicated page and article destinations');
 $assert(str_contains($list, 'class="content-summary" role="status" aria-live="polite"'), 'result count is always announced accessibly');
 $assert(str_contains($list, "(int) \$totalItems"), 'result summary escapes count as integer');
 $assert(str_contains($list, "aria-current=\"page\""), 'active content type tab identifies current page');
