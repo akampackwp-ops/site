@@ -104,6 +104,7 @@
             if (saving) { saveAgain = true; return; }
             saving = true;
             status.textContent = 'در حال ذخیره…';
+            const submittedValue = field.value;
             try {
                 const response = await fetch(editForm.action || window.location.href, {
                     method: 'POST',
@@ -115,7 +116,7 @@
                 if (!response.ok || response.redirected) throw new Error('save failed');
                 const result = await response.json();
                 if (!result || result.ok !== true) throw new Error('invalid response');
-                lastSaved = field.value;
+                lastSaved = submittedValue;
                 status.textContent = 'ذخیره شد';
             } catch (_) {
                 status.textContent = 'ذخیره نشد؛ دوباره تلاش کن.';
