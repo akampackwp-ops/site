@@ -11,7 +11,14 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
 }
 cms_require_permission('content.manage');
 
-$directory = dirname(__DIR__) . '/assets/fonts/lucide-icons-1.75.0/icons';
+$iconRelativePath = '/fonts/lucide-icons-1.75.0/icons/';
+$directory = dirname(__DIR__) . '/assets' . $iconRelativePath;
+$iconUrlBase = rtrim(CMS_BASE_PATH, '/') . '/assets' . $iconRelativePath;
+if (!is_dir($directory) || !is_readable($directory)) {
+    // Older checkouts may still keep the shared icon pack in the root theme folder.
+    $directory = dirname(__DIR__, 2) . '/theme' . $iconRelativePath;
+    $iconUrlBase = rtrim(dirname(CMS_BASE_PATH), '/') . '/theme' . $iconRelativePath;
+}
 if (!is_dir($directory) || !is_readable($directory)) {
     http_response_code(503);
     header('Content-Type: application/json; charset=utf-8');
@@ -29,7 +36,7 @@ if (is_array($files)) {
         }
         $icons[] = [
             'name' => $name,
-            'url' => rtrim(CMS_BASE_PATH, '/') . '/assets/fonts/lucide-icons-1.75.0/icons/' . rawurlencode($name) . '.svg',
+            'url' => $iconUrlBase . rawurlencode($name) . '.svg',
         ];
     }
 }
