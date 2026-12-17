@@ -229,29 +229,33 @@ try {
     $archived = cms_content_repository_set_archive_state($pdo, 7, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived');
     $assert($archived['status'] === 'archived', 'draft can be archived');
     $throws(static fn () => cms_content_repository_set_archive_state($pdo, 7, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived'), 'stale archive transition rejected');
-    $throws(static fn () => cms_content_repository_set_archive_state($pdo, $second['public_id'], 'page', $second['source_hash'], 'archived', 'published'), 'archive API cannot publish content');
-    $throws(static fn () => cms_content_repository_set_archive_state($pdo, $second['public_id'], 'article', $second['source_hash'], 'archived', 'draft'), 'archive transition cannot cross content types');
-    $restoredSecond = cms_content_repository_set_archive_state($pdo, $second['public_id'], 'page', $second['source_hash'], 'archived', 'draft');
+    $throws(static fn () => cms_content_repository_set_archive_state($pdo, 7, $second['public_id'], 'page', $second['source_hash'], 'archived', 'published'), 'archive API cannot publish content');
+    $throws(static fn () => cms_content_repository_set_archive_state($pdo, 7, $second['public_id'], 'article', $second['source_hash'], 'archived', 'draft'), 'archive transition cannot cross content types');
+    $restoredSecond = cms_content_repository_set_archive_state($pdo, 7, $second['public_id'], 'page', $second['source_hash'], 'archived', 'draft');
     $assert($restoredSecond['status'] === 'draft', 'archived content can be restored to draft');
     $tests += 5;
 
     $throws(static fn () => cms_content_repository_set_publish_state(
         $pdo,
-        7, $second['public_id'], 'page', $second['source_hash'], 'archived', 'published'
+        7,  7, $second['public_id'], 'page', $second['source_hash'], 'archived', 'published'
     ), 'archived content cannot be published directly');
     $throws(static fn () => cms_content_repository_set_publish_state(
-        $pdo, $second['public_id'], 'article', $second['source_hash'], 'draft', 'published'
+        $pdo,
+        7, $second['public_id'], 'article', $second['source_hash'], 'draft', 'published'
     ), 'publish transition cannot cross content types');
     $throws(static fn () => cms_content_repository_set_publish_state(
-        $pdo, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived'
+        $pdo,
+        7, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived'
     ), 'publish API rejects unsupported target statuses');
     $throws(static fn () => cms_content_repository_set_publish_state(
-        $pdo, $second['public_id'], 'page', $second['source_hash'], 'published', 'draft'
+        $pdo,
+        7, $second['public_id'], 'page', $second['source_hash'], 'published', 'draft'
     ), 'draft content cannot be withdrawn as published');
     $tests += 4;
 
     $published = cms_content_repository_set_publish_state(
-        $pdo, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
+        $pdo,
+        7, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
     );
     $assert($published['status'] === 'published', 'draft can be published with its current source hash');
     $publicItem = cms_content_repository_find_published_by_slug($pdo, 'page', 'about');
@@ -275,10 +279,12 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
     $tests += 10;
 
     $throws(static fn () => cms_content_repository_set_publish_state(
-        $pdo, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
+        $pdo,
+        7, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
     ), 'stale publish transition rejected');
     $unpublished = cms_content_repository_set_publish_state(
-        $pdo, $created['public_id'], 'page', $restored['source_hash'], 'published', 'draft'
+        $pdo,
+        7, $created['public_id'], 'page', $restored['source_hash'], 'published', 'draft'
     );
     $assert($unpublished['status'] === 'draft', 'published content can be withdrawn to draft');
     $unpublishedAt = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
