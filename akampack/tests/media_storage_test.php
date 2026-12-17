@@ -40,6 +40,12 @@ $repository = file_get_contents($root . '/app/media_repository.php');
 $page = file_get_contents($root . '/admin/media.php');
 $fileRoute = file_get_contents($root . '/admin/media-file.php');
 $dashboard = file_get_contents($root . '/admin/index.php');
+$publicRoute = file_get_contents($root . '/media.php');
+$pickerRoute = file_get_contents($root . '/admin/media-picker.php');
+$builder = file_get_contents($root . '/admin/assets/builder.js');
+$builderPage = file_get_contents($root . '/admin/content-edit.php');
+$builderCss = file_get_contents($root . '/admin/assets/builder.css');
+
 $audit = file_get_contents($root . '/app/security_audit.php');
 $assert(is_string($storage) && str_contains($storage, 'is_uploaded_file($file[\'tmp_name\'])'), 'upload validation requires an actual HTTP upload');
 $assert(str_contains($storage, '$validated = cms_media_validate_upload($upload)'), 'storage revalidates the original HTTP upload before moving it');
@@ -74,5 +80,18 @@ $assert(str_contains($page, 'name="q"') && str_contains($page, 'name="type"'), '
 $assert(str_contains($page, '$totalPages') && str_contains($page, '$filterQuery'), 'pagination preserves active filters and shows total pages');
 $assert(str_contains($page, 'number_format($totalItems)'), 'media library displays the matching result count');
 $assert(str_contains(file_get_contents($root . '/admin/assets/media.css'), '.media-filters'), 'search and MIME controls use the shared media stylesheet');
+
+
+$assert(str_contains($publicRoute, "cms_media_public_id_is_valid") && str_contains($publicRoute, "cms_media_resolve_stored_file"), 'public image route accepts only media IDs and resolves private stored files');
+$assert(str_contains($publicRoute, "cms_db($config)") && !str_contains($publicRoute, "cms_require_permission"), 'published media can load without an administrator session');
+$assert(str_contains($publicRoute, "'X-Content-Type-Options: nosniff'") && str_contains($publicRoute, "ETag:"), 'public media responses include MIME and cache validators');
+$assert(str_contains($pickerRoute, "cms_require_permission('content.manage')"), 'media picker API is restricted to content editors');
+$assert(str_contains($pickerRoute, 'cms_media_repository_list') && str_contains($pickerRoute, 'JSON_THROW_ON_ERROR'), 'media picker API returns bounded repository results as JSON');
+$assert(str_contains($pickerRoute, "'/media.php?id='"), 'picker items use the public media delivery route');
+$assert(str_contains($builderPage, "data-media-picker-url="), 'content editor supplies the picker endpoint to the builder');
+$assert(str_contains($builder, "builder-media-dialog") && str_contains($builder, "credentials:'same-origin'"), 'builder opens an authenticated same-origin media dialog');
+$assert(str_contains($builder, "item.url") && str_contains($builder, "item.alt_text"), 'selecting a media item fills its URL and alternative text');
+$assert(str_contains($builder, 'انتخاب از کتابخانه رسانه') && str_contains($builder, 'URLSearchParams'), 'builder offers searchable media selection');
+$assert(str_contains($builderCss, '.builder-media-dialog') && str_contains($builderCss, '.builder-media-list'), 'media picker dialog and grid have dedicated responsive styles');
 
 echo 'Media storage tests passed (' . $assertions . " assertions).\n";

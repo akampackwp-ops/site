@@ -127,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="field">توضیحات سئو<input name="seo_description" maxlength="500" value="<?= cms_escape($values['seo_description']) ?>"></label>
 </div>
 <label class="field">خلاصه<textarea name="excerpt" maxlength="65535"><?= cms_escape($values['excerpt']) ?></textarea></label>
-<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" aria-label="صفحه‌ساز">
+<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" aria-label="صفحه‌ساز">
 <div class="builder-toolbar" aria-label="افزودن سکشن">
 <button type="button" data-add-section="hero">افزودن معرفی</button>
 <button type="button" data-add-section="text">افزودن متن</button>

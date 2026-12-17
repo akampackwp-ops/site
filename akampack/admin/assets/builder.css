@@ -11,3 +11,22 @@
 .builder-image-error{display:block;width:100%;min-height:72px;padding:14px;border:1px dashed #bd8f8f;border-radius:8px;background:#fbf4f4;color:#8b4545;font:inherit;font-size:12px;line-height:1.9;cursor:pointer;text-align:center}
 
 .builder-image:focus-visible,.builder-image-placeholder:focus-visible,.builder-image-error:focus-visible{outline:3px solid #315f75;outline-offset:4px}
+
+.builder-image-choose{padding:8px 11px;border:1px solid #c9d8df;border-radius:7px;background:#edf4f6;color:#31566a;font:inherit;font-size:12px;cursor:pointer}
+.builder-media-dialog{width:min(920px,calc(100vw - 28px));max-height:min(86vh,760px);padding:22px;border:1px solid #dce5e9;border-radius:14px;background:#fff;color:#233b49}
+.builder-media-dialog::backdrop{background:rgba(15,30,38,.62)}
+.builder-media-dialog h2{margin:0 0 16px;font-size:18px}
+.builder-media-filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.builder-media-filter input,.builder-media-filter select{flex:1;min-width:180px;padding:9px;border:1px solid #d5dfe4;border-radius:7px;background:#fff;font:inherit}
+.builder-media-filter button,.builder-media-close,.builder-media-pages button{padding:8px 12px;border:1px solid #d5dfe4;border-radius:7px;background:#f4f7f8;color:#31566a;font:inherit;cursor:pointer}
+.builder-media-status{color:#607580;font-size:12px}
+.builder-media-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-height:52vh;overflow:auto;padding:2px}
+.builder-media-item{display:grid;align-content:start;gap:7px;padding:9px;border:1px solid #e0e7eb;border-radius:9px;min-width:0}
+.builder-media-item img{width:100%;height:112px;object-fit:contain;background:#f1f4f6;border-radius:6px}
+.builder-media-item span,.builder-media-item small{overflow-wrap:anywhere;font-size:11px}
+.builder-media-item button{padding:7px;border:0;border-radius:6px;background:#e8f1f4;color:#31566a;font:inherit;font-size:11px;cursor:pointer}
+.builder-media-pages{display:flex;justify-content:center;align-items:center;gap:12px;margin:14px 0}
+.builder-media-pages button:disabled{opacity:.45;cursor:not-allowed}
+.builder-media-close{display:block;margin-inline-start:auto}
+.builder-image-choose:focus-visible,.builder-media-dialog button:focus-visible,.builder-media-dialog input:focus-visible,.builder-media-dialog select:focus-visible{outline:2px solid #28617a;outline-offset:2px}
+@media(max-width:600px){.builder-media-dialog{padding:14px}.builder-media-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
