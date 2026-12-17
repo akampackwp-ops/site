@@ -334,7 +334,7 @@ const render=()=>{
 
    const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
    const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
-   const head='<base href="'+base+'"><style>html,body{margin:0!important;padding:0!important;overflow:hidden!important}body{min-height:0!important}video.cms-video-media{display:block;width:100%;max-width:100%;height:auto;object-fit:cover}.cms-video-background{position:relative;isolation:isolate}.cms-video-background__media{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;pointer-events:none}</style><link rel="stylesheet" href="'+assetBase+'style.css?v=1"><link rel="stylesheet" href="'+assetBase+'rtl.css?v=1">'+importedStyles;
+   const head='<base href="'+base+'"><style>html,body{margin:0!important;padding:0!important;overflow:hidden!important}body{min-height:0!important}video.cms-video-media{display:block;width:100%;max-width:100%;height:auto;object-fit:cover}.cms-video-background{position:relative;isolation:isolate}.cms-video-background__media{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;pointer-events:none}</style><link rel="stylesheet" href="'+assetBase+'style.css?v=background-picker-2"><link rel="stylesheet" href="'+assetBase+'rtl.css?v=1">'+importedStyles;
    frame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head>'+head+'</head><body>'+section.html+'</body></html>';
    frame.addEventListener('load',()=>{
     try{
