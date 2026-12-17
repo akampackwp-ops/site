@@ -87,6 +87,16 @@ try {
         static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => "\xB1\x31"]),
         'invalid UTF-8 content rejected'
     );
+    $invalidKeyContent = ["\\xB1" => 'value'];
+    $throws(
+        static fn () => cms_content_json_save('page', cms_content_json_new_id(), $invalidKeyContent),
+        'invalid UTF-8 object key rejected'
+    );
+    $nodeHeavyContent = ['items' => range(1, 100001)];
+    $throws(
+        static fn () => cms_content_json_save('page', cms_content_json_new_id(), $nodeHeavyContent),
+        'excessive content node count rejected'
+    );
     $deepValue = 'leaf';
     for ($depth = 0; $depth < 34; $depth++) {
         $deepValue = ['nested' => $deepValue];
