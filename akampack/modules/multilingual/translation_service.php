@@ -2415,6 +2415,12 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
          WHERE source_content_id = :source_id AND source_hash <> :source_hash
            AND status IN ('pending','processing','failed')"
     )->execute(['source_id' => $sourceId, 'source_hash' => $source['source_hash']]);
+    // Keep previously published HTML available, but remove stale versions from hreflang groups and sitemap.
+    $pdo->prepare(
+        "UPDATE mod_multilingual_entries
+         SET equivalence_verified = 0, verified_by = NULL, verified_at = NULL
+         WHERE source_content_id = :source_id AND source_hash <> :source_hash AND status = 'published'"
+    )->execute(['source_id' => $sourceId, 'source_hash' => $source['source_hash']]);
     $locales = $pdo->prepare(
         "SELECT l.locale
          FROM mod_multilingual_languages l
