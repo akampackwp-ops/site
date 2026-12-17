@@ -64,7 +64,7 @@ try {
         }
     }
 
-    $where = "e.locale = :locale AND e.status = 'published'";
+    $where = "e.locale = :locale AND e.content_type = 'article' AND e.status = 'published'";
     $params = ['locale' => $locale];
     if ($term !== '') {
         $where .= " AND (INSTR(e.title, :search_title) > 0
