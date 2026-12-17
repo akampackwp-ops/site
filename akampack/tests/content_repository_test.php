@@ -143,7 +143,9 @@ try {
     $assert($updated['revision'] === 2, 'draft update creates next JSON revision');
     $assert($updated['title'] === 'صفحه نخست ویرایش‌شده', 'draft update returns changed metadata');
     $assert($updated['source_hash'] !== $created['source_hash'], 'draft update changes source hash');
-    $tests += 3;
+    $draftPublishedAt = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
+    $assert($draftPublishedAt === null, 'saving a draft does not assign a publication timestamp');
+    $tests += 4;
 
     $throws(static fn () => cms_content_repository_update_draft($pdo, $created['public_id'], $created['source_hash'], [
         'title' => 'قدیمی', 'slug' => 'old',
