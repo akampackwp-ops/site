@@ -1665,6 +1665,18 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
             || (string) $lockedLanguageRow['direction'] !== $direction) {
             throw new RuntimeException('تنظیمات زبان مقصد هنگام انتشار تغییر کرده است؛ خروجی باید دوباره ساخته شود.');
         }
+        $lockedEntry = $pdo->prepare(
+            'SELECT status, pending_body_html_path, pending_body_html_hash, pending_source_hash
+             FROM mod_multilingual_entries WHERE id = :id FOR UPDATE'
+        );
+        $lockedEntry->execute(['id' => (int) $entry['id']]);
+        $lockedEntryRow = $lockedEntry->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($lockedEntryRow)
+            || (string) ($lockedEntryRow['pending_body_html_path'] ?? '') !== (string) ($entry['pending_body_html_path'] ?? '')
+            || (string) ($lockedEntryRow['pending_body_html_hash'] ?? '') !== (string) ($entry['pending_body_html_hash'] ?? '')
+            || (string) ($lockedEntryRow['pending_source_hash'] ?? '') !== (string) ($entry['pending_source_hash'] ?? '')) {
+            throw new RuntimeException('بسته ترجمه هنگام انتشار با نسخه جدیدتری جایگزین شده است.');
+        }
         $update = $pdo->prepare(
             "UPDATE mod_multilingual_entries
              SET category_id = :category_id, slug = :slug, title = :title, excerpt = :excerpt,
