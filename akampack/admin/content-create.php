@@ -100,6 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <button type="button" data-add-section="hero">افزودن معرفی</button>
 <button type="button" data-add-section="text">افزودن متن</button>
 <button type="button" data-add-section="image_text">افزودن متن و تصویر</button>
+<button type="button" data-add-section="cards">افزودن کارت‌های چندستونه</button>
 </div>
 <p class="builder-status" data-builder-status role="status" aria-live="polite">روی متن پیش‌نمایش کلیک کنید تا همان‌جا ویرایش شود. برای تصویر روی جایگاه آن کلیک کنید.</p>
 <ol class="builder-outline" data-builder-outline aria-label="فهرست سکشن‌های صفحه"></ol>
