@@ -307,7 +307,7 @@ const render=()=>{
     if(!target)return;
     target.querySelectorAll(':scope > video.cms-video-background__media').forEach(video=>video.remove());
     target.classList.remove('cms-video-background','cms-image-background','background-dark','background-dark2','background-light');
-    target.style.removeProperty('background-image');target.style.removeProperty('background-size');target.style.removeProperty('background-position');
+    target.style.setProperty('background-image','none','important');target.style.removeProperty('background-size');target.style.removeProperty('background-position');
    };
    const applyBackgroundPreset=variant=>{
     const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target){status.textContent='عنصر مناسبی برای پس‌زمینه پیدا نشد.';return;}
