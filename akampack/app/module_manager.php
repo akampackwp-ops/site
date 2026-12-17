@@ -129,13 +129,29 @@ function cms_module_code(string $slug): array
     }
     $definition = require $entry;
     if (!is_array($definition)) throw new RuntimeException('فایل اجرایی ماژول باید آرایه قرارداد را برگرداند.');
+    $lifecycle = $definition['lifecycle'] ?? [];
+    if (!is_array($lifecycle)) throw new RuntimeException('بخش lifecycle ماژول معتبر نیست.');
+    foreach ($lifecycle as $event => $callback) {
+        if (!in_array($event, ['install', 'activate', 'deactivate', 'update'], true) || !is_callable($callback)) {
+            throw new RuntimeException('callback چرخه عمر ماژول معتبر نیست.');
+        }
+    }
+    foreach (['routes', 'services'] as $key) {
+        $callbacks = $definition[$key] ?? [];
+        if (!is_array($callbacks)) throw new RuntimeException('ثبت‌های اجرایی ماژول معتبر نیستند: ' . $key);
+        foreach ($manifest[$key] as $name) {
+            if (!array_key_exists($name, $callbacks) || !is_callable($callbacks[$name])) {
+                throw new RuntimeException('callback ثبت‌شده در manifest موجود یا قابل‌اجرا نیست: ' . $key . '.' . $name);
+            }
+        }
+    }
     return [$manifest, $definition];
 }
 
 function cms_module_lifecycle(string $slug, string $event, ?string $fromVersion = null): void
 {
     [$manifest, $definition] = cms_module_code($slug);
-    $allowed = ['install', 'activate', 'deactivate', 'update', 'uninstall'];
+    $allowed = ['install', 'activate', 'deactivate', 'update'];
     if (!in_array($event, $allowed, true)) throw new InvalidArgumentException('رویداد چرخه عمر نامعتبر است.');
     $callback = $definition['lifecycle'][$event] ?? null;
     if ($callback !== null && !is_callable($callback)) throw new RuntimeException('تابع چرخه عمر ماژول معتبر نیست.');
