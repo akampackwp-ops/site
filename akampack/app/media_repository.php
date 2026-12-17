@@ -114,17 +114,66 @@ function cms_media_repository_find(PDO $pdo, string $publicId): ?array
     return is_array($item) ? $item : null;
 }
 
-/** List media newest first with bounded pagination. */
-function cms_media_repository_list(PDO $pdo, int $page = 1, int $perPage = 48): array
+/** Validate bounded library filters before building a parameterized query. */
+function cms_media_repository_filters(mixed $search, mixed $mimeType): array
+{
+    if (!is_string($search) || !is_string($mimeType)
+        || preg_match('//u', $search) !== 1
+        || preg_match('/[\\x00-\\x1F\\x7F]/', $search) === 1
+        || strlen($search) > 200
+        || !in_array($mimeType, ['', 'image/jpeg', 'image/png', 'image/webp'], true)) {
+        throw new InvalidArgumentException('فیلترهای کتابخانه رسانه معتبر نیستند.');
+    }
+    return ['search' => trim($search), 'mime_type' => $mimeType];
+}
+
+/** Build only fixed, allow-listed WHERE clauses for media search and MIME filtering. */
+function cms_media_repository_where(array $filters): array
+{
+    $filters = cms_media_repository_filters($filters['search'] ?? '', $filters['mime_type'] ?? '');
+    $conditions = [];
+    $parameters = [];
+    if ($filters['search'] !== '') {
+        $conditions[] = '(original_name LIKE :search_name OR alt_text LIKE :search_alt)';
+        $term = '%' . $filters['search'] . '%';
+        $parameters['search_name'] = $term;
+        $parameters['search_alt'] = $term;
+    }
+    if ($filters['mime_type'] !== '') {
+        $conditions[] = 'mime_type = :mime_type';
+        $parameters['mime_type'] = $filters['mime_type'];
+    }
+    return [
+        'sql' => $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions),
+        'parameters' => $parameters,
+        'filters' => $filters,
+    ];
+}
+
+/** Count matching media records for accurate bounded pagination. */
+function cms_media_repository_count(PDO $pdo, array $filters = []): int
+{
+    $where = cms_media_repository_where($filters);
+    $statement = $pdo->prepare('SELECT COUNT(*) FROM media_items' . $where['sql']);
+    $statement->execute($where['parameters']);
+    return (int) $statement->fetchColumn();
+}
+
+/** List media newest first with bounded pagination and parameterized filters. */
+function cms_media_repository_list(PDO $pdo, int $page = 1, int $perPage = 48, array $filters = []): array
 {
     if ($page < 1 || $page > 100000 || $perPage < 1 || $perPage > 100) {
         throw new InvalidArgumentException('صفحه‌بندی کتابخانه رسانه معتبر نیست.');
     }
+    $where = cms_media_repository_where($filters);
     $offset = ($page - 1) * $perPage;
     $statement = $pdo->prepare(
         'SELECT public_id, original_name, mime_type, file_size, width, height, alt_text, created_at
-         FROM media_items ORDER BY id DESC LIMIT :limit OFFSET :offset'
+         FROM media_items' . $where['sql'] . ' ORDER BY id DESC LIMIT :limit OFFSET :offset'
     );
+    foreach ($where['parameters'] as $name => $value) {
+        $statement->bindValue(':' . $name, $value, PDO::PARAM_STR);
+    }
     $statement->bindValue(':limit', $perPage, PDO::PARAM_INT);
     $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
     $statement->execute();

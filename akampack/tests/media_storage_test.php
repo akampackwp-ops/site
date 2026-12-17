@@ -59,4 +59,20 @@ $assert(str_contains($fileRoute, "cms_require_permission('media.manage')") && st
 $assert(str_contains($fileRoute, "'X-Content-Type-Options: nosniff'"), 'private media delivery disables MIME sniffing');
 $assert(str_contains($dashboard, "'/admin/media.php'") && str_contains($audit, "'media_upload_success'"), 'dashboard route and media audit events are connected');
 
+
+$normalizedFilters = cms_media_repository_filters('  landscape  ', 'image/webp');
+$assert($normalizedFilters === ['search' => 'landscape', 'mime_type' => 'image/webp'], 'media filters are trimmed and normalized');
+$assert($throws(static fn () => cms_media_repository_filters(str_repeat('x', 201), '')), 'search text above 200 bytes is rejected');
+$assert($throws(static fn () => cms_media_repository_filters('bad' . chr(0) . 'query', '')), 'invalid UTF-8/control search input is rejected');
+$assert($throws(static fn () => cms_media_repository_filters('', 'application/pdf')), 'unsupported media MIME filters are rejected');
+$searchWhere = cms_media_repository_where(['search' => 'a%_b', 'mime_type' => 'image/png']);
+$assert(str_contains($searchWhere['sql'], 'original_name LIKE :search_name OR alt_text LIKE :search_alt'), 'search matches original names and alternative text through bound parameters');
+$assert(str_contains($searchWhere['sql'], 'mime_type = :mime_type') && $searchWhere['parameters']['mime_type'] === 'image/png', 'MIME filtering uses an allow-listed bound parameter');
+$assert($searchWhere['parameters']['search_name'] === '%a%_b%' && !str_contains($searchWhere['sql'], 'a%_b'), 'user search text never enters SQL syntax');
+$assert(str_contains($repository, 'function cms_media_repository_count') && str_contains($repository, 'LIMIT :limit OFFSET :offset'), 'filtered results have a count and bounded pagination');
+$assert(str_contains($page, 'name="q"') && str_contains($page, 'name="type"'), 'media page exposes search and MIME filters');
+$assert(str_contains($page, '$totalPages') && str_contains($page, '$filterQuery'), 'pagination preserves active filters and shows total pages');
+$assert(str_contains($page, 'number_format($totalItems)'), 'media library displays the matching result count');
+$assert(str_contains(file_get_contents($root . '/admin/assets/media.css'), '.media-filters'), 'search and MIME controls use the shared media stylesheet');
+
 echo 'Media storage tests passed (' . $assertions . " assertions).\n";

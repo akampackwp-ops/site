@@ -76,7 +76,22 @@ foreach (['uploaded' => 'فایل با موفقیت به کتابخانه اضا
 }
 $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
 $page = is_int($page) && $page > 0 ? min($page, 100000) : 1;
-$items = cms_media_repository_list($pdo, $page, 48);
+$search = $_GET['q'] ?? '';
+$mimeType = $_GET['type'] ?? '';
+try {
+    $filters = cms_media_repository_filters($search, $mimeType);
+} catch (InvalidArgumentException) {
+    $filters = ['search' => '', 'mime_type' => ''];
+    $error = 'فیلتر جست‌وجو معتبر نیست.';
+}
+$totalItems = cms_media_repository_count($pdo, $filters);
+$totalPages = max(1, (int) ceil($totalItems / 48));
+$page = min($page, $totalPages);
+$items = cms_media_repository_list($pdo, $page, 48, $filters);
+$filterQuery = http_build_query(array_filter([
+    'q' => $filters['search'],
+    'type' => $filters['mime_type'],
+], static fn (string $value): bool => $value !== ''));
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -103,7 +118,13 @@ $items = cms_media_repository_list($pdo, $page, 48);
 </form>
 </section>
 <section class="media-library">
-<h2>فایل‌های بارگذاری‌شده</h2>
+<h2>فایل‌های بارگذاری‌شده <small>(<?= number_format($totalItems) ?>)</small></h2>
+<form method="get" class="media-filters">
+<label>جست‌وجوی نام یا متن جایگزین<input type="search" name="q" maxlength="200" value="<?= cms_escape($filters['search']) ?>" placeholder="جست‌وجو در کتابخانه"></label>
+<label>نوع فایل<select name="type"><option value="">همه تصویرها</option><option value="image/jpeg"<?= $filters['mime_type'] === 'image/jpeg' ? ' selected' : '' ?>>JPEG</option><option value="image/png"<?= $filters['mime_type'] === 'image/png' ? ' selected' : '' ?>>PNG</option><option value="image/webp"<?= $filters['mime_type'] === 'image/webp' ? ' selected' : '' ?>>WebP</option></select></label>
+<button type="submit">اعمال فیلتر</button>
+<?php if ($filterQuery !== ''): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>">پاک‌کردن فیلتر</a><?php endif; ?>
+</form>
 <?php if ($items === []): ?><p class="empty">هنوز تصویری در کتابخانه ثبت نشده است.</p><?php else: ?>
 <div class="media-grid">
 <?php foreach ($items as $item): ?>
@@ -128,9 +149,9 @@ $items = cms_media_repository_list($pdo, $page, 48);
 </div>
 <?php endif; ?>
 <nav class="pagination" aria-label="صفحه‌های کتابخانه">
-<?php if ($page > 1): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php?page=' . ($page - 1)) ?>">صفحه قبلی</a><?php endif; ?>
-<span>صفحه <?= $page ?></span>
-<?php if (count($items) === 48): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php?page=' . ($page + 1)) ?>">صفحه بعدی</a><?php endif; ?>
+<?php if ($page > 1): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php?' . $filterQuery . ($filterQuery !== '' ? '&' : '') . 'page=' . ($page - 1)) ?>">صفحه قبلی</a><?php endif; ?>
+<span>صفحه <?= $page ?> از <?= $totalPages ?></span>
+<?php if ($page < $totalPages): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php?' . $filterQuery . ($filterQuery !== '' ? '&' : '') . 'page=' . ($page + 1)) ?>">صفحه بعدی</a><?php endif; ?>
 </nav>
 </section>
 </main>
