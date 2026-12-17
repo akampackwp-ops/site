@@ -143,7 +143,7 @@ function cms_media_repository_update_alt(PDO $pdo, string $publicId, string $alt
         'UPDATE media_items SET alt_text = :alt_text WHERE public_id = :public_id'
     );
     $statement->execute(['alt_text' => $altText, 'public_id' => $publicId]);
-    return $statement->rowCount() === 1;
+    return $statement->rowCount() === 1 || cms_media_repository_find($pdo, $publicId) !== null;
 }
 
 /** Remove metadata first; a failed physical unlink is logged for later cleanup. */

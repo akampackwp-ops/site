@@ -58,4 +58,4 @@ $assert(str_contains($fileRoute, "cms_require_permission('media.manage')") && st
 $assert(str_contains($fileRoute, "'X-Content-Type-Options: nosniff'"), 'private media delivery disables MIME sniffing');
 $assert(str_contains($dashboard, "'/admin/media.php'") && str_contains($audit, "'media_upload_success'"), 'dashboard route and media audit events are connected');
 
-echo 'Media storage tests passed (' . $assertions . " assertions).\\n";
+echo 'Media storage tests passed (' . $assertions . " assertions).\n";
