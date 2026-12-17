@@ -33,6 +33,8 @@ $assert($throws(static fn () => cms_menu_url_validate('https://user:pass@example
 $assert($throws(static fn () => cms_menu_url_validate('/bad path')), 'spaces in menu links are rejected');
 $assert($throws(static fn () => cms_menu_url_validate('/bad\\path')), 'backslashes in menu links are rejected');
 $assert($throws(static fn () => cms_menu_url_validate("/bad\0path")), 'control characters in menu links are rejected');
+$assert(str_contains(file_get_contents(dirname(__DIR__) . '/app/menu_repository.php'), "status = 'published'"), 'public menu lookup only selects published menus');
+
 
 $root = dirname(__DIR__);
 $admin = file_get_contents($root . '/admin/menus.php');

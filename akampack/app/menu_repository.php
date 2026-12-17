@@ -245,3 +245,29 @@ function cms_menu_repository_delete(PDO $pdo, int $menuId): bool
     $statement->execute(['id' => $menuId]);
     return $statement->rowCount() === 1;
 }
+
+
+/** Load one published menu and only its active, already ordered navigation items. */
+function cms_menu_repository_find_published_by_slug(PDO $pdo, string $slug): ?array
+{
+    if (preg_match('/\\A[a-z][a-z0-9_-]{2,63}\\z/D', $slug) !== 1) {
+        throw new InvalidArgumentException('شناسه فهرست عمومی معتبر نیست.');
+    }
+    $statement = $pdo->prepare(
+        "SELECT id, name, slug FROM site_menus WHERE slug = :slug AND status = 'published' LIMIT 1"
+    );
+    $statement->execute(['slug' => $slug]);
+    $menu = $statement->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($menu)) {
+        return null;
+    }
+    $items = $pdo->prepare(
+        "SELECT id, parent_id, title, url, target, sort_order
+         FROM site_menu_items
+         WHERE menu_id = :menu_id AND status = 'active'
+         ORDER BY sort_order ASC, id ASC"
+    );
+    $items->execute(['menu_id' => (int) $menu['id']]);
+    $menu['items'] = $items->fetchAll(PDO::FETCH_ASSOC);
+    return $menu;
+}

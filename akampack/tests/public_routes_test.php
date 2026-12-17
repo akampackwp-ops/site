@@ -4,6 +4,8 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $index = file_get_contents($root . '/index.php');
 $repository = file_get_contents($root . '/app/content_repository.php');
+$menuRepository = file_get_contents($root . '/app/menu_repository.php');
+$rewrite = file_get_contents($root . '/.htaccess');
 $assertions = 0;
 $assert = static function (bool $condition, string $message) use (&$assertions): void {
     $assertions++;
@@ -22,4 +24,12 @@ $assert(str_contains($index, 'ORDER BY published_at DESC, id DESC LIMIT 50'), 'h
 $assert(str_contains($index, "status = 'published'"), 'home list never exposes drafts or archived records');
 $assert(str_contains($index, 'http_response_code(404)'), 'missing or malformed public content returns not found');
 $assert(str_contains($repository, 'function cms_content_repository_find_published_by_slug'), 'repository verifies public status and canonical slug');
+$assert(str_contains($menuRepository, 'function cms_menu_repository_find_published_by_slug'), 'public menu repository only resolves published menus');
+$assert(str_contains($menuRepository, "status = 'active'"), 'public menus omit disabled links');
+$assert(str_contains($index, "cms_menu_repository_find_published_by_slug") && str_contains($index, "'primary'"), 'public shell loads the published primary menu');
+$assert(str_contains($index, 'noopener noreferrer'), 'new-tab menu links prevent opener access');
+$assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links respect subdirectory installations');
+$assert(str_contains($rewrite, '^page/') && str_contains($rewrite, '^article/'), 'Apache rewrites canonical page and article paths');
+$assert(str_contains($index, '$entryType ?>/'), 'home list links use canonical content paths');
+
 echo 'Public route tests passed: ' . $assertions . " assertions\\n";

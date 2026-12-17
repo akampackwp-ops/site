@@ -19,6 +19,7 @@ require_once __DIR__ . '/app/content_json.php';
 require_once __DIR__ . '/app/content_repository.php';
 require_once __DIR__ . '/app/content_renderer.php';
 require_once __DIR__ . '/app/settings_repository.php';
+require_once __DIR__ . '/app/menu_repository.php';
 
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 try {
@@ -28,6 +29,8 @@ try {
     $direction = $language === 'fa' ? 'rtl' : 'ltr';
     $siteName = is_string($settings['site_name'] ?? null) ? $settings['site_name'] : 'وب‌سایت شما';
     $tagline = is_string($settings['site_tagline'] ?? null) ? $settings['site_tagline'] : '';
+    $primaryMenu = cms_menu_repository_find_published_by_slug($pdo, 'primary');
+    $basePath = rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
     $pageSlug = $_GET['page'] ?? null;
     $articleSlug = $_GET['article'] ?? null;
     if (($pageSlug !== null && !is_string($pageSlug))
@@ -90,6 +93,33 @@ try {
 <body class="public-site">
 <header class="public-header">
   <a class="public-brand" href="./"><?= $escape($siteName) ?></a>
+  <?php if (is_array($primaryMenu) && $primaryMenu['items'] !== []): ?>
+  <?php
+    $menuItemsByParent = [];
+    foreach ($primaryMenu['items'] as $menuItem) {
+        $parentKey = $menuItem['parent_id'] === null ? 'root' : (string) $menuItem['parent_id'];
+        $menuItemsByParent[$parentKey][] = $menuItem;
+    }
+    $renderMenuItems = static function (array $items, array $grouped) use (&$renderMenuItems, $escape): string {
+        $html = '<ul>';
+        foreach ($items as $menuItem) {
+            $url = (string) $menuItem['url'];
+            if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
+                $url = $basePath . $url;
+            }
+            $target = $menuItem['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+            $html .= '<li><a href="' . $escape($url) . '"' . $target . '>' . $escape((string) $menuItem['title']) . '</a>';
+            $children = $grouped[(string) $menuItem['id']] ?? [];
+            if ($children !== []) {
+                $html .= $renderMenuItems($children, $grouped);
+            }
+            $html .= '</li>';
+        }
+        return $html . '</ul>';
+    };
+    echo '<nav class="public-nav" aria-label="ناوبری اصلی">' . $renderMenuItems($menuItemsByParent['root'] ?? [], $menuItemsByParent) . '</nav>';
+  ?>
+  <?php endif; ?>
   <?php if ($tagline !== ''): ?><p><?= $escape($tagline) ?></p><?php endif; ?>
 </header>
 <main>
@@ -107,7 +137,7 @@ try {
         <?php $entryType = ($entry['content_type'] ?? '') === 'article' ? 'article' : 'page'; ?>
         <article class="public-item">
           <span><?= $entryType === 'article' ? 'مقاله' : 'برگه' ?></span>
-          <h3><a href="?<?= $entryType ?>=<?= rawurlencode((string) $entry['slug']) ?>"><?= $escape((string) $entry['title']) ?></a></h3>
+          <h3><a href="<?= $entryType ?>/<?= rawurlencode((string) $entry['slug']) ?>"><?= $escape((string) $entry['title']) ?></a></h3>
           <?php if (is_string($entry['excerpt'] ?? null) && $entry['excerpt'] !== ''): ?><p><?= $escape($entry['excerpt']) ?></p><?php endif; ?>
         </article>
       <?php endforeach; ?>

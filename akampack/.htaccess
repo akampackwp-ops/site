@@ -13,6 +13,10 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Canonical public routes for CMS-managed pages and articles.
+  RewriteRule ^page/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ index.php?page=$1 [QSA,L]
+  RewriteRule ^article/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ index.php?article=$1 [QSA,L]
+
   # Internal application code and non-public operational directories.
   RewriteRule ^(app|storage|private|tests|vendor|docs|database|migrations|\.git|\.github)(/|$) - [F,L,NC]
 
