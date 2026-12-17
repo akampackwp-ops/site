@@ -66,19 +66,26 @@ try {
         fwrite(STDOUT, "Another multilingual worker is already running.\n");
         exit(0);
     }
-    $service = $GLOBALS['cms_module_services']['multilingual.translation.process_queue'] ?? null;
-    if (!is_callable($service)) {
-        throw new RuntimeException('Multilingual queue service is not registered.');
+    $buildService = $GLOBALS['cms_module_services']['multilingual.translation.process_queue'] ?? null;
+    $translationService = $GLOBALS['cms_module_services']['multilingual.translation.process_translation_jobs'] ?? null;
+    if (!is_callable($buildService) || !is_callable($translationService)) {
+        throw new RuntimeException('Multilingual worker services are not registered.');
     }
     $config = require dirname(__DIR__) . '/config.php';
-    $result = $service(cms_db($config), $limit);
+    $pdo = cms_db($config);
+    $buildResult = $buildService($pdo, $limit);
+    $translationResult = $translationService($pdo, min($limit, 25));
     fwrite(
         STDOUT,
         sprintf(
-            "Multilingual queue: processed=%d failed=%d pending=%d\n",
-            (int) ($result['processed'] ?? 0),
-            (int) ($result['failed'] ?? 0),
-            (int) ($result['remaining'] ?? 0)
+            "Build queue: processed=%d failed=%d pending=%d\\nTranslation queue: processed=%d failed=%d pending=%d provider=%s\\n",
+            (int) ($buildResult['processed'] ?? 0),
+            (int) ($buildResult['failed'] ?? 0),
+            (int) ($buildResult['remaining'] ?? 0),
+            (int) ($translationResult['processed'] ?? 0),
+            (int) ($translationResult['failed'] ?? 0),
+            (int) ($translationResult['remaining'] ?? 0),
+            !empty($translationResult['provider_configured']) ? 'configured' : 'not-configured'
         )
     );
 } catch (Throwable $exception) {
