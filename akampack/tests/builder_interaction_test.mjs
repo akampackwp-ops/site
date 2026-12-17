@@ -16,6 +16,8 @@ const required = [
   "!result.items.every(validMediaItem)",
   "const load=async(page=1)=>{",
   "window.clearTimeout(searchTimer);searchTimer=0;",
+  "if(!n.contains(range.startContainer)||!n.contains(range.endContainer))return;",
+  "event.preventDefault();range.deleteContents();",
   "event.clipboardData?.getData('text/plain')||''",
   "range.insertNode(node);range.setStartAfter(node);range.collapse(true);",
   "new InputEvent('input',{bubbles:true,inputType:'insertFromPaste',data:text})",
