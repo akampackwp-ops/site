@@ -117,20 +117,25 @@ const mediaPicker=(()=>{
  close.type='button';close.addEventListener('click',()=>dialog.close());
  dialog.append(el('h2','','انتخاب از کتابخانه رسانه'),form,message,list,pages,close);
  document.body.append(dialog);
- let onSelect=null,currentPage=1,requestSequence=0,searchTimer=0;
+ let onSelect=null,requestSequence=0,searchTimer=0,requestController=null;
+ const mediaEndpoint=(()=>{try{const endpoint=new URL(root.dataset.mediaPickerUrl,window.location.href);return {origin:endpoint.origin,path:endpoint.pathname.replace(/\\/admin\\/media-picker\\.php$/,'/media.php')};}catch(_){return null;}})();
+ const validMediaItem=item=>{
+  if(!item||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||!mediaEndpoint)return false;
+  try{const url=new URL(item.url,window.location.href);return url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.get('id')===item.id&&!url.hash;}catch(_){return false;}
+ };
  const load=async(page=1)=>{
-  const sequence=++requestSequence;currentPage=page;message.textContent='در حال دریافت تصاویر…';list.replaceChildren();pages.replaceChildren();
+  const sequence=++requestSequence;requestController?.abort();requestController=new AbortController();message.textContent='در حال دریافت تصاویر…';list.replaceChildren();pages.replaceChildren();
   const params=new URLSearchParams({page:String(page),q:search.value,type:type.value});
   try{
-   const response=await fetch(root.dataset.mediaPickerUrl+'?'+params.toString(),{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+   const response=await fetch(root.dataset.mediaPickerUrl+'?'+params.toString(),{credentials:'same-origin',cache:'no-store',signal:requestController.signal,headers:{Accept:'application/json'}});
    if(!response.ok)throw new Error('media picker request failed');
    const result=await response.json();
    if(sequence!==requestSequence)return;
    if(!Array.isArray(result.items))throw new Error('invalid media picker response');
    message.textContent=result.total?result.total+' تصویر در کتابخانه':'تصویری مطابق جست‌وجو پیدا نشد.';
    result.items.forEach(item=>{
-    if(!item||typeof item.url!=='string'||typeof item.id!=='string')return;
-    const card=el('article','builder-media-item'),image=el('img','');image.src=item.url;image.alt=item.alt_text||'';image.loading='lazy';
+    if(!validMediaItem(item))return;
+    const card=el('article','builder-media-item'),image=el('img','');image.src=item.url;image.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';image.loading='lazy';
     const name=el('span','',item.name||'تصویر بدون نام'),meta=el('small','',(item.width||0)+' × '+(item.height||0));
     const choose=el('button','','انتخاب تصویر');choose.type='button';choose.addEventListener('click',()=>{dialog.close();onSelect?.(item);});
     card.append(image,name,meta,choose);list.append(card);
@@ -141,12 +146,12 @@ const mediaPicker=(()=>{
     const next=el('button','','صفحه بعد');next.type='button';next.disabled=result.page>=result.total_pages;next.addEventListener('click',()=>load(result.page+1));
     pages.append(previous,current,next);
    }
-  }catch(error){if(sequence!==requestSequence)return;message.textContent='دریافت کتابخانه رسانه ناموفق بود. دسترسی و اتصال را بررسی کنید.';}
+  }catch(error){if(sequence!==requestSequence||error.name==='AbortError')return;message.textContent='دریافت کتابخانه رسانه ناموفق بود. دسترسی و اتصال را بررسی کنید.';}
  };
  form.addEventListener('submit',event=>{event.preventDefault();load(1);});
  search.addEventListener('input',()=>{window.clearTimeout(searchTimer);searchTimer=window.setTimeout(()=>load(1),250);});
  type.addEventListener('change',()=>load(1));
- dialog.addEventListener('close',()=>{requestSequence++;});
+ dialog.addEventListener('close',()=>{requestSequence++;requestController?.abort();window.clearTimeout(searchTimer);});
  return callback=>{onSelect=callback;search.value='';type.value='';dialog.showModal();load(1);search.focus();};
 })();
 const chooseMediaForSection=i=>mediaPicker(item=>{
