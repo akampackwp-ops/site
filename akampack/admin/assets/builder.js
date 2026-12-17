@@ -191,7 +191,16 @@ const openContextMenu=(index,x,y)=>{
  menu.style.left=left+'px';menu.style.top=top+'px';
  const first=menu.querySelector('button');first?.focus();
  const outside=event=>{if(!menu.contains(event.target))closeContextMenu();};
- const keydown=event=>{if(event.key==='Escape'){event.preventDefault();closeContextMenu();}};
+ const keydown=event=>{
+  if(event.key==='Escape'){event.preventDefault();closeContextMenu();return;}
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+  const items=Array.from(menu.querySelectorAll('button:not(:disabled)'));
+  if(!items.length)return;
+  event.preventDefault();
+  const current=items.indexOf(document.activeElement);
+  const target=event.key==='Home'?0:event.key==='End'?items.length-1:event.key==='ArrowDown'?(current+1+items.length)%items.length:(current-1+items.length)%items.length;
+  items[target].focus();
+ };
  const cleanup=()=>{document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keydown,true);};
  contextMenuCleanup=cleanup;
  document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',keydown,true);
