@@ -217,6 +217,20 @@ try {
     $assert($restoredSecond['status'] === 'draft', 'archived content can be restored to draft');
     $tests += 5;
 
+    $throws(static fn () => cms_content_repository_set_publish_state(
+        $pdo, $second['public_id'], 'page', $second['source_hash'], 'archived', 'published'
+    ), 'archived content cannot be published directly');
+    $throws(static fn () => cms_content_repository_set_publish_state(
+        $pdo, $second['public_id'], 'article', $second['source_hash'], 'draft', 'published'
+    ), 'publish transition cannot cross content types');
+    $throws(static fn () => cms_content_repository_set_publish_state(
+        $pdo, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived'
+    ), 'publish API rejects unsupported target statuses');
+    $throws(static fn () => cms_content_repository_set_publish_state(
+        $pdo, $second['public_id'], 'page', $second['source_hash'], 'published', 'draft'
+    ), 'draft content cannot be withdrawn as published');
+    $tests += 4;
+
     $published = cms_content_repository_set_publish_state(
         $pdo, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
     );
