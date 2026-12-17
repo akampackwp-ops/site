@@ -82,11 +82,21 @@ try {
     $purgeCreated = cms_content_json_save('page', $purgeId, ['title' => 'صفحه برای پاک‌سازی']);
     $purgeUpdated = cms_content_json_save('page', $purgeId, ['title' => 'نسخه نهایی'], $purgeCreated['hash']);
     $purgePaths = cms_content_json_paths('page', $purgeId);
-    $assert(@unlink($purgePaths['current']), 'simulate interruption after current source removal');
-    cms_content_json_purge_locked($purgePaths, 'page', $purgeId, $purgeUpdated['hash']);
-    $assert(!file_exists($purgePaths['current']) && !file_exists($purgePaths['revisions']), 'purge resumes from the immutable current revision after source removal');
-    cms_content_json_purge_locked($purgePaths, 'page', $purgeId, $purgeUpdated['hash']);
-    $assert(!file_exists($purgePaths['revisions']), 'completed purge is safe to retry');
+    $purgeLock = fopen($purgePaths['lock'], 'c+b');
+    $assert(is_resource($purgeLock) && flock($purgeLock, LOCK_EX | LOCK_NB), 'purge test holds the required exclusive content lock');
+    try {
+        $assert(@unlink($purgePaths['current']), 'simulate interruption after current source removal');
+        cms_content_json_purge_locked($purgePaths, 'page', $purgeId, $purgeUpdated['hash']);
+        $assert(!file_exists($purgePaths['current']) && !file_exists($purgePaths['revisions']), 'purge resumes from the immutable current revision after source removal');
+        cms_content_json_purge_locked($purgePaths, 'page', $purgeId, $purgeUpdated['hash']);
+        $assert(!file_exists($purgePaths['revisions']), 'completed purge is safe to retry');
+        mkdir($purgePaths['revisions'], 0700);
+        cms_content_json_purge_locked($purgePaths, 'page', $purgeId, $purgeUpdated['hash']);
+        $assert(!file_exists($purgePaths['revisions']), 'purge removes an empty revision directory left by an interrupted final cleanup');
+    } finally {
+        flock($purgeLock, LOCK_UN);
+        fclose($purgeLock);
+    }
     $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
     $heldLock = fopen($lockPath, 'c+b');
     $assert(is_resource($heldLock) && flock($heldLock, LOCK_EX | LOCK_NB), 'test writer lock acquired');
