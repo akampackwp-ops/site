@@ -566,19 +566,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     $language = $enabled->fetch(PDO::FETCH_ASSOC);
     if (!is_array($language)) throw new InvalidArgumentException('زبان مقصد فعال نیست.');
 
-    $html = cms_content_render_document($result['content']);
-    $privateRoot = realpath(CMS_PRIVATE_PATH);
-    if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
-    $directory = cms_multilingual_ensure_directory(
-        $privateRoot,
-        ['translations', $result['locale'], $result['content_type']]
-    );
-    $filename = $result['metadata']['slug'] . '.html';
-    $path = cms_multilingual_write_html($directory, $filename, $html);
-    $relative = 'translations/' . $result['locale'] . '/' . $result['content_type'] . '/' . $filename;
-    $htmlHash = hash('sha256', $html);
-
-    $categoryId = null;
+    $categorySlug = null;
     if ($result['metadata']['category'] !== '') {
         $categorySlug = $package['target']['category_slug'] ?? '';
         if (!is_string($categorySlug)
@@ -586,60 +574,88 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
             || strlen($categorySlug) > 190) {
             throw new InvalidArgumentException('برای دسته ترجمه‌شده، نامک لاتین معتبر لازم است.');
         }
-        $category = $pdo->prepare(
-            'INSERT INTO mod_multilingual_categories (locale, name, slug)
-             VALUES (:locale, :name, :slug)
-             ON DUPLICATE KEY UPDATE name = VALUES(name)'
-        );
-        $category->execute([
-            'locale' => $result['locale'],
-            'name' => $result['metadata']['category'],
-            'slug' => $categorySlug,
-        ]);
-        $findCategory = $pdo->prepare(
-            'SELECT id FROM mod_multilingual_categories WHERE locale = :locale AND slug = :slug'
-        );
-        $findCategory->execute(['locale' => $result['locale'], 'slug' => $categorySlug]);
-        $categoryId = (int) $findCategory->fetchColumn();
     }
 
-    $statement = $pdo->prepare(
-        "INSERT INTO mod_multilingual_entries
-            (source_content_id, content_type, locale, category_id, slug, title, excerpt, status,
-             body_html_path, body_html_hash, source_revision, source_hash, seo_title, seo_description)
-         VALUES
-            (:source_content_id, :content_type, :locale, :category_id, :slug, :title, :excerpt, 'review',
-             :body_html_path, :body_html_hash, :source_revision, :source_hash, :seo_title, :seo_description)
-         ON DUPLICATE KEY UPDATE category_id = VALUES(category_id), slug = VALUES(slug),
-            title = VALUES(title), excerpt = VALUES(excerpt), status = 'review', html_path = NULL,
-            body_html_path = VALUES(body_html_path), body_html_hash = VALUES(body_html_hash), html_hash = NULL,
-            source_revision = VALUES(source_revision), source_hash = VALUES(source_hash),
-            seo_title = VALUES(seo_title), seo_description = VALUES(seo_description),
-            equivalence_verified = 0, verified_by = NULL, verified_at = NULL"
+    $html = cms_content_render_document($result['content']);
+    $privateRoot = realpath(CMS_PRIVATE_PATH);
+    if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
+    $directory = cms_multilingual_ensure_directory(
+        $privateRoot,
+        ['translations', $result['locale'], $result['content_type']]
     );
-    $statement->execute([
-        'source_content_id' => $result['source_content_id'],
-        'content_type' => $result['content_type'],
-        'locale' => $result['locale'],
-        'category_id' => $categoryId,
-        'slug' => $result['metadata']['slug'],
-        'title' => $result['metadata']['title'],
-        'excerpt' => $result['metadata']['excerpt'] !== '' ? $result['metadata']['excerpt'] : null,
-        'body_html_path' => $relative,
-        'body_html_hash' => $htmlHash,
-        'source_revision' => $result['source_revision'],
-        'source_hash' => $result['source_hash'],
-        'seo_title' => $result['metadata']['seo_title'] !== '' ? $result['metadata']['seo_title'] : null,
-        'seo_description' => $result['metadata']['seo_description'] !== '' ? $result['metadata']['seo_description'] : null,
-    ]);
+    $htmlHash = hash('sha256', $html);
+    $filename = $result['metadata']['slug'] . '-' . substr($htmlHash, 0, 12) . '.html';
+    $path = cms_multilingual_write_html($directory, $filename, $html);
+    $relative = 'translations/' . $result['locale'] . '/' . $result['content_type'] . '/' . $filename;
+
+    if ($pdo->inTransaction()) {
+        @unlink($path);
+        throw new RuntimeException('ورود ترجمه به اتصال بدون تراکنش نیاز دارد.');
+    }
+    $pdo->beginTransaction();
+    try {
+        $categoryId = null;
+        if ($categorySlug !== null) {
+            $category = $pdo->prepare(
+                'INSERT INTO mod_multilingual_categories (locale, name, slug)
+                 VALUES (:locale, :name, :slug)
+                 ON DUPLICATE KEY UPDATE name = VALUES(name)'
+            );
+            $category->execute([
+                'locale' => $result['locale'],
+                'name' => $result['metadata']['category'],
+                'slug' => $categorySlug,
+            ]);
+            $findCategory = $pdo->prepare(
+                'SELECT id FROM mod_multilingual_categories WHERE locale = :locale AND slug = :slug'
+            );
+            $findCategory->execute(['locale' => $result['locale'], 'slug' => $categorySlug]);
+            $categoryId = (int) $findCategory->fetchColumn();
+        }
+
+        $statement = $pdo->prepare(
+            "INSERT INTO mod_multilingual_entries
+                (source_content_id, content_type, locale, category_id, slug, title, excerpt, status,
+                 body_html_path, body_html_hash, source_revision, source_hash, seo_title, seo_description)
+             VALUES
+                (:source_content_id, :content_type, :locale, :category_id, :slug, :title, :excerpt, 'review',
+                 :body_html_path, :body_html_hash, :source_revision, :source_hash, :seo_title, :seo_description)
+             ON DUPLICATE KEY UPDATE category_id = VALUES(category_id), slug = VALUES(slug),
+                title = VALUES(title), excerpt = VALUES(excerpt), status = 'review', html_path = NULL,
+                body_html_path = VALUES(body_html_path), body_html_hash = VALUES(body_html_hash), html_hash = NULL,
+                source_revision = VALUES(source_revision), source_hash = VALUES(source_hash),
+                seo_title = VALUES(seo_title), seo_description = VALUES(seo_description),
+                equivalence_verified = 0, verified_by = NULL, verified_at = NULL"
+        );
+        $statement->execute([
+            'source_content_id' => $result['source_content_id'],
+            'content_type' => $result['content_type'],
+            'locale' => $result['locale'],
+            'category_id' => $categoryId,
+            'slug' => $result['metadata']['slug'],
+            'title' => $result['metadata']['title'],
+            'excerpt' => $result['metadata']['excerpt'] !== '' ? $result['metadata']['excerpt'] : null,
+            'body_html_path' => $relative,
+            'body_html_hash' => $htmlHash,
+            'source_revision' => $result['source_revision'],
+            'source_hash' => $result['source_hash'],
+            'seo_title' => $result['metadata']['seo_title'] !== '' ? $result['metadata']['seo_title'] : null,
+            'seo_description' => $result['metadata']['seo_description'] !== '' ? $result['metadata']['seo_description'] : null,
+        ]);
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        if (!is_link($path) && is_file($path)) @unlink($path);
+        throw $exception;
+    }
 
     return [
         'source_content_id' => $result['source_content_id'],
         'locale' => $result['locale'],
         'title' => $result['metadata']['title'],
         'status' => 'review',
-        'html_path' => $relative,
-        'html_hash' => $htmlHash,
+        'body_html_path' => $relative,
+        'body_html_hash' => $htmlHash,
     ];
 }
 
