@@ -1335,6 +1335,8 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
                 if (is_array($entry) && $entry['status'] === 'published') {
                     cms_multilingual_rebuild_published_entry($pdo, $entry);
                 }
+            } elseif ($job['target_type'] === 'shared' && $job['locale'] !== 'fa-IR') {
+                cms_multilingual_build_archive($pdo, (string) $job['locale']);
             } elseif ($job['target_type'] === 'site' && $job['locale'] === 'fa-IR') {
                 $sources = $pdo->query(
                     "SELECT public_id FROM content_items WHERE status = 'published' ORDER BY id ASC"
@@ -1419,7 +1421,13 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
          VALUES ('entry', :source_id, :locale, :reason, 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
+    $archiveQueue = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         VALUES ('shared', 'archive', :locale, :reason, 'pending')
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
     foreach ($entries->fetchAll(PDO::FETCH_COLUMN) as $locale) {
         $queue->execute(['source_id' => $sourceId, 'locale' => $locale, 'reason' => $reason]);
+        $archiveQueue->execute(['locale' => $locale, 'reason' => $reason]);
     }
 }
