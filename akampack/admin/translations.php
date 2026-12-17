@@ -118,9 +118,9 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="locale" value="<?= cms_escape($language['locale']) ?>">
 <label>پیشوند URL<input name="url_prefix" value="<?= cms_escape((string) $language['url_prefix']) ?>" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="35" required dir="ltr"></label>
-<input type="hidden" name="native_name" value="<?= cms_escape($language['native_name']) ?>">
-<input type="hidden" name="english_name" value="<?= cms_escape($language['english_name']) ?>">
-<input type="hidden" name="direction" value="<?= cms_escape($language['direction']) ?>">
+<label>نام بومی<input name="native_name" value="<?= cms_escape($language['native_name']) ?>" maxlength="100" required></label>
+<label>نام انگلیسی<input name="english_name" value="<?= cms_escape($language['english_name']) ?>" maxlength="100" required></label>
+<label>جهت نوشتار<select name="direction"><option value="ltr" <?= $language['direction'] === 'ltr' ? 'selected' : '' ?>>چپ به راست</option><option value="rtl" <?= $language['direction'] === 'rtl' ? 'selected' : '' ?>>راست به چپ</option></select></label>
 <input type="hidden" name="enabled" value="<?= $language['is_enabled'] ? '1' : '0' ?>">
 <button type="submit" name="operation" value="save">ذخیره تنظیمات</button>
 <button class="secondary" type="submit" name="operation" value="toggle"><?= $language['is_enabled'] ? 'غیرفعال‌سازی' : 'فعال‌سازی' ?></button>
