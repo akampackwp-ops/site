@@ -37,6 +37,8 @@ $escapedAltRendered = cms_content_render_sections(['sections' => [['type' => 'im
 $assert(str_contains($escapedAltRendered, 'alt="&quot; onerror=&quot;alert(1)"'), 'image alternative text is escaped in the HTML attribute');
 $captionRendered = cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/a.webp', 'image_caption' => 'نمای محصول']]]);
 $assert(str_contains($captionRendered, '<figcaption class="content-section__caption">نمای محصول</figcaption>'), 'renderer emits a semantic figcaption when caption text is present');
+$zeroCaptionRendered = cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/a.webp', 'image_caption' => '0']]]);
+$assert(str_contains($zeroCaptionRendered, '<figcaption class="content-section__caption">0</figcaption>'), 'renderer preserves a numeric-looking non-empty caption');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_caption' => 'بدون تصویر']]]), 'renderer rejects captions without an image URL');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'image_url' => '/media/a.webp', 'image_caption' => 'زیرنویس']]]), 'renderer rejects captions on non-image sections');
 $escapedCaption = cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/a.webp', 'image_caption' => '<script>alert(1)</script>']]]);
