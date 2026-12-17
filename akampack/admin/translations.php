@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 
 cms_admin_security_headers();
-cms_require_permission('settings.manage');
+cms_require_permission('translations.manage');
 $moduleState = cms_module_state_read();
 if (($moduleState['multilingual']['status'] ?? null) !== 'active') {
     http_response_code(404);
