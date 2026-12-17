@@ -71,9 +71,6 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
 
     $loaded = cms_content_json_load((string) $source['content_type'], $sourceContentId);
     $segments = cms_multilingual_collect_segments($loaded['document']['content']);
-    if ($segments === []) {
-        throw new RuntimeException('در محتوای انتخاب‌شده رشته قابل‌ترجمه‌ای پیدا نشد.');
-    }
 
     return [
         'format' => 'kaveh-translation-package',
