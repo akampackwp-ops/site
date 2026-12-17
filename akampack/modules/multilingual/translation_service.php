@@ -1946,7 +1946,7 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
             $pdo->prepare(
                 "UPDATE mod_multilingual_translation_jobs
                  SET status = :status, last_error = :error, updated_at = CURRENT_TIMESTAMP
-                 WHERE id = :id"
+                 WHERE id = :id AND status = 'processing'"
             )->execute([
                 'status' => ((int) $job['attempts'] + 1 >= 5 || $hasPending) ? 'failed' : 'pending',
                 'error' => substr($exception->getMessage(), 0, 500),
