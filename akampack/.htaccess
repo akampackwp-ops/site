@@ -30,7 +30,7 @@ Options -Indexes
   RewriteRule ^(?!api(?:/|$)|admin(?:/|$)|published(?:/|$)|assets(?:/|$)|media(?:/|$)|install(?:/|$)|login(?:/|$)|logout(?:/|$)|search(?:/|$)|contact(?:/|$)|about(?:/|$)|about-us(?:/|$)|products?(?:/|$)|blog(?:/|$)|news(?:/|$)|faq(?:/|$)|privacy(?:/|$)|terms(?:/|$)|articles(?:/|$)|uploads?(?:/|$)|storage(?:/|$)|app(?:/|$)|docs?(?:/|$)|modules?(?:/|$)|favicon(?:/|$)|index(?:/|$)|home(?:/|$))([a-z0-9]+(?:-[a-z0-9]+)*)/articles/?$ static.php?locale_prefix=$1&type=archive [QSA,END]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^(?!api(?:/|$)|admin(?:/|$)|published(?:/|$)|assets(?:/|$)|media(?:/|$)|install(?:/|$)|login(?:/|$)|logout(?:/|$))([a-z0-9]+(?:-[a-z0-9]+)*)/?$ static.php?locale_prefix=$1&type=home [QSA,END]
+  RewriteRule ^(?!api(?:/|$)|admin(?:/|$)|published(?:/|$)|static(?:/|$)|assets(?:/|$)|media(?:/|$)|install(?:/|$)|login(?:/|$)|logout(?:/|$)|sitemap(?:/|$)|robots(?:/|$)|search(?:/|$)|contact(?:/|$)|about(?:/|$)|about-us(?:/|$)|products?(?:/|$)|blog(?:/|$)|news(?:/|$)|faq(?:/|$)|privacy(?:/|$)|terms(?:/|$)|articles(?:/|$)|uploads?(?:/|$)|storage(?:/|$)|app(?:/|$)|docs?(?:/|$)|modules?(?:/|$)|favicon(?:/|$)|index(?:/|$)|home(?:/|$))([a-z0-9]+(?:-[a-z0-9]+)*)/?$ static.php?locale_prefix=$1&type=home [QSA,END]
   RewriteRule ^(?!api(?:/|$))([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ static.php?locale=$1&type=$2&slug=$3 [QSA,END]
   RewriteRule ^(?!api(?:/|$))([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/articles/?$ static.php?locale=$1&type=archive [QSA,END]
   RewriteRule ^(?!api(?:/|$))([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/?$ static.php?locale=$1&type=home [QSA,END]
