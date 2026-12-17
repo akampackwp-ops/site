@@ -41,3 +41,5 @@
 
 .content-section__media video{display:block;width:100%;height:auto;max-height:520px;aspect-ratio:16/9;object-fit:contain;border-radius:8px;background:#111}
 @media(max-width:700px){.content-section__media video{max-height:320px}}
+
+video.cms-video-media{display:block;width:100%;max-width:100%;height:auto;object-fit:cover}
