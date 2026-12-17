@@ -130,3 +130,7 @@
 
 /* Match each iframe height to its actual section; do not create artificial gaps. */
 .builder-html-preview{min-height:0!important;height:1px}
+
+.editor-status{display:flex;align-items:center;gap:8px;margin:0;color:#52636e;font-size:12px;white-space:nowrap}
+.editor-status select{min-height:38px;min-width:125px;padding:7px 10px;border:1px solid #dce4e8;border-radius:7px;background:#fff;color:#1d2b35;font:inherit;font-size:12px}
+@media(max-width:600px){.editor-status{flex:1;justify-content:space-between}.editor-status select{flex:1}}
