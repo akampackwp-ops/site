@@ -26,7 +26,7 @@ $source = [
 
 $segments = cms_multilingual_collect_segments($source);
 if (count($segments) !== 6) {
-    throw new RuntimeException('Expected five user-facing translation segments.');
+    throw new RuntimeException('Expected six user-facing translation segments.');
 }
 $ids = array_column($segments, 'id');
 if (count(array_unique($ids)) !== count($ids)) {
@@ -76,7 +76,9 @@ $file = '';
 try {
     $directory = cms_multilingual_ensure_directory($tempRoot, ['translations', 'en', 'article']);
     $file = cms_multilingual_write_html($directory, 'sample-123456789abc.html', '<article>Translated body</article>');
+    $sitemap = cms_multilingual_write_html($directory, 'sitemap.xml', '<?xml version="1.0"?><urlset/>');
     if (!is_file($file) || file_get_contents($file) !== '<article>Translated body</article>'
+        || !is_file($sitemap) || file_get_contents($sitemap) !== '<?xml version="1.0"?><urlset/>'
         || !cms_multilingual_path_within(realpath($file) ?: '', realpath($tempRoot) ?: '')) {
         throw new RuntimeException('Private HTML fragment storage failed.');
     }
@@ -87,6 +89,9 @@ try {
     $file = $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en'
         . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'sample-123456789abc.html';
     if (is_file($file) && !is_link($file)) unlink($file);
+    $sitemap = $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en'
+        . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'sitemap.xml';
+    if (is_file($sitemap) && !is_link($sitemap)) unlink($sitemap);
     foreach ([
         $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'article',
         $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en',
