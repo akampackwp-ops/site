@@ -173,11 +173,11 @@ const renderOutline=()=>{
 };
 const reorder=(from,to)=>{if(from<0||from>=data.sections.length||to<0||to>=data.sections.length||from===to)return;const [item]=data.sections.splice(from,1);data.sections.splice(to,0,item);selected=to;sync();render();canvas.querySelector('[data-section-index="'+to+'"]')?.focus();};
 const move=(i,d)=>reorder(i,i+d);
-let contextMenu=null,contextMenuCleanup=null,longPressTimer=0,longPressTriggered=false;
-const closeContextMenu=()=>{if(contextMenuCleanup){contextMenuCleanup();contextMenuCleanup=null;}contextMenu?.remove();contextMenu=null;longPressTriggered=false;};
+let contextMenu=null,contextMenuCleanup=null,contextInvoker=null,longPressTimer=0,longPressTriggered=false;
+const closeContextMenu=()=>{if(contextMenuCleanup){contextMenuCleanup();contextMenuCleanup=null;}contextMenu?.remove();contextMenu=null;if(contextInvoker?.isConnected)contextInvoker.focus();contextInvoker=null;longPressTriggered=false;};
 const openContextMenu=(index,x,y)=>{
  if(!data.sections[index])return;
- closeContextMenu();selected=index;renderOutline();
+ closeContextMenu();contextInvoker=canvas.querySelector('[data-section-index="'+index+'"]');selected=index;renderOutline();
  const menu=el('div','builder-context-menu');menu.setAttribute('role','menu');menu.setAttribute('aria-label','عملیات سکشن');
  const actions=[
   ['تکثیر سکشن',()=>{if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن مجاز است.';return;}data.sections.splice(index+1,0,JSON.parse(JSON.stringify(data.sections[index])));selected=index+1;sync();render();}],
