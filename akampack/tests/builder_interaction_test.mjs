@@ -48,6 +48,8 @@ const required = [
   "Math.min(page,100000)",
   "let onSelect=null,opener=null,requestSequence=0,searchTimer=0,requestController=null;",
   "if(opener?.isConnected)opener.focus();opener=null;",
+  "restoreFocus=false;dialog.close();onSelect?.(item);",
+  "if(restoreFocus&&opener?.isConnected)opener.focus();restoreFocus=true;opener=null;",
   "opener=document.activeElement instanceof HTMLElement?document.activeElement:null;",
   "url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.size===1&&url.searchParams.getAll('id').length===1&&url.searchParams.get('id')===item.id&&!url.hash",
   "requestController?.abort()",
