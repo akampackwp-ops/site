@@ -13,7 +13,8 @@ const parsePageSections=raw=>{
  if(typeof raw!=='string'||utf8Bytes(raw)>maxSourceBytes)throw new Error('حجم HTML از پنج مگابایت بیشتر است.');
  const parsed=new DOMParser().parseFromString(raw,'text/html');
  if(parsed.querySelector('parsererror'))throw new Error('ساختار HTML قابل‌خواندن نیست.');
- const bodyStyles=Array.from(parsed.body.children).filter(node=>['style','link'].includes(node.tagName.toLowerCase())&&(node.tagName.toLowerCase()==='style'||node.getAttribute('rel')==='stylesheet')).map(node=>node.outerHTML).join('\\n');\n const styles=[collectHeadStyles(parsed),bodyStyles].filter(Boolean).join('\\n'),roots=[];
+ const bodyStyles=Array.from(parsed.body.children).filter(node=>['style','link'].includes(node.tagName.toLowerCase())&&(node.tagName.toLowerCase()==='style'||node.getAttribute('rel')==='stylesheet')).map(node=>node.outerHTML).join('\n');
+ const styles=[collectHeadStyles(parsed),bodyStyles].filter(Boolean).join('\n'),roots=[];
  const collect=node=>{
   if(!(node instanceof Element))return;
   const tag=node.tagName.toLowerCase();
@@ -27,7 +28,7 @@ const parsePageSections=raw=>{
   meaningful.forEach(node=>{const section=parsed.createElement('section');section.append(node.cloneNode(true));roots.push(section);});
  }
  if(!roots.length||roots.length>50)throw new Error('HTML باید دست‌کم یک سکشن و حداکثر ۵۰ سکشن داشته باشد.');
- return roots.map((node,index)=>({type:'html',html:(index===0&&styles?styles+'\\n':'')+node.outerHTML}));
+ return roots.map((node,index)=>({type:'html',html:(index===0&&styles?styles+'\n':'')+node.outerHTML}));
 };
 const validImage=value=>{
  if(typeof value!=='string'||value.length>2048||/[\u0000-\u0020\u007f\\]/.test(value))return '';
@@ -281,7 +282,7 @@ source.form.addEventListener('submit',event=>{
  }
 });
 if(!sourceInvalid)source.value=JSON.stringify(data,null,2);
-const htmlFromSections=()=>data.sections.map(section=>section.type==='html'?section.html:'<section><h2>'+String(section.heading||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h2><p>'+String(section.body||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p></section>').join('\\n\\n');
+const htmlFromSections=()=>data.sections.map(section=>section.type==='html'?section.html:'<section><h2>'+String(section.heading||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h2><p>'+String(section.body||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p></section>').join('\n\n');
 const setMode=mode=>{
  const code=mode==='code';
  canvas.hidden=code;outline.hidden=code;
