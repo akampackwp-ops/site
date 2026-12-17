@@ -173,8 +173,7 @@ try {
                 if ($mediaSchemaState !== 'present') {
                     throw new RuntimeException('Migration 008 ran but its exact media schema postcondition could not be verified; history was not recorded.');
                 }
-            }
- else if ($migration['version'] === $mediaVisibilityMigration && $mediaVisibilityState === 'missing') {
+            } elseif ($migration['version'] === $mediaVisibilityMigration && $mediaVisibilityState === 'missing') {
                 // The default keeps all existing media private after this additive upgrade.
                 $pdo->exec($migration['sql']);
                 $mediaVisibilityState = cms_migration_media_visibility_schema_state($pdo);
