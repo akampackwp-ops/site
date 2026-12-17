@@ -437,5 +437,7 @@ $assert(str_contains($builder, "Object.prototype.hasOwnProperty.call(s,'image_ca
 $assert(str_contains($builder, "wrap.append(el('figcaption','builder-image-caption',s.image_caption))"), 'builder canvas displays existing image captions semantically');
 $assert(str_contains($builder, "captionInput.addEventListener('input'"), 'builder updates image captions in the canvas while typing');
 $assert(str_contains($builder, "captionNode.textContent=value"), 'builder treats live caption edits as text rather than markup');
+$assert(str_contains($builder, "if(!setField(i,'image_caption',value,captionInput))return"), 'builder prevents over-limit UTF-8 captions from entering the live canvas');
+$assert(str_contains($builder, "if('value' in node)node.value=data.sections[i][k]||''"), 'builder restores the prior input value when a byte limit is exceeded');
 $assert(str_contains($builderCss, '.builder-image-caption') && str_contains($builderCss, '.palette-dark .builder-image-caption'), 'builder image captions remain readable on light and dark section palettes');
-echo "Content admin route contract tests passed (364 assertions).\n";
+echo "Content admin route contract tests passed (366 assertions).\n";
