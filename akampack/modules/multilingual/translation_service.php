@@ -439,6 +439,7 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     if (is_dir($privateTranslationsRoot) && !is_link($privateTranslationsRoot)) {
         @rmdir($privateTranslationsRoot);
     }
+    cms_multilingual_queue_all_switcher_rebuilds($pdo, 'language-deleted');
     try {
         cms_multilingual_build_sitemap($pdo);
     } catch (Throwable $exception) {
@@ -530,6 +531,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         cms_multilingual_remove_locale_outputs($locale);
     }
     cms_multilingual_queue_source_chrome($pdo);
+    cms_multilingual_queue_all_switcher_rebuilds($pdo);
     if ($enabled && ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null)) {
         cms_multilingual_queue_locale_refresh($pdo, $locale);
         cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
