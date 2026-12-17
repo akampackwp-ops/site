@@ -614,6 +614,16 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         }
     }
 
+    $oldEntryQuery = $pdo->prepare(
+        'SELECT slug, content_type, html_path, body_html_path
+         FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+    );
+    $oldEntryQuery->execute([
+        'source_id' => $result['source_content_id'],
+        'locale' => $result['locale'],
+    ]);
+    $oldEntry = $oldEntryQuery->fetch(PDO::FETCH_ASSOC);
+
     $html = cms_content_render_document($result['content']);
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
@@ -685,6 +695,23 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         if ($pdo->inTransaction()) $pdo->rollBack();
         if (!is_link($path) && is_file($path)) @unlink($path);
         throw $exception;
+    }
+
+    if (is_array($oldEntry)) {
+        $publicPath = (string) ($oldEntry['html_path'] ?? '');
+        if (preg_match('/\\Apublished\\/' . preg_quote($result['locale'], '/') . '\\/' . preg_quote($result['content_type'], '/') . '\\/[a-z0-9-]+\\/index\\.html\\z/D', $publicPath) === 1) {
+            $root = realpath(dirname(__DIR__, 2));
+            $oldPublicFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $publicPath);
+            if (!is_link($oldPublicFile) && is_file($oldPublicFile)
+                && cms_multilingual_path_within(realpath($oldPublicFile) ?: '', $root)) @unlink($oldPublicFile);
+        }
+        $oldBodyPath = (string) ($oldEntry['body_html_path'] ?? '');
+        if ($oldBodyPath !== '' && $oldBodyPath !== $relative
+            && preg_match('/\\Atranslations\\/' . preg_quote($result['locale'], '/') . '\\/' . preg_quote($result['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $oldBodyPath) === 1) {
+            $oldBodyFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldBodyPath);
+            if (!is_link($oldBodyFile) && is_file($oldBodyFile)
+                && cms_multilingual_path_within(realpath($oldBodyFile) ?: '', $privateRoot)) @unlink($oldBodyFile);
+        }
     }
 
     return [
