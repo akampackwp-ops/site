@@ -348,4 +348,7 @@ $assert(str_contains($builder, 'decodeURIComponent(decoded)') && str_contains($b
 $assert(str_contains($builder, "part==='.'||part==='..'"), 'builder rejects dot segments in decoded local image paths');
 $assert(str_contains($builder, 'value.split(/[?#]/,1)[0]') && str_contains($renderer, 'parse_url($url, PHP_URL_PATH)'), 'builder and renderer isolate the raw path before decoding reserved delimiters');
 $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malformed encoded local image paths');
-echo "Content admin route contract tests passed (275 assertions).\n";
+$assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
+$assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
+$assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
+echo "Content admin route contract tests passed (278 assertions).\n";
