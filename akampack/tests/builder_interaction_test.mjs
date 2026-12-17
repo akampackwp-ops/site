@@ -103,6 +103,14 @@ const required = [
   "section.items=[{title:'عنوان اول',body:'توضیح کارت اول.'}",
   "data-add-section=\"cards\"",
   "builder-card-remove",
+  "data-mode-visual",
+  "data-mode-code",
+  "new DOMParser().parseFromString(raw,'text/html')",
+  "type:'html',html:node.outerHTML",
+  "frame.setAttribute('sandbox','')",
+  "builder-html-preview",
+  "HTML به "+"sections.length",
+
 
 ];
 
@@ -114,5 +122,6 @@ assert.ok(styles.includes('.builder-context-menu{position:fixed;z-index:10000;di
 assert.ok(createForm.includes('data-media-picker-url=') && createForm.includes("'/admin/media-picker.php'"), 'new content builder must configure the media picker endpoint');
 assert.ok(editForm.includes('data-media-picker-url=') && editForm.includes("'/admin/media-picker.php'"), 'existing content builder must configure the media picker endpoint');
 assert.ok(createForm.includes('data-add-section="cards"') && editForm.includes('data-add-section="cards"'), 'new and existing content builders must expose reusable card sections');
+assert.ok(createForm.includes('data-html-source') && editForm.includes('data-html-source'), 'both forms must expose the full-page HTML editor');
 
 console.log('OK: builder drag/drop, context menu, long-press, duplicate and keyboard hooks');
