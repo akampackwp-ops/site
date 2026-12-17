@@ -50,6 +50,7 @@ $assert(str_contains($repository, 'function cms_content_repository_set_publish_s
 $assert(str_contains($statusRoute, 'cms_content_render_document($document)'), 'publishing validates the saved source with the public renderer');
 $assert(str_contains($statusRoute, 'cms_content_repository_set_publish_state'), 'publishing uses an optimistic repository transition');
 $assert(str_contains($list, 'value="publish"') && str_contains($list, 'value="unpublish"'), 'content list exposes publish and withdraw actions for the correct states');
+$assert(str_contains($list, "'published_at' ?? \$item['updated_at']") && str_contains($list, 'تاریخ</th>'), 'published rows display their publication date while drafts show last update');
 $assert(str_contains($contentAdmin, "'published', 'unpublished'"), 'flash notices include publishing transitions');
 $assert(str_contains($auditWriter, "'content_published'") && str_contains($auditWriter, "'content_unpublished'"), 'audit writer allow-lists publication events');
 $assert(str_contains($auditPage, "'content_published'") && str_contains($auditPage, "'content_unpublished'"), 'audit page labels publication events');
