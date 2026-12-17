@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $created = cms_content_repository_create_draft(cms_auth_db(), (int) $actor['id'], $metadata, $document);
             cms_security_audit_log('content_draft_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             cms_content_admin_flash_set($_SESSION, 'created');
-            header('Location: ' . CMS_BASE_PATH . '/admin/content.php?type=' . $type, true, 303);
+            header('Location: ' . CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'pages.php' : 'articles.php'), true, 303);
             exit;
         } catch (JsonException|InvalidArgumentException $exception) {
             $error = 'اطلاعات محتوا معتبر نیست؛ عنوان، نشانی و ساختار JSON را بررسی کنید.';
@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 <main>
-<header><h1>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</h1><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $type) ?>">بازگشت به محتوا</a></header>
+<header><h1>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</h1><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت به محتوا</a></header>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel">
 <p class="hint">محتوا در این مرحله فقط به‌صورت پیش‌نویس خصوصی ذخیره می‌شود و هنوز در سایت عمومی نمایش داده نمی‌شود.</p>
