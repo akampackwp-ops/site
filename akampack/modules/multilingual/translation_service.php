@@ -2718,6 +2718,13 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         }
         $seenContent[$contentKey] = true;
         $seenSlugs[$slugKey] = true;
+        $sourcePublished = $pdo->prepare(
+            "SELECT status FROM content_items WHERE public_id = :source_id LIMIT 1"
+        );
+        $sourcePublished->execute(['source_id' => $validated['source_content_id']]);
+        if ($sourcePublished->fetchColumn() !== 'published') {
+            throw new InvalidArgumentException('فقط محتوای فارسی منتشرشده را می‌توان در بسته گروهی منتشر کرد.');
+        }
         $slugOwner->execute([
             'locale' => $validated['locale'],
             'slug' => $validated['metadata']['slug'],
