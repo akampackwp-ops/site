@@ -71,8 +71,12 @@
         dropzone.addEventListener('drop', event => {
             const files = Array.from(event.dataTransfer?.files || []);
             if (!files.length) return;
+            if (files.length > 20) {
+                status.textContent = 'در هر بار حداکثر ۲۰ تصویر انتخاب کن.';
+                return;
+            }
             const transfer = new DataTransfer();
-            files.slice(0, 20).forEach(file => transfer.items.add(file));
+            files.forEach(file => transfer.items.add(file));
             input.files = transfer.files;
             showSelection();
         });
