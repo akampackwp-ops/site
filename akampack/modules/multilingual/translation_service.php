@@ -2080,7 +2080,16 @@ function cms_multilingual_queue_shared_refresh(PDO $pdo): void
     $locales = $pdo->query(
         'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
     )->fetchAll(PDO::FETCH_COLUMN);
-    foreach ($locales as $locale) cms_multilingual_queue_locale_refresh($pdo, (string) $locale);
+    $chromeQueue = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         VALUES ('site', 'shared-chrome', :locale, 'shared-source-changed', 'pending')
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    foreach ($locales as $locale) {
+        $locale = (string) $locale;
+        $chromeQueue->execute(['locale' => $locale]);
+        cms_multilingual_queue_shared_job($pdo, $locale);
+    }
 }
 
 function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string $reason = 'source-changed'): void
