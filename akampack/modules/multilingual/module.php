@@ -117,7 +117,7 @@ return [
             $targets = $pdo->prepare(
                 "INSERT INTO mod_multilingual_languages
                     (locale, native_name, english_name, direction, is_source, is_enabled)
-                 VALUES (:locale, :native_name, :english_name, :direction, 0, 1)
+                 VALUES (:locale, :native_name, :english_name, :direction, 0, 0)
                  ON DUPLICATE KEY UPDATE native_name = VALUES(native_name),
                     english_name = VALUES(english_name), direction = VALUES(direction)"
             );
