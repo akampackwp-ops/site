@@ -18,7 +18,7 @@ $navigation = [
     ['label' => 'مقالات', 'permission' => 'content.manage', 'target' => 'articles'],
     ['label' => 'رسانه', 'permission' => 'media.manage'],
     ['label' => 'فهرست‌ها', 'permission' => 'menus.manage'],
-    ['label' => 'کاربران و نقش‌ها', 'permission' => 'users.manage'],
+    ['label' => 'کاربران', 'permission' => 'users.manage'],
     ['label' => 'گزارش امنیتی', 'permission' => 'roles.manage'],
     ['label' => 'تنظیمات', 'permission' => 'settings.manage'],
 ];
@@ -33,7 +33,7 @@ $modules = [
     ['title' => 'مقالات', 'description' => 'مدیریت مستقل نوشته‌ها و مقالات', 'permission' => 'content.manage', 'target' => 'articles'],
     ['title' => 'رسانه', 'description' => 'کتابخانه فایل‌ها و تصاویر', 'permission' => 'media.manage'],
     ['title' => 'فهرست‌ها', 'description' => 'ساخت و تنظیم فهرست‌های سایت', 'permission' => 'menus.manage'],
-    ['title' => 'کاربران و نقش‌ها', 'description' => 'حساب‌ها و سطح دسترسی', 'permission' => 'users.manage'],
+    ['title' => 'کاربران', 'description' => 'حساب‌ها و سطح دسترسی', 'permission' => 'users.manage'],
     ['title' => 'تنظیمات', 'description' => 'پیکربندی عمومی سامانه', 'permission' => 'settings.manage'],
 ];
 $visibleModules = array_values(array_filter(
