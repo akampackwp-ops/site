@@ -131,10 +131,10 @@ const mediaPicker=(()=>{
   try{
    const response=await fetch(mediaEndpoint.requestUrl+'?'+params.toString(),{credentials:'same-origin',cache:'no-store',signal:requestController.signal,headers:{Accept:'application/json'}});
    if(!response.ok||response.redirected)throw new Error('media picker request failed or redirected');
-   if(!(response.headers.get('content-type')||'').includes('application/json'))throw new Error('unexpected media picker content type');
+   if((response.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='application/json')throw new Error('unexpected media picker content type');
    const result=await response.json();
    if(sequence!==requestSequence)return;
-   if(!result||!Array.isArray(result.items)||result.items.length>36||!Number.isSafeInteger(result.total)||result.total<0||!Number.isSafeInteger(result.page)||result.page<1||!Number.isSafeInteger(result.total_pages)||result.total_pages<1||result.page>result.total_pages)throw new Error('invalid media picker response');
+   if(!result||!Array.isArray(result.items)||result.items.length>36||!Number.isSafeInteger(result.total)||result.total<0||!Number.isSafeInteger(result.page)||result.page<1||!Number.isSafeInteger(result.total_pages)||result.total_pages!==Math.max(1,Math.ceil(result.total/36))||result.page>result.total_pages||result.items.length>result.total)throw new Error('invalid media picker response');
    message.textContent=result.total?result.total+' تصویر در کتابخانه':'تصویری مطابق جست‌وجو پیدا نشد.';
    result.items.forEach(item=>{
     if(!validMediaItem(item))return;
