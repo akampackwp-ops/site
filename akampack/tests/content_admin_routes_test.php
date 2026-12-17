@@ -318,10 +318,14 @@ $assert(str_contains($edit, '/admin/content-preview.php?id=') && str_contains($e
 $assert(str_contains($preview, "['GET', 'HEAD', 'POST']"), 'preview accepts only read requests and protected form previews');
 $assert(str_contains($preview, "cms_csrf_valid(\$_POST['csrf'] ?? null)"), 'unsaved preview validates CSRF');
 $assert(str_contains($preview, "cms_content_admin_decode_source(\$sourceText)"), 'unsaved preview validates submitted JSON with the content schema');
+$assert(str_contains($preview, 'cms_content_metadata_validate(['), 'unsaved preview applies the same title, slug and SEO metadata rules as saving');
+$assert(str_contains($preview, "\$metadata['title']") && str_contains($preview, "\$metadata['excerpt']"), 'preview displays normalized validated metadata');
+$assert(str_contains($preview, "strlen(\$sourceText) > 5242880"), 'preview enforces the five-megabyte JSON payload ceiling');
+
 $assert(str_contains($preview, "cms_content_render_document(\$document)"), 'unsaved preview renders with the exact shared server renderer');
 $assert(str_contains($preview, "hash_equals((string) \$item['source_hash'], \$postedHash)"), 'edit preview refuses stale source versions');
 $assert(str_contains($preview, "\$item['status'] !== 'draft'"), 'unsaved edit preview is restricted to drafts');
 $assert(str_contains($create, 'formaction="<?= cms_escape(CMS_BASE_PATH . \'/admin/content-preview.php\') ?>"') && str_contains($edit, 'formaction="<?= cms_escape(CMS_BASE_PATH . \'/admin/content-preview.php\') ?>"'), 'create and edit forms submit a separate no-save preview action');
 $assert(str_contains($edit, 'name="content_type"') && str_contains($edit, 'name="expected_hash"'), 'edit preview carries type and optimistic version identity');
 $assert(str_contains($renderer, 'htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, \'UTF-8\')'), 'shared renderer escapes user content');
-echo "Content admin route contract tests passed (256 assertions).\n";
+echo "Content admin route contract tests passed (259 assertions).\n";
