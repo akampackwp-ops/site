@@ -82,6 +82,9 @@ function cms_content_admin_decode_source(mixed $source): array
                     throw new InvalidArgumentException('Content image URL must be a local path or HTTPS URL.');
                 }
             }
+            if (!empty($section['image_caption']) && ($section['type'] !== 'image_text' || empty($section['image_url']))) {
+                throw new InvalidArgumentException('Image captions require an image-text section with an image URL.');
+            }
         }
     }
 
