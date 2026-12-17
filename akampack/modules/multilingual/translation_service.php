@@ -1179,7 +1179,7 @@ function cms_multilingual_build_document(
 }
 
 /** Publish a reviewed translation into a locale-specific static HTML path. */
-function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId): array
+function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
 {
     if (!cms_content_json_id_is_valid($sourceId) || $actorId < 1) {
         throw new InvalidArgumentException('شناسه محتوا یا کاربر معتبر نیست.');
@@ -1258,22 +1258,24 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         'actor' => $actorId,
         'id' => (int) $entry['id'],
     ]);
-    try {
-        cms_multilingual_build_archive($pdo, $locale);
-    } catch (Throwable $exception) {
-        error_log('Multilingual archive rebuild was queued after publish: ' . $exception->getMessage());
-        $queue = $pdo->prepare(
-            "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-             VALUES ('site', 'shared-chrome', :locale, 'archive-after-publish', 'pending')
-             ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
-        );
-        $queue->execute(['locale' => $locale]);
-    }
-    try {
-        cms_multilingual_build_source_entry($pdo, (string) $entry['source_content_id']);
-    } catch (Throwable $exception) {
-        error_log('Persian language switcher refresh was queued: ' . $exception->getMessage());
-        cms_multilingual_queue_source_change($pdo, (string) $entry['source_content_id'], 'translation-published');
+    if (!$deferRelatedBuilds) {
+        try {
+            cms_multilingual_build_archive($pdo, $locale);
+        } catch (Throwable $exception) {
+            error_log('Multilingual archive rebuild was queued after publish: ' . $exception->getMessage());
+            $queue = $pdo->prepare(
+                "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+                 VALUES ('site', 'shared-chrome', :locale, 'archive-after-publish', 'pending')
+                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+            );
+            $queue->execute(['locale' => $locale]);
+        }
+        try {
+            cms_multilingual_build_source_entry($pdo, (string) $entry['source_content_id']);
+        } catch (Throwable $exception) {
+            error_log('Persian language switcher refresh was queued: ' . $exception->getMessage());
+            cms_multilingual_queue_source_change($pdo, (string) $entry['source_content_id'], 'translation-published');
+        }
     }
     return ['path' => $publicRelative, 'url' => $canonicalPath];
 }
@@ -1788,22 +1790,34 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
 
     $published = 0;
     $sharedCount = 0;
+    $localesToRefresh = [];
+    $sourceIdsToRefresh = [];
     foreach ($bundle['content_packages'] as $package) {
         $result = cms_multilingual_import_and_store($pdo, $package);
-        cms_multilingual_publish_entry($pdo, $result['source_content_id'], $result['locale'], $actorId);
+        cms_multilingual_publish_entry($pdo, $result['source_content_id'], $result['locale'], $actorId, true);
+        $localesToRefresh[$result['locale']] = true;
+        $sourceIdsToRefresh[$result['source_content_id']] = true;
         $published++;
     }
     foreach ($bundle['shared_packages'] as $package) {
         $sharedCount += cms_multilingual_import_shared($pdo, $package);
-        cms_multilingual_build_archive($pdo, (string) $package['target_locale']);
+        $localesToRefresh[(string) $package['target_locale']] = true;
     }
+
+    // Rebuild each shared chrome and archive once per locale, not once per article.
+    foreach (array_keys($localesToRefresh) as $locale) {
+        cms_multilingual_build_shared_chrome($pdo, $locale);
+        if ($locale !== 'fa-IR') cms_multilingual_build_archive($pdo, $locale);
+    }
+    // A source page's language switcher depends on its published translations.
+    foreach (array_keys($sourceIdsToRefresh) as $sourceId) {
+        cms_multilingual_build_source_entry($pdo, (string) $sourceId);
+    }
+    if ($sourceIdsToRefresh !== []) cms_multilingual_build_source_archive($pdo);
 
     return [
         'content_count' => $published,
         'shared_count' => $sharedCount,
-        'locale_count' => count(array_unique(array_merge(
-            array_map(static fn (array $package): string => (string) $package['target']['locale'], $bundle['content_packages']),
-            array_map(static fn (array $package): string => (string) $package['target_locale'], $bundle['shared_packages'])
-        ))),
+        'locale_count' => count($localesToRefresh),
     ];
 }
