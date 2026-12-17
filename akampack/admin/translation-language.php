@@ -25,6 +25,7 @@ try {
     if (!is_callable($service)) throw new RuntimeException('سرویس تنظیم زبان در دسترس نیست.');
     $service(cms_auth_db(), [
         'locale' => $_POST['locale'] ?? null,
+        'url_prefix' => $_POST['url_prefix'] ?? null,
         'native_name' => $_POST['native_name'] ?? null,
         'english_name' => $_POST['english_name'] ?? null,
         'direction' => $_POST['direction'] ?? null,
