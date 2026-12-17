@@ -52,6 +52,10 @@ function cms_media_repository_create(PDO $pdo, int $authorId, array $upload, str
         // must not leave a stored file without a corresponding database row.
         $publicId = cms_media_new_public_id();
         $pdo->beginTransaction();
+        if (!function_exists('cms_authorization_lock_permission')
+            || !cms_authorization_lock_permission($pdo, $authorId, 'media.manage')) {
+            throw new RuntimeException('Media-management permission was revoked.');
+        }
         $statement = $pdo->prepare(
             'INSERT INTO media_items
                 (public_id, stored_name, original_name, mime_type, file_size, width, height, alt_text, created_by)
@@ -203,10 +207,10 @@ function cms_media_repository_update_alt(PDO $pdo, string $publicId, string $alt
 }
 
 /** Remove metadata first; a failed physical unlink is logged for later cleanup. */
-function cms_media_repository_delete(PDO $pdo, string $publicId): bool
+function cms_media_repository_delete(PDO $pdo, int $actorId, string $publicId): bool
 {
-    if ($pdo->inTransaction() || !cms_media_public_id_is_valid($publicId)) {
-        throw new InvalidArgumentException('شناسه رسانه یا وضعیت تراکنش معتبر نیست.');
+    if ($actorId < 1 || $pdo->inTransaction() || !cms_media_public_id_is_valid($publicId)) {
+        throw new InvalidArgumentException('شناسه کاربر، رسانه یا وضعیت تراکنش معتبر نیست.');
     }
     $item = cms_media_repository_find($pdo, $publicId);
     if ($item === null) {
@@ -214,6 +218,10 @@ function cms_media_repository_delete(PDO $pdo, string $publicId): bool
     }
     $pdo->beginTransaction();
     try {
+        if (!function_exists('cms_authorization_lock_permission')
+            || !cms_authorization_lock_permission($pdo, $actorId, 'media.manage')) {
+            throw new RuntimeException('Media-management permission was revoked.');
+        }
         $statement = $pdo->prepare('DELETE FROM media_items WHERE public_id = :public_id');
         $statement->execute(['public_id' => $publicId]);
         if ($statement->rowCount() !== 1) {
