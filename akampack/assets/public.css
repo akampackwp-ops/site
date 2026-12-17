@@ -30,3 +30,26 @@
 
 .public-footer a{color:#526875;text-decoration:none}
 .public-footer a:hover{text-decoration:underline}
+
+
+.public-menu-toggle{display:none;align-items:center;justify-content:center;min-height:42px;padding:8px 14px;border:1px solid #d5e0e6;border-radius:6px;background:#fff;color:#294657;font:inherit;cursor:pointer}
+.public-menu-toggle:focus-visible,.public-nav a:focus-visible{outline:3px solid #2879b7;outline-offset:3px}
+.public-nav>ul>li>ul{position:absolute;z-index:5;inset-block-start:100%;inset-inline-start:0;display:none;min-width:190px;box-shadow:0 8px 24px rgb(25 48 61 / 10%)}
+.public-nav li:hover>ul,.public-nav li:focus-within>ul{display:grid}
+.public-nav li li{min-width:0}
+.public-nav li li ul{position:absolute;inset-block-start:0;inset-inline-start:100%;display:none}
+@media(max-width:760px){
+.public-header{align-items:stretch}
+.public-menu-toggle{display:inline-flex;align-self:flex-start}
+.public-nav{display:none;flex-basis:100%}
+.public-header.menu-open .public-nav{display:block}
+.public-nav>ul,.public-nav li ul{display:grid;position:static;min-width:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+.public-nav ul{gap:0}
+.public-nav li ul{padding-inline-start:18px}
+.public-nav li:hover>ul{display:grid}
+.public-nav a{padding:9px 4px;border-bottom:1px solid #edf1f3}
+.public-header.menu-open .public-menu-toggle{background:#edf5fa}
+}
+@media(prefers-reduced-motion:no-preference){
+.public-nav a{transition:color .15s ease}
+}
