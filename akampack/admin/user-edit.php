@@ -12,15 +12,6 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 $actor = cms_require_permission('users.manage');
 $canManageRoles = cms_user_has_permission((int) $actor['id'], 'roles.manage');
-$pdo = cms_auth_db();
-$actorSuperAdminQuery = $pdo->prepare(
-    "SELECT 1 FROM user_roles ur
-     INNER JOIN roles r ON r.id = ur.role_id
-     WHERE ur.user_id = :user_id AND r.slug = 'super_admin'
-     LIMIT 1"
-);
-$actorSuperAdminQuery->execute(['user_id' => (int) $actor['id']]);
-$canManageSuperAdmin = $actorSuperAdminQuery->fetchColumn() !== false;
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('user_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
@@ -38,6 +29,16 @@ if (!$userId || $userId < 1) {
     http_response_code(400);
     exit('شناسه کاربر معتبر نیست.');
 }
+
+$pdo = cms_auth_db();
+$actorSuperAdminQuery = $pdo->prepare(
+    "SELECT 1 FROM user_roles ur
+     INNER JOIN roles r ON r.id = ur.role_id
+     WHERE ur.user_id = :user_id AND r.slug = 'super_admin'
+     LIMIT 1"
+);
+$actorSuperAdminQuery->execute(['user_id' => (int) $actor['id']]);
+$canManageSuperAdmin = $actorSuperAdminQuery->fetchColumn() !== false;
 $userQuery = $pdo->prepare('SELECT id, username, status, created_at FROM users WHERE id = :id');
 $userQuery->execute(['id' => $userId]);
 $target = $userQuery->fetch();
