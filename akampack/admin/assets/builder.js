@@ -58,12 +58,14 @@ const scheduleServerPreview=()=>{
   const body=new FormData();body.append('preview_fragment','1');body.append('csrf',csrf);body.append('content_type',type);body.append('source_json',source.value);
   const controller=new AbortController();previewController=controller;
   previewStatus.textContent='در حال ساخت پیش‌نمایش با رندر سرور…';
+  previewContent.replaceChildren();
   try{
    const response=await fetch(root.dataset.previewUrl,{method:'POST',credentials:'same-origin',cache:'no-store',signal:controller.signal,headers:{'X-Requested-With':'XMLHttpRequest'},body});
    if(!response.ok||response.redirected)throw new Error('preview request failed or redirected');
    if(response.headers.get('X-CMS-Preview-Fragment')!=='1')throw new Error('unexpected preview response marker');
    if(!(response.headers.get('content-type')||'').includes('text/html'))throw new Error('unexpected preview content type');
    const html=await response.text();
+   if(utf8Bytes(html)>33554432)throw new Error('preview response exceeds the 32 MiB display limit');
    if(controller.signal.aborted||sequence!==previewSequence)return;
    previewContent.innerHTML=html;
    previewContent.removeAttribute('aria-busy');
