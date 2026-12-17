@@ -99,7 +99,18 @@ try {
     cms_content_json_discard_created('page', $discardId, $discardedSource['hash']);
     $assert(!is_file($jsonRoot . '/pages/' . $discardId . '.json'), 'matching cleanup removes current source');
     $assert(!is_file($jsonRoot . '/pages/revisions/' . $discardId . '/' . sprintf('%010d-%s.json', 1, $discardedSource['hash'])), 'matching cleanup removes created revision');
-    $tests += 4;
+
+    $missingRevisionId = cms_content_json_new_id();
+    $missingRevisionSource = cms_content_json_save('page', $missingRevisionId, ['title' => 'missing revision']);
+    $missingRevisionPath = $jsonRoot . '/pages/revisions/' . $missingRevisionId . '/'
+        . sprintf('%010d-%s.json', 1, $missingRevisionSource['hash']);
+    unlink($missingRevisionPath);
+    $throws(
+        static fn () => cms_content_json_discard_created('page', $missingRevisionId, $missingRevisionSource['hash']),
+        'cleanup refuses when immutable revision is missing'
+    );
+    $assert(is_file($jsonRoot . '/pages/' . $missingRevisionId . '.json'), 'missing revision cleanup preserves current source');
+    $tests += 6;
 
     if (PHP_OS_FAMILY !== 'Windows' && function_exists('symlink')) {
         $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
