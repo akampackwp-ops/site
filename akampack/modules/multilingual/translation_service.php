@@ -477,7 +477,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         || !is_string($urlPrefix)
         || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $urlPrefix) !== 1
         || strlen($urlPrefix) > 35
-        || in_array($urlPrefix, ['api','admin','published','static','assets','media','install','login','logout','sitemap','robots'], true)
+        || in_array($urlPrefix, ['api','admin','published','static','assets','media','install','login','logout','sitemap','robots','search','contact','about','about-us','products','product','blog','news','faq','privacy','terms','articles','uploads','storage','app','docs','modules','favicon','index','home'], true)
         || !is_bool($enabled)
         || !is_string($native) || trim($native) === '' || strlen($native) > 100 || preg_match('//u', $native) !== 1
         || !is_string($english) || trim($english) === '' || strlen($english) > 100 || preg_match('//u', $english) !== 1
