@@ -50,6 +50,16 @@ $values = [
     'seo_title' => (string) ($item['seo_title'] ?? ''),
     'seo_description' => (string) ($item['seo_description'] ?? ''),
 ];
+$tehranZone = new DateTimeZone('Asia/Tehran');
+$utcZone = new DateTimeZone('UTC');
+try {
+    $publishedAtLocal = $item['published_at'] !== null
+        ? (new DateTimeImmutable((string) $item['published_at'], $utcZone))->setTimezone($tehranZone)->format('Y-m-d\\TH:i')
+        : (new DateTimeImmutable('now', $tehranZone))->format('Y-m-d\\TH:i');
+} catch (Throwable) {
+    $publishedAtLocal = (new DateTimeImmutable('now', $tehranZone))->format('Y-m-d\\TH:i');
+}
+$publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 $viewUrl = $item['status'] === 'published'
@@ -81,6 +91,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $sourceText = $_POST['source_json'];
     }
+    $postedPublicationDate = $_POST['published_at'] ?? null;
+    if (!is_string($postedPublicationDate)) {
+        $error = 'تاریخ و ساعت انتشار معتبر نیست.';
+    } else {
+        $publishedAtLocal = $postedPublicationDate;
+        $publicationDate = DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i', $postedPublicationDate, $tehranZone);
+        $dateErrors = DateTimeImmutable::getLastErrors();
+        if ($publicationDate === false
+            || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
+            || $publicationDate->format('Y-m-d\\TH:i') !== $postedPublicationDate) {
+            $error = 'تاریخ و ساعت واردشده معتبر نیست.';
+        } else {
+            $publishedAtUtc = $publicationDate->setTimezone($utcZone)->format('Y-m-d H:i:s');
+        }
+    }
     if ($error === '') {
         try {
             $document = cms_content_admin_decode_source($sourceText);
@@ -95,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'seo_keyword' => $values['seo_keyword'],
                 'seo_title' => $values['seo_title'],
                 'seo_description' => $values['seo_description'],
-            ], $document, $formStatus);
+            ], $document, $formStatus, $publishedAtUtc);
             $event = $formStatus === 'published'
                 ? ($item['status'] === 'published' ? 'content_published_updated' : 'content_published')
                 : ($item['status'] === 'published' ? 'content_status_changed_to_draft' : 'content_draft_updated');
@@ -139,7 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape((string) $item['content_type']) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape($expectedHash) ?>">
-<div class="editor-sticky-actions"><label class="editor-status">وضعیت <?= $item['content_type'] === 'page' ? 'برگه' : 'مقاله' ?><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><button class="primary" type="submit">ذخیره تغییرات</button><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده</a></div>
+<div class="editor-sticky-actions"><label class="editor-status">وضعیت <?= $item['content_type'] === 'page' ? 'برگه' : 'مقاله' ?><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><label class="editor-publication-date">تاریخ و ساعت انتشار<input type="datetime-local" name="published_at" value="<?= cms_escape($publishedAtLocal) ?>" required></label><button class="primary" type="submit">ذخیره تغییرات</button><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده</a></div>
 <div class="form-grid page-fields">
 <label class="field"><?= $item['content_type'] === 'page' ? 'عنوان برگه' : 'عنوان مقاله' ?><input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
 <label class="field">نشانی<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
