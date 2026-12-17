@@ -115,9 +115,9 @@
                 });
                 if (response.redirected) throw new Error('پاسخ سرور به صفحه دیگری منتقل شد؛ احتمالاً نشست مدیریت منقضی شده است.');
                 const responseText = await response.text();
-                if (!response.ok) throw new Error('HTTP ' + response.status + (responseText ? ': ' + responseText.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 180) : ''));
+                if (!response.ok) throw new Error('HTTP ' + response.status + (responseText ? ': ' + responseText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180) : ''));
                 let result;
-                try { result = JSON.parse(responseText); } catch (_) { throw new Error('پاسخ سرور JSON معتبر نیست: ' + responseText.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 140)); }
+                try { result = JSON.parse(responseText); } catch (_) { throw new Error('پاسخ سرور JSON معتبر نیست: ' + responseText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140)); }
                 if (!result || result.ok !== true) throw new Error('سرور ذخیره را تأیید نکرد.');
                 lastSaved = submittedValue;
                 status.textContent = 'ذخیره شد';
