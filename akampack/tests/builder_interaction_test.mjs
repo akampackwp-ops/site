@@ -4,6 +4,11 @@ import { readFileSync } from 'node:fs';
 const source = readFileSync('akampack/admin/assets/builder.js', 'utf8');
 const required = [
   "const reorder=",
+  "const validMediaItem=item=>",
+  "url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.get('id')===item.id&&!url.hash",
+  "requestController?.abort()",
+  "signal:requestController.signal",
+  "typeof item.alt_text==='string'?item.alt_text.slice(0,500):''",
   "const chooseMediaForSection=i=>mediaPicker(item=>",
   "if(!image){status.textContent='نشانی تصویر انتخاب‌شده معتبر نیست؛ تصویر قبلی حفظ شد.';return;}",
   "img.addEventListener('click',editImageUrl)",
