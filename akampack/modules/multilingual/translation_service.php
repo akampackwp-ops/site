@@ -1358,8 +1358,12 @@ function cms_multilingual_build_document(
     string $bodyHtml,
     string $canonicalPath,
     string $contentType,
-    string $sourceId
+    string $sourceId,
+    string $robots = 'index,follow'
 ): string {
+    if (!in_array($robots, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true)) {
+        throw new InvalidArgumentException('تنظیم robots خروجی چندزبانه معتبر نیست.');
+    }
     require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
     require_once dirname(__DIR__, 2) . '/app/menu_repository.php';
     require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
@@ -1373,6 +1377,25 @@ function cms_multilingual_build_document(
         . '<base href="' . cms_content_render_escape(($basePath === '' ? '/' : $basePath . '/')) . '">'
         . '<title>' . $escapedTitle . '</title>';
     if ($description !== '') $html .= '<meta name="description" content="' . cms_content_render_escape($description) . '">';
+    $html .= '<meta name="robots" content="' . cms_content_render_escape($robots) . '">'
+        . '<meta property="og:type" content="' . ($contentType === 'article' && $sourceId !== '' ? 'article' : 'website') . '">'
+        . '<meta property="og:title" content="' . cms_content_render_escape($title) . '">'
+        . '<meta property="og:description" content="' . cms_content_render_escape($description) . '">'
+        . '<meta property="og:url" content="' . cms_content_render_escape($canonical) . '">'
+        . '<meta property="og:locale" content="' . cms_content_render_escape($locale) . '">'
+        . '<meta name="twitter:card" content="summary">';
+    $structuredData = [
+        '@context' => 'https://schema.org',
+        '@type' => $contentType === 'article' && $sourceId !== '' ? 'Article' : 'WebPage',
+        'headline' => $title,
+        'description' => $description,
+        'url' => $canonical,
+        'inLanguage' => $locale,
+    ];
+    $html .= '<script type="application/ld+json">'
+        . json_encode($structuredData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR)
+        . '</script>';
     $homeHref = $urlPrefix === '' ? $basePath . '/' : $basePath . '/' . $urlPrefix . '/';
     $alternateLinks = '';
     $languageLinks = [];
@@ -2170,7 +2193,8 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
         $body,
         $canonicalPath,
         (string) $entry['content_type'],
-        (string) $entry['source_content_id']
+        (string) $entry['source_content_id'],
+        (int) ($entry['equivalence_verified'] ?? 0) === 1 ? 'index,follow' : 'noindex,follow'
     );
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
