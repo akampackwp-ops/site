@@ -179,6 +179,9 @@ $backUrl = $id !== null
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= cms_escape($seoTitle !== '' ? $seoTitle : $title) ?> — پیش‌نمایش خصوصی</title>
 <?php if ($seoDescription !== ''): ?><meta name="description" content="<?= cms_escape($seoDescription) ?>"><?php endif; ?>
+<base href="<?= cms_escape(rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="rtl.css">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/content-renderer.css') ?>">
 </head><body class="content-preview">
 <div class="content-preview__notice">این پیش‌نمایش خصوصی است؛ تغییرات فرم هنوز ذخیره یا منتشر نشده‌اند.
