@@ -22,6 +22,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '008_create_media_items',
         '009_add_media_visibility',
         '010_create_site_menus',
+        '011_create_site_settings',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
@@ -190,6 +191,59 @@ function cms_migration_auth_version_database_state(PDO $pdo): string
     return cms_migration_auth_version_column_state($column);
 }
 
+
+/** Verify the singleton public settings table and its user audit relation. */
+function cms_migration_settings_schema_state(PDO $pdo): string
+{
+    $table = $pdo->query(
+        "SELECT ENGINE, TABLE_COLLATION FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'"
+    )->fetch(PDO::FETCH_ASSOC);
+    if ($table === false) {
+        return 'missing';
+    }
+    if (!is_array($table) || ($table['ENGINE'] ?? null) !== 'InnoDB'
+        || !is_string($table['TABLE_COLLATION'] ?? null)
+        || !str_starts_with(strtolower($table['TABLE_COLLATION']), 'utf8mb4_')) {
+        return 'inconsistent';
+    }
+    $expected = [
+        'id' => 'tinyint unsigned', 'site_name' => 'varchar(160)',
+        'site_tagline' => 'varchar(240)', 'language' => 'varchar(10)',
+        'timezone' => 'varchar(64)', 'contact_email' => 'varchar(254)',
+        'contact_phone' => 'varchar(40)', 'updated_by' => 'bigint unsigned',
+        'created_at' => 'timestamp', 'updated_at' => 'timestamp',
+    ];
+    $columns = $pdo->query(
+        "SELECT COLUMN_NAME, COLUMN_TYPE FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (!is_array($columns) || count($columns) !== count($expected)) {
+        return 'inconsistent';
+    }
+    foreach ($columns as $column) {
+        $name = $column['COLUMN_NAME'] ?? '';
+        $type = strtolower((string) ($column['COLUMN_TYPE'] ?? ''));
+        if (!isset($expected[$name]) || ($type !== $expected[$name]
+            && !($expected[$name] === 'tinyint unsigned' && $type === 'tinyint(3) unsigned')
+            && !($expected[$name] === 'bigint unsigned' && $type === 'bigint(20) unsigned'))) {
+            return 'inconsistent';
+        }
+    }
+    $primary = (int) $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND CONSTRAINT_NAME = 'PRIMARY' AND COLUMN_NAME = 'id'"
+    )->fetchColumn();
+    $foreign = (int) $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
+         WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND CONSTRAINT_NAME = 'site_settings_updated_by_fk'
+           AND COLUMN_NAME = 'updated_by' AND REFERENCED_TABLE_NAME = 'users'
+           AND REFERENCED_COLUMN_NAME = 'id'"
+    )->fetchColumn();
+    return $primary === 1 && $foreign === 1 ? 'present' : 'inconsistent';
+}
 
 /**
  * Validate the metadata table created by migration 007.

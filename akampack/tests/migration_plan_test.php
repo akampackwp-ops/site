@@ -5,11 +5,13 @@ require_once dirname(__DIR__) . '/app/migration_plan.php';
 
 
 $registeredMigrations = cms_migration_load_manifest(dirname(__DIR__));
-if (count($registeredMigrations) !== 10
+if (count($registeredMigrations) !== 11
     || ($registeredMigrations[8]['version'] ?? null) !== '009_add_media_visibility'
     || !str_contains($registeredMigrations[8]['sql'], "DEFAULT 'private'")
     || ($registeredMigrations[9]['version'] ?? null) !== '010_create_site_menus'
-    || !str_contains($registeredMigrations[9]['sql'], 'site_menu_items_parent_fk')) {
+    || !str_contains($registeredMigrations[9]['sql'], 'site_menu_items_parent_fk')
+    || ($registeredMigrations[10]['version'] ?? null) !== '011_create_site_settings'
+    || !str_contains($registeredMigrations[10]['sql'], 'site_settings_updated_by_fk')) {
     throw new RuntimeException('Migration registry must include the private-by-default media visibility and menu schema upgrades.');
 }
 
@@ -18,7 +20,8 @@ $runnerSource = file_get_contents(dirname(__DIR__) . '/bin/migrate.php');
 if (!is_string($runnerSource)
     || !str_contains($runnerSource, "'009_add_media_visibility'")
     || !str_contains($runnerSource, 'cms_migration_media_visibility_schema_state')
-    || !str_contains($runnerSource, 'cms_migration_menus_schema_state')) {
+    || !str_contains($runnerSource, 'cms_migration_menus_schema_state')
+    || !str_contains($runnerSource, 'cms_migration_settings_schema_state')) {
     throw new RuntimeException('Migration runner must safely apply and verify media visibility migration 009.');
 }
 
@@ -181,14 +184,18 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
     || !str_contains($migrationRunner, "'008_create_media_items'")
     || !str_contains($migrationRunner, 'cms_migration_media_schema_state($pdo)')
     || !str_contains($installerSource, "['008_create_media_items', 'media_items', 'createdMediaItemsTable']")
-    || !str_contains($installerSource, "'media_items' => $createdMediaItemsTable")) {
+    || !str_contains($installerSource, "'media_items' => $createdMediaItemsTable")
+    || !str_contains($installerSource, '$$createdFlag = true;')
+    || !str_contains($installerSource, '$createdSiteSettingsTable')
+    || !str_contains($installerSource, 'DROP TABLE IF EXISTS site_settings')) {
     throw new RuntimeException('Media migration runner or installer integration is incomplete.');
 }
 
 
 $mediaManifest = cms_migration_load_manifest(dirname(__DIR__));
-if (($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '008_create_media_items') {
-    throw new RuntimeException('Media migration 008 is missing from the explicit registry.');
+if (($mediaManifest[7]['version'] ?? null) !== '008_create_media_items'
+    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '011_create_site_settings') {
+    throw new RuntimeException('Media migration 008 or settings migration 011 is missing from the explicit registry.');
 }
 
 $mediaColumns = [

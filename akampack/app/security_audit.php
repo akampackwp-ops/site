@@ -148,6 +148,8 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'menu_item_updated',
         'menu_item_deleted',
         'menu_deleted',
+        'settings_management_csrf_rejected',
+        'site_settings_updated',
     ];
     if (!in_array($event, $allowedEvents, true)) {
         return false;

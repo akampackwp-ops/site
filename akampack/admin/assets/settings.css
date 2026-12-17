@@ -1,0 +1,16 @@
+@import url("../../assets/typography.css");
+.settings-page{width:min(980px,100%);margin:0 auto;padding:32px 22px 60px}
+.settings-page>header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
+.settings-page h1{margin:0;font-size:23px}
+.settings-page .eyebrow{margin:0 0 5px;color:#71808a;font-size:11px}
+.settings-form{display:grid;gap:24px;padding:24px;background:#fff;border:1px solid #e1e8ec;border-radius:11px}
+.settings-form section+section{padding-top:22px;border-top:1px solid #edf0f2}
+.settings-form h2{margin:0 0 7px;font-size:16px}
+.settings-form .hint{margin:0;color:#71808a;font-size:11px;line-height:1.9}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.fields label{display:grid;gap:7px;color:#425763;font-size:12px}
+.fields input,.fields select{width:100%;min-width:0;padding:11px;border:1px solid #d5dfe4;border-radius:7px;background:#fff;color:#243b49;font:inherit}
+.fields small{color:#71808a;font-size:10px}
+.settings-form footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;border-top:1px solid #edf0f2}
+.settings-form button{padding:10px 18px;border:1px solid #244b60;border-radius:7px;background:#244b60;color:#fff;font:inherit;font-size:12px;cursor:pointer}
+@media(max-width:650px){.settings-page{padding:22px 14px 40px}.settings-page>header{align-items:flex-start;flex-direction:column}.fields{grid-template-columns:1fr}.settings-form{padding:18px}.settings-form footer{align-items:flex-start;flex-direction:column}}

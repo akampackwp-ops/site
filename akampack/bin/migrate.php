@@ -94,11 +94,12 @@ try {
     $mediaMigration = '008_create_media_items';
     $mediaVisibilityMigration = '009_add_media_visibility';
     $menusMigration = '010_create_site_menus';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $mediaVisibilityMigration, $menusMigration];
+    $settingsMigration = '011_create_site_settings';
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $mediaVisibilityMigration, $menusMigration, $settingsMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only the reviewed upgrade path through migrations 006, 007, 008, 009 and 010; another pending migration requires a separately reviewed upgrade path.'
+                'This runner supports only the reviewed upgrade path through migrations 006 to 011; another pending migration requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -140,6 +141,13 @@ try {
         throw new RuntimeException('The site menu tables do not match the recorded migration 010 schema.');
     }
 
+    $settingsSchemaState = cms_migration_settings_schema_state($pdo);
+    $settingsMigrationIsRecorded = in_array($settingsMigration, $plan['applied'], true);
+    if ($settingsSchemaState === 'inconsistent'
+        || ($settingsMigrationIsRecorded && $settingsSchemaState !== 'present')) {
+        throw new RuntimeException('The site_settings table does not match the recorded migration 011 schema.');
+    }
+
     fwrite(STDOUT, "Applied migrations: " . count($plan['applied']) . "\n");
     foreach ($plan['applied'] as $version) {
         fwrite(STDOUT, "  [applied] " . $version . "\n");
@@ -154,6 +162,7 @@ try {
     fwrite(STDOUT, "Migration 008 media schema state: " . $mediaSchemaState . "\n");
     fwrite(STDOUT, "Migration 009 media visibility state: " . $mediaVisibilityState . "\n");
     fwrite(STDOUT, "Migration 010 menu schema state: " . $menusSchemaState . "\n");
+    fwrite(STDOUT, "Migration 011 settings schema state: " . $settingsSchemaState . "\n");
 
     if (!$apply) {
         fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\n");
@@ -194,6 +203,12 @@ try {
                 $menusSchemaState = cms_migration_menus_schema_state($pdo);
                 if ($menusSchemaState !== 'present') {
                     throw new RuntimeException('Migration 010 ran but its exact menu schema postcondition could not be verified; history was not recorded.');
+                }
+            } elseif ($migration['version'] === $settingsMigration && $settingsSchemaState === 'missing') {
+                $pdo->exec($migration['sql']);
+                $settingsSchemaState = cms_migration_settings_schema_state($pdo);
+                if ($settingsSchemaState !== 'present') {
+                    throw new RuntimeException('Migration 011 ran but its exact settings schema postcondition could not be verified; history was not recorded.');
                 }
             }
 
