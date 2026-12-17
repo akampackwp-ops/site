@@ -121,7 +121,7 @@ try {
         $parentKey = $menuItem['parent_id'] === null ? 'root' : (string) $menuItem['parent_id'];
         $menuItemsByParent[$parentKey][] = $menuItem;
     }
-    $renderMenuItems = static function (array $items, array $grouped) use (&$renderMenuItems, $escape): string {
+    $renderMenuItems = static function (array $items, array $grouped) use (&$renderMenuItems, $escape, $basePath): string {
         $html = '<ul>';
         foreach ($items as $menuItem) {
             $url = (string) $menuItem['url'];
@@ -138,7 +138,8 @@ try {
         }
         return $html . '</ul>';
     };
-    echo '<nav class="public-nav" aria-label="ناوبری اصلی">' . $renderMenuItems($menuItemsByParent['root'] ?? [], $menuItemsByParent) . '</nav>';
+    echo '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">فهرست سایت</button>';
+    echo '<nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">' . $renderMenuItems($menuItemsByParent['root'] ?? [], $menuItemsByParent) . '</nav>';
   ?>
   <?php endif; ?>
   <?php if ($tagline !== ''): ?><p><?= $escape($tagline) ?></p><?php endif; ?>
@@ -171,5 +172,6 @@ try {
 <?php if ($contactEmail !== ''): ?><a href="mailto:<?= $escape($contactEmail) ?>"><?= $escape($contactEmail) ?></a><?php endif; ?>
 <?php if ($phoneLink !== ''): ?><a href="tel:<?= $escape($phoneLink) ?>"><?= $escape($contactPhone) ?></a><?php endif; ?>
 </footer>
+<script src="assets/public.js" defer></script>
 </body>
 </html>
