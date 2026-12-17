@@ -315,6 +315,7 @@ $assert(str_contains($read('app/content_admin.php'), "['light', 'muted', 'dark']
 $assert(str_contains($read('app/content_admin.php'), "['left', 'right']"), 'server validates image placement options');
 $preview = $read('admin/content-preview.php');
 $renderer = $read('app/content_renderer.php');
+$rendererCss = $read('assets/content-renderer.css');
 $assert(str_contains($preview, "cms_require_permission('content.manage')"), 'private preview requires content permission');
 $assert(str_contains($preview, "require_once dirname(__DIR__) . '/app/content_admin.php';"), 'preview loads the shared content validator and repository dependencies');
 $assert(str_contains($preview, "header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0')"), 'private preview explicitly disables caching');
@@ -426,4 +427,7 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (353 assertions).\n";
+$assert(str_contains($renderer, "'image_caption' => 1000") && str_contains($contentAdmin, "'image_caption' => 1000"), 'admin decoder and renderer enforce the same 1000-byte image caption limit');
+$assert(str_contains($builder, 'image_caption:1000') && str_contains($builder, 'زیرنویس تصویر'), 'builder exposes a bounded optional image caption field');
+$assert(str_contains($renderer, '<figcaption class="content-section__caption">') && str_contains($rendererCss, '.content-section__caption'), 'renderer emits semantic captions with dedicated shared styling');
+echo "Content admin route contract tests passed (356 assertions).\n";
