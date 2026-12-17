@@ -57,7 +57,7 @@ $visibleModules = array_values(array_filter(
 <?php if (!empty($item['active'])): ?>
 <a class="active" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-current="page"><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'content.manage'): ?>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php') ?>"><?= cms_escape($item['label']) ?></a>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['target'] ?? 'pages') . '.php') ?>"><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'users.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>"><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['label'] === 'گزارش امنیتی' && $item['permission'] === 'roles.manage'): ?>
