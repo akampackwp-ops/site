@@ -321,7 +321,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         $pdo->prepare(
             "UPDATE mod_multilingual_translation_jobs
              SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP
-             WHERE locale = :locale AND status IN ('pending','failed')"
+             WHERE locale = :locale AND status IN ('pending','processing','failed')"
         )->execute(['locale' => $locale]);
         $entries = $pdo->prepare(
             "SELECT content_type, slug FROM mod_multilingual_entries
@@ -1710,7 +1710,7 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
             $hasPending = $pendingDuplicate->fetchColumn() !== false;
             $pdo->prepare(
                 "UPDATE mod_multilingual_build_queue
-                 SET status = :status, updated_at = CURRENT_TIMESTAMP WHERE id = :id"
+                 SET status = :status, updated_at = CURRENT_TIMESTAMP WHERE id = :id AND status = 'processing'"
             )->execute([
                 'status' => ((int) $job['attempts'] + 1 >= 5 || $hasPending) ? 'failed' : 'pending',
                 'id' => (int) $job['id'],
@@ -1882,6 +1882,15 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
         $claim->execute(['id' => (int) $job['id']]);
         if ($claim->rowCount() !== 1) continue;
         try {
+            $activeLocale = $pdo->prepare(
+                'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0'
+            );
+            $activeLocale->execute(['locale' => $job['locale']]);
+            if ($activeLocale->fetchColumn() === false) {
+                $pdo->prepare("UPDATE mod_multilingual_translation_jobs SET status = 'cancelled' WHERE id = :id AND status = 'processing'")
+                    ->execute(['id' => (int) $job['id']]);
+                continue;
+            }
             $source = $pdo->prepare(
                 'SELECT status, source_hash FROM content_items WHERE public_id = :id LIMIT 1'
             );
@@ -1910,6 +1919,10 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
                 throw new RuntimeException('پاسخ سرویس ترجمه متعلق به منبع یا زبان دیگری است.');
             }
             cms_multilingual_import_and_store($pdo, $translated);
+            $activeLocale->execute(['locale' => $job['locale']]);
+            if ($activeLocale->fetchColumn() === false) {
+                throw new RuntimeException('زبان مقصد هنگام انتشار غیرفعال شده است.');
+            }
             cms_multilingual_publish_entry(
                 $pdo,
                 (string) $job['source_content_id'],
@@ -1919,7 +1932,7 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
             );
             $pdo->prepare(
                 "UPDATE mod_multilingual_translation_jobs
-                 SET status = 'done', last_error = NULL WHERE id = :id"
+                 SET status = 'done', last_error = NULL WHERE id = :id AND status = 'processing'"
             )->execute(['id' => (int) $job['id']]);
             $completed++;
         } catch (Throwable $exception) {
