@@ -25,7 +25,8 @@ const required = [
   "data-mode-code",
   "new DOMParser().parseFromString(raw,'text/html')",
   "type:'html',html:node.outerHTML",
-];;
+
+];
 
 for (const marker of required) {
   assert.ok(source.includes(marker), 'Missing builder interaction: ' + marker);
@@ -35,9 +36,9 @@ assert.ok(styles.includes('.builder-context-menu{position:fixed;z-index:10000;di
 assert.ok(createForm.includes('data-media-picker-url=') && createForm.includes("'/admin/media-picker.php'"), 'new content builder must configure the media picker endpoint');
 assert.ok(editForm.includes('data-media-picker-url=') && editForm.includes("'/admin/media-picker.php'"), 'existing content builder must configure the media picker endpoint');
 assert.ok(createForm.includes('data-section-library-url') && editForm.includes('data-section-library-url'), 'new and existing content builders must expose the reusable section library');
-assert.ok(builderSource.includes('builder-insert') && builderSource.includes('libraryPicker(index)'), 'visual builder must add plus insertion points between sections');
+assert.ok(source.includes('builder-insert') && builderSource.includes('libraryPicker(index)'), 'visual builder must add plus insertion points between sections');
 assert.ok(createForm.includes('data-html-source') && editForm.includes('data-html-source'), 'both forms must expose the full-page HTML editor');
 assert.ok(!createForm.includes('name="excerpt"') && !editForm.includes('name="excerpt"'), 'excerpt field is removed from the content editor');
 assert.ok(createForm.includes('name="seo_keyword"') && editForm.includes('name="seo_keyword"'), 'both forms expose SEO keyword metadata');
 
-console.log('OK: builder drag/drop, context menu, long-press, duplicate and keyboard hooks');
+console.log('OK: visual section library, insertion points, HTML mode and metadata fields');
