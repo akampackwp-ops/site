@@ -46,13 +46,17 @@ $builderPage = file_get_contents($root . '/admin/content-edit.php');
 $builderCss = file_get_contents($root . '/admin/assets/builder.css');
 $mediaCss = file_get_contents($root . '/admin/assets/media.css');
 $mediaJs = file_get_contents($root . '/admin/assets/media.js');
+$renderer = file_get_contents($root . '/app/content_renderer.php');
 $audit = file_get_contents($root . '/app/security_audit.php');
 $dropMigration = file_get_contents($root . '/database/migrations/014_remove_media_visibility.sql');
 
 $assert(is_string($storage) && str_contains($storage, 'is_uploaded_file($file[\'tmp_name\'])'), 'upload validation requires an actual HTTP upload');
 $assert(str_contains($storage, '$validated = cms_media_validate_upload($upload)'), 'storage revalidates the original HTTP upload');
 $assert(str_contains($storage, 'new finfo(FILEINFO_MIME_TYPE)'), 'server-side MIME detection is used');
-$assert(str_contains($storage, "'image/jpeg' => 'jpg'") && str_contains($storage, "'image/png' => 'png'") && str_contains($storage, "'image/webp' => 'webp'"), 'only JPEG PNG and WebP are accepted');
+$assert(str_contains($storage, "'image/jpeg' => 'jpg'") && str_contains($storage, "'image/png' => 'png'") && str_contains($storage, "'image/webp' => 'webp'") && str_contains($storage, "'video/mp4' => 'mp4'") && str_contains($storage, "'video/webm' => 'webm'"), 'only JPEG PNG WebP MP4 and WebM media are accepted');
+$assert(str_contains($storage, 'CMS_MEDIA_MAX_VIDEO_BYTES = 104_857_600'), 'video uploads are capped at one hundred MiB');
+$assert(str_contains($storage, "substr($signature, 4, 4) === 'ftyp'") && str_contains($storage, 'str_starts_with($signature'), 'video containers are checked using their binary signatures');
+$assert(str_contains($storage, 'CMS_MEDIA_MAX_BYTES = 10_485_760') && str_contains($storage, 'width = null') && str_contains($storage, 'height = null'), 'video records retain nullable image dimensions and a separate image size cap');
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_BYTES = 10_485_760'), 'upload size is capped at ten MiB');
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_PIXELS = 40_000_000'), 'image pixel count is bounded');
 $assert(str_contains($storage, 'bin2hex(random_bytes(32))'), 'stored filenames are random and independent of client names');
@@ -62,10 +66,12 @@ $assert(str_contains($storage, "'temporary' => $temporary"), 'uploads use a prot
 $assert(str_contains($repository, 'A failed commit may have reached the server'), 'ambiguous database commits preserve the uploaded file');
 $assert(str_contains($repository, 'cms_media_delete_stored_file'), 'failed inserts compensate by removing the staged media file');
 $assert(str_contains($repository, 'function cms_media_repository_create') && !str_contains($repository, 'visibility'), 'media records no longer store or query access visibility');
-$assert(str_contains($repository, 'function cms_media_repository_filters(mixed $search, mixed $mimeType)'), 'media filters accept search and file type only');
+$assert(str_contains($repository, 'function cms_media_repository_filters(mixed $search, mixed $mimeType)') && str_contains($repository, "'video/mp4'") && str_contains($repository, "'video/webm'"), 'media filters accept image and video MIME types');
+$assert(str_contains($repository, "mime_type LIKE 'video/%'") && str_contains($repository, "mime_type LIKE 'image/%'"), 'media library supports image-only and video-only category filters');
 $assert(!str_contains($repository, 'cms_media_repository_update_visibility'), 'media visibility mutation function is removed');
 $assert(str_contains($page, "cms_require_permission('media.manage')") && str_contains($page, 'cms_csrf_valid'), 'media management remains authenticated and CSRF protected');
-$assert(str_contains($page, 'name="media_files[]"') && str_contains($page, 'multiple'), 'media form supports batch image upload');
+$assert(str_contains($page, 'name="media_files[]"') && str_contains($page, 'multiple') && str_contains($page, 'video/mp4') && str_contains($page, 'video/webm'), 'media form supports batch image and video upload');
+$assert(str_contains($page, '<video src=') && str_contains($page, "str_starts_with((string) $item['mime_type'], 'video/')"), 'media library previews uploaded videos with native playback controls');
 $assert(str_contains($page, 'متن تصویر را وارد کنید') && str_contains($page, 'name="alt_text"'), 'each image has an editable alternative text field');
 $assert(!str_contains($page, 'visibility') && !str_contains($page, 'original_name'), 'gallery has no public/private controls or displayed file names');
 $assert(str_contains($page, "'/media.php?id='"), 'gallery images use one stable public URL');
@@ -86,13 +92,15 @@ $assert(str_contains($page, 'name="q"') && str_contains($page, 'name="type"'), '
 $assert(str_contains($page, '$totalPages') && str_contains($page, '$filterQuery'), 'pagination preserves active filters');
 $assert(str_contains($page, 'number_format($totalItems)'), 'media library displays the matching result count');
 
-$assert(str_contains($publicRoute, 'cms_media_repository_find') && str_contains($publicRoute, "'Content-Type: ' . $item['mime_type']"), 'public media route serves validated database images');
+$assert(str_contains($publicRoute, 'cms_media_repository_find') && str_contains($publicRoute, "'Content-Type: ' . $item['mime_type']") && str_contains($publicRoute, "'video/mp4'") && str_contains($publicRoute, "'video/webm'"), 'public media route serves validated database images and videos');
+$assert(str_contains($publicRoute, 'Accept-Ranges: bytes') && str_contains($publicRoute, 'HTTP_RANGE') && str_contains($publicRoute, 'Content-Range:'), 'video streaming supports bounded HTTP byte ranges');
 $assert(!str_contains($publicRoute, 'visibility'), 'public media route does not check visibility state');
 $assert(str_contains($publicRoute, 'X-Content-Type-Options: nosniff'), 'public image response disables MIME sniffing');
 $assert(str_contains($pickerRoute, "cms_require_permission('content.manage')"), 'media picker requires content management permission');
 $assert(str_contains($pickerRoute, "header('Allow: GET')") && str_contains($pickerRoute, "!== 'GET'"), 'media picker is read-only');
 $assert(str_contains($pickerRoute, "header('Cache-Control: no-store, private')") && str_contains($pickerRoute, "header('Vary: Cookie')"), 'authenticated picker responses are not shared or cached');
-$assert(str_contains($pickerRoute, "'url' => CMS_BASE_PATH . '/media.php?id='"), 'picker always returns the same public media URL');
+$assert(str_contains($pickerRoute, "'url' => CMS_BASE_PATH . '/media.php?id='") && str_contains($pickerRoute, "'video/mp4'"), 'picker returns stable URLs for image and video media');
+$assert(str_contains($pickerRoute, "'width' => $item['width'] === null ? null") && str_contains($pickerRoute, "'height' => $item['height'] === null ? null"), 'picker preserves nullable dimensions for video records');
 $assert(!str_contains($pickerRoute, 'visibility') && !str_contains($pickerRoute, "'publish'"), 'picker has no visibility or publish operation');
 $assert(str_contains($builderPage, 'data-media-picker-url='), 'content editor supplies the picker endpoint');
 $assert(str_contains($builder, 'builder-media-dialog') && str_contains($builder, "credentials:'same-origin'"), 'builder opens an authenticated same-origin media dialog');
@@ -101,6 +109,9 @@ $assert(str_contains($builder, 'انتخاب از کتابخانه رسانه') 
 $assert(!str_contains($builder, 'item.visibility') && !str_contains($builder, 'privatePath') && !str_contains($builder, 'mediaCsrf'), 'builder has no media visibility or publish handling');
 $assert(str_contains($builderCss, '.builder-media-dialog') && str_contains($builderCss, '.builder-media-list'), 'media picker dialog and grid retain responsive styles');
 $assert(str_contains($builder, 'انتخاب چند تصویر') && str_contains($builder, 'تأیید انتخاب‌ها'), 'media picker supports explicit multi-image selection');
+$assert(str_contains($builder, "mimeType:'video'") && str_contains($builder, "mimeType:'image'") && str_contains($builder, 'builder-media-preview'), 'builder can select video and image media independently');
+$assert(str_contains($builder, 'تغییر ویدئو') && str_contains($builder, 'تغییر کاور') && str_contains($builder, 'video_poster'), 'HTML video controls keep video and poster selection independent');
+$assert(str_contains($builder, 'video_url') && str_contains($builder, 'video_poster') && str_contains($builder, 'builder-video-preview'), 'structured hero sections support video and separate cover fields');
 $assert(str_contains($builder, 'event.shiftKey') && str_contains($builder, 'selectedItems'), 'media picker supports shift-range and persistent multi-selection');
 $assert(str_contains($builder, 'sliderSelector') && str_contains($builder, 'sliderImages'), 'HTML slider images are detected and can be replaced as a set');
 $assert(str_contains($builder, 'scrollSnapshot') && str_contains($builder, 'preventScroll:true') && str_contains($builder, 'window.scrollTo'), 'media dialog restores the editor scroll position and focus');
@@ -110,7 +121,8 @@ $assert(str_contains($mediaCss, 'columns:4 210px') && str_contains($mediaCss, 'h
 $assert(str_contains($mediaCss, 'border:2px dashed'), 'upload target keeps its dashed outline');
 $assert(str_contains($mediaJs, 'media_files[]') && str_contains($mediaJs, 'files.length > 20'), 'batch upload validates the selected image count');
 $assert(str_contains($mediaJs, 'dropzone.addEventListener(\'drop\''), 'gallery supports drag and drop');
-$assert(str_contains($mediaJs, '10485760') && str_contains($mediaJs, '40000000'), 'client validation enforces file size and image pixel limits');
+$assert(str_contains($mediaJs, '10485760') && str_contains($mediaJs, '104857600') && str_contains($mediaJs, '40000000'), 'client validation enforces separate image/video size and image pixel limits');
+$assert(str_contains($renderer, "'video_url'") && str_contains($renderer, "'video_poster'") && str_contains($renderer, '<video src='), 'public content renderer outputs structured videos with independent posters');
 
 $assert(!file_exists($root . '/admin/media-file.php'), 'obsolete private media delivery route is deleted');
 $assert(!str_contains($audit, 'media_visibility_updated'), 'obsolete media visibility audit event is deleted');
