@@ -2248,6 +2248,9 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
                     if (($translatedShared['target_locale'] ?? null) !== $job['locale']) {
                         throw new RuntimeException('پاسخ ترجمه اجزای مشترک متعلق به زبان دیگری است.');
                     }
+                    $jobState = $pdo->prepare('SELECT status FROM mod_multilingual_translation_jobs WHERE id = :id');
+                    $jobState->execute(['id' => (int) $job['id']]);
+                    if ($jobState->fetchColumn() !== 'processing') continue;
                     cms_multilingual_import_shared($pdo, $translatedShared, true);
                     cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
                     $localesToRefresh[(string) $job['locale']] = true;
@@ -2287,6 +2290,9 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
                 || ($translated['source']['sha256'] ?? null) !== $job['source_hash']) {
                 throw new RuntimeException('پاسخ سرویس ترجمه متعلق به منبع یا زبان دیگری است.');
             }
+            $jobState = $pdo->prepare('SELECT status FROM mod_multilingual_translation_jobs WHERE id = :id');
+            $jobState->execute(['id' => (int) $job['id']]);
+            if ($jobState->fetchColumn() !== 'processing') continue;
             cms_multilingual_import_and_store($pdo, $translated);
             $activeLocale->execute(['locale' => $job['locale']]);
             if ($activeLocale->fetchColumn() === false) {
@@ -2530,7 +2536,7 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
             "UPDATE mod_multilingual_translation_jobs
              SET status = 'done', last_error = NULL
              WHERE source_content_id = :shared_id AND locale = :locale
-               AND source_hash = :source_hash AND status IN ('pending','failed')"
+               AND source_hash = :source_hash AND status IN ('pending','processing','failed')"
         )->execute([
             'shared_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
             'locale' => $locale,
@@ -2563,7 +2569,7 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
             "UPDATE mod_multilingual_translation_jobs
              SET status = 'done', last_error = NULL
              WHERE source_content_id = :source_id AND locale = :locale
-               AND source_hash = :source_hash AND status IN ('pending','failed')"
+               AND source_hash = :source_hash AND status IN ('pending','processing','failed')"
         )->execute([
             'source_id' => (string) $package['source']['content_id'],
             'locale' => (string) $package['target']['locale'],
