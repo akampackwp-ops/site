@@ -32,7 +32,8 @@ const normalize=value=>{
  if(normalized.length===0&&!Object.prototype.hasOwnProperty.call(value,'sections')&&typeof value.body==='string'&&value.body!=='')normalized.push({type:'text',eyebrow:'',heading:typeof value.heading==='string'?value.heading:(typeof value.title==='string'?value.title:'متن'),body:value.body,image_url:'',image_position:'right',palette:'light'});
  return Object.assign({},value,{title:typeof value.title==='string'?value.title:(titleInput?.value||'عنوان محتوا'),sections:normalized});
 };
-const sync=()=>{source.value=JSON.stringify(data,null,2);status.textContent='تغییرات در فرم آماده ثبت است؛ برای ذخیره نهایی دکمه ذخیره را بزنید.';};
+let sourceInvalid=false;
+const sync=()=>{if(sourceInvalid)return;source.value=JSON.stringify(data,null,2);status.textContent='تغییرات در فرم آماده ثبت است؛ برای ذخیره نهایی دکمه ذخیره را بزنید.';};
 const setField=(i,k,v)=>{if(data.sections[i]){data.sections[i][k]=v;sync();}};
 const renderOutline=()=>{
  outline.replaceChildren();
@@ -74,10 +75,9 @@ const render=()=>{
  });
  renderOutline();
 };
-let sourceInvalid=false;
 try{data=normalize(JSON.parse(source.value));}catch(error){data=normalize({sections:[]});sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';}
-titleInput?.addEventListener('input',()=>{data.title=titleInput.value;sync();});
-buttons.forEach(b=>b.addEventListener('click',()=>{if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر محتوا مجاز است.';return;}const type=b.dataset.addSection;if(!allowed.has(type))return;data.sections.push({type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را انتخاب کنید و همین‌جا ویرایش کنید.',image_url:'',image_position:'right',palette:'light'});selected=data.sections.length-1;sync();render();canvas.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});}));
+titleInput?.addEventListener('input',()=>{if(sourceInvalid)return;data.title=titleInput.value;sync();});
+buttons.forEach(b=>b.addEventListener('click',()=>{if(sourceInvalid){status.textContent='ابتدا ساختار JSON نامعتبر را اصلاح کنید.';return;}if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر محتوا مجاز است.';return;}const type=b.dataset.addSection;if(!allowed.has(type))return;data.sections.push({type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را انتخاب کنید و همین‌جا ویرایش کنید.',image_url:'',image_position:'right',palette:'light'});selected=data.sections.length-1;sync();render();canvas.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});}));
 source.addEventListener('change',()=>{try{data=normalize(JSON.parse(source.value));sourceInvalid=false;status.textContent='ساختار پیشرفته بارگذاری شد.';sync();render();}catch(error){sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ قبل از ذخیره آن را اصلاح کنید.';}});
 source.form.addEventListener('submit',event=>{try{data=normalize(JSON.parse(source.value));sourceInvalid=false;sync();}catch(error){event.preventDefault();sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';}});
 if(!sourceInvalid)source.value=JSON.stringify(data,null,2);
