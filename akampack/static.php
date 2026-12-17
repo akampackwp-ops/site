@@ -48,6 +48,7 @@ if (isset($_GET['locale_prefix'])) {
     if (is_string($localePrefixMap[$prefix] ?? null)) {
         $locale = $localePrefixMap[$prefix];
     } elseif (is_string($localePrefixRedirects[$prefix] ?? null)
+        && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $localePrefixRedirects[$prefix]) === 1
         && is_string($localePrefixMap[$localePrefixRedirects[$prefix]] ?? null)) {
         $prefixRedirectTarget = $localePrefixRedirects[$prefix];
         $locale = $localePrefixMap[$prefixRedirectTarget];
