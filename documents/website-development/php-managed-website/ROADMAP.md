@@ -2166,3 +2166,8 @@
 - [x] Add bounded exponential retry and stale-worker recovery to the build queue.
 - [ ] Execute the module update and full import/publish/recovery acceptance tests on the target XAMPP/MariaDB installation.
 - [ ] Verify 3000-source × 3-locale throughput, public routing, SEO alternates and real generated outputs.
+
+
+- [x] افزودن Worker مستقل CLI برای صف چندزبانه با قفل اجرای هم‌زمان.
+- [x] مستندسازی زمان‌بندی Worker در سیستم‌عامل.
+- [ ] اجرای Worker روی XAMPP/MariaDB و بررسی خروجی صف واقعی.
