@@ -15,6 +15,8 @@ const required = [
   "const chooseMediaForSection=i=>mediaPicker(item=>",
   "if(!image){status.textContent='نشانی تصویر انتخاب‌شده معتبر نیست؛ تصویر قبلی حفظ شد.';return;}",
   "img.addEventListener('click',editImageUrl)",
+  "img.setAttribute('aria-label','جایگزینی تصویر از کتابخانه رسانه')",
+  "تصویر بارگذاری نشد؛ برای انتخاب تصویر جایگزین کلیک کنید",
   "placeholder.addEventListener('click',()=>chooseMediaForSection(i))",
   "chooseImage.addEventListener('click',()=>{if(!sourceInvalid)chooseMediaForSection(i);})",
   "drag.addEventListener('dragstart'",
