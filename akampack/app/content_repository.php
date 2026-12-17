@@ -98,7 +98,7 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
                  source_json_path, source_hash, seo_keyword, seo_title, seo_description, author_id)
              VALUES
                 (:public_id, :content_type, :slug, :title, :excerpt, 'draft',
-                 :source_json_path, :source_hash, :seo_title, :seo_description, :author_id)"
+                 :source_json_path, :source_hash, :seo_keyword, :seo_title, :seo_description, :author_id)"
         );
         $statement->execute([
             'public_id' => $id,
