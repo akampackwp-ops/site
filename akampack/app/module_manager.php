@@ -149,12 +149,33 @@ function cms_module_lifecycle(string $slug, string $event, ?string $fromVersion 
     }
 }
 
+function cms_module_register_permissions(array $manifest): void
+{
+    if ($manifest['permissions'] === []) return;
+    $config = require dirname(__DIR__) . '/config.php';
+    $pdo = cms_db($config);
+    $statement = $pdo->prepare(
+        'INSERT INTO permissions (name, slug, description)
+         VALUES (:name, :slug, :description)
+         ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description)'
+    );
+    foreach ($manifest['permissions'] as $permission) {
+        $fullSlug = $manifest['slug'] . '.' . $permission;
+        $statement->execute([
+            'name' => $manifest['name'] . ' — ' . $permission,
+            'slug' => $fullSlug,
+            'description' => 'مجوز ماژول ' . $manifest['name'],
+        ]);
+    }
+}
+
 function cms_module_install(string $slug): void
 {
     $manifest = cms_module_manifest($slug);
     $state = cms_module_state_read();
     if (isset($state[$slug])) throw new RuntimeException('ماژول قبلاً نصب شده است.');
     cms_module_lifecycle($slug, 'install');
+    cms_module_register_permissions($manifest);
     $now = gmdate('c');
     $state[$slug] = ['version' => $manifest['version'], 'status' => 'inactive', 'installed_at' => $now, 'updated_at' => $now];
     cms_module_state_write($state);
@@ -192,6 +213,7 @@ function cms_module_update(string $slug): void
     $old = (string) $state[$slug]['version'];
     if ($old === $manifest['version']) return;
     cms_module_lifecycle($slug, 'update', $old);
+    cms_module_register_permissions($manifest);
     $state[$slug]['version'] = $manifest['version'];
     $state[$slug]['updated_at'] = gmdate('c');
     cms_module_state_write($state);
@@ -229,9 +251,11 @@ function cms_modules_boot(): void
     $GLOBALS['cms_module_routes'] = [];
     $GLOBALS['cms_module_services'] = [];
     $GLOBALS['cms_module_permissions'] = [];
+    $GLOBALS['cms_module_tables'] = [];
     foreach (cms_module_state_read() as $slug => $record) {
         if (!cms_module_slug_valid((string) $slug) || !is_array($record) || ($record['status'] ?? null) !== 'active') continue;
         [$manifest, $definition] = cms_module_code((string) $slug);
+        $GLOBALS['cms_module_tables'][$slug] = $manifest['tables'];
         foreach (['routes' => 'cms_module_routes', 'services' => 'cms_module_services', 'permissions' => 'cms_module_permissions'] as $key => $target) {
             foreach ($manifest[$key] as $item) {
                 $registryKey = $slug . '.' . $item;
