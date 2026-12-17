@@ -5,6 +5,8 @@
 .content-section__body{flex:1;min-width:0}
 .content-section__media{flex:0 1 40%;min-width:0;margin:0;order:1}
 .content-section__media img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;border-radius:8px}
+.content-section__caption{margin:8px 0 0;color:#526875;font-size:13px;line-height:1.8}
+.content-section--dark .content-section__caption{color:#d1dfe5}
 .content-section--image-right .content-section__media{order:2}
 .content-section--image-left .content-section__media{order:1}
 .content-section--image-right .content-section__body{order:1}
