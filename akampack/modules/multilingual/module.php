@@ -299,6 +299,8 @@ return [
         'translation.queue_rebuild' => 'cms_multilingual_queue_rebuild',
         'translation.publish_entry' => 'cms_multilingual_publish_entry',
         'translation.process_queue' => 'cms_multilingual_process_queue',
+        'translation.process_translation_jobs' => 'cms_multilingual_process_translation_jobs',
+        'translation.cancel_translation_job' => 'cms_multilingual_cancel_translation_job',
         'translation.export_bundle' => 'cms_multilingual_export_bundle',
         'translation.import_bundle' => 'cms_multilingual_import_bundle',
     ],
