@@ -172,6 +172,39 @@ try {
         }
     }
 
+    if (PHP_OS_FAMILY !== 'Windows' && function_exists('symlink')) {
+        foreach ([
+            $jsonRoot . '/pages',
+            $jsonRoot . '/pages/revisions',
+            $jsonRoot . '/locks',
+        ] as $directoryIndex => $directoryPath) {
+            $outsideDirectory = $root . '/outside-directory-' . $directoryIndex;
+            $backupDirectory = $root . '/directory-backup-' . $directoryIndex;
+            mkdir($outsideDirectory, 0700);
+            file_put_contents($outsideDirectory . '/sentinel', 'outside storage');
+            if (rename($directoryPath, $backupDirectory)) {
+                if (symlink($outsideDirectory, $directoryPath)) {
+                    $throws(
+                        static fn () => cms_content_json_load('page', $id),
+                        'reader rejects symbolic link storage directory ' . $directoryIndex
+                    );
+                    $throws(
+                        static fn () => cms_content_json_save('page', $id, ['title' => 'must not write'], $updated['hash']),
+                        'writer rejects symbolic link storage directory ' . $directoryIndex
+                    );
+                    $assert(
+                        file_get_contents($outsideDirectory . '/sentinel') === 'outside storage',
+                        'symbolic storage directory target remains unchanged ' . $directoryIndex
+                    );
+                    unlink($directoryPath);
+                }
+                if (!rename($backupDirectory, $directoryPath)) {
+                    throw new RuntimeException('Could not restore isolated JSON storage directory.');
+                }
+            }
+        }
+    }
+
     $currentPath = $jsonRoot . '/pages/' . $id . '.json';
     $bytes = file_get_contents($currentPath);
     $invalidDocument = $current['document'];
