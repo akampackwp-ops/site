@@ -98,11 +98,26 @@ const mediaPicker=(()=>{
  dialog.append(close,heading,multiLabel,message,list,pages,confirm);document.body.append(dialog);
  let onSelect=null,opener=null,restoreFocus=true,requestSequence=0,requestController=null,multiple=false,selectedItems=new Map(),lastFocusedIndex=-1,scrollSnapshot=null;
  const mediaEndpoint=(()=>{try{const endpoint=new URL(root.dataset.mediaPickerUrl,window.location.href);if(endpoint.origin!==window.location.origin||!endpoint.pathname.endsWith('/admin/media-picker.php')||endpoint.username||endpoint.password||endpoint.search||endpoint.hash)return null;return {origin:endpoint.origin,path:endpoint.pathname.replace('/admin/media-picker.php','/media.php'),requestUrl:endpoint.href};}catch(_){return null;}})();
- const validMediaItem=item=>{
-  const isImage=typeof item?.mime_type==='string'&&item.mime_type.startsWith('image/'),isVideo=typeof item?.mime_type==='string'&&item.mime_type.startsWith('video/');
-  if(!item||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||!mediaEndpoint||(!isImage&&!isVideo)||!['image/jpeg','image/png','image/webp','video/mp4','video/webm'].includes(item.mime_type)||typeof item.name!=='string'||item.name.length>255||typeof item.alt_text!=='string'||item.alt_text.length>500||!(item.width===null||Number.isSafeInteger(item.width)&&item.width>=0&&item.width<=100000)||!(item.height===null||Number.isSafeInteger(item.height)&&item.height>=0&&item.height<=100000)||(isVideo&&(item.width!==null||item.height!==null))||(isImage&&!((item.width===null&&item.height===null)||(Number.isSafeInteger(item.width)&&item.width>=1&&item.width<=100000&&Number.isSafeInteger(item.height)&&item.height>=1&&item.height<=100000))))return false;
-  try{const url=new URL(item.url,window.location.href);return url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.size===1&&url.searchParams.getAll('id').length===1&&url.searchParams.get('id')===item.id&&!url.hash;}catch(_){return false;}
+ const mediaItemError=item=>{
+  if(!item||typeof item!=='object')return 'ساختار رکورد فایل';
+  if(typeof item.id!=='string'||item.id.length<1||item.id.length>128)return 'شناسه فایل';
+  if(typeof item.url!=='string'||!mediaEndpoint)return 'نشانی فایل یا مسیر کتابخانه';
+  if(typeof item.mime_type!=='string'||!['image/jpeg','image/png','image/webp','video/mp4','video/webm'].includes(item.mime_type))return 'نوع فایل';
+  if(typeof item.name!=='string'||item.name.length>255)return 'نام فایل';
+  if(typeof item.alt_text!=='string'||item.alt_text.length>500)return 'متن جایگزین';
+  // Dimensions are optional metadata. Older records may contain NULL, zero, or only one dimension.
+  for(const key of ['width','height']){
+   const value=item[key];
+   if(value!==null&&(!Number.isSafeInteger(value)||value<0||value>100000))return 'مقدار '+(key==='width'?'عرض':'ارتفاع')+' تصویر';
+  }
+  try{
+   const url=new URL(item.url,window.location.href);
+   if(url.origin!==mediaEndpoint.origin||url.pathname!==mediaEndpoint.path||url.searchParams.size!==1||url.searchParams.getAll('id').length!==1||url.searchParams.get('id')!==item.id||url.hash)return 'نشانی فایل با شناسه آن مطابقت ندارد';
+  }catch(_){return 'قالب نشانی فایل';}
+  return '';
  };
+ const validMediaItem=item=>mediaItemError(item)==='';
+
  const load=async(page=1)=>{
   if(!mediaEndpoint){message.textContent='مسیر امن کتابخانه رسانه پیکربندی نشده است.';return;}
   const sequence=++requestSequence;requestController?.abort();requestController=new AbortController();message.textContent='در حال دریافت فایل‌ها…';list.replaceChildren();pages.replaceChildren();
@@ -119,7 +134,7 @@ const mediaPicker=(()=>{
    if(!Array.isArray(result.items))throw new Error('invalid media picker response: فهرست فایل‌ها آرایه نیست');
    if(result.items.length>36)throw new Error('invalid media picker response: تعداد فایل‌های صفحه بیشتر از ۳۶ است');
    const invalidItemIndex=result.items.findIndex(item=>!validMediaItem(item));
-   if(invalidItemIndex!==-1)throw new Error('invalid media picker response: مشخصات فایل شماره '+(invalidItemIndex+1)+' معتبر نیست');
+   if(invalidItemIndex!==-1)throw new Error('invalid media picker response: فایل شماره '+(invalidItemIndex+1)+'؛ '+mediaItemError(result.items[invalidItemIndex]));
    if(!Number.isSafeInteger(result.total)||result.total<0)throw new Error('invalid media picker response: تعداد کل فایل‌ها معتبر نیست');
    if(!Number.isSafeInteger(result.page)||result.page<1)throw new Error('invalid media picker response: شماره صفحه معتبر نیست');
    if(!Number.isSafeInteger(result.total_pages)||result.total_pages!==Math.max(1,Math.ceil(result.total/36)))throw new Error('invalid media picker response: تعداد صفحات با تعداد کل فایل‌ها سازگار نیست');
