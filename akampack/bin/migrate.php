@@ -92,12 +92,13 @@ try {
     $authVersionMigration = '006_add_user_auth_version';
     $contentMigration = '007_create_content_items';
     $mediaMigration = '008_create_media_items';
+    $legacyMediaVisibilityMigration = '009_add_media_visibility';
     $contentSeoKeywordMigration = '013_add_content_seo_keyword';
     $mediaVisibilityRemovalMigration = '014_remove_media_visibility';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
@@ -184,6 +185,7 @@ try {
     fwrite(STDOUT, "Migration 006 schema state: " . $authVersionColumnState . "\n");
     fwrite(STDOUT, "Migration 007 content schema state: " . $contentSchemaState . "\n");
     fwrite(STDOUT, "Migration 008 media schema state: " . $mediaSchemaState . "\n");
+    fwrite(STDOUT, "Migration 009 legacy media column count: " . $mediaVisibilityColumnCount . "\n");
     fwrite(STDOUT, "Migration 013 SEO keyword state: " . $contentSeoKeywordState . "\n");
     fwrite(STDOUT, "Migration 014 media visibility column count: " . $mediaVisibilityColumnCount . "\n");
     fwrite(STDOUT, "Migration 010 menu schema state: " . $menusSchemaState . "\n");
@@ -215,6 +217,19 @@ try {
                 $mediaSchemaState = cms_migration_media_schema_state($pdo);
                 if ($mediaSchemaState !== 'present') {
                     throw new RuntimeException('Migration 008 ran but its exact media schema postcondition could not be verified; history was not recorded.');
+                }
+            } elseif ($migration['version'] === $legacyMediaVisibilityMigration) {
+                if ($mediaVisibilityColumnCount === 0) {
+                    $pdo->exec($migration['sql']);
+                }
+                $mediaVisibilityColumnCount = (int) $pdo->query(
+                    "SELECT COUNT(*) FROM information_schema.COLUMNS
+                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_items'
+                       AND COLUMN_NAME = 'visibility'"
+                )->fetchColumn();
+                $mediaSchemaState = cms_migration_media_schema_state($pdo);
+                if ($mediaVisibilityColumnCount !== 1 || $mediaSchemaState !== 'present') {
+                    throw new RuntimeException('Legacy migration 009 did not reach its verified historical schema; history was not recorded.');
                 }
             } elseif ($migration['version'] === $contentSeoKeywordMigration && $contentSeoKeywordState === 'missing') {
                 $pdo->exec($migration['sql']);
