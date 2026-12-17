@@ -29,7 +29,7 @@ foreach (array_slice($argv, 1) as $argument) {
         continue;
     }
     if (preg_match('/\\A--limit=([0-9]{1,3})\\z/D', $argument, $match) !== 1) {
-        fwrite(STDERR, "Usage: php bin/multilingual-worker.php [--limit=1..100] [--retry-failed]\\n");
+        fwrite(STDERR, "Usage: php bin/multilingual-worker.php [--limit=1..100] [--retry-failed]\n");
         exit(2);
     }
     $limit = (int) $match[1];
