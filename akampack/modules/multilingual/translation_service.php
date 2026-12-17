@@ -1212,6 +1212,41 @@ function cms_multilingual_build_document(
     return $html;
 }
 
+/** Persist a permanent redirect when a published locale-specific slug changes. */
+function cms_multilingual_record_slug_redirect(
+    string $publicRoot,
+    string $locale,
+    string $contentType,
+    string $oldSlug,
+    string $newSlug
+): void {
+    if (!in_array($contentType, ['page', 'article'], true)
+        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $oldSlug) !== 1
+        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $newSlug) !== 1
+        || $oldSlug === $newSlug) {
+        throw new InvalidArgumentException('اطلاعات تغییر مسیر چندزبانه معتبر نیست.');
+    }
+    $directory = cms_multilingual_ensure_directory($publicRoot, ['published', $locale]);
+    $path = $directory . DIRECTORY_SEPARATOR . '_redirects.html';
+    $redirects = [];
+    if (is_link($path)) throw new RuntimeException('فایل تغییر مسیر نمی‌تواند symlink باشد.');
+    if (is_file($path)) {
+        if (filesize($path) > 1_048_576) throw new RuntimeException('فایل تغییر مسیر بیش از اندازه بزرگ است.');
+        $raw = file_get_contents($path);
+        $decoded = is_string($raw) ? json_decode($raw, true) : null;
+        if (!is_array($decoded) || array_is_list($decoded)) {
+            throw new RuntimeException('ساختار فایل تغییر مسیر معتبر نیست.');
+        }
+        $redirects = $decoded;
+    }
+    $redirects[$contentType . ':' . $oldSlug] = [
+        'status' => 301,
+        'slug' => $newSlug,
+    ];
+    $json = json_encode($redirects, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    cms_multilingual_write_html($directory, '_redirects.html', $json);
+}
+
 /** Publish a reviewed translation into a locale-specific static HTML path. */
 function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
 {
@@ -1290,6 +1325,17 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     );
     $output = cms_multilingual_write_html($outputDir, 'index.html', $document);
     $publicRelative = 'published/' . $locale . '/' . $entry['content_type'] . '/' . $publishSlug . '/index.html';
+    if (($entry['status'] ?? '') === 'published'
+        && (string) $entry['slug'] !== $publishSlug
+        && (string) ($entry['html_path'] ?? '') !== '') {
+        cms_multilingual_record_slug_redirect(
+            $publicRoot,
+            $locale,
+            (string) $entry['content_type'],
+            (string) $entry['slug'],
+            $publishSlug
+        );
+    }
     $update = $pdo->prepare(
         "UPDATE mod_multilingual_entries
          SET category_id = :category_id, slug = :slug, title = :title, excerpt = :excerpt,
