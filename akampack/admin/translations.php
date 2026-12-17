@@ -23,6 +23,7 @@ $entryLookup = $pdo->prepare(
     'SELECT source_hash FROM mod_multilingual_entries WHERE source_content_id = :id AND locale = :locale LIMIT 1'
 );
 $pendingChanges = 0;
+$sharedChanged = false;
 foreach ($enabledTargets as $language) {
     foreach ($sourceRows as $source) {
         $entryLookup->execute(['id' => $source['public_id'], 'locale' => $language['locale']]);
@@ -39,10 +40,11 @@ foreach ($enabledTargets as $language) {
         $sharedLookup->execute(['locale' => $language['locale'], 'component_key' => $shared['key']]);
         $storedHash = $sharedLookup->fetchColumn();
         if (!is_string($storedHash) || !hash_equals(hash('sha256', $shared['source']), $storedHash)) {
-            $pendingChanges++;
+            $sharedChanged = true;
         }
     }
 }
+if ($sharedChanged) $pendingChanges++;
 $notice = '';
 foreach ([
     'imported' => 'بسته ترجمه وارد شد و خروجی‌های زبان مقصد به‌روزرسانی شدند.',
