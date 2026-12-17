@@ -25,6 +25,8 @@ foreach ($homeManifest['sections'] as $entry) {
     $selector = $entry['source_selector'] ?? '';
     $assert(is_string($id) && str_contains($homeHtml, 'data-page-section-id="' . $id . '"'), 'Home manifest selector exists in approved Home HTML');
     $assert($selector === '[data-page-section-id="' . $id . '"]', 'Home manifest uses a stable, page-specific selector');
+    $assert(($entry['preview'] ?? null) === 'previews.svg#' . $id, 'Home manifest maps to its dedicated SVG preview');
+    $assert(in_array($id, $symbolIds, true), 'Home section preview symbol exists');
 }
 
 preg_match_all('/<template data-section-template="([^"]+)">([\\s\\S]*?)<\\/template>/i', $html, $templateMatches, PREG_SET_ORDER);
@@ -32,7 +34,7 @@ preg_match_all('/<symbol id="([^"]+)"/i', $svg, $symbolMatches);
 $templateIds = array_column($templateMatches, 1);
 $symbolIds = $symbolMatches[1] ?? [];
 $assert(count($templateMatches) === 44, 'HTML source contains 44 inert templates');
-$assert(count($symbolIds) === 44, 'SVG sprite contains 44 symbols');
+$assert(count($symbolIds) === 54, 'SVG sprite contains 44 library and 10 Home symbols');
 $assert(count(array_unique($templateIds)) === 44, 'template identifiers are unique');
 $assert(count(array_unique($symbolIds)) === 44, 'SVG symbol identifiers are unique');
 
@@ -50,4 +52,4 @@ foreach ($catalog['sections'] as $entry) {
     $assert(($entry['preview'] ?? null) === 'previews.svg#' . $id, 'catalog points to its matching SVG symbol');
 }
 
-echo "OK: section library — 44 templates, 44 previews, 10 Home sections\n";
+echo "OK: section library — 44 templates, 54 previews, 10 Home sections\n";
