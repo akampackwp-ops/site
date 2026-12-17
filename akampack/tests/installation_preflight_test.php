@@ -45,6 +45,11 @@ try {
     $assert($report['ok'], 'valid fresh-install paths and runtime pass');
     $assert(count($report['checks']) >= 16, 'preflight reports every required category');
     $assert(cms_installation_path_is_within($projectRoot, $documentRoot), 'project nested under DocumentRoot is recognized');
+    $assert(cms_installation_path_input_is_valid($projectRoot), 'absolute project path input is accepted');
+    $assert(!cms_installation_path_input_is_valid(''), 'empty path input is rejected');
+    $assert(!cms_installation_path_input_is_valid('relative/path'), 'relative path input is rejected');
+    $assert(!cms_installation_path_input_is_valid("/tmp/private\0suffix"), 'NUL byte in path input is rejected');
+    $assert(!cms_installation_path_input_is_valid("/tmp/private\nnext"), 'newline in path input is rejected');
     $assert(cms_installation_path_is_within($documentRoot, $documentRoot), 'path equal to DocumentRoot is recognized as inside');
     $assert(!cms_installation_path_is_within($documentRoot . '-backup', $documentRoot), 'path prefix without separator is not treated as inside');
     $assert(cms_installation_path_is_within('C:\\XAMPP\\PRIVATE\\STORE', 'c:\\xampp', true), 'Windows path comparison is case insensitive');
@@ -62,6 +67,11 @@ try {
         clearstatcache(true, $privateRoot);
     }
     $assert(cms_installation_path_has_symlink_component('relative/private-path'), 'relative private paths are rejected');
+
+    $changed = $options;
+    $changed['private_path'] = $privateRoot . "\0invalid";
+    $report = cms_installation_preflight($changed);
+    $assert(!$report['ok'] && $failedCheck($report, 'Private storage directory'), 'NUL byte path is rejected before realpath');
 
     $changed = $options;
     $changed['php_version_id'] = 80499;
@@ -256,5 +266,8 @@ $assert(strpos($installerSource, '$isPrivateFilesystemRoot') < strpos($installer
 $assert(strpos($bootstrapSource, 'if (is_link($rootConfig))') < strpos($bootstrapSource, '$config = require $rootConfig;'), 'bootstrap checks config symlink before loading configuration');
 $assert(str_contains($helperSource, "'Private storage permissions'"), 'preflight reports private root permission status');
 $assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
+$assert(str_contains($helperSource, 'function cms_installation_path_input_is_valid') && str_contains($helperSource, 'preg_match(\'/[\\\\x00-\\\\x1F\\\\x7F]/\''), 'shared helper rejects control characters before filesystem APIs');
+$assert(str_contains($installerSource, '$privateInputValid ? realpath($privateInput) : false'), 'installer validates path bytes before realpath');
+$assert(str_contains($bootstrapSource, '!cms_installation_path_input_is_valid($config[\'private_path\'])'), 'bootstrap validates configured private path bytes');
 
 echo 'Installation preflight tests passed (' . $assertions . " assertions).\n";
