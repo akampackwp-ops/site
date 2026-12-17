@@ -167,7 +167,7 @@ const chooseMediaForSection=i=>mediaPicker(item=>{
  if(!image){status.textContent='نشانی تصویر انتخاب‌شده معتبر نیست؛ تصویر قبلی حفظ شد.';return;}
  data.sections[i].image_url=image;
  data.sections[i].image_alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';
- sync();render();
+ sync();render();canvas.querySelector('[data-section-index="'+i+'"] img')?.focus();
 });
 const renderOutline=()=>{
  outline.replaceChildren();
