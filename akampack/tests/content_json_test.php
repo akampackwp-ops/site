@@ -91,11 +91,15 @@ try {
 
     $currentPath = $jsonRoot . '/pages/' . $id . '.json';
     $bytes = file_get_contents($currentPath);
+    $invalidDocument = $current['document'];
+    $invalidDocument['content']['sections'] = null;
+    file_put_contents($currentPath, json_encode($invalidDocument, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    $throws(static fn () => cms_content_json_load('page', $id), 'persisted null sections rejected on load');
     file_put_contents($currentPath, '{"broken":');
     $throws(static fn () => cms_content_json_load('page', $id), 'corrupt JSON rejected');
     file_put_contents($currentPath, $bytes);
     $assert(hash('sha256', file_get_contents($currentPath)) === $updated['hash'], 'restored source hash');
-    $tests += 2;
+    $tests += 3;
 
     echo 'Content JSON tests passed (' . $tests . " assertions).\n";
 } finally {
