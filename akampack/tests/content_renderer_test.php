@@ -32,7 +32,7 @@ $throws(static fn () => cms_content_render_sections(['sections' => [['type' => '
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '//cdn.example/image.webp']]]), 'protocol-relative image URLs rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => 'https://example.com\\\\@evil.test/image.webp']]]), 'backslashes in HTTPS image URLs rejected');
 $assert(cms_content_render_image_url_is_valid('HTTPS://example.com/image.webp'), 'HTTPS scheme matching is case-insensitive');
-$assert(!cms_content_render_image_url_is_valid("https://example.com/image.webp\\x7f"), 'DEL control bytes in image URLs rejected');
+$assert(!cms_content_render_image_url_is_valid("https://example.com/image.webp\x7f"), 'DEL control bytes in image URLs rejected');
 
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => 'https://user:pass@example.com/image.webp']]]), 'credential-bearing HTTPS image URLs rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => "/media/bad\\\\image.webp"]]]), 'backslashes in local image paths rejected');
