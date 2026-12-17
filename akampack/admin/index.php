@@ -22,6 +22,7 @@ $navigation = [
     ['label' => 'کاربران', 'icon' => 'users', 'permission' => 'users.manage'],
     ['label' => 'گزارش امنیتی', 'icon' => 'shield-check', 'permission' => 'roles.manage'],
     ['label' => 'تنظیمات', 'icon' => 'settings', 'permission' => 'settings.manage'],
+    ['label' => 'ماژول‌ها', 'icon' => 'blocks', 'permission' => 'settings.manage', 'target' => 'modules'],
 ];
 
 $visibleNavigation = array_values(array_filter(
@@ -65,6 +66,8 @@ $visibleModules = array_values(array_filter(
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'menus.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/menus.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
+<?php elseif (($item['target'] ?? '') === 'modules'):
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/modules.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'settings.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/settings.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['label'] === 'گزارش امنیتی' && $item['permission'] === 'roles.manage'): ?>
