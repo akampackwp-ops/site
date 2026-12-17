@@ -304,4 +304,4 @@ $assert(str_contains($read('admin/assets/builder.js'), "source.addEventListener(
 $assert(str_contains($read('app/content_admin.php'), "['hero', 'text', 'image_text']"), 'server validates an explicit allowlist of section types');
 $assert(str_contains($read('app/content_admin.php'), "['light', 'muted', 'dark']"), 'server validates section palette options');
 $assert(str_contains($read('app/content_admin.php'), "['left', 'right']"), 'server validates image placement options');
-echo "Content admin route contract tests passed (227 assertions).\n";
+echo "Content admin route contract tests passed (238 assertions).\n";
