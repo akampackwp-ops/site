@@ -66,26 +66,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($error === '') {
             $selectedIds = array_values($selectedIds);
             sort($selectedIds);
-            $currentIds = $assignedIds;
-            sort($currentIds);
-            if ($selectedIds === $currentIds) {
-                $success = 'نقش‌های این حساب تغییری نکردند.';
-            } else {
-                try {
-                    $pdo->beginTransaction();
-                    $targetLock = $pdo->prepare('SELECT id, status FROM users WHERE id = :id FOR UPDATE');
-                    $targetLock->execute(['id' => $userId]);
-                    $lockedTarget = $targetLock->fetch();
-                    if (!$lockedTarget) {
-                        throw new RuntimeException('Target user disappeared.');
-                    }
-                    $superRoleQuery = $pdo->prepare('SELECT id FROM roles WHERE slug = :slug FOR UPDATE');
-                    $superRoleQuery->execute(['slug' => 'super_admin']);
-                    $superRoleId = $superRoleQuery->fetchColumn();
-                    $currentQuery = $pdo->prepare('SELECT role_id FROM user_roles WHERE user_id = :id FOR UPDATE');
-                    $currentQuery->execute(['id' => $userId]);
-                    $lockedCurrentIds = array_map('intval', $currentQuery->fetchAll(PDO::FETCH_COLUMN));
-                    sort($lockedCurrentIds);
+            try {
+                $pdo->beginTransaction();
+
+                // Serialize all role-set changes before locking any target account.
+                $superRoleQuery = $pdo->prepare('SELECT id FROM roles WHERE slug = :slug FOR UPDATE');
+                $superRoleQuery->execute(['slug' => 'super_admin']);
+                $superRoleId = $superRoleQuery->fetchColumn();
+
+                $targetLock = $pdo->prepare('SELECT id, status FROM users WHERE id = :id FOR UPDATE');
+                $targetLock->execute(['id' => $userId]);
+                $lockedTarget = $targetLock->fetch();
+                if (!$lockedTarget) {
+                    throw new RuntimeException('Target user disappeared.');
+                }
+
+                $currentQuery = $pdo->prepare('SELECT role_id FROM user_roles WHERE user_id = :id FOR UPDATE');
+                $currentQuery->execute(['id' => $userId]);
+                $lockedCurrentIds = array_map('intval', $currentQuery->fetchAll(PDO::FETCH_COLUMN));
+                sort($lockedCurrentIds);
+
+                if ($selectedIds === $lockedCurrentIds) {
+                    $pdo->commit();
+                    $success = 'نقش‌های این حساب تغییری نکردند.';
+                } else {
                     $wantsSuperAdmin = $superRoleId !== false && in_array((int) $superRoleId, $selectedIds, true);
                     $hasSuperAdmin = $superRoleId !== false && in_array((int) $superRoleId, $lockedCurrentIds, true);
                     if ($userId === (int) $actor['id'] && $hasSuperAdmin && !$wantsSuperAdmin) {
@@ -102,6 +106,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                             throw new DomainException('نقش آخرین مدیرکل فعال را نمی‌توان حذف کرد.');
                         }
                     }
+
                     $delete = $pdo->prepare('DELETE FROM user_roles WHERE user_id = :user_id AND role_id = :role_id');
                     foreach ($lockedCurrentIds as $currentRoleId) {
                         if (!in_array($currentRoleId, $selectedIds, true)) {
@@ -115,21 +120,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         }
                     }
                     $pdo->commit();
-                    cms_security_audit_log('user_role_changed', (string) $userId . ':' . implode(',', $selectedIds), filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                    cms_security_audit_log(
+                        'user_role_changed',
+                        (string) $userId . ':' . implode(',', $selectedIds),
+                        filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null
+                    );
                     header('Location: ' . CMS_BASE_PATH . '/admin/user-edit.php?id=' . $userId . '&updated=1', true, 303);
                     exit;
-                } catch (DomainException $exception) {
-                    if ($pdo->inTransaction()) { $pdo->rollBack(); }
-                    $error = $exception->getMessage();
-                } catch (Throwable $exception) {
-                    if ($pdo->inTransaction()) { $pdo->rollBack(); }
-                    error_log('CMS user role update failed: ' . $exception->getCode());
-                    $error = 'ذخیره نقش‌های کاربر انجام نشد.';
                 }
+            } catch (DomainException $exception) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                $error = $exception->getMessage();
+            } catch (Throwable $exception) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                error_log('CMS user role update failed: ' . $exception->getCode());
+                $error = 'ذخیره نقش‌های کاربر انجام نشد.';
             }
         }
     }
 }
+
 if (isset($_GET['updated'])) { $success = 'نقش‌های کاربر با موفقیت به‌روزرسانی شدند.'; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
     $assignedQuery->execute(['user_id' => $userId]);
