@@ -41,6 +41,9 @@ $userEdit = $read('admin/user-edit.php');
 $roles = $read('admin/roles.php');
 $audit = $read('admin/audit.php');
 $authorization = $read('app/authorization.php');
+$ui = $read('app/ui.php');
+$contentCss = $read('admin/assets/content.css');
+$icons = $read('assets/icons.svg');
 
 $assert(str_contains($list, "cms_require_permission('content.manage')"), 'list route checks content permission');
 $assert(str_contains($dashboard, "($item['target'] ?? 'pages') . '.php'") && !str_contains($dashboard, "'/admin/content.php')"), 'sidebar sends pages and articles to their independent routes');
@@ -467,4 +470,14 @@ $assert(str_contains($repository, 'expectedStatus ===') && str_contains($reposit
 $assert(!str_contains($statusRoute, "'published'"), 'status route never exposes a publish action');
 $assert(str_contains($auditWriter, "'content_archived'") && str_contains($auditWriter, "'content_restored'"), 'archive transitions are allow-listed for audit');
 $assert(str_contains($auditPage, "'content_archived'") && str_contains($auditPage, "'content_restored'"), 'audit page labels archive transitions');
-echo "Content admin route contract tests passed (391 assertions).\n";
+
+$assert(str_contains($ui, 'function cms_ui_icon') && str_contains($ui, 'in_array($name, $allowed, true)'), 'shared icon helper accepts only registered sprite symbols');
+$assert(str_contains($ui, "CMS_BASE_PATH . '/assets/icons.svg#'") && str_contains($ui, 'cms_escape($source)'), 'shared icon helper escapes the CMS-base sprite reference');
+$assert(str_contains($dashboard, "require_once dirname(__DIR__) . '/app/ui.php';") && str_contains($dashboard, 'cms_ui_icon') && !str_contains($dashboard, 'cms_admin_icon'), 'dashboard uses the shared icon helper instead of a local duplicate');
+$assert(!str_contains($dashboard, "cms_ui_icon(\$item['icon']) ?><?= cms_ui_icon"), 'dashboard navigation renders each icon once');
+$assert(str_contains($list, "cms_ui_icon('plus')") && str_contains($list, "cms_ui_icon('pencil')"), 'content list uses shared icons for create and edit actions');
+$assert(str_contains($list, "cms_ui_icon('archive')") && str_contains($list, "cms_ui_icon('rotate-ccw')"), 'content list uses distinct shared icons for archive and restore');
+$assert(str_contains($icons, '<symbol id="rotate-ccw"') && str_contains($ui, "'rotate-ccw'"), 'restore icon is present in the shared sprite allowlist');
+$assert(!str_contains($edit, '<style>') && str_contains($contentCss, '.content-actions{'), 'content editor actions use the shared stylesheet instead of inline CSS');
+
+echo "Content admin route contract tests passed (399 assertions).\n";

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/app/ui.php';
 require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/content_repository.php';
 
@@ -61,7 +62,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 </header>
 <?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ذخیره شد.</div><?php elseif ($notice === 'archived'): ?><div class="notice ok" role="status">محتوا بایگانی شد.</div><?php elseif ($notice === 'restored'): ?><div class="notice ok" role="status">محتوا به پیش‌نویس بازگردانده شد.</div><?php endif; ?>
 <div class="content-toolbar">
-<a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-create.php' : 'article-create.php')) ?>">ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
+<a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-create.php' : 'article-create.php')) ?>"> <?= cms_ui_icon('plus') ?>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
 </div>
 <form class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">
 <label>جست‌وجو در عنوان یا نشانی<input type="search" name="q" maxlength="120" value="<?= cms_escape($search) ?>" placeholder="عنوان یا slug"></label>
@@ -83,14 +84,14 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <td><?= cms_escape((string) $item['updated_at']) ?></td>
 <td class="content-actions">
 <?php if ($item['status'] === 'draft'): ?>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode((string) $item['public_id'])) ?>">ویرایش پیش‌نویس</a>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode((string) $item['public_id'])) ?>"> <?= cms_ui_icon('pencil') ?>ویرایش پیش‌نویس</a>
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content-status.php') ?>">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape((string) $item['source_hash']) ?>">
 <input type="hidden" name="action" value="archive">
-<button class="text-action" type="submit">بایگانی</button></form>
+<button class="text-action" type="submit"> <?= cms_ui_icon('archive') ?>بایگانی</button></form>
 <?php elseif ($item['status'] === 'archived'): ?>
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content-status.php') ?>">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
@@ -98,7 +99,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape((string) $item['source_hash']) ?>">
 <input type="hidden" name="action" value="restore">
-<button class="text-action" type="submit">بازگردانی به پیش‌نویس</button></form>
+<button class="text-action" type="submit"> <?= cms_ui_icon('rotate-ccw') ?>بازگردانی به پیش‌نویس</button></form>
 <?php else: ?>—<?php endif; ?>
 </td>
 </tr>

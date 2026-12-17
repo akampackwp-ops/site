@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/app/ui.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
@@ -11,11 +12,6 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
 }
 
 $user = cms_require_permission('dashboard.view');
-
-function cms_admin_icon(string $name): string
-{
-    return '<svg class="icon" aria-hidden="true"><use href="' . cms_escape(CMS_BASE_PATH . '/assets/icons.svg#' . $name) . '"></use></svg>';
-}
 
 $navigation = [
     ['label' => 'نمای کلی', 'icon' => 'layout-dashboard', 'permission' => 'dashboard.view', 'active' => true],
@@ -60,17 +56,17 @@ $visibleModules = array_values(array_filter(
 <nav class="nav" aria-label="ناوبری مدیریت">
 <?php foreach ($visibleNavigation as $item): ?>
 <?php if (!empty($item['active'])): ?>
-<a class="active" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-current="page"><?= cms_admin_icon($item['icon']) ?><?= cms_admin_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
+<a class="active" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-current="page"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'content.manage'): ?>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['target'] ?? 'pages') . '.php') ?>"><?= cms_admin_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['target'] ?? 'pages') . '.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'users.manage'): ?>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>"><?= cms_admin_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['label'] === 'گزارش امنیتی' && $item['permission'] === 'roles.manage'): ?>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/audit.php') ?>"><?= cms_admin_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/audit.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'roles.manage'): ?>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/roles.php') ?>"><?= cms_admin_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/roles.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php else: ?>
-<span aria-disabled="true" title="این بخش هنوز آماده نشده است"><?= cms_admin_icon($item['icon']) ?><?= cms_escape($item['label']) ?></span>
+<span aria-disabled="true" title="این بخش هنوز آماده نشده است"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></span>
 <?php endif; ?>
 <?php endforeach; ?>
 </nav>
@@ -103,7 +99,7 @@ $visibleModules = array_values(array_filter(
 <div class="grid">
 <?php foreach ($visibleModules as $module): ?>
 <article class="card">
-<h3><?php if ($module['permission'] === 'content.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($module['target'] ?? 'pages') . '.php') ?>"><?= cms_admin_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php else: ?><?= cms_admin_icon($module['icon']) ?><?= cms_escape($module['title']) ?><?php endif; ?></h3>
+<h3><?php if ($module['permission'] === 'content.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($module['target'] ?? 'pages') . '.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php else: ?><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?><?php endif; ?></h3>
 <p><?= cms_escape($module['description']) ?></p>
 <?php if ($module['permission'] === 'content.manage'): ?><span class="state">فعال</span><?php else: ?><span class="state">در حال آماده‌سازی</span><?php endif; ?>
 </article>
