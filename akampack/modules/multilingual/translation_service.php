@@ -492,10 +492,17 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
     $locales = $pdo->query(
         'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
     )->fetchAll(PDO::FETCH_COLUMN);
+    $insert = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         VALUES (:target_type, :target_key, :locale, :reason, 'pending')
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $count = 0;
     $sourceRows = $pdo->query(
         "SELECT public_id, content_type, slug FROM content_items WHERE status = 'published'"
     )->fetchAll(PDO::FETCH_ASSOC);
     $sourceRoot = realpath(dirname(__DIR__, 2));
+    if ($sourceRoot === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     foreach ($sourceRows as $sourceRow) {
         $sourceFile = $sourceRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR'
             . DIRECTORY_SEPARATOR . $sourceRow['content_type'] . DIRECTORY_SEPARATOR . $sourceRow['slug']
@@ -510,16 +517,11 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
             $count += $insert->rowCount() > 0 ? 1 : 0;
         }
     }
+
     $entries = $pdo->query(
         "SELECT source_content_id, locale, source_hash
          FROM mod_multilingual_entries WHERE status IN ('published','review','draft')"
     )->fetchAll(PDO::FETCH_ASSOC);
-    $insert = $pdo->prepare(
-        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         VALUES (:target_type, :target_key, :locale, :reason, 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
-    );
-    $count = 0;
     foreach ($entries as $entry) {
         if (!in_array($entry['locale'], $locales, true)) continue;
         $source = $pdo->prepare('SELECT source_hash FROM content_items WHERE public_id = :id');
@@ -546,7 +548,6 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
     }
     return $count;
 }
-
 
 /** Create a private directory tree one segment at a time; symbolic links are never followed. */
 function cms_multilingual_ensure_directory(string $root, array $segments): string
