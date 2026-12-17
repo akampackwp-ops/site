@@ -1719,7 +1719,7 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         || !is_array($bundle['shared_packages'] ?? null)
         || !array_is_list($bundle['shared_packages'])
         || $actorId < 1
-        || count($bundle['content_packages']) > 5000
+        || count($bundle['content_packages']) > 20000
         || count($bundle['shared_packages']) > 100) {
         throw new InvalidArgumentException('ساختار بسته یکپارچه ترجمه معتبر نیست.');
     }
