@@ -96,7 +96,7 @@ function cms_module_state_write(array $modules): void
     if (is_link($directory) || !is_dir($directory) || !is_writable($directory) || is_link($path)) {
         throw new RuntimeException('مسیر ذخیره وضعیت ماژول‌ها امن یا قابل‌نوشتن نیست.');
     }
-    $json = json_encode(['schema' => 1, 'modules' => $modules], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\\n";
+    $json = json_encode(['schema' => 1, 'modules' => $modules], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
     $temporary = $path . '.tmp.' . bin2hex(random_bytes(8));
     $handle = @fopen($temporary, 'x+b');
     if (!is_resource($handle)) throw new RuntimeException('فایل موقت وضعیت ماژول ساخته نشد.');
