@@ -86,6 +86,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $superRoleQuery = $pdo->prepare('SELECT id FROM roles WHERE slug = :slug FOR UPDATE');
                 $superRoleQuery->execute(['slug' => 'super_admin']);
                 $superRoleId = $superRoleQuery->fetchColumn();
+
+                // Revalidate role-management authority while holding the transaction locks.
+                $actorPermissionLock = $pdo->prepare(
+                    "SELECT 1
+                     FROM users u
+                     INNER JOIN user_roles ur ON ur.user_id = u.id
+                     INNER JOIN role_permissions rp ON rp.role_id = ur.role_id
+                     INNER JOIN permissions p ON p.id = rp.permission_id
+                     WHERE u.id = :user_id AND u.status = 'active'
+                       AND p.slug = 'roles.manage'
+                     LIMIT 1 FOR UPDATE"
+                );
+                $actorPermissionLock->execute(['user_id' => (int) $actor['id']]);
+                if ($actorPermissionLock->fetchColumn() === false) {
+                    throw new DomainException('مجوز مدیریت نقش‌ها دیگر برای این حساب فعال نیست.');
+                }
+
                 $actorCanManageSuperAdmin = false;
                 if ($superRoleId !== false && $canManageSuperAdmin) {
                     $actorRoleLock = $pdo->prepare(
