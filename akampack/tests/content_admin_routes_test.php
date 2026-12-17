@@ -30,6 +30,7 @@ $password = $read('admin/password.php');
 $logout = $read('admin/logout.php');
 $login = $read('admin/login.php');
 $users = $read('admin/users.php');
+$userEdit = $read('admin/user-edit.php');
 $roles = $read('admin/roles.php');
 $audit = $read('admin/audit.php');
 $authorization = $read('app/authorization.php');
@@ -264,4 +265,17 @@ $assert(str_contains($auditPage, '$afterReadResolved[\'dev\'] === $locked[\'dev\
 $assert(str_contains($auditPage, '$afterReadHandle[\'size\'] === $lockedSize') && str_contains($auditPage, '$afterReadPath[\'size\'] === $lockedSize') && str_contains($auditPage, '$afterReadResolved[\'size\'] === $lockedSize'), 'audit reader requires all post-read sizes to match the locked size');
 $assert(str_contains($auditPage, '($afterReadPath[\'mode\'] & 0077) === 0') && str_contains($auditPage, '($afterReadResolved[\'mode\'] & 0077) === 0'), 'audit reader rechecks restrictive POSIX permissions on pathname metadata');
 $assert(strpos($auditPage, 'if (!$readMetadataMatches)') < strpos($auditPage, '$lines = preg_split') && strpos($auditPage, 'if (is_array($lines ?? null))') > strpos($auditPage, 'if (!$readMetadataMatches)'), 'audit reader rejects changed metadata before decoding or processing lines');
-echo "Content admin route contract tests passed (207 assertions).\n";
+
+$assert(str_contains($users, "CMS_BASE_PATH . '/admin/user-edit.php?id='"), 'user list opens an individual user management page');
+$assert(!str_contains($users, 'name="role_ids[]"') && !str_contains($users, 'role_operation') && !str_contains($users, '$canManageRoles'), 'user list does not contain inline role controls');
+$assert(str_contains($users, '<th>عملیات</th>') && !str_contains($users, '<th>واگذاری نقش</th>'), 'user list presents one action column instead of a role assignment column');
+$assert(str_contains($userEdit, "cms_require_permission('users.manage')"), 'individual user page requires user management permission');
+$assert(str_contains($userEdit, "cms_user_has_permission((int) \$actor['id'], 'roles.manage')"), 'role editing is additionally permission-gated');
+$assert(str_contains($userEdit, "cms_csrf_valid(\$_POST['csrf'] ?? null)"), 'individual user role form validates CSRF');
+$assert(str_contains($userEdit, 'name="role_ids[]"') && str_contains($userEdit, 'ذخیره نقش‌های کاربر'), 'roles are selected and saved inside the individual user form');
+$assert(str_contains($userEdit, 'SELECT id, status FROM users WHERE id = :id FOR UPDATE'), 'role update locks the target account');
+$assert(str_contains($userEdit, "SELECT id FROM roles WHERE slug = :slug FOR UPDATE"), 'role update serializes changes through the super admin role row');
+$assert(str_contains($userEdit, 'نمی‌توانید نقش مدیرکل حساب جاری خود را حذف کنید.') && str_contains($userEdit, 'نقش آخرین مدیرکل فعال را نمی‌توان حذف کرد.'), 'role update protects the current and last active super administrator');
+$assert(str_contains($userEdit, "'user_role_changed'") && str_contains($userEdit, 'cms_security_audit_log('), 'role update is security-audited');
+$assert(str_contains($userEdit, "header('Allow: GET, HEAD, POST')") && str_contains($userEdit, "['GET', 'HEAD', 'POST']"), 'individual user route explicitly restricts request methods');
+echo "Content admin route contract tests passed (219 assertions).\n";
