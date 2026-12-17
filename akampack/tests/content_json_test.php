@@ -84,7 +84,7 @@ try {
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), []), 'empty content rejected');
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => INF]), 'non-finite float rejected');
     $throws(
-        static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => "\\xB1\\x31"]),
+        static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => "\xB1\x31"]),
         'invalid UTF-8 content rejected'
     );
     $deepValue = 'leaf';
