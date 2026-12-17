@@ -45,6 +45,33 @@ const normalize=value=>{
 let sourceInvalid=false,previewTimer=0,previewController=null;
 const previewDetails=root.querySelector('.builder-server-preview'),previewContent=root.querySelector('[data-builder-preview-content]'),previewStatus=root.querySelector('[data-builder-preview-status]');
 const stopServerPreview=message=>{previewSequence++;window.clearTimeout(previewTimer);previewController?.abort();previewContent?.removeAttribute('aria-busy');if(previewStatus)previewStatus.textContent=message;};
+const maxPreviewBytes=33554432;
+const readPreviewHtml=async response=>{
+ const declaredLength=response.headers.get('content-length');
+ if(declaredLength!==null&&/^\\d+$/.test(declaredLength)&&Number(declaredLength)>maxPreviewBytes)throw new Error('preview response exceeds the 32 MiB display limit');
+ if(!response.body||typeof response.body.getReader!=='function')throw new Error('streaming preview response reading is unavailable');
+ const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true}),parts=[];
+ let total=0;
+ try{
+  while(true){
+   const {done,value}=await reader.read();
+   if(done)break;
+   total+=value.byteLength;
+   if(total>maxPreviewBytes){
+    try{await reader.cancel();}catch(_){}
+    throw new Error('preview response exceeds the 32 MiB display limit');
+   }
+   parts.push(decoder.decode(value,{stream:true}));
+  }
+  parts.push(decoder.decode());
+  return parts.join('');
+ }catch(error){
+  try{await reader.cancel();}catch(_){}
+  throw error;
+ }finally{
+  reader.releaseLock();
+ }
+};
 const scheduleServerPreview=()=>{
  if(!previewDetails||!previewDetails.open||!previewContent||!previewStatus||!root.dataset.previewUrl||sourceInvalid)return;
  const sequence=++previewSequence;
@@ -64,8 +91,7 @@ const scheduleServerPreview=()=>{
    if(!response.ok||response.redirected)throw new Error('preview request failed or redirected');
    if(response.headers.get('X-CMS-Preview-Fragment')!=='1')throw new Error('unexpected preview response marker');
    if(!(response.headers.get('content-type')||'').includes('text/html'))throw new Error('unexpected preview content type');
-   const html=await response.text();
-   if(utf8Bytes(html)>33554432)throw new Error('preview response exceeds the 32 MiB display limit');
+   const html=await readPreviewHtml(response);
    if(controller.signal.aborted||sequence!==previewSequence)return;
    previewContent.innerHTML=html;
    previewContent.removeAttribute('aria-busy');
