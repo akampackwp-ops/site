@@ -61,5 +61,13 @@ $throws(static fn () => cms_content_render_sections(['sections' => [['type' => '
 $throws(static fn () => cms_content_render_sections(['sections' => array_fill(0, 51, ['type' => 'text'])]), 'more than fifty sections rejected');
 $throwsLength(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'body' => str_repeat('x', 20000)]]], 128), 'rendered section output is rejected when it exceeds the configured byte ceiling');
 $assert(strlen(cms_content_render_sections(['sections' => [['type' => 'text', 'body' => 'short']]], 4096)) <= 4096, 'renderer accepts output within the configured byte ceiling');
+$multiHeading = cms_content_render_document(['sections' => [
+    ['type' => 'text', 'heading' => 'عنوان نخست'],
+    ['type' => 'hero', 'heading' => 'عنوان دوم'],
+    ['type' => 'hero', 'heading' => 'عنوان سوم'],
+]]);
+$assert(substr_count($multiHeading, '<h1 ') === 1, 'a content document renders exactly one primary heading');
+$assert(str_contains($multiHeading, '<h1 class="content-section__heading">عنوان نخست</h1>'), 'the first non-empty heading is the document primary heading regardless of section type');
+$assert(str_contains($multiHeading, '<h2 class="content-section__heading">عنوان سوم</h2>'), 'later hero headings use the secondary heading level');
 
 echo 'OK: ' . $checks . " assertions\n";
