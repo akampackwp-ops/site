@@ -75,6 +75,10 @@ $assert($rolesSaveGuard !== false && $rolesSaveMutation !== false && $rolesSaveG
 $rolesSaveTargetLock = strpos($rolesSource, 'SELECT id, slug, is_system FROM roles WHERE id = :id FOR UPDATE');
 $rolesSavePermissionLock = strrpos($rolesSource, '$actorPermissionLock = $pdo->prepare(');
 $assert($rolesSaveTargetLock !== false && $rolesSavePermissionLock !== false && $rolesSaveTargetLock < $rolesSavePermissionLock, 'Role permission updates must lock the target role before locking actor authority rows.');
+$rolesSaveTransaction = strrpos($rolesSource, '$pdo->beginTransaction();');
+$rolesSaveMutation = strpos($rolesSource, 'DELETE FROM role_permissions');
+$assert($rolesSaveTransaction !== false && $rolesSaveTargetLock !== false && $rolesSaveTransaction < $rolesSaveTargetLock, 'Role permission update must acquire its target-role lock inside the transaction.');
+$assert($rolesSavePermissionLock !== false && $rolesSaveMutation !== false && $rolesSavePermissionLock < $rolesSaveMutation, 'Role permission update must revalidate actor authority before replacing permission rows.');
 
 
 
