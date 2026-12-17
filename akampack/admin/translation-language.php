@@ -21,9 +21,16 @@ if (($state['multilingual']['status'] ?? null) !== 'active') {
     exit('ماژول چندزبانه فعال نیست.');
 }
 try {
+    $pdo = cms_auth_db();
+    if (($_POST['operation'] ?? '') === 'source-robots') {
+        $sourceRobotsService = $GLOBALS['cms_module_services']['multilingual.translation.save_source_robots'] ?? null;
+        if (!is_callable($sourceRobotsService)) throw new RuntimeException('سرویس تنظیم robots زبان مبدأ در دسترس نیست.');
+        $sourceRobotsService($pdo, is_string($_POST['robots'] ?? null) ? $_POST['robots'] : '');
+        header('Location: ' . CMS_BASE_PATH . '/admin/translations.php?language_saved=1', true, 303);
+        exit;
+    }
     $service = $GLOBALS['cms_module_services']['multilingual.translation.save_language'] ?? null;
     if (!is_callable($service)) throw new RuntimeException('سرویس تنظیم زبان در دسترس نیست.');
-    $pdo = cms_auth_db();
     $enabled = ($_POST['enabled'] ?? null) === '1';
     if (($_POST['operation'] ?? 'save') === 'toggle') {
         $current = $pdo->prepare(
