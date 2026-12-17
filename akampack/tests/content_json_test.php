@@ -59,6 +59,12 @@ try {
     $current = cms_content_json_load('page', $id);
     $assert($current['document']['content']['title'] === 'ویرایش دوم', 'current document replaced');
     $assert($current['document']['revision'] === 2, 'current revision is two');
+    $invalidTimestampDocument = $current['document'];
+    $invalidTimestampDocument['updated_at'] = '2026-99-99T99:99:99+99:99';
+    $throws(
+        static fn () => cms_content_json_validate_document($invalidTimestampDocument, 'page', $id),
+        'invalid calendar timestamp rejected'
+    );
     $assert(is_file($jsonRoot . '/pages/revisions/' . $id . '/0000000001-' . $loaded['hash'] . '.json'), 'immutable first revision exists');
     $assert(is_file($jsonRoot . '/pages/revisions/' . $id . '/0000000002-' . $updated['hash'] . '.json'), 'immutable second revision exists');
     $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
