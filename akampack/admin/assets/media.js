@@ -21,24 +21,10 @@
                 if (!['video/mp4', 'video/webm'].includes(mime)) return 'فقط ویدئوی MP4 یا WebM پذیرفته می‌شود.';
                 continue;
             }
-            const url = URL.createObjectURL(file);
-            try {
-                const dimensions = await new Promise((resolve, reject) => {
-                    const image = new Image();
-                    image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
-                    image.onerror = () => reject(new Error('invalid image'));
-                    image.src = url;
-                });
-                if (dimensions.width < 1 || dimensions.height < 1
-                    || dimensions.width > 10000 || dimensions.height > 10000
-                    || dimensions.width * dimensions.height > 40000000) {
-                    return 'ابعاد یکی از تصویرها از محدودیت مجاز بیشتر است.';
-                }
-            } catch {
-                return 'خواندن یکی از تصویرهای انتخاب‌شده ممکن نیست.';
-            } finally {
-                URL.revokeObjectURL(url);
-            }
+            // Image decoding is intentionally left to the server. Some browsers or
+            // local security policies block decoding blob URLs, which rejected every
+            // otherwise valid image before the upload request was sent.
+            // The server verifies the real MIME type, dimensions and pixel count.
         }
         return '';
     };
