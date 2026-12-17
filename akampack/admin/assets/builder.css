@@ -167,3 +167,13 @@
 .builder-media-close,.builder-icon-close{position:absolute;inset-block-start:10px;left:10px;z-index:5;display:grid;place-items:center;width:34px;height:34px;margin:0;padding:0;border:1px solid #d5dfe4;border-radius:7px;background:#f4f7f8;color:#31566a;font:inherit;font-size:23px;line-height:1;cursor:pointer}
 .builder-media-dialog h2,.builder-icon-dialog h2{padding-inline-start:42px}
 .builder-media-close:focus-visible,.builder-icon-close:focus-visible{outline:2px solid #28617a;outline-offset:2px}
+
+/* Section controls are subtle until the pointer or keyboard reaches a section. */
+.builder-section-tools{opacity:0;pointer-events:none;transition:opacity .16s ease}
+.builder-section:hover>.builder-section-tools,.builder-section:focus-within>.builder-section-tools{opacity:.62;pointer-events:auto}
+.builder-section-tools:hover,.builder-section-tools:focus-within{opacity:.9}
+.builder-section-tools .builder-tool-button{background:rgba(255,255,255,.72);border-color:rgba(180,197,205,.55);color:rgba(52,83,100,.82)}
+.builder-section-tools .builder-tool-button.is-danger{color:rgba(163,72,72,.82)}
+.builder-section-tools .builder-tool-button:disabled{opacity:.28}
+.builder-video-background-button{font-size:12px}
+@media(hover:none),(pointer:coarse){.builder-section-tools{opacity:.62;pointer-events:auto}}
