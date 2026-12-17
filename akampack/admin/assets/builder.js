@@ -13,7 +13,7 @@ const parsePageSections=raw=>{
  if(typeof raw!=='string'||utf8Bytes(raw)>maxSourceBytes)throw new Error('حجم HTML از پنج مگابایت بیشتر است.');
  const parsed=new DOMParser().parseFromString(raw,'text/html');
  if(parsed.querySelector('parsererror'))throw new Error('ساختار HTML قابل‌خواندن نیست.');
- const styles=collectHeadStyles(parsed),roots=[];
+ const bodyStyles=Array.from(parsed.body.children).filter(node=>['style','link'].includes(node.tagName.toLowerCase())&&(node.tagName.toLowerCase()==='style'||node.getAttribute('rel')==='stylesheet')).map(node=>node.outerHTML).join('\\n');\n const styles=[collectHeadStyles(parsed),bodyStyles].filter(Boolean).join('\\n'),roots=[];
  const collect=node=>{
   if(!(node instanceof Element))return;
   const tag=node.tagName.toLowerCase();
