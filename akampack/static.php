@@ -24,7 +24,7 @@ $locale = $_GET['locale'] ?? 'fa-IR';
 $localePrefixMap = [];
 $mapFile = $published . DIRECTORY_SEPARATOR . 'locale-map.html';
 if ($moduleActive && !is_link($mapFile) && is_file($mapFile)
-    && filesize($mapFile) <= 65536 && is_readable($mapFile)) {
+    && filesize($mapFile) <= 1_048_576 && is_readable($mapFile)) {
     $mapRaw = file_get_contents($mapFile);
     $decodedMap = is_string($mapRaw) ? json_decode($mapRaw, true) : null;
     if (is_array($decodedMap)) $localePrefixMap = $decodedMap;
@@ -32,7 +32,7 @@ if ($moduleActive && !is_link($mapFile) && is_file($mapFile)
 $localePrefixRedirects = [];
 $redirectMapFile = $published . DIRECTORY_SEPARATOR . 'locale-redirects.html';
 if ($moduleActive && !is_link($redirectMapFile) && is_file($redirectMapFile)
-    && filesize($redirectMapFile) <= 65536 && is_readable($redirectMapFile)) {
+    && filesize($redirectMapFile) <= 1_048_576 && is_readable($redirectMapFile)) {
     $redirectMapRaw = file_get_contents($redirectMapFile);
     $decodedRedirectMap = is_string($redirectMapRaw) ? json_decode($redirectMapRaw, true) : null;
     if (is_array($decodedRedirectMap)) $localePrefixRedirects = $decodedRedirectMap;
