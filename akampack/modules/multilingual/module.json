@@ -33,6 +33,7 @@
     "mod_multilingual_shared",
     "mod_multilingual_build_queue",
     "mod_multilingual_translation_jobs",
+    "mod_multilingual_prefix_redirects",
     "mod_multilingual_source_outputs"
   ],
   "shared_components": {
