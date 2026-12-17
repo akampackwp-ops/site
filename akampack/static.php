@@ -22,20 +22,17 @@ $moduleActive = $root !== false && !is_link($published) && !is_link($marker)
 
 $locale = $_GET['locale'] ?? 'fa-IR';
 $localePrefixMap = [];
+$mapFile = $published . DIRECTORY_SEPARATOR . '.locale-map.html';
+if ($moduleActive && !is_link($mapFile) && is_file($mapFile)
+    && filesize($mapFile) <= 65536 && is_readable($mapFile)) {
+    $mapRaw = file_get_contents($mapFile);
+    $decodedMap = is_string($mapRaw) ? json_decode($mapRaw, true) : null;
+    if (is_array($decodedMap)) $localePrefixMap = $decodedMap;
+}
 if (isset($_GET['locale_prefix'])) {
     $prefix = $_GET['locale_prefix'];
-    if (!is_string($prefix) || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1) {
-        http_response_code(404);
-        exit('زبان موردنظر پیدا نشد.');
-    }
-    $mapFile = $published . DIRECTORY_SEPARATOR . '.locale-map.html';
-    if ($moduleActive && !is_link($mapFile) && is_file($mapFile)
-        && filesize($mapFile) <= 65536 && is_readable($mapFile)) {
-        $mapRaw = file_get_contents($mapFile);
-        $decodedMap = is_string($mapRaw) ? json_decode($mapRaw, true) : null;
-        if (is_array($decodedMap)) $localePrefixMap = $decodedMap;
-    }
-    if (!is_string($localePrefixMap[$prefix] ?? null)) {
+    if (!is_string($prefix) || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1
+        || !is_string($localePrefixMap[$prefix] ?? null)) {
         http_response_code(404);
         exit('زبان موردنظر فعال نیست.');
     }
