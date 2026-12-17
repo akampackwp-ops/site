@@ -89,6 +89,18 @@ try {
     $assert(!is_file($jsonRoot . '/pages/' . $articleId . '.json'), 'article not written under pages');
     $tests += 2;
 
+    $discardId = cms_content_json_new_id();
+    $discardedSource = cms_content_json_save('page', $discardId, ['title' => 'rollback']);
+    $throws(
+        static fn () => cms_content_json_discard_created('page', $discardId, str_repeat('0', 64)),
+        'cleanup refuses a mismatched current hash'
+    );
+    $assert(is_file($jsonRoot . '/pages/' . $discardId . '.json'), 'mismatched cleanup preserves current source');
+    cms_content_json_discard_created('page', $discardId, $discardedSource['hash']);
+    $assert(!is_file($jsonRoot . '/pages/' . $discardId . '.json'), 'matching cleanup removes current source');
+    $assert(!is_file($jsonRoot . '/pages/revisions/' . $discardId . '/' . sprintf('%010d-%s.json', 1, $discardedSource['hash'])), 'matching cleanup removes created revision');
+    $tests += 4;
+
     if (PHP_OS_FAMILY !== 'Windows' && function_exists('symlink')) {
         $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
         $lockTarget = $root . '/lock-target';
