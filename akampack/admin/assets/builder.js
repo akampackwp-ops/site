@@ -372,9 +372,11 @@ const render=()=>{
        saveVisualEdit();
       },{multiple:isSlider,allowMultiple:isSlider,mimeType:(isInlineImage||isSlider)?'image':''});
      };
-     doc.querySelectorAll('img').forEach(image=>{image.style.cursor='pointer';image.removeAttribute('title');});
+     let removedImageTitles=false;
+     doc.querySelectorAll('img').forEach(image=>{image.style.cursor='pointer';if(image.hasAttribute('title')){image.removeAttribute('title');removedImageTitles=true;}});
      doc.querySelectorAll('svg[viewBox="0 0 24 24"]').forEach(icon=>{icon.style.cursor='pointer';icon.title=icon.getAttribute('aria-label')||'برای تغییر آیکون کلیک کنید';});
-     doc.querySelectorAll('*').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none')element.style.cursor='pointer';});
+     doc.querySelectorAll('*').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none'){element.style.cursor='pointer';if(element.hasAttribute('title')){element.removeAttribute('title');removedImageTitles=true;}}});
+     if(removedImageTitles)saveVisualEdit();
      doc.addEventListener('click',event=>{
       const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
       const vector=target.closest('svg');
