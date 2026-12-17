@@ -57,8 +57,11 @@ function cms_content_render_image_url_is_valid(string $url): bool
         && !str_contains((string) $parts['host'], '\\');
 }
 
-function cms_content_render_sections(array $content): string
+function cms_content_render_sections(array $content, int $maxOutputBytes = 33554432): string
 {
+    if ($maxOutputBytes < 0) {
+        throw new InvalidArgumentException('Rendered content byte limit must not be negative.');
+    }
     $sections = $content['sections'] ?? [];
     if (!is_array($sections) || !array_is_list($sections) || count($sections) > 50) {
         throw new InvalidArgumentException('Content sections must be an ordered list of at most fifty items.');
@@ -126,6 +129,9 @@ function cms_content_render_sections(array $content): string
             $html .= '<div class="content-section__copy">' . nl2br(cms_content_render_escape($body), false) . '</div>';
         }
         $html .= '</div></div></section>';
+        if (strlen($html) > $maxOutputBytes) {
+            throw new LengthException('Rendered content exceeds the configured byte limit.');
+        }
     }
 
     return $html;
