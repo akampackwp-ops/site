@@ -41,9 +41,28 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
     $redirectFile = $root !== false
         ? $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html'
         : '';
-    if ($redirectFile !== '' && !is_link($redirectFile) && is_file($redirectFile)
+    $redirectDirectory = $root !== false
+        ? $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
+        : '';
+    $publishedRootForRedirect = is_dir($published) && !is_link($published) ? realpath($published) : false;
+    $redirectDirectoryReal = $redirectDirectory !== '' && !is_link($redirectDirectory)
+        ? realpath($redirectDirectory) : false;
+    $redirectSafe = $publishedRootForRedirect !== false && $redirectDirectoryReal !== false
+        && str_starts_with(
+            rtrim(str_replace('\\', '/', $redirectDirectoryReal), '/') . '/',
+            rtrim(str_replace('\\', '/', $publishedRootForRedirect), '/') . '/'
+        );
+    if ($redirectFile !== '' && $redirectSafe && !is_link($redirectFile) && is_file($redirectFile)
         && filesize($redirectFile) <= 1_048_576) {
-        $redirectRaw = file_get_contents($redirectFile);
+        $redirectReal = realpath($redirectFile);
+        if ($redirectReal === false || !str_starts_with(
+            rtrim(str_replace('\\', '/', $redirectReal), '/') . '/',
+            rtrim(str_replace('\\', '/', $redirectDirectoryReal), '/') . '/'
+        )) {
+            http_response_code(404);
+            exit('صفحه پیدا نشد.');
+        }
+        $redirectRaw = file_get_contents($redirectReal);
         $redirectMap = is_string($redirectRaw) ? json_decode($redirectRaw, true) : null;
         $redirect = is_array($redirectMap) ? ($redirectMap[$type . ':' . $slug] ?? null) : null;
         if (is_array($redirect) && (int) ($redirect['status'] ?? 0) === 410) {
@@ -98,26 +117,27 @@ if ($canServe) {
     }
     $headerMarker = '<!--KAVEH_SHARED_HEADER-->';
     $footerMarker = '<!--KAVEH_SHARED_FOOTER-->';
-    $sharedDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR
-        . $locale . DIRECTORY_SEPARATOR . '_shared';
+    $localeDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale;
+    $sharedDirectory = $localeDirectory . DIRECTORY_SEPARATOR . '_shared';
     $headerPath = $sharedDirectory . DIRECTORY_SEPARATOR . 'header.html';
     $footerPath = $sharedDirectory . DIRECTORY_SEPARATOR . 'footer.html';
-    $sharedHeader = !is_link($sharedDirectory) && !is_link($headerPath)
+    $publishedRoot = realpath($published);
+    $sharedReal = !is_link($localeDirectory) && !is_link($sharedDirectory) && is_dir($sharedDirectory)
+        ? realpath($sharedDirectory) : false;
+    $sharedSafe = $publishedRoot !== false && $sharedReal !== false
+        && str_starts_with(
+            rtrim(str_replace('\\', '/', $sharedReal), '/') . '/',
+            rtrim(str_replace('\\', '/', $publishedRoot), '/') . '/'
+        );
+    $sharedHeader = $sharedSafe && !is_link($headerPath)
         && is_file($headerPath) && is_readable($headerPath) && filesize($headerPath) <= 1_048_576
         ? file_get_contents($headerPath) : false;
-    $sharedFooter = !is_link($sharedDirectory) && !is_link($footerPath)
+    $sharedFooter = $sharedSafe && !is_link($footerPath)
         && is_file($footerPath) && is_readable($footerPath) && filesize($footerPath) <= 1_048_576
         ? file_get_contents($footerPath) : false;
     $hasMarkers = str_contains($html, $headerMarker) || str_contains($html, $footerMarker);
     if ($hasMarkers) {
-        $sharedReal = is_dir($sharedDirectory) && !is_link($sharedDirectory) ? realpath($sharedDirectory) : false;
-        $publishedRoot = realpath($published);
-        if (!is_string($sharedHeader) || !is_string($sharedFooter)
-            || $sharedReal === false || $publishedRoot === false
-            || !str_starts_with(
-                rtrim(str_replace('\\', '/', $sharedReal), '/') . '/',
-                rtrim(str_replace('\\', '/', $publishedRoot), '/') . '/'
-            )) {
+        if (!is_string($sharedHeader) || !is_string($sharedFooter) || !$sharedSafe) {
             http_response_code(503);
             exit('اجزای مشترک زبان در دسترس نیستند.');
         }
