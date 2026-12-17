@@ -56,6 +56,7 @@ if ($method === 'POST') {
         try {
             $fragmentDocument = cms_content_admin_decode_source($fragmentSource);
             header('Content-Type: text/html; charset=utf-8');
+            header('X-CMS-Preview-Fragment: 1');
             echo cms_content_render_document($fragmentDocument);
         } catch (Throwable $exception) {
             http_response_code(422);
