@@ -12,7 +12,8 @@
     "translation.save_language",
     "translation.export_shared",
     "translation.import_shared",
-    "translation.queue_rebuild"
+    "translation.queue_rebuild",
+    "translation.publish_entry"
   ],
   "permissions": [
     "translations.view",
