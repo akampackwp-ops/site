@@ -2683,11 +2683,32 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         throw new InvalidArgumentException('ساختار بسته یکپارچه ترجمه معتبر نیست.');
     }
 
-    // Validate all page packages before writing any translated body files.
+    // Validate the entire bundle before writing any translated body or shared data.
+    $seenContent = [];
+    $seenSlugs = [];
+    $slugOwner = $pdo->prepare(
+        'SELECT source_content_id FROM mod_multilingual_entries WHERE locale = :locale AND slug = :slug LIMIT 1'
+    );
     foreach ($bundle['content_packages'] as $package) {
         if (!is_array($package)) throw new InvalidArgumentException('یکی از بسته‌های محتوا معتبر نیست.');
-        cms_multilingual_import_package($pdo, $package);
+        $validated = cms_multilingual_import_package($pdo, $package);
+        $contentKey = $validated['source_content_id'] . ':' . $validated['locale'];
+        $slugKey = $validated['locale'] . ':' . $validated['metadata']['slug'];
+        if (isset($seenContent[$contentKey]) || isset($seenSlugs[$slugKey])) {
+            throw new InvalidArgumentException('بسته شامل محتوای تکراری یا نامک تکراری در یک زبان است.');
+        }
+        $seenContent[$contentKey] = true;
+        $seenSlugs[$slugKey] = true;
+        $slugOwner->execute([
+            'locale' => $validated['locale'],
+            'slug' => $validated['metadata']['slug'],
+        ]);
+        $existingOwner = $slugOwner->fetchColumn();
+        if (is_string($existingOwner) && $existingOwner !== $validated['source_content_id']) {
+            throw new InvalidArgumentException('نامک ترجمه با محتوای دیگری در همان زبان تداخل دارد.');
+        }
     }
+    $seenSharedLocales = [];
     foreach ($bundle['shared_packages'] as $package) {
         if (!is_array($package)
             || ($package['format'] ?? null) !== 'kaveh-shared-translation-package'
@@ -2701,6 +2722,10 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
             throw new InvalidArgumentException('یکی از بسته‌های اجزای مشترک معتبر نیست.');
         }
         $locale = $package['target_locale'];
+        if (isset($seenSharedLocales[$locale])) {
+            throw new InvalidArgumentException('برای هر زبان فقط یک بسته اجزای مشترک مجاز است.');
+        }
+        $seenSharedLocales[$locale] = true;
         $enabled = $pdo->prepare(
             'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0'
         );
