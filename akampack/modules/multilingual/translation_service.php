@@ -1311,13 +1311,31 @@ function cms_multilingual_build_document(
                AND e.equivalence_verified = 1 ORDER BY e.locale"
         );
         $alternates->execute(['source_id' => $sourceId]);
+        $currentLocaleFound = false;
         foreach ($alternates->fetchAll(PDO::FETCH_ASSOC) as $alternate) {
-            $path = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
-                . $alternate['url_prefix'] . '/' . $alternate['content_type'] . '/' . $alternate['slug'] . '/';
+            $isCurrentLocale = (string) $alternate['locale'] === $locale;
+            $path = $isCurrentLocale
+                ? $canonical
+                : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
+                    . $alternate['url_prefix'] . '/' . $alternate['content_type'] . '/' . $alternate['slug'] . '/';
+            if ($isCurrentLocale) $currentLocaleFound = true;
             $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($alternate['locale'])
                 . '" href="' . cms_content_render_escape($path) . '">';
             $languageLinks[] = '<a href="' . cms_content_render_escape($path) . '" hreflang="'
                 . cms_content_render_escape($alternate['locale']) . '">' . cms_content_render_escape($alternate['native_name']) . '</a>';
+        }
+        if (!$currentLocaleFound && $locale !== 'fa-IR') {
+            $currentLanguage = $pdo->prepare(
+                'SELECT native_name FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 LIMIT 1'
+            );
+            $currentLanguage->execute(['locale' => $locale]);
+            $currentName = $currentLanguage->fetchColumn();
+            if (is_string($currentName)) {
+                $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($locale)
+                    . '" href="' . cms_content_render_escape($canonical) . '">';
+                $languageLinks[] = '<a href="' . cms_content_render_escape($canonical) . '" hreflang="'
+                    . cms_content_render_escape($locale) . '">' . cms_content_render_escape($currentName) . '</a>';
+            }
         }
     } else {
         $sourcePath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/';
