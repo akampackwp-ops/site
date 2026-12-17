@@ -197,6 +197,11 @@ return [
             )->fetchAll(PDO::FETCH_COLUMN);
             foreach ($locales as $locale) cms_multilingual_build_shared_chrome($pdo, (string) $locale);
             cms_multilingual_build_locale_map($pdo);
+            try {
+                cms_multilingual_build_sitemap($pdo);
+            } catch (Throwable $exception) {
+                error_log('Multilingual sitemap build during activation failed: ' . $exception->getMessage());
+            }
             $marker = $directory . DIRECTORY_SEPARATOR . '.multilingual-active';
             if (is_link($marker) || (file_exists($marker) && !is_file($marker))) {
                 throw new RuntimeException('نشانگر فعال‌بودن ماژول معتبر نیست.');
