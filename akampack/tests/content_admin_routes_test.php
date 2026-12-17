@@ -320,6 +320,12 @@ $assert(str_contains($preview, "header('Cache-Control: no-store, no-cache, must-
 $assert(str_contains($preview, "header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet')"), 'private preview is excluded from search indexing and snippets');
 $assert(str_contains($preview, "header('Referrer-Policy: same-origin')") && str_contains($preview, "header('X-Content-Type-Options: nosniff')"), 'private preview limits referrer disclosure and MIME sniffing');
 $assert(str_contains($preview, "header('Vary: Cookie')"), 'private preview response varies by authenticated session cookie');
+$assert(str_contains($preview, "style-src 'self';") && !str_contains($preview, "style-src 'self' 'unsafe-inline'"), 'private preview CSP does not allow inline styles');
+$assert(!str_contains($preview, '<style>') && str_contains($preview, 'content-preview__notice'), 'private preview presentation uses the shared external stylesheet');
+$assert(str_contains($preview, "$"."metadata['seo_title']") && str_contains($preview, "$"."metadata['seo_description']"), 'unsaved preview applies validated SEO title and description');
+$assert(str_contains($preview, "$"."item['seo_title']") && str_contains($preview, "$"."item['seo_description']"), 'saved preview applies stored SEO title and description');
+$assert(str_contains($preview, "cms_escape($"+"seoTitle !== '' ? $"+"seoTitle : $"+"title)"), 'preview browser title falls back safely to the content title');
+$assert(str_contains($preview, 'cms_escape($seoDescription)'), 'preview meta description is escaped before output');
 
 $assert(str_contains($preview, "['GET', 'HEAD', 'POST']") && str_contains($preview, "header('Allow: GET, HEAD, POST')"), 'preview route allows only safe reads and the protected form submission');
 $assert(str_contains($preview, "\$item['status'] !== 'draft'"), 'preview refuses non-draft content');
@@ -351,4 +357,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (278 assertions).\n";
+echo "Content admin route contract tests passed (284 assertions).\n";
