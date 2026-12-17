@@ -18,13 +18,22 @@ $error = '';
 $notice = '';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
+    $contentLength = filter_var($_SERVER['CONTENT_LENGTH'] ?? 0, FILTER_VALIDATE_INT);
+    $postLimit = (int) (ini_get('post_max_size') ?: 0);
+    $postLimitBytes = $postLimit > 0 ? $postLimit * 1024 * 1024 : 0;
+    if (is_int($contentLength) && $contentLength > 0 && $postLimitBytes > 0
+        && $contentLength > $postLimitBytes && $_POST === [] && $_FILES === []) {
+        $error = 'حجم فایل‌ها از محدودیت post_max_size سرور بیشتر است؛ مقدار آن را در php.ini افزایش دهید.';
+    } elseif (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('media_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
-    $action = $_POST['action'] ?? null;
+    $action = $error === '' ? ($_POST['action'] ?? null) : null;
     try {
+        if ($error !== '') {
+            // The request exceeded the PHP POST body limit; keep the upload form visible.
+        } else {
         if ($action === 'upload') {
             $files = $_FILES['media_files'] ?? null;
             if (!is_array($files) || !is_array($files['name'] ?? null)
@@ -34,7 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 || count($files['tmp_name']) !== count($files['name'])
                 || count($files['error']) !== count($files['name'])
                 || count($files['size']) !== count($files['name'])) {
-                throw new InvalidArgumentException('یک تا ۲۰ تصویر یا ویدئو برای بارگذاری انتخاب کنید.');
+                throw new InvalidArgumentException('یک تا ۲۰ فایل برای بارگذاری انتخاب کنید.');
             }
             $batchBytes = 0;
             foreach ($files['size'] as $fileSize) {
@@ -47,8 +56,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
             }
 
+            $uploadErrorMessage = static function (int $code): string {
+                return match ($code) {
+                    UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'حجم فایل از محدودیت آپلود PHP بیشتر است.',
+                    UPLOAD_ERR_PARTIAL => 'فایل فقط به‌صورت ناقص ارسال شده است.',
+                    UPLOAD_ERR_NO_TMP_DIR => 'پوشه موقت آپلود PHP وجود ندارد یا تنظیم نشده است.',
+                    UPLOAD_ERR_CANT_WRITE => 'سرور نتوانست فایل را روی دیسک بنویسد.',
+                    UPLOAD_ERR_EXTENSION => 'یک افزونه PHP مانع بارگذاری فایل شده است.',
+                    UPLOAD_ERR_NO_FILE => 'هیچ فایلی به سرور نرسیده است.',
+                    default => 'خطای نامشخص در دریافت فایل از سرور.',
+                };
+            };
             $uploadedCount = 0;
             $failedCount = 0;
+            $firstUploadError = '';
             foreach (array_keys($files['name']) as $index) {
                 if (($files['error'][$index] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
                     continue;
@@ -59,17 +80,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'error' => $files['error'][$index] ?? UPLOAD_ERR_NO_FILE,
                     'size' => $files['size'][$index] ?? null,
                 ];
+                $uploadError = $upload['error'] ?? UPLOAD_ERR_NO_FILE;
+                if (!is_int($uploadError) || $uploadError !== UPLOAD_ERR_OK) {
+                    $failedCount++;
+                    $firstUploadError = $firstUploadError ?: $uploadErrorMessage(is_int($uploadError) ? $uploadError : -1);
+                    continue;
+                }
                 try {
                     cms_media_repository_create($pdo, (int) $actor['id'], $upload, '');
                     $uploadedCount++;
                 } catch (Throwable $uploadException) {
                     $failedCount++;
+                    $firstUploadError = $firstUploadError ?: $uploadException->getMessage();
                     error_log('CMS media batch upload item failed: ' . $uploadException->getMessage());
                 }
             }
 
             if ($uploadedCount === 0) {
-                throw new InvalidArgumentException('هیچ فایلی بارگذاری نشد؛ فرمت، حجم و تنظیمات آپلود سرور را بررسی کنید.');
+                throw new InvalidArgumentException($firstUploadError !== '' ? $firstUploadError : 'هیچ فایلی به سرور نرسیده است؛ دوباره فایل را انتخاب کنید.');
             }
             cms_security_audit_log('media_upload_success', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             header('Location: ' . CMS_BASE_PATH . '/admin/media.php?uploaded=' . $uploadedCount . '&failed=' . $failedCount, true, 303);
@@ -96,6 +124,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             exit;
         }
         throw new InvalidArgumentException('عملیات رسانه معتبر نیست.');
+        }
     } catch (InvalidArgumentException $exception) {
         $error = $exception->getMessage();
     } catch (Throwable $exception) {
@@ -115,27 +144,13 @@ $failedCount = filter_var($_GET['failed'] ?? 0, FILTER_VALIDATE_INT);
 if (is_int($uploadedCount) && $uploadedCount > 0) {
     $notice = number_format($uploadedCount) . ' فایل رسانه به کتابخانه اضافه شد.';
     if (is_int($failedCount) && $failedCount > 0) {
-        $notice .= ' بارگذاری ' . number_format($failedCount) . ' تصویر ناموفق بود.';
+        $notice .= ' بارگذاری ' . number_format($failedCount) . ' فایل ناموفق بود.';
     }
 }
-$page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
-$page = is_int($page) && $page > 0 ? min($page, 100000) : 1;
-$search = $_GET['q'] ?? '';
-$mimeType = $_GET['type'] ?? '';
-try {
-    $filters = cms_media_repository_filters($search, $mimeType);
-} catch (InvalidArgumentException) {
-    $filters = ['search' => '', 'mime_type' => ''];
-    $error = 'فیلتر جست‌وجو معتبر نیست.';
-}
-$totalItems = cms_media_repository_count($pdo, $filters);
+$page = 1;
+$totalItems = cms_media_repository_count($pdo);
 $totalPages = max(1, (int) ceil($totalItems / 48));
-$page = min($page, $totalPages);
-$items = cms_media_repository_list($pdo, $page, 48, $filters);
-$filterQuery = http_build_query(array_filter([
-    'q' => $filters['search'],
-    'type' => $filters['mime_type'],
-], static fn (string $value): bool => $value !== ''));
+$items = cms_media_repository_list($pdo, 1, 48);
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -143,8 +158,8 @@ $filterQuery = http_build_query(array_filter([
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>کتابخانه رسانه</title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.css?v=video-1') ?>">
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js?v=video-1') ?>" defer></script>
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.css?v=upload-fix-2') ?>">
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js?v=upload-fix-2') ?>" defer></script>
 </head>
 <body>
 <main class="media-page">
@@ -159,19 +174,14 @@ $filterQuery = http_build_query(array_filter([
 <span aria-hidden="true">+</span>
 <input type="file" name="media_files[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple required>
 </label>
-<p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل و مجموعاً ۱۲۰ مگابایت در هر نوبت. برای ویدئوهای بزرگ، upload_max_filesize=100M و post_max_size=128M را در php.ini تنظیم کنید.</p>
-<button type="submit" class="media-upload-submit">بارگذاری فایل‌ها</button>
+<p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل در هر نوبت.</p>
+<button type="submit" class="media-upload-submit">بارگذاری</button>
 </form>
 </section>
 <section class="media-library">
 <h2>فایل‌های بارگذاری‌شده <small>(<?= number_format($totalItems) ?>)</small></h2>
-<form method="get" class="media-filters">
-<label>جست‌وجوی نام یا متن جایگزین<input type="search" name="q" maxlength="200" value="<?= cms_escape($filters['search']) ?>" placeholder="جست‌وجو در کتابخانه"></label>
-<label>نوع فایل<select name="type"><option value="">همه فایل‌ها</option><option value="image/jpeg"<?= $filters['mime_type'] === 'image/jpeg' ? ' selected' : '' ?>>JPEG</option><option value="image/png"<?= $filters['mime_type'] === 'image/png' ? ' selected' : '' ?>>PNG</option><option value="image/webp"<?= $filters['mime_type'] === 'image/webp' ? ' selected' : '' ?>>WebP</option><option value="video/mp4"<?= $filters['mime_type'] === 'video/mp4' ? ' selected' : '' ?>>MP4</option><option value="video/webm"<?= $filters['mime_type'] === 'video/webm' ? ' selected' : '' ?>>WebM</option></select></label>
-<button type="submit">اعمال فیلتر</button>
-<?php if ($filterQuery !== ''): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>">پاک‌کردن فیلتر</a><?php endif; ?>
-</form>
-<?php if ($items === []): ?><p class="empty">هنوز تصویری در کتابخانه ثبت نشده است.</p><?php else: ?>
+
+<?php if ($items === []): ?><p class="empty">هنوز فایلی در کتابخانه ثبت نشده است.</p><?php else: ?>
 <div class="media-grid">
 <?php foreach ($items as $item): ?>
 <article class="media-card">
@@ -196,11 +206,7 @@ $filterQuery = http_build_query(array_filter([
 </article>
 <?php endforeach; ?>
 </div><?php endif; ?>
-<nav class="pagination" aria-label="صفحه‌های کتابخانه">
-<?php if ($page > 1): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php?' . $filterQuery . ($filterQuery !== '' ? '&' : '') . 'page=' . ($page - 1)) ?>">صفحه قبلی</a><?php endif; ?>
-<span>صفحه <?= $page ?> از <?= $totalPages ?></span>
-<?php if ($page < $totalPages): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php?' . $filterQuery . ($filterQuery !== '' ? '&' : '') . 'page=' . ($page + 1)) ?>">صفحه بعدی</a><?php endif; ?>
-</nav>
+
 </section>
 </main>
 </body>
