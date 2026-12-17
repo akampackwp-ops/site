@@ -14,6 +14,8 @@ const required = [
   "const validMediaItem=item=>",
   "!Number.isSafeInteger(item.width)||item.width<0||item.width>100000",
   "!result.items.every(validMediaItem)",
+  "const load=async(page=1)=>{",
+  "window.clearTimeout(searchTimer);searchTimer=0;",
   "const utf8Prefix=(value,maxBytes)=>",
   "q:utf8Prefix(search.value,200)",
   "heading.id='builder-media-title';message.id='builder-media-description';dialog.setAttribute('aria-labelledby',heading.id);dialog.setAttribute('aria-describedby',message.id);",
