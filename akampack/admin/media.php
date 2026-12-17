@@ -36,6 +36,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 || count($files['size']) !== count($files['name'])) {
                 throw new InvalidArgumentException('یک تا ۲۰ تصویر یا ویدئو برای بارگذاری انتخاب کنید.');
             }
+            $batchBytes = 0;
+            foreach ($files['size'] as $fileSize) {
+                if (!is_int($fileSize) || $fileSize < 0 || $fileSize > CMS_MEDIA_MAX_VIDEO_BYTES) {
+                    throw new InvalidArgumentException('اندازه یکی از فایل‌های انتخاب‌شده معتبر نیست.');
+                }
+                $batchBytes += $fileSize;
+                if ($batchBytes > CMS_MEDIA_MAX_BATCH_BYTES) {
+                    throw new InvalidArgumentException('حجم مجموع فایل‌های هر نوبت نباید از ۱۲۰ مگابایت بیشتر باشد.');
+                }
+            }
 
             $uploadedCount = 0;
             $failedCount = 0;
@@ -149,7 +159,7 @@ $filterQuery = http_build_query(array_filter([
 <span aria-hidden="true">+</span>
 <input type="file" name="media_files[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple required>
 </label>
-<p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل در هر نوبت.</p>
+<p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل و مجموعاً ۱۲۰ مگابایت در هر نوبت. برای ویدئوهای بزرگ، upload_max_filesize=100M و post_max_size=128M را در php.ini تنظیم کنید.</p>
 <button type="submit" class="media-upload-submit">بارگذاری فایل‌ها</button>
 </form>
 </section>
