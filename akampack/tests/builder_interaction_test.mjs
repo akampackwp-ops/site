@@ -5,7 +5,10 @@ const source = readFileSync('akampack/admin/assets/builder.js', 'utf8');
 const required = [
   "const reorder=",
   "contextInvoker=null,longPressTimer=0,longPressTriggered=false;",
-  "if(contextInvoker?.isConnected)contextInvoker.focus();contextInvoker=null;",
+  "const closeContextMenu=(restoreFocus=true)=>",
+  "if(restoreFocus&&contextInvoker?.isConnected)contextInvoker.focus();contextInvoker=null;",
+  "closeContextMenu(false);contextInvoker=canvas.querySelector",
+  "if(!menu.contains(event.target))closeContextMenu(false);",
   "contextInvoker=canvas.querySelector('[data-section-index=\"'+index+'\"]');",
   "const validMediaItem=item=>",
   "response.redirected)throw new Error('media picker request failed or redirected')",
