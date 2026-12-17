@@ -29,6 +29,16 @@ $assert(!str_contains($escaped, '<script>') && !str_contains($escaped, '<img src
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'video']]]), 'unknown section types rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'palette' => 'neon']]]), 'unknown palettes rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => 'javascript:alert(1)']]]), 'executable image schemes rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '//cdn.example/image.webp']]), 'protocol-relative image URLs rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => 'https://user:pass@example.com/image.webp']]), 'credential-bearing HTTPS image URLs rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => "/media/bad\\\\image.webp"]]), 'backslashes in local image paths rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_position' => 'center']]), 'unsupported image positions rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'heading' => "\\xB1"]]), 'invalid UTF-8 section text rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'heading' => str_repeat('x', 361)]]), 'oversized section heading rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'unexpected' => 'value']]), 'unknown section keys rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => ['not-an-object']]), 'non-object section entries rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => 'https://example.com/image.webp?x=" onerror="alert(1)']]), 'image URL attributes remain safely escaped');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'palette' => '']]), 'empty palette values rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => array_fill(0, 51, ['type' => 'text'])]), 'more than fifty sections rejected');
 
 echo 'OK: ' . $checks . " assertions\\n";
