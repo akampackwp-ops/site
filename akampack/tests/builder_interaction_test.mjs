@@ -38,6 +38,8 @@ const required = [
   "card.addEventListener('drop'",
   "card.addEventListener('contextmenu'",
   "longPressTimer=window.setTimeout",
+  "longPressPointerId=event.pointerId",
+  "Math.hypot(event.clientX-longPressStartX,event.clientY-longPressStartY)>10",
   "JSON.parse(JSON.stringify(data.sections[index]))",
   "event.key==='ContextMenu'",
   "['ArrowDown','ArrowUp','Home','End'].includes(event.key)",
