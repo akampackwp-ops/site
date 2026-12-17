@@ -73,9 +73,28 @@ if (!is_string($locale)
 
 if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
     if (($type === 'page' || $type === 'article')
-        && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1) {
+        && preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1) {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
+    }
+    // Combine a simultaneous locale-prefix and slug change into one redirect hop.
+    if ($type === 'page' || $type === 'article') {
+        $slugRedirectFile = $published . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html';
+        if (!is_link($slugRedirectFile) && is_file($slugRedirectFile)
+            && filesize($slugRedirectFile) <= 1_048_576 && is_readable($slugRedirectFile)) {
+            $slugRedirectRaw = file_get_contents($slugRedirectFile);
+            $slugRedirects = is_string($slugRedirectRaw) ? json_decode($slugRedirectRaw, true) : null;
+            $slugRedirect = is_array($slugRedirects) ? ($slugRedirects[$type . ':' . $slug] ?? null) : null;
+            if (is_array($slugRedirect) && ($slugRedirect['status'] ?? null) === 410) {
+                http_response_code(410);
+                exit('این محتوا دیگر منتشر نمی‌شود.');
+            }
+            if (is_array($slugRedirect) && in_array($slugRedirect['status'] ?? null, [301, 302], true)
+                && is_string($slugRedirect['slug'] ?? null)
+                && preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slugRedirect['slug']) === 1) {
+                $slug = $slugRedirect['slug'];
+            }
+        }
     }
     $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
     $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
