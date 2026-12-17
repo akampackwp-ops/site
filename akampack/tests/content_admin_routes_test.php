@@ -302,6 +302,7 @@ $assert(str_contains($read('admin/assets/builder.js'), 'Object.assign({},value,{
 $assert(str_contains($read('admin/assets/builder.js'), "typeof value.body==='string'") && str_contains($read('admin/assets/builder.js'), "normalized.push({type:'text'"), 'builder migrates legacy body text into an editable section');
 $assert(str_contains($read('admin/assets/builder.js'), "source.addEventListener('change'") && str_contains($read('admin/assets/builder.js'), 'sourceInvalid'), 'advanced JSON edits are parsed and invalid JSON blocks submission');
 $builderScript = $read('admin/assets/builder.js');
+$builderCss = $read('admin/assets/builder.css');
 $assert(str_contains($builderScript, "sections.length>50") && str_contains($builderScript, "sections.map(s=>"), 'builder validates section count and each submitted section instead of truncating');
 $assert(str_contains($builderScript, "Object.keys(s).some(k=>!keys.has(k))"), 'builder rejects unsupported section keys instead of silently dropping them');
 $assert(str_contains($builderScript, "if(!sourceInvalid)source.value=JSON.stringify(data,null,2)"), 'malformed initial JSON is preserved for correction and is not overwritten');
