@@ -261,10 +261,10 @@ function cms_content_json_validate_document(mixed $document, string $type, strin
     if (!cms_content_json_validate_value($document['content'], 0, $nodes)) {
         throw new RuntimeException('The private JSON content tree is invalid or too large.');
     }
-    if (isset($document['content']['sections']) && !is_array($document['content']['sections'])) {
+    if (array_key_exists('sections', $document['content']) && !is_array($document['content']['sections'])) {
         throw new RuntimeException('The page section collection must be an array.');
     }
-    if (isset($document['content']['sections']) && !array_is_list($document['content']['sections'])) {
+    if (array_key_exists('sections', $document['content']) && !array_is_list($document['content']['sections'])) {
         throw new RuntimeException('The page section collection must be an ordered list.');
     }
 }
@@ -290,7 +290,7 @@ function cms_content_json_save(
     if (!cms_content_json_validate_value($content, 0, $nodes)) {
         throw new InvalidArgumentException('Content contains unsupported or oversized values.');
     }
-    if (isset($content['sections']) && (!is_array($content['sections']) || !array_is_list($content['sections']))) {
+    if (array_key_exists('sections', $content) && (!is_array($content['sections']) || !array_is_list($content['sections']))) {
         throw new InvalidArgumentException('Sections must be an ordered list.');
     }
 
