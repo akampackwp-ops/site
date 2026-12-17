@@ -57,12 +57,25 @@ function cms_content_admin_decode_source(mixed $source): array
         if (!is_array($document['sections']) || !array_is_list($document['sections']) || count($document['sections']) > 50) {
             throw new InvalidArgumentException('Content sections must be an ordered list of at most 50 sections.');
         }
-        $allowedSectionKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette', 'items', 'columns'];
+        $allowedSectionKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette', 'items', 'columns', 'html'];
         foreach ($document['sections'] as $section) {
             if (!is_array($section) || array_is_list($section) || !isset($section['type'])
-                || !is_string($section['type']) || !in_array($section['type'], ['hero', 'text', 'image_text', 'cards'], true)
+                || !is_string($section['type']) || !in_array($section['type'], ['hero', 'text', 'image_text', 'cards', 'html'], true)
                 || array_diff(array_keys($section), $allowedSectionKeys) !== []) {
                 throw new InvalidArgumentException('Content section structure is not supported.');
+            }
+            if ($section['type'] === 'html') {
+                if (!isset($section['html']) || !is_string($section['html']) || $section['html'] === ''
+                    || strlen($section['html']) > 1048576 || preg_match('//u', $section['html']) !== 1) {
+                    throw new InvalidArgumentException('HTML section source is missing, invalid or oversized.');
+                }
+                if (array_diff(array_keys($section), ['type', 'html']) !== []) {
+                    throw new InvalidArgumentException('HTML sections cannot contain structured section fields.');
+                }
+                continue;
+            }
+            if (array_key_exists('html', $section)) {
+                throw new InvalidArgumentException('HTML source is only supported by HTML sections.');
             }
             foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048, 'image_alt' => 500, 'image_caption' => 1000] as $field => $limit) {
                 if (array_key_exists($field, $section) && (!is_string($section[$field])
