@@ -1074,7 +1074,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     );
     $rows->execute(['locale' => $locale]);
     $entries = $rows->fetchAll(PDO::FETCH_ASSOC);
-    $basePath = defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '';
+    $basePath = cms_multilingual_base_path();
     $heading = cms_multilingual_shared_value($pdo, $locale, 'blog:published_heading', 'مطالب منتشرشده');
     $articleLabel = cms_multilingual_shared_value($pdo, $locale, 'content:article_label', 'مقاله');
     $pageLabel = cms_multilingual_shared_value($pdo, $locale, 'content:page_label', 'برگه');
