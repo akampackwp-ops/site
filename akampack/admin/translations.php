@@ -47,6 +47,7 @@ $notice = '';
 foreach ([
     'imported' => 'بسته ترجمه وارد شد و خروجی‌های زبان مقصد به‌روزرسانی شدند.',
     'language_saved' => 'تنظیم زبان ذخیره شد.',
+    'language_deleted' => 'زبان و اطلاعات و خروجی‌های مربوط به آن حذف شد.',
 ] as $key => $message) {
     if (isset($_GET[$key])) { $notice = $message; break; }
 }
@@ -67,6 +68,7 @@ foreach ([
 .translation-form input,.translation-form select{width:100%;min-height:40px;padding:8px 10px;border:1px solid #cbd6de;border-radius:7px;font:inherit;background:#fff}
 .translation-form button,.translation-action,.translation-main-button{border:0;border-radius:8px;padding:12px 18px;background:#24475c;color:#fff;font:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .translation-form button.secondary{background:#eaf0f4;color:#24475c}
+.translation-form button.danger{background:#8c3434;color:#fff}
 .translation-inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .translation-status{display:inline-flex;align-items:center;gap:8px;padding:12px 15px;border-radius:9px;background:#f1f5f7;color:#24475c;font-weight:600}
 .translation-status.pending{background:#fff5e5;color:#79510c}
@@ -119,6 +121,12 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <input type="hidden" name="direction" value="<?= cms_escape($language['direction']) ?>">
 <input type="hidden" name="enabled" value="<?= $language['is_enabled'] ? '0' : '1' ?>">
 <button class="<?= $language['is_enabled'] ? 'secondary' : '' ?>" type="submit"><?= $language['is_enabled'] ? 'غیرفعال‌سازی' : 'فعال‌سازی' ?></button>
+</form>
+<form class="translation-form" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-language-delete.php') ?>" data-confirm-delete-language>
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="locale" value="<?= cms_escape($language['locale']) ?>">
+<input type="hidden" name="confirm" value="1">
+<button class="secondary" type="submit">حذف زبان و ترجمه‌ها</button>
 </form>
 <?php endif; ?>
 </div>
