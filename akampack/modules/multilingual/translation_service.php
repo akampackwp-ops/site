@@ -1569,14 +1569,16 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         && $oldMatch[1] === $item['content_type']) {
         $oldSlug = $oldMatch[2];
     }
-    if (is_string($oldSlug) && $oldSlug !== $item['slug']) {
+    if (is_string($oldSlug)
+        && ($oldSlug !== $item['slug'] || $item['status'] !== 'published')) {
+        $redirectStatus = $item['status'] === 'published' ? 301 : 410;
         cms_multilingual_record_slug_redirect(
             $root,
             'fa-IR',
             (string) $item['content_type'],
             $oldSlug,
-            $item['status'] === 'published' ? (string) $item['slug'] : null,
-            $item['status'] === 'published' ? 301 : 410
+            $redirectStatus === 301 ? (string) $item['slug'] : null,
+            $redirectStatus
         );
     }
     $directory = cms_multilingual_ensure_directory(
