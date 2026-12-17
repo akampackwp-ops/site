@@ -154,12 +154,15 @@ try {
     $assert($current['source_document']['content']['title'] === 'محتوای ویرایش‌شده', 'stale update does not overwrite current content');
     $tests += 2;
 
-    $pdo->prepare("UPDATE content_items SET status = 'published' WHERE public_id = :id")->execute(['id' => $created['public_id']]);
-    $throws(static fn () => cms_content_repository_update($pdo, $created['public_id'], $updated['source_hash'], [
-        'title' => 'نباید ویرایش شود', 'slug' => 'published-edit',
-    ], ['title' => 'محتوای منتشرشده']), 'published content cannot use draft update');
-    $pdo->prepare("UPDATE content_items SET status = 'draft' WHERE public_id = :id")->execute(['id' => $created['public_id']]);
-    $tests++;
+    $pdo->prepare("UPDATE content_items SET status = 'published', published_at = '2025-02-01 00:00:00' WHERE public_id = :id")->execute(['id' => $created['public_id']]);
+    $publishedEdit = cms_content_repository_update($pdo, $created['public_id'], $updated['source_hash'], [
+        'title' => 'صفحه منتشرشده ویرایش‌شده', 'slug' => 'published-edit',
+    ], ['title' => 'محتوای منتشرشده ویرایش‌شده'], 'published');
+    $publishedDateAfterEdit = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
+    $assert($publishedEdit['status'] === 'published', 'published content can be edited while remaining published');
+    $assert($publishedDateAfterEdit === '2025-02-01 00:00:00', 'published edit preserves the original publication timestamp');
+    $pdo->prepare("UPDATE content_items SET status = 'draft', published_at = NULL WHERE public_id = :id")->execute(['id' => $created['public_id']]);
+    $tests += 2;
 
     $list = cms_content_repository_list($pdo, 'page', 10, 0);
     $assert(count($list) === 1, 'list returns metadata row');
