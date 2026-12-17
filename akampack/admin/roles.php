@@ -116,6 +116,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 try {
                     $pdo->beginTransaction();
+                    // Lock the target role before authority rows to keep role-editor lock order stable.
+                    $roleQuery = $pdo->prepare('SELECT id, slug, is_system FROM roles WHERE id = :id FOR UPDATE');
+                    $roleQuery->execute(['id' => $roleId]);
                     $actorPermissionLock = $pdo->prepare(
                         "SELECT 1
                          FROM users u
@@ -130,8 +133,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($actorPermissionLock->fetchColumn() === false) {
                         throw new RuntimeException('Role-management permission was revoked.');
                     }
-                    $roleQuery = $pdo->prepare('SELECT id, slug, is_system FROM roles WHERE id = :id FOR UPDATE');
-                    $roleQuery->execute(['id' => $roleId]);
                     $role = $roleQuery->fetch();
                     if (!$role || (int) $role['is_system'] === 1 || $role['slug'] === 'super_admin') {
                         $pdo->rollBack();
