@@ -134,3 +134,10 @@
 .editor-status{display:flex;align-items:center;gap:8px;margin:0;color:#52636e;font-size:12px;white-space:nowrap}
 .editor-status select{min-height:38px;min-width:125px;padding:7px 10px;border:1px solid #dce4e8;border-radius:7px;background:#fff;color:#1d2b35;font:inherit;font-size:12px}
 @media(max-width:600px){.editor-status{flex:1;justify-content:space-between}.editor-status select{flex:1}}
+
+
+.editor-publication-date{display:grid;gap:4px;min-width:220px;color:#52636e;font-size:11px;white-space:nowrap}
+.editor-publication-date input{width:100%;min-height:38px;padding:7px 9px;border:1px solid #dce4e8;border-radius:7px;background:#fff;color:#1d2b35;font:inherit;font-size:12px}
+.editor-publication-date:after{content:"به وقت تهران";color:#7b8990;font-size:10px}
+.editor-publication-date input:focus-visible{outline:2px solid #31576a;outline-offset:2px}
+@media(max-width:600px){.editor-publication-date{flex:1;min-width:190px}}
