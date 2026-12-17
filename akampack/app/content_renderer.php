@@ -90,6 +90,7 @@ function cms_content_render_sanitize_html(string $source): string
                     if (in_array($tag, $drop, true)) {
                         $parent->removeChild($node);
                     } elseif (!in_array($tag, $allowed, true)) {
+                        $walk($node);
                         while ($node->firstChild) {
                             $parent->insertBefore($node->firstChild, $node);
                         }
