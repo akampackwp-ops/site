@@ -11,7 +11,7 @@ $checks = [
     'account-specific threshold remains five attempts' => strpos($rateLimitSource, 'const CMS_LOGIN_RATE_LIMIT_MAX = 5;') !== false,
     'IP-wide threshold remains twenty attempts' => strpos($rateLimitSource, 'const CMS_LOGIN_IP_RATE_LIMIT_MAX = 20;') !== false,
     'attempt window remains fifteen minutes' => strpos($rateLimitSource, 'const CMS_LOGIN_RATE_LIMIT_WINDOW = 900;') !== false,
-    'account and IP keys are keyed digests' => strpos($rateLimitSource, "hash_hmac('sha256', $message, cms_rate_limit_secret())") !== false,
+    'account and IP keys are keyed digests' => strpos($rateLimitSource, 'hash_hmac(\'sha256\', $message, cms_rate_limit_secret())') !== false,
     'record updates use an exclusive lock' => strpos($rateLimitSource, 'flock($handle, LOCK_EX)') !== false,
     'record JSON decoding throws on malformed data' => strpos($rateLimitSource, 'json_decode($raw, false, 16, JSON_THROW_ON_ERROR)') !== false,
     'malformed record roots are rejected' => strpos($rateLimitSource, '!$decoded instanceof stdClass') !== false,
@@ -28,4 +28,4 @@ foreach ($checks as $label => $passed) {
     }
 }
 
-echo 'Login rate-limit security source checks passed (' . count($checks) . " assertions).\\n";
+echo 'Login rate-limit security source checks passed (' . count($checks) . " assertions).\n";
