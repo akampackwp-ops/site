@@ -49,6 +49,7 @@ return [
                     status ENUM('draft','review','published','archived') NOT NULL DEFAULT 'draft',
                     html_path VARCHAR(255) NULL,
                     body_html_path VARCHAR(255) NULL,
+                    body_html_hash CHAR(64) NULL,
                     html_hash CHAR(64) NULL,
                     source_revision INT UNSIGNED NOT NULL,
                     source_hash CHAR(64) NOT NULL,
@@ -138,6 +139,9 @@ return [
             $columns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_entries')->fetchAll(PDO::FETCH_COLUMN);
             if (!in_array('body_html_path', $columns, true)) {
                 $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN body_html_path VARCHAR(255) NULL AFTER html_path');
+            }
+            if (!in_array('body_html_hash', $columns, true)) {
+                $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN body_html_hash CHAR(64) NULL AFTER body_html_path');
             }
         },
     ],
