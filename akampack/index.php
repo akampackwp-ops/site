@@ -108,7 +108,10 @@ try {
 <meta property="og:type" content="<?= $socialType ?>">
 <?php if ($description !== ''): ?><meta property="og:description" content="<?= $escape($description) ?>"><?php endif; ?>
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="assets/content-renderer.css">
+<base href="/theme/">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="rtl.css">
+<link rel="stylesheet" href="/akampack/assets/content-renderer.css">
 <link rel="stylesheet" href="assets/public.css">
 </head>
 <body class="public-site">
