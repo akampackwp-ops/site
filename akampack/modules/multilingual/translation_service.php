@@ -60,7 +60,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
     }
 
     $query = $pdo->prepare(
-        'SELECT public_id, content_type, slug, title, excerpt, seo_title, seo_description, status
+        'SELECT public_id, content_type, slug, title, excerpt, seo_title, seo_description, status, source_hash
          FROM content_items WHERE public_id = :public_id LIMIT 1'
     );
     $query->execute(['public_id' => $sourceContentId]);
@@ -70,6 +70,9 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
     }
 
     $loaded = cms_content_json_load((string) $source['content_type'], $sourceContentId);
+    if (!is_string($source['source_hash']) || !hash_equals($source['source_hash'], $loaded['hash'])) {
+        throw new RuntimeException('فراداده SQL با فایل JSON محتوای فارسی همگام نیست.');
+    }
     $segments = cms_multilingual_collect_segments($loaded['document']['content']);
 
     return [
