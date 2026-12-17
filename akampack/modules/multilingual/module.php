@@ -210,8 +210,17 @@ return [
             $root = realpath(dirname(__DIR__, 2));
             if ($root === false) return;
             $pdo = ($context['database'])();
-            cms_multilingual_build_sitemap($pdo, false);
             $published = $root . DIRECTORY_SEPARATOR . 'published';
+            try {
+                cms_multilingual_build_sitemap($pdo, false);
+            } catch (Throwable $exception) {
+                error_log('Source-only sitemap rebuild during multilingual deactivation failed: ' . $exception->getMessage());
+                $sitemap = $root . DIRECTORY_SEPARATOR . 'sitemap.xml';
+                if (is_link($sitemap)) throw new RuntimeException('فایل sitemap نمی‌تواند symlink باشد.');
+                if (is_file($sitemap) && !@unlink($sitemap)) {
+                    throw new RuntimeException('sitemap چندزبانه حذف نشد.');
+                }
+            }
             $map = $published . DIRECTORY_SEPARATOR . 'locale-map.html';
             if (is_link($map)) throw new RuntimeException('نقشه مسیر زبان نمی‌تواند symlink باشد.');
             if (is_file($map) && !@unlink($map)) {
