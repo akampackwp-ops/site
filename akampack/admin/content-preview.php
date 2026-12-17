@@ -36,6 +36,24 @@ if ($method === 'POST') {
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
+    if (($_POST['preview_fragment'] ?? null) === '1') {
+        $fragmentType = $_POST['content_type'] ?? null;
+        $fragmentSource = $_POST['source_json'] ?? null;
+        if (!is_string($fragmentType) || !in_array($fragmentType, ['page', 'article'], true)
+            || !is_string($fragmentSource) || strlen($fragmentSource) > 5242880) {
+            http_response_code(422);
+            exit('اطلاعات پیش‌نمایش معتبر نیست.');
+        }
+        try {
+            $fragmentDocument = cms_content_admin_decode_source($fragmentSource);
+            header('Content-Type: text/html; charset=utf-8');
+            echo cms_content_render_document($fragmentDocument);
+        } catch (Throwable $exception) {
+            http_response_code(422);
+            exit('ساختار محتوای پیش‌نمایش معتبر نیست.');
+        }
+        exit;
+    }
     $type = $_POST['content_type'] ?? 'page';
     $sourceText = $_POST['source_json'] ?? null;
     $metadataInput = [];
