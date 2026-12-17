@@ -190,12 +190,6 @@ const linkPicker=(()=>{
  dialog.append(heading,textLabel,urlLabel,message,actions);document.body.append(dialog);
  let target=null,onSave=null,opener=null,isButton=false;
  const readText=node=>node?.textContent?.replace(/\\s+/g,' ').trim()||'';
- const setText=(node,value)=>{
-  const doc=node.ownerDocument,walker=doc.createTreeWalker(node,NodeFilter.SHOW_TEXT),nodes=[];let current;
-  while((current=walker.nextNode()))nodes.push(current);
-  if(nodes.length){nodes[0].nodeValue=value;nodes.slice(1).forEach(item=>{item.nodeValue='';});}
-  else node.appendChild(doc.createTextNode(value));
- };
  const finish=()=>{dialog.close();target=null;onSave=null;};
  save.addEventListener('click',()=>{
   const textValue=textInput.value.trim();
