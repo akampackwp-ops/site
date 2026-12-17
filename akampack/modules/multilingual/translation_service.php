@@ -2575,7 +2575,8 @@ function cms_multilingual_export_bundle(PDO $pdo): array
          LEFT JOIN mod_multilingual_entries e
            ON e.source_content_id = c.public_id AND e.locale = l.locale
          WHERE c.status = 'published'
-           AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash)
+           AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
+                OR e.status <> 'published' OR e.equivalence_verified <> 1)
          ORDER BY l.locale, c.public_id"
     )->fetchAll(PDO::FETCH_ASSOC);
     $contentPackages = [];
