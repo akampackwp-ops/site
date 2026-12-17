@@ -161,7 +161,12 @@ return [
                 throw new RuntimeException('پوشه خروجی چندزبانه ساخته نشد.');
             }
             $pdo = ($context['database'])();
-            cms_multilingual_queue_rebuild($pdo, true);
+            cms_multilingual_queue_rebuild($pdo, false);
+            cms_multilingual_build_shared_chrome($pdo, 'fa-IR');
+            $locales = $pdo->query(
+                'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
+            )->fetchAll(PDO::FETCH_COLUMN);
+            foreach ($locales as $locale) cms_multilingual_build_shared_chrome($pdo, (string) $locale);
             $marker = $directory . DIRECTORY_SEPARATOR . '.multilingual-active';
             if (is_link($marker) || (file_exists($marker) && !is_file($marker))) {
                 throw new RuntimeException('نشانگر فعال‌بودن ماژول معتبر نیست.');
