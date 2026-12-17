@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/content_repository.php';
+require_once __DIR__ . '/content_renderer.php';
 
 /**
  * Decode a bounded JSON object for the private content repository.
@@ -77,12 +78,7 @@ function cms_content_admin_decode_source(mixed $source): array
             }
             if (!empty($section['image_url'])) {
                 $imageUrl = $section['image_url'];
-                $isLocalImage = is_string($imageUrl) && str_starts_with($imageUrl, '/') && !str_starts_with($imageUrl, '//')
-                    && !str_contains($imageUrl, '\\') && preg_match('/[\x00-\x20]/', $imageUrl) !== 1;
-                $imageParts = is_string($imageUrl) ? parse_url($imageUrl) : false;
-                $isHttpsImage = is_array($imageParts) && ($imageParts['scheme'] ?? '') === 'https'
-                    && isset($imageParts['host']) && !isset($imageParts['user']) && !isset($imageParts['pass']);
-                if (!$isLocalImage && !$isHttpsImage) {
+                if (!is_string($imageUrl) || !cms_content_render_image_url_is_valid($imageUrl)) {
                     throw new InvalidArgumentException('Content image URL must be a local path or HTTPS URL.');
                 }
             }
