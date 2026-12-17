@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 const source = readFileSync('akampack/admin/assets/builder.js', 'utf8');
 const required = [
   "const reorder=",
+  "contextInvoker=null,longPressTimer=0,longPressTriggered=false;",
+  "if(contextInvoker?.isConnected)contextInvoker.focus();contextInvoker=null;",
+  "contextInvoker=canvas.querySelector('[data-section-index=\"'+index+'\"]');",
   "const validMediaItem=item=>",
   "let onSelect=null,opener=null,requestSequence=0,searchTimer=0,requestController=null;",
   "if(opener?.isConnected)opener.focus();opener=null;",
