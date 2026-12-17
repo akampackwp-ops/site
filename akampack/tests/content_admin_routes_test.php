@@ -300,6 +300,13 @@ $assert(str_contains($edit, 'ویرایش پیشرفته ساختار محتوا
 $assert(str_contains($read('admin/assets/builder.js'), 'Object.assign({},value,{title:'), 'builder preserves legacy top-level content fields when normalizing');
 $assert(str_contains($read('admin/assets/builder.js'), "typeof value.body==='string'") && str_contains($read('admin/assets/builder.js'), "normalized.push({type:'text'"), 'builder migrates legacy body text into an editable section');
 $assert(str_contains($read('admin/assets/builder.js'), "source.addEventListener('change'") && str_contains($read('admin/assets/builder.js'), 'sourceInvalid'), 'advanced JSON edits are parsed and invalid JSON blocks submission');
+$builderScript = $read('admin/assets/builder.js');
+$assert(str_contains($builderScript, "sections.length>50") && str_contains($builderScript, "sections.map(s=>"), 'builder validates section count and each submitted section instead of truncating');
+$assert(str_contains($builderScript, "Object.keys(s).some(k=>!keys.has(k))"), 'builder rejects unsupported section keys instead of silently dropping them');
+$assert(str_contains($builderScript, "if(!sourceInvalid)source.value=JSON.stringify(data,null,2)"), 'malformed initial JSON is preserved for correction and is not overwritten');
+$assert(str_contains($builderScript, "if(sourceInvalid)return;source.value=JSON.stringify(data,null,2)"), 'builder controls cannot overwrite an invalid advanced JSON document');
+$assert(str_contains($builderScript, "data=normalize(JSON.parse(source.value))"), 'every form submission revalidates the current JSON source');
+
 
 $assert(str_contains($read('app/content_admin.php'), "['hero', 'text', 'image_text']"), 'server validates an explicit allowlist of section types');
 $assert(str_contains($read('app/content_admin.php'), "['light', 'muted', 'dark']"), 'server validates section palette options');
@@ -332,4 +339,4 @@ $assert(str_contains($preview, "\$item['status'] !== 'draft'"), 'unsaved edit pr
 $assert(str_contains($create, 'formaction="<?= cms_escape(CMS_BASE_PATH . \'/admin/content-preview.php\') ?>"') && str_contains($edit, 'formaction="<?= cms_escape(CMS_BASE_PATH . \'/admin/content-preview.php\') ?>"'), 'create and edit forms submit a separate no-save preview action');
 $assert(str_contains($edit, 'name="content_type"') && str_contains($edit, 'name="expected_hash"'), 'edit preview carries type and optimistic version identity');
 $assert(str_contains($renderer, 'htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, \'UTF-8\')'), 'shared renderer escapes user content');
-echo "Content admin route contract tests passed (262 assertions).\n";
+echo "Content admin route contract tests passed (267 assertions).\n";
