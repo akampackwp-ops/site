@@ -196,6 +196,7 @@ return [
                 'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
             )->fetchAll(PDO::FETCH_COLUMN);
             foreach ($locales as $locale) cms_multilingual_build_shared_chrome($pdo, (string) $locale);
+            cms_multilingual_build_locale_map($pdo);
             $marker = $directory . DIRECTORY_SEPARATOR . '.multilingual-active';
             if (is_link($marker) || (file_exists($marker) && !is_file($marker))) {
                 throw new RuntimeException('نشانگر فعال‌بودن ماژول معتبر نیست.');
