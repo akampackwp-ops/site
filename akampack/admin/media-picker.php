@@ -26,6 +26,7 @@ try {
     $totalPages = max(1, (int) ceil($total / $perPage));
     $page = min($page, $totalPages);
     $items = cms_media_repository_list($pdo, $page, $perPage, $filters);
+    $items = array_values(array_filter($items, static fn (array $item): bool => in_array((string) $item['mime_type'], ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'], true)));
     $result = [
         'items' => array_map(static fn (array $item): array => [
             'id' => (string) $item['public_id'],
