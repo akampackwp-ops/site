@@ -96,3 +96,9 @@ $throws(static fn () => cms_content_render_sections(['sections' => [['type' => '
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'cards', 'items' => [['title' => 'عنوان']]]]]), 'renderer rejects incomplete card item objects');
 
 echo 'OK: ' . $checks . " assertions\n";
+
+if (class_exists(DOMDocument::class)) {
+    $safeHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section class="hero"><h2>عنوان</h2><script>alert(1)</script><img src="javascript:alert(1)" onerror="alert(1)"></section>']]]);
+    $assert(str_contains($safeHtml, 'class="hero"') && str_contains($safeHtml, '<h2>عنوان</h2>'), 'HTML section preserves safe structure and classes');
+    $assert(!str_contains($safeHtml, '<script>') && !str_contains($safeHtml, 'onerror') && !str_contains($safeHtml, 'javascript:'), 'HTML section removes scripts, event handlers and unsafe URLs');
+}
