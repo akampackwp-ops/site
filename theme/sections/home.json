@@ -13,7 +13,8 @@
       "source_selector": "[data-page-section-id=\"home-hero\"]",
       "source_order": 1,
       "editable": "html",
-      "status": "source-marked"
+      "status": "source-marked",
+      "preview": "previews.svg#home-hero"
     },
     {
       "id": "home-features",
@@ -21,7 +22,8 @@
       "source_selector": "[data-page-section-id=\"home-features\"]",
       "source_order": 2,
       "editable": "html",
-      "status": "source-marked"
+      "status": "source-marked",
+      "preview": "previews.svg#home-features"
     },
     {
       "id": "home-products",
@@ -29,7 +31,8 @@
       "source_selector": "[data-page-section-id=\"home-products\"]",
       "source_order": 3,
       "editable": "html",
-      "status": "source-marked"
+      "status": "source-marked",
+      "preview": "previews.svg#home-products"
     },
     {
       "id": "home-process",
@@ -37,7 +40,8 @@
       "source_selector": "[data-page-section-id=\"home-process\"]",
       "source_order": 4,
       "editable": "html",
-      "status": "source-marked"
+      "status": "source-marked",
+      "preview": "previews.svg#home-process"
     },
     {
       "id": "home-markets",
@@ -45,7 +49,8 @@
       "source_selector": "[data-page-section-id=\"home-markets\"]",
       "source_order": 5,
       "editable": "html",
-      "status": "source-marked"
+      "status": "source-marked",
+      "preview": "previews.svg#home-markets"
     },
     {
       "id": "home-industries",
@@ -53,7 +58,8 @@
       "source_selector": "[data-page-section-id=\"home-industries\"]",
       "source_order": 6,
       "editable": "html",
-      "status": "source-marked"
+      "status": "source-marked",
+      "preview": "previews.svg#home-industries"
     },
     {
       "id": "home-about",
@@ -61,7 +67,8 @@
       "source_selector": "[data-page-section-id=\"home-about\"]",
       "source_order": 7,
       "editable": "html",
-      "status": "source-marked"
+      "status": "source-marked",
+      "preview": "previews.svg#home-about"
     },
     {
       "id": "home-events",
@@ -69,7 +76,8 @@
       "source_selector": "[data-page-section-id=\"home-events\"]",
       "source_order": 8,
       "editable": "html",
-      "status": "source-marked"
+      "status": "source-marked",
+      "preview": "previews.svg#home-events"
     },
     {
       "id": "home-brands",
@@ -77,7 +85,8 @@
       "source_selector": "[data-page-section-id=\"home-brands\"]",
       "source_order": 9,
       "editable": "html",
-      "status": "source-marked"
+      "status": "source-marked",
+      "preview": "previews.svg#home-brands"
     },
     {
       "id": "home-certificates",
@@ -85,7 +94,8 @@
       "source_selector": "[data-page-section-id=\"home-certificates\"]",
       "source_order": 10,
       "editable": "html",
-      "status": "source-marked"
+      "status": "source-marked",
+      "preview": "previews.svg#home-certificates"
     }
   ]
 }
