@@ -10,7 +10,12 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     http_response_code(405);
     exit;
 }
-cms_require_permission('media.manage');
+$mediaViewer = cms_require_login();
+if (!cms_user_has_permission((int) $mediaViewer['id'], 'media.manage')
+    && !cms_user_has_permission((int) $mediaViewer['id'], 'content.manage')) {
+    http_response_code(403);
+    exit('اجازه مشاهده این تصویر را ندارید.');
+}
 $id = $_GET['id'] ?? null;
 if (!is_string($id) || !cms_media_public_id_is_valid($id)) {
     http_response_code(404);
