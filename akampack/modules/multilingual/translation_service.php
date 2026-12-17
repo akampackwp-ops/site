@@ -323,6 +323,7 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     $directory = cms_multilingual_ensure_directory($root, ['published']);
     $json = json_encode($map, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    if (strlen($json) > 1_048_576) throw new RuntimeException('نقشه زبان‌ها از اندازه مجاز عبور کرده است.');
     $mapPath = cms_multilingual_write_html($directory, 'locale-map.html', $json);
 
     $redirectRows = $pdo->query(
@@ -353,6 +354,7 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
         }
     } else {
         $redirectJson = json_encode($redirectMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        if (strlen($redirectJson) > 1_048_576) throw new RuntimeException('تاریخچه پیشوندهای زبان از اندازه مجاز عبور کرده است.');
         cms_multilingual_write_html($directory, 'locale-redirects.html', $redirectJson);
     }
     return $mapPath;
