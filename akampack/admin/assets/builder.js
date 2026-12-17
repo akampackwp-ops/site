@@ -234,7 +234,7 @@ const render=()=>{
   if(section.type==='html'){
    const frame=el('iframe','builder-html-preview');frame.setAttribute('sandbox','allow-same-origin');frame.title='پیش‌نمایش و ویرایش دیداری سکشن '+(index+1);
    const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
-   const head='<base href="/theme/"><link rel="stylesheet" href="/theme/style.css?v=1"><link rel="stylesheet" href="/theme/rtl.css?v=1">'+importedStyles;
+   const head='<base href="/theme/"><style>html,body{margin:0!important;padding:0!important}body{overflow:hidden!important}</style><link rel="stylesheet" href="/theme/style.css?v=1"><link rel="stylesheet" href="/theme/rtl.css?v=1">'+importedStyles;
    frame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head>'+head+'</head><body>'+section.html+'</body></html>';
    frame.addEventListener('load',()=>{
     try{
