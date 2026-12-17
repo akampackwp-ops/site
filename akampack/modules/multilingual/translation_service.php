@@ -2601,7 +2601,9 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
 {
     if (!cms_content_json_id_is_valid($sourceId)) return;
     cms_multilingual_queue_source_changes($pdo, [$sourceId], $reason);
-}/** Process automatic translation jobs when an optional provider is configured. */
+}
+
+/** Process automatic translation jobs when an optional provider is configured. */
 function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): array
 {
     if ($limit < 1 || $limit > 25 || $pdo->inTransaction()) {
