@@ -45,10 +45,12 @@ function cms_media_repository_create(PDO $pdo, int $authorId, array $upload, str
     }
     $altText = cms_media_alt_text_validate($altText);
     $stored = cms_media_store_upload($upload);
-    $publicId = cms_media_new_public_id();
     $commitAttempted = false;
 
     try {
+        // Generate the public identifier inside the compensation scope: entropy failures
+        // must not leave a stored file without a corresponding database row.
+        $publicId = cms_media_new_public_id();
         $pdo->beginTransaction();
         $statement = $pdo->prepare(
             'INSERT INTO media_items
