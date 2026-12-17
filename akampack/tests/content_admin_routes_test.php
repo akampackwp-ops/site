@@ -341,6 +341,17 @@ $assert(str_contains($preview, "\$metadata['title']") && str_contains($preview, 
 $assert(str_contains($preview, "strlen(\$sourceText) > 5242880"), 'preview enforces the five-megabyte JSON payload ceiling');
 
 $assert(str_contains($preview, "cms_content_render_document(\$document)"), 'unsaved preview renders with the exact shared server renderer');
+$assert(str_contains($preview, "($_POST['preview_fragment'] ?? null) === '1'"), 'preview route exposes a dedicated fragment response mode');
+$assert(strpos($preview, "cms_csrf_valid(\$_POST['csrf'] ?? null)") < strpos($preview, "($_POST['preview_fragment'] ?? null) === '1'"), 'server-rendered fragment mode is protected by CSRF validation');
+$assert(str_contains($preview, "cms_content_admin_decode_source(\$fragmentSource)") && str_contains($preview, "cms_content_render_document(\$fragmentDocument)"), 'fragment mode validates JSON and renders only through the shared renderer');
+$assert(str_contains($preview, "header('Content-Type: text/html; charset=utf-8')"), 'fragment mode declares an explicit UTF-8 HTML response');
+$assert(str_contains($create, 'data-preview-url=') && str_contains($edit, 'data-preview-url='), 'create and edit workflows expose the same-origin preview endpoint to the builder');
+$assert(str_contains($create, 'data-builder-preview-content') && str_contains($edit, 'data-builder-preview-content'), 'both content forms include a dedicated server-rendered preview surface');
+$assert(str_contains($create, '/assets/content-renderer.css') && str_contains($edit, '/assets/content-renderer.css'), 'builder forms load the shared public renderer stylesheet');
+$assert(str_contains($builderScript, 'scheduleServerPreview') && str_contains($builderScript, "fetch(root.dataset.previewUrl"), 'builder refreshes its server-rendered preview after content changes');
+$assert(str_contains($builderScript, 'credentials:\'same-origin\'') && str_contains($builderScript, 'preview_fragment:\'1\''), 'builder fragment requests stay same-origin and explicitly select fragment mode');
+$assert(str_contains($builderScript, 'previewController?.abort()') && str_contains($builderScript, 'signal:controller.signal'), 'builder cancels stale preview requests while newer edits are pending');
+$assert(str_contains($builderScript, 'previewContent.innerHTML=html'), 'builder inserts only the authenticated server-rendered fragment into the preview surface');
 $assert(str_contains($preview, "hash_equals((string) \$item['source_hash'], \$postedHash)"), 'edit preview refuses stale source versions');
 $assert(str_contains($preview, "\$item['status'] !== 'draft'"), 'unsaved edit preview is restricted to drafts');
 $assert(str_contains($create, 'formaction="<?= cms_escape(CMS_BASE_PATH . \'/admin/content-preview.php\') ?>"') && str_contains($edit, 'formaction="<?= cms_escape(CMS_BASE_PATH . \'/admin/content-preview.php\') ?>"'), 'create and edit forms submit a separate no-save preview action');
@@ -365,4 +376,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (292 assertions).\n";
+echo "Content admin route contract tests passed (303 assertions).\n";
