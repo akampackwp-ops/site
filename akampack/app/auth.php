@@ -34,35 +34,35 @@ function cms_admin_security_headers(): void
 
 function cms_auth_validate_active_session(): void
 {
-        if (!isset($_SESSION['cms_user_id'])) {
-            return;
-        }
-    
-        $now = time();
-        $authenticatedAt = filter_var($_SESSION['cms_authenticated_at'] ?? null, FILTER_VALIDATE_INT);
-        $lastActivity = filter_var($_SESSION['cms_last_activity'] ?? null, FILTER_VALIDATE_INT);
-    
-        if (!$authenticatedAt || !$lastActivity
-            || ($now - $lastActivity) > CMS_SESSION_IDLE_TIMEOUT
-            || ($now - $authenticatedAt) > CMS_SESSION_ABSOLUTE_TIMEOUT
-            || $lastActivity > $now
-            || $authenticatedAt > $now) {
+    if (!isset($_SESSION['cms_user_id'])) {
+        return;
+    }
+
+    $now = time();
+    $authenticatedAt = filter_var($_SESSION['cms_authenticated_at'] ?? null, FILTER_VALIDATE_INT);
+    $lastActivity = filter_var($_SESSION['cms_last_activity'] ?? null, FILTER_VALIDATE_INT);
+
+    if (!$authenticatedAt || !$lastActivity
+        || ($now - $lastActivity) > CMS_SESSION_IDLE_TIMEOUT
+        || ($now - $authenticatedAt) > CMS_SESSION_ABSOLUTE_TIMEOUT
+        || $lastActivity > $now
+        || $authenticatedAt > $now) {
+        cms_auth_clear_session();
+        return;
+    }
+
+    $lastRotation = filter_var($_SESSION['cms_session_rotated_at'] ?? null, FILTER_VALIDATE_INT);
+    if (!$lastRotation || ($now - $lastRotation) >= CMS_SESSION_REGENERATE_INTERVAL) {
+        if (!session_regenerate_id(true)) {
+            // Invalidate both server-side state and the browser cookie when
+            // periodic session ID rotation fails.
             cms_auth_clear_session();
             return;
         }
-    
-        $lastRotation = filter_var($_SESSION['cms_session_rotated_at'] ?? null, FILTER_VALIDATE_INT);
-        if (!$lastRotation || ($now - $lastRotation) >= CMS_SESSION_REGENERATE_INTERVAL) {
-            if (!session_regenerate_id(true)) {
-                // Invalidate both server-side state and the browser cookie when
-                // periodic session ID rotation fails.
-                cms_auth_clear_session();
-                return;
-            }
-            $_SESSION['cms_session_rotated_at'] = $now;
-        }
-    
-        $_SESSION['cms_last_activity'] = $now;
+        $_SESSION['cms_session_rotated_at'] = $now;
+    }
+
+    $_SESSION['cms_last_activity'] = $now;
 }
 
 function cms_auth_start(): void
