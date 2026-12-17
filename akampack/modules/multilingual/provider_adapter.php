@@ -31,20 +31,15 @@ function cms_multilingual_provider_configuration(): ?array
         throw new RuntimeException('تنظیمات اتصال سرویس ترجمه معتبر نیست.');
     }
     $host = strtolower((string) $parts['host']);
-    if ($host === 'localhost' || str_ends_with($host, '.local')) {
-        throw new RuntimeException('میزبان سرویس ترجمه مجاز نیست.');
+    if ($host === 'localhost' || str_ends_with($host, '.local')
+        || filter_var($host, FILTER_VALIDATE_IP) !== false
+        || filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+        throw new RuntimeException('میزبان سرویس ترجمه باید یک نام دامنه عمومی معتبر باشد.');
     }
     $resolved = [];
-    if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
-        $resolved[] = $host;
-    } else {
-        if (filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
-            throw new RuntimeException('نام میزبان سرویس ترجمه معتبر نیست.');
-        }
-        foreach ((array) @dns_get_record($host, DNS_A | DNS_AAAA) as $record) {
-            if (isset($record['ip'])) $resolved[] = $record['ip'];
-            if (isset($record['ipv6'])) $resolved[] = $record['ipv6'];
-        }
+    foreach ((array) @dns_get_record($host, DNS_A | DNS_AAAA) as $record) {
+        if (isset($record['ip'])) $resolved[] = $record['ip'];
+        if (isset($record['ipv6'])) $resolved[] = $record['ipv6'];
     }
     if ($resolved === []) throw new RuntimeException('نشانی سرویس ترجمه قابل resolve نیست.');
     foreach ($resolved as $ip) {
