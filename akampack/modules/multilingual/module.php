@@ -310,6 +310,17 @@ return [
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
             $pdo->exec(
+                "CREATE TABLE IF NOT EXISTS mod_multilingual_prefix_redirects (
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                    old_prefix VARCHAR(35) NOT NULL,
+                    locale VARCHAR(35) NOT NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (id),
+                    UNIQUE KEY mod_multilingual_prefix_redirect_old_unique (old_prefix),
+                    KEY mod_multilingual_prefix_redirect_locale_index (locale)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            );
+            $pdo->exec(
                 "UPDATE mod_multilingual_entries e
                  LEFT JOIN content_items c ON c.public_id = e.source_content_id
                  SET e.equivalence_verified = 0, e.verified_by = NULL, e.verified_at = NULL
