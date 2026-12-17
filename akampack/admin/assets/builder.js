@@ -27,7 +27,8 @@ const parsePageSections=raw=>{
   const meaningful=Array.from(parsed.body.children).filter(node=>!['script','noscript','style','link','meta','base'].includes(node.tagName.toLowerCase()));
   meaningful.forEach(node=>{const section=parsed.createElement('section');section.append(node.cloneNode(true));roots.push(section);});
  }
- if(!roots.length||roots.length>50)throw new Error('HTML باید دست‌کم یک سکشن و حداکثر ۵۰ سکشن داشته باشد.');
+ if(roots.length>50)throw new Error('حداکثر ۵۰ سکشن مجاز است.');
+ if(!roots.length)return [];
  return roots.map((node,index)=>({type:'html',html:(index===0&&styles?styles+'\n':'')+node.outerHTML}));
 };
 const validImage=value=>{
@@ -330,10 +331,12 @@ const setMode=mode=>{
  try{
   data.sections=parsePageSections(htmlEditor.value);
   sourceInvalid=false;selected=0;sync();render();
+  status.classList.remove('is-error');
   status.textContent='کد به '+data.sections.length+' سکشن مستقل تبدیل شد.';
  }catch(error){
   canvas.hidden=true;outline.hidden=true;htmlEditor.closest('.builder-html-label').hidden=false;
   visualMode?.setAttribute('aria-pressed','false');codeMode?.setAttribute('aria-pressed','true');
+  status.classList.add('is-error');
   status.textContent=error instanceof Error?error.message:'HTML معتبر نیست؛ کد را اصلاح کنید و دوباره «دیداری» را بزنید.';
  }
 };
