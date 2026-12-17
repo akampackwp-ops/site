@@ -198,7 +198,7 @@ try {
         'article count search matches title text');
     $assert(count(cms_content_repository_list($pdo, 'article', 10, 0, 'عنوان مستقل')) === 1,
         'article search matches title text');
-    $tests += 3;
+    $tests += 4;
 
     $second = cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page', 'title' => 'درباره', 'slug' => 'about',
