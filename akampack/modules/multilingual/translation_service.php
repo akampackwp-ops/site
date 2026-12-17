@@ -498,24 +498,35 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
     $count = 0;
+    $sourceRoot = realpath(dirname(__DIR__, 2));
+    if ($sourceRoot === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     $sourceRows = $pdo->query(
         "SELECT public_id, content_type, slug FROM content_items WHERE status = 'published'"
     )->fetchAll(PDO::FETCH_ASSOC);
-    $sourceRoot = realpath(dirname(__DIR__, 2));
-    if ($sourceRoot === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     foreach ($sourceRows as $sourceRow) {
         $sourceFile = $sourceRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR'
             . DIRECTORY_SEPARATOR . $sourceRow['content_type'] . DIRECTORY_SEPARATOR . $sourceRow['slug']
             . DIRECTORY_SEPARATOR . 'index.html';
-        if ($force || is_link($sourceFile) || !is_file($sourceFile)) {
+        if (is_link($sourceFile) || !is_file($sourceFile)) {
             $insert->execute([
                 'target_type' => 'entry',
                 'target_key' => $sourceRow['public_id'],
                 'locale' => 'fa-IR',
-                'reason' => $force ? 'forced-rebuild' : 'source-html-missing',
+                'reason' => 'source-html-missing',
             ]);
             $count += $insert->rowCount() > 0 ? 1 : 0;
         }
+    }
+    $sourceArchive = $sourceRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR'
+        . DIRECTORY_SEPARATOR . 'index.html';
+    if ($force || is_link($sourceArchive) || !is_file($sourceArchive)) {
+        $insert->execute([
+            'target_type' => 'site',
+            'target_key' => 'source-chrome',
+            'locale' => 'fa-IR',
+            'reason' => $force ? 'forced-rebuild' : 'source-archive-missing',
+        ]);
+        $count += $insert->rowCount() > 0 ? 1 : 0;
     }
 
     $entries = $pdo->query(
@@ -1166,7 +1177,6 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
     if ($item['status'] !== 'published') {
         if (!is_link($path) && is_file($path) && cms_multilingual_path_within(realpath($path) ?: '', $root)) @unlink($path);
-        cms_multilingual_build_source_archive($pdo);
         return true;
     }
 
@@ -1185,7 +1195,6 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         $sourceId
     );
     cms_multilingual_write_html($directory, 'index.html', $document);
-    cms_multilingual_build_source_archive($pdo);
     return true;
 }
 
@@ -1330,6 +1339,7 @@ function cms_multilingual_queue_shared_refresh(PDO $pdo): void
     $locales = $pdo->query(
         'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
     )->fetchAll(PDO::FETCH_COLUMN);
+    $locales[] = 'fa-IR';
     $statement = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'shared-chrome', :locale, 'shared-source-changed', 'pending')
