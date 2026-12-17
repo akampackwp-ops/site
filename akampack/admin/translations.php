@@ -198,20 +198,22 @@ foreach ([
 <p>صف پردازش: <?= (int) ($queueCounts['pending'] ?? 0) ?> در انتظار، <?= (int) ($queueCounts['processing'] ?? 0) ?> در حال اجرا، <?= (int) ($queueCounts['failed'] ?? 0) ?> ناموفق.</p>
 <p>بازسازی عادی مواردی را بررسی می‌کند که منبع یا اجزای مشترکشان تغییر کرده است. بازسازی اجباری تمام خروجی‌های زبان‌های فعال را برای تولید مجدد در صف می‌گذارد؛ متن ترجمه‌ای که منبعش تغییر کرده باشد، بدون ترجمه مجدد منتشر نمی‌شود.</p>
 <div class="translation-inline">
-<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-rebuild.php') ?>">
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-rebuild.php') ?>" data-translation-rebuild>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="force" value="0">
 <button type="submit">بررسی و بازسازی موارد تغییرکرده</button>
 </form>
-<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-rebuild.php') ?>">
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-rebuild.php') ?>" data-translation-rebuild>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="force" value="1">
 <button class="secondary" type="submit">بازسازی اجباری همه خروجی‌ها</button>
 </form>
 </div>
+<p class="hint" data-translation-rebuild-status role="status" aria-live="polite">بازسازی با دسته‌های کوچک پردازش می‌شود؛ لازم نیست صفحه را ترک کنی.</p>
 </section>
 </main>
 </div>
 </div>
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/translations.js') ?>" defer></script>
 </body>
 </html>
