@@ -15,7 +15,9 @@ function cms_installation_path_input_is_valid(mixed $path, bool $windows = PHP_O
     }
 
     return str_starts_with($normalized, '/');
-}/** Compare canonical paths using the selected platform's path semantics. */
+}
+
+/** Compare canonical paths using the selected platform's path semantics. */
 function cms_installation_path_is_within(string $candidate, string $parent, bool $windows = PHP_OS_FAMILY === 'Windows'): bool
 {
     $candidate = rtrim(str_replace('\\', '/', $candidate), '/');
