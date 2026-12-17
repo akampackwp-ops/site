@@ -57,7 +57,7 @@ function cms_content_admin_decode_source(mixed $source): array
         if (!is_array($document['sections']) || !array_is_list($document['sections']) || count($document['sections']) > 50) {
             throw new InvalidArgumentException('Content sections must be an ordered list of at most 50 sections.');
         }
-        $allowedSectionKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette', 'items'];
+        $allowedSectionKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette', 'items', 'columns'];
         foreach ($document['sections'] as $section) {
             if (!is_array($section) || array_is_list($section) || !isset($section['type'])
                 || !is_string($section['type']) || !in_array($section['type'], ['hero', 'text', 'image_text', 'cards'], true)
@@ -88,7 +88,13 @@ function cms_content_admin_decode_source(mixed $source): array
             if ($section['type'] !== 'cards' && array_key_exists('items', $section)) {
                 throw new InvalidArgumentException('Card items are only supported by card sections.');
             }
+            if ($section['type'] !== 'cards' && array_key_exists('columns', $section)) {
+                throw new InvalidArgumentException('Card columns are only supported by card sections.');
+            }
             if ($section['type'] === 'cards') {
+                if (isset($section['columns']) && (!is_int($section['columns']) || !in_array($section['columns'], [2, 3, 4], true))) {
+                    throw new InvalidArgumentException('Card column count is not supported.');
+                }
                 $items = $section['items'] ?? null;
                 if (!is_array($items) || !array_is_list($items) || count($items) < 1 || count($items) > 6) {
                     throw new InvalidArgumentException('Card sections require one to six ordered items.');
