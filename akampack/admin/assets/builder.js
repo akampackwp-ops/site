@@ -276,10 +276,18 @@ const render=()=>{
        saveVisualEdit();
       },{multiple:isSlider,allowMultiple:isSlider});
      };
+     let activeVideo=null;
+     const videoTools=doc.createElement('div');videoTools.dataset.builderControl='';videoTools.contentEditable='false';videoTools.style.cssText='position:fixed;inset-block-start:8px;inset-inline-end:8px;z-index:2147483000;display:flex;gap:6px;padding:7px;border:1px solid #d5e0e5;border-radius:8px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.12)';
+     const videoAction=(label,handler)=>{const button=doc.createElement('button');button.type='button';button.textContent=label;button.style.cssText='padding:7px 10px;border:0;border-radius:6px;background:#294f63;color:#fff;font:12px sans-serif;cursor:pointer';button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();handler();});return button;};
+     const changeVideo=()=>{if(!activeVideo)return;mediaPicker(item=>{if(!item||!item.mime_type.startsWith('video/')){status.textContent='فقط فایل ویدئویی برای این بخش قابل انتخاب است.';return;}activeVideo.querySelectorAll('source').forEach(source=>source.remove());activeVideo.src=item.url;activeVideo.load();saveVisualEdit();status.textContent='ویدئوی انتخاب‌شده جایگزین شد.';},{mimeType:'video'});};
+     const changeVideoPoster=()=>{if(!activeVideo)return;mediaPicker(item=>{if(!item||!item.mime_type.startsWith('image/')){status.textContent='برای کاور باید یک تصویر انتخاب کنید.';return;}activeVideo.poster=item.url;saveVisualEdit();status.textContent='تصویر کاور مستقل از ویدئو تغییر کرد.';},{mimeType:'image'});};
+     videoTools.append(videoAction('تغییر ویدئو',changeVideo),videoAction('تغییر کاور',changeVideoPoster));videoTools.hidden=true;doc.body.append(videoTools);
      doc.querySelectorAll('img').forEach(image=>{image.style.cursor='pointer';image.title='برای تغییر تصویر کلیک کنید';});
      doc.querySelectorAll('*').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none'){element.style.cursor='pointer';element.title=element.title||'برای تغییر تصویر کلیک کنید';}});
      doc.addEventListener('click',event=>{
       const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
+      const video=target.closest('video');
+      if(video){event.preventDefault();event.stopPropagation();activeVideo=video;videoTools.hidden=false;changeVideo();return;}
       const image=target.closest('img');
       if(image){event.preventDefault();event.stopPropagation();imagePickerForElement(image);return;}
       let background=target;
