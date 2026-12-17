@@ -2257,20 +2257,25 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
     $origin = cms_multilingual_site_origin();
     if ($origin === '') throw new RuntimeException('دامنه اصلی سایت برای ساخت sitemap تنظیم نشده است.');
     $basePath = cms_multilingual_base_path();
+    $sourceRobots = $pdo->query(
+        "SELECT robots FROM mod_multilingual_languages WHERE locale = 'fa-IR' AND is_source = 1 LIMIT 1"
+    )->fetchColumn();
+    $includeSource = !is_string($sourceRobots) || !str_starts_with($sourceRobots, 'noindex');
     $languages = $includeTargets ? $pdo->query(
-        "SELECT locale, url_prefix FROM mod_multilingual_languages
-         WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale"
+        "SELECT locale, url_prefix, robots FROM mod_multilingual_languages
+         WHERE is_enabled = 1 AND is_source = 0 AND robots NOT LIKE 'noindex%' ORDER BY locale"
     )->fetchAll(PDO::FETCH_ASSOC) : [];
-    $sourceRows = $pdo->query(
+    $sourceRows = $includeSource ? $pdo->query(
         "SELECT public_id, content_type, slug FROM content_items
          WHERE status = 'published' ORDER BY public_id"
-    )->fetchAll(PDO::FETCH_ASSOC);
+    )->fetchAll(PDO::FETCH_ASSOC) : [];
     $translationRows = $includeTargets ? $pdo->query(
         "SELECT e.source_content_id, e.locale, e.content_type, e.slug, l.url_prefix
          FROM mod_multilingual_entries e
          INNER JOIN mod_multilingual_languages l
            ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
          WHERE e.status = 'published' AND e.equivalence_verified = 1
+           AND l.robots NOT LIKE 'noindex%'
          ORDER BY e.source_content_id, e.locale"
     )->fetchAll(PDO::FETCH_ASSOC) : [];
     $translationsBySource = [];
@@ -2281,49 +2286,66 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>'
         . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
         . ' xmlns:xhtml="http://www.w3.org/1999/xhtml">';
-    $homeUrls = ['fa-IR' => $origin . $basePath . '/'];
-    foreach ($languages as $language) $homeUrls[(string) $language['locale']] = $origin . $basePath . '/' . $language['url_prefix'] . '/';
+    $homeUrls = [];
+    if ($includeSource) $homeUrls['fa-IR'] = $origin . $basePath . '/';
+    foreach ($languages as $language) {
+        $homeUrls[(string) $language['locale']] = $origin . $basePath . '/' . $language['url_prefix'] . '/';
+    }
+    $homeDefault = $homeUrls['fa-IR'] ?? (reset($homeUrls) ?: '');
     foreach ($homeUrls as $locale => $url) {
         $xml .= '<url><loc>' . $escape($url) . '</loc>';
         foreach ($homeUrls as $alternateLocale => $alternateUrl) {
             $xml .= '<xhtml:link rel="alternate" hreflang="' . $escape((string) $alternateLocale)
                 . '" href="' . $escape($alternateUrl) . '"/>';
         }
-        $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . $escape($homeUrls['fa-IR']) . '"/></url>';
+        if ($homeDefault !== '') {
+            $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . $escape($homeDefault) . '"/>';
+        }
+        $xml .= '</url>';
     }
-    $archiveUrls = ['fa-IR' => $homeUrls['fa-IR']];
+    $archiveUrls = [];
+    if ($includeSource) $archiveUrls['fa-IR'] = $homeUrls['fa-IR'];
     foreach ($languages as $language) {
         $archiveUrls[(string) $language['locale']] = $origin . $basePath . '/'
             . $language['url_prefix'] . '/articles/';
     }
-    foreach ($languages as $language) {
-        $locale = (string) $language['locale'];
-        $xml .= '<url><loc>' . $escape($archiveUrls[$locale]) . '</loc>';
+    $archiveDefault = $archiveUrls['fa-IR'] ?? (reset($archiveUrls) ?: '');
+    foreach ($archiveUrls as $locale => $archiveUrl) {
+        $xml .= '<url><loc>' . $escape($archiveUrl) . '</loc>';
         foreach ($archiveUrls as $alternateLocale => $alternateUrl) {
             $xml .= '<xhtml:link rel="alternate" hreflang="' . $escape((string) $alternateLocale)
                 . '" href="' . $escape($alternateUrl) . '"/>';
         }
-        $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . $escape($archiveUrls['fa-IR']) . '"/></url>';
+        if ($archiveDefault !== '') {
+            $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . $escape($archiveDefault) . '"/>';
+        }
+        $xml .= '</url>';
     }
 
     foreach ($sourceRows as $source) {
         $type = (string) $source['content_type'];
         if (!in_array($type, ['page', 'article'], true)) continue;
-        $versions = [
-            'fa-IR' => $origin . $basePath . '/' . $type . '/' . $source['slug'] . '/',
-        ];
+        $versions = [];
+        if ($includeSource) {
+            $versions['fa-IR'] = $origin . $basePath . '/' . $type . '/' . $source['slug'] . '/';
+        }
         foreach ($translationsBySource[(string) $source['public_id']] ?? [] as $translation) {
             if ($translation['content_type'] !== $type) continue;
             $versions[(string) $translation['locale']] = $origin . $basePath . '/'
                 . $translation['url_prefix'] . '/' . $type . '/' . $translation['slug'] . '/';
         }
+        if ($versions === []) continue;
+        $versionDefault = $versions['fa-IR'] ?? (reset($versions) ?: '');
         foreach ($versions as $url) {
             $xml .= '<url><loc>' . $escape($url) . '</loc>';
             foreach ($versions as $alternateLocale => $alternateUrl) {
                 $xml .= '<xhtml:link rel="alternate" hreflang="' . $escape((string) $alternateLocale)
                     . '" href="' . $escape($alternateUrl) . '"/>';
             }
-            $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . $escape($versions['fa-IR']) . '"/></url>';
+            if ($versionDefault !== '') {
+                $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . $escape($versionDefault) . '"/>';
+            }
+            $xml .= '</url>';
         }
     }
     $xml .= '</urlset>';
