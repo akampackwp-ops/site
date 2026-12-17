@@ -60,6 +60,10 @@ server {
     }
 
     location / {
+        # Serve generated locale-specific static HTML; the files are created by the multilingual module.
+        rewrite ^/([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /published/$1/$2/$3/index.html last;
+        rewrite ^/([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/articles/?$ /published/$1/articles/index.html last;
+        rewrite ^/([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/?$ /published/$1/index.html last;
         try_files $uri $uri/ =404;
     }
 }
@@ -84,3 +88,13 @@ server {
 - HTTPS، کوکی Secure، خطاهای PHP-FPM و لاگ‌های Nginx بررسی شوند.
 
 **وضعیت:** این سند الگوی سخت‌سازی است. تا زمانی که روی سرور واقعی اجرا و آزمون نشده، پشتیبانی عملیاتی Nginx تأییدشده محسوب نمی‌شود.
+
+
+## خروجی HTML ماژول چندزبانه
+
+ماژول چندزبانه فایل‌های HTML منتشرشده را در پوشه عمومی `published/<locale>/...` می‌سازد. اگر ماژول فعال است، قواعد زیر باید در مسیر عمومی اعمال شوند و درخواست‌های PHP دلخواه همچنان بسته بمانند:
+
+- `/<locale>/page/<slug>/` و `/<locale>/article/<slug>/` به فایل `published/<locale>/<type>/<slug>/index.html` نگاشت می‌شوند.
+- `/<locale>/articles/` و `/<locale>/` به آرشیو HTML همان زبان نگاشت می‌شوند.
+- مسیر `published/` فقط فایل HTML و دارایی‌های ثابت تولیدشده را ارائه می‌کند؛ اجرای PHP در آن مجاز نیست.
+- پس از تغییر ترجمه مشترک منو/فوتر، صف بازسازی باید توسط worker CLI پردازش شود؛ برای نمونه `php bin/multilingual.php --limit=20`.
