@@ -5,6 +5,9 @@ require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
 
 $source = [
     'title' => 'عنوان فارسی',
+    'actions' => [
+        ['title' => 'متن پیوند', 'url' => '/مسیر/ثابت/'],
+    ],
     'sections' => [
         [
             'type' => 'hero',
@@ -22,7 +25,7 @@ $source = [
 ];
 
 $segments = cms_multilingual_collect_segments($source);
-if (count($segments) !== 5) {
+if (count($segments) !== 6) {
     throw new RuntimeException('Expected five user-facing translation segments.');
 }
 $ids = array_column($segments, 'id');
@@ -38,7 +41,10 @@ foreach ($segments as $segment) {
 $translated = $source;
 cms_multilingual_pointer_set($translated, '/sections/0/heading', 'Translated heading');
 cms_multilingual_pointer_set($translated, '/sections/1/image_alt', 'Translated image description');
-if ($translated['sections'][0]['heading'] !== 'Translated heading'
+cms_multilingual_pointer_set($translated, '/actions/0/title', 'Link label');
+if ($translated['actions'][0]['title'] !== 'Link label'
+    || $translated['actions'][0]['url'] !== '/مسیر/ثابت/'
+    || $translated['sections'][0]['heading'] !== 'Translated heading'
     || $translated['sections'][1]['image_alt'] !== 'Translated image description'
     || $translated['sections'][0]['palette'] !== 'dark'
     || $translated['sections'][1]['image_url'] !== '/media/example.webp') {
@@ -57,7 +63,8 @@ if (!$rejected) {
 
 $keys = array_column($segments, 'path');
 if (in_array('/sections/0/palette', $keys, true)
-    || in_array('/sections/1/image_url', $keys, true)) {
+    || in_array('/sections/1/image_url', $keys, true)
+    || in_array('/actions/0/url', $keys, true)) {
     throw new RuntimeException('Presentation and media URL fields must not be exported for translation.');
 }
 
