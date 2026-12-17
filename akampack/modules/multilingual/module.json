@@ -1,7 +1,7 @@
 {
   "slug": "multilingual",
   "name": "مدیریت چندزبانه",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "api": 1,
   "entry": "module.php",
   "routes": [],
@@ -15,6 +15,8 @@
     "translation.queue_rebuild",
     "translation.publish_entry",
     "translation.process_queue",
+    "translation.process_translation_jobs",
+    "translation.cancel_translation_job",
     "translation.export_bundle",
     "translation.import_bundle"
   ],
@@ -29,6 +31,7 @@
     "mod_multilingual_entries",
     "mod_multilingual_shared",
     "mod_multilingual_build_queue",
+    "mod_multilingual_translation_jobs",
     "mod_multilingual_source_outputs"
   ],
   "shared_components": {
