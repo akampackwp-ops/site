@@ -5,11 +5,25 @@
   "api": 1,
   "entry": "module.php",
   "routes": [],
-  "services": ["translation.export_package", "translation.import_package", "translation.languages"],
-  "permissions": ["translations.view", "translations.manage", "translations.review"],
+  "services": [
+    "translation.export_package",
+    "translation.import_package",
+    "translation.languages",
+    "translation.save_language",
+    "translation.export_shared",
+    "translation.import_shared",
+    "translation.queue_rebuild"
+  ],
+  "permissions": [
+    "translations.view",
+    "translations.manage",
+    "translations.review"
+  ],
   "tables": [
     "mod_multilingual_languages",
     "mod_multilingual_categories",
-    "mod_multilingual_entries"
+    "mod_multilingual_entries",
+    "mod_multilingual_shared",
+    "mod_multilingual_build_queue"
   ]
 }
