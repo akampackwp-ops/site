@@ -291,4 +291,13 @@ $assert(str_contains($userEdit, "SELECT id FROM roles WHERE slug = :slug FOR UPD
 $assert(str_contains($userEdit, 'نمی‌توانید نقش مدیرکل حساب جاری خود را حذف کنید.') && str_contains($userEdit, 'نقش آخرین مدیرکل فعال را نمی‌توان حذف کرد.'), 'role update protects the current and last active super administrator');
 $assert(str_contains($userEdit, "'user_role_changed'") && str_contains($userEdit, 'cms_security_audit_log('), 'role update is security-audited');
 $assert(str_contains($userEdit, "header('Allow: GET, HEAD, POST')") && str_contains($userEdit, "['GET', 'HEAD', 'POST']"), 'individual user route explicitly restricts request methods');
-echo "Content admin route contract tests passed (219 assertions).\n";
+
+$assert(str_contains($create, 'data-content-builder') && str_contains($edit, 'data-content-builder'), 'page builder is embedded in create and edit content workflows');
+$assert(!str_contains($create, 'name="source_json" required') && !str_contains($edit, 'name="source_json" required'), 'advanced JSON field is not a hidden required control');
+$assert(str_contains($create, "assets/builder.js") && str_contains($edit, "assets/builder.js"), 'builder behavior is loaded in both content workflows');
+$assert(str_contains($create, 'data-add-section="hero"') && str_contains($create, 'data-add-section="image_text"'), 'builder exposes reusable section insertion controls');
+$assert(str_contains($edit, 'ویرایش پیشرفته ساختار محتوا (JSON)'), 'advanced JSON editing remains available as fallback');
+$assert(str_contains($read('app/content_admin.php'), "['hero', 'text', 'image_text']"), 'server validates an explicit allowlist of section types');
+$assert(str_contains($read('app/content_admin.php'), "['light', 'muted', 'dark']"), 'server validates section palette options');
+$assert(str_contains($read('app/content_admin.php'), "['left', 'right']"), 'server validates image placement options');
+echo "Content admin route contract tests passed (227 assertions).\n";
