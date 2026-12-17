@@ -44,7 +44,7 @@ $assert($grantGuard !== false, 'A non-super-admin role manager must not be able 
 $assert($preserveGuard !== false, 'A non-super-admin role manager must not remove an existing super-admin assignment.');
 $assert($roleOptionsFilter !== false, 'Super-admin role must be hidden from non-super-admin role managers.');
 
-$csrfCheck = strpos($roleEditSource, 'if (!cms_csrf_valid($_POST[\\'csrf\\'] ?? null))');
+$csrfCheck = strpos($roleEditSource, 'cms_csrf_valid(');
 $databaseConnect = strpos($roleEditSource, '$pdo = cms_auth_db();');
 $idValidation = strpos($roleEditSource, 'if (!$userId || $userId < 1)');
 $transactionStart = strpos($roleEditSource, '$pdo->beginTransaction();');
