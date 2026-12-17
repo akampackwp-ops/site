@@ -211,12 +211,29 @@ if ($type === 'archive') {
     $segments[] = 'index.html';
 }
 
+$localeRootPath = $root !== false
+    ? $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
+    : '';
 $path = $root !== false ? $root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $segments) : '';
-$realFile = $path !== '' && !is_link($path) && is_file($path) ? realpath($path) : false;
-$canServe = $moduleActive && $root !== false && $realFile !== false
+$pathHasSymlink = false;
+if ($path !== '' && $localeRootPath !== '') {
+    $checkedPath = $localeRootPath;
+    $pathHasSymlink = is_link($checkedPath);
+    foreach (array_slice($segments, 1) as $segment) {
+        $checkedPath .= DIRECTORY_SEPARATOR . $segment;
+        $pathHasSymlink = $pathHasSymlink || is_link($checkedPath);
+    }
+}
+$localeRootReal = $localeRootPath !== '' && !$pathHasSymlink && is_dir($localeRootPath)
+    ? realpath($localeRootPath) : false;
+$publishedRootReal = $published !== '' && !is_link($published) ? realpath($published) : false;
+$realFile = $path !== '' && !$pathHasSymlink && is_file($path) ? realpath($path) : false;
+$localeRootSafe = $localeRootReal !== false && $publishedRootReal !== false
+    && dirname($localeRootReal) === $publishedRootReal;
+$canServe = $moduleActive && $root !== false && $localeRootSafe && $realFile !== false
     && str_starts_with(
         rtrim(str_replace('\\', '/', $realFile), '/') . '/',
-        rtrim(str_replace('\\', '/', $root), '/') . '/published/'
+        rtrim(str_replace('\\', '/', $localeRootReal), '/') . '/'
     )
     && is_readable($realFile) && filesize($realFile) <= 33_554_432;
 
