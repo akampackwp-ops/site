@@ -172,6 +172,30 @@ function cms_content_json_write_new(string $path, string $bytes): void
     fclose($handle);
 }
 
+/** Open a private lock file only after checking that its handle matches a regular path. */
+function cms_content_json_open_lock(string $path)
+{
+    clearstatcache(true, $path);
+    if (is_link($path)) {
+        throw new RuntimeException('Content source lock cannot be a symbolic link.');
+    }
+    $handle = @fopen($path, 'c+b');
+    if ($handle === false) {
+        throw new RuntimeException('Content source lock could not be opened.');
+    }
+    $handleInfo = fstat($handle);
+    $pathInfo = @lstat($path);
+    if (!is_array($handleInfo) || !is_array($pathInfo)
+        || (($handleInfo['mode'] & 0170000) !== 0100000)
+        || (($pathInfo['mode'] & 0170000) !== 0100000)
+        || $handleInfo['dev'] !== $pathInfo['dev']
+        || $handleInfo['ino'] !== $pathInfo['ino'] || is_link($path)) {
+        fclose($handle);
+        throw new RuntimeException('Content source lock identity is invalid.');
+    }
+    return $handle;
+}
+
 /** Read one source file through a checked handle and return bytes plus SHA-256. */
 function cms_content_json_read_path(string $path): array
 {
@@ -212,14 +236,7 @@ function cms_content_json_read_path(string $path): array
 function cms_content_json_load(string $type, string $id): array
 {
     $paths = cms_content_json_paths($type, $id);
-    $lockHandle = @fopen($paths['lock'], 'c+b');
-    if ($lockHandle === false) {
-        throw new RuntimeException('Content source lock could not be opened.');
-    }
-    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($paths['lock'], 0600)) {
-        fclose($lockHandle);
-        throw new RuntimeException('Content source lock permissions could not be secured.');
-    }
+    $lockHandle = cms_content_json_open_lock($paths['lock']);
     if (!flock($lockHandle, LOCK_SH | LOCK_NB)) {
         fclose($lockHandle);
         throw new RuntimeException('Content source is currently locked.');
@@ -294,14 +311,7 @@ function cms_content_json_save(
         throw new InvalidArgumentException('Sections must be an ordered list.');
     }
 
-    $lockHandle = @fopen($paths['lock'], 'c+b');
-    if ($lockHandle === false) {
-        throw new RuntimeException('Content source lock could not be opened.');
-    }
-    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($paths['lock'], 0600)) {
-        fclose($lockHandle);
-        throw new RuntimeException('Content source lock permissions could not be secured.');
-    }
+    $lockHandle = cms_content_json_open_lock($paths['lock']);
     if (!flock($lockHandle, LOCK_EX | LOCK_NB)) {
         fclose($lockHandle);
         throw new RuntimeException('Content source is currently locked by another writer.');
@@ -420,14 +430,7 @@ function cms_content_json_discard_created(string $type, string $id, string $expe
         throw new InvalidArgumentException('The cleanup hash is invalid.');
     }
     $paths = cms_content_json_paths($type, $id);
-    $lockHandle = @fopen($paths['lock'], 'c+b');
-    if ($lockHandle === false) {
-        throw new RuntimeException('Content cleanup lock could not be opened.');
-    }
-    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($paths['lock'], 0600)) {
-        fclose($lockHandle);
-        throw new RuntimeException('Content cleanup lock permissions could not be secured.');
-    }
+    $lockHandle = cms_content_json_open_lock($paths['lock']);
     if (!flock($lockHandle, LOCK_EX | LOCK_NB)) {
         fclose($lockHandle);
         throw new RuntimeException('Content cleanup is blocked by another operation.');
