@@ -42,6 +42,9 @@ const required = [
   "event.key==='ContextMenu'",
   "['ArrowDown','ArrowUp','Home','End'].includes(event.key)",
   "menu.querySelectorAll('button:not(:disabled)')",
+  "if(event.key==='Tab')",
+  "event.shiftKey&&current===0",
+  "!event.shiftKey&&current===items.length-1",
   "[['بالا',-1],['پایین',1]]",
 ];
 
