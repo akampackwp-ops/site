@@ -187,6 +187,15 @@ try {
     $assert($second['status'] === 'draft', 'second draft remains isolated');
     $tests += 5;
 
+    $archived = cms_content_repository_set_archive_state($pdo, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived');
+    $assert($archived['status'] === 'archived', 'draft can be archived');
+    $throws(static fn () => cms_content_repository_set_archive_state($pdo, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived'), 'stale archive transition rejected');
+    $throws(static fn () => cms_content_repository_set_archive_state($pdo, $second['public_id'], 'page', $second['source_hash'], 'archived', 'published'), 'archive API cannot publish content');
+    $throws(static fn () => cms_content_repository_set_archive_state($pdo, $second['public_id'], 'article', $second['source_hash'], 'archived', 'draft'), 'archive transition cannot cross content types');
+    $restoredSecond = cms_content_repository_set_archive_state($pdo, $second['public_id'], 'page', $second['source_hash'], 'archived', 'draft');
+    $assert($restoredSecond['status'] === 'draft', 'archived content can be restored to draft');
+    $tests += 5;
+
     $throws(static fn () => cms_content_repository_find($pdo, '../invalid'), 'invalid public ID rejected');
     $tests++;
 
