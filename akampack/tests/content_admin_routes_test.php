@@ -316,4 +316,4 @@ $assert(str_contains($preview, 'cms_content_render_document($item[\'source_docum
 $assert(str_contains($preview, '/assets/content-renderer.css'), 'preview loads shared section CSS');
 $assert(str_contains($edit, '/admin/content-preview.php?id=') && str_contains($edit, 'target="_blank"'), 'draft editor links to its saved private preview');
 $assert(str_contains($renderer, 'htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, \'UTF-8\')'), 'shared renderer escapes user content');
-echo "Content admin route contract tests passed (247 assertions).\n";
+echo "Content admin route contract tests passed (248 assertions).\n";
