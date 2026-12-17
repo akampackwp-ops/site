@@ -85,6 +85,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $superRoleQuery = $pdo->prepare('SELECT id FROM roles WHERE slug = :slug FOR UPDATE');
                 $superRoleQuery->execute(['slug' => 'super_admin']);
                 $superRoleId = $superRoleQuery->fetchColumn();
+                $actorCanManageSuperAdmin = false;
+                if ($superRoleId !== false && $canManageSuperAdmin) {
+                    $actorRoleLock = $pdo->prepare(
+                        'SELECT 1 FROM user_roles WHERE user_id = :user_id AND role_id = :role_id FOR UPDATE'
+                    );
+                    $actorRoleLock->execute([
+                        'user_id' => (int) $actor['id'],
+                        'role_id' => (int) $superRoleId,
+                    ]);
+                    $actorCanManageSuperAdmin = $actorRoleLock->fetchColumn() !== false;
+                }
 
                 $targetLock = $pdo->prepare('SELECT id, status FROM users WHERE id = :id FOR UPDATE');
                 $targetLock->execute(['id' => $userId]);
@@ -100,11 +111,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
                 // Only an existing super administrator may grant or revoke that role.
                 // For other role managers, preserve an existing assignment unchanged.
-                if (!$canManageSuperAdmin && $superRoleId !== false
-                    && in_array((int) $superRoleId, $lockedCurrentIds, true)) {
-                    $selectedIds[] = (int) $superRoleId;
-                    $selectedIds = array_values(array_unique($selectedIds));
-                    sort($selectedIds);
+                if (!$actorCanManageSuperAdmin && $superRoleId !== false) {
+                    $submittedSuperAdmin = in_array((int) $superRoleId, $selectedIds, true);
+                    $targetHasSuperAdmin = in_array((int) $superRoleId, $lockedCurrentIds, true);
+                    if ($submittedSuperAdmin && !$targetHasSuperAdmin) {
+                        throw new DomainException('فقط مدیرکل فعلی می‌تواند نقش مدیرکل را واگذار کند.');
+                    }
+                    if ($targetHasSuperAdmin) {
+                        $selectedIds[] = (int) $superRoleId;
+                        $selectedIds = array_values(array_unique($selectedIds));
+                        sort($selectedIds);
+                    }
                 }
 
                 if ($selectedIds === $lockedCurrentIds) {
