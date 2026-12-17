@@ -95,6 +95,8 @@ function cms_content_render_sanitize_html(string $source): string
                             $parent->insertBefore($node->firstChild, $node);
                         }
                         $parent->removeChild($node);
+                    } elseif ($tag === 'link' && ($node->getAttribute('rel') !== 'stylesheet' || !$node->hasAttribute('href'))) {
+                        $parent->removeChild($node);
                     } else {
                         $remove = [];
                         foreach ($node->attributes as $attribute) {
@@ -111,15 +113,6 @@ function cms_content_render_sanitize_html(string $source): string
                                 $safeFragment = $name === 'href' && preg_match('/\A#[A-Za-z0-9_.:-]+\z/', $value) === 1;
                                 $safeMail = $name === 'href' && preg_match('/\A(?:mailto|tel):[^\s]+\z/i', $value) === 1;
                                 $keep = $safePath || $safeHttps || $safeFragment || $safeMail;
-                            }
-                            if ($tag === 'link' && ($node->getAttribute('rel') !== 'stylesheet' || !$node->hasAttribute('href'))) {
-                                $parent->removeChild($node);
-                                $node = $next;
-                                continue;
-                            }
-                                $keep = ($value !== '' && !str_contains($value, '\\') && !preg_match('/[\x00-\x20\x7f]/', $value)
-                                    && (str_starts_with($value, '/') && !str_starts_with($value, '//')
-                                        || preg_match('~\Ahttps://~i', $value) === 1));
                             }
                             if (!$keep || str_starts_with($name, 'on') || $name === 'style' || $name === 'srcset') {
                                 $remove[] = $attribute->name;
