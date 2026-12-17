@@ -304,6 +304,7 @@ function cms_multilingual_shared_sources(PDO $pdo): array
         'content:page_label' => 'برگه',
         'navigation:back_home' => 'بازگشت به صفحه اصلی',
         'content:not_found' => 'صفحه پیدا نشد',
+        'blog:empty' => 'هنوز مطلبی منتشر نشده است.',
     ] as $key => $value) {
         $sources[] = ['key' => $key, 'source' => $value];
     }
@@ -831,6 +832,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         'actor' => $actorId,
         'id' => (int) $entry['id'],
     ]);
+    cms_multilingual_build_archive($pdo, $locale);
     return ['path' => $publicRelative, 'url' => $canonicalPath];
 }
 
@@ -838,6 +840,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
 /** Generate the locale's latest-articles archive from SQL metadata, never from translated body text. */
 function cms_multilingual_build_archive(PDO $pdo, string $locale): string
 {
+    require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
     $language = $pdo->prepare(
         'SELECT direction FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0'
     );
