@@ -128,7 +128,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($action === 'delete') {
             $id = $_POST['public_id'] ?? null;
             if (!is_string($id) || !cms_media_public_id_is_valid($id)
-                || !cms_media_repository_delete($pdo, $id)) {
+                || !cms_media_repository_delete($pdo, (int) $actor['id'], $id)) {
                 throw new InvalidArgumentException('رسانه پیدا نشد یا حذف نشد.');
             }
             cms_security_audit_log('media_deleted', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
