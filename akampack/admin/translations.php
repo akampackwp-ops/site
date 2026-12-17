@@ -110,12 +110,14 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <div class="language-tile">
 <strong><?= cms_escape($language['native_name']) ?></strong>
 <p dir="ltr"><?= cms_escape($language['locale'] . ' · ' . $language['english_name']) ?></p>
+<p dir="ltr">مسیر عمومی: /<?= cms_escape((string) ($language['url_prefix'] ?? '')) ?>/</p>
 <?php if ((bool) $language['is_source']): ?>
 <span class="hint">زبان اصلی · همیشه فعال</span>
 <?php else: ?>
 <form class="translation-form" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-language.php') ?>">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="locale" value="<?= cms_escape($language['locale']) ?>">
+<input type="hidden" name="url_prefix" value="<?= cms_escape((string) $language['url_prefix']) ?>">
 <input type="hidden" name="native_name" value="<?= cms_escape($language['native_name']) ?>">
 <input type="hidden" name="english_name" value="<?= cms_escape($language['english_name']) ?>">
 <input type="hidden" name="direction" value="<?= cms_escape($language['direction']) ?>">
@@ -161,6 +163,7 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <form class="translation-form" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-language.php') ?>">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <label>کد زبان (Locale)<input name="locale" placeholder="de یا de-DE" pattern="[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?" required dir="ltr"></label>
+<label>پیشوند مستقل URL<input name="url_prefix" placeholder="de" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="35" required dir="ltr"><small>مثلاً کد زبان de-DE و مسیر عمومی de قابل انتخاب است.</small></label>
 <label>نام بومی زبان<input name="native_name" maxlength="100" required></label>
 <label>نام انگلیسی<input name="english_name" maxlength="100" required></label>
 <label>جهت نوشتار<select name="direction"><option value="ltr">چپ به راست</option><option value="rtl">راست به چپ</option></select></label>
