@@ -254,7 +254,20 @@ function cms_multilingual_languages(PDO $pdo): array
 function cms_multilingual_remove_locale_outputs(string $locale, array $entries): void
 {
     $root = realpath(dirname(__DIR__, 2));
-    if ($root === false) return;
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $remove = static function (string $path) use ($root): void {
+        if (is_link($path)) {
+            if (!@unlink($path)) throw new RuntimeException('حذف پیوند خروجی زبان ناموفق بود.');
+            return;
+        }
+        if (!file_exists($path)) return;
+        if (!is_file($path)) throw new RuntimeException('مسیر خروجی زبان فایل عادی نیست.');
+        $real = realpath($path);
+        if ($real === false || !cms_multilingual_path_within($real, $root)) {
+            throw new RuntimeException('مسیر خروجی زبان از ریشه مجاز خارج شده است.');
+        }
+        if (!@unlink($real)) throw new RuntimeException('حذف فایل خروجی زبان ناموفق بود.');
+    };
     foreach ($entries as $entry) {
         $type = $entry['content_type'] ?? '';
         $slug = $entry['slug'] ?? '';
@@ -262,16 +275,12 @@ function cms_multilingual_remove_locale_outputs(string $locale, array $entries):
             || !is_string($slug) || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1) continue;
         $path = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
             . DIRECTORY_SEPARATOR . $type . DIRECTORY_SEPARATOR . $slug . DIRECTORY_SEPARATOR . 'index.html';
-        if (!is_link($path) && is_file($path) && cms_multilingual_path_within(realpath($path) ?: '', $root)) {
-            @unlink($path);
-        }
+        $remove($path);
     }
     foreach (['articles/index.html', 'index.html'] as $relative) {
         $path = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
             . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
-        if (!is_link($path) && is_file($path) && cms_multilingual_path_within(realpath($path) ?: '', $root)) {
-            @unlink($path);
-        }
+        $remove($path);
     }
 }
 
@@ -295,6 +304,14 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     $existing = $pdo->prepare('SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
     $existing->execute(['locale' => $locale]);
     $wasEnabled = $existing->fetchColumn();
+    if (!$enabled) {
+        $entries = $pdo->prepare(
+            "SELECT content_type, slug FROM mod_multilingual_entries
+             WHERE locale = :locale AND status = 'published'"
+        );
+        $entries->execute(['locale' => $locale]);
+        cms_multilingual_remove_locale_outputs($locale, $entries->fetchAll(PDO::FETCH_ASSOC));
+    }
     $statement = $pdo->prepare(
         'INSERT INTO mod_multilingual_languages (locale, native_name, english_name, direction, is_source, is_enabled)
          VALUES (:locale, :native_name, :english_name, :direction, 0, :enabled)
@@ -310,14 +327,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         'enabled' => $enabled ? 1 : 0,
     ]);
 
-    if (!$enabled) {
-        $entries = $pdo->prepare(
-            "SELECT content_type, slug FROM mod_multilingual_entries
-             WHERE locale = :locale AND status = 'published'"
-        );
-        $entries->execute(['locale' => $locale]);
-        cms_multilingual_remove_locale_outputs($locale, $entries->fetchAll(PDO::FETCH_ASSOC));
-    } elseif ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null) {
+    if ($enabled && ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null)) {
         cms_multilingual_queue_shared_refresh($pdo);
     }
 }
