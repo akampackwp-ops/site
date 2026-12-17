@@ -24,6 +24,8 @@ function cms_migration_load_manifest(string $projectRoot): array
         '010_create_site_menus',
         '011_create_site_settings',
         '012_add_primary_menu_setting',
+        '013_add_content_seo_keyword',
+        '014_remove_media_visibility',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
@@ -329,6 +331,7 @@ function cms_migration_content_column_state(
         'status' => ["enum('draft','published','archived')", 'NO', 'draft', ''],
         'source_json_path' => ['varchar(255)', 'NO', null, ''],
         'source_hash' => ['char(64)', 'NO', null, ''],
+        'seo_keyword' => ['varchar(255)', 'YES', null, ''],
         'seo_title' => ['varchar(360)', 'YES', null, ''],
         'seo_description' => ['varchar(500)', 'YES', null, ''],
         'author_id' => ['bigint unsigned', 'NO', null, ''],
@@ -337,8 +340,18 @@ function cms_migration_content_column_state(
         'published_at' => ['timestamp', 'YES', null, ''],
     ];
 
-    if (count($columns) !== count($expected)) {
+    $hasSeoKeyword = false;
+    foreach ($columns as $column) {
+        if (($column['COLUMN_NAME'] ?? null) === 'seo_keyword') {
+            $hasSeoKeyword = true;
+            break;
+        }
+    }
+    if (count($columns) !== count($expected) - ($hasSeoKeyword ? 0 : 1)) {
         return 'inconsistent';
+    }
+    if (!$hasSeoKeyword) {
+        unset($expected['seo_keyword']);
     }
 
     foreach ($columns as $column) {
@@ -452,8 +465,7 @@ function cms_migration_media_column_state(
             break;
         }
     }
-    $expectedCount = $hasVisibility ? count($expected) : count($expected) - 1;
-    if (count($columns) !== $expectedCount) {
+    if (count($columns) !== count($expected) - ($hasVisibility ? 0 : 1)) {
         return 'inconsistent';
     }
     if (!$hasVisibility) {
@@ -488,20 +500,6 @@ function cms_migration_media_column_state(
 function cms_migration_media_constraints_state(int $createdAtIndexCount, int $authorForeignKeyCount): string
 {
     return $createdAtIndexCount === 1 && $authorForeignKeyCount === 1
-        ? 'present'
-        : 'inconsistent';
-}
-
-/** Classify the exact media visibility column introduced by migration 009. */
-function cms_migration_media_visibility_column_state(?array $column): string
-{
-    if ($column === null) {
-        return 'missing';
-    }
-    return strtolower((string) ($column['COLUMN_TYPE'] ?? '')) === "enum('private','public')"
-        && ($column['IS_NULLABLE'] ?? null) === 'NO'
-        && cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, 'private')
-        && (string) ($column['EXTRA'] ?? '') === ''
         ? 'present'
         : 'inconsistent';
 }
@@ -706,17 +704,3 @@ function cms_migration_menus_schema_state(PDO $pdo): string
         ? 'present'
         : 'inconsistent';
 }
-
-/** Inspect the visibility column added by migration 009 without mutating schema. */
-function cms_migration_media_visibility_schema_state(PDO $pdo): string
-{
-    $statement = $pdo->query(
-        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
-         FROM information_schema.COLUMNS
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_items'
-           AND COLUMN_NAME = 'visibility'"
-    );
-    $column = $statement->fetch(PDO::FETCH_ASSOC);
-    return cms_migration_media_visibility_column_state(is_array($column) ? $column : null);
-}
-
