@@ -51,6 +51,44 @@ function cms_content_admin_decode_source(mixed $source): array
         throw new InvalidArgumentException('Content sections must be an ordered JSON array.');
     }
 
+
+    if (isset($document['sections'])) {
+        if (!is_array($document['sections']) || !array_is_list($document['sections']) || count($document['sections']) > 50) {
+            throw new InvalidArgumentException('Content sections must be an ordered list of at most 50 sections.');
+        }
+        $allowedSectionKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_position', 'palette'];
+        foreach ($document['sections'] as $section) {
+            if (!is_array($section) || array_is_list($section) || !isset($section['type'])
+                || !is_string($section['type']) || !in_array($section['type'], ['hero', 'text', 'image_text'], true)
+                || array_diff(array_keys($section), $allowedSectionKeys) !== []) {
+                throw new InvalidArgumentException('Content section structure is not supported.');
+            }
+            foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048] as $field => $limit) {
+                if (array_key_exists($field, $section) && (!is_string($section[$field])
+                    || strlen($section[$field]) > $limit || preg_match('//u', $section[$field]) !== 1)) {
+                    throw new InvalidArgumentException('Content section text is invalid or oversized.');
+                }
+            }
+            if (isset($section['palette']) && (!is_string($section['palette']) || !in_array($section['palette'], ['light', 'muted', 'dark'], true))) {
+                throw new InvalidArgumentException('Content section palette is not supported.');
+            }
+            if (isset($section['image_position']) && (!is_string($section['image_position']) || !in_array($section['image_position'], ['left', 'right'], true))) {
+                throw new InvalidArgumentException('Content section image position is not supported.');
+            }
+            if (!empty($section['image_url'])) {
+                $imageUrl = $section['image_url'];
+                $isLocalImage = is_string($imageUrl) && str_starts_with($imageUrl, '/') && !str_starts_with($imageUrl, '//')
+                    && !str_contains($imageUrl, '\\\\') && preg_match('/[\x00-\x20]/', $imageUrl) !== 1;
+                $imageParts = is_string($imageUrl) ? parse_url($imageUrl) : false;
+                $isHttpsImage = is_array($imageParts) && ($imageParts['scheme'] ?? '') === 'https'
+                    && isset($imageParts['host']) && !isset($imageParts['user']) && !isset($imageParts['pass']);
+                if (!$isLocalImage && !$isHttpsImage) {
+                    throw new InvalidArgumentException('Content image URL must be a local path or HTTPS URL.');
+                }
+            }
+        }
+    }
+
     return $document;
 }
 
