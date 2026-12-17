@@ -973,6 +973,82 @@ function cms_multilingual_site_origin(): string
 }
 
 /** Assemble a complete standalone HTML document with one shared translated menu and footer. */
+/** Build the one reusable header/footer fragment for a locale. */
+function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale): array
+{
+    require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
+    require_once dirname(__DIR__, 2) . '/app/menu_repository.php';
+    require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
+    if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) {
+        throw new InvalidArgumentException('زبان اجزای مشترک معتبر نیست.');
+    }
+    $settings = cms_settings_repository_get($pdo);
+    $basePath = cms_multilingual_base_path();
+    $siteName = cms_multilingual_shared_value($pdo, $locale, 'site:footer:site_name', (string) ($settings['site_name'] ?? ''));
+    $taglineSource = (string) ($settings['site_tagline'] ?? '');
+    $tagline = $taglineSource !== ''
+        ? cms_multilingual_shared_value($pdo, $locale, 'site:footer:tagline', $taglineSource)
+        : '';
+    $homeHref = $locale === 'fa-IR' ? $basePath . '/' : $basePath . '/' . $locale . '/';
+    $header = '<header class="public-header"><a class="public-brand" href="'
+        . cms_content_render_escape($homeHref) . '">' . cms_content_render_escape($siteName) . '</a>';
+    $menu = null;
+    if (is_string($settings['primary_menu_slug'] ?? null) && $settings['primary_menu_slug'] !== '') {
+        $menu = cms_menu_repository_find_published_by_slug($pdo, $settings['primary_menu_slug']);
+    }
+    if (is_array($menu) && $menu['items'] !== []) {
+        $grouped = [];
+        foreach ($menu['items'] as $item) {
+            $parent = $item['parent_id'] === null ? 'root' : (string) $item['parent_id'];
+            $grouped[$parent][] = $item;
+        }
+        $menuSlug = (string) $menu['slug'];
+        $renderItems = static function (array $items) use (&$renderItems, $grouped, $pdo, $locale, $basePath, $menuSlug): string {
+            $html = '<ul>';
+            foreach ($items as $item) {
+                $key = 'menu:' . $menuSlug . ':item:' . (int) $item['id'] . ':title';
+                $label = cms_multilingual_shared_value($pdo, $locale, $key, (string) $item['title']);
+                $url = cms_multilingual_localize_url($pdo, $locale, (string) $item['url'], $basePath);
+                $target = $item['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+                $html .= '<li><a href="' . cms_content_render_escape($url) . '"' . $target . '>'
+                    . cms_content_render_escape($label) . '</a>';
+                $children = $grouped[(string) $item['id']] ?? [];
+                if ($children !== []) $html .= $renderItems($children);
+                $html .= '</li>';
+            }
+            return $html . '</ul>';
+        };
+        $toggle = cms_multilingual_shared_value($pdo, $locale, 'nav:menu_toggle', 'فهرست سایت');
+        $header .= '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">'
+            . cms_content_render_escape($toggle) . '</button><nav class="public-nav" id="public-navigation">'
+            . $renderItems($grouped['root'] ?? []) . '</nav>';
+    }
+    if ($tagline !== '') $header .= '<p>' . cms_content_render_escape($tagline) . '</p>';
+    $header .= '</header>';
+
+    $email = (string) ($settings['contact_email'] ?? '');
+    $phone = (string) ($settings['contact_phone'] ?? '');
+    $phoneLink = preg_replace('/[^+0-9]/', '', $phone) ?: '';
+    $footer = '<footer class="public-footer"><span>' . cms_content_render_escape($siteName) . '</span>';
+    if ($email !== '') $footer .= '<a href="mailto:' . cms_content_render_escape($email) . '">' . cms_content_render_escape($email) . '</a>';
+    if ($phoneLink !== '') $footer .= '<a href="tel:' . cms_content_render_escape($phoneLink) . '">' . cms_content_render_escape($phone) . '</a>';
+    $footer .= '</footer>';
+
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $directory = cms_multilingual_ensure_directory($root, ['published', $locale, '_shared']);
+    $written = [];
+    foreach (['header.html' => $header, 'footer.html' => $footer] as $filename => $html) {
+        $path = $directory . DIRECTORY_SEPARATOR . $filename;
+        $current = !is_link($path) && is_file($path) ? file_get_contents($path) : false;
+        if (!is_string($current) || !hash_equals(hash('sha256', $current), hash('sha256', $html))) {
+            cms_multilingual_write_html($directory, $filename, $html);
+        }
+        $written[] = 'published/' . $locale . '/_shared/' . $filename;
+    }
+    return $written;
+}
+
 function cms_multilingual_build_document(
     PDO $pdo,
     string $locale,
@@ -1093,17 +1169,12 @@ function cms_multilingual_build_document(
     $languageSwitcher = count($languageLinks) > 1
         ? '<nav class="public-language-switcher" aria-label="Language">' . implode('', $languageLinks) . '</nav>'
         : '';
+    cms_multilingual_build_shared_chrome($pdo, $locale);
     $html .= '<link rel="canonical" href="' . cms_content_render_escape($canonical) . '">' . $alternateLinks
         . '<link rel="stylesheet" href="assets/content-renderer.css"><link rel="stylesheet" href="assets/public.css">'
-        . '</head><body class="public-site"><header class="public-header">'
-        . '<a class="public-brand" href="' . cms_content_render_escape($homeHref) . '">' . $escapedSite . '</a>'
-        . $menuHtml . $languageSwitcher;
-    if ($tagline !== '') $html .= '<p>' . cms_content_render_escape($tagline) . '</p>';
-    $html .= '</header><main><article class="public-content">' . $bodyHtml . '</article></main><footer class="public-footer">'
-        . '<span>' . $escapedSite . '</span>';
-    if ($email !== '') $html .= '<a href="mailto:' . cms_content_render_escape($email) . '">' . cms_content_render_escape($email) . '</a>';
-    if ($phoneLink !== '') $html .= '<a href="tel:' . cms_content_render_escape($phoneLink) . '">' . cms_content_render_escape($phone) . '</a>';
-    $html .= '</footer><script src="assets/public.js" defer></script></body></html>';
+        . '</head><body class="public-site"><!--KAVEH_SHARED_HEADER-->' . $languageSwitcher
+        . '<main><article class="public-content">' . $bodyHtml . '</article></main><!--KAVEH_SHARED_FOOTER-->'
+        . '<script src="assets/public.js" defer></script></body></html>';
     return $html;
 }
 
@@ -1554,12 +1625,6 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
 /** Mark shared chrome as changed whenever the menu or public site settings are edited. */
 function cms_multilingual_queue_source_chrome(PDO $pdo): void
 {
-    $pdo->exec(
-        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         SELECT 'entry', public_id, 'fa-IR', 'language-list-changed', 'pending'
-         FROM content_items WHERE status = 'published'
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
-    );
     $statement = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'source-chrome', 'fa-IR', 'language-list-changed', 'pending')
@@ -1568,36 +1633,19 @@ function cms_multilingual_queue_source_chrome(PDO $pdo): void
     $statement->execute();
 }
 
-/** Queue every published entry and archive for one target locale. */
 function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
 {
-    $count = 0;
-    $entries = $pdo->prepare(
-        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         SELECT 'entry', source_content_id, :locale, 'shared-source-changed', 'pending'
-         FROM mod_multilingual_entries WHERE locale = :entry_locale AND status = 'published'
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
-    );
-    $entries->execute(['locale' => $locale, 'entry_locale' => $locale]);
-    $count += $entries->rowCount();
-    $archive = $pdo->prepare(
+    $statement = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'shared-chrome', :locale, 'shared-source-changed', 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
-    $archive->execute(['locale' => $locale]);
-    return $count + $archive->rowCount();
+    $statement->execute(['locale' => $locale]);
+    return $statement->rowCount();
 }
 
-/** Mark shared chrome as changed whenever the menu or public site settings are edited. */
 function cms_multilingual_queue_shared_refresh(PDO $pdo): void
 {
-    $pdo->exec(
-        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         SELECT 'entry', public_id, 'fa-IR', 'shared-source-changed', 'pending'
-         FROM content_items WHERE status = 'published'
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
-    );
     $sourceArchive = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'source-chrome', 'fa-IR', 'shared-source-changed', 'pending')
@@ -1610,7 +1658,6 @@ function cms_multilingual_queue_shared_refresh(PDO $pdo): void
     foreach ($locales as $locale) cms_multilingual_queue_locale_refresh($pdo, (string) $locale);
 }
 
-/** Queue all translations of one source item after its content or publication state changes. */
 function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string $reason = 'source-changed'): void
 {
     if (!cms_content_json_id_is_valid($sourceId)) return;
