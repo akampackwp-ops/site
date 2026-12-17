@@ -69,29 +69,41 @@ if ($canServe) {
     }
     $headerMarker = '<!--KAVEH_SHARED_HEADER-->';
     $footerMarker = '<!--KAVEH_SHARED_FOOTER-->';
-    if (str_contains($html, $headerMarker) || str_contains($html, $footerMarker)) {
-        $sharedDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR
-            . $locale . DIRECTORY_SEPARATOR . '_shared';
-        $headerPath = $sharedDirectory . DIRECTORY_SEPARATOR . 'header.html';
-        $footerPath = $sharedDirectory . DIRECTORY_SEPARATOR . 'footer.html';
-        $sharedHeader = !is_link($sharedDirectory) && !is_link($headerPath)
-            && is_file($headerPath) && is_readable($headerPath) && filesize($headerPath) <= 1_048_576
-            ? file_get_contents($headerPath) : false;
-        $sharedFooter = !is_link($sharedDirectory) && !is_link($footerPath)
-            && is_file($footerPath) && is_readable($footerPath) && filesize($footerPath) <= 1_048_576
-            ? file_get_contents($footerPath) : false;
+    $sharedDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR
+        . $locale . DIRECTORY_SEPARATOR . '_shared';
+    $headerPath = $sharedDirectory . DIRECTORY_SEPARATOR . 'header.html';
+    $footerPath = $sharedDirectory . DIRECTORY_SEPARATOR . 'footer.html';
+    $sharedHeader = !is_link($sharedDirectory) && !is_link($headerPath)
+        && is_file($headerPath) && is_readable($headerPath) && filesize($headerPath) <= 1_048_576
+        ? file_get_contents($headerPath) : false;
+    $sharedFooter = !is_link($sharedDirectory) && !is_link($footerPath)
+        && is_file($footerPath) && is_readable($footerPath) && filesize($footerPath) <= 1_048_576
+        ? file_get_contents($footerPath) : false;
+    $hasMarkers = str_contains($html, $headerMarker) || str_contains($html, $footerMarker);
+    if ($hasMarkers) {
         $sharedReal = is_dir($sharedDirectory) && !is_link($sharedDirectory) ? realpath($sharedDirectory) : false;
         $publishedRoot = realpath($published);
         if (!is_string($sharedHeader) || !is_string($sharedFooter)
             || $sharedReal === false || $publishedRoot === false
             || !str_starts_with(
-                rtrim(str_replace('\\\\', '/', $sharedReal), '/') . '/',
-                rtrim(str_replace('\\\\', '/', $publishedRoot), '/') . '/'
+                rtrim(str_replace('\\', '/', $sharedReal), '/') . '/',
+                rtrim(str_replace('\\', '/', $publishedRoot), '/') . '/'
             )) {
             http_response_code(503);
             exit('اجزای مشترک زبان در دسترس نیستند.');
         }
         $html = str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html);
+    } elseif (is_string($sharedHeader) && is_string($sharedFooter)) {
+        // Compatibility for pages generated before shared-fragment delivery was introduced.
+        if (preg_match('/<header class="public-header">.*?<\/header>/s', $html, $oldHeader) === 1) {
+            $languageSwitcher = '';
+            if (preg_match('/<nav class="public-language-switcher"[^>]*>.*?<\/nav>/s', $oldHeader[0], $switcher) === 1) {
+                $languageSwitcher = $switcher[0];
+            }
+            $replacementHeader = str_replace('</header>', $languageSwitcher . '</header>', $sharedHeader);
+            $html = preg_replace('/<header class="public-header">.*?<\/header>/s', $replacementHeader, $html, 1) ?? $html;
+        }
+        $html = preg_replace('/<footer class="public-footer">.*?<\/footer>/s', $sharedFooter, $html, 1) ?? $html;
     }
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -104,7 +116,6 @@ if ($canServe) {
     }
     exit;
 }
-
 if ($locale !== 'fa-IR') {
     http_response_code(404);
     exit('صفحه پیدا نشد.');
