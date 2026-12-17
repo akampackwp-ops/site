@@ -2644,13 +2644,10 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
     foreach (array_keys($sourceIdsToRefresh) as $sourceId) {
         try {
             cms_multilingual_build_source_entry($pdo, (string) $sourceId);
+            cms_multilingual_rebuild_source_equivalents($pdo, (string) $sourceId);
         } catch (Throwable $exception) {
-            error_log('Persian language switcher rebuild after automatic translation failed: ' . $exception->getMessage());
-            $pdo->prepare(
-                "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-                 VALUES ('entry', :source_id, 'fa-IR', 'translation-switcher-retry', 'pending')
-                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
-            )->execute(['source_id' => $sourceId]);
+            error_log('Multilingual alternate-link rebuild after automatic translation failed: ' . $exception->getMessage());
+            cms_multilingual_queue_source_change($pdo, (string) $sourceId, 'translation-switcher-retry');
         }
     }
     if ($sourceIdsToRefresh !== []) {
