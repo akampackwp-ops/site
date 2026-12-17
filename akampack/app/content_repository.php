@@ -365,7 +365,11 @@ function cms_content_repository_update_draft(
     }
 
     if (function_exists('cms_multilingual_queue_source_change')) {
-        cms_multilingual_queue_source_change($pdo, $publicId, 'source-edited');
+        try {
+            cms_multilingual_queue_source_change($pdo, $publicId, 'source-edited');
+        } catch (Throwable $exception) {
+            error_log('Multilingual source edit queue failed: ' . $exception->getMessage());
+        }
     }
 
     return [
@@ -459,7 +463,11 @@ function cms_content_repository_set_publish_state(
     }
 
     if (function_exists('cms_multilingual_queue_source_change')) {
-        cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed');
+        try {
+            cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed');
+        } catch (Throwable $exception) {
+            error_log('Multilingual publication queue failed: ' . $exception->getMessage());
+        }
     }
 
     return [
