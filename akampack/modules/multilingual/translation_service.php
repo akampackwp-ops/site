@@ -3075,14 +3075,39 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         ]);
     }
     foreach (array_keys($localesToRefresh) as $locale) {
-        if ($locale !== 'fa-IR') cms_multilingual_build_archive($pdo, $locale);
+        if ($locale === 'fa-IR') continue;
+        try {
+            cms_multilingual_build_archive($pdo, $locale);
+        } catch (Throwable $exception) {
+            error_log('Multilingual archive rebuild deferred after bundle import: ' . $exception->getMessage());
+            $pdo->prepare(
+                "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+                 VALUES ('site', 'archive-after-publish', :locale, 'archive-after-publish', 'pending')
+                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+            )->execute(['locale' => $locale]);
+        }
     }
     // A source page's language switcher depends on its published translations.
     if ($sourceIdsToRefresh !== []) {
         cms_multilingual_queue_source_changes($pdo, array_keys($sourceIdsToRefresh), 'translation-published');
     }
-    if ($sourceIdsToRefresh !== []) cms_multilingual_build_source_archive($pdo);
-    cms_multilingual_build_sitemap($pdo);
+    if ($sourceIdsToRefresh !== []) {
+        try {
+            cms_multilingual_build_source_archive($pdo);
+        } catch (Throwable $exception) {
+            error_log('Persian archive rebuild deferred after bundle import: ' . $exception->getMessage());
+        }
+    }
+    try {
+        cms_multilingual_build_sitemap($pdo);
+    } catch (Throwable $exception) {
+        error_log('Multilingual sitemap rebuild deferred after bundle import: ' . $exception->getMessage());
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+             VALUES ('site', 'sitemap-refresh', 'fa-IR', 'sitemap-refresh', 'pending')
+             ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+        )->execute();
+    }
 
     return [
         'content_count' => $published,
