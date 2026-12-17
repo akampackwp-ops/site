@@ -69,6 +69,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     try {
                         $pdo->beginTransaction();
+                        $actorPermissionLock = $pdo->prepare(
+                            "SELECT 1
+                             FROM users u
+                             INNER JOIN user_roles ur ON ur.user_id = u.id
+                             INNER JOIN role_permissions rp ON rp.role_id = ur.role_id
+                             INNER JOIN permissions p ON p.id = rp.permission_id
+                             WHERE u.id = :user_id AND u.status = 'active'
+                               AND p.slug = 'roles.manage'
+                             LIMIT 1 FOR UPDATE"
+                        );
+                        $actorPermissionLock->execute(['user_id' => (int) $actor['id']]);
+                        if ($actorPermissionLock->fetchColumn() === false) {
+                            throw new RuntimeException('Role-management permission was revoked.');
+                        }
                         $insertRole = $pdo->prepare(
                             'INSERT INTO roles (name, slug, is_system) VALUES (:name, :slug, 0)'
                         );
@@ -102,6 +116,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 try {
                     $pdo->beginTransaction();
+                    $actorPermissionLock = $pdo->prepare(
+                        "SELECT 1
+                         FROM users u
+                         INNER JOIN user_roles ur ON ur.user_id = u.id
+                         INNER JOIN role_permissions rp ON rp.role_id = ur.role_id
+                         INNER JOIN permissions p ON p.id = rp.permission_id
+                         WHERE u.id = :user_id AND u.status = 'active'
+                           AND p.slug = 'roles.manage'
+                         LIMIT 1 FOR UPDATE"
+                    );
+                    $actorPermissionLock->execute(['user_id' => (int) $actor['id']]);
+                    if ($actorPermissionLock->fetchColumn() === false) {
+                        throw new RuntimeException('Role-management permission was revoked.');
+                    }
                     $roleQuery = $pdo->prepare('SELECT id, slug, is_system FROM roles WHERE id = :id FOR UPDATE');
                     $roleQuery->execute(['id' => $roleId]);
                     $role = $roleQuery->fetch();
