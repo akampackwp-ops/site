@@ -205,6 +205,11 @@ const render=()=>{
  let hasPrimaryHeading=false;
  data.sections.forEach((section,index)=>{
   const card=el('section','builder-section');card.dataset.sectionIndex=String(index);card.setAttribute('aria-label','سکشن '+(index+1));
+  const tools=el('div','builder-section-tools');
+  const moveUp=el('button','builder-tool-button builder-drag-handle','↑');moveUp.type='button';moveUp.title='انتقال سکشن به بالا';moveUp.setAttribute('aria-label','انتقال سکشن '+(index+1)+' به بالا');moveUp.disabled=index===0;moveUp.addEventListener('click',()=>move(index,-1));
+  const moveDown=el('button','builder-tool-button builder-drag-handle','↓');moveDown.type='button';moveDown.title='انتقال سکشن به پایین';moveDown.setAttribute('aria-label','انتقال سکشن '+(index+1)+' به پایین');moveDown.disabled=index===data.sections.length-1;moveDown.addEventListener('click',()=>move(index,1));
+  const remove=el('button','builder-tool-button is-danger','×');remove.type='button';remove.title='حذف سکشن';remove.setAttribute('aria-label','حذف سکشن '+(index+1));remove.addEventListener('click',()=>{if(confirm('این سکشن حذف شود؟')){data.sections.splice(index,1);selected=Math.min(index,data.sections.length-1);sync();render();}});
+  tools.append(moveUp,moveDown,remove);card.append(tools);
   if(section.type==='html'){
    const frame=el('iframe','builder-html-preview');frame.setAttribute('sandbox','allow-same-origin');frame.title='پیش‌نمایش و ویرایش دیداری سکشن '+(index+1);
    const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
@@ -226,7 +231,7 @@ const render=()=>{
      },true);
     }catch(_){status.textContent='ویرایش دیداری این سکشن در دسترس نیست؛ از حالت کد استفاده کن.';}
    });
-   const details=el('details','builder-html-edit'),summary=el('summary','','ویرایش کد این سکشن'),code=el('textarea','builder-html-code');code.value=section.html;code.spellcheck=false;code.addEventListener('input',()=>{if(utf8Bytes(code.value)>1048576){status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return;}section.html=code.value;frame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head>'+head+'</head><body>'+section.html+'</body></html>';sync();});details.append(summary,code);card.append(frame,details);
+   const details=el('details','builder-html-edit'),summary=el('summary','','کد'),code=el('textarea','builder-html-code');summary.title='ویرایش کد این سکشن';summary.setAttribute('aria-label','ویرایش کد این سکشن');code.value=section.html;code.spellcheck=false;code.addEventListener('input',()=>{if(utf8Bytes(code.value)>1048576){status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return;}section.html=code.value;frame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head>'+head+'</head><body>'+section.html+'</body></html>';sync();});details.append(summary,code);tools.append(details);card.append(frame);
   }else{
    const body=el('div','builder-section-body'),heading=el(section.heading&&!hasPrimaryHeading?'h1':'h2','builder-heading',section.heading||'');if(section.heading)hasPrimaryHeading=true;heading.contentEditable='true';heading.addEventListener('input',()=>{section.heading=heading.textContent||'';sync();});
    const copy=el('p','builder-copy',section.body||'');copy.contentEditable='true';copy.addEventListener('input',()=>{section.body=copy.textContent||'';sync();});body.append(heading,copy);card.append(body);
