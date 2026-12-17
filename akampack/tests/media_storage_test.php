@@ -77,6 +77,24 @@ $assert(str_contains($repository, 'function cms_media_repository_filters(mixed $
 $assert(str_contains($repository, "mime_type LIKE 'video/%'") && str_contains($repository, "mime_type LIKE 'image/%'"), 'media library supports image-only and video-only category filters');
 $assert(!str_contains($repository, 'cms_media_repository_update_visibility'), 'media visibility mutation function is removed');
 $assert(str_contains($page, "cms_require_permission('media.manage')") && str_contains($page, 'cms_csrf_valid'), 'media management remains authenticated and CSRF protected');
+$createBegin = strpos($repository, 'function cms_media_repository_create(');
+$createTransaction = strpos($repository, '$pdo->beginTransaction();', $createBegin);
+$createGuard = strpos($repository, "cms_authorization_lock_permission(\$pdo, \$authorId, 'media.manage')", $createBegin);
+$createInsert = strpos($repository, 'INSERT INTO media_items', $createBegin);
+$assert(is_int($createBegin) && is_int($createTransaction) && is_int($createGuard) && is_int($createInsert)
+    && $createBegin < $createTransaction && $createTransaction < $createGuard && $createGuard < $createInsert,
+    'media uploads lock and revalidate the uploader permission after opening the SQL transaction and before insert');
+$deleteBegin = strpos($repository, 'function cms_media_repository_delete(');
+$deleteTransaction = strpos($repository, '$pdo->beginTransaction();', $deleteBegin);
+$deleteGuard = strpos($repository, "cms_authorization_lock_permission(\$pdo, \$actorId, 'media.manage')", $deleteBegin);
+$deleteWrite = strpos($repository, 'DELETE FROM media_items', $deleteBegin);
+$assert(str_contains($repository, 'function cms_media_repository_delete(PDO $pdo, int $actorId, string $publicId)')
+    && is_int($deleteBegin) && is_int($deleteTransaction) && is_int($deleteGuard) && is_int($deleteWrite)
+    && $deleteBegin < $deleteTransaction && $deleteTransaction < $deleteGuard && $deleteGuard < $deleteWrite,
+    'media deletion requires the actor id and revalidates permission inside its own transaction before delete');
+$assert(str_contains($page, 'cms_media_repository_delete($pdo, (int) $actor[\'id\'], $id)'),
+    'media delete route passes the authenticated actor id to the repository');
+
 
 $altBegin = strpos($page, "if (\$action === 'update_alt')");
 $altTransaction = strpos($page, '$pdo->beginTransaction();', $altBegin);
