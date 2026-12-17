@@ -143,8 +143,8 @@ $filterQuery = http_build_query(array_filter([
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>کتابخانه رسانه</title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.css') ?>">
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js') ?>" defer></script>
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.css?v=video-1') ?>">
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js?v=video-1') ?>" defer></script>
 </head>
 <body>
 <main class="media-page">
