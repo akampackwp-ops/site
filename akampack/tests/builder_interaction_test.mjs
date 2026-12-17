@@ -44,7 +44,7 @@ const required = [
   "draggedSectionIndex=i;event.dataTransfer.setData('text/plain',String(i));",
   "if(draggedSectionIndex<0||!event.dataTransfer?.types.includes('text/plain'))return;",
   "from===draggedSectionIndex&&from!==i",
-  "canvas.querySelector('[data-section-index=\"'+selected+'\"]')?.focus();",
+  "canvas.querySelector('[data-section-index='+selected+']')?.focus();",
   "else buttons[0]?.focus();",
   "drag.addEventListener('dragstart'",
   "card.addEventListener('drop'",
