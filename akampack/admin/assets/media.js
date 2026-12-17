@@ -12,10 +12,13 @@
         if (files.length > 20) return 'در هر بار حداکثر ۲۰ فایل انتخاب کن.';
         if (files.reduce((total, file) => total + file.size, 0) > 125829120) return 'حجم مجموع فایل‌های هر نوبت نباید از ۱۲۰ مگابایت بیشتر باشد.';
         for (const file of files) {
-            if (!allowed.includes(file.type)) return 'فقط JPEG، PNG، WebP، MP4 و WebM پذیرفته می‌شوند.';
-            if (file.size < 1 || file.size > (file.type.startsWith('video/') ? 104857600 : 10485760)) return file.type.startsWith('video/') ? 'حجم هر ویدئو باید حداکثر ۱۰۰ مگابایت باشد.' : 'حجم هر تصویر باید حداکثر ۱۰ مگابایت باشد.';
-            if (file.type.startsWith('video/')) {
-                if (!['video/mp4', 'video/webm'].includes(file.type)) return 'فقط ویدئوی MP4 یا WebM پذیرفته می‌شود.';
+            const extension = (file.name.split('.').pop() || '').toLowerCase();
+            const extensionTypes = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm' };
+            const mime = allowed.includes(file.type) ? file.type : (file.type === '' ? (extensionTypes[extension] || '') : file.type);
+            if (!allowed.includes(mime)) return 'فقط JPEG، PNG، WebP، MP4 و WebM پذیرفته می‌شوند.';
+            if (file.size < 1 || file.size > (mime.startsWith('video/') ? 104857600 : 10485760)) return mime.startsWith('video/') ? 'حجم هر ویدئو باید حداکثر ۱۰۰ مگابایت باشد.' : 'حجم هر تصویر باید حداکثر ۱۰ مگابایت باشد.';
+            if (mime.startsWith('video/')) {
+                if (!['video/mp4', 'video/webm'].includes(mime)) return 'فقط ویدئوی MP4 یا WebM پذیرفته می‌شود.';
                 continue;
             }
             const url = URL.createObjectURL(file);
