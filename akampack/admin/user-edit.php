@@ -103,6 +103,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     throw new DomainException('مجوز مدیریت نقش‌ها دیگر برای این حساب فعال نیست.');
                 }
 
+                $actorUsersPermissionLock = $pdo->prepare(
+                    "SELECT 1
+                     FROM users u
+                     INNER JOIN user_roles ur ON ur.user_id = u.id
+                     INNER JOIN role_permissions rp ON rp.role_id = ur.role_id
+                     INNER JOIN permissions p ON p.id = rp.permission_id
+                     WHERE u.id = :user_id AND u.status = 'active'
+                       AND p.slug = 'users.manage'
+                     LIMIT 1 FOR UPDATE"
+                );
+                $actorUsersPermissionLock->execute(['user_id' => (int) $actor['id']]);
+                if ($actorUsersPermissionLock->fetchColumn() === false) {
+                    throw new DomainException('مجوز مدیریت کاربران دیگر برای این حساب فعال نیست.');
+                }
+
                 $actorCanManageSuperAdmin = false;
                 if ($superRoleId !== false && $canManageSuperAdmin) {
                     $actorRoleLock = $pdo->prepare(
