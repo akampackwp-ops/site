@@ -34,7 +34,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 || count($files['tmp_name']) !== count($files['name'])
                 || count($files['error']) !== count($files['name'])
                 || count($files['size']) !== count($files['name'])) {
-                throw new InvalidArgumentException('یک تا ۲۰ تصویر برای بارگذاری انتخاب کنید.');
+                throw new InvalidArgumentException('یک تا ۲۰ تصویر یا ویدئو برای بارگذاری انتخاب کنید.');
             }
 
             $uploadedCount = 0;
@@ -59,7 +59,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
 
             if ($uploadedCount === 0) {
-                throw new InvalidArgumentException('هیچ تصویری بارگذاری نشد؛ فرمت، حجم و تنظیمات آپلود سرور را بررسی کنید.');
+                throw new InvalidArgumentException('هیچ فایلی بارگذاری نشد؛ فرمت، حجم و تنظیمات آپلود سرور را بررسی کنید.');
             }
             cms_security_audit_log('media_upload_success', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             header('Location: ' . CMS_BASE_PATH . '/admin/media.php?uploaded=' . $uploadedCount . '&failed=' . $failedCount, true, 303);
@@ -145,19 +145,19 @@ $filterQuery = http_build_query(array_filter([
 <form method="post" enctype="multipart/form-data" class="media-upload" data-media-upload>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="upload">
-<label class="media-dropzone" tabindex="0" aria-label="انتخاب یا رهاکردن چند تصویر برای بارگذاری">
+<label class="media-dropzone" tabindex="0" aria-label="انتخاب یا رهاکردن تصویر و ویدئو برای بارگذاری">
 <span aria-hidden="true">+</span>
-<input type="file" name="media_files[]" accept="image/jpeg,image/png,image/webp" multiple required>
+<input type="file" name="media_files[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple required>
 </label>
-<p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصاویر را اینجا رها کن یا روی + بزن؛ امکان انتخاب هم‌زمان تا ۲۰ تصویر وجود دارد.</p>
-<button type="submit" class="media-upload-submit">بارگذاری تصاویر</button>
+<p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل در هر نوبت.</p>
+<button type="submit" class="media-upload-submit">بارگذاری فایل‌ها</button>
 </form>
 </section>
 <section class="media-library">
 <h2>فایل‌های بارگذاری‌شده <small>(<?= number_format($totalItems) ?>)</small></h2>
 <form method="get" class="media-filters">
 <label>جست‌وجوی نام یا متن جایگزین<input type="search" name="q" maxlength="200" value="<?= cms_escape($filters['search']) ?>" placeholder="جست‌وجو در کتابخانه"></label>
-<label>نوع فایل<select name="type"><option value="">همه تصویرها</option><option value="image/jpeg"<?= $filters['mime_type'] === 'image/jpeg' ? ' selected' : '' ?>>JPEG</option><option value="image/png"<?= $filters['mime_type'] === 'image/png' ? ' selected' : '' ?>>PNG</option><option value="image/webp"<?= $filters['mime_type'] === 'image/webp' ? ' selected' : '' ?>>WebP</option></select></label>
+<label>نوع فایل<select name="type"><option value="">همه فایل‌ها</option><option value="image/jpeg"<?= $filters['mime_type'] === 'image/jpeg' ? ' selected' : '' ?>>JPEG</option><option value="image/png"<?= $filters['mime_type'] === 'image/png' ? ' selected' : '' ?>>PNG</option><option value="image/webp"<?= $filters['mime_type'] === 'image/webp' ? ' selected' : '' ?>>WebP</option><option value="video/mp4"<?= $filters['mime_type'] === 'video/mp4' ? ' selected' : '' ?>>MP4</option><option value="video/webm"<?= $filters['mime_type'] === 'video/webm' ? ' selected' : '' ?>>WebM</option></select></label>
 <button type="submit">اعمال فیلتر</button>
 <?php if ($filterQuery !== ''): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>">پاک‌کردن فیلتر</a><?php endif; ?>
 </form>
@@ -165,7 +165,11 @@ $filterQuery = http_build_query(array_filter([
 <div class="media-grid">
 <?php foreach ($items as $item): ?>
 <article class="media-card">
+<?php if (str_starts_with((string) $item['mime_type'], 'video/')): ?>
+<video src="<?= cms_escape(CMS_BASE_PATH . '/media.php?id=' . rawurlencode((string) $item['public_id'])) ?>" controls preload="metadata" playsinline></video>
+<?php else: ?>
 <img src="<?= cms_escape(CMS_BASE_PATH . '/media.php?id=' . rawurlencode((string) $item['public_id'])) ?>" alt="<?= cms_escape((string) $item['alt_text']) ?>" loading="lazy" width="<?= max(1, (int) $item['width']) ?>" height="<?= max(1, (int) $item['height']) ?>">
+<?php endif; ?>
 <form method="post" class="media-edit">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="update_alt">
