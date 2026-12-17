@@ -24,7 +24,7 @@ const required = [
   "data-mode-visual",
   "data-mode-code",
   "new DOMParser().parseFromString(raw,'text/html')",
-  "type:'html',html:node.outerHTML",
+  "type:'html',html:(index===0?importedStyles:'')+node.outerHTML",
 
 ];
 
