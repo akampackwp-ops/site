@@ -713,7 +713,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         ['translations', $result['locale'], $result['content_type']]
     );
     $htmlHash = hash('sha256', $html);
-    $filename = $result['metadata']['slug'] . '-' . substr($htmlHash, 0, 12) . '.html';
+    $filename = $result['metadata']['slug'] . '-' . substr($htmlHash, 0, 12) . '-' . bin2hex(random_bytes(4)) . '.html';
     $path = cms_multilingual_write_html($directory, $filename, $html);
     $relative = 'translations/' . $result['locale'] . '/' . $result['content_type'] . '/' . $filename;
 
