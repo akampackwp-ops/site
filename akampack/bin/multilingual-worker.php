@@ -52,7 +52,17 @@ if (!is_resource($lock)) {
     exit(1);
 }
 try {
-    if (!@chmod($lockPath, 0600) || !flock($lock, LOCK_EX | LOCK_NB)) {
+    $opened = fstat($lock);
+    clearstatcache(true, $lockPath);
+    $named = @lstat($lockPath);
+    if (!is_array($opened) || !is_array($named)
+        || (($opened['mode'] & 0170000) !== 0100000)
+        || (($named['mode'] & 0170000) !== 0100000)
+        || $opened['dev'] !== $named['dev'] || $opened['ino'] !== $named['ino']
+        || !@chmod($lockPath, 0600)) {
+        throw new RuntimeException('Worker lock file identity or permissions are invalid.');
+    }
+    if (!flock($lock, LOCK_EX | LOCK_NB)) {
         fwrite(STDOUT, "Another multilingual worker is already running.\n");
         exit(0);
     }
