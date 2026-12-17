@@ -62,14 +62,45 @@ $canServe = $moduleActive && $root !== false && $realFile !== false
     && is_readable($realFile) && filesize($realFile) <= 33_554_432;
 
 if ($canServe) {
+    $html = file_get_contents($realFile);
+    if (!is_string($html) || strlen($html) > 33_554_432) {
+        http_response_code(503);
+        exit('خروجی سایت در دسترس نیست.');
+    }
+    $headerMarker = '<!--KAVEH_SHARED_HEADER-->';
+    $footerMarker = '<!--KAVEH_SHARED_FOOTER-->';
+    if (str_contains($html, $headerMarker) || str_contains($html, $footerMarker)) {
+        $sharedDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR
+            . $locale . DIRECTORY_SEPARATOR . '_shared';
+        $headerPath = $sharedDirectory . DIRECTORY_SEPARATOR . 'header.html';
+        $footerPath = $sharedDirectory . DIRECTORY_SEPARATOR . 'footer.html';
+        $sharedHeader = !is_link($sharedDirectory) && !is_link($headerPath)
+            && is_file($headerPath) && is_readable($headerPath) && filesize($headerPath) <= 1_048_576
+            ? file_get_contents($headerPath) : false;
+        $sharedFooter = !is_link($sharedDirectory) && !is_link($footerPath)
+            && is_file($footerPath) && is_readable($footerPath) && filesize($footerPath) <= 1_048_576
+            ? file_get_contents($footerPath) : false;
+        $sharedReal = is_dir($sharedDirectory) && !is_link($sharedDirectory) ? realpath($sharedDirectory) : false;
+        $publishedRoot = realpath($published);
+        if (!is_string($sharedHeader) || !is_string($sharedFooter)
+            || $sharedReal === false || $publishedRoot === false
+            || !str_starts_with(
+                rtrim(str_replace('\\\\', '/', $sharedReal), '/') . '/',
+                rtrim(str_replace('\\\\', '/', $publishedRoot), '/') . '/'
+            )) {
+            http_response_code(503);
+            exit('اجزای مشترک زبان در دسترس نیستند.');
+        }
+        $html = str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html);
+    }
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('X-Frame-Options: SAMEORIGIN');
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: public, max-age=0, must-revalidate');
-    header('Content-Length: ' . (string) filesize($realFile));
+    header('Content-Length: ' . (string) strlen($html));
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
-        readfile($realFile);
+        echo $html;
     }
     exit;
 }
