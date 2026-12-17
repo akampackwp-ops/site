@@ -294,7 +294,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     $direction = $input['direction'] ?? null;
     if (!is_string($locale)
         || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
-        || $locale === 'fa-IR'
+        || $locale === 'fa-IR' || strtolower($locale) === 'api'
         || !is_bool($enabled)
         || !is_string($native) || trim($native) === '' || strlen($native) > 100 || preg_match('//u', $native) !== 1
         || !is_string($english) || trim($english) === '' || strlen($english) > 100 || preg_match('//u', $english) !== 1
