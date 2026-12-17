@@ -50,6 +50,8 @@ $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"u
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"text","palette":"rainbow"}]}'), 'builder rejects unknown palette values');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"javascript:alert(1)"}]}'), 'builder rejects executable image URL schemes');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"//evil.example/image.png"}]}'), 'builder rejects protocol-relative image URLs');
+$unsafeImage = ['sections' => [['type' => 'image_text', 'image_url' => '/media\\image.png']]];
+$throws(static fn () => cms_content_admin_decode_source(json_encode($unsafeImage, JSON_THROW_ON_ERROR)), 'builder rejects backslashes in local image paths');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"text","unexpected":"value"}]}'), 'builder rejects unknown section properties');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"text","heading":12}]}'), 'builder rejects non-string section text');
 $tooMany = ['sections' => array_fill(0, 51, ['type' => 'text'])];
