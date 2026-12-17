@@ -343,8 +343,27 @@ const render=()=>{
     const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target){status.textContent='عنصر مناسبی برای پس‌زمینه پیدا نشد.';return;}
     const url=validImage(item?.url);if(!url||!['image/','video/'].some(type=>item?.mime_type?.startsWith(type))){status.textContent='فقط تصویر یا ویدئو قابل انتخاب است.';return;}
     clearBackgroundMedia(target);
-    if(item.mime_type.startsWith('video/')){
-     const video=doc.createElement('video');video.src=url;video.className='cms-video-background__media';video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-hidden','true');target.classList.add('cms-video-background');target.prepend(video);
+    const existingHeroVideo=target.querySelector('video.hero-media');
+    if(existingHeroVideo){
+     if(item.mime_type.startsWith('video/')){
+      existingHeroVideo.pause();
+      existingHeroVideo.querySelectorAll('source').forEach(source=>source.remove());
+      existingHeroVideo.removeAttribute('srcset');
+      existingHeroVideo.src=url;
+      existingHeroVideo.autoplay=true;existingHeroVideo.muted=true;existingHeroVideo.loop=true;existingHeroVideo.playsInline=true;existingHeroVideo.preload='auto';
+      existingHeroVideo.load();
+      const playback=existingHeroVideo.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
+      status.textContent='ویدئوی اصلی سکشن با فایل انتخاب‌شده جایگزین شد.';
+     }else{
+      const image=doc.createElement('img');
+      for(const attribute of Array.from(existingHeroVideo.attributes)){if(attribute.name!=='src'&&attribute.name!=='srcset'&&attribute.name!=='poster')image.setAttribute(attribute.name,attribute.value);}
+      image.src=url;image.alt=typeof item.alt_text==='string'?item.alt_text:'';
+      existingHeroVideo.replaceWith(image);
+      status.textContent='ویدئوی اصلی سکشن با تصویر انتخاب‌شده جایگزین شد.';
+     }
+    }else if(item.mime_type.startsWith('video/')){
+     const video=doc.createElement('video');video.src=url;video.className='cms-video-background__media';video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.setAttribute('aria-hidden','true');target.classList.add('cms-video-background');target.prepend(video);
+     const playback=video.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
      status.textContent='ویدئوی پس‌زمینه جایگزین شد.';
     }else{
      target.classList.add('cms-image-background');target.style.setProperty('background-image','url("'+url+'")','important');target.style.setProperty('background-size','cover');target.style.setProperty('background-position','center');
