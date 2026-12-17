@@ -51,7 +51,9 @@ $assert(str_contains($list, "(\$_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'"),
 $assert(str_contains($list, "cms_content_admin_flash_take(\$_SESSION)"), 'GET list consumes one-time flash notice');
 $assert(str_contains($list, "require_once dirname(__DIR__) . '/app/content_admin.php';"), 'list route loads notice helper');
 $assert(str_contains($contentAdmin, "\$notice['expires_at'] <= (\$now ?? time())"), 'flash expires at exact TTL boundary');
-$assert(str_contains($list, "'$listPath'") && str_contains($list, "'pages.php'") && str_contains($list, "'articles.php'"), 'content list builds dedicated page and article destinations');
+$assert(str_contains($list, '$listPath = $type') && str_contains($list, "'pages.php'") && str_contains($list, "'articles.php'"), 'content list builds dedicated page and article destinations');
+$assert(str_contains($pagesRoute, "\$_GET['type'] = 'page'") && str_contains($articlesRoute, "\$_GET['type'] = 'article'"), 'dedicated routes force their own content type');
+$assert(str_contains($create, "'pages.php'") && str_contains($create, "'articles.php'") && str_contains($edit, "'pages.php'") && str_contains($edit, "'articles.php'"), 'create and edit workflows return to the correct content area');
 $assert(str_contains($list, 'class="content-summary" role="status" aria-live="polite"'), 'result count is always announced accessibly');
 $assert(str_contains($list, "(int) \$totalItems"), 'result summary escapes count as integer');
 $assert(str_contains($list, "aria-current=\"page\""), 'active content type tab identifies current page');
@@ -262,4 +264,4 @@ $assert(str_contains($auditPage, '$afterReadResolved[\'dev\'] === $locked[\'dev\
 $assert(str_contains($auditPage, '$afterReadHandle[\'size\'] === $lockedSize') && str_contains($auditPage, '$afterReadPath[\'size\'] === $lockedSize') && str_contains($auditPage, '$afterReadResolved[\'size\'] === $lockedSize'), 'audit reader requires all post-read sizes to match the locked size');
 $assert(str_contains($auditPage, '($afterReadPath[\'mode\'] & 0077) === 0') && str_contains($auditPage, '($afterReadResolved[\'mode\'] & 0077) === 0'), 'audit reader rechecks restrictive POSIX permissions on pathname metadata');
 $assert(strpos($auditPage, 'if (!$readMetadataMatches)') < strpos($auditPage, '$lines = preg_split') && strpos($auditPage, 'if (is_array($lines ?? null))') > strpos($auditPage, 'if (!$readMetadataMatches)'), 'audit reader rejects changed metadata before decoding or processing lines');
-echo "Content admin route contract tests passed (201 assertions).\n";
+echo "Content admin route contract tests passed (207 assertions).\n";
