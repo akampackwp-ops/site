@@ -179,6 +179,7 @@ return [
             }
             $pdo = ($context['database'])();
             cms_multilingual_queue_rebuild($pdo, false);
+            cms_multilingual_queue_all_switcher_rebuilds($pdo, 'module-activated');
             cms_multilingual_build_shared_chrome($pdo, 'fa-IR');
             $locales = $pdo->query(
                 'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
