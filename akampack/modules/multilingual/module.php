@@ -148,6 +148,23 @@ return [
                     KEY mod_multilingual_queue_pending_index (status, id)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
+            $pdo->exec(
+                "CREATE TABLE IF NOT EXISTS mod_multilingual_translation_jobs (
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                    source_content_id CHAR(26) NOT NULL,
+                    locale VARCHAR(35) NOT NULL,
+                    source_hash CHAR(64) NOT NULL,
+                    status ENUM('pending','processing','done','failed','cancelled') NOT NULL DEFAULT 'pending',
+                    attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+                    last_error VARCHAR(500) NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    PRIMARY KEY (id),
+                    UNIQUE KEY mod_multilingual_translation_job_unique (source_content_id, locale, source_hash, status),
+                    KEY mod_multilingual_translation_job_queue_index (status, updated_at, id),
+                    KEY mod_multilingual_translation_job_source_index (source_content_id, locale)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            );
             $targets = $pdo->prepare(
                 "INSERT INTO mod_multilingual_languages
                     (locale, native_name, english_name, direction, is_source, is_enabled)
@@ -250,6 +267,23 @@ return [
                     PRIMARY KEY (id),
                     UNIQUE KEY mod_multilingual_queue_unique (target_type, target_key, locale, status),
                     KEY mod_multilingual_queue_pending_index (status, id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            );
+            $pdo->exec(
+                "CREATE TABLE IF NOT EXISTS mod_multilingual_translation_jobs (
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                    source_content_id CHAR(26) NOT NULL,
+                    locale VARCHAR(35) NOT NULL,
+                    source_hash CHAR(64) NOT NULL,
+                    status ENUM('pending','processing','done','failed','cancelled') NOT NULL DEFAULT 'pending',
+                    attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+                    last_error VARCHAR(500) NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    PRIMARY KEY (id),
+                    UNIQUE KEY mod_multilingual_translation_job_unique (source_content_id, locale, source_hash, status),
+                    KEY mod_multilingual_translation_job_queue_index (status, updated_at, id),
+                    KEY mod_multilingual_translation_job_source_index (source_content_id, locale)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
         },
