@@ -3344,9 +3344,11 @@ main .table.spec.back-light{width:100%;max-width:none}
 }
 
 /* Page builder section background presets and replaceable media. */
-main .background-dark{background-color:#17364f!important;color:#fff}
-main .background-dark2{background-color:#0b2d4b!important;color:#fff}
-main .background-light{background-color:#f0f5f8!important;color:#233b49}
-main .cms-image-background{background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
-main .cms-video-background{position:relative;isolation:isolate}
-main .cms-video-background__media{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.background-dark{background-color:#17364f!important;color:#fff!important}
+.background-dark2{background-color:#0b2d4b!important;color:#fff!important}
+.background-light{background-color:#f0f5f8!important;color:#233b49!important}
+.background-dark :where(h1,h2,h3,h4,p,li,a,strong,span),.background-dark2 :where(h1,h2,h3,h4,p,li,a,strong,span){color:inherit!important}
+.background-light :where(h1,h2,h3,h4,p,li,a,strong,span){color:inherit!important}
+.cms-image-background{background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
+.cms-video-background{position:relative;isolation:isolate}
+.cms-video-background__media{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;pointer-events:none}
