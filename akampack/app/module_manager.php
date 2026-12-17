@@ -253,14 +253,18 @@ function cms_modules_boot(): void
     $GLOBALS['cms_module_permissions'] = [];
     $GLOBALS['cms_module_tables'] = [];
     foreach (cms_module_state_read() as $slug => $record) {
-        if (!cms_module_slug_valid((string) $slug) || !is_array($record) || ($record['status'] ?? null) !== 'active') continue;
-        [$manifest, $definition] = cms_module_code((string) $slug);
+        if (!cms_module_slug_valid((string) $slug) || !is_array($record)) continue;
+        $manifest = cms_module_manifest((string) $slug);
         $GLOBALS['cms_module_tables'][$slug] = $manifest['tables'];
+        if (($record['status'] ?? null) !== 'active') continue;
+        [$manifest, $definition] = cms_module_code((string) $slug);
         foreach (['routes' => 'cms_module_routes', 'services' => 'cms_module_services', 'permissions' => 'cms_module_permissions'] as $key => $target) {
             foreach ($manifest[$key] as $item) {
                 $registryKey = $slug . '.' . $item;
-                if (isset($GLOBALS[$target][$registryKey])) throw new RuntimeException('ثبت تکراری در registry ماژول‌ها.');
-                $GLOBALS[$target][$registryKey] = $definition[$key][$item] ?? null;
+                if (array_key_exists($registryKey, $GLOBALS[$target])) throw new RuntimeException('ثبت تکراری در registry ماژول‌ها.');
+                $GLOBALS[$target][$registryKey] = $key === 'permissions'
+                    ? ['slug' => $registryKey, 'module' => $slug]
+                    : ($definition[$key][$item] ?? null);
             }
         }
     }
