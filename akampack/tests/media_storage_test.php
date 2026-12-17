@@ -55,7 +55,7 @@ $assert(str_contains($storage, '$validated = cms_media_validate_upload($upload)'
 $assert(str_contains($storage, 'new finfo(FILEINFO_MIME_TYPE)'), 'server-side MIME detection is used');
 $assert(str_contains($storage, "'image/jpeg' => 'jpg'") && str_contains($storage, "'image/png' => 'png'") && str_contains($storage, "'image/webp' => 'webp'") && str_contains($storage, "'video/mp4' => 'mp4'") && str_contains($storage, "'video/webm' => 'webm'"), 'only JPEG PNG WebP MP4 and WebM media are accepted');
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_VIDEO_BYTES = 104_857_600'), 'video uploads are capped at one hundred MiB');
-$assert(str_contains($storage, "substr(\$signature, 4, 4) === 'ftyp'") && str_contains($storage, 'str_starts_with(\$signature'), 'video containers are checked using their binary signatures');
+$assert(str_contains($storage, "substr(\$signature, 4, 4) === 'ftyp'") && str_contains($storage, 'str_starts_with($signature'), 'video containers are checked using their binary signatures');
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_BYTES = 10_485_760') && str_contains($storage, 'width = null') && str_contains($storage, 'height = null'), 'video records retain nullable image dimensions and a separate image size cap');
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_BYTES = 10_485_760'), 'upload size is capped at ten MiB');
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_PIXELS = 40_000_000'), 'image pixel count is bounded');
