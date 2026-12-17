@@ -82,6 +82,17 @@ $assert($rolesSavePermissionLock !== false && $rolesSaveMutation !== false && $r
 
 
 
+$createUsersPermissionLock = strpos($usersSource, "p.slug = 'users.manage'");
+$statusUsersPermissionLock = strrpos($usersSource, "p.slug = 'users.manage'");
+$editUsersPermissionLock = strpos($roleEditSource, "p.slug = 'users.manage'");
+$assert(substr_count($usersSource, "p.slug = 'users.manage'") === 2, 'Account creation and status changes must both revalidate users.manage inside their transactions.');
+$assert($createUsersPermissionLock !== false && strpos($usersSource, 'INSERT INTO users (username, password_hash, status)') !== false && $createUsersPermissionLock < strpos($usersSource, 'INSERT INTO users (username, password_hash, status)'), 'Account creation must revalidate users.manage before inserting the account.');
+$statusTransaction = strpos($usersSource, "} elseif ($action === 'status')");
+$statusTargetLock = strpos($usersSource, 'FROM users u WHERE u.id = :id FOR UPDATE', $statusTransaction === false ? 0 : $statusTransaction);
+$assert($statusUsersPermissionLock !== false && $statusTransaction !== false && $statusUsersPermissionLock > $statusTransaction && $statusTargetLock !== false && $statusUsersPermissionLock < $statusTargetLock, 'Account status changes must revalidate users.manage before locking and mutating the target account.');
+$assert($editUsersPermissionLock !== false && strpos($roleEditSource, 'مجوز مدیریت کاربران دیگر برای این حساب فعال نیست.') !== false, 'Role editing must reject a revoked users.manage permission.');
+$assert($editUsersPermissionLock !== false && $roleEditTargetLock !== false && $editUsersPermissionLock < $roleEditTargetLock, 'Role editing must revalidate users.manage before locking the target account.');
+
 $createPermissionLock = strpos($usersSource, 'INNER JOIN role_permissions rp ON rp.role_id = ur.role_id');
 $createPermissionDenied = strpos($usersSource, 'Role-management permission was revoked.');
 $createInsert = strpos($usersSource, 'INSERT INTO users (username, password_hash, status)');
