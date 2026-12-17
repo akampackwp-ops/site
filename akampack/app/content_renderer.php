@@ -18,6 +18,19 @@ function cms_content_render_image_url_is_valid(string $url): bool
     }
 
     if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
+        $decoded = rawurldecode($url);
+        if (str_contains($decoded, '\\') || preg_match('/[\x00-\x20\x7f]/', $decoded) === 1) {
+            return false;
+        }
+        $path = parse_url($decoded, PHP_URL_PATH);
+        if (!is_string($path) || $path === '') {
+            return false;
+        }
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '.' || $segment === '..') {
+                return false;
+            }
+        }
         return true;
     }
 
