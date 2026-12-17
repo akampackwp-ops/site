@@ -1641,7 +1641,7 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
     }
     // Exponential retry delay: 1, 2, 4 and 8 minutes. Five attempts maximum.
     $jobs = $pdo->query(
-        "SELECT id, target_type, target_key, locale, reason
+        "SELECT id, target_type, target_key, locale, reason, attempts
          FROM mod_multilingual_build_queue
          WHERE status = 'pending' AND attempts < 5
            AND TIMESTAMPDIFF(MINUTE, updated_at, CURRENT_TIMESTAMP) >=
