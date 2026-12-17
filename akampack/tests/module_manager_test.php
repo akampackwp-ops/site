@@ -74,6 +74,30 @@ try {
     if (!cms_module_slug_valid('inventory') || cms_module_slug_valid('../inventory')) {
         throw new RuntimeException('Module slug validation failed.');
     }
+
+    $statePath = cms_module_state_path();
+    file_put_contents($statePath, json_encode([
+        'schema' => 1,
+        'modules' => [
+            'test_fixture' => [
+                'version' => '1.0.0',
+                'status' => 'enabled',
+                'installed_at' => gmdate('c'),
+                'updated_at' => gmdate('c'),
+            ],
+        ],
+    ], JSON_THROW_ON_ERROR));
+    $invalidStateRejected = false;
+    try {
+        cms_module_state_read();
+    } catch (RuntimeException $exception) {
+        $invalidStateRejected = true;
+    } finally {
+        if (is_file($statePath) && !is_link($statePath)) unlink($statePath);
+    }
+    if (!$invalidStateRejected) {
+        throw new RuntimeException('Unknown persisted module states must be rejected before bootstrap.');
+    }
     $catalog = cms_modules_catalog();
     $multilingual = array_values(array_filter(
         $catalog,
