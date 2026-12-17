@@ -342,4 +342,5 @@ $assert(str_contains($renderer, 'htmlspecialchars($value, ENT_QUOTES | ENT_SUBST
 $assert(str_contains($renderer, 'function cms_content_render_image_url_is_valid(string $url): bool'), 'renderer centralizes image URL validation');
 $assert(str_contains($renderer, 'rawurldecode($url)') && str_contains($renderer, "\$segment === '.' || \$segment === '..'"), 'renderer rejects encoded local path traversal');
 $assert(str_contains($renderer, "str_contains(\$decoded, '\\\\')"), 'renderer rejects encoded backslashes after URL decoding');
-echo "Content admin route contract tests passed (270 assertions).\n";
+$assert(str_contains($contentAdmin, "cms_content_render_image_url_is_valid(\$imageUrl)"), 'admin source validation delegates to the shared renderer URL policy');
+echo "Content admin route contract tests passed (271 assertions).\n";
