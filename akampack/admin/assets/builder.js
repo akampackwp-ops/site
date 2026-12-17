@@ -122,7 +122,7 @@ const mediaPicker=(()=>{
  let onSelect=null,opener=null,requestSequence=0,searchTimer=0,requestController=null;
  const mediaEndpoint=(()=>{try{const endpoint=new URL(root.dataset.mediaPickerUrl,window.location.href);if(endpoint.origin!==window.location.origin||!endpoint.pathname.endsWith('/admin/media-picker.php')||endpoint.username||endpoint.password||endpoint.search||endpoint.hash)return null;return {origin:endpoint.origin,path:endpoint.pathname.replace(/\/admin\/media-picker\.php$/,'/media.php'),requestUrl:endpoint.href};}catch(_){return null;}})();
  const validMediaItem=item=>{
-  if(!item||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||!mediaEndpoint)return false;
+  if(!item||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||!mediaEndpoint||!['image/jpeg','image/png','image/webp'].includes(item.mime_type)||typeof item.name!=='string'||item.name.length>255||typeof item.alt_text!=='string'||item.alt_text.length>500||!Number.isSafeInteger(item.width)||item.width<0||item.width>100000||!Number.isSafeInteger(item.height)||item.height<0||item.height>100000)return false;
   try{const url=new URL(item.url,window.location.href);return url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.size===1&&url.searchParams.getAll('id').length===1&&url.searchParams.get('id')===item.id&&!url.hash;}catch(_){return false;}
  };
  const load=async(page=1)=>{
@@ -135,10 +135,9 @@ const mediaPicker=(()=>{
    if((response.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='application/json')throw new Error('unexpected media picker content type');
    const result=await response.json();
    if(sequence!==requestSequence)return;
-   if(!result||!Array.isArray(result.items)||result.items.length>36||!Number.isSafeInteger(result.total)||result.total<0||!Number.isSafeInteger(result.page)||result.page<1||!Number.isSafeInteger(result.total_pages)||result.total_pages!==Math.max(1,Math.ceil(result.total/36))||result.page>result.total_pages||result.items.length>result.total)throw new Error('invalid media picker response');
+   if(!result||!Array.isArray(result.items)||result.items.length>36||!result.items.every(validMediaItem)||!Number.isSafeInteger(result.total)||result.total<0||!Number.isSafeInteger(result.page)||result.page<1||!Number.isSafeInteger(result.total_pages)||result.total_pages!==Math.max(1,Math.ceil(result.total/36))||result.page>result.total_pages||result.items.length>result.total)throw new Error('invalid media picker response');
    message.textContent=result.total?result.total+' تصویر در کتابخانه':'تصویری مطابق جست‌وجو پیدا نشد.';
    result.items.forEach(item=>{
-    if(!validMediaItem(item))return;
     const nameText=typeof item.name==='string'?item.name.slice(0,255):'تصویر بدون نام';
     const width=Number.isSafeInteger(item.width)&&item.width>=0&&item.width<=100000?item.width:0;
     const height=Number.isSafeInteger(item.height)&&item.height>=0&&item.height<=100000?item.height:0;
