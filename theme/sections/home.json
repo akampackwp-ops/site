@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "source": "../home.html",
+  "content_source": "theme/home.html",
+  "shared_components": {
+    "navigation": "home-header",
+    "footer": "home-footer"
+  },
+  "sections": [
+    {
+      "id": "home-hero",
+      "title": "معرفی اصلی",
+      "source_selector": "[data-page-section-id=\"home-hero\"]",
+      "source_order": 1,
+      "editable": "html",
+      "status": "source-marked"
+    },
+    {
+      "id": "home-features",
+      "title": "ویژگی‌های مجموعه",
+      "source_selector": "[data-page-section-id=\"home-features\"]",
+      "source_order": 2,
+      "editable": "html",
+      "status": "source-marked"
+    },
+    {
+      "id": "home-products",
+      "title": "محصولات",
+      "source_selector": "[data-page-section-id=\"home-products\"]",
+      "source_order": 3,
+      "editable": "html",
+      "status": "source-marked"
+    },
+    {
+      "id": "home-process",
+      "title": "فرایند تولید",
+      "source_selector": "[data-page-section-id=\"home-process\"]",
+      "source_order": 4,
+      "editable": "html",
+      "status": "source-marked"
+    },
+    {
+      "id": "home-markets",
+      "title": "بازارها",
+      "source_selector": "[data-page-section-id=\"home-markets\"]",
+      "source_order": 5,
+      "editable": "html",
+      "status": "source-marked"
+    },
+    {
+      "id": "home-industries",
+      "title": "ویژگی محصولات",
+      "source_selector": "[data-page-section-id=\"home-industries\"]",
+      "source_order": 6,
+      "editable": "html",
+      "status": "source-marked"
+    },
+    {
+      "id": "home-about",
+      "title": "درباره مجموعه",
+      "source_selector": "[data-page-section-id=\"home-about\"]",
+      "source_order": 7,
+      "editable": "html",
+      "status": "source-marked"
+    },
+    {
+      "id": "home-events",
+      "title": "رویدادها",
+      "source_selector": "[data-page-section-id=\"home-events\"]",
+      "source_order": 8,
+      "editable": "html",
+      "status": "source-marked"
+    },
+    {
+      "id": "home-brands",
+      "title": "برندها و مشتریان",
+      "source_selector": "[data-page-section-id=\"home-brands\"]",
+      "source_order": 9,
+      "editable": "html",
+      "status": "source-marked"
+    },
+    {
+      "id": "home-certificates",
+      "title": "گواهی‌نامه‌ها",
+      "source_selector": "[data-page-section-id=\"home-certificates\"]",
+      "source_order": 10,
+      "editable": "html",
+      "status": "source-marked"
+    }
+  ]
+}
