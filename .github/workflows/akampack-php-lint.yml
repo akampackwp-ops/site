@@ -1,4 +1,4 @@
-name: AkamPack PHP syntax
+name: AkamPack PHP syntax and tests
 
 on:
   push:
@@ -16,8 +16,9 @@ permissions:
 
 jobs:
   php-lint:
-    name: PHP 8.5 syntax check
+    name: PHP 8.5 syntax and isolated tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -26,32 +27,72 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
+          extensions: mbstring, pdo_mysql, fileinfo
           coverage: none
 
-      - name: Lint all PHP files
+      - name: Record PHP environment
         shell: bash
         run: |
-          set -euo pipefail
-          mapfile -d '' php_files < <(find akampack -type f -name '*.php' -print0)
-          if [ "${#php_files[@]}" -eq 0 ]; then
-            echo "No PHP files found."
-            exit 1
-          fi
-          for file in "${php_files[@]}"; do
-            php -l "$file"
-          done
+          php -v
+          php -m
+          mkdir -p "$RUNNER_TEMP/akampack-test-results"
 
-      - name: Run isolated PHP contract and unit tests
+      - name: Lint every PHP file
         shell: bash
         run: |
-          set -euo pipefail
-          mapfile -d '' test_files < <(find akampack/tests -type f -name '*_test.php' -print0 | sort -z)
-          if [ "${#test_files[@]}" -eq 0 ]; then
-            echo "No PHP tests found."
+          set -uo pipefail
+          log="$RUNNER_TEMP/akampack-test-results/php-lint.log"
+          : > "$log"
+          status=0
+          count=0
+          while IFS= read -r -d '' file; do
+            count=$((count + 1))
+            echo "::group::php -l $file"
+            if php -l "$file" 2>&1 | tee -a "$log"; then
+              echo "::endgroup::"
+            else
+              status=1
+              echo "::endgroup::"
+            fi
+          done < <(find akampack -type f -name '*.php' -print0 | sort -z)
+          if [ "$count" -eq 0 ]; then
+            echo "No PHP files found." | tee -a "$log"
             exit 1
           fi
-          for test_file in "${test_files[@]}"; do
-            echo "::group::${test_file}"
-            php "$test_file"
+          echo "Linted $count PHP files; status=$status" | tee -a "$log"
+          exit "$status"
+
+      - name: Run isolated PHP tests
+        shell: bash
+        run: |
+          set -uo pipefail
+          log="$RUNNER_TEMP/akampack-test-results/php-tests.log"
+          : > "$log"
+          status=0
+          count=0
+          while IFS= read -r -d '' test_file; do
+            count=$((count + 1))
+            echo "::group::$test_file"
+            if php "$test_file" 2>&1 | tee -a "$log"; then
+              echo "PASS: $test_file" | tee -a "$log"
+            else
+              status=1
+              echo "FAIL: $test_file" | tee -a "$log"
+            fi
             echo "::endgroup::"
-          done
+          done < <(find akampack/tests -type f -name '*_test.php' -print0 | sort -z)
+          if [ "$count" -eq 0 ]; then
+            echo "No PHP tests found." | tee -a "$log"
+            exit 1
+          fi
+          echo "Executed $count test files; status=$status" | tee -a "$log"
+          exit "$status"
+
+      - name: Upload PHP diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: akampack-php-diagnostics
+          path: ${{ runner.temp }}/akampack-test-results/
+          if-no-files-found: warn
+          retention-days: 7
