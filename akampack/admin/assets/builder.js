@@ -177,10 +177,10 @@ const renderOutline=()=>{
 const reorder=(from,to)=>{if(from<0||from>=data.sections.length||to<0||to>=data.sections.length||from===to)return;const [item]=data.sections.splice(from,1);data.sections.splice(to,0,item);selected=to;sync();render();canvas.querySelector('[data-section-index="'+to+'"]')?.focus();};
 const move=(i,d)=>reorder(i,i+d);
 let contextMenu=null,contextMenuCleanup=null,contextInvoker=null,longPressTimer=0,longPressTriggered=false;
-const closeContextMenu=()=>{if(contextMenuCleanup){contextMenuCleanup();contextMenuCleanup=null;}contextMenu?.remove();contextMenu=null;if(contextInvoker?.isConnected)contextInvoker.focus();contextInvoker=null;longPressTriggered=false;};
+const closeContextMenu=(restoreFocus=true)=>{if(contextMenuCleanup){contextMenuCleanup();contextMenuCleanup=null;}contextMenu?.remove();contextMenu=null;if(restoreFocus&&contextInvoker?.isConnected)contextInvoker.focus();contextInvoker=null;longPressTriggered=false;};
 const openContextMenu=(index,x,y)=>{
  if(!data.sections[index])return;
- closeContextMenu();contextInvoker=canvas.querySelector('[data-section-index="'+index+'"]');selected=index;renderOutline();
+ closeContextMenu(false);contextInvoker=canvas.querySelector('[data-section-index="'+index+'"]');selected=index;renderOutline();
  const menu=el('div','builder-context-menu');menu.setAttribute('role','menu');menu.setAttribute('aria-label','عملیات سکشن');
  const actions=[
   ['تکثیر سکشن',()=>{if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن مجاز است.';return;}data.sections.splice(index+1,0,JSON.parse(JSON.stringify(data.sections[index])));selected=index+1;sync();render();}],
@@ -193,7 +193,7 @@ const openContextMenu=(index,x,y)=>{
  const left=Math.max(8,Math.min(x,window.innerWidth-menu.offsetWidth-8)),top=Math.max(8,Math.min(y,window.innerHeight-menu.offsetHeight-8));
  menu.style.left=left+'px';menu.style.top=top+'px';
  const first=menu.querySelector('button');first?.focus();
- const outside=event=>{if(!menu.contains(event.target))closeContextMenu();};
+ const outside=event=>{if(!menu.contains(event.target))closeContextMenu(false);};
  const keydown=event=>{
   if(event.key==='Escape'){event.preventDefault();closeContextMenu();return;}
   if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
