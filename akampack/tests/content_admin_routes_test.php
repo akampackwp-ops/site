@@ -350,6 +350,9 @@ $assert(str_contains($create, 'data-preview-url=') && str_contains($edit, 'data-
 $assert(str_contains($create, 'data-builder-preview-content') && str_contains($edit, 'data-builder-preview-content'), 'both content forms include a dedicated server-rendered preview surface');
 $assert(str_contains($create, '/assets/content-renderer.css') && str_contains($edit, '/assets/content-renderer.css'), 'builder forms load the shared public renderer stylesheet');
 $assert(str_contains($builderScript, 'scheduleServerPreview') && str_contains($builderScript, "fetch(root.dataset.previewUrl"), 'builder refreshes its server-rendered preview after content changes');
+$assert(str_contains($builderScript, 'previewDetails=root.querySelector(\'.builder-server-preview\')') && str_contains($builderScript, '!previewDetails.open'), 'server preview requests are deferred while the preview disclosure is collapsed');
+$assert(str_contains($builderScript, "previewDetails?.addEventListener('toggle'") && str_contains($builderScript, 'if(previewDetails?.open)scheduleServerPreview()'), 'server preview refreshes when expanded and avoids an initial hidden request');
+$assert(str_contains($builderScript, "stopServerPreview('پیش‌نمایش بسته است؛ برای کاهش درخواست‌ها هنگام بازکردن دوباره به‌روزرسانی می‌شود.')"), 'collapsing the preview aborts pending work and invalidates its response');
 $assert(str_contains($builderScript, 'credentials:\'same-origin\'') && str_contains($builderScript, "body.append('preview_fragment','1')"), 'builder fragment requests stay same-origin and explicitly select fragment mode');
 $assert(str_contains($builderScript, 'const body=new FormData()') && !str_contains($builderScript, 'new URLSearchParams({preview_fragment'), 'builder uses multipart form data to avoid percent-encoding expansion for Persian text');
 $assert(str_contains($builderScript, 'previewController?.abort()') && str_contains($builderScript, 'signal:controller.signal'), 'builder cancels stale preview requests while newer edits are pending');
@@ -384,4 +387,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (310 assertions).\n";
+echo "Content admin route contract tests passed (313 assertions).\n";
