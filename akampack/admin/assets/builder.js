@@ -4,6 +4,7 @@ const root=document.querySelector('[data-content-builder]'),source=document.quer
 if(!root||!source||!source.form)return;
 const canvas=root.querySelector('[data-builder-canvas]'),outline=root.querySelector('[data-builder-outline]'),status=root.querySelector('[data-builder-status]');
 const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero','text','image_text']);
+const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=5242880;
 let data={},selected=-1;
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const validImage=value=>{
@@ -30,7 +31,7 @@ const normalize=value=>{
   if(!s||typeof s!=='object'||Array.isArray(s)||!allowed.has(s.type))throw new Error('نوع یا ساختار یکی از سکشن‌ها معتبر نیست.');
   if(Object.keys(s).some(k=>!keys.has(k)))throw new Error('یکی از سکشن‌ها دارای فیلد پشتیبانی‌نشده است.');
   for(const [key,limit] of [['eyebrow',120],['heading',360],['body',20000],['image_url',2048]]){
-   if(Object.prototype.hasOwnProperty.call(s,key)&&(typeof s[key]!=='string'||s[key].length>limit))throw new Error('یکی از فیلدهای متنی سکشن نامعتبر یا بیش از حد طولانی است.');
+   if(Object.prototype.hasOwnProperty.call(s,key)&&(typeof s[key]!=='string'||utf8Bytes(s[key])>limit))throw new Error('یکی از فیلدهای متنی سکشن نامعتبر یا بیش از حد طولانی است.');
   }
   const image=typeof s.image_url==='string'?s.image_url:'';
   if(image&&validImage(image)!==image)throw new Error('نشانی تصویر باید مسیر داخلی یا HTTPS معتبر باشد.');
@@ -84,11 +85,11 @@ const render=()=>{
  });
  renderOutline();
 };
-try{data=normalize(JSON.parse(source.value));}catch(error){data=normalize({sections:[]});sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';}
+try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));}catch(error){data=normalize({sections:[]});sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';}
 titleInput?.addEventListener('input',()=>{if(sourceInvalid)return;data.title=titleInput.value;sync();});
 buttons.forEach(b=>b.addEventListener('click',()=>{if(sourceInvalid){status.textContent='ابتدا ساختار JSON نامعتبر را اصلاح کنید.';return;}if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر محتوا مجاز است.';return;}const type=b.dataset.addSection;if(!allowed.has(type))return;data.sections.push({type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را انتخاب کنید و همین‌جا ویرایش کنید.',image_url:'',image_position:'right',palette:'light'});selected=data.sections.length-1;sync();render();canvas.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});}));
-source.addEventListener('change',()=>{try{data=normalize(JSON.parse(source.value));sourceInvalid=false;status.textContent='ساختار پیشرفته بارگذاری شد.';sync();render();}catch(error){sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ قبل از ذخیره آن را اصلاح کنید.';}});
-source.form.addEventListener('submit',event=>{try{data=normalize(JSON.parse(source.value));sourceInvalid=false;sync();}catch(error){event.preventDefault();sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';}});
+source.addEventListener('change',()=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;status.textContent='ساختار پیشرفته بارگذاری شد.';sync();render();}catch(error){sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ قبل از ذخیره آن را اصلاح کنید.';}});
+source.form.addEventListener('submit',event=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;sync();}catch(error){event.preventDefault();sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';}});
 if(!sourceInvalid)source.value=JSON.stringify(data,null,2);
 render();
 })();
