@@ -1849,6 +1849,13 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
     );
     $archiveQueue->execute(['reason' => $reason]);
     if ($source['status'] !== 'published' || !is_string($source['source_hash'])) return;
+    $pdo->prepare(
+        "UPDATE mod_multilingual_translation_jobs
+         SET status = 'cancelled', last_error = 'Superseded by a newer source revision',
+             updated_at = CURRENT_TIMESTAMP
+         WHERE source_content_id = :source_id AND source_hash <> :source_hash
+           AND status IN ('pending','processing','failed')"
+    )->execute(['source_id' => $sourceId, 'source_hash' => $source['source_hash']]);
     $locales = $pdo->query(
         'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
     )->fetchAll(PDO::FETCH_COLUMN);
