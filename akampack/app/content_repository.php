@@ -532,13 +532,14 @@ function cms_content_repository_delete(
  */
 function cms_content_repository_set_archive_state(
     PDO $pdo,
+    int $actorId,
     string $publicId,
     string $contentType,
     string $expectedHash,
     string $expectedStatus,
     string $targetStatus
 ): array {
-    if (!cms_content_json_id_is_valid($publicId)
+    if ($actorId < 1 || !cms_content_json_id_is_valid($publicId)
         || !cms_content_json_type_is_valid($contentType)
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedHash) !== 1
         || !(($expectedStatus === 'draft' && $targetStatus === 'archived')
@@ -546,7 +547,13 @@ function cms_content_repository_set_archive_state(
         || $pdo->inTransaction()) {
         throw new InvalidArgumentException('Archive transition parameters are invalid.');
     }
-    $statement = $pdo->prepare(
+    $pdo->beginTransaction();
+    try {
+        if (!function_exists('cms_authorization_lock_permission')
+            || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
+            throw new RuntimeException('Content-management permission was revoked.');
+        }
+        $statement = $pdo->prepare(
         'UPDATE content_items SET status = :target_status
          WHERE public_id = :public_id AND content_type = :content_type
            AND status = :expected_status AND source_hash = :expected_hash'
@@ -559,6 +566,13 @@ function cms_content_repository_set_archive_state(
     if ($statement->rowCount() !== 1) {
         throw new RuntimeException('Content status changed or the source version is stale.');
     }
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $exception;
+    }
     return ['public_id' => $publicId, 'content_type' => $contentType,
         'status' => $targetStatus, 'source_hash' => $expectedHash];
 }
@@ -570,13 +584,14 @@ function cms_content_repository_set_archive_state(
  */
 function cms_content_repository_set_publish_state(
     PDO $pdo,
+    int $actorId,
     string $publicId,
     string $contentType,
     string $expectedHash,
     string $expectedStatus,
     string $targetStatus
 ): array {
-    if (!cms_content_json_id_is_valid($publicId)
+    if ($actorId < 1 || !cms_content_json_id_is_valid($publicId)
         || !cms_content_json_type_is_valid($contentType)
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedHash) !== 1
         || $expectedStatus !== 'draft' || $targetStatus !== 'published'
@@ -584,7 +599,13 @@ function cms_content_repository_set_publish_state(
         throw new InvalidArgumentException('Publish transition parameters are invalid.');
     }
 
-    $sql = "UPDATE content_items
+    $pdo->beginTransaction();
+    try {
+        if (!function_exists('cms_authorization_lock_permission')
+            || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
+            throw new RuntimeException('Content-management permission was revoked.');
+        }
+        $sql = "UPDATE content_items
             SET status = 'published', published_at = COALESCE(published_at, CURRENT_TIMESTAMP)
             WHERE public_id = :public_id AND content_type = :content_type
               AND status = 'draft' AND source_hash = :expected_hash";
@@ -606,6 +627,13 @@ function cms_content_repository_set_publish_state(
         }
     }
 
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $exception;
+    }
     return [
         'public_id' => $publicId,
         'content_type' => $contentType,
