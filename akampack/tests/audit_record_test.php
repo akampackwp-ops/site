@@ -7,6 +7,34 @@ $labels = [
     'login_success' => 'ورود موفق',
     'user_created' => 'ساخت کاربر',
 ];
+
+$auditPage = file_get_contents(dirname(__DIR__) . '/admin/audit.php');
+$writer = file_get_contents(dirname(__DIR__) . '/app/security_audit.php');
+if (!is_string($auditPage) || !is_string($writer)) {
+    throw new RuntimeException('Could not inspect audit event registration.');
+}
+$recentEvents = [
+    'media_upload_success',
+    'media_alt_updated',
+    'media_visibility_updated',
+    'media_deleted',
+    'media_management_csrf_rejected',
+    'menu_management_csrf_rejected',
+    'menu_created',
+    'menu_status_changed',
+    'menu_item_created',
+    'menu_item_updated',
+    'menu_item_deleted',
+    'menu_deleted',
+    'settings_management_csrf_rejected',
+    'site_settings_updated',
+];
+foreach ($recentEvents as $event) {
+    if (!str_contains($writer, "'" . $event . "'")
+        || !str_contains($auditPage, "'" . $event . "' =>")) {
+        throw new RuntimeException('Audit event is not visible in the admin log: ' . $event);
+    }
+}
 $validReference = str_repeat('a', 64);
 $valid = [
     'time' => '2026-12-17T10:20:30Z',
