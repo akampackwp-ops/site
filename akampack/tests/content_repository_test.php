@@ -200,6 +200,11 @@ try {
         $pdo, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
     );
     $assert($published['status'] === 'published', 'draft can be published with its current source hash');
+    $publicItem = cms_content_repository_find_published_by_slug($pdo, 'page', 'about');
+    $assert(is_array($publicItem) && $publicItem['public_id'] === $created['public_id'], 'public lookup returns only the published page with matching slug');
+    $assert(cms_content_repository_find_published_by_slug($pdo, 'article', 'about') === null, 'public lookup does not cross content types');
+    $assert(cms_content_repository_find_published_by_slug($pdo, 'page', 'missing-page') === null, 'unknown published slug returns no item');
+    $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'page', '../private'), 'public lookup rejects traversal-like slugs');
     $publishedAt = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
     $assert($publishedAt !== false && $publishedAt !== null, 'publishing records the first publication timestamp');
     $throws(static fn () => cms_content_repository_set_publish_state(

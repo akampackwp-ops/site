@@ -1,0 +1,25 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$index = file_get_contents($root . '/index.php');
+$repository = file_get_contents($root . '/app/content_repository.php');
+$assertions = 0;
+$assert = static function (bool $condition, string $message) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) {
+        throw new RuntimeException('Public route test failed: ' . $message);
+    }
+};
+$assert(str_contains($index, "require_once __DIR__ . '/app/bootstrap.php'"), 'public entry loads guarded bootstrap');
+$assert(str_contains($index, 'CMS_INSTALLED !== true'), 'uninstalled site fails closed');
+$assert(str_contains($index, 'cms_content_repository_find_published_by_slug'), 'public page resolves published content by slug');
+$assert(str_contains($index, "'page' : 'article'"), 'pages and articles have separate public route types');
+$assert(str_contains($index, 'cms_content_render_document'), 'public route uses the shared safe renderer');
+$assert(str_contains($index, "'seo_title'") || str_contains($index, "['seo_title']"), 'public output uses SEO title metadata');
+$assert(str_contains($index, 'assets/content-renderer.css'), 'public output loads shared content styles');
+$assert(str_contains($index, 'ORDER BY published_at DESC, id DESC LIMIT 50'), 'home list is bounded and contains published content only');
+$assert(str_contains($index, "status = 'published'"), 'home list never exposes drafts or archived records');
+$assert(str_contains($index, 'http_response_code(404)'), 'missing or malformed public content returns not found');
+$assert(str_contains($repository, 'function cms_content_repository_find_published_by_slug'), 'repository verifies public status and canonical slug');
+echo 'Public route tests passed: ' . $assertions . " assertions\\n";

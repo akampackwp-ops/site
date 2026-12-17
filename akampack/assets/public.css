@@ -1,0 +1,21 @@
+@import url("typography.css");
+.public-site{margin:0;background:#f4f7f9;color:#20333d;font-family:Dana,Tahoma,Arial,sans-serif;line-height:1.9}
+.public-header,.public-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(20px,calc((100% - 1180px)/2));background:#fff}
+.public-header p{margin:0;color:#607580;font-size:13px}
+.public-brand{color:inherit;text-decoration:none;font-size:18px;font-weight:700}
+.public-content{min-height:50vh}
+.public-intro,.public-empty{padding:clamp(48px,8vw,100px) 20px;text-align:center;background:#233b49;color:#fff}
+.public-intro>span{font-size:12px;color:#c5d5dc}
+.public-intro h1,.public-empty h1{margin:8px 0;font-size:clamp(26px,4vw,42px)}
+.public-intro p{margin:0;color:#d4e0e5}
+.public-list{max-width:1180px;margin:0 auto;padding:48px 20px}
+.public-list h2{margin:0 0 24px;font-size:24px}
+.public-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.public-item{padding:22px;background:#fff;border:1px solid #e1e9ed;border-radius:8px}
+.public-item>span{font-size:12px;color:#607987}
+.public-item h3{margin:6px 0 8px;font-size:18px}
+.public-item h3 a,.public-empty a{color:inherit;text-decoration:none}
+.public-item p{margin:0;color:#526875;font-size:14px}
+.public-empty a{display:inline-block;margin-top:12px;text-decoration:underline}
+.public-footer{justify-content:center;color:#607580;font-size:12px}
+@media(max-width:600px){.public-header{align-items:flex-start;flex-direction:column;gap:4px}}

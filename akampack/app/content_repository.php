@@ -461,3 +461,30 @@ function cms_content_repository_set_publish_state(
         'source_hash' => $expectedHash,
     ];
 }
+
+
+/** Resolve one published public item by its canonical URL slug. */
+function cms_content_repository_find_published_by_slug(PDO $pdo, string $type, string $slug): ?array
+{
+    if (!cms_content_json_type_is_valid($type)
+        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1
+        || strlen($slug) > 190) {
+        throw new InvalidArgumentException('Public content route is invalid.');
+    }
+    $statement = $pdo->prepare(
+        "SELECT public_id FROM content_items
+         WHERE content_type = :content_type AND slug = :slug AND status = 'published'
+         LIMIT 1"
+    );
+    $statement->execute(['content_type' => $type, 'slug' => $slug]);
+    $publicId = $statement->fetchColumn();
+    if (!is_string($publicId)) {
+        return null;
+    }
+    $item = cms_content_repository_find($pdo, $publicId);
+    if (!is_array($item) || $item['status'] !== 'published'
+        || $item['content_type'] !== $type || !hash_equals((string) $item['slug'], $slug)) {
+        return null;
+    }
+    return $item;
+}

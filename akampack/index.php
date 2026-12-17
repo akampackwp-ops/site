@@ -3,13 +3,119 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/app/bootstrap.php';
 
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('X-Frame-Options: SAMEORIGIN');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+header('Content-Type: text/html; charset=utf-8');
+
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     http_response_code(503);
-    header('Content-Type: text/html; charset=utf-8');
-    echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>سامانه مدیریت محتوا</title><body><main><h1>نصب سامانه مدیریت محتوا کامل نشده است</h1><p>برای شروع، راهنمای README را مطالعه کنید.</p></main></body></html>';
+    echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>راه‌اندازی سایت</title><body><main><h1>راه‌اندازی سایت کامل نشده است</h1><p>برای ادامه، راهنمای نصب سامانه را دنبال کنید.</p></main></body></html>';
     exit;
 }
 
-http_response_code(200);
-header('Content-Type: text/html; charset=utf-8');
-echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سامانه مدیریت محتوا</title><body><main><h1>سامانه مدیریت محتوا</h1><p>زیرساخت نصب فعال است؛ پنل مدیریت در مرحله بعد ساخته می‌شود.</p></main></body></html>';
+require_once __DIR__ . '/app/content_json.php';
+require_once __DIR__ . '/app/content_repository.php';
+require_once __DIR__ . '/app/content_renderer.php';
+require_once __DIR__ . '/app/settings_repository.php';
+
+$escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+try {
+    $pdo = cms_db($config);
+    $settings = cms_settings_repository_get($pdo);
+    $language = ($settings['language'] ?? 'fa') === 'en' ? 'en' : 'fa';
+    $direction = $language === 'fa' ? 'rtl' : 'ltr';
+    $siteName = is_string($settings['site_name'] ?? null) ? $settings['site_name'] : 'وب‌سایت شما';
+    $tagline = is_string($settings['site_tagline'] ?? null) ? $settings['site_tagline'] : '';
+    $pageSlug = $_GET['page'] ?? null;
+    $articleSlug = $_GET['article'] ?? null;
+    if (($pageSlug !== null && !is_string($pageSlug))
+        || ($articleSlug !== null && !is_string($articleSlug))
+        || ($pageSlug !== null && $articleSlug !== null)) {
+        http_response_code(400);
+        exit('مسیر درخواست معتبر نیست.');
+    }
+
+    $item = null;
+    if (is_string($pageSlug) || is_string($articleSlug)) {
+        $type = is_string($pageSlug) ? 'page' : 'article';
+        $slug = is_string($pageSlug) ? $pageSlug : $articleSlug;
+        if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1 || strlen($slug) > 190) {
+            http_response_code(404);
+        } else {
+            $item = cms_content_repository_find_published_by_slug($pdo, $type, $slug);
+        }
+        if ($item === null) {
+            http_response_code(404);
+        }
+    }
+
+    $pageTitle = is_array($item)
+        ? ((string) (($item['seo_title'] ?? '') !== '' ? $item['seo_title'] : $item['title']))
+        : $siteName;
+    $description = is_array($item) && is_string($item['seo_description'] ?? null)
+        && $item['seo_description'] !== ''
+        ? $item['seo_description']
+        : $tagline;
+    $rendered = is_array($item)
+        ? cms_content_render_document($item['source_document']['content'])
+        : '';
+
+    $published = [];
+    if (!is_array($item)) {
+        $statement = $pdo->query(
+            "SELECT public_id, content_type, slug, title, excerpt, published_at
+             FROM content_items WHERE status = 'published'
+             ORDER BY published_at DESC, id DESC LIMIT 50"
+        );
+        $published = $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+} catch (Throwable $exception) {
+    error_log('Public site request failed: ' . $exception->getMessage());
+    http_response_code(503);
+    exit('در حال حاضر نمایش سایت ممکن نیست. لطفاً بعداً دوباره تلاش کنید.');
+}
+?>
+<!doctype html>
+<html lang="<?= $escape($language) ?>" dir="<?= $direction ?>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><?= $escape($pageTitle) ?></title>
+<?php if ($description !== ''): ?><meta name="description" content="<?= $escape($description) ?>"><?php endif; ?>
+<link rel="stylesheet" href="assets/content-renderer.css">
+<link rel="stylesheet" href="assets/public.css">
+</head>
+<body class="public-site">
+<header class="public-header">
+  <a class="public-brand" href="./"><?= $escape($siteName) ?></a>
+  <?php if ($tagline !== ''): ?><p><?= $escape($tagline) ?></p><?php endif; ?>
+</header>
+<main>
+<?php if (is_array($item)): ?>
+  <article class="public-content"><?= $rendered ?></article>
+<?php elseif (isset($pageSlug) || isset($articleSlug)): ?>
+  <section class="public-empty"><h1>صفحه پیدا نشد</h1><p>این محتوا وجود ندارد یا هنوز منتشر نشده است.</p><a href="./">بازگشت به صفحه اصلی</a></section>
+<?php else: ?>
+  <section class="public-intro"><span>وب‌سایت</span><h1><?= $escape($siteName) ?></h1><?php if ($tagline !== ''): ?><p><?= $escape($tagline) ?></p><?php endif; ?></section>
+  <section class="public-list" aria-labelledby="published-title">
+    <h2 id="published-title">مطالب منتشرشده</h2>
+    <?php if ($published === []): ?><p>هنوز محتوای منتشرشده‌ای وجود ندارد.</p><?php else: ?>
+    <div class="public-items">
+      <?php foreach ($published as $entry): ?>
+        <?php $entryType = ($entry['content_type'] ?? '') === 'article' ? 'article' : 'page'; ?>
+        <article class="public-item">
+          <span><?= $entryType === 'article' ? 'مقاله' : 'برگه' ?></span>
+          <h3><a href="?<?= $entryType ?>=<?= rawurlencode((string) $entry['slug']) ?>"><?= $escape((string) $entry['title']) ?></a></h3>
+          <?php if (is_string($entry['excerpt'] ?? null) && $entry['excerpt'] !== ''): ?><p><?= $escape($entry['excerpt']) ?></p><?php endif; ?>
+        </article>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+  </section>
+<?php endif; ?>
+</main>
+<footer class="public-footer"><span><?= $escape($siteName) ?></span></footer>
+</body>
+</html>
