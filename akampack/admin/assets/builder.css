@@ -73,22 +73,21 @@
 .builder-insert:focus-visible{outline:2px solid #315f75;outline-offset:4px}
 .builder-empty{padding:26px 12px;border:0;border-radius:0;background:transparent;color:#87959c;text-align:center}
 .builder-empty p{margin:0;font-size:12px}
-.builder-library-dialog{width:min(1120px,calc(100vw - 24px));max-height:90vh;padding:22px;border:1px solid #dce5e9;border-radius:12px;background:#fff;color:#253c49}
+.builder-library-dialog{width:min(1180px,calc(100vw - 24px));max-height:92vh;overflow:auto;padding:22px;border:1px solid #dce5e9;border-radius:12px;background:#fff;color:#253c49}
 .builder-library-dialog::backdrop{background:rgba(15,30,38,.58)}
 .builder-library-dialog h2{margin:0 0 8px;font-size:17px}
 .builder-library-status{margin:0 0 14px;color:#71818a;font-size:12px}
-.builder-library-layout{display:grid;grid-template-columns:minmax(230px, .75fr) minmax(0,1.8fr);gap:16px;min-height:460px}
-.builder-library-list{display:grid;align-content:start;gap:6px;max-height:66vh;overflow:auto;padding:2px}
-.builder-library-item{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid #e6ecef;border-radius:7px;background:#fff;color:#344f5e;text-align:right;font:inherit;cursor:pointer}
-.builder-library-item strong{font-size:12px;font-weight:600;line-height:1.6}
-.builder-library-item small{color:#8a989f;font-size:10px}
-.builder-library-item:hover,.builder-library-item.is-active{border-color:#9bb4c0;background:#f2f6f7}
-.builder-library-preview{width:100%;height:66vh;min-height:440px;border:1px solid #e4eaed;border-radius:7px;background:#fff}
+.builder-library-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;max-height:68vh;overflow:auto;padding:2px}
+.builder-library-item{display:flex;min-width:0;flex-direction:column;gap:8px;padding:8px;border:1px solid #e3e9ec;border-radius:8px;background:#fff;color:#344f5e;text-align:right;font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.builder-library-item svg{display:block;width:100%;height:auto;aspect-ratio:5/3;border-radius:5px;background:#f7f9fa}
+.builder-library-item strong{display:block;min-height:2.8em;font-size:11px;font-weight:600;line-height:1.7}
+.builder-library-item:hover,.builder-library-item.is-active{border-color:#789aaa;background:#f0f5f7}
+.builder-library-item:focus-visible{outline:2px solid #547f93;outline-offset:3px}
 .builder-library-actions{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-top:14px}
 .builder-library-actions button{padding:9px 16px;border:1px solid #d6e1e6;border-radius:7px;background:#f5f8f9;color:#34566a;font:inherit;font-size:12px;cursor:pointer}
 .builder-library-actions .builder-library-add{background:#294f63;border-color:#294f63;color:#fff}
 .builder-library-actions button:disabled{opacity:.45;cursor:not-allowed}
-@media(max-width:700px){.builder-library-layout{grid-template-columns:1fr;min-height:0}.builder-library-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:30vh}.builder-library-preview{height:48vh;min-height:320px}}
+@media(max-width:600px){.builder-library-dialog{padding:14px}.builder-library-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.builder-library-item{padding:6px}.builder-library-item strong{font-size:10px}}
 
 .builder-link-dialog{width:min(520px,calc(100vw - 28px));padding:22px;border:1px solid #dce5e9;border-radius:12px;background:#fff;color:#233b49}.builder-link-dialog::backdrop{background:rgba(15,30,38,.58)}.builder-link-dialog h2{margin:0 0 16px;font-size:17px}.builder-link-label{display:grid;gap:8px;font-size:12px}.builder-link-input{width:100%;padding:11px;border:1px solid #cbd8de;border-radius:7px;direction:ltr;text-align:left;font:13px/1.6 ui-monospace,Consolas,monospace}.builder-link-message{margin:10px 0;color:#71818a;font-size:11px;line-height:1.8}.builder-link-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.builder-link-actions button{padding:9px 13px;border:1px solid #d5e0e5;border-radius:7px;background:#f4f7f8;color:#34566a;font:inherit;font-size:12px;cursor:pointer}.builder-link-actions .is-primary{background:#294f63;border-color:#294f63;color:#fff}.builder-link-actions button:focus-visible,.builder-link-input:focus-visible{outline:2px solid #547f93;outline-offset:2px}
 
