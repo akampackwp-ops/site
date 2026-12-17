@@ -226,6 +226,9 @@ try {
     $assert(cms_content_repository_find_published_by_slug($pdo, 'article', 'about') === null, 'public lookup does not cross content types');
     $assert(cms_content_repository_find_published_by_slug($pdo, 'page', 'missing-page') === null, 'unknown published slug returns no item');
     $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'page', '../private'), 'public lookup rejects traversal-like slugs');
+$throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'unknown', 'about'), 'public lookup rejects unsupported content types');
+$throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'page', 'Uppercase'), 'public lookup requires canonical lowercase slugs');
+$throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'page', str_repeat('a', 191)), 'public lookup rejects slugs beyond the database limit');
     $publishedAt = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
     $assert($publishedAt !== false && $publishedAt !== null, 'publishing records the first publication timestamp');
     $pdo->prepare("UPDATE content_items SET published_at = '2025-01-01 00:00:00', updated_at = '2026-01-01 00:00:00' WHERE public_id = :id")->execute(['id' => $created['public_id']]);
