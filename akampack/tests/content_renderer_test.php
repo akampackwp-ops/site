@@ -87,4 +87,12 @@ $assert(substr_count($multiHeading, '<h1 ') === 1, 'a content document renders e
 $assert(str_contains($multiHeading, '<h1 class="content-section__heading">عنوان نخست</h1>'), 'the first non-empty heading is the document primary heading regardless of section type');
 $assert(str_contains($multiHeading, '<h2 class="content-section__heading">عنوان سوم</h2>'), 'later hero headings use the secondary heading level');
 
+$cardsRendered = cms_content_render_sections(['sections' => [['type' => 'cards', 'heading' => 'ویژگی‌ها', 'items' => [['title' => 'کیفیت', 'body' => 'کنترل‌شده'], ['title' => 'تولید', 'body' => 'پیوسته']]]]]);
+$assert(str_contains($cardsRendered, 'content-section__cards') && str_contains($cardsRendered, '<h3>کیفیت</h3>') && str_contains($cardsRendered, '<p>پیوسته</p>'), 'renderer emits accessible semantic card markup');
+$escapedCards = cms_content_render_sections(['sections' => [['type' => 'cards', 'items' => [['title' => '<script>', 'body' => '<img onerror=alert(1)>']]]]]);
+$assert(str_contains($escapedCards, '&lt;script&gt;') && str_contains($escapedCards, '&lt;img onerror=alert(1)&gt;') && !str_contains($escapedCards, '<script>'), 'renderer escapes card content as text');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'cards', 'items' => []]]]), 'renderer rejects empty card collections');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'cards', 'items' => array_fill(0, 7, ['title' => 'عنوان', 'body' => 'متن'])]]]), 'renderer rejects more than six cards');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'cards', 'items' => [['title' => 'عنوان']]]]]), 'renderer rejects incomplete card item objects');
+
 echo 'OK: ' . $checks . " assertions\n";
