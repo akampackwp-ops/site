@@ -70,8 +70,14 @@ function cms_content_render_sanitize_html(string $source): string
         if (!$loaded) {
             throw new InvalidArgumentException('HTML source could not be parsed.');
         }
-        $root = $dom->getElementById('cms-html-root');
-        if (!$root) {
+        $root = null;
+        foreach ($dom->getElementsByTagName('div') as $candidate) {
+            if ($candidate->getAttribute('id') === 'cms-html-root') {
+                $root = $candidate;
+                break;
+            }
+        }
+        if (!$root instanceof DOMElement) {
             throw new InvalidArgumentException('HTML root could not be found.');
         }
         $allowed = ['section','div','header','footer','main','article','aside','nav','h1','h2','h3','h4','h5','h6','p','span','strong','b','em','i','u','s','small','blockquote','ul','ol','li','dl','dt','dd','figure','figcaption','picture','source','img','a','br','hr','table','thead','tbody','tfoot','tr','th','td'];
