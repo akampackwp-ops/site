@@ -93,3 +93,6 @@ $throws(static fn () => cms_content_admin_decode_source(json_encode(['sections' 
 $throws(static fn () => cms_content_admin_decode_source(json_encode(['sections' => [['type' => 'cards', 'items' => array_fill(0, 7, ['title' => 'عنوان', 'body' => 'متن'])]]], JSON_THROW_ON_ERROR)), 'admin decoder rejects more than six cards');
 
 echo 'OK: ' . $tests . " assertions\n";
+
+$throws(static fn () => cms_content_admin_decode_source('{"title":"x","sections":[{"type":"html","html":""}]}'), 'empty imported HTML sections are rejected');
+$assert(cms_content_admin_decode_source('{"title":"x","sections":[{"type":"html","html":"<section><h2>عنوان</h2></section>"}]}')['sections'][0]['type'] === 'html', 'imported HTML sections are accepted by the private content schema');
