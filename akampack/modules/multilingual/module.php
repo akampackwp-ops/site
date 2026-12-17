@@ -298,6 +298,14 @@ return [
                     KEY mod_multilingual_translation_job_source_index (source_content_id, locale)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
+            cms_multilingual_build_locale_map($pdo);
+            $activeLocales = $pdo->query(
+                'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
+            )->fetchAll(PDO::FETCH_COLUMN);
+            foreach ($activeLocales as $locale) {
+                cms_multilingual_build_shared_chrome($pdo, (string) $locale, true);
+                cms_multilingual_queue_locale_url_rebuild($pdo, (string) $locale);
+            }
         },
     ],
     'routes' => [],
