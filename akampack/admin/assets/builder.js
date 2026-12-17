@@ -115,7 +115,16 @@ const mediaPicker=(()=>{
    if((response.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='application/json'){failureMessage='سرور به‌جای اطلاعات JSON، صفحه یا پاسخ دیگری فرستاد؛ مسیر و خطای PHP را بررسی کنید.';throw new Error('unexpected media picker content type');}
    const result=await response.json();
    if(sequence!==requestSequence)return;
-   if(!result||!Array.isArray(result.items)||result.items.length>36||!result.items.every(validMediaItem)||!Number.isSafeInteger(result.total)||result.total<0||!Number.isSafeInteger(result.page)||result.page<1||!Number.isSafeInteger(result.total_pages)||result.total_pages!==Math.max(1,Math.ceil(result.total/36))||result.page>result.total_pages||result.items.length>result.total)throw new Error('invalid media picker response');
+   if(!result||typeof result!=='object')throw new Error('invalid media picker response: پاسخ خالی یا غیرشیء');
+   if(!Array.isArray(result.items))throw new Error('invalid media picker response: فهرست فایل‌ها آرایه نیست');
+   if(result.items.length>36)throw new Error('invalid media picker response: تعداد فایل‌های صفحه بیشتر از ۳۶ است');
+   const invalidItemIndex=result.items.findIndex(item=>!validMediaItem(item));
+   if(invalidItemIndex!==-1)throw new Error('invalid media picker response: مشخصات فایل شماره '+(invalidItemIndex+1)+' معتبر نیست');
+   if(!Number.isSafeInteger(result.total)||result.total<0)throw new Error('invalid media picker response: تعداد کل فایل‌ها معتبر نیست');
+   if(!Number.isSafeInteger(result.page)||result.page<1)throw new Error('invalid media picker response: شماره صفحه معتبر نیست');
+   if(!Number.isSafeInteger(result.total_pages)||result.total_pages!==Math.max(1,Math.ceil(result.total/36)))throw new Error('invalid media picker response: تعداد صفحات با تعداد کل فایل‌ها سازگار نیست');
+   if(result.page>result.total_pages)throw new Error('invalid media picker response: شماره صفحه از تعداد صفحات بیشتر است');
+   if(result.items.length>result.total)throw new Error('invalid media picker response: تعداد فایل‌های این صفحه از تعداد کل بیشتر است');
    message.textContent=result.total?result.total+' فایل در کتابخانه':'هنوز فایلی در کتابخانه نیست.';
    result.items.forEach(item=>{
     const card=el('article','builder-media-item'),preview=item.mime_type.startsWith('video/')?el('video','builder-media-preview'):el('img','builder-media-preview');
