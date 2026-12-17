@@ -57,14 +57,14 @@ function cms_content_admin_decode_source(mixed $source): array
         if (!is_array($document['sections']) || !array_is_list($document['sections']) || count($document['sections']) > 50) {
             throw new InvalidArgumentException('Content sections must be an ordered list of at most 50 sections.');
         }
-        $allowedSectionKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_position', 'palette'];
+        $allowedSectionKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette'];
         foreach ($document['sections'] as $section) {
             if (!is_array($section) || array_is_list($section) || !isset($section['type'])
                 || !is_string($section['type']) || !in_array($section['type'], ['hero', 'text', 'image_text'], true)
                 || array_diff(array_keys($section), $allowedSectionKeys) !== []) {
                 throw new InvalidArgumentException('Content section structure is not supported.');
             }
-            foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048, 'image_alt' => 500] as $field => $limit) {
+            foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048, 'image_alt' => 500, 'image_caption' => 1000] as $field => $limit) {
                 if (array_key_exists($field, $section) && (!is_string($section[$field])
                     || strlen($section[$field]) > $limit || preg_match('//u', $section[$field]) !== 1)) {
                     throw new InvalidArgumentException('Content section text is invalid or oversized.');
