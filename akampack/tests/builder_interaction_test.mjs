@@ -46,6 +46,7 @@ const required = [
   "signal:requestController.signal",
   "typeof item.alt_text==='string'?item.alt_text.slice(0,500):''",
   "const chooseMediaForSection=i=>mediaPicker(item=>",
+  "canvas.querySelector('[data-section-index="'+i+'"] img')?.focus();",
   "if(!image){status.textContent='نشانی تصویر انتخاب‌شده معتبر نیست؛ تصویر قبلی حفظ شد.';return;}",
   "img.addEventListener('click',editImageUrl)",
   "img.setAttribute('aria-label','جایگزینی تصویر از کتابخانه رسانه')",
