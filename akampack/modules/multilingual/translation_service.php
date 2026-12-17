@@ -835,8 +835,8 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     }
 
     $oldEntryQuery = $pdo->prepare(
-        'SELECT slug, content_type, html_path, body_html_path
-         FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+        'SELECT pending_body_html_path FROM mod_multilingual_entries
+         WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
     );
     $oldEntryQuery->execute([
         'source_id' => $result['source_content_id'],
@@ -879,17 +879,25 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
 
         $statement = $pdo->prepare(
             "INSERT INTO mod_multilingual_entries
-                (source_content_id, content_type, locale, category_id, slug, title, excerpt, status,
-                 body_html_path, body_html_hash, source_revision, source_hash, seo_title, seo_description)
+                (source_content_id, content_type, locale, status,
+                 pending_category_id, pending_slug, pending_title, pending_excerpt,
+                 pending_body_html_path, pending_body_html_hash, pending_source_revision,
+                 pending_source_hash, pending_seo_title, pending_seo_description)
              VALUES
-                (:source_content_id, :content_type, :locale, :category_id, :slug, :title, :excerpt, 'review',
-                 :body_html_path, :body_html_hash, :source_revision, :source_hash, :seo_title, :seo_description)
-             ON DUPLICATE KEY UPDATE category_id = VALUES(category_id), slug = VALUES(slug),
-                title = VALUES(title), excerpt = VALUES(excerpt), status = 'review', html_path = NULL,
-                body_html_path = VALUES(body_html_path), body_html_hash = VALUES(body_html_hash), html_hash = NULL,
-                source_revision = VALUES(source_revision), source_hash = VALUES(source_hash),
-                seo_title = VALUES(seo_title), seo_description = VALUES(seo_description),
-                equivalence_verified = 0, verified_by = NULL, verified_at = NULL"
+                (:source_content_id, :content_type, :locale, 'review',
+                 :category_id, :slug, :title, :excerpt, :body_html_path, :body_html_hash,
+                 :source_revision, :source_hash, :seo_title, :seo_description)
+             ON DUPLICATE KEY UPDATE
+                pending_category_id = VALUES(pending_category_id),
+                pending_slug = VALUES(pending_slug),
+                pending_title = VALUES(pending_title),
+                pending_excerpt = VALUES(pending_excerpt),
+                pending_body_html_path = VALUES(pending_body_html_path),
+                pending_body_html_hash = VALUES(pending_body_html_hash),
+                pending_source_revision = VALUES(pending_source_revision),
+                pending_source_hash = VALUES(pending_source_hash),
+                pending_seo_title = VALUES(pending_seo_title),
+                pending_seo_description = VALUES(pending_seo_description)"
         );
         $statement->execute([
             'source_content_id' => $result['source_content_id'],
@@ -913,22 +921,15 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         throw $exception;
     }
 
+    // Only discard a superseded unpublished candidate. The active published
+    // body and HTML remain untouched until the replacement is fully published.
     if (is_array($oldEntry)) {
-        $publicPath = (string) ($oldEntry['html_path'] ?? '');
-        if (preg_match('/\\Apublished\\/' . preg_quote($result['locale'], '/') . '\\/' . preg_quote($result['content_type'], '/') . '\\/[a-z0-9-]+\\/index\\.html\\z/D', $publicPath) === 1) {
-            $root = realpath(dirname(__DIR__, 2));
-            if ($root !== false) {
-                $oldPublicFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $publicPath);
-                if (!is_link($oldPublicFile) && is_file($oldPublicFile)
-                    && cms_multilingual_path_within(realpath($oldPublicFile) ?: '', $root)) @unlink($oldPublicFile);
-            }
-        }
-        $oldBodyPath = (string) ($oldEntry['body_html_path'] ?? '');
-        if ($oldBodyPath !== '' && $oldBodyPath !== $relative
-            && preg_match('/\\Atranslations\\/' . preg_quote($result['locale'], '/') . '\\/' . preg_quote($result['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $oldBodyPath) === 1) {
-            $oldBodyFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldBodyPath);
-            if (!is_link($oldBodyFile) && is_file($oldBodyFile)
-                && cms_multilingual_path_within(realpath($oldBodyFile) ?: '', $privateRoot)) @unlink($oldBodyFile);
+        $oldPendingPath = (string) ($oldEntry['pending_body_html_path'] ?? '');
+        if ($oldPendingPath !== '' && $oldPendingPath !== $relative
+            && preg_match('/\\Atranslations\\/' . preg_quote($result['locale'], '/') . '\\/' . preg_quote($result['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $oldPendingPath) === 1) {
+            $oldPendingFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldPendingPath);
+            if (!is_link($oldPendingFile) && is_file($oldPendingFile)
+                && cms_multilingual_path_within(realpath($oldPendingFile) ?: '', $privateRoot)) @unlink($oldPendingFile);
         }
     }
 
@@ -937,7 +938,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         'locale' => $result['locale'],
         'title' => $result['metadata']['title'],
         'status' => 'review',
-        'body_html_path' => $relative,
+        'pending_body_html_path' => $relative,
         'body_html_hash' => $htmlHash,
     ];
 }
