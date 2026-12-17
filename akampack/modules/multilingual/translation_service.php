@@ -2112,7 +2112,16 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
     $archiveQueue->execute(['reason' => $reason]);
-    if ($source['status'] !== 'published' || !is_string($source['source_hash'])) return;
+    if (!is_string($source['source_hash'])) return;
+    if ($source['status'] !== 'published') {
+        $pdo->prepare(
+            "UPDATE mod_multilingual_translation_jobs
+             SET status = 'cancelled', last_error = 'Source is not published',
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE source_content_id = :source_id AND status IN ('pending','processing','failed')"
+        )->execute(['source_id' => $sourceId]);
+        return;
+    }
     $pdo->prepare(
         "UPDATE mod_multilingual_translation_jobs
          SET status = 'cancelled', last_error = 'Superseded by a newer source revision',
