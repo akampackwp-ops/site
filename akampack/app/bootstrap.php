@@ -131,3 +131,8 @@ function cms_db(array $config): PDO
     ]);
     return $pdo;
 }
+
+
+// The core owns module discovery and runtime registration.
+require_once __DIR__ . '/module_manager.php';
+cms_modules_boot();
