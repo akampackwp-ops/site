@@ -40,7 +40,7 @@ $page = min($page, $totalPages);
 $items = cms_content_repository_list($pdo, $type, $limit, ($page - 1) * $limit, $search, $status);
 $listPath = $type === 'page' ? 'pages.php' : 'articles.php';
 $listUrl = CMS_BASE_PATH . '/admin/' . $listPath
-    . '&status=' . rawurlencode($status) . '&q=' . rawurlencode($search);
+    . '?status=' . rawurlencode($status) . '&q=' . rawurlencode($search);
 $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
     ? cms_content_admin_flash_take($_SESSION)
     : null;
@@ -61,14 +61,9 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 </header>
 <?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ذخیره شد.</div><?php endif; ?>
 <div class="content-toolbar">
-<nav class="content-tabs" aria-label="بخش محتوا">
-<a class="<?= $type === 'page' ? 'selected' : '' ?>"<?= $type === 'page' ? ' aria-current="page"' : '' ?> href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>">برگه‌ها</a>
-<a class="<?= $type === 'article' ? 'selected' : '' ?>"<?= $type === 'article' ? ' aria-current="page"' : '' ?> href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>">مقالات</a>
-</nav>
-<a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content-create.php?type=' . $type) ?>">ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
+<a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-create.php' : 'article-create.php')) ?>">ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
 </div>
 <form class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">
-<input type="hidden" name="type" value="<?= cms_escape($type) ?>">
 <label>جست‌وجو در عنوان یا نشانی<input type="search" name="q" maxlength="120" value="<?= cms_escape($search) ?>" placeholder="عنوان یا slug"></label>
 <label>وضعیت<select name="status"><option value="all"<?= $status === 'all' ? ' selected' : '' ?>>همه وضعیت‌ها</option><option value="draft"<?= $status === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $status === 'published' ? ' selected' : '' ?>>منتشرشده</option><option value="archived"<?= $status === 'archived' ? ' selected' : '' ?>>بایگانی</option></select></label>
 <button class="secondary" type="submit">اعمال فیلتر</button>
@@ -86,7 +81,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <td dir="ltr"><?= cms_escape((string) $item['slug']) ?></td>
 <td><?= $item['status'] === 'draft' ? 'پیش‌نویس' : ($item['status'] === 'published' ? 'منتشرشده' : 'بایگانی') ?></td>
 <td><?= cms_escape((string) $item['updated_at']) ?></td>
-<td><?php if ($item['status'] === 'draft'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/content-edit.php?id=' . rawurlencode((string) $item['public_id'])) ?>">ویرایش پیش‌نویس</a><?php else: ?>—<?php endif; ?></td>
+<td><?php if ($item['status'] === 'draft'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode((string) $item['public_id'])) ?>">ویرایش پیش‌نویس</a><?php else: ?>—<?php endif; ?></td>
 </tr>
 <?php endforeach; ?>
 <?php if ($items === []): ?><tr><td colspan="5"><?= ($search !== '' || $status !== 'all') ? 'محتوایی با فیلترهای انتخاب‌شده پیدا نشد.' : 'هنوز محتوایی در این بخش ثبت نشده است.' ?></td></tr><?php endif; ?>
