@@ -14,7 +14,9 @@ function cms_multilingual_provider_configuration(): ?array
     $model = getenv('KAVEH_TRANSLATION_MODEL');
     if (!is_string($endpoint) || trim($endpoint) === ''
         || !is_string($apiKey) || trim($apiKey) === ''
-        || !is_string($model) || trim($model) === '') {
+        || !is_string($model) || trim($model) === ''
+        || preg_match('/[\\r\\n\\x00-\\x1F\\x7F]/', $apiKey) === 1
+        || preg_match('/[\\r\\n\\x00-\\x1F\\x7F]/', $model) === 1) {
         return null;
     }
     $parts = parse_url(trim($endpoint));
@@ -46,7 +48,16 @@ function cms_multilingual_provider_configuration(): ?array
             throw new RuntimeException('میزبان سرویس ترجمه به نشانی شبکه خصوصی یا رزروشده اشاره می‌کند.');
         }
     }
-    return ['endpoint' => trim($endpoint), 'api_key' => trim($apiKey), 'model' => trim($model)];
+    $port = isset($parts['port']) ? (int) $parts['port'] : 443;
+    if ($port < 1 || $port > 65535) throw new RuntimeException('درگاه سرویس ترجمه معتبر نیست.');
+    $pinnedIp = $resolved[0];
+    $curlIp = str_contains($pinnedIp, ':') ? '[' . $pinnedIp . ']' : $pinnedIp;
+    return [
+        'endpoint' => trim($endpoint),
+        'api_key' => trim($apiKey),
+        'model' => trim($model),
+        'resolve_entry' => $host . ':' . $port . ':' . $curlIp,
+    ];
 }
 
 /** Send one fixed-locale package and accept only a JSON package response. */
@@ -105,6 +116,7 @@ function cms_multilingual_provider_translate(array $package): array
         CURLOPT_SSL_VERIFYPEER => true,
         CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_RESOLVE => [$config['resolve_entry']],
         CURLOPT_WRITEFUNCTION => static function ($curl, string $chunk) use (&$response): int {
             if (strlen($response) + strlen($chunk) > 4_194_304) return 0;
             $response .= $chunk;
