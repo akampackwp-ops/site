@@ -184,7 +184,8 @@ try {
     fwrite(STDOUT, "Migration 006 schema state: " . $authVersionColumnState . "\n");
     fwrite(STDOUT, "Migration 007 content schema state: " . $contentSchemaState . "\n");
     fwrite(STDOUT, "Migration 008 media schema state: " . $mediaSchemaState . "\n");
-    fwrite(STDOUT, "Migration 009 media visibility state: " . $mediaVisibilityState . "\n");
+    fwrite(STDOUT, "Migration 013 SEO keyword state: " . $contentSeoKeywordState . "\n");
+    fwrite(STDOUT, "Migration 014 media visibility column count: " . $mediaVisibilityColumnCount . "\n");
     fwrite(STDOUT, "Migration 010 menu schema state: " . $menusSchemaState . "\n");
     fwrite(STDOUT, "Migration 011 settings schema state: " . $settingsSchemaState . "\n");
 
