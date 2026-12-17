@@ -430,4 +430,7 @@ $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer
 $assert(str_contains($renderer, "'image_caption' => 1000") && str_contains($contentAdmin, "'image_caption' => 1000"), 'admin decoder and renderer enforce the same 1000-byte image caption limit');
 $assert(str_contains($builder, 'image_caption:1000') && str_contains($builder, 'زیرنویس تصویر'), 'builder exposes a bounded optional image caption field');
 $assert(str_contains($renderer, '<figcaption class="content-section__caption">') && str_contains($rendererCss, '.content-section__caption'), 'renderer emits semantic captions with dedicated shared styling');
-echo "Content admin route contract tests passed (356 assertions).\n";
+$assert(str_contains($contentAdmin, "Image captions require an image-text section with an image URL."), 'admin decoder requires a valid image section before accepting a caption');
+$assert(str_contains($renderer, "Image captions require an image-text section with an image URL."), 'renderer independently enforces image caption prerequisites');
+$assert(str_contains($builder, "if(s.image_caption&& (s.type!=='image_text'||!image))"), 'builder rejects orphaned captions before saving or previewing');
+echo "Content admin route contract tests passed (359 assertions).\\n";echo "Content admin route contract tests passed (356 assertions).\n";
