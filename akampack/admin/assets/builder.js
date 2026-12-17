@@ -14,7 +14,9 @@ const validImage=value=>{
 const normalize=value=>{
  if(!value||typeof value!=='object'||Array.isArray(value))value={};
  const sections=Array.isArray(value.sections)?value.sections:[];
- return {title:typeof value.title==='string'?value.title:(titleInput?.value||'عنوان محتوا'),sections:sections.filter(s=>s&&typeof s==='object'&&!Array.isArray(s)&&allowed.has(s.type)).slice(0,50).map(s=>({type:s.type,eyebrow:typeof s.eyebrow==='string'?s.eyebrow:'',heading:typeof s.heading==='string'?s.heading:'عنوان بخش',body:typeof s.body==='string'?s.body:'',image_url:validImage(s.image_url),image_position:s.image_position==='left'?'left':'right',palette:['light','muted','dark'].includes(s.palette)?s.palette:'light'}))};
+ const normalized=sections.filter(s=>s&&typeof s==='object'&&!Array.isArray(s)&&allowed.has(s.type)).slice(0,50).map(s=>({type:s.type,eyebrow:typeof s.eyebrow==='string'?s.eyebrow:'',heading:typeof s.heading==='string'?s.heading:'عنوان بخش',body:typeof s.body==='string'?s.body:'',image_url:validImage(s.image_url),image_position:s.image_position==='left'?'left':'right',palette:['light','muted','dark'].includes(s.palette)?s.palette:'light'}));
+ if(normalized.length===0&&typeof value.body==='string'&&value.body!=='')normalized.push({type:'text',eyebrow:'',heading:typeof value.heading==='string'?value.heading:(typeof value.title==='string'?value.title:'متن'),body:value.body,image_url:'',image_position:'right',palette:'light'});
+ return Object.assign({},value,{title:typeof value.title==='string'?value.title:(titleInput?.value||'عنوان محتوا'),sections:normalized});
 };
 const sync=()=>{source.value=JSON.stringify(data,null,2);status.textContent='تغییرات در فرم آماده ثبت است؛ برای ذخیره نهایی دکمه ذخیره را بزنید.';};
 const setField=(i,k,v)=>{if(data.sections[i]){data.sections[i][k]=v;sync();}};
@@ -61,5 +63,8 @@ const render=()=>{
 try{data=normalize(JSON.parse(source.value));}catch(_){data=normalize({sections:[]});}
 titleInput?.addEventListener('input',()=>{data.title=titleInput.value;sync();});
 buttons.forEach(b=>b.addEventListener('click',()=>{if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر محتوا مجاز است.';return;}const type=b.dataset.addSection;if(!allowed.has(type))return;data.sections.push({type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را انتخاب کنید و همین‌جا ویرایش کنید.',image_url:'',image_position:'right',palette:'light'});selected=data.sections.length-1;sync();render();canvas.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});}));
-source.form.addEventListener('submit',sync);source.value=JSON.stringify(data,null,2);render();
+let sourceInvalid=false;
+source.addEventListener('change',()=>{try{data=normalize(JSON.parse(source.value));sourceInvalid=false;status.textContent='ساختار پیشرفته بارگذاری شد.';render();}catch(_){sourceInvalid=true;status.textContent='ساختار JSON معتبر نیست؛ قبل از ذخیره آن را اصلاح کنید.';}});
+source.form.addEventListener('submit',event=>{if(sourceInvalid){event.preventDefault();status.textContent='ابتدا خطای ساختار JSON را اصلاح کنید.';return;}sync();});
+source.value=JSON.stringify(data,null,2);render();
 })();
