@@ -1,3 +1,4 @@
+@import url("../../assets/typography.css");
 main{width:min(1120px,100%);margin:0 auto;padding:32px 20px 60px}
 h2{margin:0 0 16px;font-size:16px}
 .layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr);gap:18px;align-items:start}

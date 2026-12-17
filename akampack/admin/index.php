@@ -12,15 +12,20 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
 
 $user = cms_require_permission('dashboard.view');
 
+function cms_admin_icon(string $name): string
+{
+    return '<svg class="icon" aria-hidden="true"><use href="' . cms_escape(CMS_BASE_PATH . '/assets/icons.svg#' . $name) . '"></use></svg>';
+}
+
 $navigation = [
-    ['label' => 'نمای کلی', 'permission' => 'dashboard.view', 'active' => true],
-    ['label' => 'برگه‌ها', 'permission' => 'content.manage', 'target' => 'pages'],
-    ['label' => 'مقالات', 'permission' => 'content.manage', 'target' => 'articles'],
-    ['label' => 'رسانه', 'permission' => 'media.manage'],
-    ['label' => 'فهرست‌ها', 'permission' => 'menus.manage'],
-    ['label' => 'کاربران', 'permission' => 'users.manage'],
-    ['label' => 'گزارش امنیتی', 'permission' => 'roles.manage'],
-    ['label' => 'تنظیمات', 'permission' => 'settings.manage'],
+    ['label' => 'نمای کلی', 'icon' => 'layout-dashboard', 'permission' => 'dashboard.view', 'active' => true],
+    ['label' => 'برگه‌ها', 'icon' => 'files', 'permission' => 'content.manage', 'target' => 'pages'],
+    ['label' => 'مقالات', 'icon' => 'newspaper', 'permission' => 'content.manage', 'target' => 'articles'],
+    ['label' => 'رسانه', 'icon' => 'image', 'permission' => 'media.manage'],
+    ['label' => 'فهرست‌ها', 'icon' => 'list', 'permission' => 'menus.manage'],
+    ['label' => 'کاربران', 'icon' => 'users', 'permission' => 'users.manage'],
+    ['label' => 'گزارش امنیتی', 'icon' => 'shield-check', 'permission' => 'roles.manage'],
+    ['label' => 'تنظیمات', 'icon' => 'settings', 'permission' => 'settings.manage'],
 ];
 
 $visibleNavigation = array_values(array_filter(
@@ -29,12 +34,12 @@ $visibleNavigation = array_values(array_filter(
 ));
 
 $modules = [
-    ['title' => 'برگه‌ها', 'description' => 'مدیریت مستقل برگه‌های سایت', 'permission' => 'content.manage', 'target' => 'pages'],
-    ['title' => 'مقالات', 'description' => 'مدیریت مستقل نوشته‌ها و مقالات', 'permission' => 'content.manage', 'target' => 'articles'],
-    ['title' => 'رسانه', 'description' => 'کتابخانه فایل‌ها و تصاویر', 'permission' => 'media.manage'],
-    ['title' => 'فهرست‌ها', 'description' => 'ساخت و تنظیم فهرست‌های سایت', 'permission' => 'menus.manage'],
-    ['title' => 'کاربران', 'description' => 'حساب‌ها و سطح دسترسی', 'permission' => 'users.manage'],
-    ['title' => 'تنظیمات', 'description' => 'پیکربندی عمومی سامانه', 'permission' => 'settings.manage'],
+    ['title' => 'برگه‌ها', 'icon' => 'files', 'description' => 'مدیریت مستقل برگه‌های سایت', 'permission' => 'content.manage', 'target' => 'pages'],
+    ['title' => 'مقالات', 'icon' => 'newspaper', 'description' => 'مدیریت مستقل نوشته‌ها و مقالات', 'permission' => 'content.manage', 'target' => 'articles'],
+    ['title' => 'رسانه', 'icon' => 'image', 'description' => 'کتابخانه فایل‌ها و تصاویر', 'permission' => 'media.manage'],
+    ['title' => 'فهرست‌ها', 'icon' => 'list', 'description' => 'ساخت و تنظیم فهرست‌های سایت', 'permission' => 'menus.manage'],
+    ['title' => 'کاربران', 'icon' => 'users', 'description' => 'حساب‌ها و سطح دسترسی', 'permission' => 'users.manage'],
+    ['title' => 'تنظیمات', 'icon' => 'settings', 'description' => 'پیکربندی عمومی سامانه', 'permission' => 'settings.manage'],
 ];
 $visibleModules = array_values(array_filter(
     $modules,
@@ -55,7 +60,7 @@ $visibleModules = array_values(array_filter(
 <nav class="nav" aria-label="ناوبری مدیریت">
 <?php foreach ($visibleNavigation as $item): ?>
 <?php if (!empty($item['active'])): ?>
-<a class="active" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-current="page"><?= cms_escape($item['label']) ?></a>
+<a class="active" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-current="page"><?= cms_admin_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'content.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['target'] ?? 'pages') . '.php') ?>"><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'users.manage'): ?>
@@ -65,7 +70,7 @@ $visibleModules = array_values(array_filter(
 <?php elseif ($item['permission'] === 'roles.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/roles.php') ?>"><?= cms_escape($item['label']) ?></a>
 <?php else: ?>
-<span aria-disabled="true" title="این بخش هنوز آماده نشده است"><?= cms_escape($item['label']) ?></span>
+<span aria-disabled="true" title="این بخش هنوز آماده نشده است"><?= cms_admin_icon($item['icon']) ?><?= cms_escape($item['label']) ?></span>
 <?php endif; ?>
 <?php endforeach; ?>
 </nav>
@@ -98,7 +103,7 @@ $visibleModules = array_values(array_filter(
 <div class="grid">
 <?php foreach ($visibleModules as $module): ?>
 <article class="card">
-<h3><?php if ($module['permission'] === 'content.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($module['target'] ?? 'pages') . '.php') ?>"><?= cms_escape($module['title']) ?></a><?php else: ?><?= cms_escape($module['title']) ?><?php endif; ?></h3>
+<h3><?php if ($module['permission'] === 'content.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($module['target'] ?? 'pages') . '.php') ?>"><?= cms_admin_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php else: ?><?= cms_admin_icon($module['icon']) ?><?= cms_escape($module['title']) ?><?php endif; ?></h3>
 <p><?= cms_escape($module['description']) ?></p>
 <?php if ($module['permission'] === 'content.manage'): ?><span class="state">فعال</span><?php else: ?><span class="state">در حال آماده‌سازی</span><?php endif; ?>
 </article>

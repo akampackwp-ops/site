@@ -1,3 +1,4 @@
+@import url("../../assets/typography.css");
 .content-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0}
 .content-tabs{display:flex;gap:8px}
 .content-tabs a,.pagination a,.content-table a{color:#31576a;text-decoration:none}

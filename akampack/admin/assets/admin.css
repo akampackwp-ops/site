@@ -1,6 +1,7 @@
+@import url("../../assets/typography.css");
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#1d2b35;--muted:#71808a;--line:#e2e8ec;--surface:#fff;--canvas:#f4f7f8;--accent:#234b60}
-body{margin:0;background:var(--canvas);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:Dana,Tahoma,Arial,sans-serif}
 button{font:inherit}
 .layout{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
 .sidebar{display:flex;flex-direction:column;gap:28px;padding:26px 18px;background:#fff;border-left:1px solid var(--line)}

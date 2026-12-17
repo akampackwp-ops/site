@@ -1,0 +1,80 @@
+ 
+
+ 
+
+html[lang="fa"] {
+  direction: rtl;
+}
+
+html[lang="fa"] body {
+  font-family: Dana, sans-serif;
+  font-feature-settings: "ss01";
+  text-align: start;
+  padding-inline-start: max(0px, env(safe-area-inset-right));
+  padding-inline-end: max(0px, env(safe-area-inset-left));
+}
+
+html[lang="fa"] :where(h1, h2, h3, h4) {
+  text-align: start;
+}
+
+html[lang="fa"] :where(input, textarea, select) {
+  direction: rtl;
+  text-align: start;
+}
+
+ 
+html[lang="fa"] .about-media {
+  padding-inline-start: 0px;
+  padding-inline-end: 38px;
+}
+
+html[lang="fa"] .about-media::before {
+  inset: 38px 38px 0px 0px!important;
+}
+@media (max-width: 1000px) {
+   
+  html[lang="fa"] header .primary-nav {
+    right: auto;
+    left: 0;
+    border-radius: 0 20px 20px 0;
+    box-shadow: 20px 0 60px rgba(0,0,0,.3);
+    transform: translateX(-105%);
+    transform-origin: left center;
+  }
+
+  html[lang="fa"] header .primary-nav.is-open {
+    transform: translateX(0);
+  }
+
+  html[lang="fa"] header .nav-close {
+    right: auto;
+    left: 17px;
+  }
+}
+
+ 
+html[lang="fa"] {
+  --certificate-slide-next-x: 70px;
+  --certificate-slide-prev-x: -70px;
+}
+
+ 
+@media (max-width: 760px) {
+  html[lang="fa"] .heading.split {
+    align-items: flex-start !important;
+    text-align: start;
+  }
+}
+ 
+@media (max-width: 560px) {
+  html[lang="fa"] .heading.split > div,
+  html[lang="fa"] .heading.split > div > .eyebrow,
+  html[lang="fa"] .heading.split > div > h2 {
+    text-align: right;
+  }
+}
+
+.content-block.text-list .buying-list li {
+    padding: 14px 15px 15px 0;
+}

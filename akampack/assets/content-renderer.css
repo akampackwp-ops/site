@@ -1,3 +1,4 @@
+@import url("typography.css");
 .content-section{padding:clamp(36px,6vw,76px) 20px;background:#fff;color:#20333d}
 .content-section--muted{background:#f0f4f6;color:#20333d}
 .content-section--dark{background:#233b49;color:#fff}
@@ -19,6 +20,6 @@
 .content-section--hero{min-height:320px}
 @media(max-width:700px){.content-section{padding:36px 16px}.content-section__inner{align-items:stretch;flex-direction:column}.content-section__media,.content-section--image-left .content-section__media,.content-section--image-right .content-section__media{order:1;flex-basis:auto}.content-section__body,.content-section--image-left .content-section__body,.content-section--image-right .content-section__body{order:2}.content-section__media img{max-height:320px}}
 
-.content-preview{margin:0;font-family:Tahoma,Arial,sans-serif}
-.content-preview__notice{position:sticky;inset-block-start:0;z-index:10;padding:10px 16px;background:#fff3d8;color:#654b16;border-bottom:1px solid #e8d8ae;font:13px/1.8 Tahoma,Arial,sans-serif;text-align:center}
+.content-preview{margin:0;font-family:Dana,Tahoma,Arial,sans-serif}
+.content-preview__notice{position:sticky;inset-block-start:0;z-index:10;padding:10px 16px;background:#fff3d8;color:#654b16;border-bottom:1px solid #e8d8ae;font:13px/1.8 Dana,Tahoma,Arial,sans-serif;text-align:center}
 .content-preview__notice a{margin-inline-start:12px;color:inherit}
