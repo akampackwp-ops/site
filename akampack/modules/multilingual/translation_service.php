@@ -163,9 +163,18 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         throw new InvalidArgumentException('فراداده منبع یا زبان مقصد معتبر نیست.');
     }
 
+    $sourceRowQuery = $pdo->prepare(
+        'SELECT content_type, source_hash FROM content_items WHERE public_id = :id LIMIT 1'
+    );
+    $sourceRowQuery->execute(['id' => $id]);
+    $sourceRow = $sourceRowQuery->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($sourceRow) || $sourceRow['content_type'] !== $type) {
+        throw new InvalidArgumentException('نوع محتوای منبع با شناسه آن مطابقت ندارد.');
+    }
     $loaded = cms_content_json_load($type, $id);
     if ($loaded['document']['revision'] !== $source['revision']
-        || !hash_equals($loaded['hash'], $source['sha256'])) {
+        || !hash_equals($loaded['hash'], $source['sha256'])
+        || !hash_equals((string) $sourceRow['source_hash'], $loaded['hash'])) {
         throw new RuntimeException('منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است؛ خروجی جدید بگیرید.');
     }
 
