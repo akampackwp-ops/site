@@ -313,21 +313,19 @@ function cms_content_repository_update(
     $metadata['content_type'] = $existing['content_type'];
     $metadata = cms_content_metadata_validate($metadata);
 
-    if ($targetStatus === 'published') {
-        if ($publishedAtUtc === '') {
+    if ($publishedAtUtc === '') {
             $publishedAtUtc = gmdate('Y-m-d H:i:s');
         }
-        $publishedAt = DateTimeImmutable::createFromFormat(
+    $publishedAt = DateTimeImmutable::createFromFormat(
             '!Y-m-d H:i:s',
             $publishedAtUtc,
             new DateTimeZone('UTC')
         );
-        $dateErrors = DateTimeImmutable::getLastErrors();
-        if ($publishedAt === false
-            || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
-            || $publishedAt->format('Y-m-d H:i:s') !== $publishedAtUtc) {
-            throw new InvalidArgumentException('A valid UTC publication date and time are required.');
-        }
+    $dateErrors = DateTimeImmutable::getLastErrors();
+    if ($publishedAt === false
+        || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
+        || $publishedAt->format('Y-m-d H:i:s') !== $publishedAtUtc) {
+        throw new InvalidArgumentException('A valid UTC content date and time are required.');
     }
 
     $source = null;
@@ -340,14 +338,11 @@ function cms_content_repository_update(
             $content,
             $expectedHash
         );
-        $statusSql = $targetStatus === 'published'
-            ? "status = 'published', published_at = :published_at"
-            : "status = 'draft', published_at = NULL";
         $statement = $pdo->prepare(
             "UPDATE content_items
              SET slug = :slug, title = :title, excerpt = :excerpt,
                  seo_keyword = :seo_keyword, seo_title = :seo_title, seo_description = :seo_description,
-                 {$statusSql}, source_hash = :source_hash
+                 status = :target_status, published_at = :published_at, source_hash = :source_hash
              WHERE public_id = :public_id AND status = :expected_status AND source_hash = :expected_hash"
         );
         $statement->execute([
@@ -357,7 +352,8 @@ function cms_content_repository_update(
             'seo_keyword' => $metadata['seo_keyword'],
             'seo_title' => $metadata['seo_title'],
             'seo_description' => $metadata['seo_description'],
-            ...($targetStatus === 'published' ? ['published_at' => $publishedAtUtc] : []),
+            'target_status' => $targetStatus,
+            'published_at' => $publishedAtUtc,
             'source_hash' => $source['hash'],
             'public_id' => $publicId,
             'expected_status' => $existing['status'],
