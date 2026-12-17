@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/content_json.php';
 require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
 require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
+require_once __DIR__ . '/provider_adapter.php';
 
 /** Escape one JSON Pointer token according to RFC 6901. */
 function cms_multilingual_pointer_token(string $token): string
