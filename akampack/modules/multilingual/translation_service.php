@@ -538,7 +538,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
         $source = $pdo->prepare('SELECT source_hash FROM content_items WHERE public_id = :id');
         $source->execute(['id' => $entry['source_content_id']]);
         $currentHash = $source->fetchColumn();
-        if ($force || !is_string($currentHash) || !hash_equals((string) $entry['source_hash'], $currentHash)) {
+        if (!$force && (!is_string($currentHash) || !hash_equals((string) $entry['source_hash'], $currentHash))) {
             $insert->execute([
                 'target_type' => 'entry',
                 'target_key' => $entry['source_content_id'],
