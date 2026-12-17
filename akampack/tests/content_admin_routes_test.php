@@ -304,4 +304,14 @@ $assert(str_contains($read('admin/assets/builder.js'), "source.addEventListener(
 $assert(str_contains($read('app/content_admin.php'), "['hero', 'text', 'image_text']"), 'server validates an explicit allowlist of section types');
 $assert(str_contains($read('app/content_admin.php'), "['light', 'muted', 'dark']"), 'server validates section palette options');
 $assert(str_contains($read('app/content_admin.php'), "['left', 'right']"), 'server validates image placement options');
-echo "Content admin route contract tests passed (238 assertions).\n";
+$preview = $read('admin/content-preview.php');
+$renderer = $read('app/content_renderer.php');
+$assert(str_contains($preview, "cms_require_permission('content.manage')"), 'private preview requires content permission');
+$assert(str_contains($preview, "['GET', 'HEAD']") && str_contains($preview, "header('Allow: GET, HEAD')"), 'preview route is read-only');
+$assert(str_contains($preview, "\$item['status'] !== 'draft'"), 'preview refuses non-draft content');
+$assert(str_contains($preview, 'cms_content_repository_find(cms_auth_db(), $id)'), 'preview loads canonical repository content');
+$assert(str_contains($preview, 'cms_content_render_document($item[\'source_document\'][\'content\'])'), 'preview uses the shared server-side renderer');
+$assert(str_contains($preview, '/assets/content-renderer.css'), 'preview loads shared section CSS');
+$assert(str_contains($edit, '/admin/content-preview.php?id=') && str_contains($edit, 'target="_blank"'), 'draft editor links to its saved private preview');
+$assert(str_contains($renderer, 'htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, \'UTF-8\')'), 'shared renderer escapes user content');
+echo "Content admin route contract tests passed (246 assertions).\\n";
