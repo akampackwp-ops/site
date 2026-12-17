@@ -581,8 +581,8 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
             (:source_content_id, :content_type, :locale, :category_id, :slug, :title, :excerpt, 'review',
              :html_path, :html_hash, :source_revision, :source_hash, :seo_title, :seo_description)
          ON DUPLICATE KEY UPDATE category_id = VALUES(category_id), slug = VALUES(slug),
-            title = VALUES(title), excerpt = VALUES(excerpt), status = 'review',
-            html_path = VALUES(html_path), html_hash = VALUES(html_hash),
+            title = VALUES(title), excerpt = VALUES(excerpt), status = 'review', html_path = NULL,
+            body_html_path = VALUES(body_html_path), html_hash = VALUES(html_hash),
             source_revision = VALUES(source_revision), source_hash = VALUES(source_hash),
             seo_title = VALUES(seo_title), seo_description = VALUES(seo_description),
             equivalence_verified = 0, verified_by = NULL, verified_at = NULL"
@@ -595,7 +595,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         'slug' => $result['metadata']['slug'],
         'title' => $result['metadata']['title'],
         'excerpt' => $result['metadata']['excerpt'] !== '' ? $result['metadata']['excerpt'] : null,
-        'html_path' => $relative,
+        'body_html_path' => $relative,
         'html_hash' => $htmlHash,
         'source_revision' => $result['source_revision'],
         'source_hash' => $result['source_hash'],
@@ -634,7 +634,7 @@ function cms_multilingual_shared_value(PDO $pdo, string $locale, string $key, st
 /** Translate a menu URL to its locale-specific page/article slug when a translation exists. */
 function cms_multilingual_localize_url(PDO $pdo, string $locale, string $url, string $basePath): string
 {
-    if (preg_match('/\\A/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?\\z/D', $url, $match) === 1) {
+    if (preg_match('~\\A/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?\\z~D', $url, $match) === 1) {
         $query = $pdo->prepare(
             'SELECT slug FROM mod_multilingual_entries
              WHERE locale = :locale AND content_type = :type AND source_content_id = (
@@ -766,7 +766,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     }
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
-    $relative = (string) $entry['html_path'];
+    $relative = (string) $entry['body_html_path'];
     if (preg_match('/\\Atranslations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $relative) !== 1) {
         throw new RuntimeException('مسیر HTML ترجمه معتبر نیست.');
     }
