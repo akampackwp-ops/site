@@ -112,7 +112,7 @@ $assert(str_contains($builderCss, '.builder-media-dialog') && str_contains($buil
 $assert(str_contains($builder, 'انتخاب چند تصویر') && str_contains($builder, 'تأیید انتخاب‌ها'), 'media picker supports explicit multi-image selection');
 $assert(str_contains($builder, "mimeType:'video'") && str_contains($builder, "mimeType:'image'") && str_contains($builder, 'builder-media-preview'), 'builder can select video and image media independently');
 $assert(str_contains($builder, 'تغییر ویدئو') && str_contains($builder, 'تغییر کاور') && str_contains($builder, 'video_poster'), 'HTML video controls keep video and poster selection independent');
-$assert(str_contains($builder, 'convertImageToVideo') && str_contains($builder, 'ویدئو جایگزین شد؛ تصویر قبلی به‌عنوان کاور حفظ شد.'), 'a hero image can be converted to a library video while retaining its cover');
+$assert(str_contains($builder, 'convertImageToVideo') && str_contains($builder, 'convertBackgroundToVideo') && str_contains($builder, 'ویدئو جایگزین شد؛ تصویر قبلی به‌عنوان کاور حفظ شد.'), 'hero image and CSS background can become library videos while retaining their covers');
 $assert(str_contains($builder, 'video_url') && str_contains($builder, 'video_poster') && str_contains($builder, 'builder-video-preview'), 'structured hero sections support video and separate cover fields');
 $assert(str_contains($builder, 'event.shiftKey') && str_contains($builder, 'selectedItems'), 'media picker supports shift-range and persistent multi-selection');
 $assert(str_contains($builder, 'sliderSelector') && str_contains($builder, 'sliderImages'), 'HTML slider images are detected and can be replaced as a set');
