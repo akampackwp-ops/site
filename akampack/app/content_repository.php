@@ -141,7 +141,7 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
         'content_type' => $metadata['content_type'],
         'slug' => $metadata['slug'],
         'title' => $metadata['title'],
-        'status' => $targetStatus,
+        'status' => 'draft',
         'source_hash' => $source['hash'],
         'revision' => $source['revision'],
     ];
