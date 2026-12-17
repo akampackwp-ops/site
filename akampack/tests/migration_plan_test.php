@@ -276,4 +276,10 @@ foreach ($mediaConstraintCases as [$label, $createdAtIndex, $authorForeignKey, $
 }
 
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + 4) . " cases).\n";
+if (!cms_migration_default_matches('NULL', null)
+    || !cms_migration_default_matches(null, null)
+    || cms_migration_default_matches('0', null)) {
+    throw new RuntimeException('MariaDB SQL NULL default compatibility test failed.');
+}
+
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + 7) . " cases).\n";
