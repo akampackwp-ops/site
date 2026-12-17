@@ -20,9 +20,9 @@ Options -Indexes
   RewriteRule ^$ static.php?locale=fa-IR&type=home [QSA,END]
   RewriteRule ^page/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ static.php?locale=fa-IR&type=page&slug=$1 [QSA,END]
   RewriteRule ^article/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ static.php?locale=fa-IR&type=article&slug=$1 [QSA,END]
-  RewriteRule ^([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ static.php?locale=$1&type=$2&slug=$3 [QSA,END]
-  RewriteRule ^([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/articles/?$ static.php?locale=$1&type=archive [QSA,END]
-  RewriteRule ^([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/?$ static.php?locale=$1&type=home [QSA,END]
+  RewriteRule ^(?!api(?:/|$))([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ static.php?locale=$1&type=$2&slug=$3 [QSA,END]
+  RewriteRule ^(?!api(?:/|$))([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/articles/?$ static.php?locale=$1&type=archive [QSA,END]
+  RewriteRule ^(?!api(?:/|$))([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/?$ static.php?locale=$1&type=home [QSA,END]
 
   # Internal application code and non-public operational directories.
   RewriteRule ^(app|storage|private|tests|vendor|docs|database|migrations|\.git|\.github)(/|$) - [F,L,NC]
