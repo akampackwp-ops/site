@@ -17,6 +17,8 @@ $assert = static function (bool $condition, string $label): void {
 };
 
 $list = $read('admin/content.php');
+$statusRoute = $read('admin/content-status.php');
+$repository = $read('app/content_repository.php');
 $pagesRoute = $read('admin/pages.php');
 $pageCreateRoute = $read('admin/page-create.php');
 $articleCreateRoute = $read('admin/article-create.php');
@@ -454,4 +456,12 @@ $assert(str_contains($builder, "برای حذف تصویر، ابتدا زیرن
 $assert(str_contains($builder, "altInput.addEventListener('input'"), 'builder synchronizes alternative text while the user types');
 $assert(str_contains($builder, "setField(i,'image_alt',altInput.value,altInput)"), 'builder restores oversized alternative text before it enters the source model');
 $assert(str_contains($builderCss, '.builder-image-caption') && str_contains($builderCss, '.palette-dark .builder-image-caption'), 'builder image captions remain readable on light and dark section palettes');
-echo "Content admin route contract tests passed (380 assertions).\n";
+$assert(str_contains($list, 'name="action" value="archive"') && str_contains($list, 'name="action" value="restore"'), 'content list exposes archive and restore actions');
+$assert(str_contains($list, 'name="expected_hash"') && str_contains($list, 'cms_csrf_token()'), 'archive forms carry CSRF and optimistic source hash');
+$assert(str_contains($statusRoute, "cms_require_permission('content.manage')") && str_contains($statusRoute, 'cms_csrf_valid'), 'status route requires content permission and CSRF');
+$assert(str_contains($statusRoute, 'cms_content_repository_set_archive_state'), 'status route delegates transitions to repository');
+$assert(str_contains($repository, "($expectedStatus === 'draft' && $targetStatus === 'archived')") && str_contains($repository, "($expectedStatus === 'archived' && $targetStatus === 'draft')"), 'repository only permits draft/archive transitions');
+$assert(!str_contains($statusRoute, "'published'"), 'status route never exposes a publish action');
+$assert(str_contains($auditWriter, "'content_archived'") && str_contains($auditWriter, "'content_restored'"), 'archive transitions are allow-listed for audit');
+$assert(str_contains($auditPage, "'content_archived'") && str_contains($auditPage, "'content_restored'"), 'audit page labels archive transitions');
+echo "Content admin route contract tests passed (388 assertions).\n";
