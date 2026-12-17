@@ -186,10 +186,10 @@ const openContextMenu=(index,x,y)=>{
  closeContextMenu(false);contextInvoker=canvas.querySelector('[data-section-index="'+index+'"]');selected=index;renderOutline();
  const menu=el('div','builder-context-menu');menu.setAttribute('role','menu');menu.setAttribute('aria-label','عملیات سکشن');
  const actions=[
-  ['تکثیر سکشن',()=>{if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن مجاز است.';return;}data.sections.splice(index+1,0,JSON.parse(JSON.stringify(data.sections[index])));selected=index+1;sync();render();}],
+  ['تکثیر سکشن',()=>{if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن مجاز است.';return;}data.sections.splice(index+1,0,JSON.parse(JSON.stringify(data.sections[index])));selected=index+1;sync();render();canvas.querySelector('[data-section-index="'+selected+'"]')?.focus();}],
   ['انتقال به بالا',()=>{if(index>0)reorder(index,index-1);}],
   ['انتقال به پایین',()=>{if(index<data.sections.length-1)reorder(index,index+1);}],
-  ['حذف سکشن',()=>{if(confirm('این سکشن حذف شود؟')){data.sections.splice(index,1);selected=Math.min(index,data.sections.length-1);sync();render();}}]
+  ['حذف سکشن',()=>{if(confirm('این سکشن حذف شود؟')){data.sections.splice(index,1);selected=Math.min(index,data.sections.length-1);sync();render();const next=canvas.querySelector('[data-section-index="'+selected+'"]');if(next)next.focus();else buttons[0]?.focus();}}]
  ];
  actions.forEach(([label,action],i)=>{const button=el('button',i===3?'is-danger':'',label);button.type='button';button.setAttribute('role','menuitem');button.disabled=(i===1&&index===0)||(i===2&&index===data.sections.length-1)||(i===3&&data.sections.length===0);button.addEventListener('click',()=>{closeContextMenu();action();});menu.append(button);});
  document.body.append(menu);contextMenu=menu;
