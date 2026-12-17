@@ -1,5 +1,21 @@
 Options -Indexes
 
+# Allow the CMS media uploader to receive large batches when PHP runs as Apache module.
+<IfModule mod_php.c>
+  php_value upload_max_filesize 100M
+  php_value post_max_size 520M
+  php_value max_file_uploads 20
+  php_value max_execution_time 300
+  php_value max_input_time 300
+</IfModule>
+<IfModule php_module>
+  php_value upload_max_filesize 100M
+  php_value post_max_size 520M
+  php_value max_file_uploads 20
+  php_value max_execution_time 300
+  php_value max_input_time 300
+</IfModule>
+
 # Deny private configuration, install markers, dependency manifests and dotfiles.
 <FilesMatch "(^\.|(^|/)(config\.php|installed\.lock|composer\.(json|lock)|phpunit\.xml|Dockerfile|Makefile)$)">
   Require all denied
