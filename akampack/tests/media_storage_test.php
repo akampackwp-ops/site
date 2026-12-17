@@ -100,6 +100,11 @@ $assert(str_contains($builder, 'item.url') && str_contains($builder, 'item.alt_t
 $assert(str_contains($builder, 'انتخاب از کتابخانه رسانه') && str_contains($builder, 'URLSearchParams'), 'builder offers searchable media selection');
 $assert(!str_contains($builder, 'item.visibility') && !str_contains($builder, 'privatePath') && !str_contains($builder, 'mediaCsrf'), 'builder has no media visibility or publish handling');
 $assert(str_contains($builderCss, '.builder-media-dialog') && str_contains($builderCss, '.builder-media-list'), 'media picker dialog and grid retain responsive styles');
+$assert(str_contains($builder, 'انتخاب چند تصویر') && str_contains($builder, 'تأیید انتخاب‌ها'), 'media picker supports explicit multi-image selection');
+$assert(str_contains($builder, 'event.shiftKey') && str_contains($builder, 'selectedItems'), 'media picker supports shift-range and persistent multi-selection');
+$assert(str_contains($builder, 'sliderSelector') && str_contains($builder, 'sliderImages'), 'HTML slider images are detected and can be replaced as a set');
+$assert(str_contains($builder, 'scrollSnapshot') && str_contains($builder, 'preventScroll:true') && str_contains($builder, 'window.scrollTo'), 'media dialog restores the editor scroll position and focus');
+$assert(str_contains($builderCss, '.builder-media-item.is-selected') && str_contains($builderCss, '.builder-media-confirm'), 'multi-selection state and confirmation are visibly styled');
 
 $assert(str_contains($mediaCss, 'columns:4 210px') && str_contains($mediaCss, 'height:auto'), 'gallery uses masonry columns and natural image proportions');
 $assert(str_contains($mediaCss, 'border:2px dashed'), 'upload target keeps its dashed outline');
