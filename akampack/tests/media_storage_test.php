@@ -93,7 +93,7 @@ $assert(str_contains($repository, 'function cms_media_repository_count') && str_
 $assert(!str_contains($page, 'media-filters') && !str_contains($page, 'name="q"') && !str_contains($page, 'name="type"'), 'media gallery has no search or MIME filter controls');
 $assert(str_contains($page, 'cms_media_repository_list($pdo, 1, 48)') && !str_contains($page, 'pagination'), 'media gallery lists newest files directly without filtered pagination');
 $assert(str_contains($page, 'post_max_size') && str_contains($page, 'UPLOAD_ERR_INI_SIZE') && str_contains($page, 'UPLOAD_ERR_NO_TMP_DIR'), 'upload page explains PHP request-size and individual upload errors');
-$assert(str_contains($jsfPlaceholder = file_get_contents($root . '/admin/assets/media.js'), 'extensionTypes[extension]'), 'client upload validation accepts known file extensions when the browser omits MIME type');
+$assert(str_contains($mediaJs, 'extensionTypes[extension]'), 'client upload validation accepts known file extensions when the browser omits MIME type');
 $assert(str_contains($page, '$totalPages') && str_contains($page, '$filterQuery'), 'pagination preserves active filters');
 $assert(str_contains($page, 'number_format($totalItems)'), 'media library displays the matching result count');
 
