@@ -10,7 +10,10 @@ require_once __DIR__ . '/installation_preflight.php';
 $applicationRoot = dirname(__DIR__);
 $rootConfig = $applicationRoot . '/config.php';
 $documentRootInput = isset($_SERVER['DOCUMENT_ROOT']) ? (string) $_SERVER['DOCUMENT_ROOT'] : '';
-if (cms_installation_path_has_symlink_component($applicationRoot)
+if (!cms_installation_path_input_is_valid($applicationRoot)
+    || !cms_installation_path_input_is_valid($rootConfig)
+    || ($documentRootInput !== '' && !cms_installation_path_input_is_valid($documentRootInput))
+    || cms_installation_path_has_symlink_component($applicationRoot)
     || cms_installation_path_is_root((string) realpath($applicationRoot))
     || ($documentRootInput !== '' && cms_installation_path_has_symlink_component($documentRootInput))
     || cms_installation_path_has_symlink_component($rootConfig)) {
