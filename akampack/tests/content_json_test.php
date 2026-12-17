@@ -110,7 +110,7 @@ try {
         'cleanup refuses when immutable revision is missing'
     );
     $assert(is_file($jsonRoot . '/pages/' . $missingRevisionId . '.json'), 'missing revision cleanup preserves current source');
-    $tests += 6;
+    $tests += 2;
 
     if (PHP_OS_FAMILY !== 'Windows' && function_exists('symlink')) {
         $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
