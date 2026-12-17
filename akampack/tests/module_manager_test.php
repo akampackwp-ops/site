@@ -20,6 +20,17 @@ if (!is_string($managerSource)
     throw new RuntimeException('Failed module-state writes must clean their temporary file and preserve the original exception.');
 }
 
+$adminSource = file_get_contents(dirname(__DIR__) . '/admin/modules.php');
+if (!is_string($adminSource)
+    || !str_contains($adminSource, "header('Allow: GET, HEAD, POST')")
+    || !str_contains($adminSource, "http_response_code(405)")
+    || !str_contains($adminSource, "http_response_code(403)")
+    || !str_contains($adminSource, 'CMS module lifecycle operation failed (')
+    || !str_contains($adminSource, 'عملیات ماژول انجام نشد.')
+    || str_contains($adminSource, '$error = $exception->getMessage()')) {
+    throw new RuntimeException('Module management must reject unsupported methods and avoid exposing lifecycle exception details.');
+}
+
 $counterPath = $private . DIRECTORY_SEPARATOR . 'loads.txt';
 $eventsPath = $private . DIRECTORY_SEPARATOR . 'events.txt';
 $manifest = [
