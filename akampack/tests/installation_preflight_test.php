@@ -274,7 +274,7 @@ $assert(strpos($bootstrapSource, 'if (is_link($rootConfig))') < strpos($bootstra
 $assert(str_contains($helperSource, "'Private storage permissions'"), 'preflight reports private root permission status');
 $assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
 $assert(str_contains($helperSource, 'function cms_installation_path_input_is_valid') && str_contains($helperSource, 'trim($path)'), 'shared helper validates path input before filesystem APIs');
-$assert(str_contains($helperSource, "if ($windows) {") && str_contains($helperSource, 'UNC path'), 'shared helper distinguishes Windows drive/UNC paths from POSIX absolute paths');
+$assert(str_contains($helperSource, 'if ($windows) {') && str_contains($helperSource, "preg_match('#\\A//[^/]+/[^/]+"), 'shared helper distinguishes Windows drive/UNC paths from POSIX absolute paths');
 $assert(str_contains($installerSource, "$privateInput = $_POST['private_path'];"), 'installer preserves the raw private path until validation');
 $assert(str_contains($installerSource, "!cms_installation_path_input_is_valid($privateInput)"), 'installer rejects raw private path control bytes before path resolution');
 $assert(str_contains($installerSource, '$privateInputValid ? realpath($privateInput) : false'), 'installer validates path bytes before realpath');
