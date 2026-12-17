@@ -263,13 +263,17 @@ function cms_content_json_load(string $type, string $id): array
 /** Validate the persisted envelope and its source-language content tree. */
 function cms_content_json_validate_document(mixed $document, string $type, string $id): void
 {
-    $updatedAt = is_array($document) && is_string($document['updated_at'] ?? null)
-        ? DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:sP', $document['updated_at'])
+    $timestamp = is_array($document) && is_string($document['updated_at'] ?? null)
+        ? $document['updated_at']
+        : '';
+    $timestampHasExpectedShape = preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}\z/D', $timestamp) === 1;
+    $updatedAt = $timestampHasExpectedShape
+        ? DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:sP', $timestamp)
         : false;
     $dateErrors = DateTimeImmutable::getLastErrors();
     $updatedAtIsValid = $updatedAt instanceof DateTimeImmutable
         && ($dateErrors === false || ($dateErrors['warning_count'] === 0 && $dateErrors['error_count'] === 0))
-        && $updatedAt->format('Y-m-d\\TH:i:sP') === $document['updated_at'];
+        && $updatedAt->format('Y-m-d\\TH:i:sP') === $timestamp;
     if (!is_array($document) || array_is_list($document)
         || ($document['format'] ?? null) !== CMS_CONTENT_JSON_FORMAT
         || ($document['content_id'] ?? null) !== $id
