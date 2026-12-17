@@ -1104,6 +1104,48 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     return 'published/' . $locale . '/articles/index.html';
 }
 
+/** Generate the Persian home archive from SQL metadata and the shared source-language shell. */
+function cms_multilingual_build_source_archive(PDO $pdo): string
+{
+    $settings = cms_settings_repository_get($pdo);
+    $rows = $pdo->query(
+        "SELECT title, slug, excerpt, content_type, published_at
+         FROM content_items WHERE status = 'published'
+         ORDER BY published_at DESC, id DESC LIMIT 50"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $heading = 'مطالب منتشرشده';
+    $body = '<section class="public-list"><h1>' . cms_content_render_escape($heading) . '</h1><div class="public-items">';
+    foreach ($rows as $entry) {
+        $type = $entry['content_type'] === 'article' ? 'article' : 'page';
+        $label = $type === 'article' ? 'مقاله' : 'برگه';
+        $url = cms_multilingual_base_path() . '/' . $type . '/' . rawurlencode((string) $entry['slug']) . '/';
+        $body .= '<article class="public-item"><span>' . cms_content_render_escape($label) . '</span><h2><a href="'
+            . cms_content_render_escape($url) . '">' . cms_content_render_escape((string) $entry['title']) . '</a></h2>';
+        if (is_string($entry['excerpt']) && $entry['excerpt'] !== '') {
+            $body .= '<p>' . cms_content_render_escape($entry['excerpt']) . '</p>';
+        }
+        $body .= '</article>';
+    }
+    if ($rows === []) $body .= '<p>هنوز مطلبی منتشر نشده است.</p>';
+    $body .= '</div></section>';
+    $document = cms_multilingual_build_document(
+        $pdo,
+        'fa-IR',
+        'rtl',
+        (string) $settings['site_name'],
+        (string) $settings['site_tagline'],
+        $body,
+        '',
+        'article',
+        ''
+    );
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $directory = cms_multilingual_ensure_directory($root, ['published', 'fa-IR']);
+    cms_multilingual_write_html($directory, 'index.html', $document);
+    return 'published/fa-IR/index.html';
+}
+
 /** Build the Persian source HTML directly from the canonical private JSON document. */
 function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
 {
@@ -1124,6 +1166,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
     if ($item['status'] !== 'published') {
         if (!is_link($path) && is_file($path) && cms_multilingual_path_within(realpath($path) ?: '', $root)) @unlink($path);
+        cms_multilingual_build_source_archive($pdo);
         return true;
     }
 
@@ -1142,6 +1185,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         $sourceId
     );
     cms_multilingual_write_html($directory, 'index.html', $document);
+    cms_multilingual_build_source_archive($pdo);
     return true;
 }
 
