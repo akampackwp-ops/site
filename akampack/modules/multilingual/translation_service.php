@@ -2936,7 +2936,12 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         $seenContent[$contentKey] = true;
         $seenSlugs[$slugKey] = true;
         $slugsByLocale[$validated['locale']][$validated['metadata']['slug']] = $validated['source_content_id'];
-        $validatedPackages[] = $validated;
+        // Retain only small metadata during preflight; never hold thousands of full translated documents in memory.
+        $validatedPackages[] = [
+            'source_content_id' => $validated['source_content_id'],
+            'locale' => $validated['locale'],
+            'metadata' => $validated['metadata'],
+        ];
     }
     // Check existing slug ownership in bounded queries rather than one query per page.
     foreach ($slugsByLocale as $locale => $localeSlugs) {
@@ -3022,8 +3027,9 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         $localesToRefresh[$locale] = true;
         $localesWithSharedChanges[$locale] = true;
     }
-    foreach ($bundle['content_packages'] as $packageIndex => $package) {
-        $result = cms_multilingual_import_and_store($pdo, $package, $validatedPackages[$packageIndex]);
+    foreach ($bundle['content_packages'] as $package) {
+        // Re-read and validate one source at a time so memory remains bounded for large bundles.
+        $result = cms_multilingual_import_and_store($pdo, $package);
         $localesToRefresh[$result['locale']] = true;
         $sourceIdsToRefresh[$result['source_content_id']] = true;
         $published++;
