@@ -2924,8 +2924,7 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     }
     // A source page's language switcher depends on its published translations.
     foreach (array_keys($sourceIdsToRefresh) as $sourceId) {
-        cms_multilingual_build_source_entry($pdo, (string) $sourceId);
-        cms_multilingual_rebuild_source_equivalents($pdo, (string) $sourceId);
+        cms_multilingual_queue_source_change($pdo, (string) $sourceId, 'translation-published');
     }
     if ($sourceIdsToRefresh !== []) cms_multilingual_build_source_archive($pdo);
     cms_multilingual_build_sitemap($pdo);
