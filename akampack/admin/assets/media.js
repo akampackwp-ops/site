@@ -77,7 +77,7 @@
             const files = Array.from(event.dataTransfer?.files || []);
             if (!files.length) return;
             if (files.length > 20) {
-                status.textContent = 'در هر بار حداکثر ۲۰ تصویر انتخاب کن.';
+                status.textContent = 'در هر بار حداکثر ۲۰ فایل انتخاب کن.';
                 return;
             }
             const transfer = new DataTransfer();
@@ -95,7 +95,7 @@
                 return;
             }
             form.dataset.submitting = '1';
-            status.textContent = 'در حال بارگذاری تصاویر…';
+            status.textContent = 'در حال بارگذاری فایل‌ها…';
             const submit = form.querySelector('button[type="submit"]');
             if (submit) submit.disabled = true;
             HTMLFormElement.prototype.submit.call(form);
