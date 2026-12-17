@@ -1532,57 +1532,112 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         $publicRoot,
         ['published', $locale, $entry['content_type'], $publishSlug]
     );
-    $output = cms_multilingual_write_html($outputDir, 'index.html', $document);
-    $publicRelative = 'published/' . $locale . '/' . $entry['content_type'] . '/' . $publishSlug . '/index.html';
-    if (($entry['status'] ?? '') === 'published'
-        && (string) $entry['slug'] !== $publishSlug
-        && (string) ($entry['html_path'] ?? '') !== '') {
-        cms_multilingual_record_slug_redirect(
-            $publicRoot,
-            $locale,
-            (string) $entry['content_type'],
-            (string) $entry['slug'],
-            $publishSlug
-        );
+    $output = $outputDir . DIRECTORY_SEPARATOR . 'index.html';
+    if (is_link($output) || (file_exists($output) && !is_file($output))) {
+        throw new RuntimeException('فایل خروجی مقصد معتبر نیست.');
     }
-    $update = $pdo->prepare(
-        "UPDATE mod_multilingual_entries
-         SET category_id = :category_id, slug = :slug, title = :title, excerpt = :excerpt,
-             body_html_path = :body_html_path, body_html_hash = :body_html_hash,
-             source_revision = :source_revision, source_hash = :source_hash,
-             seo_title = :seo_title, seo_description = :seo_description,
-             pending_category_id = NULL, pending_slug = NULL, pending_title = NULL,
-             pending_excerpt = NULL, pending_body_html_path = NULL, pending_body_html_hash = NULL,
-             pending_source_revision = NULL, pending_source_hash = NULL,
-             pending_seo_title = NULL, pending_seo_description = NULL,
-             status = 'published', html_path = :html_path, html_hash = :html_hash,
-             equivalence_verified = 1, verified_by = :actor, verified_at = CURRENT_TIMESTAMP,
-             published_at = CURRENT_TIMESTAMP
-         WHERE id = :id"
-    );
-    $update->execute([
-        'category_id' => $publishCategoryId !== null ? (int) $publishCategoryId : null,
-        'slug' => $publishSlug,
-        'title' => $publishTitle,
-        'excerpt' => $publishExcerpt !== '' ? $publishExcerpt : null,
-        'body_html_path' => $relative,
-        'body_html_hash' => hash('sha256', $bodyHtml),
-        'source_revision' => (int) $publishSourceRevision,
-        'source_hash' => $publishSourceHash,
-        'seo_title' => $publishSeoTitle !== '' ? $publishSeoTitle : null,
-        'seo_description' => $publishSeoDescription !== '' ? $publishSeoDescription : null,
-        'html_path' => $publicRelative,
-        'html_hash' => hash('sha256', $document),
-        'actor' => $actorId > 0 ? $actorId : null,
-        'id' => (int) $entry['id'],
-    ]);
-    if ($update->rowCount() !== 1) {
-        if ($publicRelative !== (string) ($entry['html_path'] ?? '') && is_file($output) && !is_link($output)) {
-            @unlink($output);
-        }
-        throw new RuntimeException('رکورد ترجمه هنگام انتشار تغییر کرده یا حذف شده است.');
-    }
+    // Clear a stale 410 before the new slug becomes public.
     cms_multilingual_clear_slug_redirect($publicRoot, $locale, (string) $entry['content_type'], $publishSlug);
+    $stageName = 'index-stage-' . bin2hex(random_bytes(8)) . '.html';
+    $stagePath = cms_multilingual_write_html($outputDir, $stageName, $document);
+    $backupPath = null;
+    if (is_file($output)) {
+        $backupPath = $output . '.backup.' . bin2hex(random_bytes(8));
+        if (!@copy($output, $backupPath)) {
+            @unlink($stagePath);
+            throw new RuntimeException('نسخه پشتیبان خروجی قبلی ساخته نشد.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($backupPath, 0600);
+    }
+    $publicRelative = 'published/' . $locale . '/' . $entry['content_type'] . '/' . $publishSlug . '/index.html';
+    $slugChanged = ($entry['status'] ?? '') === 'published'
+        && (string) $entry['slug'] !== $publishSlug
+        && (string) ($entry['html_path'] ?? '') !== '';
+    if ($pdo->inTransaction()) {
+        @unlink($stagePath);
+        if (is_string($backupPath) && is_file($backupPath)) @unlink($backupPath);
+        throw new RuntimeException('انتشار ترجمه به اتصال بدون تراکنش نیاز دارد.');
+    }
+    $pdo->beginTransaction();
+    $swapped = false;
+    try {
+        $update = $pdo->prepare(
+            "UPDATE mod_multilingual_entries
+             SET category_id = :category_id, slug = :slug, title = :title, excerpt = :excerpt,
+                 body_html_path = :body_html_path, body_html_hash = :body_html_hash,
+                 source_revision = :source_revision, source_hash = :source_hash,
+                 seo_title = :seo_title, seo_description = :seo_description,
+                 pending_category_id = NULL, pending_slug = NULL, pending_title = NULL,
+                 pending_excerpt = NULL, pending_body_html_path = NULL, pending_body_html_hash = NULL,
+                 pending_source_revision = NULL, pending_source_hash = NULL,
+                 pending_seo_title = NULL, pending_seo_description = NULL,
+                 status = 'published', html_path = :html_path, html_hash = :html_hash,
+                 equivalence_verified = 1, verified_by = :actor, verified_at = CURRENT_TIMESTAMP,
+                 published_at = CURRENT_TIMESTAMP
+             WHERE id = :id"
+        );
+        $update->execute([
+            'category_id' => $publishCategoryId !== null ? (int) $publishCategoryId : null,
+            'slug' => $publishSlug,
+            'title' => $publishTitle,
+            'excerpt' => $publishExcerpt !== '' ? $publishExcerpt : null,
+            'body_html_path' => $relative,
+            'body_html_hash' => hash('sha256', $bodyHtml),
+            'source_revision' => (int) $publishSourceRevision,
+            'source_hash' => $publishSourceHash,
+            'seo_title' => $publishSeoTitle !== '' ? $publishSeoTitle : null,
+            'seo_description' => $publishSeoDescription !== '' ? $publishSeoDescription : null,
+            'html_path' => $publicRelative,
+            'html_hash' => hash('sha256', $document),
+            'actor' => $actorId > 0 ? $actorId : null,
+            'id' => (int) $entry['id'],
+        ]);
+        $verify = $pdo->prepare(
+            "SELECT html_path, html_hash, status FROM mod_multilingual_entries WHERE id = :id LIMIT 1"
+        );
+        $verify->execute(['id' => (int) $entry['id']]);
+        $verifiedRow = $verify->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($verifiedRow) || $verifiedRow['status'] !== 'published'
+            || $verifiedRow['html_path'] !== $publicRelative
+            || !is_string($verifiedRow['html_hash'])
+            || !hash_equals($verifiedRow['html_hash'], hash('sha256', $document))) {
+            throw new RuntimeException('فراداده ترجمه پیش از جایگزینی خروجی تأیید نشد.');
+        }
+        if (!@rename($stagePath, $output)) {
+            throw new RuntimeException('جایگزینی اتمیک خروجی ترجمه ناموفق بود.');
+        }
+        $swapped = true;
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        if ($swapped) {
+            if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) {
+                @copy($backupPath, $output);
+            } elseif (is_file($output) && !is_link($output)) {
+                @unlink($output);
+            }
+        }
+        if (is_file($stagePath) && !is_link($stagePath)) @unlink($stagePath);
+        if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) @unlink($backupPath);
+        throw $exception;
+    }
+    if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) {
+        if (!@unlink($backupPath)) error_log('Multilingual publish backup cleanup failed: ' . $backupPath);
+    }
+    if ($slugChanged) {
+        try {
+            cms_multilingual_record_slug_redirect(
+                $publicRoot,
+                $locale,
+                (string) $entry['content_type'],
+                (string) $entry['slug'],
+                $publishSlug
+            );
+        } catch (Throwable $exception) {
+            // Keep the old public file below if the redirect cannot be recorded.
+            error_log('Multilingual slug redirect creation failed: ' . $exception->getMessage());
+        }
+    }
     // Retire old generated files only after the new output and metadata are committed.
     $oldPublic = (string) ($entry['html_path'] ?? '');
     if ($oldPublic !== '' && $oldPublic !== $publicRelative
