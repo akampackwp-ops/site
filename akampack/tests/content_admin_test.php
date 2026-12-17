@@ -48,6 +48,10 @@ $assert(count($builderDocument['sections']) === 2, 'builder accepts ordered supp
 $assert($builderDocument['sections'][1]['image_position'] === 'left', 'builder preserves image position option');
 $altDocument = cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/sample.webp","image_alt":"نمای نزدیک محصول"}]}');
 $assert($altDocument['sections'][0]['image_alt'] === 'نمای نزدیک محصول', 'admin decoder preserves explicit image alternative text');
+$captionDocument = cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_caption":"نمای محصول"}]}');
+$assert($captionDocument['sections'][0]['image_caption'] === 'نمای محصول', 'admin decoder preserves an explicit image caption');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_caption":false}]}'), 'admin decoder rejects non-string image captions');
+$throws(static fn () => cms_content_admin_decode_source(json_encode(['sections' => [['type' => 'image_text', 'image_caption' => str_repeat('x', 1001)]]], JSON_THROW_ON_ERROR)), 'admin decoder rejects image captions beyond 1000 UTF-8 bytes');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_alt":12}]}'), 'admin decoder rejects non-string image alternative text');
 $throws(static fn () => cms_content_admin_decode_source(json_encode(['sections' => [['type' => 'image_text', 'image_alt' => str_repeat('x', 501)]]], JSON_THROW_ON_ERROR)), 'admin decoder rejects image alternative text beyond 500 UTF-8 bytes');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"unknown"}]}'), 'builder rejects unknown section types');
