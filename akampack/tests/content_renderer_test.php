@@ -50,4 +50,4 @@ $assert(str_contains($escapedImage, '&quot; onerror=&quot;alert(1)'), 'image URL
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'palette' => '']]]), 'empty palette values rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => array_fill(0, 51, ['type' => 'text'])]), 'more than fifty sections rejected');
 
-echo 'OK: ' . $checks . " assertions\\n";
+echo 'OK: ' . $checks . " assertions\n";
