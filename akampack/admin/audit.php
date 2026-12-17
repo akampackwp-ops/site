@@ -49,6 +49,8 @@ $eventLabels = [
     'content_management_csrf_rejected' => 'رد توکن امنیتی مدیریت محتوا',
     'content_draft_created' => 'ایجاد پیش‌نویس محتوا',
     'content_draft_updated' => 'ویرایش پیش‌نویس محتوا',
+    'content_archived' => 'بایگانی محتوا',
+    'content_restored' => 'بازگردانی محتوا به پیش‌نویس',
 ];
 
 if (is_dir($directory) && !is_link($directory) && is_readable($directory)
