@@ -1672,6 +1672,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         $lockedEntry->execute(['id' => (int) $entry['id']]);
         $lockedEntryRow = $lockedEntry->fetch(PDO::FETCH_ASSOC);
         if (!is_array($lockedEntryRow)
+            || (string) $lockedEntryRow['status'] !== (string) $entry['status']
             || (string) ($lockedEntryRow['pending_body_html_path'] ?? '') !== (string) ($entry['pending_body_html_path'] ?? '')
             || (string) ($lockedEntryRow['pending_body_html_hash'] ?? '') !== (string) ($entry['pending_body_html_hash'] ?? '')
             || (string) ($lockedEntryRow['pending_source_hash'] ?? '') !== (string) ($entry['pending_source_hash'] ?? '')) {
