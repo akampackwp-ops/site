@@ -16,26 +16,24 @@ if (($state['multilingual']['status'] ?? null) !== 'active') {
     http_response_code(404);
     exit('ماژول چندزبانه فعال نیست.');
 }
-$contentId = $_GET['content'] ?? null;
-$locale = $_GET['locale'] ?? null;
-if (!is_string($contentId) || !is_string($locale)) {
-    http_response_code(400);
-    exit('درخواست خروجی ترجمه معتبر نیست.');
-}
-$service = $GLOBALS['cms_module_services']['multilingual.translation.export_package'] ?? null;
+$service = $GLOBALS['cms_module_services']['multilingual.translation.export_bundle'] ?? null;
 if (!is_callable($service)) {
     http_response_code(503);
-    exit('سرویس خروجی ترجمه در دسترس نیست.');
+    exit('سرویس بسته یکپارچه ترجمه در دسترس نیست.');
 }
 try {
-    $package = $service(cms_auth_db(), $contentId, $locale);
-    $filename = 'translation-' . $locale . '-' . $contentId . '.json';
+    $package = $service(cms_auth_db());
+    $filename = 'kaveh-translation-bundle-' . gmdate('Ymd-His') . '.json';
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('X-Content-Type-Options: nosniff');
-    echo json_encode($package, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT);
+    header('Cache-Control: no-store');
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'HEAD') {
+        echo json_encode($package, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT);
+    }
 } catch (Throwable $exception) {
+    error_log('Multilingual bundle export failed: ' . $exception->getMessage());
     http_response_code(400);
     header('Content-Type: text/plain; charset=utf-8');
-    echo $exception->getMessage();
+    echo 'ساخت بسته ترجمه انجام نشد. گزارش خطا در گزارش PHP ثبت شده است.';
 }
