@@ -200,7 +200,7 @@ const render=()=>{
   tools.append(drag);
   card.addEventListener('contextmenu',event=>{event.preventDefault();openContextMenu(i,event.clientX,event.clientY);});
   card.addEventListener('pointerdown',event=>{if(event.pointerType!=='touch'||event.target.closest('button,input,select,a'))return;longPressTriggered=false;window.clearTimeout(longPressTimer);longPressTimer=window.setTimeout(()=>{longPressTriggered=true;openContextMenu(i,event.clientX,event.clientY);},550);});
-  ['pointerup','pointercancel','pointerleave'].forEach(name=>card.addEventListener(name,()=>window.clearTimeout(longPressTimer)));
+  ['pointerup','pointercancel','pointerleave'].forEach(name=>card.addEventListener(name,()=>{window.clearTimeout(longPressTimer);if(name==='pointerup')window.setTimeout(()=>{longPressTriggered=false;},0);}));
   card.addEventListener('click',event=>{if(longPressTriggered){event.preventDefault();event.stopPropagation();longPressTriggered=false;}});
   card.addEventListener('keydown',event=>{if((event.shiftKey&&event.key==='F10')||event.key==='ContextMenu'){event.preventDefault();const rect=card.getBoundingClientRect();openContextMenu(i,rect.left+24,rect.top+24);}});
 
