@@ -620,12 +620,14 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
         }
         $archive = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
             . DIRECTORY_SEPARATOR . 'articles' . DIRECTORY_SEPARATOR . 'index.html';
-        if ($force || $needsSharedRefresh || is_link($archive) || !is_file($archive)) {
+        if ($force || $needsSharedRefresh) {
+            $count += cms_multilingual_queue_locale_refresh($pdo, (string) $locale);
+        } elseif (is_link($archive) || !is_file($archive)) {
             $insert->execute([
                 'target_type' => 'site',
                 'target_key' => 'shared-chrome',
                 'locale' => $locale,
-                'reason' => $force ? 'forced-rebuild' : 'archive-or-shared-outdated',
+                'reason' => 'archive-missing',
             ]);
             $count += $insert->rowCount() > 0 ? 1 : 0;
         }
@@ -1567,8 +1569,9 @@ function cms_multilingual_queue_source_chrome(PDO $pdo): void
 }
 
 /** Queue every published entry and archive for one target locale. */
-function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): void
+function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
 {
+    $count = 0;
     $entries = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          SELECT 'entry', source_content_id, :locale, 'shared-source-changed', 'pending'
@@ -1576,12 +1579,14 @@ function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): void
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
     $entries->execute(['locale' => $locale, 'entry_locale' => $locale]);
+    $count += $entries->rowCount();
     $archive = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'shared-chrome', :locale, 'shared-source-changed', 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
     $archive->execute(['locale' => $locale]);
+    return $count + $archive->rowCount();
 }
 
 /** Mark shared chrome as changed whenever the menu or public site settings are edited. */
