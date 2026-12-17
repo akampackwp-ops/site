@@ -24,16 +24,26 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     $id = $_POST['id'] ?? null;
     if (($_POST['action'] ?? null) !== 'publish' || !is_string($id)
-        || !cms_media_public_id_is_valid($id)
-        || !cms_media_repository_update_visibility(cms_auth_db(), $id, 'public')) {
+        || !cms_media_public_id_is_valid($id)) {
         http_response_code(400);
-        echo json_encode(['error' => 'انتشار تصویر انتخاب‌شده انجام نشد.'], JSON_UNESCAPED_UNICODE);
+        echo json_encode(['error' => 'تصویر انتخاب‌شده معتبر نیست.'], JSON_UNESCAPED_UNICODE);
         exit;
     }
-    echo json_encode([
-        'url' => CMS_BASE_PATH . '/media.php?id=' . rawurlencode($id),
-        'visibility' => 'public',
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    try {
+        if (!cms_media_repository_update_visibility(cms_auth_db(), $id, 'public')) {
+            http_response_code(404);
+            echo json_encode(['error' => 'تصویر در کتابخانه پیدا نشد.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        echo json_encode([
+            'url' => CMS_BASE_PATH . '/media.php?id=' . rawurlencode($id),
+            'visibility' => 'public',
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    } catch (Throwable $exception) {
+        error_log('CMS media picker publish failed: ' . $exception->getCode());
+        http_response_code(500);
+        echo json_encode(['error' => 'آماده‌سازی تصویر انجام نشد.'], JSON_UNESCAPED_UNICODE);
+    }
     exit;
 }
 
