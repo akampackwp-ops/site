@@ -90,4 +90,12 @@ try {
     if (is_dir($tempRoot)) rmdir($tempRoot);
 }
 
+$registry = cms_multilingual_shared_registry();
+if (array_keys($registry['components']) !== ['navigation', 'footer']
+    || !cms_multilingual_shared_key_is_registered('menu:primary:item:12:title')
+    || !cms_multilingual_shared_key_is_registered('site:footer:site_name')
+    || cms_multilingual_shared_key_is_registered('page:body:private')) {
+    throw new RuntimeException('Shared component registration must follow the module manifest.');
+}
+
 echo "Multilingual translation tests passed.\n";
