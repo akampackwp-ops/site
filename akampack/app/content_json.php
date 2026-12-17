@@ -431,6 +431,88 @@ function cms_content_json_save(
 
 
 /**
+ * Permanently remove a content source and every immutable revision.
+ * The caller must hold the content's exclusive lock and must have removed
+ * the matching SQL row already.
+ */
+function cms_content_json_purge_locked(array $paths, string $type, string $id, string $expectedHash): void
+{
+    if (!cms_content_json_type_is_valid($type)
+        || !cms_content_json_id_is_valid($id)
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedHash) !== 1
+        || !isset($paths['current'], $paths['revisions'], $paths['revision_directory'])) {
+        throw new InvalidArgumentException('Content purge parameters are invalid.');
+    }
+
+    $current = cms_content_json_read_path($paths['current']);
+    if (!hash_equals($expectedHash, $current['hash'])) {
+        throw new RuntimeException('Content source changed; permanent cleanup was refused.');
+    }
+    $document = json_decode($current['bytes'], true, 32, JSON_THROW_ON_ERROR);
+    cms_content_json_validate_document($document, $type, $id);
+
+    $revisionDirectory = $paths['revisions'];
+    if (is_link($revisionDirectory) || !is_dir($revisionDirectory)) {
+        throw new RuntimeException('Content revision directory is missing or unsafe.');
+    }
+    $resolvedRevisionDirectory = realpath($revisionDirectory);
+    $expectedParent = realpath($paths['revision_directory']);
+    if ($resolvedRevisionDirectory === false || $expectedParent === false
+        || dirname($resolvedRevisionDirectory) !== $expectedParent) {
+        throw new RuntimeException('Content revision directory escaped its private root.');
+    }
+
+    $entries = scandir($revisionDirectory);
+    if (!is_array($entries)) {
+        throw new RuntimeException('Content revisions could not be enumerated.');
+    }
+    $revisionFiles = [];
+    $currentRevisionFound = false;
+    foreach ($entries as $entry) {
+        if ($entry === '.' || $entry === '..') {
+            continue;
+        }
+        if (preg_match('/\\A([0-9]{10})-([a-f0-9]{64})\\.json\\z/D', $entry, $matches) !== 1) {
+            throw new RuntimeException('Unexpected file found in a content revision directory.');
+        }
+        $revisionPath = $revisionDirectory . DIRECTORY_SEPARATOR . $entry;
+        if (is_link($revisionPath) || !is_file($revisionPath)) {
+            throw new RuntimeException('A content revision is missing or unsafe.');
+        }
+        $revision = cms_content_json_read_path($revisionPath);
+        if (!hash_equals($matches[2], $revision['hash'])) {
+            throw new RuntimeException('A content revision hash does not match its filename.');
+        }
+        $revisionDocument = json_decode($revision['bytes'], true, 32, JSON_THROW_ON_ERROR);
+        cms_content_json_validate_document($revisionDocument, $type, $id);
+        if ($revisionDocument['revision'] !== (int) $matches[1]) {
+            throw new RuntimeException('A content revision number does not match its filename.');
+        }
+        if ($revisionDocument['revision'] === $document['revision']
+            && hash_equals($expectedHash, $revision['hash'])) {
+            $currentRevisionFound = true;
+        }
+        $revisionFiles[] = $revisionPath;
+    }
+    if (!$currentRevisionFound || $revisionFiles === []) {
+        throw new RuntimeException('The current immutable content revision could not be verified.');
+    }
+
+    foreach ($revisionFiles as $revisionPath) {
+        if (!@unlink($revisionPath)) {
+            throw new RuntimeException('A private content revision could not be removed.');
+        }
+    }
+    if (!@unlink($paths['current'])) {
+        throw new RuntimeException('The current private content source could not be removed.');
+    }
+    if (!@rmdir($revisionDirectory)) {
+        throw new RuntimeException('The empty private content revision directory could not be removed.');
+    }
+}
+
+
+/**
  * Remove a just-created source after its SQL transaction failed.
  * This is intentionally hash-bound and refuses to remove a changed document.
  */
