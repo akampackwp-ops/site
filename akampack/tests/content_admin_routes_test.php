@@ -432,5 +432,5 @@ $assert(str_contains($builder, 'image_caption:1000') && str_contains($builder, '
 $assert(str_contains($renderer, '<figcaption class="content-section__caption">') && str_contains($rendererCss, '.content-section__caption'), 'renderer emits semantic captions with dedicated shared styling');
 $assert(str_contains($contentAdmin, "Image captions require an image-text section with an image URL."), 'admin decoder requires a valid image section before accepting a caption');
 $assert(str_contains($renderer, "Image captions require an image-text section with an image URL."), 'renderer independently enforces image caption prerequisites');
-$assert(str_contains($builder, "if(s.image_caption&& (s.type!=='image_text'||!image))"), 'builder rejects orphaned captions before saving or previewing');
+$assert(str_contains($builder, "if(s.image_caption!==''&&(s.type!=='image_text'||!image))"), 'builder rejects orphaned captions before saving or previewing');
 echo "Content admin route contract tests passed (359 assertions).\n";
