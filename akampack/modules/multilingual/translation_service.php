@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/app/content_json.php';
 require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
+require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
 
 /** Escape one JSON Pointer token according to RFC 6901. */
 function cms_multilingual_pointer_token(string $token): string
@@ -491,6 +492,24 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
     $locales = $pdo->query(
         'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
     )->fetchAll(PDO::FETCH_COLUMN);
+    $sourceRows = $pdo->query(
+        "SELECT public_id, content_type, slug FROM content_items WHERE status = 'published'"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $sourceRoot = realpath(dirname(__DIR__, 2));
+    foreach ($sourceRows as $sourceRow) {
+        $sourceFile = $sourceRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR'
+            . DIRECTORY_SEPARATOR . $sourceRow['content_type'] . DIRECTORY_SEPARATOR . $sourceRow['slug']
+            . DIRECTORY_SEPARATOR . 'index.html';
+        if ($force || is_link($sourceFile) || !is_file($sourceFile)) {
+            $insert->execute([
+                'target_type' => 'entry',
+                'target_key' => $sourceRow['public_id'],
+                'locale' => 'fa-IR',
+                'reason' => $force ? 'forced-rebuild' : 'source-html-missing',
+            ]);
+            $count += $insert->rowCount() > 0 ? 1 : 0;
+        }
+    }
     $entries = $pdo->query(
         "SELECT source_content_id, locale, source_hash
          FROM mod_multilingual_entries WHERE status IN ('published','review','draft')"
@@ -1220,7 +1239,9 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
                 $completed++;
                 continue;
             }
-            if ($job['target_type'] === 'entry') {
+            if ($job['target_type'] === 'entry' && $job['locale'] === 'fa-IR') {
+                cms_multilingual_build_source_entry($pdo, (string) $job['target_key']);
+            } elseif ($job['target_type'] === 'entry') {
                 $query = $pdo->prepare(
                     "SELECT * FROM mod_multilingual_entries
                      WHERE source_content_id = :source_id AND locale = :locale LIMIT 1"
@@ -1276,6 +1297,12 @@ function cms_multilingual_queue_shared_refresh(PDO $pdo): void
 function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string $reason = 'source-changed'): void
 {
     if (!cms_content_json_id_is_valid($sourceId)) return;
+    $sourceQueue = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         VALUES ('entry', :source_id, 'fa-IR', :reason, 'pending')
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $sourceQueue->execute(['source_id' => $sourceId, 'reason' => $reason]);
     $entries = $pdo->prepare(
         'SELECT locale FROM mod_multilingual_entries WHERE source_content_id = :source_id'
     );
