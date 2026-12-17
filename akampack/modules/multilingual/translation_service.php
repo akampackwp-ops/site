@@ -194,9 +194,18 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         || strlen($target['slug']) > 190) {
         throw new InvalidArgumentException('نامک زبان مقصد معتبر نیست.');
     }
-    foreach (['excerpt', 'category', 'seo_title', 'seo_description'] as $field) {
-        if (isset($target[$field]) && !is_string($target[$field])) {
-            throw new InvalidArgumentException('فراداده ترجمه معتبر نیست.');
+    $metadataLimits = [
+        'title' => 360,
+        'excerpt' => 1000,
+        'category' => 190,
+        'seo_title' => 360,
+        'seo_description' => 500,
+    ];
+    foreach ($metadataLimits as $field => $limit) {
+        if (isset($target[$field]) && (!is_string($target[$field])
+            || strlen($target[$field]) > $limit
+            || preg_match('//u', $target[$field]) !== 1)) {
+            throw new InvalidArgumentException('طول یا قالب فراداده ترجمه معتبر نیست: ' . $field);
         }
     }
 
