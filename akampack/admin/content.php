@@ -102,6 +102,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <title><?= $type === 'page' ? 'مدیریت برگه‌ها' : 'مدیریت مقالات' ?></title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content.css') ?>">
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content-list.js') ?>" defer></script>
 </head>
 <body>
 <main>
@@ -109,7 +110,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <h1><?= $type === 'page' ? 'مدیریت برگه‌ها' : 'مدیریت مقالات' ?></h1>
 <a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a>
 </header>
-<?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php elseif ($notice === 'archived'): ?><div class="notice ok" role="status">محتوا بایگانی شد.</div><?php elseif ($notice === 'restored'): ?><div class="notice ok" role="status">محتوا به پیش‌نویس بازگردانده شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php endif; ?>
+<?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php elseif ($notice === 'archived'): ?><div class="notice ok" role="status">محتوا بایگانی شد.</div><?php elseif ($notice === 'restored'): ?><div class="notice ok" role="status">محتوا به پیش‌نویس بازگردانده شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php elseif ($notice === 'deleted'): ?><div class="notice ok" role="status">محتوا حذف شد.</div><?php elseif ($notice === 'bulk_completed'): ?><div class="notice ok" role="status">عملیات گروهی انجام شد.</div><?php endif; ?>
 <div class="content-toolbar">
 <a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-create.php' : 'article-create.php')) ?>"> <?= cms_ui_icon('plus') ?>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
 </div>
@@ -121,9 +122,25 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 </form>
 <section class="panel">
 <p class="content-summary" role="status" aria-live="polite">تعداد <?= (int) $totalItems ?> مورد<?= $totalItems > 0 ? ' · صفحه ' . (int) $page . ' از ' . (int) $totalPages : '' ?></p>
+<form class="content-bulk-form" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content-actions.php') ?>" data-content-list-form>
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
+<div class="content-bulk-toolbar">
+<label class="content-bulk-select">عملیات گروهی
+<select name="bulk_action">
+<option value="">انتخاب عملیات</option>
+<option value="delete">حذف موارد انتخاب‌شده</option>
+<option value="publish">انتشار پیش‌نویس‌ها</option>
+<option value="archive">بایگانی پیش‌نویس‌ها</option>
+<option value="restore">بازگردانی موارد بایگانی‌شده</option>
+</select>
+</label>
+<button class="secondary content-bulk-submit" type="submit">اجرا</button>
+<span class="content-bulk-help">برای عملیات، مربع کنار هر برگه را انتخاب کن.</span>
+</div>
 <div class="table-wrap">
 <table>
-<thead><tr><th scope="col">عنوان</th><th scope="col">وضعیت</th><th scope="col">تاریخ و ساعت</th></tr></thead>
+<thead><tr><th scope="col" class="content-select-cell"><input type="checkbox" data-select-all aria-label="انتخاب همه موارد این صفحه"></th><th scope="col">عنوان</th><th scope="col">وضعیت</th><th scope="col">تاریخ و ساعت</th><th scope="col" class="content-delete-heading">حذف</th></tr></thead>
 <tbody>
 <?php foreach ($items as $item): ?>
 <?php
@@ -133,18 +150,21 @@ $viewUrl = $item['status'] === 'published'
     : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode((string) $item['public_id']);
 ?>
 <tr>
+<td class="content-select-cell"><input type="checkbox" name="selected_ids[]" value="<?= cms_escape((string) $item['public_id']) ?>" data-select-item aria-label="انتخاب <?= cms_escape((string) $item['title']) ?>"><input type="hidden" name="source_hash[<?= cms_escape((string) $item['public_id']) ?>]" value="<?= cms_escape((string) $item['source_hash']) ?>"></td>
 <th scope="row" class="content-title-cell">
 <a class="content-title-edit" href="<?= cms_escape($editUrl) ?>"><?= cms_escape((string) $item['title']) ?></a>
 <a class="content-title-view" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">نمایش</a>
 </th>
 <td><?= $item['status'] === 'draft' ? 'پیش‌نویس' : ($item['status'] === 'published' ? 'منتشرشده' : 'بایگانی') ?></td>
 <td class="content-date" dir="rtl"><?= cms_escape(cms_content_admin_tehran_datetime($item['updated_at'] ?? null)) ?></td>
+<td class="content-delete-cell"><button type="submit" class="content-delete-button" name="delete_one" value="<?= cms_escape((string) $item['public_id']) ?>" aria-label="حذف <?= cms_escape((string) $item['title']) ?>" title="حذف"><?= cms_ui_icon('trash') ?></button></td>
 </tr>
 <?php endforeach; ?>
-<?php if ($items === []): ?><tr><td colspan="3"><?= ($search !== '' || $status !== 'all') ? 'محتوایی با فیلترهای انتخاب‌شده پیدا نشد.' : 'هنوز محتوایی در این بخش ثبت نشده است.' ?></td></tr><?php endif; ?>
+<?php if ($items === []): ?><tr><td colspan="5"><?= ($search !== '' || $status !== 'all') ? 'محتوایی با فیلترهای انتخاب‌شده پیدا نشد.' : 'هنوز محتوایی در این بخش ثبت نشده است.' ?></td></tr><?php endif; ?>
 </tbody>
 </table>
 </div>
+</form>
 <?php if ($totalPages > 1): ?>
 <nav class="pagination" aria-label="صفحه‌بندی">
 <?php if ($page > 1): ?><a href="<?= cms_escape($listUrl . '&page=' . ($page - 1)) ?>">صفحه قبل</a><?php endif; ?>
