@@ -41,7 +41,7 @@
 @media(max-width:760px){
 .public-header{align-items:stretch}
 .public-menu-toggle{display:inline-flex;align-self:flex-start}
-.public-nav{display:none;flex-basis:100%}
+.js .public-nav{display:none;flex-basis:100%}
 .public-header.menu-open .public-nav{display:block}
 .public-nav>ul,.public-nav li ul{display:grid;position:static;min-width:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
 .public-nav ul{gap:0}
