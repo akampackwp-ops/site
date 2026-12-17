@@ -433,4 +433,8 @@ $assert(str_contains($renderer, '<figcaption class="content-section__caption">')
 $assert(str_contains($contentAdmin, "Image captions require an image-text section with an image URL."), 'admin decoder requires a valid image section before accepting a caption');
 $assert(str_contains($renderer, "Image captions require an image-text section with an image URL."), 'renderer independently enforces image caption prerequisites');
 $assert(str_contains($builder, "if(s.image_caption!==''&&(s.type!=='image_text'||!image))"), 'builder rejects orphaned captions before saving or previewing');
-echo "Content admin route contract tests passed (359 assertions).\n";
+$assert(str_contains($builder, "Object.prototype.hasOwnProperty.call(s,'image_caption')?s.image_caption:''"), 'builder defaults absent legacy captions to an empty string');
+$assert(str_contains($builder, "wrap.append(el('figcaption','builder-image-caption',s.image_caption))"), 'builder canvas displays existing image captions semantically');
+$assert(str_contains($builder, "captionInput.addEventListener('input'"), 'builder updates image captions in the canvas while typing');
+$assert(str_contains($builder, "captionNode.textContent=value"), 'builder treats live caption edits as text rather than markup');
+echo "Content admin route contract tests passed (363 assertions).\n";
