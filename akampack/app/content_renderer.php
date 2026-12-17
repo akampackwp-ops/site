@@ -11,6 +11,29 @@ function cms_content_render_escape(string $value): string
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function cms_content_render_image_url_is_valid(string $url): bool
+{
+    if ($url === '' || str_contains($url, '\\') || preg_match('/[\x00-\x20\x7f]/', $url) === 1) {
+        return false;
+    }
+
+    if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
+        return true;
+    }
+
+    try {
+        $parts = parse_url($url);
+    } catch (ValueError) {
+        return false;
+    }
+
+    return is_array($parts)
+        && strtolower((string) ($parts['scheme'] ?? '')) === 'https'
+        && isset($parts['host']) && $parts['host'] !== ''
+        && !isset($parts['user']) && !isset($parts['pass'])
+        && !str_contains((string) $parts['host'], '\\');
+}
+
 function cms_content_render_sections(array $content): string
 {
     $sections = $content['sections'] ?? [];
@@ -60,12 +83,7 @@ function cms_content_render_sections(array $content): string
         if ($type === 'image_text') {
             $image = (string) ($section['image_url'] ?? '');
             if ($image !== '') {
-                $parts = parse_url($image);
-                $local = str_starts_with($image, '/') && !str_starts_with($image, '//')
-                    && !str_contains($image, '\\') && preg_match('/[\\x00-\\x20]/', $image) !== 1;
-                $https = is_array($parts) && ($parts['scheme'] ?? '') === 'https'
-                    && isset($parts['host']) && !isset($parts['user']) && !isset($parts['pass']);
-                if (!$local && !$https) {
+                if (!cms_content_render_image_url_is_valid($image)) {
                     throw new InvalidArgumentException('Section image must use a local path or HTTPS URL.');
                 }
                 $html .= '<figure class="content-section__media"><img src="'
