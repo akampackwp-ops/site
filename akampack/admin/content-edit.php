@@ -32,6 +32,11 @@ if ($item === null) {
     http_response_code(404);
     exit('محتوا پیدا نشد.');
 }
+$expectedType = $_GET['content_type'] ?? null;
+if ($expectedType !== null && (!is_string($expectedType) || $item['content_type'] !== $expectedType)) {
+    http_response_code(404);
+    exit('محتوا در این بخش پیدا نشد.');
+}
 if ($item['status'] !== 'draft') {
     http_response_code(409);
     exit('در این مرحله فقط پیش‌نویس‌ها قابل ویرایش هستند.');
