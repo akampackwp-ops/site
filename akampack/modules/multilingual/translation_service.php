@@ -1066,52 +1066,9 @@ function cms_multilingual_build_document(
     require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
     require_once dirname(__DIR__, 2) . '/app/menu_repository.php';
     require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
-    $settings = cms_settings_repository_get($pdo);
     $basePath = cms_multilingual_base_path();
-    $siteNameSource = (string) $settings['site_name'];
-    $taglineSource = (string) $settings['site_tagline'];
-    $siteName = cms_multilingual_shared_value($pdo, $locale, 'site:footer:site_name', $siteNameSource);
-    $tagline = $taglineSource !== ''
-        ? cms_multilingual_shared_value($pdo, $locale, 'site:footer:tagline', $taglineSource)
-        : '';
-    $menu = null;
-    if (is_string($settings['primary_menu_slug'] ?? null) && $settings['primary_menu_slug'] !== '') {
-        $menu = cms_menu_repository_find_published_by_slug($pdo, $settings['primary_menu_slug']);
-    }
-    $menuHtml = '';
-    if (is_array($menu) && $menu['items'] !== []) {
-        $grouped = [];
-        foreach ($menu['items'] as $menuItem) {
-            $parent = $menuItem['parent_id'] === null ? 'root' : (string) $menuItem['parent_id'];
-            $grouped[$parent][] = $menuItem;
-        }
-        $menuSlug = (string) $menu['slug'];
-        $renderItems = static function (array $items) use (&$renderItems, $grouped, $pdo, $locale, $basePath, $menuSlug): string {
-            $html = '<ul>';
-            foreach ($items as $item) {
-                $key = 'menu:' . $menuSlug . ':item:' . (int) $item['id'] . ':title';
-                $label = cms_multilingual_shared_value($pdo, $locale, $key, (string) $item['title']);
-                $url = cms_multilingual_localize_url($pdo, $locale, (string) $item['url'], $basePath);
-                $target = $item['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
-                $html .= '<li><a href="' . cms_content_render_escape($url) . '"' . $target . '>'
-                    . cms_content_render_escape($label) . '</a>';
-                $children = $grouped[(string) $item['id']] ?? [];
-                if ($children !== []) $html .= $renderItems($children);
-                $html .= '</li>';
-            }
-            return $html . '</ul>';
-        };
-        $toggleLabel = cms_multilingual_shared_value($pdo, $locale, 'nav:menu_toggle', 'فهرست سایت');
-        $menuHtml = '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">'
-            . cms_content_render_escape($toggleLabel) . '</button><nav class="public-nav" id="public-navigation">'
-            . $renderItems($grouped['root'] ?? []) . '</nav>';
-    }
-    $email = (string) ($settings['contact_email'] ?? '');
-    $phone = (string) ($settings['contact_phone'] ?? '');
-    $phoneLink = preg_replace('/[^+0-9]/', '', $phone) ?: '';
     $canonical = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/' . ltrim($canonicalPath, '/');
     $escapedTitle = cms_content_render_escape($title);
-    $escapedSite = cms_content_render_escape($siteName);
     $html = '<!doctype html><html lang="' . cms_content_render_escape($locale) . '" dir="'
         . cms_content_render_escape($direction) . '"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width,initial-scale=1">'
