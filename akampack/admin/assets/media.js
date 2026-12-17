@@ -91,6 +91,55 @@
         });
     }
 
+    document.querySelectorAll('.media-edit').forEach(editForm => {
+        const field = editForm.querySelector('input[name="alt_text"]');
+        const status = editForm.querySelector('[data-alt-status]');
+        if (!field || !status) return;
+        let timer = 0;
+        let lastSaved = field.value;
+        let saving = false;
+        let saveAgain = false;
+        const save = async () => {
+            if (field.value === lastSaved) return;
+            if (saving) { saveAgain = true; return; }
+            saving = true;
+            status.textContent = 'در حال ذخیره…';
+            try {
+                const response = await fetch(editForm.action || window.location.href, {
+                    method: 'POST',
+                    body: new FormData(editForm),
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                });
+                if (!response.ok || response.redirected) throw new Error('save failed');
+                const result = await response.json();
+                if (!result || result.ok !== true) throw new Error('invalid response');
+                lastSaved = field.value;
+                status.textContent = 'ذخیره شد';
+            } catch (_) {
+                status.textContent = 'ذخیره نشد؛ دوباره تلاش کن.';
+            } finally {
+                saving = false;
+                if (saveAgain || field.value !== lastSaved) {
+                    saveAgain = false;
+                    window.clearTimeout(timer);
+                    timer = window.setTimeout(save, 250);
+                }
+            }
+        };
+        field.addEventListener('input', () => {
+            status.textContent = 'ذخیره پس از تایپ…';
+            window.clearTimeout(timer);
+            timer = window.setTimeout(save, 650);
+        });
+        field.addEventListener('blur', () => {
+            window.clearTimeout(timer);
+            save();
+        });
+        editForm.addEventListener('submit', event => event.preventDefault());
+    });
+
     document.querySelectorAll('[data-media-delete]').forEach(deleteForm => {
         deleteForm.addEventListener('submit', event => {
             if (!window.confirm('این تصویر برای همیشه از کتابخانه حذف شود؟')) event.preventDefault();
