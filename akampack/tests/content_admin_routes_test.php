@@ -351,10 +351,14 @@ $assert(str_contains($renderer, 'rawurldecode($decoded)') && str_contains($rende
 $assert(str_contains($renderer, "str_contains(\$decoded, '\\\\')"), 'renderer rejects encoded backslashes after URL decoding');
 $assert(str_contains($contentAdmin, "cms_content_render_image_url_is_valid(\$imageUrl)"), 'admin source validation delegates to the shared renderer URL policy');
 $assert(str_contains($builder, 'decodeURIComponent(decoded)') && str_contains($builder, 'pass<8'), 'builder checks repeated percent encoding before accepting local image paths');
+$assert(str_contains($builder, 'new TextEncoder().encode(value).length'), 'builder measures UTF-8 bytes consistently with PHP byte limits');
+$assert(str_contains($builder, 'utf8Bytes(s[key])>limit'), 'builder enforces server-equivalent byte limits for section text fields');
+$assert(substr_count($builder, 'utf8Bytes(source.value)>maxSourceBytes') === 3, 'builder enforces the five-megabyte JSON byte ceiling on load, change and submit');
+$assert(str_contains($builder, 'maxSourceBytes=5242880'), 'builder uses the same five-megabyte source limit as the server');
 $assert(str_contains($builder, "part==='.'||part==='..'"), 'builder rejects dot segments in decoded local image paths');
 $assert(str_contains($builder, 'value.split(/[?#]/,1)[0]') && str_contains($renderer, 'parse_url($url, PHP_URL_PATH)'), 'builder and renderer isolate the raw path before decoding reserved delimiters');
 $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malformed encoded local image paths');
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (284 assertions).\n";
+echo "Content admin route contract tests passed (288 assertions).\n";
