@@ -242,7 +242,3 @@ function cms_modules_boot(): void
     }
 }
 
-if (defined('CMS_INSTALLED') && CMS_INSTALLED === true) {
-    require_once __DIR__ . '/module_manager.php';
-    cms_modules_boot();
-}
