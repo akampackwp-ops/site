@@ -364,6 +364,10 @@ function cms_content_repository_update_draft(
         throw $exception;
     }
 
+    if (function_exists('cms_multilingual_queue_source_change')) {
+        cms_multilingual_queue_source_change($pdo, $publicId, 'source-edited');
+    }
+
     return [
         'public_id' => $publicId,
         'content_type' => $existing['content_type'],
@@ -452,6 +456,10 @@ function cms_content_repository_set_publish_state(
     ]);
     if ($statement->rowCount() !== 1) {
         throw new RuntimeException('Content status changed or the source version is stale.');
+    }
+
+    if (function_exists('cms_multilingual_queue_source_change')) {
+        cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed');
     }
 
     return [
