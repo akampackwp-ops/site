@@ -31,16 +31,36 @@ if ($method === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     $type = $_POST['content_type'] ?? 'page';
-    $title = $_POST['title'] ?? '';
-    $description = $_POST['excerpt'] ?? '';
     $sourceText = $_POST['source_json'] ?? null;
+    $metadataInput = [];
+    foreach (['title', 'slug', 'excerpt', 'seo_title', 'seo_description'] as $field) {
+        $value = $_POST[$field] ?? '';
+        if (!is_string($value)) {
+            http_response_code(422);
+            exit('اطلاعات پیش‌نمایش معتبر نیست.');
+        }
+        $metadataInput[$field] = $value;
+    }
     if (!is_string($type) || !in_array($type, ['page', 'article'], true)
-        || !is_string($title) || preg_match('//u', $title) !== 1 || strlen($title) > 1440
-        || !is_string($description) || preg_match('//u', $description) !== 1 || strlen($description) > 65535
         || !is_string($sourceText) || strlen($sourceText) > 5242880) {
         http_response_code(422);
         exit('اطلاعات پیش‌نمایش معتبر نیست.');
     }
+    try {
+        $metadata = cms_content_metadata_validate([
+            'content_type' => $type,
+            'title' => $metadataInput['title'],
+            'slug' => $metadataInput['slug'],
+            'excerpt' => $metadataInput['excerpt'],
+            'seo_title' => $metadataInput['seo_title'],
+            'seo_description' => $metadataInput['seo_description'],
+        ]);
+    } catch (InvalidArgumentException $exception) {
+        http_response_code(422);
+        exit('عنوان، نشانی یا اطلاعات سئوی پیش‌نمایش معتبر نیست.');
+    }
+    $title = $metadata['title'];
+    $description = (string) ($metadata['excerpt'] ?? '');
 
     $idSource = $_POST['public_id'] ?? '';
     if ($idSource !== '') {
