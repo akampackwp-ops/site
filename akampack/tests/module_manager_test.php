@@ -54,6 +54,14 @@ try {
     if (!cms_module_slug_valid('inventory') || cms_module_slug_valid('../inventory')) {
         throw new RuntimeException('Module slug validation failed.');
     }
+    $catalog = cms_modules_catalog();
+    $multilingual = array_values(array_filter(
+        $catalog,
+        static fn (array $item): bool => ($item['manifest']['slug'] ?? null) === 'multilingual'
+    ));
+    if (count($multilingual) !== 1 || ($multilingual[0]['status'] ?? null) !== 'not_installed') {
+        throw new RuntimeException('The multilingual manifest must be discoverable without loading its PHP code.');
+    }
     cms_module_install('test_fixture');
     if ((cms_module_state_read()['test_fixture']['status'] ?? null) !== 'inactive') {
         throw new RuntimeException('Newly installed modules must remain inactive.');
