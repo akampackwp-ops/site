@@ -69,7 +69,7 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
 
     $allowedTypes = ['hero', 'text', 'image_text', 'cards'];
     $allowedPalettes = ['light', 'muted', 'dark'];
-    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette', 'items'];
+    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette', 'items', 'columns'];
     $html = '';
     $hasPrimaryHeading = false;
 
@@ -103,7 +103,13 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
         if ($type !== 'cards' && array_key_exists('items', $section)) {
             throw new InvalidArgumentException('Card items are only supported by card sections.');
         }
+        if ($type !== 'cards' && array_key_exists('columns', $section)) {
+            throw new InvalidArgumentException('Card columns are only supported by card sections.');
+        }
         if ($type === 'cards') {
+            if (isset($section['columns']) && (!is_int($section['columns']) || !in_array($section['columns'], [2, 3, 4], true))) {
+                throw new InvalidArgumentException('Card column count is not supported.');
+            }
             $items = $section['items'] ?? null;
             if (!is_array($items) || !array_is_list($items) || count($items) < 1 || count($items) > 6) {
                 throw new InvalidArgumentException('Card sections require one to six ordered items.');
@@ -124,6 +130,9 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
         $classes = 'content-section content-section--' . $type . ' content-section--' . $palette;
         if ($type === 'image_text') {
             $classes .= ' content-section--image-' . $position;
+        }
+        if ($type === 'cards') {
+            $classes .= ' content-section--columns-' . (int) ($section['columns'] ?? 3);
         }
 
         $html .= '<section class="' . $classes . '" data-section-type="' . $type . '">';
