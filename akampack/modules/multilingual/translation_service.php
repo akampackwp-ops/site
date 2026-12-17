@@ -264,6 +264,30 @@ function cms_multilingual_languages(PDO $pdo): array
 }
 
 
+/** Remove a generated locale directory without following symlinks or leaving its allowed root. */
+function cms_multilingual_remove_tree(string $path, string $allowedRoot): void
+{
+    if (is_link($path)) throw new RuntimeException('مسیر حذف شامل symlink است و برای امنیت متوقف شد.');
+    if (!file_exists($path)) return;
+    $rootReal = realpath($allowedRoot);
+    $pathReal = realpath($path);
+    if ($rootReal === false || $pathReal === false || !cms_multilingual_path_within($pathReal, $rootReal)) {
+        throw new RuntimeException('مسیر پاک‌سازی خارج از ریشه مجاز است.');
+    }
+    if (is_file($pathReal)) {
+        if (!@unlink($pathReal)) throw new RuntimeException('حذف فایل تولیدشده ناموفق بود.');
+        return;
+    }
+    if (!is_dir($pathReal)) throw new RuntimeException('نوع مسیر پاک‌سازی معتبر نیست.');
+    foreach (new DirectoryIterator($pathReal) as $entry) {
+        if ($entry->isDot()) continue;
+        $child = $pathReal . DIRECTORY_SEPARATOR . $entry->getFilename();
+        if ($entry->isLink()) throw new RuntimeException('پوشه زبان شامل symlink است و حذف نشد.');
+        cms_multilingual_remove_tree($child, $rootReal);
+    }
+    if (!@rmdir($pathReal)) throw new RuntimeException('حذف پوشه تولیدشده ناموفق بود.');
+}
+
 /** Permanently remove one target locale and all module-owned data/output after explicit confirmation. */
 function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confirmed): void
 {
@@ -291,15 +315,15 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     if ($privateRoot === false || $publicRoot === false) {
         throw new RuntimeException('ریشه فایل‌های زبان معتبر نیست.');
     }
-    $privateFiles = [];
-    foreach ($entries as $entry) {
-        foreach (['body_html_path', 'pending_body_html_path'] as $field) {
-            $relative = (string) ($entry[$field] ?? '');
-            if ($relative === '') continue;
-            if (preg_match('/\\Atranslations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote((string) $entry['content_type'], '/') . '\\/[a-z0-9-]+\\.html\\z/D', $relative) !== 1) {
-                throw new RuntimeException('مسیر فایل خصوصی زبان برای حذف معتبر نیست.');
-            }
-            $privateFiles[] = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+    $privateLocaleDirectory = $privateRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . $locale;
+    $privateTranslationsRoot = $privateRoot . DIRECTORY_SEPARATOR . 'translations';
+    if (is_link($privateTranslationsRoot) || is_link($privateLocaleDirectory)) {
+        throw new RuntimeException('پوشه ترجمه خصوصی symlink است و حذف نشد.');
+    }
+    if (is_dir($privateLocaleDirectory)) {
+        $privateLocaleReal = realpath($privateLocaleDirectory);
+        if ($privateLocaleReal === false || !cms_multilingual_path_within($privateLocaleReal, $privateRoot)) {
+            throw new RuntimeException('پوشه ترجمه خصوصی خارج از مسیر مجاز است.');
         }
     }
 
@@ -351,19 +375,10 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
             if (is_file($file) && !@unlink($file)) throw new RuntimeException('حذف فایل مشترک زبان ناموفق بود.');
         }
     }
-    foreach ($privateFiles as $file) {
-        if (is_link($file)) throw new RuntimeException('فایل خصوصی زبان symlink است و حذف نشد.');
-        if (is_file($file)) {
-            $real = realpath($file);
-            if ($real === false || !cms_multilingual_path_within($real, $privateRoot) || !@unlink($real)) {
-                throw new RuntimeException('پاک‌سازی فایل خصوصی زبان کامل نشد.');
-            }
-        }
-    }
-    if (is_dir($localeDirectory)) {
-        $sharedDirectory = $localeDirectory . DIRECTORY_SEPARATOR . '_shared';
-        if (is_dir($sharedDirectory) && !is_link($sharedDirectory)) @rmdir($sharedDirectory);
-        @rmdir($localeDirectory);
+    cms_multilingual_remove_tree($localeDirectory, $publishedRoot);
+    cms_multilingual_remove_tree($privateLocaleDirectory, $privateRoot);
+    if (is_dir($privateTranslationsRoot) && !is_link($privateTranslationsRoot)) {
+        @rmdir($privateTranslationsRoot);
     }
     try {
         cms_multilingual_build_sitemap($pdo);
