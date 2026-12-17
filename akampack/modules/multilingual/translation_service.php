@@ -1265,7 +1265,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
 {
     $settings = cms_settings_repository_get($pdo);
     $rows = $pdo->query(
-        "SELECT title, slug, excerpt, content_type, published_at
+        "SELECT title, slug, excerpt, content_type, published_at, source_hash
          FROM content_items WHERE content_type = 'article' AND status = 'published'
          ORDER BY published_at DESC, id DESC LIMIT 50"
     )->fetchAll(PDO::FETCH_ASSOC);
@@ -1299,6 +1299,15 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     $directory = cms_multilingual_ensure_directory($root, ['published', 'fa-IR']);
     cms_multilingual_write_html($directory, 'index.html', $document);
+    $aggregateHash = hash('sha256', implode('|', array_column($rows, 'source_hash')));
+    cms_multilingual_store_source_output(
+        $pdo,
+        'site:home',
+        null,
+        $aggregateHash,
+        'published/fa-IR/index.html',
+        hash('sha256', $document)
+    );
     return 'published/fa-IR/index.html';
 }
 
@@ -1307,7 +1316,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
 {
     if (!cms_content_json_id_is_valid($sourceId)) throw new InvalidArgumentException('شناسه محتوای فارسی معتبر نیست.');
     $query = $pdo->prepare(
-        'SELECT public_id, content_type, slug, title, excerpt, status, seo_title, seo_description
+        'SELECT public_id, content_type, slug, title, excerpt, status, seo_title, seo_description, source_hash
          FROM content_items WHERE public_id = :id LIMIT 1'
     );
     $query->execute(['id' => $sourceId]);
@@ -1322,6 +1331,8 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
     if ($item['status'] !== 'published') {
         if (!is_link($path) && is_file($path) && cms_multilingual_path_within(realpath($path) ?: '', $root)) @unlink($path);
+        $pdo->prepare('DELETE FROM mod_multilingual_source_outputs WHERE output_key = :key')
+            ->execute(['key' => 'entry:' . $sourceId]);
         return true;
     }
 
@@ -1340,6 +1351,14 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         $sourceId
     );
     cms_multilingual_write_html($directory, 'index.html', $document);
+    cms_multilingual_store_source_output(
+        $pdo,
+        'entry:' . $sourceId,
+        $sourceId,
+        (string) $item['source_hash'],
+        'published/fa-IR/' . $item['content_type'] . '/' . $item['slug'] . '/index.html',
+        hash('sha256', $document)
+    );
     return true;
 }
 
