@@ -94,5 +94,8 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
             primary_menu_slug = VALUES(primary_menu_slug), updated_by = VALUES(updated_by)'
     );
     $statement->execute($settings + ['updated_by' => $actorId]);
+    if (function_exists('cms_multilingual_queue_shared_refresh')) {
+        cms_multilingual_queue_shared_refresh($pdo);
+    }
     return cms_settings_repository_get($pdo);
 }
