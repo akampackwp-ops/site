@@ -261,10 +261,20 @@ return [
                   AND newer.locale = older.locale
                   AND newer.id > older.id"
             );
+            $indexes = $pdo->query("SHOW INDEX FROM mod_multilingual_build_queue")->fetchAll(PDO::FETCH_ASSOC);
+            $hasQueueUnique = false;
+            foreach ($indexes as $index) {
+                if (($index['Key_name'] ?? null) === 'mod_multilingual_queue_unique') {
+                    $hasQueueUnique = true;
+                    break;
+                }
+            }
+            if ($hasQueueUnique) {
+                $pdo->exec('ALTER TABLE mod_multilingual_build_queue DROP INDEX mod_multilingual_queue_unique');
+            }
             $pdo->exec(
-                "ALTER TABLE mod_multilingual_build_queue
-                 DROP INDEX mod_multilingual_queue_unique,
-                 ADD UNIQUE KEY mod_multilingual_queue_unique (target_type, target_key, locale)"
+                'ALTER TABLE mod_multilingual_build_queue
+                 ADD UNIQUE KEY mod_multilingual_queue_unique (target_type, target_key, locale)'
             );
         },
     ],
