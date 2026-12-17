@@ -49,6 +49,11 @@ $assert($grantGuard !== false, 'A non-super-admin role manager must not be able 
 $assert($preserveGuard !== false, 'A non-super-admin role manager must not remove an existing super-admin assignment.');
 $assert($roleOptionsFilter !== false, 'Super-admin role must be hidden from non-super-admin role managers.');
 
+$createPermissionLock = strpos($usersSource, 'Role-management permission was revoked.');
+$createInsert = strpos($usersSource, "'INSERT INTO users (username, password_hash, status)");
+$assert($createPermissionLock !== false, 'Account creation must reject role assignment after roles.manage is revoked.');
+$assert($createPermissionLock !== false && $createInsert !== false && $createPermissionLock < $createInsert, 'Account creation must revalidate role assignment authority before inserting the account.');
+
 $csrfCheck = strpos($roleEditSource, 'cms_csrf_valid(');
 $databaseConnect = strpos($roleEditSource, '$pdo = cms_auth_db();');
 $idValidation = strpos($roleEditSource, 'if (!$userId || $userId < 1)');
