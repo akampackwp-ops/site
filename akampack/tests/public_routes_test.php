@@ -6,6 +6,7 @@ $index = file_get_contents($root . '/index.php');
 $repository = file_get_contents($root . '/app/content_repository.php');
 $menuRepository = file_get_contents($root . '/app/menu_repository.php');
 $rewrite = file_get_contents($root . '/.htaccess');
+$static = file_get_contents($root . '/static.php');
 $assertions = 0;
 $assert = static function (bool $condition, string $message) use (&$assertions): void {
     $assertions++;
@@ -13,6 +14,10 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
         throw new RuntimeException('Public route test failed: ' . $message);
     }
 };
+$assert(is_string($static) && str_contains($static, '$pathHasSymlink'), 'static output rejects symlinked path components');
+$assert(str_contains($static, 'array_slice($segments, 2)'), 'static path checks begin below the locale root');
+$assert(str_contains($static, 'dirname($localeRootReal) === $publishedRootReal'), 'locale output directory must be a direct child of published root');
+$assert(str_contains($static, '$realFile'), 'static output resolves the final file before serving it');
 $assert(str_contains($index, "require_once __DIR__ . '/app/bootstrap.php'"), 'public entry loads guarded bootstrap');
 $assert(str_contains($index, 'CMS_INSTALLED !== true'), 'uninstalled site fails closed');
 $assert(str_contains($index, 'cms_content_repository_find_published_by_slug'), 'public page resolves published content by slug');
