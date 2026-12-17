@@ -18,7 +18,8 @@ $assert(str_contains($index, 'aria-controls="public-navigation"') && str_contain
 $assert(str_contains($index, 'id="public-navigation"'), 'navigation has the stable control target');
 $assert(str_contains($index, 'assets/public.js'), 'public navigation script is loaded from the same origin');
 $assert(str_contains($index, 'target="_blank" rel="noopener noreferrer"'), 'external new-tab links retain safe relationship attributes');
-$assert(is_string($css) && str_contains($css, '.public-header.menu-open .public-nav'), 'mobile navigation visibility is controlled by header state');
+$assert(is_string($css) && str_contains($css, '.js .public-nav{display:none'), 'mobile navigation collapses only after JavaScript enhancement is active');
+$assert(str_contains($css, '.public-header.menu-open .public-nav'), 'mobile navigation visibility is controlled by header state');
 $assert(str_contains($css, ':focus-visible'), 'navigation retains visible keyboard focus');
 $assert(str_contains($css, 'li:focus-within>ul'), 'desktop submenus are keyboard reachable');
 $assert(is_string($js) && str_contains($js, "event.key === 'Escape'"), 'Escape closes the mobile menu');
