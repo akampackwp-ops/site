@@ -21,6 +21,26 @@ $moduleActive = $root !== false && !is_link($published) && !is_link($marker)
     && trim((string) @file_get_contents($marker)) === 'active';
 
 $locale = $_GET['locale'] ?? 'fa-IR';
+$localePrefixMap = [];
+if (isset($_GET['locale_prefix'])) {
+    $prefix = $_GET['locale_prefix'];
+    if (!is_string($prefix) || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1) {
+        http_response_code(404);
+        exit('زبان موردنظر پیدا نشد.');
+    }
+    $mapFile = $published . DIRECTORY_SEPARATOR . '.locale-map.html';
+    if ($moduleActive && !is_link($mapFile) && is_file($mapFile)
+        && filesize($mapFile) <= 65536 && is_readable($mapFile)) {
+        $mapRaw = file_get_contents($mapFile);
+        $decodedMap = is_string($mapRaw) ? json_decode($mapRaw, true) : null;
+        if (is_array($decodedMap)) $localePrefixMap = $decodedMap;
+    }
+    if (!is_string($localePrefixMap[$prefix] ?? null)) {
+        http_response_code(404);
+        exit('زبان موردنظر فعال نیست.');
+    }
+    $locale = $localePrefixMap[$prefix];
+}
 $type = $_GET['type'] ?? 'home';
 $slug = $_GET['slug'] ?? '';
 if (!is_string($locale)
@@ -75,9 +95,19 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
             && $redirect['slug'] !== $slug) {
             $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
             $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
-            $target = $locale === 'fa-IR'
+            $prefix = '';
+            if ($locale !== 'fa-IR') {
+                foreach ($localePrefixMap as $candidatePrefix => $candidateLocale) {
+                    if ($candidateLocale === $locale) { $prefix = (string) $candidatePrefix; break; }
+                }
+                if ($prefix === '') {
+                    http_response_code(404);
+                    exit('زبان موردنظر فعال نیست.');
+                }
+            }
+            $target = $prefix === ''
                 ? $basePath . '/' . $type . '/' . $redirect['slug'] . '/'
-                : $basePath . '/' . $locale . '/' . $type . '/' . $redirect['slug'] . '/';
+                : $basePath . '/' . $prefix . '/' . $type . '/' . $redirect['slug'] . '/';
             header('Location: ' . $target, true, (int) $redirect['status']);
             exit;
         }
