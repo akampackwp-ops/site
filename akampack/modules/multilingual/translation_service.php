@@ -1558,12 +1558,39 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     if (!is_array($item)) return false;
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $oldOutputQuery = $pdo->prepare(
+        "SELECT html_path FROM mod_multilingual_source_outputs WHERE output_key = :key LIMIT 1"
+    );
+    $oldOutputQuery->execute(['key' => 'entry:' . $sourceId]);
+    $oldOutputPath = $oldOutputQuery->fetchColumn();
+    $oldSlug = null;
+    if (is_string($oldOutputPath)
+        && preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/([a-z0-9]+(?:-[a-z0-9]+)*)\\/index\\.html\\z/D', $oldOutputPath, $oldMatch) === 1
+        && $oldMatch[1] === $item['content_type']) {
+        $oldSlug = $oldMatch[2];
+    }
+    if (is_string($oldSlug) && $oldSlug !== $item['slug']) {
+        cms_multilingual_record_slug_redirect(
+            $root,
+            'fa-IR',
+            (string) $item['content_type'],
+            $oldSlug,
+            $item['status'] === 'published' ? (string) $item['slug'] : null,
+            $item['status'] === 'published' ? 301 : 410
+        );
+    }
     $directory = cms_multilingual_ensure_directory(
         $root,
         ['published', 'fa-IR', $item['content_type'], $item['slug']]
     );
     $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
     if ($item['status'] !== 'published') {
+        if (is_string($oldOutputPath)
+            && preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/[a-z0-9]+(?:-[a-z0-9]+)*\\/index\\.html\\z/D', $oldOutputPath) === 1) {
+            $oldFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldOutputPath);
+            if (!is_link($oldFile) && is_file($oldFile)
+                && cms_multilingual_path_within(realpath($oldFile) ?: '', $root)) @unlink($oldFile);
+        }
         if (!is_link($path) && is_file($path) && cms_multilingual_path_within(realpath($path) ?: '', $root)) @unlink($path);
         $pdo->prepare('DELETE FROM mod_multilingual_source_outputs WHERE output_key = :key')
             ->execute(['key' => 'entry:' . $sourceId]);
