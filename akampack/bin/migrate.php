@@ -118,7 +118,11 @@ try {
     $contentMigrationIsRecorded = in_array($contentMigration, $plan['applied'], true);
     if ($contentSchemaState === 'inconsistent'
         || ($contentMigrationIsRecorded && $contentSchemaState !== 'present')) {
-        throw new RuntimeException('The content_items table does not match the recorded migration 007 schema.');
+        throw new RuntimeException(
+            'The content_items table does not match migration 007 (schema state: '
+            . $contentSchemaState . '; migration recorded: '
+            . ($contentMigrationIsRecorded ? 'yes' : 'no') . ').'
+        );
     }
 
     $mediaSchemaState = cms_migration_media_schema_state($pdo);
