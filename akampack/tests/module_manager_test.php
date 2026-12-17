@@ -1,0 +1,104 @@
+<?php
+declare(strict_types=1);
+
+$private = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-module-test-' . bin2hex(random_bytes(6));
+$security = $private . DIRECTORY_SEPARATOR . 'security';
+$moduleDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'test_fixture';
+if (!mkdir($security, 0700, true) || !mkdir($moduleDirectory, 0700, true)) {
+    throw new RuntimeException('Could not create isolated module test directories.');
+}
+define('CMS_PRIVATE_PATH', $private);
+define('CMS_INSTALLED', true);
+require_once dirname(__DIR__) . '/app/module_manager.php';
+
+$counterPath = $private . DIRECTORY_SEPARATOR . 'loads.txt';
+$eventsPath = $private . DIRECTORY_SEPARATOR . 'events.txt';
+$manifest = [
+    'slug' => 'test_fixture',
+    'name' => 'Fixture',
+    'version' => '1.0.0',
+    'api' => CMS_MODULE_API_VERSION,
+    'entry' => 'module.php',
+    'routes' => ['items.index'],
+    'services' => ['stock'],
+    'permissions' => ['inventory.view'],
+    'tables' => ['mod_test_fixture_items'],
+];
+file_put_contents($moduleDirectory . DIRECTORY_SEPARATOR . 'module.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+$moduleCode = <<<'MODULE'
+<?php
+$counter = is_file(__COUNTER_PATH__) ? (int) file_get_contents(__COUNTER_PATH__) : 0;
+file_put_contents(__COUNTER_PATH__, (string) ($counter + 1));
+$record = static function (string $event) : void {
+    file_put_contents(__EVENTS_PATH__, $event . "\n", FILE_APPEND);
+};
+return [
+    'lifecycle' => [
+        'install' => static function () use ($record): void { $record('install'); },
+        'activate' => static function () use ($record): void { $record('activate'); },
+        'deactivate' => static function () use ($record): void { $record('deactivate'); },
+        'update' => static function () use ($record): void { $record('update'); },
+    ],
+    'routes' => ['items.index' => static fn (): string => 'ok'],
+    'services' => ['stock' => static fn (): string => 'ready'],
+];
+MODULE;
+$moduleCode = str_replace(
+    ['__COUNTER_PATH__', '__EVENTS_PATH__'],
+    [var_export($counterPath, true), var_export($eventsPath, true)],
+    $moduleCode
+);
+file_put_contents($moduleDirectory . DIRECTORY_SEPARATOR . 'module.php', $moduleCode);
+
+try {
+    if (!cms_module_slug_valid('inventory') || cms_module_slug_valid('../inventory')) {
+        throw new RuntimeException('Module slug validation failed.');
+    }
+    cms_module_install('test_fixture');
+    if ((cms_module_state_read()['test_fixture']['status'] ?? null) !== 'inactive') {
+        throw new RuntimeException('Newly installed modules must remain inactive.');
+    }
+    $loads = (int) file_get_contents($counterPath);
+    cms_modules_boot();
+    if ((int) file_get_contents($counterPath) !== $loads) {
+        throw new RuntimeException('Inactive module code was loaded during bootstrap.');
+    }
+
+    cms_module_activate('test_fixture');
+    cms_modules_boot();
+    if (!is_callable($GLOBALS['cms_module_routes']['test_fixture.items.index'] ?? null)
+        || ($GLOBALS['cms_module_services']['test_fixture.stock'] ?? null) === null
+        || !in_array('test_fixture.inventory.view', array_keys($GLOBALS['cms_module_permissions']), true)) {
+        throw new RuntimeException('Active module registrations were not namespaced and exposed.');
+    }
+
+    $beforeDeactivateBoot = (int) file_get_contents($counterPath);
+    cms_module_deactivate('test_fixture');
+    $afterDeactivate = (int) file_get_contents($counterPath);
+    cms_modules_boot();
+    if ($afterDeactivate <= $beforeDeactivateBoot
+        || (int) file_get_contents($counterPath) !== $afterDeactivate
+        || (cms_module_state_read()['test_fixture']['status'] ?? null) !== 'inactive') {
+        throw new RuntimeException('Deactivation must stop runtime loading while preserving installed state.');
+    }
+    if (!str_contains((string) file_get_contents($eventsPath), "install\n")
+        || !str_contains((string) file_get_contents($eventsPath), "activate\n")
+        || !str_contains((string) file_get_contents($eventsPath), "deactivate\n")) {
+        throw new RuntimeException('Module lifecycle callbacks did not run.');
+    }
+} finally {
+    foreach (glob($moduleDirectory . DIRECTORY_SEPARATOR . '*') ?: [] as $file) {
+        if (is_file($file) && !is_link($file)) unlink($file);
+    }
+    rmdir($moduleDirectory);
+    foreach (glob($security . DIRECTORY_SEPARATOR . '*') ?: [] as $file) {
+        if (is_file($file) && !is_link($file)) unlink($file);
+    }
+    rmdir($security);
+    foreach (glob($private . DIRECTORY_SEPARATOR . '*') ?: [] as $file) {
+        if (is_file($file) && !is_link($file)) unlink($file);
+    }
+    rmdir($private);
+}
+
+echo "Module manager tests passed.\n";
