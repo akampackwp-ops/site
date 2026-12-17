@@ -374,7 +374,7 @@ try {
             $createdContentItemsTable = true;
         }
         $pdo->exec($migrationSql);
-        $$$createdFlag = true;
+        ${$createdFlag} = true;
         $migrationRecord->execute([
             'version' => $version,
             'checksum' => hash('sha256', $migrationSql),
