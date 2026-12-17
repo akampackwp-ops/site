@@ -277,6 +277,19 @@ function cms_migration_primary_menu_setting_schema_state(PDO $pdo): string
 
 
 /**
+ * MariaDB may expose an SQL NULL column default as the string "NULL"
+ * through information_schema. Treat only that representation as NULL.
+ */
+function cms_migration_default_matches(mixed $actual, ?string $expected): bool
+{
+    if ($expected === null) {
+        return $actual === null || (is_string($actual) && strtoupper(trim($actual)) === 'NULL');
+    }
+
+    return is_string($actual) && strtolower($actual) === strtolower($expected);
+}
+
+/**
  * Validate the metadata table created by migration 007.
  *
  * The runner may safely retry CREATE TABLE IF NOT EXISTS after a partial DDL
@@ -326,9 +339,7 @@ function cms_migration_content_column_state(
         $typeMatches = $actualType === $type
             || ($type === 'bigint unsigned' && $actualType === 'bigint(20) unsigned');
         $actualDefault = $column['COLUMN_DEFAULT'] ?? null;
-        $defaultMatches = $default === null
-            ? $actualDefault === null
-            : is_string($actualDefault) && strtolower($actualDefault) === strtolower($default);
+        $defaultMatches = cms_migration_default_matches($actualDefault, $default);
         if (!$typeMatches
             || ($column['IS_NULLABLE'] ?? null) !== $nullable
             || !$defaultMatches
@@ -448,9 +459,7 @@ function cms_migration_media_column_state(
             || ($type === 'bigint unsigned' && $actualType === 'bigint(20) unsigned')
             || ($type === 'int unsigned' && $actualType === 'int(10) unsigned');
         $actualDefault = $column['COLUMN_DEFAULT'] ?? null;
-        $defaultMatches = $default === null
-            ? $actualDefault === null
-            : is_string($actualDefault) && strtolower($actualDefault) === strtolower($default);
+        $defaultMatches = cms_migration_default_matches($actualDefault, $default);
         if (!$typeMatches
             || ($column['IS_NULLABLE'] ?? null) !== $nullable
             || !$defaultMatches
