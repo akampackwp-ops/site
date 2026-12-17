@@ -1,6 +1,12 @@
 <?php
 declare(strict_types=1);
 
+/** Return the installation URL prefix calculated by the central bootstrap. */
+function cms_multilingual_base_path(): string
+{
+    return defined('CMS_BASE_PATH') ? (string) CMS_BASE_PATH : '';
+}
+
 require_once dirname(__DIR__, 2) . '/app/content_json.php';
 require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
 require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
