@@ -29,6 +29,15 @@ if ($moduleActive && !is_link($mapFile) && is_file($mapFile)
     $decodedMap = is_string($mapRaw) ? json_decode($mapRaw, true) : null;
     if (is_array($decodedMap)) $localePrefixMap = $decodedMap;
 }
+$localePrefixRedirects = [];
+$redirectMapFile = $published . DIRECTORY_SEPARATOR . 'locale-redirects.html';
+if ($moduleActive && !is_link($redirectMapFile) && is_file($redirectMapFile)
+    && filesize($redirectMapFile) <= 65536 && is_readable($redirectMapFile)) {
+    $redirectMapRaw = file_get_contents($redirectMapFile);
+    $decodedRedirectMap = is_string($redirectMapRaw) ? json_decode($redirectMapRaw, true) : null;
+    if (is_array($decodedRedirectMap)) $localePrefixRedirects = $decodedRedirectMap;
+}
+$prefixRedirectTarget = null;
 $legacyLocaleRoute = false;
 if (isset($_GET['locale_prefix'])) {
     $prefix = $_GET['locale_prefix'];
@@ -38,6 +47,10 @@ if (isset($_GET['locale_prefix'])) {
     }
     if (is_string($localePrefixMap[$prefix] ?? null)) {
         $locale = $localePrefixMap[$prefix];
+    } elseif (is_string($localePrefixRedirects[$prefix] ?? null)
+        && is_string($localePrefixMap[$localePrefixRedirects[$prefix]] ?? null)) {
+        $prefixRedirectTarget = $localePrefixRedirects[$prefix];
+        $locale = $localePrefixMap[$prefixRedirectTarget];
     } elseif (in_array($prefix, $localePrefixMap, true)) {
         // A lowercase locale code may be shadowed by the generic prefix rewrite.
         $locale = $prefix;
@@ -55,6 +68,25 @@ if (!is_string($locale)
     || !is_string($slug)) {
     http_response_code(400);
     exit('مسیر خروجی معتبر نیست.');
+}
+
+if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
+    if (($type === 'page' || $type === 'article')
+        && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1) {
+        http_response_code(404);
+        exit('صفحه پیدا نشد.');
+    }
+    $basePath = str_replace('\\\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
+    $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
+    if ($type === 'home') {
+        $target = $basePath . '/' . $prefixRedirectTarget . '/';
+    } elseif ($type === 'archive') {
+        $target = $basePath . '/' . $prefixRedirectTarget . '/articles/';
+    } else {
+        $target = $basePath . '/' . $prefixRedirectTarget . '/' . $type . '/' . rawurlencode($slug) . '/';
+    }
+    header('Location: ' . $target, true, 301);
+    exit;
 }
 
 if ($locale !== 'fa-IR'
