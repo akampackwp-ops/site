@@ -1275,6 +1275,7 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
     )->fetchAll(PDO::FETCH_ASSOC);
     $completed = 0;
     $failed = 0;
+    $sourceArchiveDirty = false;
     foreach ($jobs as $job) {
         $claim = $pdo->prepare(
             "UPDATE mod_multilingual_build_queue SET status = 'processing', attempts = attempts + 1
@@ -1293,8 +1294,10 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
                 $completed++;
                 continue;
             }
+
             if ($job['target_type'] === 'entry' && $job['locale'] === 'fa-IR') {
                 cms_multilingual_build_source_entry($pdo, (string) $job['target_key']);
+                $sourceArchiveDirty = true;
             } elseif ($job['target_type'] === 'entry') {
                 $query = $pdo->prepare(
                     "SELECT * FROM mod_multilingual_entries
@@ -1305,6 +1308,13 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
                 if (is_array($entry) && $entry['status'] === 'published') {
                     cms_multilingual_rebuild_published_entry($pdo, $entry);
                 }
+            } elseif ($job['target_type'] === 'site' && $job['locale'] === 'fa-IR') {
+                $sources = $pdo->query(
+                    "SELECT public_id FROM content_items WHERE status = 'published' ORDER BY id ASC"
+                )->fetchAll(PDO::FETCH_COLUMN);
+                foreach ($sources as $sourceId) cms_multilingual_build_source_entry($pdo, (string) $sourceId);
+                cms_multilingual_build_source_archive($pdo);
+                $sourceArchiveDirty = false;
             } elseif ($job['target_type'] === 'site') {
                 $query = $pdo->prepare(
                     "SELECT * FROM mod_multilingual_entries
@@ -1327,11 +1337,26 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
             $failed++;
         }
     }
+
+    if ($sourceArchiveDirty) {
+        try {
+            cms_multilingual_build_source_archive($pdo);
+        } catch (Throwable $exception) {
+            error_log('Persian source archive rebuild failed: ' . $exception->getMessage());
+            $queue = $pdo->prepare(
+                "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+                 VALUES ('site', 'source-chrome', 'fa-IR', 'source-archive-retry', 'pending')
+                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+            );
+            $queue->execute();
+            $failed++;
+        }
+    }
+
     return ['processed' => $completed, 'failed' => $failed, 'remaining' => (int) $pdo->query(
         "SELECT COUNT(*) FROM mod_multilingual_build_queue WHERE status = 'pending'"
     )->fetchColumn()];
 }
-
 
 /** Mark shared chrome as changed whenever the menu or public site settings are edited. */
 function cms_multilingual_queue_shared_refresh(PDO $pdo): void
