@@ -31,6 +31,11 @@ try {
     $id = cms_content_json_new_id(1760000000000);
     $assert(cms_content_json_id_is_valid($id), 'generated ULID format');
     $assert(strlen($id) === 26, 'ULID length');
+    $laterId = cms_content_json_new_id(1760000000001);
+    $assert(strcmp($id, $laterId) < 0, 'ULID ordering follows timestamp');
+    $assert(cms_content_json_id_is_valid(cms_content_json_new_id(281474976710655)), 'maximum ULID timestamp accepted');
+    $throws(static fn () => cms_content_json_new_id(-1), 'negative ULID timestamp rejected');
+    $throws(static fn () => cms_content_json_new_id(281474976710656), 'overflow ULID timestamp rejected');
     $assert(!cms_content_json_id_is_valid('../etc/passwd'), 'path traversal ID rejected');
     $assert(cms_content_json_type_is_valid('page'), 'page type accepted');
     $assert(cms_content_json_type_is_valid('article'), 'article type accepted');
