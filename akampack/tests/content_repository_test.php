@@ -17,6 +17,14 @@ $throws = static function (callable $callback, string $label) use ($assert): voi
     $assert(false, $label);
 };
 
+$repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
+if (!is_string($repositorySource)) {
+    throw new RuntimeException('Could not read content repository source.');
+}
+$assert(str_contains($repositorySource, "ORDER BY published_at DESC, id DESC")
+    && str_contains($repositorySource, "ORDER BY updated_at DESC, id DESC"),
+    'published lists sort by publication date while other lists sort by last update');
+
 $tests = 0;
 $valid = cms_content_metadata_validate([
     'content_type' => 'page',
