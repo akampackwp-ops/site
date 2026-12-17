@@ -59,6 +59,8 @@ $visibleModules = array_values(array_filter(
 <a class="active" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-current="page"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'content.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['target'] ?? 'pages') . '.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
+<?php elseif ($item['permission'] === 'media.manage'): ?>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'users.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['label'] === 'گزارش امنیتی' && $item['permission'] === 'roles.manage'): ?>
@@ -99,9 +101,9 @@ $visibleModules = array_values(array_filter(
 <div class="grid">
 <?php foreach ($visibleModules as $module): ?>
 <article class="card">
-<h3><?php if ($module['permission'] === 'content.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($module['target'] ?? 'pages') . '.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php else: ?><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?><?php endif; ?></h3>
+<h3><?php if ($module['permission'] === 'content.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($module['target'] ?? 'pages') . '.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php elseif ($module['permission'] === 'media.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php else: ?><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?><?php endif; ?></h3>
 <p><?= cms_escape($module['description']) ?></p>
-<?php if ($module['permission'] === 'content.manage'): ?><span class="state">فعال</span><?php else: ?><span class="state">در حال آماده‌سازی</span><?php endif; ?>
+<?php if (in_array($module['permission'], ['content.manage', 'media.manage'], true)): ?><span class="state">فعال</span><?php else: ?><span class="state">در حال آماده‌سازی</span><?php endif; ?>
 </article>
 <?php endforeach; ?>
 </div>

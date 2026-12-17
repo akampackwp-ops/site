@@ -136,6 +136,10 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'content_draft_updated',
         'content_archived',
         'content_restored',
+        'media_upload_success',
+        'media_alt_updated',
+        'media_deleted',
+        'media_management_csrf_rejected',
     ];
     if (!in_array($event, $allowedEvents, true)) {
         return false;
