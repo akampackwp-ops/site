@@ -9,12 +9,11 @@ const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=
 const validImage=value=>{
  if(typeof value!=='string'||value.length>2048||/[\u0000-\u0020\u007f\\]/.test(value))return '';
  if(value.startsWith('/')&&!value.startsWith('//')){
-  let decoded=value;
+  let decoded=value.split(/[?#]/,1)[0];
   try{
    for(let pass=0;pass<8;pass++){const next=decodeURIComponent(decoded);if(next===decoded)break;decoded=next;}
    if(decodeURIComponent(decoded)!==decoded||/[\u0000-\u0020\u007f\\]/.test(decoded))return '';
-   const path=decoded.split(/[?#]/,1)[0];
-   if(path.split('/').some(part=>part==='.'||part==='..'))return '';
+   if(decoded.split('/').some(part=>part==='.'||part==='..'))return '';
    return value;
   }catch(_){return '';}
  }
