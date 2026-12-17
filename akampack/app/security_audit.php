@@ -134,6 +134,8 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'content_management_csrf_rejected',
         'content_draft_created',
         'content_draft_updated',
+        'content_published_updated',
+        'content_status_changed_to_draft',
         'content_archived',
         'content_restored',
         'content_published',
