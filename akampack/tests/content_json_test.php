@@ -89,6 +89,18 @@ try {
     $assert(!is_file($jsonRoot . '/pages/' . $articleId . '.json'), 'article not written under pages');
     $tests += 2;
 
+    if (PHP_OS_FAMILY !== 'Windows' && function_exists('symlink')) {
+        $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
+        $lockTarget = $root . '/lock-target';
+        file_put_contents($lockTarget, 'not a lock');
+        unlink($lockPath);
+        if (symlink($lockTarget, $lockPath)) {
+            $throws(static fn () => cms_content_json_load('page', $id), 'symbolic link lock rejected before opening');
+            unlink($lockPath);
+            $tests++;
+        }
+    }
+
     $currentPath = $jsonRoot . '/pages/' . $id . '.json';
     $bytes = file_get_contents($currentPath);
     $invalidDocument = $current['document'];
