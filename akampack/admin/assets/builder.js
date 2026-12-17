@@ -239,7 +239,7 @@ const render=()=>{
   card.addEventListener('contextmenu',event=>{event.preventDefault();openContextMenu(i,event.clientX,event.clientY);});
   card.addEventListener('pointerdown',event=>{if(event.pointerType!=='touch'||event.target.closest('button,input,select,a'))return;longPressTriggered=false;longPressPointerId=event.pointerId;longPressStartX=event.clientX;longPressStartY=event.clientY;window.clearTimeout(longPressTimer);longPressTimer=window.setTimeout(()=>{openContextMenu(i,longPressStartX,longPressStartY);longPressTriggered=true;},550);});
   card.addEventListener('pointermove',event=>{if(event.pointerType!=='touch'||event.pointerId!==longPressPointerId)return;if(Math.hypot(event.clientX-longPressStartX,event.clientY-longPressStartY)>10){window.clearTimeout(longPressTimer);longPressPointerId=null;}});
-  ['pointerup','pointercancel','pointerleave'].forEach(name=>card.addEventListener(name,()=>{window.clearTimeout(longPressTimer);longPressTimer=0;longPressPointerId=null;if(name==='pointerup')window.setTimeout(()=>{longPressTriggered=false;},0);}));
+  ['pointerup','pointercancel','pointerleave'].forEach(name=>card.addEventListener(name,()=>{window.clearTimeout(longPressTimer);longPressTimer=0;longPressPointerId=null;if(name==='pointercancel')longPressTriggered=false;}));
   card.addEventListener('click',event=>{if(longPressTriggered){event.preventDefault();event.stopPropagation();longPressTriggered=false;}});
   card.addEventListener('keydown',event=>{if((event.shiftKey&&event.key==='F10')||event.key==='ContextMenu'){event.preventDefault();const rect=card.getBoundingClientRect();openContextMenu(i,rect.left+24,rect.top+24);}});
 
