@@ -131,14 +131,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label>
 <label class="field">توضیح سئو<textarea name="seo_description" maxlength="500"><?= cms_escape($values['seo_description']) ?></textarea></label>
 </section>
-<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-theme-base="<?= cms_escape(rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" aria-label="صفحه‌ساز">
+<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-theme-base="<?= cms_escape(rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" aria-label="صفحه‌ساز">
 <div class="builder-mode-switch" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div><label class="field builder-html-label" hidden>کد کامل HTML صفحه<textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="کل HTML صفحه را اینجا قرار دهید…"></textarea></label>\n<p class="builder-status" data-builder-status role="status" aria-live="polite">روی متن پیش‌نمایش کلیک کنید تا همان‌جا ویرایش شود. برای تصویر روی جایگاه آن کلیک کنید.</p>
 <ol class="builder-outline" data-builder-outline aria-label="فهرست سکشن‌های صفحه"></ol>
 <div class="builder-canvas" data-builder-canvas></div>
 <details class="builder-server-preview">
 <summary>پیش‌نمایش با قالب واقعی سایت</summary>
 <p class="builder-preview-status" data-builder-preview-status role="status" aria-live="polite">در حال آماده‌سازی پیش‌نمایش…</p>
-<div class="builder-preview-content" data-builder-preview-content></div>
+<div class="builder-preview-content" data-builder-preview-content><iframe class="builder-preview-frame" data-builder-preview-frame title="پیش‌نمایش سکشن‌ها با استایل واقعی قالب" sandbox="allow-same-origin"></iframe></div>
 </details>
 <details class="builder-advanced"><summary>ویرایش پیشرفته ساختار محتوا (JSON)</summary>
 <label class="field">ساختار محتوا<textarea class="json-source" name="source_json" spellcheck="false" autocapitalize="off"><?= cms_escape($sourceText) ?></textarea></label>
