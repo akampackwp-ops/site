@@ -13,6 +13,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 $actor = cms_require_permission('menus.manage');
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
+    $pdo->commit();
     cms_security_audit_log('menu_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
     http_response_code(403);
     exit('درخواست معتبر نیست.');
@@ -27,8 +28,13 @@ $selectedId = is_int($selectedId) && $selectedId > 0 ? $selectedId : 0;
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = $_POST['action'] ?? null;
     try {
+        $pdo->beginTransaction();
+        if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'menus.manage')) {
+            throw new RuntimeException('Menu-management permission was revoked.');
+        }
         if ($action === 'create') {
             $id = cms_menu_repository_create($pdo, $_POST['name'] ?? null, $_POST['slug'] ?? null);
+            $pdo->commit();
             cms_security_audit_log('menu_created', (string) $id, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&created=1', true, 303);
             exit;
@@ -39,6 +45,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (!$id || !cms_menu_repository_set_status($pdo, $id, $status)) {
                 throw new InvalidArgumentException('فهرست موردنظر پیدا نشد.');
             }
+            $pdo->commit();
             cms_security_audit_log('menu_status_changed', (string) $id . ':' . (string) $status, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&updated=1', true, 303);
             exit;
@@ -56,6 +63,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $_POST['target'] ?? '_self',
                 $_POST['parent_id'] ?? null
             );
+            $pdo->commit();
             cms_security_audit_log('menu_item_created', (string) $id . ':' . $itemId, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&item_added=1', true, 303);
             exit;
@@ -69,6 +77,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             )) {
                 throw new InvalidArgumentException('پیوند موردنظر پیدا نشد یا تغییرات آن ذخیره نشد.');
             }
+            $pdo->commit();
             cms_security_audit_log('menu_item_updated', (string) $id . ':' . $itemId, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&item_updated=1', true, 303);
             exit;
@@ -79,6 +88,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (!$id || !$itemId || !cms_menu_repository_delete_item($pdo, $id, $itemId)) {
                 throw new InvalidArgumentException('پیوند موردنظر پیدا نشد.');
             }
+            $pdo->commit();
             cms_security_audit_log('menu_item_deleted', (string) $id . ':' . $itemId, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&item_deleted=1', true, 303);
             exit;
@@ -91,17 +101,27 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (!$id || !cms_menu_repository_delete($pdo, $id)) {
                 throw new InvalidArgumentException('فهرست موردنظر پیدا نشد.');
             }
+            $pdo->commit();
             cms_security_audit_log('menu_deleted', (string) $id, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?deleted=1', true, 303);
             exit;
         }
         throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
     } catch (InvalidArgumentException $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         $error = $exception->getMessage();
     } catch (PDOException $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('CMS menu operation failed: ' . $exception->getCode());
         $error = 'ذخیره تغییرات انجام نشد؛ شناسه فهرست ممکن است تکراری باشد.';
     } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('CMS menu operation failed: ' . $exception->getCode());
         $error = 'عملیات فهرست انجام نشد.';
     }
