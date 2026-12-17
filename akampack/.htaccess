@@ -17,6 +17,9 @@ Options -Indexes
   RewriteRule ^([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ published/$1/$2/$3/index.html [END]
   RewriteRule ^([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/articles/?$ published/$1/articles/index.html [END]
   RewriteRule ^([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/?$ published/$1/index.html [END]
+  RewriteRule ^([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ published/$1/$2/$3/index.html [END]
+  RewriteRule ^([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/articles/?$ published/$1/articles/index.html [END]
+  RewriteRule ^([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/?$ published/$1/index.html [END]
 
   # Canonical public routes for CMS-managed pages and articles.
   RewriteRule ^page/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ index.php?page=$1 [QSA,L]
