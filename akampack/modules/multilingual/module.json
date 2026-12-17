@@ -14,7 +14,9 @@
     "translation.import_shared",
     "translation.queue_rebuild",
     "translation.publish_entry",
-    "translation.process_queue"
+    "translation.process_queue",
+    "translation.export_bundle",
+    "translation.import_bundle"
   ],
   "permissions": [
     "translations.view",
