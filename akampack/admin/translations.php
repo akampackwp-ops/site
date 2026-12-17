@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
-require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
 
 cms_admin_security_headers();
 cms_require_permission('settings.manage');
@@ -12,6 +11,7 @@ if (($moduleState['multilingual']['status'] ?? null) !== 'active') {
     http_response_code(404);
     exit('ماژول چندزبانه فعال نیست.');
 }
+require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
 $pdo = cms_auth_db();
 $languages = cms_multilingual_languages($pdo);
 $targets = array_values(array_filter($languages, static fn (array $row): bool => !(bool) $row['is_source']));
@@ -162,12 +162,6 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <div class="translation-inline"><button type="submit">افزودن و فعال‌سازی زبان</button><button class="secondary" type="button" data-close-language>انصراف</button></div>
 </form>
 </dialog>
-<script>
-(() => {
- const dialog = document.querySelector('[data-language-dialog]');
- document.querySelector('[data-open-language]')?.addEventListener('click', () => dialog?.showModal());
- document.querySelectorAll('[data-close-language]').forEach(button => button.addEventListener('click', () => dialog?.close()));
-})();
-</script>
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/translations.js') ?>" defer></script>
 </body>
 </html>
