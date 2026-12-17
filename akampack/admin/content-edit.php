@@ -45,7 +45,6 @@ $error = '';
 $values = [
     'title' => (string) $item['title'],
     'slug' => (string) $item['slug'],
-    'excerpt' => (string) ($item['excerpt'] ?? ''),
     'seo_title' => (string) ($item['seo_title'] ?? ''),
     'seo_description' => (string) ($item['seo_description'] ?? ''),
 ];
@@ -78,7 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'content_type' => $item['content_type'],
                 'title' => $values['title'],
                 'slug' => $values['slug'],
-                'excerpt' => $values['excerpt'],
+                'excerpt' => (string) ($item['excerpt'] ?? ''),
+                'seo_keyword' => $values['seo_keyword'],
                 'seo_title' => $values['seo_title'],
                 'seo_description' => $values['seo_description'],
             ], $document);
@@ -120,14 +120,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape((string) $item['content_type']) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape($expectedHash) ?>">
-<div class="form-grid">
-<label class="field">عنوان<input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
-<label class="field">نشانی انگلیسی<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
-<label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label>
-<label class="field">توضیحات سئو<input name="seo_description" maxlength="500" value="<?= cms_escape($values['seo_description']) ?>"></label>
+<div class="form-grid page-fields">
+<label class="field">عنوان صفحه<input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
+<label class="field">آدرس صفحه<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
 </div>
-<label class="field">خلاصه<textarea name="excerpt" maxlength="65535"><?= cms_escape($values['excerpt']) ?></textarea></label>
-<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" aria-label="صفحه‌ساز">
+<section class="seo-fields" aria-label="تنظیمات سئو">
+<h2>سئو</h2>
+<label class="field">کلمه کلیدی<input name="seo_keyword" maxlength="255" value="<?= cms_escape($values['seo_keyword']) ?>"></label>
+<label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label>
+<label class="field">توضیح سئو<textarea name="seo_description" maxlength="500"><?= cms_escape($values['seo_description']) ?></textarea></label>
+</section>
+<section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-theme-base="<?= cms_escape(rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" aria-label="صفحه‌ساز">
 <div class="builder-mode-switch" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div><label class="field builder-html-label" hidden>کد کامل HTML صفحه<textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="کل HTML صفحه را اینجا قرار دهید…"></textarea></label>\n<div class="builder-toolbar" aria-label="افزودن سکشن">
 <button type="button" data-add-section="hero">افزودن معرفی</button>
 <button type="button" data-add-section="text">افزودن متن</button>
