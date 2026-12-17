@@ -454,17 +454,18 @@ function cms_content_json_discard_created(string $type, string $id, string $expe
         cms_content_json_validate_document($document, $type, $id);
         $revisionPath = $paths['revisions'] . DIRECTORY_SEPARATOR
             . sprintf('%010d-%s.json', $document['revision'], $expectedHash);
-        if (is_link($revisionPath)) {
-            throw new RuntimeException('Content revision cleanup refused a symbolic link.');
+        if (is_link($revisionPath) || !is_file($revisionPath)) {
+            throw new RuntimeException('Created content revision is missing or unsafe; cleanup was refused.');
         }
-        if (is_file($revisionPath)) {
-            $revision = cms_content_json_read_path($revisionPath);
-            if (!hash_equals($expectedHash, $revision['hash']) || !@unlink($revisionPath)) {
-                throw new RuntimeException('Created content revision could not be safely removed.');
-            }
+        $revision = cms_content_json_read_path($revisionPath);
+        if (!hash_equals($expectedHash, $revision['hash'])) {
+            throw new RuntimeException('Created content revision hash does not match; cleanup was refused.');
         }
         if (!@unlink($paths['current'])) {
             throw new RuntimeException('Created current content source could not be removed.');
+        }
+        if (!@unlink($revisionPath)) {
+            throw new RuntimeException('Created content revision could not be safely removed.');
         }
         if (is_dir($paths['revisions'])) {
             $remaining = array_diff(scandir($paths['revisions']) ?: [], ['.', '..']);
