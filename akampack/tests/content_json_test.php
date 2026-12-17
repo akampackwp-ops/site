@@ -152,6 +152,36 @@ try {
     $assert(is_file($jsonRoot . '/pages/' . $missingRevisionId . '.json'), 'missing revision cleanup preserves current source');
 
     if (PHP_OS_FAMILY !== 'Windows' && function_exists('symlink')) {
+        $revisionLinkId = cms_content_json_new_id();
+        $revisionLinkSource = cms_content_json_save('page', $revisionLinkId, ['title' => 'revision link']);
+        $revisionLinkPath = $jsonRoot . '/pages/revisions/' . $revisionLinkId . '/'
+            . sprintf('%010d-%s.json', 1, $revisionLinkSource['hash']);
+        $revisionLinkTarget = $root . '/revision-link-target';
+        file_put_contents($revisionLinkTarget, 'outside revision');
+        unlink($revisionLinkPath);
+        if (symlink($revisionLinkTarget, $revisionLinkPath)) {
+            $throws(
+                static fn () => cms_content_json_discard_created('page', $revisionLinkId, $revisionLinkSource['hash']),
+                'cleanup rejects symbolic link immutable revision'
+            );
+            $assert(
+                file_get_contents($revisionLinkTarget) === 'outside revision',
+                'symbolic immutable revision target remains unchanged'
+            );
+            $assert(
+                is_file($jsonRoot . '/pages/' . $revisionLinkId . '.json'),
+                'symbolic immutable revision preserves current source'
+            );
+            unlink($revisionLinkPath);
+        } else {
+            file_put_contents(
+                $revisionLinkPath,
+                file_get_contents($revisionLinkTarget)
+            );
+        }
+    }
+
+    if (PHP_OS_FAMILY !== 'Windows' && function_exists('symlink')) {
         $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
         $lockTarget = $root . '/lock-target';
         file_put_contents($lockTarget, 'not a lock');
