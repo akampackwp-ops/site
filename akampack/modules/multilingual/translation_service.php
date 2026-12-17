@@ -866,22 +866,26 @@ function cms_multilingual_localize_url(PDO $pdo, string $locale, string $url, st
 /** Resolve the installation URL prefix in both HTTP and CLI rebuild contexts. */
 function cms_multilingual_base_path(): string
 {
-    if (defined('CMS_BASE_PATH')) return CMS_BASE_PATH;
+    static $cached = null;
+    if (is_string($cached)) return $cached;
+    if (defined('CMS_BASE_PATH')) return $cached = CMS_BASE_PATH;
     $configPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'config.php';
-    if (is_link($configPath) || !is_file($configPath) || !is_readable($configPath)) return '';
+    if (is_link($configPath) || !is_file($configPath) || !is_readable($configPath)) return $cached = '';
     $config = require $configPath;
     $base = is_array($config) && is_string($config['base_path'] ?? null) ? $config['base_path'] : '';
-    if ($base === '') return '';
+    if ($base === '') return $cached = '';
     if (strlen($base) > 512 || $base[0] !== '/' || str_contains($base, '\\')
         || preg_match('~(?:^|/)\\.\\.?(/|$)|[?#<>\\x00-\\x20]~', $base) === 1) {
         throw new RuntimeException('پیشوند مسیر نصب در تنظیمات معتبر نیست.');
     }
-    return rtrim($base, '/');
+    return $cached = rtrim($base, '/');
 }
 
 /** Resolve the canonical site origin in HTTP and CLI contexts. */
 function cms_multilingual_site_origin(): string
 {
+    static $cached = null;
+    if (is_string($cached)) return $cached;
     $origin = '';
     $configPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'config.php';
     if (!is_link($configPath) && is_file($configPath) && is_readable($configPath)) {
@@ -894,7 +898,7 @@ function cms_multilingual_site_origin(): string
         $scheme = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off') ? 'https' : 'http';
         $origin = $scheme . '://' . $_SERVER['HTTP_HOST'];
     }
-    if ($origin === '') return '';
+    if ($origin === '') return $cached = '';
     $origin = rtrim($origin, '/');
     $parts = parse_url($origin);
     if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
@@ -903,7 +907,7 @@ function cms_multilingual_site_origin(): string
         || isset($parts['path']) && $parts['path'] !== '') {
         throw new RuntimeException('مبدأ دامنه سایت در تنظیمات معتبر نیست.');
     }
-    return strtolower((string) $parts['scheme']) . '://' . $parts['host']
+    return $cached = strtolower((string) $parts['scheme']) . '://' . $parts['host']
         . (isset($parts['port']) ? ':' . (int) $parts['port'] : '');
 }
 
