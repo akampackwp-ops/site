@@ -154,4 +154,65 @@ foreach ($contentSchemaCases as [$label, $tableInfo, $columns, $primaryCount, $u
     }
 }
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases)) . " cases).\n";
+
+$projectRoot = dirname(__DIR__);
+$migrationRunner = file_get_contents($projectRoot . '/bin/migrate.php');
+$installerSource = file_get_contents($projectRoot . '/install/index.php');
+if (!is_string($migrationRunner) || !is_string($installerSource)
+    || !str_contains($migrationRunner, "'008_create_media_items'")
+    || !str_contains($migrationRunner, 'cms_migration_media_schema_state($pdo)')
+    || !str_contains($installerSource, "['008_create_media_items', 'media_items', 'createdMediaItemsTable']")
+    || !str_contains($installerSource, "'media_items' => $createdMediaItemsTable")) {
+    throw new RuntimeException('Media migration runner or installer integration is incomplete.');
+}
+
+
+$mediaManifest = cms_migration_load_manifest(dirname(__DIR__));
+if (($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '008_create_media_items') {
+    throw new RuntimeException('Media migration 008 is missing from the explicit registry.');
+}
+
+$mediaColumns = [
+    ['id', 'bigint unsigned', 'NO', null, 'auto_increment'],
+    ['public_id', 'char(26)', 'NO', null, ''],
+    ['stored_name', 'char(64)', 'NO', null, ''],
+    ['original_name', 'varchar(255)', 'NO', null, ''],
+    ['mime_type', 'varchar(100)', 'NO', null, ''],
+    ['file_size', 'bigint unsigned', 'NO', null, ''],
+    ['width', 'int unsigned', 'YES', null, ''],
+    ['height', 'int unsigned', 'YES', null, ''],
+    ['alt_text', 'varchar(500)', 'NO', '', ''],
+    ['created_by', 'bigint unsigned', 'NO', null, ''],
+    ['created_at', 'timestamp', 'NO', 'current_timestamp()', ''],
+];
+$validMediaColumns = array_map(
+    static fn (array $column): array => [
+        'COLUMN_NAME' => $column[0],
+        'COLUMN_TYPE' => $column[1],
+        'IS_NULLABLE' => $column[2],
+        'COLUMN_DEFAULT' => $column[3],
+        'EXTRA' => $column[4],
+    ],
+    $mediaColumns
+);
+$mediaTableInfo = ['ENGINE' => 'InnoDB', 'TABLE_COLLATION' => 'utf8mb4_unicode_ci'];
+$mediaSchemaCases = [
+    ['valid media schema', $mediaTableInfo, $validMediaColumns, 1, 1, 1, 'present'],
+    ['MariaDB integer display widths', $mediaTableInfo, array_replace(
+        $validMediaColumns,
+        [0 => array_merge($validMediaColumns[0], ['COLUMN_TYPE' => 'bigint(20) unsigned']),
+         6 => array_merge($validMediaColumns[6], ['COLUMN_TYPE' => 'int(10) unsigned'])]
+    ), 1, 1, 1, 'present'],
+    ['missing media column', $mediaTableInfo, array_slice($validMediaColumns, 1), 1, 1, 1, 'inconsistent'],
+    ['wrong media engine', ['ENGINE' => 'MyISAM', 'TABLE_COLLATION' => 'utf8mb4_unicode_ci'], $validMediaColumns, 1, 1, 1, 'inconsistent'],
+    ['missing stored-name uniqueness', $mediaTableInfo, $validMediaColumns, 1, 1, 0, 'inconsistent'],
+    ['missing primary key', $mediaTableInfo, $validMediaColumns, 0, 1, 1, 'inconsistent'],
+];
+foreach ($mediaSchemaCases as [$label, $tableInfo, $columns, $primary, $publicUnique, $storedUnique, $expected]) {
+    $actual = cms_migration_media_column_state($tableInfo, $columns, $primary, $publicUnique, $storedUnique);
+    if ($actual !== $expected) {
+        throw new RuntimeException('Media schema validation test failed: ' . $label);
+    }
+}
+
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases) + count($mediaSchemaCases) + 2) . " cases).\n";

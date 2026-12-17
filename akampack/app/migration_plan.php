@@ -19,6 +19,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '005_create_user_roles',
         '006_add_user_auth_version',
         '007_create_content_items',
+        '008_create_media_items',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
@@ -303,5 +304,112 @@ function cms_migration_content_schema_state(PDO $pdo): string
 
     return is_array($columns)
         ? cms_migration_content_column_state($tableInfo, $columns, $primary, $uniqueId)
+        : 'inconsistent';
+}
+
+/** Validate the media metadata schema before recording migration 008. */
+function cms_migration_media_column_state(
+    array $tableInfo,
+    array $columns,
+    int $primaryCount,
+    int $publicIdUniqueCount,
+    int $storedNameUniqueCount
+): string {
+    if (($tableInfo['ENGINE'] ?? null) !== 'InnoDB'
+        || !is_string($tableInfo['TABLE_COLLATION'] ?? null)
+        || !str_starts_with(strtolower($tableInfo['TABLE_COLLATION']), 'utf8mb4_')) {
+        return 'inconsistent';
+    }
+
+    $expected = [
+        'id' => ['bigint unsigned', 'NO', null, 'auto_increment'],
+        'public_id' => ['char(26)', 'NO', null, ''],
+        'stored_name' => ['char(64)', 'NO', null, ''],
+        'original_name' => ['varchar(255)', 'NO', null, ''],
+        'mime_type' => ['varchar(100)', 'NO', null, ''],
+        'file_size' => ['bigint unsigned', 'NO', null, ''],
+        'width' => ['int unsigned', 'YES', null, ''],
+        'height' => ['int unsigned', 'YES', null, ''],
+        'alt_text' => ['varchar(500)', 'NO', '', ''],
+        'created_by' => ['bigint unsigned', 'NO', null, ''],
+        'created_at' => ['timestamp', 'NO', 'current_timestamp()', ''],
+    ];
+
+    if (count($columns) !== count($expected)) {
+        return 'inconsistent';
+    }
+    foreach ($columns as $column) {
+        $name = $column['COLUMN_NAME'] ?? null;
+        if (!is_string($name) || !isset($expected[$name])) {
+            return 'inconsistent';
+        }
+        [$type, $nullable, $default, $extra] = $expected[$name];
+        $actualType = strtolower((string) ($column['COLUMN_TYPE'] ?? ''));
+        $typeMatches = $actualType === $type
+            || ($type === 'bigint unsigned' && $actualType === 'bigint(20) unsigned')
+            || ($type === 'int unsigned' && $actualType === 'int(10) unsigned');
+        $actualDefault = $column['COLUMN_DEFAULT'] ?? null;
+        $defaultMatches = $default === null
+            ? $actualDefault === null
+            : is_string($actualDefault) && strtolower($actualDefault) === strtolower($default);
+        if (!$typeMatches
+            || ($column['IS_NULLABLE'] ?? null) !== $nullable
+            || !$defaultMatches
+            || strtolower((string) ($column['EXTRA'] ?? '')) !== strtolower($extra)) {
+            return 'inconsistent';
+        }
+    }
+
+    return $primaryCount === 1 && $publicIdUniqueCount === 1 && $storedNameUniqueCount === 1
+        ? 'present'
+        : 'inconsistent';
+}
+
+/** Inspect migration 008's exact media table postcondition. */
+function cms_migration_media_schema_state(PDO $pdo): string
+{
+    $table = $pdo->query(
+        "SELECT ENGINE, TABLE_COLLATION FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_items'"
+    )->fetch(PDO::FETCH_ASSOC);
+    if ($table === false) {
+        return 'missing';
+    }
+    if (!is_array($table)) {
+        return 'inconsistent';
+    }
+
+    $columns = $pdo->query(
+        "SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_items'"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $indexes = [];
+    foreach ([
+        'PRIMARY' => 'id',
+        'media_items_public_id_unique' => 'public_id',
+        'media_items_stored_name_unique' => 'stored_name',
+    ] as $indexName => $columnName) {
+        $statement = $pdo->query(
+            "SELECT COUNT(*) FROM (
+                SELECT INDEX_NAME FROM information_schema.STATISTICS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_items'
+                  AND INDEX_NAME = '" . $indexName . "'
+                  AND " . ($indexName === 'PRIMARY' ? '1 = 1' : 'NON_UNIQUE = 0') . "
+                GROUP BY INDEX_NAME
+                HAVING COUNT(*) = 1 AND MAX(COLUMN_NAME) = '" . $columnName . "'
+            ) AS valid_index"
+        );
+        $indexes[$indexName] = (int) $statement->fetchColumn();
+    }
+
+    return is_array($columns)
+        ? cms_migration_media_column_state(
+            $table,
+            $columns,
+            $indexes['PRIMARY'],
+            $indexes['media_items_public_id_unique'],
+            $indexes['media_items_stored_name_unique']
+        )
         : 'inconsistent';
 }

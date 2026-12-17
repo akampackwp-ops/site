@@ -265,6 +265,7 @@ $createdPermissionsTable = false;
 $createdRolePermissionsTable = false;
 $createdUserRolesTable = false;
 $createdContentItemsTable = false;
+$createdMediaItemsTable = false;
 $createdMigrationsTable = false;
 $configActivated = false;
 $temporaryConfig = null;
@@ -342,6 +343,7 @@ try {
         ['005_create_user_roles', 'user_roles', 'createdUserRolesTable'],
         ['006_add_user_auth_version', 'users', 'createdUsersTable'],
         ['007_create_content_items', 'content_items', 'createdContentItemsTable'],
+        ['008_create_media_items', 'media_items', 'createdMediaItemsTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
@@ -563,6 +565,7 @@ try {
         }
         if (isset($pdo) && $pdo instanceof PDO) {
             foreach ([
+                'media_items' => $createdMediaItemsTable,
                 'content_items' => $createdContentItemsTable,
                 'user_roles' => $createdUserRolesTable,
                 'role_permissions' => $createdRolePermissionsTable,
@@ -574,7 +577,7 @@ try {
                         $pdo->exec('DROP TABLE ' . $tableName);
                     } catch (Throwable) {
                         $cleanupComplete = false;
-                        error_log('CMS installer cleanup could not remove a newly-created RBAC table.');
+                        error_log('CMS installer cleanup could not remove a newly-created installation table.');
                     }
                 }
             }

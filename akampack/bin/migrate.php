@@ -91,11 +91,12 @@ try {
 
     $authVersionMigration = '006_add_user_auth_version';
     $contentMigration = '007_create_content_items';
-    $allowedPending = [$authVersionMigration, $contentMigration];
+    $mediaMigration = '008_create_media_items';
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only the reviewed upgrade path through migrations 006 and 007; another pending migration requires a separately reviewed upgrade path.'
+                'This runner supports only the reviewed upgrade path through migrations 006, 007 and 008; another pending migration requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -116,6 +117,13 @@ try {
         throw new RuntimeException('The content_items table does not match the recorded migration 007 schema.');
     }
 
+    $mediaSchemaState = cms_migration_media_schema_state($pdo);
+    $mediaMigrationIsRecorded = in_array($mediaMigration, $plan['applied'], true);
+    if ($mediaSchemaState === 'inconsistent'
+        || ($mediaMigrationIsRecorded && $mediaSchemaState !== 'present')) {
+        throw new RuntimeException('The media_items table does not match the recorded migration 008 schema.');
+    }
+
     fwrite(STDOUT, "Applied migrations: " . count($plan['applied']) . "\n");
     foreach ($plan['applied'] as $version) {
         fwrite(STDOUT, "  [applied] " . $version . "\n");
@@ -127,6 +135,7 @@ try {
 
     fwrite(STDOUT, "Migration 006 schema state: " . $authVersionColumnState . "\n");
     fwrite(STDOUT, "Migration 007 content schema state: " . $contentSchemaState . "\n");
+    fwrite(STDOUT, "Migration 008 media schema state: " . $mediaSchemaState . "\n");
 
     if (!$apply) {
         fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\n");
@@ -147,6 +156,13 @@ try {
                 $contentSchemaState = cms_migration_content_schema_state($pdo);
                 if ($contentSchemaState !== 'present') {
                     throw new RuntimeException('Migration 007 ran but its exact content schema postcondition could not be verified; history was not recorded.');
+                }
+            } elseif ($migration['version'] === $mediaMigration && $mediaSchemaState === 'missing') {
+                // Accept only an exact media table after DDL, including crash recovery.
+                $pdo->exec($migration['sql']);
+                $mediaSchemaState = cms_migration_media_schema_state($pdo);
+                if ($mediaSchemaState !== 'present') {
+                    throw new RuntimeException('Migration 008 ran but its exact media schema postcondition could not be verified; history was not recorded.');
                 }
             }
 
