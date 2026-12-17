@@ -313,19 +313,31 @@ function cms_content_repository_update(
     $metadata['content_type'] = $existing['content_type'];
     $metadata = cms_content_metadata_validate($metadata);
 
-    if ($publishedAtUtc === '') {
-            $publishedAtUtc = gmdate('Y-m-d H:i:s');
+    // Drafts must never carry a publication timestamp. When an already-published
+    // item is edited without an explicit date, preserve its original publish date.
+    if ($targetStatus === 'draft') {
+        $publishedAtUtc = '';
+        $publishedAtValue = null;
+    } else {
+        if ($publishedAtUtc === '') {
+            $publishedAtUtc = $existing['status'] === 'published'
+                && is_string($existing['published_at'] ?? null)
+                && $existing['published_at'] !== ''
+                ? $existing['published_at']
+                : gmdate('Y-m-d H:i:s');
         }
-    $publishedAt = DateTimeImmutable::createFromFormat(
+        $publishedAt = DateTimeImmutable::createFromFormat(
             '!Y-m-d H:i:s',
             $publishedAtUtc,
             new DateTimeZone('UTC')
         );
-    $dateErrors = DateTimeImmutable::getLastErrors();
-    if ($publishedAt === false
-        || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
-        || $publishedAt->format('Y-m-d H:i:s') !== $publishedAtUtc) {
-        throw new InvalidArgumentException('A valid UTC content date and time are required.');
+        $dateErrors = DateTimeImmutable::getLastErrors();
+        if ($publishedAt === false
+            || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
+            || $publishedAt->format('Y-m-d H:i:s') !== $publishedAtUtc) {
+            throw new InvalidArgumentException('A valid UTC content date and time are required.');
+        }
+        $publishedAtValue = $publishedAtUtc;
     }
 
     $source = null;
@@ -353,7 +365,7 @@ function cms_content_repository_update(
             'seo_title' => $metadata['seo_title'],
             'seo_description' => $metadata['seo_description'],
             'target_status' => $targetStatus,
-            'published_at' => $publishedAtUtc,
+            'published_at' => $publishedAtValue,
             'source_hash' => $source['hash'],
             'public_id' => $publicId,
             'expected_status' => $existing['status'],
