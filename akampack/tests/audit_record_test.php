@@ -16,7 +16,10 @@ if (!is_string($auditPage) || !is_string($writer)) {
 $recentEvents = [
     'media_upload_success',
     'media_alt_updated',
-    'media_visibility_updated',
+    'content_published_updated',
+    'content_status_changed_to_draft',
+    'content_deleted',
+    'content_bulk_action',
     'media_deleted',
     'media_management_csrf_rejected',
     'menu_management_csrf_rejected',
