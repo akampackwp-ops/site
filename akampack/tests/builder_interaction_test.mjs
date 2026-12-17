@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync('akampack/admin/assets/builder.js', 'utf8');
+const styles = readFileSync('akampack/admin/assets/builder.css', 'utf8');
 const required = [
   "const reorder=",
   "contextInvoker=null,longPressTimer=0,longPressTriggered=false;",
@@ -73,5 +74,7 @@ const required = [
 for (const marker of required) {
   assert.ok(source.includes(marker), 'Missing builder interaction: ' + marker);
 }
+
+assert.ok(styles.includes('.builder-context-menu{position:fixed;z-index:10000;display:grid;min-width:170px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;'), 'Context menu must remain usable within narrow and short viewports');
 
 console.log('OK: builder drag/drop, context menu, long-press, duplicate and keyboard hooks');
