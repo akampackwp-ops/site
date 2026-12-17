@@ -21,7 +21,7 @@ $languages = $pdo->query(
 )->fetchAll(PDO::FETCH_ASSOC);
 $entries = $pdo->query(
     "SELECT e.source_content_id, e.locale, e.content_type, e.title, e.slug, e.status,
-            e.source_hash, e.published_at, c.title AS source_title
+            e.source_hash, e.published_at, c.title AS source_title, c.source_hash AS current_source_hash
      FROM mod_multilingual_entries e
      LEFT JOIN content_items c ON c.public_id = e.source_content_id
      ORDER BY e.updated_at DESC LIMIT 100"
@@ -31,6 +31,22 @@ $queueCounts = $pdo->query(
      WHERE status IN ('pending','processing','failed') GROUP BY status"
 )->fetchAll(PDO::FETCH_KEY_PAIR);
 $enabledTargets = array_values(array_filter($languages, static fn (array $row): bool => !(bool) $row['is_source'] && (bool) $row['is_enabled']));
+$sharedSources = cms_multilingual_shared_sources($pdo);
+$sharedStale = [];
+$sharedLookup = $pdo->prepare(
+    "SELECT source_hash FROM mod_multilingual_shared
+     WHERE locale = :locale AND component_key = :component_key AND status = 'approved' LIMIT 1"
+);
+foreach ($enabledTargets as $language) {
+    $sharedStale[$language['locale']] = 0;
+    foreach ($sharedSources as $shared) {
+        $sharedLookup->execute(['locale' => $language['locale'], 'component_key' => $shared['key']]);
+        $storedHash = $sharedLookup->fetchColumn();
+        if (!is_string($storedHash) || !hash_equals(hash('sha256', $shared['source']), $storedHash)) {
+            $sharedStale[$language['locale']]++;
+        }
+    }
+}
 $notice = '';
 foreach ([
     'imported' => 'فایل ترجمه وارد شد و HTML زبان مقصد برای بازبینی آماده است.',
@@ -157,6 +173,7 @@ foreach ([
 <div class="translation-card">
 <strong><?= cms_escape($language['native_name']) ?></strong>
 <p>بسته شامل متن منوها و اجزای مشترک همین زبان است.</p>
+<p class="hint"><?= (int) ($sharedStale[$language['locale']] ?? 0) ?> رشته مشترک نیازمند ترجمه یا به‌روزرسانی است.</p>
 <a class="translation-action" href="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-shared-export.php?locale=' . rawurlencode($language['locale'])) ?>">خروجی اجزای مشترک</a>
 </div>
 <?php endforeach; ?>
@@ -178,7 +195,7 @@ foreach ([
 <td><?= cms_escape((string) ($entry['source_title'] ?? $entry['source_content_id'])) ?></td>
 <td dir="ltr"><?= cms_escape($entry['locale']) ?></td>
 <td><?= cms_escape($entry['title']) ?></td>
-<td><span class="translation-status"><?= cms_escape($entry['status']) ?></span></td>
+<td><span class="translation-status"><?php if ($entry['status'] === 'published' && is_string($entry['current_source_hash']) && !hash_equals((string) $entry['source_hash'], $entry['current_source_hash'])): ?>منبع تغییر کرده؛ نیازمند ترجمه مجدد<?php else: ?><?= cms_escape($entry['status']) ?><?php endif; ?></span></td>
 <td><?php if ($entry['status'] === 'review'): ?>
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-publish.php') ?>" class="translation-inline">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
