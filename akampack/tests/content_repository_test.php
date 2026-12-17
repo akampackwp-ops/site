@@ -228,6 +228,16 @@ try {
     $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'page', '../private'), 'public lookup rejects traversal-like slugs');
     $publishedAt = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
     $assert($publishedAt !== false && $publishedAt !== null, 'publishing records the first publication timestamp');
+    $pdo->prepare("UPDATE content_items SET published_at = '2025-01-01 00:00:00', updated_at = '2026-01-01 00:00:00' WHERE public_id = :id")->execute(['id' => $created['public_id']]);
+    $pdo->prepare("UPDATE content_items SET status = 'published', published_at = '2025-02-01 00:00:00', updated_at = '2024-01-01 00:00:00' WHERE public_id = :id")->execute(['id' => $second['public_id']]);
+    $publishedList = cms_content_repository_list($pdo, 'page', 10, 0, '', 'published');
+    $assert(count($publishedList) === 2
+        && $publishedList[0]['public_id'] === $second['public_id']
+        && $publishedList[1]['public_id'] === $created['public_id'],
+        'published list sorts by publication timestamp instead of last update');
+    $pdo->prepare("UPDATE content_items SET status = 'draft', published_at = NULL WHERE public_id = :id")->execute(['id' => $second['public_id']]);
+    $tests++;
+
     $throws(static fn () => cms_content_repository_set_publish_state(
         $pdo, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
     ), 'stale publish transition rejected');
