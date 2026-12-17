@@ -346,5 +346,6 @@ $assert(str_contains($renderer, "str_contains(\$decoded, '\\\\')"), 'renderer re
 $assert(str_contains($contentAdmin, "cms_content_render_image_url_is_valid(\$imageUrl)"), 'admin source validation delegates to the shared renderer URL policy');
 $assert(str_contains($builder, 'decodeURIComponent(decoded)') && str_contains($builder, 'pass<8'), 'builder checks repeated percent encoding before accepting local image paths');
 $assert(str_contains($builder, "part==='.'||part==='..'"), 'builder rejects dot segments in decoded local image paths');
+$assert(str_contains($builder, 'value.split(/[?#]/,1)[0]') && str_contains($renderer, 'parse_url($url, PHP_URL_PATH)'), 'builder and renderer isolate the raw path before decoding reserved delimiters');
 $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malformed encoded local image paths');
-echo "Content admin route contract tests passed (274 assertions).\n";
+echo "Content admin route contract tests passed (275 assertions).\n";
