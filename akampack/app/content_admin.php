@@ -1,3 +1,155 @@
+/**
+ * Convert a Gregorian date to the Solar Hijri calendar.
+ */
+function cms_content_admin_gregorian_to_jalali(int $gy, int $gm, int $gd): array
+{
+    $monthDays = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    $jy = $gy > 1600 ? 979 : 0;
+    $gy -= $gy > 1600 ? 1600 : 621;
+    $gy2 = $gm > 2 ? $gy + 1 : $gy;
+    $days = 365 * $gy
+        + intdiv($gy2 + 3, 4)
+        - intdiv($gy2 + 99, 100)
+        + intdiv($gy2 + 399, 400)
+        - 80 + $gd + $monthDays[$gm - 1];
+    $jy += 33 * intdiv($days, 12053);
+    $days %= 12053;
+    $jy += 4 * intdiv($days, 1461);
+    $days %= 1461;
+    if ($days > 365) {
+        $jy += intdiv($days - 1, 365);
+        $days = ($days - 1) % 365;
+    }
+    if ($days < 186) {
+        $jm = 1 + intdiv($days, 31);
+        $jd = 1 + ($days % 31);
+    } else {
+        $jm = 7 + intdiv($days - 186, 30);
+        $jd = 1 + (($days - 186) % 30);
+    }
+    return [$jy, $jm, $jd];
+}
+
+/**
+ * Convert a Solar Hijri date to Gregorian and reject invalid calendar days.
+ */
+function cms_content_admin_jalali_to_gregorian(int $jy, int $jm, int $jd): array
+{
+    if ($jy < 1200 || $jy > 1600 || $jm < 1 || $jm > 12 || $jd < 1 || $jd > 31) {
+        throw new InvalidArgumentException('تاریخ شمسی معتبر نیست.');
+    }
+    $year = $jy + 1595;
+    $days = -355668 + (365 * $year) + (intdiv($year, 33) * 8)
+        + intdiv(($year % 33) + 3, 4) + $jd;
+    $days += $jm < 7 ? ($jm - 1) * 31 : (($jm - 7) * 30) + 186;
+
+    $gy = 400 * intdiv($days, 146097);
+    $days %= 146097;
+    if ($days > 36524) {
+        $gy += 100 * intdiv(--$days, 36524);
+        $days %= 36524;
+        if ($days >= 365) {
+            $days++;
+        }
+    }
+    $gy += 4 * intdiv($days, 1461);
+    $days %= 1461;
+    if ($days > 365) {
+        $gy += intdiv($days - 1, 365);
+        $days = ($days - 1) % 365;
+    }
+    $gd = $days + 1;
+    $monthLengths = [
+        31,
+        (($gy % 4 === 0 && $gy % 100 !== 0) || $gy % 400 === 0) ? 29 : 28,
+        31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
+    ];
+    $gm = 1;
+    foreach ($monthLengths as $length) {
+        if ($gd <= $length) {
+            break;
+        }
+        $gd -= $length;
+        $gm++;
+    }
+    [$checkYear, $checkMonth, $checkDay] = cms_content_admin_gregorian_to_jalali($gy, $gm, $gd);
+    if ($checkYear !== $jy || $checkMonth !== $jm || $checkDay !== $jd) {
+        throw new InvalidArgumentException('روز واردشده در تقویم شمسی وجود ندارد.');
+    }
+    return [$gy, $gm, $gd];
+}
+
+/** Format a UTC database timestamp as a Persian Solar Hijri date and Tehran time. */
+function cms_content_admin_tehran_datetime(mixed $value): string
+{
+    if (!is_string($value) || trim($value) === '') {
+        return '—';
+    }
+    try {
+        $date = (new DateTimeImmutable($value, new DateTimeZone('UTC')))
+            ->setTimezone(new DateTimeZone('Asia/Tehran'));
+        [$year, $month, $day] = cms_content_admin_gregorian_to_jalali(
+            (int) $date->format('Y'),
+            (int) $date->format('n'),
+            (int) $date->format('j')
+        );
+        $formatted = sprintf('%04d/%02d/%02d · %s', $year, $month, $day, $date->format('H:i'));
+        return strtr($formatted, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
+    } catch (Throwable) {
+        return '—';
+    }
+}
+
+/** Format a UTC publication timestamp for an editable Tehran-local Solar Hijri field. */
+function cms_content_admin_tehran_datetime_input(mixed $value): string
+{
+    $date = is_string($value) && trim($value) !== ''
+        ? new DateTimeImmutable($value, new DateTimeZone('UTC'))
+        : new DateTimeImmutable('now', new DateTimeZone('UTC'));
+    $date = $date->setTimezone(new DateTimeZone('Asia/Tehran'));
+    [$year, $month, $day] = cms_content_admin_gregorian_to_jalali(
+        (int) $date->format('Y'),
+        (int) $date->format('n'),
+        (int) $date->format('j')
+    );
+    $formatted = sprintf('%04d/%02d/%02d %s', $year, $month, $day, $date->format('H:i'));
+    return strtr($formatted, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
+}
+
+/** Parse a Persian or Latin Solar Hijri date/time and return a UTC SQL timestamp. */
+function cms_content_admin_jalali_datetime_to_utc(mixed $value): string
+{
+    if (!is_string($value) || strlen($value) > 40 || preg_match('//u', $value) !== 1) {
+        throw new InvalidArgumentException('تاریخ و ساعت شمسی معتبر نیست.');
+    }
+    $digits = strtr(trim($value), [
+        '۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9',
+        '٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9',
+    ]);
+    if (preg_match('/\\A([0-9]{4})\\/([0-9]{2})\\/([0-9]{2})\\s+([0-9]{2}):([0-9]{2})\\z/D', $digits, $matches) !== 1) {
+        throw new InvalidArgumentException('تاریخ را به شکل سال/ماه/روز ساعت:دقیقه وارد کنید.');
+    }
+    $year = (int) $matches[1];
+    $month = (int) $matches[2];
+    $day = (int) $matches[3];
+    $hour = (int) $matches[4];
+    $minute = (int) $matches[5];
+    if ($hour > 23 || $minute > 59) {
+        throw new InvalidArgumentException('ساعت یا دقیقه معتبر نیست.');
+    }
+    [$gy, $gm, $gd] = cms_content_admin_jalali_to_gregorian($year, $month, $day);
+    $local = DateTimeImmutable::createFromFormat(
+        '!Y-m-d H:i',
+        sprintf('%04d-%02d-%02d %02d:%02d', $gy, $gm, $gd, $hour, $minute),
+        new DateTimeZone('Asia/Tehran')
+    );
+    $errors = DateTimeImmutable::getLastErrors();
+    if ($local === false || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))) {
+        throw new InvalidArgumentException('تاریخ و ساعت شمسی معتبر نیست.');
+    }
+    return $local->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+}
+
 <?php
 declare(strict_types=1);
 
