@@ -219,7 +219,7 @@ $pathHasSymlink = false;
 if ($path !== '' && $localeRootPath !== '') {
     $checkedPath = $localeRootPath;
     $pathHasSymlink = is_link($checkedPath);
-    foreach (array_slice($segments, 1) as $segment) {
+    foreach (array_slice($segments, 2) as $segment) {
         $checkedPath .= DIRECTORY_SEPARATOR . $segment;
         $pathHasSymlink = $pathHasSymlink || is_link($checkedPath);
     }
