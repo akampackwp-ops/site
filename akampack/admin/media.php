@@ -122,7 +122,7 @@ $filterQuery = http_build_query(array_filter([
 <?php if ($notice !== ''): ?><p class="notice success" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
 <section class="panel">
 <h2>افزودن تصویر</h2>
-<p class="hint">فرمت‌های مجاز: JPEG، PNG و WebP. حداکثر حجم ۱۰ مگابایت و حداکثر ابعاد هر ضلع ۱۰٬۰۰۰ پیکسل است.</p>
+<p class="hint">فرمت‌های مجاز: JPEG، PNG و WebP. حداکثر حجم ۱۰ مگابایت و حداکثر ابعاد هر ضلع ۱۰٬۰۰۰ پیکسل است. تصاویر پس از بارگذاری خصوصی می‌مانند و فقط با انتخاب «انتشار عمومی تصویر» در دسترس بازدیدکنندگان قرار می‌گیرند.</p>
 <form method="post" enctype="multipart/form-data" class="media-upload">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="upload">

@@ -124,7 +124,7 @@ $assert(str_contains($visibilityWhere['sql'], 'visibility = :visibility') && $vi
 $assert(str_contains($repository, 'function cms_media_repository_update_visibility') && str_contains($repository, "['private', 'public']"), 'visibility changes are restricted to explicit private/public states');
 $assert(str_contains($publicRoute, "visibility'] ?? 'private') !== 'public'"), 'public image route refuses private records');
 $assert(str_contains($pickerRoute, "'public')"), 'page builder media picker returns public media only');
-$assert(str_contains($page, 'update_visibility') && str_contains($page, 'انتشار عمومی تصویر'), 'media manager requires an explicit action to publish an image');
+$assert(str_contains($page, 'پس از بارگذاری خصوصی می‌مانند') && str_contains($page, 'update_visibility') && str_contains($page, 'انتشار عمومی تصویر'), 'media manager requires an explicit action to publish an image');
 $assert(str_contains($page, 'خصوصی‌کردن تصویر') && str_contains($page, 'visibility_updated'), 'media manager can revoke public access and confirms the change');
 $assert(str_contains($audit, 'media_visibility_updated'), 'media visibility changes are recorded in the security audit allowlist');
 
