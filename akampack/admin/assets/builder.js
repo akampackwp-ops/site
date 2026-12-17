@@ -124,6 +124,7 @@ const mediaPicker=(()=>{
   try{const url=new URL(item.url,window.location.href);return url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.get('id')===item.id&&!url.hash;}catch(_){return false;}
  };
  const load=async(page=1)=>{
+  if(!mediaEndpoint){message.textContent='مسیر امن کتابخانه رسانه پیکربندی نشده است.';return;}
   const sequence=++requestSequence;requestController?.abort();requestController=new AbortController();message.textContent='در حال دریافت تصاویر…';list.replaceChildren();pages.replaceChildren();
   const params=new URLSearchParams({page:String(Number.isSafeInteger(page)&&page>0?Math.min(page,100000):1),q:search.value.slice(0,200),type:type.value});
   try{
@@ -139,7 +140,7 @@ const mediaPicker=(()=>{
     const nameText=typeof item.name==='string'?item.name.slice(0,255):'تصویر بدون نام';
     const width=Number.isSafeInteger(item.width)&&item.width>=0&&item.width<=100000?item.width:0;
     const height=Number.isSafeInteger(item.height)&&item.height>=0&&item.height<=100000?item.height:0;
-    const card=el('article','builder-media-item'),image=el('img','');image.src=item.url;image.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';image.loading='lazy';
+    const card=el('article','builder-media-item'),image=el('img',''),name=el('p','builder-media-name',nameText),meta=el('p','builder-media-meta',width&&height?width+' × '+height+' پیکسل':'');image.src=item.url;image.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';image.loading='lazy';
     const choose=el('button','','انتخاب تصویر');choose.type='button';choose.addEventListener('click',()=>{dialog.close();onSelect?.(item);});
     card.append(image,name,meta,choose);list.append(card);
    });
