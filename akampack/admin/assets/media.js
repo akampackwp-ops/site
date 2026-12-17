@@ -77,16 +77,19 @@
             showSelection();
         });
         form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (form.dataset.submitting === '1') return;
             const files = Array.from(input.files || []);
             const error = await validateFiles(files);
             if (error) {
-                event.preventDefault();
                 status.textContent = error;
-            } else {
-                status.textContent = 'در حال بارگذاری تصاویر…';
-                const submit = form.querySelector('button[type="submit"]');
-                if (submit) submit.disabled = true;
+                return;
             }
+            form.dataset.submitting = '1';
+            status.textContent = 'در حال بارگذاری تصاویر…';
+            const submit = form.querySelector('button[type="submit"]');
+            if (submit) submit.disabled = true;
+            HTMLFormElement.prototype.submit.call(form);
         });
     }
 
