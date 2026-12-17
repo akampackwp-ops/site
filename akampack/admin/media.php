@@ -105,10 +105,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         if ($action === 'update_alt') {
             $id = $_POST['public_id'] ?? null;
+            $pdo->beginTransaction();
+            if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'media.manage')) {
+                throw new RuntimeException('Media-management permission was revoked.');
+            }
             if (!is_string($id) || !cms_media_public_id_is_valid($id)
                 || !cms_media_repository_update_alt($pdo, $id, $_POST['alt_text'] ?? null)) {
                 throw new InvalidArgumentException('رسانه پیدا نشد یا متن جایگزین تغییر نکرد.');
             }
+            $pdo->commit();
             cms_security_audit_log('media_alt_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest'
                 && str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
@@ -133,8 +138,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         throw new InvalidArgumentException('عملیات رسانه معتبر نیست.');
         }
     } catch (InvalidArgumentException $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         $error = $exception->getMessage();
     } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('CMS media operation failed: ' . $exception->getCode());
         $error = 'عملیات رسانه انجام نشد. مسیر فضای ذخیره‌سازی و محدودیت‌های آپلود سرور را بررسی کنید.';
     }
