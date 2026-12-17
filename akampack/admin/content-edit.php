@@ -102,7 +102,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'ذخیره انجام نشد؛ ممکن است نسخه تغییر کرده یا نشانی تکراری باشد. برای جلوگیری از بازنویسی نسخه جدید، صفحه را دوباره بارگذاری کنید.';
         }
     }
-    if ($postedHashValid) {
+    if (isset($updated) && is_array($updated) && is_string($updated['source_hash'] ?? null)) {
+        $expectedHash = $updated['source_hash'];
+    } elseif ($postedHashValid) {
         $expectedHash = $postedHash;
     }
 }
