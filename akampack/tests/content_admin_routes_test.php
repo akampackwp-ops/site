@@ -24,6 +24,7 @@ $pageEditRoute = $read('admin/page-edit.php');
 $articleEditRoute = $read('admin/article-edit.php');
 $articlesRoute = $read('admin/articles.php');
 $contentAdmin = $read('app/content_admin.php');
+$builder = $read('admin/assets/builder.js');
 $create = $read('admin/content-create.php');
 $edit = $read('admin/content-edit.php');
 $auditWriter = $read('app/security_audit.php');
@@ -343,4 +344,7 @@ $assert(str_contains($renderer, 'function cms_content_render_image_url_is_valid(
 $assert(str_contains($renderer, 'rawurldecode($url)') && str_contains($renderer, "\$segment === '.' || \$segment === '..'"), 'renderer rejects encoded local path traversal');
 $assert(str_contains($renderer, "str_contains(\$decoded, '\\\\')"), 'renderer rejects encoded backslashes after URL decoding');
 $assert(str_contains($contentAdmin, "cms_content_render_image_url_is_valid(\$imageUrl)"), 'admin source validation delegates to the shared renderer URL policy');
-echo "Content admin route contract tests passed (271 assertions).\n";
+$assert(str_contains($builder, 'decodeURIComponent(decoded)') && str_contains($builder, 'pass<8'), 'builder checks repeated percent encoding before accepting local image paths');
+$assert(str_contains($builder, "part==='.'||part==='..'"), 'builder rejects dot segments in decoded local image paths');
+$assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malformed encoded local image paths');
+echo "Content admin route contract tests passed (274 assertions).\n";
