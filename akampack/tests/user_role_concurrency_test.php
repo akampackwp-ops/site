@@ -32,4 +32,4 @@ $assert(
     'Both routes must retain the last-active-super-admin guard.'
 );
 
-echo 'User role concurrency source checks passed (' . $assertions . " assertions).\\n";
+echo 'User role concurrency source checks passed (' . $assertions . " assertions).\n";
