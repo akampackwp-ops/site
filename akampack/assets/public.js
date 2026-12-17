@@ -1,0 +1,32 @@
+'use strict';
+
+const toggle = document.querySelector('.public-menu-toggle');
+const header = toggle?.closest('.public-header');
+const navigation = document.getElementById('public-navigation');
+
+if (toggle && header && navigation) {
+  const close = (restoreFocus = false) => {
+    header.classList.remove('menu-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) toggle.focus();
+  };
+
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    header.classList.toggle('menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) navigation.querySelector('a')?.focus();
+  });
+
+  navigation.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a')) close();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') close(true);
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 760) close();
+  });
+}
