@@ -129,10 +129,31 @@ return [
             }
         },
         'activate' => static function (array $context): void {
-            // Schema and data are created only during install; activation is intentionally lightweight.
+            $root = realpath(dirname(__DIR__, 2));
+            if ($root === false) throw new RuntimeException('ریشه نصب ماژول چندزبانه معتبر نیست.');
+            $directory = $root . DIRECTORY_SEPARATOR . 'published';
+            if (is_link($directory)) throw new RuntimeException('پوشه خروجی چندزبانه نمی‌تواند symlink باشد.');
+            if (!is_dir($directory) && !@mkdir($directory, 0755) && !is_dir($directory)) {
+                throw new RuntimeException('پوشه خروجی چندزبانه ساخته نشد.');
+            }
+            $marker = $directory . DIRECTORY_SEPARATOR . '.multilingual-active';
+            if (is_link($marker) || (file_exists($marker) && !is_file($marker))) {
+                throw new RuntimeException('نشانگر فعال‌بودن ماژول معتبر نیست.');
+            }
+            if (@file_put_contents($marker, "active\\n", LOCK_EX) === false) {
+                throw new RuntimeException('نشانگر فعال‌بودن ماژول ذخیره نشد.');
+            }
+            if (PHP_OS_FAMILY !== 'Windows') @chmod($marker, 0600);
         },
         'deactivate' => static function (array $context): void {
-            // Preserve all language metadata, translation HTML and review history.
+            $root = realpath(dirname(__DIR__, 2));
+            if ($root === false) return;
+            $marker = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . '.multilingual-active';
+            if (is_link($marker)) throw new RuntimeException('نشانگر ماژول نمی‌تواند symlink باشد.');
+            if (is_file($marker) && !@unlink($marker)) {
+                throw new RuntimeException('نشانگر فعال‌بودن ماژول حذف نشد.');
+            }
+            // Translation data and generated files remain intact; public routes fall back safely.
         },
         'update' => static function (array $context): void {
             $pdo = ($context['database'])();
