@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ], $document);
             cms_security_audit_log('content_draft_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             cms_content_admin_flash_set($_SESSION, 'updated');
-            header('Location: ' . CMS_BASE_PATH . '/admin/content.php?type=' . $item['content_type'], true, 303);
+            header('Location: ' . CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php'), true, 303);
             exit;
         } catch (JsonException|InvalidArgumentException $exception) {
             $error = 'اطلاعات محتوا معتبر نیست؛ ساختار JSON و فیلدها را بررسی کنید.';
@@ -103,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 <main>
-<header><h1>ویرایش پیش‌نویس</h1><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php?type=' . $item['content_type']) ?>">بازگشت به محتوا</a></header>
+<header><h1>ویرایش پیش‌نویس</h1><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت به محتوا</a></header>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel">
 <p class="hint">این محتوا عمومی نیست. اگر نسخه آن در نشست دیگری تغییر کرده باشد، ذخیره با hash قدیمی رد می‌شود.</p>
