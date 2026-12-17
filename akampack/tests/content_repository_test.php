@@ -196,6 +196,23 @@ try {
     $assert($restoredSecond['status'] === 'draft', 'archived content can be restored to draft');
     $tests += 5;
 
+    $published = cms_content_repository_set_publish_state(
+        $pdo, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
+    );
+    $assert($published['status'] === 'published', 'draft can be published with its current source hash');
+    $publishedAt = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
+    $assert($publishedAt !== false && $publishedAt !== null, 'publishing records the first publication timestamp');
+    $throws(static fn () => cms_content_repository_set_publish_state(
+        $pdo, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
+    ), 'stale publish transition rejected');
+    $unpublished = cms_content_repository_set_publish_state(
+        $pdo, $created['public_id'], 'page', $restored['source_hash'], 'published', 'draft'
+    );
+    $assert($unpublished['status'] === 'draft', 'published content can be withdrawn to draft');
+    $unpublishedAt = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
+    $assert($unpublishedAt === null, 'withdrawing content clears its publication timestamp');
+    $tests += 5;
+
     $throws(static fn () => cms_content_repository_find($pdo, '../invalid'), 'invalid public ID rejected');
     $tests++;
 

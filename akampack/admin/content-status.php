@@ -36,22 +36,35 @@ $action = $_POST['action'] ?? null;
 if (!is_string($id) || !cms_content_json_id_is_valid($id)
     || !is_string($type) || !cms_content_json_type_is_valid($type)
     || !is_string($hash) || preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1
-    || !is_string($action) || !in_array($action, ['archive', 'restore'], true)) {
+    || !is_string($action) || !in_array($action, ['archive', 'restore', 'publish', 'unpublish'], true)) {
     http_response_code(400);
     exit('اطلاعات تغییر وضعیت محتوا معتبر نیست.');
 }
 
-$expectedStatus = $action === 'archive' ? 'draft' : 'archived';
-$targetStatus = $action === 'archive' ? 'archived' : 'draft';
+$pdo = cms_auth_db();
 try {
-    cms_content_repository_set_archive_state(
-        cms_auth_db(),
-        $id,
-        $type,
-        $hash,
-        $expectedStatus,
-        $targetStatus
-    );
+    if ($action === 'publish' || $action === 'unpublish') {
+        $item = cms_content_repository_find($pdo, $id);
+        $expectedStatus = $action === 'publish' ? 'draft' : 'published';
+        $targetStatus = $action === 'publish' ? 'published' : 'draft';
+        if (!is_array($item) || $item['content_type'] !== $type
+            || $item['status'] !== $expectedStatus
+            || !hash_equals((string) $item['source_hash'], $hash)) {
+            throw new RuntimeException('Content status changed or the source version is stale.');
+        }
+        if ($action === 'publish') {
+            $document = $item['source_document']['content'] ?? null;
+            if (!is_array($document)) {
+                throw new InvalidArgumentException('ساختار محتوای ذخیره‌شده معتبر نیست.');
+            }
+            cms_content_render_document($document);
+        }
+        cms_content_repository_set_publish_state($pdo, $id, $type, $hash, $expectedStatus, $targetStatus);
+    } else {
+        $expectedStatus = $action === 'archive' ? 'draft' : 'archived';
+        $targetStatus = $action === 'archive' ? 'archived' : 'draft';
+        cms_content_repository_set_archive_state($pdo, $id, $type, $hash, $expectedStatus, $targetStatus);
+    }
 } catch (InvalidArgumentException $exception) {
     http_response_code(400);
     exit('درخواست تغییر وضعیت معتبر نیست.');
@@ -68,8 +81,18 @@ try {
     exit('تغییر وضعیت محتوا انجام نشد.');
 }
 
-$event = $action === 'archive' ? 'content_archived' : 'content_restored';
-$notice = $action === 'archive' ? 'archived' : 'restored';
+$event = match ($action) {
+    'archive' => 'content_archived',
+    'restore' => 'content_restored',
+    'publish' => 'content_published',
+    'unpublish' => 'content_unpublished',
+};
+$notice = match ($action) {
+    'archive' => 'archived',
+    'restore' => 'restored',
+    'publish' => 'published',
+    'unpublish' => 'unpublished',
+};
 cms_security_audit_log(
     $event,
     (string) $actor['username'],

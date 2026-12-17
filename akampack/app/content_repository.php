@@ -412,3 +412,52 @@ function cms_content_repository_set_archive_state(
     return ['public_id' => $publicId, 'content_type' => $contentType,
         'status' => $targetStatus, 'source_hash' => $expectedHash];
 }
+
+
+/**
+ * Publish a draft or withdraw a published item using optimistic concurrency.
+ * The caller validates the source document with the public renderer first.
+ */
+function cms_content_repository_set_publish_state(
+    PDO $pdo,
+    string $publicId,
+    string $contentType,
+    string $expectedHash,
+    string $expectedStatus,
+    string $targetStatus
+): array {
+    if (!cms_content_json_id_is_valid($publicId)
+        || !cms_content_json_type_is_valid($contentType)
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedHash) !== 1
+        || !(($expectedStatus === 'draft' && $targetStatus === 'published')
+            || ($expectedStatus === 'published' && $targetStatus === 'draft'))
+        || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('Publish transition parameters are invalid.');
+    }
+
+    $sql = $targetStatus === 'published'
+        ? "UPDATE content_items
+           SET status = 'published', published_at = COALESCE(published_at, CURRENT_TIMESTAMP)
+           WHERE public_id = :public_id AND content_type = :content_type
+             AND status = 'draft' AND source_hash = :expected_hash"
+        : "UPDATE content_items
+           SET status = 'draft', published_at = NULL
+           WHERE public_id = :public_id AND content_type = :content_type
+             AND status = 'published' AND source_hash = :expected_hash";
+    $statement = $pdo->prepare($sql);
+    $statement->execute([
+        'public_id' => $publicId,
+        'content_type' => $contentType,
+        'expected_hash' => $expectedHash,
+    ]);
+    if ($statement->rowCount() !== 1) {
+        throw new RuntimeException('Content status changed or the source version is stale.');
+    }
+
+    return [
+        'public_id' => $publicId,
+        'content_type' => $contentType,
+        'status' => $targetStatus,
+        'source_hash' => $expectedHash,
+    ];
+}

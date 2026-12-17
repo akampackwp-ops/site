@@ -51,6 +51,8 @@ $eventLabels = [
     'content_draft_updated' => 'ویرایش پیش‌نویس محتوا',
     'content_archived' => 'بایگانی محتوا',
     'content_restored' => 'بازگردانی محتوا به پیش‌نویس',
+    'content_published' => 'انتشار محتوا',
+    'content_unpublished' => 'خروج محتوا از انتشار',
 ];
 
 if (is_dir($directory) && !is_link($directory) && is_readable($directory)

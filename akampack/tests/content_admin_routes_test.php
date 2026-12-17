@@ -45,6 +45,14 @@ $ui = $read('app/ui.php');
 $contentCss = $read('admin/assets/content.css');
 $icons = $read('assets/icons.svg');
 
+$assert(str_contains($statusRoute, "'publish'") && str_contains($statusRoute, "'unpublish'"), 'content status route supports guarded publishing and unpublishing');
+$assert(str_contains($repository, 'function cms_content_repository_set_publish_state'), 'repository exposes optimistic publication state transitions');
+$assert(str_contains($statusRoute, 'cms_content_render_document($document)'), 'publishing validates the saved source with the public renderer');
+$assert(str_contains($statusRoute, 'cms_content_repository_set_publish_state'), 'publishing uses an optimistic repository transition');
+$assert(str_contains($list, 'value="publish"') && str_contains($list, 'value="unpublish"'), 'content list exposes publish and withdraw actions for the correct states');
+$assert(str_contains($contentAdmin, "'published', 'unpublished'"), 'flash notices include publishing transitions');
+$assert(str_contains($auditWriter, "'content_published'") && str_contains($auditWriter, "'content_unpublished'"), 'audit writer allow-lists publication events');
+$assert(str_contains($auditPage, "'content_published'") && str_contains($auditPage, "'content_unpublished'"), 'audit page labels publication events');
 $assert(str_contains($list, "cms_require_permission('content.manage')"), 'list route checks content permission');
 $assert(str_contains($dashboard, "($item['target'] ?? 'pages') . '.php'") && !str_contains($dashboard, "'/admin/content.php')"), 'sidebar sends pages and articles to their independent routes');
 $assert(str_contains($list, "?status=' . rawurlencode") && !str_contains($list, ". '&status='"), 'pagination query string starts with a valid question mark');
