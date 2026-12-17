@@ -316,7 +316,7 @@ $assert(str_contains($preview, 'cms_content_render_document($item[\'source_docum
 $assert(str_contains($preview, '/assets/content-renderer.css'), 'preview loads shared section CSS');
 $assert(str_contains($edit, '/admin/content-preview.php?id=') && str_contains($edit, 'target="_blank"'), 'draft editor links to its saved private preview');
 $assert(str_contains($preview, "['GET', 'HEAD', 'POST']"), 'preview accepts only read requests and protected form previews');
-$assert(str_contains($preview, "cms_csrf_valid($_POST['csrf'] ?? null)"), 'unsaved preview validates CSRF');
+$assert(str_contains($preview, "cms_csrf_valid(\$_POST['csrf'] ?? null)"), 'unsaved preview validates CSRF');
 $assert(str_contains($preview, "cms_content_admin_decode_source(\$sourceText)"), 'unsaved preview validates submitted JSON with the content schema');
 $assert(str_contains($preview, "cms_content_render_document(\$document)"), 'unsaved preview renders with the exact shared server renderer');
 $assert(str_contains($preview, "hash_equals((string) \$item['source_hash'], \$postedHash)"), 'edit preview refuses stale source versions');
