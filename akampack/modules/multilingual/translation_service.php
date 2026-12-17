@@ -169,7 +169,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     }
 
     $sourceRowQuery = $pdo->prepare(
-        'SELECT content_type, source_hash FROM content_items WHERE public_id = :id LIMIT 1'
+        'SELECT content_type, source_hash, status FROM content_items WHERE public_id = :id LIMIT 1'
     );
     $sourceRowQuery->execute(['id' => $id]);
     $sourceRow = $sourceRowQuery->fetch(PDO::FETCH_ASSOC);
@@ -245,6 +245,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     return [
         'source_content_id' => $id,
         'content_type' => $type,
+        'source_status' => (string) $sourceRow['status'],
         'locale' => $locale,
         'content' => $translated,
         'metadata' => [
@@ -990,9 +991,9 @@ function cms_multilingual_store_source_output(
 }
 
 /** Save a validated translation as an HTML fragment and index only its metadata in SQL. */
-function cms_multilingual_import_and_store(PDO $pdo, array $package): array
+function cms_multilingual_import_and_store(PDO $pdo, array $package, ?array $validatedResult = null): array
 {
-    $result = cms_multilingual_import_package($pdo, $package);
+    $result = $validatedResult ?? cms_multilingual_import_package($pdo, $package);
     $enabled = $pdo->prepare(
         'SELECT direction FROM mod_multilingual_languages
          WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
@@ -2705,9 +2706,8 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     // Validate the entire bundle before writing any translated body or shared data.
     $seenContent = [];
     $seenSlugs = [];
-    $slugOwner = $pdo->prepare(
-        'SELECT source_content_id FROM mod_multilingual_entries WHERE locale = :locale AND slug = :slug LIMIT 1'
-    );
+    $validatedPackages = [];
+    $slugsByLocale = [];
     foreach ($bundle['content_packages'] as $package) {
         if (!is_array($package)) throw new InvalidArgumentException('یکی از بسته‌های محتوا معتبر نیست.');
         $validated = cms_multilingual_import_package($pdo, $package);
@@ -2716,22 +2716,27 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         if (isset($seenContent[$contentKey]) || isset($seenSlugs[$slugKey])) {
             throw new InvalidArgumentException('بسته شامل محتوای تکراری یا نامک تکراری در یک زبان است.');
         }
-        $seenContent[$contentKey] = true;
-        $seenSlugs[$slugKey] = true;
-        $sourcePublished = $pdo->prepare(
-            "SELECT status FROM content_items WHERE public_id = :source_id LIMIT 1"
-        );
-        $sourcePublished->execute(['source_id' => $validated['source_content_id']]);
-        if ($sourcePublished->fetchColumn() !== 'published') {
+        if (($validated['source_status'] ?? null) !== 'published') {
             throw new InvalidArgumentException('فقط محتوای فارسی منتشرشده را می‌توان در بسته گروهی منتشر کرد.');
         }
-        $slugOwner->execute([
-            'locale' => $validated['locale'],
-            'slug' => $validated['metadata']['slug'],
-        ]);
-        $existingOwner = $slugOwner->fetchColumn();
-        if (is_string($existingOwner) && $existingOwner !== $validated['source_content_id']) {
-            throw new InvalidArgumentException('نامک ترجمه با محتوای دیگری در همان زبان تداخل دارد.');
+        $seenContent[$contentKey] = true;
+        $seenSlugs[$slugKey] = true;
+        $slugsByLocale[$validated['locale']][$validated['metadata']['slug']] = $validated['source_content_id'];
+        $validatedPackages[] = $validated;
+    }
+    // Check existing slug ownership in bounded queries rather than one query per page.
+    foreach ($slugsByLocale as $locale => $localeSlugs) {
+        foreach (array_chunk(array_keys($localeSlugs), 500) as $slugChunk) {
+            $placeholders = implode(',', array_fill(0, count($slugChunk), '?'));
+            $owners = $pdo->prepare(
+                'SELECT slug, source_content_id FROM mod_multilingual_entries WHERE locale = ? AND slug IN (' . $placeholders . ')'
+            );
+            $owners->execute(array_merge([$locale], $slugChunk));
+            foreach ($owners->fetchAll(PDO::FETCH_ASSOC) as $owner) {
+                if (($localeSlugs[$owner['slug']] ?? null) !== $owner['source_content_id']) {
+                    throw new InvalidArgumentException('نامک ترجمه با محتوای دیگری در همان زبان تداخل دارد.');
+                }
+            }
         }
     }
     $seenSharedLocales = [];
@@ -2803,8 +2808,8 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         $localesToRefresh[$locale] = true;
         $localesWithSharedChanges[$locale] = true;
     }
-    foreach ($bundle['content_packages'] as $package) {
-        $result = cms_multilingual_import_and_store($pdo, $package);
+    foreach ($bundle['content_packages'] as $packageIndex => $package) {
+        $result = cms_multilingual_import_and_store($pdo, $package, $validatedPackages[$packageIndex]);
         $localesToRefresh[$result['locale']] = true;
         $sourceIdsToRefresh[$result['source_content_id']] = true;
         $published++;
