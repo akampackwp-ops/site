@@ -144,7 +144,7 @@ return [
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                     PRIMARY KEY (id),
-                    UNIQUE KEY mod_multilingual_queue_unique (target_type, target_key, locale),
+                    UNIQUE KEY mod_multilingual_queue_unique (target_type, target_key, locale, status),
                     KEY mod_multilingual_queue_pending_index (status, id)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
@@ -248,33 +248,9 @@ return [
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                     PRIMARY KEY (id),
-                    UNIQUE KEY mod_multilingual_queue_unique (target_type, target_key, locale),
+                    UNIQUE KEY mod_multilingual_queue_unique (target_type, target_key, locale, status),
                     KEY mod_multilingual_queue_pending_index (status, id)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
-            );
-            // A single logical job must occupy one queue row regardless of its status.
-            $pdo->exec(
-                "DELETE newer FROM mod_multilingual_build_queue newer
-                 INNER JOIN mod_multilingual_build_queue older
-                   ON newer.target_type = older.target_type
-                  AND newer.target_key = older.target_key
-                  AND newer.locale = older.locale
-                  AND newer.id > older.id"
-            );
-            $indexes = $pdo->query("SHOW INDEX FROM mod_multilingual_build_queue")->fetchAll(PDO::FETCH_ASSOC);
-            $hasQueueUnique = false;
-            foreach ($indexes as $index) {
-                if (($index['Key_name'] ?? null) === 'mod_multilingual_queue_unique') {
-                    $hasQueueUnique = true;
-                    break;
-                }
-            }
-            if ($hasQueueUnique) {
-                $pdo->exec('ALTER TABLE mod_multilingual_build_queue DROP INDEX mod_multilingual_queue_unique');
-            }
-            $pdo->exec(
-                'ALTER TABLE mod_multilingual_build_queue
-                 ADD UNIQUE KEY mod_multilingual_queue_unique (target_type, target_key, locale)'
             );
         },
     ],
