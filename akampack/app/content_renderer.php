@@ -67,9 +67,9 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
         throw new InvalidArgumentException('Content sections must be an ordered list of at most fifty items.');
     }
 
-    $allowedTypes = ['hero', 'text', 'image_text'];
+    $allowedTypes = ['hero', 'text', 'image_text', 'cards'];
     $allowedPalettes = ['light', 'muted', 'dark'];
-    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette'];
+    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette', 'items'];
     $html = '';
     $hasPrimaryHeading = false;
 
@@ -98,6 +98,21 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
         if (!is_string($palette) || !in_array($palette, $allowedPalettes, true)
             || !is_string($position) || !in_array($position, ['left', 'right'], true)) {
             throw new InvalidArgumentException('Unsupported section presentation option.');
+        }
+
+        if ($type === 'cards') {
+            $items = $section['items'] ?? null;
+            if (!is_array($items) || !array_is_list($items) || count($items) < 1 || count($items) > 6) {
+                throw new InvalidArgumentException('Card sections require one to six ordered items.');
+            }
+            foreach ($items as $item) {
+                if (!is_array($item) || array_is_list($item) || array_diff(array_keys($item), ['title', 'body']) !== []
+                    || !isset($item['title'], $item['body']) || !is_string($item['title']) || !is_string($item['body'])
+                    || strlen($item['title']) > 240 || strlen($item['body']) > 3000
+                    || preg_match('//u', $item['title']) !== 1 || preg_match('//u', $item['body']) !== 1) {
+                    throw new InvalidArgumentException('Card item text is invalid or oversized.');
+                }
+            }
         }
 
         $eyebrow = (string) ($section['eyebrow'] ?? '');
@@ -140,6 +155,17 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
         }
         if ($body !== '') {
             $html .= '<div class="content-section__copy">' . nl2br(cms_content_render_escape($body), false) . '</div>';
+        }
+        if ($type === 'cards') {
+            $html .= '<div class="content-section__cards">';
+            foreach ($section['items'] as $item) {
+                $html .= '<article class="content-section__card"><h3>' . cms_content_render_escape($item['title']) . '</h3>';
+                if ($item['body'] !== '') {
+                    $html .= '<p>' . nl2br(cms_content_render_escape($item['body']), false) . '</p>';
+                }
+                $html .= '</article>';
+            }
+            $html .= '</div>';
         }
         $html .= '</div></div></section>';
         if (strlen($html) > $maxOutputBytes) {
