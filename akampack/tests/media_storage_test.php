@@ -73,7 +73,7 @@ $assert(!str_contains($repository, 'cms_media_repository_update_visibility'), 'm
 $assert(str_contains($page, "cms_require_permission('media.manage')") && str_contains($page, 'cms_csrf_valid'), 'media management remains authenticated and CSRF protected');
 $assert(str_contains($page, 'name="media_files[]"') && str_contains($page, 'multiple') && str_contains($page, 'video/mp4') && str_contains($page, 'video/webm'), 'media form supports batch image and video upload');
 $assert(str_contains($page, '<video src=') && str_contains($page, "str_starts_with((string) \$item['mime_type'], 'video/')"), 'media library previews uploaded videos with native playback controls');
-$assert(str_contains($page, 'متن تصویر را وارد کنید') && str_contains($page, 'name="alt_text"'), 'each image has an editable alternative text field');
+$assert(str_contains($page, 'توضیح یا متن جایگزین رسانه') && str_contains($page, 'name="alt_text"'), 'each image has an editable alternative text field');
 $assert(!str_contains($page, 'visibility') && !str_contains($page, 'original_name'), 'gallery has no public/private controls or displayed file names');
 $assert(str_contains($page, "'/media.php?id='"), 'gallery images use one stable public URL');
 $assert(str_contains($dashboard, "'/admin/media.php'"), 'dashboard media route remains connected');
