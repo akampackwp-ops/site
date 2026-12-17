@@ -45,6 +45,7 @@ $error = '';
 $values = [
     'title' => (string) $item['title'],
     'slug' => (string) $item['slug'],
+    'seo_keyword' => (string) ($item['seo_keyword'] ?? ''),
     'seo_title' => (string) ($item['seo_title'] ?? ''),
     'seo_description' => (string) ($item['seo_description'] ?? ''),
 ];
