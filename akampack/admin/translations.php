@@ -16,33 +16,31 @@ $pdo = cms_auth_db();
 $languages = cms_multilingual_languages($pdo);
 $targets = array_values(array_filter($languages, static fn (array $row): bool => !(bool) $row['is_source']));
 $enabledTargets = array_values(array_filter($targets, static fn (array $row): bool => (bool) $row['is_enabled']));
-$sourceRows = $pdo->query(
-    "SELECT public_id, source_hash FROM content_items WHERE status = 'published'"
-)->fetchAll(PDO::FETCH_ASSOC);
-$entryLookup = $pdo->prepare(
-    'SELECT source_hash FROM mod_multilingual_entries WHERE source_content_id = :id AND locale = :locale LIMIT 1'
-);
-$pendingChanges = 0;
+$pendingChanges = (int) $pdo->query(
+    "SELECT COUNT(*)
+     FROM content_items c
+     INNER JOIN mod_multilingual_languages l ON l.is_enabled = 1 AND l.is_source = 0
+     LEFT JOIN mod_multilingual_entries e
+       ON e.source_content_id = c.public_id AND e.locale = l.locale
+     WHERE c.status = 'published'
+       AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash)"
+)->fetchColumn();
 $sharedChanged = false;
+$sharedSources = cms_multilingual_shared_sources($pdo);
+$sharedLookup = $pdo->prepare(
+    "SELECT source_hash FROM mod_multilingual_shared
+     WHERE locale = :locale AND component_key = :component_key AND status = 'approved' LIMIT 1"
+);
 foreach ($enabledTargets as $language) {
-    foreach ($sourceRows as $source) {
-        $entryLookup->execute(['id' => $source['public_id'], 'locale' => $language['locale']]);
-        $translatedHash = $entryLookup->fetchColumn();
-        if (!is_string($translatedHash) || !hash_equals((string) $source['source_hash'], $translatedHash)) {
-            $pendingChanges++;
-        }
-    }
-    $sharedLookup = $pdo->prepare(
-        "SELECT source_hash FROM mod_multilingual_shared
-         WHERE locale = :locale AND component_key = :component_key AND status = 'approved' LIMIT 1"
-    );
-    foreach (cms_multilingual_shared_sources($pdo) as $shared) {
+    foreach ($sharedSources as $shared) {
         $sharedLookup->execute(['locale' => $language['locale'], 'component_key' => $shared['key']]);
         $storedHash = $sharedLookup->fetchColumn();
         if (!is_string($storedHash) || !hash_equals(hash('sha256', $shared['source']), $storedHash)) {
             $sharedChanged = true;
+            break;
         }
     }
+    if ($sharedChanged) break;
 }
 if ($sharedChanged) $pendingChanges++;
 $notice = '';
