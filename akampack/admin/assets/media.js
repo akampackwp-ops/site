@@ -10,7 +10,7 @@
         const allowed = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
         if (!files.length) return 'هنوز فایلی انتخاب نشده است.';
         if (files.length > 20) return 'در هر بار حداکثر ۲۰ فایل انتخاب کن.';
-        if (files.reduce((total, file) => total + file.size, 0) > 125829120) return 'حجم مجموع فایل‌های هر نوبت نباید از ۱۲۰ مگابایت بیشتر باشد.';
+        if (files.reduce((total, file) => total + file.size, 0) > 524288000) return 'حجم مجموع فایل‌های هر نوبت نباید از ۵۰۰ مگابایت بیشتر باشد.';
         for (const file of files) {
             const extension = (file.name.split('.').pop() || '').toLowerCase();
             const extensionTypes = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm' };
