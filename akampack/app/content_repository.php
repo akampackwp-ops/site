@@ -412,6 +412,94 @@ function cms_content_repository_update(
 
 
 /**
+ * Permanently delete one content item after verifying its private source hash.
+ * The exclusive source lock remains held until SQL removal and file cleanup finish.
+ */
+function cms_content_repository_delete(
+    PDO $pdo,
+    string $publicId,
+    string $contentType,
+    string $expectedHash
+): array {
+    if (!cms_content_json_id_is_valid($publicId)
+        || !cms_content_json_type_is_valid($contentType)
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedHash) !== 1
+        || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('Content deletion parameters are invalid.');
+    }
+
+    $paths = cms_content_json_paths($contentType, $publicId);
+    $lockHandle = cms_content_json_open_lock($paths['lock']);
+    if (!flock($lockHandle, LOCK_EX | LOCK_NB)) {
+        fclose($lockHandle);
+        throw new RuntimeException('Content is being edited; deletion was refused.');
+    }
+
+    try {
+        $current = cms_content_json_read_path($paths['current']);
+        if (!hash_equals($expectedHash, $current['hash'])) {
+            throw new RuntimeException('Content source changed; reload before deleting.');
+        }
+        $document = json_decode($current['bytes'], true, 32, JSON_THROW_ON_ERROR);
+        cms_content_json_validate_document($document, $contentType, $publicId);
+
+        $pdo->beginTransaction();
+        try {
+            $select = $pdo->prepare(
+                'SELECT content_type, status, source_hash
+                 FROM content_items
+                 WHERE public_id = :public_id
+                 FOR UPDATE'
+            );
+            $select->execute(['public_id' => $publicId]);
+            $row = $select->fetch();
+            if (!is_array($row) || $row['content_type'] !== $contentType
+                || !hash_equals((string) $row['source_hash'], $expectedHash)) {
+                throw new RuntimeException('Content metadata changed; reload before deleting.');
+            }
+
+            $delete = $pdo->prepare(
+                'DELETE FROM content_items
+                 WHERE public_id = :public_id
+                   AND content_type = :content_type
+                   AND source_hash = :source_hash'
+            );
+            $delete->execute([
+                'public_id' => $publicId,
+                'content_type' => $contentType,
+                'source_hash' => $expectedHash,
+            ]);
+            if ($delete->rowCount() !== 1) {
+                throw new RuntimeException('Content could not be deleted because its version changed.');
+            }
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $exception;
+        }
+
+        try {
+            cms_content_json_purge_locked($paths, $contentType, $publicId, $expectedHash);
+        } catch (Throwable $cleanupException) {
+            error_log('Deleted content private-file cleanup failed: ' . $cleanupException->getMessage());
+        }
+
+        return [
+            'public_id' => $publicId,
+            'content_type' => $contentType,
+            'status' => (string) $row['status'],
+            'deleted' => true,
+        ];
+    } finally {
+        flock($lockHandle, LOCK_UN);
+        fclose($lockHandle);
+    }
+}
+
+
+/**
  * Move a draft to the archive or restore an archived item to draft.
  * Published content is deliberately outside this transition API.
  */
