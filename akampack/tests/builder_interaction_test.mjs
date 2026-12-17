@@ -11,6 +11,8 @@ const required = [
   "if(!menu.contains(event.target))closeContextMenu(false);",
   "contextInvoker=canvas.querySelector('[data-section-index=\"'+index+'\"]');",
   "const validMediaItem=item=>",
+  "!Number.isSafeInteger(item.width)||item.width<0||item.width>100000",
+  "!result.items.every(validMediaItem)",
   "const utf8Prefix=(value,maxBytes)=>",
   "q:utf8Prefix(search.value,200)",
   "heading.id='builder-media-title';message.id='builder-media-description';dialog.setAttribute('aria-labelledby',heading.id);dialog.setAttribute('aria-describedby',message.id);",
