@@ -11,7 +11,9 @@ if (!mkdir($root, 0700) || !mkdir($jsonRoot, 0700)) {
 define('CMS_PRIVATE_PATH', $root);
 define('CMS_JSON_PATH', $jsonRoot);
 
-$assert = static function (bool $condition, string $label): void {
+$tests = 0;
+$assert = static function (bool $condition, string $label) use (&$tests): void {
+
     if (!$condition) {
         throw new RuntimeException('Content JSON test failed: ' . $label);
     }
@@ -20,12 +22,11 @@ $throws = static function (callable $callback, string $label) use ($assert): voi
     try {
         $callback();
     } catch (Throwable) {
+        $assert(true, $label);
         return;
     }
     $assert(false, $label);
 };
-
-$tests = 0;
 try {
     $id = cms_content_json_new_id(1760000000000);
     $assert(cms_content_json_id_is_valid($id), 'generated ULID format');
@@ -34,7 +35,6 @@ try {
     $assert(cms_content_json_type_is_valid('page'), 'page type accepted');
     $assert(cms_content_json_type_is_valid('article'), 'article type accepted');
     $assert(!cms_content_json_type_is_valid('user'), 'unknown type rejected');
-    $tests += 6;
 
     $initial = [
         'title' => 'صفحه آزمایشی',
@@ -52,7 +52,6 @@ try {
     $assert($loaded['document']['source_locale'] === 'fa-IR', 'source locale is Persian');
     $assert($loaded['document']['revision'] === 1, 'loaded revision');
     $assert($loaded['relative_path'] === $created['relative_path'], 'loaded relative path is stable');
-    $tests += 8;
 
     $updated = cms_content_json_save('page', $id, ['title' => 'ویرایش دوم'], $loaded['hash']);
     $assert($updated['revision'] === 2, 'revision increments');
@@ -68,7 +67,6 @@ try {
     $throws(static fn () => cms_content_json_load('page', $id), 'reader rejected while writer lock is held');
     flock($heldLock, LOCK_UN);
     fclose($heldLock);
-    $tests += 8;
 
     $throws(static fn () => cms_content_json_save('page', $id, ['title' => 'stale'], $loaded['hash']), 'stale writer rejected');
     $throws(static fn () => cms_content_json_save('page', $id, ['title' => 'duplicate']), 'create over existing file rejected');
@@ -80,14 +78,12 @@ try {
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), []), 'empty content rejected');
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => INF]), 'non-finite float rejected');
     $throws(static fn () => cms_content_json_save('page', $id, ['title' => 'bad hash'], 'bad'), 'malformed concurrency hash rejected');
-    $tests += 9;
 
     $articleId = cms_content_json_new_id();
     $article = cms_content_json_save('article', $articleId, ['title' => 'مقاله']);
     $articleLoaded = cms_content_json_load('article', $articleId);
     $assert($articleLoaded['hash'] === $article['hash'], 'article storage path works');
     $assert(!is_file($jsonRoot . '/pages/' . $articleId . '.json'), 'article not written under pages');
-    $tests += 2;
 
     $discardId = cms_content_json_new_id();
     $discardedSource = cms_content_json_save('page', $discardId, ['title' => 'rollback']);
@@ -110,7 +106,6 @@ try {
         'cleanup refuses when immutable revision is missing'
     );
     $assert(is_file($jsonRoot . '/pages/' . $missingRevisionId . '.json'), 'missing revision cleanup preserves current source');
-    $tests += 2;
 
     if (PHP_OS_FAMILY !== 'Windows' && function_exists('symlink')) {
         $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
@@ -120,7 +115,7 @@ try {
         if (symlink($lockTarget, $lockPath)) {
             $throws(static fn () => cms_content_json_load('page', $id), 'symbolic link lock rejected before opening');
             unlink($lockPath);
-            $tests++;
+
         }
     }
 
@@ -134,7 +129,6 @@ try {
     $throws(static fn () => cms_content_json_load('page', $id), 'corrupt JSON rejected');
     file_put_contents($currentPath, $bytes);
     $assert(hash('sha256', file_get_contents($currentPath)) === $updated['hash'], 'restored source hash');
-    $tests += 3;
 
     echo 'Content JSON tests passed (' . $tests . " assertions).\n";
 } finally {
