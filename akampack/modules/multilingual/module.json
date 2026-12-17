@@ -1,7 +1,7 @@
 {
   "slug": "multilingual",
   "name": "مدیریت چندزبانه",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "api": 1,
   "entry": "module.php",
   "routes": [],
@@ -10,6 +10,7 @@
     "translation.import_package",
     "translation.languages",
     "translation.save_language",
+    "translation.delete_language",
     "translation.export_shared",
     "translation.import_shared",
     "translation.queue_rebuild",
