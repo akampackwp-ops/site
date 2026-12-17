@@ -53,7 +53,7 @@ $assert(str_contains($audit, 'site_settings_updated'), 'settings updates are inc
 
 $authorization = file_get_contents($root . '/app/authorization.php');
 $beginAt = strpos($page, '$pdo->beginTransaction();');
-$permissionAt = strpos($page, 'cms_authorization_lock_permission($pdo, (int) $actor[\\'id\\'], \\'settings.manage\\')');
+$permissionAt = strpos($page, "cms_authorization_lock_permission(\$pdo, (int) \$actor['id'], 'settings.manage')");
 $writeAt = strpos($page, 'cms_settings_repository_update($pdo, $_POST, (int) $actor[\'id\'])');
 $commitAt = strpos($page, '$pdo->commit();');
 $assert(is_string($authorization) && str_contains($authorization, 'function cms_authorization_lock_permission'), 'shared transaction-scoped permission guard exists');
