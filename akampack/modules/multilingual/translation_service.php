@@ -323,7 +323,39 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     $directory = cms_multilingual_ensure_directory($root, ['published']);
     $json = json_encode($map, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-    return cms_multilingual_write_html($directory, 'locale-map.html', $json);
+    $mapPath = cms_multilingual_write_html($directory, 'locale-map.html', $json);
+
+    $redirectRows = $pdo->query(
+        "SELECT r.old_prefix, l.url_prefix AS current_prefix
+         FROM mod_multilingual_prefix_redirects r
+         INNER JOIN mod_multilingual_languages l
+           ON l.locale = r.locale AND l.is_enabled = 1 AND l.is_source = 0
+         ORDER BY r.old_prefix"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $redirectMap = [];
+    foreach ($redirectRows as $row) {
+        $oldPrefix = (string) $row['old_prefix'];
+        $currentPrefix = (string) $row['current_prefix'];
+        if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $oldPrefix) !== 1
+            || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $currentPrefix) !== 1
+            || in_array($oldPrefix, $reservedPrefixes, true)
+            || $oldPrefix === $currentPrefix
+            || isset($map[$oldPrefix])) {
+            continue;
+        }
+        $redirectMap[$oldPrefix] = $currentPrefix;
+    }
+    $redirectPath = $directory . DIRECTORY_SEPARATOR . 'locale-redirects.html';
+    if ($redirectMap === []) {
+        if (is_link($redirectPath)) throw new RuntimeException('نقشه تغییر مسیر پیشوندها symlink است.');
+        if (is_file($redirectPath) && !@unlink($redirectPath)) {
+            throw new RuntimeException('نقشه تغییر مسیر پیشوندها پاک نشد.');
+        }
+    } else {
+        $redirectJson = json_encode($redirectMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        cms_multilingual_write_html($directory, 'locale-redirects.html', $redirectJson);
+    }
+    return $mapPath;
 }
 
 /** Remove a generated locale directory without following symlinks or leaving its allowed root. */
