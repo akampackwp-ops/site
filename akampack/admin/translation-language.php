@@ -23,13 +23,26 @@ if (($state['multilingual']['status'] ?? null) !== 'active') {
 try {
     $service = $GLOBALS['cms_module_services']['multilingual.translation.save_language'] ?? null;
     if (!is_callable($service)) throw new RuntimeException('سرویس تنظیم زبان در دسترس نیست.');
-    $service(cms_auth_db(), [
+    $pdo = cms_auth_db();
+    $enabled = ($_POST['enabled'] ?? null) === '1';
+    if (($_POST['operation'] ?? 'save') === 'toggle') {
+        $current = $pdo->prepare(
+            'SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale AND is_source = 0 LIMIT 1'
+        );
+        $current->execute(['locale' => $_POST['locale'] ?? null]);
+        $currentState = $current->fetchColumn();
+        if ($currentState === false) throw new RuntimeException('زبان مقصد پیدا نشد.');
+        $enabled = (int) $currentState !== 1;
+    } elseif (!in_array($_POST['operation'] ?? 'save', ['save'], true)) {
+        throw new InvalidArgumentException('عملیات تنظیم زبان معتبر نیست.');
+    }
+    $service($pdo, [
         'locale' => $_POST['locale'] ?? null,
         'url_prefix' => $_POST['url_prefix'] ?? null,
         'native_name' => $_POST['native_name'] ?? null,
         'english_name' => $_POST['english_name'] ?? null,
         'direction' => $_POST['direction'] ?? null,
-        'enabled' => ($_POST['enabled'] ?? null) === '1',
+        'enabled' => $enabled,
     ]);
     header('Location: ' . CMS_BASE_PATH . '/admin/translations.php?language_saved=1', true, 303);
     exit;
