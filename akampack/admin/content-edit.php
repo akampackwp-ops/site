@@ -55,7 +55,7 @@ $publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 $viewUrl = $item['status'] === 'published'
-    ? CMS_BASE_PATH . '/index.php?' . ($item['content_type'] === 'page' ? 'page=' : 'article=') . rawurlencode((string) $item['slug'])
+    ? CMS_BASE_PATH . '/' . ($item['content_type'] === 'page' ? 'page/' : 'article/') . rawurlencode((string) $item['slug']) . '/'
     : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -114,7 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 : ($item['status'] === 'published' ? 'content_status_changed_to_draft' : 'content_draft_updated');
             cms_security_audit_log($event, (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             cms_content_admin_flash_set($_SESSION, $formStatus === 'published' && $item['status'] !== 'published' ? 'published' : 'updated');
-            header('Location: ' . CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php'), true, 303);
+            header('Location: ' . CMS_BASE_PATH . '/admin/content-edit.php?id=' . rawurlencode($id), true, 303);
             exit;
         } catch (JsonException|InvalidArgumentException $exception) {
             $error = 'اطلاعات محتوا معتبر نیست؛ ساختار JSON و فیلدها را بررسی کنید.';
