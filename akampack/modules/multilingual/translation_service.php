@@ -1817,12 +1817,14 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
             $redirectStatus
         );
     }
-    cms_multilingual_clear_slug_redirect(
-        $root,
-        'fa-IR',
-        (string) $item['content_type'],
-        (string) $item['slug']
-    );
+    if ($item['status'] === 'published') {
+        cms_multilingual_clear_slug_redirect(
+            $root,
+            'fa-IR',
+            (string) $item['content_type'],
+            (string) $item['slug']
+        );
+    }
     $directory = cms_multilingual_ensure_directory(
         $root,
         ['published', 'fa-IR', $item['content_type'], $item['slug']]
