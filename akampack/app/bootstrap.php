@@ -106,23 +106,10 @@ if (is_link($installLockPath) || !is_file($installLockPath) || !is_readable($ins
     exit('نصب سامانه کامل نشده یا نشانگر نصب معتبر نیست.');
 }
 
-if ($documentRoot !== false) {
-    $privateNormalized = rtrim(str_replace('\\', '/', $privatePath), '/');
-    $documentNormalized = rtrim(str_replace('\\', '/', $documentRoot), '/');
-
-    // Windows paths are case-insensitive; Unix paths are case-sensitive.
-    if (PHP_OS_FAMILY === 'Windows') {
-        $privateNormalized = strtolower($privateNormalized);
-        $documentNormalized = strtolower($documentNormalized);
-    }
-
-    $isInsideDocumentRoot = $privateNormalized === $documentNormalized
-        || str_starts_with($privateNormalized, $documentNormalized . '/');
-
-    if ($isInsideDocumentRoot) {
-        http_response_code(503);
-        exit('مسیر فضای ذخیره‌سازی خصوصی باید خارج از DocumentRoot باشد.');
-    }
+if ($documentRoot !== false
+    && cms_installation_path_is_within($privatePath, $documentRoot)) {
+    http_response_code(503);
+    exit('مسیر فضای ذخیره‌سازی خصوصی باید خارج از DocumentRoot باشد.');
 }
 
 define('CMS_INSTALLED', true);
