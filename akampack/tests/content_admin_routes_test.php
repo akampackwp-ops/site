@@ -353,6 +353,10 @@ $assert(str_contains($contentAdmin, "cms_content_render_image_url_is_valid(\$ima
 $assert(str_contains($builder, 'decodeURIComponent(decoded)') && str_contains($builder, 'pass<8'), 'builder checks repeated percent encoding before accepting local image paths');
 $assert(str_contains($builder, 'new TextEncoder().encode(value).length'), 'builder measures UTF-8 bytes consistently with PHP byte limits');
 $assert(str_contains($builder, 'utf8Bytes(s[key])>limit'), 'builder enforces server-equivalent byte limits for section text fields');
+$assert(str_contains($builder, 'const fieldByteLimits={eyebrow:120,heading:360,body:20000,image_url:2048}'), 'builder defines exact per-field UTF-8 byte ceilings');
+$assert(str_contains($builder, 'if(limit&&utf8Bytes(v)>limit)'), 'builder blocks over-limit inline edits before syncing source JSON');
+$assert(str_contains($builder, 'if(node)node.textContent=data.sections[i][k]||\'\''), 'builder restores prior inline text when a byte ceiling is exceeded');
+$assert(str_contains($builder, 'input.maxLength=2048'), 'builder image URL field has a browser-side character ceiling');
 $assert(substr_count($builder, 'utf8Bytes(source.value)>maxSourceBytes') === 3, 'builder enforces the five-megabyte JSON byte ceiling on load, change and submit');
 $assert(str_contains($builder, 'maxSourceBytes=5242880'), 'builder uses the same five-megabyte source limit as the server');
 $assert(str_contains($builder, "part==='.'||part==='..'"), 'builder rejects dot segments in decoded local image paths');
@@ -361,4 +365,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (288 assertions).\n";
+echo "Content admin route contract tests passed (292 assertions).\n";
