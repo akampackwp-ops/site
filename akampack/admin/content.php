@@ -110,7 +110,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <h1><?= $type === 'page' ? 'مدیریت برگه‌ها' : 'مدیریت مقالات' ?></h1>
 <a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a>
 </header>
-<?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php elseif ($notice === 'archived'): ?><div class="notice ok" role="status">محتوا بایگانی شد.</div><?php elseif ($notice === 'restored'): ?><div class="notice ok" role="status">محتوا به پیش‌نویس بازگردانده شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php elseif ($notice === 'deleted'): ?><div class="notice ok" role="status">محتوا حذف شد.</div><?php elseif ($notice === 'bulk_completed'): ?><div class="notice ok" role="status">عملیات گروهی انجام شد.</div><?php endif; ?>
+<?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php elseif ($notice === 'archived'): ?><div class="notice ok" role="status">محتوا بایگانی شد.</div><?php elseif ($notice === 'restored'): ?><div class="notice ok" role="status">محتوا به پیش‌نویس بازگردانده شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php elseif ($notice === 'deleted'): ?><div class="notice ok" role="status">محتوا حذف شد.</div><?php elseif ($notice === 'bulk_completed'): ?><div class="notice ok" role="status">عملیات گروهی انجام شد.</div><?php elseif ($notice === 'bulk_partial'): ?><div class="notice" role="status">بعضی موارد انجام نشدند؛ وضعیت یا نسخه آن‌ها تغییر کرده بود.</div><?php endif; ?>
 <div class="content-toolbar">
 <a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-create.php' : 'article-create.php')) ?>"> <?= cms_ui_icon('plus') ?>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
 </div>
@@ -136,7 +136,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 </select>
 </label>
 <button class="secondary content-bulk-submit" type="submit">اجرا</button>
-<span class="content-bulk-help">برای عملیات، مربع کنار هر برگه را انتخاب کن.</span>
+<span class="content-bulk-help">برای عملیات، مربع کنار هر <?= $type === 'page' ? 'برگه' : 'مقاله' ?> را انتخاب کن.</span>
 </div>
 <div class="table-wrap">
 <table>
