@@ -31,7 +31,7 @@ $assert(strlen(cms_media_new_public_id()) === 26, 'media identifier generator re
 $assert(preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', cms_media_new_public_id()) === 1, 'generated identifier uses the canonical alphabet');
 $assert(cms_media_alt_text_validate('  توضیح تصویر  ') === 'توضیح تصویر', 'alternative text is trimmed');
 $assert(cms_media_alt_text_validate(str_repeat('x', 500)) === str_repeat('x', 500), '500-byte alternative text is accepted');
-$assert($throws(static fn () => cms_media_alt_text_validate(str_repeat('x', 501)), 'alternative text above 500 bytes is rejected');
+$assert($throws(static fn () => cms_media_alt_text_validate(str_repeat('x', 501))), 'alternative text above 500 bytes is rejected');
 $assert($throws(static fn () => cms_media_alt_text_validate("bad\0text")), 'control characters are rejected from alternative text');
 
 $root = dirname(__DIR__);
@@ -49,7 +49,7 @@ $mediaJs = file_get_contents($root . '/admin/assets/media.js');
 $audit = file_get_contents($root . '/app/security_audit.php');
 $dropMigration = file_get_contents($root . '/database/migrations/014_remove_media_visibility.sql');
 
-$assert(is_string($storage) && str_contains($storage, "is_uploaded_file($file['tmp_name'])"), 'upload validation requires an actual HTTP upload');
+$assert(is_string($storage) && str_contains($storage, 'is_uploaded_file($file[\'tmp_name\'])'), 'upload validation requires an actual HTTP upload');
 $assert(str_contains($storage, '$validated = cms_media_validate_upload($upload)'), 'storage revalidates the original HTTP upload');
 $assert(str_contains($storage, 'new finfo(FILEINFO_MIME_TYPE)'), 'server-side MIME detection is used');
 $assert(str_contains($storage, "'image/jpeg' => 'jpg'") && str_contains($storage, "'image/png' => 'png'") && str_contains($storage, "'image/webp' => 'webp'"), 'only JPEG PNG and WebP are accepted');
