@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/app/migration_plan.php';
 
 
 $registeredMigrations = cms_migration_load_manifest(dirname(__DIR__));
-if (count($registeredMigrations) !== 12
+if (count($registeredMigrations) !== 14
     || ($registeredMigrations[8]['version'] ?? null) !== '009_add_media_visibility'
     || !str_contains($registeredMigrations[8]['sql'], "DEFAULT 'private'")
     || ($registeredMigrations[9]['version'] ?? null) !== '010_create_site_menus'
@@ -13,19 +13,24 @@ if (count($registeredMigrations) !== 12
     || ($registeredMigrations[10]['version'] ?? null) !== '011_create_site_settings'
     || !str_contains($registeredMigrations[10]['sql'], 'site_settings_updated_by_fk')
     || ($registeredMigrations[11]['version'] ?? null) !== '012_add_primary_menu_setting'
-    || !str_contains($registeredMigrations[11]['sql'], 'site_settings_primary_menu_fk')) {
-    throw new RuntimeException('Migration registry must include the private-by-default media visibility and menu schema upgrades.');
+    || !str_contains($registeredMigrations[11]['sql'], 'site_settings_primary_menu_fk')
+    || ($registeredMigrations[12]['version'] ?? null) !== '013_add_content_seo_keyword'
+    || !str_contains($registeredMigrations[12]['sql'], 'ADD COLUMN seo_keyword')
+    || ($registeredMigrations[13]['version'] ?? null) !== '014_remove_media_visibility'
+    || !str_contains($registeredMigrations[13]['sql'], 'DROP COLUMN visibility')) {
+    throw new RuntimeException('Migration registry must include the reviewed content and media schema upgrades.');
 }
 
 
 $runnerSource = file_get_contents(dirname(__DIR__) . '/bin/migrate.php');
 if (!is_string($runnerSource)
-    || !str_contains($runnerSource, "'009_add_media_visibility'")
-    || !str_contains($runnerSource, 'cms_migration_media_visibility_schema_state')
+    || str_contains($runnerSource, 'cms_migration_media_visibility_schema_state')
+    || !str_contains($runnerSource, '$contentSeoKeywordMigration')
+    || !str_contains($runnerSource, '$mediaVisibilityRemovalMigration')
     || !str_contains($runnerSource, 'cms_migration_menus_schema_state')
     || !str_contains($runnerSource, 'cms_migration_settings_schema_state')
     || !str_contains($runnerSource, 'cms_migration_primary_menu_setting_schema_state')) {
-    throw new RuntimeException('Migration runner must safely apply and verify media visibility migration 009.');
+    throw new RuntimeException('Migration runner must safely apply the reviewed content and media schema upgrades.');
 }
 
 $makeMigration = static function (string $version, string $sql): array {
@@ -160,7 +165,8 @@ $validContentColumns = array_map(
 );
 $contentTableInfo = ['ENGINE' => 'InnoDB', 'TABLE_COLLATION' => 'utf8mb4_unicode_ci'];
 $contentSchemaCases = [
-    ['valid schema', $contentTableInfo, $validContentColumns, 1, 1, 'present'],
+    ['valid schema before SEO keyword', $contentTableInfo, $validContentColumns, 1, 1, 'present'],
+    ['valid schema after SEO keyword', $contentTableInfo, array_merge($validContentColumns, [['COLUMN_NAME' => 'seo_keyword', 'COLUMN_TYPE' => 'varchar(255)', 'IS_NULLABLE' => 'YES', 'COLUMN_DEFAULT' => null, 'EXTRA' => '']]), 1, 1, 'present'],
     ['MariaDB bigint width', $contentTableInfo, array_replace($validContentColumns, [0 => array_merge($validContentColumns[0], ['COLUMN_TYPE' => 'bigint(20) unsigned'])]), 1, 1, 'present'],
     ['wrong storage engine', ['ENGINE' => 'MyISAM', 'TABLE_COLLATION' => 'utf8mb4_unicode_ci'], $validContentColumns, 1, 1, 'inconsistent'],
     ['wrong collation', ['ENGINE' => 'InnoDB', 'TABLE_COLLATION' => 'latin1_swedish_ci'], $validContentColumns, 1, 1, 'inconsistent'],
@@ -197,7 +203,7 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
 
 $mediaManifest = cms_migration_load_manifest(dirname(__DIR__));
 if (($mediaManifest[7]['version'] ?? null) !== '008_create_media_items'
-    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '012_add_primary_menu_setting') {
+    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '014_remove_media_visibility') {
     throw new RuntimeException('Media migration 008 or primary menu migration 012 is missing from the explicit registry.');
 }
 
@@ -270,17 +276,4 @@ foreach ($mediaConstraintCases as [$label, $createdAtIndex, $authorForeignKey, $
 }
 
 
-$mediaVisibilityCases = [
-    ['visibility migration not yet applied', null, 'missing'],
-    ['valid private-by-default visibility', $visibilityColumn, 'present'],
-    ['unsafe public-by-default visibility', array_merge($visibilityColumn, ['COLUMN_DEFAULT' => 'public']), 'inconsistent'],
-    ['nullable visibility is rejected', array_merge($visibilityColumn, ['IS_NULLABLE' => 'YES']), 'inconsistent'],
-];
-foreach ($mediaVisibilityCases as [$label, $column, $expected]) {
-    $actual = cms_migration_media_visibility_column_state($column);
-    if ($actual !== $expected) {
-        throw new RuntimeException('Media visibility migration test failed: ' . $label);
-    }
-}
-
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + count($mediaVisibilityCases) + 2) . " cases).\n";
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + 4) . " cases).\n";
