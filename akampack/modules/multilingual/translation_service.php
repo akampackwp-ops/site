@@ -1776,18 +1776,33 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
     $source = $pdo->prepare('SELECT source_hash, status FROM content_items WHERE public_id = :id');
     $source->execute(['id' => $entry['source_content_id']]);
     $sourceRow = $source->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($sourceRow) || !hash_equals((string) $entry['source_hash'], (string) $sourceRow['source_hash'])
-        || $sourceRow['status'] !== 'published') {
+    if (!is_array($sourceRow)) {
+        throw new RuntimeException('محتوای منبع ترجمه دیگر وجود ندارد.');
+    }
+    if ($sourceRow['status'] !== 'published') {
         $pdo->prepare(
             "UPDATE mod_multilingual_entries SET status = 'review', equivalence_verified = 0,
              verified_by = NULL, verified_at = NULL WHERE id = :id"
         )->execute(['id' => (int) $entry['id']]);
         $oldPath = (string) ($entry['html_path'] ?? '');
-        if (preg_match('/\\Apublished\\/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\/(?:page|article)\\/[a-z0-9-]+\\/index\\.html\\z/D', $oldPath) === 1) {
-            $root = realpath(dirname(__DIR__, 2));
+        $root = realpath(dirname(__DIR__, 2));
+        if ($root !== false && preg_match('/\\Apublished\\/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\/(?:page|article)\\/[a-z0-9-]+\\/index\\.html\\z/D', $oldPath) === 1) {
+            cms_multilingual_record_slug_redirect(
+                $root,
+                (string) $entry['locale'],
+                (string) $entry['content_type'],
+                (string) $entry['slug'],
+                null,
+                410
+            );
             $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldPath);
             if (!is_link($file) && is_file($file) && cms_multilingual_path_within(realpath($file) ?: '', $root)) @unlink($file);
         }
+        return false;
+    }
+    // A changed but still-published source does not take the previous translation offline.
+    // The automatic translation job will replace it only after the new candidate is ready.
+    if (!hash_equals((string) $entry['source_hash'], (string) $sourceRow['source_hash'])) {
         return false;
     }
 
