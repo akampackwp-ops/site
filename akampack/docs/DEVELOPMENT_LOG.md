@@ -105,3 +105,5 @@
 - آزمون `tests/public_routes_test.php` چهار بررسی ایستا برای وجود کنترل symlink، شروع بررسی از زیر locale root، مستقیم‌بودن پوشه locale و resolve فایل نهایی اضافه کرد.
 - فایل‌های تغییرکرده: `static.php` و `tests/public_routes_test.php`. commitهای کد: `7abbff4` و `e209d3d`؛ commit آزمون: `ea7aa58`.
 - بررسی پس از commit از طریق دریافت دوباره سورس انجام شد. اجرای PHP، آزمون symlink واقعی روی filesystem و CI هنوز انجام/تأیید نشده است.
+
+- نتیجه CI پس از commit آزمون `ea7aa58`: workflow PHP با وضعیت `failure` ثبت شد، اما job هیچ step یا log قابل دریافت ارائه نکرد. بنابراین اجرای واقعی آزمون جدید تأیید نشده و علت failure نامشخص باقی مانده است.
