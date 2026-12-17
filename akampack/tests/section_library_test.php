@@ -36,7 +36,7 @@ $symbolIds = $symbolMatches[1] ?? [];
 $assert(count($templateMatches) === 44, 'HTML source contains 44 inert templates');
 $assert(count($symbolIds) === 54, 'SVG sprite contains 44 library and 10 Home symbols');
 $assert(count(array_unique($templateIds)) === 44, 'template identifiers are unique');
-$assert(count(array_unique($symbolIds)) === 44, 'SVG symbol identifiers are unique');
+$assert(count(array_unique($symbolIds)) === 54, 'SVG symbol identifiers are unique');
 
 $byTemplate = [];
 foreach ($templateMatches as $match) {
