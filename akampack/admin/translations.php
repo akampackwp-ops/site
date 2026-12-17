@@ -110,7 +110,7 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <div class="language-tile">
 <strong><?= cms_escape($language['native_name']) ?></strong>
 <p dir="ltr"><?= cms_escape($language['locale'] . ' · ' . $language['english_name']) ?></p>
-<p dir="ltr">مسیر عمومی: /<?= cms_escape((string) ($language['url_prefix'] ?? '')) ?>/</p>
+<p dir="ltr">مسیر عمومی: <?= (string) ($language['url_prefix'] ?? '') !== '' ? '/' . cms_escape((string) $language['url_prefix']) . '/' : '/' ?></p>
 <?php if ((bool) $language['is_source']): ?>
 <span class="hint">زبان اصلی · همیشه فعال</span>
 <?php else: ?>
