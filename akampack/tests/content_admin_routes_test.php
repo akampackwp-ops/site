@@ -371,6 +371,8 @@ $assert(substr_count($builderScript, 'stopServerPreview(\'پیش‌نمایش م
 $assert(str_contains($builderScript, 'previewContent.innerHTML=html'), 'builder inserts only the authenticated server-rendered fragment into the preview surface');
 $assert(str_contains($preview, "header('X-CMS-Preview-Fragment: 1')"), 'fragment endpoint marks its successful HTML response with a dedicated preview header');
 $assert(str_contains($renderer, 'int $maxOutputBytes = 33554432'), 'shared renderer exposes a 32 MiB default output ceiling');
+$assert(str_contains($renderer, '$hasPrimaryHeading = false') && str_contains($renderer, '$tag = $hasPrimaryHeading ? \'h2\' : \'h1\''), 'shared renderer limits each document to one primary heading');
+$assert(str_contains($renderer, '$hasPrimaryHeading = true'), 'shared renderer advances heading hierarchy after the first heading');
 $assert(str_contains($renderer, 'strlen($html) > $maxOutputBytes') && str_contains($renderer, 'throw new LengthException'), 'shared renderer stops accumulating sections after the output byte ceiling');
 $assert(str_contains($preview, 'catch (LengthException $exception)') && str_contains($preview, 'http_response_code(413)'), 'all preview modes map oversized rendered output to HTTP 413');
 $assert(strpos($preview, '$fragmentHtml = cms_content_render_document($fragmentDocument)') < strpos($preview, "header('X-CMS-Preview-Fragment: 1')"), 'fragment success headers are sent only after bounded rendering completes');
@@ -412,4 +414,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (338 assertions).\n";
+echo "Content admin route contract tests passed (340 assertions).\n";
