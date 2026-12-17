@@ -106,7 +106,7 @@
             status.textContent = 'در حال ذخیره…';
             const submittedValue = field.value;
             try {
-                const response = await fetch(editForm.action || window.location.href, {
+                const response = await fetch(editForm.getAttribute('action') || window.location.pathname, {
                     method: 'POST',
                     body: new FormData(editForm),
                     credentials: 'same-origin',
