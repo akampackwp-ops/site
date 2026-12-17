@@ -770,9 +770,11 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         $publicPath = (string) ($oldEntry['html_path'] ?? '');
         if (preg_match('/\\Apublished\\/' . preg_quote($result['locale'], '/') . '\\/' . preg_quote($result['content_type'], '/') . '\\/[a-z0-9-]+\\/index\\.html\\z/D', $publicPath) === 1) {
             $root = realpath(dirname(__DIR__, 2));
-            $oldPublicFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $publicPath);
-            if (!is_link($oldPublicFile) && is_file($oldPublicFile)
-                && cms_multilingual_path_within(realpath($oldPublicFile) ?: '', $root)) @unlink($oldPublicFile);
+            if ($root !== false) {
+                $oldPublicFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $publicPath);
+                if (!is_link($oldPublicFile) && is_file($oldPublicFile)
+                    && cms_multilingual_path_within(realpath($oldPublicFile) ?: '', $root)) @unlink($oldPublicFile);
+            }
         }
         $oldBodyPath = (string) ($oldEntry['body_html_path'] ?? '');
         if ($oldBodyPath !== '' && $oldBodyPath !== $relative
@@ -890,10 +892,11 @@ function cms_multilingual_build_document(
             $parent = $menuItem['parent_id'] === null ? 'root' : (string) $menuItem['parent_id'];
             $grouped[$parent][] = $menuItem;
         }
-        $renderItems = static function (array $items) use (&$renderItems, $grouped, $pdo, $locale, $basePath): string {
+        $menuSlug = (string) $menu['slug'];
+        $renderItems = static function (array $items) use (&$renderItems, $grouped, $pdo, $locale, $basePath, $menuSlug): string {
             $html = '<ul>';
             foreach ($items as $item) {
-                $key = 'menu:' . $GLOBALS['cms_multilingual_current_menu_slug'] . ':item:' . (int) $item['id'] . ':title';
+                $key = 'menu:' . $menuSlug . ':item:' . (int) $item['id'] . ':title';
                 $label = cms_multilingual_shared_value($pdo, $locale, $key, (string) $item['title']);
                 $url = cms_multilingual_localize_url($pdo, $locale, (string) $item['url'], $basePath);
                 $target = $item['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
@@ -905,12 +908,10 @@ function cms_multilingual_build_document(
             }
             return $html . '</ul>';
         };
-        $GLOBALS['cms_multilingual_current_menu_slug'] = (string) $menu['slug'];
         $toggleLabel = cms_multilingual_shared_value($pdo, $locale, 'nav:menu_toggle', 'فهرست سایت');
         $menuHtml = '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">'
             . cms_content_render_escape($toggleLabel) . '</button><nav class="public-nav" id="public-navigation">'
             . $renderItems($grouped['root'] ?? []) . '</nav>';
-        unset($GLOBALS['cms_multilingual_current_menu_slug']);
     }
     $email = (string) ($settings['contact_email'] ?? '');
     $phone = (string) ($settings['contact_phone'] ?? '');
