@@ -1,0 +1,32 @@
+name: Kaveh builder JavaScript checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "akampack/admin/assets/builder.js"
+      - "akampack/tests/builder_interaction_test.mjs"
+      - ".github/workflows/akampack-builder-check.yml"
+  pull_request:
+    paths:
+      - "akampack/admin/assets/builder.js"
+      - "akampack/tests/builder_interaction_test.mjs"
+      - ".github/workflows/akampack-builder-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  builder-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check builder JavaScript syntax
+        run: node --check akampack/admin/assets/builder.js
+      - name: Check builder interaction hooks
+        run: node akampack/tests/builder_interaction_test.mjs
