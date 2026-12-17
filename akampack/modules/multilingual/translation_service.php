@@ -2497,91 +2497,109 @@ function cms_multilingual_queue_shared_refresh(PDO $pdo): void
     }
 }
 
-function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string $reason = 'source-changed'): void
+/** Queue source output, sibling locale shells and only stale translation jobs in bounded batches. */
+function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, string $reason = 'source-changed'): int
 {
-    if (!cms_content_json_id_is_valid($sourceId)) return;
-    // Keep source HTML current and enqueue only the active locales for published content.
-    $sourceInfo = $pdo->prepare('SELECT status, source_hash FROM content_items WHERE public_id = :id LIMIT 1');
-    $sourceInfo->execute(['id' => $sourceId]);
-    $source = $sourceInfo->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($source)) return;
-    $sourceQueue = $pdo->prepare(
-        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         VALUES ('entry', :source_id, 'fa-IR', :reason, 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
-    );
-    $sourceQueue->execute(['source_id' => $sourceId, 'reason' => $reason]);
+    if (preg_match('/\\A[a-z0-9-]{1,80}\\z/D', $reason) !== 1) {
+        throw new InvalidArgumentException('علت صف تغییر محتوای منبع معتبر نیست.');
+    }
+    $ids = [];
+    foreach ($sourceIds as $sourceId) {
+        if (is_string($sourceId) && cms_content_json_id_is_valid($sourceId)) $ids[$sourceId] = true;
+    }
+    $ids = array_keys($ids);
+    if ($ids === []) return 0;
+    if (count($ids) > 20000) throw new InvalidArgumentException('تعداد شناسه‌های صف از حد مجاز بیشتر است.');
+
     $archiveQueue = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'source-chrome', 'fa-IR', :reason, 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
     $archiveQueue->execute(['reason' => $reason]);
-    cms_multilingual_queue_source_equivalent_rebuilds($pdo, $sourceId, 'source-equivalent-changed');
-    if (!is_string($source['source_hash'])) return;
-    if ($source['status'] !== 'published') {
-        $pdo->prepare(
-            "UPDATE mod_multilingual_translation_jobs
-             SET status = 'cancelled', last_error = 'Source is not published',
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE source_content_id = :source_id AND status IN ('pending','processing','failed')"
-        )->execute(['source_id' => $sourceId]);
-        $retire = $pdo->prepare(
+    $affected = $archiveQueue->rowCount();
+
+    foreach (array_chunk($ids, 500) as $chunk) {
+        $params = [];
+        $holders = [];
+        foreach ($chunk as $index => $id) {
+            $name = ':id' . $index;
+            $holders[] = $name;
+            $params[$name] = $id;
+        }
+        $in = implode(',', $holders);
+
+        $sourceQueue = $pdo->prepare(
             "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-             SELECT 'entry', source_content_id, locale, 'source-unpublished', 'pending'
-             FROM mod_multilingual_entries
-             WHERE source_content_id = :source_id AND status = 'published'
+             SELECT 'entry', c.public_id, 'fa-IR', :reason, 'pending'
+             FROM content_items c WHERE c.public_id IN ($in)
              ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
         );
-        $retire->execute(['source_id' => $sourceId]);
-        return;
+        $sourceQueue->execute([':reason' => $reason] + $params);
+        $affected += $sourceQueue->rowCount();
+
+        $equivalentQueue = $pdo->prepare(
+            "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+             SELECT 'entry', e.source_content_id, e.locale, 'source-equivalent-changed', 'pending'
+             FROM mod_multilingual_entries e
+             WHERE e.source_content_id IN ($in) AND e.status = 'published'
+             ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+        );
+        $equivalentQueue->execute($params);
+        $affected += $equivalentQueue->rowCount();
+
+        $cancelOldJobs = $pdo->prepare(
+            "UPDATE mod_multilingual_translation_jobs j
+             INNER JOIN content_items c ON c.public_id = j.source_content_id
+             SET j.status = 'cancelled',
+                 j.last_error = CASE WHEN c.status <> 'published'
+                     THEN 'Source is not published' ELSE 'Superseded by a newer source revision' END,
+                 j.updated_at = CURRENT_TIMESTAMP
+             WHERE c.public_id IN ($in)
+               AND j.status IN ('pending','processing','failed')
+               AND (c.status <> 'published' OR j.source_hash <> c.source_hash)"
+        );
+        $cancelOldJobs->execute($params);
+        $affected += $cancelOldJobs->rowCount();
+
+        $markStale = $pdo->prepare(
+            "UPDATE mod_multilingual_entries e
+             INNER JOIN content_items c ON c.public_id = e.source_content_id
+             SET e.equivalence_verified = 0, e.verified_by = NULL, e.verified_at = NULL
+             WHERE c.public_id IN ($in) AND e.status = 'published'
+               AND (c.status <> 'published' OR e.source_hash <> c.source_hash)"
+        );
+        $markStale->execute($params);
+        $affected += $markStale->rowCount();
+
+        $enqueueTranslations = $pdo->prepare(
+            "INSERT INTO mod_multilingual_translation_jobs (source_content_id, locale, source_hash, status)
+             SELECT c.public_id, l.locale, c.source_hash, 'pending'
+             FROM content_items c
+             INNER JOIN mod_multilingual_languages l ON l.is_enabled = 1 AND l.is_source = 0
+             LEFT JOIN mod_multilingual_entries e
+               ON e.source_content_id = c.public_id AND e.locale = l.locale
+             WHERE c.public_id IN ($in) AND c.status = 'published'
+               AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
+                    OR e.status <> 'published' OR e.equivalence_verified <> 1)
+               AND NOT EXISTS (
+                   SELECT 1 FROM mod_multilingual_translation_jobs j
+                   WHERE j.source_content_id = c.public_id AND j.locale = l.locale
+                     AND j.source_hash = c.source_hash AND j.status IN ('pending','processing')
+               )
+             ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP"
+        );
+        $enqueueTranslations->execute($params);
+        $affected += $enqueueTranslations->rowCount();
     }
-    $pdo->prepare(
-        "UPDATE mod_multilingual_translation_jobs
-         SET status = 'cancelled', last_error = 'Superseded by a newer source revision',
-             updated_at = CURRENT_TIMESTAMP
-         WHERE source_content_id = :source_id AND source_hash <> :source_hash
-           AND status IN ('pending','processing','failed')"
-    )->execute(['source_id' => $sourceId, 'source_hash' => $source['source_hash']]);
-    // Keep previously published HTML available, but remove stale versions from hreflang groups and sitemap.
-    $pdo->prepare(
-        "UPDATE mod_multilingual_entries
-         SET equivalence_verified = 0, verified_by = NULL, verified_at = NULL
-         WHERE source_content_id = :source_id AND source_hash <> :source_hash AND status = 'published'"
-    )->execute(['source_id' => $sourceId, 'source_hash' => $source['source_hash']]);
-    $locales = $pdo->prepare(
-        "SELECT l.locale
-         FROM mod_multilingual_languages l
-         LEFT JOIN mod_multilingual_entries e
-           ON e.source_content_id = :source_id AND e.locale = l.locale
-         WHERE l.is_enabled = 1 AND l.is_source = 0
-           AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> :source_hash
-                OR e.status <> 'published' OR e.equivalence_verified <> 1)"
-    );
-    $locales->execute(['source_id' => $sourceId, 'source_hash' => $source['source_hash']]);
-    $translationLocales = $locales->fetchAll(PDO::FETCH_COLUMN);
-    $translationQueue = $pdo->prepare(
-        "INSERT INTO mod_multilingual_translation_jobs (source_content_id, locale, source_hash, status)
-         SELECT :source_id, :locale, :source_hash, 'pending'
-         WHERE NOT EXISTS (
-             SELECT 1 FROM mod_multilingual_translation_jobs
-             WHERE source_content_id = :check_source_id AND locale = :check_locale
-               AND source_hash = :check_source_hash AND status IN ('pending','processing')
-         )
-         ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP"
-    );
-    foreach ($translationLocales as $locale) {
-        $translationQueue->execute([
-            'source_id' => $sourceId,
-            'locale' => (string) $locale,
-            'source_hash' => $source['source_hash'],
-            'check_source_id' => $sourceId,
-            'check_locale' => (string) $locale,
-            'check_source_hash' => $source['source_hash'],
-        ]);
-    }
+    return $affected;
 }
-/** Process automatic translation jobs when an optional provider is configured. */
+
+function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string $reason = 'source-changed'): void
+{
+    if (!cms_content_json_id_is_valid($sourceId)) return;
+    cms_multilingual_queue_source_changes($pdo, [$sourceId], $reason);
+}/** Process automatic translation jobs when an optional provider is configured. */
 function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): array
 {
     if ($limit < 1 || $limit > 25 || $pdo->inTransaction()) {
@@ -3056,8 +3074,8 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         if ($locale !== 'fa-IR') cms_multilingual_build_archive($pdo, $locale);
     }
     // A source page's language switcher depends on its published translations.
-    foreach (array_keys($sourceIdsToRefresh) as $sourceId) {
-        cms_multilingual_queue_source_change($pdo, (string) $sourceId, 'translation-published');
+    if ($sourceIdsToRefresh !== []) {
+        cms_multilingual_queue_source_changes($pdo, array_keys($sourceIdsToRefresh), 'translation-published');
     }
     if ($sourceIdsToRefresh !== []) cms_multilingual_build_source_archive($pdo);
     cms_multilingual_build_sitemap($pdo);
