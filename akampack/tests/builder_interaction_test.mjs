@@ -28,6 +28,8 @@ const required = [
   "longPressTimer=window.setTimeout",
   "JSON.parse(JSON.stringify(data.sections[index]))",
   "event.key==='ContextMenu'",
+  "['ArrowDown','ArrowUp','Home','End'].includes(event.key)",
+  "menu.querySelectorAll('button:not(:disabled)')",
   "[['بالا',-1],['پایین',1]]",
 ];
 
