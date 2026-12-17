@@ -66,9 +66,9 @@ server {
         rewrite ^/$ /static.php?locale=fa-IR&type=home last;
         rewrite ^/page/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=fa-IR&type=page&slug=$1 last;
         rewrite ^/article/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=fa-IR&type=article&slug=$1 last;
-        rewrite ^/([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=$1&type=$2&slug=$3 last;
-        rewrite ^/([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/articles/?$ /static.php?locale=$1&type=archive last;
-        rewrite ^/([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/?$ /static.php?locale=$1&type=home last;
+        rewrite ^/(?!api(?:/|$))([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=$1&type=$2&slug=$3 last;
+        rewrite ^/(?!api(?:/|$))([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/articles/?$ /static.php?locale=$1&type=archive last;
+        rewrite ^/(?!api(?:/|$))([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/?$ /static.php?locale=$1&type=home last;
         try_files $uri $uri/ =404;
     }
 }
