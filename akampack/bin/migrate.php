@@ -188,13 +188,13 @@ try {
                 $mediaVisibilityState = cms_migration_media_visibility_schema_state($pdo);
                 if ($mediaVisibilityState !== 'present') {
                     throw new RuntimeException('Migration 009 ran but its exact visibility postcondition could not be verified; history was not recorded.');
-                } elseif ($migration['version'] === $menusMigration && $menusSchemaState === 'missing') {
+                }
+            } elseif ($migration['version'] === $menusMigration && $menusSchemaState === 'missing') {
                 $pdo->exec($migration['sql']);
                 $menusSchemaState = cms_migration_menus_schema_state($pdo);
                 if ($menusSchemaState !== 'present') {
                     throw new RuntimeException('Migration 010 ran but its exact menu schema postcondition could not be verified; history was not recorded.');
                 }
-            }
             }
 
             // Existing exact schema is accepted only as a crash-recovery
