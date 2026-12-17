@@ -46,6 +46,12 @@ $contentCss = $read('admin/assets/content.css');
 $icons = $read('assets/icons.svg');
 
 $assert(str_contains($statusRoute, "'publish'") && str_contains($statusRoute, "'unpublish'"), 'content status route supports guarded publishing and unpublishing');
+$assert(str_contains($statusRoute, "!== 'POST'") && str_contains($statusRoute, "header('Allow: POST')"), 'content status endpoint rejects non-POST requests');
+$assert(str_contains($statusRoute, "\$allowedFields = ['csrf', 'public_id', 'content_type', 'expected_hash', 'action']") && str_contains($statusRoute, "array_diff(array_keys(\$_POST), \$allowedFields) !== []"), 'content status endpoint rejects unexpected form fields');
+$assert(str_contains($statusRoute, "header('Location: ' . CMS_BASE_PATH . '/admin/' . \$listPath, true, 303)"), 'successful content status changes use a POST-redirect-GET response');
+$assert(strpos($statusRoute, 'cms_content_repository_set_publish_state') < strpos($statusRoute, 'cms_security_audit_log(\n    \$event'), 'publication audit event is written only after the state transition succeeds');
+$assert(strpos($statusRoute, 'cms_security_audit_log(\n    \$event') < strpos($statusRoute, 'cms_content_admin_flash_set(\$_SESSION, \$notice)'), 'success notice is stored after the successful audit attempt');
+
 $assert(str_contains($repository, 'function cms_content_repository_set_publish_state'), 'repository exposes optimistic publication state transitions');
 $assert(str_contains($statusRoute, 'cms_content_render_document($document)'), 'publishing validates the saved source with the public renderer');
 $assert(str_contains($statusRoute, 'cms_content_repository_set_publish_state'), 'publishing uses an optimistic repository transition');
