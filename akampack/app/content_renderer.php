@@ -71,6 +71,7 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
     $allowedPalettes = ['light', 'muted', 'dark'];
     $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_position', 'palette'];
     $html = '';
+    $hasPrimaryHeading = false;
 
     foreach ($sections as $index => $section) {
         if (!is_array($section) || array_is_list($section)
@@ -122,7 +123,8 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
             $html .= '<p class="content-section__eyebrow">' . cms_content_render_escape($eyebrow) . '</p>';
         }
         if ($heading !== '') {
-            $tag = $type === 'hero' ? 'h1' : 'h2';
+            $tag = $hasPrimaryHeading ? 'h2' : 'h1';
+            $hasPrimaryHeading = true;
             $html .= '<' . $tag . ' class="content-section__heading">' . cms_content_render_escape($heading) . '</' . $tag . '>';
         }
         if ($body !== '') {
