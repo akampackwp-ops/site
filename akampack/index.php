@@ -41,6 +41,7 @@ try {
         ? cms_menu_repository_find_published_by_slug($pdo, $primaryMenuSlug)
         : null;
     $basePath = rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
+    $themeBase = rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/';
     $pageSlug = $_GET['page'] ?? null;
     $articleSlug = $_GET['article'] ?? null;
     if (($pageSlug !== null && !is_string($pageSlug))
@@ -108,12 +109,12 @@ try {
 <meta property="og:type" content="<?= $socialType ?>">
 <?php if ($description !== ''): ?><meta property="og:description" content="<?= $escape($description) ?>"><?php endif; ?>
 <meta name="twitter:card" content="summary">
-<base href="/theme/">
+<base href="<?= $escape($themeBase) ?>">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rtl.css">
 <link rel="stylesheet" href="/akampack/assets/content-renderer.css">
 <link rel="stylesheet" href="/akampack/assets/public.css">
-<link rel="stylesheet" href="assets/public.css">
+
 </head>
 <body class="public-site">
 <header class="public-header">
