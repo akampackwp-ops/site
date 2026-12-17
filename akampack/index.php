@@ -112,7 +112,7 @@ try {
 <base href="<?= $escape($themeBase) ?>">
 <link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/style.css') ?>">
 <link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/rtl.css') ?>">
-<link rel="stylesheet" href="/akampack/assets/content-renderer.css">
+<link rel="stylesheet" href="/akampack/assets/content-renderer.css?v=video-1">
 <link rel="stylesheet" href="/akampack/assets/public.css">
 
 </head>
