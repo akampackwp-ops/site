@@ -80,8 +80,8 @@ function cms_content_render_sanitize_html(string $source): string
         if (!$root instanceof DOMElement) {
             throw new InvalidArgumentException('HTML root could not be found.');
         }
-        $allowed = ['section','div','header','footer','main','article','aside','nav','button','video','source','svg','path','circle','rect','line','polyline','polygon','ellipse','g','defs','lineargradient','stop','clippath','h1','h2','h3','h4','h5','h6','p','span','strong','b','em','i','u','s','small','blockquote','ul','ol','li','dl','dt','dd','figure','figcaption','picture','img','a','br','hr','table','thead','tbody','tfoot','tr','th','td'];
-        $drop = ['script','style','iframe','object','embed','form','input','textarea','select','option','meta','base','template','svg','math'];
+        $allowed = ['section','div','header','footer','main','article','aside','nav','link','button','video','source','svg','path','circle','rect','line','polyline','polygon','ellipse','g','defs','lineargradient','stop','clippath','h1','h2','h3','h4','h5','h6','p','span','strong','b','em','i','u','s','small','blockquote','ul','ol','li','dl','dt','dd','figure','figcaption','picture','img','a','br','hr','table','thead','tbody','tfoot','tr','th','td'];
+        $drop = ['script','style','iframe','object','embed','form','input','textarea','select','option','meta','base','template','math'];
         $walk = static function (DOMNode $parent) use (&$walk, $allowed, $drop): void {
             for ($node = $parent->firstChild; $node !== null;) {
                 $next = $node->nextSibling;
@@ -102,7 +102,21 @@ function cms_content_render_sanitize_html(string $source): string
                             $value = trim($attribute->value);
                             $keep = in_array($name, ['class','id','title','alt','width','height','loading','decoding','role','colspan','rowspan','scope','type','rel','controls','autoplay','muted','loop','playsinline','preload','poster','viewbox','d','cx','cy','r','x','y','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','points','transform','xmlns','preserveaspectratio','fill-rule','clip-rule','offset','stop-color','stop-opacity','opacity','disabled'], true)
                                 || str_starts_with($name, 'aria-') || str_starts_with($name, 'data-');
-                            if (in_array($name, ['href','src'], true)) {
+                            if (in_array($name, ['href','src','poster'], true)) {
+                                $safePath = $value !== '' && !str_contains($value, '\\')
+                                    && !preg_match('/[\x00-\x20\x7f]/', $value)
+                                    && !str_starts_with($value, '//')
+                                    && !preg_match('/\A[a-z][a-z0-9+.-]*:/i', $value);
+                                $safeHttps = preg_match('~\Ahttps://~i', $value) === 1;
+                                $safeFragment = $name === 'href' && preg_match('/\A#[A-Za-z0-9_.:-]+\z/', $value) === 1;
+                                $safeMail = $name === 'href' && preg_match('/\A(?:mailto|tel):[^\s]+\z/i', $value) === 1;
+                                $keep = $safePath || $safeHttps || $safeFragment || $safeMail;
+                            }
+                            if ($tag === 'link' && ($node->getAttribute('rel') !== 'stylesheet' || !$node->hasAttribute('href'))) {
+                                $parent->removeChild($node);
+                                $node = $next;
+                                continue;
+                            }
                                 $keep = ($value !== '' && !str_contains($value, '\\') && !preg_match('/[\x00-\x20\x7f]/', $value)
                                     && (str_starts_with($value, '/') && !str_starts_with($value, '//')
                                         || preg_match('~\Ahttps://~i', $value) === 1));
