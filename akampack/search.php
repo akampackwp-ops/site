@@ -23,6 +23,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
     exit('روش درخواست مجاز نیست.');
 }
 require_once __DIR__ . '/modules/multilingual/translation_service.php';
+require_once __DIR__ . '/app/settings_repository.php';
+require_once __DIR__ . '/app/content_renderer.php';
 try {
     $locale = $_GET['locale'] ?? null;
     $term = $_GET['q'] ?? '';
@@ -32,7 +34,7 @@ try {
         || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
         || !is_string($term) || preg_match('//u', $term) !== 1 || strlen($term) > 480
         || !is_string($categorySlug)
-        || ($categorySlug !== '' && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $categorySlug) !== 1)
+        || ($categorySlug !== '' && (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $categorySlug) !== 1 || strlen($categorySlug) > 190))
         || $page === false || $page < 1 || $page > 500) {
         throw new InvalidArgumentException('پارامترهای جستجو معتبر نیستند.');
     }
