@@ -5,6 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/content_json.php';
 require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
 require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
 require_once __DIR__ . '/provider_adapter.php';
+if (!defined('CMS_MULTILINGUAL_SHARED_JOB_ID')) define('CMS_MULTILINGUAL_SHARED_JOB_ID', '00000000000000000000000000');
 
 /** Escape one JSON Pointer token according to RFC 6901. */
 function cms_multilingual_pointer_token(string $token): string
@@ -2012,6 +2013,43 @@ function cms_multilingual_queue_source_chrome(PDO $pdo): void
     $statement->execute();
 }
 
+/** Stable hash of every currently registered shared source string for one locale. */
+function cms_multilingual_shared_source_hash(PDO $pdo, string $locale): string
+{
+    $package = cms_multilingual_export_shared($pdo, $locale);
+    $parts = [];
+    foreach ($package['segments'] as $segment) {
+        $parts[] = $segment['key'] . ':' . $segment['source_hash'];
+    }
+    return hash('sha256', implode("\\n", $parts));
+}
+
+/** Enqueue shared component translation once per locale/source hash. */
+function cms_multilingual_queue_shared_job(PDO $pdo, string $locale): void
+{
+    $sourceHash = cms_multilingual_shared_source_hash($pdo, $locale);
+    $pdo->prepare(
+        "UPDATE mod_multilingual_translation_jobs
+         SET status = 'cancelled', last_error = 'Shared sources changed',
+             updated_at = CURRENT_TIMESTAMP
+         WHERE source_content_id = :shared_id AND locale = :locale
+           AND source_hash <> :source_hash AND status IN ('pending','processing','failed')"
+    )->execute([
+        'shared_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+        'locale' => $locale,
+        'source_hash' => $sourceHash,
+    ]);
+    $pdo->prepare(
+        "INSERT INTO mod_multilingual_translation_jobs (source_content_id, locale, source_hash, status)
+         VALUES (:shared_id, :locale, :source_hash, 'pending')
+         ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP"
+    )->execute([
+        'shared_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+        'locale' => $locale,
+        'source_hash' => $sourceHash,
+    ]);
+}
+
 function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
 {
     $statement = $pdo->prepare(
@@ -2027,6 +2065,7 @@ function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
          ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP"
     );
     $translations->execute(['locale' => $locale]);
+    cms_multilingual_queue_shared_job($pdo, $locale);
     return $statement->rowCount() + $translations->rowCount();
 }
 
