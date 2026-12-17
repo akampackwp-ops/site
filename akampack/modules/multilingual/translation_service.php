@@ -1558,9 +1558,11 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         if (is_string($backupPath) && is_file($backupPath)) @unlink($backupPath);
         throw new RuntimeException('انتشار ترجمه به اتصال بدون تراکنش نیاز دارد.');
     }
-    $pdo->beginTransaction();
+    $transactionStarted = false;
     $swapped = false;
     try {
+        $pdo->beginTransaction();
+        $transactionStarted = true;
         $update = $pdo->prepare(
             "UPDATE mod_multilingual_entries
              SET category_id = :category_id, slug = :slug, title = :title, excerpt = :excerpt,
@@ -1609,7 +1611,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         $swapped = true;
         $pdo->commit();
     } catch (Throwable $exception) {
-        if ($pdo->inTransaction()) $pdo->rollBack();
+        if ($transactionStarted && $pdo->inTransaction()) $pdo->rollBack();
         if ($swapped) {
             if (is_string($backupPath) && is_file($backupPath) && !is_link($backupPath)) {
                 @copy($backupPath, $output);
