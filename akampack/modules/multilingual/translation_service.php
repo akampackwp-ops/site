@@ -1353,7 +1353,7 @@ function cms_multilingual_build_document(
         $alternates->execute(['source_id' => $sourceId]);
         foreach ($alternates->fetchAll(PDO::FETCH_ASSOC) as $alternate) {
             $path = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
-                . $alternate['locale'] . '/' . $alternate['content_type'] . '/' . $alternate['slug'] . '/';
+                . $alternate['url_prefix'] . '/' . $alternate['content_type'] . '/' . $alternate['slug'] . '/';
             $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($alternate['locale'])
                 . '" href="' . cms_content_render_escape($path) . '">';
             $languageLinks[] = '<a href="' . cms_content_render_escape($path) . '" hreflang="'
