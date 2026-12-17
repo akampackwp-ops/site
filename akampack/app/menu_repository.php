@@ -1,6 +1,13 @@
 <?php
 declare(strict_types=1);
 
+function cms_menu_repository_notify_multilingual(PDO $pdo): void
+{
+    if (function_exists('cms_multilingual_queue_shared_refresh')) {
+        cms_multilingual_queue_shared_refresh($pdo);
+    }
+}
+
 /** Validate a human-readable menu label. */
 function cms_menu_name_validate(mixed $value): string
 {
@@ -93,6 +100,7 @@ function cms_menu_repository_create(PDO $pdo, mixed $name, mixed $slug): int
         "INSERT INTO site_menus (name, slug, status) VALUES (:name, :slug, 'draft')"
     );
     $statement->execute(['name' => $name, 'slug' => $slug]);
+    cms_menu_repository_notify_multilingual($pdo);
     return (int) $pdo->lastInsertId();
 }
 
@@ -105,11 +113,14 @@ function cms_menu_repository_set_status(PDO $pdo, int $menuId, mixed $status): b
     $statement = $pdo->prepare('UPDATE site_menus SET status = :status WHERE id = :id');
     $statement->execute(['status' => $status, 'id' => $menuId]);
     if ($statement->rowCount() > 0) {
+        cms_menu_repository_notify_multilingual($pdo);
         return true;
     }
     $exists = $pdo->prepare('SELECT 1 FROM site_menus WHERE id = :id');
     $exists->execute(['id' => $menuId]);
-    return $exists->fetchColumn() !== false;
+    $found = $exists->fetchColumn() !== false;
+    if ($found) cms_menu_repository_notify_multilingual($pdo);
+    return $found;
 }
 
 /** Add a validated menu item and ensure its optional parent belongs to the same menu. */
@@ -176,6 +187,7 @@ function cms_menu_repository_add_item(
         'target' => $target,
         'sort_order' => (int) $nextOrder->fetchColumn(),
     ]);
+    cms_menu_repository_notify_multilingual($pdo);
     return (int) $pdo->lastInsertId();
 }
 
@@ -212,11 +224,14 @@ function cms_menu_repository_update_item(
         'status' => $status, 'sort_order' => $order, 'id' => $itemId, 'menu_id' => $menuId,
     ]);
     if ($statement->rowCount() > 0) {
+        cms_menu_repository_notify_multilingual($pdo);
         return true;
     }
     $exists = $pdo->prepare('SELECT 1 FROM site_menu_items WHERE id = :id AND menu_id = :menu_id');
     $exists->execute(['id' => $itemId, 'menu_id' => $menuId]);
-    return $exists->fetchColumn() !== false;
+    $found = $exists->fetchColumn() !== false;
+    if ($found) cms_menu_repository_notify_multilingual($pdo);
+    return $found;
 }
 
 /** Remove one item only when it belongs to the requested menu. */
@@ -232,7 +247,9 @@ function cms_menu_repository_delete_item(PDO $pdo, int $menuId, int $itemId): bo
     }
     $statement = $pdo->prepare('DELETE FROM site_menu_items WHERE id = :id AND menu_id = :menu_id');
     $statement->execute(['id' => $itemId, 'menu_id' => $menuId]);
-    return $statement->rowCount() === 1;
+    $deleted = $statement->rowCount() === 1;
+    if ($deleted) cms_menu_repository_notify_multilingual($pdo);
+    return $deleted;
 }
 
 /** Delete a menu; its items are removed by the declared foreign-key cascade. */
@@ -243,7 +260,9 @@ function cms_menu_repository_delete(PDO $pdo, int $menuId): bool
     }
     $statement = $pdo->prepare('DELETE FROM site_menus WHERE id = :id');
     $statement->execute(['id' => $menuId]);
-    return $statement->rowCount() === 1;
+    $deleted = $statement->rowCount() === 1;
+    if ($deleted) cms_menu_repository_notify_multilingual($pdo);
+    return $deleted;
 }
 
 
