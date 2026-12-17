@@ -676,6 +676,38 @@ function cms_multilingual_write_html(string $directory, string $filename, string
     return $path;
 }
 
+/** Persist integrity metadata for generated Persian HTML without storing its body in SQL. */
+function cms_multilingual_store_source_output(
+    PDO $pdo,
+    string $outputKey,
+    ?string $sourceId,
+    string $sourceHash,
+    string $relativePath,
+    string $htmlHash
+): void {
+    if (preg_match('/\\A[a-z0-9:-]{1,190}\\z/D', $outputKey) !== 1
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $htmlHash) !== 1
+        || preg_match('/\\Apublished\\/fa-IR\\/(?:page|article)\\/[a-z0-9-]+\\/index\\.html\\z/D', $relativePath) !== 1
+            && $relativePath !== 'published/fa-IR/index.html') {
+        throw new InvalidArgumentException('فراداده خروجی فارسی معتبر نیست.');
+    }
+    $statement = $pdo->prepare(
+        'INSERT INTO mod_multilingual_source_outputs
+            (output_key, source_content_id, source_hash, html_path, html_hash)
+         VALUES (:output_key, :source_content_id, :source_hash, :html_path, :html_hash)
+         ON DUPLICATE KEY UPDATE source_content_id = VALUES(source_content_id),
+            source_hash = VALUES(source_hash), html_path = VALUES(html_path), html_hash = VALUES(html_hash)'
+    );
+    $statement->execute([
+        'output_key' => $outputKey,
+        'source_content_id' => $sourceId,
+        'source_hash' => $sourceHash,
+        'html_path' => $relativePath,
+        'html_hash' => $htmlHash,
+    ]);
+}
+
 /** Save a validated translation as an HTML fragment and index only its metadata in SQL. */
 function cms_multilingual_import_and_store(PDO $pdo, array $package): array
 {
