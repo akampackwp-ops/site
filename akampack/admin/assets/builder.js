@@ -96,10 +96,10 @@ const mediaPicker=(()=>{
  dialog.append(heading,form,message,list,pages,close);
  document.body.append(dialog);
  let onSelect=null,opener=null,restoreFocus=true,requestSequence=0,searchTimer=0,requestController=null;
- const mediaEndpoint=(()=>{try{const endpoint=new URL(root.dataset.mediaPickerUrl,window.location.href);if(endpoint.origin!==window.location.origin||!endpoint.pathname.endsWith('/admin/media-picker.php')||endpoint.username||endpoint.password||endpoint.search||endpoint.hash)return null;return {origin:endpoint.origin,path:endpoint.pathname.replace(/\/admin\/media-picker\.php$/,'/media.php'),requestUrl:endpoint.href};}catch(_){return null;}})();
+ const mediaEndpoint=(()=>{try{const endpoint=new URL(root.dataset.mediaPickerUrl,window.location.href);if(endpoint.origin!==window.location.origin||!endpoint.pathname.endsWith('/admin/media-picker.php')||endpoint.username||endpoint.password||endpoint.search||endpoint.hash)return null;return {origin:endpoint.origin,path:endpoint.pathname.replace(/\/admin\/media-picker\.php$/,'/media.php'),privatePath:endpoint.pathname.replace(/\\/admin\\/media-picker\\.php$/,'/admin/media-file.php'),requestUrl:endpoint.href};}catch(_){return null;}})();
  const validMediaItem=item=>{
-  if(!item||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||!mediaEndpoint||!['image/jpeg','image/png','image/webp'].includes(item.mime_type)||typeof item.name!=='string'||item.name.length>255||typeof item.alt_text!=='string'||item.alt_text.length>500||!Number.isSafeInteger(item.width)||item.width<0||item.width>100000||!Number.isSafeInteger(item.height)||item.height<0||item.height>100000)return false;
-  try{const url=new URL(item.url,window.location.href);return url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.size===1&&url.searchParams.getAll('id').length===1&&url.searchParams.get('id')===item.id&&!url.hash;}catch(_){return false;}
+  if(!item||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||!mediaEndpoint||!['public','private'].includes(item.visibility)||!['image/jpeg','image/png','image/webp'].includes(item.mime_type)||typeof item.name!=='string'||item.name.length>255||typeof item.alt_text!=='string'||item.alt_text.length>500||!Number.isSafeInteger(item.width)||item.width<0||item.width>100000||!Number.isSafeInteger(item.height)||item.height<0||item.height>100000)return false;
+  try{const url=new URL(item.url,window.location.href);const expectedPath=item.visibility==='public'?mediaEndpoint.path:mediaEndpoint.privatePath;return url.origin===mediaEndpoint.origin&&url.pathname===expectedPath&&url.searchParams.size===1&&url.searchParams.getAll('id').length===1&&url.searchParams.get('id')===item.id&&!url.hash;}catch(_){return false;}
  };
  const load=async(page=1)=>{
   window.clearTimeout(searchTimer);searchTimer=0;
@@ -120,7 +120,22 @@ const mediaPicker=(()=>{
     const height=Number.isSafeInteger(item.height)&&item.height>=0&&item.height<=100000?item.height:0;
     const card=el('article','builder-media-item'),image=el('img',''),name=el('p','builder-media-name',nameText),meta=el('p','builder-media-meta',width&&height?width+' × '+height+' پیکسل':'');image.src=item.url;image.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';image.loading='lazy';
     image.addEventListener('error',()=>{image.hidden=true;image.alt='پیش‌نمایش تصویر در دسترس نیست';});
-    const choose=el('button','','انتخاب تصویر');choose.type='button';choose.addEventListener('click',()=>{restoreFocus=false;dialog.close();onSelect?.(item);});
+    const choose=el('button','','انتخاب تصویر');choose.type='button';choose.addEventListener('click',async()=>{
+     choose.disabled=true;
+     if(item.visibility==='private'){
+      message.textContent='در حال آماده‌سازی تصویر برای نمایش در سایت…';
+      try{
+       const csrf=root.dataset.mediaCsrf||'';
+       if(!csrf)throw new Error('missing media csrf token');
+       const response=await fetch(mediaEndpoint.requestUrl,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8',Accept:'application/json'},body:new URLSearchParams({csrf,action:'publish',id:item.id})});
+       if(!response.ok||response.redirected||(response.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='application/json')throw new Error('media publish request failed');
+       const published=await response.json();const url=new URL(published.url,window.location.href);
+       if(published.visibility!=='public'||url.origin!==mediaEndpoint.origin||url.pathname!==mediaEndpoint.path||url.searchParams.get('id')!==item.id||url.searchParams.size!==1)throw new Error('invalid published media response');
+       item={...item,url:published.url,visibility:'public'};
+      }catch(_){choose.disabled=false;message.textContent='آماده‌سازی تصویر برای نمایش در سایت انجام نشد. دوباره تلاش کن.';return;}
+     }
+     restoreFocus=false;dialog.close();onSelect?.(item);
+    });
     card.append(image,name,meta,choose);list.append(card);
    });
    if(result.total_pages>1){
