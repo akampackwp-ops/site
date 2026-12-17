@@ -56,8 +56,8 @@ $path = $root !== false ? $root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARA
 $realFile = $path !== '' && !is_link($path) && is_file($path) ? realpath($path) : false;
 $canServe = $moduleActive && $root !== false && $realFile !== false
     && str_starts_with(
-        rtrim(str_replace('\\\\', '/', $realFile), '/') . '/',
-        rtrim(str_replace('\\\\', '/', $root), '/') . '/published/'
+        rtrim(str_replace('\\', '/', $realFile), '/') . '/',
+        rtrim(str_replace('\\', '/', $root), '/') . '/published/'
     )
     && is_readable($realFile) && filesize($realFile) <= 33_554_432;
 
