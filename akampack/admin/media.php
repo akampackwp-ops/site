@@ -52,7 +52,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
                 $batchBytes += $fileSize;
                 if ($batchBytes > CMS_MEDIA_MAX_BATCH_BYTES) {
-                    throw new InvalidArgumentException('حجم مجموع فایل‌های هر نوبت نباید از ۱۲۰ مگابایت بیشتر باشد.');
+                    throw new InvalidArgumentException('حجم مجموع فایل‌های هر نوبت نباید از ۵۰۰ مگابایت بیشتر باشد.');
                 }
             }
 
