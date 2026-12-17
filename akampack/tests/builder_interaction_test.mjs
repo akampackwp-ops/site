@@ -19,6 +19,7 @@ const required = [
   "if(!n.contains(range.startContainer)||!n.contains(range.endContainer))return;",
   "event.preventDefault();range.deleteContents();",
   "if(event.key!=='Enter'||event.isComposing)return;",
+  "eyebrow.setAttribute('aria-multiline','true');heading.setAttribute('aria-multiline','true');copy.setAttribute('aria-multiline','true');",
   "const node=document.createTextNode('\\n');",
   "inputType:'insertLineBreak',data:'\\n'",
   "event.clipboardData?.getData('text/plain')||''",
