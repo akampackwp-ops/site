@@ -83,11 +83,11 @@ $assert(str_contains(file_get_contents($root . '/admin/assets/media.css'), '.med
 
 
 $assert(str_contains($publicRoute, "visibility'] ?? 'private') !== 'public'"), 'public image route refuses private records');
-$assert(str_contains($publicRoute, "visibility'] ?? 'private') !== 'public'"), 'public image route refuses private records');
-$assert(str_contains($publicRoute, "visibility'] ?? 'private') !== 'public'"), 'public image route refuses private records');
 $assert(str_contains($pickerRoute, "'public')"), 'page builder media picker returns public media only');
-$assert(str_contains($pickerRoute, "'public')"), 'page builder media picker returns public media only');
-$assert(str_contains($pickerRoute, "'public')"), 'page builder media picker returns public media only');
+$assert(str_contains($pickerRoute, "cms_require_permission('content.manage')"), 'media picker requires content management permission');
+$assert(str_contains($pickerRoute, "($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET'") && str_contains($pickerRoute, "header('Allow: GET')"), 'media picker rejects non-GET methods');
+$assert(str_contains($pickerRoute, "header('Cache-Control: no-store, private')") && str_contains($pickerRoute, "header('Vary: Cookie')"), 'authenticated media picker responses are not shared or cached');
+$assert(str_contains($pickerRoute, "header('Content-Type: application/json; charset=utf-8')"), 'media picker explicitly returns JSON');
 $assert(str_contains($builderPage, "data-media-picker-url="), 'content editor supplies the picker endpoint to the builder');
 $assert(str_contains($builder, "builder-media-dialog") && str_contains($builder, "credentials:'same-origin'"), 'builder opens an authenticated same-origin media dialog');
 $assert(str_contains($builder, "item.url") && str_contains($builder, "item.alt_text"), 'selecting a media item fills its URL and alternative text');
