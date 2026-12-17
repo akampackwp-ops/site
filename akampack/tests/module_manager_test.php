@@ -11,6 +11,15 @@ define('CMS_PRIVATE_PATH', $private);
 define('CMS_INSTALLED', true);
 require_once dirname(__DIR__) . '/app/module_manager.php';
 
+$managerSource = file_get_contents(dirname(__DIR__) . '/app/module_manager.php');
+if (!is_string($managerSource)
+    || !str_contains($managerSource, 'catch (Throwable $exception)')
+    || !str_contains($managerSource, 'if (is_file($temporary) && !is_link($temporary))')
+    || !str_contains($managerSource, '@unlink($temporary);')
+    || !str_contains($managerSource, 'throw $exception;')) {
+    throw new RuntimeException('Failed module-state writes must clean their temporary file and preserve the original exception.');
+}
+
 $counterPath = $private . DIRECTORY_SEPARATOR . 'loads.txt';
 $eventsPath = $private . DIRECTORY_SEPARATOR . 'events.txt';
 $manifest = [
