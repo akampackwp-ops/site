@@ -108,7 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </details>
 </section>
 <script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js') ?>" defer></script>
-<div class="form-actions"><button class="primary" type="submit">ذخیره پیش‌نویس</button><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'pages.php' : 'articles.php')) ?>">انصراف</a></div>
+<div class="form-actions"><button class="secondary" type="submit" formaction="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" formtarget="_blank" formnovalidate>پیش‌نمایش تغییرات</button><button class="primary" type="submit">ذخیره پیش‌نویس</button><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'pages.php' : 'articles.php')) ?>">انصراف</a></div>
 </form>
 </section>
 </main>
