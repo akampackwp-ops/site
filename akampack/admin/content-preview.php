@@ -149,9 +149,9 @@ if ($method === 'POST') {
         http_response_code(503);
         exit('پیش‌نمایش در دسترس نیست؛ منبع محتوا قابل تأیید نیست.');
     }
-    if ($item === null || $item['status'] !== 'draft') {
+    if ($item === null || !in_array($item['status'], ['draft', 'archived'], true)) {
         http_response_code(404);
-        exit('پیش‌نویس پیدا نشد.');
+        exit('محتوا برای پیش‌نمایش پیدا نشد.');
     }
     $type = (string) $item['content_type'];
     $title = (string) $item['title'];
