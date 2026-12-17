@@ -26,6 +26,10 @@ $entries = $pdo->query(
      LEFT JOIN content_items c ON c.public_id = e.source_content_id
      ORDER BY e.updated_at DESC LIMIT 100"
 )->fetchAll(PDO::FETCH_ASSOC);
+$queueCounts = $pdo->query(
+    "SELECT status, COUNT(*) AS total FROM mod_multilingual_build_queue
+     WHERE status IN ('pending','processing','failed') GROUP BY status"
+)->fetchAll(PDO::FETCH_KEY_PAIR);
 $enabledTargets = array_values(array_filter($languages, static fn (array $row): bool => !(bool) $row['is_source'] && (bool) $row['is_enabled']));
 $notice = '';
 foreach ([
@@ -191,6 +195,7 @@ foreach ([
 
 <section class="translation-card">
 <h2>بازسازی و به‌روزرسانی خروجی‌ها</h2>
+<p>صف پردازش: <?= (int) ($queueCounts['pending'] ?? 0) ?> در انتظار، <?= (int) ($queueCounts['processing'] ?? 0) ?> در حال اجرا، <?= (int) ($queueCounts['failed'] ?? 0) ?> ناموفق.</p>
 <p>بازسازی عادی مواردی را بررسی می‌کند که منبع یا اجزای مشترکشان تغییر کرده است. بازسازی اجباری تمام خروجی‌های زبان‌های فعال را برای تولید مجدد در صف می‌گذارد؛ متن ترجمه‌ای که منبعش تغییر کرده باشد، بدون ترجمه مجدد منتشر نمی‌شود.</p>
 <div class="translation-inline">
 <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-rebuild.php') ?>">
