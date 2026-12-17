@@ -112,6 +112,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             try {
                 $pdo->beginTransaction();
+                // Match the role-edit route's lock order so concurrent role removal
+                // and account disabling cannot both pass the last-admin check.
+                $superRoleLock = $pdo->prepare('SELECT id FROM roles WHERE slug = :slug FOR UPDATE');
+                $superRoleLock->execute(['slug' => 'super_admin']);
+                $superRoleLock->fetchColumn();
+
                 $targetQuery = $pdo->prepare(
                     'SELECT u.id, u.status, EXISTS(
                         SELECT 1 FROM user_roles ur
