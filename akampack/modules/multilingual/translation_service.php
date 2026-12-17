@@ -430,7 +430,7 @@ function cms_multilingual_export_shared(PDO $pdo, string $targetLocale): array
 }
 
 /** Import reusable site chrome translations; stale or unknown source strings are rejected. */
-function cms_multilingual_import_shared(PDO $pdo, array $package): int
+function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBuild = false): int
 {
     if (($package['format'] ?? null) !== 'kaveh-shared-translation-package'
         || ($package['schema'] ?? null) !== 1
@@ -492,11 +492,14 @@ function cms_multilingual_import_shared(PDO $pdo, array $package): int
                 'translation' => trim($segment['translation']),
             ]);
         }
-        cms_multilingual_queue_locale_refresh($pdo, $locale);
         $pdo->commit();
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $exception;
+    }
+    if (!$deferBuild) {
+        cms_multilingual_build_shared_chrome($pdo, $locale, true);
+        cms_multilingual_build_archive($pdo, $locale);
     }
     return count($seen);
 }
@@ -1754,7 +1757,7 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     $localesWithSharedChanges = [];
     $sourceIdsToRefresh = [];
     foreach ($bundle['shared_packages'] as $package) {
-        $sharedCount += cms_multilingual_import_shared($pdo, $package);
+        $sharedCount += cms_multilingual_import_shared($pdo, $package, true);
         $locale = (string) $package['target_locale'];
         $localesToRefresh[$locale] = true;
         $localesWithSharedChanges[$locale] = true;
