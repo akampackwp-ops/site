@@ -303,6 +303,9 @@ function cms_multilingual_languages(PDO $pdo): array
 function cms_multilingual_language_prefix(PDO $pdo, string $locale): string
 {
     if ($locale === 'fa-IR') return '';
+    static $cache = [];
+    $cacheKey = spl_object_id($pdo) . ':' . $locale;
+    if (array_key_exists($cacheKey, $cache)) return $cache[$cacheKey];
     $statement = $pdo->prepare(
         'SELECT url_prefix FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 LIMIT 1'
     );
@@ -311,9 +314,8 @@ function cms_multilingual_language_prefix(PDO $pdo, string $locale): string
     if (!is_string($prefix) || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1) {
         throw new RuntimeException('پیشوند URL زبان مقصد تنظیم نشده یا معتبر نیست.');
     }
-    return $prefix;
+    return $cache[$cacheKey] = $prefix;
 }
-
 /** Write the small public-prefix to locale map consumed by static.php without bootstrapping PHP. */
 function cms_multilingual_build_locale_map(PDO $pdo): string
 {
@@ -1366,10 +1368,15 @@ function cms_multilingual_build_document(
     ?string $robots = null
 ): string {
     if ($robots === null) {
-        $robotsQuery = $pdo->prepare('SELECT robots FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
-        $robotsQuery->execute(['locale' => $locale]);
-        $configuredRobots = $robotsQuery->fetchColumn();
-        $robots = is_string($configuredRobots) ? $configuredRobots : 'index,follow';
+        static $robotsCache = [];
+        $robotsCacheKey = spl_object_id($pdo) . ':' . $locale;
+        if (!array_key_exists($robotsCacheKey, $robotsCache)) {
+            $robotsQuery = $pdo->prepare('SELECT robots FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
+            $robotsQuery->execute(['locale' => $locale]);
+            $configuredRobots = $robotsQuery->fetchColumn();
+            $robotsCache[$robotsCacheKey] = is_string($configuredRobots) ? $configuredRobots : 'index,follow';
+        }
+        $robots = $robotsCache[$robotsCacheKey];
     }
     if (!in_array($robots, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true)) {
         throw new InvalidArgumentException('تنظیم robots خروجی چندزبانه معتبر نیست.');
