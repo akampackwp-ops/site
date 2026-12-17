@@ -113,9 +113,18 @@ try {
         file_put_contents($lockTarget, 'not a lock');
         unlink($lockPath);
         if (symlink($lockTarget, $lockPath)) {
-            $throws(static fn () => cms_content_json_load('page', $id), 'symbolic link lock rejected before opening');
+            $throws(static fn () => cms_content_json_load('page', $id), 'reader rejects symbolic link lock');
+            $throws(
+                static fn () => cms_content_json_save('page', $id, ['title' => 'must not write'], $updated['hash']),
+                'writer rejects symbolic link lock'
+            );
+            $throws(
+                static fn () => cms_content_json_discard_created('page', $id, $updated['hash']),
+                'cleanup rejects symbolic link lock'
+            );
+            $assert(file_get_contents($lockTarget) === 'not a lock', 'symbolic link target remains unchanged');
+            $assert(is_file($currentPath = $jsonRoot . '/pages/' . $id . '.json'), 'symbolic link lock preserves source');
             unlink($lockPath);
-
         }
     }
 
