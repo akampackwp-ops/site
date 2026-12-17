@@ -1929,6 +1929,20 @@ function cms_multilingual_build_sitemap(PDO $pdo): string
         }
         $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . $escape($homeUrls['fa-IR']) . '"/></url>';
     }
+    $archiveUrls = ['fa-IR' => $homeUrls['fa-IR']];
+    foreach ($languages as $language) {
+        $archiveUrls[(string) $language['locale']] = $origin . $basePath . '/'
+            . $language['url_prefix'] . '/articles/';
+    }
+    foreach ($languages as $language) {
+        $locale = (string) $language['locale'];
+        $xml .= '<url><loc>' . $escape($archiveUrls[$locale]) . '</loc>';
+        foreach ($archiveUrls as $alternateLocale => $alternateUrl) {
+            $xml .= '<xhtml:link rel="alternate" hreflang="' . $escape((string) $alternateLocale)
+                . '" href="' . $escape($alternateUrl) . '"/>';
+        }
+        $xml .= '<xhtml:link rel="alternate" hreflang="x-default" href="' . $escape($archiveUrls['fa-IR']) . '"/></url>';
+    }
 
     foreach ($sourceRows as $source) {
         $type = (string) $source['content_type'];
