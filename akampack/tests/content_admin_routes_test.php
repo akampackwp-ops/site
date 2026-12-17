@@ -475,10 +475,10 @@ $assert(str_contains($list, 'name="expected_hash"') && str_contains($list, 'cms_
 $assert(str_contains($statusRoute, "cms_require_permission('content.manage')") && str_contains($statusRoute, 'cms_csrf_valid'), 'status route requires content permission and CSRF');
 $assert(str_contains($statusRoute, 'cms_content_repository_set_archive_state'), 'status route delegates transitions to repository');
 $assert(str_contains($statusRoute, 'catch (PDOException') && str_contains($statusRoute, 'http_response_code(409)'), 'status route separates database failures from stale state conflicts');
-$assert(str_contains($contentAdmin, "['created', 'updated', 'archived', 'restored']"), 'flash writer accepts archive lifecycle notices');
-$assert(str_contains($contentAdmin, "!in_array($notice['code'], ['created', 'updated', 'archived', 'restored'], true)"), 'flash reader accepts archive lifecycle notices');
+$assert(str_contains($contentAdmin, "['created', 'updated', 'archived', 'restored', 'published', 'unpublished']"), 'flash writer accepts all content lifecycle notices');
+$assert(str_contains($contentAdmin, "!in_array($notice['code'], ['created', 'updated', 'archived', 'restored', 'published', 'unpublished'], true)"), 'flash reader accepts all content lifecycle notices');
 $assert(str_contains($repository, 'expectedStatus ===') && str_contains($repository, 'targetStatus ==='), 'repository restricts archive transition states');
-$assert(!str_contains($statusRoute, "'published'"), 'status route never exposes a publish action');
+$assert(str_contains($statusRoute, "['archive', 'restore', 'publish', 'unpublish']"), 'status route allow-lists archive, restore, publish and unpublish actions');
 $assert(str_contains($auditWriter, "'content_archived'") && str_contains($auditWriter, "'content_restored'"), 'archive transitions are allow-listed for audit');
 $assert(str_contains($auditPage, "'content_archived'") && str_contains($auditPage, "'content_restored'"), 'audit page labels archive transitions');
 
