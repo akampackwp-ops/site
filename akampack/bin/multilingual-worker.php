@@ -78,7 +78,7 @@ try {
     fwrite(
         STDOUT,
         sprintf(
-            "Build queue: processed=%d failed=%d pending=%d\\nTranslation queue: processed=%d failed=%d pending=%d provider=%s\\n",
+            "Build queue: processed=%d failed=%d pending=%d\nTranslation queue: processed=%d failed=%d pending=%d provider=%s\n",
             (int) ($buildResult['processed'] ?? 0),
             (int) ($buildResult['failed'] ?? 0),
             (int) ($buildResult['remaining'] ?? 0),
