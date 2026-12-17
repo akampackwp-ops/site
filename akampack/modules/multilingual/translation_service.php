@@ -305,22 +305,12 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
 
     $publishedRoot = $publicRoot . DIRECTORY_SEPARATOR . 'published';
     if (is_link($publishedRoot)) throw new RuntimeException('ریشه خروجی زبان symlink است و حذف نشد.');
-    cms_multilingual_remove_locale_outputs($locale, $entries);
     $localeDirectory = $publishedRoot . DIRECTORY_SEPARATOR . $locale;
     if (is_link($localeDirectory)) throw new RuntimeException('پوشه خروجی زبان symlink است و حذف نشد.');
     if (is_dir($localeDirectory)) {
-        $sharedDirectory = $localeDirectory . DIRECTORY_SEPARATOR . '_shared';
-        if (is_link($sharedDirectory)) throw new RuntimeException('پوشه اجزای مشترک زبان symlink است و حذف نشد.');
-        if (is_dir($sharedDirectory)) {
-            $sharedReal = realpath($sharedDirectory);
-            if ($sharedReal === false || !cms_multilingual_path_within($sharedReal, $publishedRoot)) {
-                throw new RuntimeException('پوشه اجزای مشترک خارج از مسیر مجاز است.');
-            }
-        }
-        foreach (['_shared/header.html', '_shared/footer.html', '_redirects.html'] as $relative) {
-            $file = $localeDirectory . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
-            if (is_link($file)) throw new RuntimeException('فایل مشترک زبان symlink است و حذف نشد.');
-            if (is_file($file) && !@unlink($file)) throw new RuntimeException('حذف فایل مشترک زبان ناموفق بود.');
+        $localeReal = realpath($localeDirectory);
+        if ($localeReal === false || !cms_multilingual_path_within($localeReal, $publishedRoot)) {
+            throw new RuntimeException('پوشه خروجی زبان خارج از مسیر مجاز است.');
         }
     }
 
@@ -343,6 +333,24 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
         throw $exception;
     }
 
+    // Database deletion commits first; file cleanup is deliberately afterwards.
+    // A failed transaction therefore never destroys still-referenced published output.
+    cms_multilingual_remove_locale_outputs($locale, $entries);
+    if (is_dir($localeDirectory)) {
+        $sharedDirectory = $localeDirectory . DIRECTORY_SEPARATOR . '_shared';
+        if (is_link($sharedDirectory)) throw new RuntimeException('پوشه اجزای مشترک زبان symlink است و حذف نشد.');
+        if (is_dir($sharedDirectory)) {
+            $sharedReal = realpath($sharedDirectory);
+            if ($sharedReal === false || !cms_multilingual_path_within($sharedReal, $publishedRoot)) {
+                throw new RuntimeException('پوشه اجزای مشترک خارج از مسیر مجاز است.');
+            }
+        }
+        foreach (['_shared/header.html', '_shared/footer.html', '_redirects.html'] as $relative) {
+            $file = $localeDirectory . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+            if (is_link($file)) throw new RuntimeException('فایل مشترک زبان symlink است و حذف نشد.');
+            if (is_file($file) && !@unlink($file)) throw new RuntimeException('حذف فایل مشترک زبان ناموفق بود.');
+        }
+    }
     foreach ($privateFiles as $file) {
         if (is_link($file)) throw new RuntimeException('فایل خصوصی زبان symlink است و حذف نشد.');
         if (is_file($file)) {
