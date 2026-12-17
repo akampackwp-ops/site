@@ -37,6 +37,8 @@ $throws(static fn () => cms_content_render_sections(['sections' => [['type' => '
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/%252e%252e%252fprivate/file.webp']]]), 'multiply encoded slash cannot conceal a decoded traversal segment');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/file%3f/../private/file.webp?cache=1']]]), 'encoded query delimiter cannot hide local path traversal');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/%5cprivate/file.webp']]]), 'percent-encoded local backslashes rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/bad%escape.webp']]]), 'malformed percent escapes in local paths rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/%FF.webp']]]), 'non-UTF8 decoded local paths rejected');
 
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => 'https://example.com\\\\@evil.test/image.webp']]]), 'backslashes in HTTPS image URLs rejected');
 $assert(cms_content_render_image_url_is_valid('HTTPS://example.com/image.webp'), 'HTTPS scheme matching is case-insensitive');
