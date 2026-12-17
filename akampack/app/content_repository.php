@@ -374,3 +374,41 @@ function cms_content_repository_update_draft(
         'revision' => $source['revision'],
     ];
 }
+
+
+/**
+ * Move a draft to the archive or restore an archived item to draft.
+ * Published content is deliberately outside this transition API.
+ */
+function cms_content_repository_set_archive_state(
+    PDO $pdo,
+    string $publicId,
+    string $contentType,
+    string $expectedHash,
+    string $expectedStatus,
+    string $targetStatus
+): array {
+    if (!cms_content_json_id_is_valid($publicId)
+        || !cms_content_json_type_is_valid($contentType)
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedHash) !== 1
+        || !(($expectedStatus === 'draft' && $targetStatus === 'archived')
+            || ($expectedStatus === 'archived' && $targetStatus === 'draft'))
+        || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('Archive transition parameters are invalid.');
+    }
+    $statement = $pdo->prepare(
+        'UPDATE content_items SET status = :target_status
+         WHERE public_id = :public_id AND content_type = :content_type
+           AND status = :expected_status AND source_hash = :expected_hash'
+    );
+    $statement->execute([
+        'target_status' => $targetStatus, 'public_id' => $publicId,
+        'content_type' => $contentType, 'expected_status' => $expectedStatus,
+        'expected_hash' => $expectedHash,
+    ]);
+    if ($statement->rowCount() !== 1) {
+        throw new RuntimeException('Content status changed or the source version is stale.');
+    }
+    return ['public_id' => $publicId, 'content_type' => $contentType,
+        'status' => $targetStatus, 'source_hash' => $expectedHash];
+}
