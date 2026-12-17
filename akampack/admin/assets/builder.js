@@ -52,11 +52,11 @@ const scheduleServerPreview=()=>{
  previewTimer=window.setTimeout(async()=>{
   const csrf=root.closest('form')?.querySelector('[name="csrf"]')?.value||'';
   const type=root.closest('form')?.querySelector('[name="content_type"]')?.value||'';
-  const body=new URLSearchParams({preview_fragment:'1',csrf,content_type:type,source_json:source.value});
+  const body=new FormData();body.append('preview_fragment','1');body.append('csrf',csrf);body.append('content_type',type);body.append('source_json',source.value);
   const controller=new AbortController();previewController=controller;
   previewStatus.textContent='در حال ساخت پیش‌نمایش با رندر سرور…';
   try{
-   const response=await fetch(root.dataset.previewUrl,{method:'POST',credentials:'same-origin',cache:'no-store',signal:controller.signal,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8','X-Requested-With':'XMLHttpRequest'},body});
+   const response=await fetch(root.dataset.previewUrl,{method:'POST',credentials:'same-origin',cache:'no-store',signal:controller.signal,headers:{'X-Requested-With':'XMLHttpRequest'},body});
    if(!response.ok)throw new Error('preview request failed');
    if(!(response.headers.get('content-type')||'').includes('text/html'))throw new Error('unexpected preview response');
    const html=await response.text();
