@@ -2,8 +2,8 @@
 'use strict';
 const root=document.querySelector('[data-content-builder]'),source=document.querySelector('[name="source_json"]'),titleInput=document.querySelector('[name="title"]');
 if(!root||!source||!source.form)return;
-const canvas=root.querySelector('[data-builder-canvas]'),outline=root.querySelector('[data-builder-outline]'),status=root.querySelector('[data-builder-status]');
-const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero','text','image_text','cards']);
+const canvas=root.querySelector('[data-builder-canvas]'),outline=root.querySelector('[data-builder-outline]'),status=root.querySelector('[data-builder-status]'),htmlEditor=root.querySelector('[data-html-source]'),visualMode=root.querySelector('[data-mode-visual]'),codeMode=root.querySelector('[data-mode-code]');
+const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero','text','image_text','cards','html']);
 const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=5242880;
 const utf8Prefix=(value,maxBytes)=>{let result='',bytes=0;for(const character of value){const size=utf8Bytes(character);if(bytes+size>maxBytes)break;result+=character;bytes+=size;}return result;};
 let data={},selected=-1,previewSequence=0,draggedSectionIndex=-1;
@@ -27,10 +27,12 @@ const normalize=value=>{
  const sections=Object.prototype.hasOwnProperty.call(value,'sections')?value.sections:[];
  if(!Array.isArray(sections))throw new Error('فهرست سکشن‌ها باید آرایه باشد.');
  if(sections.length>50)throw new Error('حداکثر ۵۰ سکشن مجاز است.');
- const keys=new Set(['type','eyebrow','heading','body','image_url','image_alt','image_caption','image_position','palette','items','columns']);
+ const keys=new Set(['type','eyebrow','heading','body','image_url','image_alt','image_caption','image_position','palette','items','columns','html']);
  const normalized=sections.map(s=>{
   if(!s||typeof s!=='object'||Array.isArray(s)||!allowed.has(s.type))throw new Error('نوع یا ساختار یکی از سکشن‌ها معتبر نیست.');
   if(Object.keys(s).some(k=>!keys.has(k)))throw new Error('یکی از سکشن‌ها دارای فیلد پشتیبانی‌نشده است.');
+  if(s.type==='html'){if(Object.keys(s).some(k=>!['type','html'].includes(k))||typeof s.html!=='string'||!s.html.trim()||utf8Bytes(s.html)>1048576)throw new Error('کد HTML سکشن نامعتبر یا بیش از یک مگابایت است.');return {type:'html',html:s.html};}
+  if(Object.prototype.hasOwnProperty.call(s,'html'))throw new Error('فیلد HTML فقط برای سکشن HTML مجاز است.');
   for(const [key,limit] of [['eyebrow',120],['heading',360],['body',20000],['image_url',2048],['image_alt',500],['image_caption',1000]]){
    if(Object.prototype.hasOwnProperty.call(s,key)&&(typeof s[key]!=='string'||utf8Bytes(s[key])>limit))throw new Error('یکی از فیلدهای متنی سکشن نامعتبر یا بیش از حد طولانی است.');
   }
@@ -251,6 +253,10 @@ const render=()=>{
 
   [['بالا',-1],['پایین',1]].forEach(([label,delta])=>{const b=el('button','builder-tool-button',label);b.type='button';b.disabled=i+delta<0||i+delta>=data.sections.length;b.setAttribute('aria-label','انتقال سکشن '+(i+1)+(delta<0?' به بالا':' به پایین'));b.addEventListener('click',()=>move(i,delta));tools.append(b);});
   const remove=el('button','builder-tool-button is-danger','حذف');remove.type='button';remove.setAttribute('aria-label','حذف سکشن '+(i+1));remove.addEventListener('click',()=>{if(confirm('این سکشن حذف شود؟')){data.sections.splice(i,1);selected=Math.min(i,data.sections.length-1);sync();render();const next=canvas.querySelector('[data-section-index="'+selected+'"]');(next||buttons[0])?.focus();}});tools.append(remove);card.append(tools);
+  if(s.type==='html'){
+   const frame=el('iframe','builder-html-preview');frame.setAttribute('sandbox','');frame.setAttribute('title','پیش‌نمایش سکشن '+(i+1));frame.srcdoc=s.html;
+   const details=el('details','builder-html-edit'),summary=el('summary','','ویرایش کد همین سکشن'),code=el('textarea','builder-html-code');code.value=s.html;code.spellcheck=false;code.addEventListener('input',()=>{if(utf8Bytes(code.value)>1048576){status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return;}s.html=code.value;frame.srcdoc=s.html;sync();});details.append(summary,code);card.append(frame,details);canvas.append(card);return;
+  }
   const body=el('div','builder-section-body');
   const eyebrow=el('div','builder-eyebrow',s.eyebrow||'عنوان کوچک');eyebrow.contentEditable='true';eyebrow.setAttribute('role','textbox');eyebrow.setAttribute('aria-multiline','true');eyebrow.setAttribute('aria-label','عنوان کوچک سکشن');eyebrow.dataset.field='eyebrow';
   const headingTag=s.heading&&!hasPrimaryHeading?'h1':'h2';if(s.heading)hasPrimaryHeading=true;const heading=el(headingTag,'builder-heading',s.heading);heading.contentEditable='true';heading.setAttribute('role','textbox');heading.setAttribute('aria-multiline','true');heading.setAttribute('aria-label','عنوان سکشن');heading.dataset.field='heading';
@@ -293,6 +299,9 @@ buttons.forEach(b=>b.addEventListener('click',()=>{if(sourceInvalid){status.text
 source.addEventListener('change',()=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;status.textContent='ساختار پیشرفته بارگذاری شد.';sync();render();}catch(error){sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ قبل از ذخیره آن را اصلاح کنید.';stopServerPreview('پیش‌نمایش متوقف شد؛ ابتدا خطای ساختار JSON را اصلاح کنید.');}});
 source.form.addEventListener('submit',event=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;sync();stopServerPreview('فرم در حال ارسال است؛ پیش‌نمایش زنده متوقف شد.');}catch(error){event.preventDefault();sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';stopServerPreview('پیش‌نمایش متوقف شد؛ ابتدا خطای ساختار JSON را اصلاح کنید.');}});
 if(!sourceInvalid)source.value=JSON.stringify(data,null,2);
+const htmlFromSections=()=>data.sections.map(section=>section.type==='html'?section.html:'<section><h2>'+String(section.heading||'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]))+'</h2><p>'+String(section.body||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p></section>').join('\\n');
+const setMode=mode=>{const code=mode==='code';canvas.hidden=code;outline.hidden=code;root.querySelector('.builder-toolbar').hidden=code;htmlEditor.hidden=!code;visualMode?.setAttribute('aria-pressed',String(!code));codeMode?.setAttribute('aria-pressed',String(code));if(code){htmlEditor.value=htmlFromSections();htmlEditor.focus();status.textContent='کد کامل HTML را ویرایش کنید؛ سپس برای تفکیک سکشن‌ها به حالت دیداری برگردید.';}else{try{const raw=htmlEditor.value;if(utf8Bytes(raw)>maxSourceBytes)throw new Error('حجم HTML از پنج مگابایت بیشتر است.');const parsed=new DOMParser().parseFromString(raw,'text/html');if(parsed.querySelector('parsererror'))throw new Error('ساختار HTML قابل‌خواندن نیست.');const nodes=Array.from(parsed.body.children);if(!nodes.length)throw new Error('HTML شامل سکشن یا عنصر قابل‌نمایشی نیست.');const sections=nodes.map(node=>({type:'html',html:node.outerHTML}));if(sections.length>50)throw new Error('حداکثر ۵۰ سکشن مجاز است.');data.sections=sections;sourceInvalid=false;selected=0;sync();render();status.textContent='HTML به '+sections.length+' سکشن مستقل تقسیم شد. هر سکشن پیش‌نمایش و کادر ویرایش کد جداگانه دارد.';}catch(error){status.textContent=error instanceof Error?error.message:'HTML معتبر نیست.';setMode('code');}}};
+visualMode?.addEventListener('click',()=>setMode('visual'));codeMode?.addEventListener('click',()=>setMode('code'));
 render();
 previewDetails?.addEventListener('toggle',()=>{if(previewDetails.open){scheduleServerPreview();}else{stopServerPreview('پیش‌نمایش بسته است؛ برای کاهش درخواست‌ها هنگام بازکردن دوباره به‌روزرسانی می‌شود.');}});
 if(previewDetails?.open)scheduleServerPreview();
