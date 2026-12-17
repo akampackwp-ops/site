@@ -408,24 +408,8 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     }
     cms_multilingual_build_locale_map($pdo);
 
-    // Database deletion commits first; file cleanup is deliberately afterwards.
+    // Database deletion commits first; the entire locale tree is removed afterwards.
     // A failed transaction therefore never destroys still-referenced published output.
-    cms_multilingual_remove_locale_outputs($locale, $entries);
-    if (is_dir($localeDirectory)) {
-        $sharedDirectory = $localeDirectory . DIRECTORY_SEPARATOR . '_shared';
-        if (is_link($sharedDirectory)) throw new RuntimeException('پوشه اجزای مشترک زبان symlink است و حذف نشد.');
-        if (is_dir($sharedDirectory)) {
-            $sharedReal = realpath($sharedDirectory);
-            if ($sharedReal === false || !cms_multilingual_path_within($sharedReal, $publishedRoot)) {
-                throw new RuntimeException('پوشه اجزای مشترک خارج از مسیر مجاز است.');
-            }
-        }
-        foreach (['_shared/header.html', '_shared/footer.html', '_redirects.html'] as $relative) {
-            $file = $localeDirectory . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
-            if (is_link($file)) throw new RuntimeException('فایل مشترک زبان symlink است و حذف نشد.');
-            if (is_file($file) && !@unlink($file)) throw new RuntimeException('حذف فایل مشترک زبان ناموفق بود.');
-        }
-    }
     cms_multilingual_remove_tree($localeDirectory, $publishedRoot);
     cms_multilingual_remove_tree($privateLocaleDirectory, $privateRoot);
     if (is_dir($privateTranslationsRoot) && !is_link($privateTranslationsRoot)) {
@@ -438,7 +422,7 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     }
 }
 
-/** Validate and persist an optional target locale. The Persian source locale cannot be disabled. */
+/** Remove generated public files for a disabled locale while retaining private translation data. */
 function cms_multilingual_remove_locale_outputs(string $locale, array $entries): void
 {
     $root = realpath(dirname(__DIR__, 2));
@@ -473,6 +457,7 @@ function cms_multilingual_remove_locale_outputs(string $locale, array $entries):
 }
 
 /** Validate and persist an optional target locale; disabling hides output but preserves all translation data. */
+/** Validate and persist an optional target locale; the Persian source locale cannot be disabled. */
 function cms_multilingual_save_language(PDO $pdo, array $input): void
 {
     $locale = $input['locale'] ?? null;
