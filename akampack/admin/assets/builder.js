@@ -117,7 +117,7 @@ const mediaPicker=(()=>{
  close.type='button';close.addEventListener('click',()=>dialog.close());
  dialog.append(el('h2','','انتخاب از کتابخانه رسانه'),form,message,list,pages,close);
  document.body.append(dialog);
- let onSelect=null,requestSequence=0,searchTimer=0,requestController=null;
+ let onSelect=null,opener=null,requestSequence=0,searchTimer=0,requestController=null;
  const mediaEndpoint=(()=>{try{const endpoint=new URL(root.dataset.mediaPickerUrl,window.location.href);return {origin:endpoint.origin,path:endpoint.pathname.replace(/\/admin\/media-picker\.php$/,'/media.php')};}catch(_){return null;}})();
  const validMediaItem=item=>{
   if(!item||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||!mediaEndpoint)return false;
@@ -151,8 +151,8 @@ const mediaPicker=(()=>{
  form.addEventListener('submit',event=>{event.preventDefault();load(1);});
  search.addEventListener('input',()=>{window.clearTimeout(searchTimer);searchTimer=window.setTimeout(()=>load(1),250);});
  type.addEventListener('change',()=>load(1));
- dialog.addEventListener('close',()=>{requestSequence++;requestController?.abort();window.clearTimeout(searchTimer);});
- return callback=>{onSelect=callback;search.value='';type.value='';dialog.showModal();load(1);search.focus();};
+ dialog.addEventListener('close',()=>{requestSequence++;requestController?.abort();window.clearTimeout(searchTimer);if(opener?.isConnected)opener.focus();opener=null;});
+ return callback=>{onSelect=callback;opener=document.activeElement instanceof HTMLElement?document.activeElement:null;search.value='';type.value='';dialog.showModal();load(1);search.focus();};
 })();
 const chooseMediaForSection=i=>mediaPicker(item=>{
  if(!data.sections[i])return;
