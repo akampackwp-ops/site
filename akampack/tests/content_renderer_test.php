@@ -14,6 +14,10 @@ $throws = static function (callable $call, string $message) use ($assert): void 
     try { $call(); } catch (InvalidArgumentException) { $assert(true, $message); return; }
     $assert(false, $message);
 };
+$throwsLength = static function (callable $call, string $message) use ($assert): void {
+    try { $call(); } catch (LengthException) { $assert(true, $message); return; }
+    $assert(false, $message);
+};
 
 $rendered = cms_content_render_document(['title' => 'عنوان', 'sections' => [
     ['type' => 'hero', 'eyebrow' => 'معرفی', 'heading' => 'سلام', 'body' => "خط اول\nخط دوم", 'palette' => 'dark'],
@@ -55,5 +59,7 @@ $escapedImage = cms_content_render_sections(['sections' => [['type' => 'image_te
 $assert(str_contains($escapedImage, '&quot; onerror=&quot;alert(1)'), 'image URL attribute quotes are escaped');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'palette' => '']]]), 'empty palette values rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => array_fill(0, 51, ['type' => 'text'])]), 'more than fifty sections rejected');
+$throwsLength(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'body' => str_repeat('x', 20000)]]], 128), 'rendered section output is rejected when it exceeds the configured byte ceiling');
+$assert(strlen(cms_content_render_sections(['sections' => [['type' => 'text', 'body' => 'short']]], 4096)) <= 4096, 'renderer accepts output within the configured byte ceiling');
 
 echo 'OK: ' . $checks . " assertions\n";
