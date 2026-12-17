@@ -118,16 +118,16 @@ const mediaPicker=(()=>{
  dialog.append(el('h2','','انتخاب از کتابخانه رسانه'),form,message,list,pages,close);
  document.body.append(dialog);
  let onSelect=null,opener=null,requestSequence=0,searchTimer=0,requestController=null;
- const mediaEndpoint=(()=>{try{const endpoint=new URL(root.dataset.mediaPickerUrl,window.location.href);return {origin:endpoint.origin,path:endpoint.pathname.replace(/\/admin\/media-picker\.php$/,'/media.php')};}catch(_){return null;}})();
+ const mediaEndpoint=(()=>{try{const endpoint=new URL(root.dataset.mediaPickerUrl,window.location.href);if(endpoint.origin!==window.location.origin||!endpoint.pathname.endsWith('/admin/media-picker.php')||endpoint.username||endpoint.password||endpoint.search||endpoint.hash)return null;return {origin:endpoint.origin,path:endpoint.pathname.replace(/\/admin\/media-picker\.php$/,'/media.php'),requestUrl:endpoint.href};}catch(_){return null;}})();
  const validMediaItem=item=>{
   if(!item||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||!mediaEndpoint)return false;
   try{const url=new URL(item.url,window.location.href);return url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.get('id')===item.id&&!url.hash;}catch(_){return false;}
  };
  const load=async(page=1)=>{
   const sequence=++requestSequence;requestController?.abort();requestController=new AbortController();message.textContent='در حال دریافت تصاویر…';list.replaceChildren();pages.replaceChildren();
-  const params=new URLSearchParams({page:String(page),q:search.value,type:type.value});
+  const params=new URLSearchParams({page:String(Number.isSafeInteger(page)&&page>0?Math.min(page,100000):1),q:search.value.slice(0,200),type:type.value});
   try{
-   const response=await fetch(root.dataset.mediaPickerUrl+'?'+params.toString(),{credentials:'same-origin',cache:'no-store',signal:requestController.signal,headers:{Accept:'application/json'}});
+   const response=await fetch(mediaEndpoint.requestUrl+'?'+params.toString(),{credentials:'same-origin',cache:'no-store',signal:requestController.signal,headers:{Accept:'application/json'}});
    if(!response.ok)throw new Error('media picker request failed');
    const result=await response.json();
    if(sequence!==requestSequence)return;
