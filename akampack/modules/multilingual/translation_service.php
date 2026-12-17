@@ -1588,6 +1588,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $allLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:category_all', 'همه دسته‌ها');
     $searchPlaceholder = cms_multilingual_shared_value($pdo, $locale, 'blog:search_placeholder', 'عبارت موردنظر');
     $searchButton = cms_multilingual_shared_value($pdo, $locale, 'blog:search_button', 'جستجو');
+    $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
     $searchForm = '<form class="public-search" method="get" action="' . cms_content_render_escape($basePath . '/search.php') . '">'
         . '<input type="hidden" name="locale" value="' . cms_content_render_escape($locale) . '">'
         . '<label>' . cms_content_render_escape($searchLabel)
@@ -1603,7 +1604,6 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     foreach ($entries as $entry) {
         $type = $entry['content_type'] === 'article' ? 'article' : 'page';
         $label = $type === 'article' ? $articleLabel : $pageLabel;
-        $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
         $url = $basePath . '/' . $urlPrefix . '/' . $type . '/' . rawurlencode((string) $entry['slug']) . '/';
         $body .= '<article class="public-item"><span>' . cms_content_render_escape($label) . '</span><h2><a href="'
             . cms_content_render_escape($url) . '">' . cms_content_render_escape((string) $entry['title']) . '</a></h2>';
