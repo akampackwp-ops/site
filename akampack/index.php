@@ -110,8 +110,8 @@ try {
 <?php if ($description !== ''): ?><meta property="og:description" content="<?= $escape($description) ?>"><?php endif; ?>
 <meta name="twitter:card" content="summary">
 <base href="<?= $escape($themeBase) ?>">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="rtl.css">
+<link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/style.css') ?>">
+<link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/rtl.css') ?>">
 <link rel="stylesheet" href="/akampack/assets/content-renderer.css">
 <link rel="stylesheet" href="/akampack/assets/public.css">
 
@@ -177,6 +177,7 @@ try {
 <?php if ($contactEmail !== ''): ?><a href="mailto:<?= $escape($contactEmail) ?>"><?= $escape($contactEmail) ?></a><?php endif; ?>
 <?php if ($phoneLink !== ''): ?><a href="tel:<?= $escape($phoneLink) ?>"><?= $escape($contactPhone) ?></a><?php endif; ?>
 </footer>
+<script src="<?= $escape(CMS_BASE_PATH . '/assets/script.js') ?>" defer></script>
 <script src="<?= $escape(CMS_BASE_PATH . '/assets/public.js') ?>" defer></script>
 </body>
 </html>
