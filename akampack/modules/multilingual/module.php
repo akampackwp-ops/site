@@ -308,6 +308,14 @@ return [
                     KEY mod_multilingual_translation_job_source_index (source_content_id, locale)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
+            $pdo->exec(
+                "UPDATE mod_multilingual_entries e
+                 LEFT JOIN content_items c ON c.public_id = e.source_content_id
+                 SET e.equivalence_verified = 0, e.verified_by = NULL, e.verified_at = NULL
+                 WHERE e.status = 'published'
+                   AND (c.public_id IS NULL OR c.status <> 'published' OR e.source_hash <> c.source_hash)"
+            );
+            cms_multilingual_queue_all_switcher_rebuilds($pdo, 'module-upgrade');
             cms_multilingual_build_locale_map($pdo);
             $activeLocales = $pdo->query(
                 'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
