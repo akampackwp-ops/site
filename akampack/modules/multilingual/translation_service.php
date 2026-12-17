@@ -1084,6 +1084,9 @@ function cms_multilingual_store_source_output(
 function cms_multilingual_import_and_store(PDO $pdo, array $package): array
 {
     $result = cms_multilingual_import_package($pdo, $package);
+    if (($result['source_status'] ?? null) !== 'published') {
+        throw new RuntimeException('محتوای منبع هنگام ورود بسته دیگر منتشرشده نیست.');
+    }
     $enabled = $pdo->prepare(
         'SELECT direction FROM mod_multilingual_languages
          WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
