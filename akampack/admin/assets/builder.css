@@ -40,3 +40,14 @@
 .builder-context-menu button:hover,.builder-context-menu button:focus-visible{background:#edf3f6;outline:none}
 .builder-context-menu button.is-danger{color:#a34848}
 .builder-context-menu button:disabled{opacity:.4;cursor:not-allowed}
+
+.builder-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;margin-top:18px}
+.builder-card{display:grid;align-content:start;gap:9px;min-width:0;padding:16px;border:1px solid #dce5e9;border-radius:8px;background:rgba(255,255,255,.45)}
+.builder-card-heading{margin:0;font-size:16px;line-height:1.7;outline-offset:3px}
+.builder-card-copy{margin:0;font-size:12px;line-height:2;white-space:pre-wrap;outline-offset:3px}
+.builder-card-remove,.builder-card-add{justify-self:start;padding:6px 9px;border:1px solid #d6e0e5;border-radius:6px;background:#fff;color:#526b78;font:inherit;font-size:10px;cursor:pointer}
+.builder-card-remove{color:#a34848}
+.builder-card-remove:disabled,.builder-card-add:disabled{opacity:.4;cursor:not-allowed}
+.builder-card-add{margin-top:10px;background:#edf4f6}
+@media(max-width:800px){.builder-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.builder-cards{grid-template-columns:1fr}}
