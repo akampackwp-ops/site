@@ -327,6 +327,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         'enabled' => $enabled ? 1 : 0,
     ]);
 
+    cms_multilingual_queue_source_chrome($pdo);
     if ($enabled && ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null)) {
         cms_multilingual_queue_shared_refresh($pdo);
     }
@@ -1120,6 +1121,12 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         );
         $queue->execute(['locale' => $locale]);
     }
+    try {
+        cms_multilingual_build_source_entry($pdo, (string) $entry['source_content_id']);
+    } catch (Throwable $exception) {
+        error_log('Persian language switcher refresh was queued: ' . $exception->getMessage());
+        cms_multilingual_queue_source_change($pdo, (string) $entry['source_content_id'], 'translation-published');
+    }
     return ['path' => $publicRelative, 'url' => $canonicalPath];
 }
 
@@ -1458,6 +1465,17 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
     return ['processed' => $completed, 'failed' => $failed, 'remaining' => (int) $pdo->query(
         "SELECT COUNT(*) FROM mod_multilingual_build_queue WHERE status = 'pending'"
     )->fetchColumn()];
+}
+
+/** Mark shared chrome as changed whenever the menu or public site settings are edited. */
+function cms_multilingual_queue_source_chrome(PDO $pdo): void
+{
+    $statement = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         VALUES ('site', 'source-chrome', 'fa-IR', 'language-list-changed', 'pending')
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+    );
+    $statement->execute();
 }
 
 /** Mark shared chrome as changed whenever the menu or public site settings are edited. */
