@@ -140,6 +140,13 @@ try {
     $invalidDocument['content']['sections'] = null;
     file_put_contents($currentPath, json_encode($invalidDocument, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
     $throws(static fn () => cms_content_json_load('page', $id), 'persisted null sections rejected on load');
+    $invalidTimestampDocument = $current['document'];
+    $invalidTimestampDocument['updated_at'] = '2026-02-30T25:61:61+00:00';
+    file_put_contents(
+        $currentPath,
+        json_encode($invalidTimestampDocument, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)
+    );
+    $throws(static fn () => cms_content_json_load('page', $id), 'persisted invalid timestamp rejected on load');
     file_put_contents($currentPath, '{"broken":');
     $throws(static fn () => cms_content_json_load('page', $id), 'corrupt JSON rejected');
     file_put_contents($currentPath, $bytes);
