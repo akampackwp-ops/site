@@ -179,10 +179,10 @@ $backUrl = $id !== null
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= cms_escape($seoTitle !== '' ? $seoTitle : $title) ?> — پیش‌نمایش خصوصی</title>
 <?php if ($seoDescription !== ''): ?><meta name="description" content="<?= cms_escape($seoDescription) ?>"><?php endif; ?>
-<link rel="stylesheet" href="/theme/style.css">
-<link rel="stylesheet" href="/theme/rtl.css">
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/style.css') ?>">
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/rtl.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/content-renderer.css') ?>">
 </head><body class="content-preview">
 <div class="content-preview__notice">این پیش‌نمایش خصوصی است؛ تغییرات فرم هنوز ذخیره یا منتشر نشده‌اند.
 <a href="<?= cms_escape($backUrl) ?>">بازگشت به ویرایش</a></div>
-<main><?= $body ?></main></body></html>
+<main><?= $body ?></main><script src="<?= cms_escape(CMS_BASE_PATH . '/assets/script.js') ?>" defer></script></body></html>
