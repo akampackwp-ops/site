@@ -92,15 +92,16 @@ try {
     $authVersionMigration = '006_add_user_auth_version';
     $contentMigration = '007_create_content_items';
     $mediaMigration = '008_create_media_items';
-    $mediaVisibilityMigration = '009_add_media_visibility';
+    $contentSeoKeywordMigration = '013_add_content_seo_keyword';
+    $mediaVisibilityRemovalMigration = '014_remove_media_visibility';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $mediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only the reviewed upgrade path through migrations 006 to 012; another pending migration requires a separately reviewed upgrade path.'
+                'This runner supports only the reviewed upgrade path through migrations 006 to 014; another pending migration requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -132,11 +133,22 @@ try {
         throw new RuntimeException('The media_items table does not match the recorded migration 008 schema.');
     }
 
-    $mediaVisibilityState = cms_migration_media_visibility_schema_state($pdo);
-    $mediaVisibilityMigrationIsRecorded = in_array($mediaVisibilityMigration, $plan['applied'], true);
-    if ($mediaVisibilityState === 'inconsistent'
-        || ($mediaVisibilityMigrationIsRecorded && $mediaVisibilityState !== 'present')) {
-        throw new RuntimeException('The media_items.visibility column does not match the recorded migration 009 schema.');
+    $contentSeoKeywordState = cms_migration_content_seo_keyword_state($pdo);
+    $contentSeoKeywordIsRecorded = in_array($contentSeoKeywordMigration, $plan['applied'], true);
+    if ($contentSeoKeywordState === 'inconsistent'
+        || ($contentSeoKeywordIsRecorded && $contentSeoKeywordState !== 'present')) {
+        throw new RuntimeException('The content_items.seo_keyword column does not match the recorded migration 013 schema.');
+    }
+
+    $mediaVisibilityColumnCount = (int) $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_items'
+           AND COLUMN_NAME = 'visibility'"
+    )->fetchColumn();
+    $mediaVisibilityRemovalIsRecorded = in_array($mediaVisibilityRemovalMigration, $plan['applied'], true);
+    if ($mediaVisibilityColumnCount > 1
+        || ($mediaVisibilityRemovalIsRecorded && $mediaVisibilityColumnCount !== 0)) {
+        throw new RuntimeException('The media visibility removal migration does not match the database schema.');
     }
 
     $menusSchemaState = cms_migration_menus_schema_state($pdo);
@@ -203,12 +215,24 @@ try {
                 if ($mediaSchemaState !== 'present') {
                     throw new RuntimeException('Migration 008 ran but its exact media schema postcondition could not be verified; history was not recorded.');
                 }
-            } elseif ($migration['version'] === $mediaVisibilityMigration && $mediaVisibilityState === 'missing') {
-                // The default keeps all existing media private after this additive upgrade.
+            } elseif ($migration['version'] === $contentSeoKeywordMigration && $contentSeoKeywordState === 'missing') {
                 $pdo->exec($migration['sql']);
-                $mediaVisibilityState = cms_migration_media_visibility_schema_state($pdo);
-                if ($mediaVisibilityState !== 'present') {
-                    throw new RuntimeException('Migration 009 ran but its exact visibility postcondition could not be verified; history was not recorded.');
+                $contentSeoKeywordState = cms_migration_content_seo_keyword_state($pdo);
+                if ($contentSeoKeywordState !== 'present') {
+                    throw new RuntimeException('Migration 013 ran but its exact SEO keyword postcondition could not be verified; history was not recorded.');
+                }
+            } elseif ($migration['version'] === $mediaVisibilityRemovalMigration) {
+                if ($mediaVisibilityColumnCount === 1) {
+                    $pdo->exec($migration['sql']);
+                }
+                $mediaVisibilityColumnCount = (int) $pdo->query(
+                    "SELECT COUNT(*) FROM information_schema.COLUMNS
+                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_items'
+                       AND COLUMN_NAME = 'visibility'"
+                )->fetchColumn();
+                $mediaSchemaState = cms_migration_media_schema_state($pdo);
+                if ($mediaVisibilityColumnCount !== 0 || $mediaSchemaState !== 'present') {
+                    throw new RuntimeException('Migration 014 ran but its exact media schema postcondition could not be verified; history was not recorded.');
                 }
             } elseif ($migration['version'] === $menusMigration && $menusSchemaState === 'missing') {
                 $pdo->exec($migration['sql']);
