@@ -121,7 +121,7 @@ function cms_media_repository_filters(mixed $search, mixed $mimeType): array
         || preg_match('//u', $search) !== 1
         || preg_match('/[\\x00-\\x1F\\x7F]/', $search) === 1
         || strlen($search) > 200
-        || !in_array($mimeType, ['', 'image/jpeg', 'image/png', 'image/webp'], true)) {
+        || !in_array($mimeType, ['', 'image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'], true)) {
         throw new InvalidArgumentException('فیلترهای کتابخانه رسانه معتبر نیستند.');
     }
     return ['search' => trim($search), 'mime_type' => $mimeType];
