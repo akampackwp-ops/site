@@ -418,9 +418,9 @@ const render=()=>{
       },{multiple:isSlider,allowMultiple:isSlider,mimeType:(isInlineImage||isSlider)?'image':''});
      };
      let removedImageTitles=false;
-     doc.querySelectorAll('img').forEach(image=>{image.style.cursor='pointer';if(image.hasAttribute('title')){image.removeAttribute('title');removedImageTitles=true;}});
-     doc.querySelectorAll('svg[viewBox="0 0 24 24"]').forEach(icon=>{icon.style.cursor='pointer';icon.title=icon.getAttribute('aria-label')||'برای تغییر آیکون کلیک کنید';});
-     doc.querySelectorAll('*').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none'){element.style.cursor='pointer';if(element.hasAttribute('title')){element.removeAttribute('title');removedImageTitles=true;}}});
+     doc.querySelectorAll('img').forEach(image=>{image.style.removeProperty('cursor');if(image.hasAttribute('title')){image.removeAttribute('title');removedImageTitles=true;}});
+     doc.querySelectorAll('svg[viewBox="0 0 24 24"]').forEach(icon=>{icon.style.removeProperty('cursor');icon.title=icon.getAttribute('aria-label')||'برای تغییر آیکون کلیک کنید';});
+     doc.querySelectorAll('*').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none'){element.style.removeProperty('cursor');if(element.hasAttribute('title')){element.removeAttribute('title');removedImageTitles=true;}}});
      if(removedImageTitles)saveVisualEdit();
      doc.addEventListener('click',event=>{
       const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
