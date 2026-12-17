@@ -500,7 +500,7 @@ function cms_migration_media_visibility_column_state(?array $column): string
     }
     return strtolower((string) ($column['COLUMN_TYPE'] ?? '')) === "enum('private','public')"
         && ($column['IS_NULLABLE'] ?? null) === 'NO'
-        && strtolower((string) ($column['COLUMN_DEFAULT'] ?? '')) === 'private'
+        && cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, 'private')
         && (string) ($column['EXTRA'] ?? '') === ''
         ? 'present'
         : 'inconsistent';
