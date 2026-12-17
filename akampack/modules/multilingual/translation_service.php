@@ -59,7 +59,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
     }
 
     $query = $pdo->prepare(
-        'SELECT public_id, content_type, title, excerpt, seo_title, seo_description, status
+        'SELECT public_id, content_type, slug, title, excerpt, seo_title, seo_description, status
          FROM content_items WHERE public_id = :public_id LIMIT 1'
     );
     $query->execute(['public_id' => $sourceContentId]);
@@ -80,6 +80,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         'source' => [
             'content_id' => $sourceContentId,
             'content_type' => $source['content_type'],
+            'slug' => $source['slug'],
             'locale' => 'fa-IR',
             'revision' => $loaded['document']['revision'],
             'sha256' => $loaded['hash'],
@@ -100,9 +101,11 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         ],
         'segments' => $segments,
         'instructions' => [
-            'Preserve every segment id and path exactly.',
-            'Translate only the translation fields and target metadata.',
-            'Do not remove placeholders, product codes, measurements or URLs.',
+            'The target locale is fixed by target.locale; translate only into that language.',
+            'Preserve every segment id, path and source value exactly.',
+            'Fill every segment.translation and target.title, target.slug and applicable excerpt/category/SEO fields.',
+            'Use a lowercase ASCII hyphenated target.slug; if target.category is used, also provide target.category_slug.',
+            'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
             'Return valid UTF-8 JSON using this same schema.',
         ],
     ];
