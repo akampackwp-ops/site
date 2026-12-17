@@ -15,6 +15,7 @@ return [
                     native_name VARCHAR(100) NOT NULL,
                     english_name VARCHAR(100) NOT NULL,
                     direction ENUM('ltr','rtl') NOT NULL DEFAULT 'ltr',
+                    robots VARCHAR(30) NOT NULL DEFAULT 'index,follow',
                     is_source TINYINT(1) NOT NULL DEFAULT 0,
                     is_enabled TINYINT(1) NOT NULL DEFAULT 1,
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -252,6 +253,9 @@ return [
             $languageColumns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_languages')->fetchAll(PDO::FETCH_COLUMN);
             if (!in_array('url_prefix', $languageColumns, true)) {
                 $pdo->exec("ALTER TABLE mod_multilingual_languages ADD COLUMN url_prefix VARCHAR(35) NOT NULL DEFAULT '' AFTER locale");
+            }
+            if (!in_array('robots', $languageColumns, true)) {
+                $pdo->exec("ALTER TABLE mod_multilingual_languages ADD COLUMN robots VARCHAR(30) NOT NULL DEFAULT 'index,follow' AFTER direction");
             }
             $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = LOWER(REPLACE(locale, '_', '-')) WHERE is_source = 0 AND url_prefix = ''");
             $languageIndexes = $pdo->query('SHOW INDEX FROM mod_multilingual_languages')->fetchAll(PDO::FETCH_COLUMN, 2);
