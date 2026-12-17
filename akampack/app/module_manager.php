@@ -60,7 +60,7 @@ function cms_module_manifest(string $slug): array
         }
     }
     foreach ($manifest['tables'] as $table) {
-        if (!is_string($table) || preg_match('/\\Amod_' . preg_quote($slug, '/') . '_[a-z][a-z0-9_]{0,47}\\z/D', $table) !== 1) {
+        if (!is_string($table) || strlen($table) > 64 || preg_match('/\\Amod_' . preg_quote($slug, '/') . '_[a-z][a-z0-9_]{0,47}\\z/D', $table) !== 1) {
             throw new RuntimeException('نام جدول تعریف‌شده در ماژول معتبر نیست.');
         }
     }
