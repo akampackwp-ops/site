@@ -31,3 +31,5 @@
 .pagination{display:flex;justify-content:center;align-items:center;gap:18px;margin:22px 0;color:#71808a;font-size:12px}
 .pagination a{color:#31566a;text-decoration:none}
 @media(max-width:620px){.media-page{padding:0 12px}.media-grid{columns:2 145px}.media-upload-panel{padding:18px 12px}.media-filters{align-items:stretch;flex-direction:column}.media-filters label{min-width:0}}
+
+.media-card>video{display:block;width:100%;height:auto;max-height:320px;border-radius:5px;background:#111}
