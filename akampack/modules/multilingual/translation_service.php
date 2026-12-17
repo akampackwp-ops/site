@@ -842,6 +842,7 @@ function cms_multilingual_localize_url(PDO $pdo, string $locale, string $url, st
         if (is_string($translatedSlug) && $translatedSlug !== '') {
             return $basePath . '/' . $locale . '/' . $type . '/' . $translatedSlug . '/';
         }
+        return $basePath . $url;
     }
     if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
         return $basePath . '/' . $locale . $url;
