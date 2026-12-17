@@ -267,6 +267,7 @@ $createdUserRolesTable = false;
 $createdContentItemsTable = false;
 $createdMediaItemsTable = false;
 $createdSiteMenusTable = false;
+$createdSiteSettingsTable = false;
 $createdMigrationsTable = false;
 $configActivated = false;
 $temporaryConfig = null;
@@ -347,6 +348,7 @@ try {
         ['008_create_media_items', 'media_items', 'createdMediaItemsTable'],
         ['009_add_media_visibility', 'media_items', 'createdMediaItemsTable'],
         ['010_create_site_menus', 'site_menus', 'createdSiteMenusTable'],
+        ['011_create_site_settings', 'site_settings', 'createdSiteSettingsTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
@@ -362,8 +364,11 @@ try {
             // Mark before DDL so partial two-table creation is cleaned up safely.
             $createdSiteMenusTable = true;
         }
+        if ($version === '011_create_site_settings') {
+            $createdSiteSettingsTable = true;
+        }
         $pdo->exec($migrationSql);
-        $$createdFlag = true;
+        $$$createdFlag = true;
         $migrationRecord->execute([
             'version' => $version,
             'checksum' => hash('sha256', $migrationSql),
@@ -571,6 +576,14 @@ try {
             }
         }
         if (isset($pdo) && $pdo instanceof PDO) {
+            if ($createdSiteSettingsTable) {
+                try {
+                    $pdo->exec('DROP TABLE IF EXISTS site_settings');
+                } catch (Throwable) {
+                    $cleanupComplete = false;
+                    error_log('CMS installer cleanup could not remove the site settings table.');
+                }
+            }
             if ($createdSiteMenusTable) {
                 foreach (['site_menu_items', 'site_menus'] as $menuTable) {
                     try {
