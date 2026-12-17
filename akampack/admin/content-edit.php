@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($error === '') {
         try {
             $document = cms_content_admin_decode_source($sourceText);
-            cms_content_repository_update_draft($pdo, $id, $postedHash, [
+            $updated = cms_content_repository_update_draft($pdo, $id, $postedHash, [
                 'content_type' => $item['content_type'],
                 'title' => $values['title'],
                 'slug' => $values['slug'],
@@ -83,8 +83,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'seo_title' => $values['seo_title'],
                 'seo_description' => $values['seo_description'],
             ], $document);
-            cms_security_audit_log('content_draft_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            cms_content_admin_flash_set($_SESSION, 'updated');
+            $publishAfterSave = ($_POST['publish_after_save'] ?? '') === '1';
+            if ($publishAfterSave) {
+                cms_content_render_document($document);
+                cms_content_repository_set_publish_state($pdo, $id, (string) $item['content_type'], (string) $updated['source_hash'], 'draft', 'published');
+                cms_security_audit_log('content_published', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                cms_content_admin_flash_set($_SESSION, 'published');
+            } else {
+                cms_security_audit_log('content_draft_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                cms_content_admin_flash_set($_SESSION, 'updated');
+            }
             header('Location: ' . CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php'), true, 303);
             exit;
         } catch (JsonException|InvalidArgumentException $exception) {
@@ -112,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 <main>
-<header><h1>ویرایش پیش‌نویس</h1><div class="content-actions"><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id)) ?>" target="_blank" rel="noopener">پیش‌نمایش ذخیره‌شده</a><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت به محتوا</a></div></header>
+<header class="editor-header"><h1>ویرایش برگه</h1><div class="content-actions"><a class="back" target="_blank" rel="noopener" href="<?= cms_escape($item['status'] === 'published' ? CMS_BASE_PATH . '/index.php?page=' . rawurlencode((string) $item['slug']) : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id)) ?>">مشاهده صفحه</a><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت</a></div></header>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel">
 <p class="hint">این محتوا عمومی نیست. اگر نسخه آن در نشست دیگری تغییر کرده باشد، ذخیره با hash قدیمی رد می‌شود.</p>
@@ -121,6 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape((string) $item['content_type']) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape($expectedHash) ?>">
+<div class="editor-sticky-actions"><button class="primary" type="submit">ذخیره</button><button class="publish-button" type="submit" name="publish_after_save" value="1">ذخیره و انتشار</button><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($item['status'] === 'published' ? CMS_BASE_PATH . '/index.php?page=' . rawurlencode((string) $item['slug']) : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id)) ?>">مشاهده</a></div>
 <div class="form-grid page-fields">
 <label class="field">عنوان صفحه<input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
 <label class="field">آدرس صفحه<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
@@ -135,17 +144,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="builder-mode-switch" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div><label class="field builder-html-label" hidden>کد کامل HTML صفحه<textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="کل HTML صفحه را اینجا قرار دهید…"></textarea></label>\n<p class="builder-status" data-builder-status role="status" aria-live="polite">روی متن پیش‌نمایش کلیک کنید تا همان‌جا ویرایش شود. برای تصویر روی جایگاه آن کلیک کنید.</p>
 <ol class="builder-outline" data-builder-outline aria-label="فهرست سکشن‌های صفحه"></ol>
 <div class="builder-canvas" data-builder-canvas></div>
-<details class="builder-server-preview">
-<summary>پیش‌نمایش با قالب واقعی سایت</summary>
-<p class="builder-preview-status" data-builder-preview-status role="status" aria-live="polite">در حال آماده‌سازی پیش‌نمایش…</p>
-<div class="builder-preview-content" data-builder-preview-content><iframe class="builder-preview-frame" data-builder-preview-frame title="پیش‌نمایش سکشن‌ها با استایل واقعی قالب" sandbox="allow-same-origin"></iframe></div>
-</details>
+
 <details class="builder-advanced"><summary>ویرایش پیشرفته ساختار محتوا (JSON)</summary>
 <label class="field">ساختار محتوا<textarea class="json-source" name="source_json" spellcheck="false" autocapitalize="off"><?= cms_escape($sourceText) ?></textarea></label>
 </details>
 </section>
 <script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js') ?>" defer></script>
-<div class="form-actions"><button class="secondary" type="submit" formaction="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" formtarget="_blank" formnovalidate>پیش‌نمایش تغییرات</button><button class="primary" type="submit">ذخیره تغییرات</button><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">انصراف</a></div>
+
 </form>
 </section>
 </main>
