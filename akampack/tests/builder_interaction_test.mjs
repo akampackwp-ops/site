@@ -24,6 +24,8 @@ const required = [
   "event.clipboardData?.getData('text/plain')||''",
   "range.insertNode(node);range.setStartAfter(node);range.collapse(true);",
   "new InputEvent('input',{bubbles:true,inputType:'insertFromPaste',data:text})",
+  "event.dataTransfer?.getData('text/plain')||''",
+  "inputType:'insertFromDrop',data:text",
   "const utf8Prefix=(value,maxBytes)=>",
   "q:utf8Prefix(search.value,200)",
   "heading.id='builder-media-title';message.id='builder-media-description';dialog.setAttribute('aria-labelledby',heading.id);dialog.setAttribute('aria-describedby',message.id);",
