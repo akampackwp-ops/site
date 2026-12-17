@@ -32,11 +32,16 @@ $assert(
     'Both routes must retain the last-active-super-admin guard.'
 );
 
+$actorPermissionLock = strpos($roleEditSource, 'INNER JOIN role_permissions rp ON rp.role_id = ur.role_id');
+$actorPermissionDenied = strpos($roleEditSource, 'مجوز مدیریت نقش‌ها دیگر برای این حساب فعال نیست.');
 $actorRoleCheck = strpos($roleEditSource, 'SELECT 1 FROM user_roles WHERE user_id = :user_id AND role_id = :role_id FOR UPDATE');
 $targetRoleRead = strpos($roleEditSource, '$currentQuery->execute([\'id\' => $userId]);');
 $grantGuard = strpos($roleEditSource, 'if ($submittedSuperAdmin && !$targetHasSuperAdmin)');
 $preserveGuard = strpos($roleEditSource, 'if ($targetHasSuperAdmin)');
 $roleOptionsFilter = strpos($roleEditSource, "WHERE slug <> 'super_admin'");
+$assert($actorPermissionLock !== false, 'Role edit route must revalidate roles.manage inside the transaction.');
+$assert($actorPermissionDenied !== false && $actorPermissionLock !== false && $actorPermissionDenied > $actorPermissionLock, 'Role edit route must reject a revoked role-management permission.');
+$assert($actorPermissionLock !== false && $roleEditTargetLock !== false && $actorPermissionLock < $roleEditTargetLock, 'Actor permission must be revalidated before target account locking.');
 $assert($actorRoleCheck !== false, 'Role edit route must recheck the acting administrator role inside the transaction.');
 $assert($roleEditRoleLock !== false && $actorRoleCheck !== false && $roleEditRoleLock < $actorRoleCheck, 'Super-admin role row must be locked before checking the actor assignment.');
 $assert($actorRoleCheck !== false && $roleEditTargetLock !== false && $actorRoleCheck < $roleEditTargetLock, 'Actor role assignment must be checked before target account locking.');
