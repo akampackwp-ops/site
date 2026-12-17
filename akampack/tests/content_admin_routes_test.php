@@ -322,9 +322,9 @@ $assert(str_contains($preview, "header('Referrer-Policy: same-origin')") && str_
 $assert(str_contains($preview, "header('Vary: Cookie')"), 'private preview response varies by authenticated session cookie');
 $assert(str_contains($preview, "style-src 'self';") && !str_contains($preview, "style-src 'self' 'unsafe-inline'"), 'private preview CSP does not allow inline styles');
 $assert(!str_contains($preview, '<style>') && str_contains($preview, 'content-preview__notice'), 'private preview presentation uses the shared external stylesheet');
-$assert(str_contains($preview, "$"."metadata['seo_title']") && str_contains($preview, "$"."metadata['seo_description']"), 'unsaved preview applies validated SEO title and description');
-$assert(str_contains($preview, "$"."item['seo_title']") && str_contains($preview, "$"."item['seo_description']"), 'saved preview applies stored SEO title and description');
-$assert(str_contains($preview, "cms_escape($"+"seoTitle !== '' ? $"+"seoTitle : $"+"title)"), 'preview browser title falls back safely to the content title');
+$assert(str_contains($preview, "\$metadata['seo_title']") && str_contains($preview, "\$metadata['seo_description']"), 'unsaved preview applies validated SEO title and description');
+$assert(str_contains($preview, "\$item['seo_title']") && str_contains($preview, "\$item['seo_description']"), 'saved preview applies stored SEO title and description');
+$assert(str_contains($preview, "cms_escape(\$seoTitle !== '' ? \$seoTitle : \$title)"), 'preview browser title falls back safely to the content title');
 $assert(str_contains($preview, 'cms_escape($seoDescription)'), 'preview meta description is escaped before output');
 
 $assert(str_contains($preview, "['GET', 'HEAD', 'POST']") && str_contains($preview, "header('Allow: GET, HEAD, POST')"), 'preview route allows only safe reads and the protected form submission');
