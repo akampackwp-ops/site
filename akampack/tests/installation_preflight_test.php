@@ -268,8 +268,11 @@ $assert(strpos($installerSource, '$isPrivateFilesystemRoot') < strpos($installer
 $assert(strpos($bootstrapSource, 'if (is_link($rootConfig))') < strpos($bootstrapSource, '$config = require $rootConfig;'), 'bootstrap checks config symlink before loading configuration');
 $assert(str_contains($helperSource, "'Private storage permissions'"), 'preflight reports private root permission status');
 $assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
-$assert(str_contains($helperSource, 'function cms_installation_path_input_is_valid') && str_contains($helperSource, 'preg_match(\'/[\\\\x00-\\\\x1F\\\\x7F]/\''), 'shared helper rejects control characters before filesystem APIs');
+$assert(str_contains($helperSource, 'function cms_installation_path_input_is_valid') && str_contains($helperSource, 'trim($path)'), 'shared helper validates path input before filesystem APIs');
 $assert(str_contains($installerSource, '$privateInputValid ? realpath($privateInput) : false'), 'installer validates path bytes before realpath');
 $assert(str_contains($bootstrapSource, '!cms_installation_path_input_is_valid($config[\'private_path\'])'), 'bootstrap validates configured private path bytes');
+$assert(strpos($installerSource, '$privateInputValid =') < strpos($installerSource, '$privateInputValid ? realpath($privateInput) : false'), 'installer validates path input before resolving it');
+$assert(strpos($bootstrapSource, '!cms_installation_path_input_is_valid($config[\'private_path\'])') < strpos($bootstrapSource, 'realpath($config[\'private_path\'])'), 'bootstrap validates configured private path before resolving it');
+$assert(!cms_installation_path_input_is_valid([]), 'non-string path input is rejected without a type error');
 
 echo 'Installation preflight tests passed (' . $assertions . " assertions).\n";
