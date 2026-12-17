@@ -159,7 +159,7 @@ $items = cms_media_repository_list($pdo, 1, 48);
 <title>کتابخانه رسانه</title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.css?v=upload-fix-2') ?>">
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js?v=upload-fix-2') ?>" defer></script>
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js?v=upload-fix-3') ?>" defer></script>
 </head>
 <body>
 <main class="media-page">
