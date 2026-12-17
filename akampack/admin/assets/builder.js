@@ -174,12 +174,12 @@ const chooseVideoForSection=i=>mediaPicker(item=>{
  if(!data.sections[i]||!item||!item.mime_type.startsWith('video/'))return;
  const video=validImage(item.url);if(!video){status.textContent='نشانی ویدئو معتبر نیست؛ مقدار قبلی حفظ شد.';return;}
  data.sections[i].video_url=video;sync();render();status.textContent='ویدئوی سکشن انتخاب شد.';
-},{mimeType:'video'});
+},{mimeType:'video',allowMultiple:false});
 const choosePosterForSection=i=>mediaPicker(item=>{
  if(!data.sections[i]||!item||!item.mime_type.startsWith('image/'))return;
  const poster=validImage(item.url);if(!poster){status.textContent='نشانی کاور معتبر نیست؛ مقدار قبلی حفظ شد.';return;}
  data.sections[i].video_poster=poster;sync();render();status.textContent='کاور ویدئو مستقل ذخیره شد.';
-},{mimeType:'image'});
+},{mimeType:'image',allowMultiple:false});
 const chooseMediaForSection=i=>mediaPicker(item=>{
  if(!data.sections[i])return;
  const image=validImage(item?.url);
