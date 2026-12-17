@@ -576,10 +576,10 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     $statement = $pdo->prepare(
         "INSERT INTO mod_multilingual_entries
             (source_content_id, content_type, locale, category_id, slug, title, excerpt, status,
-             html_path, html_hash, source_revision, source_hash, seo_title, seo_description)
+             body_html_path, html_hash, source_revision, source_hash, seo_title, seo_description)
          VALUES
             (:source_content_id, :content_type, :locale, :category_id, :slug, :title, :excerpt, 'review',
-             :html_path, :html_hash, :source_revision, :source_hash, :seo_title, :seo_description)
+             :body_html_path, :html_hash, :source_revision, :source_hash, :seo_title, :seo_description)
          ON DUPLICATE KEY UPDATE category_id = VALUES(category_id), slug = VALUES(slug),
             title = VALUES(title), excerpt = VALUES(excerpt), status = 'review', html_path = NULL,
             body_html_path = VALUES(body_html_path), html_hash = VALUES(html_hash),
