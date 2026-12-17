@@ -374,6 +374,13 @@ $assert(str_contains($builderScript, "response.headers.get('X-CMS-Preview-Fragme
 $assert(str_contains($builderScript, 'previewContent.replaceChildren()'), 'builder clears stale preview markup before requesting a fresh fragment');
 $assert(str_contains($builderScript, 'utf8Bytes(html)>33554432'), 'builder refuses rendered fragments larger than the 32 MiB display ceiling');
 $assert(str_contains($builderScript, 'preview response exceeds the 32 MiB display limit'), 'oversized preview responses follow the normal safe error path');
+$assert(str_contains($builderScript, 'const maxPreviewBytes=33554432'), 'builder defines a strict 32 MiB response byte ceiling');
+$assert(str_contains($builderScript, "response.headers.get('content-length')"), 'builder rejects oversized declared response lengths before reading the body');
+$assert(str_contains($builderScript, 'response.body.getReader()'), 'builder reads preview HTML through a bounded response stream');
+$assert(str_contains($builderScript, 'total+=value.byteLength'), 'builder measures actual streamed response bytes rather than decoded character length');
+$assert(str_contains($builderScript, 'await reader.cancel()'), 'builder cancels oversized preview response streams immediately');
+$assert(str_contains($builderScript, "new TextDecoder('utf-8',{fatal:true})"), 'builder rejects malformed UTF-8 in server-rendered preview fragments');
+$assert(!str_contains($builderScript, 'response.text()'), 'builder does not buffer an unbounded preview body before enforcing the size ceiling');
 $assert(str_contains($builderScript, 'response.redirected'), 'builder refuses redirected responses such as an expired-session login page');
 $assert(str_contains($preview, "hash_equals((string) \$item['source_hash'], \$postedHash)"), 'edit preview refuses stale source versions');
 $assert(str_contains($preview, "\$item['status'] !== 'draft'"), 'unsaved edit preview is restricted to drafts');
@@ -399,4 +406,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (325 assertions).\n";
+echo "Content admin route contract tests passed (332 assertions).\n";
