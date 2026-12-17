@@ -607,7 +607,7 @@ function cms_content_repository_set_publish_state(
 function cms_content_repository_find_published_by_slug(PDO $pdo, string $type, string $slug): ?array
 {
     if (!cms_content_json_type_is_valid($type)
-        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1
+        || preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1
         || strlen($slug) > 190) {
         throw new InvalidArgumentException('Public content route is invalid.');
     }
