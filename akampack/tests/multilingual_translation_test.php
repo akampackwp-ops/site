@@ -87,6 +87,19 @@ try {
     if (cms_multilingual_path_within($tempRoot . '-sibling', $tempRoot)) {
         throw new RuntimeException('Path containment accepted a sibling directory.');
     }
+    cms_multilingual_record_slug_redirect($tempRoot, 'en', 'article', 'resurrected', null, 410);
+    cms_multilingual_clear_slug_redirect($tempRoot, 'en', 'article', 'resurrected');
+    cms_multilingual_record_slug_redirect($tempRoot, 'en', 'article', 'old-slug', 'new-slug', 301);
+    cms_multilingual_record_slug_redirect($tempRoot, 'en', 'article', 'new-slug', null, 410);
+    cms_multilingual_clear_slug_redirect($tempRoot, 'en', 'article', 'new-slug');
+    $redirectFile = $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
+        . DIRECTORY_SEPARATOR . '_redirects.html';
+    $redirects = json_decode((string) file_get_contents($redirectFile), true);
+    if (($redirects['article:old-slug']['status'] ?? null) !== 301
+        || ($redirects['article:old-slug']['slug'] ?? null) !== 'new-slug'
+        || isset($redirects['article:new-slug'])) {
+        throw new RuntimeException('Republished slugs must clear stale 410 redirects without losing 301 history.');
+    }
 } finally {
     $file = $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en'
         . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'sample-123456789abc.html';
@@ -97,10 +110,15 @@ try {
     $localeMap = $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en'
         . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'locale-map.html';
     if (is_file($localeMap) && !is_link($localeMap)) unlink($localeMap);
+    $redirectFile = $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
+        . DIRECTORY_SEPARATOR . '_redirects.html';
+    if (is_file($redirectFile) && !is_link($redirectFile)) unlink($redirectFile);
     foreach ([
         $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'article',
         $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en',
         $tempRoot . DIRECTORY_SEPARATOR . 'translations',
+        $tempRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en',
+        $tempRoot . DIRECTORY_SEPARATOR . 'published',
     ] as $directory) {
         if (is_dir($directory) && !is_link($directory)) rmdir($directory);
     }
