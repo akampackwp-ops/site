@@ -292,7 +292,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
 function cms_multilingual_languages(PDO $pdo): array
 {
     $statement = $pdo->query(
-        'SELECT locale, url_prefix, native_name, english_name, direction, is_source, is_enabled
+        'SELECT locale, url_prefix, native_name, english_name, direction, robots, is_source, is_enabled
          FROM mod_multilingual_languages ORDER BY is_source DESC, native_name ASC'
     );
     return $statement->fetchAll(PDO::FETCH_ASSOC);
@@ -524,6 +524,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     $native = $input['native_name'] ?? null;
     $english = $input['english_name'] ?? null;
     $direction = $input['direction'] ?? null;
+    $robots = $input['robots'] ?? 'index,follow';
     if (!is_string($locale)
         || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
         || $locale === 'fa-IR' || strtolower($locale) === 'api'
@@ -534,7 +535,8 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         || !is_bool($enabled)
         || !is_string($native) || trim($native) === '' || strlen($native) > 100 || preg_match('//u', $native) !== 1
         || !is_string($english) || trim($english) === '' || strlen($english) > 100 || preg_match('//u', $english) !== 1
-        || !is_string($direction) || !in_array($direction, ['ltr', 'rtl'], true)) {
+        || !is_string($direction) || !in_array($direction, ['ltr', 'rtl'], true)
+        || !is_string($robots) || !in_array($robots, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true)) {
         throw new InvalidArgumentException('تنظیمات زبان مقصد معتبر نیست.');
     }
     $prefixAliasOwner = $pdo->prepare(
@@ -551,19 +553,20 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     if ($aliasOwner !== false || $redirectTargetOwner->fetchColumn() !== false) {
         throw new InvalidArgumentException('این پیشوند در تاریخچه تغییر مسیر زبان دیگری استفاده شده و قابل استفاده مجدد نیست.');
     }
-    $existing = $pdo->prepare('SELECT is_enabled, url_prefix, direction, native_name, english_name FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
+    $existing = $pdo->prepare('SELECT is_enabled, url_prefix, direction, robots, native_name, english_name FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
     $existing->execute(['locale' => $locale]);
     $existingRow = $existing->fetch(PDO::FETCH_ASSOC);
     $wasEnabled = is_array($existingRow) ? $existingRow['is_enabled'] : false;
     $oldPrefix = is_array($existingRow) ? (string) $existingRow['url_prefix'] : null;
     $settingsChanged = is_array($existingRow)
         && ((string) $existingRow['direction'] !== $direction
-            || (string) $existingRow['native_name'] !== trim($native));
+            || (string) $existingRow['native_name'] !== trim($native)
+            || (string) $existingRow['robots'] !== $robots);
     $statement = $pdo->prepare(
-        'INSERT INTO mod_multilingual_languages (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
-         VALUES (:locale, :url_prefix, :native_name, :english_name, :direction, 0, :enabled)
+        'INSERT INTO mod_multilingual_languages (locale, url_prefix, native_name, english_name, direction, robots, is_source, is_enabled)
+         VALUES (:locale, :url_prefix, :native_name, :english_name, :direction, :robots, 0, :enabled)
          ON DUPLICATE KEY UPDATE url_prefix = VALUES(url_prefix), native_name = VALUES(native_name),
-            english_name = VALUES(english_name), direction = VALUES(direction),
+            english_name = VALUES(english_name), direction = VALUES(direction), robots = VALUES(robots),
             is_enabled = VALUES(is_enabled), is_source = 0'
     );
     $statement->execute([
@@ -572,6 +575,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         'native_name' => trim($native),
         'english_name' => trim($english),
         'direction' => $direction,
+        'robots' => $robots,
         'enabled' => $enabled ? 1 : 0,
     ]);
     if ($oldPrefix !== null && $oldPrefix !== $urlPrefix) {
