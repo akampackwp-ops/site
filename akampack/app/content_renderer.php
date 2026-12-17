@@ -35,7 +35,7 @@ function cms_content_render_image_url_is_valid(string $url): bool
             || preg_match('/[\x00-\x20\x7f]/', $decoded) === 1) {
             return false;
         }
-        foreach (explode('/', $path) as $segment) {
+        foreach (explode('/', $decoded) as $segment) {
             if ($segment === '.' || $segment === '..') {
                 return false;
             }
