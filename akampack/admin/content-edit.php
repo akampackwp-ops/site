@@ -172,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
 </section>
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js?v=media-fetch-debug-4') ?>" defer></script>
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js?v=media-picker-diagnostics-1') ?>" defer></script>
 
 </form>
 </section>
