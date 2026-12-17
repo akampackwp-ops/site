@@ -42,6 +42,7 @@ try {
         'native_name' => $_POST['native_name'] ?? null,
         'english_name' => $_POST['english_name'] ?? null,
         'direction' => $_POST['direction'] ?? null,
+        'robots' => $_POST['robots'] ?? 'index,follow',
         'enabled' => $enabled,
     ]);
     header('Location: ' . CMS_BASE_PATH . '/admin/translations.php?language_saved=1', true, 303);
