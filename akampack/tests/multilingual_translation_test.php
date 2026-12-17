@@ -65,6 +65,7 @@ $tempRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-multilingual-test-
 if (!mkdir($tempRoot, 0700)) {
     throw new RuntimeException('Could not create temporary multilingual test root.');
 }
+$file = '';
 try {
     $directory = cms_multilingual_ensure_directory($tempRoot, ['translations', 'en', 'article']);
     $file = cms_multilingual_write_html($directory, 'sample-123456789abc.html', '<article>Translated body</article>');
