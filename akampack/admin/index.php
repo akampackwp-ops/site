@@ -14,13 +14,12 @@ $user = cms_require_permission('dashboard.view');
 
 $navigation = [
     ['label' => 'نمای کلی', 'permission' => 'dashboard.view', 'active' => true],
-    ['label' => 'صفحات و نوشته‌ها', 'permission' => 'content.manage'],
+    ['label' => 'برگه‌ها', 'permission' => 'content.manage', 'target' => 'pages'],
+    ['label' => 'مقالات', 'permission' => 'content.manage', 'target' => 'articles'],
     ['label' => 'رسانه', 'permission' => 'media.manage'],
     ['label' => 'فهرست‌ها', 'permission' => 'menus.manage'],
     ['label' => 'کاربران و نقش‌ها', 'permission' => 'users.manage'],
-    ['label' => 'مدیریت نقش‌ها', 'permission' => 'roles.manage'],
     ['label' => 'گزارش امنیتی', 'permission' => 'roles.manage'],
-    ['label' => 'صفحه‌ساز', 'permission' => 'builder.manage'],
     ['label' => 'تنظیمات', 'permission' => 'settings.manage'],
 ];
 
@@ -30,10 +29,10 @@ $visibleNavigation = array_values(array_filter(
 ));
 
 $modules = [
-    ['title' => 'صفحات و نوشته‌ها', 'description' => 'مدیریت محتوای سایت', 'permission' => 'content.manage'],
+    ['title' => 'برگه‌ها', 'description' => 'مدیریت مستقل برگه‌های سایت', 'permission' => 'content.manage', 'target' => 'pages'],
+    ['title' => 'مقالات', 'description' => 'مدیریت مستقل نوشته‌ها و مقالات', 'permission' => 'content.manage', 'target' => 'articles'],
     ['title' => 'رسانه', 'description' => 'کتابخانه فایل‌ها و تصاویر', 'permission' => 'media.manage'],
     ['title' => 'فهرست‌ها', 'description' => 'ساخت و تنظیم فهرست‌های سایت', 'permission' => 'menus.manage'],
-    ['title' => 'صفحه‌ساز', 'description' => 'ویرایش زنده و مدیریت سکشن‌ها', 'permission' => 'builder.manage'],
     ['title' => 'کاربران و نقش‌ها', 'description' => 'حساب‌ها و سطح دسترسی', 'permission' => 'users.manage'],
     ['title' => 'تنظیمات', 'description' => 'پیکربندی عمومی سامانه', 'permission' => 'settings.manage'],
 ];
@@ -99,7 +98,7 @@ $visibleModules = array_values(array_filter(
 <div class="grid">
 <?php foreach ($visibleModules as $module): ?>
 <article class="card">
-<h3><?php if ($module['permission'] === 'content.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/content.php') ?>"><?= cms_escape($module['title']) ?></a><?php else: ?><?= cms_escape($module['title']) ?><?php endif; ?></h3>
+<h3><?php if ($module['permission'] === 'content.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($module['target'] ?? 'pages') . '.php') ?>"><?= cms_escape($module['title']) ?></a><?php else: ?><?= cms_escape($module['title']) ?><?php endif; ?></h3>
 <p><?= cms_escape($module['description']) ?></p>
 <?php if ($module['permission'] === 'content.manage'): ?><span class="state">فعال</span><?php else: ?><span class="state">در حال آماده‌سازی</span><?php endif; ?>
 </article>
