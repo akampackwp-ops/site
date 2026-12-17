@@ -10,16 +10,20 @@ function cms_installation_windows_path_is_safe(string $normalized): bool
         return false;
     }
 
+    $rootSegmentCount = 0;
     if (preg_match('/\A[a-z]:\//i', $normalized) === 1) {
-        $segments = [];
         $remaining = substr($normalized, 3);
     } elseif (preg_match('#\A//([^/]+)/([^/]+)(?:/(.*))?\z#', $normalized, $matches) === 1) {
+        $rootSegmentCount = 2;
         $segments = [$matches[1], $matches[2]];
         $remaining = $matches[3] ?? '';
     } else {
         return false;
     }
 
+    if (!isset($segments)) {
+        $segments = [];
+    }
     if ($remaining !== '') {
         $segments = array_merge($segments, explode('/', $remaining));
         if (end($segments) === '') {
@@ -27,12 +31,22 @@ function cms_installation_windows_path_is_safe(string $normalized): bool
         }
     }
 
-    foreach ($segments as $segment) {
+    foreach ($segments as $index => $segment) {
         if ($segment === '' || $segment === '.' || $segment === '..'
-            || preg_match('/[<>:"|?*]/', $segment) === 1
-            || preg_match('/[. ]\z/', $segment) === 1
-            || preg_match('/\A(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|CLOCK\$|COM[1-9¹²³]|LPT[1-9¹²³])(?:\..*)?\z/i', $segment) === 1) {
+            || preg_match('/[<>:"|?*]/', $segment) === 1) {
             return false;
+        }
+
+        if ($index >= $rootSegmentCount) {
+            if (preg_match('/[. ]\z/', $segment) === 1) {
+                return false;
+            }
+
+            $deviceBase = strtoupper(explode('.', $segment, 2)[0]);
+            $deviceBase = rtrim($deviceBase, ' ');
+            if (preg_match('/\A(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|CLOCK\$|COM[1-9¹²³]|LPT[1-9¹²³])\z/', $deviceBase) === 1) {
+                return false;
+            }
         }
     }
 
@@ -42,7 +56,8 @@ function cms_installation_windows_path_is_safe(string $normalized): bool
 /** Reject empty, relative, or control-character-containing filesystem input before PHP path APIs run. */
 function cms_installation_path_input_is_valid(mixed $path, bool $windows = PHP_OS_FAMILY === 'Windows'): bool
 {
-    if (!is_string($path) || trim($path) === '' || preg_match('/[\x00-\x1F\x7F]/', $path) === 1) {
+    if (!is_string($path) || $path === '' || strlen($path) > 4096
+        || trim($path) === '' || preg_match('/[\x00-\x1F\x7F]/', $path) === 1) {
         return false;
     }
 
