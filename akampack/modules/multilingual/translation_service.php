@@ -346,12 +346,6 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     if ($isSource === false) throw new RuntimeException('زبان موردنظر پیدا نشد.');
     if ((int) $isSource === 1) throw new RuntimeException('زبان مبدأ قابل حذف نیست.');
 
-    $entriesQuery = $pdo->prepare(
-        'SELECT content_type, slug, body_html_path, pending_body_html_path
-         FROM mod_multilingual_entries WHERE locale = :locale'
-    );
-    $entriesQuery->execute(['locale' => $locale]);
-    $entries = $entriesQuery->fetchAll(PDO::FETCH_ASSOC);
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     $publicRoot = realpath(dirname(__DIR__, 2));
     if ($privateRoot === false || $publicRoot === false) {
