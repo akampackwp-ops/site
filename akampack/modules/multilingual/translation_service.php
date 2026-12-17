@@ -1733,10 +1733,41 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         if (!is_array($package)
             || ($package['format'] ?? null) !== 'kaveh-shared-translation-package'
             || ($package['schema'] ?? null) !== 1
+            || ($package['source_locale'] ?? null) !== 'fa-IR'
             || !is_string($package['target_locale'] ?? null)
+            || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $package['target_locale']) !== 1
+            || $package['target_locale'] === 'fa-IR'
             || !is_array($package['segments'] ?? null)
             || !array_is_list($package['segments'])) {
             throw new InvalidArgumentException('یکی از بسته‌های اجزای مشترک معتبر نیست.');
+        }
+        $locale = $package['target_locale'];
+        $enabled = $pdo->prepare(
+            'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0'
+        );
+        $enabled->execute(['locale' => $locale]);
+        if ($enabled->fetchColumn() === false) throw new InvalidArgumentException('زبان مشترک بسته فعال نیست.');
+        $current = [];
+        foreach (cms_multilingual_shared_sources($pdo) as $item) $current[$item['key']] = $item['source'];
+        $seen = [];
+        foreach ($package['segments'] as $segment) {
+            if (!is_array($segment)
+                || !is_string($segment['key'] ?? null)
+                || !is_string($segment['id'] ?? null)
+                || !is_string($segment['source'] ?? null)
+                || !is_string($segment['source_hash'] ?? null)
+                || !is_string($segment['translation'] ?? null)
+                || !isset($current[$segment['key']])
+                || isset($seen[$segment['key']])
+                || $current[$segment['key']] !== $segment['source']
+                || !hash_equals(hash('sha256', $current[$segment['key']]), $segment['source_hash'])
+                || $segment['id'] !== 'sh_' . substr(hash('sha256', $segment['key']), 0, 20)
+                || trim($segment['translation']) === ''
+                || strlen($segment['translation']) > 2000
+                || preg_match('//u', $segment['translation']) !== 1) {
+                throw new InvalidArgumentException('یکی از قطعه‌های مشترک ناقص، تکراری یا قدیمی است.');
+            }
+            $seen[$segment['key']] = true;
         }
     }
 
