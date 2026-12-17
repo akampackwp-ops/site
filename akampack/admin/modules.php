@@ -1,0 +1,77 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/app/module_manager.php';
+
+$user = cms_require_permission('settings.manage');
+$error = '';
+$success = '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $csrf = $_POST['csrf'] ?? null;
+    if (!cms_csrf_valid($csrf)) {
+        http_response_code(400);
+        exit('درخواست معتبر نیست.');
+    }
+    $slug = $_POST['module'] ?? null;
+    $action = $_POST['action'] ?? null;
+    if (!is_string($slug) || !is_string($action)) {
+        http_response_code(400);
+        exit('درخواست معتبر نیست.');
+    }
+    try {
+        if ($action === 'install') cms_module_install($slug);
+        elseif ($action === 'activate') cms_module_activate($slug);
+        elseif ($action === 'deactivate') cms_module_deactivate($slug);
+        elseif ($action === 'update') cms_module_update($slug);
+        else throw new RuntimeException('عملیات ماژول معتبر نیست.');
+        $success = 'عملیات ماژول با موفقیت انجام شد.';
+    } catch (Throwable $exception) {
+        $error = $exception->getMessage();
+    }
+}
+$catalog = cms_modules_catalog();
+?><!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مدیریت ماژول‌ها</title>
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin.css') ?>">
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="brand">مدیریت سامانه<small>پنل مدیریت</small></div>
+<nav class="nav"><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">نمای کلی</a><a class="active" href="<?= cms_escape(CMS_BASE_PATH . '/admin/modules.php') ?>">ماژول‌ها</a></nav>
+</aside>
+<div class="main">
+<header class="topbar"><strong>ماژول‌ها</strong><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a></header>
+<main class="content">
+<div class="heading"><div><p class="eyebrow">گسترش‌پذیری هسته</p><h1>مدیریت ماژول‌ها</h1><p class="subtitle">ماژول‌ها مستقل از قالب نصب و مدیریت می‌شوند.</p></div></div>
+<?php if ($success !== ''): ?><div class="empty"><?= cms_escape($success) ?></div><?php endif; ?>
+<?php if ($error !== ''): ?><div class="empty"><?= cms_escape($error) ?></div><?php endif; ?>
+<div class="grid">
+<?php foreach ($catalog as $item): $manifest = $item['manifest']; ?>
+<article class="card">
+<h3><?= cms_escape((string) $manifest['name']) ?></h3>
+<p>شناسه: <?= cms_escape((string) $manifest['slug']) ?> · نسخه: <?= cms_escape((string) $manifest['version']) ?></p>
+<p>وضعیت: <?= $item['status'] === 'active' ? 'فعال' : ($item['status'] === 'inactive' ? 'غیرفعال' : ($item['status'] === 'not_installed' ? 'نصب‌نشده' : 'نامعتبر')) ?></p>
+<?php if ($item['status'] !== 'invalid'): ?>
+<form method="post">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="module" value="<?= cms_escape((string) $manifest['slug']) ?>">
+<?php if (!$item['installed']): ?><button type="submit" name="action" value="install">نصب</button>
+<?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate">غیرفعال‌سازی</button>
+<?php else: ?><button type="submit" name="action" value="activate">فعال‌سازی</button><?php endif; ?>
+<?php if ($item['installed'] && $item['installed_version'] !== $manifest['version']): ?><button type="submit" name="action" value="update">به‌روزرسانی</button><?php endif; ?>
+</form>
+<?php endif; ?>
+</article>
+<?php endforeach; ?>
+</div>
+</main>
+</div>
+</div>
+</body>
+</html>
