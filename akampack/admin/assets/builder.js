@@ -261,7 +261,7 @@ const render=()=>{
      doc.querySelectorAll('img').forEach(image=>{image.style.cursor='pointer';image.title='برای تغییر تصویر کلیک کنید';});
      doc.querySelectorAll('*').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none'){element.style.cursor='pointer';element.title=element.title||'برای تغییر تصویر کلیک کنید';}});
      doc.addEventListener('click',event=>{
-      const target=event.target instanceof Element?event.target:null;if(!target)return;
+      const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
       const image=target.closest('img');
       if(image){event.preventDefault();event.stopPropagation();imagePickerForElement(image);return;}
       let background=target;
