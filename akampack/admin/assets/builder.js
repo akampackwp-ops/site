@@ -351,7 +351,7 @@ const render=()=>{
       const sliderImages=candidate?Array.from(candidate.querySelectorAll('img')):[];
       const isSlider=element.matches('img')&&sliderImages.length>1;
       const isInlineImage=element.matches('img,svg');
-      const applyImage=(target,item)=>{const url=validImage(item?.url);if(!url)return false;if(target.matches('img')){const picture=target.closest('picture');target.removeAttribute('srcset');target.removeAttribute('sizes');target.src=url;target.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';picture?.querySelectorAll('source').forEach(source=>{source.removeAttribute('srcset');source.removeAttribute('sizes');});}else if(target.matches('svg')){const image=doc.createElement('img');image.src=url;image.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):(target.getAttribute('aria-label')||target.querySelector('title')?.textContent||'');image.className=target.getAttribute('class')||'';target.replaceWith(image);}else target.style.backgroundImage='url("'+url+'")';return true;};
+      const applyImage=(target,item)=>{const url=validImage(item?.url);if(!url||!item||typeof item.alt_text!=='string')return false;const alt=item.alt_text.slice(0,500);if(target.matches('img')){const picture=target.closest('picture');target.removeAttribute('srcset');target.removeAttribute('sizes');target.removeAttribute('title');target.src=url;target.setAttribute('alt',alt);picture?.querySelectorAll('source').forEach(source=>{source.removeAttribute('srcset');source.removeAttribute('sizes');});}else if(target.matches('svg')){const image=doc.createElement('img');image.src=url;image.setAttribute('alt',alt);image.className=target.getAttribute('class')||'';target.replaceWith(image);}else target.style.backgroundImage='url("'+url+'")';return true;};
       const convertBackgroundToVideo=(target,item)=>{
        if(!target||target.matches('img')||!item?.mime_type?.startsWith('video/'))return false;
        const background=target.style.backgroundImage||doc.defaultView.getComputedStyle(target).backgroundImage;
@@ -372,9 +372,9 @@ const render=()=>{
        saveVisualEdit();
       },{multiple:isSlider,allowMultiple:isSlider,mimeType:(isInlineImage||isSlider)?'image':''});
      };
-     doc.querySelectorAll('img').forEach(image=>{image.style.cursor='pointer';image.title='برای تغییر تصویر کلیک کنید';});
+     doc.querySelectorAll('img').forEach(image=>{image.style.cursor='pointer';image.removeAttribute('title');});
      doc.querySelectorAll('svg[viewBox="0 0 24 24"]').forEach(icon=>{icon.style.cursor='pointer';icon.title=icon.getAttribute('aria-label')||'برای تغییر آیکون کلیک کنید';});
-     doc.querySelectorAll('*').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none'){element.style.cursor='pointer';element.title=element.title||'برای تغییر تصویر کلیک کنید';}});
+     doc.querySelectorAll('*').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none')element.style.cursor='pointer';});
      doc.addEventListener('click',event=>{
       const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
       const vector=target.closest('svg');
