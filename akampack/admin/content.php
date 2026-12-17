@@ -97,7 +97,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <?php
 $editUrl = CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php') . '?id=' . rawurlencode((string) $item['public_id']);
 $viewUrl = $item['status'] === 'published'
-    ? CMS_BASE_PATH . '/index.php?' . ($type === 'page' ? 'page=' : 'article=') . rawurlencode((string) $item['slug'])
+    ? CMS_BASE_PATH . '/' . ($type === 'page' ? 'page/' : 'article/') . rawurlencode((string) $item['slug']) . '/'
     : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode((string) $item['public_id']);
 ?>
 <tr>
