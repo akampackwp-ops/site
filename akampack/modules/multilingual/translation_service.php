@@ -1470,6 +1470,12 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         'actor' => $actorId > 0 ? $actorId : null,
         'id' => (int) $entry['id'],
     ]);
+    if ($update->rowCount() !== 1) {
+        if ($publicRelative !== (string) ($entry['html_path'] ?? '') && is_file($output) && !is_link($output)) {
+            @unlink($output);
+        }
+        throw new RuntimeException('رکورد ترجمه هنگام انتشار تغییر کرده یا حذف شده است.');
+    }
     // Retire old generated files only after the new output and metadata are committed.
     $oldPublic = (string) ($entry['html_path'] ?? '');
     if ($oldPublic !== '' && $oldPublic !== $publicRelative
