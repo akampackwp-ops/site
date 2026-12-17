@@ -943,7 +943,17 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         'actor' => $actorId,
         'id' => (int) $entry['id'],
     ]);
-    cms_multilingual_build_archive($pdo, $locale);
+    try {
+        cms_multilingual_build_archive($pdo, $locale);
+    } catch (Throwable $exception) {
+        error_log('Multilingual archive rebuild was queued after publish: ' . $exception->getMessage());
+        $queue = $pdo->prepare(
+            "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+             VALUES ('site', 'shared-chrome', :locale, 'archive-after-publish', 'pending')
+             ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+        );
+        $queue->execute(['locale' => $locale]);
+    }
     return ['path' => $publicRelative, 'url' => $canonicalPath];
 }
 
@@ -1095,6 +1105,16 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
         $claim->execute(['id' => (int) $job['id']]);
         if ($claim->rowCount() !== 1) continue;
         try {
+            $localeEnabled = $pdo->prepare(
+                'SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1'
+            );
+            $localeEnabled->execute(['locale' => $job['locale']]);
+            if ((int) $localeEnabled->fetchColumn() !== 1) {
+                $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
+                    ->execute(['id' => (int) $job['id']]);
+                $completed++;
+                continue;
+            }
             if ($job['target_type'] === 'entry') {
                 $query = $pdo->prepare(
                     "SELECT * FROM mod_multilingual_entries
