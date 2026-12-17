@@ -1,0 +1,41 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/app/module_manager.php';
+
+cms_admin_security_headers();
+cms_require_permission('settings.manage');
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
+    header('Allow: GET, HEAD');
+    http_response_code(405);
+    exit('روش درخواست مجاز نیست.');
+}
+$state = cms_module_state_read();
+if (($state['multilingual']['status'] ?? null) !== 'active') {
+    http_response_code(404);
+    exit('ماژول چندزبانه فعال نیست.');
+}
+$contentId = $_GET['content'] ?? null;
+$locale = $_GET['locale'] ?? null;
+if (!is_string($contentId) || !is_string($locale)) {
+    http_response_code(400);
+    exit('درخواست خروجی ترجمه معتبر نیست.');
+}
+$service = $GLOBALS['cms_module_services']['multilingual.translation.export_package'] ?? null;
+if (!is_callable($service)) {
+    http_response_code(503);
+    exit('سرویس خروجی ترجمه در دسترس نیست.');
+}
+try {
+    $package = $service(cms_auth_db(), $contentId, $locale);
+    $filename = 'translation-' . $locale . '-' . $contentId . '.json';
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    header('X-Content-Type-Options: nosniff');
+    echo json_encode($package, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT);
+} catch (Throwable $exception) {
+    http_response_code(400);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo $exception->getMessage();
+}
