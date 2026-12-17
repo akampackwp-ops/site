@@ -1218,12 +1218,16 @@ function cms_multilingual_record_slug_redirect(
     string $locale,
     string $contentType,
     string $oldSlug,
-    string $newSlug
+    ?string $newSlug,
+    int $status = 301
 ): void {
     if (!in_array($contentType, ['page', 'article'], true)
         || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $oldSlug) !== 1
-        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $newSlug) !== 1
-        || $oldSlug === $newSlug) {
+        || !in_array($status, [301, 302, 410], true)
+        || ($status !== 410 && (!is_string($newSlug)
+            || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $newSlug) !== 1
+            || $oldSlug === $newSlug))
+        || ($status === 410 && $newSlug !== null)) {
         throw new InvalidArgumentException('اطلاعات تغییر مسیر چندزبانه معتبر نیست.');
     }
     $directory = cms_multilingual_ensure_directory($publicRoot, ['published', $locale]);
@@ -1239,10 +1243,9 @@ function cms_multilingual_record_slug_redirect(
         }
         $redirects = $decoded;
     }
-    $redirects[$contentType . ':' . $oldSlug] = [
-        'status' => 301,
-        'slug' => $newSlug,
-    ];
+    $redirects[$contentType . ':' . $oldSlug] = $status === 410
+        ? ['status' => 410]
+        : ['status' => $status, 'slug' => $newSlug];
     $json = json_encode($redirects, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     cms_multilingual_write_html($directory, '_redirects.html', $json);
 }
