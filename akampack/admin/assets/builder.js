@@ -196,11 +196,16 @@ const openContextMenu=(index,x,y)=>{
  const outside=event=>{if(!menu.contains(event.target))closeContextMenu(false);};
  const keydown=event=>{
   if(event.key==='Escape'){event.preventDefault();closeContextMenu();return;}
-  if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
   const items=Array.from(menu.querySelectorAll('button:not(:disabled)'));
   if(!items.length)return;
-  event.preventDefault();
   const current=items.indexOf(document.activeElement);
+  if(event.key==='Tab'){
+   if(event.shiftKey&&current===0){event.preventDefault();items[items.length-1].focus();}
+   else if(!event.shiftKey&&current===items.length-1){event.preventDefault();items[0].focus();}
+   return;
+  }
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+  event.preventDefault();
   const target=event.key==='Home'?0:event.key==='End'?items.length-1:event.key==='ArrowDown'?(current+1+items.length)%items.length:(current-1+items.length)%items.length;
   items[target].focus();
  };
