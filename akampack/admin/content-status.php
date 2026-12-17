@@ -55,6 +55,10 @@ try {
 } catch (InvalidArgumentException $exception) {
     http_response_code(400);
     exit('درخواست تغییر وضعیت معتبر نیست.');
+} catch (PDOException $exception) {
+    error_log('CMS content status database operation failed: ' . $exception->getCode());
+    http_response_code(500);
+    exit('تغییر وضعیت محتوا انجام نشد.');
 } catch (RuntimeException $exception) {
     http_response_code(409);
     exit('وضعیت یا نسخه محتوا تغییر کرده است؛ فهرست را دوباره بارگذاری کنید.');
