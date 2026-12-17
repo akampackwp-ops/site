@@ -127,3 +127,6 @@
 
 /* Show builder validation errors beside the editor actions. */
 .builder-status.is-error{display:block!important;margin:10px 0 16px;padding:10px 13px;border:1px solid #e5b7b7;border-radius:8px;background:#fff4f4;color:#8b3434;font-size:12px;line-height:1.9}
+
+/* Match each iframe height to its actual section; do not create artificial gaps. */
+.builder-html-preview{min-height:0!important;height:1px}
