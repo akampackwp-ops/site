@@ -93,9 +93,10 @@ const mediaPicker=(()=>{
  type.setAttribute('aria-label','نوع تصویر');
  const submit=el('button','','جست‌وجو');submit.type='submit';form.append(search,type,submit);
  close.type='button';close.addEventListener('click',()=>dialog.close());
- dialog.append(heading,form,message,list,pages,close);
+ const multiLabel=el('label','builder-media-multi-label');const multiToggle=el('input','');multiToggle.type='checkbox';multiLabel.append(multiToggle,el('span','','انتخاب چند تصویر'));const confirm=el('button','builder-media-confirm','تأیید انتخاب‌ها');confirm.type='button';confirm.hidden=true;confirm.addEventListener('click',()=>{if(!selectedItems.size)return;const chosen=Array.from(selectedItems.values());restoreFocus=false;dialog.close();onSelect?.(chosen);});
+ dialog.append(heading,form,multiLabel,message,list,pages,confirm,close);
  document.body.append(dialog);
- let onSelect=null,opener=null,restoreFocus=true,requestSequence=0,searchTimer=0,requestController=null;
+ let onSelect=null,opener=null,restoreFocus=true,requestSequence=0,searchTimer=0,requestController=null,multiple=false,selectedItems=new Map(),lastFocusedIndex=-1,scrollSnapshot=null;
  const mediaEndpoint=(()=>{try{const endpoint=new URL(root.dataset.mediaPickerUrl,window.location.href);if(endpoint.origin!==window.location.origin||!endpoint.pathname.endsWith('/admin/media-picker.php')||endpoint.username||endpoint.password||endpoint.search||endpoint.hash)return null;return {origin:endpoint.origin,path:endpoint.pathname.replace(/\/admin\/media-picker\.php$/,'/media.php'),requestUrl:endpoint.href};}catch(_){return null;}})();
  const validMediaItem=item=>{
   if(!item||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||!mediaEndpoint||!['image/jpeg','image/png','image/webp'].includes(item.mime_type)||typeof item.name!=='string'||item.name.length>255||typeof item.alt_text!=='string'||item.alt_text.length>500||!Number.isSafeInteger(item.width)||item.width<0||item.width>100000||!Number.isSafeInteger(item.height)||item.height<0||item.height>100000)return false;
@@ -120,7 +121,12 @@ const mediaPicker=(()=>{
     const height=Number.isSafeInteger(item.height)&&item.height>=0&&item.height<=100000?item.height:0;
     const card=el('article','builder-media-item'),image=el('img',''),name=el('p','builder-media-name',nameText),meta=el('p','builder-media-meta',width&&height?width+' × '+height+' پیکسل':'');image.src=item.url;image.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';image.loading='lazy';
     image.addEventListener('error',()=>{image.hidden=true;image.alt='پیش‌نمایش تصویر در دسترس نیست';});
-    const choose=el('button','','انتخاب تصویر');choose.type='button';choose.addEventListener('click',()=>{restoreFocus=false;dialog.close();onSelect?.(item);});
+    const choose=el('button','','انتخاب تصویر');choose.type='button';
+    choose.dataset.mediaId=item.id;const selectItem=()=>{if(multiple){if(selectedItems.has(item.id))selectedItems.delete(item.id);else selectedItems.set(item.id,item);lastFocusedIndex=result.items.indexOf(item);choose.textContent=selectedItems.has(item.id)?'✓ انتخاب شد':'انتخاب تصویر';card.classList.toggle('is-selected',selectedItems.has(item.id));confirm.textContent='تأیید '+selectedItems.size+' تصویر';confirm.disabled=selectedItems.size===0;return;}restoreFocus=false;dialog.close();onSelect?.(item);};
+    choose.addEventListener('click',event=>{if(multiple&&event.shiftKey&&lastFocusedIndex>=0){const cards=Array.from(list.querySelectorAll('.builder-media-item'));const current=cards.indexOf(card);const from=Math.min(lastFocusedIndex,current),to=Math.max(lastFocusedIndex,current);cards.slice(from,to+1).forEach(entry=>{const button=entry.querySelector('button');if(button&&!selectedItems.has(button.dataset.mediaId))button.click();});lastFocusedIndex=current;return;}selectItem();});
+    if(multiple){choose.textContent=selectedItems.has(item.id)?'✓ انتخاب شد':'انتخاب تصویر';card.classList.toggle('is-selected',selectedItems.has(item.id));}
+    card.addEventListener('keydown',event=>{if(event.key===' '&&event.target===card){event.preventDefault();selectItem();}});
+    card.tabIndex=0;card.addEventListener('focus',()=>{if(multiple)lastFocusedIndex=result.items.indexOf(item);});
     card.append(image,name,meta,choose);list.append(card);
    });
    if(result.total_pages>1){
@@ -134,8 +140,10 @@ const mediaPicker=(()=>{
  form.addEventListener('submit',event=>{event.preventDefault();load(1);});
  search.addEventListener('input',()=>{window.clearTimeout(searchTimer);searchTimer=window.setTimeout(()=>load(1),250);});
  type.addEventListener('change',()=>load(1));
- dialog.addEventListener('close',()=>{requestSequence++;requestController?.abort();window.clearTimeout(searchTimer);if(restoreFocus&&opener?.isConnected)opener.focus();restoreFocus=true;opener=null;});
- return callback=>{onSelect=callback;opener=document.activeElement instanceof HTMLElement?document.activeElement:null;restoreFocus=true;search.value='';type.value='';dialog.showModal();load(1);search.focus();};
+ multiToggle.addEventListener('change',()=>{multiple=multiToggle.checked;selectedItems.clear();confirm.hidden=!multiple;confirm.disabled=true;confirm.textContent='تأیید انتخاب‌ها';load(1);});
+ list.addEventListener('keydown',event=>{if(!multiple||!event.shiftKey||!['ArrowDown','ArrowUp'].includes(event.key))return;const cards=Array.from(list.querySelectorAll('.builder-media-item'));const current=cards.indexOf(event.target.closest('.builder-media-item'));if(current<0)return;event.preventDefault();const next=Math.max(0,Math.min(cards.length-1,current+(event.key==='ArrowDown'?1:-1)));const from=Math.min(current,next),to=Math.max(current,next);cards.slice(from,to+1).forEach(card=>{const button=card.querySelector('button');if(button&&!selectedItems.has(button.dataset.mediaId)){button.click();}});cards[next]?.focus();});
+ dialog.addEventListener('close',()=>{requestSequence++;requestController?.abort();window.clearTimeout(searchTimer);if(restoreFocus&&opener?.isConnected){opener.focus({preventScroll:true});}if(scrollSnapshot){window.scrollTo({top:scrollSnapshot.top,left:scrollSnapshot.left,behavior:'instant'});if(scrollSnapshot.frame?.isConnected&&scrollSnapshot.frameView)scrollSnapshot.frameView.scrollTo({top:scrollSnapshot.frameTop,left:scrollSnapshot.frameLeft,behavior:'instant'});}scrollSnapshot=null;restoreFocus=true;opener=null;});
+ return (callback,options={})=>{onSelect=callback;multiple=options.multiple===true;selectedItems.clear();multiToggle.checked=multiple;multiLabel.hidden=options.allowMultiple===false;multiToggle.disabled=options.allowMultiple===false;confirm.hidden=!multiple;confirm.disabled=true;confirm.textContent='تأیید انتخاب‌ها';opener=document.activeElement instanceof HTMLElement?document.activeElement:null;const frame=opener?.tagName==='IFRAME'?opener:null;const frameView=frame?.contentWindow||null;scrollSnapshot={top:window.scrollY,left:window.scrollX,frame,frameView,frameTop:frameView?.scrollY||0,frameLeft:frameView?.scrollX||0};restoreFocus=true;search.value='';type.value='';dialog.showModal();load(1);search.focus({preventScroll:true});};
 })();
 const safeLink=value=>{
  if(typeof value!=='string'||value.length>2048||/[\\u0000-\\u0020\\u007f\\\\]/.test(value)||value.startsWith('//'))return '';
