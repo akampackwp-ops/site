@@ -144,6 +144,8 @@ return [
                 throw new RuntimeException('نشانگر فعال‌بودن ماژول ذخیره نشد.');
             }
             if (PHP_OS_FAMILY !== 'Windows') @chmod($marker, 0600);
+            $pdo = ($context['database'])();
+            cms_multilingual_queue_rebuild($pdo, true);
         },
         'deactivate' => static function (array $context): void {
             $root = realpath(dirname(__DIR__, 2));
