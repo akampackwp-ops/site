@@ -110,25 +110,26 @@ const renderOutline=()=>{
  outline.replaceChildren();
  data.sections.forEach((s,i)=>{
   const li=el('li',i===selected?'builder-outline-item is-selected':'builder-outline-item');
-  const b=el('button','builder-outline-link',(i+1)+'. '+(s.heading||'بدون عنوان'));b.type='button';
+  const b=el('button','builder-outline-link',(i+1)+'. '+(s.heading||'بدون عنوان'));b.type='button';b.setAttribute('aria-pressed',String(i===selected));b.setAttribute('aria-label','انتخاب سکشن '+(i+1)+': '+(s.heading||'بدون عنوان'));
   b.addEventListener('click',()=>{selected=i;render();canvas.querySelector('[data-section-index="'+i+'"]')?.scrollIntoView({behavior:'smooth',block:'center'});});
   li.append(b);outline.append(li);
  });
 };
-const move=(i,d)=>{const n=i+d;if(n<0||n>=data.sections.length)return;[data.sections[i],data.sections[n]]=[data.sections[n],data.sections[i]];selected=n;sync();render();};
+const move=(i,d)=>{const n=i+d;if(n<0||n>=data.sections.length)return;[data.sections[i],data.sections[n]]=[data.sections[n],data.sections[i]];selected=n;sync();render();canvas.querySelector('[data-section-index="'+n+'"]')?.focus();};
 const render=()=>{
  canvas.replaceChildren();
  if(!data.sections.length){const empty=el('div','builder-empty');empty.append(el('strong','','صفحه هنوز سکشنی ندارد.'),el('p','','از دکمه‌های بالا یک سکشن اضافه کنید؛ پیش‌نمایش بلافاصله ساخته می‌شود.'));canvas.append(empty);}
+ let hasPrimaryHeading=false;
  data.sections.forEach((s,i)=>{
-  const card=el('section','builder-section palette-'+s.palette+(s.type==='hero'?' is-hero':'')+(s.type==='image_text'?' image-'+s.image_position:''));card.dataset.sectionIndex=String(i);card.setAttribute('aria-label','سکشن '+(i+1));
+  const card=el('section','builder-section palette-'+s.palette+(s.type==='hero'?' is-hero':'')+(s.type==='image_text'?' image-'+s.image_position:''));card.dataset.sectionIndex=String(i);card.setAttribute('aria-label','سکشن '+(i+1));card.tabIndex=0;
   const tools=el('div','builder-section-tools');tools.append(el('span','builder-section-name',(i+1)+' · '+(s.type==='hero'?'معرفی':s.type==='image_text'?'متن و تصویر':'متن')));
-  [['بالا',-1],['پایین',1]].forEach(([label,delta])=>{const b=el('button','builder-tool-button',label);b.type='button';b.disabled=i+delta<0||i+delta>=data.sections.length;b.addEventListener('click',()=>move(i,delta));tools.append(b);});
-  const remove=el('button','builder-tool-button is-danger','حذف');remove.type='button';remove.addEventListener('click',()=>{if(confirm('این سکشن حذف شود؟')){data.sections.splice(i,1);selected=-1;sync();render();}});tools.append(remove);card.append(tools);
+  [['بالا',-1],['پایین',1]].forEach(([label,delta])=>{const b=el('button','builder-tool-button',label);b.type='button';b.disabled=i+delta<0||i+delta>=data.sections.length;b.setAttribute('aria-label','انتقال سکشن '+(i+1)+(delta<0?' به بالا':' به پایین'));b.addEventListener('click',()=>move(i,delta));tools.append(b);});
+  const remove=el('button','builder-tool-button is-danger','حذف');remove.type='button';remove.setAttribute('aria-label','حذف سکشن '+(i+1));remove.addEventListener('click',()=>{if(confirm('این سکشن حذف شود؟')){data.sections.splice(i,1);selected=Math.min(i,data.sections.length-1);sync();render();const next=canvas.querySelector('[data-section-index="'+selected+'"]');(next||buttons[0])?.focus();}});tools.append(remove);card.append(tools);
   const body=el('div','builder-section-body');
   const eyebrow=el('div','builder-eyebrow',s.eyebrow||'عنوان کوچک');eyebrow.contentEditable='true';eyebrow.setAttribute('role','textbox');eyebrow.setAttribute('aria-label','عنوان کوچک سکشن');eyebrow.dataset.field='eyebrow';
-  const heading=el(s.type==='hero'?'h1':'h2','builder-heading',s.heading);heading.contentEditable='true';heading.setAttribute('role','textbox');heading.setAttribute('aria-label','عنوان سکشن');heading.dataset.field='heading';
+  const headingTag=s.heading&&!hasPrimaryHeading?'h1':'h2';if(s.heading)hasPrimaryHeading=true;const heading=el(headingTag,'builder-heading',s.heading);heading.contentEditable='true';heading.setAttribute('role','textbox');heading.setAttribute('aria-label','عنوان سکشن');heading.dataset.field='heading';
   const copy=el('p','builder-copy',s.body);copy.contentEditable='true';copy.setAttribute('role','textbox');copy.setAttribute('aria-label','متن سکشن');copy.dataset.field='body';
-  [eyebrow,heading,copy].forEach(n=>{n.addEventListener('focus',()=>{selected=i;renderOutline();});n.addEventListener('input',()=>setField(i,n.dataset.field,n.textContent||'',n));});
+  [eyebrow,heading,copy].forEach(n=>{n.addEventListener('focus',()=>{selected=i;renderOutline();});n.addEventListener('input',()=>setField(i,n.dataset.field,n.textContent||'',n));});heading.addEventListener('blur',()=>render());
   body.append(eyebrow,heading,copy);
   if(s.type==='image_text'){
    const wrap=el('div','builder-image-wrap'),src=validImage(s.image_url);
@@ -143,13 +144,13 @@ const render=()=>{
   [['light','روشن'],['muted','خاکستری روشن'],['dark','تیره']].forEach(pair=>{const o=el('option','',pair[1]);o.value=pair[0];palette.append(o);});
   palette.value=s.palette;palette.addEventListener('change',()=>{setField(i,'palette',palette.value);render();});paletteLabel.append(palette);options.append(paletteLabel);
   if(s.type==='image_text'){const label=el('label','','جایگاه تصویر'),position=el('select','');[['right','راست'],['left','چپ']].forEach(pair=>{const o=el('option','',pair[1]);o.value=pair[0];position.append(o);});position.value=s.image_position;position.addEventListener('change',()=>{setField(i,'image_position',position.value);render();});label.append(position);options.append(label);}
-  card.append(options);card.addEventListener('click',()=>{if(selected!==i){selected=i;renderOutline();}});canvas.append(card);
+  card.append(options);card.addEventListener('click',()=>{if(selected!==i){selected=i;renderOutline();}});card.addEventListener('keydown',event=>{if(event.target!==card)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();selected=i;renderOutline();}});canvas.append(card);
  });
  renderOutline();
 };
 try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));}catch(error){data=normalize({sections:[]});sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';stopServerPreview('برای نمایش پیش‌نمایش، ابتدا ساختار JSON را اصلاح کنید.');}
 titleInput?.addEventListener('input',()=>{if(sourceInvalid)return;data.title=titleInput.value;sync();});
-buttons.forEach(b=>b.addEventListener('click',()=>{if(sourceInvalid){status.textContent='ابتدا ساختار JSON نامعتبر را اصلاح کنید.';return;}if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر محتوا مجاز است.';return;}const type=b.dataset.addSection;if(!allowed.has(type))return;data.sections.push({type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را انتخاب کنید و همین‌جا ویرایش کنید.',image_url:'',image_position:'right',palette:'light'});selected=data.sections.length-1;sync();render();canvas.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});}));
+buttons.forEach(b=>b.addEventListener('click',()=>{if(sourceInvalid){status.textContent='ابتدا ساختار JSON نامعتبر را اصلاح کنید.';return;}if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر محتوا مجاز است.';return;}const type=b.dataset.addSection;if(!allowed.has(type))return;data.sections.push({type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را انتخاب کنید و همین‌جا ویرایش کنید.',image_url:'',image_alt:'',image_position:'right',palette:'light'});selected=data.sections.length-1;sync();render();canvas.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});}));
 source.addEventListener('change',()=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;status.textContent='ساختار پیشرفته بارگذاری شد.';sync();render();}catch(error){sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ قبل از ذخیره آن را اصلاح کنید.';stopServerPreview('پیش‌نمایش متوقف شد؛ ابتدا خطای ساختار JSON را اصلاح کنید.');}});
 source.form.addEventListener('submit',event=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;sync();stopServerPreview('فرم در حال ارسال است؛ پیش‌نمایش زنده متوقف شد.');}catch(error){event.preventDefault();sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';stopServerPreview('پیش‌نمایش متوقف شد؛ ابتدا خطای ساختار JSON را اصلاح کنید.');}});
 if(!sourceInvalid)source.value=JSON.stringify(data,null,2);
