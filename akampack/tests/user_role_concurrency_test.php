@@ -4,7 +4,8 @@ declare(strict_types=1);
 $usersSource = file_get_contents(dirname(__DIR__) . '/admin/users.php');
 $roleEditSource = file_get_contents(dirname(__DIR__) . '/admin/user-edit.php');
 $rolesSource = file_get_contents(dirname(__DIR__) . '/admin/roles.php');
-if (!is_string($usersSource) || !is_string($roleEditSource) || !is_string($rolesSource)) {
+$rolesSchema = file_get_contents(dirname(__DIR__) . '/database/migrations/002_create_roles.sql');
+if (!is_string($usersSource) || !is_string($roleEditSource) || !is_string($rolesSource) || !is_string($rolesSchema)) {
     throw new RuntimeException('Unable to read user and role management routes.');
 }
 
@@ -50,6 +51,9 @@ $assert($grantGuard !== false, 'A non-super-admin role manager must not be able 
 $assert($preserveGuard !== false, 'A non-super-admin role manager must not remove an existing super-admin assignment.');
 $assert($roleOptionsFilter !== false, 'Super-admin role must be hidden from non-super-admin role managers.');
 
+$assert(strpos($rolesSource, "mb_strlen($name, 'UTF-8') > 120") !== false, 'Role names must be limited to the database character length.');
+$assert(strpos($rolesSource, "preg_match('//u', $name) !== 1") !== false, 'Role names must be valid UTF-8 before character counting.');
+$assert(strpos($rolesSchema, 'name VARCHAR(120) NOT NULL') !== false && strpos($rolesSource, 'name="name" maxlength="120"') !== false, 'Role name validation and form limit must match the VARCHAR(120) schema.');
 $rolesPermissionLocks = preg_match_all('/\$actorPermissionLock = \$pdo->prepare\(/', $rolesSource);
 $rolesPermissionDenied = substr_count($rolesSource, 'Role-management permission was revoked.');
 $rolesCreateGuard = strpos($rolesSource, 'if ($actorPermissionLock->fetchColumn() === false)');
