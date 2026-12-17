@@ -136,6 +136,8 @@ return [
             if (!is_dir($directory) && !@mkdir($directory, 0755) && !is_dir($directory)) {
                 throw new RuntimeException('پوشه خروجی چندزبانه ساخته نشد.');
             }
+            $pdo = ($context['database'])();
+            cms_multilingual_queue_rebuild($pdo, true);
             $marker = $directory . DIRECTORY_SEPARATOR . '.multilingual-active';
             if (is_link($marker) || (file_exists($marker) && !is_file($marker))) {
                 throw new RuntimeException('نشانگر فعال‌بودن ماژول معتبر نیست.');
@@ -144,8 +146,6 @@ return [
                 throw new RuntimeException('نشانگر فعال‌بودن ماژول ذخیره نشد.');
             }
             if (PHP_OS_FAMILY !== 'Windows') @chmod($marker, 0600);
-            $pdo = ($context['database'])();
-            cms_multilingual_queue_rebuild($pdo, true);
         },
         'deactivate' => static function (array $context): void {
             $root = realpath(dirname(__DIR__, 2));
