@@ -714,7 +714,7 @@ function cms_multilingual_base_path(): string
     $config = require $configPath;
     $base = is_array($config) && is_string($config['base_path'] ?? null) ? $config['base_path'] : '';
     if ($base === '') return '';
-    if (strlen($base) > 512 || $base[0] !== '/' || str_contains($base, '\\\\')
+    if (strlen($base) > 512 || $base[0] !== '/' || str_contains($base, '\\')
         || preg_match('~(?:^|/)\\.\\.?(/|$)|[?#<>\\x00-\\x20]~', $base) === 1) {
         throw new RuntimeException('پیشوند مسیر نصب در تنظیمات معتبر نیست.');
     }
