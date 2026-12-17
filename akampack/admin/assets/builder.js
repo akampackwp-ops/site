@@ -187,7 +187,7 @@ const chooseMediaForSection=i=>mediaPicker(item=>{
  data.sections[i].image_url=image;
  data.sections[i].image_alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';
  sync();render();canvas.querySelector('[data-section-index="'+i+'"] img')?.focus();
-});
+},{mimeType:'image'});
 const renderOutline=()=>{
  outline.replaceChildren();
  data.sections.forEach((s,i)=>{
@@ -288,7 +288,7 @@ const render=()=>{
        if(isSlider){let changed=0;items.slice(0,sliderImages.length).forEach((item,index)=>{if(applyImage(sliderImages[index],item))changed++;});if(items.length>sliderImages.length)status.textContent='تعداد تصاویر انتخابی از اسلایدهای موجود بیشتر بود؛ فقط '+sliderImages.length+' تصویر اول اعمال شد.';else status.textContent=changed+' تصویر اسلایدر جایگزین شد.';}
        else if(!applyImage(element,items[0])){status.textContent='نشانی تصویر انتخاب‌شده معتبر نیست؛ تصویر قبلی حفظ شد.';return;}
        saveVisualEdit();
-      },{multiple:isSlider,allowMultiple:isSlider});
+      },{multiple:isSlider,allowMultiple:isSlider,mimeType:'image'});
      };
      let activeVideo=null;
      const videoTools=doc.createElement('div');videoTools.dataset.builderControl='';videoTools.contentEditable='false';videoTools.style.cssText='position:fixed;inset-block-start:8px;inset-inline-end:8px;z-index:2147483000;display:flex;gap:6px;padding:7px;border:1px solid #d5e0e5;border-radius:8px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.12)';
