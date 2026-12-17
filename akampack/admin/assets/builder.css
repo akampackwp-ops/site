@@ -2,3 +2,5 @@
 .builder-server-preview{margin-top:16px;border-top:1px solid #dce5e9;padding-top:12px}.builder-server-preview summary{color:#31566a;font-size:12px;cursor:pointer}.builder-preview-status{margin:10px 0;color:#667984;font-size:11px;line-height:1.8}.builder-preview-content{overflow:hidden;border:1px solid #dfe6ea;border-radius:9px;background:#fff}.builder-preview-content .content-section{padding:clamp(24px,4vw,48px) 18px}.builder-preview-content .content-section__inner{max-width:100%}.builder-preview-content .content-section__media img{max-height:300px}@media(max-width:700px){.builder-preview-content .content-section{padding:24px 14px}}
 
 .builder-preview-content[aria-busy="true"]{opacity:.62;cursor:progress;transition:opacity .15s ease}.builder-preview-content[aria-busy="true"]::after{content:'در حال به‌روزرسانی…';display:block;padding:12px;text-align:center;color:#667984;font-size:11px}
+
+.builder-section:focus-visible,.builder-outline-link:focus-visible,.builder-tool-button:focus-visible{outline:2px solid #547f93;outline-offset:3px}
