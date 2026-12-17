@@ -1566,14 +1566,21 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
     if ($limit < 1 || $limit > 100 || $pdo->inTransaction()) {
         throw new InvalidArgumentException('اندازه دسته بازسازی یا وضعیت تراکنش معتبر نیست.');
     }
+    // A worker crash must not leave a job locked forever. Exhausted jobs become
+    // terminally failed; other stale claims return to the retry queue.
     $pdo->exec(
         "UPDATE mod_multilingual_build_queue
-         SET status = 'pending', updated_at = CURRENT_TIMESTAMP
+         SET status = CASE WHEN attempts >= 5 THEN 'failed' ELSE 'pending' END,
+             updated_at = CURRENT_TIMESTAMP
          WHERE status = 'processing' AND updated_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 10 MINUTE)"
     );
+    // Exponential retry delay: 1, 2, 4 and 8 minutes. Five attempts maximum.
     $jobs = $pdo->query(
         "SELECT id, target_type, target_key, locale, reason
-         FROM mod_multilingual_build_queue WHERE status = 'pending'
+         FROM mod_multilingual_build_queue
+         WHERE status = 'pending' AND attempts < 5
+           AND TIMESTAMPDIFF(MINUTE, updated_at, CURRENT_TIMESTAMP) >=
+               CASE attempts WHEN 0 THEN 0 WHEN 1 THEN 1 WHEN 2 THEN 2 WHEN 3 THEN 4 ELSE 8 END
          ORDER BY id ASC LIMIT " . (int) $limit
     )->fetchAll(PDO::FETCH_ASSOC);
     $completed = 0;
@@ -1625,7 +1632,10 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
         } catch (Throwable $exception) {
             error_log('Multilingual rebuild job failed: ' . $exception->getMessage());
             $pdo->prepare(
-                "UPDATE mod_multilingual_build_queue SET status = 'failed' WHERE id = :id"
+                "UPDATE mod_multilingual_build_queue
+                 SET status = CASE WHEN attempts >= 5 THEN 'failed' ELSE 'pending' END,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = :id"
             )->execute(['id' => (int) $job['id']]);
             $failed++;
         }
