@@ -9,7 +9,6 @@ const required = [
   "const libraryPicker=(()=>{",
   "template[data-section-template]",
   "const makeInsertButton=index=>",
-  "canvas.append(makeInsertButton(index))",
   "canvas.append(makeInsertButton(data.sections.length))",
   "builder-library-dialog",
   "preview.srcdoc=",
@@ -35,7 +34,9 @@ assert.ok(styles.includes('.builder-context-menu{position:fixed;z-index:10000;di
 assert.ok(createForm.includes('data-media-picker-url=') && createForm.includes("'/admin/media-picker.php'"), 'new content builder must configure the media picker endpoint');
 assert.ok(editForm.includes('data-media-picker-url=') && editForm.includes("'/admin/media-picker.php'"), 'existing content builder must configure the media picker endpoint');
 assert.ok(createForm.includes('data-section-library-url') && editForm.includes('data-section-library-url'), 'new and existing content builders must expose the reusable section library');
-assert.ok(source.includes('builder-insert') && source.includes('libraryPicker(index)'), 'visual builder must add plus insertion points between sections');
+assert.ok(source.includes('builder-insert') && source.includes('libraryPicker(index)'), 'visual builder must expose the section library insertion control');
+assert.ok(!source.includes('canvas.append(makeInsertButton(index))') && source.includes('canvas.append(makeInsertButton(data.sections.length))'), 'visual builder must show a single plus only after the final section');
+assert.ok(source.includes("querySelectorAll('link[rel=\"stylesheet\"][href],style')") && source.includes('collectHeadStyles(parsed)'), 'full-page HTML stylesheets and embedded CSS must be carried into visual previews');
 assert.ok(createForm.includes('data-html-source') && editForm.includes('data-html-source'), 'both forms must expose the full-page HTML editor');
 assert.ok(!createForm.includes('name="excerpt"') && !editForm.includes('name="excerpt"'), 'excerpt field is removed from the content editor');
 assert.ok(createForm.includes('name="seo_keyword"') && editForm.includes('name="seo_keyword"'), 'both forms expose SEO keyword metadata');
