@@ -70,7 +70,7 @@ $assert(str_contains($pagesRoute, "\$_GET['type'] = 'page'") && str_contains($ar
 $assert(str_contains($create, "'pages.php'") && str_contains($create, "'articles.php'") && str_contains($edit, "'pages.php'") && str_contains($edit, "'articles.php'"), 'create and edit workflows return to the correct content area');
 $assert(str_contains($list, 'class="content-summary" role="status" aria-live="polite"'), 'result count is always announced accessibly');
 $assert(str_contains($list, "(int) \$totalItems"), 'result summary escapes count as integer');
-$assert(str_contains($list, "$type === 'page' ? 'مدیریت برگه‌ها' : 'مدیریت مقالات'"), 'each content route presents its own section heading');
+$assert(str_contains($list, "\$type === 'page' ? 'مدیریت برگه‌ها' : 'مدیریت مقالات'"), 'each content route presents its own section heading');
 $assert(str_contains($list, 'صفحه <?= (int) $page ?> از <?= (int) $totalPages ?>'), 'pagination summary is separate from total count');
 $assert(str_contains($list, 'class="content-summary"'), 'summary remains visible when pagination is not needed');
 $assert(str_contains($list, 'role="status" aria-live="polite"'), 'summary supports assistive technology');
