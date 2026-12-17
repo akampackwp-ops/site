@@ -139,7 +139,6 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'content_archived',
         'content_restored',
         'content_published',
-        'content_unpublished',
         'media_upload_success',
         'media_alt_updated',
         'media_visibility_updated',
