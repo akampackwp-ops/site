@@ -1292,6 +1292,11 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
     if ($limit < 1 || $limit > 100 || $pdo->inTransaction()) {
         throw new InvalidArgumentException('اندازه دسته بازسازی یا وضعیت تراکنش معتبر نیست.');
     }
+    $pdo->exec(
+        "UPDATE mod_multilingual_build_queue
+         SET status = 'pending', updated_at = CURRENT_TIMESTAMP
+         WHERE status = 'processing' AND updated_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 10 MINUTE)"
+    );
     $jobs = $pdo->query(
         "SELECT id, target_type, target_key, locale, reason
          FROM mod_multilingual_build_queue WHERE status = 'pending'
