@@ -26,17 +26,44 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = $_POST['action'] ?? null;
     try {
         if ($action === 'upload') {
-            if (!isset($_FILES['media_file']) || !is_array($_FILES['media_file'])) {
-                throw new InvalidArgumentException('فایلی برای بارگذاری انتخاب نشده است.');
+            $files = $_FILES['media_files'] ?? null;
+            if (!is_array($files) || !is_array($files['name'] ?? null)
+                || !is_array($files['tmp_name'] ?? null) || !is_array($files['error'] ?? null)
+                || !is_array($files['size'] ?? null) || count($files['name']) < 1
+                || count($files['name']) > 20
+                || count($files['tmp_name']) !== count($files['name'])
+                || count($files['error']) !== count($files['name'])
+                || count($files['size']) !== count($files['name'])) {
+                throw new InvalidArgumentException('یک تا ۲۰ تصویر برای بارگذاری انتخاب کنید.');
             }
-            $item = cms_media_repository_create(
-                $pdo,
-                (int) $actor['id'],
-                $_FILES['media_file'],
-                $_POST['alt_text'] ?? ''
-            );
+
+            $uploadedCount = 0;
+            $failedCount = 0;
+            foreach (array_keys($files['name']) as $index) {
+                if (($files['error'][$index] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                    continue;
+                }
+                $upload = [
+                    'name' => $files['name'][$index] ?? null,
+                    'tmp_name' => $files['tmp_name'][$index] ?? null,
+                    'error' => $files['error'][$index] ?? UPLOAD_ERR_NO_FILE,
+                    'size' => $files['size'][$index] ?? null,
+                ];
+                try {
+                    $item = cms_media_repository_create($pdo, (int) $actor['id'], $upload, '');
+                    cms_media_repository_update_visibility($pdo, (string) $item['public_id'], 'public');
+                    $uploadedCount++;
+                } catch (Throwable $uploadException) {
+                    $failedCount++;
+                    error_log('CMS media batch upload item failed: ' . $uploadException->getMessage());
+                }
+            }
+
+            if ($uploadedCount === 0) {
+                throw new InvalidArgumentException('هیچ تصویری بارگذاری نشد؛ فرمت، حجم و تنظیمات آپلود سرور را بررسی کنید.');
+            }
             cms_security_audit_log('media_upload_success', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            header('Location: ' . CMS_BASE_PATH . '/admin/media.php?uploaded=1', true, 303);
+            header('Location: ' . CMS_BASE_PATH . '/admin/media.php?uploaded=' . $uploadedCount . '&failed=' . $failedCount, true, 303);
             exit;
         }
         if ($action === 'update_visibility') {
@@ -79,10 +106,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-foreach (['uploaded' => 'فایل با موفقیت به کتابخانه اضافه شد.', 'updated' => 'متن جایگزین ذخیره شد.', 'deleted' => 'رسانه حذف شد.', 'visibility_updated' => 'وضعیت دسترسی تصویر تغییر کرد.'] as $key => $message) {
+foreach (['updated' => 'متن تصویر ذخیره شد.', 'deleted' => 'رسانه حذف شد.'] as $key => $message) {
     if (isset($_GET[$key]) && $_GET[$key] === '1') {
         $notice = $message;
         break;
+    }
+}
+$uploadedCount = filter_var($_GET['uploaded'] ?? 0, FILTER_VALIDATE_INT);
+$failedCount = filter_var($_GET['failed'] ?? 0, FILTER_VALIDATE_INT);
+if (is_int($uploadedCount) && $uploadedCount > 0) {
+    $notice = number_format($uploadedCount) . ' تصویر به کتابخانه اضافه شد.';
+    if (is_int($failedCount) && $failedCount > 0) {
+        $notice .= ' بارگذاری ' . number_format($failedCount) . ' تصویر ناموفق بود.';
     }
 }
 $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
@@ -120,15 +155,16 @@ $filterQuery = http_build_query(array_filter([
 <header><div><p class="eyebrow">مدیریت فایل‌ها</p><h1>کتابخانه رسانه</h1></div><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a></header>
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($notice !== ''): ?><p class="notice success" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
-<section class="panel">
-<h2>افزودن تصویر</h2>
-<p class="hint">فرمت‌های مجاز: JPEG، PNG و WebP. حداکثر حجم ۱۰ مگابایت و حداکثر ابعاد هر ضلع ۱۰٬۰۰۰ پیکسل است. تصاویر پس از بارگذاری خصوصی می‌مانند و فقط با انتخاب «انتشار عمومی تصویر» در دسترس بازدیدکنندگان قرار می‌گیرند.</p>
-<form method="post" enctype="multipart/form-data" class="media-upload">
+<section class="panel media-upload-panel">
+<form method="post" enctype="multipart/form-data" class="media-upload" data-media-upload>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="upload">
-<label>انتخاب تصویر<input type="file" name="media_file" accept="image/jpeg,image/png,image/webp" required></label>
-<label>متن جایگزین تصویر<input type="text" name="alt_text" maxlength="500" placeholder="توضیح کوتاه و دقیق تصویر"></label>
-<button type="submit">بارگذاری تصویر</button>
+<label class="media-dropzone" tabindex="0" aria-label="انتخاب یا رهاکردن چند تصویر برای بارگذاری">
+<span aria-hidden="true">+</span>
+<input type="file" name="media_files[]" accept="image/jpeg,image/png,image/webp" multiple required>
+</label>
+<p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصاویر را اینجا رها کن یا روی + بزن؛ امکان انتخاب هم‌زمان تا ۲۰ تصویر وجود دارد.</p>
+<button type="submit" class="media-upload-submit">بارگذاری تصاویر</button>
 </form>
 </section>
 <section class="media-library">
@@ -144,61 +180,23 @@ $filterQuery = http_build_query(array_filter([
 <div class="media-grid">
 <?php foreach ($items as $item): ?>
 <article class="media-card">
-<img src="<?= cms_escape(CMS_BASE_PATH . '/admin/media-file.php?id=' . rawurlencode((string) $item['public_id'])) ?>" alt="<?= cms_escape((string) $item['alt_text']) ?>" loading="lazy">
-<?php
-$mediaPublicUrl = CMS_BASE_PATH . '/media.php?id=' . rawurlencode((string) $item['public_id']);
-$mediaCreatedAt = (string) $item['created_at'];
-try {
-    $mediaCreatedAt = (new DateTimeImmutable($mediaCreatedAt))->format('Y-m-d H:i');
-} catch (Throwable) {
-    $mediaCreatedAt = '—';
-}
-?>
-<div class="media-meta">
-<strong><?= cms_escape((string) $item['original_name']) ?></strong>
-<small><?= number_format((int) $item['width']) ?> × <?= number_format((int) $item['height']) ?> پیکسل · <?= number_format((int) $item['file_size'] / 1024, 1) ?> KB</small>
-</div>
-<details class="media-details">
-<summary>جزئیات فایل</summary>
-<dl>
-<div><dt>نوع فایل</dt><dd><?= cms_escape((string) $item['mime_type']) ?></dd></div>
-<div><dt>شناسه رسانه</dt><dd><code><?= cms_escape((string) $item['public_id']) ?></code></dd></div>
-<div><dt>تاریخ ثبت</dt><dd dir="ltr"><?= cms_escape($mediaCreatedAt) ?></dd></div>
-</dl>
-<?php if (($item['visibility'] ?? 'private') === 'public'): ?>
-<label class="media-url-label">نشانی عمومی تصویر<input type="url" readonly value="<?= cms_escape($mediaPublicUrl) ?>" class="media-public-url" dir="ltr"></label>
-<button type="button" class="media-copy" aria-live="polite">کپی نشانی تصویر</button>
-<a class="media-open" href="<?= cms_escape($mediaPublicUrl) ?>" target="_blank" rel="noopener">نمایش تصویر عمومی</a>
-<?php else: ?>
-<p class="media-private-note">این تصویر خصوصی است و نشانی عمومی آن تا زمان انتشار فعال نیست.</p>
-<a class="media-open" href="<?= cms_escape(CMS_BASE_PATH . '/admin/media-file.php?id=' . rawurlencode((string) $item['public_id'])) ?>" target="_blank" rel="noopener">پیش‌نمایش خصوصی تصویر</a>
-<?php endif; ?>
-</details>
-<p class="media-visibility <?= ($item['visibility'] ?? 'private') === 'public' ? 'is-public' : 'is-private' ?>"><?= ($item['visibility'] ?? 'private') === 'public' ? 'قابل نمایش عمومی' : 'خصوصی؛ فقط مدیران' ?></p>
-<form method="post" class="media-visibility-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="update_visibility">
-<input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<input type="hidden" name="visibility" value="<?= ($item['visibility'] ?? 'private') === 'public' ? 'private' : 'public' ?>">
-<button type="submit" class="<?= ($item['visibility'] ?? 'private') === 'public' ? 'danger' : '' ?>"><?= ($item['visibility'] ?? 'private') === 'public' ? 'خصوصی‌کردن تصویر' : 'انتشار عمومی تصویر' ?></button>
-</form>
+<img src="<?= cms_escape(CMS_BASE_PATH . '/media.php?id=' . rawurlencode((string) $item['public_id'])) ?>" alt="<?= cms_escape((string) $item['alt_text']) ?>" loading="lazy" width="<?= max(1, (int) $item['width']) ?>" height="<?= max(1, (int) $item['height']) ?>">
 <form method="post" class="media-edit">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="update_alt">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<label>متن جایگزین<input type="text" name="alt_text" maxlength="500" value="<?= cms_escape((string) $item['alt_text']) ?>"></label>
+<input type="text" name="alt_text" maxlength="500" value="<?= cms_escape((string) $item['alt_text']) ?>" placeholder="متن تصویر را وارد کنید" aria-label="متن تصویر را وارد کنید">
 <button type="submit">ذخیره متن</button>
 </form>
-<form method="post" class="media-delete">
+<form method="post" class="media-delete" data-media-delete>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="delete">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
-<button type="submit" class="danger">حذف تصویر</button>
+<button type="submit" class="danger" aria-label="حذف تصویر">حذف</button>
 </form>
 </article>
 <?php endforeach; ?>
-</div>
-<?php endif; ?>
+</div><?php endif; ?>
 <nav class="pagination" aria-label="صفحه‌های کتابخانه">
 <?php if ($page > 1): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php?' . $filterQuery . ($filterQuery !== '' ? '&' : '') . 'page=' . ($page - 1)) ?>">صفحه قبلی</a><?php endif; ?>
 <span>صفحه <?= $page ?> از <?= $totalPages ?></span>
