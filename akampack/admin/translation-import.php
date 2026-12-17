@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 
 cms_admin_security_headers();
-$user = cms_require_permission('settings.manage');
+$user = cms_require_permission('translations.manage');
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     http_response_code(405);
