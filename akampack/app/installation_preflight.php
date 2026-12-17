@@ -1,6 +1,17 @@
 <?php
 declare(strict_types=1);
 
+/** Reject empty, relative, or control-character-containing filesystem input before PHP path APIs run. */
+function cms_installation_path_input_is_valid(mixed $path): bool
+{
+    return is_string($path)
+        && trim($path) !== ''
+        && preg_match('/[\\x00-\\x1F\\x7F]/', $path) !== 1
+        && (preg_match('/\\A[a-z]:[\\\\\\/]/i', $path) === 1
+            || str_starts_with($path, '/')
+            || (PHP_OS_FAMILY === 'Windows' && str_starts_with(str_replace('\\\\', '/', $path), '//')));
+}
+
 /** Compare canonical paths using the selected platform's path semantics. */
 function cms_installation_path_is_within(string $candidate, string $parent, bool $windows = PHP_OS_FAMILY === 'Windows'): bool
 {
@@ -133,17 +144,20 @@ function cms_installation_preflight(array $options): array
     $projectInput = $options['project_root'] ?? '';
     $documentInput = $options['document_root'] ?? '';
     $privateInput = $options['private_path'] ?? '';
-    $projectRoot = is_string($projectInput) && $projectInput !== '' ? realpath($projectInput) : false;
-    $documentRoot = is_string($documentInput) && $documentInput !== '' ? realpath($documentInput) : false;
-    $privatePath = is_string($privateInput) && $privateInput !== '' ? realpath($privateInput) : false;
+    $projectInputValid = cms_installation_path_input_is_valid($projectInput);
+    $documentInputValid = cms_installation_path_input_is_valid($documentInput);
+    $privateInputValid = cms_installation_path_input_is_valid($privateInput);
+    $projectRoot = $projectInputValid ? realpath($projectInput) : false;
+    $documentRoot = $documentInputValid ? realpath($documentInput) : false;
+    $privatePath = $privateInputValid ? realpath($privateInput) : false;
 
     $projectValid = $projectRoot !== false && is_dir($projectRoot)
-        && is_string($projectInput) && !cms_installation_path_has_symlink_component($projectInput)
+        && $projectInputValid && !cms_installation_path_has_symlink_component($projectInput)
         && !cms_installation_path_is_root($projectRoot);
     $documentValid = $documentRoot !== false && is_dir($documentRoot)
-        && is_string($documentInput) && !cms_installation_path_has_symlink_component($documentInput);
+        && $documentInputValid && !cms_installation_path_has_symlink_component($documentInput);
     $privateValid = $privatePath !== false && is_dir($privatePath)
-        && is_string($privateInput) && !cms_installation_path_has_symlink_component($privateInput);
+        && $privateInputValid && !cms_installation_path_has_symlink_component($privateInput);
 
     $add('Project directory', $projectValid, $projectValid
         ? 'Project directory exists.' : 'Project directory is missing or invalid.');
