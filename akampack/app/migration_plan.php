@@ -429,6 +429,27 @@ function cms_migration_content_schema_state(PDO $pdo): string
         : 'inconsistent';
 }
 
+/** Inspect the SEO keyword column introduced by migration 013. */
+function cms_migration_content_seo_keyword_state(PDO $pdo): string
+{
+    $statement = $pdo->query(
+        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'
+           AND COLUMN_NAME = 'seo_keyword'"
+    );
+    $column = $statement->fetch(PDO::FETCH_ASSOC);
+    if ($column === false) {
+        return 'missing';
+    }
+    return strtolower((string) ($column['COLUMN_TYPE'] ?? '')) === 'varchar(255)'
+        && ($column['IS_NULLABLE'] ?? null) === 'YES'
+        && ($column['COLUMN_DEFAULT'] ?? null) === null
+        && (string) ($column['EXTRA'] ?? '') === ''
+        ? 'present'
+        : 'inconsistent';
+}
+
 /** Validate the media metadata schema before recording migration 008. */
 function cms_migration_media_column_state(
     array $tableInfo,
