@@ -263,14 +263,20 @@ function cms_content_json_load(string $type, string $id): array
 /** Validate the persisted envelope and its source-language content tree. */
 function cms_content_json_validate_document(mixed $document, string $type, string $id): void
 {
+    $updatedAt = is_array($document) && is_string($document['updated_at'] ?? null)
+        ? DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:sP', $document['updated_at'])
+        : false;
+    $dateErrors = DateTimeImmutable::getLastErrors();
+    $updatedAtIsValid = $updatedAt instanceof DateTimeImmutable
+        && ($dateErrors === false || ($dateErrors['warning_count'] === 0 && $dateErrors['error_count'] === 0))
+        && $updatedAt->format('Y-m-d\\TH:i:sP') === $document['updated_at'];
     if (!is_array($document) || array_is_list($document)
         || ($document['format'] ?? null) !== CMS_CONTENT_JSON_FORMAT
         || ($document['content_id'] ?? null) !== $id
         || ($document['content_type'] ?? null) !== $type
         || ($document['source_locale'] ?? null) !== 'fa-IR'
         || !is_int($document['revision'] ?? null) || $document['revision'] < 1
-        || !is_string($document['updated_at'] ?? null)
-        || preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+\d{2}:\d{2}\z/D', $document['updated_at']) !== 1
+        || !$updatedAtIsValid
         || !is_array($document['content'] ?? null) || array_is_list($document['content'])) {
         throw new RuntimeException('The private JSON document envelope is invalid.');
     }
