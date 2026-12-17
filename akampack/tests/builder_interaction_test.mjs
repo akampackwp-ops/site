@@ -107,7 +107,7 @@ const required = [
   "data-mode-code",
   "new DOMParser().parseFromString(raw,'text/html')",
   "type:'html',html:node.outerHTML",
-  "frame.setAttribute('sandbox','')",
+  "frame.setAttribute('sandbox','allow-same-origin')",
   "builder-html-preview",
   "status.textContent='HTML به '+sections.length",
 
