@@ -65,3 +65,7 @@
 - [دور دوم پژوهش سایت رسمی و صنعت فیلم](market-research/official-site-and-film-industry-research-round-02-2026-11-09.md) — ده محور بررسی وبلاگ، صفحات محصولات، زبان‌ها، ویدئوهای نمایشگاهی، استانداردهای ASTM/ISO/EN، دیتاشیت‌های مرجع و تعارض‌های نیازمند تأیید.
 - [بازبینی ظرفیت، صنایع، مشتریان و صادرات — 2026-11-22](knowledge/content-review-capacity-industries-customers-exports-2026-11-22.md)
 - [بازبینی پایداری، گواهی‌ها، متن دمو و بسته مدیریت — 2026-11-22](knowledge/content-review-sustainability-certificates-copy-management-2026-11-22.md)
+
+## آمادگی ردیابی و فراخوان
+
+- [قالب مانور آزمایشی ردیابی و فراخوان محصول](knowledge/mock-product-traceability-and-recall-drill-template.md) — سناریو، ردیابی رو به جلو و معکوس، تطبیق مقدارها، خط زمانی، ارزیابی شکاف‌ها و اقدامات اصلاحی. این قالب پیشنهادی است و اجرای واقعی مانور را اثبات نمی‌کند.
