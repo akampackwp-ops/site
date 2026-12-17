@@ -78,6 +78,7 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
         exit('صفحه پیدا نشد.');
     }
     // Combine a simultaneous locale-prefix and slug change into one redirect hop.
+    $prefixRedirectStatus = 301;
     if ($type === 'page' || $type === 'article') {
         $slugRedirectFile = $published . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html';
         if (!is_link($slugRedirectFile) && is_file($slugRedirectFile)
@@ -93,6 +94,7 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
                 && is_string($slugRedirect['slug'] ?? null)
                 && preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slugRedirect['slug']) === 1) {
                 $slug = $slugRedirect['slug'];
+                $prefixRedirectStatus = (int) $slugRedirect['status'];
             }
         }
     }
@@ -105,7 +107,7 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
     } else {
         $target = $basePath . '/' . $prefixRedirectTarget . '/' . $type . '/' . rawurlencode($slug) . '/';
     }
-    header('Location: ' . $target, true, 301);
+    header('Location: ' . $target, true, $prefixRedirectStatus);
     exit;
 }
 
