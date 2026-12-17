@@ -77,6 +77,12 @@ try {
     $assert(cms_installation_path_is_within($documentRoot, $documentRoot), 'path equal to DocumentRoot is recognized as inside');
     $assert(!cms_installation_path_is_within($documentRoot . '-backup', $documentRoot), 'path prefix without separator is not treated as inside');
     $assert(cms_installation_path_is_within('C:\\XAMPP\\PRIVATE\\STORE', 'c:\\xampp', true), 'Windows path comparison is case insensitive');
+    if (function_exists('mb_strtolower')) {
+        $assert(cms_installation_path_is_within('C:\\XAMPP\\ÄRGER\\PRIVATE', 'c:\\xampp\\ärger', true), 'Windows path comparison folds Unicode case');
+        $assert(!cms_installation_path_is_within('C:\\XAMPP\\ÄRGER-OTHER\\PRIVATE', 'c:\\xampp\\ärger', true), 'Unicode case folding preserves component boundaries');
+    } else {
+        $assert(cms_installation_path_is_within('C:\\XAMPP\\PRIVATE\\STORE', 'c:\\xampp', true), 'Windows containment fails closed when Unicode case folding is unavailable');
+    }
     $assert(cms_installation_path_is_root('C:\\', true), 'Windows drive root is rejected as a private storage target');
     $assert(cms_installation_path_is_root('/', false), 'POSIX filesystem root is recognized');
     $assert(!cms_installation_path_has_symlink_component($privateRoot), 'normal absolute private path has no symlink components');
@@ -291,6 +297,10 @@ $assert(strpos($bootstrapSource, 'if (is_link($rootConfig))') < strpos($bootstra
 $assert(str_contains($helperSource, "'Private storage permissions'"), 'preflight reports private root permission status');
 $assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
 $assert(str_contains($helperSource, 'function cms_installation_path_input_is_valid') && str_contains($helperSource, 'trim($path)'), 'shared helper validates path input before filesystem APIs');
+$assert(str_contains($helperSource, 'function cms_installation_path_comparison_key') && str_contains($helperSource, "mb_strtolower($normalized, 'UTF-8')"), 'Windows path comparison uses Unicode-aware case folding');
+$assert(str_contains($installerSource, 'cms_installation_path_is_within($privatePath, $documentRoot)'), 'installer uses shared fail-closed path containment');
+$assert(str_contains($bootstrapSource, 'cms_installation_path_is_within($privatePath, $documentRoot)'), 'bootstrap uses shared fail-closed path containment');
+$assert(!str_contains($installerSource, 'strtolower($privateNormalized)') && !str_contains($bootstrapSource, 'strtolower($privateNormalized)'), 'installer and bootstrap do not use ASCII-only path folding');
 $assert(str_contains($helperSource, 'strlen($path) > 4096'), 'shared path validator enforces a byte-bounded input length');
 $assert(str_contains($helperSource, 'if ($windows) {') && str_contains($helperSource, 'return cms_installation_windows_path_is_safe($normalized);'), 'shared helper delegates Windows paths to the strict platform parser');
 $assert(str_contains($helperSource, 'function cms_installation_windows_path_is_safe') && str_contains($helperSource, 'CONOUT') && str_contains($helperSource, "'//?/'"), 'Windows path helper rejects device namespaces and reserved path components');
