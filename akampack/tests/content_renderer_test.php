@@ -33,6 +33,7 @@ $throws(static fn () => cms_content_render_sections(['sections' => [['type' => '
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/../private/file.webp']]]), 'local image path traversal rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/%2e%2e/private/file.webp']]]), 'percent-encoded local image traversal rejected');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/%252e%252e/private/file.webp']]]), 'multiply encoded local image traversal rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/file%3f/../private/file.webp?cache=1']]]), 'encoded query delimiter cannot hide local path traversal');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/%5cprivate/file.webp']]]), 'percent-encoded local backslashes rejected');
 
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => 'https://example.com\\\\@evil.test/image.webp']]]), 'backslashes in HTTPS image URLs rejected');
