@@ -341,7 +341,7 @@ $assert(str_contains($create, 'formaction="<?= cms_escape(CMS_BASE_PATH . \'/adm
 $assert(str_contains($edit, 'name="content_type"') && str_contains($edit, 'name="expected_hash"'), 'edit preview carries type and optimistic version identity');
 $assert(str_contains($renderer, 'htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, \'UTF-8\')'), 'shared renderer escapes user content');
 $assert(str_contains($renderer, 'function cms_content_render_image_url_is_valid(string $url): bool'), 'renderer centralizes image URL validation');
-$assert(str_contains($renderer, 'rawurldecode($url)') && str_contains($renderer, "\$segment === '.' || \$segment === '..'"), 'renderer rejects encoded local path traversal');
+$assert(str_contains($renderer, 'rawurldecode($decoded)') && str_contains($renderer, "explode('/', \$decoded)") && str_contains($renderer, "\$segment === '.' || \$segment === '..'"), 'renderer rejects encoded local path traversal');
 $assert(str_contains($renderer, "str_contains(\$decoded, '\\\\')"), 'renderer rejects encoded backslashes after URL decoding');
 $assert(str_contains($contentAdmin, "cms_content_render_image_url_is_valid(\$imageUrl)"), 'admin source validation delegates to the shared renderer URL policy');
 $assert(str_contains($builder, 'decodeURIComponent(decoded)') && str_contains($builder, 'pass<8'), 'builder checks repeated percent encoding before accepting local image paths');
