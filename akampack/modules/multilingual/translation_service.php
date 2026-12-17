@@ -1644,6 +1644,25 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     try {
         $pdo->beginTransaction();
         $transactionStarted = true;
+        $lockedSource = $pdo->prepare(
+            'SELECT source_hash, status FROM content_items WHERE public_id = :id FOR UPDATE'
+        );
+        $lockedSource->execute(['id' => $sourceId]);
+        $lockedSourceRow = $lockedSource->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($lockedSourceRow) || $lockedSourceRow['status'] !== 'published'
+            || !is_string($lockedSourceRow['source_hash'])
+            || !hash_equals($publishSourceHash, $lockedSourceRow['source_hash'])) {
+            throw new RuntimeException('منبع فارسی هنگام انتشار تغییر کرده است؛ ترجمه باید دوباره ساخته شود.');
+        }
+        $lockedLanguage = $pdo->prepare(
+            'SELECT is_enabled, is_source FROM mod_multilingual_languages WHERE locale = :locale FOR UPDATE'
+        );
+        $lockedLanguage->execute(['locale' => $locale]);
+        $lockedLanguageRow = $lockedLanguage->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($lockedLanguageRow) || (int) $lockedLanguageRow['is_enabled'] !== 1
+            || (int) $lockedLanguageRow['is_source'] === 1) {
+            throw new RuntimeException('زبان مقصد هنگام انتشار غیرفعال شده است.');
+        }
         $update = $pdo->prepare(
             "UPDATE mod_multilingual_entries
              SET category_id = :category_id, slug = :slug, title = :title, excerpt = :excerpt,
