@@ -226,7 +226,7 @@ const render=()=>{
  if(!data.sections.length){const empty=el('div','builder-empty');empty.append(el('strong','','صفحه هنوز سکشنی ندارد.'),el('p','','از دکمه‌های بالا یک سکشن اضافه کنید؛ پیش‌نمایش بلافاصله ساخته می‌شود.'));canvas.append(empty);}
  let hasPrimaryHeading=false;
  data.sections.forEach((s,i)=>{
-  const card=el('section','builder-section palette-'+s.palette+(s.type==='hero'?' is-hero':'')+(s.type==='image_text'?' image-'+s.image_position:''));card.dataset.sectionIndex=String(i);card.setAttribute('aria-label','سکشن '+(i+1));card.tabIndex=0;
+  const card=el('section','builder-section palette-'+s.palette+(s.type==='hero'?' is-hero':'')+(s.type==='image_text'?' image-'+s.image_position:''));card.dataset.sectionIndex=String(i);card.setAttribute('aria-label','سکشن '+(i+1));card.setAttribute('aria-haspopup','menu');card.tabIndex=0;
   const tools=el('div','builder-section-tools');tools.append(el('span','builder-section-name',(i+1)+' · '+(s.type==='hero'?'معرفی':s.type==='image_text'?'متن و تصویر':'متن')));
   const drag=el('button','builder-tool-button builder-drag-handle','جابجایی');drag.type='button';drag.draggable=true;drag.setAttribute('aria-label','کشیدن برای جابه‌جایی سکشن '+(i+1));drag.title='برای جابه‌جایی، بکشید و رها کنید';
   drag.addEventListener('dragstart',event=>{if(!event.dataTransfer){draggedSectionIndex=-1;return;}draggedSectionIndex=i;event.dataTransfer.setData('text/plain',String(i));event.dataTransfer.effectAllowed='move';card.classList.add('is-dragging');});
