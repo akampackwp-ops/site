@@ -32,4 +32,16 @@ $assert(
     'Both routes must retain the last-active-super-admin guard.'
 );
 
+$actorRoleCheck = strpos($roleEditSource, 'SELECT 1 FROM user_roles WHERE user_id = :user_id AND role_id = :role_id FOR UPDATE');
+$targetRoleRead = strpos($roleEditSource, '$currentQuery->execute([\'id\' => $userId]);');
+$grantGuard = strpos($roleEditSource, 'if ($submittedSuperAdmin && !$targetHasSuperAdmin)');
+$preserveGuard = strpos($roleEditSource, 'if ($targetHasSuperAdmin)');
+$roleOptionsFilter = strpos($roleEditSource, "WHERE slug <> 'super_admin'");
+$assert($actorRoleCheck !== false, 'Role edit route must recheck the acting administrator role inside the transaction.');
+$assert($roleEditRoleLock !== false && $actorRoleCheck !== false && $roleEditRoleLock < $actorRoleCheck, 'Super-admin role row must be locked before checking the actor assignment.');
+$assert($actorRoleCheck !== false && $roleEditTargetLock !== false && $actorRoleCheck < $roleEditTargetLock, 'Actor role assignment must be checked before target account locking.');
+$assert($grantGuard !== false, 'A non-super-admin role manager must not be able to grant super-admin.');
+$assert($preserveGuard !== false, 'A non-super-admin role manager must not remove an existing super-admin assignment.');
+$assert($roleOptionsFilter !== false, 'Super-admin role must be hidden from non-super-admin role managers.');
+
 echo 'User role concurrency source checks passed (' . $assertions . " assertions).\n";
