@@ -182,6 +182,19 @@ try {
     $throws(static fn () => cms_content_repository_list($pdo, 'page', 10, 0, '', 'unknown'), 'unknown status rejected');
     $tests += 6;
 
+    $articleSearchFixture = cms_content_repository_create_draft($pdo, 7, [
+        'content_type' => 'article',
+        'title' => 'عنوان مستقل مقاله',
+        'slug' => 'private-slug-token',
+    ], ['title' => 'محتوای مقاله']);
+    $assert(cms_content_repository_list($pdo, 'article', 10, 0, 'private-slug-token') === [],
+        'article search does not match slug text');
+    $assert(cms_content_repository_count($pdo, 'article', 'private-slug-token') === 0,
+        'article count search does not match slug text');
+    $assert(count(cms_content_repository_list($pdo, 'article', 10, 0, 'عنوان مستقل')) === 1,
+        'article search matches title text');
+    $tests += 3;
+
     $second = cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page', 'title' => 'درباره', 'slug' => 'about',
     ], ['title' => 'درباره ما']);
