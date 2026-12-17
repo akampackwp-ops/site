@@ -1,0 +1,34 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/content_renderer.php';
+
+$checks = 0;
+$assert = static function (bool $ok, string $message) use (&$checks): void {
+    $checks++;
+    if (!$ok) {
+        throw new RuntimeException('Content renderer test failed: ' . $message);
+    }
+};
+$throws = static function (callable $call, string $message) use ($assert): void {
+    try { $call(); } catch (InvalidArgumentException) { $assert(true, $message); return; }
+    $assert(false, $message);
+};
+
+$rendered = cms_content_render_document(['title' => 'عنوان', 'sections' => [
+    ['type' => 'hero', 'eyebrow' => 'معرفی', 'heading' => 'سلام', 'body' => "خط اول\nخط دوم", 'palette' => 'dark'],
+    ['type' => 'image_text', 'heading' => 'تصویر', 'image_url' => '/media/a.webp', 'image_position' => 'left', 'palette' => 'muted'],
+]]);
+$assert(str_contains($rendered, 'content-section--hero content-section--dark'), 'hero palette is reflected in shared markup');
+$assert(str_contains($rendered, '<h1 class="content-section__heading">سلام</h1>'), 'hero heading uses h1');
+$assert(str_contains($rendered, 'content-section--image-left'), 'image position is reflected in shared markup');
+$assert(str_contains($rendered, 'loading="lazy" decoding="async"'), 'section images are lazy decoded');
+$assert(str_contains($rendered, 'خط اول<br>') && str_contains($rendered, 'خط دوم'), 'plain text newlines are rendered safely');
+$escaped = cms_content_render_document(['title' => '<script>alert(1)</script>', 'body' => '<img src=x onerror=alert(1)>']);
+$assert(!str_contains($escaped, '<script>') && !str_contains($escaped, '<img src=x'), 'legacy body and title are escaped as text');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'video']]]), 'unknown section types rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'palette' => 'neon']]]), 'unknown palettes rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => 'javascript:alert(1)']]]), 'executable image schemes rejected');
+$throws(static fn () => cms_content_render_sections(['sections' => array_fill(0, 51, ['type' => 'text'])]), 'more than fifty sections rejected');
+
+echo 'OK: ' . $checks . " assertions\\n";
