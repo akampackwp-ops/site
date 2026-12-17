@@ -18,7 +18,11 @@ function cms_content_render_image_url_is_valid(string $url): bool
     }
 
     if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
-        $decoded = $url;
+        $path = parse_url($url, PHP_URL_PATH);
+        if (!is_string($path) || $path === '') {
+            return false;
+        }
+        $decoded = $path;
         for ($decodePass = 0; $decodePass < 8; $decodePass++) {
             $nextDecoded = rawurldecode($decoded);
             if ($nextDecoded === $decoded) {
@@ -29,10 +33,6 @@ function cms_content_render_image_url_is_valid(string $url): bool
         if (rawurldecode($decoded) !== $decoded
             || str_contains($decoded, '\\')
             || preg_match('/[\x00-\x20\x7f]/', $decoded) === 1) {
-            return false;
-        }
-        $path = parse_url($decoded, PHP_URL_PATH);
-        if (!is_string($path) || $path === '') {
             return false;
         }
         foreach (explode('/', $path) as $segment) {
