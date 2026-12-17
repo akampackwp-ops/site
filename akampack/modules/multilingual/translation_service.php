@@ -2278,15 +2278,23 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
          WHERE source_content_id = :source_id AND source_hash <> :source_hash
            AND status IN ('pending','processing','failed')"
     )->execute(['source_id' => $sourceId, 'source_hash' => $source['source_hash']]);
-    $locales = $pdo->query(
-        'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
-    )->fetchAll(PDO::FETCH_COLUMN);
+    $locales = $pdo->prepare(
+        "SELECT l.locale
+         FROM mod_multilingual_languages l
+         LEFT JOIN mod_multilingual_entries e
+           ON e.source_content_id = :source_id AND e.locale = l.locale
+         WHERE l.is_enabled = 1 AND l.is_source = 0
+           AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> :source_hash
+                OR e.status <> 'published' OR e.equivalence_verified <> 1)"
+    );
+    $locales->execute(['source_id' => $sourceId, 'source_hash' => $source['source_hash']]);
+    $translationLocales = $locales->fetchAll(PDO::FETCH_COLUMN);
     $translationQueue = $pdo->prepare(
         "INSERT INTO mod_multilingual_translation_jobs (source_content_id, locale, source_hash, status)
          VALUES (:source_id, :locale, :source_hash, 'pending')
          ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP"
     );
-    foreach ($locales as $locale) {
+    foreach ($translationLocales as $locale) {
         $translationQueue->execute([
             'source_id' => $sourceId,
             'locale' => (string) $locale,
