@@ -39,3 +39,32 @@ function cms_require_permission(string $permission): array
 
     return $user;
 }
+
+/**
+ * Revalidate and lock an actor's permission inside the caller's mutation transaction.
+ * This is a locking read so concurrent permission revocation cannot slip between
+ * the route-level check and the protected write.
+ */
+function cms_authorization_lock_permission(PDO $pdo, int $userId, string $permission): bool
+{
+    if ($userId < 1 || !$pdo->inTransaction()
+        || preg_match('/\\A[a-z][a-z0-9_.-]{1,99}\\z/D', $permission) !== 1) {
+        return false;
+    }
+
+    $statement = $pdo->prepare(
+        'SELECT u.id
+         FROM users u
+         INNER JOIN user_roles ur ON ur.user_id = u.id
+         INNER JOIN role_permissions rp ON rp.role_id = ur.role_id
+         INNER JOIN permissions p ON p.id = rp.permission_id
+         WHERE u.id = :user_id
+           AND u.status = \'active\'
+           AND p.slug = :permission
+         LIMIT 1
+         FOR UPDATE'
+    );
+    $statement->execute(['user_id' => $userId, 'permission' => $permission]);
+    return $statement->fetchColumn() !== false;
+}
+
