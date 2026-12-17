@@ -494,11 +494,14 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         || !is_string($direction) || !in_array($direction, ['ltr', 'rtl'], true)) {
         throw new InvalidArgumentException('تنظیمات زبان مقصد معتبر نیست.');
     }
-    $existing = $pdo->prepare('SELECT is_enabled, url_prefix FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
+    $existing = $pdo->prepare('SELECT is_enabled, url_prefix, direction, native_name, english_name FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
     $existing->execute(['locale' => $locale]);
     $existingRow = $existing->fetch(PDO::FETCH_ASSOC);
     $wasEnabled = is_array($existingRow) ? $existingRow['is_enabled'] : false;
     $oldPrefix = is_array($existingRow) ? (string) $existingRow['url_prefix'] : null;
+    $settingsChanged = is_array($existingRow)
+        && ((string) $existingRow['direction'] !== $direction
+            || (string) $existingRow['native_name'] !== trim($native));
     if (!$enabled) {
         $pdo->prepare(
             "UPDATE mod_multilingual_translation_jobs
@@ -532,7 +535,8 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     cms_multilingual_queue_source_chrome($pdo);
     if ($enabled && ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null)) {
         cms_multilingual_queue_locale_refresh($pdo, $locale);
-    } elseif ($enabled && $oldPrefix !== null && $oldPrefix !== $urlPrefix) {
+        cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
+    } elseif ($enabled && (($oldPrefix !== null && $oldPrefix !== $urlPrefix) || $settingsChanged)) {
         cms_multilingual_build_shared_chrome($pdo, $locale, true);
         cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
     }
