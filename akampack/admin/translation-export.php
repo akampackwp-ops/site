@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 
 cms_admin_security_headers();
-cms_require_permission('translations.manage');
+cms_require_permission('settings.manage');
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     header('Allow: GET, HEAD');
     http_response_code(405);
