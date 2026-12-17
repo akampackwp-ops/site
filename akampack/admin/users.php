@@ -72,6 +72,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif ($error === '') {
                     try {
                         $pdo->beginTransaction();
+                        if ($selectedRoleIds !== []) {
+                            $actorPermissionLock = $pdo->prepare(
+                                "SELECT 1
+                                 FROM users u
+                                 INNER JOIN user_roles ur ON ur.user_id = u.id
+                                 INNER JOIN role_permissions rp ON rp.role_id = ur.role_id
+                                 INNER JOIN permissions p ON p.id = rp.permission_id
+                                 WHERE u.id = :user_id AND u.status = 'active'
+                                   AND p.slug = 'roles.manage'
+                                 LIMIT 1 FOR UPDATE"
+                            );
+                            $actorPermissionLock->execute(['user_id' => (int) $actor['id']]);
+                            if ($actorPermissionLock->fetchColumn() === false) {
+                                throw new RuntimeException('Role-management permission was revoked.');
+                            }
+                        }
                         $insert = $pdo->prepare(
                             "INSERT INTO users (username, password_hash, status) VALUES (:username, :password_hash, 'active')"
                         );
