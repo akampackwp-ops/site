@@ -46,14 +46,14 @@
             status.textContent = 'تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل در هر نوبت.';
             return;
         }
-        status.textContent = 'در حال بررسی ' + files.length + ' تصویر…';
+        status.textContent = 'در حال بررسی ' + files.length + ' فایل…';
         const error = await validateFiles(files);
         if (error) {
             status.textContent = error;
             input.value = '';
             return;
         }
-        status.textContent = files.length + ' تصویر آماده بارگذاری است.';
+        status.textContent = files.length + ' فایل آماده بارگذاری است.';
     };
 
     if (form && input && dropzone && status) {
