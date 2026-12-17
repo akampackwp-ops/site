@@ -22,7 +22,8 @@ if (!is_string($id) || !cms_media_public_id_is_valid($id)) {
 
 try {
     $item = cms_media_repository_find(cms_db($config), $id);
-    if ($item === null || !in_array($item['mime_type'], ['image/jpeg', 'image/png', 'image/webp'], true)) {
+    $allowed = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
+    if ($item === null || !in_array($item['mime_type'], $allowed, true)) {
         http_response_code(404);
         exit;
     }
@@ -37,26 +38,79 @@ try {
     exit;
 }
 
-$etag = '"' . hash('sha256', $id . ':' . (string) $item['stored_name'] . ':' . (string) $item['file_size']) . '"';
+$size = (int) $item['file_size'];
+$etag = '"' . hash('sha256', $id . ':' . (string) $item['stored_name'] . ':' . $size) . '"';
 header('Content-Type: ' . $item['mime_type']);
-header('Content-Length: ' . (int) $item['file_size']);
-header('Content-Disposition: inline; filename="media-' . $id . '"');
+header('Accept-Ranges: bytes');
+header('Content-Disposition: inline; filename="media-' . $id . '.' . ($item['mime_type'] === 'video/mp4' ? 'mp4' : ($item['mime_type'] === 'video/webm' ? 'webm' : 'bin')) . '"');
 header('Cache-Control: public, max-age=0, must-revalidate');
 header('ETag: ' . $etag);
 header('X-Content-Type-Options: nosniff');
 header('Cross-Origin-Resource-Policy: same-site');
-header("Content-Security-Policy: default-src 'none'; sandbox");
+
 if (trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) {
     http_response_code(304);
-    header_remove('Content-Length');
     exit;
 }
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
-    $handle = @fopen($path, 'rb');
-    if ($handle === false) {
-        http_response_code(404);
+
+$start = 0;
+$end = $size > 0 ? $size - 1 : 0;
+$range = $_SERVER['HTTP_RANGE'] ?? '';
+$ifRange = trim((string) ($_SERVER['HTTP_IF_RANGE'] ?? ''));
+if (is_string($range) && $range !== '' && ($ifRange === '' || hash_equals($etag, $ifRange))) {
+    if (str_contains($range, ',') || preg_match('/\Abytes=(\d*)-(\d*)\z/D', trim($range), $matches) !== 1) {
+        header('Content-Range: bytes */' . $size);
+        http_response_code(416);
         exit;
     }
-    fpassthru($handle);
-    fclose($handle);
+    if ($matches[1] === '' && $matches[2] === '') {
+        header('Content-Range: bytes */' . $size);
+        http_response_code(416);
+        exit;
+    }
+    if ($matches[1] === '') {
+        $suffix = (int) $matches[2];
+        if ($suffix < 1 || $size < 1) {
+            header('Content-Range: bytes */' . $size);
+            http_response_code(416);
+            exit;
+        }
+        $start = max(0, $size - $suffix);
+    } else {
+        $start = (int) $matches[1];
+        $end = $matches[2] === '' ? $end : min($end, (int) $matches[2]);
+    }
+    if ($start >= $size || $end < $start) {
+        header('Content-Range: bytes */' . $size);
+        http_response_code(416);
+        exit;
+    }
+    http_response_code(206);
+    header('Content-Range: bytes ' . $start . '-' . $end . '/' . $size);
 }
+$length = $end - $start + 1;
+header('Content-Length: ' . $length);
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD') {
+    exit;
+}
+$handle = @fopen($path, 'rb');
+if ($handle === false || fseek($handle, $start) !== 0) {
+    if (is_resource($handle)) {
+        fclose($handle);
+    }
+    http_response_code(404);
+    exit;
+}
+$remaining = $length;
+while ($remaining > 0 && !feof($handle)) {
+    $chunk = fread($handle, min(1024 * 1024, $remaining));
+    if ($chunk === false || $chunk === '') {
+        break;
+    }
+    echo $chunk;
+    $remaining -= strlen($chunk);
+    if (connection_aborted()) {
+        break;
+    }
+}
+fclose($handle);
