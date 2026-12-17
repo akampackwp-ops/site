@@ -107,10 +107,12 @@ const mediaPicker=(()=>{
   if(!mediaEndpoint){message.textContent='مسیر امن کتابخانه رسانه پیکربندی نشده است.';return;}
   const sequence=++requestSequence;requestController?.abort();requestController=new AbortController();message.textContent='در حال دریافت فایل‌ها…';list.replaceChildren();pages.replaceChildren();
   const params=new URLSearchParams({page:String(Number.isSafeInteger(page)&&page>0?Math.min(page,100000):1)});
+  let failureMessage='اتصال به کتابخانه رسانه برقرار نشد؛ اتصال و نشانی سایت را بررسی کنید.';
   try{
    const response=await fetch(mediaEndpoint.requestUrl+'?'+params.toString(),{credentials:'same-origin',cache:'no-store',signal:requestController.signal,headers:{Accept:'application/json'}});
-   if(!response.ok||response.redirected)throw new Error('media picker request failed or redirected');
-   if((response.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='application/json')throw new Error('unexpected media picker content type');
+   if(!response.ok){failureMessage='دریافت کتابخانه رسانه ناموفق بود (HTTP '+response.status+'). '+(response.status===401||response.status===403?'نشست ورود یا دسترسی کاربر را بررسی کنید.':response.status>=500?'خطای داخلی PHP رخ داده است؛ گزارش خطای PHP را بررسی کنید.':'پاسخ سرور نامعتبر است.');throw new Error('media picker HTTP '+response.status);}
+   if(response.redirected){failureMessage='درخواست کتابخانه به صفحه دیگری منتقل شد؛ احتمالاً نشست مدیریت منقضی شده است.';throw new Error('media picker redirected');}
+   if((response.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='application/json'){failureMessage='سرور به‌جای اطلاعات JSON، صفحه یا پاسخ دیگری فرستاد؛ مسیر و خطای PHP را بررسی کنید.';throw new Error('unexpected media picker content type');}
    const result=await response.json();
    if(sequence!==requestSequence)return;
    if(!result||!Array.isArray(result.items)||result.items.length>36||!result.items.every(validMediaItem)||!Number.isSafeInteger(result.total)||result.total<0||!Number.isSafeInteger(result.page)||result.page<1||!Number.isSafeInteger(result.total_pages)||result.total_pages!==Math.max(1,Math.ceil(result.total/36))||result.page>result.total_pages||result.items.length>result.total)throw new Error('invalid media picker response');
@@ -150,7 +152,7 @@ const mediaPicker=(()=>{
     card.append(preview);list.append(card);
    });
    if(result.total_pages>1){const previous=el('button','','صفحه قبل');previous.type='button';previous.disabled=result.page<=1;previous.addEventListener('click',()=>load(result.page-1));const current=el('span','',result.page+' از '+result.total_pages);const next=el('button','','صفحه بعد');next.type='button';next.disabled=result.page>=result.total_pages;next.addEventListener('click',()=>load(result.page+1));pages.append(previous,current,next);}
-  }catch(error){if(sequence!==requestSequence||error.name==='AbortError')return;message.textContent='دریافت کتابخانه رسانه ناموفق بود. دسترسی و اتصال را بررسی کنید.';}
+  }catch(error){if(sequence!==requestSequence||error.name==='AbortError')return;message.textContent=failureMessage;}
  };
  multiToggle.addEventListener('change',()=>{multiple=multiToggle.checked;selectedItems.clear();confirm.hidden=!multiple;confirm.disabled=true;confirm.textContent='تأیید انتخاب‌ها';load(1);});
 
