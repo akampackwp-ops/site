@@ -112,6 +112,7 @@ try {
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rtl.css">
 <link rel="stylesheet" href="/akampack/assets/content-renderer.css">
+<link rel="stylesheet" href="/akampack/assets/public.css">
 <link rel="stylesheet" href="assets/public.css">
 </head>
 <body class="public-site">
