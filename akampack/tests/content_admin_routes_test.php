@@ -18,6 +18,10 @@ $assert = static function (bool $condition, string $label): void {
 
 $list = $read('admin/content.php');
 $pagesRoute = $read('admin/pages.php');
+$pageCreateRoute = $read('admin/page-create.php');
+$articleCreateRoute = $read('admin/article-create.php');
+$pageEditRoute = $read('admin/page-edit.php');
+$articleEditRoute = $read('admin/article-edit.php');
 $articlesRoute = $read('admin/articles.php');
 $contentAdmin = $read('app/content_admin.php');
 $create = $read('admin/content-create.php');
@@ -36,7 +40,16 @@ $audit = $read('admin/audit.php');
 $authorization = $read('app/authorization.php');
 
 $assert(str_contains($list, "cms_require_permission('content.manage')"), 'list route checks content permission');
+$assert(str_contains($dashboard, "($item['target'] ?? 'pages') . '.php'") && !str_contains($dashboard, "'/admin/content.php')"), 'sidebar sends pages and articles to their independent routes');
+$assert(str_contains($list, "?status=' . rawurlencode") && !str_contains($list, ". '&status='"), 'pagination query string starts with a valid question mark');
+$assert(!str_contains($list, 'content-tabs') && !str_contains($list, 'name="type"'), 'page and article lists do not present a combined type switch');
+$assert(str_contains($list, 'page-create.php') && str_contains($list, 'article-create.php'), 'each content area opens its own create route');
+$assert(str_contains($list, 'page-edit.php') && str_contains($list, 'article-edit.php'), 'each content area opens its own edit route');
 $assert(str_contains($create, "cms_require_permission('content.manage')"), 'create route checks content permission');
+$assert(str_contains($pageCreateRoute, "\$_GET['type'] = 'page'") && str_contains($pageCreateRoute, "\$_POST['content_type'] = 'page'"), 'page creation route pins content type server-side');
+$assert(str_contains($articleCreateRoute, "\$_GET['type'] = 'article'") && str_contains($articleCreateRoute, "\$_POST['content_type'] = 'article'"), 'article creation route pins content type server-side');
+$assert(str_contains($pageEditRoute, "\$_GET['content_type'] = 'page'") && str_contains($articleEditRoute, "\$_GET['content_type'] = 'article'"), 'edit entry points pin their content type server-side');
+$assert(str_contains($edit, "$expectedType") && str_contains($edit, "$item['content_type'] !== $expectedType"), 'shared edit service rejects cross-type content identifiers');
 $assert(str_contains($edit, "cms_require_permission('content.manage')"), 'edit route checks content permission');
 $assert(str_contains($create, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'create route validates CSRF');
 $assert(str_contains($edit, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'edit route validates CSRF');
