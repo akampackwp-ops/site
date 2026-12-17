@@ -50,6 +50,11 @@ $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"u
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"text","palette":"rainbow"}]}'), 'builder rejects unknown palette values');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"javascript:alert(1)"}]}'), 'builder rejects executable image URL schemes');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"//evil.example/image.png"}]}'), 'builder rejects protocol-relative image URLs');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/../private/image.webp"}]}'), 'builder rejects local image path traversal');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/%2e%2e/private/image.webp"}]}'), 'builder rejects encoded local image path traversal');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/%252e%252e/private/image.webp"}]}'), 'builder rejects multiply encoded local image path traversal');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/%5cprivate/image.webp"}]}'), 'builder rejects encoded local backslashes');
+$assert(cms_content_render_image_url_is_valid('/media/my%20image.webp'), 'shared URL policy accepts safe encoded local filenames');
 $unsafeImage = ['sections' => [['type' => 'image_text', 'image_url' => '/media\\image.png']]];
 $throws(static fn () => cms_content_admin_decode_source(json_encode($unsafeImage, JSON_THROW_ON_ERROR)), 'builder rejects backslashes in local image paths');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"text","unexpected":"value"}]}'), 'builder rejects unknown section properties');
@@ -57,4 +62,4 @@ $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"t
 $tooMany = ['sections' => array_fill(0, 51, ['type' => 'text'])];
 $throws(static fn () => cms_content_admin_decode_source(json_encode($tooMany, JSON_THROW_ON_ERROR)), 'builder rejects more than fifty sections');
 
-echo 'OK: ' . $tests . " assertions\\n";
+echo 'OK: ' . $tests . " assertions\n";
