@@ -1139,54 +1139,7 @@ function cms_multilingual_shared_value(PDO $pdo, string $locale, string $key, st
     return is_string($translation) && $translation !== '' ? $translation : $source;
 }
 
-/** Translate a menu URL to its locale-specific page/article slug when a translation exists. */
-function cms_multilingual_localize_url(PDO $pdo, string $locale, string $url, string $basePath): string
-{
-    if ($locale === 'fa-IR') return str_starts_with($url, '/') && !str_starts_with($url, '//') ? $basePath . $url : $url;
-    if (preg_match('~\\A/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?\\z~D', $url, $match) === 1) {
-        $query = $pdo->prepare(
-            'SELECT slug FROM mod_multilingual_entries
-             WHERE locale = :locale AND content_type = :type AND source_content_id = (
-                 SELECT public_id FROM content_items WHERE content_type = :type2 AND slug = :source_slug LIMIT 1
-             ) AND status = \'published\' LIMIT 1'
-        );
-        $type = $match[1] === 'page' ? 'page' : 'article';
-        $query->execute([
-            'locale' => $locale,
-            'type' => $type,
-            'type2' => $type,
-            'source_slug' => $match[2],
-        ]);
-        $translatedSlug = $query->fetchColumn();
-        if (is_string($translatedSlug) && $translatedSlug !== '') {
-            return $basePath . '/' . $locale . '/' . $type . '/' . $translatedSlug . '/';
-        }
-        return $basePath . $url;
-    }
-    if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
-        return $basePath . '/' . $locale . $url;
-    }
-    return $url;
-}
-
-/** Resolve the installation URL prefix in both HTTP and CLI rebuild contexts. */
-function cms_multilingual_base_path(): string
-{
-    static $cached = null;
-    if (is_string($cached)) return $cached;
-    if (defined('CMS_BASE_PATH')) return $cached = CMS_BASE_PATH;
-    $configPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'config.php';
-    if (is_link($configPath) || !is_file($configPath) || !is_readable($configPath)) return $cached = '';
-    $config = require $configPath;
-    $base = is_array($config) && is_string($config['base_path'] ?? null) ? $config['base_path'] : '';
-    if ($base === '') return $cached = '';
-    if (strlen($base) > 512 || $base[0] !== '/' || str_contains($base, '\\')
-        || preg_match('~(?:^|/)\\.\\.?(/|$)|[?#<>\\x00-\\x20]~', $base) === 1) {
-        throw new RuntimeException('پیشوند مسیر نصب در تنظیمات معتبر نیست.');
-    }
-    return $cached = rtrim($base, '/');
-}
-
+/** Menu destinations are intentionally never localized or translated. */
 /** Resolve the canonical site origin in HTTP and CLI contexts. */
 function cms_multilingual_site_origin(): string
 {
