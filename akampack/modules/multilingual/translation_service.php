@@ -757,6 +757,7 @@ function cms_multilingual_shared_value(PDO $pdo, string $locale, string $key, st
 /** Translate a menu URL to its locale-specific page/article slug when a translation exists. */
 function cms_multilingual_localize_url(PDO $pdo, string $locale, string $url, string $basePath): string
 {
+    if ($locale === 'fa-IR') return str_starts_with($url, '/') && !str_starts_with($url, '//') ? $basePath . $url : $url;
     if (preg_match('~\\A/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?\\z~D', $url, $match) === 1) {
         $query = $pdo->prepare(
             'SELECT slug FROM mod_multilingual_entries
@@ -1081,6 +1082,47 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $localeDirectory = cms_multilingual_ensure_directory($root, ['published', $locale]);
     cms_multilingual_write_html($localeDirectory, 'index.html', $document);
     return 'published/' . $locale . '/articles/index.html';
+}
+
+/** Build the Persian source HTML directly from the canonical private JSON document. */
+function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
+{
+    if (!cms_content_json_id_is_valid($sourceId)) throw new InvalidArgumentException('شناسه محتوای فارسی معتبر نیست.');
+    $query = $pdo->prepare(
+        'SELECT public_id, content_type, slug, title, excerpt, status, seo_title, seo_description
+         FROM content_items WHERE public_id = :id LIMIT 1'
+    );
+    $query->execute(['id' => $sourceId]);
+    $item = $query->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($item)) return false;
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $directory = cms_multilingual_ensure_directory(
+        $root,
+        ['published', 'fa-IR', $item['content_type'], $item['slug']]
+    );
+    $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
+    if ($item['status'] !== 'published') {
+        if (!is_link($path) && is_file($path) && cms_multilingual_path_within(realpath($path) ?: '', $root)) @unlink($path);
+        return true;
+    }
+
+    $source = cms_content_json_load((string) $item['content_type'], $sourceId);
+    $body = cms_content_render_document($source['document']['content']);
+    $settings = cms_settings_repository_get($pdo);
+    $document = cms_multilingual_build_document(
+        $pdo,
+        'fa-IR',
+        'rtl',
+        (string) (($item['seo_title'] ?? '') !== '' ? $item['seo_title'] : $item['title']),
+        (string) (($item['seo_description'] ?? '') !== '' ? $item['seo_description'] : ($item['excerpt'] ?? $settings['site_tagline'])),
+        $body,
+        $item['content_type'] . '/' . $item['slug'] . '/',
+        (string) $item['content_type'],
+        $sourceId
+    );
+    cms_multilingual_write_html($directory, 'index.html', $document);
+    return true;
 }
 
 /** Rebuild a published entry's outer HTML shell while retaining its translated HTML fragment. */
