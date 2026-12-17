@@ -463,12 +463,22 @@ function cms_content_json_purge_locked(array $paths, string $type, string $id, s
         throw new InvalidArgumentException('Content purge parameters are invalid.');
     }
 
-    $current = cms_content_json_read_path($paths['current']);
-    if (!hash_equals($expectedHash, $current['hash'])) {
-        throw new RuntimeException('Content source changed; permanent cleanup was refused.');
+    $currentExists = file_exists($paths['current']) || is_link($paths['current']);
+    if (is_link($paths['current'])) {
+        throw new RuntimeException('The current content source is unsafe; permanent cleanup was refused.');
     }
-    $document = json_decode($current['bytes'], true, 32, JSON_THROW_ON_ERROR);
-    cms_content_json_validate_document($document, $type, $id);
+    if (!$currentExists && !file_exists($paths['revisions']) && !is_link($paths['revisions'])) {
+        return;
+    }
+    $document = null;
+    if ($currentExists) {
+        $current = cms_content_json_read_path($paths['current']);
+        if (!hash_equals($expectedHash, $current['hash'])) {
+            throw new RuntimeException('Content source changed; permanent cleanup was refused.');
+        }
+        $document = json_decode($current['bytes'], true, 32, JSON_THROW_ON_ERROR);
+        cms_content_json_validate_document($document, $type, $id);
+    }
 
     $revisionDirectory = $paths['revisions'];
     if (is_link($revisionDirectory) || !is_dir($revisionDirectory)) {
@@ -486,7 +496,7 @@ function cms_content_json_purge_locked(array $paths, string $type, string $id, s
         throw new RuntimeException('Content revisions could not be enumerated.');
     }
     $revisionFiles = [];
-    $currentRevisionFound = false;
+    $currentRevisionPath = null;
     foreach ($entries as $entry) {
         if ($entry === '.' || $entry === '..') {
             continue;
@@ -507,26 +517,38 @@ function cms_content_json_purge_locked(array $paths, string $type, string $id, s
         if ($revisionDocument['revision'] !== (int) $matches[1]) {
             throw new RuntimeException('A content revision number does not match its filename.');
         }
-        if ($revisionDocument['revision'] === $document['revision']
-            && hash_equals($expectedHash, $revision['hash'])) {
-            $currentRevisionFound = true;
+        if (hash_equals($expectedHash, $revision['hash'])) {
+            if ($document !== null && $revisionDocument['revision'] !== $document['revision']) {
+                throw new RuntimeException('The current revision number does not match its source.');
+            }
+            if ($currentRevisionPath !== null) {
+                throw new RuntimeException('Multiple immutable revisions match the current source hash.');
+            }
+            $currentRevisionPath = $revisionPath;
+            $document ??= $revisionDocument;
         }
         $revisionFiles[] = $revisionPath;
     }
-    if (!$currentRevisionFound || $revisionFiles === []) {
+    if ($currentRevisionPath === null || $document === null || $revisionFiles === []) {
         throw new RuntimeException('The current immutable content revision could not be verified.');
     }
 
+    // Retain the current immutable revision until the mutable source is gone.
+    // If source removal fails, or a retry is needed, the hash-bound revision
+    // remains sufficient to resume cleanup safely.
     foreach ($revisionFiles as $revisionPath) {
-        if (!@unlink($revisionPath)) {
+        if ($revisionPath !== $currentRevisionPath && !@unlink($revisionPath)) {
             throw new RuntimeException('A private content revision could not be removed.');
         }
     }
-    if (!@unlink($paths['current'])) {
+    if ($currentExists && !@unlink($paths['current'])) {
         throw new RuntimeException('The current private content source could not be removed.');
     }
+    if (!@unlink($currentRevisionPath)) {
+        throw new RuntimeException('The current immutable content revision could not be removed.');
+    }
     if (!@rmdir($revisionDirectory)) {
-        throw new RuntimeException('The empty private content revision directory could not be removed.');
+        throw new RuntimeException('The empty content revision directory could not be removed.');
     }
 }
 
