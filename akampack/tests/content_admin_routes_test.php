@@ -440,9 +440,12 @@ $assert(str_contains($builder, "captionNode.textContent=value"), 'builder treats
 $assert(str_contains($builder, "if(!setField(i,'image_caption',value,captionInput))return"), 'builder prevents over-limit UTF-8 captions from entering the live canvas');
 $assert(str_contains($builder, "if('value' in node)node.value=data.sections[i][k]||''"), 'builder restores the prior input value when a byte limit is exceeded');
 $assert(str_contains($builder, "input.type='text';input.inputMode='url';input.maxLength=2048"), 'builder image URL field accepts local paths without native URL-type blocking');
+$assert(str_contains($builder, "img.addEventListener('error'"), 'builder detects image loading failures in the canvas');
+$assert(str_contains($builder, "تصویر بارگذاری نشد؛ برای اصلاح نشانی کلیک کنید"), 'builder provides an accessible recovery action for broken image URLs');
+$assert(str_contains($builderCss, '.builder-image-error'), 'builder styles the image loading recovery action');
 $assert(str_contains($builder, "if(!clean&&data.sections[i].image_caption!=='')"), 'builder prevents removing an image while a non-empty caption depends on it');
 $assert(str_contains($builder, "برای حذف تصویر، ابتدا زیرنویس آن را پاک کنید."), 'builder explains how to resolve an image-caption dependency before removal');
 $assert(str_contains($builder, "altInput.addEventListener('input'"), 'builder synchronizes alternative text while the user types');
 $assert(str_contains($builder, "setField(i,'image_alt',altInput.value,altInput)"), 'builder restores oversized alternative text before it enters the source model');
 $assert(str_contains($builderCss, '.builder-image-caption') && str_contains($builderCss, '.palette-dark .builder-image-caption'), 'builder image captions remain readable on light and dark section palettes');
-echo "Content admin route contract tests passed (371 assertions).\n";
+echo "Content admin route contract tests passed (374 assertions).\n";
