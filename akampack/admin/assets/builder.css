@@ -58,3 +58,34 @@
 .builder-mode-switch{display:flex;gap:8px;margin:0 0 14px}.builder-mode-switch button{padding:9px 16px;border:1px solid #cbd8de;border-radius:7px;background:#fff;color:#345364;font:inherit;cursor:pointer}.builder-mode-switch button[aria-pressed="true"]{background:#e8f0f3;border-color:#7896a5}.builder-html-label{display:block;margin:10px 0}.builder-html-source,.builder-html-code{display:block;width:100%;min-height:360px;padding:12px;border:1px solid #cbd8de;border-radius:8px;background:#fff;color:#233b49;font:12px/1.7 ui-monospace,Consolas,monospace;direction:ltr;text-align:left;white-space:pre;tab-size:2}.builder-html-preview{display:block;width:100%;height:340px;border:1px solid #dfe6ea;border-radius:8px;background:#fff}.builder-html-edit{width:100%;margin-top:12px}.builder-html-edit summary{cursor:pointer;color:#526b78;font-size:12px}.builder-html-code{min-height:220px;margin-top:8px}.builder-mode-switch button:focus-visible,.builder-html-source:focus-visible,.builder-html-code:focus-visible{outline:2px solid #547f93;outline-offset:2px}
 
 .builder [hidden]{display:none!important}
+
+/* Page canvas: the authoring surface follows the public page, not admin cards. */
+.builder{margin:22px 0;padding:0;background:transparent;border:0;border-radius:0}
+.builder-status,.builder-outline{display:none!important}
+.builder-canvas{display:flex;flex-direction:column;gap:0;overflow:visible}
+.builder-section{display:block;position:relative;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;overflow:visible}
+.builder-section.palette-muted,.builder-section.palette-dark{background:transparent;color:inherit}
+.builder-html-preview{display:block;width:100%;height:420px;min-height:180px;border:0;border-radius:0;background:transparent}
+.builder-html-edit{margin:12px 0 0;padding:8px 0;border:0}
+.builder-html-edit summary{cursor:pointer;color:#77858d;font-size:11px}
+.builder-insert{display:flex;align-items:center;justify-content:center;align-self:center;width:42px;height:42px;margin:12px auto;border:1px solid #d6e0e5;border-radius:50%;background:#fff;color:#456779;font-size:28px;font-weight:300;line-height:1;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.builder-insert:hover{background:#edf4f6;border-color:#94aebb;transform:scale(1.05)}
+.builder-insert:focus-visible{outline:2px solid #315f75;outline-offset:4px}
+.builder-empty{padding:26px 12px;border:0;border-radius:0;background:transparent;color:#87959c;text-align:center}
+.builder-empty p{margin:0;font-size:12px}
+.builder-library-dialog{width:min(1120px,calc(100vw - 24px));max-height:90vh;padding:22px;border:1px solid #dce5e9;border-radius:12px;background:#fff;color:#253c49}
+.builder-library-dialog::backdrop{background:rgba(15,30,38,.58)}
+.builder-library-dialog h2{margin:0 0 8px;font-size:17px}
+.builder-library-status{margin:0 0 14px;color:#71818a;font-size:12px}
+.builder-library-layout{display:grid;grid-template-columns:minmax(230px, .75fr) minmax(0,1.8fr);gap:16px;min-height:460px}
+.builder-library-list{display:grid;align-content:start;gap:6px;max-height:66vh;overflow:auto;padding:2px}
+.builder-library-item{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid #e6ecef;border-radius:7px;background:#fff;color:#344f5e;text-align:right;font:inherit;cursor:pointer}
+.builder-library-item strong{font-size:12px;font-weight:600;line-height:1.6}
+.builder-library-item small{color:#8a989f;font-size:10px}
+.builder-library-item:hover,.builder-library-item.is-active{border-color:#9bb4c0;background:#f2f6f7}
+.builder-library-preview{width:100%;height:66vh;min-height:440px;border:1px solid #e4eaed;border-radius:7px;background:#fff}
+.builder-library-actions{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-top:14px}
+.builder-library-actions button{padding:9px 16px;border:1px solid #d6e1e6;border-radius:7px;background:#f5f8f9;color:#34566a;font:inherit;font-size:12px;cursor:pointer}
+.builder-library-actions .builder-library-add{background:#294f63;border-color:#294f63;color:#fff}
+.builder-library-actions button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:700px){.builder-library-layout{grid-template-columns:1fr;min-height:0}.builder-library-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:30vh}.builder-library-preview{height:48vh;min-height:320px}}
