@@ -17,7 +17,8 @@ $iconUrlBase = rtrim(CMS_BASE_PATH, '/') . '/assets' . $iconRelativePath;
 if (!is_dir($directory) || !is_readable($directory)) {
     // Older checkouts may still keep the shared icon pack in the root theme folder.
     $directory = dirname(__DIR__, 2) . '/theme' . $iconRelativePath;
-    $iconUrlBase = rtrim(dirname(CMS_BASE_PATH), '/') . '/theme' . $iconRelativePath;
+    $themeBasePath = CMS_BASE_PATH === '' ? '' : rtrim(dirname(CMS_BASE_PATH), '/');
+    $iconUrlBase = $themeBasePath . '/theme' . $iconRelativePath;
 }
 if (!is_dir($directory) || !is_readable($directory)) {
     http_response_code(503);
