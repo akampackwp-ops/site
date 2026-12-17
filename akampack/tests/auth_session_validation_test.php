@@ -19,6 +19,7 @@ $checks = [
     'future timestamps are rejected' => str_contains($validator, '$lastActivity > $now')
         && str_contains($validator, '$authenticatedAt > $now'),
     'periodic session rotation is enforced' => str_contains($validator, 'CMS_SESSION_REGENERATE_INTERVAL'),
+    'future rotation timestamp cannot suppress rotation' => str_contains($validator, '$lastRotation > $now'),
     'rotation failure clears session' => str_contains($validator, 'if (!session_regenerate_id(true))')
         && str_contains($validator, 'cms_auth_clear_session();'),
     'activity timestamp is refreshed' => str_contains($validator, "\$_SESSION['cms_last_activity'] = $now;"),
