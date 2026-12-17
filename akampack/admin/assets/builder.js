@@ -6,7 +6,7 @@ const canvas=root.querySelector('[data-builder-canvas]'),outline=root.querySelec
 const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero','text','image_text','cards','html']);
 const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=5242880;
 const utf8Prefix=(value,maxBytes)=>{let result='',bytes=0;for(const character of value){const size=utf8Bytes(character);if(bytes+size>maxBytes)break;result+=character;bytes+=size;}return result;};
-let data={},selected=-1,previewSequence=0,draggedSectionIndex=-1,importedStyles='';
+let data={},selected=-1,draggedSectionIndex=-1,importedStyles='';
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const collectHeadStyles=doc=>Array.from(doc.head.querySelectorAll('link[rel="stylesheet"][href],style')).map(node=>node.outerHTML).join('\n');
 const validImage=value=>{
@@ -54,71 +54,8 @@ const normalize=value=>{
  if(normalized.length===0&&!Object.prototype.hasOwnProperty.call(value,'sections')&&typeof value.body==='string'&&value.body!=='')normalized.push({type:'text',eyebrow:'',heading:typeof value.heading==='string'?value.heading:(typeof value.title==='string'?value.title:'متن'),body:value.body,image_url:'',image_alt:'',image_caption:'',image_position:'right',palette:'light'});
  return Object.assign({},value,{title:typeof value.title==='string'?value.title:(titleInput?.value||'عنوان محتوا'),sections:normalized});
 };
-let sourceInvalid=false,previewTimer=0,previewController=null;
-const previewDetails=root.querySelector('.builder-server-preview'),previewContent=root.querySelector('[data-builder-preview-content]'),previewFrame=root.querySelector('[data-builder-preview-frame]'),previewStatus=root.querySelector('[data-builder-preview-status]');
-const stopServerPreview=message=>{previewSequence++;window.clearTimeout(previewTimer);previewController?.abort();previewContent?.removeAttribute('aria-busy');previewFrame?.removeAttribute('aria-busy');if(previewStatus)previewStatus.textContent=message;};
-const maxPreviewBytes=33554432;
-const readPreviewHtml=async response=>{
- const declaredLength=response.headers.get('content-length');
- if(declaredLength!==null&&/^\d+$/.test(declaredLength)&&Number(declaredLength)>maxPreviewBytes)throw new Error('preview response exceeds the 32 MiB display limit');
- if(!response.body||typeof response.body.getReader!=='function')throw new Error('streaming preview response reading is unavailable');
- const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true}),parts=[];
- let total=0;
- try{
-  while(true){
-   const {done,value}=await reader.read();
-   if(done)break;
-   total+=value.byteLength;
-   if(total>maxPreviewBytes){
-    try{await reader.cancel();}catch(_){}
-    throw new Error('preview response exceeds the 32 MiB display limit');
-   }
-   parts.push(decoder.decode(value,{stream:true}));
-  }
-  parts.push(decoder.decode());
-  return parts.join('');
- }catch(error){
-  try{await reader.cancel();}catch(_){}
-  throw error;
- }finally{
-  reader.releaseLock();
- }
-};
-const scheduleServerPreview=()=>{
- if(!previewDetails||!previewDetails.open||!previewContent||!previewFrame||!previewStatus||!root.dataset.previewUrl||sourceInvalid)return;
- const sequence=++previewSequence;
- window.clearTimeout(previewTimer);
- previewController?.abort();
- previewContent.setAttribute('aria-busy','true');previewFrame.setAttribute('aria-busy','true');
- previewStatus.textContent='پیش‌نمایش در صف به‌روزرسانی است…';
- previewTimer=window.setTimeout(async()=>{
-  const csrf=root.closest('form')?.querySelector('[name="csrf"]')?.value||'';
-  const type=root.closest('form')?.querySelector('[name="content_type"]')?.value||'';
-  const body=new FormData();body.append('preview_fragment','1');body.append('csrf',csrf);body.append('content_type',type);body.append('source_json',source.value);
-  const controller=new AbortController();previewController=controller;
-  previewStatus.textContent='در حال ساخت پیش‌نمایش با رندر سرور…';
-  previewFrame.removeAttribute('srcdoc');
-  try{
-   const response=await fetch(root.dataset.previewUrl,{method:'POST',credentials:'same-origin',cache:'no-store',signal:controller.signal,headers:{'X-Requested-With':'XMLHttpRequest'},body});
-   if(!response.ok||response.redirected)throw new Error('preview request failed or redirected');
-   if(response.headers.get('X-CMS-Preview-Fragment')!=='1')throw new Error('unexpected preview response marker');
-   if((response.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='text/html')throw new Error('unexpected preview content type');
-   const html=await readPreviewHtml(response);
-   if(controller.signal.aborted||sequence!==previewSequence)return;
-   const themeBase=root.dataset.themeBase||'/theme/';
-   const rendererCss=new URL((root.dataset.cmsBase||'')+'/assets/content-renderer.css',window.location.origin).href;
-   const safeBase=themeBase.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
-   previewFrame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+safeBase+'"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="rtl.css"><link rel="stylesheet" href="'+rendererCss.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"></head><body>'+html+'</body></html>';
-   previewContent.removeAttribute('aria-busy');previewFrame.removeAttribute('aria-busy');
-   previewStatus.textContent='این بخش با رندر مشترک سمت سرور ساخته شده است.';
-  }catch(error){
-   if(error.name==='AbortError'||sequence!==previewSequence)return;
-   previewContent.removeAttribute('aria-busy');previewFrame.removeAttribute('aria-busy');
-   previewStatus.textContent='پیش‌نمایش سرور در دسترس نیست؛ تغییرات فرم همچنان حفظ شده‌اند.';
-  }
- },350);
-};
-const sync=()=>{if(sourceInvalid)return;source.value=JSON.stringify(data,null,2);status.textContent='تغییرات در فرم آماده ثبت است؛ برای ذخیره نهایی دکمه ذخیره را بزنید.';scheduleServerPreview();};
+let sourceInvalid=false;
+const stopServerPreview=()=>{};
 const fieldByteLimits={eyebrow:120,heading:360,body:20000,image_url:2048,image_alt:500,image_caption:1000};
 const setField=(i,k,v,node)=>{if(!data.sections[i])return false;const limit=fieldByteLimits[k];if(limit&&utf8Bytes(v)>limit){status.textContent='حداکثر حجم این فیلد '+limit+' بایت UTF-8 است؛ متن قبلی حفظ شد.';if(node){if('value' in node)node.value=data.sections[i][k]||'';else node.textContent=data.sections[i][k]||'';}return false;}data.sections[i][k]=v;sync();return true;};
 const mediaPicker=(()=>{
@@ -272,7 +209,7 @@ const render=()=>{
   if(section.type==='html'){
    const frame=el('iframe','builder-html-preview');frame.setAttribute('sandbox','allow-same-origin');frame.title='پیش‌نمایش و ویرایش دیداری سکشن '+(index+1);
    const base=root.dataset.themeBase||'/theme/';
-   const head='<base href="'+base.replace(/"/g,'&quot;')+'"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="rtl.css">'+importedStyles;
+   const head='<base href="/theme/"><link rel="stylesheet" href="/theme/style.css"><link rel="stylesheet" href="/theme/rtl.css">'+importedStyles;
    frame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head>'+head+'</head><body>'+section.html+'</body></html>';
    frame.addEventListener('load',()=>{
     try{
@@ -309,7 +246,7 @@ buttons.forEach(b=>b.addEventListener('click',()=>{if(sourceInvalid){status.text
 source.addEventListener('change',()=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;status.textContent='ساختار پیشرفته بارگذاری شد.';sync();render();}catch(error){sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ قبل از ذخیره آن را اصلاح کنید.';stopServerPreview('پیش‌نمایش متوقف شد؛ ابتدا خطای ساختار JSON را اصلاح کنید.');}});
 source.form.addEventListener('submit',event=>{try{if(htmlEditor&&!htmlEditor.closest('.builder-html-label').hidden){const parsed=new DOMParser().parseFromString(htmlEditor.value,'text/html');importedStyles=collectHeadStyles(parsed);const nodes=[];const collect=node=>{const tag=node.tagName?.toLowerCase();if(!tag||['script','noscript'].includes(tag))return;if(['section','header','footer','nav'].includes(tag)){nodes.push(node);return;}const children=Array.from(node.children||[]);if(children.some(child=>['section','header','footer','nav'].includes(child.tagName.toLowerCase())||child.querySelector('section,header,footer,nav'))){children.forEach(collect);}else{nodes.push(node);}};Array.from(parsed.body.children).forEach(collect);if(!nodes.length||nodes.length>50)throw new Error('تعداد سکشن‌های HTML باید بین ۱ تا ۵۰ باشد.');data.sections=nodes.map((node,index)=>({type:'html',html:(index===0?importedStyles:'')+node.outerHTML}));source.value=JSON.stringify(data,null,2);}if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;sync();stopServerPreview('فرم در حال ارسال است؛ پیش‌نمایش زنده متوقف شد.');}catch(error){event.preventDefault();sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';stopServerPreview('پیش‌نمایش متوقف شد؛ ابتدا خطای ساختار JSON را اصلاح کنید.');}});
 if(!sourceInvalid)source.value=JSON.stringify(data,null,2);
-const htmlFromSections=()=>{const base=root.dataset.themeBase||'/theme/';const body=data.sections.map(section=>section.type==='html'?section.html:'<section><h2>'+String(section.heading||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h2><p>'+String(section.body||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p></section>').join('\n');return '<!doctype html>\n<html lang="fa" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<base href="'+base.replace(/"/g,'&quot;')+'">\n<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="rtl.css">\n</head>\n<body>\n'+body+'\n</body>\n</html>';};
+const htmlFromSections=()=>{const base='/theme/';const body=data.sections.map(section=>section.type==='html'?section.html:'<section><h2>'+String(section.heading||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h2><p>'+String(section.body||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p></section>').join('\n');return '<!doctype html>\n<html lang="fa" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<base href="'+base.replace(/"/g,'&quot;')+'">\n<link rel="stylesheet" href="/theme/style.css">\n<link rel="stylesheet" href="/theme/rtl.css">\n</head>\n<body>\n'+body+'\n</body>\n</html>';};
 const setMode=mode=>{const code=mode==='code';canvas.hidden=code;outline.hidden=code;const toolbar=root.querySelector('.builder-toolbar');if(toolbar)toolbar.hidden=code;htmlEditor.closest('.builder-html-label').hidden=!code;htmlEditor.hidden=false;visualMode?.setAttribute('aria-pressed',String(!code));codeMode?.setAttribute('aria-pressed',String(code));if(code){htmlEditor.value=htmlFromSections();htmlEditor.focus();status.textContent='کد کامل HTML را ویرایش کنید؛ سپس برای تفکیک سکشن‌ها به حالت دیداری برگردید.';}else{try{const raw=htmlEditor.value;if(utf8Bytes(raw)>maxSourceBytes)throw new Error('حجم HTML از پنج مگابایت بیشتر است.');const parsed=new DOMParser().parseFromString(raw,'text/html');if(parsed.querySelector('parsererror'))throw new Error('ساختار HTML قابل‌خواندن نیست.');importedStyles=collectHeadStyles(parsed);
 const nodes=[];const collect=node=>{const tag=node.tagName?.toLowerCase();if(!tag||['script','noscript'].includes(tag))return;if(['section','header','footer','nav'].includes(tag)){nodes.push(node);return;}const children=Array.from(node.children||[]);if(children.some(child=>['section','header','footer','nav'].includes(child.tagName.toLowerCase())||child.querySelector('section,header,footer,nav'))){children.forEach(collect);}else{nodes.push(node);}};Array.from(parsed.body.children).forEach(collect);
 if(!nodes.length)throw new Error('HTML شامل سکشن یا عنصر قابل‌نمایشی نیست.');
