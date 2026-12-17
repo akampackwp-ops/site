@@ -106,10 +106,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.css') ?>">
+<style>.content-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}</style>
 </head>
 <body>
 <main>
-<header><h1>ویرایش پیش‌نویس</h1><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت به محتوا</a></header>
+<header><h1>ویرایش پیش‌نویس</h1><div class="content-actions"><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id)) ?>" target="_blank" rel="noopener">پیش‌نمایش ذخیره‌شده</a><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت به محتوا</a></div></header>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel">
 <p class="hint">این محتوا عمومی نیست. اگر نسخه آن در نشست دیگری تغییر کرده باشد، ذخیره با hash قدیمی رد می‌شود.</p>
