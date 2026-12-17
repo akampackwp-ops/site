@@ -104,6 +104,13 @@ function cms_module_state_write(array $modules): void
         if (!@chmod($temporary, 0600)) throw new RuntimeException('مجوز فایل وضعیت ماژول تنظیم نشد.');
         $written = fwrite($handle, $json);
         if ($written !== strlen($json) || !fflush($handle)) throw new RuntimeException('ذخیره وضعیت ماژول کامل نشد.');
+    } catch (Throwable $exception) {
+        // A failed or short write must not leave private temporary state files
+        // behind. The destination is never touched until the atomic rename.
+        if (is_file($temporary) && !is_link($temporary)) {
+            @unlink($temporary);
+        }
+        throw $exception;
     } finally {
         fclose($handle);
     }
