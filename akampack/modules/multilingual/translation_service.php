@@ -1076,7 +1076,8 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
             foreach ($items as $item) {
                 $key = 'menu:' . $menuSlug . ':item:' . (int) $item['id'] . ':title';
                 $label = cms_multilingual_shared_value($pdo, $locale, $key, (string) $item['title']);
-                $url = cms_multilingual_localize_url($pdo, $locale, (string) $item['url'], $basePath);
+                // URLs are identifiers/destinations, not translatable text; preserve the source value exactly.
+                $url = (string) $item['url'];
                 $target = $item['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
                 $html .= '<li><a href="' . cms_content_render_escape($url) . '"' . $target . '>'
                     . cms_content_render_escape($label) . '</a>';
