@@ -257,12 +257,52 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
 function cms_multilingual_languages(PDO $pdo): array
 {
     $statement = $pdo->query(
-        'SELECT locale, native_name, english_name, direction, is_source, is_enabled
+        'SELECT locale, url_prefix, native_name, english_name, direction, is_source, is_enabled
          FROM mod_multilingual_languages ORDER BY is_source DESC, native_name ASC'
     );
     return $statement->fetchAll(PDO::FETCH_ASSOC);
 }
 
+
+/** Resolve the public URL prefix independently from the locale identifier. */
+function cms_multilingual_language_prefix(PDO $pdo, string $locale): string
+{
+    if ($locale === 'fa-IR') return '';
+    $statement = $pdo->prepare(
+        'SELECT url_prefix FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 LIMIT 1'
+    );
+    $statement->execute(['locale' => $locale]);
+    $prefix = $statement->fetchColumn();
+    if (!is_string($prefix) || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1) {
+        throw new RuntimeException('پیشوند URL زبان مقصد تنظیم نشده یا معتبر نیست.');
+    }
+    return $prefix;
+}
+
+/** Write the small public-prefix to locale map consumed by static.php without bootstrapping PHP. */
+function cms_multilingual_build_locale_map(PDO $pdo): string
+{
+    $rows = $pdo->query(
+        'SELECT locale, url_prefix FROM mod_multilingual_languages
+         WHERE is_enabled = 1 AND is_source = 0 ORDER BY url_prefix'
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $map = [];
+    foreach ($rows as $row) {
+        $prefix = (string) $row['url_prefix'];
+        $locale = (string) $row['locale'];
+        if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1
+            || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
+            || isset($map[$prefix])) {
+            throw new RuntimeException('نقشه مسیر زبان‌ها دارای پیشوند نامعتبر یا تکراری است.');
+        }
+        $map[$prefix] = $locale;
+    }
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $directory = cms_multilingual_ensure_directory($root, ['published']);
+    $json = json_encode($map, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    return cms_multilingual_write_html($directory, '.locale-map.html', $json);
+}
 
 /** Remove a generated locale directory without following symlinks or leaving its allowed root. */
 function cms_multilingual_remove_tree(string $path, string $allowedRoot): void
@@ -380,6 +420,7 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     if (is_dir($privateTranslationsRoot) && !is_link($privateTranslationsRoot)) {
         @rmdir($privateTranslationsRoot);
     }
+    cms_multilingual_build_locale_map($pdo);
     try {
         cms_multilingual_build_sitemap($pdo);
     } catch (Throwable $exception) {
@@ -425,6 +466,7 @@ function cms_multilingual_remove_locale_outputs(string $locale, array $entries):
 function cms_multilingual_save_language(PDO $pdo, array $input): void
 {
     $locale = $input['locale'] ?? null;
+    $urlPrefix = $input['url_prefix'] ?? null;
     $enabled = $input['enabled'] ?? null;
     $native = $input['native_name'] ?? null;
     $english = $input['english_name'] ?? null;
@@ -432,6 +474,10 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     if (!is_string($locale)
         || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
         || $locale === 'fa-IR' || strtolower($locale) === 'api'
+        || !is_string($urlPrefix)
+        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $urlPrefix) !== 1
+        || strlen($urlPrefix) > 35
+        || in_array($urlPrefix, ['api','admin','published','static','assets','media','install','login','logout','sitemap','robots'], true)
         || !is_bool($enabled)
         || !is_string($native) || trim($native) === '' || strlen($native) > 100 || preg_match('//u', $native) !== 1
         || !is_string($english) || trim($english) === '' || strlen($english) > 100 || preg_match('//u', $english) !== 1
@@ -455,20 +501,22 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         cms_multilingual_remove_locale_outputs($locale, $entries->fetchAll(PDO::FETCH_ASSOC));
     }
     $statement = $pdo->prepare(
-        'INSERT INTO mod_multilingual_languages (locale, native_name, english_name, direction, is_source, is_enabled)
-         VALUES (:locale, :native_name, :english_name, :direction, 0, :enabled)
-         ON DUPLICATE KEY UPDATE native_name = VALUES(native_name),
+        'INSERT INTO mod_multilingual_languages (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
+         VALUES (:locale, :url_prefix, :native_name, :english_name, :direction, 0, :enabled)
+         ON DUPLICATE KEY UPDATE url_prefix = VALUES(url_prefix), native_name = VALUES(native_name),
             english_name = VALUES(english_name), direction = VALUES(direction),
             is_enabled = VALUES(is_enabled), is_source = 0'
     );
     $statement->execute([
         'locale' => $locale,
+        'url_prefix' => $urlPrefix,
         'native_name' => trim($native),
         'english_name' => trim($english),
         'direction' => $direction,
         'enabled' => $enabled ? 1 : 0,
     ]);
 
+    cms_multilingual_build_locale_map($pdo);
     cms_multilingual_queue_source_chrome($pdo);
     if ($enabled && ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null)) {
         cms_multilingual_queue_locale_refresh($pdo, $locale);
