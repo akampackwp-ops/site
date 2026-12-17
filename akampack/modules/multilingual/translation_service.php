@@ -974,8 +974,10 @@ function cms_multilingual_site_origin(): string
 
 /** Assemble a complete standalone HTML document with one shared translated menu and footer. */
 /** Build the one reusable header/footer fragment for a locale. */
-function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale): array
+function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $force = false): array
 {
+    static $built = [];
+    if (!$force && isset($built[$locale])) return $built[$locale];
     require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
     require_once dirname(__DIR__, 2) . '/app/menu_repository.php';
     require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
@@ -1046,6 +1048,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale): array
         }
         $written[] = 'published/' . $locale . '/_shared/' . $filename;
     }
+    $built[$locale] = $written;
     return $written;
 }
 
@@ -1791,22 +1794,36 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     $published = 0;
     $sharedCount = 0;
     $localesToRefresh = [];
+    $localesWithSharedChanges = [];
     $sourceIdsToRefresh = [];
+    foreach ($bundle['shared_packages'] as $package) {
+        $sharedCount += cms_multilingual_import_shared($pdo, $package);
+        $locale = (string) $package['target_locale'];
+        $localesToRefresh[$locale] = true;
+        $localesWithSharedChanges[$locale] = true;
+    }
     foreach ($bundle['content_packages'] as $package) {
         $result = cms_multilingual_import_and_store($pdo, $package);
-        cms_multilingual_publish_entry($pdo, $result['source_content_id'], $result['locale'], $actorId, true);
         $localesToRefresh[$result['locale']] = true;
         $sourceIdsToRefresh[$result['source_content_id']] = true;
         $published++;
     }
-    foreach ($bundle['shared_packages'] as $package) {
-        $sharedCount += cms_multilingual_import_shared($pdo, $package);
-        $localesToRefresh[(string) $package['target_locale']] = true;
-    }
 
-    // Rebuild each shared chrome and archive once per locale, not once per article.
+    // One locale fragment serves every page. Rebuild it once, even if thousands
+    // of content packages are included in this import.
     foreach (array_keys($localesToRefresh) as $locale) {
-        cms_multilingual_build_shared_chrome($pdo, $locale);
+        cms_multilingual_build_shared_chrome($pdo, $locale, isset($localesWithSharedChanges[$locale]));
+    }
+    foreach ($bundle['content_packages'] as $package) {
+        cms_multilingual_publish_entry(
+            $pdo,
+            (string) $package['source']['content_id'],
+            (string) $package['target']['locale'],
+            $actorId,
+            true
+        );
+    }
+    foreach (array_keys($localesToRefresh) as $locale) {
         if ($locale !== 'fa-IR') cms_multilingual_build_archive($pdo, $locale);
     }
     // A source page's language switcher depends on its published translations.
