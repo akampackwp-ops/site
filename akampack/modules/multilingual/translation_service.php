@@ -52,29 +52,41 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         throw new InvalidArgumentException('شناسه محتوا یا زبان مقصد معتبر نیست.');
     }
 
-    $enabledLocale = $pdo->prepare(
-        'SELECT 1 FROM mod_multilingual_languages
-         WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
-    );
-    $enabledLocale->execute(['locale' => $targetLocale]);
-    if ($enabledLocale->fetchColumn() === false) {
+    static $enabledLocales = [];
+    static $sourceCache = [];
+    $connectionKey = (string) spl_object_id($pdo);
+    $localeCacheKey = $connectionKey . ':' . $targetLocale;
+    if (!array_key_exists($localeCacheKey, $enabledLocales)) {
+        $enabledLocale = $pdo->prepare(
+            'SELECT 1 FROM mod_multilingual_languages
+             WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
+        );
+        $enabledLocale->execute(['locale' => $targetLocale]);
+        $enabledLocales[$localeCacheKey] = $enabledLocale->fetchColumn() !== false;
+    }
+    if (!$enabledLocales[$localeCacheKey]) {
         throw new InvalidArgumentException('زبان مقصد فعال نیست.');
     }
 
-    $query = $pdo->prepare(
-        'SELECT public_id, content_type, slug, title, excerpt, seo_title, seo_description, status, source_hash
-         FROM content_items WHERE public_id = :public_id LIMIT 1'
-    );
-    $query->execute(['public_id' => $sourceContentId]);
-    $source = $query->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($source)) {
-        throw new RuntimeException('محتوای فارسی موردنظر پیدا نشد.');
+    $sourceCacheKey = $connectionKey . ':' . $sourceContentId;
+    if (!isset($sourceCache[$sourceCacheKey])) {
+        $query = $pdo->prepare(
+            'SELECT public_id, content_type, slug, title, excerpt, seo_title, seo_description, status, source_hash
+             FROM content_items WHERE public_id = :public_id LIMIT 1'
+        );
+        $query->execute(['public_id' => $sourceContentId]);
+        $source = $query->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($source)) {
+            throw new RuntimeException('محتوای فارسی موردنظر پیدا نشد.');
+        }
+        $loaded = cms_content_json_load((string) $source['content_type'], $sourceContentId);
+        if (!is_string($source['source_hash']) || !hash_equals($source['source_hash'], $loaded['hash'])) {
+            throw new RuntimeException('فراداده SQL با فایل JSON محتوای فارسی همگام نیست.');
+        }
+        $sourceCache[$sourceCacheKey] = ['source' => $source, 'loaded' => $loaded];
     }
-
-    $loaded = cms_content_json_load((string) $source['content_type'], $sourceContentId);
-    if (!is_string($source['source_hash']) || !hash_equals($source['source_hash'], $loaded['hash'])) {
-        throw new RuntimeException('فراداده SQL با فایل JSON محتوای فارسی همگام نیست.');
-    }
+    $source = $sourceCache[$sourceCacheKey]['source'];
+    $loaded = $sourceCache[$sourceCacheKey]['loaded'];
     $segments = cms_multilingual_collect_segments($loaded['document']['content']);
 
     return [
@@ -2635,6 +2647,9 @@ function cms_multilingual_export_bundle(PDO $pdo): array
                 OR e.status <> 'published' OR e.equivalence_verified <> 1)
          ORDER BY l.locale, c.public_id"
     )->fetchAll(PDO::FETCH_ASSOC);
+    if (count($deltaRows) > 20000) {
+        throw new RuntimeException('بسته ترجمه از سقف ۲۰٬۰۰۰ محتوای تغییرکرده عبور کرده است؛ خروجی را به چند نوبت تقسیم کنید.');
+    }
     $contentPackages = [];
     $sharedPackages = [];
     $pending = 0;
@@ -2650,13 +2665,17 @@ function cms_multilingual_export_bundle(PDO $pdo): array
     foreach ($locales as $locale) {
         $shared = cms_multilingual_export_shared($pdo, (string) $locale);
         $knownShared = $pdo->prepare(
-            "SELECT source_hash FROM mod_multilingual_shared
-             WHERE locale = :locale AND component_key = :key AND status = 'approved' LIMIT 1"
+            "SELECT component_key, source_hash FROM mod_multilingual_shared
+             WHERE locale = :locale AND status = 'approved'"
         );
+        $knownShared->execute(['locale' => $locale]);
+        $knownHashes = [];
+        foreach ($knownShared->fetchAll(PDO::FETCH_ASSOC) as $knownRow) {
+            $knownHashes[(string) $knownRow['component_key']] = (string) $knownRow['source_hash'];
+        }
         $deltaSegments = [];
         foreach ($shared['segments'] as $segment) {
-            $knownShared->execute(['locale' => $locale, 'key' => $segment['key']]);
-            $knownHash = $knownShared->fetchColumn();
+            $knownHash = $knownHashes[$segment['key']] ?? null;
             if (!is_string($knownHash) || !hash_equals($segment['source_hash'], $knownHash)) {
                 $deltaSegments[] = $segment;
                 $pending++;
