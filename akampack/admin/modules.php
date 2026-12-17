@@ -4,13 +4,20 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 
+cms_admin_security_headers();
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
+    header('Allow: GET, HEAD, POST');
+    http_response_code(405);
+    exit('روش درخواست مجاز نیست.');
+}
+
 $user = cms_require_permission('settings.manage');
 $error = '';
 $success = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $csrf = $_POST['csrf'] ?? null;
     if (!cms_csrf_valid($csrf)) {
-        http_response_code(400);
+        http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
     $slug = $_POST['module'] ?? null;
@@ -27,7 +34,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         else throw new RuntimeException('عملیات ماژول معتبر نیست.');
         $success = 'عملیات ماژول با موفقیت انجام شد.';
     } catch (Throwable $exception) {
-        $error = $exception->getMessage();
+        // Lifecycle exceptions may contain private paths or database details.
+        // Keep diagnostics server-side and show only a generic panel message.
+        error_log('CMS module lifecycle operation failed (' . get_class($exception) . ').');
+        $error = 'عملیات ماژول انجام نشد. گزارش خطای سرور را بررسی کنید.';
     }
 }
 $catalog = cms_modules_catalog();
