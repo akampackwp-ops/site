@@ -57,6 +57,82 @@ function cms_content_render_image_url_is_valid(string $url): bool
         && !str_contains((string) $parts['host'], '\\');
 }
 
+function cms_content_render_sanitize_html(string $source): string
+{
+    if ($source === '' || strlen($source) > 1048576 || preg_match('//u', $source) !== 1
+        || !class_exists(DOMDocument::class)) {
+        throw new InvalidArgumentException('HTML source is invalid, oversized or DOM support is unavailable.');
+    }
+    $previous = libxml_use_internal_errors(true);
+    $dom = new DOMDocument('1.0', 'UTF-8');
+    try {
+        $loaded = $dom->loadHTML('<?xml encoding="UTF-8"><div id="cms-html-root">' . $source . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        if (!$loaded) {
+            throw new InvalidArgumentException('HTML source could not be parsed.');
+        }
+        $root = $dom->getElementById('cms-html-root');
+        if (!$root) {
+            throw new InvalidArgumentException('HTML root could not be found.');
+        }
+        $allowed = ['section','div','header','footer','main','article','aside','nav','h1','h2','h3','h4','h5','h6','p','span','strong','b','em','i','u','s','small','blockquote','ul','ol','li','dl','dt','dd','figure','figcaption','picture','source','img','a','br','hr','table','thead','tbody','tfoot','tr','th','td'];
+        $drop = ['script','style','iframe','object','embed','form','input','button','textarea','select','option','link','meta','base','template','svg','math'];
+        $walk = static function (DOMNode $parent) use (&$walk, $allowed, $drop): void {
+            for ($node = $parent->firstChild; $node !== null;) {
+                $next = $node->nextSibling;
+                if ($node instanceof DOMElement) {
+                    $tag = strtolower($node->tagName);
+                    if (in_array($tag, $drop, true)) {
+                        $parent->removeChild($node);
+                    } elseif (!in_array($tag, $allowed, true)) {
+                        while ($node->firstChild) {
+                            $parent->insertBefore($node->firstChild, $node);
+                        }
+                        $parent->removeChild($node);
+                    } else {
+                        $remove = [];
+                        foreach ($node->attributes as $attribute) {
+                            $name = strtolower($attribute->name);
+                            $value = trim($attribute->value);
+                            $keep = in_array($name, ['class','id','title','alt','width','height','loading','decoding','role','colspan','rowspan','scope'], true)
+                                || str_starts_with($name, 'aria-') || str_starts_with($name, 'data-');
+                            if (in_array($name, ['href','src'], true)) {
+                                $keep = ($value !== '' && !preg_match('/[\\x00-\\x20\\x7f]/', $value)
+                                    && (str_starts_with($value, '/') && !str_starts_with($value, '//')
+                                        || preg_match('/\\Ahttps:\\/\\//i', $value) === 1));
+                            }
+                            if (!$keep || str_starts_with($name, 'on') || $name === 'style' || $name === 'srcset') {
+                                $remove[] = $attribute->name;
+                            }
+                        }
+                        foreach ($remove as $name) {
+                            $node->removeAttribute($name);
+                        }
+                        if ($tag === 'a' && $node->hasAttribute('target')) {
+                            $target = $node->getAttribute('target');
+                            if (!in_array($target, ['_blank','_self'], true)) {
+                                $node->removeAttribute('target');
+                            } elseif ($target === '_blank') {
+                                $node->setAttribute('rel', 'noopener noreferrer');
+                            }
+                        }
+                        $walk($node);
+                    }
+                }
+                $node = $next;
+            }
+        };
+        $walk($root);
+        $output = '';
+        foreach ($root->childNodes as $child) {
+            $output .= $dom->saveHTML($child);
+        }
+        return $output;
+    } finally {
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+    }
+}
+
 function cms_content_render_sections(array $content, int $maxOutputBytes = 33554432): string
 {
     if ($maxOutputBytes < 0) {
@@ -67,9 +143,9 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
         throw new InvalidArgumentException('Content sections must be an ordered list of at most fifty items.');
     }
 
-    $allowedTypes = ['hero', 'text', 'image_text', 'cards'];
+    $allowedTypes = ['hero', 'text', 'image_text', 'cards', 'html'];
     $allowedPalettes = ['light', 'muted', 'dark'];
-    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette', 'items', 'columns'];
+    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette', 'items', 'columns', 'html'];
     $html = '';
     $hasPrimaryHeading = false;
 
@@ -79,6 +155,23 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
             || !in_array($section['type'], $allowedTypes, true)
             || array_diff(array_keys($section), $allowedKeys) !== []) {
             throw new InvalidArgumentException('Unsupported content section structure.');
+        }
+
+        if ($section['type'] === 'html') {
+            if (array_diff(array_keys($section), ['type', 'html']) !== [] || !isset($section['html'])
+                || !is_string($section['html']) || $section['html'] === '' || strlen($section['html']) > 1048576
+                || preg_match('//u', $section['html']) !== 1) {
+                throw new InvalidArgumentException('Invalid HTML section source.');
+            }
+            $html .= '<section class="content-section content-section--html" data-section-type="html">'
+                . cms_content_render_sanitize_html($section['html']) . '</section>';
+            if (strlen($html) > $maxOutputBytes) {
+                throw new LengthException('Rendered content exceeds the configured byte limit.');
+            }
+            continue;
+        }
+        if (array_key_exists('html', $section)) {
+            throw new InvalidArgumentException('HTML source is only supported by HTML sections.');
         }
 
         foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048, 'image_alt' => 500, 'image_caption' => 1000] as $field => $limit) {
