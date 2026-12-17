@@ -74,6 +74,7 @@ try {
     $throws(static fn () => cms_content_json_save('page', $id, ['title' => 'duplicate']), 'create over existing file rejected');
     $throws(static fn () => cms_content_json_load('article', $id), 'page source is not readable through article path');
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['sections' => ['not-a-list-key' => []]]), 'associative sections rejected');
+    $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['sections' => null]), 'explicitly null sections rejected');
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => new stdClass()]), 'object values rejected');
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), ['bad' => fopen('php://memory', 'r')]), 'resource values rejected');
     $throws(static fn () => cms_content_json_save('page', cms_content_json_new_id(), []), 'empty content rejected');
