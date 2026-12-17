@@ -27,6 +27,14 @@ $assert(str_contains($rendered, 'content-section--hero content-section--dark'), 
 $assert(str_contains($rendered, '<h1 class="content-section__heading">سلام</h1>'), 'hero heading uses h1');
 $assert(str_contains($rendered, 'content-section--image-left'), 'image position is reflected in shared markup');
 $assert(str_contains($rendered, 'loading="lazy" decoding="async"'), 'section images are lazy decoded');
+$altRendered = cms_content_render_sections(['sections' => [['type' => 'image_text', 'heading' => 'عنوان', 'image_url' => '/media/a.webp', 'image_alt' => 'نمای نزدیک محصول']]]);
+$assert(str_contains($altRendered, 'alt="نمای نزدیک محصول"'), 'renderer outputs the explicit image alternative text');
+$emptyAltRendered = cms_content_render_sections(['sections' => [['type' => 'image_text', 'heading' => 'عنوان', 'image_url' => '/media/a.webp', 'image_alt' => '']]]);
+$assert(str_contains($emptyAltRendered, 'alt=""'), 'renderer preserves intentionally empty alternative text for decorative images');
+$legacyAltRendered = cms_content_render_sections(['sections' => [['type' => 'image_text', 'heading' => 'عنوان قدیمی', 'image_url' => '/media/a.webp']]]);
+$assert(str_contains($legacyAltRendered, 'alt="عنوان قدیمی"'), 'legacy image sections fall back to their heading when alternative text is absent');
+$escapedAltRendered = cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/a.webp', 'image_alt' => '" onerror="alert(1)']]]);
+$assert(str_contains($escapedAltRendered, 'alt="&quot; onerror=&quot;alert(1)"'), 'image alternative text is escaped in the HTML attribute');
 $assert(str_contains($rendered, 'خط اول<br>') && str_contains($rendered, 'خط دوم'), 'plain text newlines are rendered safely');
 $escaped = cms_content_render_document(['title' => '<script>alert(1)</script>', 'body' => '<img src=x onerror=alert(1)>']);
 $assert(!str_contains($escaped, '<script>') && !str_contains($escaped, '<img src=x'), 'legacy body and title are escaped as text');
