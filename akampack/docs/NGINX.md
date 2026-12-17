@@ -48,7 +48,7 @@ server {
 
     # Do not execute arbitrary PHP files uploaded or placed in public folders.
     # Extend this allowlist only when a reviewed public PHP endpoint is added.
-    location ~ ^/(?:index|search|admin/index|admin/login|admin/logout)\.php$ {
+    location ~ ^/(?:index|search|static|admin/index|admin/login|admin/logout)\.php$ {
         try_files $uri =404;
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
@@ -59,11 +59,16 @@ server {
         return 404;
     }
 
+    # Generated files are never directly exposed; static.php checks the activation marker and serves them safely.
+    location ^~ /published/ { deny all; }
+
     location / {
-        # Serve generated locale-specific static HTML; the files are created by the multilingual module.
-        rewrite ^/([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /published/$1/$2/$3/index.html last;
-        rewrite ^/([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/articles/?$ /published/$1/articles/index.html last;
-        rewrite ^/([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/?$ /published/$1/index.html last;
+        rewrite ^/$ /static.php?locale=fa-IR&type=home last;
+        rewrite ^/page/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=fa-IR&type=page&slug=$1 last;
+        rewrite ^/article/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=fa-IR&type=article&slug=$1 last;
+        rewrite ^/([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/(page|article)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=$1&type=$2&slug=$3 last;
+        rewrite ^/([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/articles/?$ /static.php?locale=$1&type=archive last;
+        rewrite ^/([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/?$ /static.php?locale=$1&type=home last;
         try_files $uri $uri/ =404;
     }
 }
