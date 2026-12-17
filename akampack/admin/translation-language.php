@@ -1,0 +1,39 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/app/module_manager.php';
+
+cms_admin_security_headers();
+cms_require_permission('settings.manage');
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
+    http_response_code(405);
+    exit('روش درخواست مجاز نیست.');
+}
+if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
+    http_response_code(403);
+    exit('درخواست معتبر نیست.');
+}
+$state = cms_module_state_read();
+if (($state['multilingual']['status'] ?? null) !== 'active') {
+    http_response_code(404);
+    exit('ماژول چندزبانه فعال نیست.');
+}
+try {
+    $service = $GLOBALS['cms_module_services']['multilingual.translation.save_language'] ?? null;
+    if (!is_callable($service)) throw new RuntimeException('سرویس تنظیم زبان در دسترس نیست.');
+    $service(cms_auth_db(), [
+        'locale' => $_POST['locale'] ?? null,
+        'native_name' => $_POST['native_name'] ?? null,
+        'english_name' => $_POST['english_name'] ?? null,
+        'direction' => $_POST['direction'] ?? null,
+        'enabled' => ($_POST['enabled'] ?? null) === '1',
+    ]);
+    header('Location: ' . CMS_BASE_PATH . '/admin/translations.php?language_saved=1', true, 303);
+    exit;
+} catch (Throwable $exception) {
+    error_log('Multilingual language update failed: ' . $exception->getMessage());
+    http_response_code(400);
+    echo cms_escape($exception->getMessage());
+}
