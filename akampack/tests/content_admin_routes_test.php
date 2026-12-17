@@ -370,9 +370,14 @@ $assert(str_contains($builderScript, 'const stopServerPreview=message=>') && str
 $assert(substr_count($builderScript, 'stopServerPreview(\'پیش‌نمایش متوقف شد؛ ابتدا خطای ساختار JSON را اصلاح کنید.\')') === 2, 'invalid advanced JSON cancels server preview on change and submit');
 $assert(str_contains($builderScript, 'previewContent.innerHTML=html'), 'builder inserts only the authenticated server-rendered fragment into the preview surface');
 $assert(str_contains($preview, "header('X-CMS-Preview-Fragment: 1')"), 'fragment endpoint marks its successful HTML response with a dedicated preview header');
+$assert(str_contains($renderer, 'int $maxOutputBytes = 33554432'), 'shared renderer exposes a 32 MiB default output ceiling');
+$assert(str_contains($renderer, 'strlen($html) > $maxOutputBytes') && str_contains($renderer, 'throw new LengthException'), 'shared renderer stops accumulating sections after the output byte ceiling');
+$assert(str_contains($preview, 'catch (LengthException $exception)') && str_contains($preview, 'http_response_code(413)'), 'all preview modes map oversized rendered output to HTTP 413');
+$assert(strpos($preview, '$fragmentHtml = cms_content_render_document($fragmentDocument)') < strpos($preview, "header('X-CMS-Preview-Fragment: 1')"), 'fragment success headers are sent only after bounded rendering completes');
+$assert(!str_contains($builderScript, 'utf8Bytes(html)>33554432'), 'builder route contracts no longer expect the removed post-buffer size check');
 $assert(str_contains($builderScript, "response.headers.get('X-CMS-Preview-Fragment')!=='1'"), 'builder refuses HTML responses without the dedicated fragment marker');
 $assert(str_contains($builderScript, 'previewContent.replaceChildren()'), 'builder clears stale preview markup before requesting a fresh fragment');
-$assert(str_contains($builderScript, 'utf8Bytes(html)>33554432'), 'builder refuses rendered fragments larger than the 32 MiB display ceiling');
+$assert(str_contains($builderScript, 'const maxPreviewBytes=33554432') && str_contains($builderScript, 'total+=value.byteLength'), 'builder enforces the 32 MiB display ceiling while streaming response bytes');
 $assert(str_contains($builderScript, 'preview response exceeds the 32 MiB display limit'), 'oversized preview responses follow the normal safe error path');
 $assert(str_contains($builderScript, 'const maxPreviewBytes=33554432'), 'builder defines a strict 32 MiB response byte ceiling');
 $assert(str_contains($builderScript, "response.headers.get('content-length')"), 'builder rejects oversized declared response lengths before reading the body');
@@ -407,4 +412,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (333 assertions).\n";
+echo "Content admin route contract tests passed (338 assertions).\n";
