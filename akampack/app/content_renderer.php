@@ -1,0 +1,112 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Shared, server-side renderer for the allowlisted content section schema.
+ * This function emits only content markup; the page shell owns document metadata
+ * and asset loading. Never pass raw HTML from content JSON into this renderer.
+ */
+function cms_content_render_escape(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function cms_content_render_sections(array $content): string
+{
+    $sections = $content['sections'] ?? [];
+    if (!is_array($sections) || !array_is_list($sections) || count($sections) > 50) {
+        throw new InvalidArgumentException('Content sections must be an ordered list of at most fifty items.');
+    }
+
+    $allowedTypes = ['hero', 'text', 'image_text'];
+    $allowedPalettes = ['light', 'muted', 'dark'];
+    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_position', 'palette'];
+    $html = '';
+
+    foreach ($sections as $index => $section) {
+        if (!is_array($section) || array_is_list($section)
+            || !isset($section['type']) || !is_string($section['type'])
+            || !in_array($section['type'], $allowedTypes, true)
+            || array_diff(array_keys($section), $allowedKeys) !== []) {
+            throw new InvalidArgumentException('Unsupported content section structure.');
+        }
+
+        foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048] as $field => $limit) {
+            if (array_key_exists($field, $section)
+                && (!is_string($section[$field]) || strlen($section[$field]) > $limit
+                    || preg_match('//u', $section[$field]) !== 1)) {
+                throw new InvalidArgumentException('Invalid content section text.');
+            }
+        }
+
+        $type = $section['type'];
+        $palette = $section['palette'] ?? 'light';
+        $position = $section['image_position'] ?? 'right';
+        if (!is_string($palette) || !in_array($palette, $allowedPalettes, true)
+            || !is_string($position) || !in_array($position, ['left', 'right'], true)) {
+            throw new InvalidArgumentException('Unsupported section presentation option.');
+        }
+
+        $eyebrow = (string) ($section['eyebrow'] ?? '');
+        $heading = (string) ($section['heading'] ?? '');
+        $body = (string) ($section['body'] ?? '');
+        $classes = 'content-section content-section--' . $type . ' content-section--' . $palette;
+        if ($type === 'image_text') {
+            $classes .= ' content-section--image-' . $position;
+        }
+
+        $html .= '<section class="' . $classes . '" data-section-type="' . $type . '">';
+        $html .= '<div class="content-section__inner">';
+        if ($type === 'image_text') {
+            $image = (string) ($section['image_url'] ?? '');
+            if ($image !== '') {
+                $parts = parse_url($image);
+                $local = str_starts_with($image, '/') && !str_starts_with($image, '//')
+                    && !str_contains($image, '\\') && preg_match('/[\\x00-\\x20]/', $image) !== 1;
+                $https = is_array($parts) && ($parts['scheme'] ?? '') === 'https'
+                    && isset($parts['host']) && !isset($parts['user']) && !isset($parts['pass']);
+                if (!$local && !$https) {
+                    throw new InvalidArgumentException('Section image must use a local path or HTTPS URL.');
+                }
+                $html .= '<figure class="content-section__media"><img src="'
+                    . cms_content_render_escape($image) . '" alt="'
+                    . cms_content_render_escape($heading) . '" loading="lazy" decoding="async"></figure>';
+            }
+        }
+        $html .= '<div class="content-section__body">';
+        if ($eyebrow !== '') {
+            $html .= '<p class="content-section__eyebrow">' . cms_content_render_escape($eyebrow) . '</p>';
+        }
+        if ($heading !== '') {
+            $tag = $type === 'hero' ? 'h1' : 'h2';
+            $html .= '<' . $tag . ' class="content-section__heading">' . cms_content_render_escape($heading) . '</' . $tag . '>';
+        }
+        if ($body !== '') {
+            $html .= '<div class="content-section__copy">' . nl2br(cms_content_render_escape($body), false) . '</div>';
+        }
+        $html .= '</div></div></section>';
+    }
+
+    return $html;
+}
+
+/** Render a complete content body using the same section contract as public pages. */
+function cms_content_render_document(array $content): string
+{
+    $title = isset($content['title']) && is_string($content['title']) ? $content['title'] : '';
+    $sections = $content['sections'] ?? null;
+    if (!is_array($sections) || $sections === []) {
+        // Legacy source documents remain readable without interpreting arbitrary HTML.
+        $legacyBody = $content['body'] ?? '';
+        if (!is_string($legacyBody)) {
+            throw new InvalidArgumentException('Legacy content body must be text.');
+        }
+        $sections = [[
+            'type' => 'text',
+            'heading' => $title,
+            'body' => $legacyBody,
+            'palette' => 'light',
+        ]];
+    }
+    return cms_content_render_sections(['sections' => $sections]);
+}
