@@ -122,7 +122,7 @@ const mediaPicker=(()=>{
  const mediaEndpoint=(()=>{try{const endpoint=new URL(root.dataset.mediaPickerUrl,window.location.href);if(endpoint.origin!==window.location.origin||!endpoint.pathname.endsWith('/admin/media-picker.php')||endpoint.username||endpoint.password||endpoint.search||endpoint.hash)return null;return {origin:endpoint.origin,path:endpoint.pathname.replace(/\/admin\/media-picker\.php$/,'/media.php'),requestUrl:endpoint.href};}catch(_){return null;}})();
  const validMediaItem=item=>{
   if(!item||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||!mediaEndpoint)return false;
-  try{const url=new URL(item.url,window.location.href);return url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.get('id')===item.id&&!url.hash;}catch(_){return false;}
+  try{const url=new URL(item.url,window.location.href);return url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.size===1&&url.searchParams.getAll('id').length===1&&url.searchParams.get('id')===item.id&&!url.hash;}catch(_){return false;}
  };
  const load=async(page=1)=>{
   if(!mediaEndpoint){message.textContent='مسیر امن کتابخانه رسانه پیکربندی نشده است.';return;}
