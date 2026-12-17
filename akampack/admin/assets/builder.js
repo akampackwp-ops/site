@@ -10,6 +10,7 @@ const validImage=value=>{
  if(typeof value!=='string'||value.length>2048||/[\u0000-\u0020\u007f\\]/.test(value))return '';
  if(value.startsWith('/')&&!value.startsWith('//')){
   let decoded=value.split(/[?#]/,1)[0];
+  if(/%(?![0-9a-fA-F]{2})/.test(decoded))return '';
   try{
    for(let pass=0;pass<8;pass++){const next=decodeURIComponent(decoded);if(next===decoded)break;decoded=next;}
    if(decodeURIComponent(decoded)!==decoded||/[\u0000-\u0020\u007f\\]/.test(decoded))return '';
