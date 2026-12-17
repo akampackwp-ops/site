@@ -25,10 +25,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     try {
+        $pdo->beginTransaction();
+        if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
+            throw new RuntimeException('Settings-management permission was revoked.');
+        }
         $settings = cms_settings_repository_update($pdo, $_POST, (int) $actor['id']);
+        $pdo->commit();
         cms_security_audit_log('site_settings_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         $notice = 'تنظیمات سایت ذخیره شد.';
     } catch (InvalidArgumentException $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         $error = $exception->getMessage();
         $submitted = array_intersect_key($_POST, array_flip([
             'site_name', 'site_tagline', 'language', 'timezone', 'contact_email', 'contact_phone', 'primary_menu_slug',
@@ -36,6 +44,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $submitted = array_filter($submitted, static fn (mixed $value): bool => is_string($value));
         $settings = array_merge(cms_settings_repository_get($pdo), $submitted);
     } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('CMS site settings update failed: ' . $exception->getCode());
         $error = 'ذخیره تنظیمات انجام نشد. دوباره تلاش کنید.';
         $settings = cms_settings_repository_get($pdo);
