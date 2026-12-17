@@ -182,8 +182,8 @@ $users = $usersQuery->fetchAll();
 <button type="submit" aria-label="<?= cms_escape(($item['status'] === 'active' ? 'غیرفعال‌کردن حساب ' : 'فعال‌کردن حساب ') . (string) $item['username']) ?>"><?= $item['status'] === 'active' ? 'غیرفعال‌کردن' : 'فعال‌کردن' ?></button>
 </form>
 <?php else: ?>حساب فعلی<?php endif; ?>
+<a class="user-edit-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/user-edit.php?id=' . (int) $item['id']) ?>">مدیریت کاربر</a>
 </td>
-<td><a class="user-edit-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/user-edit.php?id=' . (int) $item['id']) ?>">مدیریت کاربر</a></td>
 
 <?php endforeach; ?>
 <?php if ($users === []): ?><tr><td colspan="3">کاربری ثبت نشده است.</td></tr><?php endif; ?>
