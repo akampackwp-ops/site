@@ -116,22 +116,44 @@ const mediaPicker=(()=>{
    if(!result||!Array.isArray(result.items)||result.items.length>36||!result.items.every(validMediaItem)||!Number.isSafeInteger(result.total)||result.total<0||!Number.isSafeInteger(result.page)||result.page<1||!Number.isSafeInteger(result.total_pages)||result.total_pages!==Math.max(1,Math.ceil(result.total/36))||result.page>result.total_pages||result.items.length>result.total)throw new Error('invalid media picker response');
    message.textContent=result.total?result.total+' فایل در کتابخانه':'هنوز فایلی در کتابخانه نیست.';
    result.items.forEach(item=>{
-    const nameText=item.name.slice(0,255),width=Number.isSafeInteger(item.width)&&item.width>=0?item.width:0,height=Number.isSafeInteger(item.height)&&item.height>=0?item.height:0;
-    const card=el('article','builder-media-item'),preview=item.mime_type.startsWith('video/')?el('video','builder-media-preview'):el('img','builder-media-preview'),name=el('p','builder-media-name',nameText),meta=el('p','builder-media-meta',width&&height?width+' × '+height+' پیکسل':(item.mime_type.startsWith('video/')?'ویدئو':'تصویر'));
-    preview.src=item.url;if(preview.tagName==='IMG'){preview.alt=item.alt_text;preview.loading='lazy';}else{preview.controls=true;preview.muted=true;preview.preload='metadata';preview.playsInline=true;}
+    const card=el('article','builder-media-item'),preview=item.mime_type.startsWith('video/')?el('video','builder-media-preview'):el('img','builder-media-preview');
+    preview.src=item.url;
+    if(preview.tagName==='IMG'){preview.alt=item.alt_text;preview.loading='lazy';}
+    else{preview.muted=true;preview.preload='metadata';preview.playsInline=true;}
     preview.addEventListener('error',()=>{preview.hidden=true;});
-    const choose=el('button','','انتخاب تصویر');choose.type='button';choose.dataset.mediaId=item.id;
-    const selectItem=()=>{if(multiple){if(selectedItems.has(item.id))selectedItems.delete(item.id);else selectedItems.set(item.id,item);lastFocusedIndex=result.items.indexOf(item);choose.textContent=selectedItems.has(item.id)?'✓ انتخاب شد':'انتخاب تصویر';card.classList.toggle('is-selected',selectedItems.has(item.id));confirm.textContent='تأیید '+selectedItems.size+' تصویر';confirm.disabled=selectedItems.size===0;return;}restoreFocus=false;dialog.close();onSelect?.(item);};
-    choose.textContent=item.mime_type.startsWith('video/')?'انتخاب ویدئو':'انتخاب تصویر';
-    choose.addEventListener('click',event=>{if(multiple&&event.shiftKey&&lastFocusedIndex>=0){const cards=Array.from(list.querySelectorAll('.builder-media-item')),current=cards.indexOf(card),from=Math.min(lastFocusedIndex,current),to=Math.max(lastFocusedIndex,current);cards.slice(from,to+1).forEach(entry=>{const button=entry.querySelector('button');if(button&&!selectedItems.has(button.dataset.mediaId))button.click();});lastFocusedIndex=current;return;}selectItem();});
-    if(multiple){choose.textContent=selectedItems.has(item.id)?'✓ انتخاب شد':'انتخاب تصویر';card.classList.toggle('is-selected',selectedItems.has(item.id));}
-    card.tabIndex=0;card.addEventListener('focus',()=>{if(multiple)lastFocusedIndex=result.items.indexOf(item);});card.append(preview,name,meta,choose);list.append(card);
+    card.dataset.mediaId=item.id;card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','انتخاب '+(item.mime_type.startsWith('video/')?'ویدئو':'تصویر'));
+    const toggleItem=()=>{
+     if(selectedItems.has(item.id))selectedItems.delete(item.id);else selectedItems.set(item.id,item);
+     card.classList.toggle('is-selected',selectedItems.has(item.id));
+     confirm.textContent='تأیید '+selectedItems.size+' تصویر';confirm.disabled=selectedItems.size===0;
+    };
+    const selectItem=event=>{
+     if(multiple){
+      const current=result.items.indexOf(item);
+      if(event?.shiftKey&&lastFocusedIndex>=0){
+       const cards=Array.from(list.querySelectorAll('.builder-media-item')),from=Math.min(lastFocusedIndex,current),to=Math.max(lastFocusedIndex,current);
+       cards.slice(from,to+1).forEach(entry=>{
+        const id=entry.dataset.mediaId,match=result.items.find(candidate=>candidate.id===id);
+        if(id&&match&&!selectedItems.has(id)){selectedItems.set(id,match);entry.classList.add('is-selected');}
+       });
+       confirm.textContent='تأیید '+selectedItems.size+' تصویر';confirm.disabled=selectedItems.size===0;
+      }else toggleItem();
+      lastFocusedIndex=current;return;
+     }
+     restoreFocus=false;dialog.close();onSelect?.(item);
+    };
+    card.addEventListener('click',event=>selectItem(event));
+    card.addEventListener('keydown',event=>{if(event.target!==card||!['Enter',' '].includes(event.key))return;event.preventDefault();selectItem(event);});
+    card.addEventListener('focus',()=>{if(multiple)lastFocusedIndex=result.items.indexOf(item);});
+    preview.addEventListener('click',event=>{event.stopPropagation();selectItem(event);});
+    if(multiple&&selectedItems.has(item.id))card.classList.add('is-selected');
+    card.append(preview);list.append(card);
    });
    if(result.total_pages>1){const previous=el('button','','صفحه قبل');previous.type='button';previous.disabled=result.page<=1;previous.addEventListener('click',()=>load(result.page-1));const current=el('span','',result.page+' از '+result.total_pages);const next=el('button','','صفحه بعد');next.type='button';next.disabled=result.page>=result.total_pages;next.addEventListener('click',()=>load(result.page+1));pages.append(previous,current,next);}
   }catch(error){if(sequence!==requestSequence||error.name==='AbortError')return;message.textContent='دریافت کتابخانه رسانه ناموفق بود. دسترسی و اتصال را بررسی کنید.';}
  };
  multiToggle.addEventListener('change',()=>{multiple=multiToggle.checked;selectedItems.clear();confirm.hidden=!multiple;confirm.disabled=true;confirm.textContent='تأیید انتخاب‌ها';load(1);});
- list.addEventListener('keydown',event=>{if(!multiple||!event.shiftKey||!['ArrowDown','ArrowUp'].includes(event.key))return;const cards=Array.from(list.querySelectorAll('.builder-media-item')),current=cards.indexOf(event.target.closest('.builder-media-item'));if(current<0)return;event.preventDefault();const next=Math.max(0,Math.min(cards.length-1,current+(event.key==='ArrowDown'?1:-1))),from=Math.min(current,next),to=Math.max(current,next);cards.slice(from,to+1).forEach(card=>{const button=card.querySelector('button');if(button&&!selectedItems.has(button.dataset.mediaId))button.click();});cards[next]?.focus();});
+ list.addEventListener('keydown',event=>{if(!multiple||!event.shiftKey||!['ArrowDown','ArrowUp'].includes(event.key))return;const cards=Array.from(list.querySelectorAll('.builder-media-item')),current=cards.indexOf(event.target.closest('.builder-media-item'));if(current<0)return;event.preventDefault();const next=Math.max(0,Math.min(cards.length-1,current+(event.key==='ArrowDown'?1:-1))),from=Math.min(current,next),to=Math.max(current,next);cards.slice(from,to+1).forEach(card=>{const id=card.dataset.mediaId,match=resultItemsForSelection.get(id);if(match&&!selectedItems.has(id)){selectedItems.set(id,match);card.classList.add('is-selected');}});confirm.textContent='تأیید '+selectedItems.size+' تصویر';confirm.disabled=selectedItems.size===0;cards[next]?.focus();});
  const restorePageScroll=()=>{if(!scrollSnapshot)return;window.scrollTo({top:scrollSnapshot.top,left:scrollSnapshot.left,behavior:'instant'});if(scrollSnapshot.frame?.isConnected&&scrollSnapshot.frameView)scrollSnapshot.frameView.scrollTo({top:scrollSnapshot.frameTop,left:scrollSnapshot.frameLeft,behavior:'instant'});};dialog.addEventListener('close',()=>{requestSequence++;requestController?.abort();if(restoreFocus&&opener?.isConnected)opener.focus({preventScroll:true});restorePageScroll();scrollSnapshot=null;restoreFocus=true;opener=null;});
  return (callback,options={})=>{onSelect=callback;multiple=options.multiple===true;selectedItems.clear();multiToggle.checked=multiple;multiLabel.hidden=options.allowMultiple===false;multiToggle.disabled=options.allowMultiple===false;confirm.hidden=!multiple;confirm.disabled=true;confirm.textContent='تأیید انتخاب‌ها';opener=document.activeElement instanceof HTMLElement?document.activeElement:null;const frame=opener?.tagName==='IFRAME'?opener:null,frameView=frame?.contentWindow||null;scrollSnapshot={top:window.scrollY,left:window.scrollX,frame,frameView,frameTop:frameView?.scrollY||0,frameLeft:frameView?.scrollX||0};restoreFocus=true;dialog.showModal();requestAnimationFrame(restorePageScroll);load(1);};
 })();
