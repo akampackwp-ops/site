@@ -126,7 +126,7 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="locale" value="<?= cms_escape($language['locale']) ?>">
 <input type="hidden" name="confirm" value="1">
-<button class="secondary" type="submit">حذف زبان و ترجمه‌ها</button>
+<button class="danger" type="submit">حذف زبان و ترجمه‌ها</button>
 </form>
 <?php endif; ?>
 </div>
