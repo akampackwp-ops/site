@@ -6082,3 +6082,18 @@
 ۸۲۹. افزودن قراردادهای ایستا برای هم‌راستایی canvas و validator سمت سرور.
 
 **وضعیت مرحله‌های ۸۲۰ تا ۸۲۹:** canvas پیش از پذیرش مسیر محلی، encoding و segmentهای مسیر را بررسی می‌کند؛ decoder سرور همچنان مرجع نهایی است. تست‌های runtime و مرورگر هنوز اجرا نشده‌اند.
+
+## مرحله‌های ۸۳۰ تا ۸۳۹ — جلوگیری از پنهان‌سازی traversal با delimiterهای encode‌شده
+
+۸۳۰. بازبینی ترتیب parse کردن URL محلی و percent-decoding.
+۸۳۱. شناسایی خطر decode کردن کل URL پیش از جداکردن query و fragment.
+۸۳۲. استخراج path خام با parse_url پیش از decode در renderer.
+۸۳۳. decode کردن فقط path و نه query یا fragment.
+۸۳۴. جداسازی path خام از query و fragment در canvas پیش از decode.
+۸۳۵. بررسی segmentهای مسیر پس از decode چندمرحله‌ای.
+۸۳۶. افزودن آزمون `%3f` برای اطمینان از پنهان‌نشدن segment `..` پشت delimiter رمزگذاری‌شده.
+۸۳۷. افزودن همان آزمون در decoder مدیریت.
+۸۳۸. افزودن قرارداد ایستا برای ترتیب صحیح parse/decode در canvas و renderer.
+۸۳۹. ثبت نیاز به آزمون runtime در وب‌سرور واقعی برای رفتار URLهای رمزگذاری‌شده.
+
+**وضعیت مرحله‌های ۸۳۰ تا ۸۳۹:** path پیش از decode از query و fragment جدا می‌شود؛ در نتیجه delimiterهای رمزگذاری‌شده نمی‌توانند بررسی segmentهای path را دور بزنند. runtime test هنوز اجرا نشده است.
