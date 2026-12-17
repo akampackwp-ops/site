@@ -27,7 +27,7 @@ const normalize=value=>{
  const sections=Object.prototype.hasOwnProperty.call(value,'sections')?value.sections:[];
  if(!Array.isArray(sections))throw new Error('فهرست سکشن‌ها باید آرایه باشد.');
  if(sections.length>50)throw new Error('حداکثر ۵۰ سکشن مجاز است.');
- const keys=new Set(['type','eyebrow','heading','body','image_url','image_alt','image_caption','image_position','palette','items']);
+ const keys=new Set(['type','eyebrow','heading','body','image_url','image_alt','image_caption','image_position','palette','items','columns']);
  const normalized=sections.map(s=>{
   if(!s||typeof s!=='object'||Array.isArray(s)||!allowed.has(s.type))throw new Error('نوع یا ساختار یکی از سکشن‌ها معتبر نیست.');
   if(Object.keys(s).some(k=>!keys.has(k)))throw new Error('یکی از سکشن‌ها دارای فیلد پشتیبانی‌نشده است.');
@@ -40,12 +40,13 @@ const normalize=value=>{
   if(caption!==''&&(s.type!=='image_text'||!image))throw new Error('برای ثبت زیرنویس، ابتدا یک تصویر به سکشن تصویری اضافه کنید.');
   if(s.palette!==undefined&&!['light','muted','dark'].includes(s.palette))throw new Error('رنگ زمینه سکشن پشتیبانی نمی‌شود.');
   if(s.image_position!==undefined&&!['left','right'].includes(s.image_position))throw new Error('جایگاه تصویر پشتیبانی نمی‌شود.');
-  let items=[];
+  let items=[],columns=3;
   if(s.type==='cards'){
+   columns=s.columns??3;if(![2,3,4].includes(columns))throw new Error('تعداد ستون‌های کارت پشتیبانی نمی‌شود.');
    if(!Array.isArray(s.items)||s.items.length<1||s.items.length>6)throw new Error('بخش کارت‌ها باید بین یک تا شش کارت داشته باشد.');
    items=s.items.map(item=>{if(!item||typeof item!=='object'||Array.isArray(item)||Object.keys(item).some(k=>!['title','body'].includes(k))||typeof item.title!=='string'||typeof item.body!=='string'||utf8Bytes(item.title)>240||utf8Bytes(item.body)>3000)throw new Error('متن یکی از کارت‌ها معتبر یا در محدوده مجاز نیست.');return {title:item.title,body:item.body};});
-  }else if(Object.prototype.hasOwnProperty.call(s,'items'))throw new Error('فهرست کارت فقط برای سکشن کارت‌ها مجاز است.');
-  return {type:s.type,eyebrow:s.eyebrow||'',heading:s.heading??'عنوان بخش',body:s.body||'',image_url:image,image_alt:Object.prototype.hasOwnProperty.call(s,'image_alt')?s.image_alt:(s.heading||''),image_caption:caption,image_position:s.image_position||'right',palette:s.palette||'light',...(s.type==='cards'?{items}: {})};
+  }else if(Object.prototype.hasOwnProperty.call(s,'items')||Object.prototype.hasOwnProperty.call(s,'columns'))throw new Error('تنظیمات کارت فقط برای سکشن کارت‌ها مجاز است.');
+  return {type:s.type,eyebrow:s.eyebrow||'',heading:s.heading??'عنوان بخش',body:s.body||'',image_url:image,image_alt:Object.prototype.hasOwnProperty.call(s,'image_alt')?s.image_alt:(s.heading||''),image_caption:caption,image_position:s.image_position||'right',palette:s.palette||'light',...(s.type==='cards'?{items,columns}: {})};
  });
  if(normalized.length===0&&!Object.prototype.hasOwnProperty.call(value,'sections')&&typeof value.body==='string'&&value.body!=='')normalized.push({type:'text',eyebrow:'',heading:typeof value.heading==='string'?value.heading:(typeof value.title==='string'?value.title:'متن'),body:value.body,image_url:'',image_alt:'',image_caption:'',image_position:'right',palette:'light'});
  return Object.assign({},value,{title:typeof value.title==='string'?value.title:(titleInput?.value||'عنوان محتوا'),sections:normalized});
@@ -280,6 +281,7 @@ const render=()=>{
   [['light','روشن'],['muted','خاکستری روشن'],['dark','تیره']].forEach(pair=>{const o=el('option','',pair[1]);o.value=pair[0];palette.append(o);});
   palette.value=s.palette;palette.addEventListener('change',()=>{setField(i,'palette',palette.value);render();});paletteLabel.append(palette);options.append(paletteLabel);
   if(s.type==='image_text'){const label=el('label','','جایگاه تصویر'),position=el('select','');[['right','راست'],['left','چپ']].forEach(pair=>{const o=el('option','',pair[1]);o.value=pair[0];position.append(o);});position.value=s.image_position;position.addEventListener('change',()=>{setField(i,'image_position',position.value);render();});label.append(position);options.append(label);}
+  if(s.type==='cards'){const label=el('label','','تعداد ستون‌ها'),columns=el('select','');[[2,'دو ستون'],[3,'سه ستون'],[4,'چهار ستون']].forEach(([value,text])=>{const option=el('option','',text);option.value=String(value);columns.append(option);});columns.value=String(s.columns);columns.addEventListener('change',()=>{s.columns=Number(columns.value);sync();render();});label.append(columns);options.append(label);}
   card.append(options);card.addEventListener('click',()=>{if(selected!==i){selected=i;renderOutline();}});card.addEventListener('keydown',event=>{if(event.target!==card)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();selected=i;renderOutline();}});canvas.append(card);
  });
  renderOutline();
@@ -287,7 +289,7 @@ const render=()=>{
 canvas.addEventListener('focusout',event=>{if(!canvas.contains(event.relatedTarget))render();});
 try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));}catch(error){data=normalize({sections:[]});sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';stopServerPreview('برای نمایش پیش‌نمایش، ابتدا ساختار JSON را اصلاح کنید.');}
 titleInput?.addEventListener('input',()=>{if(sourceInvalid)return;data.title=titleInput.value;sync();});
-buttons.forEach(b=>b.addEventListener('click',()=>{if(sourceInvalid){status.textContent='ابتدا ساختار JSON نامعتبر را اصلاح کنید.';return;}if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر محتوا مجاز است.';return;}const type=b.dataset.addSection;if(!allowed.has(type))return;const section={type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را انتخاب کنید و همین‌جا ویرایش کنید.',image_url:'',image_alt:'',image_position:'right',palette:'light'};if(type==='cards')section.items=[{title:'عنوان اول',body:'توضیح کارت اول.'},{title:'عنوان دوم',body:'توضیح کارت دوم.'},{title:'عنوان سوم',body:'توضیح کارت سوم.'}];data.sections.push(section);selected=data.sections.length-1;sync();render();canvas.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});}));
+buttons.forEach(b=>b.addEventListener('click',()=>{if(sourceInvalid){status.textContent='ابتدا ساختار JSON نامعتبر را اصلاح کنید.';return;}if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر محتوا مجاز است.';return;}const type=b.dataset.addSection;if(!allowed.has(type))return;const section={type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را انتخاب کنید و همین‌جا ویرایش کنید.',image_url:'',image_alt:'',image_position:'right',palette:'light'};if(type==='cards'){section.columns=3;section.items=[{title:'عنوان اول',body:'توضیح کارت اول.'},{title:'عنوان دوم',body:'توضیح کارت دوم.'},{title:'عنوان سوم',body:'توضیح کارت سوم.'}];}data.sections.push(section);selected=data.sections.length-1;sync();render();canvas.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});}));
 source.addEventListener('change',()=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;status.textContent='ساختار پیشرفته بارگذاری شد.';sync();render();}catch(error){sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ قبل از ذخیره آن را اصلاح کنید.';stopServerPreview('پیش‌نمایش متوقف شد؛ ابتدا خطای ساختار JSON را اصلاح کنید.');}});
 source.form.addEventListener('submit',event=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;sync();stopServerPreview('فرم در حال ارسال است؛ پیش‌نمایش زنده متوقف شد.');}catch(error){event.preventDefault();sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';stopServerPreview('پیش‌نمایش متوقف شد؛ ابتدا خطای ساختار JSON را اصلاح کنید.');}});
 if(!sourceInvalid)source.value=JSON.stringify(data,null,2);
