@@ -31,16 +31,18 @@ $valid = cms_content_metadata_validate([
     'title' => 'صفحه نخست',
     'slug' => 'home-page',
     'excerpt' => 'توضیح کوتاه',
+    'seo_keyword' => 'فیلم استرچ',
     'seo_title' => 'عنوان سئو',
     'seo_description' => 'توضیح سئو',
 ]);
 $assert($valid['title'] === 'صفحه نخست', 'Persian title retained');
 $assert($valid['slug'] === 'home-page', 'canonical slug retained');
 $assert($valid['content_type'] === 'page', 'page type retained');
+$assert($valid['seo_keyword'] === 'فیلم استرچ', 'SEO keyword retained');
 $normalized = cms_content_metadata_validate(['content_type' => 'page', 'title' => 'عنوان', 'slug' => 'HOME']);
 $assert($normalized['slug'] === 'home', 'uppercase slug normalized to canonical lowercase');
 $assert($valid['excerpt'] === 'توضیح کوتاه', 'excerpt retained');
-$tests += 5;
+$tests += 6;
 
 foreach ([
     ['content_type' => 'unknown', 'title' => 'x', 'slug' => 'x'],
