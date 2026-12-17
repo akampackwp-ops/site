@@ -2523,8 +2523,8 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
         $params = [];
         $holders = [];
         foreach ($chunk as $index => $id) {
-            $name = ':id' . $index;
-            $holders[] = $name;
+            $name = 'id' . $index;
+            $holders[] = ':' . $name;
             $params[$name] = $id;
         }
         $in = implode(',', $holders);
@@ -2535,7 +2535,7 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
              FROM content_items c WHERE c.public_id IN ($in)
              ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
         );
-        $sourceQueue->execute([':reason' => $reason] + $params);
+        $sourceQueue->execute(['reason' => $reason] + $params);
         $affected += $sourceQueue->rowCount();
 
         $equivalentQueue = $pdo->prepare(
