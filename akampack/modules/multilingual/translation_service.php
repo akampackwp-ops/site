@@ -520,6 +520,13 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         || !is_string($direction) || !in_array($direction, ['ltr', 'rtl'], true)) {
         throw new InvalidArgumentException('تنظیمات زبان مقصد معتبر نیست.');
     }
+    $prefixAliasOwner = $pdo->prepare(
+        'SELECT locale FROM mod_multilingual_prefix_redirects WHERE old_prefix = :prefix AND locale <> :locale LIMIT 1'
+    );
+    $prefixAliasOwner->execute(['prefix' => $urlPrefix, 'locale' => $locale]);
+    if ($prefixAliasOwner->fetchColumn() !== false) {
+        throw new InvalidArgumentException('این پیشوند قبلاً نشانی قدیمی زبان دیگری بوده است و قابل استفاده مجدد نیست.');
+    }
     $existing = $pdo->prepare('SELECT is_enabled, url_prefix, direction, native_name, english_name FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
     $existing->execute(['locale' => $locale]);
     $existingRow = $existing->fetch(PDO::FETCH_ASSOC);
