@@ -121,8 +121,9 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <input type="hidden" name="native_name" value="<?= cms_escape($language['native_name']) ?>">
 <input type="hidden" name="english_name" value="<?= cms_escape($language['english_name']) ?>">
 <input type="hidden" name="direction" value="<?= cms_escape($language['direction']) ?>">
-<input type="hidden" name="enabled" value="<?= $language['is_enabled'] ? '0' : '1' ?>">
-<button class="<?= $language['is_enabled'] ? 'secondary' : '' ?>" type="submit"><?= $language['is_enabled'] ? 'غیرفعال‌سازی' : 'فعال‌سازی' ?></button>
+<input type="hidden" name="enabled" value="<?= $language['is_enabled'] ? '1' : '0' ?>">
+<button type="submit" name="operation" value="save">ذخیره تنظیمات</button>
+<button class="secondary" type="submit" name="operation" value="toggle"><?= $language['is_enabled'] ? 'غیرفعال‌سازی' : 'فعال‌سازی' ?></button>
 </form>
 <form class="translation-form" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-language-delete.php') ?>" data-confirm-delete-language>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
