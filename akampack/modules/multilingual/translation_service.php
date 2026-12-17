@@ -517,36 +517,68 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
 
     $sourceRows = $pdo->query(
-        "SELECT public_id, content_type, slug FROM content_items WHERE status = 'published'"
+        "SELECT public_id, content_type, slug, source_hash
+         FROM content_items WHERE status = 'published' ORDER BY public_id"
     )->fetchAll(PDO::FETCH_ASSOC);
+    $sourceOutputLookup = $pdo->prepare(
+        'SELECT source_hash, html_path, html_hash FROM mod_multilingual_source_outputs WHERE output_key = :key LIMIT 1'
+    );
     foreach ($sourceRows as $sourceRow) {
-        $sourceFile = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR'
-            . DIRECTORY_SEPARATOR . $sourceRow['content_type'] . DIRECTORY_SEPARATOR . $sourceRow['slug']
-            . DIRECTORY_SEPARATOR . 'index.html';
-        if ($force || is_link($sourceFile) || !is_file($sourceFile)) {
+        $key = 'entry:' . $sourceRow['public_id'];
+        $sourceOutputLookup->execute(['key' => $key]);
+        $stored = $sourceOutputLookup->fetch(PDO::FETCH_ASSOC);
+        $relative = 'published/fa-IR/' . $sourceRow['content_type'] . '/' . $sourceRow['slug'] . '/index.html';
+        $output = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+        $outputHash = !is_link($output) && is_file($output) ? hash_file('sha256', $output) : false;
+        $outdated = !is_array($stored)
+            || !hash_equals((string) $stored['source_hash'], (string) $sourceRow['source_hash'])
+            || !hash_equals((string) $stored['html_path'], $relative)
+            || !is_string($outputHash)
+            || !hash_equals((string) $stored['html_hash'], $outputHash);
+        if ($force || $outdated) {
             $insert->execute([
                 'target_type' => 'entry',
                 'target_key' => $sourceRow['public_id'],
                 'locale' => 'fa-IR',
-                'reason' => 'source-html-missing',
+                'reason' => $force ? 'forced-rebuild' : 'source-html-outdated',
             ]);
             $count += $insert->rowCount() > 0 ? 1 : 0;
         }
     }
-    $sourceArchive = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR'
-        . DIRECTORY_SEPARATOR . 'index.html';
-    if ($force || is_link($sourceArchive) || !is_file($sourceArchive)) {
+
+    $sourceArticles = $pdo->query(
+        "SELECT source_hash FROM content_items
+         WHERE content_type = 'article' AND status = 'published'
+         ORDER BY published_at DESC, id DESC"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $sourceArchiveHash = hash('sha256', implode('|', $sourceArticles));
+    $archiveOutputLookup = $pdo->prepare(
+        "SELECT source_hash, html_path, html_hash FROM mod_multilingual_source_outputs
+         WHERE output_key = 'site:home' LIMIT 1"
+    );
+    $archiveOutputLookup->execute();
+    $storedArchive = $archiveOutputLookup->fetch(PDO::FETCH_ASSOC);
+    $sourceArchiveRelative = 'published/fa-IR/index.html';
+    $sourceArchiveFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourceArchiveRelative);
+    $sourceArchiveFileHash = !is_link($sourceArchiveFile) && is_file($sourceArchiveFile)
+        ? hash_file('sha256', $sourceArchiveFile) : false;
+    $sourceArchiveOutdated = !is_array($storedArchive)
+        || !hash_equals((string) $storedArchive['source_hash'], $sourceArchiveHash)
+        || !hash_equals((string) $storedArchive['html_path'], $sourceArchiveRelative)
+        || !is_string($sourceArchiveFileHash)
+        || !hash_equals((string) $storedArchive['html_hash'], $sourceArchiveFileHash);
+    if ($force || $sourceArchiveOutdated) {
         $insert->execute([
             'target_type' => 'site',
             'target_key' => 'source-chrome',
             'locale' => 'fa-IR',
-            'reason' => $force ? 'forced-rebuild' : 'source-archive-missing',
+            'reason' => $force ? 'forced-rebuild' : 'source-archive-outdated',
         ]);
         $count += $insert->rowCount() > 0 ? 1 : 0;
     }
 
     $entries = $pdo->query(
-        "SELECT source_content_id, locale, content_type, slug, source_hash, html_hash, html_path
+        "SELECT source_content_id, locale, content_type, slug, source_hash, html_hash
          FROM mod_multilingual_entries WHERE status = 'published'"
     )->fetchAll(PDO::FETCH_ASSOC);
     foreach ($entries as $entry) {
