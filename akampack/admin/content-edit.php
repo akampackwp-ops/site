@@ -37,11 +37,12 @@ if ($expectedType !== null && (!is_string($expectedType) || $item['content_type'
     http_response_code(404);
     exit('محتوا در این بخش پیدا نشد.');
 }
-if ($item['status'] !== 'draft') {
+if (!in_array($item['status'], ['draft', 'published', 'archived'], true)) {
     http_response_code(409);
-    exit('در این مرحله فقط پیش‌نویس‌ها قابل ویرایش هستند.');
+    exit('وضعیت این محتوا قابل ویرایش نیست.');
 }
 $error = '';
+$formStatus = in_array($item['status'], ['draft', 'published'], true) ? $item['status'] : 'draft';
 $values = [
     'title' => (string) $item['title'],
     'slug' => (string) $item['slug'],
@@ -53,6 +54,12 @@ $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $postedStatus = $_POST['target_status'] ?? null;
+    if (!is_string($postedStatus) || !in_array($postedStatus, ['draft', 'published'], true)) {
+        $error = 'وضعیت انتخاب‌شده معتبر نیست.';
+    } else {
+        $formStatus = $postedStatus;
+    }
     $postedHash = $_POST['expected_hash'] ?? null;
     $postedHashValid = is_string($postedHash) && preg_match('/\A[a-f0-9]{64}\z/D', $postedHash) === 1;
     if (!$postedHashValid) {
@@ -74,7 +81,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($error === '') {
         try {
             $document = cms_content_admin_decode_source($sourceText);
-            $updated = cms_content_repository_update_draft($pdo, $id, $postedHash, [
+            if ($formStatus === 'published') {
+                cms_content_render_document($document);
+            }
+            $updated = cms_content_repository_update($pdo, $id, $postedHash, [
                 'content_type' => $item['content_type'],
                 'title' => $values['title'],
                 'slug' => $values['slug'],
@@ -82,23 +92,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'seo_keyword' => $values['seo_keyword'],
                 'seo_title' => $values['seo_title'],
                 'seo_description' => $values['seo_description'],
-            ], $document);
-            $publishAfterSave = ($_POST['publish_after_save'] ?? '') === '1';
-            if ($publishAfterSave) {
-                cms_content_render_document($document);
-                cms_content_repository_set_publish_state($pdo, $id, (string) $item['content_type'], (string) $updated['source_hash'], 'draft', 'published');
-                cms_security_audit_log('content_published', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-                cms_content_admin_flash_set($_SESSION, 'published');
-            } else {
-                cms_security_audit_log('content_draft_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-                cms_content_admin_flash_set($_SESSION, 'updated');
-            }
+            ], $document, $formStatus);
+            $event = $formStatus === 'published'
+                ? ($item['status'] === 'published' ? 'content_published_updated' : 'content_published')
+                : ($item['status'] === 'published' ? 'content_unpublished' : 'content_draft_updated');
+            cms_security_audit_log($event, (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            cms_content_admin_flash_set($_SESSION, $formStatus === 'published' && $item['status'] !== 'published' ? 'published' : 'updated');
             header('Location: ' . CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php'), true, 303);
             exit;
         } catch (JsonException|InvalidArgumentException $exception) {
             $error = 'اطلاعات محتوا معتبر نیست؛ ساختار JSON و فیلدها را بررسی کنید.';
         } catch (Throwable $exception) {
-            error_log('CMS content draft update failed: ' . $exception->getCode());
+            error_log('CMS content update failed: ' . $exception->getCode());
             $error = 'ذخیره انجام نشد؛ ممکن است نسخه تغییر کرده یا نشانی تکراری باشد. برای جلوگیری از بازنویسی نسخه جدید، صفحه را دوباره بارگذاری کنید.';
         }
     }
@@ -113,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ویرایش پیش‌نویس</title>
+<title><?= $item['content_type'] === 'page' ? 'ویرایش برگه' : 'ویرایش مقاله' ?></title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.css') ?>">
@@ -122,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 <main>
-<header class="editor-header"><h1>ویرایش برگه</h1><div class="content-actions"><a class="back" target="_blank" rel="noopener" href="<?= cms_escape($item['status'] === 'published' ? CMS_BASE_PATH . '/index.php?page=' . rawurlencode((string) $item['slug']) : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id)) ?>">مشاهده صفحه</a><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت</a></div></header>
+<header class="editor-header"><h1><?= $item['content_type'] === 'page' ? 'ویرایش برگه' : 'ویرایش مقاله' ?></h1><div class="content-actions"><a class="back" target="_blank" rel="noopener" href="<?= cms_escape($item['status'] === 'published' ? CMS_BASE_PATH . '/index.php?page=' . rawurlencode((string) $item['slug']) : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id)) ?>">مشاهده صفحه</a><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت</a></div></header>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel">
 
@@ -131,10 +136,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape((string) $item['content_type']) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape($expectedHash) ?>">
-<div class="editor-sticky-actions"><button class="primary" type="submit">ذخیره</button><button class="publish-button" type="submit" name="publish_after_save" value="1">ذخیره و انتشار</button><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($item['status'] === 'published' ? CMS_BASE_PATH . '/index.php?page=' . rawurlencode((string) $item['slug']) : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id)) ?>">مشاهده</a></div>
+<div class="editor-sticky-actions"><label class="editor-status">وضعیت برگه<select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><button class="primary" type="submit">ذخیره تغییرات</button><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($item['status'] === 'published' ? CMS_BASE_PATH . '/index.php?page=' . rawurlencode((string) $item['slug']) : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id)) ?>">مشاهده</a></div>
 <div class="form-grid page-fields">
-<label class="field">عنوان صفحه<input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
-<label class="field">آدرس صفحه<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
+<label class="field"><?= $item['content_type'] === 'page' ? 'عنوان برگه' : 'عنوان مقاله' ?><input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
+<label class="field">نشانی<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
 </div>
 <section class="seo-fields" aria-label="تنظیمات سئو">
 <h2>سئو</h2>
