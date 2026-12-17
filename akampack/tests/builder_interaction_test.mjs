@@ -79,7 +79,7 @@ const required = [
   "const cancelLongPress=()=>{window.clearTimeout(longPressTimer);longPressTimer=0;longPressPointerId=null;longPressTriggered=false;};",
   "window.addEventListener('blur',cancelLongPress);",
   "if(document.visibilityState==='hidden')cancelLongPress();",
-  "longPressTimer=0;longPressPointerId=null;if(name==='pointerup')window.setTimeout(()=>{longPressTriggered=false;},0);",
+  "longPressTimer=0;longPressPointerId=null;if(name==='pointercancel')longPressTriggered=false;",
   "Math.hypot(event.clientX-longPressStartX,event.clientY-longPressStartY)>10",
   "JSON.parse(JSON.stringify(data.sections[index]))",
   "split(';',1)[0].trim().toLowerCase()!=='text/html'",
