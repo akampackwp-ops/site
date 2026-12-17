@@ -21,12 +21,14 @@ if (!in_array($method, ['GET', 'HEAD', 'POST'], true)) {
 }
 
 $actor = cms_require_permission('content.manage');
-header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'");
+header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'");
 
 $item = null;
 $id = null;
 $title = '';
 $description = '';
+$seoTitle = '';
+$seoDescription = '';
 $type = 'page';
 
 if ($method === 'POST') {
@@ -65,6 +67,8 @@ if ($method === 'POST') {
     }
     $title = $metadata['title'];
     $description = (string) ($metadata['excerpt'] ?? '');
+    $seoTitle = (string) ($metadata['seo_title'] ?? $title);
+    $seoDescription = (string) ($metadata['seo_description'] ?? $description);
 
     $idSource = $_POST['public_id'] ?? '';
     if ($idSource !== '') {
@@ -117,6 +121,8 @@ if ($method === 'POST') {
     $type = (string) $item['content_type'];
     $title = (string) $item['title'];
     $description = (string) ($item['excerpt'] ?? '');
+    $seoTitle = (string) ($item['seo_title'] ?? $title);
+    $seoDescription = (string) ($item['seo_description'] ?? $description);
     try {
         $body = cms_content_render_document($item['source_document']['content']);
     } catch (Throwable $exception) {
@@ -133,11 +139,10 @@ $backUrl = $id !== null
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= cms_escape($title) ?> — پیش‌نمایش خصوصی</title>
-<?php if ($description !== ''): ?><meta name="description" content="<?= cms_escape($description) ?>"><?php endif; ?>
+<title><?= cms_escape($seoTitle !== '' ? $seoTitle : $title) ?> — پیش‌نمایش خصوصی</title>
+<?php if ($seoDescription !== ''): ?><meta name="description" content="<?= cms_escape($seoDescription) ?>"><?php endif; ?>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/content-renderer.css') ?>">
-<style>.preview-notice{position:sticky;inset-block-start:0;z-index:10;padding:10px 16px;background:#fff3d8;color:#654b16;border-bottom:1px solid #e8d8ae;font:13px/1.8 Tahoma,Arial,sans-serif;text-align:center}.preview-notice a{margin-inline-start:12px;color:inherit}body{margin:0;font-family:Tahoma,Arial,sans-serif}</style>
-</head><body>
-<div class="preview-notice">این پیش‌نمایش خصوصی است؛ تغییرات فرم هنوز ذخیره یا منتشر نشده‌اند.
+</head><body class="content-preview">
+<div class="content-preview__notice">این پیش‌نمایش خصوصی است؛ تغییرات فرم هنوز ذخیره یا منتشر نشده‌اند.
 <a href="<?= cms_escape($backUrl) ?>">بازگشت به ویرایش</a></div>
 <main><?= $body ?></main></body></html>
