@@ -95,7 +95,7 @@ function cms_media_validate_upload(array $file): array
         $validMp4 = $mime === 'video/mp4' && is_string($signature) && strlen($signature) >= 8
             && substr($signature, 4, 4) === 'ftyp';
         $validWebm = $mime === 'video/webm' && is_string($signature)
-            && str_starts_with($signature, "\\x1A\\x45\\xDF\\xA3");
+            && str_starts_with($signature, "\x1A\x45\xDF\xA3");
         if (!$validMp4 && !$validWebm) {
             throw new InvalidArgumentException('امضای محتوای ویدئو معتبر نیست.');
         }
