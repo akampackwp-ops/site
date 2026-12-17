@@ -1400,6 +1400,41 @@ function cms_multilingual_record_slug_redirect(
     cms_multilingual_write_html($directory, '_redirects.html', $json);
 }
 
+/** Remove a stale redirect when a previously withdrawn slug is published again. */
+function cms_multilingual_clear_slug_redirect(
+    string $publicRoot,
+    string $locale,
+    string $contentType,
+    string $slug
+): void {
+    if (!in_array($contentType, ['page', 'article'], true)
+        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1) {
+        throw new InvalidArgumentException('شناسه پاک‌سازی تغییر مسیر معتبر نیست.');
+    }
+    $directory = cms_multilingual_ensure_directory($publicRoot, ['published', $locale]);
+    $path = $directory . DIRECTORY_SEPARATOR . '_redirects.html';
+    if (is_link($path)) throw new RuntimeException('فایل تغییر مسیر نمی‌تواند symlink باشد.');
+    if (!is_file($path)) return;
+    if (filesize($path) > 1_048_576) throw new RuntimeException('فایل تغییر مسیر بیش از اندازه بزرگ است.');
+    $raw = file_get_contents($path);
+    $redirects = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($redirects) || array_is_list($redirects)) {
+        throw new RuntimeException('ساختار فایل تغییر مسیر معتبر نیست.');
+    }
+    $key = $contentType . ':' . $slug;
+    if (!array_key_exists($key, $redirects)) return;
+    unset($redirects[$key]);
+    if ($redirects === []) {
+        if (!@unlink($path)) throw new RuntimeException('پاک‌سازی تغییر مسیر قدیمی ناموفق بود.');
+        return;
+    }
+    cms_multilingual_write_html(
+        $directory,
+        '_redirects.html',
+        json_encode($redirects, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
+    );
+}
+
 /** Publish a reviewed translation into a locale-specific static HTML path. */
 function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
 {
@@ -1527,6 +1562,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         }
         throw new RuntimeException('رکورد ترجمه هنگام انتشار تغییر کرده یا حذف شده است.');
     }
+    cms_multilingual_clear_slug_redirect($publicRoot, $locale, (string) $entry['content_type'], $publishSlug);
     // Retire old generated files only after the new output and metadata are committed.
     $oldPublic = (string) ($entry['html_path'] ?? '');
     if ($oldPublic !== '' && $oldPublic !== $publicRelative
@@ -1756,6 +1792,12 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
             $redirectStatus
         );
     }
+    cms_multilingual_clear_slug_redirect(
+        $root,
+        'fa-IR',
+        (string) $item['content_type'],
+        (string) $item['slug']
+    );
     $directory = cms_multilingual_ensure_directory(
         $root,
         ['published', 'fa-IR', $item['content_type'], $item['slug']]
