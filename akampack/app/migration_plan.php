@@ -444,8 +444,8 @@ function cms_migration_content_seo_keyword_state(PDO $pdo): string
     }
     return strtolower((string) ($column['COLUMN_TYPE'] ?? '')) === 'varchar(255)'
         && ($column['IS_NULLABLE'] ?? null) === 'YES'
-        && ($column['COLUMN_DEFAULT'] ?? null) === null
-        && (string) ($column['EXTRA'] ?? '') === ''
+        && cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, null)
+        && strtolower((string) ($column['EXTRA'] ?? '')) === ''
         ? 'present'
         : 'inconsistent';
 }
