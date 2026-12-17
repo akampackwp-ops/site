@@ -37,6 +37,11 @@ if ($method === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     if (($_POST['preview_fragment'] ?? null) === '1') {
+        $fragmentKeys = ['csrf', 'preview_fragment', 'content_type', 'source_json'];
+        if (array_diff(array_keys($_POST), $fragmentKeys) !== []) {
+            http_response_code(400);
+            exit('فیلدهای درخواست پیش‌نمایش معتبر نیستند.');
+        }
         if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'XMLHttpRequest') {
             http_response_code(400);
             exit('درخواست پیش‌نمایش معتبر نیست.');
