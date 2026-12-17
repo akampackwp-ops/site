@@ -70,6 +70,30 @@ if (PHP_SAPI !== 'cli' && $documentRoot === false) {
     exit('تشخیص مسیر عمومی وب‌سرور ممکن نیست. تنظیمات استقرار را بررسی کنید.');
 }
 
+$applicationRootReal = realpath($applicationRoot);
+if ($documentRoot !== false && $applicationRootReal !== false) {
+    $documentRootPath = rtrim(str_replace('\\\\', '/', $documentRoot), '/');
+    $applicationRootPath = rtrim(str_replace('\\\\', '/', $applicationRootReal), '/');
+    $comparisonDocumentRoot = PHP_OS_FAMILY === 'Windows' ? strtolower($documentRootPath) : $documentRootPath;
+    $comparisonApplicationRoot = PHP_OS_FAMILY === 'Windows' ? strtolower($applicationRootPath) : $applicationRootPath;
+
+    if ($comparisonApplicationRoot === $comparisonDocumentRoot) {
+        $basePath = '';
+    } elseif (str_starts_with($comparisonApplicationRoot, $comparisonDocumentRoot . '/')) {
+        $basePath = substr($applicationRootPath, strlen($documentRootPath));
+        $basePath = '/' . trim(str_replace('\\\\', '/', $basePath), '/');
+    } else {
+        http_response_code(503);
+        exit('مسیر نصب سامانه باید داخل ریشه عمومی وب‌سرور باشد.');
+    }
+} else {
+    $basePath = '';
+}
+
+if (!defined('CMS_BASE_PATH')) {
+    define('CMS_BASE_PATH', $basePath);
+}
+
 if ($privatePath === false || !is_dir($privatePath)) {
     http_response_code(503);
     exit('مسیر فضای ذخیره‌سازی خصوصی معتبر نیست.');
