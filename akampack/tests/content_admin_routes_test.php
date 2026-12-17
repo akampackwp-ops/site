@@ -376,6 +376,7 @@ $assert(str_contains($builderScript, 'utf8Bytes(html)>33554432'), 'builder refus
 $assert(str_contains($builderScript, 'preview response exceeds the 32 MiB display limit'), 'oversized preview responses follow the normal safe error path');
 $assert(str_contains($builderScript, 'const maxPreviewBytes=33554432'), 'builder defines a strict 32 MiB response byte ceiling');
 $assert(str_contains($builderScript, "response.headers.get('content-length')"), 'builder rejects oversized declared response lengths before reading the body');
+$assert(str_contains($builderScript, '&&/^\\d+$/.test(declaredLength)'), 'builder recognizes numeric Content-Length values before applying the early size rejection');
 $assert(str_contains($builderScript, 'response.body.getReader()'), 'builder reads preview HTML through a bounded response stream');
 $assert(str_contains($builderScript, 'total+=value.byteLength'), 'builder measures actual streamed response bytes rather than decoded character length');
 $assert(str_contains($builderScript, 'await reader.cancel()'), 'builder cancels oversized preview response streams immediately');
@@ -406,4 +407,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (332 assertions).\n";
+echo "Content admin route contract tests passed (333 assertions).\n";
