@@ -57,6 +57,8 @@ $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"i
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/%252e%252e%252fprivate/image.webp"}]}'), 'admin rejects traversal concealed by a multiply encoded slash');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/file%3f/../private/image.webp?cache=1"}]}'), 'builder rejects traversal hidden after encoded query delimiter');
 $throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/%5cprivate/image.webp"}]}'), 'builder rejects encoded local backslashes');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/bad%escape.webp"}]}'), 'admin rejects malformed percent escapes in local image paths');
+$throws(static fn () => cms_content_admin_decode_source('{"sections":[{"type":"image_text","image_url":"/media/%FF.webp"}]}'), 'admin rejects non-UTF8 decoded local image paths');
 $assert(cms_content_render_image_url_is_valid('/media/my%20image.webp'), 'shared URL policy accepts safe encoded local filenames');
 $unsafeImage = ['sections' => [['type' => 'image_text', 'image_url' => '/media\\image.png']]];
 $throws(static fn () => cms_content_admin_decode_source(json_encode($unsafeImage, JSON_THROW_ON_ERROR)), 'builder rejects backslashes in local image paths');
