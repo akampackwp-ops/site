@@ -122,7 +122,7 @@ foreach ($requiredStringFields as $fieldName) {
 }
 
 $siteName = trim($_POST['site_name']);
-$privateInput = trim($_POST['private_path']);
+$privateInput = $_POST['private_path'];
 $dbHost = trim($_POST['db_host']);
 $dbName = trim($_POST['db_name']);
 $dbUser = trim($_POST['db_user']);
@@ -132,7 +132,7 @@ $adminPassword = $_POST['admin_password'];
 $adminPasswordConfirm = $_POST['admin_password_confirm'];
 
 if ($siteName === '' || strlen($siteName) > 360
-    || $privateInput === '' || strlen($privateInput) > 4096
+    || !cms_installation_path_input_is_valid($privateInput) || strlen($privateInput) > 4096
     || $dbHost === '' || !preg_match('/\A[a-zA-Z0-9._:-]{1,255}\z/D', $dbHost)
     || !preg_match('/\A[a-zA-Z0-9_]{1,64}\z/D', $dbName)
     || $dbUser === '' || strlen($dbUser) > 128 || strlen($dbPassword) > 1024
