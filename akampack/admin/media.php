@@ -165,8 +165,8 @@ $items = cms_media_repository_list($pdo, 1, 48);
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>کتابخانه رسانه</title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.css?v=gallery-layout-4') ?>">
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js?v=alt-save-diagnostics-1') ?>" defer></script>
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.css?v=alt-save-route-2') ?>">
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js?v=alt-save-route-2') ?>" defer></script>
 </head>
 <body>
 <main class="media-page">
@@ -197,7 +197,7 @@ $items = cms_media_repository_list($pdo, 1, 48);
 <?php else: ?>
 <img src="<?= cms_escape(CMS_BASE_PATH . '/media.php?id=' . rawurlencode((string) $item['public_id'])) ?>" alt="<?= cms_escape((string) $item['alt_text']) ?>" loading="lazy" width="<?= max(1, (int) $item['width']) ?>" height="<?= max(1, (int) $item['height']) ?>">
 <?php endif; ?>
-<form method="post" class="media-edit">
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" class="media-edit">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="update_alt">
 <input type="hidden" name="public_id" value="<?= cms_escape((string) $item['public_id']) ?>">
