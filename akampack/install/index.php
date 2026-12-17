@@ -431,8 +431,14 @@ try {
         $basePath = '/' . trim(substr($projectNormalized, strlen($documentNormalized)), '/');
     }
 
+    $scheme = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off') ? 'https' : 'http';
+    $host = is_string($_SERVER['HTTP_HOST'] ?? null) ? trim($_SERVER['HTTP_HOST']) : '';
+    $siteOrigin = $host !== '' && filter_var($scheme . '://' . $host, FILTER_VALIDATE_URL) !== false
+        ? $scheme . '://' . $host : '';
+
     $config = [
         'site_name' => $siteName,
+        'site_origin' => $siteOrigin,
         'base_path' => $basePath,
         'private_path' => $privatePath,
         'db' => [
