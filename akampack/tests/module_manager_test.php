@@ -21,7 +21,7 @@ $manifest = [
     'entry' => 'module.php',
     'routes' => ['items.index'],
     'services' => ['stock'],
-    'permissions' => ['inventory.view'],
+    'permissions' => [],
     'tables' => ['mod_test_fixture_items'],
 ];
 file_put_contents($moduleDirectory . DIRECTORY_SEPARATOR . 'module.json', json_encode($manifest, JSON_THROW_ON_ERROR));
