@@ -159,6 +159,22 @@ const safeLink=value=>{
  if(/^[a-z][a-z0-9+.-]*:/i.test(value)){try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:'';}catch(_){return '';}}
  return value;
 };
+const iconPicker=(()=>{
+ const dialog=el('dialog','builder-icon-dialog'),heading=el('h2','','انتخاب آیکون'),search=el('input','builder-icon-search'),message=el('p','builder-icon-status','در حال دریافت آیکون‌ها…'),list=el('div','builder-icon-list'),close=el('button','builder-icon-close','بستن');
+ heading.id='builder-icon-title';dialog.setAttribute('aria-labelledby',heading.id);search.type='search';search.maxLength=100;search.placeholder='جست‌وجوی آیکون…';search.setAttribute('aria-label','جست‌وجوی آیکون‌ها');close.type='button';close.addEventListener('click',()=>dialog.close());
+ dialog.append(heading,search,message,list,close);document.body.append(dialog);
+ let entries=[],loaded=false,loading=null,activeTarget=null,activeDocument=null,saveCallback=null,opener=null,sequence=0,allEntries=[];
+ const endpoint=(()=>{try{const url=new URL(root.dataset.iconPickerUrl,window.location.href);return url.origin===window.location.origin&&url.pathname.endsWith('/admin/icon-picker.php')&&!url.search&&!url.hash?url.href:null;}catch(_){return null;}})();
+ const load=async()=>{if(loaded)return true;if(loading)return loading;if(!endpoint){message.textContent='مسیر کتابخانه آیکون‌ها معتبر نیست.';return false;}loading=(async()=>{try{const response=await fetch(endpoint,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});if(!response.ok||response.redirected||(response.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='application/json')throw new Error('icon index unavailable');const result=await response.json();if(!Array.isArray(result.icons)||result.icons.length<1||result.icons.length>5000||!result.icons.every(item=>item&&typeof item.name==='string'&&/^[a-z0-9-]{1,80}$/.test(item.name)&&typeof item.url==='string'))throw new Error('invalid icon index');allEntries=result.icons;loaded=true;return true;}catch(_){message.textContent='دریافت کتابخانه آیکون‌ها ناموفق بود.';return false;}finally{loading=null;}})();return loading;};
+ const render=()=>{
+  const query=search.value.trim().toLowerCase();const filtered=allEntries.filter(item=>item.name.includes(query));list.replaceChildren();message.textContent=filtered.length?filtered.length+' آیکون':'آیکونی با این نام پیدا نشد.';
+  filtered.forEach(item=>{const button=el('button','builder-icon-item'),preview=el('img','builder-icon-preview'),name=el('span','builder-icon-name',item.name);button.type='button';preview.src=item.url;preview.alt='';preview.loading='lazy';button.append(preview,name);button.addEventListener('click',async()=>{const current=++sequence;button.disabled=true;message.textContent='در حال جایگزینی آیکون…';try{const response=await fetch(item.url,{credentials:'same-origin',cache:'force-cache',headers:{Accept:'image/svg+xml'}});if(!response.ok||response.redirected||(response.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='image/svg+xml')throw new Error('icon file unavailable');const markup=await response.text();if(markup.length>30000)throw new Error('icon file too large');const parsed=new DOMParser().parseFromString(markup,'image/svg+xml');const source=parsed.documentElement;if(source.localName!=='svg'||parsed.querySelector('parsererror')||source.querySelector('script,foreignObject,iframe,object,embed'))throw new Error('invalid svg');for(const node of source.querySelectorAll('*')){for(const attr of Array.from(node.attributes)){if(/^on/i.test(attr.name)||/javascript:|url\s*\(/i.test(attr.value))node.removeAttribute(attr.name);}}const replacement=activeDocument.importNode(source,true);for(const attr of ['class','style','width','height','role','aria-label','aria-hidden','focusable']){const value=activeTarget?.getAttribute(attr);if(value!==null&&value!==undefined)replacement.setAttribute(attr,value);}if(!replacement.hasAttribute('width'))replacement.setAttribute('width','24');if(!replacement.hasAttribute('height'))replacement.setAttribute('height','24');if(current!==sequence||!activeTarget?.isConnected)return;activeTarget.replaceWith(replacement);saveCallback?.();dialog.close();}catch(_){message.textContent='جایگزینی آیکون انجام نشد؛ آیکون قبلی حفظ شد.';button.disabled=false;}});
+  list.append(button);});
+ };
+ search.addEventListener('input',render);
+ dialog.addEventListener('close',()=>{sequence++;if(opener?.isConnected)opener.focus({preventScroll:true});activeTarget=null;activeDocument=null;saveCallback=null;opener=null;});
+ return async(target,doc,onSave)=>{activeTarget=target;activeDocument=doc;saveCallback=onSave;opener=document.activeElement instanceof HTMLElement?document.activeElement:null;search.value='';dialog.showModal();if(await load())render();search.focus({preventScroll:true});};
+})();
 const linkPicker=(()=>{
  const dialog=el('dialog','builder-link-dialog'),heading=el('h2','','ویرایش پیوند'),label=el('label','builder-link-label','نشانی مقصد'),input=el('input','builder-link-input'),message=el('p','builder-link-message','نشانی داخلی، HTTPS، ایمیل یا تلفن را وارد کنید.'),actions=el('div','builder-link-actions'),save=el('button','','ثبت پیوند'),remove=el('button','','حذف پیوند'),close=el('button','','انصراف');
  heading.id='builder-link-title';dialog.setAttribute('aria-labelledby',heading.id);input.type='url';input.inputMode='url';input.maxLength=2048;input.placeholder='https://example.com یا /contact/';label.append(input);save.type=remove.type=close.type='button';save.className='is-primary';actions.append(save,remove,close);dialog.append(heading,label,message,actions);document.body.append(dialog);
@@ -297,10 +313,13 @@ const render=()=>{
       },{multiple:isSlider,allowMultiple:isSlider,mimeType:(isInlineImage||isSlider)?'image':''});
      };
      doc.querySelectorAll('img').forEach(image=>{image.style.cursor='pointer';image.title='برای تغییر تصویر کلیک کنید';});
+     doc.querySelectorAll('svg[viewBox="0 0 24 24"]').forEach(icon=>{icon.style.cursor='pointer';icon.title=icon.getAttribute('aria-label')||'برای تغییر آیکون کلیک کنید';});
      doc.querySelectorAll('*').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none'){element.style.cursor='pointer';element.title=element.title||'برای تغییر تصویر کلیک کنید';}});
      doc.addEventListener('click',event=>{
       const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
-      const image=target.closest('img,svg');
+      const vector=target.closest('svg');
+      if(vector&&vector.getAttribute('viewBox')==='0 0 24 24'){event.preventDefault();event.stopPropagation();iconPicker(vector,doc,saveVisualEdit);return;}
+      const image=target.closest('img');
       if(image){event.preventDefault();event.stopPropagation();imagePickerForElement(image);return;}
       let background=target;
       while(background&&background!==doc.body){
