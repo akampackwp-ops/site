@@ -52,9 +52,9 @@ function cms_media_repository_create(PDO $pdo, int $authorId, array $upload, str
         $pdo->beginTransaction();
         $statement = $pdo->prepare(
             'INSERT INTO media_items
-                (public_id, stored_name, original_name, mime_type, file_size, width, height, alt_text, created_by)
+                (public_id, stored_name, original_name, mime_type, file_size, width, height, alt_text, visibility, created_by)
              VALUES
-                (:public_id, :stored_name, :original_name, :mime_type, :file_size, :width, :height, :alt_text, :created_by)'
+                (:public_id, :stored_name, :original_name, :mime_type, :file_size, :width, :height, :alt_text, :visibility, :created_by)'
         );
         $statement->execute([
             'public_id' => $publicId,
@@ -65,6 +65,7 @@ function cms_media_repository_create(PDO $pdo, int $authorId, array $upload, str
             'width' => $stored['width'],
             'height' => $stored['height'],
             'alt_text' => $altText,
+            'visibility' => 'public',
             'created_by' => $authorId,
         ]);
         $databaseId = (int) $pdo->lastInsertId();
