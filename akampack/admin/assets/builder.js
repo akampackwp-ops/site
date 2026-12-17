@@ -129,7 +129,7 @@ const render=()=>{
   const eyebrow=el('div','builder-eyebrow',s.eyebrow||'عنوان کوچک');eyebrow.contentEditable='true';eyebrow.setAttribute('role','textbox');eyebrow.setAttribute('aria-label','عنوان کوچک سکشن');eyebrow.dataset.field='eyebrow';
   const headingTag=s.heading&&!hasPrimaryHeading?'h1':'h2';if(s.heading)hasPrimaryHeading=true;const heading=el(headingTag,'builder-heading',s.heading);heading.contentEditable='true';heading.setAttribute('role','textbox');heading.setAttribute('aria-label','عنوان سکشن');heading.dataset.field='heading';
   const copy=el('p','builder-copy',s.body);copy.contentEditable='true';copy.setAttribute('role','textbox');copy.setAttribute('aria-label','متن سکشن');copy.dataset.field='body';
-  [eyebrow,heading,copy].forEach(n=>{n.addEventListener('focus',()=>{selected=i;renderOutline();});n.addEventListener('input',()=>setField(i,n.dataset.field,n.textContent||'',n));});heading.addEventListener('blur',()=>render());
+  [eyebrow,heading,copy].forEach(n=>{n.addEventListener('focus',()=>{selected=i;renderOutline();});n.addEventListener('input',()=>setField(i,n.dataset.field,n.textContent||'',n));});
   body.append(eyebrow,heading,copy);
   if(s.type==='image_text'){
    const wrap=el('div','builder-image-wrap'),src=validImage(s.image_url);
@@ -148,6 +148,7 @@ const render=()=>{
  });
  renderOutline();
 };
+canvas.addEventListener('focusout',event=>{if(!canvas.contains(event.relatedTarget))render();});
 try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));}catch(error){data=normalize({sections:[]});sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';stopServerPreview('برای نمایش پیش‌نمایش، ابتدا ساختار JSON را اصلاح کنید.');}
 titleInput?.addEventListener('input',()=>{if(sourceInvalid)return;data.title=titleInput.value;sync();});
 buttons.forEach(b=>b.addEventListener('click',()=>{if(sourceInvalid){status.textContent='ابتدا ساختار JSON نامعتبر را اصلاح کنید.';return;}if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر محتوا مجاز است.';return;}const type=b.dataset.addSection;if(!allowed.has(type))return;data.sections.push({type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را انتخاب کنید و همین‌جا ویرایش کنید.',image_url:'',image_alt:'',image_position:'right',palette:'light'});selected=data.sections.length-1;sync();render();canvas.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});}));
