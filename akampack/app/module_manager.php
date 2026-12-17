@@ -60,7 +60,7 @@ function cms_module_manifest(string $slug): array
         }
     }
     foreach ($manifest['tables'] as $table) {
-        if (!is_string($table) || preg_match('/\\A[a-z][a-z0-9_]{1,62}\\z/D', $table) !== 1) {
+        if (!is_string($table) || preg_match('/\\Amod_' . preg_quote($slug, '/') . '_[a-z][a-z0-9_]{0,47}\\z/D', $table) !== 1) {
             throw new RuntimeException('نام جدول تعریف‌شده در ماژول معتبر نیست.');
         }
     }
@@ -124,7 +124,7 @@ function cms_module_code(string $slug): array
     $manifest = cms_module_manifest($slug);
     $entry = cms_module_root() . DIRECTORY_SEPARATOR . $slug . DIRECTORY_SEPARATOR . 'module.php';
     if (is_link($entry) || !is_file($entry) || !is_readable($entry)
-        || realpath(dirname($entry)) !== realpath(dirname($entry))) {
+        || realpath($entry) === false || dirname(realpath($entry)) !== realpath(dirname($entry))) {
         throw new RuntimeException('فایل اجرایی ماژول معتبر نیست.');
     }
     $definition = require $entry;
