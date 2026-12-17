@@ -1849,15 +1849,18 @@ function cms_multilingual_build_sitemap(PDO $pdo): string
         "SELECT public_id, content_type, slug FROM content_items
          WHERE status = 'published' ORDER BY public_id"
     )->fetchAll(PDO::FETCH_ASSOC);
-    $translations = $pdo->prepare(
-        "SELECT e.locale, e.content_type, e.slug, l.url_prefix
+    $translationRows = $pdo->query(
+        "SELECT e.source_content_id, e.locale, e.content_type, e.slug, l.url_prefix
          FROM mod_multilingual_entries e
          INNER JOIN mod_multilingual_languages l
            ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
-         WHERE e.source_content_id = :source_id
-           AND e.status = 'published' AND e.equivalence_verified = 1
-         ORDER BY e.locale"
-    );
+         WHERE e.status = 'published' AND e.equivalence_verified = 1
+         ORDER BY e.source_content_id, e.locale"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $translationsBySource = [];
+    foreach ($translationRows as $translationRow) {
+        $translationsBySource[(string) $translationRow['source_content_id']][] = $translationRow;
+    }
     $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_XML1, 'UTF-8');
     $xml = '<?xml version="1.0" encoding="UTF-8"?>'
         . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
@@ -1879,8 +1882,7 @@ function cms_multilingual_build_sitemap(PDO $pdo): string
         $versions = [
             'fa-IR' => $origin . $basePath . '/' . $type . '/' . $source['slug'] . '/',
         ];
-        $translations->execute(['source_id' => $source['public_id']]);
-        foreach ($translations->fetchAll(PDO::FETCH_ASSOC) as $translation) {
+        foreach ($translationsBySource[(string) $source['public_id']] ?? [] as $translation) {
             if ($translation['content_type'] !== $type) continue;
             $versions[(string) $translation['locale']] = $origin . $basePath . '/'
                 . $translation['url_prefix'] . '/' . $type . '/' . $translation['slug'] . '/';
