@@ -9,6 +9,9 @@ declare(strict_types=1);
 
 function cms_multilingual_provider_configuration(): ?array
 {
+    static $checked = false;
+    static $cached = null;
+    if ($checked) return $cached;
     $endpoint = getenv('KAVEH_TRANSLATION_ENDPOINT');
     $apiKey = getenv('KAVEH_TRANSLATION_API_KEY');
     $model = getenv('KAVEH_TRANSLATION_MODEL');
@@ -17,7 +20,8 @@ function cms_multilingual_provider_configuration(): ?array
         || !is_string($model) || trim($model) === ''
         || preg_match('/[\\r\\n\\x00-\\x1F\\x7F]/', $apiKey) === 1
         || preg_match('/[\\r\\n\\x00-\\x1F\\x7F]/', $model) === 1) {
-        return null;
+        $checked = true;
+        return $cached = null;
     }
     $parts = parse_url(trim($endpoint));
     if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
@@ -52,12 +56,14 @@ function cms_multilingual_provider_configuration(): ?array
     if ($port < 1 || $port > 65535) throw new RuntimeException('درگاه سرویس ترجمه معتبر نیست.');
     $pinnedIp = $resolved[0];
     $curlIp = str_contains($pinnedIp, ':') ? '[' . $pinnedIp . ']' : $pinnedIp;
-    return [
+    $cached = [
         'endpoint' => trim($endpoint),
         'api_key' => trim($apiKey),
         'model' => trim($model),
         'resolve_entry' => $host . ':' . $port . ':' . $curlIp,
     ];
+    $checked = true;
+    return $cached;
 }
 
 /** Translate registered shared navigation/footer strings through the same provider. */
