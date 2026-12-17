@@ -7,8 +7,17 @@ const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero
 let data={},selected=-1;
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const validImage=value=>{
- if(typeof value!=='string'||value.length>2048||/[\u0000-\u001f\\]/.test(value))return '';
- if(value.startsWith('/')&&!value.startsWith('//'))return value;
+ if(typeof value!=='string'||value.length>2048||/[\u0000-\u0020\u007f\\]/.test(value))return '';
+ if(value.startsWith('/')&&!value.startsWith('//')){
+  let decoded=value;
+  try{
+   for(let pass=0;pass<8;pass++){const next=decodeURIComponent(decoded);if(next===decoded)break;decoded=next;}
+   if(decodeURIComponent(decoded)!==decoded||/[\u0000-\u0020\u007f\\]/.test(decoded))return '';
+   const path=decoded.split(/[?#]/,1)[0];
+   if(path.split('/').some(part=>part==='.'||part==='..'))return '';
+   return value;
+  }catch(_){return '';}
+ }
  try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch(_){return '';}
 };
 const normalize=value=>{
