@@ -318,6 +318,11 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     $existing->execute(['locale' => $locale]);
     $wasEnabled = $existing->fetchColumn();
     if (!$enabled) {
+        $pdo->prepare(
+            "UPDATE mod_multilingual_translation_jobs
+             SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP
+             WHERE locale = :locale AND status IN ('pending','failed')"
+        )->execute(['locale' => $locale]);
         $entries = $pdo->prepare(
             "SELECT content_type, slug FROM mod_multilingual_entries
              WHERE locale = :locale AND status = 'published'"
@@ -1210,7 +1215,7 @@ function cms_multilingual_build_document(
 /** Publish a reviewed translation into a locale-specific static HTML path. */
 function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
 {
-    if (!cms_content_json_id_is_valid($sourceId) || $actorId < 1) {
+    if (!cms_content_json_id_is_valid($sourceId) || $actorId < 0) {
         throw new InvalidArgumentException('شناسه محتوا یا کاربر معتبر نیست.');
     }
     $query = $pdo->prepare(
@@ -1313,7 +1318,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
         'seo_description' => $publishSeoDescription !== '' ? $publishSeoDescription : null,
         'html_path' => $publicRelative,
         'html_hash' => hash('sha256', $document),
-        'actor' => $actorId,
+        'actor' => $actorId > 0 ? $actorId : null,
         'id' => (int) $entry['id'],
     ]);
     // Retire old generated files only after the new output and metadata are committed.
