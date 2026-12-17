@@ -35,6 +35,11 @@ $legacyAltRendered = cms_content_render_sections(['sections' => [['type' => 'ima
 $assert(str_contains($legacyAltRendered, 'alt="عنوان قدیمی"'), 'legacy image sections fall back to their heading when alternative text is absent');
 $escapedAltRendered = cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/a.webp', 'image_alt' => '" onerror="alert(1)']]]);
 $assert(str_contains($escapedAltRendered, 'alt="&quot; onerror=&quot;alert(1)"'), 'image alternative text is escaped in the HTML attribute');
+$captionRendered = cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/a.webp', 'image_caption' => 'نمای محصول']]]);
+$assert(str_contains($captionRendered, '<figcaption class="content-section__caption">نمای محصول</figcaption>'), 'renderer emits a semantic figcaption when caption text is present');
+$escapedCaption = cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_url' => '/media/a.webp', 'image_caption' => '<script>alert(1)</script>']]]);
+$assert(str_contains($escapedCaption, '&lt;script&gt;alert(1)&lt;/script&gt;') && !str_contains($escapedCaption, '<figcaption class="content-section__caption"><script>'), 'renderer escapes image captions as text');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'image_text', 'image_caption' => str_repeat('x', 1001)]]]), 'renderer rejects image captions beyond 1000 bytes');
 $assert(str_contains($rendered, 'خط اول<br>') && str_contains($rendered, 'خط دوم'), 'plain text newlines are rendered safely');
 $escaped = cms_content_render_document(['title' => '<script>alert(1)</script>', 'body' => '<img src=x onerror=alert(1)>']);
 $assert(!str_contains($escaped, '<script>') && !str_contains($escaped, '<img src=x'), 'legacy body and title are escaped as text');
