@@ -55,7 +55,8 @@ if (!$configIsValid) {
     exit('تنظیمات سامانه معتبر نیست.');
 }
 
-$privatePath = cms_installation_path_has_symlink_component($config['private_path'])
+$privatePath = !cms_installation_path_input_is_valid($config['private_path'])
+    || cms_installation_path_has_symlink_component($config['private_path'])
     ? false
     : realpath($config['private_path']);
 $documentRoot = isset($_SERVER['DOCUMENT_ROOT'])
