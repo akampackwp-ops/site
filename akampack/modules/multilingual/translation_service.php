@@ -383,6 +383,14 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     if ($pdo->inTransaction()) throw new RuntimeException('حذف زبان به اتصال بدون تراکنش نیاز دارد.');
     $pdo->beginTransaction();
     try {
+        $lockLanguage = $pdo->prepare(
+            'SELECT is_source FROM mod_multilingual_languages WHERE locale = :locale FOR UPDATE'
+        );
+        $lockLanguage->execute(['locale' => $locale]);
+        $lockedSource = $lockLanguage->fetchColumn();
+        if ($lockedSource === false || (int) $lockedSource === 1) {
+            throw new RuntimeException('زبان هنگام حذف تغییر کرده یا زبان مبدأ است.');
+        }
         foreach ([
             'DELETE FROM mod_multilingual_translation_jobs WHERE locale = :locale',
             'DELETE FROM mod_multilingual_build_queue WHERE locale = :locale',
