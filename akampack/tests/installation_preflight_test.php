@@ -158,6 +158,24 @@ try {
         unlink($symlinkPath);
     }
 
+    $projectLink = $documentRoot . DIRECTORY_SEPARATOR . 'project-alias';
+    if (@symlink($projectRoot, $projectLink)) {
+        $changed = $options;
+        $changed['project_root'] = $projectLink;
+        $report = cms_installation_preflight($changed);
+        $assert(!$report['ok'] && $failedCheck($report, 'Project directory'), 'symlinked project root is rejected');
+        unlink($projectLink);
+    }
+
+    $documentLink = $base . DIRECTORY_SEPARATOR . 'document-alias';
+    if (@symlink($documentRoot, $documentLink)) {
+        $changed = $options;
+        $changed['document_root'] = $documentLink;
+        $report = cms_installation_preflight($changed);
+        $assert(!$report['ok'] && $failedCheck($report, 'Apache document root'), 'symlinked DocumentRoot is rejected');
+        unlink($documentLink);
+    }
+
     $privateLink = $base . DIRECTORY_SEPARATOR . 'private-link';
     if (@symlink($privateRoot, $privateLink)) {
         $changed = $options;
@@ -188,6 +206,8 @@ try {
         $privateRoot . DIRECTORY_SEPARATOR . 'security',
         $privateRoot . DIRECTORY_SEPARATOR . 'installed.lock',
         $documentRoot . DIRECTORY_SEPARATOR . 'private-alias',
+        $documentRoot . DIRECTORY_SEPARATOR . 'project-alias',
+        $base . DIRECTORY_SEPARATOR . 'document-alias',
         $privateRoot . DIRECTORY_SEPARATOR . 'nested',
         $projectRoot . DIRECTORY_SEPARATOR . 'config.php',
         $projectRoot . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'index.php',
