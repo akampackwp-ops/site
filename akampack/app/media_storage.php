@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 const CMS_MEDIA_MAX_BYTES = 10_485_760;
+const CMS_MEDIA_MAX_VIDEO_BYTES = 104_857_600;
 const CMS_MEDIA_MAX_PIXELS = 40_000_000;
 const CMS_MEDIA_MAX_DIMENSION = 10_000;
 
@@ -51,39 +52,63 @@ function cms_media_validate_upload(array $file): array
     }
 
     $name = cms_media_original_name($file['name']);
-    if (!class_exists(finfo::class) || !function_exists('getimagesize')) {
-        throw new RuntimeException('سرویس تشخیص امن نوع تصویر در دسترس نیست.');
+    if (!class_exists(finfo::class)) {
+        throw new RuntimeException('سرویس تشخیص امن نوع فایل در دسترس نیست.');
     }
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mime = $finfo->file($file['tmp_name']);
-    $allowed = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/webp' => 'webp',
-    ];
-    if (!is_string($mime) || !isset($allowed[$mime])) {
-        throw new InvalidArgumentException('فقط تصویرهای JPEG، PNG و WebP پذیرفته می‌شوند.');
+    $images = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    $videos = ['video/mp4' => 'mp4', 'video/webm' => 'webm'];
+    if (!is_string($mime) || (!isset($images[$mime]) && !isset($videos[$mime]))) {
+        throw new InvalidArgumentException('فقط تصویرهای JPEG، PNG، WebP و ویدئوهای MP4 یا WebM پذیرفته می‌شوند.');
     }
-
-    $image = @getimagesize($file['tmp_name']);
-    if (!is_array($image) || !isset($image[0], $image[1], $image['mime'])
-        || !is_int($image[0]) || !is_int($image[1])
-        || $image[0] < 1 || $image[1] < 1
-        || $image[0] > CMS_MEDIA_MAX_DIMENSION || $image[1] > CMS_MEDIA_MAX_DIMENSION
-        || ($image[0] * $image[1]) > CMS_MEDIA_MAX_PIXELS
-        || $image['mime'] !== $mime
-        || (int) $file['size'] !== (int) filesize($file['tmp_name'])) {
-        throw new InvalidArgumentException('محتوای تصویر معتبر نیست یا ابعاد آن بیش از حد مجاز است.');
+    if (isset($images[$mime])) {
+        if (!function_exists('getimagesize')) {
+            throw new RuntimeException('سرویس بررسی تصویر در دسترس نیست.');
+        }
+        $image = @getimagesize($file['tmp_name']);
+        if (!is_array($image) || !isset($image[0], $image[1], $image['mime'])
+            || !is_int($image[0]) || !is_int($image[1])
+            || $image[0] < 1 || $image[1] < 1
+            || $image[0] > CMS_MEDIA_MAX_DIMENSION || $image[1] > CMS_MEDIA_MAX_DIMENSION
+            || ($image[0] * $image[1]) > CMS_MEDIA_MAX_PIXELS
+            || $image['mime'] !== $mime
+            || (int) $file['size'] !== (int) filesize($file['tmp_name'])) {
+            throw new InvalidArgumentException('محتوای تصویر معتبر نیست یا ابعاد آن بیش از حد مجاز است.');
+        }
+        $width = $image[0];
+        $height = $image[1];
+        $extension = $images[$mime];
+    } else {
+        if ((int) $file['size'] > CMS_MEDIA_MAX_VIDEO_BYTES) {
+            throw new InvalidArgumentException('حجم ویدئو نباید از ۱۰۰ مگابایت بیشتر باشد.');
+        }
+        $handle = @fopen($file['tmp_name'], 'rb');
+        if ($handle === false) {
+            throw new InvalidArgumentException('خواندن محتوای ویدئو ممکن نیست.');
+        }
+        $signature = fread($handle, 12);
+        fclose($handle);
+        $validMp4 = $mime === 'video/mp4' && is_string($signature) && strlen($signature) >= 8
+            && substr($signature, 4, 4) === 'ftyp';
+        $validWebm = $mime === 'video/webm' && is_string($signature)
+            && str_starts_with($signature, "\\x1A\\x45\\xDF\\xA3");
+        if (!$validMp4 && !$validWebm) {
+            throw new InvalidArgumentException('امضای محتوای ویدئو معتبر نیست.');
+        }
+        $width = null;
+        $height = null;
+        $extension = $videos[$mime];
     }
 
     return [
         'temporary_path' => $file['tmp_name'],
         'original_name' => $name,
         'mime_type' => $mime,
-        'extension' => $allowed[$mime],
+        'extension' => $extension,
         'file_size' => (int) $file['size'],
-        'width' => $image[0],
-        'height' => $image[1],
+        'width' => $width,
+        'height' => $height,
     ];
 }
 
@@ -132,8 +157,8 @@ function cms_media_store_upload(array $upload): array
     $temporaryPath = $validated['temporary_path'] ?? null;
     if (!is_string($temporaryPath) || !is_uploaded_file($temporaryPath)
         || !isset($validated['mime_type'], $validated['file_size'], $validated['extension'])
-        || !in_array($validated['mime_type'], ['image/jpeg', 'image/png', 'image/webp'], true)
-        || !in_array($validated['extension'], ['jpg', 'png', 'webp'], true)) {
+        || !in_array($validated['mime_type'], ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'], true)
+        || !in_array($validated['extension'], ['jpg', 'png', 'webp', 'mp4', 'webm'], true)) {
         throw new InvalidArgumentException('اطلاعات فایل برای ذخیره‌سازی معتبر نیست.');
     }
 
