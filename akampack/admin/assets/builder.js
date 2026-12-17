@@ -76,6 +76,12 @@ const normalize=value=>{
  return Object.assign({},value,{title:typeof value.title==='string'?value.title:(titleInput?.value||'عنوان محتوا'),sections:normalized});
 };
 let sourceInvalid=false;
+const sync=()=>{
+ const serialized=JSON.stringify(data,null,2);
+ if(utf8Bytes(serialized)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');
+ source.value=serialized;
+ if(titleInput&&typeof data.title==='string'&&titleInput.value!==data.title)titleInput.value=data.title;
+};
 const fieldByteLimits={eyebrow:120,heading:360,body:20000,image_url:2048,image_alt:500,image_caption:1000};
 const setField=(i,k,v,node)=>{if(!data.sections[i])return false;const limit=fieldByteLimits[k];if(limit&&utf8Bytes(v)>limit){status.textContent='حداکثر حجم این فیلد '+limit+' بایت UTF-8 است؛ متن قبلی حفظ شد.';if(node){if('value' in node)node.value=data.sections[i][k]||'';else node.textContent=data.sections[i][k]||'';}return false;}data.sections[i][k]=v;sync();return true;};
 const mediaPicker=(()=>{
