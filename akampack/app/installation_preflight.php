@@ -63,25 +63,42 @@ function cms_installation_path_input_is_valid(mixed $path, bool $windows = PHP_O
 
     $normalized = str_replace('\\', '/', $path);
     if ($windows) {
-        return cms_installation_windows_path_is_safe($normalized);
+        return preg_match('//u', $normalized) === 1
+            && cms_installation_windows_path_is_safe($normalized);
     }
 
     return str_starts_with($normalized, '/');
 }
 
+/** Build a comparison key without changing POSIX path case semantics. */
+function cms_installation_path_comparison_key(string $path, bool $windows = PHP_OS_FAMILY === 'Windows'): ?string
+{
+    $normalized = rtrim(str_replace('\\', '/', $path), '/');
+    if (!$windows) {
+        return $normalized;
+    }
+
+    // Windows paths are Unicode case-insensitive. If UTF-8 folding is not
+    // available, callers must fail closed rather than use ASCII-only folding.
+    if (!function_exists('mb_strtolower') || preg_match('//u', $normalized) !== 1) {
+        return null;
+    }
+
+    return mb_strtolower($normalized, 'UTF-8');
+}
+
 /** Compare canonical paths using the selected platform's path semantics. */
 function cms_installation_path_is_within(string $candidate, string $parent, bool $windows = PHP_OS_FAMILY === 'Windows'): bool
 {
-    $candidate = rtrim(str_replace('\\', '/', $candidate), '/');
-    $parent = rtrim(str_replace('\\', '/', $parent), '/');
-    if ($windows) {
-        $candidate = strtolower($candidate);
-        $parent = strtolower($parent);
-    }
-    if ($candidate === $parent) {
+    $candidateKey = cms_installation_path_comparison_key($candidate, $windows);
+    $parentKey = cms_installation_path_comparison_key($parent, $windows);
+    if ($candidateKey === null || $parentKey === null) {
         return true;
     }
-    return str_starts_with($candidate, $parent === '' ? '/' : $parent . '/');
+    if ($candidateKey === $parentKey) {
+        return true;
+    }
+    return str_starts_with($candidateKey, $parentKey === '' ? '/' : $parentKey . '/');
 }
 
 /**
