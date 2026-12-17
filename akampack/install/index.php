@@ -349,6 +349,8 @@ try {
         ['009_add_media_visibility', 'media_items', 'createdMediaItemsTable'],
         ['010_create_site_menus', 'site_menus', 'createdSiteMenusTable'],
         ['011_create_site_settings', 'site_settings', 'createdSiteSettingsTable'],
+        ['012_add_primary_menu_setting', 'site_settings', 'createdSiteSettingsTable'],
+        ['013_add_content_seo_keyword', 'content_items', 'createdContentItemsTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
@@ -364,8 +366,11 @@ try {
             // Mark before DDL so partial two-table creation is cleaned up safely.
             $createdSiteMenusTable = true;
         }
-        if ($version === '011_create_site_settings') {
+        if (in_array($version, ['011_create_site_settings', '012_add_primary_menu_setting'], true)) {
             $createdSiteSettingsTable = true;
+        }
+        if ($version === '013_add_content_seo_keyword') {
+            $createdContentItemsTable = true;
         }
         $pdo->exec($migrationSql);
         $$$createdFlag = true;
