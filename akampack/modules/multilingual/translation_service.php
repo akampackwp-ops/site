@@ -287,10 +287,12 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
          WHERE is_enabled = 1 AND is_source = 0 ORDER BY url_prefix'
     )->fetchAll(PDO::FETCH_ASSOC);
     $map = [];
+    $reservedPrefixes = ['api','admin','published','static','assets','media','install','login','logout','sitemap','robots','search','contact','about','about-us','products','product','blog','news','faq','privacy','terms','articles','uploads','storage','app','docs','modules','favicon','index','home'];
     foreach ($rows as $row) {
         $prefix = (string) $row['url_prefix'];
         $locale = (string) $row['locale'];
         if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1
+            || in_array($prefix, $reservedPrefixes, true)
             || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
             || isset($map[$prefix])) {
             throw new RuntimeException('نقشه مسیر زبان‌ها دارای پیشوند نامعتبر یا تکراری است.');
