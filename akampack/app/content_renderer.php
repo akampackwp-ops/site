@@ -69,7 +69,7 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
 
     $allowedTypes = ['hero', 'text', 'image_text'];
     $allowedPalettes = ['light', 'muted', 'dark'];
-    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_position', 'palette'];
+    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette'];
     $html = '';
     $hasPrimaryHeading = false;
 
@@ -81,7 +81,7 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
             throw new InvalidArgumentException('Unsupported content section structure.');
         }
 
-        foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048, 'image_alt' => 500] as $field => $limit) {
+        foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048, 'image_alt' => 500, 'image_caption' => 1000] as $field => $limit) {
             if (array_key_exists($field, $section)
                 && (!is_string($section[$field]) || strlen($section[$field]) > $limit
                     || preg_match('//u', $section[$field]) !== 1)) {
@@ -118,7 +118,12 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
                 }
                 $html .= '<figure class="content-section__media"><img src="'
                     . cms_content_render_escape($image) . '" alt="'
-                     . cms_content_render_escape($imageAlt) . '" loading="lazy" decoding="async"></figure>';
+                     . cms_content_render_escape($imageAlt) . '" loading="lazy" decoding="async">';
+                $caption = (string) ($section['image_caption'] ?? '');
+                if ($caption !== '') {
+                    $html .= '<figcaption class="content-section__caption">' . cms_content_render_escape($caption) . '</figcaption>';
+                }
+                $html .= '</figure>';
             }
         }
         $html .= '<div class="content-section__body">';
