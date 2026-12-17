@@ -2201,6 +2201,47 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
                     ->execute(['id' => (int) $job['id']]);
                 continue;
             }
+            if ((string) $job['source_content_id'] === CMS_MULTILINGUAL_SHARED_JOB_ID) {
+                $sharedPackage = cms_multilingual_export_shared($pdo, (string) $job['locale']);
+                $sharedHash = cms_multilingual_shared_source_hash($pdo, (string) $job['locale']);
+                if (!hash_equals((string) $job['source_hash'], $sharedHash)) {
+                    $pdo->prepare(
+                        "UPDATE mod_multilingual_translation_jobs
+                         SET status = 'cancelled', last_error = 'Shared sources changed'
+                         WHERE id = :id AND status = 'processing'"
+                    )->execute(['id' => (int) $job['id']]);
+                    continue;
+                }
+                $knownShared = $pdo->prepare(
+                    "SELECT source_hash FROM mod_multilingual_shared
+                     WHERE locale = :locale AND component_key = :key AND status = 'approved' LIMIT 1"
+                );
+                $deltaSegments = [];
+                foreach ($sharedPackage['segments'] as $segment) {
+                    $knownShared->execute(['locale' => $job['locale'], 'key' => $segment['key']]);
+                    $knownHash = $knownShared->fetchColumn();
+                    if (!is_string($knownHash) || !hash_equals($segment['source_hash'], $knownHash)) {
+                        $deltaSegments[] = $segment;
+                    }
+                }
+                if ($deltaSegments !== []) {
+                    $sharedPackage['segments'] = $deltaSegments;
+                    $translatedShared = cms_multilingual_provider_translate_shared($sharedPackage);
+                    if (($translatedShared['target_locale'] ?? null) !== $job['locale']) {
+                        throw new RuntimeException('پاسخ ترجمه اجزای مشترک متعلق به زبان دیگری است.');
+                    }
+                    cms_multilingual_import_shared($pdo, $translatedShared, true);
+                    cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
+                    $localesToRefresh[(string) $job['locale']] = true;
+                }
+                $pdo->prepare(
+                    "UPDATE mod_multilingual_translation_jobs
+                     SET status = 'done', last_error = NULL WHERE id = :id AND status = 'processing'"
+                )->execute(['id' => (int) $job['id']]);
+                $completed++;
+                continue;
+            }
+
             $source = $pdo->prepare(
                 'SELECT status, source_hash FROM content_items WHERE public_id = :id LIMIT 1'
             );
