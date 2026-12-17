@@ -8,6 +8,10 @@ require_once dirname(__DIR__) . '/app/content_renderer.php';
 cms_admin_security_headers();
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
+header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet');
+header('Referrer-Policy: same-origin');
+header('X-Content-Type-Options: nosniff');
+header('Vary: Cookie');
 
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if (!in_array($method, ['GET', 'HEAD', 'POST'], true)) {
