@@ -11,7 +11,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
 }
 cms_require_permission('content.manage');
 
-$directory = dirname(__DIR__, 2) . '/theme/fonts/lucide-icons-1.75.0/icons';
+$directory = dirname(__DIR__) . '/assets/fonts/lucide-icons-1.75.0/icons';
 if (!is_dir($directory) || !is_readable($directory)) {
     http_response_code(503);
     header('Content-Type: application/json; charset=utf-8');
@@ -29,7 +29,7 @@ if (is_array($files)) {
         }
         $icons[] = [
             'name' => $name,
-            'url' => (CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') . 'fonts/lucide-icons-1.75.0/icons/' . rawurlencode($name) . '.svg',
+            'url' => rtrim(CMS_BASE_PATH, '/') . '/assets/fonts/lucide-icons-1.75.0/icons/' . rawurlencode($name) . '.svg',
         ];
     }
 }
