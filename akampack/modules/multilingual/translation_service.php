@@ -250,6 +250,31 @@ function cms_multilingual_languages(PDO $pdo): array
 
 
 /** Validate and persist an optional target locale. The Persian source locale cannot be disabled. */
+function cms_multilingual_remove_locale_outputs(string $locale, array $entries): void
+{
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) return;
+    foreach ($entries as $entry) {
+        $type = $entry['content_type'] ?? '';
+        $slug = $entry['slug'] ?? '';
+        if (!is_string($type) || !in_array($type, ['page', 'article'], true)
+            || !is_string($slug) || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1) continue;
+        $path = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
+            . DIRECTORY_SEPARATOR . $type . DIRECTORY_SEPARATOR . $slug . DIRECTORY_SEPARATOR . 'index.html';
+        if (!is_link($path) && is_file($path) && cms_multilingual_path_within(realpath($path) ?: '', $root)) {
+            @unlink($path);
+        }
+    }
+    foreach (['articles/index.html', 'index.html'] as $relative) {
+        $path = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
+            . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+        if (!is_link($path) && is_file($path) && cms_multilingual_path_within(realpath($path) ?: '', $root)) {
+            @unlink($path);
+        }
+    }
+}
+
+/** Validate and persist an optional target locale; disabling hides output but preserves all translation data. */
 function cms_multilingual_save_language(PDO $pdo, array $input): void
 {
     $locale = $input['locale'] ?? null;
@@ -266,6 +291,9 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         || !is_string($direction) || !in_array($direction, ['ltr', 'rtl'], true)) {
         throw new InvalidArgumentException('تنظیمات زبان مقصد معتبر نیست.');
     }
+    $existing = $pdo->prepare('SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
+    $existing->execute(['locale' => $locale]);
+    $wasEnabled = $existing->fetchColumn();
     $statement = $pdo->prepare(
         'INSERT INTO mod_multilingual_languages (locale, native_name, english_name, direction, is_source, is_enabled)
          VALUES (:locale, :native_name, :english_name, :direction, 0, :enabled)
@@ -280,6 +308,17 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         'direction' => $direction,
         'enabled' => $enabled ? 1 : 0,
     ]);
+
+    if (!$enabled) {
+        $entries = $pdo->prepare(
+            "SELECT content_type, slug FROM mod_multilingual_entries
+             WHERE locale = :locale AND status = 'published'"
+        );
+        $entries->execute(['locale' => $locale]);
+        cms_multilingual_remove_locale_outputs($locale, $entries->fetchAll(PDO::FETCH_ASSOC));
+    } elseif ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null) {
+        cms_multilingual_queue_shared_refresh($pdo);
+    }
 }
 
 /** Read the small, shared Persian UI strings and navigation labels that are translated once per site. */
