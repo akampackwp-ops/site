@@ -1,0 +1,27 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$index = file_get_contents($root . '/index.php');
+$css = file_get_contents($root . '/assets/public.css');
+$js = file_get_contents($root . '/assets/public.js');
+$assertions = 0;
+$assert = static function (bool $condition, string $message) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) {
+        throw new RuntimeException('Public navigation contract failed: ' . $message);
+    }
+};
+
+$assert(is_string($index) && str_contains($index, 'use (&$renderMenuItems, $escape, $basePath)'), 'nested menu renderer captures the installation base path');
+$assert(str_contains($index, 'aria-controls="public-navigation"') && str_contains($index, 'aria-expanded="false"'), 'mobile menu control exposes its controlled navigation state');
+$assert(str_contains($index, 'id="public-navigation"'), 'navigation has the stable control target');
+$assert(str_contains($index, 'assets/public.js'), 'public navigation script is loaded from the same origin');
+$assert(str_contains($index, 'target="_blank" rel="noopener noreferrer"'), 'external new-tab links retain safe relationship attributes');
+$assert(is_string($css) && str_contains($css, '.public-header.menu-open .public-nav'), 'mobile navigation visibility is controlled by header state');
+$assert(str_contains($css, ':focus-visible'), 'navigation retains visible keyboard focus');
+$assert(str_contains($css, 'li:focus-within>ul'), 'desktop submenus are keyboard reachable');
+$assert(is_string($js) && str_contains($js, "event.key === 'Escape'"), 'Escape closes the mobile menu');
+$assert(str_contains($js, "toggle.setAttribute('aria-expanded', String(open))"), 'expanded state is synchronized with the control');
+$assert(str_contains($js, 'window.innerWidth > 760'), 'desktop breakpoint resets mobile menu state');
+echo 'Public navigation contract tests passed: ' . $assertions . " assertions\n";
