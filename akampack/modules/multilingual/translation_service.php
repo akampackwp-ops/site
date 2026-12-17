@@ -176,6 +176,13 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     if (!is_array($sourceRow) || $sourceRow['content_type'] !== $type) {
         throw new InvalidArgumentException('نوع محتوای منبع با شناسه آن مطابقت ندارد.');
     }
+    $targetEnabled = $pdo->prepare(
+        'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
+    );
+    $targetEnabled->execute(['locale' => $locale]);
+    if ($targetEnabled->fetchColumn() === false) {
+        throw new InvalidArgumentException('زبان مقصد بسته ترجمه فعال نیست.');
+    }
     $loaded = cms_content_json_load($type, $id);
     if ($loaded['document']['revision'] !== $source['revision']
         || !hash_equals($loaded['hash'], $source['sha256'])
