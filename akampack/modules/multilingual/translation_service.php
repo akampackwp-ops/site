@@ -255,7 +255,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
 function cms_multilingual_languages(PDO $pdo): array
 {
     $statement = $pdo->query(
-        'SELECT locale, native_name, english_name, direction, is_source
+        'SELECT locale, native_name, english_name, direction, is_source, is_enabled
          FROM mod_multilingual_languages WHERE is_enabled = 1 ORDER BY is_source DESC, native_name ASC'
     );
     return $statement->fetchAll(PDO::FETCH_ASSOC);
