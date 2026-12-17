@@ -51,7 +51,7 @@ $assert($grantGuard !== false, 'A non-super-admin role manager must not be able 
 $assert($preserveGuard !== false, 'A non-super-admin role manager must not remove an existing super-admin assignment.');
 $assert($roleOptionsFilter !== false, 'Super-admin role must be hidden from non-super-admin role managers.');
 
-$assert(strpos($rolesSource, "mb_strlen($name, 'UTF-8') > 120") !== false, 'Role names must be limited to the database character length.');
+$assert(strpos($rolesSource, 'mb_strlen($name, \'UTF-8\') > 120') !== false, 'Role names must be limited to the database character length.');
 $assert(strpos($rolesSource, "preg_match('//u', $name) !== 1") !== false, 'Role names must be valid UTF-8 before character counting.');
 $assert(strpos($rolesSchema, 'name VARCHAR(120) NOT NULL') !== false && strpos($rolesSource, 'name="name" maxlength="120"') !== false, 'Role name validation and form limit must match the VARCHAR(120) schema.');
 $rolesPermissionLocks = preg_match_all('/\$actorPermissionLock = \$pdo->prepare\(/', $rolesSource);
