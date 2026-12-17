@@ -290,8 +290,9 @@ function cms_content_repository_update(
 ): array {
     if (!cms_content_json_id_is_valid($publicId)
         || preg_match('/\A[a-f0-9]{64}\z/D', $expectedHash) !== 1
+        || !in_array($targetStatus, ['draft', 'published'], true)
         || $pdo->inTransaction()) {
-        throw new InvalidArgumentException('A valid identifier, source hash and idle database connection are required.');
+        throw new InvalidArgumentException('A valid identifier, source hash, target status and idle database connection are required.');
     }
 
     $existing = cms_content_repository_find($pdo, $publicId);
@@ -400,7 +401,7 @@ function cms_content_repository_update(
         'content_type' => $existing['content_type'],
         'slug' => $metadata['slug'],
         'title' => $metadata['title'],
-        'status' => 'draft',
+        'status' => $targetStatus,
         'source_hash' => $source['hash'],
         'revision' => $source['revision'],
     ];
