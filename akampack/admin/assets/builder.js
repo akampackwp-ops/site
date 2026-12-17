@@ -274,8 +274,8 @@ const render=()=>{
       let candidate=element.parentElement;while(candidate&&candidate!==doc.body){if(candidate.matches(sliderSelector)&&candidate.querySelectorAll('img').length>1)break;candidate=candidate.parentElement;}if(!candidate||candidate===doc.body)candidate=null;
       const sliderImages=candidate?Array.from(candidate.querySelectorAll('img')):[];
       const isSlider=element.matches('img')&&sliderImages.length>1;
-      const isInlineImage=element.matches('img');
-      const applyImage=(target,item)=>{const url=validImage(item?.url);if(!url)return false;if(target.matches('img')){const picture=target.closest('picture');target.removeAttribute('srcset');target.removeAttribute('sizes');target.src=url;target.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';picture?.querySelectorAll('source').forEach(source=>{source.removeAttribute('srcset');source.removeAttribute('sizes');});}else target.style.backgroundImage='url("'+url+'")';return true;};
+      const isInlineImage=element.matches('img,svg');
+      const applyImage=(target,item)=>{const url=validImage(item?.url);if(!url)return false;if(target.matches('img')){const picture=target.closest('picture');target.removeAttribute('srcset');target.removeAttribute('sizes');target.src=url;target.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';picture?.querySelectorAll('source').forEach(source=>{source.removeAttribute('srcset');source.removeAttribute('sizes');});}else if(target.matches('svg')){const image=doc.createElement('img');image.src=url;image.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):(target.getAttribute('aria-label')||target.querySelector('title')?.textContent||'');image.className=target.getAttribute('class')||'';target.replaceWith(image);}else target.style.backgroundImage='url("'+url+'")';return true;};
       const convertBackgroundToVideo=(target,item)=>{
        if(!target||target.matches('img')||!item?.mime_type?.startsWith('video/'))return false;
        const background=target.style.backgroundImage||doc.defaultView.getComputedStyle(target).backgroundImage;
@@ -308,7 +308,7 @@ const render=()=>{
       const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
       const video=target.closest('video.cms-video-background__media');
       if(video&&video.parentElement?.classList.contains('cms-video-background')){event.preventDefault();event.stopPropagation();imagePickerForElement(video.parentElement);return;}
-      const image=target.closest('img');
+      const image=target.closest('img,svg');
       if(image){event.preventDefault();event.stopPropagation();imagePickerForElement(image);return;}
       if(doc.defaultView.getComputedStyle(target).backgroundImage!=='none'){event.preventDefault();event.stopPropagation();imagePickerForElement(target);return;}
       const anchor=target.closest('a');
