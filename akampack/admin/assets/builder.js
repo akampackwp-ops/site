@@ -231,7 +231,7 @@ const render=()=>{
   const drag=el('button','builder-tool-button builder-drag-handle','جابجایی');drag.type='button';drag.draggable=true;drag.setAttribute('aria-label','کشیدن برای جابه‌جایی سکشن '+(i+1));drag.title='برای جابه‌جایی، بکشید و رها کنید';
   drag.addEventListener('dragstart',event=>{if(!event.dataTransfer){draggedSectionIndex=-1;return;}draggedSectionIndex=i;event.dataTransfer.setData('text/plain',String(i));event.dataTransfer.effectAllowed='move';card.classList.add('is-dragging');});
   drag.addEventListener('dragend',()=>{draggedSectionIndex=-1;card.classList.remove('is-dragging');canvas.querySelectorAll('.is-drop-target').forEach(node=>node.classList.remove('is-drop-target'));});
-  card.addEventListener('dragover',event=>{if(draggedSectionIndex<0||!event.dataTransfer?.types.includes('text/plain'))return;event.preventDefault();event.dataTransfer.dropEffect='move';card.classList.add('is-drop-target');});
+  card.addEventListener('dragover',event=>{if(draggedSectionIndex<0||!Array.from(event.dataTransfer?.types||[]).includes('text/plain'))return;event.preventDefault();event.dataTransfer.dropEffect='move';card.classList.add('is-drop-target');});
   card.addEventListener('dragleave',event=>{if(!card.contains(event.relatedTarget))card.classList.remove('is-drop-target');});
   card.addEventListener('drop',event=>{if(draggedSectionIndex<0)return;event.preventDefault();card.classList.remove('is-drop-target');const from=Number(event.dataTransfer?.getData('text/plain'));if(Number.isInteger(from)&&from===draggedSectionIndex&&from!==i)reorder(from,i);draggedSectionIndex=-1;});
   drag.addEventListener('click',()=>{selected=i;renderOutline();status.textContent='برای جابه‌جایی، دکمه‌های بالا و پایین یا کشیدن این دستگیره را استفاده کنید.';});
