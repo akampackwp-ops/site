@@ -6,3 +6,5 @@
 .builder-section:focus-visible,.builder-outline-link:focus-visible,.builder-tool-button:focus-visible{outline:2px solid #547f93;outline-offset:3px}
 
 .builder-image-caption{margin:0;color:#667984;font-size:12px;line-height:1.9;overflow-wrap:anywhere}.palette-dark .builder-image-caption{color:#d0dce2}
+
+.builder-image-error{display:block;width:100%;min-height:72px;padding:14px;border:1px dashed #bd8f8f;border-radius:8px;background:#fbf4f4;color:#8b4545;font:inherit;font-size:12px;line-height:1.9;cursor:pointer;text-align:center}
