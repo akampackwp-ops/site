@@ -50,6 +50,8 @@ try {
     $assert(!cms_installation_path_input_is_valid('relative/path'), 'relative path input is rejected');
     $assert(!cms_installation_path_input_is_valid("/tmp/private\0suffix"), 'NUL byte in path input is rejected');
     $assert(!cms_installation_path_input_is_valid("/tmp/private\nnext"), 'newline in path input is rejected');
+    $assert(cms_installation_path_input_is_valid('C:\\xampp\\htdocs'), 'Windows drive path is accepted on any host for syntax validation');
+    $assert(cms_installation_path_input_is_valid('\\\\server\\share\\htdocs'), 'UNC path is accepted on any host for syntax validation');
     $assert(cms_installation_path_is_within($documentRoot, $documentRoot), 'path equal to DocumentRoot is recognized as inside');
     $assert(!cms_installation_path_is_within($documentRoot . '-backup', $documentRoot), 'path prefix without separator is not treated as inside');
     $assert(cms_installation_path_is_within('C:\\XAMPP\\PRIVATE\\STORE', 'c:\\xampp', true), 'Windows path comparison is case insensitive');
