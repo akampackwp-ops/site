@@ -1387,6 +1387,11 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     }
     if (!$deferRelatedBuilds) {
         try {
+            cms_multilingual_build_sitemap($pdo);
+        } catch (Throwable $exception) {
+            error_log('Multilingual sitemap rebuild failed: ' . $exception->getMessage());
+        }
+        try {
             cms_multilingual_build_archive($pdo, $locale);
         } catch (Throwable $exception) {
             error_log('Multilingual archive rebuild was queued after publish: ' . $exception->getMessage());
@@ -1878,6 +1883,13 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
         }
     }
 
+    if ($completed > 0) {
+        try {
+            cms_multilingual_build_sitemap($pdo);
+        } catch (Throwable $exception) {
+            error_log('Multilingual sitemap rebuild failed: ' . $exception->getMessage());
+        }
+    }
     return ['processed' => $completed, 'failed' => $failed, 'remaining' => (int) $pdo->query(
         "SELECT COUNT(*) FROM mod_multilingual_build_queue WHERE status = 'pending'"
     )->fetchColumn()];
@@ -2308,6 +2320,7 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         cms_multilingual_build_source_entry($pdo, (string) $sourceId);
     }
     if ($sourceIdsToRefresh !== []) cms_multilingual_build_source_archive($pdo);
+    cms_multilingual_build_sitemap($pdo);
 
     return [
         'content_count' => $published,
