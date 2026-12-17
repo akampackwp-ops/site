@@ -20,7 +20,7 @@ $typeIsValid = is_string($typeSource) && in_array($typeSource, ['page', 'article
 $type = $typeIsValid ? $typeSource : 'page';
 $error = '';
 $values = ['title' => '', 'slug' => '', 'seo_keyword' => '', 'seo_title' => '', 'seo_description' => ''];
-$sourceText = json_encode(['title' => 'عنوان محتوا', 'sections' => [['type' => 'hero', 'eyebrow' => 'معرفی', 'heading' => 'عنوان اصلی صفحه', 'body' => 'متن معرفی را اینجا بنویسید.', 'image_url' => '', 'image_alt' => '', 'image_caption' => '', 'image_position' => 'right', 'palette' => 'light']]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
+$sourceText = json_encode(['title' => 'عنوان محتوا', 'sections' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
@@ -100,13 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="field">توضیح سئو<textarea name="seo_description" maxlength="500"><?= cms_escape($values['seo_description']) ?></textarea></label>
 </section>
 <section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-theme-base="<?= cms_escape(rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" aria-label="صفحه‌ساز">
-<div class="builder-mode-switch" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div><label class="field builder-html-label" hidden>کد کامل HTML صفحه<textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="کل HTML صفحه را اینجا قرار دهید…"></textarea></label>\n<div class="builder-toolbar" aria-label="افزودن سکشن">
-<button type="button" data-add-section="hero">افزودن معرفی</button>
-<button type="button" data-add-section="text">افزودن متن</button>
-<button type="button" data-add-section="image_text">افزودن متن و تصویر</button>
-<button type="button" data-add-section="cards">افزودن کارت‌های چندستونه</button>
-</div>
-<p class="builder-status" data-builder-status role="status" aria-live="polite">روی متن پیش‌نمایش کلیک کنید تا همان‌جا ویرایش شود. برای تصویر روی جایگاه آن کلیک کنید.</p>
+<div class="builder-mode-switch" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div><label class="field builder-html-label" hidden>کد کامل HTML صفحه<textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="کل HTML صفحه را اینجا قرار دهید…"></textarea></label>\n<p class="builder-status" data-builder-status role="status" aria-live="polite">روی متن پیش‌نمایش کلیک کنید تا همان‌جا ویرایش شود. برای تصویر روی جایگاه آن کلیک کنید.</p>
 <ol class="builder-outline" data-builder-outline aria-label="فهرست سکشن‌های صفحه"></ol>
 <div class="builder-canvas" data-builder-canvas></div>
 <details class="builder-server-preview">
