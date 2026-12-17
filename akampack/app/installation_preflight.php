@@ -1,6 +1,44 @@
 <?php
 declare(strict_types=1);
 
+/** Reject Windows namespace paths, invalid components, ADS, and reserved DOS device names. */
+function cms_installation_windows_path_is_safe(string $normalized): bool
+{
+    if (str_starts_with($normalized, '//?/')
+        || str_starts_with($normalized, '//./')
+        || str_starts_with($normalized, '//??/')) {
+        return false;
+    }
+
+    if (preg_match('/\A[a-z]:\//i', $normalized) === 1) {
+        $segments = [];
+        $remaining = substr($normalized, 3);
+    } elseif (preg_match('#\A//([^/]+)/([^/]+)(?:/(.*))?\z#', $normalized, $matches) === 1) {
+        $segments = [$matches[1], $matches[2]];
+        $remaining = $matches[3] ?? '';
+    } else {
+        return false;
+    }
+
+    if ($remaining !== '') {
+        $segments = array_merge($segments, explode('/', $remaining));
+        if (end($segments) === '') {
+            array_pop($segments);
+        }
+    }
+
+    foreach ($segments as $segment) {
+        if ($segment === '' || $segment === '.' || $segment === '..'
+            || preg_match('/[<>:"|?*]/', $segment) === 1
+            || preg_match('/[. ]\z/', $segment) === 1
+            || preg_match('/\A(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|CLOCK\$|COM[1-9¹²³]|LPT[1-9¹²³])(?:\..*)?\z/i', $segment) === 1) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 /** Reject empty, relative, or control-character-containing filesystem input before PHP path APIs run. */
 function cms_installation_path_input_is_valid(mixed $path, bool $windows = PHP_OS_FAMILY === 'Windows'): bool
 {
@@ -10,8 +48,7 @@ function cms_installation_path_input_is_valid(mixed $path, bool $windows = PHP_O
 
     $normalized = str_replace('\\', '/', $path);
     if ($windows) {
-        return preg_match('/\A[a-z]:\//i', $normalized) === 1
-            || preg_match('#\A//[^/]+/[^/]+(?:/.*)?\z#', $normalized) === 1;
+        return cms_installation_windows_path_is_safe($normalized);
     }
 
     return str_starts_with($normalized, '/');
