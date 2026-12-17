@@ -94,7 +94,7 @@ $assert(!str_contains($page, 'media-filters') && !str_contains($page, 'name="q"'
 $assert(str_contains($page, 'cms_media_repository_list($pdo, 1, 48)') && !str_contains($page, 'pagination'), 'media gallery lists newest files directly without filtered pagination');
 $assert(str_contains($page, 'post_max_size') && str_contains($page, 'UPLOAD_ERR_INI_SIZE') && str_contains($page, 'UPLOAD_ERR_NO_TMP_DIR'), 'upload page explains PHP request-size and individual upload errors');
 $assert(str_contains($mediaJs, 'extensionTypes[extension]'), 'client upload validation accepts known file extensions when the browser omits MIME type');
-$assert(str_contains($page, '$totalPages') && str_contains($page, '$filterQuery'), 'pagination preserves active filters');
+$assert(str_contains($page, '$totalPages') && !str_contains($page, '$filterQuery'), 'media gallery pagination is unfiltered');
 $assert(str_contains($page, 'number_format($totalItems)'), 'media library displays the matching result count');
 
 $assert(str_contains($publicRoute, 'cms_media_repository_find') && str_contains($publicRoute, "'Content-Type: ' . \$item['mime_type']") && str_contains($publicRoute, "'video/mp4'") && str_contains($publicRoute, "'video/webm'"), 'public media route serves validated database images and videos');
@@ -133,7 +133,8 @@ $assert(str_contains($mediaCss, 'columns:4 210px') && str_contains($mediaCss, 'h
 $assert(str_contains($mediaCss, 'border:2px dashed'), 'upload target keeps its dashed outline');
 $assert(str_contains($mediaJs, 'media_files[]') && str_contains($mediaJs, 'files.length > 20'), 'batch upload validates the selected image count');
 $assert(str_contains($mediaJs, 'dropzone.addEventListener(\'drop\''), 'gallery supports drag and drop');
-$assert(str_contains($mediaJs, '10485760') && str_contains($mediaJs, '104857600') && str_contains($mediaJs, '40000000'), 'client validation enforces separate image/video size and image pixel limits');
+$assert(str_contains($mediaJs, '10485760') && str_contains($mediaJs, '104857600') && !str_contains($mediaJs, 'URL.createObjectURL'), 'client checks file sizes without browser blob-image decoding; server validates image dimensions');
+$assert(str_contains($iconPickerRoute, "dirname(__DIR__) . '/assets/fonts/lucide-icons-1.75.0/icons'") && str_contains($iconPickerRoute, "'/assets/fonts/lucide-icons-1.75.0/icons/'") && !str_contains($iconPickerRoute, "'/theme/fonts/"), 'icon picker reads and serves SVGs from the CMS assets fonts directory');
 $assert(str_contains($renderer, "'video_url'") && str_contains($renderer, "'video_poster'") && str_contains($renderer, '<video src='), 'public content renderer outputs structured videos with independent posters');
 
 $assert(!file_exists($root . '/admin/media-file.php'), 'obsolete private media delivery route is deleted');
