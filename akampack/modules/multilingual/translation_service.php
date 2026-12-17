@@ -2213,6 +2213,14 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
                  updated_at = CURRENT_TIMESTAMP
              WHERE source_content_id = :source_id AND status IN ('pending','processing','failed')"
         )->execute(['source_id' => $sourceId]);
+        $retire = $pdo->prepare(
+            "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+             SELECT 'entry', source_content_id, locale, 'source-unpublished', 'pending'
+             FROM mod_multilingual_entries
+             WHERE source_content_id = :source_id AND status = 'published'
+             ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+        );
+        $retire->execute(['source_id' => $sourceId]);
         return;
     }
     $pdo->prepare(
