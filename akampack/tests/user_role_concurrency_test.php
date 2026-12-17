@@ -70,9 +70,9 @@ $createPermissionDenied = strpos($usersSource, 'Role-management permission was r
 $createInsert = strpos($usersSource, 'INSERT INTO users (username, password_hash, status)');
 $assert($createPermissionLock !== false && $createPermissionDenied !== false, 'Account creation must reject role assignment after roles.manage is revoked.');
 $assert($createPermissionLock !== false && $createInsert !== false && $createPermissionLock < $createInsert, 'Account creation must revalidate role assignment authority before inserting the account.');
-$createPermissionForUpdate = strpos($usersSource, 'LIMIT 1 FOR UPDATE');
-$createPermissionActive = strpos($usersSource, "u.status = 'active'");
-$assert($createPermissionForUpdate !== false && $createPermissionActive !== false, 'Account creation must lock the active actor permission assignment before role assignment.');
+$createPermissionForUpdate = $createPermissionLock === false ? false : strpos($usersSource, 'LIMIT 1 FOR UPDATE', $createPermissionLock);
+$createPermissionActive = $createPermissionLock === false ? false : strpos($usersSource, "u.status = 'active'", $createPermissionLock);
+$assert($createPermissionForUpdate !== false && $createPermissionActive !== false && $createPermissionForUpdate < $createInsert && $createPermissionActive < $createInsert, 'Account creation must lock the active actor permission assignment before role assignment.');
 
 $csrfCheck = strpos($roleEditSource, 'cms_csrf_valid(');
 $databaseConnect = strpos($roleEditSource, '$pdo = cms_auth_db();');
