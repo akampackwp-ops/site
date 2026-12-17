@@ -189,6 +189,24 @@ try {
     $throws(static fn () => cms_content_json_load('page', $id), 'corrupt JSON rejected');
     file_put_contents($currentPath, $bytes);
     $assert(hash('sha256', file_get_contents($currentPath)) === $updated['hash'], 'restored source hash');
+    if (PHP_OS_FAMILY !== 'Windows' && function_exists('symlink')) {
+        $currentTarget = $root . '/current-target';
+        file_put_contents($currentTarget, 'not a content source');
+        unlink($currentPath);
+        if (symlink($currentTarget, $currentPath)) {
+            $throws(static fn () => cms_content_json_load('page', $id), 'reader rejects symbolic link current source');
+            $throws(
+                static fn () => cms_content_json_save('page', $id, ['title' => 'must not write'], $updated['hash']),
+                'writer rejects symbolic link current source'
+            );
+            $assert(file_get_contents($currentTarget) === 'not a content source', 'symbolic current target remains unchanged');
+            unlink($currentPath);
+            file_put_contents($currentPath, $bytes);
+            $assert(hash('sha256', file_get_contents($currentPath)) === $updated['hash'], 'current source restored after symlink test');
+        } else {
+            file_put_contents($currentPath, $bytes);
+        }
+    }
 
     echo 'Content JSON tests passed (' . $tests . " assertions).\n";
 } finally {
