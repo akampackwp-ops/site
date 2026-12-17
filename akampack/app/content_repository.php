@@ -391,6 +391,9 @@ function cms_content_repository_update(
     if (function_exists('cms_multilingual_queue_source_change')) {
         try {
             cms_multilingual_queue_source_change($pdo, $publicId, 'source-edited');
+            if ($existing['status'] !== $targetStatus) {
+                cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed');
+            }
         } catch (Throwable $exception) {
             error_log('Multilingual source edit queue failed: ' . $exception->getMessage());
         }
