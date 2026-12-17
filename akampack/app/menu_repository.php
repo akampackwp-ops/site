@@ -4,7 +4,11 @@ declare(strict_types=1);
 function cms_menu_repository_notify_multilingual(PDO $pdo): void
 {
     if (function_exists('cms_multilingual_queue_shared_refresh')) {
-        cms_multilingual_queue_shared_refresh($pdo);
+        try {
+            cms_multilingual_queue_shared_refresh($pdo);
+        } catch (Throwable $exception) {
+            error_log('Multilingual menu refresh queue failed: ' . $exception->getMessage());
+        }
     }
 }
 
