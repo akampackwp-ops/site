@@ -25,6 +25,11 @@ $navigation = [
     ['label' => 'ماژول‌ها', 'icon' => 'blocks', 'permission' => 'settings.manage', 'target' => 'modules'],
 ];
 
+$moduleState = cms_module_state_read();
+if (($moduleState['multilingual']['status'] ?? null) === 'active') {
+    $navigation[] = ['label' => 'زبان‌ها و ترجمه‌ها', 'icon' => 'blocks', 'permission' => 'settings.manage', 'target' => 'translations'];
+}
+
 $visibleNavigation = array_values(array_filter(
     $navigation,
     static fn (array $item): bool => cms_user_has_permission((int) $user['id'], $item['permission'])
@@ -66,7 +71,9 @@ $visibleModules = array_values(array_filter(
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'menus.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/menus.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
-<?php elseif (($item['target'] ?? '') === 'modules'):
+<?php elseif (($item['target'] ?? '') === 'translations'): ?>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/translations.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
+<?php elseif (($item['target'] ?? '') === 'modules'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/modules.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'settings.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/settings.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
