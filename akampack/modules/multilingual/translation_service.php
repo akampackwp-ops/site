@@ -1997,11 +1997,14 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
                     cms_multilingual_rebuild_published_entry($pdo, $entry);
                 }
             } elseif ($job['target_type'] === 'shared' && $job['locale'] !== 'fa-IR') {
+                cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
                 cms_multilingual_build_archive($pdo, (string) $job['locale']);
             } elseif ($job['target_type'] === 'site' && $job['locale'] === 'fa-IR') {
+                cms_multilingual_build_shared_chrome($pdo, 'fa-IR', true);
                 cms_multilingual_build_source_archive($pdo);
                 $sourceArchiveDirty = false;
             } elseif ($job['target_type'] === 'site') {
+                cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
                 cms_multilingual_build_archive($pdo, (string) $job['locale']);
             }
             $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
