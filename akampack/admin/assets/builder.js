@@ -173,7 +173,7 @@ const linkPicker=(()=>{
 const chooseVideoForSection=i=>mediaPicker(item=>{
  if(!data.sections[i]||!item||!item.mime_type.startsWith('video/'))return;
  const video=validImage(item.url);if(!video){status.textContent='نشانی ویدئو معتبر نیست؛ مقدار قبلی حفظ شد.';return;}
- data.sections[i].video_url=video;sync();render();status.textContent='ویدئوی سکشن انتخاب شد.';
+ if(!data.sections[i].video_poster&&data.sections[i].image_url)data.sections[i].video_poster=data.sections[i].image_url;data.sections[i].video_url=video;sync();render();status.textContent='ویدئوی سکشن انتخاب شد؛ تصویر قبلی به‌عنوان کاور حفظ شد.';
 },{mimeType:'video',allowMultiple:false});
 const choosePosterForSection=i=>mediaPicker(item=>{
  if(!data.sections[i]||!item||!item.mime_type.startsWith('image/'))return;
