@@ -49,3 +49,19 @@ tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
 .content-title-view{display:inline-flex;margin-right:10px;color:#31576a;font-size:11px;font-weight:500;text-decoration:none}
 .content-title-view:hover{text-decoration:underline}
 .content-date{white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums;color:#52636e}
+
+
+.content-bulk-toolbar{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.content-bulk-select{display:grid;gap:6px;min-width:210px;color:#52636e;font-size:11px}
+.content-bulk-select select{min-height:38px;padding:8px 10px;border:1px solid #dce4e8;border-radius:7px;background:#fff;color:#1d2b35;font:inherit;font-size:12px}
+.content-bulk-submit{min-height:38px;padding:8px 16px;border:1px solid #dce4e8;border-radius:7px;background:#f7f9fa;color:#31566a;font:inherit;font-size:12px;cursor:pointer}
+.content-bulk-help{padding-bottom:9px;color:#87939a;font-size:11px}
+.content-select-cell{width:42px;text-align:center!important}
+.content-select-cell input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#31576a;vertical-align:middle;cursor:pointer}
+.content-delete-heading,.content-delete-cell{width:54px;text-align:center!important}
+.content-delete-button{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:#9a5a52;cursor:pointer}
+.content-delete-button .icon{width:17px;height:17px}
+.content-delete-button:hover{background:#fbefed;color:#9b3328}
+.content-delete-button:focus-visible,.content-select-cell input:focus-visible{outline:2px solid #31576a;outline-offset:3px}
+.content-bulk-submit:focus-visible,.content-bulk-select select:focus-visible{outline:2px solid #31576a;outline-offset:3px}
+@media(max-width:650px){.content-bulk-toolbar{align-items:stretch}.content-bulk-select{flex:1;min-width:0}.content-bulk-submit{align-self:end}.content-bulk-help{width:100%;padding:0}}
