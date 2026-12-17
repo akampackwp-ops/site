@@ -164,7 +164,7 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
 
     $allowedTypes = ['hero', 'text', 'image_text', 'cards', 'html'];
     $allowedPalettes = ['light', 'muted', 'dark'];
-    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'image_position', 'palette', 'items', 'columns', 'html'];
+    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'video_url', 'video_poster', 'image_position', 'palette', 'items', 'columns', 'html'];
     $html = '';
     $hasPrimaryHeading = false;
 
@@ -192,7 +192,7 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
             throw new InvalidArgumentException('HTML source is only supported by HTML sections.');
         }
 
-        foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048, 'image_alt' => 500, 'image_caption' => 1000] as $field => $limit) {
+        foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048, 'image_alt' => 500, 'image_caption' => 1000, 'video_url' => 2048, 'video_poster' => 2048] as $field => $limit) {
             if (array_key_exists($field, $section)
                 && (!is_string($section[$field]) || strlen($section[$field]) > $limit
                     || preg_match('//u', $section[$field]) !== 1)) {
@@ -248,18 +248,31 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
 
         $html .= '<section class="' . $classes . '" data-section-type="' . $type . '">';
         $html .= '<div class="content-section__inner">';
-        if ($type === 'image_text') {
+        if (in_array($type, ['hero', 'image_text'], true)) {
+            $video = (string) ($section['video_url'] ?? '');
+            $poster = (string) ($section['video_poster'] ?? '');
             $image = (string) ($section['image_url'] ?? '');
             $imageAlt = array_key_exists('image_alt', $section)
                 ? (string) $section['image_alt']
                 : $heading;
-            if ($image !== '') {
+            if ($video !== '') {
+                if (!cms_content_render_image_url_is_valid($video)
+                    || ($poster !== '' && !cms_content_render_image_url_is_valid($poster))) {
+                    throw new InvalidArgumentException('Section video or poster must use a local path or HTTPS URL.');
+                }
+                $html .= '<figure class="content-section__media"><video src="'
+                    . cms_content_render_escape($video) . '"';
+                if ($poster !== '') {
+                    $html .= ' poster="' . cms_content_render_escape($poster) . '"';
+                }
+                $html .= ' controls playsinline preload="metadata"></video></figure>';
+            } elseif ($type === 'image_text' && $image !== '') {
                 if (!cms_content_render_image_url_is_valid($image)) {
                     throw new InvalidArgumentException('Section image must use a local path or HTTPS URL.');
                 }
                 $html .= '<figure class="content-section__media"><img src="'
                     . cms_content_render_escape($image) . '" alt="'
-                     . cms_content_render_escape($imageAlt) . '" loading="lazy" decoding="async">';
+                    . cms_content_render_escape($imageAlt) . '" loading="lazy" decoding="async">';
                 $caption = (string) ($section['image_caption'] ?? '');
                 if ($caption !== '') {
                     $html .= '<figcaption class="content-section__caption">' . cms_content_render_escape($caption) . '</figcaption>';
