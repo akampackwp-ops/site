@@ -77,8 +77,10 @@ try {
     $directory = cms_multilingual_ensure_directory($tempRoot, ['translations', 'en', 'article']);
     $file = cms_multilingual_write_html($directory, 'sample-123456789abc.html', '<article>Translated body</article>');
     $sitemap = cms_multilingual_write_html($directory, 'sitemap.xml', '<?xml version="1.0"?><urlset/>');
+    $localeMap = cms_multilingual_write_html($directory, 'locale-map.html', '{"de":"de-DE"}');
     if (!is_file($file) || file_get_contents($file) !== '<article>Translated body</article>'
         || !is_file($sitemap) || file_get_contents($sitemap) !== '<?xml version="1.0"?><urlset/>'
+        || !is_file($localeMap) || json_decode((string) file_get_contents($localeMap), true) !== ['de' => 'de-DE']
         || !cms_multilingual_path_within(realpath($file) ?: '', realpath($tempRoot) ?: '')) {
         throw new RuntimeException('Private HTML fragment storage failed.');
     }
@@ -92,6 +94,9 @@ try {
     $sitemap = $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en'
         . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'sitemap.xml';
     if (is_file($sitemap) && !is_link($sitemap)) unlink($sitemap);
+    $localeMap = $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en'
+        . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'locale-map.html';
+    if (is_file($localeMap) && !is_link($localeMap)) unlink($localeMap);
     foreach ([
         $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'article',
         $tempRoot . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en',
