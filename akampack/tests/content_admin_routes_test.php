@@ -357,6 +357,7 @@ $assert(str_contains($builderScript, 'credentials:\'same-origin\'') && str_conta
 $assert(str_contains($builderScript, 'const body=new FormData()') && !str_contains($builderScript, 'new URLSearchParams({preview_fragment'), 'builder uses multipart form data to avoid percent-encoding expansion for Persian text');
 $assert(str_contains($builderScript, 'previewController?.abort()') && str_contains($builderScript, 'signal:controller.signal'), 'builder cancels stale preview requests while newer edits are pending');
 $assert(str_contains($builderScript, 'previewSequence=0') && str_contains($builderScript, 'sequence!==previewSequence'), 'builder ignores responses from superseded preview requests even if cancellation races');
+$assert(str_contains($builderScript, "stopServerPreview('فرم در حال ارسال است؛ پیش‌نمایش زنده متوقف شد.')"), 'builder cancels background preview work before saving or opening the separate form preview');
 $assert(str_contains($builderScript, "previewContent.setAttribute('aria-busy','true')") && str_contains($builderScript, "previewContent.removeAttribute('aria-busy')"), 'builder exposes and clears an accessible preview loading state');
 $assert(str_contains($builderScript, 'previewSequence++;window.clearTimeout(previewTimer)'), 'stopping preview invalidates all pending response sequence tokens');
 $assert(str_contains($builderCss, '.builder-preview-content[aria-busy="true"]'), 'builder preview loading state has a visible non-blocking style');
@@ -387,4 +388,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (313 assertions).\n";
+echo "Content admin route contract tests passed (314 assertions).\n";
