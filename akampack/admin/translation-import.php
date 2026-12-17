@@ -23,9 +23,9 @@ if (($state['multilingual']['status'] ?? null) !== 'active') {
 $file = $_FILES['package'] ?? null;
 if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
     || !is_string($file['tmp_name'] ?? null) || !is_uploaded_file($file['tmp_name'])
-    || (int) ($file['size'] ?? 0) < 2 || (int) $file['size'] > 52_428_800) {
+    || (int) ($file['size'] ?? 0) < 2 || (int) $file['size'] > 209_715_200) {
     http_response_code(400);
-    exit('فایل ترجمه انتخاب نشده یا اندازه آن مجاز نیست (حداکثر ۵۰ مگابایت).');
+    exit('فایل ترجمه انتخاب نشده یا اندازه آن مجاز نیست (حداکثر ۲۰۰ مگابایت).');
 }
 try {
     $raw = file_get_contents($file['tmp_name']);
