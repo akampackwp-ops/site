@@ -161,27 +161,12 @@ if ($documentRoot === false) {
     installer_form('تشخیص DocumentRoot وب‌سرور ممکن نیست؛ نصب متوقف شد.');
 }
 
-$privateNormalized = rtrim(str_replace('\\', '/', $privatePath), '/');
-$documentNormalized = rtrim(str_replace('\\', '/', $documentRoot), '/');
-if (PHP_OS_FAMILY === 'Windows') {
-    $privateNormalized = strtolower($privateNormalized);
-    $documentNormalized = strtolower($documentNormalized);
-}
-
-$isPrivateFilesystemRoot = $privateNormalized === '/'
-    || $privateNormalized === ''
-    || (PHP_OS_FAMILY === 'Windows'
-        && (preg_match('/\\A[a-z]:\\z/i', $privateNormalized) === 1
-            || preg_match('#\\A//[^/]+/[^/]+\\z#', $privateNormalized) === 1));
+$isPrivateFilesystemRoot = cms_installation_path_is_root($privatePath);
 if ($isPrivateFilesystemRoot) {
     installer_form('فضای ذخیره‌سازی خصوصی نمی‌تواند ریشه یک درایو یا فایل‌سیستم باشد.');
 }
 
-$documentPrefix = $documentNormalized === ''
-    ? '/'
-    : $documentNormalized . '/';
-if ($privateNormalized === $documentNormalized
-    || str_starts_with($privateNormalized, $documentPrefix)) {
+if (cms_installation_path_is_within($privatePath, $documentRoot)) {
     installer_form('فضای ذخیره‌سازی خصوصی باید خارج از DocumentRoot باشد.');
 }
 
