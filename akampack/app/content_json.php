@@ -80,8 +80,8 @@ function cms_content_json_paths(string $type, string $id): array
 
     $root = realpath(CMS_JSON_PATH);
     $private = realpath(CMS_PRIVATE_PATH);
-    if ($root === false || $private === false || is_link(CMS_JSON_PATH)
-        || dirname($root) !== $private || !is_dir($root)) {
+    if ($root === false || $private === false || is_link(CMS_PRIVATE_PATH)
+        || is_link(CMS_JSON_PATH) || dirname($root) !== $private || !is_dir($root)) {
         throw new RuntimeException('Private JSON root is missing or unsafe.');
     }
 
