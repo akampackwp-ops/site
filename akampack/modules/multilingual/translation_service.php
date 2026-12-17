@@ -1231,12 +1231,13 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
     }
     $settings = cms_settings_repository_get($pdo);
     $basePath = cms_multilingual_base_path();
+    $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
     $siteName = cms_multilingual_shared_value($pdo, $locale, 'site:footer:site_name', (string) ($settings['site_name'] ?? ''));
     $taglineSource = (string) ($settings['site_tagline'] ?? '');
     $tagline = $taglineSource !== ''
         ? cms_multilingual_shared_value($pdo, $locale, 'site:footer:tagline', $taglineSource)
         : '';
-    $homeHref = $locale === 'fa-IR' ? $basePath . '/' : $basePath . '/' . $locale . '/';
+    $homeHref = $urlPrefix === '' ? $basePath . '/' : $basePath . '/' . $urlPrefix . '/';
     $header = '<header class="public-header"><a class="public-brand" href="'
         . cms_content_render_escape($homeHref) . '">' . cms_content_render_escape($siteName) . '</a>';
     $menu = null;
@@ -1313,6 +1314,7 @@ function cms_multilingual_build_document(
     require_once dirname(__DIR__, 2) . '/app/menu_repository.php';
     require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
     $basePath = cms_multilingual_base_path();
+    $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
     $canonical = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/' . ltrim($canonicalPath, '/');
     $escapedTitle = cms_content_render_escape($title);
     $html = '<!doctype html><html lang="' . cms_content_render_escape($locale) . '" dir="'
@@ -1321,7 +1323,7 @@ function cms_multilingual_build_document(
         . '<base href="' . cms_content_render_escape(($basePath === '' ? '/' : $basePath . '/')) . '">'
         . '<title>' . $escapedTitle . '</title>';
     if ($description !== '') $html .= '<meta name="description" content="' . cms_content_render_escape($description) . '">';
-    $homeHref = $locale === 'fa-IR' ? $basePath . '/' : $basePath . '/' . $locale . '/';
+    $homeHref = $urlPrefix === '' ? $basePath . '/' : $basePath . '/' . $urlPrefix . '/';
     $alternateLinks = '';
     $languageLinks = [];
     $sourceRow = null;
@@ -1479,7 +1481,8 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     $direction = $language->fetchColumn();
     if (!is_string($direction)) throw new RuntimeException('زبان مقصد غیرفعال است.');
 
-    $canonicalPath = $locale . '/' . $entry['content_type'] . '/' . $publishSlug . '/';
+    $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
+    $canonicalPath = ($urlPrefix !== '' ? $urlPrefix . '/' : '') . $entry['content_type'] . '/' . $publishSlug . '/';
     $document = cms_multilingual_build_document(
         $pdo,
         $locale,
@@ -1642,7 +1645,8 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     foreach ($entries as $entry) {
         $type = $entry['content_type'] === 'article' ? 'article' : 'page';
         $label = $type === 'article' ? $articleLabel : $pageLabel;
-        $url = $basePath . '/' . $locale . '/' . $type . '/' . rawurlencode((string) $entry['slug']) . '/';
+        $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
+        $url = $basePath . '/' . $urlPrefix . '/' . $type . '/' . rawurlencode((string) $entry['slug']) . '/';
         $body .= '<article class="public-item"><span>' . cms_content_render_escape($label) . '</span><h2><a href="'
             . cms_content_render_escape($url) . '">' . cms_content_render_escape((string) $entry['title']) . '</a></h2>';
         if (is_string($entry['excerpt']) && $entry['excerpt'] !== '') {
@@ -1664,7 +1668,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         $heading . ' — ' . $siteName,
         (string) $settings['site_tagline'],
         $body,
-        $locale . '/articles/',
+        cms_multilingual_language_prefix($pdo, $locale) . '/articles/',
         'article',
         ''
     );
