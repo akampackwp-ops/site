@@ -48,7 +48,8 @@ if (!is_string($locale)
     exit('مسیر خروجی معتبر نیست.');
 }
 
-if (!$moduleActive && $locale !== 'fa-IR') {
+if ($locale !== 'fa-IR'
+    && (!$moduleActive || !in_array($locale, $localePrefixMap, true))) {
     http_response_code(404);
     exit('خروجی زبان مقصد فعال نیست.');
 }
