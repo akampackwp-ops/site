@@ -879,12 +879,12 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
 
         $statement = $pdo->prepare(
             "INSERT INTO mod_multilingual_entries
-                (source_content_id, content_type, locale, status,
+                (source_content_id, content_type, locale, slug, title, source_revision, source_hash, status,
                  pending_category_id, pending_slug, pending_title, pending_excerpt,
                  pending_body_html_path, pending_body_html_hash, pending_source_revision,
                  pending_source_hash, pending_seo_title, pending_seo_description)
              VALUES
-                (:source_content_id, :content_type, :locale, 'review',
+                (:source_content_id, :content_type, :locale, :slug, :title, :source_revision, :source_hash, 'review',
                  :category_id, :slug, :title, :excerpt, :body_html_path, :body_html_hash,
                  :source_revision, :source_hash, :seo_title, :seo_description)
              ON DUPLICATE KEY UPDATE
