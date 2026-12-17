@@ -27,7 +27,7 @@ const required = [
   "let onSelect=null,opener=null,requestSequence=0,searchTimer=0,requestController=null;",
   "if(opener?.isConnected)opener.focus();opener=null;",
   "opener=document.activeElement instanceof HTMLElement?document.activeElement:null;",
-  "url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.get('id')===item.id&&!url.hash",
+  "url.origin===mediaEndpoint.origin&&url.pathname===mediaEndpoint.path&&url.searchParams.size===1&&url.searchParams.getAll('id').length===1&&url.searchParams.get('id')===item.id&&!url.hash",
   "requestController?.abort()",
   "signal:requestController.signal",
   "typeof item.alt_text==='string'?item.alt_text.slice(0,500):''",
