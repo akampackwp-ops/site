@@ -1,0 +1,116 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Optional OpenAI-compatible translation provider adapter.
+ * Credentials and endpoint are read only from process environment; they are
+ * never persisted in the CMS database or private content JSON.
+ */
+
+function cms_multilingual_provider_configuration(): ?array
+{
+    $endpoint = getenv('KAVEH_TRANSLATION_ENDPOINT');
+    $apiKey = getenv('KAVEH_TRANSLATION_API_KEY');
+    $model = getenv('KAVEH_TRANSLATION_MODEL');
+    if (!is_string($endpoint) || trim($endpoint) === ''
+        || !is_string($apiKey) || trim($apiKey) === ''
+        || !is_string($model) || trim($model) === '') {
+        return null;
+    }
+    $parts = parse_url(trim($endpoint));
+    if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+        || !isset($parts['host']) || isset($parts['user']) || isset($parts['pass'])
+        || isset($parts['fragment']) || strlen($endpoint) > 2048
+        || strlen($apiKey) > 8192 || strlen($model) > 200) {
+        throw new RuntimeException('تنظیمات اتصال سرویس ترجمه معتبر نیست.');
+    }
+    $host = strtolower((string) $parts['host']);
+    if ($host === 'localhost' || str_ends_with($host, '.local')
+        || filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false
+            && filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+        throw new RuntimeException('میزبان سرویس ترجمه مجاز نیست.');
+    }
+    return ['endpoint' => trim($endpoint), 'api_key' => trim($apiKey), 'model' => trim($model)];
+}
+
+/** Send one fixed-locale package and accept only a JSON package response. */
+function cms_multilingual_provider_translate(array $package): array
+{
+    $config = cms_multilingual_provider_configuration();
+    if ($config === null) {
+        throw new RuntimeException('سرویس ترجمه خودکار پیکربندی نشده است.');
+    }
+    if (!function_exists('curl_init')) {
+        throw new RuntimeException('افزونه cURL برای اتصال امن سرویس ترجمه فعال نیست.');
+    }
+    $locale = $package['target']['locale'] ?? null;
+    if (!is_string($locale) || $locale === '' || !is_array($package['segments'] ?? null)) {
+        throw new InvalidArgumentException('بسته ورودی سرویس ترجمه معتبر نیست.');
+    }
+
+    $instruction = [
+        'task' => 'Translate this Kaveh content package.',
+        'target_locale' => $locale,
+        'rules' => [
+            'Return only a JSON object with the exact original package schema.',
+            'Translate target.title, target.excerpt, target.category, target.seo_title, target.seo_description and every segments[].translation.',
+            'Generate a lowercase ASCII hyphenated target.slug and category_slug when category is nonempty.',
+            'Preserve every source field, segment id, path, source, hash, URL, product code, number, placeholder, HTML entity and ordering exactly.',
+            'Never translate URL, href, src, path, slug identifiers or structural values.',
+            'Do not add or remove segments or fields.',
+        ],
+        'package' => $package,
+    ];
+    $payload = json_encode([
+        'model' => $config['model'],
+        'temperature' => 0.1,
+        'response_format' => ['type' => 'json_object'],
+        'messages' => [
+            ['role' => 'system', 'content' => 'You are a precise professional website translator. Output valid JSON only.'],
+            ['role' => 'user', 'content' => json_encode($instruction, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)],
+        ],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+
+    $response = '';
+    $handle = curl_init($config['endpoint']);
+    if ($handle === false) throw new RuntimeException('ساخت اتصال سرویس ترجمه ناموفق بود.');
+    curl_setopt_array($handle, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_HTTPHEADER => [
+            'Authorization: Bearer ' . $config['api_key'],
+            'Content-Type: application/json',
+            'Accept: application/json',
+        ],
+        CURLOPT_RETURNTRANSFER => false,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 90,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_WRITEFUNCTION => static function ($curl, string $chunk) use (&$response): int {
+            if (strlen($response) + strlen($chunk) > 4_194_304) return 0;
+            $response .= $chunk;
+            return strlen($chunk);
+        },
+    ]);
+    $ok = curl_exec($handle);
+    $status = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    $error = curl_error($handle);
+    curl_close($handle);
+    if ($ok !== true || $status < 200 || $status >= 300) {
+        throw new RuntimeException('سرویس ترجمه پاسخ معتبر نداد (HTTP ' . $status . '). ' . substr($error, 0, 300));
+    }
+
+    $envelope = json_decode($response, true, 64, JSON_THROW_ON_ERROR);
+    $content = $envelope['choices'][0]['message']['content'] ?? null;
+    if (!is_string($content) || trim($content) === '') {
+        throw new RuntimeException('پاسخ سرویس ترجمه فاقد محتوای JSON است.');
+    }
+    $translated = json_decode($content, true, 64, JSON_THROW_ON_ERROR);
+    if (!is_array($translated) || array_is_list($translated)) {
+        throw new RuntimeException('ساختار ترجمه دریافتی معتبر نیست.');
+    }
+    return $translated;
+}
