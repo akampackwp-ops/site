@@ -62,6 +62,11 @@ try {
     $assert(!cms_installation_path_input_is_valid('C:\\xampp\\folder \\private', true), 'Windows trailing-space path component is rejected');
     $assert(!cms_installation_path_input_is_valid('C:\\xampp\\CON\\private', true), 'Windows reserved DOS device component is rejected');
     $assert(!cms_installation_path_input_is_valid('C:\\xampp\\NUL.txt', true), 'Windows reserved device names with extensions are rejected');
+    $assert(!cms_installation_path_input_is_valid('C:\\xampp\\CON .txt', true), 'Windows reserved device names with spaces before extensions are rejected');
+    $assert(!cms_installation_path_input_is_valid('\\\\server\\share\\folder\\NUL.txt', true), 'Windows UNC path components reject reserved device names');
+    $assert(cms_installation_path_input_is_valid('\\\\CON\\share\\private', true), 'Windows UNC server names are not treated as DOS device file components');
+    $assert(cms_installation_path_input_is_valid('\\\\server\\NUL\\private', true), 'Windows UNC share names are not treated as DOS device file components');
+
     $assert(!cms_installation_path_input_is_valid('C:\\xampp\\private:stream', true), 'Windows alternate data stream syntax is rejected');
     $assert(!cms_installation_path_input_is_valid('C:\\xampp\\folder\\..\\private', true), 'Windows parent traversal components are rejected');
     $assert(!cms_installation_path_input_is_valid('C:\\xampp\\folder//private', true), 'Windows repeated separators are rejected');
@@ -286,6 +291,7 @@ $assert(strpos($bootstrapSource, 'if (is_link($rootConfig))') < strpos($bootstra
 $assert(str_contains($helperSource, "'Private storage permissions'"), 'preflight reports private root permission status');
 $assert(str_contains($helperSource, 'function cms_installation_path_has_symlink_component') && str_contains($helperSource, 'Relative paths are rejected'), 'shared helper rejects symlinked path ancestors and relative paths');
 $assert(str_contains($helperSource, 'function cms_installation_path_input_is_valid') && str_contains($helperSource, 'trim($path)'), 'shared helper validates path input before filesystem APIs');
+$assert(str_contains($helperSource, 'strlen($path) > 4096'), 'shared path validator enforces a byte-bounded input length');
 $assert(str_contains($helperSource, 'if ($windows) {') && str_contains($helperSource, 'return cms_installation_windows_path_is_safe($normalized);'), 'shared helper delegates Windows paths to the strict platform parser');
 $assert(str_contains($helperSource, 'function cms_installation_windows_path_is_safe') && str_contains($helperSource, 'CONOUT') && str_contains($helperSource, "'//?/'"), 'Windows path helper rejects device namespaces and reserved path components');
 $assert(str_contains($installerSource, '$privateInput = $_POST[\'private_path\'];'), 'installer preserves the raw private path until validation');
@@ -295,5 +301,11 @@ $assert(str_contains($bootstrapSource, '!cms_installation_path_input_is_valid($c
 $assert(strpos($installerSource, '$privateInputValid =') < strpos($installerSource, '$privateInputValid ? realpath($privateInput) : false'), 'installer validates path input before resolving it');
 $assert(strpos($bootstrapSource, '!cms_installation_path_input_is_valid($config[\'private_path\'])') < strpos($bootstrapSource, 'realpath($config[\'private_path\'])'), 'bootstrap validates configured private path before resolving it');
 $assert(!cms_installation_path_input_is_valid([]), 'non-string path input is rejected without a type error');
+
+$assert(cms_installation_path_input_is_valid('/' . str_repeat('a', 4095), false), '4096-byte absolute path input is accepted by the syntax boundary');
+$assert(!cms_installation_path_input_is_valid('/' . str_repeat('a', 4096), false), 'path input longer than 4096 bytes is rejected');
+$assert(cms_installation_path_input_is_valid('C:\\' . str_repeat('a', 4093), true), '4096-byte Windows path input is accepted by the syntax boundary');
+$assert(!cms_installation_path_input_is_valid('C:\\' . str_repeat('a', 4094), true), 'oversized Windows path input is rejected');
+
 
 echo 'Installation preflight tests passed (' . $assertions . " assertions).\n";
