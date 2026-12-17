@@ -11,6 +11,8 @@ const required = [
   "if(!menu.contains(event.target))closeContextMenu(false);",
   "contextInvoker=canvas.querySelector('[data-section-index=\"'+index+'\"]');",
   "const validMediaItem=item=>",
+  "heading.id='builder-media-title';message.id='builder-media-description';dialog.setAttribute('aria-labelledby',heading.id);dialog.setAttribute('aria-describedby',message.id);",
+  "image.addEventListener('error',()=>{image.hidden=true;image.alt='پیش‌نمایش تصویر در دسترس نیست';});",
   "response.redirected)throw new Error('media picker request failed or redirected')",
   "includes('application/json')",
   "result.items.length>36",
