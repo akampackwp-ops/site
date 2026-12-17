@@ -17,6 +17,16 @@ $svg = (string) file_get_contents($svgPath);
 $assert(is_array($catalog) && isset($catalog['sections']) && is_array($catalog['sections']), 'catalog JSON is readable');
 $assert(count($catalog['sections']) === 44, 'catalog contains all 44 extracted sections');
 
+$homeManifest = json_decode((string) file_get_contents(dirname($root) . '/sections/home.json'), true, 32, JSON_THROW_ON_ERROR);
+$homeHtml = (string) file_get_contents(dirname($root) . '/home.html');
+$assert(isset($homeManifest['sections']) && count($homeManifest['sections']) === 10, 'Home manifest lists its ten editable page sections');
+foreach ($homeManifest['sections'] as $entry) {
+    $id = $entry['id'] ?? '';
+    $selector = $entry['source_selector'] ?? '';
+    $assert(is_string($id) && str_contains($homeHtml, 'data-page-section-id="' . $id . '"'), 'Home manifest selector exists in approved Home HTML');
+    $assert($selector === '[data-page-section-id="' . $id . '"]', 'Home manifest uses a stable, page-specific selector');
+}
+
 preg_match_all('/<template data-section-template="([^"]+)">([\\s\\S]*?)<\\/template>/i', $html, $templateMatches, PREG_SET_ORDER);
 preg_match_all('/<symbol id="([^"]+)"/i', $svg, $symbolMatches);
 $templateIds = array_column($templateMatches, 1);
@@ -40,4 +50,4 @@ foreach ($catalog['sections'] as $entry) {
     $assert(($entry['preview'] ?? null) === 'previews.svg#' . $id, 'catalog points to its matching SVG symbol');
 }
 
-echo "OK: section library — 44 templates, 44 previews\\n";
+echo "OK: section library — 44 templates, 44 previews, 10 Home sections\n";
