@@ -9,7 +9,7 @@ require_once __DIR__ . '/content_json.php';
  */
 function cms_content_metadata_validate(array $input): array
 {
-    $allowedKeys = ['content_type', 'title', 'slug', 'excerpt', 'seo_title', 'seo_description'];
+    $allowedKeys = ['content_type', 'title', 'slug', 'excerpt', 'seo_keyword', 'seo_title', 'seo_description'];
     foreach (array_keys($input) as $key) {
         if (!is_string($key) || !in_array($key, $allowedKeys, true)) {
             throw new InvalidArgumentException('Content metadata contains an unsupported field.');
@@ -19,12 +19,14 @@ function cms_content_metadata_validate(array $input): array
     $title = $input['title'] ?? null;
     $slug = $input['slug'] ?? null;
     $excerpt = $input['excerpt'] ?? null;
+    $seoKeyword = $input['seo_keyword'] ?? null;
     $seoTitle = $input['seo_title'] ?? null;
     $seoDescription = $input['seo_description'] ?? null;
 
     if (!is_string($type) || !cms_content_json_type_is_valid($type)
         || !is_string($title) || !is_string($slug)
         || ($excerpt !== null && !is_string($excerpt))
+        || ($seoKeyword !== null && !is_string($seoKeyword))
         || ($seoTitle !== null && !is_string($seoTitle))
         || ($seoDescription !== null && !is_string($seoDescription))) {
         throw new InvalidArgumentException('Content metadata fields have invalid types.');
@@ -33,6 +35,7 @@ function cms_content_metadata_validate(array $input): array
     $title = trim($title);
     $slug = strtolower(trim($slug));
     $excerpt = $excerpt === null ? null : trim($excerpt);
+    $seoKeyword = $seoKeyword === null ? null : trim($seoKeyword);
     $seoTitle = $seoTitle === null ? null : trim($seoTitle);
     $seoDescription = $seoDescription === null ? null : trim($seoDescription);
 
@@ -54,6 +57,7 @@ function cms_content_metadata_validate(array $input): array
         || preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1
         || strlen($slug) > 190
         || ($excerpt !== null && ($length($excerpt) > 65535 || strlen($excerpt) > 65535))
+        || ($seoKeyword !== null && $length($seoKeyword) > 255)
         || ($seoTitle !== null && $length($seoTitle) > 360)
         || ($seoDescription !== null && $length($seoDescription) > 500)) {
         throw new InvalidArgumentException('Content title, slug, excerpt or SEO metadata is outside its allowed range.');
@@ -64,6 +68,7 @@ function cms_content_metadata_validate(array $input): array
         'title' => $title,
         'slug' => $slug,
         'excerpt' => $excerpt === '' ? null : $excerpt,
+        'seo_keyword' => $seoKeyword === '' ? null : $seoKeyword,
         'seo_title' => $seoTitle === '' ? null : $seoTitle,
         'seo_description' => $seoDescription === '' ? null : $seoDescription,
     ];
@@ -90,7 +95,7 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
         $statement = $pdo->prepare(
             "INSERT INTO content_items
                 (public_id, content_type, slug, title, excerpt, status,
-                 source_json_path, source_hash, seo_title, seo_description, author_id)
+                 source_json_path, source_hash, seo_keyword, seo_title, seo_description, author_id)
              VALUES
                 (:public_id, :content_type, :slug, :title, :excerpt, 'draft',
                  :source_json_path, :source_hash, :seo_title, :seo_description, :author_id)"
@@ -103,6 +108,7 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
             'excerpt' => $metadata['excerpt'],
             'source_json_path' => $source['relative_path'],
             'source_hash' => $source['hash'],
+            'seo_keyword' => $metadata['seo_keyword'],
             'seo_title' => $metadata['seo_title'],
             'seo_description' => $metadata['seo_description'],
             'author_id' => $authorId,
@@ -159,7 +165,7 @@ function cms_content_repository_list(
     }
     $search = trim($search);
     $sql = 'SELECT id, public_id, content_type, slug, title, excerpt, status,
-                   source_hash, seo_title, seo_description, author_id,
+                   source_hash, seo_keyword, seo_title, seo_description, author_id,
                    created_at, updated_at, published_at
             FROM content_items WHERE content_type = :content_type';
     if ($status !== 'all') {
@@ -242,7 +248,7 @@ function cms_content_repository_find(PDO $pdo, string $publicId): ?array
     }
     $statement = $pdo->prepare(
         'SELECT id, public_id, content_type, slug, title, excerpt, status,
-                source_json_path, source_hash, seo_title, seo_description,
+                source_json_path, source_hash, seo_keyword, seo_title, seo_description,
                 author_id, created_at, updated_at, published_at
          FROM content_items WHERE public_id = :public_id LIMIT 1'
     );
@@ -317,7 +323,7 @@ function cms_content_repository_update_draft(
         $statement = $pdo->prepare(
             "UPDATE content_items
              SET slug = :slug, title = :title, excerpt = :excerpt,
-                 seo_title = :seo_title, seo_description = :seo_description,
+                 seo_keyword = :seo_keyword, seo_title = :seo_title, seo_description = :seo_description,
                  source_hash = :source_hash
              WHERE public_id = :public_id AND status = 'draft' AND source_hash = :expected_hash"
         );
@@ -325,6 +331,7 @@ function cms_content_repository_update_draft(
             'slug' => $metadata['slug'],
             'title' => $metadata['title'],
             'excerpt' => $metadata['excerpt'],
+            'seo_keyword' => $metadata['seo_keyword'],
             'seo_title' => $metadata['seo_title'],
             'seo_description' => $metadata['seo_description'],
             'source_hash' => $source['hash'],
