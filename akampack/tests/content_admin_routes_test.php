@@ -307,6 +307,8 @@ $assert(str_contains($read('app/content_admin.php'), "['left', 'right']"), 'serv
 $preview = $read('admin/content-preview.php');
 $renderer = $read('app/content_renderer.php');
 $assert(str_contains($preview, "cms_require_permission('content.manage')"), 'private preview requires content permission');
+$assert(str_contains($preview, "require_once dirname(__DIR__) . '/app/content_repository.php';"), 'preview loads the private repository and JSON source helpers');
+$assert(str_contains($preview, "header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0')"), 'private preview explicitly disables caching');
 $assert(str_contains($preview, "['GET', 'HEAD']") && str_contains($preview, "header('Allow: GET, HEAD')"), 'preview route is read-only');
 $assert(str_contains($preview, "\$item['status'] !== 'draft'"), 'preview refuses non-draft content');
 $assert(str_contains($preview, 'cms_content_repository_find(cms_auth_db(), $id)'), 'preview loads canonical repository content');
@@ -314,4 +316,4 @@ $assert(str_contains($preview, 'cms_content_render_document($item[\'source_docum
 $assert(str_contains($preview, '/assets/content-renderer.css'), 'preview loads shared section CSS');
 $assert(str_contains($edit, '/admin/content-preview.php?id=') && str_contains($edit, 'target="_blank"'), 'draft editor links to its saved private preview');
 $assert(str_contains($renderer, 'htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, \'UTF-8\')'), 'shared renderer escapes user content');
-echo "Content admin route contract tests passed (246 assertions).\\n";
+echo "Content admin route contract tests passed (247 assertions).\n";
