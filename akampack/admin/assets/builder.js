@@ -42,8 +42,34 @@ const normalize=value=>{
  if(normalized.length===0&&!Object.prototype.hasOwnProperty.call(value,'sections')&&typeof value.body==='string'&&value.body!=='')normalized.push({type:'text',eyebrow:'',heading:typeof value.heading==='string'?value.heading:(typeof value.title==='string'?value.title:'متن'),body:value.body,image_url:'',image_position:'right',palette:'light'});
  return Object.assign({},value,{title:typeof value.title==='string'?value.title:(titleInput?.value||'عنوان محتوا'),sections:normalized});
 };
-let sourceInvalid=false;
-const sync=()=>{if(sourceInvalid)return;source.value=JSON.stringify(data,null,2);status.textContent='تغییرات در فرم آماده ثبت است؛ برای ذخیره نهایی دکمه ذخیره را بزنید.';};
+let sourceInvalid=false,previewTimer=0,previewController=null;
+const previewContent=root.querySelector('[data-builder-preview-content]'),previewStatus=root.querySelector('[data-builder-preview-status]');
+const scheduleServerPreview=()=>{
+ if(!previewContent||!previewStatus||!root.dataset.previewUrl||sourceInvalid)return;
+ window.clearTimeout(previewTimer);
+ previewController?.abort();
+ previewStatus.textContent='پیش‌نمایش در صف به‌روزرسانی است…';
+ previewTimer=window.setTimeout(async()=>{
+  const csrf=root.closest('form')?.querySelector('[name="csrf"]')?.value||'';
+  const type=root.closest('form')?.querySelector('[name="content_type"]')?.value||'';
+  const body=new URLSearchParams({preview_fragment:'1',csrf,content_type:type,source_json:source.value});
+  const controller=new AbortController();previewController=controller;
+  previewStatus.textContent='در حال ساخت پیش‌نمایش با رندر سرور…';
+  try{
+   const response=await fetch(root.dataset.previewUrl,{method:'POST',credentials:'same-origin',cache:'no-store',signal:controller.signal,headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8','X-Requested-With':'XMLHttpRequest'},body});
+   if(!response.ok)throw new Error('preview request failed');
+   if(!(response.headers.get('content-type')||'').includes('text/html'))throw new Error('unexpected preview response');
+   const html=await response.text();
+   if(controller.signal.aborted)return;
+   previewContent.innerHTML=html;
+   previewStatus.textContent='این بخش با رندر مشترک سمت سرور ساخته شده است.';
+  }catch(error){
+   if(error.name==='AbortError')return;
+   previewStatus.textContent='پیش‌نمایش سرور در دسترس نیست؛ تغییرات فرم همچنان حفظ شده‌اند.';
+  }
+ },350);
+};
+const sync=()=>{if(sourceInvalid)return;source.value=JSON.stringify(data,null,2);status.textContent='تغییرات در فرم آماده ثبت است؛ برای ذخیره نهایی دکمه ذخیره را بزنید.';scheduleServerPreview();};
 const fieldByteLimits={eyebrow:120,heading:360,body:20000,image_url:2048};
 const setField=(i,k,v,node)=>{if(!data.sections[i])return;const limit=fieldByteLimits[k];if(limit&&utf8Bytes(v)>limit){status.textContent='حداکثر حجم این فیلد '+limit+' بایت UTF-8 است؛ متن قبلی حفظ شد.';if(node)node.textContent=data.sections[i][k]||'';return;}data.sections[i][k]=v;sync();};
 const renderOutline=()=>{
@@ -93,4 +119,5 @@ source.addEventListener('change',()=>{try{if(utf8Bytes(source.value)>maxSourceBy
 source.form.addEventListener('submit',event=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;sync();}catch(error){event.preventDefault();sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ ابتدا آن را اصلاح کنید.';}});
 if(!sourceInvalid)source.value=JSON.stringify(data,null,2);
 render();
+scheduleServerPreview();
 })();
