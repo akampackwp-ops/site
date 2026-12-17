@@ -94,4 +94,24 @@ $assert(str_contains($builder, "item.url") && str_contains($builder, "item.alt_t
 $assert(str_contains($builder, 'انتخاب از کتابخانه رسانه') && str_contains($builder, 'URLSearchParams'), 'builder offers searchable media selection');
 $assert(str_contains($builderCss, '.builder-media-dialog') && str_contains($builderCss, '.builder-media-list'), 'media picker dialog and grid have dedicated responsive styles');
 
+
+$mediaPage = file_get_contents($root . '/admin/media.php');
+$mediaCss = file_get_contents($root . '/admin/assets/media.css');
+$mediaJs = file_get_contents($root . '/admin/assets/media.js');
+$assert(str_contains($mediaPage, '<details class="media-details">') && str_contains($mediaPage, 'جزئیات فایل'), 'media cards expose an expandable details panel');
+$assert(str_contains($mediaPage, "$item['mime_type']") && str_contains($mediaPage, "$item['created_at']"), 'details show the stored MIME type and creation timestamp');
+$assert(str_contains($mediaPage, "$item['public_id']") && str_contains($mediaPage, 'media.php?id='), 'details expose the public identifier and stable public URL');
+$assert(str_contains($mediaPage, 'readonly value="<?= cms_escape($mediaPublicUrl) ?>"'), 'public media URL is escaped and read-only');
+$assert(str_contains($mediaPage, 'target="_blank" rel="noopener"'), 'public preview opens in a protected new tab');
+$assert(str_contains($mediaCss, '.media-details') && str_contains($mediaCss, '.media-details dl'), 'media detail controls have dedicated compact styling');
+$assert(str_contains($mediaCss, '.media-copy:focus-visible') && str_contains($mediaCss, '.media-open:focus-visible'), 'copy and preview controls have visible keyboard focus');
+$assert(str_contains($mediaJs, 'navigator.clipboard.writeText') && str_contains($mediaJs, "document.execCommand('copy')"), 'copy URL supports modern clipboard and a fallback');
+
+
+$assert(str_contains($mediaJs, "input[name=\"media_file\"]") && str_contains($mediaJs, '10485760'), 'upload preflight checks the file size before sending');
+$assert(str_contains($mediaJs, "['image/jpeg', 'image/png', 'image/webp']"), 'upload preflight accepts only supported image MIME types');
+$assert(str_contains($mediaJs, 'dimensions.width > 10000') && str_contains($mediaJs, 'dimensions.width * dimensions.height > 40000000'), 'upload preflight enforces dimension and pixel limits');
+$assert(str_contains($mediaJs, 'URL.revokeObjectURL(objectUrl)') && str_contains($mediaJs, "setAttribute('aria-live', 'polite')"), 'upload preflight releases temporary URLs and announces validation accessibly');
+$assert(str_contains($mediaCss, '.media-upload-status'), 'upload validation feedback has a responsive status style');
+
 echo 'Media storage tests passed (' . $assertions . " assertions).\n";

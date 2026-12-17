@@ -100,6 +100,7 @@ $filterQuery = http_build_query(array_filter([
 <title>کتابخانه رسانه</title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.css') ?>">
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js') ?>" defer></script>
 </head>
 <body>
 <main class="media-page">
@@ -130,7 +131,30 @@ $filterQuery = http_build_query(array_filter([
 <?php foreach ($items as $item): ?>
 <article class="media-card">
 <img src="<?= cms_escape(CMS_BASE_PATH . '/admin/media-file.php?id=' . rawurlencode((string) $item['public_id'])) ?>" alt="<?= cms_escape((string) $item['alt_text']) ?>" loading="lazy">
-<div class="media-meta"><strong><?= cms_escape((string) $item['original_name']) ?></strong><small><?= cms_escape((string) $item['width']) ?> × <?= cms_escape((string) $item['height']) ?> · <?= number_format((int) $item['file_size'] / 1024, 1) ?> KB</small></div>
+<?php
+$mediaPublicUrl = CMS_BASE_PATH . '/media.php?id=' . rawurlencode((string) $item['public_id']);
+$mediaCreatedAt = (string) $item['created_at'];
+try {
+    $mediaCreatedAt = (new DateTimeImmutable($mediaCreatedAt))->format('Y-m-d H:i');
+} catch (Throwable) {
+    $mediaCreatedAt = '—';
+}
+?>
+<div class="media-meta">
+<strong><?= cms_escape((string) $item['original_name']) ?></strong>
+<small><?= number_format((int) $item['width']) ?> × <?= number_format((int) $item['height']) ?> پیکسل · <?= number_format((int) $item['file_size'] / 1024, 1) ?> KB</small>
+</div>
+<details class="media-details">
+<summary>جزئیات فایل</summary>
+<dl>
+<div><dt>نوع فایل</dt><dd><?= cms_escape((string) $item['mime_type']) ?></dd></div>
+<div><dt>شناسه رسانه</dt><dd><code><?= cms_escape((string) $item['public_id']) ?></code></dd></div>
+<div><dt>تاریخ ثبت</dt><dd dir="ltr"><?= cms_escape($mediaCreatedAt) ?></dd></div>
+</dl>
+<label class="media-url-label">نشانی عمومی تصویر<input type="url" readonly value="<?= cms_escape($mediaPublicUrl) ?>" class="media-public-url" dir="ltr"></label>
+<button type="button" class="media-copy" aria-live="polite">کپی نشانی تصویر</button>
+<a class="media-open" href="<?= cms_escape($mediaPublicUrl) ?>" target="_blank" rel="noopener">نمایش تصویر عمومی</a>
+</details>
 <form method="post" class="media-edit">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="update_alt">
