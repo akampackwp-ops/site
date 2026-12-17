@@ -69,7 +69,7 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
 
     $allowedTypes = ['hero', 'text', 'image_text'];
     $allowedPalettes = ['light', 'muted', 'dark'];
-    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_position', 'palette'];
+    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_position', 'palette'];
     $html = '';
     $hasPrimaryHeading = false;
 
@@ -81,7 +81,7 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
             throw new InvalidArgumentException('Unsupported content section structure.');
         }
 
-        foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048] as $field => $limit) {
+        foreach (['eyebrow' => 120, 'heading' => 360, 'body' => 20000, 'image_url' => 2048, 'image_alt' => 500] as $field => $limit) {
             if (array_key_exists($field, $section)
                 && (!is_string($section[$field]) || strlen($section[$field]) > $limit
                     || preg_match('//u', $section[$field]) !== 1)) {
@@ -109,13 +109,16 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
         $html .= '<div class="content-section__inner">';
         if ($type === 'image_text') {
             $image = (string) ($section['image_url'] ?? '');
+            $imageAlt = array_key_exists('image_alt', $section)
+                ? (string) $section['image_alt']
+                : $heading;
             if ($image !== '') {
                 if (!cms_content_render_image_url_is_valid($image)) {
                     throw new InvalidArgumentException('Section image must use a local path or HTTPS URL.');
                 }
                 $html .= '<figure class="content-section__media"><img src="'
                     . cms_content_render_escape($image) . '" alt="'
-                    . cms_content_render_escape($heading) . '" loading="lazy" decoding="async"></figure>';
+                     . cms_content_render_escape($imageAlt) . '" loading="lazy" decoding="async"></figure>';
             }
         }
         $html .= '<div class="content-section__body">';
