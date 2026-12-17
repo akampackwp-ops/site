@@ -377,7 +377,7 @@ $assert(str_contains($renderer, "'image_alt' => 500") && str_contains($contentAd
 $assert(str_contains($builder, 'image_alt:500') && str_contains($builder, "img.alt=s.image_alt||''"), 'builder validates and applies explicit image alternative text');
 $assert(str_contains($builder, "image_alt:''"), 'new builder sections initialize the alternative text field as an empty string');
 $assert(str_contains($builder, "const headingTag=s.heading&&!hasPrimaryHeading?'h1':'h2'"), 'builder canvas mirrors the renderer one-h1 heading hierarchy');
-$assert(str_contains($builder, "heading.addEventListener('blur',()=>render())"), 'builder recalculates heading levels after inline heading edits');
+$assert(str_contains($builder, "canvas.addEventListener('focusout',event=>{if(!canvas.contains(event.relatedTarget))render();})"), 'builder recalculates heading levels after focus leaves the canvas without interrupting inline editing');
 $assert(str_contains($builder, "setAttribute('aria-pressed',String(i===selected))"), 'builder outline exposes selected section state to assistive technology');
 $assert(str_contains($builder, "card.addEventListener('keydown'"), 'builder sections can be selected using keyboard focus and Enter or Space');
 $assert(str_contains($builder, "canvas.querySelector('[data-section-index=\"'+n+'\"]')?.focus()"), 'builder restores focus to the moved section');
@@ -426,4 +426,4 @@ $assert(str_contains($builder, "catch(_){return '';}"), 'builder rejects malform
 $assert(str_contains($builder, '%(?![0-9a-fA-F]{2})'), 'builder rejects incomplete percent escapes before URL decoding');
 $assert(str_contains($renderer, "preg_match('/%(?![0-9a-fA-F]{2})/', \$path)"), 'renderer rejects malformed percent escapes in local paths');
 $assert(str_contains($renderer, "preg_match('//u', \$decoded) !== 1"), 'renderer rejects invalid UTF-8 after local path decoding');
-echo "Content admin route contract tests passed (352 assertions).\n";
+echo "Content admin route contract tests passed (353 assertions).\n";
