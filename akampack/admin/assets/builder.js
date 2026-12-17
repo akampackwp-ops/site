@@ -261,17 +261,17 @@ const render=()=>{
      doc.body.contentEditable='true';doc.body.spellcheck=true;
      doc.body.addEventListener('input',saveVisualEdit);
      const imagePickerForElement=element=>{
-      mediaPicker(item=>{
-       const url=validImage(item?.url);if(!url){status.textContent='نشانی تصویر انتخاب‌شده معتبر نیست؛ تصویر قبلی حفظ شد.';return;}
-       if(element.matches('img')){
-        const picture=element.closest('picture');
-        element.removeAttribute('srcset');element.removeAttribute('sizes');element.src=url;element.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';
-        picture?.querySelectorAll('source').forEach(source=>{source.removeAttribute('srcset');source.removeAttribute('sizes');});
-       }else{
-        element.style.backgroundImage='url("'+url+'")';
-       }
+      const sliderSelector='[data-slider],[data-carousel],.swiper,.swiper-wrapper,.slick-slider,.slick-track,.splide,.splide__list,[class*="slider"],[class*="carousel"]';
+      const candidate=element.matches('img')?element.parentElement?.closest(sliderSelector):element.closest(sliderSelector);
+      const sliderImages=candidate?Array.from(candidate.querySelectorAll('img')).filter(image=>image.closest(sliderSelector)===candidate):[];
+      const isSlider=element.matches('img')&&sliderImages.length>1;
+      const applyImage=(target,item)=>{const url=validImage(item?.url);if(!url)return false;if(target.matches('img')){const picture=target.closest('picture');target.removeAttribute('srcset');target.removeAttribute('sizes');target.src=url;target.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';picture?.querySelectorAll('source').forEach(source=>{source.removeAttribute('srcset');source.removeAttribute('sizes');});}else target.style.backgroundImage='url("'+url+'")';return true;};
+      mediaPicker(selection=>{
+       const items=Array.isArray(selection)?selection:[selection];
+       if(isSlider){let changed=0;items.slice(0,sliderImages.length).forEach((item,index)=>{if(applyImage(sliderImages[index],item))changed++;});if(items.length>sliderImages.length)status.textContent='تعداد تصاویر انتخابی از اسلایدهای موجود بیشتر بود؛ فقط '+sliderImages.length+' تصویر اول اعمال شد.';else status.textContent=changed+' تصویر اسلایدر جایگزین شد.';}
+       else if(!applyImage(element,items[0])){status.textContent='نشانی تصویر انتخاب‌شده معتبر نیست؛ تصویر قبلی حفظ شد.';return;}
        saveVisualEdit();
-      });
+      },{multiple:isSlider,allowMultiple:isSlider});
      };
      doc.querySelectorAll('img').forEach(image=>{image.style.cursor='pointer';image.title='برای تغییر تصویر کلیک کنید';});
      doc.querySelectorAll('*').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none'){element.style.cursor='pointer';element.title=element.title||'برای تغییر تصویر کلیک کنید';}});
