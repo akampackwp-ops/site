@@ -285,10 +285,9 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
 /** Read the small, shared Persian UI strings and navigation labels that are translated once per site. */
 function cms_multilingual_shared_sources(PDO $pdo): array
 {
+    require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
     $sources = [];
-    $settings = $pdo->query(
-        'SELECT site_name, site_tagline FROM site_settings WHERE id = 1'
-    )->fetch(PDO::FETCH_ASSOC);
+    $settings = cms_settings_repository_get($pdo);
     if (is_array($settings)) {
         foreach (['site_name' => 'site:footer:site_name', 'site_tagline' => 'site:footer:tagline'] as $field => $key) {
             $value = trim((string) ($settings[$field] ?? ''));
@@ -771,7 +770,10 @@ function cms_multilingual_build_document(
             return $html . '</ul>';
         };
         $GLOBALS['cms_multilingual_current_menu_slug'] = (string) $menu['slug'];
-        $menuHtml = '<nav class="public-nav">' . $renderItems($grouped['root'] ?? []) . '</nav>';
+        $toggleLabel = cms_multilingual_shared_value($pdo, $locale, 'nav:menu_toggle', 'فهرست سایت');
+        $menuHtml = '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">'
+            . cms_content_render_escape($toggleLabel) . '</button><nav class="public-nav" id="public-navigation">'
+            . $renderItems($grouped['root'] ?? []) . '</nav>';
         unset($GLOBALS['cms_multilingual_current_menu_slug']);
     }
     $email = (string) ($settings['contact_email'] ?? '');
@@ -786,10 +788,32 @@ function cms_multilingual_build_document(
         . '<base href="' . cms_content_render_escape(($basePath === '' ? '/' : $basePath . '/')) . '">'
         . '<title>' . $escapedTitle . '</title>';
     if ($description !== '') $html .= '<meta name="description" content="' . cms_content_render_escape($description) . '">';
-    $html .= '<link rel="canonical" href="' . cms_content_render_escape($canonical) . '">'
+    $homeHref = $locale === 'fa-IR' ? $basePath . '/' : $basePath . '/' . $locale . '/';
+    $alternateLinks = '';
+    if ($sourceId !== '') {
+        $sourceQuery = $pdo->prepare('SELECT content_type, slug FROM content_items WHERE public_id = :id LIMIT 1');
+        $sourceQuery->execute(['id' => $sourceId]);
+        $sourceRow = $sourceQuery->fetch(PDO::FETCH_ASSOC);
+        if (is_array($sourceRow)) {
+            $sourcePath = $basePath . '/' . $sourceRow['content_type'] . '/' . $sourceRow['slug'] . '/';
+            $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">';
+            $alternates = $pdo->prepare(
+                "SELECT locale, content_type, slug FROM mod_multilingual_entries
+                 WHERE source_content_id = :source_id AND status = 'published'
+                   AND equivalence_verified = 1 ORDER BY locale"
+            );
+            $alternates->execute(['source_id' => $sourceId]);
+            foreach ($alternates->fetchAll(PDO::FETCH_ASSOC) as $alternate) {
+                $path = $basePath . '/' . $alternate['locale'] . '/' . $alternate['content_type'] . '/' . $alternate['slug'] . '/';
+                $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($alternate['locale'])
+                    . '" href="' . cms_content_render_escape($path) . '">';
+            }
+        }
+    }
+    $html .= '<link rel="canonical" href="' . cms_content_render_escape($canonical) . '">' . $alternateLinks
         . '<link rel="stylesheet" href="assets/content-renderer.css"><link rel="stylesheet" href="assets/public.css">'
         . '</head><body class="public-site"><header class="public-header">'
-        . '<a class="public-brand" href="' . cms_content_render_escape($basePath . '/' . $locale . '/') . '">' . $escapedSite . '</a>'
+        . '<a class="public-brand" href="' . cms_content_render_escape($homeHref) . '">' . $escapedSite . '</a>'
         . $menuHtml;
     if ($tagline !== '') $html .= '<p>' . cms_content_render_escape($tagline) . '</p>';
     $html .= '</header><main><article class="public-content">' . $bodyHtml . '</article></main><footer class="public-footer">'
