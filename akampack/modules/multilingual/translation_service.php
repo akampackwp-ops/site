@@ -1343,6 +1343,7 @@ function cms_multilingual_build_document(
             . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
         $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR">'
             . cms_content_render_escape(is_string($sourceLanguage) ? $sourceLanguage : 'فارسی') . '</a>';
+        $archiveSuffix = str_ends_with($canonicalPath, '/articles/') ? '/articles/' : '/';
         $alternates = $pdo->query(
             "SELECT locale, native_name, url_prefix FROM mod_multilingual_languages
              WHERE is_enabled = 1 AND is_source = 0 ORDER BY native_name"
@@ -1351,7 +1352,7 @@ function cms_multilingual_build_document(
             $path = (string) $alternate['locale'] === $locale
                 ? $canonical
                 : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
-                    . $alternate['url_prefix'] . '/articles/';
+                    . $alternate['url_prefix'] . $archiveSuffix;
             $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($alternate['locale'])
                 . '" href="' . cms_content_render_escape($path) . '">';
             $languageLinks[] = '<a href="' . cms_content_render_escape($path) . '" hreflang="'
@@ -1645,6 +1646,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $body .= '</div></section>';
     $settings = cms_settings_repository_get($pdo);
     $siteName = cms_multilingual_shared_value($pdo, $locale, 'site:footer:site_name', (string) $settings['site_name']);
+    $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
     $document = cms_multilingual_build_document(
         $pdo,
         $locale,
@@ -1652,7 +1654,18 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         $heading . ' — ' . $siteName,
         (string) $settings['site_tagline'],
         $body,
-        cms_multilingual_language_prefix($pdo, $locale) . '/articles/',
+        $urlPrefix . '/articles/',
+        'article',
+        ''
+    );
+    $homeDocument = cms_multilingual_build_document(
+        $pdo,
+        $locale,
+        $direction,
+        $heading . ' — ' . $siteName,
+        (string) $settings['site_tagline'],
+        $body,
+        $urlPrefix !== '' ? $urlPrefix . '/' : '',
         'article',
         ''
     );
@@ -1661,7 +1674,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $directory = cms_multilingual_ensure_directory($root, ['published', $locale, 'articles']);
     cms_multilingual_write_html($directory, 'index.html', $document);
     $localeDirectory = cms_multilingual_ensure_directory($root, ['published', $locale]);
-    cms_multilingual_write_html($localeDirectory, 'index.html', $document);
+    cms_multilingual_write_html($localeDirectory, 'index.html', $homeDocument);
     return 'published/' . $locale . '/articles/index.html';
 }
 
