@@ -233,7 +233,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <?php if ($filters['search'] !== '' || $filters['mime_type'] !== ''): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>">پاک‌کردن فیلتر</a><?php endif; ?>
 </form>
 
-<?php if ($items === []): ?><p class="empty">هنوز فایلی در کتابخانه ثبت نشده است.</p><?php else: ?>
+<?php if ($items === []): ?><p class="empty"><?= $filters['search'] !== '' || $filters['mime_type'] !== '' ? 'هیچ رسانه‌ای با فیلترهای انتخاب‌شده پیدا نشد.' : 'هنوز فایلی در کتابخانه ثبت نشده است.' ?></p><?php else: ?>
 <div class="media-grid">
 <?php foreach ($items as $item): ?>
 <article class="media-card">
