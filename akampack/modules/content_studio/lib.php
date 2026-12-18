@@ -137,6 +137,15 @@ function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,st
     if(is_array($state['cms_draft']??null))throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً ساخته شده است.');
     $img=$state['website_image'];$imgId=(string)($img['public_id']??'');if(!function_exists('cms_media_public_id_is_valid')||!cms_media_public_id_is_valid($imgId))throw new InvalidArgumentException('تصویر وب‌سایت معتبر نیست.');
     $html='';foreach(($article['sections']??[])as$s){$h=trim((string)($s['heading']??''));$b=trim((string)($s['body']??''));$level=(int)($s['level']??2);if(!in_array($level,[2,3],true))$level=2;if($h!=='')$html.='<h'.$level.'>'.htmlspecialchars($h,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'</h'.$level.'>';if($b!==''){foreach(preg_split('/\n\s*\n/u',$b)?:[$b]as$paragraph){$paragraph=trim($paragraph);if($paragraph!=='')$html.='<p>'.nl2br(htmlspecialchars($paragraph,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8')).'</p>';}}}
+    $links=[];
+    foreach(['internal_links'=>'پیوندهای داخلی','external_links'=>'منابع و پیوندهای خارجی']as$key=>$heading){
+        $list=$article[$key]??[];if(!is_array($list)||!array_is_list($list))continue;
+        $items='';foreach($list as$link){if(!is_array($link))continue;$url=$link['url']??'';$anchor=$link['anchor']??'';if(!is_string($url)||!is_string($anchor)||$url===''||$anchor==='')continue;
+            $items.='<li><a href="'.htmlspecialchars($url,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'">'.htmlspecialchars($anchor,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'</a></li>';
+        }
+        if($items!=='')$links.='<h2>'.htmlspecialchars($heading,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'</h2><ul>'.$items.'</ul>';
+    }
+    $html.=$links;
     if($html==='')throw new InvalidArgumentException('متن کامل مقاله خالی است.');
     if(strlen($html)>1048576)throw new InvalidArgumentException('حجم HTML مقاله از حد مجاز بیشتر است.');
     $sections=[['type'=>'html','html'=>$html]];
