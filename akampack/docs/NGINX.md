@@ -63,8 +63,8 @@ server {
     location ^~ /published/ { deny all; }
 
     location / {
-        rewrite ^/robots\\.txt$ /robots.php last;
-        rewrite ^/sitemap\\.xml$ /sitemap.php last;
+        rewrite ^/robots\.txt$ /robots.php last;
+        rewrite ^/sitemap\.xml$ /sitemap.php last;
         rewrite ^/$ /static.php?locale=fa-IR&type=home last;
         rewrite ^/page/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=fa-IR&type=page&slug=$1 last;
         rewrite ^/article/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=fa-IR&type=article&slug=$1 last;
