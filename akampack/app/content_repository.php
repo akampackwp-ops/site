@@ -2,7 +2,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/content_json.php';
-require_once __DIR__ . '/authorization.php';
+if (!function_exists('cms_authorization_lock_permission')) {
+    require_once __DIR__ . '/authorization.php';
+}
 
 /**
  * Validate content metadata before it reaches SQL.
