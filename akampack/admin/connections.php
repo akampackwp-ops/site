@@ -87,7 +87,7 @@ try {
 <p class="hint">وضعیت اتصال: <strong><?= $status['connected'] ? 'متصل' : 'متصل نیست' ?></strong></p>
 </div>
 <?php if ($status['connected']): ?>
-<p>حساب متصل: <strong dir="ltr"><?= cms_escape((string) $status['account']) ?></strong></p>
+<?php if ($status['account'] !== ''): ?><p>حساب متصل: <strong dir="ltr"><?= cms_escape((string) $status['account']) ?></strong></p><?php endif; ?>
 <?php if ($status['updated_at'] !== ''): ?><p class="hint">آخرین تغییر اتصال: <?= cms_escape((string) $status['updated_at']) ?></p><?php endif; ?><?php if ($status['last_checked_at'] !== ''): ?><p class="hint">آخرین بررسی موفق: <?= cms_escape((string) $status['last_checked_at']) ?></p><?php endif; ?>
 <form method="post" class="settings-inline-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
@@ -101,7 +101,7 @@ try {
 <button type="submit" class="danger-button">قطع اتصال GitHub</button>
 </form>
 <?php endif; ?>
-<form method="post" class="settings-form">
+<form method="post" class="fields">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_github">
 <label>توکن دسترسی GitHub
