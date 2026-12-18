@@ -160,6 +160,8 @@ function cms_db(array $config): PDO
 }
 
 
-// The core owns module discovery and runtime registration.
-require_once __DIR__ . '/module_manager.php';
-cms_modules_boot();
+// Public requests use the same validated installation context but never load module PHP.
+if (!defined('CMS_SKIP_MODULE_BOOT') || CMS_SKIP_MODULE_BOOT !== true) {
+    require_once __DIR__ . '/module_manager.php';
+    cms_modules_boot();
+}
