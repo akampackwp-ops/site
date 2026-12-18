@@ -7,12 +7,30 @@ declare(strict_types=1);
  * to the admin view. This file is intentionally self-contained in this module.
  */
 function content_studio_social_secret_key(): string {
-    $configPath=dirname(__DIR__,2).'/config.php';
-    if(is_link($configPath)||!is_file($configPath)||!is_readable($configPath))throw new RuntimeException('کلید امن رمزنگاری تنظیمات شبکه‌ها در دسترس نیست.');
-    $config=require $configPath;
-    $password=is_array($config)?(string)($config['db']['password']??''):'';
-    if(strlen($password)<16||!function_exists('openssl_encrypt')||!function_exists('openssl_decrypt'))throw new RuntimeException('برای ذخیره امن اتصال‌ها، رمز پایگاه داده و OpenSSL معتبر لازم است.');
-    return hash_hmac('sha256','content-studio-social-connections-v1',$password,true);
+    $path=content_studio_storage_root().'/social-secret.key';
+    if(is_link($path))throw new RuntimeException('فایل کلید رمزنگاری شبکه‌ها معتبر نیست.');
+    if(!file_exists($path)){
+        $handle=@fopen($path,'x+b');
+        if($handle){
+            $key=random_bytes(32);
+            try{
+                if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز فایل کلید خصوصی تنظیم نشد.');
+                $written=fwrite($handle,$key);
+                if($written!==32||!fflush($handle))throw new RuntimeException('ساخت کلید رمزنگاری کامل نشد.');
+            }catch(Throwable $e){fclose($handle);@unlink($path);throw $e;}
+            fclose($handle);return $key;
+        }
+        if(!is_file($path)||is_link($path))throw new RuntimeException('ساخت کلید امن شبکه‌ها ناموفق بود.');
+    }
+    $handle=@fopen($path,'rb');if(!$handle)throw new RuntimeException('خواندن کلید رمزنگاری شبکه‌ها ناموفق بود.');
+    try{
+        $before=@fstat($handle);$pathStat=@lstat($path);
+        if(!is_array($before)||!is_array($pathStat)||is_link($path)||(($before['mode']&0170000)!==0100000)||(int)$before['size']!==32||(int)$before['dev']!==(int)$pathStat['dev']||(int)$before['ino']!==(int)$pathStat['ino'])throw new RuntimeException('فایل کلید رمزنگاری شبکه‌ها معتبر نیست.');
+        $key=stream_get_contents($handle,33);$after=@fstat($handle);$pathAfter=@lstat($path);
+        if(!is_string($key)||strlen($key)!==32||!is_array($after)||!is_array($pathAfter)||(int)$after['ino']!==(int)$before['ino']||(int)$pathAfter['ino']!==(int)$before['ino']||is_link($path))throw new RuntimeException('فایل کلید هنگام خواندن تغییر کرد.');
+        if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز فایل کلید خصوصی معتبر نیست.');
+        return $key;
+    }finally{fclose($handle);}
 }
 function content_studio_social_encrypt(string $plain): array {
     if($plain==='')return [];
