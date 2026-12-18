@@ -55,9 +55,11 @@ $assert(str_contains($moduleManager, 'genuine broken installation'), 'missing in
 $assert(str_contains($moduleManager, "'boot_error' =>"), 'module catalog exposes isolated boot failures');
 $moduleAdmin = (string) file_get_contents($root . '/admin/modules.php');
 $assert(str_contains($moduleAdmin, 'ماژول نصب شده اما هنگام راه‌اندازی خطا داشته است'), 'module management explains how to deactivate a failed module');
+$assert(str_contains($moduleAdmin, 'deactivate_broken'), 'module management exposes emergency deactivation for invalid installed packages');
 $assert(str_contains($moduleAdmin, 'boot_error'), 'module management displays boot failure state');
 $assert(str_contains($moduleManager, 'Publish a module\'s registrations only after all of its entries'), 'module registries are published atomically per module');
 $assert(str_contains($moduleManager, 'function cms_module_with_state_lock'), 'module lifecycle operations have a shared state lock');
+$assert(str_contains($moduleManager, 'function cms_module_force_deactivate'), 'broken installed modules can be disabled without running broken lifecycle code');
 foreach (['cms_module_install', 'cms_module_activate', 'cms_module_deactivate', 'cms_module_update'] as $lifecycleFunction) {
     $functionStart = strpos($moduleManager, 'function ' . $lifecycleFunction . '(');
     $functionEnd = strpos($moduleManager, "\nfunction ", $functionStart + 1);
