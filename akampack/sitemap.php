@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+define('CMS_SKIP_MODULE_BOOT', true);
 require_once __DIR__ . '/app/bootstrap.php';
 require_once __DIR__ . '/app/settings_repository.php';
 require_once __DIR__ . '/app/seo.php';
