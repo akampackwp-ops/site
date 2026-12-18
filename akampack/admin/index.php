@@ -54,7 +54,6 @@ $visibleModules = array_values(array_filter(
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مدیریت سامانه</title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/style-panel1.css') ?>">
 </head>
 <body>
 <div class="layout">
