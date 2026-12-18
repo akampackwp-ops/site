@@ -128,9 +128,9 @@ $formatBytes = static function (int $bytes): string {
 </section>
 
 <section class="maintenance-panel">
-<div><h2>بهینه‌سازی دیتابیس</h2><p>جدول‌های دیتابیس را بررسی و در صورت پشتیبانی موتور جدول بهینه می‌کند. این عملیات برای حذف محتوا یا کاربران طراحی نشده و هیچ دستور حذف ردیف یا جدول اجرا نمی‌کند.</p></div>
+<div><h2>بهینه‌سازی دیتابیس</h2><p>جدول‌های دیتابیس را بررسی و در صورت پشتیبانی موتور جدول بهینه می‌کند. این عملیات برای حذف محتوا یا کاربران طراحی نشده و هیچ دستور حذف ردیف یا جدول اجرا نمی‌کند. بهتر است پیش از اجرا یک بکاپ کامل بگیری.</p></div>
 <form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="optimize_database"><button type="submit">بررسی و بهینه‌سازی جدول‌ها</button></form>
-<?php if ($details !== [] && $summary === null): ?><div class="maintenance-results"><h3>نتیجه جدول‌ها</h3><?php foreach ($details as $item): ?><p><strong><?= cms_escape((string) ($item['table'] ?? 'بکاپ')) ?></strong> — <?= cms_escape((string) ($item['message'] ?? '')) ?></p><?php endforeach; ?></div><?php endif; ?>
+<?php if ($details !== [] && $summary === null): ?><div class="maintenance-results"><h3>نتیجه جدول‌ها</h3><?php foreach ($details as $item): ?><p><strong><?= cms_escape((string) ($item['table'] ?? 'بکاپ')) ?></strong> — <?= cms_escape((string) ($item['status'] ?? 'آماده')) ?> — <?= cms_escape((string) ($item['message'] ?? '')) ?></p><?php endforeach; ?></div><?php endif; ?>
 </section>
 
 <section class="maintenance-panel danger-panel">
@@ -142,7 +142,7 @@ $formatBytes = static function (int $bytes): string {
 <button type="submit" class="danger-button">حذف همه نسخه‌های قدیمی</button>
 </form>
 <?php if (is_array($summary)): ?>
-<div class="maintenance-results"><h3>گزارش پاکسازی</h3><p>محتواهای پردازش‌شده: <?= (int) $summary['processed'] ?></p><p>فایل‌های نسخه حذف‌شده: <?= (int) $summary['deleted_files'] ?></p><p>فضای آزادشده: <?= cms_escape($formatBytes((int) $summary['deleted_bytes'])) ?></p><p>موارد قفل/ردشده: <?= (int) $summary['skipped'] ?></p>
+<div class="maintenance-results"><h3>گزارش پاکسازی</h3><p>محتواهای پردازش‌شده: <?= (int) $summary['processed'] ?></p><p>فایل‌های نسخه حذف‌شده: <?= (int) $summary['deleted_files'] ?></p><p>فضای آزادشده: <?= cms_escape($formatBytes((int) $summary['deleted_bytes'])) ?></p><p>موارد قفل‌شده: <?= (int) $summary['skipped'] ?></p><p>موارد باقی‌مانده برای اجرای بعدی: <?= (int) $summary['remaining'] ?></p>
 <?php foreach ($summary['errors'] as $item): ?><p class="result-error">شناسه محتوا <?= (int) $item['title'] ?>: <?= cms_escape((string) $item['message']) ?></p><?php endforeach; ?></div>
 <?php endif; ?>
 </section>
