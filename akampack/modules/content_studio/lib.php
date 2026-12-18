@@ -49,7 +49,7 @@ function content_studio_github_request(string $method,string $path,?array $paylo
     $cfg=content_studio_config();$repo=(string)($cfg['repository']??'');$token=(string)($cfg['token']??'');
     if($repo===''||$token==='')throw new RuntimeException('ابتدا اتصال GitHub را در تنظیمات ماژول ثبت کنید.');
     if(preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repo)!==1||str_contains($path,'..')||str_starts_with($path,'/'))throw new InvalidArgumentException('مسیر GitHub معتبر نیست.');
-    $url='https://api.github.com/repos/'.$repo.'/contents/'.implode('/',array_map('rawurlencode',explode('/',$path)));
+    $url='https://api.github.com/repos/'.$repo.'/contents/'.implode('/',array_map('rawurlencode',explode('/',$path)));\n    if(strtoupper($method)==='GET')$url.='?ref='.rawurlencode((string)($cfg['branch']??'main'));
     $headers=['Accept: application/vnd.github+json','Authorization: Bearer '.$token,'X-GitHub-Api-Version: 2022-11-28','User-Agent: Kaveh-Content-Studio'];
     if(function_exists('curl_init')){
         $ch=curl_init($url);if($payload!==null)$headers[]='Content-Type: application/json';
@@ -89,7 +89,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
     content_studio_github_file_write('.kaveh/orders/content-studio-'.$id.'.json',$order,'content-studio: create order '.$id);return$order;
 }
 function content_studio_import_delivery(array $delivery,string $orderId):void {
-    if(($delivery['schema_version']??null)!==1||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??'')!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])>100)throw new InvalidArgumentException('بسته تحویل با قرارداد ماژول سازگار نیست.');
+    if(($delivery['schema_version']??null)!==1||($delivery['module']??'content_studio')!=='content_studio'||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??'')!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])>100)throw new InvalidArgumentException('بسته تحویل با قرارداد ماژول سازگار نیست.');
     foreach($delivery['articles']as$i=>$a){
         if(!is_array($a)||array_is_list($a)||!is_string($a['title']??null)||trim($a['title'])===''||strlen($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])>50||!is_array($a['social']??[])||array_is_list($a['social']??[]))throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
         foreach($a['sections']as$s)if(!is_array($s)||!is_string($s['body']??null)||strlen($s['body'])>20000||!is_string($s['heading']??''))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
