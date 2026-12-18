@@ -21,7 +21,7 @@ try{
     $assert(($box['algorithm']??'')==='aes-256-gcm','AES-GCM algorithm marker');
     $assert(content_studio_social_decrypt($box)===$secret,'encrypted social secret round trip');
     $githubToken=str_repeat('t',32);
-    content_studio_config_save('owner/repository','main',$githubToken);
+    content_studio_config_save('owner/repository','main',$githubToken,'https://example.com');
     $assert((content_studio_config()['token']??'')===$githubToken,'GitHub token decrypts for module use');
     $storedConfig=content_studio_json_read(content_studio_config_path());
     $assert(is_array($storedConfig['token']??null)&&($storedConfig['token']['algorithm']??'')==='aes-256-gcm','GitHub token is encrypted at rest');
@@ -36,6 +36,9 @@ try{
     $assert(content_studio_topic_match(content_studio_topic_signature($articleC),$sigA)===null,'shared focus keyword alone does not reject distinct topics');
     $internalTarget=content_studio_internal_link_target('/article/existing-slug/');
     $assert(($internalTarget['content_type']??'')==='article'&&($internalTarget['slug']??'')==='existing-slug','canonical relative article URL is parsed safely');
+    $absoluteTarget=content_studio_internal_link_target('https://example.com/page/about-us');
+    $assert(($absoluteTarget['content_type']??'')==='page'&&($absoluteTarget['slug']??'')==='about-us','absolute canonical URL on configured site is parsed');
+    $throws(static fn()=>content_studio_internal_link_target('https://other.example/article/existing-slug'),'foreign internal URL host rejected');
     $throws(static fn()=>content_studio_internal_link_target('javascript:alert(1)'),'executable internal URL scheme rejected');
     $throws(static fn()=>content_studio_internal_link_target('/unverified/path/'),'non-canonical internal URL path rejected');
     $start=(new DateTimeImmutable('now'))->format('Y-m-d');
