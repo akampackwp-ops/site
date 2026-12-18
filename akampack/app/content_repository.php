@@ -2,9 +2,6 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/content_json.php';
-if (!function_exists('cms_authorization_lock_permission')) {
-    require_once __DIR__ . '/authorization.php';
-}
 
 /**
  * Validate content metadata before it reaches SQL.
@@ -94,7 +91,8 @@ function cms_content_repository_create_draft(PDO $pdo, int $authorId, array $met
 
     $pdo->beginTransaction();
     try {
-        if (!cms_authorization_lock_permission($pdo, $authorId, 'content.manage')) {
+        if (!function_exists('cms_authorization_lock_permission')
+            || !cms_authorization_lock_permission($pdo, $authorId, 'content.manage')) {
             throw new RuntimeException('Content-management permission was revoked.');
         }
         $source = cms_content_json_save($metadata['content_type'], $id, $content);
@@ -351,7 +349,8 @@ function cms_content_repository_update(
     $commitAttempted = false;
     $pdo->beginTransaction();
     try {
-        if (!cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
+        if (!function_exists('cms_authorization_lock_permission')
+            || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
             throw new RuntimeException('Content-management permission was revoked.');
         }
         $source = cms_content_json_save(
