@@ -18,7 +18,8 @@ $navigation = [
     ['label' => 'برگه‌ها', 'icon' => 'files', 'permission' => 'content.manage', 'target' => 'pages'],
     ['label' => 'مقالات', 'icon' => 'newspaper', 'permission' => 'content.manage', 'target' => 'articles'],
     ['label' => 'رسانه', 'icon' => 'image', 'permission' => 'media.manage'],
-    ['label' => 'فهرست‌ها', 'icon' => 'list', 'permission' => 'menus.manage'],
+    ['label' => 'منو', 'icon' => 'list', 'permission' => 'menus.manage'],
+    ['label' => 'فوتر', 'icon' => 'panel-bottom', 'permission' => 'menus.manage', 'target' => 'footer'],
     ['label' => 'کاربران', 'icon' => 'users', 'permission' => 'users.manage'],
     ['label' => 'گزارش امنیتی', 'icon' => 'shield-check', 'permission' => 'roles.manage'],
     ['label' => 'تنظیمات', 'icon' => 'settings', 'permission' => 'settings.manage'],
@@ -69,6 +70,8 @@ $visibleModules = array_values(array_filter(
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'users.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
+<?php elseif (($item['target'] ?? '') === 'footer'): ?>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/footer.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif ($item['permission'] === 'menus.manage'): ?>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/menus.php') ?>"><?= cms_ui_icon($item['icon']) ?><?= cms_escape($item['label']) ?></a>
 <?php elseif (($item['target'] ?? '') === 'translations'): ?>
@@ -90,7 +93,7 @@ $visibleModules = array_values(array_filter(
 <span><?= cms_escape((string) (($user['first_name'] ?? '') !== '' ? $user['first_name'] : $user['username'])) ?></span>
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/profile.php') ?>">پنل کاربری</a>
 </div>
-<div class="sidebar-note">بخش‌های مدیریتی به‌تدریج و بر اساس مجوزهای حساب شما فعال می‌شوند.</div>
+
 </aside>
 <div class="main">
 <main class="content">
