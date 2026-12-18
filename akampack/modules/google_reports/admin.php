@@ -83,12 +83,12 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $diagnosticStage='ذخیره اطلاعات اتصال';
             google_reports_config_save($_POST);
             $startUrl=CMS_BASE_PATH.'/admin/modules.php?module=google_reports&oauth_start=1';
-            if(!headers_sent()){
-                header('Location: '.$startUrl,true,303);
-                exit;
-            }
-            $safeStartUrl=json_encode($startUrl,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT);
-            echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ادامه اتصال گوگل</title><body style="font-family:sans-serif;padding:32px;text-align:center"><h2>در حال آماده‌سازی اتصال گوگل…</h2><p><a href="'.htmlspecialchars($startUrl,ENT_QUOTES,'UTF-8').'">ادامه و ورود به گوگل</a></p><script>window.location.replace('.$safeStartUrl.');</script></body></html>';
+            // Break the POST redirect chain before the external Google OAuth redirect.
+            // Chromium applies form-action checks across redirect chains initiated by form submissions.
+            // A same-origin HTML navigation starts a fresh, non-form navigation to oauth_start.
+            $safeStartUrl=htmlspecialchars($startUrl,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+            http_response_code(200);
+            echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url='.$safeStartUrl.'"><title>ادامه اتصال گوگل</title></head><body style="font-family:sans-serif;padding:32px;text-align:center"><h2>در حال آماده‌سازی اتصال گوگل…</h2><p><a href="'.$safeStartUrl.'">اگر انتقال خودکار انجام نشد، برای ادامه اتصال گوگل اینجا کلیک کنید.</a></p></body></html>';
             exit;
         }elseif($action==='save_ga4_property'){
             $propertyId=$_POST['property_id']??'';
