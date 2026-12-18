@@ -79,9 +79,9 @@ $assert(google_reports_expected_redirect_uri('https://localhost') === '', 'Googl
 $googleAdmin = (string) file_get_contents($root . '/modules/google_reports/admin.php');
 $assert(str_contains($googleAdmin, "cms_require_permission('settings.manage')"), 'Google Reports checks settings permission inside its entrypoint');
 $assert(str_contains($googleAdmin, 'google_reports_expected_redirect_uri'), 'Google Reports callback is checked before OAuth begins');
-$assert(str_contains($googleLib, '$redirect = google_reports_expected_redirect_uri($siteUrl);'), 'Google OAuth callback is derived server-side from the site URL');
 $assert(str_contains($googleAdmin, 'readonly>'), 'Google Reports callback URI cannot be edited to another host in the UI');
 $googleLib = (string) file_get_contents($root . '/modules/google_reports/lib.php');
+$assert(str_contains($googleLib, '$redirect = google_reports_expected_redirect_uri($siteUrl);'), 'Google OAuth callback is derived server-side from the site URL');
 $assert(str_contains($googleLib, 'google_reports_sync_deliveries_unlocked'), 'Google Reports has a locked delivery import implementation');
 $assert(str_contains($googleLib, 'delivery-sync.lock'), 'Google Reports serializes concurrent delivery imports');
 $assert(str_contains($googleLib, "\$local['snapshot_id']"), 'Google Reports imports only analyses tied to a saved snapshot');
