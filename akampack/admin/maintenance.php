@@ -48,6 +48,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
     try {
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(0);
+        }
         if ($action === 'purge_revisions') {
             if (($_POST['confirm'] ?? '') !== 'yes' || ($_POST['backup_confirm'] ?? '') !== 'yes'
                 || ($_POST['confirmation'] ?? '') !== 'پاکسازی نسخه‌ها') {
