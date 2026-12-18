@@ -80,7 +80,7 @@ jobs:
               echo "FAIL: $test_file" | tee -a "$log"
             fi
             echo "::endgroup::"
-          done < <(find akampack/tests -type f -name '*_test.php' -print0 | sort -z)
+          done < <(find akampack -type f -path '*/tests/*_test.php' -print0 | sort -z)
           if [ "$count" -eq 0 ]; then
             echo "No PHP tests found." | tee -a "$log"
             exit 1
