@@ -123,14 +123,16 @@ function google_reports_schedule_save(array $input): array {
     $date=DateTimeImmutable::createFromFormat('!Y-m-d',$start,$zone);$errors=DateTimeImmutable::getLastErrors();
     if(!$date||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d')!==$start)throw new InvalidArgumentException('تاریخ شروع معتبر نیست.');
     $old=google_reports_schedule();$next=(string)($old['next_run_at']??'');
-    if($next===''||$enabled!==!empty($old['enabled'])||$interval!==(int)($old['interval_days']??7)||$start!==(string)($old['start_date']??''))$next=$date->setTime(8,0)->format(DATE_ATOM);
+    if($next===''||$enabled!==!empty($old['enabled'])||$interval!==(int)($old['interval_days']??7)||$start!==(string)($old['start_date']??'')||$zone->getName()!==(string)($old['timezone']??'Asia/Tehran'))$next=$date->setTime(8,0)->format(DATE_ATOM);
     $saved=['schema'=>1,'enabled'=>$enabled,'interval_days'=>$interval,'start_date'=>$start,'timezone'=>$zone->getName(),'last_run_at'=>(string)($old['last_run_at']??''),'next_run_at'=>$next,'updated_at'=>gmdate(DATE_ATOM)];
     google_reports_json_write(google_reports_schedule_path(),$saved);return $saved;
 }
 function google_reports_github_request(string $method,string $path,array $payload=[]): array {
     $c=google_reports_config();$repo=(string)($c['repository']??'');$token=(string)($c['github_token']??'');$branch=(string)($c['branch']??'main');
     if($repo===''||$token==='')throw new RuntimeException('اتصال GitHub در تنظیمات ماژول کامل نیست.');
+    if(!in_array($method,['GET','PUT'],true))throw new InvalidArgumentException('روش درخواست GitHub مجاز نیست.');
     if(!preg_match('#\A(?:\.kaveh/(?:orders|deliveries)/google_reports)(?:/[a-zA-Z0-9_.-]+)*\z#D',$path))throw new RuntimeException('مسیر فایل GitHub مجاز نیست.');
+    foreach(explode('/',$path) as $segment)if($segment===''||$segment==='.'||$segment==='..')throw new RuntimeException('بخش مسیر GitHub معتبر نیست.');
     $url=GOOGLE_REPORTS_GITHUB_API.'/repos/'.$repo.'/contents/'.implode('/',array_map('rawurlencode',explode('/',$path)));if($method==='GET')$url.='?ref='.rawurlencode($branch);
     $resolve=[];$records=@dns_get_record('api.github.com',DNS_A|DNS_AAAA);
     foreach(is_array($records)?$records:[] as $record){$ip=(string)($record['ip']??$record['ipv6']??'');if($ip===''||!filter_var($ip,FILTER_VALIDATE_IP,(str_contains($ip,':')?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE))continue;$resolve[]='api.github.com:443:'.(str_contains($ip,':')?'['.$ip.']':$ip);}
@@ -170,8 +172,16 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
     $id='gr-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
     $package=['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_request','request_id'=>$id,'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>$snapshot['site']??[],'period'=>$snapshot['period']??[],'data'=>$snapshot['data']??[],'analysis_contract'=>['language'=>'fa','requirements'=>['فقط از داده‌های همین بسته استفاده کن.','عدد، روند، علت یا صفحه‌ای را حدس نزن.','برای هر نتیجه به شواهد و بازه زمانی اشاره کن.','داده ناقص یا محدودشده را صریح اعلام کن.','خروجی را به شکل JSON مطابق delivery.schema.json بساز.'],'sections'=>['overview','findings','actions'],'metric_notes'=>['GA4 engagementRate و bounceRate نسبت اعشاری هستند و برای نمایش درصد در ۱۰۰ ضرب می‌شوند.','GSC ctr نیز نسبت اعشاری است؛ position میانگین جایگاه است، نه رتبه ثابت.'],'row_limits'=>['GA4 summary'=>1,'GA4 summary_extra'=>1,'GA4 daily'=>90,'GA4 landing_pages'=>50,'GA4 channels'=>30,'GA4 sources'=>30,'GSC daily'=>90,'GSC pages'=>50,'GSC queries'=>100,'GSC devices'=>20,'GSC countries'=>30],'gsc_completeness'=>'Search Console ممکن است فقط ردیف‌های برتر را برگرداند؛ این فهرست‌ها را کل داده‌های سایت معرفی نکن.','no_openai_api'=>true]];
     $file=$id.'.json';$local=google_reports_root().'/requests/'.$file;
-    google_reports_github_write('.kaveh/orders/google_reports/'.$file,$package,'Add Google reports analysis request '.$id);
-    google_reports_json_write($local,['request_id'=>$id,'github_path'=>'.kaveh/orders/google_reports/'.$file,'status'=>'sent','created_at'=>gmdate(DATE_ATOM)]);
+    $request=['request_id'=>$id,'github_path'=>'.kaveh/orders/google_reports/'.$file,'status'=>'sending','created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger];
+    google_reports_json_write($local,$request);
+    try {
+        google_reports_github_write($request['github_path'],$package,'Add Google reports analysis request '.$id);
+        $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);google_reports_json_write($local,$request);
+    } catch(Throwable $e) {
+        $request['status']='send_failed';$request['failed_at']=gmdate(DATE_ATOM);
+        google_reports_json_write($local,$request);
+        throw $e;
+    }
     return ['request_id'=>$id,'file'=>$file,'path'=>'.kaveh/orders/google_reports/'.$file];
 }
 function google_reports_requests(): array {
