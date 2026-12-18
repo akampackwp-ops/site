@@ -75,21 +75,35 @@ function google_reports_oauth_transaction_store(string $state,string $verifier,i
     google_reports_json_write($path,['state'=>$state,'verifier'=>$verifier,'owner'=>$owner,'created_at'=>time()]);
 }
 function google_reports_oauth_transaction_consume(string $state,int $currentUserId): string {
+    if(preg_match('/\\A[a-f0-9]{64}\\z/D',$state)!==1)throw new RuntimeException('اعتبارسنجی امنیتی اتصال گوگل ناموفق بود.');
+    $transaction=null;
     $path=google_reports_oauth_transaction_path($state);
     $claim=$path.'.claim.'.bin2hex(random_bytes(8));
-    if(!@rename($path,$claim))throw new RuntimeException('اعتبارسنجی امنیتی اتصال گوگل ناموفق بود.');
-    try {
-        $transaction=google_reports_json_read($claim);
-    } finally {
-        @unlink($claim);
+    if(@rename($path,$claim)){
+        try{$transaction=google_reports_json_read($claim);}
+        finally{@unlink($claim);}
+    }
+    // Session fallback keeps the same proven browser-bound flow as the existing
+    // GSC connector, while the private transaction file remains the primary store.
+    if(!is_array($transaction)){
+        $sessionState=$_SESSION['google_reports_oauth_state']??null;
+        $sessionVerifier=$_SESSION['google_reports_oauth_verifier']??null;
+        $sessionOwner=(int)($_SESSION['google_reports_oauth_owner']??0);
+        $sessionCreated=(int)($_SESSION['google_reports_oauth_created_at']??0);
+        unset($_SESSION['google_reports_oauth_state'],$_SESSION['google_reports_oauth_verifier'],$_SESSION['google_reports_oauth_owner'],$_SESSION['google_reports_oauth_created_at']);
+        if(is_string($sessionState)&&hash_equals($sessionState,$state)&&$sessionOwner===$currentUserId&&$sessionCreated>=time()-600&&$sessionCreated<=time()+60&&is_string($sessionVerifier)&&strlen($sessionVerifier)>=43){
+            return $sessionVerifier;
+        }
+        throw new RuntimeException('تراکنش اتصال گوگل پیدا نشد یا منقضی شده است؛ اتصال را از همین صفحه دوباره شروع کنید.');
     }
     $expected=$transaction['state']??'';
     $verifier=$transaction['verifier']??'';
     $owner=(int)($transaction['owner']??0);
     $createdAt=(int)($transaction['created_at']??0);
     if(!is_string($expected)||!hash_equals($expected,$state)||$owner<1||$owner!==$currentUserId||$createdAt<time()-600||$createdAt>time()+60||!is_string($verifier)||strlen($verifier)<43) {
-        throw new RuntimeException('اعتبارسنجی امنیتی اتصال گوگل ناموفق بود.');
+        throw new RuntimeException('اطلاعات تراکنش اتصال گوگل معتبر نیست؛ اتصال را دوباره شروع کنید.');
     }
+    unset($_SESSION['google_reports_oauth_state'],$_SESSION['google_reports_oauth_verifier'],$_SESSION['google_reports_oauth_owner'],$_SESSION['google_reports_oauth_created_at']);
     return $verifier;
 }
 function google_reports_oauth_callback(string $code,string $state,int $currentUserId): void {
