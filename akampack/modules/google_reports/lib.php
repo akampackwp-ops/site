@@ -126,19 +126,15 @@ function google_reports_config_save(array $input): array {
     if($repo!==''&&array_intersect(explode('/',$repo),['.','..']))throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
     $branch = trim((string)(array_key_exists('branch',$input)?$input['branch']:($old['branch']??'main')));
     $clientId = trim((string)(array_key_exists('oauth_client_id',$input)?$input['oauth_client_id']:($old['oauth_client_id']??'')));
-    $redirect = trim((string)(array_key_exists('redirect_uri',$input)?$input['redirect_uri']:($old['redirect_uri']??'')));
     $siteUrl = trim((string)(array_key_exists('site_url',$input)?$input['site_url']:($old['site_url']??'')));
+    // Never trust a browser-supplied callback URL. Derive it from the saved
+    // site's HTTPS origin and the CMS-owned callback route on every save.
+    $redirect = google_reports_expected_redirect_uri($siteUrl);
     $secret = trim((string)($input['oauth_client_secret']??''));
     $github = trim((string)($input['github_token']??''));
     if ($repo!=='' && !preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repo)) throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
     if ($branch==='' || strlen($branch)>120 || preg_match('/[\x00-\x20~^:?*\\\\]/',$branch)) throw new InvalidArgumentException('شاخه GitHub معتبر نیست.');
     if ($clientId!=='' && (strlen($clientId)>512 || !str_contains($clientId,'.apps.googleusercontent.com'))) throw new InvalidArgumentException('شناسه OAuth گوگل معتبر نیست.');
-    if ($redirect !== '') {
-        $expectedRedirect = google_reports_expected_redirect_uri($siteUrl);
-        if ($expectedRedirect === '' || !hash_equals($expectedRedirect, $redirect)) {
-            throw new InvalidArgumentException('نشانی بازگشت OAuth باید دقیقاً روی دامنه HTTPS سایت و مسیر بازگشت همین ماژول باشد.');
-        }
-    }
     if ($siteUrl!=='' && (!filter_var($siteUrl,FILTER_VALIDATE_URL) || !in_array(parse_url($siteUrl,PHP_URL_SCHEME),['http','https'],true))) throw new InvalidArgumentException('نشانی سایت معتبر نیست.');
     $saved = ['schema'=>1,'repository'=>$repo,'branch'=>$branch,'oauth_client_id'=>$clientId,'redirect_uri'=>$redirect,'site_url'=>rtrim($siteUrl,'/'),'oauth_client_secret'=>is_array($old['oauth_client_secret']??null)?$old['oauth_client_secret']:[],'github_token'=>is_array($old['github_token']??null)?$old['github_token']:[],'updated_at'=>gmdate(DATE_ATOM)];
     if($clientId!==((string)($old['oauth_client_id']??''))||$clientId===''){
