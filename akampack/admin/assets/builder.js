@@ -329,70 +329,54 @@ const render=()=>{
   if(section.type==='html'){
    let saveHtmlVisualEdit=null;const frame=el('iframe','builder-html-preview');frame.setAttribute('sandbox','allow-same-origin');frame.setAttribute('allow','autoplay; fullscreen');frame.title='پیش‌نمایش و ویرایش دیداری سکشن '+(index+1);
    const backgroundTarget=doc=>doc?.querySelector('section.hero')||doc?.querySelector('section')||Array.from(doc?.body?.children||[]).find(node=>!['STYLE','LINK','META','SCRIPT'].includes(node.tagName))||doc?.body||null;
-    const clearBackgroundMedia=target=>{
-     if(!target)return;
-     target.querySelectorAll(':scope > .cms-section-background__media,:scope > video.cms-video-background__media,:scope > .hero-media').forEach(media=>{if(media.tagName==='VIDEO'){media.pause();media.removeAttribute('src');media.querySelectorAll('source').forEach(source=>source.remove());media.load();}media.remove();});
-     target.classList.remove('cms-section-media-background','cms-video-background','cms-image-background','background-dark','background-dark2','background-light');
-     target.style.setProperty('background-image','none','important');target.style.removeProperty('background-size');target.style.removeProperty('background-position');
-    };
-    const applyBackgroundPreset=variant=>{
-     const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target){status.textContent='عنصر مناسبی برای پس‌زمینه پیدا نشد.';return;}
-     clearBackgroundMedia(target);target.classList.add(variant);syncBackgroundSelection();saveHtmlVisualEdit?.();status.textContent='پس‌زمینه سکشن تغییر کرد.';
-    };
-    const applyBackgroundMedia=item=>{
-     const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target){status.textContent='عنصر مناسبی برای پس‌زمینه پیدا نشد.';return;}
-     const url=validImage(item?.url),isVideo=typeof item?.mime_type==='string'&&item.mime_type.startsWith('video/'),isImage=typeof item?.mime_type==='string'&&item.mime_type.startsWith('image/');
-     if(!url||(!isImage&&!isVideo)){status.textContent='فقط تصویر یا ویدئوی معتبر از کتابخانه رسانه قابل انتخاب است.';return;}
-     const previous=target.querySelector(':scope > .cms-section-background__media,:scope > .hero-media,:scope > video.cms-video-background__media');
-     let poster='';
-     if(previous){if(previous.tagName==='IMG')poster=previous.currentSrc||previous.src||'';else poster=previous.poster||'';if(previous.tagName==='VIDEO'){previous.pause();previous.removeAttribute('src');previous.querySelectorAll('source').forEach(source=>source.remove());previous.load();}previous.remove();}
-     target.classList.remove('cms-video-background','cms-image-background','background-dark','background-dark2','background-light');
-     target.style.setProperty('background-image','none','important');target.style.removeProperty('background-size');target.style.removeProperty('background-position');
-     target.classList.add('cms-section-media-background');
-     const media=doc.createElement(isVideo?'video':'img');
-     media.className='cms-section-background__media'+(target.classList.contains('hero')?' hero-media':'');
-     if(isVideo){
-      media.muted=true;media.defaultMuted=true;media.autoplay=true;media.loop=true;media.playsInline=true;media.preload='auto';media.setAttribute('muted','');media.setAttribute('autoplay','');media.setAttribute('loop','');media.setAttribute('playsinline','');media.setAttribute('aria-hidden','true');
-      if(poster)media.poster=poster;
-      media.addEventListener('error',()=>{status.textContent='ویدئو انتخاب شد اما مرورگر نتوانست فایل را پخش کند؛ نوع فایل و دسترسی نشانی رسانه را بررسی کنید.';});
-      media.addEventListener('loadeddata',()=>{status.textContent='ویدئوی پس‌زمینه بارگذاری شد.';});
-      media.src=url;target.prepend(media);media.load();
-      const playback=media.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{status.textContent='ویدئو بارگذاری شد اما پخش خودکار مسدود شد؛ مجوز autoplay مرورگر را بررسی کنید.';});
-      status.textContent='در حال بارگذاری ویدئوی پس‌زمینه…';
-     }else{
-      media.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';
-      media.addEventListener('error',()=>{status.textContent='تصویر انتخاب شد اما مرورگر نتوانست فایل را بارگذاری کند؛ نشانی رسانه را بررسی کنید.';});
-      media.addEventListener('load',()=>{status.textContent='تصویر پس‌زمینه بارگذاری شد.';});
-      media.src=url;target.prepend(media);status.textContent='در حال بارگذاری تصویر پس‌زمینه…';
-     }
-     syncBackgroundSelection();saveHtmlVisualEdit?.();
-    };
-    const syncBackgroundSelection=()=>{
-     const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target)return;
-     const activeVariant=['background-dark','background-dark2','background-light'].find(name=>target.classList.contains(name));
-     const hasMedia=!!target.querySelector(':scope > .cms-section-background__media,:scope > .hero-media,:scope > video.cms-video-background__media')||target.classList.contains('cms-video-background')||target.classList.contains('cms-image-background');
-     backgroundOptions.forEach(({button,kind,value})=>{
-      const active=kind==='palette'?activeVariant===value:!activeVariant&&hasMedia;
-      button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));
-     });
-    };
-    [['background-dark','بک تیره'],['background-dark2','بک تیره ۲'],['background-light','بک روشن']].forEach(([variant,label])=>{
-     const option=el('button','builder-background-option',label);option.type='button';option.setAttribute('aria-pressed','false');
-     option.addEventListener('click',()=>{applyBackgroundPreset(variant);backgroundControl.open=false;});
-     backgroundOptions.push({button:option,kind:'palette',value:variant});backgroundMenu.append(option);
-    });
-    const mediaOption=el('button','builder-background-option is-media','+ انتخاب عکس یا ویدئو');mediaOption.type='button';mediaOption.setAttribute('aria-pressed','false');
-    mediaOption.addEventListener('click',()=>{backgroundControl.open=false;mediaPicker(item=>applyBackgroundMedia(item),{multiple:false,allowMultiple:false});});
-    backgroundOptions.push({button:mediaOption,kind:'media'});backgroundMenu.append(mediaOption);const backgroundControl=el('details','builder-background-control'),backgroundToggle=el('summary','builder-background-toggle','');backgroundToggle.title='تنظیم پس‌زمینه سکشن';backgroundToggle.setAttribute('aria-label','تنظیم پس‌زمینه سکشن');
-   const backgroundMenu=el('div','builder-background-menu'),backgroundOptions=[];
+   const backgroundOptions=[],backgroundMenu=el('div','builder-background-menu');
+   const backgroundControl=el('details','builder-background-control'),backgroundToggle=el('summary','builder-background-toggle','');backgroundToggle.title='تنظیم پس‌زمینه سکشن';backgroundToggle.setAttribute('aria-label','تنظیم پس‌زمینه سکشن');
+   const clearBackgroundMedia=target=>{
+    if(!target)return;
+    target.querySelectorAll(':scope > .cms-section-background__media,:scope > video.cms-video-background__media,:scope > .hero-media').forEach(media=>{if(media.tagName==='VIDEO'){media.pause();media.removeAttribute('src');media.querySelectorAll('source').forEach(source=>source.remove());media.load();}media.remove();});
+    target.classList.remove('cms-section-media-background','cms-video-background','cms-image-background','background-dark','background-dark2','background-light');
+    target.style.setProperty('background-image','none','important');target.style.removeProperty('background-size');target.style.removeProperty('background-position');
+   };
    const syncBackgroundSelection=()=>{
     const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target)return;
     const activeVariant=['background-dark','background-dark2','background-light'].find(name=>target.classList.contains(name));
-    const hasMedia=!!target.querySelector(':scope > .hero-media,:scope > video.cms-video-background__media')||target.classList.contains('cms-video-background')||target.classList.contains('cms-image-background')||doc.defaultView.getComputedStyle(target).backgroundImage!=='none';
+    const hasMedia=!!target.querySelector(':scope > .cms-section-background__media,:scope > .hero-media,:scope > video.cms-video-background__media')||target.classList.contains('cms-video-background')||target.classList.contains('cms-image-background');
     backgroundOptions.forEach(({button,kind,value})=>{
      const active=kind==='palette'?activeVariant===value:!activeVariant&&hasMedia;
      button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));
     });
+   };
+   const applyBackgroundPreset=variant=>{
+    const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target){status.textContent='عنصر مناسبی برای پس‌زمینه پیدا نشد.';return;}
+    clearBackgroundMedia(target);target.classList.add(variant);syncBackgroundSelection();saveHtmlVisualEdit?.();status.textContent='پس‌زمینه سکشن تغییر کرد.';
+   };
+   const applyBackgroundMedia=item=>{
+    const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target){status.textContent='عنصر مناسبی برای پس‌زمینه پیدا نشد.';return;}
+    const url=validImage(item?.url),isVideo=typeof item?.mime_type==='string'&&item.mime_type.startsWith('video/'),isImage=typeof item?.mime_type==='string'&&item.mime_type.startsWith('image/');
+    if(!url||(!isImage&&!isVideo)){status.textContent='فقط تصویر یا ویدئوی معتبر از کتابخانه رسانه قابل انتخاب است.';return;}
+    const previous=target.querySelector(':scope > .cms-section-background__media,:scope > .hero-media,:scope > video.cms-video-background__media');
+    let poster='';
+    if(previous){if(previous.tagName==='IMG')poster=previous.currentSrc||previous.src||'';else poster=previous.poster||'';if(previous.tagName==='VIDEO'){previous.pause();previous.removeAttribute('src');previous.querySelectorAll('source').forEach(source=>source.remove());previous.load();}previous.remove();}
+    target.classList.remove('cms-video-background','cms-image-background','background-dark','background-dark2','background-light');
+    target.style.setProperty('background-image','none','important');target.style.removeProperty('background-size');target.style.removeProperty('background-position');
+    target.classList.add('cms-section-media-background');
+    const media=doc.createElement(isVideo?'video':'img');
+    media.className='cms-section-background__media'+(target.classList.contains('hero')?' hero-media':'');
+    if(isVideo){
+     media.muted=true;media.defaultMuted=true;media.autoplay=true;media.loop=true;media.playsInline=true;media.preload='auto';media.setAttribute('muted','');media.setAttribute('autoplay','');media.setAttribute('loop','');media.setAttribute('playsinline','');media.setAttribute('aria-hidden','true');
+     if(poster)media.poster=poster;
+     media.addEventListener('error',()=>{status.textContent='ویدئو انتخاب شد اما مرورگر نتوانست فایل را پخش کند؛ نوع فایل و دسترسی نشانی رسانه را بررسی کنید.';});
+     media.addEventListener('loadeddata',()=>{status.textContent='ویدئوی پس‌زمینه بارگذاری شد.';});
+     media.src=url;target.prepend(media);media.load();
+     const playback=media.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{status.textContent='ویدئو بارگذاری شد اما پخش خودکار مسدود شد؛ مجوز autoplay مرورگر را بررسی کنید.';});
+     status.textContent='در حال بارگذاری ویدئوی پس‌زمینه…';
+    }else{
+     media.alt=typeof item.alt_text==='string'?item.alt_text.slice(0,500):'';
+     media.addEventListener('error',()=>{status.textContent='تصویر انتخاب شد اما مرورگر نتوانست فایل را بارگذاری کند؛ نشانی رسانه را بررسی کنید.';});
+     media.addEventListener('load',()=>{status.textContent='تصویر پس‌زمینه بارگذاری شد.';});
+     media.src=url;target.prepend(media);status.textContent='در حال بارگذاری تصویر پس‌زمینه…';
+    }
+    syncBackgroundSelection();saveHtmlVisualEdit?.();
    };
    [['background-dark','بک تیره'],['background-dark2','بک تیره ۲'],['background-light','بک روشن']].forEach(([variant,label])=>{
     const option=el('button','builder-background-option',label);option.type='button';option.setAttribute('aria-pressed','false');
@@ -401,8 +385,8 @@ const render=()=>{
    });
    const mediaOption=el('button','builder-background-option is-media','+ انتخاب عکس یا ویدئو');mediaOption.type='button';mediaOption.setAttribute('aria-pressed','false');
    mediaOption.addEventListener('click',()=>{backgroundControl.open=false;mediaPicker(item=>applyBackgroundMedia(item),{multiple:false,allowMultiple:false});});
-   backgroundOptions.push({button:mediaOption,kind:'media'});backgroundMenu.append(mediaOption);backgroundControl.append(backgroundToggle,backgroundMenu);
-   tools.append(backgroundControl);card.append(tools);
+   backgroundOptions.push({button:mediaOption,kind:'media'});backgroundMenu.append(mediaOption);
+   backgroundControl.append(backgroundToggle,backgroundMenu);tools.append(backgroundControl);card.append(tools);
 
    const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
    const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
