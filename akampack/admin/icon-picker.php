@@ -10,6 +10,16 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     exit;
 }
 cms_require_permission('content.manage');
+if ($_GET !== []) {
+    http_response_code(400);
+    header('Content-Type: application/json; charset=utf-8');
+    $error = json_encode(['error' => 'پارامترهای درخواست معتبر نیستند.'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    header('Content-Length: ' . strlen($error));
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'HEAD') {
+        echo $error;
+    }
+    exit;
+}
 
 $iconRelativePath = '/fonts/lucide-icons-1.75.0/icons/';
 $assetRoot = dirname(__DIR__) . '/assets';
@@ -27,7 +37,6 @@ if (!is_dir($directory) || !is_readable($directory)) {
 }
 
 $expectedRoot = $themeRoot ?? $assetRoot;
-$expectedDirectory = $expectedRoot . $iconRelativePath;
 $realRoot = realpath($expectedRoot);
 $realDirectory = realpath($directory);
 if (is_link($expectedRoot) || is_link($directory)
@@ -36,7 +45,11 @@ if (is_link($expectedRoot) || is_link($directory)
     || !is_dir($realDirectory) || !is_readable($realDirectory)) {
     http_response_code(503);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['error' => 'کتابخانه آیکون‌ها در دسترس نیست.'], JSON_UNESCAPED_UNICODE);
+    $error = json_encode(['error' => 'کتابخانه آیکون‌ها در دسترس نیست.'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    header('Content-Length: ' . strlen($error));
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'HEAD') {
+        echo $error;
+    }
     exit;
 }
 
@@ -66,8 +79,11 @@ if (is_array($files)) {
 }
 usort($icons, static fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
 
+$response = json_encode(['icons' => $icons], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: private, max-age=300');
 header('X-Content-Type-Options: nosniff');
-header('Content-Length: ' . strlen(json_encode(['icons' => $icons], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)));
-echo json_encode(['icons' => $icons], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+header('Content-Length: ' . strlen($response));
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'HEAD') {
+    echo $response;
+}
