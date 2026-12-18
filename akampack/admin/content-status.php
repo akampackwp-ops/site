@@ -59,11 +59,27 @@ try {
             }
             cms_content_render_document($document);
         }
-        cms_content_repository_set_publish_state($pdo, $id, $type, $hash, $expectedStatus, $targetStatus);
+        cms_content_repository_set_publish_state(
+            $pdo,
+            (int) $actor['id'],
+            $id,
+            $type,
+            $hash,
+            $expectedStatus,
+            $targetStatus
+        );
     } else {
         $expectedStatus = $action === 'archive' ? 'draft' : 'archived';
         $targetStatus = $action === 'archive' ? 'archived' : 'draft';
-        cms_content_repository_set_archive_state($pdo, $id, $type, $hash, $expectedStatus, $targetStatus);
+        cms_content_repository_set_archive_state(
+            $pdo,
+            (int) $actor['id'],
+            $id,
+            $type,
+            $hash,
+            $expectedStatus,
+            $targetStatus
+        );
     }
 } catch (InvalidArgumentException $exception) {
     http_response_code(400);
