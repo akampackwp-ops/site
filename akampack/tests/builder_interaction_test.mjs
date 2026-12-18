@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 
 const source = readFileSync('akampack/admin/assets/builder.js', 'utf8');
 const styles = readFileSync('akampack/admin/assets/builder.css', 'utf8');
+const contentStyles = readFileSync('akampack/admin/assets/content.css', 'utf8');
+const adminSource = readFileSync('akampack/app/content_admin.php', 'utf8');
 const createForm = readFileSync('akampack/admin/content-create.php', 'utf8');
 const editForm = readFileSync('akampack/admin/content-edit.php', 'utf8');
 const required = [
@@ -93,7 +95,7 @@ assert.ok(styles.includes('.builder-mode-switch button[aria-pressed="true"]') &&
 
 assert.ok(createForm.includes('builder.css?v=builder-polish-1') && editForm.includes('builder.css?v=builder-polish-1'), 'both forms must bust the builder stylesheet cache after the UI refresh');
 
-assert.ok(editForm.includes('body class="<?= $item[\'content_type\'] === \'page\' ? \'page-editor\'') && styles.includes('.page-editor main{width:100%;max-width:none;margin:0;padding:0}'), 'page editing must use a full-width, borderless surface rather than the standard admin content frame');
+assert.ok(editForm.includes('body class="<?= $item[\'content_type\'] === \'page\' ? \'page-editor\'') && contentStyles.includes('.page-editor main{width:100%;max-width:none;margin:0;padding:0}'), 'page editing must use a full-width, borderless surface rather than the standard admin content frame');
 assert.ok(editForm.includes('data-featured-image') && editForm.includes('data-featured-image-choose') && editForm.includes('data-featured-image-remove'), 'page editor must expose featured image selection and removal controls');
 assert.ok(source.includes('featured_image:featuredImage') && source.includes('data.featured_image={id:item.id,url,alt_text:') && source.includes('data.featured_image=null'), 'featured image metadata must be validated, serialized with the page source and removable');
 assert.ok(editForm.includes("$item['content_type'] === 'article' ? cms_content_admin_tehran_datetime_input") && editForm.includes("if ($item['content_type'] === 'article')"), 'page editor must not render or require article publication date controls');
