@@ -136,7 +136,7 @@ try {
 <?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate">غیرفعال‌سازی</button>
 <?php else: ?><button type="submit" name="action" value="activate">فعال‌سازی</button><?php endif; ?>
 </form>
-<?php elseif ($item['installed']): ?>
+<?php elseif ($item['installed'] && ($item['installed_status'] ?? 'active') === 'active'): ?>
 <form method="post" onsubmit="return confirm('فقط وضعیت نصب ماژول غیرفعال می‌شود؛ کد چرخه عمر اجرا نخواهد شد و داده‌ها حذف نمی‌شوند. ادامه می‌دهید؟')">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="module" value="<?= cms_escape((string) $manifest['slug']) ?>">
