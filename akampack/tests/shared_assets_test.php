@@ -43,9 +43,10 @@ foreach ($themeFontFiles as $themeFont) {
 foreach (['home.html', 'product.html', 'elem.html'] as $page) {
     $html = file_get_contents($root . '/theme/' . $page);
     $assert(is_string($html)
-        && str_contains($html, '../akampack/assets/site.css')
-        && str_contains($html, '../akampack/assets/rtl.css')
-        && str_contains($html, '../akampack/assets/site.js'), 'active theme page uses shared CSS and JavaScript: ' . $page);
+        && str_contains($html, '../akampack/assets/site.css?v=0.1.0')
+        && str_contains($html, '../akampack/assets/rtl.css?v=0.1.0')
+        && str_contains($html, '../akampack/assets/typography.css?v=0.1.0')
+        && str_contains($html, '../akampack/assets/site.js?v=0.1.0'), 'active theme page uses shared CSS and JavaScript: ' . $page);
 }
 
 echo 'Shared asset tests passed (' . $assertions . " assertions).\n";
