@@ -36,10 +36,6 @@ $adminNavigation = [
         <?php endif; ?>
     <?php endforeach; ?>
     </nav>
-    <div class="admin-sidebar-account">
-    <span><?= cms_escape((string) (($adminUser['first_name'] ?? '') !== '' ? $adminUser['first_name'] : ($adminUser['username'] ?? ''))) ?></span>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/profile.php') ?>">پنل کاربری</a>
-</div>
-<div class="admin-sidebar-foot">مدیریت یکپارچهٔ سایت</div>
+    <div class="admin-sidebar-foot">ساخته شده توسط <a href="https://alikave.ir" target="_blank" rel="noopener noreferrer">علی کاوه</a></div>
 </aside>
 <div class="admin-main">
