@@ -132,6 +132,7 @@ try {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="module" value="<?= cms_escape((string) $manifest['slug']) ?>">
 <?php if (!$item['installed']): ?><button type="submit" name="action" value="install">نصب</button>
+<?php elseif ($item['status'] === 'active' && !empty($item['boot_error'])): ?><button type="submit" name="action" value="deactivate_broken">غیرفعال‌سازی اضطراری</button>
 <?php elseif ($item['status'] === 'active'): ?><button type="submit" name="action" value="deactivate">غیرفعال‌سازی</button>
 <?php else: ?><button type="submit" name="action" value="activate">فعال‌سازی</button><?php endif; ?>
 </form>
