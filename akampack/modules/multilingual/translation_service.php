@@ -128,7 +128,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         'instructions' => [
             'The target locale is fixed by target.locale; translate only into that language.',
             'Preserve every segment id, path and source value exactly.',
-            'Fill every segment.translation and target.title, target.slug and applicable excerpt/category/SEO fields.',
+            'Fill every segment.translation and target.title, target.slug and applicable excerpt/category/SEO fields, including seo_keyword.',
             'Use a lowercase ASCII hyphenated target.slug; if target.category is used, also provide target.category_slug.',
             'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
             'Return valid UTF-8 JSON using this same schema.',
@@ -1796,7 +1796,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
             'seo_title' => $publishSeoTitle !== '' ? $publishSeoTitle : null,
             'seo_description' => $publishSeoDescription !== '' ? $publishSeoDescription : null,
             'seo_keyword' => $publishSeoKeyword !== '' ? $publishSeoKeyword : null,
-            'html_path => $publicRelative,
+            'html_path' => $publicRelative,
             'html_hash' => hash('sha256', $document),
             'actor' => $actorId > 0 ? $actorId : null,
             'id' => (int) $entry['id'],
