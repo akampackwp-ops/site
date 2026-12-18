@@ -58,5 +58,6 @@ try{
     content_studio_json_write($tombstonePath,['article_file'=>$file,'deleted_at'=>gmdate(DATE_ATOM)]);
     $assert(content_studio_article_is_deleted($file),'deleted article tombstone is recognized');
     $throws(static fn()=>content_studio_deleted_article_path('../escape.json'),'invalid deleted article filename rejected');
+    $throws(static fn()=>content_studio_schedule_save($draft,$file,$future,'website'),'deleted article cannot be scheduled again');
     echo 'Content Studio module tests passed ('.$checks." assertions).\n";
 }finally{$remove($root);}
