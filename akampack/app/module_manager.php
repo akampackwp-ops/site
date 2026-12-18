@@ -279,7 +279,7 @@ function cms_modules_catalog(): array
         if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
         $slug = $entry->getFilename();
         // Only directories carrying a module manifest are module packages.
-        // Unrelated folders are ignored, not reported as invalid modules.
+        // Service-only folders such as modules/seo are ignored, not reported as invalid modules.
         $manifestPath = $entry->getPathname() . DIRECTORY_SEPARATOR . 'module.json';
         if (is_link($manifestPath) || !is_file($manifestPath)) continue;
         $discovered[$slug] = true;
