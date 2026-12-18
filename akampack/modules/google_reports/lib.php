@@ -128,7 +128,7 @@ function google_reports_github_request(string $method,string $path,array $payloa
     $c=google_reports_config();$repo=(string)($c['repository']??'');$token=(string)($c['github_token']??'');$branch=(string)($c['branch']??'main');
     if($repo===''||$token==='')throw new RuntimeException('اتصال GitHub در تنظیمات ماژول کامل نیست.');
     if(!preg_match('#\A(?:\.kaveh/(?:orders|deliveries)/google_reports)(?:/[a-zA-Z0-9_.-]+)*\z#D',$path))throw new RuntimeException('مسیر فایل GitHub مجاز نیست.');
-    $url=GOOGLE_REPORTS_GITHUB_API.'/repos/'.$repo.'/contents/'.implode('/',array_map('rawurlencode',explode('/',$path)));
+    $url=GOOGLE_REPORTS_GITHUB_API.'/repos/'.$repo.'/contents/'.implode('/',array_map('rawurlencode',explode('/',$path)));if($method==='GET')$url.='?ref='.rawurlencode($branch);
     $resolve=[];$records=@dns_get_record('api.github.com',DNS_A|DNS_AAAA);
     foreach(is_array($records)?$records:[] as $record){$ip=(string)($record['ip']??$record['ipv6']??'');if($ip===''||!filter_var($ip,FILTER_VALIDATE_IP,(str_contains($ip,':')?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE))continue;$resolve[]='api.github.com:443:'.(str_contains($ip,':')?'['.$ip.']':$ip);}
     if(!$resolve)throw new RuntimeException('نشانی امن GitHub قابل تأیید نیست.');
