@@ -258,9 +258,11 @@ function content_studio_feedback_sync_article(array $article,string $file):void 
     content_studio_json_write(content_studio_feedback_index_path(),$index);content_studio_feedback_index_publish($index);
 }
 function content_studio_article_feedback_action(string $file,string $action,string $note='',string $title=''):array {
-    if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('این مقاله از بانک حذف شده است.');
     if(!in_array($action,['like','dislike','edit_title','archive','restore'],true))throw new InvalidArgumentException('عملیات بازخورد معتبر نیست.');
     if(strlen($note)>1200||preg_match('//u',$note)!==1)throw new InvalidArgumentException('توضیح بازخورد معتبر نیست.');
+    $lock=content_studio_queue_control_lock();
+    try{
+    if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('این مقاله از بانک حذف شده است.');
     $path=content_studio_article_path($file);$article=content_studio_json_read($path);$feedback=is_array($article['feedback']??null)?$article['feedback']:['rating'=>'unrated','archived'=>false,'note'=>'','history'=>[]];
     if($action==='edit_title'){
         $state=is_array($article['state']??null)?$article['state']:[];$base=substr($file,0,-5);$hasQueue=false;
@@ -277,6 +279,7 @@ function content_studio_article_feedback_action(string $file,string $action,stri
     $event=['action'=>$action,'at'=>gmdate(DATE_ATOM)];if($note!=='')$event['note']=$note;if($action==='edit_title')$event['title']=$title;
     $history=is_array($feedback['history']??null)?$feedback['history']:[];$history[]=$event;$feedback['history']=array_slice($history,-50);$feedback['updated_at']=$event['at'];
     $article['feedback']=$feedback;content_studio_json_write($path,$article);
+    }finally{content_studio_queue_control_unlock($lock);}
     $topic=content_studio_topic_index_read();$items=is_array($topic['items']??null)?$topic['items']:[];$sig=content_studio_topic_signature($article);$sig['order_id']=(string)($article['order_id']??'');$sig['article_file']=$file;$sig['indexed_at']=gmdate(DATE_ATOM);
     $replaced=false;foreach($items as$i=>$item){if(is_array($item)&&($item['article_file']??'')===$file){$items[$i]=$sig;$replaced=true;break;}}
     if(!$replaced&&$sig['title']!=='')$items[]=$sig;
@@ -312,6 +315,9 @@ function content_studio_schedule_save(array $article,string $file,string $schedu
     if(!in_array($type,['website','social'],true))throw new InvalidArgumentException('نوع صف انتشار معتبر نیست.');
     $lock=content_studio_queue_control_lock();
     try{
+        if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل زمان‌بندی نیست.');
+        $article=content_studio_json_read(content_studio_article_path($file));
+        if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل زمان‌بندی نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
         $scheduleSettings=content_studio_social_schedule_read();$zone=new DateTimeZone((string)($scheduleSettings['timezone']??'Asia/Tehran'));
         if($type==='social'&&empty($scheduleSettings['enabled']))throw new InvalidArgumentException('برای ارسال شبکه‌های اجتماعی ابتدا زمان‌بندی را فعال کنید.');
         if($type==='social'&&trim($schedule)==='')$schedule=content_studio_social_schedule_next_slot();
