@@ -360,8 +360,8 @@ $throws(static fn () => cms_content_repository_find_published_by_slug($pdo, 'pag
     $archiveSource = is_int($archiveStart) && is_int($publishStart) ? substr($repositorySource, $archiveStart, $publishStart - $archiveStart) : '';
     $publishSource = is_int($publishStart) && is_int($publicLookupStart) ? substr($repositorySource, $publishStart, $publicLookupStart - $publishStart) : '';
     $assert($archiveSource !== '' && $publishSource !== ''
-        && strpos($archiveSource, '$pdo->beginTransaction();') < strpos($archiveSource, "cms_authorization_lock_permission($pdo, $actorId, 'content.manage')")
-        && strpos($publishSource, '$pdo->beginTransaction();') < strpos($publishSource, "cms_authorization_lock_permission($pdo, $actorId, 'content.manage')")
+        && strpos($archiveSource, '$pdo->beginTransaction();') < strpos($archiveSource, "cms_authorization_lock_permission(\$pdo, \$actorId, 'content.manage')")
+        && strpos($publishSource, '$pdo->beginTransaction();') < strpos($publishSource, "cms_authorization_lock_permission(\$pdo, \$actorId, 'content.manage')")
         && str_contains($archiveSource, '$pdo->rollBack();')
         && str_contains($publishSource, '$pdo->rollBack();'),
         'publish and archive revalidate permission inside their own transactions and roll back on failure');
