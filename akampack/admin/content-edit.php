@@ -50,7 +50,9 @@ $values = [
     'seo_title' => (string) ($item['seo_title'] ?? ''),
     'seo_description' => (string) ($item['seo_description'] ?? ''),
 ];
-$publishedAtLocal = cms_content_admin_tehran_datetime_input($item['published_at'] ?? null);
+$publishedAtLocal = $item['content_type'] === 'article'
+    ? cms_content_admin_tehran_datetime_input($item['published_at'] ?? null)
+    : '';
 $publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
@@ -83,15 +85,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $sourceText = $_POST['source_json'];
     }
-    $postedPublicationDate = $_POST['published_at'] ?? null;
-    if (!is_string($postedPublicationDate)) {
-        $error = 'تاریخ و ساعت انتشار معتبر نیست.';
-    } else {
-        $publishedAtLocal = $postedPublicationDate;
-        try {
-            $publishedAtUtc = cms_content_admin_jalali_datetime_to_utc($postedPublicationDate);
-        } catch (InvalidArgumentException $dateException) {
-            $error = $dateException->getMessage();
+    if ($item['content_type'] === 'article') {
+        $postedPublicationDate = $_POST['published_at'] ?? null;
+        if (!is_string($postedPublicationDate)) {
+            $error = 'تاریخ و ساعت انتشار معتبر نیست.';
+        } else {
+            $publishedAtLocal = $postedPublicationDate;
+            try {
+                $publishedAtUtc = cms_content_admin_jalali_datetime_to_utc($postedPublicationDate);
+            } catch (InvalidArgumentException $dateException) {
+                $error = $dateException->getMessage();
+            }
         }
     }
     if ($error === '') {
@@ -143,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 <main>
-<header class="editor-header"><h1><?= $item['content_type'] === 'page' ? 'ویرایش برگه' : 'ویرایش مقاله' ?></h1><div class="content-actions"><a class="back" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده صفحه</a><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت</a></div></header>
+<header class="editor-header"><h1><?= $item['content_type'] === 'page' ? 'ویرایش برگه' : 'ویرایش مقاله' ?></h1><div class="content-actions"><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت</a></div></header>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel">
 
@@ -152,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape((string) $item['content_type']) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape($expectedHash) ?>">
-<div class="editor-sticky-actions"><label class="editor-status">وضعیت <?= $item['content_type'] === 'page' ? 'برگه' : 'مقاله' ?><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><label class="editor-publication-date">تاریخ و ساعت انتشار (شمسی)<input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" value="<?= cms_escape($publishedAtLocal) ?>" required></label><button class="primary" type="submit">ذخیره تغییرات</button><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده</a></div>
+<div class="editor-sticky-actions"><label class="editor-status">وضعیت <?= $item['content_type'] === 'page' ? 'برگه' : 'مقاله' ?><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><?php if ($item['content_type'] === 'article'): ?><label class="editor-publication-date">تاریخ و ساعت انتشار (شمسی)<input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" value="<?= cms_escape($publishedAtLocal) ?>" required></label><?php endif; ?><button class="primary" type="submit">ذخیره تغییرات</button><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده</a></div>
 <div class="form-grid page-fields">
 <label class="field"><?= $item['content_type'] === 'page' ? 'عنوان برگه' : 'عنوان مقاله' ?><input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
 <label class="field">نشانی<input name="slug" maxlength="190" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" required dir="ltr" value="<?= cms_escape($values['slug']) ?>"></label>
