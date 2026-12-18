@@ -42,7 +42,7 @@ function content_studio_json_write(string $path,array $value):void {
 
 function content_studio_topic_index_path():string{return content_studio_storage_root().'/topic-index.json';}
 function content_studio_topic_normalize(string $value):string {
-    $value=strtr(mb_strtolower(trim($value),'UTF-8'),['ي'=>'ی','ى'=>'ی','ك'=>'ک',"\u{200c}"=>' ',"\u{200f}"=>' ']);
+    $lower=function_exists('mb_strtolower')?mb_strtolower(trim($value),'UTF-8'):strtolower(trim($value));$value=strtr($lower,['ي'=>'ی','ى'=>'ی','ك'=>'ک',"\u{200c}"=>' ',"\u{200f}"=>' ']);
     $value=preg_replace('/[^\p{L}\p{N}]+/u',' ',$value)??'';
     return trim(preg_replace('/\s+/u',' ',$value)??'');
 }
@@ -54,7 +54,7 @@ function content_studio_topic_signature(array $article):array {
     $headings=[];$bodies=[];
     foreach(($article['sections']??[])as$section){if(!is_array($section))continue;$headings[]=content_studio_topic_normalize((string)($section['heading']??''));$bodies[]=content_studio_topic_normalize((string)($section['body']??''));}
     $topic=trim(implode(' ',array_filter(array_merge([$title,$focus],$related,$headings),static fn($v)=>is_string($v)&&$v!=='')));
-    $tokens=array_values(array_unique(array_filter(preg_split('/\s+/u',$topic)?:[],static fn($v)=>mb_strlen($v,'UTF-8')>1)));
+    $tokens=array_values(array_unique(array_filter(preg_split('/\s+/u',$topic)?:[],static fn($v)=>(function_exists('mb_strlen')?mb_strlen($v,'UTF-8'):strlen($v))>1)));
     sort($tokens);
     $full=trim($title.' '.$focus.' '.implode(' ', $headings).' '.implode(' ',$bodies));
     return ['title'=>$title,'slug'=>$slug,'focus_keyword'=>$focus,'related_keywords'=>array_values(array_filter(array_map('content_studio_topic_normalize',$related))),'tokens'=>$tokens,'content_hash'=>hash('sha256',$full)];
@@ -74,7 +74,6 @@ function content_studio_topic_index_read():array {
 function content_studio_topic_match(array $candidate,array $existing):?array {
     if(($candidate['title']??'')!==''&&($candidate['title']??'')===($existing['title']??''))return ['kind'=>'exact_title','score'=>1.0];
     if(($candidate['slug']??'')!==''&&($candidate['slug']??'')===($existing['slug']??''))return ['kind'=>'exact_slug','score'=>1.0];
-    if(($candidate['focus_keyword']??'')!==''&&($candidate['focus_keyword']??'')===($existing['focus_keyword']??''))return ['kind'=>'exact_focus_keyword','score'=>1.0];
     if(($candidate['content_hash']??'')!==''&&hash_equals((string)$candidate['content_hash'],(string)($existing['content_hash']??'')))return ['kind'=>'exact_content','score'=>1.0];
     $a=$candidate['tokens']??[];$b=$existing['tokens']??[];if(!is_array($a)||!is_array($b)||count($a)<3||count($b)<3)return null;
     $intersection=count(array_intersect($a,$b));$union=count(array_unique(array_merge($a,$b)));$score=$union>0?$intersection/$union:0.0;
@@ -136,7 +135,8 @@ function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(r
 function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[]):array {
     if($quantity<1||$quantity>100||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1||count($translationTargets)>10)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
     $translationTargets=array_values(array_unique(array_filter($translationTargets,static fn($locale):bool=>is_string($locale)&&preg_match('/\A[a-z]{2,3}(?:-[A-Z]{2}|-[0-9]{3})?\z/D',$locale)===1)));
-    $id=content_studio_order_id();$order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'translation_targets'=>$translationTargets,'notes'=>trim($notes),'delivery_file'=>'.kaveh/deliveries/content_studio/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
+    $index=content_studio_topic_index_read();content_studio_topic_index_publish($index);
+    $id=content_studio_order_id();$order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'translation_targets'=>$translationTargets,'duplicate_index_file'=>'.kaveh/orders/content-studio-topic-index.json','duplicate_policy'=>['exact'=>'reject identical title, slug or full text','similarity'=>'reject topic-token Jaccard similarity >= 0.72','instruction'=>'Read duplicate_index_file before drafting. Do not create topics matching or substantially overlapping indexed articles; choose a clearly distinct search intent and angle.'],'notes'=>trim($notes),'delivery_file'=>'.kaveh/deliveries/content_studio/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
     content_studio_github_file_write('.kaveh/orders/content-studio-'.$id.'.json',$order,'content-studio: create order '.$id);return$order;
 }
 function content_studio_import_delivery(array $delivery,string $orderId):void {
@@ -150,8 +150,8 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
         foreach($a['sections']as$s)if(!is_array($s)||!is_string($s['body']??null)||strlen($s['body'])>20000||!is_string($s['heading']??''))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
         $targets=$a['translation_targets']??$defaultTargets;if(!is_array($targets)||!array_is_list($targets)||count($targets)>10)throw new InvalidArgumentException('زبان‌های ترجمه مقاله معتبر نیستند.');foreach($targets as$locale)if(!is_string($locale)||preg_match('/\A[a-z]{2,3}(?:-[A-Z]{2}|-[0-9]{3})?\z/D',$locale)!==1)throw new InvalidArgumentException('کد یکی از زبان‌های ترجمه معتبر نیست.');
         $sig=content_studio_topic_signature($a);$sig['order_id']=$orderId;$sig['article_number']=$i+1;
-        foreach(array_merge($known,$incoming)as$old){
-            if(($old['order_id']??'')===$orderId)continue;
+        $comparisons=array_merge(array_values(array_filter($known,static fn(array $item):bool=>(string)($item['order_id']??'')!==$orderId)),$incoming);
+        foreach($comparisons as$old){
             $match=content_studio_topic_match($sig,$old);
             if($match!==null){
                 $report=['article_number'=>$i+1,'title'=>$a['title'],'matched_title'=>(string)($old['title']??''),'matched_order_id'=>(string)($old['order_id']??''),'matched_file'=>(string)($old['article_file']??''),'match_type'=>$match['kind'],'similarity'=>$match['score'],'checked_at'=>gmdate(DATE_ATOM)];
