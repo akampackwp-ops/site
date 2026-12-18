@@ -160,6 +160,8 @@ function cms_maintenance_backup_create(PDO $pdo): array
         if ($zip->open($temporaryZip, ZipArchive::CREATE | ZipArchive::EXCL) !== true) {
             throw new RuntimeException('فایل فشرده پشتیبان ایجاد نشد.');
         }
+        $zipOpen = true;
+        try {
         $addTree = static function (ZipArchive $zip, string $source, string $prefix, ?string $excludeRoot = null): void {
             $directoryIterator = new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS);
             $filtered = new RecursiveCallbackFilterIterator(
@@ -206,6 +208,7 @@ function cms_maintenance_backup_create(PDO $pdo): array
         $addTree($zip, $private, 'private/', $backupDirectory);
         if (!$zip->addFile($temporarySql, 'database.sql')) {
             $zip->close();
+            $zipOpen = false;
             throw new RuntimeException('Database dump could not be added to the backup.');
         }
         $manifest = [
@@ -217,9 +220,12 @@ function cms_maintenance_backup_create(PDO $pdo): array
         ];
         if (!$zip->addFromString('backup-manifest.json', json_encode($manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR))) {
             $zip->close();
+            $zipOpen = false;
             throw new RuntimeException('Backup manifest could not be added.');
         }
-        if (!$zip->close() || !is_file($temporaryZip) || (int) filesize($temporaryZip) < 1024) {
+        $closed = $zip->close();
+        $zipOpen = false;
+        if (!$closed || !is_file($temporaryZip) || (int) filesize($temporaryZip) < 1024) {
             throw new RuntimeException('Backup archive did not pass its completion check.');
         }
         $verify = new ZipArchive();
@@ -234,6 +240,12 @@ function cms_maintenance_backup_create(PDO $pdo): array
         }
         @chmod($finalPath, 0600);
         return ['name' => $finalName, 'size' => (int) filesize($finalPath), 'created_at' => gmdate(DATE_ATOM)];
+        } catch (Throwable $exception) {
+            if ($zipOpen) {
+                $zip->close();
+            }
+            throw $exception;
+        }
     } finally {
         @unlink($temporarySql);
         @unlink($temporaryZip);
