@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/app/assets.php';
+
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/media_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
@@ -175,9 +177,9 @@ $items = cms_media_repository_list($pdo, 1, 48);
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>کتابخانه رسانه</title>
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.css?v=alt-save-route-2') ?>">
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js?v=alt-save-route-2') ?>" defer></script>
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/media.css?v=alt-save-route-2')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=alt-save-route-2')) ?>" defer></script>
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'media'; $adminTitle = 'رسانه'; require __DIR__ . '/layout-start.php'; ?>
