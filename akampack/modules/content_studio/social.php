@@ -63,10 +63,14 @@ function content_studio_social_connections_save(array $input): void {
     $old=content_studio_social_connections_read();$saved=is_array($old['platforms']??null)?$old['platforms']:[];
     foreach(content_studio_social_platforms() as $platform=>$meta){
         $row=$input[$platform]??[];if(!is_array($row))throw new InvalidArgumentException('ساختار اتصال شبکه‌ها معتبر نیست.');
-        $enabled=($row['enabled']??'')==='1';
-        $secret=trim((string)($row[$meta['secret']]??''));
+        $enabledRaw=$row['enabled']??'';
+        $secretRaw=$row[$meta['secret']]??'';
+        $targetRaw=$row[$meta['target']]??'';
+        if(!in_array($enabledRaw,['','1'],true)||!is_string($secretRaw)||!is_string($targetRaw))throw new InvalidArgumentException('مقادیر اتصال '.$meta['label'].' معتبر نیست.');
+        $enabled=$enabledRaw==='1';
+        $secret=trim($secretRaw);
         $previous=is_array($saved[$platform]??null)?$saved[$platform]:[];
-        $target=trim((string)($row[$meta['target']]??''));if($target==='')$target=(string)($previous['target']??'');
+        $target=trim($targetRaw);if($target==='')$target=(string)($previous['target']??'');
         $encrypted=is_array($previous['secret']??null)?$previous['secret']:[];
         if($secret!==''){
             if(strlen($secret)>4096)throw new InvalidArgumentException('طول کلید اتصال '.$meta['label'].' بیش از حد مجاز است.');
@@ -136,7 +140,9 @@ function content_studio_social_schedule_read(): array {
     return content_studio_json_read(content_studio_social_schedule_path(),['schema'=>1,'enabled'=>false,'start_date'=>(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'),'timezone'=>'Asia/Tehran','times'=>['09:00','13:00','18:00']]);
 }
 function content_studio_social_schedule_save(array $input): array {
-    $enabled=($input['enabled']??'')==='1';$start=trim((string)($input['start_date']??''));$zone=trim((string)($input['timezone']??'Asia/Tehran'));
+    $enabledRaw=$input['enabled']??'';$startRaw=$input['start_date']??'';$zoneRaw=$input['timezone']??'Asia/Tehran';
+    if(!in_array($enabledRaw,['','1'],true)||!is_string($startRaw)||!is_string($zoneRaw))throw new InvalidArgumentException('تنظیمات اصلی زمان‌بندی معتبر نیست.');
+    $enabled=$enabledRaw==='1';$start=trim($startRaw);$zone=trim($zoneRaw);
     $tzList=DateTimeZone::listIdentifiers();if(!in_array($zone,$tzList,true)&&$zone!=='UTC')throw new InvalidArgumentException('منطقه زمانی انتخاب‌شده معتبر نیست.');
     $startDate=DateTimeImmutable::createFromFormat('!Y-m-d',$start,new DateTimeZone($zone));$errors=DateTimeImmutable::getLastErrors();
     if($startDate===false||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$startDate->format('Y-m-d')!==$start)throw new InvalidArgumentException('تاریخ شروع زمان‌بندی معتبر نیست.');
