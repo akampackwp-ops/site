@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "content-studio-delivery-v1",
+  "title": "Kaveh Content Studio delivery",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "contract", "module", "order_id", "status", "articles"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "contract": {"const": "content-studio-delivery-v1"},
+    "module": {"const": "content_studio"},
+    "order_id": {"type": "string", "pattern": "^[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"},
+    "status": {"const": "ready"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "articles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["title", "slug", "sections", "social"],
+        "properties": {
+          "title": {"type": "string", "minLength": 1, "maxLength": 360},
+          "slug": {"type": "string", "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$"},
+          "excerpt": {"type": "string"},
+          "seo_title": {"type": "string"},
+          "meta_description": {"type": "string"},
+          "focus_keyword": {"type": "string"},
+          "related_keywords": {"type": "array", "items": {"type": "string"}},
+          "categories": {"type": "array", "items": {"type": "string"}},
+          "tags": {"type": "array", "items": {"type": "string"}},
+          "sections": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": ["heading", "body"],
+              "properties": {
+                "level": {"enum": [2, 3]},
+                "heading": {"type": "string"},
+                "body": {"type": "string", "maxLength": 20000}
+              }
+            }
+          },
+          "internal_links": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/link"}
+          },
+          "external_links": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/link"}
+          },
+          "social": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "caption": {"type": "string"},
+                "hashtags": {"type": "array", "items": {"type": "string"}},
+                "cta": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "link": {
+      "type": "object",
+      "required": ["url", "anchor"],
+      "properties": {
+        "url": {"type": "string"},
+        "anchor": {"type": "string"},
+        "reason": {"type": "string"}
+      }
+    }
+  }
+}
