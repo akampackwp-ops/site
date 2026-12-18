@@ -94,7 +94,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <form id="footer-form" method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <textarea name="footer_html" id="footer-html" maxlength="524288" spellcheck="false" dir="ltr"><?= cms_escape($footerHtml) ?></textarea>
-<section class="footer-visual"><div class="preview-caption"><strong>پیش‌نمایش فوتر</strong><span>برای ویرایش متن، روی آن دوبار کلیک کنید.</span></div><iframe title="پیش‌نمایش دیداری فوتر" sandbox="allow-same-origin" data-footer-preview></iframe></section>
+<section class="footer-visual"><div class="preview-caption"><strong>پیش‌نمایش فوتر</strong><span>برای ویرایش متن، روی آن دوبار کلیک کنید.</span></div><iframe title="پیش‌نمایش دیداری فوتر" sandbox="allow-same-origin" data-footer-preview data-theme-base="<?= cms_escape(CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" data-theme-style="<?= cms_escape(CMS_BASE_PATH . '/assets/style.css') ?>" data-theme-rtl="<?= cms_escape(CMS_BASE_PATH . '/assets/rtl.css') ?>"></iframe></section>
 </form>
 </main>
 </body>
