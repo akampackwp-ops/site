@@ -293,3 +293,6 @@
 
 
 - اصلاح نهایی: API حذف نیز اکنون مانند چهار API دیگر وجود helper مجوز را پیش از فراخوانی بررسی می‌کند؛ هر پنج عملیات در نبود helper fail closed هستند. commit کد 17dc79f...؛ blob 759fa5e... . اجرای runtime همچنان باز است.
+
+
+- پس از اصلاح نهایی guard حذف، workflow PHP روی commit 17dc79f... نیز failure گزارش کرد، اما step summary و log قابل بازیابی نبودند؛ علت همچنان نامشخص است. سورس نهایی پنج guard fail-closed دارد؛ اجرای واقعی PHP 8.5/pdo_sqlite همچنان باز است.
