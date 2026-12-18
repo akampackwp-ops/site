@@ -139,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <title><?= $item['content_type'] === 'page' ? 'ویرایش برگه' : 'ویرایش مقاله' ?></title>
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.css?v=background-alt-1') ?>">
+<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.css?v=opaque-section-tools-2') ?>">
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/content-renderer.css?v=video-3') ?>">
 
 </head>
@@ -175,7 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </section>
 <script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/jalali-picker.js?v=1') ?>" defer></script>
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js?v=remove-inline-image-cursor-1') ?>" defer></script>
+<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/builder.js?v=section-media-reliable-2') ?>" defer></script>
 
 </form>
 </section>
