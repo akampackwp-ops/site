@@ -352,6 +352,8 @@ try {
         ['012_add_primary_menu_setting', 'site_settings', 'createdSiteSettingsTable'],
         ['013_add_content_seo_keyword', 'content_items', 'createdContentItemsTable'],
         ['014_remove_media_visibility', 'media_items', 'createdMediaItemsTable'],
+        ['015_add_user_profile_names', 'users', 'createdUsersTable'],
+        ['016_menu_footer_builder', 'site_menus', 'createdSiteMenusTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
@@ -363,11 +365,11 @@ try {
         if (!is_string($migrationSql) || trim($migrationSql) === '') {
             throw new RuntimeException('A database migration is empty or unreadable.');
         }
-        if ($version === '010_create_site_menus') {
+        if (in_array($version, ['010_create_site_menus', '016_menu_footer_builder'], true)) {
             // Mark before DDL so partial two-table creation is cleaned up safely.
             $createdSiteMenusTable = true;
         }
-        if (in_array($version, ['011_create_site_settings', '012_add_primary_menu_setting'], true)) {
+        if (in_array($version, ['011_create_site_settings', '012_add_primary_menu_setting', '016_menu_footer_builder'], true)) {
             $createdSiteSettingsTable = true;
         }
         if ($version === '013_add_content_seo_keyword') {
