@@ -50,6 +50,8 @@ $assert(str_contains($router, '$user = cms_require_permission($modulePermission)
 
 $contentLib = (string) file_get_contents($root . '/modules/content_studio/lib.php');
 $assert(str_contains($contentLib, '$deliveryName!==$id.\'.json\''), 'Content Studio verifies delivery filename against order ID');
+$assert(str_contains($contentLib, 'delivery-sync.lock'), 'Content Studio serializes concurrent delivery imports');
+$assert(str_contains($contentLib, "(\$order['order_id']??null)!==\$orderId"), 'Content Studio binds a delivery to its original order ID');
 $assert(str_contains($contentLib, "content_studio_sync():array"), 'Content Studio sync entrypoint exists');
 
 $googleAdmin = (string) file_get_contents($root . '/modules/google_reports/admin.php');
