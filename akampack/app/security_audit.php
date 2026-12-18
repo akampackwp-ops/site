@@ -157,6 +157,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'settings_management_csrf_rejected',
         'site_settings_updated',
         'full_site_backup_created',
+        'backup_download_requested',
         'database_tables_optimized',
         'content_revision_history_purged',
     ];
