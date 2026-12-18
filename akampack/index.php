@@ -22,12 +22,14 @@ require_once __DIR__ . '/app/content_json.php';
 require_once __DIR__ . '/app/content_repository.php';
 require_once __DIR__ . '/app/content_renderer.php';
 require_once __DIR__ . '/app/settings_repository.php';
+require_once __DIR__ . '/app/seo.php';
 require_once __DIR__ . '/app/menu_repository.php';
 
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 try {
     $pdo = cms_db($config);
     $settings = cms_settings_repository_get($pdo);
+    $seoSettings = cms_seo_settings_get();
     $language = ($settings['language'] ?? 'fa') === 'en' ? 'en' : 'fa';
     $direction = $language === 'fa' ? 'rtl' : 'ltr';
     $siteName = is_string($settings['site_name'] ?? null) ? $settings['site_name'] : 'وب‌سایت شما';
@@ -90,7 +92,7 @@ try {
     }
 
     $pageTitle = is_array($item)
-        ? ((string) (($item['seo_title'] ?? '') !== '' ? $item['seo_title'] : $item['title']))
+        ? ((string) (($item['seo_title'] ?? '') !== '' ? $item['seo_title'] : cms_seo_title((string) $item['title'], $siteName, $seoSettings)))
         : $siteName;
     $socialType = is_array($item) && $item['content_type'] === 'article' ? 'article' : 'website';
     $contactEmail = is_string($settings['contact_email'] ?? null) ? $settings['contact_email'] : '';
@@ -99,7 +101,23 @@ try {
     $description = is_array($item) && is_string($item['seo_description'] ?? null)
         && $item['seo_description'] !== ''
         ? $item['seo_description']
-        : $tagline;
+        : ((string) ($seoSettings['default_description'] ?? '') !== '' ? (string) $seoSettings['default_description'] : $tagline);
+    $canonicalType = is_array($item) ? (string) ($item['content_type'] ?? 'home') : 'home';
+    $canonicalSlug = is_array($item) ? (string) ($item['slug'] ?? '') : '';
+    if (is_array($item) && $canonicalType === 'page'
+        && !empty($settings['homepage_page_id'])
+        && (int) ($item['id'] ?? 0) === (int) $settings['homepage_page_id']) {
+        $canonicalType = 'home';
+        $canonicalSlug = '';
+    }
+    $canonicalUrl = cms_seo_canonical_url($seoSettings, $canonicalType, $canonicalSlug);
+    $robotsDirective = (string) ($seoSettings['robots'] ?? 'index,follow');
+    if (!is_array($item) && ($pageSlug !== null || $articleSlug !== null)) {
+        $robotsDirective = 'noindex,nofollow';
+    }
+    if ($robotsDirective === 'noindex,nofollow') {
+        header('X-Robots-Tag: noindex, nofollow', true);
+    }
     $rendered = is_array($item)
         ? cms_content_render_document($item['source_document']['content'])
         : '';
@@ -126,8 +144,11 @@ try {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= $escape($pageTitle) ?></title>
 <?php if ($description !== ''): ?><meta name="description" content="<?= $escape($description) ?>"><?php endif; ?>
+<meta name="robots" content="<?= $escape($robotsDirective) ?>">
+<?php if ($canonicalUrl !== ''): ?><link rel="canonical" href="<?= $escape($canonicalUrl) ?>"><?php endif; ?>
 <meta property="og:site_name" content="<?= $escape($siteName) ?>">
 <meta property="og:title" content="<?= $escape($pageTitle) ?>">
+<?php if ($canonicalUrl !== ''): ?><meta property="og:url" content="<?= $escape($canonicalUrl) ?>"><?php endif; ?>
 <meta property="og:type" content="<?= $socialType ?>">
 <?php if ($description !== ''): ?><meta property="og:description" content="<?= $escape($description) ?>"><?php endif; ?>
 <meta name="twitter:card" content="summary">
