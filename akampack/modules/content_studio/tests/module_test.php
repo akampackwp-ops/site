@@ -50,6 +50,11 @@ try{
     $assert($nextDate instanceof DateTimeImmutable&&$nextDate>new DateTimeImmutable('now',$zone),'next social slot is in the future');
     $throws(static fn()=>content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Not/AZone','times'=>'09:00']),'invalid timezone rejected');
     $throws(static fn()=>content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>'25:99']),'invalid schedule time rejected');
+    content_studio_social_schedule_save(['enabled'=>'','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
+    $disabledSocial=$draft??['state'=>['social_image'=>['public_id'=>'media-social']]];
+    $disabledSocial['state']['social_image']=['public_id'=>'media-social'];
+    $throws(static fn()=>content_studio_schedule_save($disabledSocial,'20261218-121212-abcdef12-009.json',(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i'),'social'),'manual social posts are blocked while social publishing is disabled');
+    content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00,13:30']);
     $file='20261218-121212-abcdef12-001.json';
     $draft=['title'=>'مقاله زمان‌بندی‌شده','slug'=>'scheduled-article','state'=>['website_image'=>['public_id'=>'media-test'],'cms_draft'=>['public_id'=>'content-test','source_hash'=>str_repeat('a',64),'actor_id'=>7,'content_type'=>'article']]];
     content_studio_json_write(content_studio_article_path($file),$draft);
@@ -61,9 +66,13 @@ try{
     $queueFile=content_studio_storage_root().'/queue/20261218-121212-abcdef12-001-website.json';
     $queue=content_studio_json_read($queueFile);
     $assert(($queue['queue_type']??'')==='website','website queue item created');
+    content_studio_social_connections_save(['telegram'=>['enabled'=>'1','token'=>'test-token','channel_id'=>'@test-channel']]);
+    $draft['state']['social_image']=['public_id'=>'social-media-test'];content_studio_json_write(content_studio_article_path($file),$draft);
+    content_studio_schedule_save($draft,$file,$future,'social');
     $cancelFile='20261218-121212-abcdef12-001-social.json';
-    $draft['state']['social_schedule_at']='2026-12-20T09:00';content_studio_json_write(content_studio_article_path($file),$draft);
-    content_studio_json_write(content_studio_storage_root().'/queue/'.$cancelFile,['schema_version'=>1,'queue_type'=>'social','article_file'=>$file,'status'=>'queued','title'=>'مقاله زمان‌بندی‌شده']);
+    $otherFile='20261218-121212-abcdef12-003.json';$otherDraft=['title'=>'مقاله دوم','slug'=>'second-article','state'=>['social_image'=>['public_id'=>'social-media-two']]];
+    content_studio_json_write(content_studio_article_path($otherFile),$otherDraft);
+    $throws(static fn()=>content_studio_schedule_save($otherDraft,$otherFile,$future,'social'),'same social time slot cannot be reserved twice');
     $cancelled=content_studio_queue_cancel($cancelFile);
     $assert($cancelled['cancelled']===true,'queued publication can be cancelled');
     $afterCancel=content_studio_json_read(content_studio_article_path($file));
