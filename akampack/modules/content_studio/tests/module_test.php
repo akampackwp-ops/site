@@ -61,6 +61,13 @@ try{
     $queueFile=content_studio_storage_root().'/queue/20261218-121212-abcdef12-001-website.json';
     $queue=content_studio_json_read($queueFile);
     $assert(($queue['queue_type']??'')==='website','website queue item created');
+    $cancelFile='20261218-121212-abcdef12-001-social.json';
+    $draft['state']['social_schedule_at']='2026-12-20T09:00';content_studio_json_write(content_studio_article_path($file),$draft);
+    content_studio_json_write(content_studio_storage_root().'/queue/'.$cancelFile,['schema_version'=>1,'queue_type'=>'social','article_file'=>$file,'status'=>'queued','title'=>'مقاله زمان‌بندی‌شده']);
+    $cancelled=content_studio_queue_cancel($cancelFile);
+    $assert($cancelled['cancelled']===true,'queued publication can be cancelled');
+    $afterCancel=content_studio_json_read(content_studio_article_path($file));
+    $assert(($afterCancel['state']['social_schedule_at']??'')==='','cancelling queue clears article schedule state');
     $assert((int)($queue['cms_draft']['actor_id']??0)===7,'website queue carries author identity for permission re-check');
     $queue['status']='published';content_studio_json_write($queueFile,$queue);
     $throws(static fn()=>content_studio_schedule_save($draft,$file,$future,'website'),'processed website queue cannot be overwritten for duplicate publication');
