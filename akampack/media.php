@@ -14,6 +14,10 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     exit;
 }
 
+if (array_diff(array_keys($_GET), ['id']) !== []) {
+    http_response_code(400);
+    exit;
+}
 $id = $_GET['id'] ?? null;
 if (!is_string($id) || !cms_media_public_id_is_valid($id)) {
     http_response_code(404);
