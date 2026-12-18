@@ -15,6 +15,10 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     exit('روش درخواست مجاز نیست.');
 }
 $actor = cms_require_permission('media.manage');
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $_GET !== []) {
+    http_response_code(400);
+    exit('درخواست رسانه نباید پارامتر نشانی داشته باشد.');
+}
 $pdo = cms_auth_db();
 $error = '';
 $notice = '';
