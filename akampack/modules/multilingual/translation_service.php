@@ -1331,7 +1331,10 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
     if (is_string($settings['primary_menu_slug'] ?? null) && $settings['primary_menu_slug'] !== '') {
         $menu = cms_menu_repository_find_published_by_slug($pdo, $settings['primary_menu_slug']);
     }
-    if (is_array($menu) && $menu['items'] !== []) {
+    $customMenuHtml = is_array($menu) && is_string($menu['custom_html'] ?? null)
+        && trim($menu['custom_html']) !== ''
+        ? cms_content_render_sanitize_html($menu['custom_html']) : '';
+    if (is_array($menu) && ($menu['items'] !== [] || $customMenuHtml !== '')) {
         $grouped = [];
         foreach ($menu['items'] as $item) {
             $parent = $item['parent_id'] === null ? 'root' : (string) $item['parent_id'];
@@ -1357,7 +1360,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         $toggle = cms_multilingual_shared_value($pdo, $locale, 'nav:menu_toggle', 'فهرست سایت');
         $header .= '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">'
             . cms_content_render_escape($toggle) . '</button><nav class="public-nav" id="public-navigation">'
-            . $renderItems($grouped['root'] ?? []) . '</nav>';
+            . ($customMenuHtml !== '' ? $customMenuHtml : $renderItems($grouped['root'] ?? [])) . '</nav>';
     }
     if ($tagline !== '') $header .= '<p>' . cms_content_render_escape($tagline) . '</p>';
     // The page-specific language switcher is inserted before the shared header closes.
@@ -1365,10 +1368,16 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
     $email = (string) ($settings['contact_email'] ?? '');
     $phone = (string) ($settings['contact_phone'] ?? '');
     $phoneLink = preg_replace('/[^+0-9]/', '', $phone) ?: '';
-    $footer = '<footer class="public-footer"><span>' . cms_content_render_escape($siteName) . '</span>';
-    if ($email !== '') $footer .= '<a href="mailto:' . cms_content_render_escape($email) . '">' . cms_content_render_escape($email) . '</a>';
-    if ($phoneLink !== '') $footer .= '<a href="tel:' . cms_content_render_escape($phoneLink) . '">' . cms_content_render_escape($phone) . '</a>';
-    $footer .= '</footer>';
+    $customFooterHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
+        ? cms_content_render_sanitize_html($settings['footer_html']) : '';
+    if ($customFooterHtml !== '') {
+        $footer = '<footer class="public-footer">' . $customFooterHtml . '</footer>';
+    } else {
+        $footer = '<footer class="public-footer"><span>' . cms_content_render_escape($siteName) . '</span>';
+        if ($email !== '') $footer .= '<a href="mailto:' . cms_content_render_escape($email) . '">' . cms_content_render_escape($email) . '</a>';
+        if ($phoneLink !== '') $footer .= '<a href="tel:' . cms_content_render_escape($phoneLink) . '">' . cms_content_render_escape($phone) . '</a>';
+        $footer .= '</footer>';
+    }
 
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
