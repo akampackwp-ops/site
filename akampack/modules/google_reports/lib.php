@@ -221,13 +221,20 @@ function google_reports_history(): array {
     $items=[];foreach(glob(google_reports_root().'/history/*.json')?:[] as $path){if(is_link($path)||!is_file($path))continue;try{$items[]=google_reports_json_read($path);}catch(Throwable $e){}}
     usort($items,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));return $items;
 }
+function google_reports_delivery_is_valid(array $delivery,string $filename):bool {
+    $id=$delivery['request_id']??null;$analysis=$delivery['analysis']??null;
+    if(($delivery['schema_version']??null)!==1||($delivery['module']??'')!=='google_reports'||($delivery['package_type']??'')!=='analysis_delivery'||!is_string($id)||preg_match('/\\Agr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\\z/D',$id)!==1||$id.'.json'!==$filename||!is_array($analysis)||!is_string($analysis['overview']??null)||trim($analysis['overview'])===''||strlen($analysis['overview'])>12000||!is_array($analysis['findings']??null)||!array_is_list($analysis['findings'])||count($analysis['findings'])>100||!is_array($analysis['actions']??null)||!array_is_list($analysis['actions'])||count($analysis['actions'])>100||!is_array($delivery['site']??null)||!is_array($delivery['period']??null))return false;
+    foreach($analysis['findings'] as $finding)if(!is_array($finding)||!is_string($finding['title']??null)||trim($finding['title'])===''||!is_string($finding['interpretation']??null)||trim($finding['interpretation'])===''||strlen($finding['title'])>500||strlen($finding['interpretation'])>4000)return false;
+    foreach($analysis['actions'] as $action)if(!is_array($action)||!is_string($action['title']??null)||trim($action['title'])===''||!in_array($action['priority']??'', ['high','medium','low'],true)||!is_string($action['reason']??null)||trim($action['reason'])===''||strlen($action['title'])>1000||strlen($action['reason'])>4000)return false;
+    return true;
+}
 function google_reports_sync_deliveries(): array {
     $files=google_reports_github_list('.kaveh/deliveries/google_reports');$imported=[];$ignored=[];
     foreach($files as $file){
         $name=(string)($file['name']??'');if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
         $path='.kaveh/deliveries/google_reports/'.$name;
         $delivery=google_reports_github_read($path);
-        if(($delivery['schema_version']??null)!==1||($delivery['module']??'')!=='google_reports'||($delivery['package_type']??'')!=='analysis_delivery'||!is_string($delivery['request_id']??null)||!preg_match('/\\Agr-[a-zA-Z0-9-]+\\z/D',$delivery['request_id'])||$delivery['request_id'].'.json'!==$name||!is_array($delivery['analysis']??null)||!is_string($delivery['analysis']['overview']??null)||!is_array($delivery['analysis']['findings']??null)||!array_is_list($delivery['analysis']['findings'])||!is_array($delivery['analysis']['actions']??null)||!array_is_list($delivery['analysis']['actions'])||!is_array($delivery['site']??null)||!is_array($delivery['period']??null)){ $ignored[]=$name;continue; }
+        if(!google_reports_delivery_is_valid($delivery,$name)){ $ignored[]=$name;continue; }
         $requestPath=google_reports_root().'/requests/'.$delivery['request_id'].'.json';
         if(!is_file($requestPath)){$ignored[]=$name;continue;}
         $local=google_reports_json_read($requestPath);
