@@ -104,7 +104,7 @@ function content_studio_sync():array {
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     $imported=[];foreach(content_studio_github_directory('.kaveh/deliveries/content_studio')as$f){$d=content_studio_github_file_read((string)$f['path'])['data'];$id=(string)($d['order_id']??'');
         if(($d['status']??'')!=='ready'||preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)!==1)continue;
-        $existing=glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[];if($existing===[]){content_studio_import_delivery($d,$id);$imported[]=$id;}
+        $existing=glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[];$expected=is_array($d['articles']??null)?count($d['articles']):0;if(count($existing)<$expected){content_studio_import_delivery($d,$id);$imported[]=$id;}
     }
     return['orders'=>$orders,'imported'=>$imported];
 }
@@ -136,8 +136,10 @@ function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,st
     $state=$article['state']??[];if(!is_array($state['website_image']??null)||!is_array($state['social_image']??null))throw new InvalidArgumentException('ابتدا هر دو تصویر وب‌سایت و شبکه اجتماعی را بارگذاری کنید.');
     if(is_array($state['cms_draft']??null))throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً ساخته شده است.');
     $img=$state['website_image'];$imgId=(string)($img['public_id']??'');if(!function_exists('cms_media_public_id_is_valid')||!cms_media_public_id_is_valid($imgId))throw new InvalidArgumentException('تصویر وب‌سایت معتبر نیست.');
-    $sections=[];foreach(($article['sections']??[])as$s){$h=trim((string)($s['heading']??''));$b=trim((string)($s['body']??''));if($h!==''||$b!=='')$sections[]=['type'=>'text','heading'=>$h,'body'=>$b];}
-    if($sections===[])throw new InvalidArgumentException('متن کامل مقاله خالی است.');
+    $html='';foreach(($article['sections']??[])as$s){$h=trim((string)($s['heading']??''));$b=trim((string)($s['body']??''));$level=(int)($s['level']??2);if(!in_array($level,[2,3],true))$level=2;if($h!=='')$html.='<h'.$level.'>'.htmlspecialchars($h,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'</h'.$level.'>';if($b!==''){foreach(preg_split('/\n\s*\n/u',$b)?:[$b]as$paragraph){$paragraph=trim($paragraph);if($paragraph!=='')$html.='<p>'.nl2br(htmlspecialchars($paragraph,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8')).'</p>';}}}
+    if($html==='')throw new InvalidArgumentException('متن کامل مقاله خالی است.');
+    if(strlen($html)>1048576)throw new InvalidArgumentException('حجم HTML مقاله از حد مجاز بیشتر است.');
+    $sections=[['type'=>'html','html'=>$html]];
     $title=(string)$article['title'];$meta=['content_type'=>'article','title'=>$title,'slug'=>(string)$article['slug'],'excerpt'=>is_string($article['excerpt']??null)?$article['excerpt']:'','seo_keyword'=>is_string($article['focus_keyword']??null)?$article['focus_keyword']:'','seo_title'=>is_string($article['seo_title']??null)?$article['seo_title']:'','seo_description'=>is_string($article['meta_description']??null)?$article['meta_description']:''];
     $content=['title'=>$title,'sections'=>$sections,'featured_image'=>['id'=>$imgId,'url'=>rtrim(CMS_BASE_PATH,'/').'/media.php?id='.rawurlencode($imgId),'alt_text'=>(string)($img['alt_text']??$title)],'categories'=>is_array($article['categories']??null)?$article['categories']:[],'tags'=>is_array($article['tags']??null)?$article['tags']:[],'internal_links'=>is_array($article['internal_links']??null)?$article['internal_links']:[],'external_links'=>is_array($article['external_links']??null)?$article['external_links']:[],'social'=>is_array($article['social']??null)?$article['social']:[]];
     $created=cms_content_repository_create_draft($pdo,$actorId,$meta,$content);
