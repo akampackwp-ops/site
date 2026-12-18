@@ -81,3 +81,7 @@ assert.ok(source.includes("image.loading='lazy';image.decoding='async'"), 'struc
 assert.ok(source.includes('const scheduleSync=()=>') && source.includes('const flushSync=()=>') && source.includes('setTimeout(()=>{syncTimer=0;try{sync();}'), 'frequent text edits must batch JSON serialization and flush pending changes before form submission');
 assert.ok(source.includes('section.heading=heading.textContent||\'\';scheduleSync()') && source.includes('section.body=copy.textContent||\'\';scheduleSync()') && source.includes('section.html=updated;scheduleSync()'), 'visual text edits must update the data model immediately but defer expensive JSON serialization');
 assert.ok(source.includes('setTimeout(refreshCodePreview,320)') && source.includes("code.addEventListener('blur',refreshCodePreview)"), 'HTML code preview must not rebuild its iframe on every keystroke and must refresh on blur');
+
+assert.ok(createForm.includes('data-icon-picker-url') && editForm.includes('data-icon-picker-url'), 'create and edit forms must both configure the icon picker endpoint');
+assert.ok(createForm.includes('data-cms-base') && editForm.includes('data-cms-base'), 'create and edit forms must both expose the CMS base path for local subdirectory and hosted installations');
+assert.ok(createForm.includes("CMS_BASE_PATH === '' ? '/theme/'") && !createForm.includes('</label>\\n<p class="builder-status"'), 'create form must use the same root-safe theme path and valid markup as edit form');
