@@ -79,7 +79,7 @@ function content_studio_social_connections_save(array $input): void {
         if(strlen($target)>512||preg_match('//u',$target)!==1)throw new InvalidArgumentException('شناسه مقصد '.$meta['label'].' معتبر نیست.');
         $hasSecret=!empty($encrypted['value']);
         if($enabled&&(!$hasSecret||$target===''))throw new InvalidArgumentException('برای فعال‌کردن '.$meta['label'].' باید کلید اتصال و شناسه مقصد را ثبت کنید.');
-        if($platform==='instagram'&&$enabled&&!preg_match('/\A[a-zA-Z0-9_-]{3,160}\z/D',$target))throw new InvalidArgumentException('شناسه حساب اینستاگرام معتبر نیست.');
+        if($platform==='instagram'&&$enabled){if(!preg_match('/\A[a-zA-Z0-9_-]{3,160}\z/D',$target))throw new InvalidArgumentException('شناسه حساب اینستاگرام معتبر نیست.');$accountIds=array_column(is_array($previous['accounts']??null)?$previous['accounts']:[],'id');if(!in_array($target,$accountIds,true))throw new InvalidArgumentException('ابتدا فهرست حساب‌های فعال Chirpie را دریافت و یک حساب معتبر انتخاب کنید.');}
         $saved[$platform]=['enabled'=>$enabled,'target'=>$target,'secret'=>$encrypted,'accounts'=>is_array($previous['accounts']??null)?$previous['accounts']:[],'updated_at'=>gmdate(DATE_ATOM)];
     }
     content_studio_json_write(content_studio_social_connections_path(),['schema'=>1,'platforms'=>$saved,'updated_at'=>gmdate(DATE_ATOM)]);
@@ -123,9 +123,10 @@ function content_studio_social_refresh_instagram_accounts(): array {
     }
     $accounts=array_slice($accounts,0,100);if($accounts===[])throw new RuntimeException('هیچ حساب فعال اینستاگرامی در Chirpie پیدا نشد.');
     $stored['platforms']['instagram']['accounts']=$accounts;
-    if(count(array_filter($accounts,static fn(array $a):bool=>$a['is_active']))===1){
-        foreach($accounts as$account)if($account['is_active'])$stored['platforms']['instagram']['target']=$account['id'];
-    }
+    $activeAccounts=array_values(array_filter($accounts,static fn(array $a):bool=>$a['is_active']));
+    $currentTarget=(string)($stored['platforms']['instagram']['target']??'');
+    $activeIds=array_column($activeAccounts,'id');
+    if(!in_array($currentTarget,$activeIds,true))$stored['platforms']['instagram']['target']=count($activeAccounts)===1?(string)$activeAccounts[0]['id']:'';
     $stored['updated_at']=gmdate(DATE_ATOM);content_studio_json_write(content_studio_social_connections_path(),$stored);
     return $accounts;
 }
