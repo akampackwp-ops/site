@@ -51,6 +51,9 @@ $assert($createSource !== '' && $updateSource !== '' && $deleteSource !== ''
     && strpos($updateSource, 'cms_authorization_lock_permission($pdo, $actorId, \'content.manage\')') < strpos($updateSource, 'cms_content_json_save(')
     && strpos($deleteSource, '$pdo->beginTransaction();') < strpos($deleteSource, 'cms_authorization_lock_permission($pdo, $actorId, \'content.manage\')')
     && strpos($deleteSource, 'cms_authorization_lock_permission($pdo, $actorId, \'content.manage\')') < strpos($deleteSource, '$pdo->prepare(')
+    && str_contains($createSource, '$authorId < 1')
+    && str_contains($updateSource, '$actorId < 1')
+    && str_contains($deleteSource, '$actorId < 1')
     && str_contains($createSource, '$pdo->rollBack();')
     && str_contains($updateSource, '$pdo->rollBack();')
     && str_contains($deleteSource, '$pdo->rollBack();'),
