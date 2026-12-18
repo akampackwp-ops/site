@@ -341,6 +341,7 @@ const libraryPicker=(()=>{
    if(url.origin!==window.location.origin||!url.pathname.endsWith('/admin/section-library.php')||url.username||url.password||url.search||url.hash)throw new Error('invalid library endpoint');
    const response=await fetch(url.href,{credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'text/html'}});
    if(!response.ok||response.redirected||!response.body)throw new Error('library unavailable');
+   if((response.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='text/html')throw new Error('unexpected library response type');
    const declaredLength=Number(response.headers.get('content-length')||0);
    if(declaredLength>2*1024*1024)throw new Error('library too large');
    const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});let html='',received=0;
