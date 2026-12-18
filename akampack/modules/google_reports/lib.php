@@ -100,8 +100,12 @@ function google_reports_expected_redirect_uri(string $siteUrl): string {
         return '';
     }
     $host = strtolower((string) $parts['host']);
-    if (filter_var($host, FILTER_VALIDATE_IP) === false
-        && (preg_match('/\\A(?=.{1,253}\\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\z/D', $host) !== 1)) {
+    if (filter_var($host, FILTER_VALIDATE_IP) !== false
+        || !str_contains($host, '.')
+        || $host === 'localhost'
+        || str_ends_with($host, '.localhost')
+        || str_ends_with($host, '.local')
+        || preg_match('/\\A(?=.{1,253}\\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\z/D', $host) !== 1) {
         return '';
     }
     $port = isset($parts['port']) ? (int) $parts['port'] : 443;
