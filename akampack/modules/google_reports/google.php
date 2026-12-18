@@ -67,6 +67,8 @@ function google_reports_oauth_callback(string $code,string $state,int $currentUs
     $c=google_reports_config();$redirect=(string)($c['redirect_uri']??'');
     $token=google_reports_token_request(['code'=>$code,'code_verifier'=>$verifier,'redirect_uri'=>$redirect,'grant_type'=>'authorization_code']);
     google_reports_store_tokens($token);
+    $stored=google_reports_json_read(google_reports_config_path(),['schema'=>1]);
+    if(empty($stored['refresh_token']['value']))throw new RuntimeException('گوگل مجوز ماندگار صادر نکرد؛ دسترسی برنامه را از حساب گوگل لغو و دوباره با اجازه کامل متصل کنید.');
     try { google_reports_refresh_properties(); }
     catch(Throwable $e) {
         error_log('Google Reports property discovery failed: '.get_class($e));
