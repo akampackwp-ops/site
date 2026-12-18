@@ -54,6 +54,8 @@ $assert(str_contains($preview, "style-src 'self' 'unsafe-inline'"), 'private pre
 $renderer = (string) file_get_contents($root . '/app/content_renderer.php');
 $assert(str_contains($renderer, 'cms_content_render_image_url_is_valid($value)'), 'HTML section HTTPS URLs use the strict URL validator');
 $assert(str_contains($renderer, "if (\$rel !== 'stylesheet' || !cms_content_render_image_url_is_valid(\$href))") && str_contains($renderer, 'A style element needs no HTML attributes'), 'custom HTML stylesheet and style elements cannot bypass attribute sanitization');
+$assert(str_contains($renderer, "['fill', 'stroke', 'stop-color']") && str_contains($renderer, 'url\\\\(#[A-Za-z0-9_.:-]+\\\\)'), 'custom SVG paint attributes cannot reference remote resources');
+$assert(str_contains($renderer, "\$name === 'xmlns'") && str_contains($renderer, "http://www.w3.org/2000/svg"), 'custom SVG namespace is restricted to the standard SVG namespace');
 $publicIndex = (string) file_get_contents($root . '/index.php');
 $assert(str_contains($publicIndex, "!empty($settings['homepage_page_id'])"), 'Public root resolves the configured homepage page');
 $assert(str_contains($publicIndex, "!is_array($item) && $pageSlug === null && $articleSlug === null"), 'Configured homepage does not override explicit content URLs');
