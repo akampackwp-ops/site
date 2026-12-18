@@ -57,6 +57,14 @@ $items = $pdo->query(
 .seo-state{display:inline-block;padding:4px 8px;border-radius:6px;background:#edf6f0;color:#326344;font-size:10px}
 .seo-state.missing{background:#fff3e5;color:#986020}
 .seo-actions{white-space:nowrap}
+.seo-tools{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.seo-tools a,.seo-tools button{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:8px 13px;border:1px solid #dce6e9;border-radius:8px;background:#fff;color:#24566d;font:inherit;font-size:12px;text-decoration:none;cursor:pointer}
+.seo-tools a.primary{background:#24566d;border-color:#24566d;color:#fff}
+.seo-import{display:flex;flex-wrap:wrap;gap:9px;align-items:end;margin-top:12px}
+.seo-import label{display:grid;gap:6px;color:#71808a;font-size:11px}
+.seo-import input[type=file]{max-width:100%;font:inherit;font-size:11px}
+.seo-import button{min-height:36px;padding:7px 13px;border:0;border-radius:8px;background:#e8f4f1;color:#174e50;font:inherit;font-size:12px;cursor:pointer}
+.seo-notice{margin:12px 0;padding:11px 14px;border-radius:8px;background:#edf6f0;color:#326344;font-size:12px}
 @media(max-width:760px){.seo-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.seo-page{padding:22px 14px 40px}.seo-head{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
@@ -65,12 +73,26 @@ $items = $pdo->query(
 <main class="seo-page">
 <header class="seo-head">
 <div><p class="eyebrow">بهینه‌سازی برای موتورهای جست‌وجو</p><h1>مدیریت سئو</h1><p>وضعیت اطلاعات سئوی برگه‌ها و مقالات را بررسی کنید. ویرایش عنوان و توضیحات هر محتوا از صفحه ویرایش همان محتوا انجام می‌شود.</p></div>
+<div class="seo-tools">
+<a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/seo-export.php') ?>">دریافت بسته سئو</a>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/seo-export.php?mode=ai') ?>">دریافت AI</a>
+</div>
 </header>
+<?php if (isset($_GET['imported']) && ctype_digit((string) $_GET['imported'])): ?><p class="seo-notice"><?= (int) $_GET['imported'] ?> ردیف اطلاعات سئو با موفقیت وارد شد. محتوای برگه‌ها و مقالات تغییر نکرد.</p><?php endif; ?>
 <section class="seo-stats" aria-label="خلاصه وضعیت سئو">
 <div class="seo-stat"><span>کل محتوا</span><strong><?= (int) ($summary['total'] ?? 0) ?></strong></div>
 <div class="seo-stat"><span>محتوای منتشرشده</span><strong><?= (int) ($summary['published'] ?? 0) ?></strong></div>
 <div class="seo-stat"><span>عنوان سئو تکمیل‌نشده</span><strong><?= (int) ($summary['missing_title'] ?? 0) ?></strong></div>
 <div class="seo-stat"><span>توضیحات سئو تکمیل‌نشده</span><strong><?= (int) ($summary['missing_description'] ?? 0) ?></strong></div>
+</section>
+<section class="seo-panel">
+<h2>ورود بسته تکمیل‌شده</h2>
+<p class="seo-hint">فایل JSON تکمیل‌شده را بارگذاری کن. فقط عنوان، توضیحات و کلیدواژه سئو به‌روزرسانی می‌شود؛ متن و ساختار برگه‌ها و مقالات دست‌نخورده می‌ماند. بسته‌های قدیمی، در صورت تغییر محتوای اصلی، پذیرفته نمی‌شوند.</p>
+<form class="seo-import" method="post" enctype="multipart/form-data" action="<?= cms_escape(CMS_BASE_PATH . '/admin/seo-import.php') ?>">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<label>فایل بسته سئو<input type="file" name="package" accept=".json,application/json" required></label>
+<button type="submit">واردکردن اطلاعات سئو</button>
+</form>
 </section>
 <section class="seo-panel">
 <h2>بررسی سئوی محتوا</h2>
