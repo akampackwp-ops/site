@@ -79,7 +79,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         // Keep only the current source in memory; export rows are ordered by source ID and locale.
         $sourceCache = [];
         $query = $pdo->prepare(
-            'SELECT public_id, content_type, slug, title, excerpt, seo_title, seo_description, status, source_hash
+            'SELECT public_id, content_type, slug, title, excerpt, seo_keyword, seo_title, seo_description, status, source_hash
              FROM content_items WHERE public_id = :public_id LIMIT 1'
         );
         $query->execute(['public_id' => $sourceContentId]);
@@ -111,6 +111,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'excerpt' => $source['excerpt'],
             'seo_title' => $source['seo_title'],
             'seo_description' => $source['seo_description'],
+            'seo_keyword' => $source['seo_keyword'],
         ],
         'target' => [
             'locale' => $targetLocale,
@@ -121,6 +122,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'category_slug' => '',
             'seo_title' => '',
             'seo_description' => '',
+            'seo_keyword' => '',
         ],
         'segments' => $segments,
         'instructions' => [
@@ -266,6 +268,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         'category' => 190,
         'seo_title' => 360,
         'seo_description' => 500,
+        'seo_keyword' => 255,
     ];
     foreach ($metadataLimits as $field => $limit) {
         if (isset($target[$field]) && (!is_string($target[$field])
@@ -288,6 +291,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
             'category' => trim((string) ($target['category'] ?? '')),
             'seo_title' => trim((string) ($target['seo_title'] ?? '')),
             'seo_description' => trim((string) ($target['seo_description'] ?? '')),
+            'seo_keyword' => trim((string) ($target['seo_keyword'] ?? '')),
         ],
         'source_revision' => $loaded['document']['revision'],
         'source_hash' => $loaded['hash'],
@@ -1194,11 +1198,11 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
                 (source_content_id, content_type, locale, slug, title, source_revision, source_hash, status,
                  pending_category_id, pending_slug, pending_title, pending_excerpt,
                  pending_body_html_path, pending_body_html_hash, pending_source_revision,
-                 pending_source_hash, pending_seo_title, pending_seo_description)
+                 pending_source_hash, pending_seo_title, pending_seo_description, pending_seo_keyword)
              VALUES
                 (:source_content_id, :content_type, :locale, :slug, :title, :source_revision, :source_hash, 'review',
                  :category_id, :slug, :title, :excerpt, :body_html_path, :body_html_hash,
-                 :source_revision, :source_hash, :seo_title, :seo_description)
+                  :source_revision, :source_hash, :seo_title, :seo_description, :seo_keyword)
              ON DUPLICATE KEY UPDATE
                 pending_category_id = VALUES(pending_category_id),
                 pending_slug = VALUES(pending_slug),
@@ -1209,7 +1213,8 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
                 pending_source_revision = VALUES(pending_source_revision),
                 pending_source_hash = VALUES(pending_source_hash),
                 pending_seo_title = VALUES(pending_seo_title),
-                pending_seo_description = VALUES(pending_seo_description)"
+                pending_seo_description = VALUES(pending_seo_description),
+                pending_seo_keyword = VALUES(pending_seo_keyword)"
         );
         $statement->execute([
             'source_content_id' => $result['source_content_id'],
@@ -1225,6 +1230,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
             'source_hash' => $result['source_hash'],
             'seo_title' => $result['metadata']['seo_title'] !== '' ? $result['metadata']['seo_title'] : null,
             'seo_description' => $result['metadata']['seo_description'] !== '' ? $result['metadata']['seo_description'] : null,
+            'seo_keyword' => $result['metadata']['seo_keyword'] !== '' ? $result['metadata']['seo_keyword'] : null,
         ]);
         $pdo->commit();
     } catch (Throwable $exception) {
@@ -1643,6 +1649,7 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     $publishExcerpt = (string) (($entry['pending_excerpt'] ?? '') !== '' ? $entry['pending_excerpt'] : ($entry['excerpt'] ?? ''));
     $publishSeoTitle = (string) (($entry['pending_seo_title'] ?? '') !== '' ? $entry['pending_seo_title'] : ($entry['seo_title'] ?? ''));
     $publishSeoDescription = (string) (($entry['pending_seo_description'] ?? '') !== '' ? $entry['pending_seo_description'] : ($entry['seo_description'] ?? ''));
+    $publishSeoKeyword = (string) (($entry['pending_seo_keyword'] ?? '') !== '' ? $entry['pending_seo_keyword'] : ($entry['seo_keyword'] ?? ''));
     $publishCategoryId = $entry['pending_category_id'] ?? $entry['category_id'];
     $publishSourceHash = (string) (($entry['pending_source_hash'] ?? '') !== '' ? $entry['pending_source_hash'] : $entry['source_hash']);
     $publishSourceRevision = $entry['pending_source_revision'] ?? $entry['source_revision'];
@@ -1767,11 +1774,11 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
              SET category_id = :category_id, slug = :slug, title = :title, excerpt = :excerpt,
                  body_html_path = :body_html_path, body_html_hash = :body_html_hash,
                  source_revision = :source_revision, source_hash = :source_hash,
-                 seo_title = :seo_title, seo_description = :seo_description,
+                 seo_title = :seo_title, seo_description = :seo_description, seo_keyword = :seo_keyword,
                  pending_category_id = NULL, pending_slug = NULL, pending_title = NULL,
                  pending_excerpt = NULL, pending_body_html_path = NULL, pending_body_html_hash = NULL,
                  pending_source_revision = NULL, pending_source_hash = NULL,
-                 pending_seo_title = NULL, pending_seo_description = NULL,
+                 pending_seo_title = NULL, pending_seo_description = NULL, pending_seo_keyword = NULL,
                  status = 'published', html_path = :html_path, html_hash = :html_hash,
                  equivalence_verified = 1, verified_by = :actor, verified_at = CURRENT_TIMESTAMP,
                  published_at = CURRENT_TIMESTAMP
@@ -1788,7 +1795,8 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
             'source_hash' => $publishSourceHash,
             'seo_title' => $publishSeoTitle !== '' ? $publishSeoTitle : null,
             'seo_description' => $publishSeoDescription !== '' ? $publishSeoDescription : null,
-            'html_path' => $publicRelative,
+            'seo_keyword' => $publishSeoKeyword !== '' ? $publishSeoKeyword : null,
+            'html_path => $publicRelative,
             'html_hash' => hash('sha256', $document),
             'actor' => $actorId > 0 ? $actorId : null,
             'id' => (int) $entry['id'],
