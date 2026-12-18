@@ -1,0 +1,201 @@
+<?php
+declare(strict_types=1);
+
+const GOOGLE_REPORTS_VERSION = 1;
+const GOOGLE_REPORTS_MAX_JSON_BYTES = 12582912;
+const GOOGLE_REPORTS_GITHUB_API = 'https://api.github.com';
+
+function google_reports_root(): string {
+    if (!defined('CMS_PRIVATE_PATH')) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
+    return CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'google_reports';
+}
+function google_reports_storage_bootstrap(): void {
+    $root = google_reports_root();
+    foreach ([dirname($root), $root, $root.'/snapshots', $root.'/requests', $root.'/history', $root.'/queue'] as $dir) {
+        if (is_link($dir)) throw new RuntimeException('مسیر ذخیره‌سازی ماژول امن نیست.');
+        if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) throw new RuntimeException('ساخت فضای خصوصی ماژول ممکن نشد.');
+        if (realpath($dir) === false || !is_readable($dir) || !is_writable($dir)) throw new RuntimeException('فضای خصوصی ماژول قابل دسترسی نیست.');
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($dir, 0700);
+    }
+}
+function google_reports_json_read(string $path, array $default = []): array {
+    if (is_link($path)) throw new RuntimeException('فایل JSON ماژول معتبر نیست.');
+    if (!is_file($path)) return $default;
+    if (!is_readable($path) || filesize($path) > GOOGLE_REPORTS_MAX_JSON_BYTES) throw new RuntimeException('حجم یا دسترسی فایل JSON معتبر نیست.');
+    $raw = file_get_contents($path);
+    $value = is_string($raw) ? json_decode($raw, true, 64, JSON_THROW_ON_ERROR) : null;
+    if (!is_array($value) || array_is_list($value)) throw new RuntimeException('ساختار JSON ماژول معتبر نیست.');
+    return $value;
+}
+function google_reports_json_write(string $path, array $value): void {
+    $dir = dirname($path);
+    if (is_link($dir) || !is_dir($dir) || is_link($path) || (file_exists($path) && !is_file($path))) throw new RuntimeException('مسیر ذخیره JSON معتبر نیست.');
+    $json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)."\n";
+    if (strlen($json) > GOOGLE_REPORTS_MAX_JSON_BYTES) throw new RuntimeException('حجم بسته از حد مجاز بیشتر است.');
+    $tmp = $path.'.tmp.'.bin2hex(random_bytes(8));
+    $handle = @fopen($tmp, 'x+b');
+    if (!is_resource($handle)) throw new RuntimeException('فایل موقت ساخته نشد.');
+    try {
+        if (PHP_OS_FAMILY !== 'Windows') @chmod($tmp, 0600);
+        if (fwrite($handle, $json) !== strlen($json) || !fflush($handle)) throw new RuntimeException('ذخیره فایل کامل نشد.');
+    } finally { fclose($handle); }
+    if (!@rename($tmp, $path)) { @unlink($tmp); throw new RuntimeException('ذخیره اتمیک فایل ناموفق بود.'); }
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+}
+function google_reports_key(): string {
+    $path = google_reports_root().'/secret.key';
+    if (is_link($path)) throw new RuntimeException('کلید رمزنگاری معتبر نیست.');
+    if (!is_file($path)) {
+        $key = random_bytes(32);
+        $h = @fopen($path, 'x+b');
+        if (!is_resource($h)) {
+            if (!is_file($path) || is_link($path)) throw new RuntimeException('ساخت کلید رمزنگاری ناموفق بود.');
+        } else {
+            if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+            if (fwrite($h, $key) !== 32 || !fflush($h)) { fclose($h); @unlink($path); throw new RuntimeException('ذخیره کلید رمزنگاری ناموفق بود.'); }
+            fclose($h);
+            return $key;
+        }
+    }
+    $key = file_get_contents($path);
+    if (!is_string($key) || strlen($key) !== 32) throw new RuntimeException('کلید رمزنگاری ماژول معتبر نیست.');
+    return $key;
+}
+function google_reports_encrypt(string $plain): array {
+    if ($plain === '') return [];
+    $iv = random_bytes(12); $tag = '';
+    $cipher = openssl_encrypt($plain, 'aes-256-gcm', google_reports_key(), OPENSSL_RAW_DATA, $iv, $tag, 'google-reports-v1', 16);
+    if (!is_string($cipher)) throw new RuntimeException('رمزنگاری اطلاعات محرمانه ناموفق بود.');
+    return ['iv'=>base64_encode($iv), 'tag'=>base64_encode($tag), 'value'=>base64_encode($cipher)];
+}
+function google_reports_decrypt(array $box): string {
+    if (empty($box['value'])) return '';
+    $iv = base64_decode((string)($box['iv']??''), true); $tag = base64_decode((string)($box['tag']??''), true); $cipher = base64_decode((string)$box['value'], true);
+    if (!is_string($iv) || strlen($iv)!==12 || !is_string($tag) || strlen($tag)!==16 || !is_string($cipher)) throw new RuntimeException('اطلاعات رمزنگاری‌شده معتبر نیست.');
+    $plain = openssl_decrypt($cipher, 'aes-256-gcm', google_reports_key(), OPENSSL_RAW_DATA, $iv, $tag, 'google-reports-v1');
+    if (!is_string($plain)) throw new RuntimeException('رمزگشایی اطلاعات محرمانه ناموفق بود.');
+    return $plain;
+}
+function google_reports_config_path(): string { return google_reports_root().'/config.json'; }
+function google_reports_config(): array {
+    $c = google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
+    foreach (['oauth_client_secret','github_token'] as $key) $c[$key] = google_reports_decrypt(is_array($c[$key]??null)?$c[$key]:[]);
+    return $c;
+}
+function google_reports_config_save(array $input): array {
+    $old = google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
+    $repo = trim((string)($input['repository']??$old['repository']??''));
+    $branch = trim((string)($input['branch']??$old['branch']??'main'));
+    $clientId = trim((string)($input['oauth_client_id']??$old['oauth_client_id']??''));
+    $redirect = trim((string)($input['redirect_uri']??$old['redirect_uri']??''));
+    $siteUrl = trim((string)($input['site_url']??$old['site_url']??''));
+    $secret = trim((string)($input['oauth_client_secret']??''));
+    $github = trim((string)($input['github_token']??''));
+    if ($repo!=='' && !preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repo)) throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
+    if ($branch==='' || strlen($branch)>120 || preg_match('/[\x00-\x20~^:?*\\\\]/',$branch)) throw new InvalidArgumentException('شاخه GitHub معتبر نیست.');
+    if ($clientId!=='' && (strlen($clientId)>512 || !str_contains($clientId,'.apps.googleusercontent.com'))) throw new InvalidArgumentException('شناسه OAuth گوگل معتبر نیست.');
+    if ($redirect!=='' && (!filter_var($redirect,FILTER_VALIDATE_URL) || parse_url($redirect,PHP_URL_SCHEME)!=='https')) throw new InvalidArgumentException('نشانی بازگشت OAuth باید HTTPS باشد.');
+    if ($siteUrl!=='' && (!filter_var($siteUrl,FILTER_VALIDATE_URL) || !in_array(parse_url($siteUrl,PHP_URL_SCHEME),['http','https'],true))) throw new InvalidArgumentException('نشانی سایت معتبر نیست.');
+    $saved = ['schema'=>1,'repository'=>$repo,'branch'=>$branch,'oauth_client_id'=>$clientId,'redirect_uri'=>$redirect,'site_url'=>rtrim($siteUrl,'/'),'oauth_client_secret'=>is_array($old['oauth_client_secret']??null)?$old['oauth_client_secret']:[],'github_token'=>is_array($old['github_token']??null)?$old['github_token']:[],'updated_at'=>gmdate(DATE_ATOM)];
+    if ($secret!=='') { if(strlen($secret)>4096) throw new InvalidArgumentException('کلید OAuth بیش از حد مجاز است.'); $saved['oauth_client_secret']=google_reports_encrypt($secret); }
+    if ($github!=='') { if(strlen($github)>4096) throw new InvalidArgumentException('توکن GitHub بیش از حد مجاز است.'); $saved['github_token']=google_reports_encrypt($github); }
+    if ($clientId==='' || $secret==='' && empty($saved['oauth_client_secret']['value'])) {
+        if ($clientId==='') $saved['oauth_client_secret']=[];
+    }
+    google_reports_json_write(google_reports_config_path(),$saved);
+    return google_reports_config();
+}
+function google_reports_schedule_path(): string { return google_reports_root().'/schedule.json'; }
+function google_reports_schedule(): array {
+    return google_reports_json_read(google_reports_schedule_path(), ['schema'=>1,'enabled'=>false,'interval_days'=>7,'start_date'=>date('Y-m-d'),'timezone'=>'Asia/Tehran','last_run_at'=>'','next_run_at'=>'']);
+}
+function google_reports_schedule_save(array $input): array {
+    $enabled=($input['enabled']??'')==='1';
+    $interval=filter_var($input['interval_days']??7,FILTER_VALIDATE_INT);
+    $start=(string)($input['start_date']??'');$timezone=(string)($input['timezone']??'Asia/Tehran');
+    if(!is_int($interval)||$interval<1||$interval>90) throw new InvalidArgumentException('فاصله تحلیل باید بین ۱ تا ۹۰ روز باشد.');
+    $zone=timezone_open($timezone);if(!$zone)throw new InvalidArgumentException('منطقه زمانی معتبر نیست.');
+    $date=DateTimeImmutable::createFromFormat('!Y-m-d',$start,$zone);$errors=DateTimeImmutable::getLastErrors();
+    if(!$date||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d')!==$start)throw new InvalidArgumentException('تاریخ شروع معتبر نیست.');
+    $old=google_reports_schedule();$next=(string)($old['next_run_at']??'');
+    if($next===''||$enabled!==!empty($old['enabled'])||$interval!==(int)($old['interval_days']??7)||$start!==(string)($old['start_date']??''))$next=$date->setTime(8,0)->format(DATE_ATOM);
+    $saved=['schema'=>1,'enabled'=>$enabled,'interval_days'=>$interval,'start_date'=>$start,'timezone'=>$zone->getName(),'last_run_at'=>(string)($old['last_run_at']??''),'next_run_at'=>$next,'updated_at'=>gmdate(DATE_ATOM)];
+    google_reports_json_write(google_reports_schedule_path(),$saved);return $saved;
+}
+function google_reports_github_request(string $method,string $path,array $payload=[]): array {
+    $c=google_reports_config();$repo=(string)($c['repository']??'');$token=(string)($c['github_token']??'');$branch=(string)($c['branch']??'main');
+    if($repo===''||$token==='')throw new RuntimeException('اتصال GitHub در تنظیمات ماژول کامل نیست.');
+    if(!preg_match('#\A(?:\.kaveh/(?:orders|deliveries)/google_reports)(?:/[a-zA-Z0-9_.-]+)*\z#D',$path))throw new RuntimeException('مسیر فایل GitHub مجاز نیست.');
+    $url=GOOGLE_REPORTS_GITHUB_API.'/repos/'.$repo.'/contents/'.implode('/',array_map('rawurlencode',explode('/',$path)));
+    $resolve=[];$records=@dns_get_record('api.github.com',DNS_A|DNS_AAAA);
+    foreach(is_array($records)?$records:[] as $record){$ip=(string)($record['ip']??$record['ipv6']??'');if($ip===''||!filter_var($ip,FILTER_VALIDATE_IP,(str_contains($ip,':')?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE))continue;$resolve[]='api.github.com:443:'.(str_contains($ip,':')?'['.$ip.']':$ip);}
+    if(!$resolve)throw new RuntimeException('نشانی امن GitHub قابل تأیید نیست.');
+    $ch=curl_init($url);$headers=['Authorization: Bearer '.$token,'Accept: application/vnd.github+json','X-GitHub-Api-Version: 2022-11-28','User-Agent: Kaveh-Google-Reports'];
+    $opts=[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_RESOLVE=>array_values(array_unique($resolve)),CURLOPT_MAXFILESIZE=>GOOGLE_REPORTS_MAX_JSON_BYTES];
+    if($payload!==[])$opts[CURLOPT_POSTFIELDS]=json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+    curl_setopt_array($ch,$opts);$raw=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$err=curl_error($ch);curl_close($ch);
+    if(!is_string($raw)||strlen($raw)>GOOGLE_REPORTS_MAX_JSON_BYTES)throw new RuntimeException('پاسخ GitHub معتبر نیست: '.$err);
+    $data=json_decode($raw,true);
+    if($status===404&&$method==='GET')return [];
+    if($status<200||$status>=300||!is_array($data))throw new RuntimeException('ارتباط GitHub ناموفق بود (HTTP '.$status.').');
+    return $data;
+}
+function google_reports_github_list(string $path): array {
+    $data=google_reports_github_request('GET',$path);
+    return array_values(array_filter(is_array($data)?$data:[],static fn($v)=>is_array($v)&&($v['type']??'')==='file'));
+}
+function google_reports_github_read(string $path): array {
+    $data=google_reports_github_request('GET',$path);
+    if(!is_array($data)||!isset($data['content']))throw new RuntimeException('فایل GitHub قابل خواندن نیست.');
+    $raw=base64_decode(str_replace("\n",'',(string)$data['content']),true);
+    if(!is_string($raw)||strlen($raw)>GOOGLE_REPORTS_MAX_JSON_BYTES)throw new RuntimeException('محتوای فایل GitHub معتبر نیست.');
+    $decoded=json_decode($raw,true);
+    if(!is_array($decoded)||array_is_list($decoded))throw new RuntimeException('ساختار بسته GitHub معتبر نیست.');
+    return $decoded;
+}
+function google_reports_github_write(string $path,array $data,string $message): array {
+    $existing=google_reports_github_request('GET',$path);
+    $json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";
+    if(strlen($json)>GOOGLE_REPORTS_MAX_JSON_BYTES)throw new RuntimeException('حجم بسته از حد مجاز بیشتر است.');
+    $payload=['message'=>$message,'content'=>base64_encode($json),'branch'=>(string)(google_reports_config()['branch']??'main')];
+    if(isset($existing['sha']))$payload['sha']=$existing['sha'];
+    return google_reports_github_request('PUT',$path,$payload);
+}
+function google_reports_create_analysis_package(array $snapshot,string $trigger='manual'): array {
+    $id='gr-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
+    $package=['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_request','request_id'=>$id,'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>$snapshot['site']??[],'period'=>$snapshot['period']??[],'data'=>$snapshot['data']??[],'analysis_contract'=>['language'=>'fa','requirements'=>['فقط از داده‌های همین بسته استفاده کن.','عدد، روند، علت یا صفحه‌ای را حدس نزن.','برای هر نتیجه به شواهد و بازه زمانی اشاره کن.','داده ناقص یا محدودشده را صریح اعلام کن.','خروجی را به شکل JSON مطابق delivery.schema.json بساز.'],'sections'=>['overview','findings','actions'],'no_openai_api'=>true]];
+    $file=$id.'.json';$local=google_reports_root().'/requests/'.$file;
+    google_reports_json_write($local,['request_id'=>$id,'github_path'=>'.kaveh/orders/google_reports/'.$file,'status'=>'sent','created_at'=>gmdate(DATE_ATOM)]);
+    google_reports_github_write('.kaveh/orders/google_reports/'.$file,$package,'Add Google reports analysis request '.$id);
+    return ['request_id'=>$id,'file'=>$file,'path'=>'.kaveh/orders/google_reports/'.$file];
+}
+function google_reports_history(): array {
+    $items=[];foreach(glob(google_reports_root().'/history/*.json')?:[] as $path){if(is_link($path)||!is_file($path))continue;try{$items[]=google_reports_json_read($path);}catch(Throwable $e){}}
+    usort($items,static fn(array $a,array $b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));return $items;
+}
+function google_reports_sync_deliveries(): array {
+    $files=google_reports_github_list('.kaveh/deliveries/google_reports');$imported=[];$ignored=[];
+    foreach($files as $file){
+        $name=(string)($file['name']??'');if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
+        $path='.kaveh/deliveries/google_reports/'.$name;
+        $delivery=google_reports_github_read($path);
+        if(($delivery['schema_version']??null)!==1||($delivery['module']??'')!=='google_reports'||($delivery['package_type']??'')!=='analysis_delivery'||!is_string($delivery['request_id']??null)||!is_array($delivery['analysis']??null)){ $ignored[]=$name;continue; }
+        $requestPath=google_reports_root().'/requests/'.$delivery['request_id'].'.json';
+        if(!is_file($requestPath)){$ignored[]=$name;continue;}
+        $local=google_reports_json_read($requestPath);
+        if(!empty($local['imported']))continue;
+        $history=['schema_version'=>1,'request_id'=>$delivery['request_id'],'created_at'=>(string)($delivery['created_at']??gmdate(DATE_ATOM)),'received_at'=>gmdate(DATE_ATOM),'site'=>$delivery['site']??[],'period'=>$delivery['period']??[],'analysis'=>$delivery['analysis'],'evidence'=>$delivery['evidence']??[],'actions'=>$delivery['actions']??[],'source_file'=>$path];
+        google_reports_json_write(google_reports_root().'/history/'.$delivery['request_id'].'.json',$history);
+        $local['imported']=true;$local['imported_at']=gmdate(DATE_ATOM);$local['delivery_path']=$path;google_reports_json_write($requestPath,$local);
+        $imported[]=$delivery['request_id'];
+    }
+    return ['imported'=>$imported,'ignored'=>$ignored];
+}
+function google_reports_next_due(array $schedule): bool {
+    if(empty($schedule['enabled']))return false;
+    $zone=new DateTimeZone((string)($schedule['timezone']??'Asia/Tehran'));
+    $now=new DateTimeImmutable('now',$zone);$start=new DateTimeImmutable((string)($schedule['start_date']??'today'),$zone);
+    if($now<$start->setTime(0,0))return false;
+    $next=(string)($schedule['next_run_at']??'');
+    return $next===''||$now>=new DateTimeImmutable($next);
+}
