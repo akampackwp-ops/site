@@ -167,8 +167,17 @@ function google_reports_config_save(array $input): array {
     $branch = trim((string)(array_key_exists('branch',$input)?$input['branch']:($old['branch']??'main')));
     $clientId = trim((string)(array_key_exists('oauth_client_id',$input)?$input['oauth_client_id']:($old['oauth_client_id']??'')));
     $redirectUri = trim((string)(array_key_exists('redirect_uri',$input)?$input['redirect_uri']:($old['redirect_uri']??'')));
+    $siteUrl = trim((string)(array_key_exists('site_url',$input)?$input['site_url']:($old['site_url']??'')));
+    $propertyType = trim((string)(array_key_exists('gsc_property_type',$input)?$input['gsc_property_type']:($old['gsc_property_type']??'url-prefix')));
+    $googleEmail = trim((string)(array_key_exists('google_email',$input)?$input['google_email']:($old['google_email']??'')));
     $secret = trim((string)($input['oauth_client_secret']??''));
 
+    if ($siteUrl!=='') {
+        $siteParts=parse_url($siteUrl);
+        if(!is_array($siteParts)||!in_array(strtolower((string)($siteParts['scheme']??'')),['http','https'],true)||empty($siteParts['host'])||isset($siteParts['user'])||isset($siteParts['pass'])||isset($siteParts['query'])||isset($siteParts['fragment'])||filter_var($siteUrl,FILTER_VALIDATE_URL)===false) throw new InvalidArgumentException('آدرس سایت معتبر نیست؛ نمونه: https://www.example.com/');
+    }
+    if(!in_array($propertyType,['domain','url-prefix'],true)) throw new InvalidArgumentException('نوع مالکیت Search Console معتبر نیست.');
+    if($googleEmail!==''&&!filter_var($googleEmail,FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('ایمیل حساب گوگل معتبر نیست.');
     if ($repo!=='' && (!preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D',$repo) || array_intersect(explode('/',$repo),['.','..']))) {
         throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
     }
@@ -191,7 +200,9 @@ function google_reports_config_save(array $input): array {
     $saved['repository'] = $repo;
     $saved['branch'] = $branch;
     $saved['oauth_client_id'] = $clientId;
-    unset($saved['site_url']);
+    $saved['site_url'] = $siteUrl;
+    $saved['gsc_property_type'] = $propertyType;
+    $saved['google_email'] = $googleEmail;
     $saved['redirect_uri'] = $redirectUri;
     $saved['oauth_client_secret'] = is_array($old['oauth_client_secret']??null) ? $old['oauth_client_secret'] : [];
     unset($saved['github_token']);
