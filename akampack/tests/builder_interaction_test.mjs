@@ -11,7 +11,7 @@ const required = [
   "const makeInsertButton=index=>",
   "canvas.append(makeInsertButton(data.sections.length))",
   "builder-library-dialog",
-  "preview.srcdoc=",
+  "frame.srcdoc=",
   "root.dataset.sectionLibraryUrl",
   "root.dataset.themeBase",
   "frame.setAttribute('sandbox','allow-same-origin')",
@@ -19,8 +19,8 @@ const required = [
   "contentEditable='true'",
   "mediaPicker(item=>",
   "linkPicker(anchor,(value,textValue)=>",
-  "افزودن پیوند به متن انتخاب‌شده",
-  "range.extractContents()",
+  "ویرایش متن و پیوند",
+  "const walker=doc.createTreeWalker(anchor,NodeFilter.SHOW_TEXT)",
   "const safeLink=value=>",
   "const linkPicker=(()=>{",
   "const anchor=target.closest('a')",
@@ -30,7 +30,7 @@ const required = [
   "data-mode-visual",
   "data-mode-code",
   "new DOMParser().parseFromString(raw,'text/html')",
-  "type:'html',html:(index===0?importedStyles:'')+node.outerHTML",
+  "type:'html',html:(index===0&&styles?styles+'\\n':'')+node.outerHTML",
 
 ];
 
