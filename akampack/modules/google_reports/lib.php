@@ -165,8 +165,8 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
     $id='gr-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));
     $package=['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_request','request_id'=>$id,'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>$snapshot['site']??[],'period'=>$snapshot['period']??[],'data'=>$snapshot['data']??[],'analysis_contract'=>['language'=>'fa','requirements'=>['فقط از داده‌های همین بسته استفاده کن.','عدد، روند، علت یا صفحه‌ای را حدس نزن.','برای هر نتیجه به شواهد و بازه زمانی اشاره کن.','داده ناقص یا محدودشده را صریح اعلام کن.','خروجی را به شکل JSON مطابق delivery.schema.json بساز.'],'sections'=>['overview','findings','actions'],'no_openai_api'=>true]];
     $file=$id.'.json';$local=google_reports_root().'/requests/'.$file;
-    google_reports_json_write($local,['request_id'=>$id,'github_path'=>'.kaveh/orders/google_reports/'.$file,'status'=>'sent','created_at'=>gmdate(DATE_ATOM)]);
     google_reports_github_write('.kaveh/orders/google_reports/'.$file,$package,'Add Google reports analysis request '.$id);
+    google_reports_json_write($local,['request_id'=>$id,'github_path'=>'.kaveh/orders/google_reports/'.$file,'status'=>'sent','created_at'=>gmdate(DATE_ATOM)]);
     return ['request_id'=>$id,'file'=>$file,'path'=>'.kaveh/orders/google_reports/'.$file];
 }
 function google_reports_history(): array {
@@ -179,7 +179,7 @@ function google_reports_sync_deliveries(): array {
         $name=(string)($file['name']??'');if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
         $path='.kaveh/deliveries/google_reports/'.$name;
         $delivery=google_reports_github_read($path);
-        if(($delivery['schema_version']??null)!==1||($delivery['module']??'')!=='google_reports'||($delivery['package_type']??'')!=='analysis_delivery'||!is_string($delivery['request_id']??null)||!is_array($delivery['analysis']??null)){ $ignored[]=$name;continue; }
+        if(($delivery['schema_version']??null)!==1||($delivery['module']??'')!=='google_reports'||($delivery['package_type']??'')!=='analysis_delivery'||!is_string($delivery['request_id']??null)||!preg_match('/\\Agr-[a-zA-Z0-9-]+\\z/D',$delivery['request_id'])||!is_array($delivery['analysis']??null)){ $ignored[]=$name;continue; }
         $requestPath=google_reports_root().'/requests/'.$delivery['request_id'].'.json';
         if(!is_file($requestPath)){$ignored[]=$name;continue;}
         $local=google_reports_json_read($requestPath);
