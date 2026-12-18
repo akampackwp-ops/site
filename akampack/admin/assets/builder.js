@@ -316,8 +316,29 @@ const libraryPicker=(()=>{
  const add=el('button','builder-library-add','افزودن سکشن انتخاب‌شده');add.type='button';add.disabled=true;actions.append(add,close);dialog.append(heading,statusText,list,actions);document.body.append(dialog);
  let templates=[],insertAt=0,active=null;
  const previewUrl=id=>{const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');return base+'sections/previews.svg#'+encodeURIComponent(id);};
- const load=async()=>{if(templates.length)return true;try{const url=new URL(root.dataset.sectionLibraryUrl,window.location.href);if(url.origin!==window.location.origin||!url.pathname.endsWith('/admin/section-library.php'))throw new Error('invalid library endpoint');const response=await fetch(url.href,{credentials:'same-origin',cache:'no-store',headers:{Accept:'text/html'}});if(!response.ok||response.redirected)throw new Error('library unavailable');const html=await response.text();if(utf8Bytes(html)>2*1024*1024)throw new Error('library too large');const doc=new DOMParser().parseFromString(html,'text/html');templates=Array.from(doc.querySelectorAll('template[data-section-template]')).map(template=>{const node=template.content.firstElementChild;if(!node)return null;const title=node.querySelector('h1,h2,h3')?.textContent?.trim()||node.getAttribute('class')||template.dataset.sectionTemplate;return {id:template.dataset.sectionTemplate,title:title.replace(/\s+/g,' ').slice(0,120),html:node.outerHTML};}).filter(Boolean);if(!templates.length)throw new Error('empty library');return true;}catch(_){statusText.textContent='کتابخانه سکشن‌ها بارگذاری نشد. مسیر فایل library.html را بررسی کنید.';return false;}};
- const select=(item,button)=>{active=item;list.querySelectorAll('.is-active').forEach(node=>{node.classList.remove('is-active');node.setAttribute('aria-pressed','false');});button.classList.add('is-active');button.setAttribute('aria-pressed','true');add.disabled=false;statusText.textContent='انتخاب شد: '+item.title;};
+ const load=async()=>{if(templates.length)return true;try{
+   const url=new URL(root.dataset.sectionLibraryUrl,window.location.href);
+   if(url.origin!==window.location.origin||!url.pathname.endsWith('/admin/section-library.php')||url.username||url.password||url.search||url.hash)throw new Error('invalid library endpoint');
+   const response=await fetch(url.href,{credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'text/html'}});
+   if(!response.ok||response.redirected||!response.body)throw new Error('library unavailable');
+   const declaredLength=Number(response.headers.get('content-length')||0);
+   if(declaredLength>2*1024*1024)throw new Error('library too large');
+   const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});let html='',received=0;
+   try{while(true){const part=await reader.read();if(part.done)break;received+=part.value.byteLength;if(received>2*1024*1024){await reader.cancel();throw new Error('library too large');}html+=decoder.decode(part.value,{stream:true});}html+=decoder.decode();}finally{reader.releaseLock();}
+   if(utf8Bytes(html)>2*1024*1024)throw new Error('library too large');
+   const doc=new DOMParser().parseFromString(html,'text/html'),seen=new Set(),entries=Array.from(doc.querySelectorAll('template[data-section-template]'));
+   if(entries.length>100)throw new Error('too many library sections');
+   templates=entries.map(template=>{
+    const id=template.dataset.sectionTemplate,node=template.content.firstElementChild;
+    if(!/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(id)||seen.has(id)||!node||template.content.children.length!==1)throw new Error('invalid section template');
+    seen.add(id);
+    const title=node.querySelector('h1,h2,h3')?.textContent?.trim()||node.getAttribute('class')||id,markup=node.outerHTML;
+    if(!title||utf8Bytes(markup)>1048576||template.content.querySelector('script,iframe,object,embed,form'))throw new Error('invalid section markup');
+    return {id,title:title.replace(/\s+/g,' ').slice(0,120),html:markup};
+   });
+   if(!templates.length)throw new Error('empty library');
+   return true;
+  }catch(_){templates=[];statusText.textContent='کتابخانه سکشن‌ها بارگذاری نشد. مسیر فایل library.html را بررسی کنید.';return false;}};const select=(item,button)=>{active=item;list.querySelectorAll('.is-active').forEach(node=>{node.classList.remove('is-active');node.setAttribute('aria-pressed','false');});button.classList.add('is-active');button.setAttribute('aria-pressed','true');add.disabled=false;statusText.textContent='انتخاب شد: '+item.title;};
  const open=async(index)=>{insertAt=index;active=null;dialog.showModal();list.replaceChildren();add.disabled=true;statusText.textContent='در حال دریافت کتابخانه…';if(!await load())return;statusText.textContent=templates.length+' سکشن آماده انتخاب است.';const fragment=document.createDocumentFragment();templates.forEach(item=>{const button=el('button','builder-library-item');button.type='button';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','انتخاب سکشن: '+item.title);const graphic=document.createElementNS('http://www.w3.org/2000/svg','svg');graphic.setAttribute('viewBox','0 0 240 144');graphic.setAttribute('role','img');graphic.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',previewUrl(item.id));graphic.append(use);button.append(graphic,el('strong','',item.title));button.addEventListener('click',()=>select(item,button));fragment.append(button);});list.append(fragment);};
  add.addEventListener('click',()=>{if(!active||data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر صفحه مجاز است.';return;}data.sections.splice(insertAt,0,{type:'html',html:active.html});selected=insertAt;sync();render();dialog.close();canvas.querySelector('[data-section-index="'+selected+'"]')?.scrollIntoView({behavior:'smooth',block:'center'});});
  return open;
