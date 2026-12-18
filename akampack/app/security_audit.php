@@ -127,6 +127,8 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'password_change_failed',
         'password_change_conflict',
         'password_change_success',
+        'profile_updated',
+        'profile_and_password_updated',
         'role_created',
         'role_permissions_updated',
         'role_management_csrf_rejected',
