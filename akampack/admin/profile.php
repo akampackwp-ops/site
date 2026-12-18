@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/app/assets.php';
+
 require_once dirname(__DIR__) . '/app/auth.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
@@ -152,8 +154,8 @@ if (isset($_GET['saved'])) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>پنل کاربری</title>
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/profile.css') ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/profile.css')) ?>">
 </head>
 <body>
 <?php $adminUser = $user; $activeSection = ''; $adminTitle = 'پنل کاربری'; require __DIR__ . '/layout-start.php'; ?>
