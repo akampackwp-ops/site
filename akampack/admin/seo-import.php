@@ -32,6 +32,11 @@ try {
     $pdo = cms_auth_db();
     $pdo->beginTransaction();
     try {
+        if (!cms_authorization_lock_permission($pdo, (int) $user['id'], 'settings.manage')) {
+            $pdo->rollBack();
+            http_response_code(403);
+            exit('اجازه ورود اطلاعات سئو در این حساب لغو شده است.');
+        }
         $count = cms_seo_import_package($pdo, $package);
         $pdo->commit();
     } catch (Throwable $exception) {
