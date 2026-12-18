@@ -361,7 +361,10 @@ function cms_maintenance_purge_all_revisions(PDO $pdo, int $actorId): array
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             $summary['errors'][] = ['title' => (string) ($row['id']), 'message' => $exception->getMessage()];
-            if (count($summary['errors']) >= 25) {\n                $summary['remaining'] = count($rows) - $rowIndex - 1;\n                break;\n            }
+            if (count($summary['errors']) >= 25) {
+                $summary['remaining'] = count($rows) - $rowIndex - 1;
+                break;
+            }
         }
     }
     return $summary;
