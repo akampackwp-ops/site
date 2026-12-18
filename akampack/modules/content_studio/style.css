@@ -20,3 +20,17 @@
 .content-studio .cs-library-tools select{max-width:220px}
 .content-studio .cs-article[hidden]{display:none}
 @media(max-width:760px){.content-studio .cs-library-tools{flex-direction:column}.content-studio .cs-library-tools select{max-width:none}}
+
+.content-studio .cs-social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 16px}
+.content-studio .cs-social-card{display:grid;gap:12px;padding:16px;border:1px solid #e4e9ed;border-radius:12px;background:#fbfcfd}
+.content-studio .cs-social-card-head{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.content-studio .cs-social-card-head small{grid-column:1/-1;color:#71808b;font-size:12px}
+.content-studio .cs-social-card label{display:grid;gap:6px;font-size:13px}
+.content-studio .cs-toggle,.content-studio .cs-check-field{display:flex!important;grid-auto-flow:column;justify-content:start;align-items:center;gap:8px}
+.content-studio .cs-toggle input,.content-studio .cs-check-field input{width:auto;min-width:16px}
+.content-studio .cs-refresh-instagram{margin-top:12px}
+.content-studio .cs-schedule-settings{align-items:end}
+.content-studio .cs-schedule-settings .cs-check-field{grid-column:1/-1}
+.content-studio .cs-schedule-summary{padding:10px 12px;border-radius:8px;background:#f0f5f8;color:#526575}
+.content-studio .cs-schedule-summary strong{margin-inline-start:6px;color:#1d3445}
+@media(max-width:760px){.content-studio .cs-social-grid{grid-template-columns:1fr}}
