@@ -231,7 +231,7 @@ function google_reports_sync_deliveries(): array {
             $snapshotId=(string)$local['snapshot_id'];
             if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
             $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json');
-            if(($delivery['site']??null)!==($snapshot['site']??null)||($delivery['period']??null)!==($snapshot['period']??null)){$ignored[]=$name;continue;}
+            if(($delivery['site']??null)!=($snapshot['site']??null)||($delivery['period']??null)!=($snapshot['period']??null)){$ignored[]=$name;continue;}
             $site=$snapshot['site'];$period=$snapshot['period'];
         }
         $history=['schema_version'=>1,'request_id'=>$delivery['request_id'],'created_at'=>(string)($delivery['created_at']??gmdate(DATE_ATOM)),'received_at'=>gmdate(DATE_ATOM),'site'=>$site,'period'=>$period,'analysis'=>$delivery['analysis'],'evidence'=>is_array($delivery['evidence']??null)?$delivery['evidence']:[],'actions'=>is_array($delivery['actions']??null)?$delivery['actions']:[],'source_file'=>$path];
