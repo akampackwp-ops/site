@@ -220,7 +220,7 @@ $records = array_slice(array_reverse($records), 0, 100);
 <main>
 <header>
 <h1>گزارش رویدادهای امنیتی</h1>
-<a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a>
+
 </header>
 <?php if ($error !== ''): ?><div class="notice"><?= cms_escape($error) ?></div><?php endif; ?>
 <section class="panel">
