@@ -298,7 +298,7 @@ function cms_maintenance_database_optimize(PDO $pdo): array
             $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
             $status = 'error';
             $message = 'بهینه‌سازی تأیید نشد.';
-            foreach ($rows as $row) {
+            foreach ($rows as $rowIndex => $row) {
                 if (($row['Msg_type'] ?? '') === 'status') {
                     $message = (string) ($row['Msg_text'] ?? '');
                     $status = strtolower($message) === 'ok' || str_contains(strtolower($message), 'already up to date')
@@ -325,7 +325,7 @@ function cms_maintenance_purge_all_revisions(PDO $pdo, int $actorId): array
     $rows = $pdo->query(
         'SELECT id, public_id, content_type, source_hash FROM content_items ORDER BY id ASC'
     )->fetchAll(PDO::FETCH_ASSOC);
-    $summary = ['processed' => 0, 'deleted_files' => 0, 'deleted_bytes' => 0, 'skipped' => 0, 'errors' => []];
+    $summary = ['processed' => 0, 'deleted_files' => 0, 'deleted_bytes' => 0, 'skipped' => 0, 'remaining' => 0, 'errors' => []];
     foreach ($rows as $row) {
         $type = (string) $row['content_type'];
         $id = (string) $row['public_id'];
@@ -361,7 +361,7 @@ function cms_maintenance_purge_all_revisions(PDO $pdo, int $actorId): array
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             $summary['errors'][] = ['title' => (string) ($row['id']), 'message' => $exception->getMessage()];
-            if (count($summary['errors']) >= 25) break;
+            if (count($summary['errors']) >= 25) {\n                $summary['remaining'] = count($rows) - $rowIndex - 1;\n                break;\n            }
         }
     }
     return $summary;
