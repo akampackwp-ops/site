@@ -617,3 +617,95 @@ function cms_content_json_discard_created(string $type, string $id, string $expe
         fclose($lockHandle);
     }
 }
+
+
+/**
+ * Remove immutable revision history while preserving the current source JSON.
+ * Caller must hold the per-content exclusive lock and supply the SQL-owned hash.
+ * Every file is validated before the first unlink, so unknown or corrupt files
+ * stop the operation without partially deleting a content item's history.
+ */
+function cms_content_json_purge_history_locked(
+    array $paths,
+    string $type,
+    string $id,
+    string $expectedHash
+): array {
+    if (!cms_content_json_type_is_valid($type)
+        || !cms_content_json_id_is_valid($id)
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedHash) !== 1
+        || !isset($paths['current'], $paths['revisions'], $paths['revision_directory'])) {
+        throw new InvalidArgumentException('Content history cleanup parameters are invalid.');
+    }
+
+    $current = cms_content_json_read_path($paths['current']);
+    if (!hash_equals($expectedHash, $current['hash'])) {
+        throw new RuntimeException('Current content hash differs from SQL; history cleanup was refused.');
+    }
+    $document = json_decode($current['bytes'], true, 32, JSON_THROW_ON_ERROR);
+    cms_content_json_validate_document($document, $type, $id);
+
+    $directory = $paths['revisions'];
+    if (is_link($directory) || !is_dir($directory)) {
+        throw new RuntimeException('Content revision directory is missing or unsafe.');
+    }
+    $resolved = realpath($directory);
+    $parent = realpath($paths['revision_directory']);
+    if ($resolved === false || $parent === false || dirname($resolved) !== $parent) {
+        throw new RuntimeException('Content revision directory escaped its private root.');
+    }
+
+    $entries = scandir($directory);
+    if (!is_array($entries)) {
+        throw new RuntimeException('Content revision history could not be enumerated.');
+    }
+
+    $files = [];
+    $currentRevisionMatches = 0;
+    $bytesTotal = 0;
+    foreach ($entries as $entry) {
+        if ($entry === '.' || $entry === '..') {
+            continue;
+        }
+        if (preg_match('/\\A([0-9]{10})-([a-f0-9]{64})\\.json\\z/D', $entry, $matches) !== 1) {
+            throw new RuntimeException('Unknown entry in revision directory; cleanup stopped safely.');
+        }
+        $path = $directory . DIRECTORY_SEPARATOR . $entry;
+        if (is_link($path) || !is_file($path)) {
+            throw new RuntimeException('Unsafe revision entry; cleanup stopped safely.');
+        }
+        $revision = cms_content_json_read_path($path);
+        if (!hash_equals($matches[2], $revision['hash'])) {
+            throw new RuntimeException('Revision hash mismatch; cleanup stopped safely.');
+        }
+        $revisionDocument = json_decode($revision['bytes'], true, 32, JSON_THROW_ON_ERROR);
+        cms_content_json_validate_document($revisionDocument, $type, $id);
+        if ($revisionDocument['revision'] !== (int) $matches[1]) {
+            throw new RuntimeException('Revision number mismatch; cleanup stopped safely.');
+        }
+        if (hash_equals($expectedHash, $revision['hash'])) {
+            if ($revisionDocument['revision'] !== $document['revision']) {
+                throw new RuntimeException('Current revision metadata mismatch; cleanup stopped safely.');
+            }
+            $currentRevisionMatches++;
+        }
+        $files[] = $path;
+        $bytesTotal += strlen($revision['bytes']);
+    }
+
+    if ($files !== [] && $currentRevisionMatches !== 1) {
+        throw new RuntimeException('The immutable copy of the current revision is not uniquely verifiable.');
+    }
+    if ($files === [] && $document['revision'] > 1) {
+        throw new RuntimeException('Revision history is unexpectedly missing; cleanup stopped safely.');
+    }
+
+    $deleted = 0;
+    foreach ($files as $path) {
+        if (!@unlink($path)) {
+            throw new RuntimeException('A revision file could not be removed; rerun after inspection.');
+        }
+        $deleted++;
+    }
+    return ['deleted_files' => $deleted, 'deleted_bytes' => $bytesTotal];
+}
