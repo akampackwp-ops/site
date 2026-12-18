@@ -35,6 +35,7 @@ $tests = 0;
 $assert(str_contains($repositorySource, "ORDER BY published_at DESC, id DESC")
     && str_contains($repositorySource, "ORDER BY updated_at DESC, id DESC"),
     'published lists sort by publication date while other lists sort by last update');
+$tests++;
 
 $createStart = strpos($repositorySource, 'function cms_content_repository_create_draft(');
 $updateStart = strpos($repositorySource, 'function cms_content_repository_update(');
