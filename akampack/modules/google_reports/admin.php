@@ -80,7 +80,13 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             // This avoids losing the browser redirect in a POST response.
             $diagnosticStage='ذخیره اطلاعات اتصال';
             google_reports_config_save($_POST);
-            header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports&oauth_start=1',true,303);
+            $startUrl=CMS_BASE_PATH.'/admin/modules.php?module=google_reports&oauth_start=1';
+            if(!headers_sent()){
+                header('Location: '.$startUrl,true,303);
+                exit;
+            }
+            $safeStartUrl=json_encode($startUrl,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT);
+            echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ادامه اتصال گوگل</title><body style="font-family:sans-serif;padding:32px;text-align:center"><h2>در حال آماده‌سازی اتصال گوگل…</h2><p><a href="'.htmlspecialchars($startUrl,ENT_QUOTES,'UTF-8').'">ادامه و ورود به گوگل</a></p><script>window.location.replace('.$safeStartUrl.');</script></body></html>';
             exit;
         }elseif($action==='save_ga4_property'){
             $propertyId=$_POST['property_id']??'';
