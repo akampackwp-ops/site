@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/app/assets.php';
+
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 
@@ -58,8 +60,10 @@ foreach ([
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>زبان‌ها و ترجمه‌ها</title>
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin.css') ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin.css')) ?>">
 <style>
 .translation-card{background:#fff;border:1px solid #dfe6eb;border-radius:12px;padding:20px;margin:18px 0}
 .translation-card h2{margin-top:0;font-size:18px}
@@ -180,6 +184,6 @@ dialog.translation-dialog::backdrop{background:#10233188}
 </form>
 </dialog>
 <?php require __DIR__ . '/layout-end.php'; ?>
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/translations.js') ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/translations.js')) ?>" defer></script>
 </body>
 </html>
