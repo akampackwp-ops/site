@@ -343,11 +343,13 @@ function cms_modules_catalog(): array
         try {
             $manifest = cms_module_manifest($slug);
             $record = $state[$slug] ?? null;
+            $bootErrors = $GLOBALS['cms_module_boot_errors'] ?? [];
             $items[] = [
                 'manifest' => $manifest,
                 'installed' => is_array($record),
                 'status' => is_array($record) ? ($record['status'] ?? 'invalid') : 'not_installed',
                 'installed_version' => is_array($record) ? ($record['version'] ?? '') : '',
+                'boot_error' => is_array($bootErrors) && is_string($bootErrors[$slug] ?? null) ? $bootErrors[$slug] : null,
             ];
         } catch (Throwable $exception) {
             $items[] = ['manifest' => ['slug' => $slug, 'name' => $slug, 'version' => '—'], 'installed' => isset($state[$slug]), 'status' => 'invalid', 'error' => $exception->getMessage()];
