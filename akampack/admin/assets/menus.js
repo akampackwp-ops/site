@@ -4,8 +4,7 @@ document.querySelectorAll('[data-close-dialog]').forEach(button=>button.addEvent
 document.querySelectorAll('.menu-dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();}));
 const updateType=select=>{
  const form=select.closest('form');if(!form)return;
- const dynamic=select.value==='dynamic';
- const url=form.querySelector('[data-static-url]'),page=form.querySelector('[data-dynamic-page]');
+ const dynamic=select.value==='dynamic',url=form.querySelector('[data-static-url]'),page=form.querySelector('[data-dynamic-page]');
  if(url){url.hidden=dynamic;const input=url.querySelector('input');if(input){input.disabled=dynamic;input.required=!dynamic;}}
  if(page){page.hidden=!dynamic;const input=page.querySelector('select');if(input){input.disabled=!dynamic;input.required=dynamic;}}
 };
@@ -13,8 +12,13 @@ document.querySelectorAll('[data-link-type]').forEach(select=>{updateType(select
 const code=document.querySelector('[data-menu-html]'),preview=document.querySelector('[data-menu-html-preview]'),tabs=document.querySelectorAll('[data-menu-html-mode]');
 if(code&&preview){
  code.hidden=true;preview.hidden=false;
- const render=()=>{preview.srcdoc='<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;color:#263b46}a{color:#246f70}</style><body contenteditable="true">'+code.value+'</body></html>';};
- render();code.addEventListener('input',render);preview.addEventListener('load',()=>{const doc=preview.contentDocument;if(doc?.body)doc.body.addEventListener('input',()=>{code.value=doc.body.innerHTML;});});
+ const render=()=>{
+  const base=preview.dataset.themeBase||'/theme/',style=preview.dataset.themeStyle||'',rtl=preview.dataset.themeRtl||'';
+  preview.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><base href="'+base+'">'+(style?'<link rel="stylesheet" href="'+style+'">':'')+(rtl?'<link rel="stylesheet" href="'+rtl+'">':'')+'<style>body{margin:0;padding:18px} [data-menu-content][contenteditable=true]:focus{outline:2px solid #76aaa5}</style></head><body><nav class="public-nav" data-menu-content contenteditable="true">'+code.value+'</nav></body></html>';
+ };
+ render();
+ code.addEventListener('input',()=>{if(!code.hidden)render();});
+ preview.addEventListener('load',()=>{const region=preview.contentDocument?.querySelector('[data-menu-content]');if(region)region.addEventListener('input',()=>{code.value=region.innerHTML;});});
  tabs.forEach(tab=>tab.addEventListener('click',()=>{const visual=tab.dataset.menuHtmlMode==='visual';code.hidden=visual;preview.hidden=!visual;tabs.forEach(x=>x.setAttribute('aria-pressed',String(x===tab)));if(visual)render();}));
 }
 })();
