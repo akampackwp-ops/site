@@ -124,6 +124,8 @@ try {
 <h3><?= cms_escape((string) $manifest['name']) ?></h3>
 <p>شناسه: <?= cms_escape((string) $manifest['slug']) ?> · نسخه: <?= cms_escape((string) $manifest['version']) ?></p>
 <p>وضعیت: <?= $item['status'] === 'active' ? 'فعال' : ($item['status'] === 'inactive' ? 'غیرفعال' : ($item['status'] === 'not_installed' ? 'نصب‌نشده' : 'نامعتبر')) ?></p>
+<?php if (!empty($item['boot_error'])): ?><p class="empty" role="alert">ماژول نصب شده اما هنگام راه‌اندازی خطا داشته است. برای جلوگیری از اختلال، می‌توانید آن را غیرفعال کنید؛ جزئیات فنی در گزارش خطای سرور ثبت شده است.</p><?php endif; ?>
+<?php if (isset($item['error']) && is_string($item['error']) && $item['error'] !== ''): ?><p class="empty" role="alert"><?= cms_escape($item['error']) ?></p><?php endif; ?>
 <?php if ($item['status'] !== 'invalid'): ?>
 <form method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
