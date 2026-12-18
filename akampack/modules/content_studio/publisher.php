@@ -1,0 +1,134 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/social.php';
+
+function content_studio_social_safe_ip(string $ip): bool {
+    $packed=@inet_pton($ip);
+    if($packed===false)return false;
+    if(strlen($packed)===16&&substr($packed,0,12)===str_repeat("\0",10)."\xff\xff")return false;
+    $flags=(strlen($packed)===16?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE;
+    return filter_var($ip,FILTER_VALIDATE_IP,$flags)!==false;
+}
+function content_studio_social_resolve_url(string $url): array {
+    $parts=parse_url($url);
+    if(!is_array($parts)||strtolower((string)($parts['scheme']??''))!=='https'||empty($parts['host'])||isset($parts['user'])||isset($parts['pass'])||isset($parts['fragment'])||(int)($parts['port']??443)!==443)throw new RuntimeException('آدرس سرویس انتشار معتبر نیست.');
+    $host=strtolower((string)$parts['host']);
+    if($host!==rtrim($host,'.')||$host===''||$host==='localhost'||str_ends_with($host,'.local')||str_ends_with($host,'.localhost'))throw new RuntimeException('دامنه سرویس انتشار مجاز نیست.');
+    if(filter_var($host,FILTER_VALIDATE_IP)){if(!content_studio_social_safe_ip($host))throw new RuntimeException('IP مقصد خصوصی یا رزروشده است.');return[];}
+    $records=@dns_get_record($host,DNS_A|DNS_AAAA);$resolve=[];
+    foreach(is_array($records)?$records:[]as$record){$ip=(string)($record['ip']??$record['ipv6']??'');if($ip==='')continue;if(!content_studio_social_safe_ip($ip))throw new RuntimeException('دامنه سرویس به IP خصوصی یا رزروشده متصل است.');$resolve[]=$host.':443:'.(str_contains($ip,':')?'['.$ip.']':$ip);}
+    $resolve=array_values(array_unique($resolve));if($resolve===[])throw new RuntimeException('IP عمومی سرویس قابل تأیید نیست.');return$resolve;
+}
+function content_studio_social_http(string $url,array $options=[],int $timeout=60,int $maxBytes=16777216):array {
+    if(!function_exists('curl_init'))throw new RuntimeException('افزونه cURL در PHP فعال نیست.');
+    $resolve=content_studio_social_resolve_url($url);$raw='';$tooLarge=false;$ch=curl_init($url);
+    $safe=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>max(5,min($timeout,90)),CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>$maxBytes,CURLOPT_WRITEFUNCTION=>static function($handle,string $chunk)use(&$raw,&$tooLarge,$maxBytes):int{$len=strlen($chunk);if(strlen($raw)+$len>$maxBytes){$tooLarge=true;return 0;}$raw.=$chunk;return$len;}];
+    if($resolve!==[])$safe[CURLOPT_RESOLVE]=$resolve;
+    curl_setopt_array($ch,array_replace($options,$safe));$ok=curl_exec($ch);$error=curl_error($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
+    if($tooLarge)$error='حجم پاسخ سرویس بیش از حد مجاز است.';elseif($ok!==true&&$error==='')$error='ارتباط با سرویس انتشار ناموفق بود.';
+    return['raw'=>$raw,'status'=>$status,'error'=>$error];
+}
+function content_studio_social_decode(array $response):array {
+    $data=json_decode((string)$response['raw'],true);
+    if($response['error']!==''||$response['status']<200||$response['status']>=300||!is_array($data))throw new RuntimeException($response['error']!==''?$response['error']:'پاسخ سرویس انتشار معتبر نیست (HTTP '.$response['status'].').');
+    return$data;
+}
+function content_studio_social_caption(array $social,string $platform):string {
+    $entry=$social[$platform]??null;
+    if(!is_array($entry)&&!is_string($entry))$entry=$social['telegram']??$social['default']??'';
+    if(is_string($entry))$caption=trim($entry);
+    elseif(is_array($entry)){
+        $parts=[];$main=trim((string)($entry['caption']??$entry['text']??$entry['content']??''));
+        if($main!=='')$parts[]=$main;
+        $cta=trim((string)($entry['cta']??''));if($cta!==''&&stripos($main,$cta)===false)$parts[]=$cta;
+        $hashtags=$entry['hashtags']??[];if(is_array($hashtags)){$tags=[];foreach($hashtags as$tag)if(is_string($tag)&&trim($tag)!=='')$tags[]=trim($tag);if($tags)$parts[]=implode(' ',array_unique($tags));}
+        $caption=trim(implode("\n\n",$parts));
+    }else $caption='';
+    if($caption===''||preg_match('//u',$caption)!==1)throw new RuntimeException('کپشن شبکه '.$platform.' خالی یا نامعتبر است.');
+    $max=$platform==='instagram'?2200:1024;
+    $length=function_exists('mb_strlen')?mb_strlen($caption,'UTF-8'):strlen($caption);
+    if($length>$max)throw new RuntimeException('طول کپشن برای '.$platform.' از حد مجاز بیشتر است.');
+    return$caption;
+}
+function content_studio_social_api_json(string $url,array $headers,array $payload):array {
+    $headers[]='Content-Type: application/json';$headers[]='Accept: application/json';
+    $response=content_studio_social_http($url,[CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>$headers,CURLOPT_POSTFIELDS=>json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)],60);
+    return content_studio_social_decode($response);
+}
+function content_studio_social_api_ok(array $data,string $platform):bool {
+    if($platform==='rubika')return strtoupper((string)($data['status']??''))==='OK';
+    return !empty($data['ok']);
+}
+function content_studio_social_temp_instagram_image(string $imagePath):string {
+    if(!function_exists('imagecreatefromstring')||!function_exists('imagecreatetruecolor')||!function_exists('imagejpeg'))throw new RuntimeException('برای آماده‌سازی تصویر اینستاگرام، افزونه GD در PHP فعال باشد.');
+    $bytes=@file_get_contents($imagePath);if(!is_string($bytes)||strlen($bytes)<100)throw new RuntimeException('فایل تصویر شبکه اجتماعی قابل خواندن نیست.');
+    $info=@getimagesizefromstring($bytes);if(!is_array($info)||empty($info[0])||empty($info[1])||($info[0]*$info[1])>12000000)throw new RuntimeException('ابعاد تصویر اینستاگرام معتبر نیست.');
+    $source=@imagecreatefromstring($bytes);if(!$source)throw new RuntimeException('خواندن تصویر اینستاگرام ناموفق بود.');
+    $sw=imagesx($source);$sh=imagesy($source);$ratio=4/5;$sourceRatio=$sw/max(1,$sh);
+    if($sourceRatio>$ratio){$cropW=(int)round($sh*$ratio);$cropH=$sh;$cropX=(int)(($sw-$cropW)/2);$cropY=0;}
+    else{$cropW=$sw;$cropH=(int)round($sw/$ratio);$cropX=0;$cropY=(int)(($sh-$cropH)/2);}
+    $crop=imagecrop($source,['x'=>$cropX,'y'=>$cropY,'width'=>$cropW,'height'=>$cropH]);imagedestroy($source);
+    if(!$crop)throw new RuntimeException('برش تصویر اینستاگرام ناموفق بود.');
+    $dest=imagecreatetruecolor(1080,1350);$white=imagecolorallocate($dest,255,255,255);imagefill($dest,0,0,$white);
+    imagecopyresampled($dest,$crop,0,0,0,0,1080,1350,imagesx($crop),imagesy($crop));imagedestroy($crop);
+    $temp=tempnam(sys_get_temp_dir(),'cs-ig-');if($temp===false){imagedestroy($dest);throw new RuntimeException('فایل موقت تصویر ساخته نشد.');}
+    @chmod($temp,0600);$ok=imagejpeg($dest,$temp,90);imagedestroy($dest);
+    $size=$ok?filesize($temp):false;if(!$ok||!is_int($size)||$size<1000||$size>4194304){@unlink($temp);throw new RuntimeException('تصویر نهایی اینستاگرام باید JPEG معتبر و حداکثر ۴ مگابایت باشد.');}
+    return$temp;
+}
+function content_studio_social_find_instagram_url($value):string {
+    if(!is_array($value))return'';
+    foreach(['instagram_url','instagram_permalink','permalink','post_url','post_permalink','published_url','share_url','url','link']as$key){$v=$value[$key]??null;if(is_string($v)&&filter_var($v,FILTER_VALIDATE_URL)&&strtolower((string)parse_url($v,PHP_URL_SCHEME))==='https'&&in_array(strtolower((string)parse_url($v,PHP_URL_HOST)),['instagram.com','www.instagram.com','m.instagram.com'],true)&&preg_match('~^/(p|reel|tv)/[^/?#]+/?$~',(string)parse_url($v,PHP_URL_PATH))===1)return$v;}
+    foreach($value as$child){$found=content_studio_social_find_instagram_url($child);if($found!=='')return$found;}return'';
+}
+function content_studio_social_send_instagram(string $apiKey,string $accountId,string $imagePath,string $caption):array {
+    $temp=content_studio_social_temp_instagram_image($imagePath);
+    try{
+        $upload=content_studio_social_http('https://chirpie.ai/api/v1/media',[CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$apiKey,'Accept: application/json'],CURLOPT_POSTFIELDS=>['file'=>new CURLFile($temp,'image/jpeg','content-studio.jpg')]],90,10485760);
+        $uploaded=content_studio_social_decode($upload);$media=$uploaded['data']['data']??$uploaded['data']??[];
+        $mediaId=is_array($media)?trim((string)($media['id']??'')):'';
+        if($mediaId==='')throw new RuntimeException('Chirpie شناسه رسانه را برنگرداند.');
+        $posted=content_studio_social_api_json('https://chirpie.ai/api/v1/posts',['Authorization: Bearer '.$apiKey,'Accept: application/json'],['account_id'=>$accountId,'text'=>$caption,'media_ids'=>[$mediaId],'draft'=>false]);
+        $postData=$posted['data']['data']??$posted['data']??$posted;
+        $url=content_studio_social_find_instagram_url(is_array($postData)?$postData:[]);
+        if($url===''){$shortcode=is_array($postData)?(string)($postData['shortcode']??$postData['short_code']??''):'';if(preg_match('/\A[A-Za-z0-9_-]{5,30}\z/D',$shortcode))$url='https://www.instagram.com/p/'.rawurlencode($shortcode).'/';}
+        return['ok'=>true,'message'=>'درخواست انتشار به Chirpie ارسال شد.','url'=>$url,'provider_id'=>(string)($postData['id']??'')];
+    }finally{if(is_file($temp)&&!is_link($temp))@unlink($temp);}
+}
+function content_studio_social_send_platform(string $platform,array $connection,string $imagePath,string $caption):array {
+    $secret=is_array($connection['secret']??null)?content_studio_social_decrypt($connection['secret']):'';
+    $target=trim((string)($connection['target']??''));
+    if(empty($connection['enabled'])||$secret===''||$target==='')throw new RuntimeException('اتصال این شبکه فعال یا کامل نیست.');
+    if($platform==='instagram')return content_studio_social_send_instagram($secret,$target,$imagePath,$caption);
+    if(!is_file($imagePath)||is_link($imagePath))throw new RuntimeException('فایل تصویر شبکه اجتماعی معتبر نیست.');
+    $mime=(new finfo(FILEINFO_MIME_TYPE))->file($imagePath);
+    if(!in_array($mime,['image/jpeg','image/png','image/webp'],true))throw new RuntimeException('فرمت تصویر شبکه اجتماعی پشتیبانی نمی‌شود.');
+    $file=new CURLFile($imagePath,$mime,'article.'.(['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'][$mime]));
+    if($platform==='telegram'||$platform==='bale'){
+        $base=$platform==='telegram'?'https://api.telegram.org/bot':'https://tapi.bale.ai/bot';
+        $response=content_studio_social_http($base.rawurlencode($secret).'/sendPhoto',[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>['chat_id'=>$target,'caption'=>$caption,'photo'=>$file]],60);
+        $data=content_studio_social_decode($response);
+        if(!content_studio_social_api_ok($data,$platform))throw new RuntimeException((string)($data['description']??$data['message']??'ارسال تصویر ناموفق بود.'));
+        return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>(string)($data['result']['message_id']??'')];
+    }
+    if($platform==='eitaa'){
+        $response=content_studio_social_http('https://eitaayar.ir/api/'.rawurlencode($secret).'/sendFile',[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>['chat_id'=>$target,'caption'=>$caption,'file'=>$file]],60);
+        $data=content_studio_social_decode($response);
+        if(!content_studio_social_api_ok($data,$platform))throw new RuntimeException((string)($data['description']??$data['message']??$data['error']??'ارسال ایتا ناموفق بود.'));
+        return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>(string)($data['result']['message_id']??$data['result']['message']['message_id']??'')];
+    }
+    if($platform==='rubika'){
+        $base='https://botapi.rubika.ir/v3/'.rawurlencode($secret).'/';
+        $request=content_studio_social_api_json($base.'requestSendFile',['Accept: application/json'],['type'=>'Image']);
+        $uploadUrl=(string)($request['data']['upload_url']??$request['upload_url']??'');
+        if($uploadUrl==='')throw new RuntimeException('روبیکا نشانی بارگذاری تصویر را برنگرداند.');
+        $upload=content_studio_social_http($uploadUrl,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>['file'=>$file]],60);
+        $uploadData=content_studio_social_decode($upload);$fileId=(string)($uploadData['data']['file_id']??$uploadData['file_id']??'');
+        if($fileId==='')throw new RuntimeException('شناسه فایل بارگذاری‌شده در روبیکا دریافت نشد.');
+        $send=content_studio_social_api_json($base.'sendFile',['Accept: application/json'],['chat_id'=>$target,'file_id'=>$fileId,'text'=>$caption]);
+        if(!content_studio_social_api_ok($send,$platform))throw new RuntimeException((string)($send['status_det']??$send['message']??'ارسال روبیکا ناموفق بود.'));
+        return['ok'=>true,'message'=>'تصویر و کپشن ارسال شد.','url'=>'','provider_id'=>(string)($send['data']['message_id']??'')];
+    }
+    throw new InvalidArgumentException('شبکه اجتماعی پشتیبانی نمی‌شود.');
+}
