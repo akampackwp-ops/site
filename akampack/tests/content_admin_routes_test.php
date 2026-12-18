@@ -508,5 +508,6 @@ $assert(str_contains($edit, "if (\$item['content_type'] === 'article') {") && st
 $assert(str_contains($edit, '<header class="editor-header">') && !str_contains(substr($edit, strpos($edit, '<header class="editor-header">'), 600), 'مشاهده صفحه'), 'editor header keeps only the back link because view action is in the sticky action bar');
 $assert(str_contains($builderCss, '.editor-header{position:sticky;top:0') && str_contains($builderCss, 'margin:0 0 16px') && !str_contains($builderCss, 'margin:0 -16px 16px'), 'editor header width follows the content panel instead of overflowing its edges');
 $assert(str_contains($builderCss, '.editor-sticky-actions .primary{margin-inline-start:auto') && str_contains($builderCss, 'flex:0 0 120px;width:120px') && str_contains($builderCss, '.editor-sticky-actions .secondary{background:#edf2f4;color:#345364;flex:0 0 120px;width:120px}'), 'save and view actions have equal fixed widths and are grouped on the left');
+$assert(!str_contains($builderCss, 'به وقت تهران'), 'editor no longer appends a Tehran timezone label to publication date fields');
 
-echo "Content admin route contract tests passed (402 assertions).\n";
+echo "Content admin route contract tests passed (403 assertions).\n";
