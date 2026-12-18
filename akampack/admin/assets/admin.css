@@ -1,5 +1,3 @@
-@import url("../../assets/typography.css");
-@import url("style-panel1.css");
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#1d2b35;--muted:#71808a;--line:#e2e8ec;--surface:#fff;--canvas:#f4f7f8;--accent:#234b60}
 body{margin:0;background:var(--canvas);color:var(--ink);font-family:Dana,Tahoma,Arial,sans-serif}
