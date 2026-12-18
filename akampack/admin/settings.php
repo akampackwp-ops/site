@@ -115,6 +115,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 } else {
     $settings = cms_settings_repository_get($pdo);
 }
+if (!isset($settings) || !is_array($settings)) {
+    $settings = cms_settings_repository_get($pdo);
+}
 if (($settings['updated_at'] ?? null) === null) {
     $initialConfig = require dirname(__DIR__) . '/config.php';
     if (is_array($initialConfig) && is_string($initialConfig['site_name'] ?? null)) {
@@ -178,7 +181,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <footer><span class="hint">اطلاعات حساس مانند رمز عبور یا کلیدهای API در این بخش ذخیره نمی‌شوند.</span><button type="submit">ذخیره تنظیمات</button></footer>
 </form>
 </main>
-<main class="maintenance-page settings-maintenance">
+<main id="maintenance" class="maintenance-page settings-maintenance">
 <header><div><p class="eyebrow">ابزارهای مدیریتی</p><h2>پشتیبان‌گیری و نگهداری</h2><p class="hint">امکانات حفاظتی و بهینه‌سازی سایت در همین صفحه تنظیمات.</p></div></header>
 <?php if ($maintenanceError !== ''): ?><p class="notice error" role="alert"><?= cms_escape($maintenanceError) ?></p><?php endif; ?>
 <?php if ($maintenanceNotice !== ''): ?><p class="notice success" role="status"><?= cms_escape($maintenanceNotice) ?></p><?php endif; ?>
