@@ -197,7 +197,7 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
         $name=$orderId.'-'.str_pad((string)($i+1),3,'0',STR_PAD_LEFT).'.json';$a['_article_file']=$name;
         $sig['article_file']=$name;$sig['indexed_at']=gmdate(DATE_ATOM);$incoming[]=$sig;$articles[]=$a;
     }
-    foreach($articles as$a){$path=content_studio_storage_root().'/articles/'.$a['_article_file'];$deleted=content_studio_deleted_article_path($a['_article_file']);unset($a['_article_file']);if(!is_file($deleted)&&!file_exists($path))content_studio_json_write($path,$a);}
+    foreach($articles as$a){$articleFile=(string)$a['_article_file'];$path=content_studio_storage_root().'/articles/'.$articleFile;$deleted=content_studio_deleted_article_path($articleFile);unset($a['_article_file']);if(!content_studio_article_is_deleted($articleFile)&&!file_exists($path))content_studio_json_write($path,$a);}
     $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values(array_merge($known,$incoming));
     content_studio_json_write(content_studio_topic_index_path(),$index);content_studio_topic_index_publish($index);
 }
@@ -206,7 +206,7 @@ function content_studio_sync():array {
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     $imported=[];foreach(content_studio_github_directory('.kaveh/deliveries/content_studio')as$f){$d=content_studio_github_file_read((string)$f['path'])['data'];$id=(string)($d['order_id']??'');
         if(($d['schema_version']??null)!==1||($d['module']??null)!=='content_studio'||($d['contract']??'')!=='content-studio-delivery-v1'||($d['status']??'')!=='ready'||!is_array($d['articles']??null)||!array_is_list($d['articles'])||count($d['articles'])<1||count($d['articles'])>100||preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)!==1)continue;
-        $existing=glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[];$deleted=glob(content_studio_storage_root().'/deleted-articles/'.$id.'-*.json')?:[];$expected=is_array($d['articles']??null)?count($d['articles']):0;if(count($existing)+count($deleted)<$expected){content_studio_import_delivery($d,$id);$imported[]=$id;}content_studio_topic_index_publish(content_studio_topic_index_read());$orderPath='.kaveh/orders/content-studio-'.$id.'.json';$orderEntry=content_studio_github_file_read($orderPath);if(($orderEntry['data']['status']??'')!=='received'){$orderData=$orderEntry['data'];$orderData['status']='received';$orderData['received_at']=gmdate(DATE_ATOM);content_studio_github_file_write($orderPath,$orderData,'content-studio: mark received '.$id,$orderEntry['sha']);}
+        $existing=glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[];$deleted=array_values(array_filter(glob(content_studio_storage_root().'/deleted-articles/'.$id.'-*.json')?:[],static fn(string $p):bool=>!is_link($p)&&is_file($p)));$expected=is_array($d['articles']??null)?count($d['articles']):0;if(count($existing)+count($deleted)<$expected){content_studio_import_delivery($d,$id);$imported[]=$id;}content_studio_topic_index_publish(content_studio_topic_index_read());$orderPath='.kaveh/orders/content-studio-'.$id.'.json';$orderEntry=content_studio_github_file_read($orderPath);if(($orderEntry['data']['status']??'')!=='received'){$orderData=$orderEntry['data'];$orderData['status']='received';$orderData['received_at']=gmdate(DATE_ATOM);content_studio_github_file_write($orderPath,$orderData,'content-studio: mark received '.$id,$orderEntry['sha']);}
     }
     return['orders'=>$orders,'imported'=>$imported];
 }
@@ -269,7 +269,7 @@ function content_studio_article_delete(string $file):array {
     if(is_array($state['cms_draft']??null)||trim((string)($state['website_schedule_at']??''))!==''||trim((string)($state['social_schedule_at']??''))!=='')throw new InvalidArgumentException('مقاله دارای پیش‌نویس یا زمان‌بندی است؛ ابتدا وضعیت آن را در CMS و صف‌ها تعیین تکلیف کنید.');
     $base=substr($file,0,-5);
     foreach(['website','social']as$type){$queuePath=content_studio_storage_root().'/queue/'.$base.'-'.$type.'.json';if(is_link($queuePath)||is_file($queuePath))throw new InvalidArgumentException('برای جلوگیری از حذف سابقه انتشار، ابتدا وضعیت صف مقاله را تعیین تکلیف کنید.');}
-    $tombstonePath=content_studio_deleted_article_path($file);
+    $tombstonePath=content_studio_deleted_article_path($file);if(is_link($tombstonePath))throw new RuntimeException('نشانگر حذف مقاله معتبر نیست.');
     if(!is_file($tombstonePath)){
         $feedback=is_array($article['feedback']??null)?$article['feedback']:[];
         $history=is_array($feedback['history']??null)?$feedback['history']:[];
