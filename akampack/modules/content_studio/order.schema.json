@@ -12,7 +12,14 @@
     "quantity",
     "content_type",
     "delivery_file",
-    "contract"
+    "contract",
+    "translation_targets",
+    "duplicate_index_file",
+    "duplicate_policy",
+    "feedback_index_file",
+    "editorial_policy",
+    "social_platforms",
+    "social_policy"
   ],
   "properties": {
     "schema_version": {
