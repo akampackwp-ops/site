@@ -5,7 +5,6 @@ require_once dirname(__DIR__) . '/app/assets.php';
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
-require_once dirname(__DIR__) . '/app/menu_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
 cms_admin_security_headers();
@@ -16,7 +15,6 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 $actor = cms_require_permission('settings.manage');
 $pdo = cms_auth_db();
-$publishedMenus = cms_menu_repository_list_published($pdo);
 $error = '';
 $notice = '';
 
@@ -41,7 +39,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         $error = $exception->getMessage();
         $submitted = array_intersect_key($_POST, array_flip([
-            'site_name', 'site_tagline', 'language', 'timezone', 'contact_email', 'contact_phone', 'primary_menu_slug',
+            'site_name', 'site_tagline',
         ]));
         $submitted = array_filter($submitted, static fn (mixed $value): bool => is_string($value));
         $settings = array_merge(cms_settings_repository_get($pdo), $submitted);
