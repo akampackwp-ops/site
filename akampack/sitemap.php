@@ -30,5 +30,7 @@ try {
     error_log('Sitemap response failed: ' . get_class($exception));
     http_response_code(503);
     header('Content-Type: application/xml; charset=utf-8');
-    echo '<?xml version="1.0" encoding="UTF-8"?><error>SEO sitemap is not configured.</error>';
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
+        echo '<?xml version="1.0" encoding="UTF-8"?><error>SEO sitemap is not configured.</error>';
+    }
 }
