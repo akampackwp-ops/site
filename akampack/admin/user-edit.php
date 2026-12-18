@@ -83,7 +83,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
     $lastName = trim((string) ($_POST['last_name'] ?? ''));
     $currentPassword = $_POST['current_password'] ?? '';
     $newPassword = $_POST['new_password'] ?? '';
-    $passwordConfirmation = $_POST['new_password_confirm'] ?? '';
     $validName = static function (string $value): bool {
         $length = preg_match_all('/./us', $value);
         return $value !== '' && $length !== false && $length <= 100
@@ -91,14 +90,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
     };
     if (!$validName($firstName) || !$validName($lastName)) {
         $error = 'نام و نام خانوادگی را به‌درستی وارد کنید؛ هرکدام حداکثر ۱۰۰ نویسه باشند.';
-    } elseif (!is_string($currentPassword) || !is_string($newPassword) || !is_string($passwordConfirmation)) {
+    } elseif (!is_string($currentPassword) || !is_string($newPassword)) {
         $error = 'اطلاعات گذرواژه معتبر نیست.';
     } else {
-        $changePassword = $currentPassword !== '' || $newPassword !== '' || $passwordConfirmation !== '';
+        $changePassword = $currentPassword !== '' || $newPassword !== '';
         if ($changePassword && ($currentPassword === '' || strlen($currentPassword) > 4096
-            || strlen($newPassword) < 14 || strlen($newPassword) > 4096
-            || !hash_equals($newPassword, $passwordConfirmation))) {
-            $error = 'برای تغییر گذرواژه، گذرواژه فعلی و گذرواژه جدید معتبر را همراه با تکرار یکسان وارد کنید.';
+            || strlen($newPassword) < 14 || strlen($newPassword) > 4096)) {
+            $error = 'برای تغییر گذرواژه، گذرواژه فعلی و گذرواژه جدید با حداقل ۱۴ نویسه را وارد کنید.';
         } else {
             try {
                 $pdo->beginTransaction();
@@ -344,11 +342,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <label>نام<input type="text" name="first_name" maxlength="100" required value="<?= cms_escape((string) ($target['first_name'] ?? '')) ?>"></label>
 <label>نام خانوادگی<input type="text" name="last_name" maxlength="100" required value="<?= cms_escape((string) ($target['last_name'] ?? '')) ?>"></label>
 <h3>تغییر گذرواژه</h3>
-<p class="hint">در صورت نیاز به تغییر گذرواژه، هر سه فیلد زیر را تکمیل کنید؛ گذرواژه جدید حداقل ۱۴ نویسه باشد.</p>
+<p class="hint"> </p>
 <label>گذرواژه فعلی<input type="password" name="current_password" maxlength="4096" autocomplete="current-password"></label>
 <label>گذرواژه جدید<input type="password" name="new_password" minlength="14" maxlength="4096" autocomplete="new-password"></label>
-<label>تکرار گذرواژه جدید<input type="password" name="new_password_confirm" minlength="14" maxlength="4096" autocomplete="new-password"></label>
-<button class="primary" type="submit">ذخیره اطلاعات حساب</button>
+ 
+<button class="primary" type="submit">ذخیره تغییرات</button>
 </form>
 <?php endif; ?>
 <?php if ($canManageSuperAdmin): ?>
@@ -363,7 +361,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <label class="role-option"><input type="checkbox" name="role_ids[]" value="<?= (int) $role['id'] ?>"<?= in_array((int) $role['id'], $assignedIds, true) ? ' checked' : '' ?>><span><?= cms_escape((string) $role['name']) ?></span></label>
 <?php endforeach; ?>
 </div>
-<button class="primary" type="submit">ذخیره نقش‌های کاربر</button>
+ 
 </form>
 <?php else: ?>
 <p>نقش‌های فعلی: <?= cms_escape(implode('، ', array_map(static fn (array $role): string => (string) $role['name'], $assigned)) ?: 'بدون نقش') ?></p>
