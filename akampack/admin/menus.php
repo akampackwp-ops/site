@@ -94,6 +94,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&item_deleted=1', true, 303);
             exit;
         }
+        if ($action === 'save_html') {
+            $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
+            if (!$id || !cms_menu_repository_update_html($pdo, $id, $_POST['custom_html'] ?? null)) {
+                throw new InvalidArgumentException('HTML منو ذخیره نشد یا منوی موردنظر پیدا نشد.');
+            }
+            $pdo->commit();
+            cms_security_audit_log('menu_html_updated', (string) $id, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&html_saved=1', true, 303);
+            exit;
+        }
         if ($action === 'delete_menu') {
             if (($_POST['confirm_delete'] ?? null) !== '1') {
                 throw new InvalidArgumentException('برای حذف فهرست، تأیید حذف الزامی است.');
@@ -133,7 +143,8 @@ elseif (isset($_GET['updated'])) { $success = 'وضعیت فهرست به‌رو
 elseif (isset($_GET['item_added'])) { $success = 'پیوند به فهرست اضافه شد.'; }
 elseif (isset($_GET['item_deleted'])) { $success = 'پیوند حذف شد.'; }
 elseif (isset($_GET['item_updated'])) { $success = 'تنظیمات پیوند ذخیره شد.'; }
-elseif (isset($_GET['deleted'])) { $success = 'فهرست حذف شد.'; }
+elseif (isset($_GET['html_saved'])) { $success = 'HTML منو ذخیره شد.'; }
+elseif (isset($_GET['deleted'])) { $success = 'منو حذف شد.'; }
 
 $menus = cms_menu_repository_list($pdo);
 $selected = $selectedId > 0 ? cms_menu_repository_find($pdo, $selectedId) : null;
@@ -237,6 +248,15 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 </form>
 </dialog>
 </div>
+<section class="menu-html-editor">
+<div class="items-heading"><div><h3>ساختار HTML منو</h3><p class="hint">می‌توانید ساختار اختصاصی منو را وارد کنید و پیش‌نمایش آن را ببینید.</p></div><div class="menu-html-tabs"><button type="button" data-menu-html-mode="visual" aria-pressed="true">دیداری</button><button type="button" data-menu-html-mode="code" aria-pressed="false">کد HTML</button></div></div>
+<form method="post" class="menu-html-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_html"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
+<textarea name="custom_html" data-menu-html dir="ltr" spellcheck="false" maxlength="524288"><?= cms_escape((string) ($selected['custom_html'] ?? '')) ?></textarea>
+<iframe title="پیش‌نمایش HTML منو" data-menu-html-preview sandbox="allow-same-origin"></iframe>
+<div class="dialog-actions"><button type="submit" class="primary">ذخیره HTML منو</button></div>
+</form>
+</section>
 <form method="post" class="delete-menu">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="delete_menu">
