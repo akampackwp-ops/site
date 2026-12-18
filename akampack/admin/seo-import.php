@@ -42,7 +42,7 @@ try {
     exit;
 } catch (Throwable $exception) {
     error_log('SEO package import failed: ' . $exception->getMessage());
-    http_response_code(400);
+    http_response_code($exception instanceof InvalidArgumentException ? 400 : 500);
     header('Content-Type: text/plain; charset=utf-8');
     echo $exception instanceof InvalidArgumentException
         ? $exception->getMessage()
