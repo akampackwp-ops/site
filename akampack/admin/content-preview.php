@@ -48,6 +48,12 @@ if ($method === 'POST') {
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
+    foreach ($_POST as $postValue) {
+        if (!is_string($postValue)) {
+            http_response_code(400);
+            exit('مقادیر فیلدهای پیش‌نمایش باید متنی باشند.');
+        }
+    }
     if (($_POST['preview_fragment'] ?? null) === '1') {
         $fragmentKeys = ['csrf', 'preview_fragment', 'content_type', 'source_json'];
         if (array_diff(array_keys($_POST), $fragmentKeys) !== []) {
