@@ -2486,3 +2486,11 @@
 - [x] مسیر مهاجرت lazy برای credentialهای قدیمی Google Reports و Content Studio اضافه شد.
 - [ ] آزمون واقعی ذخیره/تعویض/قطع توکن و دسترسی Contents روی هر دو مخزن.
 - [ ] بررسی مهاجرت credential قدیمی در نصب موجود و Windows/XAMPP.
+
+### چرخه‌عمر و امنیت ماژول‌ها
+
+- [x] بررسی مجدد مجوز settings.manage پیش از install/activate/deactivate/emergency-deactivate.
+- [x] ثبت رویدادهای موفقیت، شکست و CSRF در audit log.
+- [x] مسدودماندن update مستقل ماژول تا آماده‌شدن updater مرکزی.
+- [ ] طراحی قفل/جبران برای هماهنگی تغییر مجوز با DDL و filesystem و بستن race window.
+- [ ] آزمون هم‌زمانی و بررسی lifecycle در PHP 8.5/MariaDB واقعی.
