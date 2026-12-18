@@ -167,10 +167,29 @@ if (is_int($uploadedCount) && $uploadedCount > 0) {
         $notice .= ' بارگذاری ' . number_format($failedCount) . ' فایل ناموفق بود.';
     }
 }
-$page = 1;
-$totalItems = cms_media_repository_count($pdo);
+$requestedPage = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
+$page = is_int($requestedPage) && $requestedPage > 0 ? min($requestedPage, 100000) : 1;
+$search = $_GET['q'] ?? '';
+$mimeType = $_GET['type'] ?? '';
+if (!is_string($search) || preg_match('//u', $search) !== 1 || strlen($search) > 200
+    || preg_match('/[\\x00-\\x1F\\x7F]/', $search) === 1) {
+    $search = '';
+}
+if (!is_string($mimeType) || !in_array($mimeType, ['', 'image', 'video'], true)) {
+    $mimeType = '';
+}
+$filters = ['search' => trim($search), 'mime_type' => $mimeType];
+$totalItems = cms_media_repository_count($pdo, $filters);
 $totalPages = max(1, (int) ceil($totalItems / 48));
-$items = cms_media_repository_list($pdo, 1, 48);
+$page = min($page, $totalPages);
+$items = cms_media_repository_list($pdo, $page, 48, $filters);
+$pageUrl = static function (int $targetPage) use ($filters): string {
+    return CMS_BASE_PATH . '/admin/media.php?' . http_build_query([
+        'q' => $filters['search'],
+        'type' => $filters['mime_type'],
+        'page' => $targetPage,
+    ]);
+};
 ?><!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -203,6 +222,16 @@ $items = cms_media_repository_list($pdo, 1, 48);
 </section>
 <section class="media-library">
 <h2>فایل‌های بارگذاری‌شده <small>(<?= number_format($totalItems) ?>)</small></h2>
+<form method="get" class="media-filters" role="search">
+<input type="search" name="q" value="<?= cms_escape($filters['search']) ?>" maxlength="200" placeholder="جست‌وجوی نام فایل یا متن جایگزین" aria-label="جست‌وجوی رسانه">
+<select name="type" aria-label="نوع رسانه">
+<option value="">همه فایل‌ها</option>
+<option value="image" <?= $filters['mime_type'] === 'image' ? 'selected' : '' ?>>تصویر</option>
+<option value="video" <?= $filters['mime_type'] === 'video' ? 'selected' : '' ?>>ویدئو</option>
+</select>
+<button type="submit">جست‌وجو</button>
+<?php if ($filters['search'] !== '' || $filters['mime_type'] !== ''): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>">پاک‌کردن فیلتر</a><?php endif; ?>
+</form>
 
 <?php if ($items === []): ?><p class="empty">هنوز فایلی در کتابخانه ثبت نشده است.</p><?php else: ?>
 <div class="media-grid">
@@ -229,6 +258,13 @@ $items = cms_media_repository_list($pdo, 1, 48);
 </article>
 <?php endforeach; ?>
 </div><?php endif; ?>
+<?php if ($totalPages > 1): ?>
+<nav class="pagination" aria-label="صفحه‌بندی کتابخانه رسانه">
+<?php if ($page > 1): ?><a rel="prev" href="<?= cms_escape($pageUrl($page - 1)) ?>">قبلی</a><?php endif; ?>
+<span>صفحه <?= number_format($page) ?> از <?= number_format($totalPages) ?></span>
+<?php if ($page < $totalPages): ?><a rel="next" href="<?= cms_escape($pageUrl($page + 1)) ?>">بعدی</a><?php endif; ?>
+</nav>
+<?php endif; ?>
 
 </section>
 </main>
