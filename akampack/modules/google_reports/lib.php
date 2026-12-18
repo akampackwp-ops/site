@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__,2).'/app/content_admin.php';
+require_once dirname(__DIR__,2).'/app/github.php';
 
 const GOOGLE_REPORTS_VERSION = 1;
 const GOOGLE_REPORTS_MAX_JSON_BYTES = 12582912;
@@ -138,12 +139,21 @@ function google_reports_expected_redirect_uri(string $siteUrl): string {
 }
 function google_reports_config_path(): string { return google_reports_root().'/config.json'; }
 function google_reports_config(): array {
-    $c = google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
-    foreach (['oauth_client_secret','github_token'] as $key) $c[$key] = google_reports_decrypt(is_array($c[$key]??null)?$c[$key]:[]);
+    $path = google_reports_config_path();
+    $c = google_reports_json_read($path, ['schema'=>1]);
+    $legacyToken = google_reports_decrypt(is_array($c['github_token'] ?? null) ? $c['github_token'] : []);
+    if ($legacyToken !== '') {
+        cms_github_import_legacy_token($legacyToken);
+        unset($c['github_token']);
+        google_reports_json_write($path, $c);
+    }
+    unset($c['github_token']);
+    $c['oauth_client_secret'] = google_reports_decrypt(is_array($c['oauth_client_secret'] ?? null) ? $c['oauth_client_secret'] : []);
     return $c;
 }
 function google_reports_config_save(array $input): array {
-    foreach (['repository','branch','oauth_client_id','redirect_uri','oauth_client_secret','github_token'] as $field) {
+    google_reports_config(); // Import and remove any legacy module-owned GitHub credential.
+    foreach (['repository','branch','oauth_client_id','redirect_uri','oauth_client_secret'] as $field) {
         if (array_key_exists($field,$input) && !is_string($input[$field])) {
             throw new InvalidArgumentException('یکی از مقادیر تنظیمات معتبر نیست.');
         }
@@ -155,7 +165,6 @@ function google_reports_config_save(array $input): array {
     $clientId = trim((string)(array_key_exists('oauth_client_id',$input)?$input['oauth_client_id']:($old['oauth_client_id']??'')));
     $redirectUri = trim((string)(array_key_exists('redirect_uri',$input)?$input['redirect_uri']:($old['redirect_uri']??'')));
     $secret = trim((string)($input['oauth_client_secret']??''));
-    $github = trim((string)($input['github_token']??''));
 
     if ($repo!=='' && (!preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D',$repo) || array_intersect(explode('/',$repo),['.','..']))) {
         throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
@@ -169,7 +178,7 @@ function google_reports_config_save(array $input): array {
     if ($redirectUri!=='' && !google_reports_redirect_uri_is_valid($redirectUri)) {
         throw new InvalidArgumentException('Authorized Redirect URI باید نشانی HTTPS معتبر همین مسیر بازگشت گوگل باشد.');
     }
-    if (strlen($secret)>4096 || strlen($github)>4096) {
+    if (strlen($secret)>4096) {
         throw new InvalidArgumentException('یکی از کلیدهای محرمانه بیش از حد مجاز است.');
     }
 
@@ -182,7 +191,7 @@ function google_reports_config_save(array $input): array {
     unset($saved['site_url']);
     $saved['redirect_uri'] = $redirectUri;
     $saved['oauth_client_secret'] = is_array($old['oauth_client_secret']??null) ? $old['oauth_client_secret'] : [];
-    $saved['github_token'] = is_array($old['github_token']??null) ? $old['github_token'] : [];
+    unset($saved['github_token']);
 
     $oldClientId = (string)($old['oauth_client_id']??'');
     $oldSecret = google_reports_decrypt($saved['oauth_client_secret']);
@@ -200,10 +209,6 @@ function google_reports_config_save(array $input): array {
     if ($secret !== '') {
         $saved['oauth_client_secret'] = google_reports_encrypt($secret);
     }
-    if ($github !== '') {
-        $saved['github_token'] = google_reports_encrypt($github);
-    }
-
     unset($saved['ga4_properties'],$saved['gsc_sites'],$saved['ga4_properties_error'],$saved['gsc_sites_error'],$saved['properties_checked_at']);
     $saved['updated_at'] = gmdate(DATE_ATOM);
     google_reports_json_write(google_reports_config_path(),$saved);
@@ -244,25 +249,10 @@ function google_reports_schedule_save(array $input): array {
     google_reports_json_write(google_reports_schedule_path(),$saved);return $saved;
 }
 function google_reports_github_request(string $method,string $path,array $payload=[]): array {
-    $c=google_reports_config();$repo=(string)($c['repository']??'');$token=(string)($c['github_token']??'');$branch=(string)($c['branch']??'main');
-    if(!preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D',$repo)||$token===''||$branch===''||strlen($branch)>120||preg_match('/[\\x00-\\x20~^:?*\\\\]/',$branch))throw new RuntimeException('اتصال GitHub در تنظیمات ماژول کامل یا معتبر نیست.');
-    if(!in_array($method,['GET','PUT'],true))throw new InvalidArgumentException('روش درخواست GitHub مجاز نیست.');
-    if(!preg_match('#\A(?:\.kaveh/(?:orders|deliveries)/google_reports)(?:/[a-zA-Z0-9_.-]+)*\z#D',$path))throw new RuntimeException('مسیر فایل GitHub مجاز نیست.');
-    foreach(explode('/',$path) as $segment)if($segment===''||$segment==='.'||$segment==='..')throw new RuntimeException('بخش مسیر GitHub معتبر نیست.');
-    $url=GOOGLE_REPORTS_GITHUB_API.'/repos/'.$repo.'/contents/'.implode('/',array_map('rawurlencode',explode('/',$path)));if($method==='GET')$url.='?ref='.rawurlencode($branch);
-    $resolve=[];$records=@dns_get_record('api.github.com',DNS_A|DNS_AAAA);
-    foreach(is_array($records)?$records:[] as $record){$ip=(string)($record['ip']??$record['ipv6']??'');if($ip===''||!filter_var($ip,FILTER_VALIDATE_IP,(str_contains($ip,':')?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE))continue;$resolve[]='api.github.com:443:'.(str_contains($ip,':')?'['.$ip.']':$ip);}
-    if(!$resolve)throw new RuntimeException('نشانی امن GitHub قابل تأیید نیست.');
-    $ch=curl_init($url);$headers=['Authorization: Bearer '.$token,'Accept: application/vnd.github+json','X-GitHub-Api-Version: 2022-11-28','User-Agent: Kaveh-Google-Reports'];$raw='';$tooLarge=false;
-    if($payload!==[])$headers[]='Content-Type: application/json';
-    $opts=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_RESOLVE=>array_values(array_unique($resolve)),CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,&$tooLarge):int{$len=strlen($chunk);if(strlen($raw)+$len>GOOGLE_REPORTS_MAX_JSON_BYTES){$tooLarge=true;return 0;}$raw.=$chunk;return$len;}];
-    if($payload!==[])$opts[CURLOPT_POSTFIELDS]=json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-    curl_setopt_array($ch,$opts);$ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$err=curl_error($ch);curl_close($ch);
-    if($tooLarge||$ok!==true)throw new RuntimeException($tooLarge?'پاسخ GitHub از حد حجم مجاز بیشتر است.':'ارتباط با GitHub ناموفق بود: '.substr($err,0,180));
-    $data=json_decode($raw,true);
-    if($status===404&&$method==='GET')return [];
-    if($status<200||$status>=300||!is_array($data))throw new RuntimeException('ارتباط GitHub ناموفق بود (HTTP '.$status.').');
-    return $data;
+    $config = google_reports_config();
+    $repository = (string)($config['repository'] ?? '');
+    $branch = (string)($config['branch'] ?? 'main');
+    return cms_github_api_request($repository, $branch, $method, $path, $payload);
 }
 function google_reports_github_list(string $path): array {
     $data=google_reports_github_request('GET',$path);
