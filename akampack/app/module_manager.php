@@ -381,11 +381,19 @@ function cms_modules_catalog(): array
                 'manifest' => $manifest,
                 'installed' => is_array($record),
                 'status' => is_array($record) ? ($record['status'] ?? 'invalid') : 'not_installed',
+                'installed_status' => is_array($record) ? ($record['status'] ?? '') : '',
                 'installed_version' => is_array($record) ? ($record['version'] ?? '') : '',
                 'boot_error' => is_array($bootErrors) && is_string($bootErrors[$slug] ?? null) ? $bootErrors[$slug] : null,
             ];
         } catch (Throwable $exception) {
-            $items[] = ['manifest' => ['slug' => $slug, 'name' => $slug, 'version' => '—'], 'installed' => isset($state[$slug]), 'status' => 'invalid', 'error' => $exception->getMessage()];
+            $record = $state[$slug] ?? null;
+            $items[] = [
+                'manifest' => ['slug' => $slug, 'name' => $slug, 'version' => '—'],
+                'installed' => is_array($record),
+                'installed_status' => is_array($record) ? ($record['status'] ?? '') : '',
+                'status' => 'invalid',
+                'error' => $exception->getMessage(),
+            ];
         }
     }
     // A package removed from disk while still recorded as installed is a
@@ -395,6 +403,7 @@ function cms_modules_catalog(): array
         $items[] = [
             'manifest' => ['slug' => $slug, 'name' => $slug, 'version' => '—'],
             'installed' => true,
+            'installed_status' => is_array($record) ? ($record['status'] ?? '') : '',
             'status' => 'invalid',
             'error' => 'فایل‌های ماژول نصب‌شده پیدا نشدند.',
         ];
