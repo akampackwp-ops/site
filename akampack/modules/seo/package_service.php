@@ -1,0 +1,136 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__, 2) . '/app/content_json.php';
+
+/**
+ * Build a portable SEO handoff package. The package carries the current content
+ * as read-only context; imports are allowed to change SEO metadata only.
+ */
+function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
+{
+    $rows = $pdo->query(
+        "SELECT public_id, content_type, slug, title, excerpt, status,
+                source_hash, seo_title, seo_description, seo_keyword
+         FROM content_items
+         ORDER BY content_type, id"
+    )->fetchAll(PDO::FETCH_ASSOC);
+
+    $items = [];
+    foreach ($rows as $row) {
+        $id = (string) $row['public_id'];
+        $type = (string) $row['content_type'];
+        if (!cms_content_json_id_is_valid($id) || !cms_content_json_type_is_valid($type)) {
+            continue;
+        }
+        $entry = [
+            'content_id' => $id,
+            'content_type' => $type,
+            'slug' => (string) $row['slug'],
+            'title' => (string) $row['title'],
+            'excerpt' => (string) ($row['excerpt'] ?? ''),
+            'status' => (string) $row['status'],
+            'source_sha256' => (string) $row['source_hash'],
+            'seo' => [
+                'title' => (string) ($row['seo_title'] ?? ''),
+                'description' => (string) ($row['seo_description'] ?? ''),
+                'keyword' => (string) ($row['seo_keyword'] ?? ''),
+            ],
+        ];
+        if ($aiReady) {
+            $loaded = cms_content_json_load($type, $id);
+            if (!is_string($row['source_hash']) || !hash_equals((string) $row['source_hash'], (string) $loaded['hash'])) {
+                throw new RuntimeException('فایل محتوای «' . $row['title'] . '» با اطلاعات پایگاه داده همگام نیست.');
+            }
+            $entry['content_context'] = $loaded['document']['content'] ?? [];
+        }
+        $items[] = $entry;
+    }
+
+    $package = [
+        'format' => 'kaveh-seo-package',
+        'schema' => 1,
+        'created_at' => gmdate('c'),
+        'source_locale' => 'fa-IR',
+        'items' => $items,
+    ];
+    if ($aiReady) {
+        $package['instructions'] = [
+            'Complete SEO fields for every item. Keep content_id, content_type, slug, title, status and source_sha256 unchanged.',
+            'Edit only seo.title, seo.description and seo.keyword. Use natural Persian SEO copy for fa-IR.',
+            'Do not invent product specifications, certifications, capacities, addresses or claims.',
+            'Return the complete valid UTF-8 JSON package with the same format and schema.',
+            'Do not remove items or content_context; do not modify content_context.',
+        ];
+    } else {
+        $package['instructions'] = [
+            'Fill or revise only seo.title, seo.description and seo.keyword.',
+            'Keep all identifiers and source_sha256 values unchanged.',
+            'Import updates SEO metadata only; page and article content is never overwritten.',
+        ];
+    }
+    return $package;
+}
+
+/** Validate every item against the current content before changing any SEO field. */
+function cms_seo_import_package(PDO $pdo, array $package): int
+{
+    if (($package['format'] ?? null) !== 'kaveh-seo-package'
+        || ($package['schema'] ?? null) !== 1
+        || !is_array($package['items'] ?? null)
+        || !array_is_list($package['items'])
+        || count($package['items']) > 10000) {
+        throw new InvalidArgumentException('ساختار بسته سئو معتبر نیست.');
+    }
+
+    $seen = [];
+    $validated = [];
+    $lookup = $pdo->prepare(
+        'SELECT content_type, slug, title, source_hash FROM content_items WHERE public_id = :id LIMIT 1'
+    );
+    foreach ($package['items'] as $item) {
+        if (!is_array($item) || !is_string($item['content_id'] ?? null)
+            || !cms_content_json_id_is_valid($item['content_id'])
+            || !is_string($item['content_type'] ?? null)
+            || !cms_content_json_type_is_valid($item['content_type'])
+            || !is_string($item['source_sha256'] ?? null)
+            || preg_match('/\A[a-f0-9]{64}\z/D', $item['source_sha256']) !== 1
+            || !is_array($item['seo'] ?? null)) {
+            throw new InvalidArgumentException('یکی از ردیف‌های بسته سئو ساختار معتبری ندارد.');
+        }
+        $id = $item['content_id'];
+        if (isset($seen[$id])) throw new InvalidArgumentException('شناسه تکراری در بسته سئو وجود دارد.');
+        $seen[$id] = true;
+        $seo = $item['seo'];
+        foreach (['title' => 255, 'description' => 1000, 'keyword' => 255] as $field => $limit) {
+            if (!is_string($seo[$field] ?? null) || strlen($seo[$field]) > $limit
+                || preg_match('//u', $seo[$field]) !== 1) {
+                throw new InvalidArgumentException('یکی از فیلدهای سئو ناقص یا بیش از حد مجاز است.');
+            }
+        }
+        $lookup->execute(['id' => $id]);
+        $current = $lookup->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($current)
+            || $current['content_type'] !== $item['content_type']
+            || !is_string($current['source_hash'])
+            || !hash_equals((string) $current['source_hash'], $item['source_sha256'])) {
+            throw new InvalidArgumentException('محتوا پس از دریافت بسته تغییر کرده است؛ بسته قدیمی است و قابل ورود نیست.');
+        }
+        $validated[] = ['id' => $id, 'seo' => $seo];
+    }
+
+    $update = $pdo->prepare(
+        'UPDATE content_items
+         SET seo_title = :title, seo_description = :description, seo_keyword = :keyword
+         WHERE public_id = :id'
+    );
+    foreach ($validated as $item) {
+        $update->execute([
+            'title' => trim($item['seo']['title']),
+            'description' => trim($item['seo']['description']),
+            'keyword' => trim($item['seo']['keyword']),
+            'id' => $item['id'],
+        ]);
+    }
+    return count($validated);
+}
