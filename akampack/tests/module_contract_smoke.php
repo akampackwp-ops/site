@@ -42,11 +42,11 @@ foreach ($modules as $slug => $requiredFiles) {
 }
 
 $router = (string) file_get_contents($root . '/admin/modules.php');
-$assert(strpos($router, '$user = cms_require_login();') < strpos($router, "isset($_GET['module'])"), 'module dispatch authenticates before loading a module');
+$assert(strpos($router, '$user = cms_require_login();') < strpos($router, "isset(\$_GET['module'])"), 'module dispatch authenticates before loading a module');
 $assert(strpos($router, '$user = cms_require_permission(\'settings.manage\');') > strpos($router, "isset($_GET['module'])"), 'module catalog remains restricted to settings managers');
 
 $contentLib = (string) file_get_contents($root . '/modules/content_studio/lib.php');
-$assert(str_contains($contentLib, "$deliveryName!==$id.'.json'"), 'Content Studio verifies delivery filename against order ID');
+$assert(str_contains($contentLib, '$deliveryName!==$id.\'.json\''), 'Content Studio verifies delivery filename against order ID');
 $assert(str_contains($contentLib, "content_studio_sync():array"), 'Content Studio sync entrypoint exists');
 
 $googleAdmin = (string) file_get_contents($root . '/modules/google_reports/admin.php');
