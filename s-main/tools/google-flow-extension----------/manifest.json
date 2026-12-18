@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Ali Kave - Google Flow One Click",
+  "version": "1.0.2",
+  "description": "ارسال تصویر مرجع و پرامپت از پنل علی کاوه به Google Flow",
+  "permissions": ["tabs", "scripting"],
+  "host_permissions": [
+    "https://alikave.ir/*",
+    "https://www.alikave.ir/*",
+    "http://localhost/*",
+    "https://labs.google/*",
+    "https://flow.google.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://alikave.ir/*",
+        "https://www.alikave.ir/*",
+        "http://localhost/*"
+      ],
+      "js": ["panel-bridge.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://labs.google/fx/tools/flow*",
+        "https://flow.google.com/*"
+      ],
+      "js": ["flow-content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

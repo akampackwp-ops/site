@@ -1,0 +1,29 @@
+# Local secrets and generated private integration settings
+/storage/private/*
+!/storage/private/.htaccess
+!/storage/private/.gitkeep
+
+# Central JSON documents are runtime data, never repository content
+/storage/json/*
+!/storage/json/.htaccess
+!/storage/json/index.html
+
+# Legacy per-user manifests are migrated to storage/json at runtime
+/user_uploads/**/*.json
+/storage/knowledge/**/*.json
+/storage/knowledge-images/**/*.json
+
+# User-uploaded media is private runtime data and must not be committed.
+# Keep only access-control files in the repository.
+/user_uploads/*
+!/user_uploads/.htaccess
+!/user_uploads/**/
+/user_uploads/**/*
+!/user_uploads/**/.htaccess
+
+# Runtime knowledge manifests and generated storage data
+/storage/knowledge/*
+/storage/knowledge-images/*
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/cache/*

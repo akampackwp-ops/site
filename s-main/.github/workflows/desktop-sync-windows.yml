@@ -1,0 +1,46 @@
+name: Desktop Sync Windows Packaging
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "desktop-sync-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: desktop-sync
+        run: npm install --no-audit --no-fund
+      - name: Run tests
+        working-directory: desktop-sync
+        run: npm test
+      - name: Build Windows installer and portable package
+        working-directory: desktop-sync
+        run: npm run dist:win
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload unsigned beta artifacts
+        if: startsWith(github.ref, 'refs/tags/desktop-sync-v') == false
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-site-sync-windows-beta
+          path: desktop-sync/release/*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish draft GitHub release
+        if: startsWith(github.ref, 'refs/tags/desktop-sync-v')
+        working-directory: desktop-sync
+        run: npx electron-builder --win --x64 nsis portable --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>مدیریت همگام‌سازی سایت‌ها</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">⇄</span><div><strong>Site Sync</strong><small>مدیریت متمرکز سایت‌ها</small></div></div>
+      <div class="top-actions">
+        <span class="connection"><i></i> مدیریت سایت‌ها</span>
+        <button id="settings-button" class="icon-button" title="بازرمزگذاری امن رمزهای ذخیره‌شده" aria-label="بازرمزگذاری امن رمزها">♻</button>
+      </div>
+    </header>
+    <main>
+      <nav class="site-tabs" aria-label="سایت‌ها">
+        <div id="site-tabs-list" class="tabs-list"></div>
+        <button id="add-site-button" class="add-site" type="button">＋ افزودن سایت</button>
+      </nav>
+      <section id="workspace" class="workspace">
+        <div class="welcome-icon">⇄</div>
+        <h1>همه سایت‌ها، یک‌جا</h1>
+        <p>برای شروع، اولین سایت را اضافه کن. مسیر لوکال و اطلاعات اتصال هر سایت جداگانه ذخیره می‌شود.</p>
+        <button id="empty-add-button" class="primary-button" type="button">＋ افزودن اولین سایت</button>
+      </section>
+    </main>
+    <footer><span>نسخه <b id="version">…</b></span><span>همگام‌سازی امن فایل و داده</span></footer>
+  </div>
+
+  <dialog id="profile-dialog" class="profile-dialog">
+    <form id="profile-form" novalidate>
+      <div class="dialog-heading"><div><h2 id="dialog-title">افزودن سایت</h2><p>مشخصات اتصال این سایت را وارد کن.</p></div><button id="close-dialog" class="icon-button" type="button" aria-label="بستن">×</button></div>
+      <input id="profile-id" type="hidden">
+      <label>نام نمایشی سایت<input id="profile-name" name="name" maxlength="80" required placeholder="مثلاً فروشگاه اصلی"></label>
+      <label>پوشه اصلی سایت در کامپیوتر<div class="path-control"><input id="profile-local-root" name="localRoot" required placeholder="مسیر پوشه را انتخاب کن" readonly><button id="choose-folder" class="secondary-button" type="button">انتخاب پوشه</button></div></label>
+      <label>آدرس عمومی سایت<input id="profile-public-url" name="publicUrl" type="url" placeholder="https://example.com"></label>
+      <div class="form-divider">اتصال هاست</div>
+      <div class="form-grid">
+        <label>نوع اتصال<select id="profile-transport" name="transport"><option value="sftp">SFTP (پیشنهادی)</option><option value="ftps">FTPS (TLS)</option><option value="ftp" disabled>FTP ناامن (غیرفعال؛ نیازمند تغییر نوع اتصال)</option></select></label>
+        <label>پورت<input id="profile-port" name="port" type="number" min="1" max="65535" value="22"></label>
+      </div>
+      <label>آدرس میزبان هاست<input id="profile-host" name="remoteHost" placeholder="server.example.com"></label>
+      <label>مسیر مقصد روی هاست<input id="profile-remote-root" name="remoteRoot" placeholder="/path/to/public_html"></label>
+      <label>نام کاربری اتصال<input id="profile-username" name="username" autocomplete="off"></label>
+      <div class="form-divider">قواعد محافظت از فایل‌ها</div>
+      <p class="policy-help">هر خط یک الگوی مسیر نسبی است. قواعد پیش‌فرض امنیتی همیشه فعال می‌مانند و با خالی گذاشتن این فهرست حذف نمی‌شوند.</p>
+      <label>مواردی که باید کاملاً از همگام‌سازی کنار گذاشته شوند<textarea id="exclude-patterns" rows="4" placeholder="مثلاً:&#10;public/generated/**&#10;uploads/temp/**"></textarea></label>
+      <label>مسیرهایی که نباید بازنویسی یا حذف شوند<textarea id="protected-patterns" rows="4" placeholder="مثلاً:&#10;config/local.php&#10;uploads/customer-files/**"></textarea></label>
+      <label>رمز اتصال جدید<input id="profile-password" name="password" type="password" autocomplete="new-password" placeholder="برای حفظ رمز قبلی، خالی بگذار"></label>
+      <label class="credential-clear"><input id="clear-credential" type="checkbox"> حذف رمز ذخیره‌شده این سایت</label>
+      <p class="security-note">رمز خام هرگز به رابط کاربری یا فایل تنظیمات عادی بازگردانده نمی‌شود. خالی گذاشتن رمز، رمز قبلی را حفظ می‌کند.</p>
+      <p id="form-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button id="cancel-dialog" class="secondary-button" type="button">انصراف</button><button class="primary-button" type="submit">ذخیره سایت</button></div>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>

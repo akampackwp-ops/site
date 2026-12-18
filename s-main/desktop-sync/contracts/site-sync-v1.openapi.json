@@ -1,0 +1,1253 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Site Sync Data API",
+    "version": "1.0.0",
+    "description": "Contract-only specification for a site-owned, allowlisted record synchronization API. Publishing this document does not enable server endpoints."
+  },
+  "servers": [
+    {
+      "url": "https://{siteHost}/api/site-sync/v1",
+      "description": "HTTPS origin configured for one site profile",
+      "variables": {
+        "siteHost": {
+          "default": "example.invalid",
+          "description": "Configured hostname of the target site; never supplied by an API response."
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Discovery"
+    },
+    {
+      "name": "Records"
+    },
+    {
+      "name": "Changes"
+    },
+    {
+      "name": "Authentication"
+    }
+  ],
+  "paths": {
+    "/capabilities": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "operationId": "getCapabilities",
+        "summary": "Read API capabilities and hard limits",
+        "responses": {
+          "200": {
+            "description": "Capabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capabilities"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/collections": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "operationId": "listCollections",
+        "summary": "List explicitly enabled logical collections",
+        "responses": {
+          "200": {
+            "description": "Allowlisted collections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/collections/{collection}/records": {
+      "get": {
+        "tags": [
+          "Records"
+        ],
+        "operationId": "listRecords",
+        "summary": "Read a stable cursor-paginated collection snapshot",
+        "parameters": [
+          {
+            "name": "collection",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "description": "Opaque server-issued continuation cursor; clients must not parse or construct it."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            }
+          },
+          {
+            "name": "snapshot",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "description": "Opaque snapshot token returned by the first page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Record page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "description": "Read one allowlisted collection page. The client stores each page in its encrypted inbox and must not advance the cursor until the page has been applied locally and explicitly acknowledged. A deleted record MUST include deletedAt and an empty data object. Tombstones are logical deletion markers only; clients must not physically delete data before an explicit local apply."
+      }
+    },
+    "/changes/preview": {
+      "post": {
+        "tags": [
+          "Changes"
+        ],
+        "operationId": "previewChanges",
+        "summary": "Validate a proposed batch without writing data",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeBatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dry-run result; no data is changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidData"
+          }
+        }
+      }
+    },
+    "/changes/apply": {
+      "post": {
+        "tags": [
+          "Changes"
+        ],
+        "operationId": "applyChanges",
+        "summary": "Apply one validated batch atomically (future implementation)",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "description": "One stable key per logical batch. Reuse exactly the same key and identical request body for every retry. The server must persist the key, request-body hash and committed response atomically with the record changes. Reuse with a different body returns 409; a duplicate identical request replays the original result."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeBatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "All operations committed atomically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "Revision conflict or idempotency-key reuse with a different payload",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidData"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/auth/status": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "getAuthStatus",
+        "summary": "Read current API key metadata without revealing its secret",
+        "responses": {
+          "200": {
+            "description": "Current key metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/auth/keys/rotate": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "beginKeyRotation",
+        "summary": "Issue a replacement key while current key remains valid during a bounded grace period",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "New key secret is returned once; old key remains active until confirmation or grace expiry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyRotation"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "description": "Rotation already pending or idempotency conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/auth/keys/confirm": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "confirmKeyRotation",
+        "summary": "Confirm possession of newly stored key and revoke previous key",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmKeyRotation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New key active; previous key revoked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "description": "Rotation expired or confirmation token mismatch"
+          }
+        }
+      }
+    },
+    "/auth/revoke": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "revokeCurrentKey",
+        "summary": "Revoke the bearer key used for this request",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current key revoked"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "opaque",
+        "description": "Opaque site-issued API key. The desktop client sends it only in the Authorization: Bearer header over HTTPS; tokens must never appear in URLs, query strings, logs or error details. Stage 23 client currently uses read-only GET operations."
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Malformed request",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Authentication required",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Authenticated caller lacks permission",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Collection or resource not found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "TooLarge": {
+        "description": "Request exceeds advertised or hard byte limits",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "InvalidData": {
+        "description": "Collection schema or business validation failed",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Rate limit exceeded; honor Retry-After",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Temporary server failure; retry only with the same idempotency key",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "requestId",
+          "retryable"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Capabilities": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "apiVersion",
+          "serverId",
+          "generatedAt",
+          "limits",
+          "features"
+        ],
+        "properties": {
+          "apiVersion": {
+            "const": "1.0"
+          },
+          "serverId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "features": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "read",
+                "preview",
+                "apply",
+                "tombstones",
+                "stable-cursors"
+              ]
+            }
+          }
+        }
+      },
+      "Limits": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "maxPageSize",
+          "maxBatchOperations",
+          "maxRecordBytes",
+          "maxRequestBytes"
+        ],
+        "properties": {
+          "maxPageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "maxBatchOperations": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "maxRecordBytes": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 1048576
+          },
+          "maxRequestBytes": {
+            "type": "integer",
+            "minimum": 4096,
+            "maximum": 5242880
+          }
+        }
+      },
+      "Collection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "recordIdFormat",
+          "readableFields",
+          "writableFields",
+          "syncDirection",
+          "maxRecordBytes",
+          "maxBatchOperations",
+          "supportsDelete",
+          "recordSchema"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "recordIdFormat": {
+            "type": "string",
+            "enum": [
+              "opaque-string",
+              "uuid",
+              "ulid"
+            ]
+          },
+          "readableFields": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          "writableFields": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          "syncDirection": {
+            "type": "string",
+            "enum": [
+              "pull-only",
+              "push-only",
+              "bidirectional"
+            ]
+          },
+          "maxRecordBytes": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 1048576
+          },
+          "maxBatchOperations": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "supportsDelete": {
+            "type": "boolean"
+          },
+          "recordSchema": {
+            "type": "object",
+            "description": "Collection-specific JSON Schema 2020-12; server MUST reject fields not declared writable."
+          }
+        }
+      },
+      "CollectionList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "apiVersion",
+          "collections"
+        ],
+        "properties": {
+          "apiVersion": {
+            "const": "1.0"
+          },
+          "collections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Collection"
+            },
+            "maxItems": 200
+          }
+        }
+      },
+      "Record": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "revision",
+          "updatedAt",
+          "state",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 191
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Opaque server-owned concurrency token."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "deleted"
+            ],
+            "description": "active or deleted. deleted is a durable logical tombstone and must be retained until an explicit, successful local apply."
+          },
+          "deletedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Required ISO-8601 deletion timestamp for state=deleted. Tombstones preserve identity and revision; they do not instruct clients to physically delete local data."
+          },
+          "data": {
+            "type": "object",
+            "description": "Only fields allowed by this collection's published schema; no credentials or private runtime configuration."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "deleted"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "required": [
+                "deletedAt"
+              ],
+              "properties": {
+                "deletedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "active"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "properties": {
+                "deletedAt": {
+                  "type": [
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "RecordPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "apiVersion",
+          "collection",
+          "snapshotRevision",
+          "records",
+          "nextCursor"
+        ],
+        "properties": {
+          "apiVersion": {
+            "const": "1.0"
+          },
+          "collection": {
+            "type": "string"
+          },
+          "snapshotRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Stable snapshot token. All pages in one enumeration must share this value; a changed snapshot invalidates the in-progress cursor chain."
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            },
+            "maxItems": 200
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2048,
+            "description": "Opaque server-issued continuation cursor. The client must durably persist and apply the current page before advancing to this cursor; never skip or construct cursors."
+          }
+        }
+      },
+      "ChangeOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operationId",
+          "collection",
+          "recordId",
+          "action",
+          "expectedRevision"
+        ],
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "collection": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+          },
+          "recordId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 191
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "upsert",
+              "delete"
+            ]
+          },
+          "expectedRevision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 255,
+            "description": "Null means create-only; a non-null token means update/delete only if the current revision matches."
+          },
+          "data": {
+            "type": "object",
+            "description": "Required for upsert and forbidden for delete; validated against the collection writable-field schema."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "upsert"
+                }
+              },
+              "required": [
+                "action"
+              ]
+            },
+            "then": {
+              "required": [
+                "data"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "delete"
+                }
+              },
+              "required": [
+                "action"
+              ]
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ChangeBatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "batchId",
+          "clientId",
+          "operations"
+        ],
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Stable UUID for one logical batch; never change it when retrying the same payload."
+          },
+          "clientId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Stable UUID identifying this desktop installation, not a user or secret."
+          },
+          "operations": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/ChangeOperation"
+            }
+          }
+        }
+      },
+      "PreviewItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operationId",
+          "decision",
+          "reason"
+        ],
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "rejected"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        }
+      },
+      "PreviewResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "batchId",
+          "snapshotRevision",
+          "atomic",
+          "results"
+        ],
+        "properties": {
+          "status": {
+            "const": "preview"
+          },
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "snapshotRevision": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "atomic": {
+            "const": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreviewItem"
+            },
+            "maxItems": 100
+          }
+        }
+      },
+      "ApplyItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operationId",
+          "status",
+          "resultingRevision"
+        ],
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "const": "applied"
+          },
+          "resultingRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          }
+        }
+      },
+      "ApplyResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "batchId",
+          "committedAt",
+          "atomic",
+          "results"
+        ],
+        "properties": {
+          "status": {
+            "const": "applied"
+          },
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "committedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "atomic": {
+            "const": true,
+            "description": "The server commits every operation and the durable idempotency inbox result in one database transaction."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApplyItem"
+            },
+            "maxItems": 100
+          }
+        }
+      },
+      "AuthStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "serverId",
+          "keyId",
+          "status",
+          "scopes",
+          "createdAt",
+          "lastUsedAt"
+        ],
+        "properties": {
+          "serverId": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "keyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "rotation-pending"
+            ]
+          },
+          "scopes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "pendingRotationExpiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "KeyRotation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rotationId",
+          "keyId",
+          "accessToken",
+          "tokenType",
+          "createdAt",
+          "graceExpiresAt"
+        ],
+        "properties": {
+          "rotationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "keyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accessToken": {
+            "type": "string",
+            "pattern": "^ssk_[A-Za-z0-9_-]{43}$",
+            "description": "High-entropy secret returned exactly once; client must persist it in OS-backed secure storage before confirmation."
+          },
+          "tokenType": {
+            "const": "Bearer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "graceExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ConfirmKeyRotation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rotationId"
+        ],
+        "properties": {
+          "rotationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "KeyProvisioning": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "accessToken",
+          "keyId",
+          "scopes",
+          "createdAt"
+        ],
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "pattern": "^ssk_[A-Za-z0-9_-]{43}$",
+            "description": "Shown once in the site's authenticated administrator interface; never retrievable later."
+          },
+          "keyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scopes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ]
+}
