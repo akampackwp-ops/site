@@ -254,6 +254,8 @@ function content_studio_article_feedback_action(string $file,string $action,stri
     if(strlen($note)>1200||preg_match('//u',$note)!==1)throw new InvalidArgumentException('توضیح بازخورد معتبر نیست.');
     $path=content_studio_article_path($file);$article=content_studio_json_read($path);$feedback=is_array($article['feedback']??null)?$article['feedback']:['rating'=>'unrated','archived'=>false,'note'=>'','history'=>[]];
     if($action==='edit_title'){
+        $state=is_array($article['state']??null)?$article['state']:[];
+        if(is_array($state['cms_draft']??null)||trim((string)($state['website_schedule_at']??''))!==''||trim((string)($state['social_schedule_at']??''))!=='')throw new InvalidArgumentException('پس از ساخت پیش‌نویس یا زمان‌بندی، عنوان را از مسیر ویرایش همان محتوا تغییر دهید تا نسخه‌ها از هم جدا نشوند.');
         $title=trim($title);if($title===''||strlen($title)>360||preg_match('//u',$title)!==1)throw new InvalidArgumentException('عنوان باید بین ۱ تا ۳۶۰ نویسه باشد.');
         $article['title']=$title;
     }elseif($action==='like'||$action==='dislike'){$feedback['rating']=$action;}
@@ -294,6 +296,7 @@ function content_studio_article_delete(string $file):array {
 }
 function content_studio_schedule_save(array $article,string $file,string $schedule,string $type):void {
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل زمان‌بندی نیست.');
+    if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل زمان‌بندی نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
     if(!in_array($type,['website','social'],true))throw new InvalidArgumentException('نوع صف انتشار معتبر نیست.');
     $scheduleSettings=content_studio_social_schedule_read();
     $zone=new DateTimeZone((string)($scheduleSettings['timezone']??'Asia/Tehran'));
@@ -320,6 +323,7 @@ function content_studio_queue_items():array {
 }
 function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,string $file):array {
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تبدیل به پیش‌نویس نیست.');
+    if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تبدیل به پیش‌نویس نیست؛ ابتدا آن را بازگردانید.');
     $state=$article['state']??[];if(!is_array($state['website_image']??null))throw new InvalidArgumentException('ابتدا تصویر مخصوص وب‌سایت را بارگذاری کنید.');
     if(is_array($state['cms_draft']??null))throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً ساخته شده است.');
     $img=$state['website_image'];$imgId=(string)($img['public_id']??'');if(!function_exists('cms_media_public_id_is_valid')||!cms_media_public_id_is_valid($imgId))throw new InvalidArgumentException('تصویر وب‌سایت معتبر نیست.');
@@ -327,7 +331,10 @@ function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,st
     $links=[];
     foreach(['internal_links'=>'پیوندهای داخلی','external_links'=>'منابع و پیوندهای خارجی']as$key=>$heading){
         $list=$article[$key]??[];if(!is_array($list)||!array_is_list($list))continue;
-        $items='';foreach($list as$link){if(!is_array($link))continue;$url=$link['url']??'';$anchor=$link['anchor']??'';if(!is_string($url)||!is_string($anchor)||$url===''||$anchor==='')continue;
+        $items='';foreach($list as$link){if(!is_array($link))continue;$url=trim((string)($link['url']??''));$anchor=trim((string)($link['anchor']??''));if($url===''||$anchor==='')continue;
+            $parts=parse_url($url);$scheme=strtolower((string)($parts['scheme']??''));$host=strtolower((string)($parts['host']??''));
+            if(!filter_var($url,FILTER_VALIDATE_URL)||!in_array($scheme,['https','http'],true)||$host===''||isset($parts['user'])||isset($parts['pass'])||strlen($anchor)>300)throw new InvalidArgumentException('یکی از پیوندهای مقاله نشانی معتبر HTTP/HTTPS ندارد.');
+            if($key==='internal_links'){$site=parse_url((string)(content_studio_config()['site_url']??''));$siteHost=strtolower((string)($site['host']??''));if($siteHost===''||$host!==$siteHost)throw new InvalidArgumentException('پیوند داخلی باید به دامنه ثبت‌شده همین سایت اشاره کند. ابتدا آدرس سایت را در تنظیمات ماژول ثبت کنید.');}
             $items.='<li><a href="'.htmlspecialchars($url,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'">'.htmlspecialchars($anchor,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'</a></li>';
         }
         if($items!=='')$links.='<h2>'.htmlspecialchars($heading,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'</h2><ul>'.$items.'</ul>';
