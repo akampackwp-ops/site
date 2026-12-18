@@ -6,6 +6,11 @@ require_once dirname(__DIR__) . '/app/module_manager.php';
 
 cms_admin_security_headers();
 $user = cms_require_permission('settings.manage');
+if ($_GET !== [] || array_diff(array_keys($_POST), ['csrf']) !== []
+    || array_diff(array_keys($_FILES), ['package']) !== []) {
+    http_response_code(400);
+    exit('فیلدهای درخواست ورود بسته ترجمه معتبر نیستند.');
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     http_response_code(405);
