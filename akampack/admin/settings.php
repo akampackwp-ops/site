@@ -15,6 +15,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 $actor = cms_require_permission('settings.manage');
 $pdo = cms_auth_db();
+$publishedPages = cms_settings_repository_published_pages($pdo);
 $error = '';
 $notice = '';
 
@@ -39,7 +40,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         $error = $exception->getMessage();
         $submitted = array_intersect_key($_POST, array_flip([
-            'site_name', 'site_tagline',
+            'site_name', 'site_tagline', 'homepage_page_id', 'blog_homepage_page_id',
         ]));
         $submitted = array_filter($submitted, static fn (mixed $value): bool => is_string($value));
         $settings = array_merge(cms_settings_repository_get($pdo), $submitted);
@@ -87,6 +88,30 @@ if (($settings['updated_at'] ?? null) === null) {
 <label>نام سایت<input name="site_name" maxlength="160" value="<?= cms_escape((string) $settings['site_name']) ?>" required></label>
 <label>شعار یا توضیح کوتاه<input name="site_tagline" maxlength="240" value="<?= cms_escape((string) $settings['site_tagline']) ?>"></label>
 </div>
+</section>
+
+<section>
+<h2>صفحات ورودی سایت</h2>
+<p class="hint">مشخص کن بازدیدکننده هنگام ورود به دامنه و بخش بلاگ چه برگه‌ای را ببیند. فقط برگه‌های منتشرشده قابل انتخاب هستند.</p>
+<div class="fields">
+<label>برگه صفحه اصلی دامنه
+<select name="homepage_page_id">
+<option value="">نمایش پیش‌فرض سایت</option>
+<?php foreach ($publishedPages as $page): ?>
+<option value="<?= (int) $page['id'] ?>" <?= (string) ($settings['homepage_page_id'] ?? '') === (string) $page['id'] ? 'selected' : '' ?>><?= cms_escape((string) $page['title']) ?></option>
+<?php endforeach; ?>
+</select>
+</label>
+<label>برگه صفحه اصلی بلاگ
+<select name="blog_homepage_page_id">
+<option value="">نمایش فهرست پیش‌فرض بلاگ</option>
+<?php foreach ($publishedPages as $page): ?>
+<option value="<?= (int) $page['id'] ?>" <?= (string) ($settings['blog_homepage_page_id'] ?? '') === (string) $page['id'] ? 'selected' : '' ?>><?= cms_escape((string) $page['title']) ?></option>
+<?php endforeach; ?>
+</select>
+</label>
+</div>
+<?php if ($publishedPages === []): ?><p class="hint">هنوز برگه منتشرشده‌ای برای انتخاب وجود ندارد. ابتدا یک برگه را منتشر کن.</p><?php endif; ?>
 </section>
 
 <footer><span class="hint">اطلاعات حساس مانند رمز عبور یا کلیدهای API در این بخش ذخیره نمی‌شوند.</span><button type="submit">ذخیره تنظیمات</button></footer>
