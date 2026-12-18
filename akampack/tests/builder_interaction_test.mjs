@@ -85,3 +85,8 @@ assert.ok(source.includes('setTimeout(refreshCodePreview,320)') && source.includ
 assert.ok(createForm.includes('data-icon-picker-url') && editForm.includes('data-icon-picker-url'), 'create and edit forms must both configure the icon picker endpoint');
 assert.ok(createForm.includes('data-cms-base') && editForm.includes('data-cms-base'), 'create and edit forms must both expose the CMS base path for local subdirectory and hosted installations');
 assert.ok(createForm.includes("CMS_BASE_PATH === '' ? '/theme/'") && !createForm.includes('</label>\\n<p class="builder-status"'), 'create form must use the same root-safe theme path and valid markup as edit form');
+
+assert.ok(createForm.includes('<details class="builder-structure"><summary>ساختار صفحه</summary>') && editForm.includes('<details class="builder-structure"><summary>ساختار صفحه</summary>'), 'both content forms must expose the same compact collapsible vertical section navigator');
+assert.ok(source.includes("const summary=structure?.querySelector('summary')") && source.includes("summary.textContent='ساختار صفحه · '+data.sections.length") && source.includes("outline.append(el('li','builder-outline-empty'"), 'section navigator must show a live section count and an empty state');
+assert.ok(source.includes("if(structure)structure.hidden=code") && styles.includes('.builder-structure[open] .builder-outline{display:grid!important'), 'section navigator must stay out of code mode and display as a vertical list when opened');
+assert.ok(styles.includes('.builder-mode-switch button[aria-pressed="true"]') && styles.includes('.builder-section-tools{gap:5px;padding:5px;border:1px solid'), 'builder mode and section controls must use a consistent polished control system');
