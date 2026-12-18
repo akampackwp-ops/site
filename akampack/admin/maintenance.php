@@ -124,8 +124,9 @@ $formatBytes = static function (int $bytes): string {
 <?php if ($notice !== ''): ?><p class="notice success" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
 
 <section class="maintenance-panel">
-<div><h2>پشتیبان‌گیری کامل</h2><p>یک فایل ZIP شامل فایل‌های نصب، قالب، ماژول‌ها، رسانه‌ها، فضای خصوصی و خروجی‌ها به‌همراه نسخه کامل دیتابیس می‌سازد. فایل فقط در فضای خصوصی نگهداری می‌شود و از همین پنل دریافت می‌شود.</p><p class="hint">پوشه بکاپ درون بکاپ قرار نمی‌گیرد. فایل پیکربندی نیز داخل بسته است و باید مانند رمز عبور محرمانه نگهداری شود.</p></div>
-<form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="create_backup"><button type="submit">ساخت بکاپ کامل</button></form>
+<div><h2>پشتیبان‌گیری کامل</h2><p>یک فایل ZIP شامل فایل‌های نصب، قالب، ماژول‌ها، رسانه‌ها، فضای خصوصی و خروجی‌ها به‌همراه نسخه کامل دیتابیس می‌سازد. فایل فقط در فضای خصوصی نگهداری می‌شود و از همین پنل دریافت می‌شود.</p><p class="hint">پوشه بکاپ درون بکاپ قرار نمی‌گیرد. فایل پیکربندی نیز داخل بسته است و باید مانند رمز عبور محرمانه نگهداری شود.</p>
+<?php if (!class_exists(ZipArchive::class)): ?><p class="maintenance-warning">افزونه ZIP در PHP فعال نیست؛ برای ساخت بکاپ باید ZipArchive را در php.ini فعال کنی.</p><?php endif; ?></div>
+<form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="create_backup"><button type="submit" <?= class_exists(ZipArchive::class) ? '' : 'disabled' ?>>ساخت بکاپ کامل</button></form>
 <?php if ($backups !== []): ?>
 <div class="backup-list"><h3>بکاپ‌های موجود</h3>
 <?php foreach ($backups as $backup): ?>
@@ -138,7 +139,7 @@ $formatBytes = static function (int $bytes): string {
 <section class="maintenance-panel">
 <div><h2>بهینه‌سازی دیتابیس</h2><p>جدول‌های دیتابیس را بررسی و در صورت پشتیبانی موتور جدول بهینه می‌کند. این عملیات برای حذف محتوا یا کاربران طراحی نشده و هیچ دستور حذف ردیف یا جدول اجرا نمی‌کند. بهتر است پیش از اجرا یک بکاپ کامل بگیری.</p></div>
 <form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="optimize_database"><button type="submit">بررسی و بهینه‌سازی جدول‌ها</button></form>
-<?php if ($details !== [] && $summary === null): ?><div class="maintenance-results"><h3>نتیجه جدول‌ها</h3><?php foreach ($details as $item): ?><p><strong><?= cms_escape((string) ($item['table'] ?? 'بکاپ')) ?></strong> — <?= cms_escape((string) ($item['status'] ?? 'آماده')) ?> — <?= cms_escape((string) ($item['message'] ?? '')) ?></p><?php endforeach; ?></div><?php endif; ?>
+<?php if ($details !== [] && $summary === null): ?><div class="maintenance-results"><h3>نتیجه جدول‌ها</h3><?php foreach ($details as $item): ?><?php if (isset($item['name'])): ?><p>فایل بکاپ: <strong><?= cms_escape((string) $item['name']) ?></strong> · حجم <?= cms_escape($formatBytes((int) $item['size'])) ?></p><?php else: ?><p><strong><?= cms_escape((string) ($item['table'] ?? '')) ?></strong> — <?= cms_escape((string) ($item['status'] ?? '')) ?> — <?= cms_escape((string) ($item['message'] ?? '')) ?></p><?php endif; ?><?php endforeach; ?></div><?php endif; ?>
 </section>
 
 <section class="maintenance-panel danger-panel">
