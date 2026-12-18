@@ -504,10 +504,14 @@ $assert(str_contains($icons, '<symbol id="rotate-ccw"') && str_contains($ui, "'r
 $assert(!str_contains($edit, '<style>') && str_contains($contentCss, '.content-actions{'), 'content editor actions use the shared stylesheet instead of inline CSS');
 
 
-$assert(str_contains($edit, "if (\$item['content_type'] === 'article') {") && str_contains($edit, "if (\$item['content_type'] === 'article'):") && str_contains($edit, "\$postedPublicationDate"), 'Jalali publication date input and parsing are limited to article editing, not page editing');
+$assert(str_contains($edit, "if (\$item['content_type'] === 'article' || \$item['content_type'] === 'page') {") && str_contains($edit, "if (\$item['content_type'] === 'page'):") && str_contains($edit, "\$postedPublicationDate"), 'Jalali publication date is editable for both articles and pages');
+$assert(str_contains($edit, 'data-jalali-picker') && str_contains($edit, 'data-calendar-current'), 'page editor exposes the current publication date and an interactive Jalali calendar');
+$assert(str_contains($edit, 'name="published_at" value=') && str_contains($edit, 'data-calendar-time'), 'page calendar submits the selected date and editable time through the existing publication field');
+$assert(str_contains($edit, 'admin/assets/jalali-picker.js') && str_contains($read('admin/assets/jalali-picker.js'), 'data-month-prev') && str_contains($read('admin/assets/jalali-picker.js'), 'data-month-next'), 'page calendar loads its script and supports previous and next month navigation');
+$assert(str_contains($contentCss, '.jalali-calendar{') && str_contains($contentCss, '.calendar-days button.is-selected'), 'Jalali popup and selected day have dedicated responsive styles');
 $assert(str_contains($edit, '<header class="editor-header">') && !str_contains(substr($edit, strpos($edit, '<header class="editor-header">'), 600), 'مشاهده صفحه'), 'editor header keeps only the back link because view action is in the sticky action bar');
 $assert(str_contains($builderCss, '.editor-header{position:sticky;top:0') && str_contains($builderCss, 'margin:0 0 16px') && !str_contains($builderCss, 'margin:0 -16px 16px'), 'editor header width follows the content panel instead of overflowing its edges');
 $assert(str_contains($builderCss, '.editor-sticky-actions .primary{margin-inline-start:auto') && str_contains($builderCss, 'flex:0 0 120px;width:120px') && str_contains($builderCss, '.editor-sticky-actions .secondary{background:#edf2f4;color:#345364;flex:0 0 120px;width:120px}'), 'save and view actions have equal fixed widths and are grouped on the left');
 $assert(!str_contains($builderCss, 'به وقت تهران'), 'editor no longer appends a Tehran timezone label to publication date fields');
 
-echo "Content admin route contract tests passed (403 assertions).\n";
+echo "Content admin route contract tests passed (407 assertions).\n";
