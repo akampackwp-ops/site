@@ -14,6 +14,24 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 
 $user = cms_require_permission('settings.manage');
+
+// Module pages and their assets are dispatched through the authenticated admin
+// entry point. Executable files and static assets remain inside the module folder.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
+    && ($_GET['module'] ?? '') === 'content_studio') {
+    $moduleState = cms_module_state_read();
+    if (($moduleState['content_studio']['status'] ?? null) !== 'active') {
+        http_response_code(404);
+        exit('ماژول استودیو محتوا فعال نیست.');
+    }
+    if (isset($_GET['module_asset'])) {
+        require dirname(__DIR__) . '/modules/content_studio/asset.php';
+        exit;
+    }
+    require dirname(__DIR__) . '/modules/content_studio/admin.php';
+    exit;
+}
+
 $error = '';
 $success = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
