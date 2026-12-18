@@ -287,3 +287,6 @@
 
 
 - مرز dependency اصلاح شد: content_repository.php دیگر authorization.php را خودکار بارگذاری نمی‌کند؛ پنج عملیات تغییردهنده در صورت نبود helper مجوز، fail closed می‌شوند و routeهای مدیریتی مسئول بارگذاری authorization هستند. آزمون منبعی این قرارداد را کنترل می‌کند. commit کد d7f05cf... و آزمون 32e9b0a...؛ شمارنده ۹۸ assertion.
+
+
+- آخرین workflow PHP روی commit 32e9b0a... نیز failure گزارش کرد، اما step summary خالی و log غیرقابل دریافت بود؛ علت نامشخص است. تا اجرای مستقیم PHP 8.5 + pdo_sqlite، هیچ تستی تأییدشده محسوب نمی‌شود.
