@@ -90,9 +90,12 @@ if ($notModified) {
 $start = 0;
 $end = $size > 0 ? $size - 1 : 0;
 $range = $_SERVER['HTTP_RANGE'] ?? '';
-$ifRange = trim((string) ($_SERVER['HTTP_IF_RANGE'] ?? ''));
-if (is_string($range) && $range !== '' && ($ifRange === '' || hash_equals($etag, $ifRange))) {
-    if (str_contains($range, ',') || preg_match('/\Abytes=(\d*)-(\d*)\z/D', trim($range), $matches) !== 1) {
+$ifRangeHeader = $_SERVER['HTTP_IF_RANGE'] ?? '';
+$ifRange = is_string($ifRangeHeader) ? trim($ifRangeHeader) : '';
+if (is_string($range) && $range !== ''
+    && ($ifRange === '' || hash_equals($etag, $ifRange))) {
+    $range = trim($range);
+    if (str_contains($range, ',') || preg_match('/\Abytes=(\d*)-(\d*)\z/D', $range, $matches) !== 1) {
         header('Content-Range: bytes */' . $size);
         http_response_code(416);
         exit;
