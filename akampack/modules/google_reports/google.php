@@ -56,21 +56,24 @@ function google_reports_access_token(): string {
         $token=google_reports_token_request(['refresh_token'=>$refresh,'grant_type'=>'refresh_token']);
         google_reports_store_tokens($token);$c=google_reports_config();$access=google_reports_decrypt($c['access_token']??[]);
     }
-    if($access==='')throw new RuntimeException('ابتدا حساب گوگل را متصل کنید.');
+    if($access===''||($expires<time()+90&&$refresh===''))throw new RuntimeException('مجوز گوگل منقضی شده است؛ حساب را دوباره متصل کنید.');
     return $access;
 }
-function google_reports_oauth_callback(string $code,string $state): void {
+function google_reports_oauth_callback(string $code,string $state,int $currentUserId): void {
     $expected=$_SESSION['google_reports_oauth_state']??'';$verifier=$_SESSION['google_reports_oauth_verifier']??'';$owner=(int)($_SESSION['google_reports_oauth_owner']??0);
     unset($_SESSION['google_reports_oauth_state'],$_SESSION['google_reports_oauth_verifier'],$_SESSION['google_reports_oauth_owner']);
-    if(!is_string($expected)||$expected===''||!is_string($state)||!hash_equals($expected,$state)||$owner<1||(int)($_SESSION['user_id']??$owner)!==$owner)throw new RuntimeException('اعتبارسنجی امنیتی اتصال گوگل ناموفق بود.');
+    if(!is_string($expected)||$expected===''||!is_string($state)||!hash_equals($expected,$state)||$owner<1||$owner!==$currentUserId)throw new RuntimeException('اعتبارسنجی امنیتی اتصال گوگل ناموفق بود.');
     if($code===''||strlen($code)>4096||!is_string($verifier)||strlen($verifier)<43)throw new RuntimeException('کد تأیید گوگل معتبر نیست.');
     $c=google_reports_config();$redirect=(string)($c['redirect_uri']??'');
     $token=google_reports_token_request(['code'=>$code,'code_verifier'=>$verifier,'redirect_uri'=>$redirect,'grant_type'=>'authorization_code']);
     google_reports_store_tokens($token);
-    $access=google_reports_access_token();
-    $sites=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);
-    $usable=[];foreach(($sites['siteEntry']??[]) as $entry){if(is_array($entry)&&in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser'],true))$usable[]=['site_url'=>(string)($entry['siteUrl']??''),'permission'=>(string)$entry['permissionLevel']];}
-    $raw=google_reports_json_read(google_reports_config_path(),['schema'=>1]);$raw['gsc_sites']=$usable;$raw['gsc_checked_at']=gmdate(DATE_ATOM);google_reports_json_write(google_reports_config_path(),$raw);
+    try { google_reports_refresh_properties(); }
+    catch(Throwable $e) {
+        error_log('Google Reports property discovery failed: '.get_class($e));
+        $raw=google_reports_json_read(google_reports_config_path(),['schema'=>1]);
+        $raw['property_discovery_error']='فهرست Propertyها هنوز دریافت نشده است؛ از دکمه دریافت فهرست استفاده کنید.';
+        google_reports_json_write(google_reports_config_path(),$raw);
+    }
 }
 function google_reports_google_properties(string $access): array {
     $all=[];$pageToken='';
@@ -85,11 +88,14 @@ function google_reports_google_properties(string $access): array {
     return $all;
 }
 function google_reports_refresh_properties(): array {
-    $access=google_reports_access_token();$properties=google_reports_google_properties($access);
-    $sites=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);$gsc=[];
-    foreach(($sites['siteEntry']??[]) as $entry)if(is_array($entry)&&in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser'],true))$gsc[]=['site_url'=>(string)($entry['siteUrl']??''),'permission'=>(string)$entry['permissionLevel']];
-    $path=google_reports_config_path();$c=google_reports_json_read($path,['schema'=>1]);$c['ga4_properties']=$properties;$c['gsc_sites']=$gsc;$c['properties_checked_at']=gmdate(DATE_ATOM);google_reports_json_write($path,$c);
-    return ['ga4'=>$properties,'gsc'=>$gsc];
+    $access=google_reports_access_token();$path=google_reports_config_path();$c=google_reports_json_read($path,['schema'=>1]);$errors=[];
+    try{$properties=google_reports_google_properties($access);$c['ga4_properties']=$properties;$c['ga4_properties_error']='';}
+    catch(Throwable $e){$properties=is_array($c['ga4_properties']??null)?$c['ga4_properties']:[];$c['ga4_properties_error']=$e->getMessage();$errors[]='GA4: '.$e->getMessage();}
+    try{$sites=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);$gsc=[];foreach(($sites['siteEntry']??[]) as $entry)if(is_array($entry)&&in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser'],true))$gsc[]=['site_url'=>(string)($entry['siteUrl']??''),'permission'=>(string)$entry['permissionLevel']];$c['gsc_sites']=$gsc;$c['gsc_sites_error']='';}
+    catch(Throwable $e){$gsc=is_array($c['gsc_sites']??null)?$c['gsc_sites']:[];$c['gsc_sites_error']=$e->getMessage();$errors[]='Search Console: '.$e->getMessage();}
+    $c['properties_checked_at']=gmdate(DATE_ATOM);google_reports_json_write($path,$c);
+    if(!$properties&&!$gsc&&count($errors)===2)throw new RuntimeException('دریافت فهرست Propertyها ناموفق بود. APIهای موردنیاز و دسترسی حساب را بررسی کنید.');
+    return ['ga4'=>$properties,'gsc'=>$gsc,'errors'=>$errors];
 }
 function google_reports_run_ga4(string $propertyId,string $start,string $end,string $access): array {
     if(!preg_match('/\A[0-9]{5,20}\z/D',$propertyId))throw new InvalidArgumentException('شناسه GA4 معتبر نیست.');
