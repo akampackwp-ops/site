@@ -1427,6 +1427,7 @@ function cms_multilingual_build_document(
     require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
     require_once dirname(__DIR__, 2) . '/app/menu_repository.php';
     require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
+    require_once dirname(__DIR__, 2) . '/app/assets.php';
     $basePath = cms_multilingual_base_path();
     $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
     $canonical = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/' . ltrim($canonicalPath, '/');
@@ -1541,7 +1542,7 @@ function cms_multilingual_build_document(
         . '</head><body class="public-site"><!--KAVEH_SHARED_HEADER-->' . $languageSwitcher . '</header>'
         . '<main><article class="public-content">' . $bodyHtml . '</article></main><!--KAVEH_SHARED_FOOTER-->'
         . '<script src="assets/public.js" defer></script></body></html>';
-    return $html;
+    return cms_asset_version_html($html);
 }
 
 /** Persist a permanent redirect when a published locale-specific slug changes. */
