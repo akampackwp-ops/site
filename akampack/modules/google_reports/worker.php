@@ -8,8 +8,10 @@ google_reports_storage_bootstrap();
 $lockPath=google_reports_root().'/worker.lock';if(is_link($lockPath))exit(2);
 $lock=fopen($lockPath,'c');if(!$lock||!flock($lock,LOCK_EX|LOCK_NB)){if(is_resource($lock))fclose($lock);exit(0);}
 try{
+    $received=['imported'=>[],'ignored'=>[]];
+    try{$received=google_reports_sync_deliveries();}catch(Throwable $syncError){error_log('Google Reports delivery sync failed: '.get_class($syncError));}
     $schedule=google_reports_schedule();
-    if(!google_reports_next_due($schedule))exit(0);
+    if(!google_reports_next_due($schedule)){fwrite(STDOUT,'Google Reports delivery sync: '.count($received['imported']).' imported; no collection due.'.PHP_EOL);exit(0);}
     $snapshot=google_reports_collect_snapshot('scheduled');
     $package=google_reports_create_analysis_package($snapshot,'scheduled');
     $zone=new DateTimeZone((string)($schedule['timezone']??'Asia/Tehran'));
@@ -17,6 +19,6 @@ try{
     $next=$now->modify('+'.(int)$schedule['interval_days'].' days')->setTime(8,0);
     $schedule['last_run_at']=$now->format(DATE_ATOM);$schedule['next_run_at']=$next->format(DATE_ATOM);$schedule['last_request_id']=$package['request_id'];$schedule['updated_at']=gmdate(DATE_ATOM);
     google_reports_json_write(google_reports_schedule_path(),$schedule);
-    fwrite(STDOUT,'Google Reports package created: '.$package['request_id'].PHP_EOL);
+    fwrite(STDOUT,'Google Reports package created: '.$package['request_id'].'; analyses imported: '.count($received['imported']).PHP_EOL);
 }catch(Throwable $e){error_log('Google Reports worker failed: '.get_class($e).' / '.$e->getMessage());fwrite(STDERR,'Google Reports worker failed.'.PHP_EOL);exit(1);}
 finally{flock($lock,LOCK_UN);fclose($lock);}
