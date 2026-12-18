@@ -15,6 +15,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 }
 
 $actor = cms_require_permission('content.manage');
+if ($_GET !== []) {
+    http_response_code(400);
+    exit('درخواست عملیات محتوا نباید پارامتر نشانی داشته باشد.');
+}
 if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
     cms_security_audit_log(
         'content_management_csrf_rejected',
