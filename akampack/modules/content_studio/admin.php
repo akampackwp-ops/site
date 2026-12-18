@@ -16,9 +16,9 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
  try{
   $action=$_POST['action']??'';
   if($action==='save_settings'){
-   cms_require_permission('settings.manage');$repo=$_POST['repository']??'';$branch=$_POST['branch']??'main';$token=$_POST['token']??'';
-   if(!is_string($repo)||!is_string($branch)||!is_string($token))throw new InvalidArgumentException('اطلاعات اتصال معتبر نیست.');
-   content_studio_config_save(trim($repo),trim($branch),trim($token));$notice='اتصال GitHub ذخیره شد. توکن فقط در فضای خصوصی سرور نگهداری می‌شود.';
+   cms_require_permission('settings.manage');$repo=$_POST['repository']??'';$branch=$_POST['branch']??'main';$token=$_POST['token']??'';$siteUrl=$_POST['site_url']??'';
+   if(!is_string($repo)||!is_string($branch)||!is_string($token)||!is_string($siteUrl))throw new InvalidArgumentException('اطلاعات اتصال معتبر نیست.');
+   content_studio_config_save(trim($repo),trim($branch),trim($token),trim($siteUrl));$notice='اتصال GitHub ذخیره شد. توکن فقط در فضای خصوصی سرور نگهداری می‌شود.';
   }elseif($action==='save_social_connections'&&isset($_POST['test_platform'])){
    cms_require_permission('settings.manage');$platform=$_POST['test_platform'];if(!is_string($platform))throw new InvalidArgumentException('شبکه انتخاب‌شده معتبر نیست.');
    content_studio_social_test_connection($platform);$notice='پیام آزمایشی با موفقیت ارسال شد؛ دریافت آن را در کانال بررسی کنید.';
@@ -101,6 +101,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 <section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">اتصال مخزن مشترک</p><h2>تنظیمات GitHub</h2><p>توکن با مجوز Contents: Read and write لازم است و خارج از پوشه عمومی سایت ذخیره می‌شود.</p></div></div>
 <form method="post" class="cs-order-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_settings">
 <label>مخزن GitHub<input name="repository" dir="ltr" placeholder="owner/repository" value="<?=cms_escape((string)($config['repository']??''))?>" required></label><label>شاخه<input name="branch" dir="ltr" value="<?=cms_escape((string)($config['branch']??'main'))?>" required></label>
+<label>آدرس اصلی سایت<input name="site_url" type="url" dir="ltr" placeholder="https://example.com" value="<?=cms_escape((string)($config['site_url']??''))?>"><small>برای تأیید لینک‌های داخلی مطلق؛ مسیرهای نسبی امن هم پذیرفته می‌شوند.</small></label>
 <label class="wide">توکن دسترسی<input name="token" type="password" dir="ltr" autocomplete="new-password" placeholder="<?=($config['token']??'')!==''?'توکن ذخیره شده؛ برای حفظ آن خالی بگذارید':'توکن GitHub'?>"></label><button class="cs-secondary" type="submit">ذخیره اتصال</button></form></section>
 <section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">پیگیری درخواست‌ها</p><h2>سفارش‌های ثبت‌شده</h2></div></div>
 <?php if($orders===[]):?><p class="cs-empty">سفارشی برای نمایش وجود ندارد. اتصال GitHub را ذخیره و همگام‌سازی کنید.</p><?php else:?><div class="cs-table-wrap"><table class="cs-table"><thead><tr><th>شناسه سفارش</th><th>تعداد</th><th>نوع</th><th>وضعیت</th><th>تاریخ</th></tr></thead><tbody><?php foreach($orders as$o):?><tr><td dir="ltr"><?=cms_escape((string)($o['order_id']??'—'))?></td><td><?= (int)($o['quantity']??0)?></td><td><?=cms_escape((string)($o['content_type']??'—'))?></td><td><?php $statusLabels=['open'=>'در انتظار تولید','in_progress'=>'در حال تولید','ready'=>'آماده دریافت','received'=>'دریافت‌شده','duplicate_rejected'=>'رد به‌دلیل تکراری بودن'];?><strong><?=cms_escape($statusLabels[(string)($o['status']??'')]??(string)($o['status']??'—'))?></strong><?php if(is_array($o['duplicate_report']??null)):?><small class="cs-duplicate-note">مشابه با: <?=cms_escape((string)($o['duplicate_report']['matched_title']??'مقاله قبلی'))?></small><?php endif;?></td><td><?=cms_escape((string)($o['created_at']??'—'))?></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section>
