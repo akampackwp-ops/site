@@ -134,7 +134,12 @@ const mediaPicker=(()=>{
    if(!response.ok){failureMessage='دریافت کتابخانه رسانه ناموفق بود (HTTP '+response.status+'). '+(response.status===401||response.status===403?'نشست ورود یا دسترسی کاربر را بررسی کنید.':response.status>=500?'خطای داخلی PHP رخ داده است؛ گزارش خطای PHP را بررسی کنید.':'پاسخ سرور نامعتبر است.');throw new Error('media picker HTTP '+response.status);}
    if(response.redirected){failureMessage='درخواست کتابخانه به صفحه دیگری منتقل شد؛ احتمالاً نشست مدیریت منقضی شده است.';throw new Error('media picker redirected');}
    if((response.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='application/json'){failureMessage='سرور به‌جای اطلاعات JSON، صفحه یا پاسخ دیگری فرستاد؛ مسیر و خطای PHP را بررسی کنید.';throw new Error('unexpected media picker content type');}
-   const result=await response.json();
+   const declaredLength=Number(response.headers.get('content-length')||0);
+   if(declaredLength>2*1024*1024)throw new Error('invalid media picker response: پاسخ بیش از دو مگابایت است');
+   if(!response.body)throw new Error('invalid media picker response: بدنه پاسخ در دسترس نیست');
+   const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});let responseText='',received=0;
+   try{while(true){const part=await reader.read();if(part.done)break;received+=part.value.byteLength;if(received>2*1024*1024){await reader.cancel();throw new Error('invalid media picker response: پاسخ بیش از دو مگابایت است');}responseText+=decoder.decode(part.value,{stream:true});}responseText+=decoder.decode();}finally{reader.releaseLock();}
+   const result=JSON.parse(responseText);
    if(sequence!==requestSequence)return;
    if(!result||typeof result!=='object')throw new Error('invalid media picker response: پاسخ خالی یا غیرشیء');
    if(!Array.isArray(result.items))throw new Error('invalid media picker response: فهرست فایل‌ها آرایه نیست');
