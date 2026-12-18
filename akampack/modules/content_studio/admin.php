@@ -18,6 +18,11 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    cms_require_permission('settings.manage');$repo=$_POST['repository']??'';$branch=$_POST['branch']??'main';$token=$_POST['token']??'';
    if(!is_string($repo)||!is_string($branch)||!is_string($token))throw new InvalidArgumentException('اطلاعات اتصال معتبر نیست.');
    content_studio_config_save(trim($repo),trim($branch),trim($token));$notice='اتصال GitHub ذخیره شد. توکن فقط در فضای خصوصی سرور نگهداری می‌شود.';
+  }elseif($action==='save_social_connections'){
+   cms_require_permission('settings.manage');$channels=$_POST['channels']??[];if(!is_array($channels))throw new InvalidArgumentException('تنظیمات شبکه‌ها معتبر نیست.');
+   content_studio_social_connections_save($channels);$notice='تنظیمات اتصال شبکه‌های اجتماعی به‌صورت امن ذخیره شد.';
+  }elseif($action==='save_schedule_settings'){
+   cms_require_permission('settings.manage');$settings=content_studio_social_schedule_save($_POST);$notice='برنامه ارسال ذخیره شد؛ تعداد نوبت روزانه: '.(int)$settings['posts_per_day'];
   }elseif($action==='create_order'){
    $qty=filter_var($_POST['quantity']??null,FILTER_VALIDATE_INT);$kind=$_POST['content_type']??'both';$notes=$_POST['notes']??'';$languages=$_POST['translation_targets']??'';
    if(!is_int($qty)||!is_string($kind)||!is_string($notes)||!is_string($languages))throw new InvalidArgumentException('اطلاعات سفارش معتبر نیست.');
@@ -49,7 +54,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   }else throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
  }catch(Throwable $e){error_log('Content Studio operation failed: '.get_class($e).' / '.$e->getMessage());$error=$e instanceof InvalidArgumentException||get_class($e)==='RuntimeException'?$e->getMessage():'عملیات انجام نشد. مجوزها و گزارش خطای سرور را بررسی کنید.';}
 }
-$config=content_studio_config();$orders=[];$articles=[];$queue=[];
+$config=content_studio_config();$socialConnections=content_studio_social_connections_summary();$scheduleSettings=content_studio_social_schedule_read();$orders=[];$articles=[];$queue=[];
 try{
  $articles=content_studio_articles();
  if(($config['repository']??'')!==''){
