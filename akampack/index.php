@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-define('CMS_SKIP_MODULE_BOOT', true);
+if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
 require_once __DIR__ . '/app/bootstrap.php';
 require_once __DIR__ . '/app/assets.php';
 
