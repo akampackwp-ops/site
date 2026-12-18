@@ -23,6 +23,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
+    if (($_POST['action'] ?? '') !== 'save_settings') {
+        http_response_code(400);
+        exit('عملیات تنظیمات سئو معتبر نیست.');
+    }
     try {
         $pdo->beginTransaction();
         if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
@@ -135,6 +139,7 @@ $items = $pdo->query(
 <h2>تنظیمات عمومی SEO</h2>
 <form method="post" class="seo-settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="save_settings">
 <label class="wide">نشانی اصلی سایت برای Canonical و Sitemap
 <input type="url" name="site_url" dir="ltr" value="<?= cms_escape((string) $seoSettings['site_url']) ?>" placeholder="https://example.com" autocomplete="url">
 </label>
