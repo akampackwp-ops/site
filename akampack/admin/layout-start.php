@@ -44,17 +44,14 @@ if (function_exists('cms_module_state_read')) {
         <?php endif; ?>
     <?php endforeach; ?>
     </nav>
-    <div class="admin-sidebar-foot">مدیریت یکپارچهٔ سایت</div>
+    <div class="admin-sidebar-account">
+    <span><?= cms_escape((string) ($adminUser['username'] ?? '')) ?></span>
+    <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/password.php') ?>">تغییر گذرواژه</a>
+    <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/logout.php') ?>">
+        <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+        <button type="submit">خروج امن</button>
+    </form>
+</div>
+<div class="admin-sidebar-foot">مدیریت یکپارچهٔ سایت</div>
 </aside>
 <div class="admin-main">
-<header class="admin-topbar">
-    <strong><?= cms_escape($adminTitle) ?></strong>
-    <div class="admin-account">
-        <span><?= cms_escape((string) ($adminUser['username'] ?? '')) ?></span>
-        <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/password.php') ?>">گذرواژه</a>
-        <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/logout.php') ?>">
-            <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-            <button type="submit">خروج امن</button>
-        </form>
-    </div>
-</header>
