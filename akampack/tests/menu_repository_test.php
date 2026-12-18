@@ -46,6 +46,10 @@ $users = file_get_contents($root . '/admin/users.php');
 $assert(is_string($admin) && str_contains($admin, "cms_require_permission('menus.manage')"), 'menu management requires its dedicated permission');
 $assert(str_contains($admin, 'cms_csrf_valid') && str_contains($admin, 'confirm_delete'), 'menu mutations require CSRF and explicit delete confirmation');
 $assert(str_contains($admin, 'cms_menu_repository_add_item') && str_contains($admin, 'cms_menu_repository_set_status') && str_contains($admin, 'cms_menu_repository_update_item'), 'menu editor supports adding, editing, ordering and publication state');
+$assert(str_contains($admin, 'data-open-dialog') && str_contains($admin, 'data-link-type'), 'menu entries are edited in dialogs with static or dynamic link types');
+$assert(str_contains($admin, 'cms_content_repository_list($pdo, \'page\', 100, 0, \'\', \'published\')'), 'dynamic menu links offer only published pages');
+$assert(str_contains($repository, 'cms_menu_repository_update_html') && str_contains($repository, 'site_menus SET custom_html'), 'menu HTML source can be saved safely');
+$assert(str_contains($repository, 'CASE WHEN i.link_type = \'dynamic\'') && str_contains($repository, 'p.slug'), 'dynamic menu URLs resolve from the selected page slug');
 $assert(str_contains($repository, 'SELECT COUNT(*) FROM site_menu_items WHERE parent_id') && str_contains($repository, 'ابتدا زیرپیوندهای این مورد را حذف'), 'parent links cannot be deleted while child links remain');
 $assert(str_contains($installer, '010_create_site_menus') && str_contains($installer, '009_add_media_visibility'), 'fresh installation applies all media and menu migrations');
 $assert(str_contains($runner, 'cms_migration_menus_schema_state'), 'upgrade runner verifies the exact menu schema');
@@ -57,7 +61,7 @@ $menuGuard = strpos($admin, "cms_authorization_lock_permission(\$pdo, (int) \$ac
 $firstMenuWrite = strpos($admin, 'cms_menu_repository_create(');
 $assert(is_int($menuBegin) && is_int($menuGuard) && is_int($firstMenuWrite)
     && $menuBegin < $menuGuard && $menuGuard < $firstMenuWrite, 'menu permission is revalidated inside the transaction before the first mutation');
-$assert(substr_count($admin, '$pdo->commit();') === 6, 'each of the six menu mutation actions commits before its audit/redirect');
+$assert(substr_count($admin, '$pdo->commit();') === 7, 'each of the six menu mutation actions commits before its audit/redirect');
 $assert(substr_count($admin, '$pdo->rollBack();') === 3, 'all menu mutation error paths roll back an open transaction');
 $assert(str_contains($admin, "throw new RuntimeException('Menu-management permission was revoked.')"), 'revoked menu permission aborts the transaction');
 $assert(str_contains($admin, "cms_security_audit_log('menu_management_csrf_rejected'") && !str_contains(substr($admin, 0, strpos($admin, '$pdo = cms_auth_db();')), '$pdo->commit();'), 'CSRF rejection stays outside the menu mutation transaction');
