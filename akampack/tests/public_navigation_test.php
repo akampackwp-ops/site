@@ -16,6 +16,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 $assert(is_string($index) && str_contains($index, 'use (&$renderMenuItems, $escape, $basePath)'), 'nested menu renderer captures the installation base path');
 $assert(str_contains($index, 'aria-controls="public-navigation"') && str_contains($index, 'aria-expanded="false"'), 'mobile menu control exposes its controlled navigation state');
 $assert(str_contains($index, 'id="public-navigation"'), 'navigation has the stable control target');
+$assert(str_contains($index, '$customMenuHtml !== \'\' ? $customMenuHtml') && str_contains($index, '$customFooterHtml !== \'\''), 'public pages render sanitized custom menu and footer markup');
 $assert(str_contains($index, 'assets/public.js'), 'public navigation script is loaded from the same origin');
 $assert(str_contains($index, 'target="_blank" rel="noopener noreferrer"'), 'external new-tab links retain safe relationship attributes');
 $assert(is_string($css) && str_contains($css, '.js .public-nav{display:none'), 'mobile navigation collapses only after JavaScript enhancement is active');
