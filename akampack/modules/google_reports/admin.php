@@ -153,7 +153,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <section class="gr-grid">
 <article class="gr-card gr-wide"><div class="gr-card-title"><div><span class="gr-step">01</span><h2>اتصال و دسترسی گوگل</h2></div></div>
 
-<form method="post" class="dashboard-settings-form gr-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="operation" value="connect_google">
+<form method="post" class="gr-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="operation" value="connect_google">
 <h3 class="gr-oauth-title">اتصال یکپارچه Google Search Console و Analytics</h3>
 <div class="gr-fields">
 <label class="gr-full">آدرس سایت<input name="site_url" type="url" value="<?=cms_escape((string)($c['site_url']??''))?>" placeholder="https://www.example.com/" dir="ltr" autocomplete="url" required></label>
