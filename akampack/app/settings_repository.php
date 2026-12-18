@@ -28,7 +28,7 @@ function cms_settings_validate(array $input): array
 function cms_settings_repository_get(PDO $pdo): array
 {
     $row = $pdo->query(
-        'SELECT site_name, site_tagline, language, timezone, contact_email, contact_phone, primary_menu_slug, footer_html, updated_at
+        'SELECT site_name, site_tagline, language, timezone, contact_email, contact_phone, primary_menu_slug, footer_html, homepage_page_id, blog_homepage_page_id, updated_at
          FROM site_settings WHERE id = 1'
     )->fetch(PDO::FETCH_ASSOC);
     return is_array($row) ? $row : [
@@ -40,8 +40,42 @@ function cms_settings_repository_get(PDO $pdo): array
         'contact_phone' => null,
         'primary_menu_slug' => null,
         'footer_html' => null,
+        'homepage_page_id' => null,
+        'blog_homepage_page_id' => null,
         'updated_at' => null,
     ];
+}
+
+/** Return published pages available for the two public landing-page selectors. */
+function cms_settings_repository_published_pages(PDO $pdo): array
+{
+    $statement = $pdo->query(
+        "SELECT id, title, slug FROM content_items
+         WHERE content_type = 'page' AND status = 'published'
+         ORDER BY title ASC, id ASC LIMIT 500"
+    );
+    return $statement->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/** Parse an optional published-page selection and reject articles, drafts and forged IDs. */
+function cms_settings_page_selection(PDO $pdo, mixed $value, string $label): ?int
+{
+    if ($value === null || $value === '') {
+        return null;
+    }
+    if (!is_string($value) || preg_match('/\\A[1-9][0-9]{0,18}\\z/D', $value) !== 1) {
+        throw new InvalidArgumentException($label . ' معتبر نیست.');
+    }
+    $statement = $pdo->prepare(
+        "SELECT id FROM content_items
+         WHERE id = :id AND content_type = 'page' AND status = 'published' LIMIT 1"
+    );
+    $statement->execute(['id' => $value]);
+    $id = $statement->fetchColumn();
+    if ($id === false) {
+        throw new InvalidArgumentException('فقط می‌توان برگه منتشرشده را انتخاب کرد: ' . $label);
+    }
+    return (int) $id;
 }
 
 /** Save all settings atomically to the single, fixed settings row. */
@@ -51,12 +85,16 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
         throw new InvalidArgumentException('شناسه کاربر معتبر نیست.');
     }
     $settings = cms_settings_validate($input);
+    $settings['homepage_page_id'] = cms_settings_page_selection($pdo, $input['homepage_page_id'] ?? '', 'صفحه اصلی دامنه');
+    $settings['blog_homepage_page_id'] = cms_settings_page_selection($pdo, $input['blog_homepage_page_id'] ?? '', 'صفحه اصلی بلاگ');
     $statement = $pdo->prepare(
         'INSERT INTO site_settings
-            (id, site_name, site_tagline, updated_by)
-         VALUES (1, :site_name, :site_tagline, :updated_by)
+            (id, site_name, site_tagline, homepage_page_id, blog_homepage_page_id, updated_by)
+         VALUES (1, :site_name, :site_tagline, :homepage_page_id, :blog_homepage_page_id, :updated_by)
          ON DUPLICATE KEY UPDATE
             site_name = VALUES(site_name), site_tagline = VALUES(site_tagline),
+            homepage_page_id = VALUES(homepage_page_id),
+            blog_homepage_page_id = VALUES(blog_homepage_page_id),
             updated_by = VALUES(updated_by)'
     );
     $statement->execute($settings + ['updated_by' => $actorId]);
