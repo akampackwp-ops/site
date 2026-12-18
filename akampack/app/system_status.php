@@ -14,8 +14,8 @@ function cms_system_status(PDO $pdo): array
         $add($label, $loaded ? 'فعال' : 'غیرفعال', $loaded ? 'ok' : 'error', $extension);
     }
     try {
-        $version = (string) $pdo->query('SELECT VERSION()')->fetchColumn();
-        $add('پایگاه داده', $version !== '' ? $version : 'متصل', 'ok', 'اتصال و پرس‌وجوی سلامت موفق بود.');
+        $pdo->query('SELECT 1')->fetchColumn();
+        $add('اتصال پایگاه داده', 'سالم', 'ok', 'اتصال و پرس‌وجوی سلامت موفق بود.');
     } catch (Throwable) {
         $add('پایگاه داده', 'خطا', 'error', 'بررسی اتصال دیتابیس ناموفق بود.');
     }
