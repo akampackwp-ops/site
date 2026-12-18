@@ -56,6 +56,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $error = 'ذخیره فوتر انجام نشد؛ دوباره تلاش کنید.';
                 }
             }
+        } catch (InvalidArgumentException $exception) {
+            $error = 'HTML فوتر شامل ساختار یا ویژگی غیرمجاز است؛ کد را بررسی کنید.';
         }
     }
 }
