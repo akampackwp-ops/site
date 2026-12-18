@@ -55,8 +55,8 @@ $assert($createSource !== '' && $updateSource !== '' && $deleteSource !== ''
     && str_contains($createSource, '$authorId < 1')
     && str_contains($updateSource, '$actorId < 1')
     && str_contains($deleteSource, '$actorId < 1')
-    && str_contains($archiveSourceForGuard, '$actorId < 1')
-    && str_contains($repositorySource, 'function cms_content_repository_set_publish_state(\n    PDO $pdo,\n    int $actorId')
+    && substr_count($statusSource, '$actorId < 1') >= 2
+    && str_contains($statusSource, 'function cms_content_repository_set_publish_state(')
     && str_contains($createSource, '$pdo->rollBack();')
     && str_contains($updateSource, '$pdo->rollBack();')
     && str_contains($deleteSource, '$pdo->rollBack();'),
