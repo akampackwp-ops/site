@@ -137,6 +137,63 @@ function cms_migration_build_plan(array $manifest, array $appliedRows): array
 
 
 /**
+ * Classify the two profile-name columns introduced by migration 015.
+ * A half-applied or differently shaped schema is never modified automatically.
+ *
+ * @param array<string,mixed>|null $firstName
+ * @param array<string,mixed>|null $lastName
+ */
+function cms_migration_user_profile_names_state(?array $firstName, ?array $lastName): string
+{
+    if ($firstName === null && $lastName === null) {
+        return 'missing';
+    }
+    if ($firstName === null || $lastName === null) {
+        return 'inconsistent';
+    }
+
+    foreach ([$firstName, $lastName] as $column) {
+        if (strtolower((string) ($column['COLUMN_TYPE'] ?? '')) !== 'varchar(100)'
+            || ($column['IS_NULLABLE'] ?? null) !== 'YES'
+            || !cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, null)
+            || strtolower((string) ($column['EXTRA'] ?? '')) !== '') {
+            return 'inconsistent';
+        }
+    }
+
+    return 'present';
+}
+
+/** Read the migration 015 postcondition without changing the database. */
+function cms_migration_user_profile_names_database_state(PDO $pdo): string
+{
+    $columns = $pdo->query(
+        "SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users'
+           AND COLUMN_NAME IN ('first_name', 'last_name')"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (!is_array($columns)) {
+        return 'inconsistent';
+    }
+
+    $byName = [];
+    foreach ($columns as $column) {
+        $name = $column['COLUMN_NAME'] ?? null;
+        if (!is_string($name) || !in_array($name, ['first_name', 'last_name'], true) || isset($byName[$name])) {
+            return 'inconsistent';
+        }
+        $byName[$name] = $column;
+    }
+
+    return cms_migration_user_profile_names_state(
+        $byName['first_name'] ?? null,
+        $byName['last_name'] ?? null
+    );
+}
+
+
+/**
  * Classify the auth_version column after an interrupted migration.
  *
  * Only the exact schema introduced by migration 006 is considered safely
