@@ -304,20 +304,52 @@ function cms_modules_boot(): void
     $GLOBALS['cms_module_services'] = [];
     $GLOBALS['cms_module_permissions'] = [];
     $GLOBALS['cms_module_tables'] = [];
-    foreach (cms_module_state_read() as $slug => $record) {
+    $GLOBALS['cms_module_boot_errors'] = [];
+    $GLOBALS['cms_module_state_error'] = null;
+
+    try {
+        $installedModules = cms_module_state_read();
+    } catch (Throwable $exception) {
+        // A broken module-state file must not take down public pages or the
+        // rest of the administration area. Module execution fails closed.
+        $GLOBALS['cms_module_state_error'] = get_class($exception);
+        error_log('CMS module state could not be loaded: ' . get_class($exception));
+        return;
+    }
+
+    foreach ($installedModules as $slug => $record) {
         if (!cms_module_slug_valid((string) $slug) || !is_array($record)) continue;
-        $manifest = cms_module_manifest((string) $slug);
-        $GLOBALS['cms_module_tables'][$slug] = $manifest['tables'];
-        if (($record['status'] ?? null) !== 'active') continue;
-        [$manifest, $definition] = cms_module_code((string) $slug);
-        foreach (['routes' => 'cms_module_routes', 'services' => 'cms_module_services', 'permissions' => 'cms_module_permissions'] as $key => $target) {
-            foreach ($manifest[$key] as $item) {
-                $registryKey = $slug . '.' . $item;
-                if (array_key_exists($registryKey, $GLOBALS[$target])) throw new RuntimeException('ثبت تکراری در registry ماژول‌ها.');
-                $GLOBALS[$target][$registryKey] = $key === 'permissions'
-                    ? ['slug' => $registryKey, 'module' => $slug]
-                    : ($definition[$key][$item] ?? null);
+        try {
+            $manifest = cms_module_manifest((string) $slug);
+            $GLOBALS['cms_module_tables'][$slug] = $manifest['tables'];
+            if (($record['status'] ?? null) !== 'active') continue;
+
+            [$manifest, $definition] = cms_module_code((string) $slug);
+            $pending = [
+                'cms_module_routes' => [],
+                'cms_module_services' => [],
+                'cms_module_permissions' => [],
+            ];
+            foreach (['routes' => 'cms_module_routes', 'services' => 'cms_module_services', 'permissions' => 'cms_module_permissions'] as $key => $target) {
+                foreach ($manifest[$key] as $item) {
+                    $registryKey = $slug . '.' . $item;
+                    if (array_key_exists($registryKey, $GLOBALS[$target]) || array_key_exists($registryKey, $pending[$target])) {
+                        throw new RuntimeException('ثبت تکراری در registry ماژول‌ها.');
+                    }
+                    $pending[$target][$registryKey] = $key === 'permissions'
+                        ? ['slug' => $registryKey, 'module' => $slug]
+                        : ($definition[$key][$item] ?? null);
+                }
             }
+            // Publish a module's registrations only after all of its entries
+            // validate, so a failed module cannot leave a partial registry.
+            foreach ($pending as $target => $registrations) {
+                $GLOBALS[$target] += $registrations;
+            }
+        } catch (Throwable $exception) {
+            unset($GLOBALS['cms_module_tables'][$slug]);
+            $GLOBALS['cms_module_boot_errors'][$slug] = get_class($exception);
+            error_log('CMS module boot failed (' . $slug . '): ' . get_class($exception));
         }
     }
 }
