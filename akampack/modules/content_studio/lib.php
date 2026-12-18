@@ -39,6 +39,54 @@ function content_studio_json_write(string $path,array $value):void {
     fclose($h); if(!@rename($tmp,$path)){@unlink($tmp);throw new RuntimeException('ذخیره اتمیک JSON ناموفق بود.');}
     if(PHP_OS_FAMILY!=='Windows') @chmod($path,0600);
 }
+
+function content_studio_topic_index_path():string{return content_studio_storage_root().'/topic-index.json';}
+function content_studio_topic_normalize(string $value):string {
+    $value=strtr(mb_strtolower(trim($value),'UTF-8'),['ي'=>'ی','ى'=>'ی','ك'=>'ک',"\u{200c}"=>' ',"\u{200f}"=>' ']);
+    $value=preg_replace('/[^\p{L}\p{N}]+/u',' ',$value)??'';
+    return trim(preg_replace('/\s+/u',' ',$value)??'');
+}
+function content_studio_topic_signature(array $article):array {
+    $title=content_studio_topic_normalize((string)($article['title']??''));
+    $slug=content_studio_topic_normalize(str_replace('-',' ',(string)($article['slug']??'')));
+    $focus=content_studio_topic_normalize((string)($article['focus_keyword']??''));
+    $related=is_array($article['related_keywords']??null)?$article['related_keywords']:[];
+    $headings=[];$bodies=[];
+    foreach(($article['sections']??[])as$section){if(!is_array($section))continue;$headings[]=content_studio_topic_normalize((string)($section['heading']??''));$bodies[]=content_studio_topic_normalize((string)($section['body']??''));}
+    $topic=trim(implode(' ',array_filter(array_merge([$title,$focus],$related,$headings),static fn($v)=>is_string($v)&&$v!=='')));
+    $tokens=array_values(array_unique(array_filter(preg_split('/\s+/u',$topic)?:[],static fn($v)=>mb_strlen($v,'UTF-8')>1)));
+    sort($tokens);
+    $full=trim($title.' '.$focus.' '.implode(' ', $headings).' '.implode(' ',$bodies));
+    return ['title'=>$title,'slug'=>$slug,'focus_keyword'=>$focus,'related_keywords'=>array_values(array_filter(array_map('content_studio_topic_normalize',$related))),'tokens'=>$tokens,'content_hash'=>hash('sha256',$full)];
+}
+function content_studio_topic_index_read():array {
+    $path=content_studio_topic_index_path();
+    if(is_file($path))return content_studio_json_read($path,['schema'=>1,'items'=>[]]);
+    $items=[];
+    foreach(glob(content_studio_storage_root().'/articles/*.json')?:[]as$file){
+        if(is_link($file)||!is_file($file))continue;
+        try{$article=content_studio_json_read($file);$sig=content_studio_topic_signature($article);if($sig['title']!=='')$items[]=$sig+['order_id'=>(string)($article['order_id']??''),'article_file'=>basename($file),'indexed_at'=>gmdate(DATE_ATOM)];}catch(Throwable $e){}
+    }
+    $index=['schema'=>1,'updated_at'=>gmdate(DATE_ATOM),'items'=>$items];
+    content_studio_json_write($path,$index);
+    return $index;
+}
+function content_studio_topic_match(array $candidate,array $existing):?array {
+    if(($candidate['title']??'')!==''&&($candidate['title']??'')===($existing['title']??''))return ['kind'=>'exact_title','score'=>1.0];
+    if(($candidate['slug']??'')!==''&&($candidate['slug']??'')===($existing['slug']??''))return ['kind'=>'exact_slug','score'=>1.0];
+    if(($candidate['focus_keyword']??'')!==''&&($candidate['focus_keyword']??'')===($existing['focus_keyword']??''))return ['kind'=>'exact_focus_keyword','score'=>1.0];
+    if(($candidate['content_hash']??'')!==''&&hash_equals((string)$candidate['content_hash'],(string)($existing['content_hash']??'')))return ['kind'=>'exact_content','score'=>1.0];
+    $a=$candidate['tokens']??[];$b=$existing['tokens']??[];if(!is_array($a)||!is_array($b)||count($a)<3||count($b)<3)return null;
+    $intersection=count(array_intersect($a,$b));$union=count(array_unique(array_merge($a,$b)));$score=$union>0?$intersection/$union:0.0;
+    if($score>=0.72)return ['kind'=>'similar_topic','score'=>round($score,3)];
+    return null;
+}
+function content_studio_topic_index_publish(array $index):void {
+    $path='.kaveh/orders/content-studio-topic-index.json';
+    try{$current=content_studio_github_file_read($path);content_studio_github_file_write($path,$index,'content-studio: update topic index',$current['sha']);}
+    catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create topic index');}
+}
+
 function content_studio_config_path():string{return content_studio_storage_root().'/connection.json';}
 function content_studio_config():array{return content_studio_json_read(content_studio_config_path(),['schema'=>1,'repository'=>'','branch'=>'main','token'=>'']);}
 function content_studio_config_save(string $repository,string $branch,string $token):void {
