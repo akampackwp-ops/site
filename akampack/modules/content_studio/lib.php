@@ -313,6 +313,7 @@ function content_studio_schedule_save(array $article,string $file,string $schedu
     $lock=content_studio_queue_control_lock();
     try{
         $scheduleSettings=content_studio_social_schedule_read();$zone=new DateTimeZone((string)($scheduleSettings['timezone']??'Asia/Tehran'));
+        if($type==='social'&&empty($scheduleSettings['enabled']))throw new InvalidArgumentException('برای ارسال شبکه‌های اجتماعی ابتدا زمان‌بندی را فعال کنید.');
         if($type==='social'&&trim($schedule)==='')$schedule=content_studio_social_schedule_next_slot();
         if($type==='social'&&content_studio_social_enabled_channels()===[])throw new InvalidArgumentException('ابتدا حداقل یک شبکه اجتماعی را در تنظیمات اتصال فعال کنید.');
         $date=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$schedule,$zone);$errors=DateTimeImmutable::getLastErrors();
@@ -323,6 +324,7 @@ function content_studio_schedule_save(array $article,string $file,string $schedu
         if($type==='website'&&!is_array($article['state']['cms_draft']??null))throw new InvalidArgumentException('ابتدا پیش‌نویس مقاله را در CMS بسازید.');
         if($type==='website'&&($article['state']['cms_draft']['status']??'draft')!=='draft')throw new InvalidArgumentException('مقاله منتشرشده دوباره وارد صف انتشار نمی‌شود.');
         $queueName=str_replace('.json','',$file).'-'.$type.'.json';$queue=content_studio_storage_root().'/queue/'.$queueName;
+        if($type==='social')foreach(content_studio_queue_items()as$existing){if(($existing['queue_type']??'')!=='social'||!in_array(($existing['status']??''),['queued','pending','processing'],true)||($existing['_file']??'')===$queueName)continue;try{$occupied=(new DateTimeImmutable((string)$existing['schedule_at']))->setTimezone($zone);if($occupied->format('Y-m-d H:i')===$date->format('Y-m-d H:i'))throw new InvalidArgumentException('این ساعت قبلاً برای محتوای دیگری رزرو شده است؛ زمان دیگری انتخاب کنید.');}catch(InvalidArgumentException $e){throw $e;}catch(Throwable $e){}}
         if(is_link($queue))throw new RuntimeException('فایل صف معتبر نیست.');
         if(is_file($queue)){$existingQueue=content_studio_json_read($queue);if(!in_array(($existingQueue['status']??''),['queued','cancelled'],true))throw new InvalidArgumentException('این صف قبلاً پردازش شده است؛ برای جلوگیری از انتشار تکراری، آن را دوباره زمان‌بندی نکنید.');}
         $channels=$type==='social'?content_studio_social_enabled_channels():[];
