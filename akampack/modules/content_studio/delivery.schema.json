@@ -120,7 +120,8 @@
                   "maxLength": 20000
                 }
               }
-            }
+            },
+            "minItems": 1
           },
           "internal_links": {
             "type": "array",
