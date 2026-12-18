@@ -166,6 +166,8 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'module_deactivated',
         'module_emergency_deactivated',
         'module_lifecycle_failed',
+        'seo_settings_csrf_rejected',
+        'seo_settings_updated',
         'site_settings_updated',
         'full_site_backup_created',
         'backup_download_requested',
