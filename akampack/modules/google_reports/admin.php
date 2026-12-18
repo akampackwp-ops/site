@@ -34,9 +34,7 @@ if(isset($_GET['oauth_start'])){
         if(($c['oauth_client_id']??'')===''||($c['oauth_client_secret']??'')===''||!google_reports_redirect_uri_is_valid($redirect))throw new RuntimeException('Client ID یا Client Secret ثبت نشده، یا Authorized Redirect URI با مسیر بازگشت این ماژول مطابقت ندارد. آدرس ثبت‌شده: '.$redirect);
         $state=bin2hex(random_bytes(32));
         $verifier=rtrim(strtr(base64_encode(random_bytes(48)),'+/','-_'),'=');
-        $_SESSION['google_reports_oauth_state']=$state;
-        $_SESSION['google_reports_oauth_verifier']=$verifier;
-        $_SESSION['google_reports_oauth_owner']=(int)$actor['id'];
+        google_reports_oauth_transaction_store($state,$verifier,(int)$actor['id']);
         $challenge=rtrim(strtr(base64_encode(hash('sha256',$verifier,true)),'+/','-_'),'=');
         $query=http_build_query([
             'client_id'=>$c['oauth_client_id'],
