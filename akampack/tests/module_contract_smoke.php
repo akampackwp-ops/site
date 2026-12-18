@@ -91,6 +91,14 @@ if (!defined('CMS_PRIVATE_PATH')) {
         fclose($blocker);
     }
     $assert($blocked, 'concurrent module lifecycle operations are rejected while the state lock is held');
+    $now = gmdate('c');
+    cms_module_state_write(['broken_module' => ['version' => '1.0.0', 'status' => 'active', 'installed_at' => $now, 'updated_at' => $now]]);
+    $GLOBALS['cms_module_boot_errors'] = [];
+    cms_module_force_deactivate('broken_module');
+    $recoveredState = cms_module_state_read();
+    $assert(($recoveredState['broken_module']['status'] ?? null) === 'inactive', 'emergency deactivation disables a missing installed package');
+    $assert(count($recoveredState['broken_module'] ?? []) === 4, 'emergency deactivation preserves the strict module state record schema');
+    @unlink(cms_module_state_path());
     @unlink($lockPath);
     @rmdir($lockRoot . '/security');
     @rmdir($lockRoot);
