@@ -1,0 +1,117 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Social connection secrets are encrypted with a key derived from the private
+ * installation database credential. Only non-secret channel metadata is exposed
+ * to the admin view. This file is intentionally self-contained in this module.
+ */
+function content_studio_social_secret_key(): string {
+    $configPath=dirname(__DIR__,2).'/config.php';
+    if(is_link($configPath)||!is_file($configPath)||!is_readable($configPath))throw new RuntimeException('کلید امن رمزنگاری تنظیمات شبکه‌ها در دسترس نیست.');
+    $config=require $configPath;
+    $password=is_array($config)?(string)($config['db']['password']??''):'';
+    if(strlen($password)<16||!function_exists('openssl_encrypt')||!function_exists('openssl_decrypt'))throw new RuntimeException('برای ذخیره امن اتصال‌ها، رمز پایگاه داده و OpenSSL معتبر لازم است.');
+    return hash_hmac('sha256','content-studio-social-connections-v1',$password,true);
+}
+function content_studio_social_encrypt(string $plain): array {
+    if($plain==='')return [];
+    $iv=random_bytes(12);$tag='';
+    $cipher=openssl_encrypt($plain,'aes-256-gcm',content_studio_social_secret_key(),OPENSSL_RAW_DATA,$iv,$tag,'content-studio-social-v1',16);
+    if(!is_string($cipher)||strlen($tag)!==16)throw new RuntimeException('رمزنگاری اطلاعات اتصال ناموفق بود.');
+    return ['algorithm'=>'aes-256-gcm','iv'=>base64_encode($iv),'tag'=>base64_encode($tag),'value'=>base64_encode($cipher)];
+}
+function content_studio_social_decrypt(array $box): string {
+    if(($box['algorithm']??'')!=='aes-256-gcm')return '';
+    $iv=base64_decode((string)($box['iv']??''),true);$tag=base64_decode((string)($box['tag']??''),true);$cipher=base64_decode((string)($box['value']??''),true);
+    if(!is_string($iv)||strlen($iv)!==12||!is_string($tag)||strlen($tag)!==16||!is_string($cipher))return '';
+    $plain=openssl_decrypt($cipher,'aes-256-gcm',content_studio_social_secret_key(),OPENSSL_RAW_DATA,$iv,$tag,'content-studio-social-v1');
+    return is_string($plain)?$plain:'';
+}
+function content_studio_social_connections_path(): string {return content_studio_storage_root().'/social-connections.json';}
+function content_studio_social_connections_read(): array {
+    return content_studio_json_read(content_studio_social_connections_path(),['schema'=>1,'platforms'=>[]]);
+}
+function content_studio_social_platforms(): array {
+    return [
+        'instagram'=>['label'=>'اینستاگرام','secret'=>'api_key','target'=>'account_id'],
+        'telegram'=>['label'=>'تلگرام','secret'=>'token','target'=>'channel_id'],
+        'eitaa'=>['label'=>'ایتا','secret'=>'token','target'=>'channel_id'],
+        'bale'=>['label'=>'بله','secret'=>'token','target'=>'channel_id'],
+        'rubika'=>['label'=>'روبیکا','secret'=>'token','target'=>'channel_id'],
+    ];
+}
+function content_studio_social_connections_save(array $input): void {
+    $old=content_studio_social_connections_read();$saved=is_array($old['platforms']??null)?$old['platforms']:[];
+    foreach(content_studio_social_platforms() as $platform=>$meta){
+        $row=$input[$platform]??[];if(!is_array($row))throw new InvalidArgumentException('ساختار اتصال شبکه‌ها معتبر نیست.');
+        $enabled=($row['enabled']??'')==='1';
+        $secret=trim((string)($row[$meta['secret']]??''));$target=trim((string)($row[$meta['target']]??''));
+        $previous=is_array($saved[$platform]??null)?$saved[$platform]:[];
+        $encrypted=is_array($previous['secret']??null)?$previous['secret']:[];
+        if($secret!==''){
+            if(strlen($secret)>4096)throw new InvalidArgumentException('طول کلید اتصال '.$meta['label'].' بیش از حد مجاز است.');
+            $encrypted=content_studio_social_encrypt($secret);
+        }
+        if(strlen($target)>512||preg_match('//u',$target)!==1)throw new InvalidArgumentException('شناسه مقصد '.$meta['label'].' معتبر نیست.');
+        $hasSecret=!empty($encrypted['value']);
+        if($enabled&&(!$hasSecret||$target===''))throw new InvalidArgumentException('برای فعال‌کردن '.$meta['label'].' باید کلید اتصال و شناسه مقصد را ثبت کنید.');
+        if($platform==='instagram'&&$enabled&&!preg_match('/\A[a-zA-Z0-9_-]{3,160}\z/D',$target))throw new InvalidArgumentException('شناسه حساب اینستاگرام معتبر نیست.');
+        $saved[$platform]=['enabled'=>$enabled,'target'=>$target,'secret'=>$encrypted,'updated_at'=>gmdate(DATE_ATOM)];
+    }
+    content_studio_json_write(content_studio_social_connections_path(),['schema'=>1,'platforms'=>$saved,'updated_at'=>gmdate(DATE_ATOM)]);
+}
+function content_studio_social_connections_summary(): array {
+    $stored=content_studio_social_connections_read();$summary=[];
+    foreach(content_studio_social_platforms() as $platform=>$meta){
+        $row=is_array($stored['platforms'][$platform]??null)?$stored['platforms'][$platform]:[];
+        $summary[$platform]=['label'=>$meta['label'],'enabled'=>!empty($row['enabled']),'configured'=>!empty($row['secret']['value'])&&trim((string)($row['target']??''))!=='','target'=>(string)($row['target']??'')];
+    }
+    return $summary;
+}
+function content_studio_social_enabled_channels(): array {
+    $summary=content_studio_social_connections_summary();$enabled=[];
+    foreach($summary as $key=>$row)if(!empty($row['enabled'])&&!empty($row['configured']))$enabled[]=$key;
+    return $enabled;
+}
+
+function content_studio_social_schedule_path(): string {return content_studio_storage_root().'/social-schedule.json';}
+function content_studio_social_schedule_read(): array {
+    return content_studio_json_read(content_studio_social_schedule_path(),['schema'=>1,'enabled'=>false,'start_date'=>date('Y-m-d'),'timezone'=>'Asia/Tehran','times'=>['09:00','13:00','18:00']]);
+}
+function content_studio_social_schedule_save(array $input): array {
+    $enabled=($input['enabled']??'')==='1';$start=trim((string)($input['start_date']??''));$zone=trim((string)($input['timezone']??'Asia/Tehran'));
+    $tzList=DateTimeZone::listIdentifiers();if(!in_array($zone,$tzList,true)&&$zone!=='UTC')throw new InvalidArgumentException('منطقه زمانی انتخاب‌شده معتبر نیست.');
+    $startDate=DateTimeImmutable::createFromFormat('!Y-m-d',$start,new DateTimeZone($zone));$errors=DateTimeImmutable::getLastErrors();
+    if($startDate===false||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$startDate->format('Y-m-d')!==$start)throw new InvalidArgumentException('تاریخ شروع زمان‌بندی معتبر نیست.');
+    $raw=$input['times']??'';if(!is_string($raw))throw new InvalidArgumentException('ساعت‌های ارسال معتبر نیست.');
+    $times=array_values(array_unique(array_filter(array_map('trim',preg_split('/[,;\s]+/u',$raw)?:[]),static fn(string $v):bool=>$v!=='')));
+    foreach($times as $time)if(preg_match('/\A(?:[01]\d|2[0-3]):[0-5]\d\z/D',$time)!==1)throw new InvalidArgumentException('ساعت‌ها را با قالب 09:30 وارد کنید.');
+    sort($times,SORT_STRING);
+    if($enabled&&($times===[]||count($times)>12))throw new InvalidArgumentException('برای زمان‌بندی خودکار، بین ۱ تا ۱۲ ساعت ارسال در روز تعیین کنید.');
+    $settings=['schema'=>1,'enabled'=>$enabled,'start_date'=>$start,'timezone'=>$zone,'times'=>$times,'posts_per_day'=>count($times),'updated_at'=>gmdate(DATE_ATOM)];
+    content_studio_json_write(content_studio_social_schedule_path(),$settings);return $settings;
+}
+function content_studio_social_schedule_next_slot(): string {
+    $settings=content_studio_social_schedule_read();
+    if(empty($settings['enabled']))throw new InvalidArgumentException('زمان‌بندی خودکار فعال نیست؛ ساعت انتشار را دستی وارد کنید یا تنظیمات زمان‌بندی را فعال کنید.');
+    $times=is_array($settings['times']??null)?$settings['times']:[];if($times===[])throw new InvalidArgumentException('ساعت‌های ارسال روزانه تعیین نشده‌اند.');
+    $zone=new DateTimeZone((string)($settings['timezone']??'Asia/Tehran'));$now=new DateTimeImmutable('now',$zone);
+    $start=DateTimeImmutable::createFromFormat('!Y-m-d',(string)($settings['start_date']??$now->format('Y-m-d')),$zone);
+    if(!$start)$start=$now->setTime(0,0);
+    $first=$start>$now->setTime(0,0)?$start:$now->setTime(0,0);
+    $occupied=[];
+    foreach(content_studio_queue_items() as$item){
+        if(($item['queue_type']??'')!=='social'||!in_array((string)($item['status']??'queued'),['queued','pending','processing'],true))continue;
+        try{$at=new DateTimeImmutable((string)$item['schedule_at']);$occupied[$at->setTimezone($zone)->format('Y-m-d H:i')]=true;}catch(Throwable $e){}
+    }
+    for($day=0;$day<366;$day++){
+        $date=$first->modify('+'.$day.' days');
+        foreach($times as$time){
+            $candidate=DateTimeImmutable::createFromFormat('!Y-m-d H:i',$date->format('Y-m-d').' '.$time,$zone);
+            if(!$candidate||$candidate<=$now||isset($occupied[$candidate->format('Y-m-d H:i')]))continue;
+            return $candidate->format('Y-m-d\TH:i');
+        }
+    }
+    throw new RuntimeException('در یک سال آینده زمان خالی برای صف شبکه‌های اجتماعی پیدا نشد.');
+}
