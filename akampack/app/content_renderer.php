@@ -138,6 +138,19 @@ function cms_content_render_sanitize_html(string $source): string
                                 $safeMail = $name === 'href' && preg_match('/\A(?:mailto|tel):[^\s]+\z/i', $value) === 1;
                                 $keep = $safePath || $safeHttps || $safeFragment || $safeMail;
                             }
+                            // SVG paint attributes accept URL references. Permit only local
+                            // fragment references (for example url(#gradient)), never remote
+                            // resources or script/data schemes.
+                            if (in_array($name, ['fill', 'stroke', 'stop-color'], true)) {
+                                $safePaint = preg_match(
+                                    '/\\A(?:none|currentColor|transparent|#[a-f0-9]{3,8}|[a-z]{1,20}|url\\(#[A-Za-z0-9_.:-]+\\))\\z/i',
+                                    $value
+                                ) === 1;
+                                $keep = $keep && $safePaint;
+                            }
+                            if ($name === 'xmlns') {
+                                $keep = $keep && $value === 'http://www.w3.org/2000/svg';
+                            }
                             if (!$keep || str_starts_with($name, 'on') || $name === 'style' || $name === 'srcset') {
                                 $remove[] = $attribute->name;
                             }
