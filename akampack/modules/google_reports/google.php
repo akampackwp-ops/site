@@ -93,7 +93,7 @@ function google_reports_refresh_properties(): array {
     $access=google_reports_access_token();$path=google_reports_config_path();$c=google_reports_json_read($path,['schema'=>1]);$errors=[];
     try{$properties=google_reports_google_properties($access);$c['ga4_properties']=$properties;$c['ga4_properties_error']='';}
     catch(Throwable $e){$properties=is_array($c['ga4_properties']??null)?$c['ga4_properties']:[];$c['ga4_properties_error']=$e->getMessage();$errors[]='GA4: '.$e->getMessage();}
-    try{$sites=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);$gsc=[];foreach(($sites['siteEntry']??[]) as $entry)if(is_array($entry)&&in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser'],true))$gsc[]=['site_url'=>(string)($entry['siteUrl']??''),'permission'=>(string)$entry['permissionLevel']];$c['gsc_sites']=$gsc;$c['gsc_sites_error']='';}
+    try{$sites=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);$gsc=[];foreach(($sites['siteEntry']??[]) as $entry)if(is_array($entry)&&in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser','siteRestrictedUser'],true))$gsc[]=['site_url'=>(string)($entry['siteUrl']??''),'permission'=>(string)$entry['permissionLevel']];$c['gsc_sites']=$gsc;$c['gsc_sites_error']='';}
     catch(Throwable $e){$gsc=is_array($c['gsc_sites']??null)?$c['gsc_sites']:[];$c['gsc_sites_error']=$e->getMessage();$errors[]='Search Console: '.$e->getMessage();}
     $c['properties_checked_at']=gmdate(DATE_ATOM);google_reports_json_write($path,$c);
     if(!$properties&&!$gsc&&count($errors)===2)throw new RuntimeException('دریافت فهرست Propertyها ناموفق بود. APIهای موردنیاز و دسترسی حساب را بررسی کنید.');
