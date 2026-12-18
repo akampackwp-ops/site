@@ -70,3 +70,5 @@
 .gr-snapshot{margin-top:16px}
 @media(max-width:900px){.gr-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.gr-report-tables{grid-template-columns:1fr}}
 @media(max-width:760px){.gr-tabs{margin-inline:-2px}.gr-tab{padding:10px 14px}.gr-metrics article{padding:11px}.gr-metrics strong{font-size:18px}}
+
+.gr-secret-saved{display:block;color:#287044;font-size:11px;line-height:1.8;margin-top:3px}
