@@ -50,14 +50,8 @@ $catalog = cms_modules_catalog();
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin.css') ?>">
 </head>
 <body>
-<div class="layout">
-<aside class="sidebar">
-<div class="brand">مدیریت سامانه<small>پنل مدیریت</small></div>
-<nav class="nav"><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">نمای کلی</a><a class="active" href="<?= cms_escape(CMS_BASE_PATH . '/admin/modules.php') ?>">ماژول‌ها</a></nav>
-</aside>
-<div class="main">
-<header class="topbar"><strong>ماژول‌ها</strong><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a></header>
-<main class="content">
+<?php $adminUser = $user; $activeSection = 'modules'; $adminTitle = 'ماژول‌ها'; require __DIR__ . '/layout-start.php'; ?>
+<main>
 <div class="heading"><div><p class="eyebrow">گسترش‌پذیری هسته</p><h1>مدیریت ماژول‌ها</h1><p class="subtitle">ماژول‌ها مستقل از قالب نصب و مدیریت می‌شوند.</p></div></div>
 <?php if ($success !== ''): ?><div class="empty"><?= cms_escape($success) ?></div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="empty"><?= cms_escape($error) ?></div><?php endif; ?>
@@ -81,7 +75,6 @@ $catalog = cms_modules_catalog();
 <?php endforeach; ?>
 </div>
 </main>
-</div>
-</div>
+<?php require __DIR__ . '/layout-end.php'; ?>
 </body>
 </html>
