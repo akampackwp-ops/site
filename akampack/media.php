@@ -68,7 +68,11 @@ if (is_string($ifNoneMatch)) {
     if ($ifNoneMatch === '*') {
         $notModified = true;
     } elseif ($ifNoneMatch !== ''
-        && preg_match_all('/(?:W\\/)?("[^"]*")/', $ifNoneMatch, $etagMatches) > 0) {
+        && preg_match(
+            '/\\A(?:W\\/)?("[^"]*")(?:\\s*,\\s*(?:W\\/)?("[^"]*"))*\\z/D',
+            $ifNoneMatch
+        ) === 1) {
+        preg_match_all('/(?:W\\/)?("[^"]*")/', $ifNoneMatch, $etagMatches);
         foreach ($etagMatches[1] as $candidate) {
             // If-None-Match uses weak comparison for GET and HEAD requests.
             if ($candidate === substr($etag, 0, -1) . '"') {
