@@ -203,12 +203,12 @@ if ($type === 'home' || $type === 'archive') {
         require_once __DIR__ . '/app/bootstrap.php';
         require_once __DIR__ . '/app/settings_repository.php';
         if (defined('CMS_INSTALLED') && CMS_INSTALLED === true) {
-            $landingSettings = cms_settings_repository_get(cms_db($config));
+            $landingPdo = cms_db($config);
+            $landingSettings = cms_settings_repository_get($landingPdo);
             $landingId = $type === 'home'
                 ? ($landingSettings['homepage_page_id'] ?? null)
                 : ($landingSettings['blog_homepage_page_id'] ?? null);
             if ($landingId !== null && ctype_digit((string) $landingId) && (int) $landingId > 0) {
-                $landingPdo = cms_db($config);
                 $landingQuery = $landingPdo->prepare(
                     "SELECT slug FROM content_items
                      WHERE id = :id AND content_type = 'page' AND status = 'published' LIMIT 1"
@@ -217,7 +217,7 @@ if ($type === 'home' || $type === 'archive') {
                 $landingSlug = $landingQuery->fetchColumn();
                 if (is_string($landingSlug)
                     && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $landingSlug) === 1) {
-                    $basePath = str_replace('\\\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
+                    $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
                     $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
                     $prefix = '';
                     if ($locale !== 'fa-IR') {
