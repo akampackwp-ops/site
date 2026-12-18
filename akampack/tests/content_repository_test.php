@@ -184,7 +184,7 @@ try {
     ], ['title' => 'نباید ذخیره شود']), 'content type mutation rejected');
     $tests++;
 
-    $updated = cms_content_repository_update($pdo, $created['public_id'], $created['source_hash'], [
+    $updated = cms_content_repository_update($pdo, 7, $created['public_id'], $created['source_hash'], [
         'title' => 'صفحه نخست ویرایش‌شده',
         'slug' => 'home-updated',
         'excerpt' => 'خلاصه جدید',
@@ -198,7 +198,7 @@ try {
     $assert($draftPublishedAt === null, 'saving a draft does not assign a publication timestamp');
     $tests += 4;
 
-    $throws(static fn () => cms_content_repository_update($pdo, $created['public_id'], $created['source_hash'], [
+    $throws(static fn () => cms_content_repository_update($pdo, 7, $created['public_id'], $created['source_hash'], [
         'title' => 'قدیمی', 'slug' => 'old',
     ], ['title' => 'نباید ذخیره شود']), 'stale draft hash rejected');
     $current = cms_content_repository_find($pdo, $created['public_id']);
@@ -206,7 +206,7 @@ try {
     $tests += 2;
 
     $pdo->prepare("UPDATE content_items SET status = 'published', published_at = '2025-02-01 00:00:00' WHERE public_id = :id")->execute(['id' => $created['public_id']]);
-    $publishedEdit = cms_content_repository_update($pdo, $created['public_id'], $updated['source_hash'], [
+    $publishedEdit = cms_content_repository_update($pdo, 7, $created['public_id'], $updated['source_hash'], [
         'title' => 'صفحه منتشرشده ویرایش‌شده', 'slug' => 'published-edit',
     ], ['title' => 'محتوای منتشرشده ویرایش‌شده'], 'published');
     $publishedDateAfterEdit = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
@@ -266,7 +266,7 @@ try {
     $assert(cms_content_repository_find($pdo, $second['public_id']) !== null,
         'denied content deletion retains SQL metadata and private source');
     $tests += 2;
-    $throws(static fn () => cms_content_repository_update($pdo, $created['public_id'], $updated['source_hash'], [
+    $throws(static fn () => cms_content_repository_update($pdo, 7, $created['public_id'], $updated['source_hash'], [
         'title' => 'عنوان تکراری', 'slug' => 'about',
     ], ['title' => 'محتوای ناسازگار']), 'duplicate slug update rejected and compensated');
     $restored = cms_content_repository_find($pdo, $created['public_id']);
