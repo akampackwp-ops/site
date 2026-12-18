@@ -296,7 +296,7 @@ function cms_content_repository_update(
     string $targetStatus = 'draft',
     string $publishedAtUtc = ''
 ): array {
-    if (!cms_content_json_id_is_valid($publicId)
+    if ($actorId < 1 || !cms_content_json_id_is_valid($publicId)
         || preg_match('/\A[a-f0-9]{64}\z/D', $expectedHash) !== 1
         || !in_array($targetStatus, ['draft', 'published'], true)
         || $pdo->inTransaction()) {
