@@ -50,9 +50,16 @@ assert.ok(!createForm.includes('name="excerpt"') && !editForm.includes('name="ex
 assert.ok(createForm.includes('name="seo_keyword"') && editForm.includes('name="seo_keyword"'), 'both forms expose SEO keyword metadata');
 
 
-assert.ok(source.includes("const existingHeroMedia=target.querySelector(':scope > .hero-media')") && source.includes("video.src=url") && source.includes("image.src=url"), 'background media picker must replace existing hero video or image with either media type');
+assert.ok(source.includes("querySelector('section.hero')||doc?.querySelector('section')"), 'background picker must target the hero section when it exists instead of an unrelated first section');
+assert.ok(source.includes("media.className='cms-section-background__media'") && source.includes("doc.createElement(isVideo?'video':'img')"), 'background media picker must consistently replace the background with either a dedicated image or video element');
+assert.ok(source.includes("media.src=url;target.prepend(media)") && source.includes("media.load()") && source.includes("media.play()"), 'background media must be attached, loaded and played after selection');
+assert.ok(source.includes("frame.setAttribute('allow','autoplay; fullscreen')"), 'HTML preview iframe must grant autoplay permission to background videos');
+assert.ok(source.includes("cms-section-media-background>.cms-section-background__media") && source.includes("z-index:-2!important"), 'background media layering must keep hero overlay and text above the media');
 assert.ok(source.includes("syncBackgroundSelection") && source.includes("button.setAttribute('aria-pressed',String(active))") && source.includes("activeVariant===value"), 'background picker must expose the currently selected background preset or media option');
-assert.ok(source.includes("target.querySelectorAll(':scope > video.cms-video-background__media,:scope > .hero-media')"), 'switching to a color preset must remove the previously selected hero media');
-assert.ok(styles.includes('.builder-background-option{display:block;width:100%') && styles.includes('background-color:#edf2f5!important') && styles.includes('.builder-background-option.is-active{background-color:#294f63!important'), 'all four background controls must have opaque backgrounds and a distinct active state');
+assert.ok(source.includes("target.querySelectorAll(':scope > .cms-section-background__media,:scope > video.cms-video-background__media,:scope > .hero-media')"), 'switching to a color preset must remove previously selected background media');
+assert.ok(styles.includes('.builder-section-tools,.builder-section:hover>.builder-section-tools') && styles.includes('opacity:1!important;pointer-events:auto!important'), 'all five corner tools must remain visible at full opacity');
+assert.ok(styles.includes('.builder-section-tools .builder-tool-button:disabled') && styles.includes('background-color:#edf1f3!important'), 'disabled corner tools remain opaque and visibly disabled');
+assert.ok(styles.includes('.builder-html-edit summary,.builder-background-toggle{opacity:1!important;background-color:#fff!important'), 'code and background controls must also use opaque surfaces');
+assert.ok(styles.includes('.builder-background-option{display:block;width:100%') && styles.includes('background-color:#edf2f5!important') && styles.includes('.builder-background-option.is-active{background-color:#294f63!important'), 'all background choices must have opaque backgrounds and a distinct active state');
 
 console.log('OK: visual section library, insertion points, HTML mode and metadata fields');
