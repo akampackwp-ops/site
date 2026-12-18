@@ -127,8 +127,8 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
 function google_reports_collect_snapshot(string $trigger='manual'): array {
     $c=google_reports_config();$property=(string)($c['selected_ga4_property']??'');$site=(string)($c['selected_gsc_site']??'');
     if($property===''&&$site==='')throw new RuntimeException('ابتدا حداقل یک Property از گوگل انتخاب کنید.');
-    $access=google_reports_access_token();$end=new DateTimeImmutable('yesterday');$start=$end->modify('-59 days');
-    $period=['start_date'=>$start->format('Y-m-d'),'end_date'=>$end->format('Y-m-d'),'days'=>60];
+    $access=google_reports_access_token();$schedule=google_reports_schedule();$zone=new DateTimeZone((string)($schedule['timezone']??'Asia/Tehran'));$end=new DateTimeImmutable('yesterday',$zone);$start=$end->modify('-59 days');
+    $period=['start_date'=>$start->format('Y-m-d'),'end_date'=>$end->format('Y-m-d'),'days'=>60,'timezone'=>$zone->getName()];
     $data=['ga4'=>['status'=>'not_selected'],'gsc'=>['status'=>'not_selected']];$errors=[];
     if($property!==''){try{$data['ga4']=['status'=>'ok','property_id'=>$property,'reports'=>google_reports_run_ga4($property,$period['start_date'],$period['end_date'],$access)];}catch(Throwable $e){$data['ga4']=['status'=>'error','message'=>$e->getMessage()];$errors[]='GA4: '.$e->getMessage();}}
     if($site!==''){try{$data['gsc']=['status'=>'ok','property'=>$site,'reports'=>google_reports_run_gsc($site,$period['start_date'],$period['end_date'],$access)];}catch(Throwable $e){$data['gsc']=['status'=>'error','message'=>$e->getMessage()];$errors[]='Search Console: '.$e->getMessage();}}
