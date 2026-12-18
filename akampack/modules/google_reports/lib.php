@@ -109,6 +109,9 @@ function google_reports_config_save(array $input): array {
     if ($redirect!=='' && (!filter_var($redirect,FILTER_VALIDATE_URL) || parse_url($redirect,PHP_URL_SCHEME)!=='https')) throw new InvalidArgumentException('نشانی بازگشت OAuth باید HTTPS باشد.');
     if ($siteUrl!=='' && (!filter_var($siteUrl,FILTER_VALIDATE_URL) || !in_array(parse_url($siteUrl,PHP_URL_SCHEME),['http','https'],true))) throw new InvalidArgumentException('نشانی سایت معتبر نیست.');
     $saved = ['schema'=>1,'repository'=>$repo,'branch'=>$branch,'oauth_client_id'=>$clientId,'redirect_uri'=>$redirect,'site_url'=>rtrim($siteUrl,'/'),'oauth_client_secret'=>is_array($old['oauth_client_secret']??null)?$old['oauth_client_secret']:[],'github_token'=>is_array($old['github_token']??null)?$old['github_token']:[],'updated_at'=>gmdate(DATE_ATOM)];
+    if($clientId!==((string)($old['oauth_client_id']??''))||$clientId===''){
+        $saved['oauth_client_secret']=[];foreach(['access_token','refresh_token','token_expires_at','google_connected_at','ga4_properties','gsc_sites','properties_checked_at','selected_ga4_property','selected_gsc_site']as$key)unset($saved[$key]);
+    }
     if ($secret!=='') { if(strlen($secret)>4096) throw new InvalidArgumentException('کلید OAuth بیش از حد مجاز است.'); $saved['oauth_client_secret']=google_reports_encrypt($secret); }
     if ($github!=='') { if(strlen($github)>4096) throw new InvalidArgumentException('توکن GitHub بیش از حد مجاز است.'); $saved['github_token']=google_reports_encrypt($github); }
     if ($clientId==='' || $secret==='' && empty($saved['oauth_client_secret']['value'])) {
