@@ -55,7 +55,10 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
                 exit;
             }
             $outputFile='نامشخص';$outputLine=0;headers_sent($outputFile,$outputLine);
-            throw new RuntimeException('آدرس مجوز گوگل ساخته شد، اما PHP نتوانست مرورگر را به گوگل هدایت کند؛ خروجی زودهنگام در فایل '.$outputFile.' و خط '.$outputLine.' ارسال شده است.');
+            error_log('Google Reports OAuth redirect fallback ['.$outputFile.':'.$outputLine.']');
+            $safeAuthorizationUrl=json_encode($authorizationUrl,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT);
+            echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>انتقال به گوگل</title><body style="font-family:sans-serif;padding:32px;text-align:center"><h2>در حال انتقال به صفحه ورود گوگل…</h2><p>اگر انتقال خودکار انجام نشد، لینک زیر را انتخاب کنید.</p><p><a id="google-oauth-link" href="'.htmlspecialchars($authorizationUrl,ENT_QUOTES,'UTF-8').'">ورود و تأیید دسترسی در گوگل</a></p><script>window.location.replace('.$safeAuthorizationUrl.');</script></body></html>';
+            exit;
         }elseif($action==='save_ga4_property'){
             $propertyId=$_POST['property_id']??'';
             if(!is_string($propertyId)||!preg_match('/\A[0-9]{5,20}\z/D',$propertyId))throw new InvalidArgumentException('شناسه Property آنالیتیکس معتبر نیست.');
