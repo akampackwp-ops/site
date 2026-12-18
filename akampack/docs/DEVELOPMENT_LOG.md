@@ -365,3 +365,6 @@
 
 
 - **اصلاح مرز وابستگی authorization در repository — 2026-12-18:** بازبینی مسیر عمومی نشان داد بارگذاری خودکار authorization.php از content_repository.php غیرضروری است و می‌تواند کد احراز هویت مدیریتی را وارد مسیرهای فقط‌خواندنی عمومی کند. require خودکار حذف شد؛ هر پنج API تغییردهنده اکنون در نبود cms_authorization_lock_permission() صریحاً fail closed می‌کنند. routeهای مدیریتی همچنان authorization.php را پیش از content_repository.php بارگذاری می‌کنند. آزمون منبعی نیز عدم بارگذاری خودکار و وجود fail-closed guard در هر پنج عملیات را کنترل می‌کند. commit اصلاح repository d7f05cf... و commit آزمون 32e9b0a...؛ blob آزمون 8584d1a...؛ شمارنده ۹۸ assertion باقی ماند.
+
+
+- **آخرین وضعیت CI پس از اصلاح dependency — 2026-12-18:** workflow PHP روی commit آزمون 32e9b0a... نیز با conclusion برابر failure تمام شد؛ job «PHP 8.5 syntax and isolated tests» در API فاقد step summary بود، logs با BlobNotFound قابل دریافت نبودند و artifact گزارش نیز در run قبلی موجود نبود. بنابراین نتیجه هیچ تستی از این run قابل استخراج نیست. تا فراهم‌شدن log معتبر یا اجرای مستقیم در PHP 8.5 + pdo_sqlite، وضعیت آزمون‌ها همچنان «نیازمند آزمون» است.
