@@ -69,6 +69,15 @@ if ($method === 'POST') {
         echo $fragmentHtml;
         exit;
     }
+    $allowedPreviewFields = [
+        'csrf', 'content_type', 'source_json', 'title', 'slug', 'excerpt',
+        'seo_keyword', 'seo_title', 'seo_description', 'public_id', 'expected_hash',
+        'target_status', 'published_at',
+    ];
+    if (array_diff(array_keys($_POST), $allowedPreviewFields) !== []) {
+        http_response_code(400);
+        exit('فیلدهای درخواست پیش‌نمایش معتبر نیستند.');
+    }
     $type = $_POST['content_type'] ?? 'page';
     $sourceText = $_POST['source_json'] ?? null;
     $metadataInput = [];
