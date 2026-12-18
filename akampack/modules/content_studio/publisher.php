@@ -132,3 +132,23 @@ function content_studio_social_send_platform(string $platform,array $connection,
     }
     throw new InvalidArgumentException('شبکه اجتماعی پشتیبانی نمی‌شود.');
 }
+
+function content_studio_social_test_connection(string $platform):array {
+    if(!in_array($platform,['telegram','eitaa','bale','rubika'],true))throw new InvalidArgumentException('تست این شبکه در این مسیر پشتیبانی نمی‌شود.');
+    $stored=content_studio_social_connections_read();$row=$stored['platforms'][$platform]??[];
+    $secret=is_array($row['secret']??null)?content_studio_social_decrypt($row['secret']):'';
+    $target=trim((string)($row['target']??''));
+    if($secret===''||$target==='')throw new RuntimeException('ابتدا توکن و شناسه مقصد این شبکه را ذخیره کنید.');
+    $message='پیام آزمایشی اتصال استودیو محتوا؛ اگر این پیام را دریافت کرده‌اید، اتصال برقرار است.';
+    if($platform==='telegram'||$platform==='bale'){
+        $base=$platform==='telegram'?'https://api.telegram.org/bot':'https://tapi.bale.ai/bot';
+        $data=content_studio_social_api_json($base.rawurlencode($secret).'/sendMessage',[],['chat_id'=>$target,'text'=>$message]);
+    }elseif($platform==='eitaa'){
+        $response=content_studio_social_http('https://eitaayar.ir/api/'.rawurlencode($secret).'/sendMessage',[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>['chat_id'=>$target,'text'=>$message]],30);
+        $data=content_studio_social_decode($response);
+    }else{
+        $data=content_studio_social_api_json('https://botapi.rubika.ir/v3/'.rawurlencode($secret).'/sendMessage',[],['chat_id'=>$target,'text'=>$message]);
+    }
+    if(!content_studio_social_api_ok($data,$platform))throw new RuntimeException((string)($data['description']??$data['status_det']??$data['message']??'سرویس پیام آزمایشی را نپذیرفت.'));
+    return['ok'=>true,'message'=>'پیام آزمایشی به کانال ارسال شد.'];
+}
