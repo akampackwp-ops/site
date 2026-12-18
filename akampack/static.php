@@ -14,6 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' && ($_SERVER['REQUEST_METHOD
 }
 
 require_once __DIR__ . '/app/assets.php';
+require_once __DIR__ . '/app/seo.php';
 
 $root = realpath(__DIR__);
 $published = __DIR__ . DIRECTORY_SEPARATOR . 'published';
@@ -65,6 +66,12 @@ if (isset($_GET['locale_prefix'])) {
 }
 $type = $_GET['type'] ?? 'home';
 $slug = $_GET['slug'] ?? '';
+try {
+    $seoSettings = cms_seo_settings_get();
+} catch (Throwable $seoException) {
+    error_log('Static SEO settings unavailable: ' . get_class($seoException));
+    $seoSettings = cms_seo_settings_defaults();
+}
 if (!is_string($locale)
     || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
     || !is_string($type) || !in_array($type, ['home', 'archive', 'page', 'article'], true)
@@ -324,6 +331,42 @@ if ($canServe) {
             $html = preg_replace('/<header class="public-header">.*?<\/header>/s', $replacementHeader, $html, 1) ?? $html;
         }
         $html = preg_replace('/<footer class="public-footer">.*?<\/footer>/s', $sharedFooter, $html, 1) ?? $html;
+    }
+    $canonicalBase = rtrim((string) ($seoSettings['site_url'] ?? ''), '/');
+    if ($canonicalBase !== '') {
+        $localePrefix = '';
+        if ($locale !== 'fa-IR') {
+            $mappedPrefix = array_search($locale, $localePrefixMap, true);
+            $localePrefix = is_string($mappedPrefix) ? $mappedPrefix : $locale;
+        }
+        if ($type === 'home') {
+            $canonicalPath = $localePrefix !== '' ? '/' . $localePrefix . '/' : '/';
+        } elseif ($type === 'archive') {
+            $canonicalPath = $localePrefix !== '' ? '/' . $localePrefix . '/articles' : '/blog';
+        } else {
+            $canonicalPath = ($localePrefix !== '' ? '/' . $localePrefix : '') . '/' . $type . '/' . rawurlencode($slug);
+        }
+        $canonicalUrl = $canonicalBase . $canonicalPath;
+        $quoteSet = '["' . chr(39) . ']';
+        $canonicalPattern = '~<link\b[^>]*rel=' . $quoteSet . 'canonical' . $quoteSet . '[^>]*>~i';
+        $canonicalTag = '<link rel="canonical" href="' . htmlspecialchars($canonicalUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
+        if (preg_match($canonicalPattern, $html) === 1) {
+            $html = preg_replace($canonicalPattern, $canonicalTag, $html, 1) ?? $html;
+        } else {
+            $html = preg_replace('~</head>~i', $canonicalTag . '</head>', $html, 1) ?? $html;
+        }
+    }
+    $robotsDirective = (string) ($seoSettings['robots'] ?? 'index,follow');
+    $quoteSet = '["' . chr(39) . ']';
+    $robotsPattern = '~<meta\b[^>]*name=' . $quoteSet . 'robots' . $quoteSet . '[^>]*>~i';
+    $robotsTag = '<meta name="robots" content="' . htmlspecialchars($robotsDirective, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
+    if (preg_match($robotsPattern, $html) === 1) {
+        $html = preg_replace($robotsPattern, $robotsTag, $html, 1) ?? $html;
+    } else {
+        $html = preg_replace('~</head>~i', $robotsTag . '</head>', $html, 1) ?? $html;
+    }
+    if ($robotsDirective === 'noindex,nofollow') {
+        header('X-Robots-Tag: noindex, nofollow', true);
     }
     $html = cms_asset_version_html($html);
     header('X-Content-Type-Options: nosniff');
