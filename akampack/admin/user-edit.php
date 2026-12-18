@@ -364,7 +364,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <label class="role-option"><input type="checkbox" name="role_ids[]" value="<?= (int) $role['id'] ?>"<?= in_array((int) $role['id'], $assignedIds, true) ? ' checked' : '' ?>><span><?= cms_escape((string) $role['name']) ?></span></label>
 <?php endforeach; ?>
 </div>
-<?php if ($isSelf): ?><button class="primary" type="submit">ذخیره تغییرات</button><?php else: ?><button class="primary" type="submit">ذخیره نقش‌های کاربر</button><?php endif; ?>
+<?php if ($isSelf): ?><button class="primary" type="submit">ذخیره تغییرات</button></form><?php else: ?><button class="primary" type="submit">ذخیره نقش‌های کاربر</button><?php endif; ?>
 <?php if (!$isSelf): ?></form><?php endif; ?>
 <?php else: ?>
 <p>نقش‌های فعلی: <?= cms_escape(implode('، ', array_map(static fn (array $role): string => (string) $role['name'], $assigned)) ?: 'بدون نقش') ?></p>
