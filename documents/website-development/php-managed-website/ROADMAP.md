@@ -2494,3 +2494,13 @@
 - [x] مسدودماندن update مستقل ماژول تا آماده‌شدن updater مرکزی.
 - [ ] طراحی قفل/جبران برای هماهنگی تغییر مجوز با DDL و filesystem و بستن race window.
 - [ ] آزمون هم‌زمانی و بررسی lifecycle در PHP 8.5/MariaDB واقعی.
+
+### SEO سراسری و خروجی عمومی
+
+- [x] تنظیمات SEO عمومی در JSON خصوصی نسخه‌دار.
+- [x] الگوی عنوان، توضیح پیش‌فرض، canonical base URL و robots سراسری.
+- [x] canonical/robots در خروجی پویا و HTML چندزبانه.
+- [x] sitemap.xml برای محتوای منتشرشده با lastmod و robots.txt.
+- [x] public bootstrap بدون اجرای PHP ماژول‌ها برای درخواست‌های عمومی.
+- [ ] SEO اختصاصی هر محتوا، hreflang، Schema.org، sitemap index و redirectهای مدیریت‌شده.
+- [ ] آزمون HTTP/XML، نصب زیرمسیر و crawl/index واقعی.
