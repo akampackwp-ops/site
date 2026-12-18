@@ -12,6 +12,13 @@ if (PHP_SAPI !== 'cli') {
 
 require_once dirname(__DIR__) . '/app/assets.php';
 
+$arguments = array_slice($argv, 1);
+if (count($arguments) > 1 || ($arguments !== [] && $arguments[0] !== '--apply')) {
+    fwrite(STDERR, "Usage: php bin/sync-static-assets.php [--apply]\n");
+    exit(2);
+}
+$apply = $arguments === ['--apply'];
+
 $cmsRoot = dirname(__DIR__);
 $themeRoot = dirname($cmsRoot) . DIRECTORY_SEPARATOR . 'theme';
 if (is_link($themeRoot) || !is_dir($themeRoot)) {
@@ -64,9 +71,12 @@ foreach ($files as $filename) {
         if (!fflush($handle) || (function_exists('fsync') && !fsync($handle))) {
             throw new RuntimeException('A temporary theme document could not be flushed.');
         }
-    } finally {
+    } catch (Throwable $exception) {
         fclose($handle);
+        @unlink($temporary);
+        throw $exception;
     }
+    fclose($handle);
 
     $originalMode = fileperms($resolved);
     if (is_int($originalMode)) {
