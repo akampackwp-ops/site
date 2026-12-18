@@ -50,14 +50,14 @@ function content_studio_topic_signature(array $article):array {
     $title=content_studio_topic_normalize((string)($article['title']??''));
     $slug=content_studio_topic_normalize(str_replace('-',' ',(string)($article['slug']??'')));
     $focus=content_studio_topic_normalize((string)($article['focus_keyword']??''));
-    $related=is_array($article['related_keywords']??null)?$article['related_keywords']:[];
+    $related=is_array($article['related_keywords']??null)?array_values(array_filter($article['related_keywords'],'is_string')):[];
     $headings=[];$bodies=[];
     foreach(($article['sections']??[])as$section){if(!is_array($section))continue;$headings[]=content_studio_topic_normalize((string)($section['heading']??''));$bodies[]=content_studio_topic_normalize((string)($section['body']??''));}
     $topic=trim(implode(' ',array_filter(array_merge([$title,$focus],$related,$headings),static fn($v)=>is_string($v)&&$v!=='')));
     $tokens=array_values(array_unique(array_filter(preg_split('/\s+/u',$topic)?:[],static fn($v)=>(function_exists('mb_strlen')?mb_strlen($v,'UTF-8'):strlen($v))>1)));
     sort($tokens);
-    $full=trim($title.' '.$focus.' '.implode(' ', $headings).' '.implode(' ',$bodies));
-    return ['title'=>$title,'slug'=>$slug,'focus_keyword'=>$focus,'related_keywords'=>array_values(array_filter(array_map('content_studio_topic_normalize',$related))),'tokens'=>$tokens,'content_hash'=>hash('sha256',$full)];
+    $full=trim(implode(' ',$headings).' '.implode(' ',$bodies));
+    return ['title'=>$title,'slug'=>$slug,'focus_keyword'=>$focus,'tokens'=>$tokens,'content_hash'=>hash('sha256',$full)];
 }
 function content_studio_topic_index_read():array {
     $path=content_studio_topic_index_path();
@@ -171,11 +171,11 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
     content_studio_json_write(content_studio_topic_index_path(),$index);content_studio_topic_index_publish($index);
 }
 function content_studio_sync():array {
-    $orders=[];foreach(content_studio_github_directory('.kaveh/orders')as$f){if(!str_starts_with((string)($f['name']??''),'content-studio-'))continue;$order=content_studio_github_file_read((string)$f['path'])['data'];if(($order['module']??'')==='content_studio')$orders[]=$order;}
+    $orders=[];foreach(content_studio_github_directory('.kaveh/orders')as$f){if(!str_starts_with((string)($f['name']??''),'content-studio-')||(string)($f['name']??'')==='content-studio-topic-index.json')continue;$order=content_studio_github_file_read((string)$f['path'])['data'];if(($order['module']??'')==='content_studio')$orders[]=$order;}
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     $imported=[];foreach(content_studio_github_directory('.kaveh/deliveries/content_studio')as$f){$d=content_studio_github_file_read((string)$f['path'])['data'];$id=(string)($d['order_id']??'');
         if(($d['schema_version']??null)!==1||($d['module']??null)!=='content_studio'||($d['contract']??'')!=='content-studio-delivery-v1'||($d['status']??'')!=='ready'||!is_array($d['articles']??null)||!array_is_list($d['articles'])||count($d['articles'])<1||count($d['articles'])>100||preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)!==1)continue;
-        $existing=glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[];$expected=is_array($d['articles']??null)?count($d['articles']):0;if(count($existing)<$expected){content_studio_import_delivery($d,$id);$imported[]=$id;}$orderPath='.kaveh/orders/content-studio-'.$id.'.json';$orderEntry=content_studio_github_file_read($orderPath);if(($orderEntry['data']['status']??'')!=='received'){$orderData=$orderEntry['data'];$orderData['status']='received';$orderData['received_at']=gmdate(DATE_ATOM);content_studio_github_file_write($orderPath,$orderData,'content-studio: mark received '.$id,$orderEntry['sha']);}
+        $existing=glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[];$expected=is_array($d['articles']??null)?count($d['articles']):0;if(count($existing)<$expected){content_studio_import_delivery($d,$id);$imported[]=$id;}content_studio_topic_index_publish(content_studio_topic_index_read());$orderPath='.kaveh/orders/content-studio-'.$id.'.json';$orderEntry=content_studio_github_file_read($orderPath);if(($orderEntry['data']['status']??'')!=='received'){$orderData=$orderEntry['data'];$orderData['status']='received';$orderData['received_at']=gmdate(DATE_ATOM);content_studio_github_file_write($orderPath,$orderData,'content-studio: mark received '.$id,$orderEntry['sha']);}
     }
     return['orders'=>$orders,'imported'=>$imported];
 }
