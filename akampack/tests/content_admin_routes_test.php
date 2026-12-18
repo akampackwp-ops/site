@@ -514,4 +514,4 @@ $assert(str_contains($builderCss, '.editor-header{position:sticky;top:0') && str
 $assert(str_contains($builderCss, '.editor-sticky-actions .primary{margin-inline-start:auto') && str_contains($builderCss, 'flex:0 0 120px;width:120px') && str_contains($builderCss, '.editor-sticky-actions .secondary{background:#edf2f4;color:#345364;flex:0 0 120px;width:120px}'), 'save and view actions have equal fixed widths and are grouped on the left');
 $assert(!str_contains($builderCss, 'به وقت تهران'), 'editor no longer appends a Tehran timezone label to publication date fields');
 
-echo "Content admin route contract tests passed (407 assertions).\n";
+echo "Content admin route contract tests passed (429 assertions).\n";
