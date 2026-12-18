@@ -217,54 +217,111 @@ function cms_module_register_permissions(array $manifest): void
     }
 }
 
+/**
+ * Serialize module lifecycle operations so concurrent administrators cannot
+ * overwrite each other's installed-module state.
+ */
+function cms_module_with_state_lock(callable $operation): mixed
+{
+    $statePath = cms_module_state_path();
+    $directory = dirname($statePath);
+    $lockPath = $statePath . '.lock';
+    if (is_link($directory) || !is_dir($directory) || is_link($lockPath)) {
+        throw new RuntimeException('مسیر قفل وضعیت ماژول‌ها معتبر نیست.');
+    }
+    $handle = @fopen($lockPath, 'c+b');
+    if (!is_resource($handle)) {
+        throw new RuntimeException('قفل عملیات ماژول‌ها ساخته نشد.');
+    }
+    try {
+        $opened = @fstat($handle);
+        $onDisk = @lstat($lockPath);
+        if (!is_array($opened) || !is_array($onDisk)
+            || (($opened['mode'] & 0170000) !== 0100000)
+            || (int) $opened['dev'] !== (int) $onDisk['dev']
+            || (int) $opened['ino'] !== (int) $onDisk['ino']
+            || is_link($lockPath)) {
+            throw new RuntimeException('فایل قفل وضعیت ماژول‌ها معتبر نیست.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($lockPath, 0600)) {
+            throw new RuntimeException('مجوز فایل قفل وضعیت ماژول‌ها تنظیم نشد.');
+        }
+        if (!flock($handle, LOCK_EX | LOCK_NB)) {
+            throw new RuntimeException('عملیات دیگری روی وضعیت ماژول‌ها در حال اجراست؛ کمی بعد دوباره تلاش کنید.');
+        }
+        $afterLock = @lstat($lockPath);
+        if (!is_array($afterLock)
+            || (int) $afterLock['dev'] !== (int) $opened['dev']
+            || (int) $afterLock['ino'] !== (int) $opened['ino']
+            || is_link($lockPath)) {
+            throw new RuntimeException('فایل قفل وضعیت ماژول‌ها هنگام اجرا تغییر کرد.');
+        }
+        try {
+            return $operation();
+        } finally {
+            flock($handle, LOCK_UN);
+        }
+    } finally {
+        fclose($handle);
+    }
+}
+
 function cms_module_install(string $slug): void
 {
-    $manifest = cms_module_manifest($slug);
-    $state = cms_module_state_read();
-    if (isset($state[$slug])) throw new RuntimeException('ماژول قبلاً نصب شده است.');
-    cms_module_lifecycle($slug, 'install');
-    cms_module_register_permissions($manifest);
-    $now = gmdate('c');
-    $state[$slug] = ['version' => $manifest['version'], 'status' => 'inactive', 'installed_at' => $now, 'updated_at' => $now];
-    cms_module_state_write($state);
+    cms_module_with_state_lock(static function () use ($slug): void {
+        $manifest = cms_module_manifest($slug);
+        $state = cms_module_state_read();
+        if (isset($state[$slug])) throw new RuntimeException('ماژول قبلاً نصب شده است.');
+        cms_module_lifecycle($slug, 'install');
+        cms_module_register_permissions($manifest);
+        $now = gmdate('c');
+        $state[$slug] = ['version' => $manifest['version'], 'status' => 'inactive', 'installed_at' => $now, 'updated_at' => $now];
+        cms_module_state_write($state);
+    });
 }
 
 function cms_module_activate(string $slug): void
 {
-    $manifest = cms_module_manifest($slug);
-    $state = cms_module_state_read();
-    if (!isset($state[$slug])) throw new RuntimeException('ابتدا ماژول را نصب کنید.');
-    if ($state[$slug]['status'] === 'active') return;
-    cms_module_lifecycle($slug, 'activate');
-    $state[$slug]['version'] = $manifest['version'];
-    $state[$slug]['status'] = 'active';
-    $state[$slug]['updated_at'] = gmdate('c');
-    cms_module_state_write($state);
+    cms_module_with_state_lock(static function () use ($slug): void {
+        $manifest = cms_module_manifest($slug);
+        $state = cms_module_state_read();
+        if (!isset($state[$slug])) throw new RuntimeException('ابتدا ماژول را نصب کنید.');
+        if ($state[$slug]['status'] === 'active') return;
+        cms_module_lifecycle($slug, 'activate');
+        $state[$slug]['version'] = $manifest['version'];
+        $state[$slug]['status'] = 'active';
+        $state[$slug]['updated_at'] = gmdate('c');
+        cms_module_state_write($state);
+    });
 }
 
 function cms_module_deactivate(string $slug): void
 {
-    $state = cms_module_state_read();
-    if (!isset($state[$slug])) throw new RuntimeException('ماژول نصب نشده است.');
-    if ($state[$slug]['status'] !== 'active') return;
-    cms_module_lifecycle($slug, 'deactivate');
-    $state[$slug]['status'] = 'inactive';
-    $state[$slug]['updated_at'] = gmdate('c');
-    cms_module_state_write($state);
+    cms_module_with_state_lock(static function () use ($slug): void {
+        $state = cms_module_state_read();
+        if (!isset($state[$slug])) throw new RuntimeException('ماژول نصب نشده است.');
+        if ($state[$slug]['status'] !== 'active') return;
+        cms_module_lifecycle($slug, 'deactivate');
+        $state[$slug]['status'] = 'inactive';
+        $state[$slug]['updated_at'] = gmdate('c');
+        cms_module_state_write($state);
+    });
 }
 
 function cms_module_update(string $slug): void
 {
-    $manifest = cms_module_manifest($slug);
-    $state = cms_module_state_read();
-    if (!isset($state[$slug])) throw new RuntimeException('ماژول نصب نشده است.');
-    $old = (string) $state[$slug]['version'];
-    if ($old === $manifest['version']) return;
-    cms_module_lifecycle($slug, 'update', $old);
-    cms_module_register_permissions($manifest);
-    $state[$slug]['version'] = $manifest['version'];
-    $state[$slug]['updated_at'] = gmdate('c');
-    cms_module_state_write($state);
+    cms_module_with_state_lock(static function () use ($slug): void {
+        $manifest = cms_module_manifest($slug);
+        $state = cms_module_state_read();
+        if (!isset($state[$slug])) throw new RuntimeException('ماژول نصب نشده است.');
+        $old = (string) $state[$slug]['version'];
+        if ($old === $manifest['version']) return;
+        cms_module_lifecycle($slug, 'update', $old);
+        cms_module_register_permissions($manifest);
+        $state[$slug]['version'] = $manifest['version'];
+        $state[$slug]['updated_at'] = gmdate('c');
+        cms_module_state_write($state);
+    });
 }
 
 /** Discover JSON manifests without executing any module PHP. */
