@@ -3,21 +3,79 @@
   "$id": "content-studio-order-v1",
   "title": "Kaveh Content Studio order",
   "type": "object",
-  "required": ["schema_version", "module", "order_id", "status", "created_at", "quantity", "content_type", "delivery_file", "contract"],
+  "required": [
+    "schema_version",
+    "module",
+    "order_id",
+    "status",
+    "created_at",
+    "quantity",
+    "content_type",
+    "delivery_file",
+    "contract"
+  ],
   "properties": {
-    "schema_version": {"const": 1},
-    "module": {"const": "content_studio"},
-    "order_id": {"type": "string"},
-    "status": {"enum": ["open", "in_progress", "ready", "received", "duplicate_rejected"]},
-    "created_at": {"type": "string", "format": "date-time"},
-    "quantity": {"type": "integer", "minimum": 1, "maximum": 100},
-    "content_type": {"const": "both"},
-    "translation_targets": {"type": "array", "maxItems": 10, "items": {"type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2}|-[0-9]{3})?$"}},
-    "duplicate_index_file": {"type": "string"},
-    "duplicate_policy": {"type": "object"},
-    "duplicate_report": {"type": "object"},
-    "notes": {"type": "string"},
-    "delivery_file": {"type": "string"},
-    "contract": {"const": "content-studio-delivery-v1"}
+    "schema_version": {
+      "const": 1
+    },
+    "module": {
+      "const": "content_studio"
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in_progress",
+        "ready",
+        "received",
+        "duplicate_rejected"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "content_type": {
+      "const": "both"
+    },
+    "translation_targets": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-[A-Z]{2}|-[0-9]{3})?$"
+      }
+    },
+    "duplicate_index_file": {
+      "type": "string"
+    },
+    "duplicate_policy": {
+      "type": "object"
+    },
+    "duplicate_report": {
+      "type": "object"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "delivery_file": {
+      "type": "string"
+    },
+    "contract": {
+      "const": "content-studio-delivery-v1"
+    },
+    "feedback_index_file": {
+      "type": "string"
+    },
+    "editorial_policy": {
+      "type": "object"
+    }
   }
 }
