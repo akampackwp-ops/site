@@ -93,7 +93,7 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
     foreach($delivery['articles']as$i=>$a){
         if(!is_array($a)||array_is_list($a)||!is_string($a['title']??null)||trim($a['title'])===''||strlen($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])>50||!is_array($a['social']??[])||array_is_list($a['social']??[]))throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
         foreach($a['sections']as$s)if(!is_array($s)||!is_string($s['body']??null)||strlen($s['body'])>20000||!is_string($s['heading']??''))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
-        $a['state']=['website_image'=>null,'social_image'=>null,'cms_draft'=>null,'social_schedule_at'=>''];$a['order_id']=$orderId;$a['article_number']=$i+1;$a['received_at']=gmdate(DATE_ATOM);
+        $a['state']=['website_image'=>null,'social_image'=>null,'cms_draft'=>null,'website_schedule_at'=>'','social_schedule_at'=>'];$a['order_id']=$orderId;$a['article_number']=$i+1;$a['received_at']=gmdate(DATE_ATOM);
         $name=$orderId.'-'.str_pad((string)($i+1),3,'0',STR_PAD_LEFT).'.json';$path=content_studio_storage_root().'/articles/'.$name;
         if(!file_exists($path))content_studio_json_write($path,$a);
     }
@@ -115,13 +115,21 @@ function content_studio_articles():array {
     $items=[];foreach(glob(content_studio_storage_root().'/articles/*.json')?:[]as$p){if(is_link($p)||!is_file($p))continue;$a=content_studio_json_read($p);$a['_file']=basename($p);$items[]=$a;}
     usort($items,static fn(array$a,array$b):int=>strcmp((string)($b['received_at']??''),(string)($a['received_at']??'')));return$items;
 }
-function content_studio_social_queue_save(array $article,string $file,string $schedule):void {
-    $date=DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$schedule);$errors=DateTimeImmutable::getLastErrors();
-    if($date===false||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d\TH:i')!==$schedule||$date<=new DateTimeImmutable())throw new InvalidArgumentException('زمان‌بندی باید در آینده باشد.');
-    if(!is_array($article['state']['social_image']??null))throw new InvalidArgumentException('ابتدا تصویر شبکه اجتماعی را بارگذاری کنید.');
-    $queue=content_studio_storage_root().'/queue/'.str_replace('.json','',$file).'.json';
-    content_studio_json_write($queue,['schema_version'=>1,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$date->format(DATE_ATOM),'status'=>'queued','channels'=>$article['social']??[],'social_image'=>$article['state']['social_image'],'updated_at'=>gmdate(DATE_ATOM)]);
-    $article['state']['social_schedule_at']=$date->format(DATE_ATOM);content_studio_json_write(content_studio_article_path($file),$article);
+function content_studio_schedule_save(array $article,string $file,string $schedule,string $type):void {
+    if(!in_array($type,['website','social'],true))throw new InvalidArgumentException('نوع صف انتشار معتبر نیست.');
+    $date=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$schedule);$errors=DateTimeImmutable::getLastErrors();
+    if($date===false||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d\\TH:i')!==$schedule||$date<=new DateTimeImmutable())throw new InvalidArgumentException('زمان‌بندی باید در آینده باشد.');
+    $imageKey=$type==='website'?'website_image':'social_image';
+    if(!is_array($article['state'][$imageKey]??null))throw new InvalidArgumentException('ابتدا تصویر مربوط به این صف را بارگذاری کنید.');
+    if($type==='website'&&!is_array($article['state']['cms_draft']??null))throw new InvalidArgumentException('ابتدا پیش‌نویس مقاله را در CMS بسازید.');
+    $queueName=str_replace('.json','',$file).'-'.$type.'.json';
+    $queue=content_studio_storage_root().'/queue/'.$queueName;
+    content_studio_json_write($queue,['schema_version'=>1,'queue_type'=>$type,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$date->format(DATE_ATOM),'status'=>'queued','channels'=>$type==='social'?($article['social']??[]):[],'image'=>$article['state'][$imageKey],'cms_draft'=>$article['state']['cms_draft']??null,'updated_at'=>gmdate(DATE_ATOM)]);
+    $article['state'][$type.'_schedule_at']=$date->format(DATE_ATOM);content_studio_json_write(content_studio_article_path($file),$article);
+}
+function content_studio_queue_items():array {
+    $items=[];foreach(glob(content_studio_storage_root().'/queue/*.json')?:[]as$p){if(is_link($p)||!is_file($p))continue;$item=content_studio_json_read($p);$item['_file']=basename($p);$items[]=$item;}
+    usort($items,static fn(array$a,array$b):int=>strcmp((string)($a['schedule_at']??''),(string)($b['schedule_at']??'')));return$items;
 }
 function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,string $file):array {
     $state=$article['state']??[];if(!is_array($state['website_image']??null)||!is_array($state['social_image']??null))throw new InvalidArgumentException('ابتدا هر دو تصویر وب‌سایت و شبکه اجتماعی را بارگذاری کنید.');
