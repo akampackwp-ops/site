@@ -274,13 +274,15 @@ function cms_modules_catalog(): array
     if (!is_dir($root) || is_link($root)) return [];
     $state = cms_module_state_read();
     $items = [];
+    $discovered = [];
     foreach (new DirectoryIterator($root) as $entry) {
         if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
         $slug = $entry->getFilename();
-        // Only directories carrying a module manifest are modules. Ignore
-        // unrelated/leftover folders (for example an empty "seo" directory).
+        // Only directories carrying a module manifest are module packages.
+        // Unrelated folders are ignored, not reported as invalid modules.
         $manifestPath = $entry->getPathname() . DIRECTORY_SEPARATOR . 'module.json';
         if (is_link($manifestPath) || !is_file($manifestPath)) continue;
+        $discovered[$slug] = true;
         try {
             $manifest = cms_module_manifest($slug);
             $record = $state[$slug] ?? null;
@@ -291,8 +293,19 @@ function cms_modules_catalog(): array
                 'installed_version' => is_array($record) ? ($record['version'] ?? '') : '',
             ];
         } catch (Throwable $exception) {
-            $items[] = ['manifest' => ['slug' => $slug, 'name' => $slug, 'version' => '—'], 'installed' => false, 'status' => 'invalid', 'error' => $exception->getMessage()];
+            $items[] = ['manifest' => ['slug' => $slug, 'name' => $slug, 'version' => '—'], 'installed' => isset($state[$slug]), 'status' => 'invalid', 'error' => $exception->getMessage()];
         }
+    }
+    // A package removed from disk while still recorded as installed is a
+    // genuine broken installation and should remain visible to administrators.
+    foreach ($state as $slug => $record) {
+        if (isset($discovered[$slug])) continue;
+        $items[] = [
+            'manifest' => ['slug' => $slug, 'name' => $slug, 'version' => '—'],
+            'installed' => true,
+            'status' => 'invalid',
+            'error' => 'فایل‌های ماژول نصب‌شده پیدا نشدند.',
+        ];
     }
     return $items;
 }
