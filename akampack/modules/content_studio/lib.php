@@ -41,7 +41,7 @@ function content_studio_json_write(string $path,array $value):void {
     try { if(PHP_OS_FAMILY!=='Windows'&&!@chmod($tmp,0600)) throw new RuntimeException('مجوز فایل خصوصی تنظیم نشد.'); $n=fwrite($h,$json); if($n!==strlen($json)||!fflush($h)) throw new RuntimeException('ذخیره JSON کامل نشد.'); }
     catch(Throwable $e){fclose($h);@unlink($tmp);throw $e;}
     fclose($h); if(!@rename($tmp,$path)){@unlink($tmp);throw new RuntimeException('ذخیره اتمیک JSON ناموفق بود.');}
-    if(PHP_OS_FAMILY!=='Windows') @chmod($path,0600);
+    if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600)) throw new RuntimeException('مجوز فایل JSON خصوصی تنظیم نشد.');
 }
 
 function content_studio_topic_index_path():string{return content_studio_storage_root().'/topic-index.json';}
