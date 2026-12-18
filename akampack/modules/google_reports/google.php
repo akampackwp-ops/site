@@ -106,7 +106,7 @@ function google_reports_configure_sources(): void {
         unset($config['ga4_properties'],$config['gsc_sites'],$config['ga4_properties_error'],$config['gsc_sites_error'],$config['property_discovery_error'],$config['properties_checked_at']);
         google_reports_json_write($path,$config);
     } catch(Throwable $error) {
-        unset($config['ga4_properties'],$config['gsc_sites'],$config['ga4_properties_error'],$config['gsc_sites_error'],$config['properties_checked_at']);
+        unset($config['ga4_properties'],$config['gsc_sites'],$config['ga4_properties_error'],$config['gsc_sites_error'],$config['properties_checked_at'],$config['selected_ga4_property'],$config['selected_gsc_site']);
         $config['property_discovery_error']=$error->getMessage();
         google_reports_json_write($path,$config);
         throw new RuntimeException('دسترسی هم‌زمان به Google Analytics و Search Console الزامی است: '.$error->getMessage(),0,$error);
