@@ -86,7 +86,7 @@ function content_studio_github_directory(string $path):array {
 }
 function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));}
 function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[]):array {
-    if($quantity<1||$quantity>100||!in_array($contentType,['website','social','both'],true)||strlen($notes)>4000||preg_match('//u',$notes)!==1||count($translationTargets)>10)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
+    if($quantity<1||$quantity>100||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1||count($translationTargets)>10)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
     $translationTargets=array_values(array_unique(array_filter($translationTargets,static fn($locale):bool=>is_string($locale)&&preg_match('/\A[a-z]{2,3}(?:-[A-Z]{2}|-[0-9]{3})?\z/D',$locale)===1)));
     $id=content_studio_order_id();$order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'translation_targets'=>$translationTargets,'notes'=>trim($notes),'delivery_file'=>'.kaveh/deliveries/content_studio/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
     content_studio_github_file_write('.kaveh/orders/content-studio-'.$id.'.json',$order,'content-studio: create order '.$id);return$order;
