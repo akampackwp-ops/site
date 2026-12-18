@@ -38,5 +38,6 @@
    card.hidden=!(matchText&&matchMode);
   });
  }
+ filterArticles();
 
 })();
