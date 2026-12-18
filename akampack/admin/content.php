@@ -15,6 +15,22 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     exit('روش درخواست مجاز نیست.');
 }
 
+$allowedQueryKeys = ['type', 'page', 'q', 'status'];
+foreach (array_keys($_GET) as $queryKey) {
+    if (!is_string($queryKey) || !in_array($queryKey, $allowedQueryKeys, true)) {
+        http_response_code(400);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit('پارامتر درخواست معتبر نیست.');
+    }
+}
+foreach (['type', 'page', 'q', 'status'] as $queryKey) {
+    if (array_key_exists($queryKey, $_GET) && !is_string($_GET[$queryKey])) {
+        http_response_code(400);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit('مقدار پارامتر درخواست معتبر نیست.');
+    }
+}
+
 $actor = cms_require_permission('content.manage');
 
 $type = $_GET['type'] ?? 'page';
