@@ -31,3 +31,33 @@ function cms_asset_url(string $path): string
     $url = CMS_BASE_PATH . $cleanPath;
     return $url . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
 }
+
+/**
+ * Refresh local CSS/JavaScript references inside generated HTML.
+ * This also updates already-published documents when the CMS release changes.
+ */
+function cms_asset_version_html(string $html): string
+{
+    $result = preg_replace_callback(
+        '~(?P<prefix>\\b(?:href|src)\\s*=\\s*)(?P<quote>["\\'])(?P<url>(?:\\.\\./)*(?:akampack/)?assets/[A-Za-z0-9._/-]+\\.(?:css|js)(?:\\?[^"\\']*)?)(?P=quote)~i',
+        static function (array $matches): string {
+            $parts = parse_url($matches['url']);
+            if ($parts === false || !isset($parts['path']) || str_contains($parts['path'], '..')) {
+                return $matches[0];
+            }
+            $query = [];
+            if (isset($parts['query'])) {
+                parse_str($parts['query'], $query);
+            }
+            unset($query['v']);
+            $query['v'] = CMS_VERSION;
+            $url = $parts['path'] . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+            return $matches['prefix'] . $matches['quote']
+                . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                . $matches['quote'];
+        },
+        $html
+    );
+
+    return is_string($result) ? $result : $html;
+}
