@@ -51,4 +51,9 @@ $assert(substr_count($page, '$pdo->rollBack();') >= 2, 'settings validation and 
 
 $repository = file_get_contents($root . '/app/settings_repository.php');
 $assert(is_string($repository) && str_contains($repository, 'updated_by = VALUES(updated_by)') && !str_contains($repository, 'language = VALUES(language)') && !str_contains($repository, 'primary_menu_slug = VALUES(primary_menu_slug)'), 'saving general settings preserves language, contact and navigation settings owned by other modules');
+$assert(str_contains($page, 'name="homepage_page_id"') && str_contains($page, 'name="blog_homepage_page_id"'), 'settings renders both homepage selectors');
+$assert(str_contains($repository, 'cms_settings_repository_published_pages')
+    && str_contains($repository, 'cms_settings_page_selection')
+    && str_contains($repository, 'blog_homepage_page_id = VALUES(blog_homepage_page_id)'), 'homepage choices are restricted to published pages and persisted independently');
+$assert(str_contains($repository, "content_type = 'page' AND status = 'published'"), 'only published pages can be selected');
 echo 'Settings tests passed: ' . $assertions . " assertions\n";
