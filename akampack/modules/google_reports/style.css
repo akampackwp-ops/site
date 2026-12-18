@@ -72,3 +72,8 @@
 @media(max-width:760px){.gr-tabs{margin-inline:-2px}.gr-tab{padding:10px 14px}.gr-metrics article{padding:11px}.gr-metrics strong{font-size:18px}}
 
 .gr-secret-saved{display:block;color:#287044;font-size:11px;line-height:1.8;margin-top:3px}
+
+.gr-oauth-title{margin-bottom:4px}
+.gr-form .gr-fields{margin-top:12px}
+.gr-form .gr-fields label{min-width:0}
+.gr-form .gr-fields label input,.gr-form .gr-fields label select{width:100%;min-width:0}
