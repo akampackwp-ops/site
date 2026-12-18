@@ -4,52 +4,135 @@
   "title": "Kaveh Content Studio delivery",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "contract", "module", "order_id", "status", "articles"],
+  "required": [
+    "schema_version",
+    "contract",
+    "module",
+    "order_id",
+    "status",
+    "articles"
+  ],
   "properties": {
-    "schema_version": {"const": 1},
-    "contract": {"const": "content-studio-delivery-v1"},
-    "module": {"const": "content_studio"},
-    "order_id": {"type": "string", "pattern": "^[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"},
-    "status": {"enum": ["ready", "duplicate_rejected"]},
-    "created_at": {"type": "string", "format": "date-time"},
+    "schema_version": {
+      "const": 1
+    },
+    "contract": {
+      "const": "content-studio-delivery-v1"
+    },
+    "module": {
+      "const": "content_studio"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "duplicate_rejected"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
     "articles": {
       "type": "array",
       "minItems": 1,
       "maxItems": 100,
       "items": {
         "type": "object",
-        "required": ["title", "slug", "sections", "social"],
+        "required": [
+          "title",
+          "slug",
+          "sections",
+          "social"
+        ],
         "properties": {
-          "title": {"type": "string", "minLength": 1, "maxLength": 360},
-          "slug": {"type": "string", "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$"},
-          "excerpt": {"type": "string"},
-          "seo_title": {"type": "string"},
-          "meta_description": {"type": "string"},
-          "focus_keyword": {"type": "string"},
-          "related_keywords": {"type": "array", "items": {"type": "string"}},
-          "translation_targets": {"type": "array", "maxItems": 10, "items": {"type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2}|-[0-9]{3})?$"}},
-          "categories": {"type": "array", "items": {"type": "string"}},
-          "tags": {"type": "array", "items": {"type": "string"}},
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 360
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$"
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "seo_title": {
+            "type": "string"
+          },
+          "meta_description": {
+            "type": "string"
+          },
+          "focus_keyword": {
+            "type": "string"
+          },
+          "related_keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "translation_targets": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}(-[A-Z]{2}|-[0-9]{3})?$"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "sections": {
             "type": "array",
             "maxItems": 50,
             "items": {
               "type": "object",
-              "required": ["heading", "body"],
+              "required": [
+                "heading",
+                "body"
+              ],
               "properties": {
-                "level": {"enum": [2, 3]},
-                "heading": {"type": "string"},
-                "body": {"type": "string", "maxLength": 20000}
+                "level": {
+                  "enum": [
+                    2,
+                    3
+                  ]
+                },
+                "heading": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
               }
             }
           },
           "internal_links": {
             "type": "array",
-            "items": {"$ref": "#/$defs/link"}
+            "items": {
+              "$ref": "#/$defs/link"
+            }
           },
           "external_links": {
             "type": "array",
-            "items": {"$ref": "#/$defs/link"}
+            "items": {
+              "$ref": "#/$defs/link"
+            }
           },
           "social": {
             "type": "object",
@@ -57,24 +140,91 @@
             "additionalProperties": {
               "type": "object",
               "properties": {
-                "caption": {"type": "string"},
-                "hashtags": {"type": "array", "items": {"type": "string"}},
-                "cta": {"type": "string"}
+                "caption": {
+                  "type": "string"
+                },
+                "hashtags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "cta": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "seo_audit": {
+            "type": "object",
+            "properties": {
+              "readability_notes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "keyword_placement": {
+                "type": "string"
+              },
+              "internal_link_review": {
+                "type": "string"
+              },
+              "external_source_review": {
+                "type": "string"
+              },
+              "metadata_review": {
+                "type": "string"
+              },
+              "image_alt_review": {
+                "type": "string"
+              },
+              "final_quality_notes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "readability": {
+            "type": "object",
+            "properties": {
+              "paragraph_quality": {
+                "type": "string"
+              },
+              "sentence_variety": {
+                "type": "string"
+              },
+              "transition_flow": {
+                "type": "string"
               }
             }
           }
         }
       }
+    },
+    "seo_policy_version": {
+      "type": "string"
     }
   },
   "$defs": {
     "link": {
       "type": "object",
-      "required": ["url", "anchor"],
+      "required": [
+        "url",
+        "anchor"
+      ],
       "properties": {
-        "url": {"type": "string"},
-        "anchor": {"type": "string"},
-        "reason": {"type": "string"}
+        "url": {
+          "type": "string"
+        },
+        "anchor": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
       }
     }
   }
