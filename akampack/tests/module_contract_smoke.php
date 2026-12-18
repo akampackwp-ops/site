@@ -43,7 +43,10 @@ foreach ($modules as $slug => $requiredFiles) {
     }
 }
 
+$dynamic = (string) file_get_contents($root . '/index.php');
+$assert(str_contains($dynamic, "style-src 'self' 'unsafe-inline'"), 'dynamic public pages allow sanitized section styles under CSP');
 $static = (string) file_get_contents($root . '/static.php');
+$assert(str_contains($static, "style-src 'self' 'unsafe-inline'"), 'prebuilt multilingual pages allow sanitized section styles under CSP');
 $assert(str_contains($static, 'Content-Security-Policy:'), 'prebuilt multilingual pages receive a content security policy');
 $assert(str_contains($static, 'Permissions-Policy:'), 'prebuilt multilingual pages receive a restrictive permissions policy');
 $preview = (string) file_get_contents($root . '/admin/content-preview.php');
