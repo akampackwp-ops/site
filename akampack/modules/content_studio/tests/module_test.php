@@ -38,6 +38,12 @@ try{
     $settings=content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00, 13:30, 09:00']);
     $assert($settings['posts_per_day']===2,'duplicate schedule times are normalized');
     $assert($settings['timezone']==='Europe/Berlin','IANA timezone is retained');
+    $retryFile='20261218-121212-abcdef12-002-social.json';
+    content_studio_json_write(content_studio_storage_root().'/queue/'.$retryFile,['schema_version'=>1,'queue_type'=>'social','status'=>'partial_failed','channels'=>['telegram','bale'],'results'=>['telegram'=>['ok'=>true],'bale'=>['ok'=>false]],'schedule_at'=>gmdate(DATE_ATOM)]);
+    $retry=content_studio_queue_retry($retryFile);
+    $assert($retry['channels']===['bale'],'manual retry includes only failed channels');
+    $requeued=content_studio_json_read(content_studio_storage_root().'/queue/'.$retryFile);
+    $assert(($requeued['status']??'')==='queued'&&($requeued['previous_results']['telegram']['ok']??false)===true,'manual retry preserves prior successful channel result');
     $next=content_studio_social_schedule_next_slot();
     $zone=new DateTimeZone('Europe/Berlin');
     $nextDate=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$next,$zone);
@@ -47,6 +53,9 @@ try{
     $file='20261218-121212-abcdef12-001.json';
     $draft=['title'=>'مقاله زمان‌بندی‌شده','slug'=>'scheduled-article','state'=>['website_image'=>['public_id'=>'media-test'],'cms_draft'=>['public_id'=>'content-test','source_hash'=>str_repeat('a',64),'actor_id'=>7,'content_type'=>'article']]];
     content_studio_json_write(content_studio_article_path($file),$draft);
+    $throws(static fn()=>content_studio_article_feedback_action($file,'edit_title','','عنوان تغییرکرده'),'title editing is locked after a CMS draft exists');
+    $archived=$draft;$archived['feedback']=['archived'=>true];
+    $throws(static fn()=>content_studio_schedule_save($archived,$file,(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i'),'website'),'archived articles cannot be scheduled');
     $future=(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i');
     content_studio_schedule_save($draft,$file,$future,'website');
     $queueFile=content_studio_storage_root().'/queue/20261218-121212-abcdef12-001-website.json';
