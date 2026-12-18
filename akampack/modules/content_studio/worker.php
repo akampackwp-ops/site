@@ -78,6 +78,7 @@ function content_studio_worker_process(int $limit=10):array {
                     $channels=is_array($item['channels']??null)?array_values(array_unique($item['channels'])):[];
                     if($channels===[])throw new RuntimeException('هیچ شبکه‌ای در زمان ثبت صف انتخاب نشده است.');
                     $stored=content_studio_social_connections_read();$platformRows=is_array($stored['platforms']??null)?$stored['platforms']:[];
+                    $uncertainOutcome=false;
                     foreach($channels as$platform){
                         if(!is_string($platform)||!isset(content_studio_social_platforms()[$platform]))continue;
                         try{
@@ -87,17 +88,24 @@ function content_studio_worker_process(int $limit=10):array {
                             $idempotencyKey=hash('sha256','content-studio:'.$queueFile.':'.$platform);
                             $sent=content_studio_social_send_platform($platform,is_array($connection)?$connection:[],$imagePath,$caption,$altText,$idempotencyKey);
                             $result['channels'][$platform]=['ok'=>true,'message'=>$sent['message'],'url'=>$sent['url']??'','provider_id'=>$sent['provider_id']??'','provider_status'=>$sent['provider_status']??''];
-                        }catch(Throwable $sendError){$result['channels'][$platform]=['ok'=>false,'message'=>(function_exists('mb_substr')?mb_substr($sendError->getMessage(),0,700,'UTF-8'):substr($sendError->getMessage(),0,700))];}
+                        }catch(Throwable $sendError){
+                            $uncertain=$sendError instanceof ContentStudioDeliveryUncertainException;
+                            $uncertainOutcome=$uncertainOutcome||$uncertain;
+                            $result['channels'][$platform]=['ok'=>false,'uncertain'=>$uncertain,'message'=>(function_exists('mb_substr')?mb_substr($sendError->getMessage(),0,700,'UTF-8'):substr($sendError->getMessage(),0,700))];
+                        }
                     }
                     $prior=is_array($item['previous_results']??null)?$item['previous_results']:[];
                     $combined=array_merge($prior,$result['channels']);
                     $allChannels=is_array($item['all_channels']??null)?$item['all_channels']:$channels;
                     $successes=0;foreach($allChannels as $channel)if(!empty($combined[$channel]['ok']))$successes++;
                     $failures=max(0,count($allChannels)-$successes);
-                    $result['channels']=$combined;$result['status']=$successes>0&&$failures===0?'sent':($successes>0?'partial_failed':'failed');
+                    $result['channels']=$combined;
+                    $result['status']=$uncertainOutcome?'needs_review':($successes>0&&$failures===0?'sent':($successes>0?'partial_failed':'failed'));
                     $result['completed_at']=gmdate(DATE_ATOM);
                     $item['all_channels']=$allChannels;$item['status']=$result['status'];$item['results']=$combined;$item['completed_at']=$result['completed_at'];unset($item['previous_results']);
-                    if($failures>0)$item['last_error']='ارسال به همه شبکه‌های انتخاب‌شده موفق نبود؛ شبکه‌های ناموفق را پس از بررسی می‌توان به‌صورت دستی دوباره در صف گذاشت.';else unset($item['last_error']);
+                    if($uncertainOutcome)$item['last_error']='پاسخ یک سرویس انتشار نامشخص است؛ ممکن است محتوا منتشر شده باشد. پیش از هر تلاش مجدد، کانال را دستی بررسی کنید.';
+                    elseif($failures>0)$item['last_error']='ارسال به همه شبکه‌های انتخاب‌شده موفق نبود؛ شبکه‌های ناموفق را پس از بررسی می‌توان به‌صورت دستی دوباره در صف گذاشت.';
+                    else unset($item['last_error']);
                 }catch(Throwable $sendError){
                     $result['error']=(function_exists('mb_substr')?mb_substr($sendError->getMessage(),0,1000,'UTF-8'):substr($sendError->getMessage(),0,1000));$result['completed_at']=gmdate(DATE_ATOM);
                     $item['status']='failed';$item['last_error']=$result['error'];$item['completed_at']=$result['completed_at'];
