@@ -12,6 +12,8 @@ function content_studio_storage_root(): string {
     return CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'content_studio';
 }
 function content_studio_storage_bootstrap(): void {
+    $private=(string)CMS_PRIVATE_PATH;if(is_link($private)||!is_dir($private)||realpath($private)===false)throw new RuntimeException('مسیر فضای خصوصی CMS معتبر نیست.');
+    $privateReal=realpath($private);$documentRoot=realpath((string)($_SERVER['DOCUMENT_ROOT']??''));if($documentRoot!==false&&($privateReal===$documentRoot||str_starts_with($privateReal,$documentRoot.DIRECTORY_SEPARATOR)))throw new RuntimeException('فضای خصوصی ماژول باید خارج از DocumentRoot باشد.');
     $root=content_studio_storage_root();
     foreach ([dirname($root),$root,$root.'/articles',$root.'/queue',$root.'/deleted-articles'] as $dir) {
         if (is_link($dir)) throw new RuntimeException('مسیر ذخیره‌سازی ماژول امن نیست.');
