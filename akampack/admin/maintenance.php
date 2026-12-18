@@ -48,9 +48,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
     try {
-        if ($action === 'purge_revisions'
-            && (($_POST['confirm'] ?? '') !== 'yes' || ($_POST['confirmation'] ?? '') !== 'پاکسازی نسخه‌ها')) {
-            throw new InvalidArgumentException('برای پاکسازی، تیک تأیید را بزن و عبارت «پاکسازی نسخه‌ها» را دقیق وارد کن.');
+        if ($action === 'purge_revisions') {
+            if (($_POST['confirm'] ?? '') !== 'yes' || ($_POST['backup_confirm'] ?? '') !== 'yes'
+                || ($_POST['confirmation'] ?? '') !== 'پاکسازی نسخه‌ها') {
+                throw new InvalidArgumentException('برای پاکسازی، وجود بکاپ، دو تیک تأیید و عبارت «پاکسازی نسخه‌ها» لازم است.');
+            }
+            if (cms_maintenance_backup_list() === []) {
+                throw new InvalidArgumentException('ابتدا یک بکاپ کامل بساز؛ بدون وجود بکاپ، پاکسازی تاریخچه مجاز نیست.');
+            }
         }
         if (!in_array($action, ['create_backup', 'optimize_database', 'purge_revisions'], true)) {
             throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
@@ -137,6 +142,7 @@ $formatBytes = static function (int $bytes): string {
 <div><h2>پاکسازی رونوشت‌ها و نسخه‌های پشتیبان محتوا</h2><p>تمام نسخه‌های تاریخچه برگه‌ها و نوشته‌ها را حذف می‌کند؛ فایل JSON جاری و محتوای منتشرشده دست‌نخورده می‌ماند. بکاپ‌های کامل ZIP نیز هرگز حذف نمی‌شوند.</p><p class="hint">در صورت قفل بودن یک محتوا یا ناسازگاری فایل‌ها، آن مورد رد می‌شود و در گزارش نمایش داده می‌شود. برای ایمنی، بکاپ کامل بگیر پیش از اجرا.</p></div>
 <form method="post" class="danger-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="purge_revisions">
+<label class="confirm-check"><input type="checkbox" name="backup_confirm" value="yes" required> بکاپ کامل سایت را ساخته‌ام و آن را در فهرست بالا می‌بینم.</label>
 <label class="confirm-check"><input type="checkbox" name="confirm" value="yes" required> متوجه‌ام که تاریخچه نسخه‌ها برای همیشه حذف می‌شود.</label>
 <label>برای تأیید، عبارت «پاکسازی نسخه‌ها» را وارد کن<input name="confirmation" autocomplete="off" required></label>
 <button type="submit" class="danger-button">حذف همه نسخه‌های قدیمی</button>
