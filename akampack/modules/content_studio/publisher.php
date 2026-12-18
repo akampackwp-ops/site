@@ -51,8 +51,8 @@ function content_studio_social_caption(array $social,string $platform):string {
     if($length>$max)throw new RuntimeException('طول کپشن برای '.$platform.' از حد مجاز بیشتر است.');
     return$caption;
 }
-function content_studio_social_api_json(string $url,array $headers,array $payload):array {
-    $headers[]='Content-Type: application/json';$headers[]='Accept: application/json';
+function content_studio_social_api_json(string $url,array $headers,array $payload,string $idempotencyKey=''):array {
+    $headers[]='Content-Type: application/json';$headers[]='Accept: application/json';if($idempotencyKey!=='')$headers[]='Idempotency-Key: '.$idempotencyKey;
     $response=content_studio_social_http($url,[CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>$headers,CURLOPT_POSTFIELDS=>json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)],60);
     return content_studio_social_decode($response);
 }
@@ -82,26 +82,26 @@ function content_studio_social_find_instagram_url($value):string {
     foreach(['platform_post_url','instagram_url','instagram_permalink','permalink','post_url','post_permalink','published_url','share_url','url','link']as$key){$v=$value[$key]??null;if(is_string($v)&&filter_var($v,FILTER_VALIDATE_URL)&&strtolower((string)parse_url($v,PHP_URL_SCHEME))==='https'&&in_array(strtolower((string)parse_url($v,PHP_URL_HOST)),['instagram.com','www.instagram.com','m.instagram.com'],true)&&preg_match('~^/(p|reel|tv)/[^/?#]+/?$~',(string)parse_url($v,PHP_URL_PATH))===1)return$v;}
     foreach($value as$child){$found=content_studio_social_find_instagram_url($child);if($found!=='')return$found;}return'';
 }
-function content_studio_social_send_instagram(string $apiKey,string $accountId,string $imagePath,string $caption,string $altText=''):array {
+function content_studio_social_send_instagram(string $apiKey,string $accountId,string $imagePath,string $caption,string $altText='',string $idempotencyKey=''):array {
     $temp=content_studio_social_temp_instagram_image($imagePath);
     try{
-        $upload=content_studio_social_http('https://chirpie.ai/api/v1/media',[CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$apiKey,'Accept: application/json'],CURLOPT_POSTFIELDS=>['file'=>new CURLFile($temp,'image/jpeg','content-studio.jpg')]],90,10485760);
+        $upload=content_studio_social_http('https://chirpie.ai/api/v1/media',[CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>array_values(array_filter(['Authorization: Bearer '.$apiKey,'Accept: application/json',$idempotencyKey!==''?'Idempotency-Key: cs-media-'.$idempotencyKey:''])),CURLOPT_POSTFIELDS=>['file'=>new CURLFile($temp,'image/jpeg','content-studio.jpg')]],90,10485760);
         $uploaded=content_studio_social_decode($upload);$media=$uploaded['data']['data']??$uploaded['data']??[];
         $mediaId=is_array($media)?trim((string)($media['id']??'')):'';
         if($mediaId==='')throw new RuntimeException('Chirpie شناسه رسانه را برنگرداند.');
         $mediaPayload=trim($altText)!==''?['media'=>[['id'=>$mediaId,'alt'=>function_exists('mb_substr')?mb_substr($altText,0,1000,'UTF-8'):substr($altText,0,1000)]]]:['media_ids'=>[$mediaId]];
-        $posted=content_studio_social_api_json('https://chirpie.ai/api/v1/posts',['Authorization: Bearer '.$apiKey,'Accept: application/json'],['account_id'=>$accountId,'text'=>$caption]+$mediaPayload+['draft'=>false]);
+        $posted=content_studio_social_api_json('https://chirpie.ai/api/v1/posts',['Authorization: Bearer '.$apiKey,'Accept: application/json'],['account_id'=>$accountId,'text'=>$caption]+$mediaPayload+['draft'=>false],'cs-post-'.$idempotencyKey);
         $postData=$posted['data']['data']??$posted['data']??$posted;
         $url=content_studio_social_find_instagram_url(is_array($postData)?$postData:[]);
         if($url===''){$shortcode=is_array($postData)?(string)($postData['shortcode']??$postData['short_code']??''):'';if(preg_match('/\A[A-Za-z0-9_-]{5,30}\z/D',$shortcode))$url='https://www.instagram.com/p/'.rawurlencode($shortcode).'/';}
         return['ok'=>true,'message'=>'درخواست انتشار به Chirpie ارسال شد.','url'=>$url,'provider_id'=>(string)($postData['id']??''),'provider_status'=>(string)($postData['status']??'accepted')];
     }finally{if(is_file($temp)&&!is_link($temp))@unlink($temp);}
 }
-function content_studio_social_send_platform(string $platform,array $connection,string $imagePath,string $caption,string $altText=''):array {
+function content_studio_social_send_platform(string $platform,array $connection,string $imagePath,string $caption,string $altText='',string $idempotencyKey=''):array {
     $secret=is_array($connection['secret']??null)?content_studio_social_decrypt($connection['secret']):'';
     $target=trim((string)($connection['target']??''));
     if(empty($connection['enabled'])||$secret===''||$target==='')throw new RuntimeException('اتصال این شبکه فعال یا کامل نیست.');
-    if($platform==='instagram')return content_studio_social_send_instagram($secret,$target,$imagePath,$caption,$altText);
+    if($platform==='instagram')return content_studio_social_send_instagram($secret,$target,$imagePath,$caption,$altText,$idempotencyKey);
     if(!is_file($imagePath)||is_link($imagePath))throw new RuntimeException('فایل تصویر شبکه اجتماعی معتبر نیست.');
     $mime=(new finfo(FILEINFO_MIME_TYPE))->file($imagePath);
     if(!in_array($mime,['image/jpeg','image/png','image/webp'],true))throw new RuntimeException('فرمت تصویر شبکه اجتماعی پشتیبانی نمی‌شود.');
