@@ -128,11 +128,11 @@ function google_reports_schedule(): array {
 }
 function google_reports_schedule_save(array $input): array {
     foreach (['interval_days','start_date','timezone','enabled'] as $field) if (array_key_exists($field,$input) && !is_string($input[$field])) throw new InvalidArgumentException('یکی از مقادیر زمان‌بندی معتبر نیست.');
-    $enabled=($input['enabled']??'')==='1';
+    $enabledRaw=$input['enabled']??'';if(!in_array($enabledRaw,['','1'],true))throw new InvalidArgumentException('وضعیت زمان‌بندی معتبر نیست.');$enabled=$enabledRaw==='1';
     $interval=filter_var($input['interval_days']??7,FILTER_VALIDATE_INT);
     $start=(string)($input['start_date']??'');$timezone=(string)($input['timezone']??'Asia/Tehran');
     if(!is_int($interval)||$interval<1||$interval>90) throw new InvalidArgumentException('فاصله تحلیل باید بین ۱ تا ۹۰ روز باشد.');
-    $zone=timezone_open($timezone);if(!$zone)throw new InvalidArgumentException('منطقه زمانی معتبر نیست.');
+    $zone=timezone_open($timezone);$validZones=DateTimeZone::listIdentifiers();if(!$zone||(!in_array($timezone,$validZones,true)&&$timezone!=='UTC'))throw new InvalidArgumentException('منطقه زمانی باید یک شناسه معتبر IANA باشد.');
     $date=DateTimeImmutable::createFromFormat('!Y-m-d',$start,$zone);$errors=DateTimeImmutable::getLastErrors();
     if(!$date||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d')!==$start)throw new InvalidArgumentException('تاریخ شروع معتبر نیست.');
     $old=google_reports_schedule();$next=(string)($old['next_run_at']??'');
