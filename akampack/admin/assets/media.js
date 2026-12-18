@@ -125,7 +125,9 @@
                 status.textContent = 'ذخیره نشد؛ ' + (error?.message || 'خطای نامشخص');
             } finally {
                 saving = false;
-                if (saveAgain || field.value !== lastSaved) {
+                // Retry only when the user changed the value while this request
+                // was in flight. A failed request with unchanged input must not loop.
+                if (saveAgain || field.value !== submittedValue) {
                     saveAgain = false;
                     window.clearTimeout(timer);
                     timer = window.setTimeout(save, 250);
