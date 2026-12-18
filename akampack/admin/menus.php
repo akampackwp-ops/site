@@ -151,7 +151,7 @@ $parentOptions = $selected['items'] ?? [];
 <body>
 <?php $adminUser = $actor; $activeSection = 'menus'; $adminTitle = 'فهرست‌ها'; require __DIR__ . '/layout-start.php'; ?>
 <main>
-<header><h1>مدیریت فهرست‌ها</h1><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a></header>
+<header><h1>مدیریت فهرست‌ها</h1></header>
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($success !== ''): ?><div class="notice ok" role="status"><?= cms_escape($success) ?></div><?php endif; ?>
 <div class="menu-layout">
