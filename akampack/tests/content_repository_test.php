@@ -44,6 +44,7 @@ $archiveStartForGuard = strpos($repositorySource, 'function cms_content_reposito
 $createSource = is_int($createStart) && is_int($updateStart) ? substr($repositorySource, $createStart, $updateStart - $createStart) : '';
 $updateSource = is_int($updateStart) && is_int($deleteStart) ? substr($repositorySource, $updateStart, $deleteStart - $updateStart) : '';
 $deleteSource = is_int($deleteStart) && is_int($archiveStartForGuard) ? substr($repositorySource, $deleteStart, $archiveStartForGuard - $deleteStart) : '';
+$statusSource = is_int($archiveStartForGuard) ? substr($repositorySource, $archiveStartForGuard) : '';
 $assert($createSource !== '' && $updateSource !== '' && $deleteSource !== ''
     && strpos($createSource, '$pdo->beginTransaction();') < strpos($createSource, 'cms_authorization_lock_permission($pdo, $authorId, \'content.manage\')')
     && strpos($createSource, 'cms_authorization_lock_permission($pdo, $authorId, \'content.manage\')') < strpos($createSource, 'cms_content_json_save(')
