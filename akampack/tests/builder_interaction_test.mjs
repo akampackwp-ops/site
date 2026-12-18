@@ -92,3 +92,8 @@ assert.ok(source.includes("if(structure)structure.hidden=code") && styles.includ
 assert.ok(styles.includes('.builder-mode-switch button[aria-pressed="true"]') && styles.includes('.builder-section-tools{gap:5px;padding:5px;border:1px solid'), 'builder mode and section controls must use a consistent polished control system');
 
 assert.ok(createForm.includes('builder.css?v=builder-polish-1') && editForm.includes('builder.css?v=builder-polish-1'), 'both forms must bust the builder stylesheet cache after the UI refresh');
+
+assert.ok(editForm.includes('body class="<?= $item[\'content_type\'] === \'page\' ? \'page-editor\'') && styles.includes('.page-editor main{width:100%;max-width:none;margin:0;padding:0}'), 'page editing must use a full-width, borderless surface rather than the standard admin content frame');
+assert.ok(editForm.includes('data-featured-image') && editForm.includes('data-featured-image-choose') && editForm.includes('data-featured-image-remove'), 'page editor must expose featured image selection and removal controls');
+assert.ok(source.includes('featured_image:featuredImage') && source.includes('data.featured_image={id:item.id,url,alt_text:') && source.includes('data.featured_image=null'), 'featured image metadata must be validated, serialized with the page source and removable');
+assert.ok(editForm.includes("$item['content_type'] === 'article' ? cms_content_admin_tehran_datetime_input") && editForm.includes("if ($item['content_type'] === 'article')"), 'page editor must not render or require article publication date controls');
