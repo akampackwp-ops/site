@@ -66,5 +66,9 @@ $googleLib = (string) file_get_contents($root . '/modules/google_reports/lib.php
 $assert(str_contains($googleLib, 'google_reports_sync_deliveries_unlocked'), 'Google Reports has a locked delivery import implementation');
 $assert(str_contains($googleLib, 'delivery-sync.lock'), 'Google Reports serializes concurrent delivery imports');
 $assert(str_contains($googleLib, "\$local['snapshot_id']"), 'Google Reports imports only analyses tied to a saved snapshot');
+$seoService = (string) file_get_contents($root . '/modules/seo/package_service.php');
+$assert(str_contains($seoService, "\$current['slug'] !== \$item['slug']"), 'SEO import rejects packages with changed slugs');
+$assert(str_contains($seoService, "\$current['title'] !== \$item['title']"), 'SEO import rejects packages with changed titles');
+$assert(str_contains($seoService, "\$current['status'] !== \$item['status']"), 'SEO import rejects packages with changed publication status');
 
 echo "Module contract smoke checks passed: {$assertions} assertions.\n";
