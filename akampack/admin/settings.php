@@ -6,6 +6,7 @@ require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/site_maintenance.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -18,6 +19,30 @@ $pdo = cms_auth_db();
 $publishedPages = cms_settings_repository_published_pages($pdo);
 $error = '';
 $notice = '';
+$maintenanceError = '';
+$maintenanceNotice = '';
+$maintenanceDetails = [];
+$maintenanceSummary = null;
+
+if (isset($_GET['download'])) {
+    $name = is_string($_GET['download']) ? $_GET['download'] : '';
+    if (preg_match('/\\Abackup-[0-9]{8}-[0-9]{6}-[a-f0-9]{32}\\.zip\\z/D', $name) !== 1) {
+        http_response_code(404);
+        exit('فایل پشتیبان پیدا نشد.');
+    }
+    $directory = cms_maintenance_backup_directory();
+    $path = $directory . DIRECTORY_SEPARATOR . $name;
+    if (is_link($path) || !is_file($path) || realpath($path) === false || dirname(realpath($path)) !== $directory) {
+        http_response_code(404);
+        exit('فایل پشتیبان پیدا نشد.');
+    }
+    header('Content-Type: application/zip');
+    header('Content-Length: ' . (string) filesize($path));
+    header('Content-Disposition: attachment; filename="' . $name . '"');
+    header('X-Content-Type-Options: nosniff');
+    readfile($path);
+    exit;
+}
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
@@ -25,32 +50,67 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
-    try {
-        $pdo->beginTransaction();
-        if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
-            throw new RuntimeException('Settings-management permission was revoked.');
+    $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : 'save';
+    if (in_array($action, ['create_backup', 'optimize_database', 'purge_revisions'], true)) {
+        try {
+            if (function_exists('set_time_limit')) { @set_time_limit(0); }
+            if ($action === 'purge_revisions') {
+                if (($_POST['confirm'] ?? '') !== 'yes' || ($_POST['backup_confirm'] ?? '') !== 'yes'
+                    || ($_POST['confirmation'] ?? '') !== 'پاکسازی نسخه‌ها') {
+                    throw new InvalidArgumentException('برای پاکسازی، وجود بکاپ، دو تیک تأیید و عبارت «پاکسازی نسخه‌ها» لازم است.');
+                }
+                if (cms_maintenance_backup_list() === []) {
+                    throw new InvalidArgumentException('ابتدا یک بکاپ کامل بساز؛ بدون وجود بکاپ، پاکسازی تاریخچه مجاز نیست.');
+                }
+            }
+            $pdo->beginTransaction();
+            if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
+                throw new RuntimeException('Maintenance permission was revoked.');
+            }
+            $pdo->commit();
+            if ($action === 'create_backup') {
+                $maintenanceDetails = [cms_maintenance_backup_create($pdo)];
+                $maintenanceNotice = 'بکاپ کامل با موفقیت ساخته شد.';
+                cms_security_audit_log('full_site_backup_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            } elseif ($action === 'optimize_database') {
+                $maintenanceDetails = cms_maintenance_database_optimize($pdo);
+                $maintenanceNotice = 'بررسی و بهینه‌سازی جدول‌های دیتابیس به پایان رسید. هیچ ردیفی حذف نشده است.';
+                cms_security_audit_log('database_tables_optimized', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            } else {
+                $maintenanceSummary = cms_maintenance_purge_all_revisions($pdo, (int) $actor['id']);
+                $maintenanceNotice = 'عملیات پاکسازی نسخه‌های محتوا به پایان رسید.';
+                cms_security_audit_log('content_revision_history_purged', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            }
+        } catch (InvalidArgumentException $exception) {
+            if ($pdo->inTransaction()) { $pdo->rollBack(); }
+            $maintenanceError = $exception->getMessage();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) { $pdo->rollBack(); }
+            error_log('CMS maintenance operation failed: ' . $exception->getMessage());
+            $maintenanceError = 'عملیات انجام نشد یا کامل نشد. جزئیات فنی در گزارش خطای سرور ثبت شده است.';
         }
-        $settings = cms_settings_repository_update($pdo, $_POST, (int) $actor['id']);
-        $pdo->commit();
-        cms_security_audit_log('site_settings_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        $notice = 'تنظیمات سایت ذخیره شد.';
-    } catch (InvalidArgumentException $exception) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+    } else {
+        try {
+            $pdo->beginTransaction();
+            if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
+                throw new RuntimeException('Settings-management permission was revoked.');
+            }
+            $settings = cms_settings_repository_update($pdo, $_POST, (int) $actor['id']);
+            $pdo->commit();
+            cms_security_audit_log('site_settings_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            $notice = 'تنظیمات سایت ذخیره شد.';
+        } catch (InvalidArgumentException $exception) {
+            if ($pdo->inTransaction()) { $pdo->rollBack(); }
+            $error = $exception->getMessage();
+            $submitted = array_intersect_key($_POST, array_flip(['site_name', 'site_tagline', 'homepage_page_id', 'blog_homepage_page_id']));
+            $submitted = array_filter($submitted, static fn (mixed $value): bool => is_string($value));
+            $settings = array_merge(cms_settings_repository_get($pdo), $submitted);
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) { $pdo->rollBack(); }
+            error_log('CMS site settings update failed: ' . $exception->getCode());
+            $error = 'ذخیره تنظیمات انجام نشد. دوباره تلاش کنید.';
+            $settings = cms_settings_repository_get($pdo);
         }
-        $error = $exception->getMessage();
-        $submitted = array_intersect_key($_POST, array_flip([
-            'site_name', 'site_tagline', 'homepage_page_id', 'blog_homepage_page_id',
-        ]));
-        $submitted = array_filter($submitted, static fn (mixed $value): bool => is_string($value));
-        $settings = array_merge(cms_settings_repository_get($pdo), $submitted);
-    } catch (Throwable $exception) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        error_log('CMS site settings update failed: ' . $exception->getCode());
-        $error = 'ذخیره تنظیمات انجام نشد. دوباره تلاش کنید.';
-        $settings = cms_settings_repository_get($pdo);
     }
 } else {
     $settings = cms_settings_repository_get($pdo);
@@ -71,6 +131,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/maintenance.css')) ?>">
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'settings'; $adminTitle = 'تنظیمات'; require __DIR__ . '/layout-start.php'; ?>
@@ -116,6 +177,19 @@ if (($settings['updated_at'] ?? null) === null) {
 
 <footer><span class="hint">اطلاعات حساس مانند رمز عبور یا کلیدهای API در این بخش ذخیره نمی‌شوند.</span><button type="submit">ذخیره تنظیمات</button></footer>
 </form>
+</main>
+<main class="maintenance-page settings-maintenance">
+<header><div><p class="eyebrow">ابزارهای مدیریتی</p><h2>پشتیبان‌گیری و نگهداری</h2><p class="hint">امکانات حفاظتی و بهینه‌سازی سایت در همین صفحه تنظیمات.</p></div></header>
+<?php if ($maintenanceError !== ''): ?><p class="notice error" role="alert"><?= cms_escape($maintenanceError) ?></p><?php endif; ?>
+<?php if ($maintenanceNotice !== ''): ?><p class="notice success" role="status"><?= cms_escape($maintenanceNotice) ?></p><?php endif; ?>
+<section class="maintenance-panel"><div><h2>پشتیبان‌گیری کامل سایت</h2><p>فایل‌های سایت، فضای خصوصی و دیتابیس در یک فایل ZIP قرار می‌گیرند. فایل پیکربندی هم داخل بسته است؛ بکاپ را محرمانه نگه دار.</p>
+<?php if (!class_exists(ZipArchive::class)): ?><p class="maintenance-warning">افزونه ZIP در PHP فعال نیست؛ برای ساخت بکاپ باید ZipArchive را در php.ini فعال کنی.</p><?php endif; ?></div>
+<form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="create_backup"><button type="submit" <?= class_exists(ZipArchive::class) ? '' : 'disabled' ?>>ساخت بکاپ کامل</button></form>
+<?php if ($backups !== []): ?><div class="backup-list"><h3>بکاپ‌های موجود</h3><?php foreach ($backups as $backup): ?><div class="backup-row"><div><strong><?= cms_escape($backup['name']) ?></strong><small><?= cms_escape(gmdate('Y-m-d H:i:s', strtotime($backup['modified']))) ?> UTC · <?= cms_escape($formatBytes((int) $backup['size'])) ?></small></div><a href="?download=<?= rawurlencode($backup['name']) ?>">دریافت فایل</a></div><?php endforeach; ?></div><?php else: ?><p class="hint">هنوز بکاپی ساخته نشده است.</p><?php endif; ?></section>
+<section class="maintenance-panel"><div><h2>بهینه‌سازی دیتابیس</h2><p>جدول‌ها بررسی و در صورت پشتیبانی بهینه می‌شوند؛ هیچ ردیف یا جدولی حذف نمی‌شود. بهتر است پیش از اجرا بکاپ بگیری.</p></div><form method="post"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="optimize_database"><button type="submit">بررسی و بهینه‌سازی جدول‌ها</button></form>
+<?php if ($maintenanceDetails !== [] && $maintenanceSummary === null): ?><div class="maintenance-results"><h3>نتیجه عملیات</h3><?php foreach ($maintenanceDetails as $item): ?><?php if (isset($item['name'])): ?><p>فایل بکاپ: <strong><?= cms_escape((string) $item['name']) ?></strong> · حجم <?= cms_escape($formatBytes((int) $item['size'])) ?></p><?php else: ?><p><strong><?= cms_escape((string) ($item['table'] ?? '')) ?></strong> — <?= cms_escape((string) ($item['status'] ?? '')) ?> — <?= cms_escape((string) ($item['message'] ?? '')) ?></p><?php endif; ?><?php endforeach; ?></div><?php endif; ?></section>
+<section class="maintenance-panel danger-panel"><div><h2>حذف تاریخچه نسخه‌های برگه‌ها و نوشته‌ها</h2><p>فقط نسخه‌های قدیمی حذف می‌شوند؛ فایل JSON جاری و محتوای منتشرشده باقی می‌ماند. بکاپ‌های کامل ZIP حذف نمی‌شوند.</p></div><form method="post" class="danger-form"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="purge_revisions"><label class="confirm-check"><input type="checkbox" name="backup_confirm" value="yes" required> بکاپ کامل ساخته‌ام و در فهرست بالا موجود است.</label><label class="confirm-check"><input type="checkbox" name="confirm" value="yes" required> از حذف دائمی تاریخچه نسخه‌ها مطمئنم.</label><label>عبارت «پاکسازی نسخه‌ها» را وارد کن<input name="confirmation" autocomplete="off" required></label><button type="submit" class="danger-button">حذف همه نسخه‌های قدیمی</button></form>
+<?php if (is_array($maintenanceSummary)): ?><div class="maintenance-results"><h3>گزارش پاکسازی</h3><p>محتواهای پردازش‌شده: <?= (int) $maintenanceSummary['processed'] ?></p><p>فایل‌های حذف‌شده: <?= (int) $maintenanceSummary['deleted_files'] ?></p><p>فضای آزادشده: <?= cms_escape($formatBytes((int) $maintenanceSummary['deleted_bytes'])) ?></p><p>موارد قفل‌شده: <?= (int) $maintenanceSummary['skipped'] ?></p><p>موارد باقی‌مانده: <?= (int) $maintenanceSummary['remaining'] ?></p><?php foreach ($maintenanceSummary['errors'] as $item): ?><p class="result-error">شناسه محتوا <?= (int) $item['title'] ?>: <?= cms_escape((string) $item['message']) ?></p><?php endforeach; ?></div><?php endif; ?></section>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
 </body>
