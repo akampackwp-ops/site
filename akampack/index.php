@@ -124,7 +124,7 @@ try {
 <body class="public-site">
 <header class="public-header">
   <a class="public-brand" href="<?= $escape($basePath . '/') ?>"><?= $escape($siteName) ?></a>
-  <?php if (is_array($primaryMenu) && $primaryMenu['items'] !== []): ?>
+  <?php if (is_array($primaryMenu) && ($primaryMenu['items'] !== [] || $customMenuHtml !== '')): ?>
   <?php
     $menuItemsByParent = [];
     foreach ($primaryMenu['items'] as $menuItem) {
