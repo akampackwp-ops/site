@@ -61,7 +61,8 @@
 
 /* Page canvas: the authoring surface follows the public page, not admin cards. */
 .builder{margin:22px 0;padding:0;background:transparent;border:0;border-radius:0}
-.builder-status,.builder-outline{display:none!important}
+.builder-outline{display:none!important}
+.builder-status{display:block!important;margin:0 0 14px;padding:9px 12px;border:1px solid #e4ebef;border-radius:8px;background:#f8fafb;color:#617783;font-size:11px;line-height:1.9}
 .builder-canvas{display:flex;flex-direction:column;gap:0;overflow:visible}
 .builder-section{display:block;position:relative;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;overflow:visible}
 .builder-section.palette-muted,.builder-section.palette-dark{background:transparent;color:inherit}
@@ -211,3 +212,31 @@
 /* The pointer explains which visual elements can be replaced or edited. */
 .builder-image-choose,.builder-image-choose img,.builder-image-placeholder{cursor:pointer!important}
 .builder-heading[contenteditable="true"],.builder-copy[contenteditable="true"]{cursor:text!important}
+
+
+/* Compact, collapsible section navigator: no permanent settings sidebar. */
+.builder-structure{width:min(380px,100%);margin:0 0 14px}
+.builder-structure>summary{display:inline-flex;align-items:center;gap:9px;min-height:36px;padding:7px 12px;border:1px solid #dce5e9;border-radius:8px;background:#fff;color:#365568;font-size:11px;font-weight:600;cursor:pointer;list-style:none}
+.builder-structure>summary::-webkit-details-marker{display:none}
+.builder-structure>summary::before{content:'⌄';display:inline-block;color:#6b8795;transition:transform .16s ease}
+.builder-structure[open]>summary::before{transform:rotate(180deg)}
+.builder-structure[open]{padding:10px;border:1px solid #e1e8ec;border-radius:10px;background:#fff}
+.builder-structure[open]>summary{border-color:transparent;background:#f4f7f8}
+.builder-structure[open] .builder-outline{display:grid!important;gap:5px;max-height:230px;overflow:auto;margin:9px 0 0;padding:0;list-style:none}
+.builder-structure .builder-outline-item{min-width:0;margin:0}
+.builder-structure .builder-outline-link{display:flex;align-items:center;gap:9px;width:100%;min-height:34px;padding:7px 10px;border:1px solid #edf1f3;border-radius:7px;background:#fff;color:#526b78;text-align:right;font-size:11px;line-height:1.6}
+.builder-structure .builder-outline-link::before{content:attr(aria-label);display:none}
+.builder-structure .builder-outline-item.is-selected .builder-outline-link{border-color:#9bb2bf;background:#edf3f6;color:#294f63;font-weight:600}
+.builder-outline-empty{padding:9px;color:#82919a;font-size:11px}
+.builder-mode-switch{display:inline-flex;align-items:center;gap:4px;margin:0 0 14px;padding:4px;border:1px solid #e0e7eb;border-radius:10px;background:#f1f5f7}
+.builder-mode-switch button{min-height:34px;padding:7px 16px;border:1px solid transparent;border-radius:7px;background:transparent;color:#5a707d;font-size:11px;font-weight:500;transition:background .15s,border-color .15s,color .15s}
+.builder-mode-switch button[aria-pressed="true"]{border-color:#294f63;background:#294f63;color:#fff;box-shadow:0 1px 3px rgba(20,40,50,.12)}
+.builder-section-tools{gap:5px;padding:5px;border:1px solid #dce5e9;border-radius:10px;background:#fff;box-shadow:0 2px 8px rgba(25,45,55,.10)}
+.builder-section-tools .builder-tool-button{width:32px;min-width:32px;height:32px;padding:0;border-radius:7px;background:#fff!important;box-shadow:none}
+.builder-section-tools .builder-tool-button:hover{border-color:#8fa9b6!important;background:#edf3f6!important}
+.builder-section-tools .builder-tool-button:disabled{background:#edf1f3!important;color:#89969d!important}
+.builder-html-edit summary,.builder-background-toggle{width:32px;height:32px;border-radius:7px;box-shadow:none}
+.builder-background-menu{box-shadow:0 8px 24px rgba(20,40,50,.14)}
+.builder-insert{width:34px;height:34px;border-color:#cbd9df;background:#fff;color:#345c70;font-size:22px}
+.builder-insert:hover{border-color:#789aaa;background:#f0f5f7}
+@media(max-width:700px){.builder-structure{width:100%}.builder-structure[open] .builder-outline{max-height:180px}.builder-mode-switch{max-width:100%}.builder-section-tools{padding:4px;gap:4px}}
