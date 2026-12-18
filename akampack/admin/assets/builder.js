@@ -347,6 +347,13 @@ const render=()=>{
      button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));
     });
    };
+   const closeBackgroundControl=()=>{
+    const pageX=window.scrollX,pageY=window.scrollY;
+    backgroundToggle.focus({preventScroll:true});
+    backgroundControl.open=false;
+    const restore=()=>window.scrollTo({left:pageX,top:pageY,behavior:'instant'});
+    restore();requestAnimationFrame(()=>{restore();requestAnimationFrame(restore);});
+   };
    const applyBackgroundPreset=variant=>{
     const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target){status.textContent='عنصر مناسبی برای پس‌زمینه پیدا نشد.';return;}
     clearBackgroundMedia(target);target.classList.add(variant);syncBackgroundSelection();saveHtmlVisualEdit?.();status.textContent='پس‌زمینه سکشن تغییر کرد.';
@@ -381,11 +388,11 @@ const render=()=>{
    };
    [['background-dark','بک تیره'],['background-dark2','بک تیره ۲'],['background-light','بک روشن']].forEach(([variant,label])=>{
     const option=el('button','builder-background-option',label);option.type='button';option.setAttribute('aria-pressed','false');
-    option.addEventListener('click',()=>{applyBackgroundPreset(variant);backgroundControl.open=false;});
+    option.addEventListener('click',()=>{applyBackgroundPreset(variant);closeBackgroundControl();});
     backgroundOptions.push({button:option,kind:'palette',value:variant});backgroundMenu.append(option);
    });
    const mediaOption=el('button','builder-background-option is-media','+ انتخاب عکس یا ویدئو');mediaOption.type='button';mediaOption.setAttribute('aria-pressed','false');
-   mediaOption.addEventListener('click',()=>{backgroundControl.open=false;mediaPicker(item=>applyBackgroundMedia(item),{multiple:false,allowMultiple:false});});
+   mediaOption.addEventListener('click',()=>{closeBackgroundControl();mediaPicker(item=>applyBackgroundMedia(item),{multiple:false,allowMultiple:false});});
    backgroundOptions.push({button:mediaOption,kind:'media'});backgroundMenu.append(mediaOption);
    backgroundControl.append(backgroundToggle,backgroundMenu);tools.append(backgroundControl);card.append(tools);
 
