@@ -1,5 +1,5 @@
 {
   "slug":"content_studio","name":"استودیو محتوا","version":"1.0.0","api":1,"entry":"module.php",
   "routes":[],"services":[],"permissions":[],"tables":[],
-  "admin_url":"/admin/modules.php?module=content_studio","admin_section":"content_studio"
+  "admin_url":"/admin/modules.php?module=content_studio","admin_section":"module-content_studio"
 }
