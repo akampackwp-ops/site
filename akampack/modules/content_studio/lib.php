@@ -254,12 +254,15 @@ function content_studio_article_feedback_action(string $file,string $action,stri
     if(strlen($note)>1200||preg_match('//u',$note)!==1)throw new InvalidArgumentException('توضیح بازخورد معتبر نیست.');
     $path=content_studio_article_path($file);$article=content_studio_json_read($path);$feedback=is_array($article['feedback']??null)?$article['feedback']:['rating'=>'unrated','archived'=>false,'note'=>'','history'=>[]];
     if($action==='edit_title'){
-        $state=is_array($article['state']??null)?$article['state']:[];
-        if(is_array($state['cms_draft']??null)||trim((string)($state['website_schedule_at']??''))!==''||trim((string)($state['social_schedule_at']??''))!=='')throw new InvalidArgumentException('پس از ساخت پیش‌نویس یا زمان‌بندی، عنوان را از مسیر ویرایش همان محتوا تغییر دهید تا نسخه‌ها از هم جدا نشوند.');
+        $state=is_array($article['state']??null)?$article['state']:[];$base=substr($file,0,-5);
+        $hasQueue=is_file(content_studio_storage_root().'/queue/'.$base.'-website.json')||is_file(content_studio_storage_root().'/queue/'.$base.'-social.json');
+        if($hasQueue||is_array($state['cms_draft']??null)||trim((string)($state['website_schedule_at']??''))!==''||trim((string)($state['social_schedule_at']??''))!=='')throw new InvalidArgumentException('پس از ساخت پیش‌نویس یا زمان‌بندی، عنوان را از مسیر ویرایش همان محتوا تغییر دهید تا نسخه‌ها از هم جدا نشوند.');
         $title=trim($title);if($title===''||strlen($title)>360||preg_match('//u',$title)!==1)throw new InvalidArgumentException('عنوان باید بین ۱ تا ۳۶۰ نویسه باشد.');
         $article['title']=$title;
+    }elseif($action==='archive'){
+        $base=substr($file,0,-5);foreach(['website','social']as$type){$queuePath=content_studio_storage_root().'/queue/'.$base.'-'.$type.'.json';if(is_file($queuePath)&&!is_link($queuePath)){$queue=content_studio_json_read($queuePath);if(in_array(($queue['status']??''),['queued','processing','failed','partial_failed','needs_review'],true))throw new InvalidArgumentException('ابتدا صف فعال یا ناموفق این مقاله را لغو یا تعیین تکلیف کنید؛ سپس مقاله را بایگانی کنید.');}}
+        $feedback['archived']=true;
     }elseif($action==='like'||$action==='dislike'){$feedback['rating']=$action;}
-    elseif($action==='archive'){$feedback['archived']=true;}
     elseif($action==='restore'){$feedback['archived']=false;}
     if($note!=='')$feedback['note']=$note;
     $event=['action'=>$action,'at'=>gmdate(DATE_ATOM)];if($note!=='')$event['note']=$note;if($action==='edit_title')$event['title']=$title;
@@ -312,7 +315,7 @@ function content_studio_schedule_save(array $article,string $file,string $schedu
     $queueName=str_replace('.json','',$file).'-'.$type.'.json';
     $queue=content_studio_storage_root().'/queue/'.$queueName;
     if(is_link($queue))throw new RuntimeException('فایل صف معتبر نیست.');
-    if(is_file($queue)){$existingQueue=content_studio_json_read($queue);if(($existingQueue['status']??'')!=='queued')throw new InvalidArgumentException('این صف قبلاً پردازش شده است؛ برای جلوگیری از انتشار تکراری، آن را دوباره زمان‌بندی نکنید.');}
+    if(is_file($queue)){$existingQueue=content_studio_json_read($queue);if(!in_array(($existingQueue['status']??''),['queued','cancelled'],true))throw new InvalidArgumentException('این صف قبلاً پردازش شده است؛ برای جلوگیری از انتشار تکراری، آن را دوباره زمان‌بندی نکنید.');}
     $channels=$type==='social'?content_studio_social_enabled_channels():[];
     content_studio_json_write($queue,['schema_version'=>1,'queue_type'=>$type,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$date->format(DATE_ATOM),'timezone'=>$zone->getName(),'status'=>'queued','channels'=>$channels,'social_content'=>$type==='social'?($article['social']??[]):[],'image'=>$article['state'][$imageKey],'cms_draft'=>$article['state']['cms_draft']??null,'updated_at'=>gmdate(DATE_ATOM)]);
     $article['state'][$type.'_schedule_at']=$date->format('Y-m-d\\TH:i');content_studio_json_write(content_studio_article_path($file),$article);
@@ -321,6 +324,19 @@ function content_studio_queue_items():array {
     $items=[];foreach(glob(content_studio_storage_root().'/queue/*.json')?:[]as$p){if(is_link($p)||!is_file($p))continue;$item=content_studio_json_read($p);$item['_file']=basename($p);$items[]=$item;}
     usort($items,static fn(array$a,array$b):int=>strcmp((string)($a['schedule_at']??''),(string)($b['schedule_at']??'')));return$items;
 }
+function content_studio_queue_cancel(string $queueFile):array {
+    if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف معتبر نیست.');
+    $path=content_studio_storage_root().'/queue/'.$queueFile;if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
+    $item=content_studio_json_read($path);if(($item['status']??'')!=='queued')throw new InvalidArgumentException('فقط موردی که هنوز پردازش نشده است قابل لغو است.');
+    $articleFile=(string)($item['article_file']??'');$articlePath=content_studio_article_path($articleFile);
+    $item['status']='cancelled';$item['cancelled_at']=gmdate(DATE_ATOM);$item['updated_at']=$item['cancelled_at'];content_studio_json_write($path,$item);
+    if(is_file($articlePath)&&!is_link($articlePath)){
+        $article=content_studio_json_read($articlePath);$type=(string)($item['queue_type']??'');
+        if(in_array($type,['website','social'],true)){$article['state'][$type.'_schedule_at']='';content_studio_json_write($articlePath,$article);}
+    }
+    return ['file'=>$queueFile,'title'=>(string)($item['title']??''),'cancelled'=>true];
+}
+
 function content_studio_queue_retry(string $queueFile):array {
     if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-social\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف اجتماعی معتبر نیست.');
     $settings=content_studio_social_schedule_read();if(empty($settings['enabled']))throw new RuntimeException('برای اجرای ارسال مجدد، زمان‌بندی شبکه‌های اجتماعی را فعال کنید.');
