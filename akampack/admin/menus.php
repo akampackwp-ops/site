@@ -53,7 +53,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($action === 'add_item') {
             $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
             if (!$id || cms_menu_repository_find($pdo, $id) === null) {
-                throw new InvalidArgumentException('فهرست موردنظر پیدا نشد.');
+                throw new InvalidArgumentException('منو موردنظر پیدا نشد.');
             }
             $itemId = cms_menu_repository_add_item(
                 $pdo,
@@ -107,11 +107,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         if ($action === 'delete_menu') {
             if (($_POST['confirm_delete'] ?? null) !== '1') {
-                throw new InvalidArgumentException('برای حذف فهرست، تأیید حذف الزامی است.');
+                throw new InvalidArgumentException('برای حذف منو، تأیید حذف الزامی است.');
             }
             $id = filter_var($_POST['menu_id'] ?? null, FILTER_VALIDATE_INT);
             if (!$id || !cms_menu_repository_delete($pdo, $id)) {
-                throw new InvalidArgumentException('فهرست موردنظر پیدا نشد.');
+                throw new InvalidArgumentException('منو موردنظر پیدا نشد.');
             }
             $pdo->commit();
             cms_security_audit_log('menu_deleted', (string) $id, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
@@ -129,19 +129,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $pdo->rollBack();
         }
         error_log('CMS menu operation failed: ' . $exception->getCode());
-        $error = 'ذخیره تغییرات انجام نشد؛ شناسه فهرست ممکن است تکراری باشد.';
+        $error = 'ذخیره تغییرات انجام نشد؛ شناسه منو ممکن است تکراری باشد.';
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
         error_log('CMS menu operation failed: ' . $exception->getCode());
-        $error = 'عملیات فهرست انجام نشد.';
+        $error = 'عملیات منو انجام نشد.';
     }
 }
 
-if (isset($_GET['created'])) { $success = 'فهرست ساخته شد.'; }
-elseif (isset($_GET['updated'])) { $success = 'وضعیت فهرست به‌روزرسانی شد.'; }
-elseif (isset($_GET['item_added'])) { $success = 'پیوند به فهرست اضافه شد.'; }
+if (isset($_GET['created'])) { $success = 'منو ساخته شد.'; }
+elseif (isset($_GET['updated'])) { $success = 'وضعیت منو به‌روزرسانی شد.'; }
+elseif (isset($_GET['item_added'])) { $success = 'پیوند به منو اضافه شد.'; }
 elseif (isset($_GET['item_deleted'])) { $success = 'پیوند حذف شد.'; }
 elseif (isset($_GET['item_updated'])) { $success = 'تنظیمات پیوند ذخیره شد.'; }
 elseif (isset($_GET['html_saved'])) { $success = 'HTML منو ذخیره شد.'; }
@@ -173,7 +173,7 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <div class="menu-layout">
 <section class="panel">
 <h2>منوهای سایت</h2>
-<?php if ($menus === []): ?><p class="hint">هنوز فهرستی ساخته نشده است.</p><?php else: ?>
+<?php if ($menus === []): ?><p class="hint">هنوز منوی ساخته نشده است.</p><?php else: ?>
 <div class="menu-list">
 <?php foreach ($menus as $menu): ?>
 <a class="menu-row<?= (int) $menu['id'] === $selectedId ? ' active' : '' ?>" href="<?= cms_escape(CMS_BASE_PATH . '/admin/menus.php?id=' . (int) $menu['id']) ?>">
@@ -187,13 +187,13 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 </section>
 <section class="panel">
 <h2>ساخت منوی جدید</h2>
-<p class="hint">برای هر بخش ناوبری سایت یک فهرست مستقل بسازید. شناسه فهرست فقط حروف کوچک لاتین، عدد، خط تیره و زیرخط دارد.</p>
+<p class="hint">برای هر بخش ناوبری سایت یک منو مستقل بسازید. شناسه منو فقط حروف کوچک لاتین، عدد، خط تیره و زیرخط دارد.</p>
 <form method="post" class="menu-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="create">
-<label>نام فهرست<input name="name" maxlength="120" required></label>
-<label>شناسه فهرست<input name="slug" minlength="3" maxlength="64" pattern="[a-z][a-z0-9_-]{2,63}" dir="ltr" required></label>
-<button class="primary" type="submit">ساخت فهرست</button>
+<label>نام منو<input name="name" maxlength="120" required></label>
+<label>شناسه منو<input name="slug" minlength="3" maxlength="64" pattern="[a-z][a-z0-9_-]{2,63}" dir="ltr" required></label>
+<button class="primary" type="submit">ساخت منو</button>
 </form>
 </section>
 </div>
@@ -205,7 +205,7 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <input type="hidden" name="action" value="status">
 <input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
 <input type="hidden" name="status" value="<?= $selected['status'] === 'published' ? 'draft' : 'published' ?>">
-<button type="submit" class="<?= $selected['status'] === 'published' ? 'quiet' : 'primary' ?>"><?= $selected['status'] === 'published' ? 'بازگرداندن به پیش‌نویس' : 'انتشار فهرست' ?></button>
+<button type="submit" class="<?= $selected['status'] === 'published' ? 'quiet' : 'primary' ?>"><?= $selected['status'] === 'published' ? 'بازگرداندن به پیش‌نویس' : 'انتشار منو' ?></button>
 </form>
 </div>
 <div class="menu-items">
@@ -262,8 +262,8 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="delete_menu">
 <input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
-<label class="delete-confirm"><input type="checkbox" name="confirm_delete" value="1" required> حذف این فهرست و تمام پیوندهای آن را تأیید می‌کنم</label>
-<button class="danger" type="submit">حذف کامل فهرست</button>
+<label class="delete-confirm"><input type="checkbox" name="confirm_delete" value="1" required> حذف این منو و تمام پیوندهای آن را تأیید می‌کنم</label>
+<button class="danger" type="submit">حذف کامل منو</button>
 </form>
 </section>
 <?php endif; ?>
