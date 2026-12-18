@@ -15,6 +15,44 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     exit('روش درخواست مجاز نیست.');
 }
 $actor = cms_require_permission('menus.manage');
+$allowedQueryKeys = ['id', 'created', 'updated', 'item_added', 'item_deleted', 'item_updated', 'html_saved', 'deleted'];
+if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
+    http_response_code(400);
+    exit('پارامترهای نشانی مدیریت منو معتبر نیستند.');
+}
+foreach ($_GET as $queryValue) {
+    if (!is_string($queryValue)) {
+        http_response_code(400);
+        exit('مقدار پارامتر نشانی مدیریت منو معتبر نیست.');
+    }
+}
+foreach (['created', 'updated', 'item_added', 'item_deleted', 'item_updated', 'html_saved', 'deleted'] as $flag) {
+    if (isset($_GET[$flag]) && $_GET[$flag] !== '1') {
+        http_response_code(400);
+        exit('وضعیت عملیات منو معتبر نیست.');
+    }
+}
+if (isset($_GET['id']) && (preg_match('/\\A[1-9][0-9]{0,8}\\z/D', $_GET['id']) !== 1)) {
+    http_response_code(400);
+    exit('شناسه منو معتبر نیست.');
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $actionFields = [
+        'create' => ['csrf', 'action', 'name', 'slug'],
+        'status' => ['csrf', 'action', 'menu_id', 'status'],
+        'add_item' => ['csrf', 'action', 'menu_id', 'title', 'url', 'target', 'parent_id', 'link_type', 'content_id'],
+        'update_item' => ['csrf', 'action', 'menu_id', 'item_id', 'title', 'url', 'target', 'status', 'sort_order', 'link_type', 'content_id'],
+        'delete_item' => ['csrf', 'action', 'menu_id', 'item_id'],
+        'save_html' => ['csrf', 'action', 'menu_id', 'custom_html'],
+        'delete_menu' => ['csrf', 'action', 'menu_id', 'confirm_delete'],
+    ];
+    $submittedAction = $_POST['action'] ?? null;
+    if (!is_string($submittedAction) || !isset($actionFields[$submittedAction])
+        || array_diff(array_keys($_POST), $actionFields[$submittedAction]) !== []) {
+        http_response_code(400);
+        exit('فیلدهای درخواست مدیریت منو معتبر نیستند.');
+    }
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
     cms_security_audit_log('menu_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
     http_response_code(403);
