@@ -43,6 +43,8 @@ $runner = file_get_contents($root . '/bin/migrate.php');
 $repository = file_get_contents($root . '/app/menu_repository.php');
 $dashboard = file_get_contents($root . '/admin/index.php');
 $users = file_get_contents($root . '/admin/users.php');
+$layout = file_get_contents($root . '/admin/layout-start.php');
+$footer = file_get_contents($root . '/admin/footer.php');
 $assert(is_string($admin) && str_contains($admin, "cms_require_permission('menus.manage')"), 'menu management requires its dedicated permission');
 $assert(str_contains($admin, 'cms_csrf_valid') && str_contains($admin, 'confirm_delete'), 'menu mutations require CSRF and explicit delete confirmation');
 $assert(str_contains($admin, 'cms_menu_repository_add_item') && str_contains($admin, 'cms_menu_repository_set_status') && str_contains($admin, 'cms_menu_repository_update_item'), 'menu editor supports adding, editing, ordering and publication state');
@@ -54,6 +56,9 @@ $assert(str_contains($repository, 'SELECT COUNT(*) FROM site_menu_items WHERE pa
 $assert(str_contains($installer, '010_create_site_menus') && str_contains($installer, '009_add_media_visibility'), 'fresh installation applies all media and menu migrations');
 $assert(str_contains($runner, 'cms_migration_menus_schema_state'), 'upgrade runner verifies the exact menu schema');
 $assert(str_contains($dashboard, '/admin/menus.php'), 'dashboard menu navigation opens the real menu manager');
+$assert(!str_contains($dashboard, 'بخش‌های مدیریتی به‌تدریج'), 'obsolete sidebar permission notice is removed');
+$assert(str_contains($layout, '/admin/modules.php') && !str_contains($layout, '/admin/translations.php'), 'module children stay inside the module manager, not in the sidebar');
+$assert(str_contains($layout, "'label' => 'فوتر'") && str_contains($footer, "cms_require_permission('menus.manage')"), 'footer has a permission-protected dedicated editor');
 $assert(str_contains($users, 'name="role_ids[]"') && str_contains($users, 'INSERT INTO user_roles'), 'new user roles are selected in the same create-user form');
 
 $menuBegin = strpos($admin, '$pdo->beginTransaction();');
@@ -61,7 +66,7 @@ $menuGuard = strpos($admin, "cms_authorization_lock_permission(\$pdo, (int) \$ac
 $firstMenuWrite = strpos($admin, 'cms_menu_repository_create(');
 $assert(is_int($menuBegin) && is_int($menuGuard) && is_int($firstMenuWrite)
     && $menuBegin < $menuGuard && $menuGuard < $firstMenuWrite, 'menu permission is revalidated inside the transaction before the first mutation');
-$assert(substr_count($admin, '$pdo->commit();') === 7, 'each of the six menu mutation actions commits before its audit/redirect');
+$assert(substr_count($admin, '$pdo->commit();') === 7, 'each of the seven menu mutation actions commits before its audit/redirect');
 $assert(substr_count($admin, '$pdo->rollBack();') === 3, 'all menu mutation error paths roll back an open transaction');
 $assert(str_contains($admin, "throw new RuntimeException('Menu-management permission was revoked.')"), 'revoked menu permission aborts the transaction');
 $assert(str_contains($admin, "cms_security_audit_log('menu_management_csrf_rejected'") && !str_contains(substr($admin, 0, strpos($admin, '$pdo = cms_auth_db();')), '$pdo->commit();'), 'CSRF rejection stays outside the menu mutation transaction');
