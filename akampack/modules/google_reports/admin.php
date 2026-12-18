@@ -42,7 +42,8 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
                 exit;
             }
             error_log('Google Reports OAuth redirect fallback used because response headers were already sent.');
-            echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='.cms_escape($authorizationUrl).'"><title>انتقال به گوگل</title><p>در حال انتقال به صفحه امن گوگل…</p><script>window.location.replace('.json_encode($authorizationUrl,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).');</script></html>';
+            $safeAuthorizationUrl=cms_escape($authorizationUrl);
+            echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='.$safeAuthorizationUrl.'"><title>اتصال حساب گوگل</title><p>برای ادامه اتصال، روی پیوند زیر بزنید:</p><p><a href="'.$safeAuthorizationUrl.'">ورود به صفحه مجوز گوگل</a></p></html>';
             exit;
         }elseif($action==='disconnect_google'){
             $p=google_reports_config_path();$c=google_reports_json_read($p,['schema'=>1]);foreach(['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties','gsc_sites','properties_checked_at','ga4_properties_error','gsc_sites_error'] as $k)unset($c[$k]);google_reports_json_write($p,$c);$notice='توکن‌های ذخیره‌شده این ماژول حذف شدند؛ مجوز برنامه در حساب گوگل جداگانه مدیریت می‌شود.';
