@@ -2,9 +2,10 @@
 declare(strict_types=1);
 
 /*
- * Serve prebuilt HTML without bootstrapping the CMS or loading module code.
+ * Serve prebuilt HTML using the validated core installation context,
+ * without loading module code or connecting to the database.
  * If multilingual output is not active or a Persian source page has not been
- * built yet, fall back to the existing dynamic public renderer.
+ * built yet, fall back to the dynamic public renderer.
  */
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'HEAD') {
@@ -13,6 +14,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' && ($_SERVER['REQUEST_METHOD
     exit('روش درخواست مجاز نیست.');
 }
 
+define('CMS_SKIP_MODULE_BOOT', true);
+require_once __DIR__ . '/app/bootstrap.php';
 require_once __DIR__ . '/app/assets.php';
 require_once __DIR__ . '/app/seo.php';
 
