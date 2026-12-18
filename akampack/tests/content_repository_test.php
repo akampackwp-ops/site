@@ -54,6 +54,8 @@ $assert($createSource !== '' && $updateSource !== '' && $deleteSource !== ''
     && str_contains($createSource, '$authorId < 1')
     && str_contains($updateSource, '$actorId < 1')
     && str_contains($deleteSource, '$actorId < 1')
+    && str_contains($archiveSourceForGuard, '$actorId < 1')
+    && str_contains($repositorySource, 'function cms_content_repository_set_publish_state(\n    PDO $pdo,\n    int $actorId')
     && str_contains($createSource, '$pdo->rollBack();')
     && str_contains($updateSource, '$pdo->rollBack();')
     && str_contains($deleteSource, '$pdo->rollBack();'),
@@ -268,6 +270,17 @@ try {
     $second = cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page', 'title' => 'درباره', 'slug' => 'about',
     ], ['title' => 'درباره ما']);
+    $contentPermissionAllowed = false;
+    $throws(static fn () => cms_content_repository_set_archive_state($pdo, 7, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived'),
+        'archive transition rejects revoked content permission');
+    $contentPermissionAllowed = true;
+    $assert(cms_content_repository_find($pdo, $second['public_id'])['status'] === 'draft',
+        'denied archive transition leaves status unchanged');
+    $tests += 2;
+    $throws(static fn () => cms_content_repository_set_archive_state($pdo, 0, $second['public_id'], 'page', $second['source_hash'], 'draft', 'archived'),
+        'archive transition rejects an invalid actor ID');
+    $tests++;
+
     $throws(static fn () => cms_content_repository_delete($pdo, 0, $second['public_id'], 'page', $second['source_hash']),
         'content deletion rejects an invalid actor ID');
     $tests++;
@@ -314,6 +327,17 @@ try {
         7, $second['public_id'], 'page', $second['source_hash'], 'published', 'draft'
     ), 'draft content cannot be withdrawn as published');
     $tests += 4;
+
+    $throws(static fn () => cms_content_repository_set_publish_state($pdo, 0, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'),
+        'publish transition rejects an invalid actor ID');
+    $tests++;
+    $contentPermissionAllowed = false;
+    $throws(static fn () => cms_content_repository_set_publish_state($pdo, 7, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'),
+        'publish transition rejects revoked content permission');
+    $contentPermissionAllowed = true;
+    $assert(cms_content_repository_find($pdo, $created['public_id'])['status'] === 'draft',
+        'denied publish transition leaves status unchanged');
+    $tests += 2;
 
     $published = cms_content_repository_set_publish_state(
         $pdo,
