@@ -9,5 +9,6 @@
   "permissions": [],
   "tables": [],
   "admin_url": "/admin/modules.php?module=content_studio",
-  "admin_section": "module-content_studio"
+  "admin_section": "module-content_studio",
+  "admin_permission": "content.manage"
 }
