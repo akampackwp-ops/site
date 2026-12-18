@@ -48,7 +48,7 @@ server {
 
     # Do not execute arbitrary PHP files uploaded or placed in public folders.
     # Extend this allowlist only when a reviewed public PHP endpoint is added.
-    location ~ ^/(?:index|search|static|admin/index|admin/login|admin/logout|admin/connections)\.php$ {
+    location ~ ^/(?:index|search|static|robots|sitemap|admin/index|admin/login|admin/logout|admin/connections)\.php$ {
         try_files $uri =404;
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
@@ -63,6 +63,8 @@ server {
     location ^~ /published/ { deny all; }
 
     location / {
+        rewrite ^/robots\\.txt$ /robots.php last;
+        rewrite ^/sitemap\\.xml$ /sitemap.php last;
         rewrite ^/$ /static.php?locale=fa-IR&type=home last;
         rewrite ^/page/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=fa-IR&type=page&slug=$1 last;
         rewrite ^/article/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=fa-IR&type=article&slug=$1 last;
