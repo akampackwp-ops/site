@@ -236,6 +236,7 @@ function cms_github_connection_status(): array
         'connected' => $token !== '',
         'account' => is_string($config['account'] ?? null) ? (string) $config['account'] : '',
         'updated_at' => is_string($config['updated_at'] ?? null) ? (string) $config['updated_at'] : '',
+        'last_checked_at' => is_string($config['last_checked_at'] ?? null) ? (string) $config['last_checked_at'] : '',
     ];
 }
 
@@ -359,7 +360,7 @@ function cms_github_connection_test(): array
     $account = cms_github_connection_test_token($token);
     $config = cms_github_config_read();
     $config['account'] = $account['login'];
-    $config['updated_at'] = gmdate(DATE_ATOM);
+    $config['last_checked_at'] = gmdate(DATE_ATOM);
     cms_github_config_write($config);
     return $account;
 }
@@ -371,6 +372,7 @@ function cms_github_connection_disconnect(): void
     $config['token'] = [];
     $config['account'] = '';
     $config['updated_at'] = gmdate(DATE_ATOM);
+    unset($config['last_checked_at']);
     cms_github_config_write($config);
 }
 
