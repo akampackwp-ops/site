@@ -458,7 +458,7 @@ function cms_content_json_purge_locked(array $paths, string $type, string $id, s
 {
     if (!cms_content_json_type_is_valid($type)
         || !cms_content_json_id_is_valid($id)
-        || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedHash) !== 1
+        || preg_match('/\A[a-f0-9]{64}\z/D', $expectedHash) !== 1
         || !isset($paths['current'], $paths['revisions'], $paths['revision_directory'])) {
         throw new InvalidArgumentException('Content purge parameters are invalid.');
     }
@@ -507,7 +507,7 @@ function cms_content_json_purge_locked(array $paths, string $type, string $id, s
         if ($entry === '.' || $entry === '..') {
             continue;
         }
-        if (preg_match('/\\A([0-9]{10})-([a-f0-9]{64})\\.json\\z/D', $entry, $matches) !== 1) {
+        if (preg_match('/\A([0-9]{10})-([a-f0-9]{64})\\.json\z/D', $entry, $matches) !== 1) {
             throw new RuntimeException('Unexpected file found in a content revision directory.');
         }
         $revisionPath = $revisionDirectory . DIRECTORY_SEPARATOR . $entry;
@@ -633,7 +633,7 @@ function cms_content_json_purge_history_locked(
 ): array {
     if (!cms_content_json_type_is_valid($type)
         || !cms_content_json_id_is_valid($id)
-        || preg_match('/\\A[a-f0-9]{64}\\z/D', $expectedHash) !== 1
+        || preg_match('/\A[a-f0-9]{64}\z/D', $expectedHash) !== 1
         || !isset($paths['current'], $paths['revisions'], $paths['revision_directory'])) {
         throw new InvalidArgumentException('Content history cleanup parameters are invalid.');
     }
@@ -667,7 +667,7 @@ function cms_content_json_purge_history_locked(
         if ($entry === '.' || $entry === '..') {
             continue;
         }
-        if (preg_match('/\\A([0-9]{10})-([a-f0-9]{64})\\.json\\z/D', $entry, $matches) !== 1) {
+        if (preg_match('/\A([0-9]{10})-([a-f0-9]{64})\\.json\z/D', $entry, $matches) !== 1) {
             throw new RuntimeException('Unknown entry in revision directory; cleanup stopped safely.');
         }
         $path = $directory . DIRECTORY_SEPARATOR . $entry;
