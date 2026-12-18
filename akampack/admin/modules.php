@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/app/assets.php';
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
+require_once dirname(__DIR__) . '/app/security_audit.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -69,6 +70,7 @@ $success = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $csrf = $_POST['csrf'] ?? null;
     if (!cms_csrf_valid($csrf)) {
+        cms_security_audit_log('module_management_csrf_rejected', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
@@ -79,14 +81,37 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         exit('درخواست معتبر نیست.');
     }
     try {
-        if ($action === 'install') cms_module_install($slug);
-        elseif ($action === 'activate') cms_module_activate($slug);
-        elseif ($action === 'deactivate') cms_module_deactivate($slug);
-        elseif ($action === 'deactivate_broken') cms_module_force_deactivate($slug);
-        elseif ($action === 'update') throw new RuntimeException('به‌روزرسانی ماژول فقط از طریق سرویس یکپارچه سامانه انجام خواهد شد.');
-        else throw new RuntimeException('عملیات ماژول معتبر نیست.');
+        $permissionPdo = cms_auth_db();
+        $permissionPdo->beginTransaction();
+        try {
+            if (!cms_authorization_lock_permission($permissionPdo, (int) $user['id'], 'settings.manage')) {
+                throw new RuntimeException('Module-management permission was revoked.');
+            }
+            $permissionPdo->commit();
+        } catch (Throwable $permissionException) {
+            if ($permissionPdo->inTransaction()) $permissionPdo->rollBack();
+            throw $permissionException;
+        }
+        if ($action === 'install') {
+            cms_module_install($slug);
+            cms_security_audit_log('module_installed', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'activate') {
+            cms_module_activate($slug);
+            cms_security_audit_log('module_activated', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'deactivate') {
+            cms_module_deactivate($slug);
+            cms_security_audit_log('module_deactivated', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'deactivate_broken') {
+            cms_module_force_deactivate($slug);
+            cms_security_audit_log('module_emergency_deactivated', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'update') {
+            throw new RuntimeException('به‌روزرسانی ماژول فقط از طریق سرویس یکپارچه سامانه انجام خواهد شد.');
+        } else {
+            throw new RuntimeException('عملیات ماژول معتبر نیست.');
+        }
         $success = 'عملیات ماژول با موفقیت انجام شد.';
     } catch (Throwable $exception) {
+        cms_security_audit_log('module_lifecycle_failed', (string) $user['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         // Lifecycle exceptions may contain private paths or database details.
         // Keep diagnostics server-side and show only a generic panel message.
         error_log('CMS module lifecycle operation failed (' . get_class($exception) . ').');
