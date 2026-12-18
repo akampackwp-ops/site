@@ -47,8 +47,18 @@ document.addEventListener('DOMContentLoaded',()=>{
       diagnostic.hidden=false;
     };
     oauthForm.addEventListener('click',event=>{
-      if(event.target.closest('button[type="submit"],button:not([type])'))showDiagnostic('کلیک ثبت شد؛ فرم در حال بررسی و ارسال است…');
-    });
+      const submitButton=event.target.closest('button[type="submit"],button:not([type])');
+      if(!submitButton)return;
+      event.preventDefault();
+      showDiagnostic('اطلاعات در حال ارسال مستقیم به سرور است…');
+      if(!oauthForm.reportValidity()){
+        showDiagnostic('ارسال متوقف شد؛ یکی از فیلدهای ضروری را کامل یا اصلاح کنید.');
+        return;
+      }
+      // Bypass unrelated admin-wide submit handlers that may cancel this form.
+      // Native submit preserves the POST body and lets the server issue its OAuth redirect.
+      HTMLFormElement.prototype.submit.call(oauthForm);
+    },true);
     oauthForm.addEventListener('invalid',event=>{
       showDiagnostic('ارسال متوقف شد: فیلد «'+(event.target.labels?.[0]?.textContent?.trim()||event.target.name||'نامشخص')+'» را بررسی کنید.');
     },true);
