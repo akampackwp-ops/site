@@ -1,0 +1,133 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__.'/lib.php';
+
+function google_reports_resolve(string $host): array {
+    $allowed=['oauth2.googleapis.com','www.googleapis.com','analyticsadmin.googleapis.com','analyticsdata.googleapis.com'];
+    $host=strtolower($host);
+    if(!in_array($host,$allowed,true))throw new RuntimeException('مقصد Google API مجاز نیست.');
+    $records=@dns_get_record($host,DNS_A|DNS_AAAA);$resolve=[];
+    foreach(is_array($records)?$records:[] as $record){
+        $ip=(string)($record['ip']??$record['ipv6']??'');if($ip===''||!filter_var($ip,FILTER_VALIDATE_IP,(str_contains($ip,':')?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE))continue;
+        $resolve[]=$host.':443:'.(str_contains($ip,':')?'['.$ip.']':$ip);
+    }
+    $resolve=array_values(array_unique($resolve));if(!$resolve)throw new RuntimeException('نشانی امن سرویس گوگل قابل تأیید نیست.');
+    return $resolve;
+}
+function google_reports_http(string $url,string $method='GET',?array $body=null,string $access=''): array {
+    $parts=parse_url($url);
+    if(!is_array($parts)||($parts['scheme']??'')!=='https'||(int)($parts['port']??443)!==443||isset($parts['user'])||isset($parts['pass']))throw new RuntimeException('نشانی درخواست Google معتبر نیست.');
+    $host=(string)($parts['host']??'');$resolve=google_reports_resolve($host);$raw='';$max=8*1024*1024;
+    $headers=['Accept: application/json'];if($access!=='')$headers[]='Authorization: Bearer '.$access;
+    $options=[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>35,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_RESOLVE=>$resolve,CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}];
+    if($body!==null){$options[CURLOPT_POSTFIELDS]=json_encode($body,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);$headers[]='Content-Type: application/json';$options[CURLOPT_HTTPHEADER]=$headers;}
+    $ch=curl_init($url);curl_setopt_array($ch,$options);$ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$error=curl_error($ch);curl_close($ch);
+    $data=$ok===true?json_decode($raw,true):null;
+    if($ok!==true||$status<200||$status>=300||!is_array($data)){
+        $message=is_array($data)?(string)($data['error']['message']??$data['error_description']??''):'';
+        throw new RuntimeException($message!==''?'Google: '.$message:'ارتباط با گوگل ناموفق بود (HTTP '.$status.').');
+    }
+    return $data;
+}
+function google_reports_token_request(array $fields): array {
+    $c=google_reports_config();$client=(string)($c['oauth_client_id']??'');$secret=(string)($c['oauth_client_secret']??'');
+    if($client===''||$secret==='')throw new RuntimeException('تنظیمات OAuth گوگل کامل نیست.');
+    $resolve=google_reports_resolve('oauth2.googleapis.com');$raw='';$max=1048576;
+    $ch=curl_init('https://oauth2.googleapis.com/token');
+    curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($fields+['client_id'=>$client,'client_secret'=>$secret]),CURLOPT_RETURNTRANSFER=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_RESOLVE=>$resolve,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/x-www-form-urlencoded'],CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}]);
+    $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_close($ch);$data=$ok===true?json_decode($raw,true):null;
+    if($status!==200||!is_array($data)||empty($data['access_token']))throw new RuntimeException('دریافت یا تمدید مجوز گوگل ناموفق بود.');
+    return $data;
+}
+function google_reports_store_tokens(array $tokens): void {
+    $path=google_reports_config_path();$raw=google_reports_json_read($path,['schema'=>1]);
+    if(isset($tokens['access_token'])&&is_string($tokens['access_token']))$raw['access_token']=google_reports_encrypt($tokens['access_token']);
+    if(isset($tokens['refresh_token'])&&is_string($tokens['refresh_token'])&&$tokens['refresh_token']!=='')$raw['refresh_token']=google_reports_encrypt($tokens['refresh_token']);
+    $expires=filter_var($tokens['expires_in']??3600,FILTER_VALIDATE_INT);$raw['token_expires_at']=(string)(time()+max(60,min(is_int($expires)?$expires:3600,86400)));
+    $raw['google_connected_at']=(string)($raw['google_connected_at']??gmdate(DATE_ATOM));
+    google_reports_json_write($path,$raw);
+}
+function google_reports_access_token(): string {
+    $c=google_reports_config();$access=google_reports_decrypt(is_array($c['access_token']??null)?$c['access_token']:[]);
+    $refresh=google_reports_decrypt(is_array($c['refresh_token']??null)?$c['refresh_token']:[]);
+    $expires=(int)($c['token_expires_at']??0);
+    if($refresh!==''&&($access===''||$expires<time()+90)){
+        $token=google_reports_token_request(['refresh_token'=>$refresh,'grant_type'=>'refresh_token']);
+        google_reports_store_tokens($token);$c=google_reports_config();$access=google_reports_decrypt($c['access_token']??[]);
+    }
+    if($access==='')throw new RuntimeException('ابتدا حساب گوگل را متصل کنید.');
+    return $access;
+}
+function google_reports_oauth_callback(string $code,string $state): void {
+    $expected=$_SESSION['google_reports_oauth_state']??'';$verifier=$_SESSION['google_reports_oauth_verifier']??'';$owner=(int)($_SESSION['google_reports_oauth_owner']??0);
+    unset($_SESSION['google_reports_oauth_state'],$_SESSION['google_reports_oauth_verifier'],$_SESSION['google_reports_oauth_owner']);
+    if(!is_string($expected)||$expected===''||!is_string($state)||!hash_equals($expected,$state)||$owner<1||(int)($_SESSION['user_id']??$owner)!==$owner)throw new RuntimeException('اعتبارسنجی امنیتی اتصال گوگل ناموفق بود.');
+    if($code===''||strlen($code)>4096||!is_string($verifier)||strlen($verifier)<43)throw new RuntimeException('کد تأیید گوگل معتبر نیست.');
+    $c=google_reports_config();$redirect=(string)($c['redirect_uri']??'');
+    $token=google_reports_token_request(['code'=>$code,'code_verifier'=>$verifier,'redirect_uri'=>$redirect,'grant_type'=>'authorization_code']);
+    google_reports_store_tokens($token);
+    $access=google_reports_access_token();
+    $sites=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);
+    $usable=[];foreach(($sites['siteEntry']??[]) as $entry){if(is_array($entry)&&in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser'],true))$usable[]=['site_url'=>(string)($entry['siteUrl']??''),'permission'=>(string)$entry['permissionLevel']];}
+    $raw=google_reports_json_read(google_reports_config_path(),['schema'=>1]);$raw['gsc_sites']=$usable;$raw['gsc_checked_at']=gmdate(DATE_ATOM);google_reports_json_write(google_reports_config_path(),$raw);
+}
+function google_reports_google_properties(string $access): array {
+    $all=[];$pageToken='';
+    for($page=0;$page<10;$page++){
+        $url='https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200'.($pageToken!==''?'&pageToken='.rawurlencode($pageToken):'');
+        $data=google_reports_http($url,'GET',null,$access);
+        foreach(($data['accountSummaries']??[]) as $account)foreach(($account['propertySummaries']??[]) as $property){
+            $name=(string)($property['property']??'');if(preg_match('/\Aproperties\/([0-9]{5,20})\z/D',$name,$m))$all[]=['property_id'=>$m[1],'name'=>(string)($property['displayName']??$m[1]),'account'=>(string)($account['displayName']??'')];
+        }
+        $pageToken=(string)($data['nextPageToken']??'');if($pageToken==='')break;
+    }
+    return $all;
+}
+function google_reports_refresh_properties(): array {
+    $access=google_reports_access_token();$properties=google_reports_google_properties($access);
+    $sites=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);$gsc=[];
+    foreach(($sites['siteEntry']??[]) as $entry)if(is_array($entry)&&in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser'],true))$gsc[]=['site_url'=>(string)($entry['siteUrl']??''),'permission'=>(string)$entry['permissionLevel']];
+    $path=google_reports_config_path();$c=google_reports_json_read($path,['schema'=>1]);$c['ga4_properties']=$properties;$c['gsc_sites']=$gsc;$c['properties_checked_at']=gmdate(DATE_ATOM);google_reports_json_write($path,$c);
+    return ['ga4'=>$properties,'gsc'=>$gsc];
+}
+function google_reports_run_ga4(string $propertyId,string $start,string $end,string $access): array {
+    if(!preg_match('/\A[0-9]{5,20}\z/D',$propertyId))throw new InvalidArgumentException('شناسه GA4 معتبر نیست.');
+    $base='https://analyticsdata.googleapis.com/v1beta/properties/'.$propertyId.':runReport';
+    $reports=[
+        'summary'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'metrics'=>array_map(static fn($v)=>['name'=>$v],['totalUsers','activeUsers','newUsers','sessions','engagedSessions','engagementRate','bounceRate','screenPageViews','eventCount','keyEvents','averageSessionDuration','totalRevenue']),'limit'=>1],
+        'daily'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'date']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['activeUsers','sessions','screenPageViews','engagedSessions']),'orderBys'=>[['dimension'=>['dimensionName'=>'date']]],'limit'=>90],
+        'landing_pages'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'landingPagePlusQueryString']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','totalUsers','engagementRate','bounceRate','keyEvents']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>50],
+        'channels'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'sessionDefaultChannelGroup']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','totalUsers','engagementRate','keyEvents']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>30],
+        'sources'=>['dateRanges'=>[['startDate'=>$start,'endDate'=>$end]],'dimensions'=>[['name'=>'sessionSourceMedium']],'metrics'=>array_map(static fn($v)=>['name'=>$v],['sessions','totalUsers','engagementRate']),'orderBys'=>[['metric'=>['metricName'=>'sessions'],'desc'=>true]],'limit'=>30],
+    ];
+    $out=[];foreach($reports as $name=>$body){$out[$name]=google_reports_http($base,'POST',$body,$access);}
+    return $out;
+}
+function google_reports_run_gsc(string $site,string $start,string $end,string $access): array {
+    if($site===''||strlen($site)>2048)throw new InvalidArgumentException('شناسه Search Console معتبر نیست.');
+    $base='https://www.googleapis.com/webmasters/v3/sites/'.rawurlencode($site).'/searchAnalytics/query';
+    $queries=[
+        'summary'=>['startDate'=>$start,'endDate'=>$end,'rowLimit'=>1],
+        'daily'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['date'],'rowLimit'=>90],
+        'pages'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['page'],'rowLimit'=>50,'orderBy'=>[['field'=>'impressions','sortOrder'=>'DESCENDING']]],
+        'queries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['query'],'rowLimit'=>100,'orderBy'=>[['field'=>'impressions','sortOrder'=>'DESCENDING']]],
+        'devices'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['device'],'rowLimit'=>20],
+        'countries'=>['startDate'=>$start,'endDate'=>$end,'dimensions'=>['country'],'rowLimit'=>30],
+    ];
+    $out=[];foreach($queries as $name=>$body)$out[$name]=google_reports_http($base,'POST',$body,$access);
+    return $out;
+}
+function google_reports_collect_snapshot(string $trigger='manual'): array {
+    $c=google_reports_config();$property=(string)($c['selected_ga4_property']??'');$site=(string)($c['selected_gsc_site']??'');
+    if($property===''&&$site==='')throw new RuntimeException('ابتدا حداقل یک Property از گوگل انتخاب کنید.');
+    $access=google_reports_access_token();$end=new DateTimeImmutable('yesterday');$start=$end->modify('-59 days');
+    $period=['start_date'=>$start->format('Y-m-d'),'end_date'=>$end->format('Y-m-d'),'days'=>60];
+    $data=['ga4'=>['status'=>'not_selected'],'gsc'=>['status'=>'not_selected']];$errors=[];
+    if($property!==''){try{$data['ga4']=['status'=>'ok','property_id'=>$property,'reports'=>google_reports_run_ga4($property,$period['start_date'],$period['end_date'],$access)];}catch(Throwable $e){$data['ga4']=['status'=>'error','message'=>$e->getMessage()];$errors[]='GA4: '.$e->getMessage();}}
+    if($site!==''){try{$data['gsc']=['status'=>'ok','property'=>$site,'reports'=>google_reports_run_gsc($site,$period['start_date'],$period['end_date'],$access)];}catch(Throwable $e){$data['gsc']=['status'=>'error','message'=>$e->getMessage()];$errors[]='Search Console: '.$e->getMessage();}}
+    if(($data['ga4']['status']??'')!=='ok'&&($data['gsc']['status']??'')!=='ok')throw new RuntimeException($errors?implode(' | ',$errors):'داده‌ای برای گزارش‌گیری انتخاب نشده است.');
+    $snapshot=['schema_version'=>1,'module'=>'google_reports','snapshot_id'=>'snap-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3)),'created_at'=>gmdate(DATE_ATOM),'trigger'=>$trigger,'site'=>['url'=>(string)($c['site_url']??''),'ga4_property'=>$property,'gsc_property'=>$site],'period'=>$period,'data'=>$data,'collection_warnings'=>$errors];
+    google_reports_json_write(google_reports_root().'/snapshots/'.$snapshot['snapshot_id'].'.json',$snapshot);
+    return $snapshot;
+}
