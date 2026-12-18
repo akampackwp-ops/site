@@ -139,7 +139,9 @@ function content_studio_github_request(string $method,string $path,?array $paylo
     $repository=(string)($config['repository']??'');
     $branch=(string)($config['branch']??'main');
     if($repository==='')throw new RuntimeException('ابتدا مخزن مقصد این ماژول را در تنظیمات آن مشخص کنید.');
-    return cms_github_api_request($repository,$branch,strtoupper($method),$path,$payload??[]);
+    $result=cms_github_api_request($repository,$branch,strtoupper($method),$path,$payload??[]);
+    if(strtoupper($method)==='GET'&&$result===[])throw new RuntimeException('مسیر در GitHub پیدا نشد؛ پوشه یا فایل هنوز ایجاد نشده است.');
+    return $result;
 }
 function content_studio_github_file_read(string $path):array {
     $file=content_studio_github_request('GET',$path);if(($file['type']??'')!=='file'||!isset($file['content']))throw new RuntimeException('فایل JSON در GitHub معتبر نیست.');
