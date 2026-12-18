@@ -89,6 +89,7 @@ function google_reports_config_save(array $input): array {
     foreach (['repository','branch','oauth_client_id','redirect_uri','site_url','oauth_client_secret','github_token'] as $field) if (array_key_exists($field,$input) && !is_string($input[$field])) throw new InvalidArgumentException('یکی از مقادیر تنظیمات معتبر نیست.');
     $old = google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
     $repo = trim((string)(array_key_exists('repository',$input)?$input['repository']:($old['repository']??'')));
+    if($repo!==''&&array_intersect(explode('/',$repo),['.','..']))throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
     $branch = trim((string)(array_key_exists('branch',$input)?$input['branch']:($old['branch']??'main')));
     $clientId = trim((string)(array_key_exists('oauth_client_id',$input)?$input['oauth_client_id']:($old['oauth_client_id']??'')));
     $redirect = trim((string)(array_key_exists('redirect_uri',$input)?$input['redirect_uri']:($old['redirect_uri']??'')));
@@ -189,6 +190,8 @@ function google_reports_create_analysis_package(array $snapshot,string $trigger=
 function google_reports_retry_analysis_package(string $id):array {
     if(preg_match('/\Agr-[a-zA-Z0-9-]+\z/D',$id)!==1)throw new InvalidArgumentException('شناسه درخواست معتبر نیست.');
     $localPath=google_reports_root().'/requests/'.$id.'.json';$request=google_reports_json_read($localPath);
+    if(($request['request_id']??'')!==$id)throw new RuntimeException('شناسه درخواست با فایل محلی مطابقت ندارد.');
+    $path='.kaveh/orders/google_reports/'.$id.'.json';
     $status=(string)($request['status']??'');
     if($status==='sending'){
         $created=strtotime((string)($request['created_at']??''));if($created===false||$created>time()-900)throw new RuntimeException('درخواست هنوز در حال ثبت است؛ کمی بعد دوباره بررسی کنید.');
@@ -197,10 +200,10 @@ function google_reports_retry_analysis_package(string $id):array {
     if(preg_match('/\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\z/D',$snapshotId)!==1)throw new RuntimeException('نسخه آمار اصلی برای ارسال مجدد پیدا نشد.');
     $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json');
     $package=google_reports_analysis_package_build($snapshot,$id,(string)($request['trigger']??'manual'));
-    google_reports_github_write((string)$request['github_path'],$package,'Retry Google reports analysis request '.$id);
+    google_reports_github_write($path,$package,'Retry Google reports analysis request '.$id);
     $request['status']='sent';$request['sent_at']=gmdate(DATE_ATOM);$request['retry_count']=(int)($request['retry_count']??0)+1;
     google_reports_json_write($localPath,$request);
-    return ['request_id'=>$id,'path'=>(string)$request['github_path']];
+    return ['request_id'=>$id,'path'=>$path];
 }
 function google_reports_requests(): array {
     $items=[];foreach(glob(google_reports_root().'/requests/*.json')?:[] as $path){if(is_link($path)||!is_file($path))continue;try{$items[]=google_reports_json_read($path);}catch(Throwable $e){}}
