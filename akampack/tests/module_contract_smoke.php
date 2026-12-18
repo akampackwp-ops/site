@@ -115,6 +115,11 @@ if (!defined('CMS_PRIVATE_PATH')) {
     @rmdir($lockRoot);
 }
 
+$audit = (string) file_get_contents($root . '/app/security_audit.php');
+$userEdit = (string) file_get_contents($root . '/admin/user-edit.php');
+$assert(str_contains($audit, "'profile_updated'"), 'successful profile updates are accepted by the security audit allowlist');
+$assert(str_contains($audit, "'profile_and_password_updated'"), 'successful profile and password updates are accepted by the security audit allowlist');
+$assert(str_contains($userEdit, "'profile_and_password_updated' : 'profile_updated'"), 'profile update actions emit their corresponding audit events');
 $publisher = (string) file_get_contents($root . '/modules/content_studio/publisher.php');
 $worker = (string) file_get_contents($root . '/modules/content_studio/worker.php');
 require_once $root . '/modules/content_studio/publisher.php';
