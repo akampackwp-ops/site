@@ -20,7 +20,7 @@ try{
     try{$received=google_reports_sync_deliveries();}catch(Throwable $syncError){error_log('Google Reports delivery sync failed: '.get_class($syncError));}
     $schedule=google_reports_schedule();
     $zone=new DateTimeZone((string)($schedule['timezone']??'Asia/Tehran'));$now=new DateTimeImmutable('now',$zone);
-    foreach(google_reports_requests() as $pending){
+    if(google_reports_next_due($schedule))foreach(google_reports_requests() as $pending){
         if(($pending['trigger']??'')!=='scheduled'||!is_string($pending['request_id']??null)||($pending['request_id']??'')===($schedule['last_request_id']??''))continue;
         $created=strtotime((string)($pending['created_at']??''));$lastRun=strtotime((string)($schedule['last_run_at']??''))?:0;
         if($created===false||$created<=$lastRun)continue;
