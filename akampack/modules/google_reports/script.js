@@ -30,6 +30,33 @@ document.addEventListener('DOMContentLoaded',()=>{
     toggle.title=(reveal?'مخفی کردن ':'نمایش ')+label;
   });
 
+  const oauthForm=document.querySelector('.google-reports form input[name="operation"][value="connect_google"]')?.form;
+  if(oauthForm){
+    let diagnostic=oauthForm.querySelector('.gr-oauth-diagnostic');
+    if(!diagnostic){
+      diagnostic=document.createElement('p');
+      diagnostic.className='gr-oauth-diagnostic';
+      diagnostic.setAttribute('role','status');
+      diagnostic.setAttribute('aria-live','polite');
+      diagnostic.hidden=true;
+      oauthForm.querySelector('.gr-actions')?.prepend(diagnostic);
+    }
+    const showDiagnostic=message=>{
+      if(!diagnostic)return;
+      diagnostic.textContent=message;
+      diagnostic.hidden=false;
+    };
+    oauthForm.addEventListener('click',event=>{
+      if(event.target.closest('button[type="submit"],button:not([type])'))showDiagnostic('کلیک ثبت شد؛ فرم در حال بررسی و ارسال است…');
+    });
+    oauthForm.addEventListener('invalid',event=>{
+      showDiagnostic('ارسال متوقف شد: فیلد «'+(event.target.labels?.[0]?.textContent?.trim()||event.target.name||'نامشخص')+'» را بررسی کنید.');
+    },true);
+    oauthForm.addEventListener('submit',()=>{
+      showDiagnostic('فرم به سرور ارسال شد. اگر خطایی رخ دهد، پیام خطای دقیق در همین صفحه نمایش داده می‌شود.');
+    });
+  }
+
   document.querySelectorAll('.google-reports form').forEach(form=>{
     form.addEventListener('submit',()=>{
       // OAuth must perform a normal top-level POST followed by Google's redirect.
