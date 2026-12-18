@@ -53,6 +53,13 @@ $assert(str_contains($moduleManager, "\$GLOBALS['cms_module_boot_errors']"), 'mo
 $assert(str_contains($moduleManager, 'CMS module state could not be loaded'), 'corrupt module state does not abort CMS bootstrap');
 $assert(str_contains($moduleManager, 'genuine broken installation'), 'missing installed packages remain visible to administrators');
 $assert(str_contains($moduleManager, 'Publish a module\'s registrations only after all of its entries'), 'module registries are published atomically per module');
+$assert(str_contains($moduleManager, 'function cms_module_with_state_lock'), 'module lifecycle operations have a shared state lock');
+foreach (['cms_module_install', 'cms_module_activate', 'cms_module_deactivate', 'cms_module_update'] as $lifecycleFunction) {
+    $functionStart = strpos($moduleManager, 'function ' . $lifecycleFunction . '(');
+    $functionEnd = strpos($moduleManager, "\nfunction ", $functionStart + 1);
+    $functionBody = $functionStart === false ? '' : substr($moduleManager, $functionStart, $functionEnd === false ? null : $functionEnd - $functionStart);
+    $assert(str_contains($functionBody, 'cms_module_with_state_lock('), $lifecycleFunction . ' serializes module state changes');
+}
 
 $contentLib = (string) file_get_contents($root . '/modules/content_studio/lib.php');
 $assert(str_contains($contentLib, '$deliveryName!==$id.\'.json\''), 'Content Studio verifies delivery filename against order ID');
