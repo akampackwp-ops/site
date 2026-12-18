@@ -47,7 +47,7 @@ foreach ($cssFiles as $cssFile) {
 $syncScript = file_get_contents(dirname(__DIR__) . '/bin/sync-static-assets.php');
 $assert(is_string($syncScript)
     && str_contains($syncScript, "['home.html', 'product.html', 'elem.html']")
-    && str_contains($syncScript, "$apply = $arguments === ['--apply'];")
+    && str_contains($syncScript, 'would update to')
     && str_contains($syncScript, 'cms_asset_version_html($current)'),
     'static theme synchronization is allowlisted and requires explicit apply');
 
