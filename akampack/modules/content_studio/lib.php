@@ -288,6 +288,8 @@ function content_studio_article_feedback_action(string $file,string $action,stri
     return $article;
 }
 function content_studio_article_delete(string $file):array {
+    $lock=content_studio_queue_control_lock();
+    try{
     $path=content_studio_article_path($file);$article=content_studio_json_read($path);
     $state=is_array($article['state']??null)?$article['state']:[];
     if(is_array($state['cms_draft']??null)||trim((string)($state['website_schedule_at']??''))!==''||trim((string)($state['social_schedule_at']??''))!=='')throw new InvalidArgumentException('مقاله دارای پیش‌نویس یا زمان‌بندی است؛ ابتدا وضعیت آن را در CMS و صف‌ها تعیین تکلیف کنید.');
@@ -308,6 +310,7 @@ function content_studio_article_delete(string $file):array {
     content_studio_feedback_sync_article($article,$file);
     if(is_link($path)||!is_file($path)||!@unlink($path))throw new RuntimeException('ثبت حذف مقاله کامل نشد؛ عملیات را دوباره بررسی کنید.');
     return ['article_file'=>$file,'title'=>(string)($article['title']??''),'deleted'=>true];
+    }finally{content_studio_queue_control_unlock($lock);}
 }
 function content_studio_schedule_save(array $article,string $file,string $schedule,string $type):void {
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل زمان‌بندی نیست.');
