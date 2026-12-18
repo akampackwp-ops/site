@@ -50,7 +50,7 @@ $values = [
     'seo_title' => (string) ($item['seo_title'] ?? ''),
     'seo_description' => (string) ($item['seo_description'] ?? ''),
 ];
-$publishedAtLocal = cms_content_admin_tehran_datetime_input($item['published_at'] ?? null);
+$publishedAtLocal = $item['content_type'] === 'article' ? cms_content_admin_tehran_datetime_input($item['published_at'] ?? null) : '';
 $publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
@@ -83,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $sourceText = $_POST['source_json'];
     }
-    if ($item['content_type'] === 'article' || $item['content_type'] === 'page') {
+    if ($item['content_type'] === 'article') {
         $postedPublicationDate = $_POST['published_at'] ?? null;
         if (!is_string($postedPublicationDate)) {
             $error = 'تاریخ و ساعت انتشار معتبر نیست.';
@@ -143,17 +143,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/content-renderer.css?v=video-3') ?>">
 
 </head>
-<body>
+<body class="<?= $item['content_type'] === 'page' ? 'page-editor' : 'article-editor' ?>">
 <main>
 <header class="editor-header"><h1><?= $item['content_type'] === 'page' ? 'ویرایش برگه' : 'ویرایش مقاله' ?></h1><div class="content-actions"><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'page' ? 'pages.php' : 'articles.php')) ?>">بازگشت</a></div></header>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
-<section class="panel">
+<section class="panel<?= $item['content_type'] === 'page' ? ' page-editor-panel' : '' ?>">
 
 <form method="post" autocomplete="off"<?= $error !== '' ? ' aria-describedby="form-error"' : '' ?>>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape((string) $item['content_type']) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape($expectedHash) ?>">
+<div class="editor-meta">
 <div class="editor-sticky-actions"><label class="editor-status">وضعیت <?= $item['content_type'] === 'page' ? 'برگه' : 'مقاله' ?><select name="target_status"><option value="draft"<?= $formStatus === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $formStatus === 'published' ? ' selected' : '' ?>>منتشرشده</option></select></label><?php if ($item['content_type'] === 'article'): ?><?php if ($item['content_type'] === 'page'): ?><input type="hidden" name="published_at" value="<?= cms_escape($publishedAtLocal) ?>"><div class="page-date-control" data-jalali-picker data-value="<?= cms_escape($publishedAtLocal) ?>"><button class="page-date-trigger" type="button" data-calendar-open aria-haspopup="dialog" aria-expanded="false">ویرایش تاریخ</button><span class="page-date-current" data-current-date><?= cms_escape($publishedAtLocal) ?></span><div class="jalali-calendar" data-calendar hidden role="dialog" aria-modal="false" aria-label="ویرایش تاریخ و ساعت انتشار"><div class="calendar-current"><span>تاریخ و ساعت فعلی برگه</span><strong data-calendar-current><?= cms_escape($publishedAtLocal) ?></strong></div><div class="calendar-heading"><button type="button" data-month-prev aria-label="ماه قبل">‹</button><strong data-month-label></strong><button type="button" data-month-next aria-label="ماه بعد">›</button></div><div class="calendar-weekdays" aria-hidden="true"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div><div class="calendar-days" data-calendar-days></div><label class="calendar-time">ساعت انتشار<input type="time" data-calendar-time value="12:00" dir="ltr"></label><div class="calendar-actions"><button type="button" data-calendar-cancel>انصراف</button><button type="button" data-calendar-apply>ثبت تاریخ</button></div></div></div><?php else: ?><label class="editor-publication-date">تاریخ و ساعت انتشار (شمسی)<input type="text" name="published_at" maxlength="40" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶ ۱۶:۳۰" value="<?= cms_escape($publishedAtLocal) ?>" required></label><?php endif; ?><?php endif; ?><button class="primary" type="submit">ذخیره تغییرات</button><a class="secondary" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">مشاهده</a></div>
 <div class="form-grid page-fields">
 <label class="field"><?= $item['content_type'] === 'page' ? 'عنوان برگه' : 'عنوان مقاله' ?><input name="title" maxlength="360" required value="<?= cms_escape($values['title']) ?>"></label>
@@ -165,6 +166,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label>
 <label class="field">توضیح سئو<textarea name="seo_description" maxlength="500"><?= cms_escape($values['seo_description']) ?></textarea></label>
 </section>
+<?php if ($item['content_type'] === 'page'): ?>
+<section class="featured-image-field" data-featured-image aria-label="تصویر شاخص">
+<div class="featured-image-copy"><strong>تصویر شاخص</strong><span>تصویری که برای معرفی برگه و اشتراک‌گذاری آن استفاده می‌شود.</span></div>
+<div class="featured-image-preview" data-featured-image-preview><span>هنوز تصویری انتخاب نشده است.</span></div>
+<div class="featured-image-actions"><button type="button" class="secondary" data-featured-image-choose>انتخاب تصویر</button><button type="button" class="secondary" data-featured-image-remove hidden>حذف تصویر</button></div>
+</section>
+<?php endif; ?>
+</div>
 <section class="builder" data-content-builder data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-section-library-url="<?= cms_escape(CMS_BASE_PATH . '/admin/section-library.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape((CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/')) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" aria-label="صفحه‌ساز">
 <div class="builder-mode-switch" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div><label class="field builder-html-label" hidden>کد کامل HTML صفحه<textarea data-html-source class="builder-html-source" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="کل HTML صفحه را اینجا قرار دهید…"></textarea></label>
 <p class="builder-status" data-builder-status role="status" aria-live="polite">روی متن پیش‌نمایش کلیک کنید تا همان‌جا ویرایش شود. برای تصویر روی جایگاه آن کلیک کنید.</p>
