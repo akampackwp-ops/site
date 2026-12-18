@@ -89,7 +89,8 @@ function google_reports_decrypt(array $box): string {
     return $plain;
 }
 function google_reports_redirect_uri_is_valid(string $redirectUri): bool {
-    if (strlen($redirectUri) > 2048) return false;
+    $redirectUri = trim(html_entity_decode($redirectUri, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    if ($redirectUri === '' || strlen($redirectUri) > 2048 || preg_match('/[\\x00-\\x20\\x7f]/', $redirectUri)) return false;
     $parts = parse_url($redirectUri);
     if (!is_array($parts)
         || strtolower((string)($parts['scheme'] ?? '')) !== 'https'
