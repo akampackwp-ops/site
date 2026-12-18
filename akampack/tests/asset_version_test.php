@@ -25,6 +25,24 @@ try {
 $assert($rejected, 'external asset URLs are rejected');
 
 
+
+$adminPhpFiles = glob(dirname(__DIR__) . '/admin/*.php') ?: [];
+foreach ($adminPhpFiles as $adminPhpFile) {
+    $source = file_get_contents($adminPhpFile);
+    $assert(is_string($source)
+        && preg_match('/CMS_BASE_PATH\\s*\\.\\s*[\\'"][^\\'"]+\\.(?:css|js)/i', $source) !== 1,
+        'admin asset references use the central helper: ' . basename($adminPhpFile));
+}
+$cssFiles = array_merge(
+    glob(dirname(__DIR__) . '/admin/assets/*.css') ?: [],
+    glob(dirname(__DIR__) . '/assets/*.css') ?: []
+);
+foreach ($cssFiles as $cssFile) {
+    $source = file_get_contents($cssFile);
+    $assert(is_string($source) && !str_contains($source, '@import'),
+        'CSS dependencies are linked explicitly and versioned: ' . basename($cssFile));
+}
+
 $versionedHtml = cms_asset_version_html(
     '<link rel="stylesheet" href="assets/public.css"><script src="../akampack/assets/public.js?v=old"></script>'
 );
