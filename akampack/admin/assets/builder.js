@@ -398,13 +398,13 @@ const render=()=>{
 
    const base=(root.dataset.themeBase||'/theme/').replace(/\/?$/,'/');
    const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
-   const head='<base href="'+base+'"><style>html,body{margin:0!important;padding:0!important;overflow:hidden!important}body{min-height:0!important}video.cms-video-media{display:block;width:100%;max-width:100%;height:auto;object-fit:cover}.cms-video-background,.cms-section-media-background{position:relative;isolation:isolate}.cms-video-background__media,.cms-section-media-background>.cms-section-background__media{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;pointer-events:none!important}.cms-section-media-background>.hero-media{z-index:-2!important}.cms-section-media-background>:not(.cms-section-background__media){position:relative;z-index:1}</style><link rel="stylesheet" href="'+assetBase+'style.css?v=background-picker-2"><link rel="stylesheet" href="'+assetBase+'rtl.css?v=1">'+importedStyles;
+   const head='<base href="'+base+'"><style>html,body{margin:0!important;padding:0!important;overflow:hidden!important}body{min-height:0!important;cursor:text!important}h1,h2,h3,h4,h5,h6,p,li,span,strong,em,small,blockquote,figcaption,label{cursor:text!important}a,button,[role="button"],img,svg[viewBox="0 0 24 24"],[data-builder-image-target]{cursor:pointer!important}video.cms-video-media{display:block;width:100%;max-width:100%;height:auto;object-fit:cover}.cms-video-background,.cms-section-media-background{position:relative;isolation:isolate}.cms-video-background__media,.cms-section-media-background>.cms-section-background__media{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;pointer-events:none!important}.cms-section-media-background>.hero-media{z-index:-2!important}.cms-section-media-background>:not(.cms-section-background__media){position:relative;z-index:1}</style><link rel="stylesheet" href="'+assetBase+'style.css?v=background-picker-2"><link rel="stylesheet" href="'+assetBase+'rtl.css?v=1">'+importedStyles;
    frame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head>'+head+'</head><body>'+section.html+'</body></html>';
    frame.addEventListener('load',()=>{
     try{
      const doc=frame.contentDocument;if(!doc)return;
      let resizeFrame=0;const resize=()=>{if(resizeFrame)cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;const height=Math.ceil(Math.max(doc.documentElement.scrollHeight,doc.documentElement.offsetHeight,doc.body.scrollHeight,doc.body.offsetHeight,doc.body.getBoundingClientRect().height,1));frame.style.height=height+'px';});};resize();const resizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;resizeObserver?.observe(doc.documentElement);resizeObserver?.observe(doc.body);const mutationObserver=new MutationObserver(resize);mutationObserver.observe(doc.body,{subtree:true,childList:true,attributes:true,characterData:true});doc.querySelectorAll('img').forEach(img=>{if(!img.complete)img.addEventListener('load',resize);});doc.fonts?.ready.then(resize).catch(()=>{});frame.addEventListener('load',resize);
-     const saveVisualEdit=()=>{const snapshot=doc.body.cloneNode(true);snapshot.querySelectorAll('[data-builder-control]').forEach(node=>node.remove());const updated=snapshot.innerHTML;if(utf8Bytes(updated)<=1048576){section.html=updated;sync();resize();return true;}status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return false;};
+     const saveVisualEdit=()=>{const snapshot=doc.body.cloneNode(true);snapshot.querySelectorAll('[data-builder-control]').forEach(node=>node.remove());snapshot.querySelectorAll('[data-builder-image-target]').forEach(node=>node.removeAttribute('data-builder-image-target'));const updated=snapshot.innerHTML;if(utf8Bytes(updated)<=1048576){section.html=updated;sync();resize();return true;}status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return false;};
      doc.body.contentEditable='true';doc.body.spellcheck=true;
      saveHtmlVisualEdit=saveVisualEdit;doc.body.addEventListener('input',saveVisualEdit);
      syncBackgroundSelection();
@@ -440,7 +440,7 @@ const render=()=>{
      let removedImageTitles=false;
      doc.querySelectorAll('img').forEach(image=>{image.style.removeProperty('cursor');if(image.hasAttribute('title')){image.removeAttribute('title');removedImageTitles=true;}});
      doc.querySelectorAll('svg[viewBox="0 0 24 24"]').forEach(icon=>{icon.style.removeProperty('cursor');icon.title=icon.getAttribute('aria-label')||'برای تغییر آیکون کلیک کنید';});
-     doc.querySelectorAll('*').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none'){element.style.removeProperty('cursor');if(element.hasAttribute('title')){element.removeAttribute('title');removedImageTitles=true;}}});
+     doc.querySelectorAll('*').forEach(element=>{if(doc.defaultView.getComputedStyle(element).backgroundImage!=='none'){element.setAttribute('data-builder-image-target','');element.style.removeProperty('cursor');if(element.hasAttribute('title')){element.removeAttribute('title');removedImageTitles=true;}}});
      if(removedImageTitles)saveVisualEdit();
      doc.addEventListener('click',event=>{
       const target=event.target&&event.target.nodeType===1?event.target:null;if(!target)return;
@@ -464,15 +464,15 @@ const render=()=>{
    });
    const details=el('details','builder-html-edit'),summary=el('summary','','کد'),code=el('textarea','builder-html-code');summary.title='ویرایش کد این سکشن';summary.setAttribute('aria-label','ویرایش کد این سکشن');code.value=section.html;code.spellcheck=false;code.addEventListener('input',()=>{if(utf8Bytes(code.value)>1048576){status.textContent='حجم کد سکشن بیش از یک مگابایت است.';return;}section.html=code.value;frame.srcdoc='<!doctype html><html lang="fa" dir="rtl"><head>'+head+'</head><body>'+section.html+'</body></html>';sync();});details.append(summary,code);tools.append(details);card.append(frame);
   }else{
-   const body=el('div','builder-section-body'),heading=el(section.heading&&!hasPrimaryHeading?'h1':'h2','builder-heading',section.heading||'');if(section.heading)hasPrimaryHeading=true;heading.contentEditable='true';heading.addEventListener('input',()=>{section.heading=heading.textContent||'';sync();});
-   const copy=el('p','builder-copy',section.body||'');copy.contentEditable='true';copy.addEventListener('input',()=>{section.body=copy.textContent||'';sync();});body.append(heading,copy);
+   const body=el('div','builder-section-body'),heading=el(section.heading&&!hasPrimaryHeading?'h1':'h2','builder-heading',section.heading||'');if(section.heading)hasPrimaryHeading=true;heading.contentEditable='true';heading.style.cursor='text';heading.addEventListener('input',()=>{section.heading=heading.textContent||'';sync();});
+   const copy=el('p','builder-copy',section.body||'');copy.contentEditable='true';copy.style.cursor='text';copy.addEventListener('input',()=>{section.body=copy.textContent||'';sync();});body.append(heading,copy);
    if(['hero','image_text'].includes(section.type)||section.image_url||section.video_url){
     const imageWrap=el('div','builder-image-wrap');
     if(section.video_url){
      const video=el('video','builder-video-preview');video.src=validImage(section.video_url)||'';video.poster=validImage(section.video_poster)||'';video.controls=true;video.preload='metadata';video.playsInline=true;
      imageWrap.append(video);
     }else{
-     const choose=el('button',section.image_url?'builder-image-choose':'builder-image-placeholder');choose.type='button';choose.title='انتخاب یا جایگزینی تصویر از کتابخانه رسانه';choose.setAttribute('aria-label','انتخاب تصویر از کتابخانه رسانه');choose.addEventListener('click',()=>chooseMediaForSection(index));
+     const choose=el('button',section.image_url?'builder-image-choose':'builder-image-placeholder');choose.type='button';choose.style.cursor='pointer';choose.title='انتخاب یا جایگزینی تصویر از کتابخانه رسانه';choose.setAttribute('aria-label','انتخاب تصویر از کتابخانه رسانه');choose.addEventListener('click',()=>chooseMediaForSection(index));
      if(section.image_url){const image=el('img','builder-image');image.src=validImage(section.image_url)||'';image.alt=section.image_alt||'';choose.append(image,el('span','','تغییر تصویر'));}else{choose.textContent='＋ انتخاب تصویر از کتابخانه رسانه';}
      imageWrap.append(choose);
     }
