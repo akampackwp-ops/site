@@ -46,25 +46,17 @@ document.addEventListener('DOMContentLoaded',()=>{
       diagnostic.textContent=message;
       diagnostic.hidden=false;
     };
-    oauthForm.addEventListener('click',event=>{
-      const submitButton=event.target.closest('button[type="submit"],button:not([type])');
-      if(!submitButton)return;
-      event.preventDefault();
-      showDiagnostic('اطلاعات در حال ارسال مستقیم به سرور است…');
-      if(!oauthForm.reportValidity()){
-        showDiagnostic('ارسال متوقف شد؛ یکی از فیلدهای ضروری را کامل یا اصلاح کنید.');
-        return;
-      }
-      // Bypass unrelated admin-wide submit handlers that may cancel this form.
-      // Native submit preserves the POST body and lets the server issue its OAuth redirect.
-      HTMLFormElement.prototype.submit.call(oauthForm);
+    // Do not cancel the click or call form.submit() from a click handler.
+    // Let the browser perform its normal, user-initiated POST navigation.
+    // Stop competing submit listeners without cancelling the browser default.
+    document.addEventListener('submit',event=>{
+      if(event.target!==oauthForm)return;
+      showDiagnostic('درخواست اتصال در حال ارسال به سرور است…');
+      event.stopImmediatePropagation();
     },true);
     oauthForm.addEventListener('invalid',event=>{
       showDiagnostic('ارسال متوقف شد: فیلد «'+(event.target.labels?.[0]?.textContent?.trim()||event.target.name||'نامشخص')+'» را بررسی کنید.');
     },true);
-    oauthForm.addEventListener('submit',()=>{
-      showDiagnostic('فرم به سرور ارسال شد. اگر خطایی رخ دهد، پیام خطای دقیق در همین صفحه نمایش داده می‌شود.');
-    });
   }
 
   document.querySelectorAll('.google-reports form').forEach(form=>{
