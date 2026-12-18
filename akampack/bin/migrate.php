@@ -340,6 +340,19 @@ try {
                     if ((int) $check->fetchColumn() !== 1) {
                         throw new RuntimeException('Migration 017 column ' . $column . ' failed verification.');
                     }
+                    $foreignName = $column === 'homepage_page_id'
+                        ? 'site_settings_homepage_page_fk'
+                        : 'site_settings_blog_homepage_page_fk';
+                    $foreign = $pdo->prepare(
+                        "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
+                         WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+                           AND CONSTRAINT_NAME = :constraint_name AND COLUMN_NAME = :column_name
+                           AND REFERENCED_TABLE_NAME = 'content_items' AND REFERENCED_COLUMN_NAME = 'id'"
+                    );
+                    $foreign->execute(['constraint_name' => $foreignName, 'column_name' => $column]);
+                    if ((int) $foreign->fetchColumn() !== 1) {
+                        throw new RuntimeException('Migration 017 relationship for ' . $column . ' failed verification.');
+                    }
                 }
             }
 
