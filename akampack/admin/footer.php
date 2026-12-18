@@ -51,7 +51,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     );
                     $save->execute(['site_name' => $initialSiteName, 'footer_html' => $clean, 'updated_by' => (int) $actor['id']]);
                     if (function_exists('cms_multilingual_queue_shared_refresh')) {
-                        cms_multilingual_queue_shared_refresh($pdo);
+                        try {
+                            cms_multilingual_queue_shared_refresh($pdo);
+                        } catch (Throwable $queueException) {
+                            error_log('Multilingual footer refresh queue failed.');
+                        }
                     }
                     $pdo->commit();
                     $footerHtml = $clean;
