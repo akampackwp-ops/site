@@ -87,23 +87,23 @@ $visibleModules = array_values(array_filter(
 <?php endforeach; ?>
 </nav>
 <div class="sidebar-account">
-<span><?= cms_escape((string) $user['username']) ?></span>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/password.php') ?>">تغییر گذرواژه</a>
-<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/logout.php') ?>">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<button type="submit">خروج امن</button>
-</form>
+<span><?= cms_escape((string) (($user['first_name'] ?? '') !== '' ? $user['first_name'] : $user['username'])) ?></span>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/profile.php') ?>">پنل کاربری</a>
 </div>
 <div class="sidebar-note">بخش‌های مدیریتی به‌تدریج و بر اساس مجوزهای حساب شما فعال می‌شوند.</div>
 </aside>
 <div class="main">
 <main class="content">
-<div class="heading">
+<div class="heading welcome-box">
 <div>
 <p class="eyebrow">داشبورد</p>
-<h1>خوش آمدید، <?= cms_escape((string) $user['username']) ?></h1>
+<h1>خوش آمدید، <?= cms_escape((string) (($user['first_name'] ?? '') !== '' ? $user['first_name'] : $user['username'])) ?></h1>
 <p class="subtitle">از این بخش می‌توانید قسمت‌های مختلف سامانه را مدیریت کنید.</p>
 </div>
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/logout.php') ?>">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<button class="welcome-logout" type="submit">خروج از حساب</button>
+</form>
 </div>
 <h2 class="section-title">بخش‌های مدیریت</h2>
 <?php if ($visibleModules === []): ?>
@@ -114,7 +114,6 @@ $visibleModules = array_values(array_filter(
 <article class="card">
 <h3><?php if ($module['permission'] === 'content.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($module['target'] ?? 'pages') . '.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php elseif ($module['permission'] === 'media.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php elseif ($module['permission'] === 'menus.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/menus.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php elseif ($module['permission'] === 'settings.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/settings.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php elseif ($module['permission'] === 'users.manage'): ?><a href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>"><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?></a><?php else: ?><?= cms_ui_icon($module['icon']) ?><?= cms_escape($module['title']) ?><?php endif; ?></h3>
 <p><?= cms_escape($module['description']) ?></p>
-<span class="state">فعال</span>
 </article>
 <?php endforeach; ?>
 </div>
