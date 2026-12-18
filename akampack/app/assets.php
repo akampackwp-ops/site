@@ -42,7 +42,9 @@ function cms_asset_version_html(string $html): string
         '~(?P<prefix>\\b(?:href|src)\\s*=\\s*)(?P<quote>["\\'])(?P<url>(?:\\.\\./)*(?:akampack/)?assets/[A-Za-z0-9._/-]+\\.(?:css|js)(?:\\?[^"\\']*)?)(?P=quote)~i',
         static function (array $matches): string {
             $parts = parse_url($matches['url']);
-            if ($parts === false || !isset($parts['path']) || str_contains($parts['path'], '..')) {
+            $assetMarker = is_array($parts) && isset($parts['path']) ? strpos($parts['path'], 'assets/') : false;
+            $assetTail = $assetMarker === false ? '' : substr($parts['path'], $assetMarker + strlen('assets/'));
+            if ($parts === false || !isset($parts['path']) || $assetMarker === false || str_contains($assetTail, '..')) {
                 return $matches[0];
             }
             $query = [];
