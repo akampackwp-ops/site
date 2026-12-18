@@ -165,8 +165,6 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <p class="hint">پس از ورود بسته، HTML زبان‌های مقصد به‌روزرسانی می‌شود. منو و فوتر مشترک فقط یک‌بار برای هر زبان ساخته می‌شوند و تغییرشان باعث بازسازی تکی‌تکی تمام صفحات نخواهد شد.</p>
 </section>
 </main>
-</div>
-</div>
 
 <dialog class="translation-dialog" data-language-dialog>
 <div class="dialog-head"><h2>افزودن زبان جدید</h2><button class="dialog-close" type="button" data-close-language aria-label="بستن">×</button></div>
@@ -181,6 +179,7 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <div class="translation-inline"><button type="submit">افزودن و فعال‌سازی زبان</button><button class="secondary" type="button" data-close-language>انصراف</button></div>
 </form>
 </dialog>
+<?php require __DIR__ . '/layout-end.php'; ?>
 <script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/translations.js') ?>" defer></script>
 </body>
 </html>
