@@ -37,7 +37,7 @@ $actorSuperAdminQuery = $pdo->prepare(
 );
 $actorSuperAdminQuery->execute(['user_id' => (int) $actor['id']]);
 $canManageSuperAdmin = $actorSuperAdminQuery->fetchColumn() !== false;
-$userQuery = $pdo->prepare('SELECT id, username, first_name, last_name, status, created_at FROM users WHERE id = :id');
+$userQuery = $pdo->prepare('SELECT id, username, first_name, last_name, status FROM users WHERE id = :id');
 $userQuery->execute(['id' => $userId]);
 $target = $userQuery->fetch();
 if (!$target) {
@@ -332,9 +332,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($success !== ''): ?><div class="notice ok" role="status" aria-live="polite"><?= cms_escape($success) ?></div><?php endif; ?>
 <section class="panel">
-<h2>اطلاعات حساب</h2>
-<p class="hint">وضعیت حساب: <?= $target['status'] === 'active' ? 'فعال' : 'غیرفعال' ?></p>
-<p class="hint">تاریخ ایجاد حساب: <?= cms_escape((string) $target['created_at']) ?></p>
+<div class="account-heading"><h2>اطلاعات حساب</h2><span class="account-status<?= $target['status'] === 'active' ? ' is-active' : ' is-inactive' ?>"><?= $target['status'] === 'active' ? 'فعال' : 'غیرفعال' ?></span></div>
 <?php if ($isSelf): ?>
 <form method="post" autocomplete="off" class="user-profile-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
