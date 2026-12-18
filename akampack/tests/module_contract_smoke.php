@@ -128,6 +128,8 @@ $assert(str_contains($audit, "'profile_and_password_updated'"), 'successful prof
 $assert(str_contains($userEdit, "'profile_and_password_updated' : 'profile_updated'"), 'profile update actions emit their corresponding audit events');
 $assert(str_contains($userEdit, "(string) \$target['username']"), 'profile audit events identify the account by username rather than numeric database ID');
 $assert(str_contains($audit, "'subject_ref' => \$subjectUsername"), 'Audit records can distinguish the affected account from the acting account');
+$assert(str_contains($audit, "'menu_html_updated'"), 'custom menu HTML updates are accepted by the security audit allowlist');
+$assert(str_contains($menus, "cms_security_audit_log('menu_html_updated', (string) \$actor['username']") && str_contains($menus, "'menu:' . (string) \$id"), 'menu audit events identify the acting administrator and affected menu separately');
 $assert(str_contains($userEdit, "'user_role_changed'") && str_contains($userEdit, "(string) \$actor['username']") && str_contains($userEdit, "(string) \$target['username']"), 'Role-change audit records actor and affected account separately');
 $assert(str_contains($audit, "'backup_download_requested'"), 'backup download requests are accepted by the security audit allowlist');
 $assert(str_contains($settings, "cms_security_audit_log('backup_download_requested'"), 'private backup downloads emit a security audit event');
