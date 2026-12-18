@@ -77,3 +77,7 @@ assert.ok(styles.includes('.builder-image-choose,.builder-image-choose img,.buil
 assert.ok(source.includes("frame.loading='lazy'") && source.includes("frame.style.height='220px'"), 'HTML section previews must load lazily while reserving stable layout space');
 assert.ok(source.includes("querySelectorAll('[style*=\"background\" i],[class*=\"hero\" i],[class*=\"background\" i],[class*=\"image\" i],[class*=\"banner\" i]')"), 'visual editor must avoid computing styles for every DOM element when detecting background images');
 assert.ok(source.includes("image.loading='lazy';image.decoding='async'"), 'structured section images must use lazy loading and asynchronous decoding');
+
+assert.ok(source.includes('const scheduleSync=()=>') && source.includes('const flushSync=()=>') && source.includes('setTimeout(()=>{syncTimer=0;try{sync();}'), 'frequent text edits must batch JSON serialization and flush pending changes before form submission');
+assert.ok(source.includes('section.heading=heading.textContent||\'\';scheduleSync()') && source.includes('section.body=copy.textContent||\'\';scheduleSync()') && source.includes('section.html=updated;scheduleSync()'), 'visual text edits must update the data model immediately but defer expensive JSON serialization');
+assert.ok(source.includes('setTimeout(refreshCodePreview,320)') && source.includes("code.addEventListener('blur',refreshCodePreview)"), 'HTML code preview must not rebuild its iframe on every keystroke and must refresh on blur');
