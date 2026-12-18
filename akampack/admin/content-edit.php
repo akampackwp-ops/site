@@ -15,6 +15,17 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 
 $actor = cms_require_permission('content.manage');
+$allowedQueryKeys = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? [] : ['id', 'content_type'];
+if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
+    http_response_code(400);
+    exit('پارامترهای نشانی ویرایش محتوا معتبر نیستند.');
+}
+foreach ($_GET as $queryValue) {
+    if (!is_string($queryValue)) {
+        http_response_code(400);
+        exit('مقدار پارامتر نشانی ویرایش محتوا معتبر نیست.');
+    }
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !cms_csrf_valid($_POST['csrf'] ?? null)) {
     cms_security_audit_log('content_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
     http_response_code(403);
