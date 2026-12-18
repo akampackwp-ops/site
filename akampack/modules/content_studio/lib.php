@@ -94,7 +94,7 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
     foreach($delivery['articles']as$i=>$a){
         if(!is_array($a)||array_is_list($a)||!is_string($a['title']??null)||trim($a['title'])===''||strlen($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])>50||!is_array($a['social']??[])||array_is_list($a['social']??[]))throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
         foreach($a['sections']as$s)if(!is_array($s)||!is_string($s['body']??null)||strlen($s['body'])>20000||!is_string($s['heading']??''))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
-        $a['state']=['website_image'=>null,'social_image'=>null,'cms_draft'=>null,'website_schedule_at'=>'','social_schedule_at'=>'];$a['order_id']=$orderId;$a['article_number']=$i+1;$a['received_at']=gmdate(DATE_ATOM);
+        $a['state']=['website_image'=>null,'social_image'=>null,'cms_draft'=>null,'website_schedule_at'=>'','social_schedule_at'=>''];$a['order_id']=$orderId;$a['article_number']=$i+1;$a['received_at']=gmdate(DATE_ATOM);
         $name=$orderId.'-'.str_pad((string)($i+1),3,'0',STR_PAD_LEFT).'.json';$path=content_studio_storage_root().'/articles/'.$name;
         if(!file_exists($path))content_studio_json_write($path,$a);
     }
