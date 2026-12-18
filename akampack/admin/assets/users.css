@@ -32,3 +32,9 @@ button{padding:8px 12px;border:1px solid #d5dfe4;border-radius:8px;background:#f
 .user-profile-form input{margin-top:7px;background:#fff}
 .user-profile-form button{margin-top:12px}
 @media(max-width:650px){.user-profile-form{grid-template-columns:1fr;padding:15px}}
+
+.account-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.account-heading h2{margin:0}
+.account-status{display:inline-flex;align-items:center;justify-content:center;min-width:76px;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600}
+.account-status.is-active{background:#e5f5e9;color:#237443;border:1px solid #c7e8d0}
+.account-status.is-inactive{background:#fff0ef;color:#a33c35;border:1px solid #f1d0cd}
