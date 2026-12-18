@@ -3,16 +3,51 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/app/seo.php';
+require_once dirname(__DIR__) . '/app/security_audit.php';
 
 cms_admin_security_headers();
-if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
-    header('Allow: GET, HEAD');
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
+    header('Allow: GET, HEAD, POST');
     http_response_code(405);
     exit('روش درخواست مجاز نیست.');
 }
 
 $actor = cms_require_permission('settings.manage');
 $pdo = cms_auth_db();
+$notice = '';
+$error = '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
+        cms_security_audit_log('seo_settings_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        http_response_code(403);
+        exit('درخواست معتبر نیست.');
+    }
+    try {
+        $pdo->beginTransaction();
+        if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
+            throw new RuntimeException('SEO settings permission was revoked.');
+        }
+        $pdo->commit();
+        cms_seo_settings_save($_POST);
+        cms_security_audit_log('seo_settings_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        $notice = 'تنظیمات عمومی سئو ذخیره شد.';
+    } catch (InvalidArgumentException $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        $error = $exception->getMessage();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('SEO settings update failed: ' . get_class($exception));
+        $error = 'ذخیره تنظیمات سئو انجام نشد.';
+    }
+}
+try {
+    $seoSettings = cms_seo_settings_get();
+} catch (Throwable $exception) {
+    error_log('SEO settings read failed: ' . get_class($exception));
+    $seoSettings = cms_seo_settings_defaults();
+    $error = $error !== '' ? $error : 'فایل تنظیمات عمومی سئو قابل خواندن نیست.';
+}
 
 $summary = $pdo->query(
     "SELECT COUNT(*) AS total,
@@ -65,7 +100,15 @@ $items = $pdo->query(
 .seo-import input[type=file]{max-width:100%;font:inherit;font-size:11px}
 .seo-import button{min-height:36px;padding:7px 13px;border:0;border-radius:8px;background:#e8f4f1;color:#174e50;font:inherit;font-size:12px;cursor:pointer}
 .seo-notice{margin:12px 0;padding:11px 14px;border-radius:8px;background:#edf6f0;color:#326344;font-size:12px}
-@media(max-width:980px){.seo-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.seo-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.seo-page{padding:22px 14px 40px}.seo-head{align-items:flex-start;flex-direction:column}}
+.seo-settings-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.seo-settings-form label{display:grid;gap:7px;color:#425763;font-size:12px}
+.seo-settings-form input,.seo-settings-form select,.seo-settings-form textarea{width:100%;min-width:0;padding:10px;border:1px solid #d5dfe4;border-radius:7px;background:#fff;color:#243b49;font:inherit}
+.seo-settings-form .wide{grid-column:1/-1}
+.seo-settings-form .check{display:flex;align-items:center;gap:9px}
+.seo-settings-form .check input{width:auto}
+.seo-settings-form button{grid-column:1/-1;justify-self:start;min-height:38px;padding:8px 14px;border:0;border-radius:8px;background:#24566d;color:#fff;font:inherit;cursor:pointer}
+.seo-error{margin:12px 0;padding:11px 14px;border-radius:8px;background:#fff0ef;color:#9b3530;font-size:12px}
+@media(max-width:980px){.seo-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.seo-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.seo-page{padding:22px 14px 40px}.seo-head{align-items:flex-start;flex-direction:column}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -78,6 +121,8 @@ $items = $pdo->query(
 <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/seo-export.php?mode=ai') ?>">دریافت AI</a>
 </div>
 </header>
+<?php if ($notice !== ''): ?><p class="seo-notice" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
+<?php if ($error !== ''): ?><p class="seo-error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if (isset($_GET['imported']) && ctype_digit((string) $_GET['imported'])): ?><p class="seo-notice"><?= (int) $_GET['imported'] ?> ردیف اطلاعات سئو با موفقیت وارد شد. محتوای برگه‌ها و مقالات تغییر نکرد.</p><?php endif; ?>
 <section class="seo-stats" aria-label="خلاصه وضعیت سئو">
 <div class="seo-stat"><span>کل محتوا</span><strong><?= (int) ($summary['total'] ?? 0) ?></strong></div>
@@ -85,6 +130,30 @@ $items = $pdo->query(
 <div class="seo-stat"><span>عنوان سئو تکمیل‌نشده</span><strong><?= (int) ($summary['missing_title'] ?? 0) ?></strong></div>
 <div class="seo-stat"><span>توضیحات سئو تکمیل‌نشده</span><strong><?= (int) ($summary['missing_description'] ?? 0) ?></strong></div>
 <div class="seo-stat"><span>کلیدواژه سئو تکمیل‌نشده</span><strong><?= (int) ($summary['missing_keyword'] ?? 0) ?></strong></div>
+</section>
+<section class="seo-panel">
+<h2>تنظیمات عمومی SEO</h2>
+<form method="post" class="seo-settings-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<label class="wide">نشانی اصلی سایت برای Canonical و Sitemap
+<input type="url" name="site_url" dir="ltr" value="<?= cms_escape((string) $seoSettings['site_url']) ?>" placeholder="https://example.com" autocomplete="url">
+</label>
+<label>الگوی عنوان صفحات و مقالات
+<input type="text" name="title_template" value="<?= cms_escape((string) $seoSettings['title_template']) ?>" maxlength="160" required>
+</label>
+<label>وضعیت پیش‌فرض Robots
+<select name="robots">
+<option value="index,follow" <?= $seoSettings['robots'] === 'index,follow' ? 'selected' : '' ?>>Index, Follow</option>
+<option value="noindex,nofollow" <?= $seoSettings['robots'] === 'noindex,nofollow' ? 'selected' : '' ?>>Noindex, Nofollow</option>
+</select>
+</label>
+<label class="wide">توضیح پیش‌فرض سایت
+<textarea name="default_description" rows="3" maxlength="1000"><?= cms_escape((string) $seoSettings['default_description']) ?></textarea>
+</label>
+<label class="check wide"><input type="checkbox" name="sitemap_enabled" value="1" <?= !empty($seoSettings['sitemap_enabled']) ? 'checked' : '' ?>> تولید Sitemap برای محتوای منتشرشده</label>
+<button type="submit">ذخیره تنظیمات SEO</button>
+</form>
+<p class="seo-hint">برای فعال‌شدن Canonical و Sitemap، نشانی HTTPS اصلی سایت را وارد کنید. حالت Noindex روی صفحات عمومی با meta robots اعمال می‌شود.</p>
 </section>
 <section class="seo-panel">
 <h2>ورود بسته تکمیل‌شده</h2>
@@ -119,7 +188,7 @@ $items = $pdo->query(
 </table>
 </div>
 </section>
-<p class="seo-hint">تولید و مدیریت خودکار نقشه سایت، robots.txt و تنظیمات سئوی سراسری هنوز در این صفحه فعال نشده‌اند؛ این بخش فعلاً گزارش تکمیل اطلاعات سئوی محتوا را ارائه می‌کند.</p>
+<p class="seo-hint">نشانی <a href="<?= cms_escape(CMS_BASE_PATH . '/robots.txt') ?>" target="_blank" rel="noopener">robots.txt</a> و <a href="<?= cms_escape(CMS_BASE_PATH . '/sitemap.xml') ?>" target="_blank" rel="noopener">sitemap.xml</a> از تنظیمات بالا و محتوای منتشرشده ساخته می‌شوند.</p>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
 </body>
