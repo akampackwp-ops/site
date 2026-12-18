@@ -298,8 +298,10 @@ try {
 
             } elseif ($migration['version'] === $menuFooterBuilderMigration) {
                 $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
-                if (!is_array($statements) || count($statements) !== 3
-                    || array_filter($statements, static fn (string $sql): bool => trim($sql) === '') !== []) {
+                $statements = is_array($statements)
+                    ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
+                    : [];
+                if (count($statements) !== 3) {
                     throw new RuntimeException('Migration 016 does not contain its three reviewed ALTER statements.');
                 }
                 foreach (['items', 'menu', 'settings'] as $index => $component) {
