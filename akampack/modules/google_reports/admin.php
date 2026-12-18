@@ -70,7 +70,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             if(($_POST['enabled']??'')==='1'){$cfg=google_reports_config();if(empty($cfg['refresh_token']['value'])||empty($cfg['repository'])||empty(cms_github_connection_status()['connected'])||empty($cfg['selected_ga4_property'])||empty($cfg['selected_gsc_site']))throw new RuntimeException('برای فعال‌کردن زمان‌بندی، اتصال گوگل، دسترسی هر دو منبع آماری و اتصال مرکزی GitHub را کامل کنید.');}
             google_reports_schedule_save($_POST);$notice='تنظیمات تحلیل دوره‌ای ذخیره شد.';
         }else throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
-    }catch(Throwable $e){error_log('Google Reports action failed: '.get_class($e).' / '.$e->getMessage());$error=$e instanceof InvalidArgumentException||$e instanceof RuntimeException?$e->getMessage():'عملیات انجام نشد؛ گزارش خطای سرور را بررسی کنید.';}
+    }catch(Throwable $e){$diagnosticId='GR-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));error_log('Google Reports action failed ['.$diagnosticId.']: '.get_class($e).' / '.$e->getMessage());$detail=trim($e->getMessage());$error='خطای اتصال ('.$diagnosticId.'): '.($detail!==''?$detail:'خطای نامشخص از نوع '.get_class($e));}
 }
 if($latestSnapshot===null){
     $snapshotFiles=glob(google_reports_root().'/snapshots/*.json')?:[];
