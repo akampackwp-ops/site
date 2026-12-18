@@ -156,6 +156,9 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'menu_deleted',
         'settings_management_csrf_rejected',
         'site_settings_updated',
+        'full_site_backup_created',
+        'database_tables_optimized',
+        'content_revision_history_purged',
     ];
     if (!in_array($event, $allowedEvents, true)) {
         return false;
