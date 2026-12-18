@@ -56,6 +56,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content-list.js') ?>" defer></script>
 </head>
 <body>
+<?php $adminUser = $actor; $activeSection = $type === 'page' ? 'pages' : 'articles'; $adminTitle = $type === 'page' ? 'برگه‌ها' : 'مقالات'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <header>
 <h1><?= $type === 'page' ? 'مدیریت برگه‌ها' : 'مدیریت مقالات' ?></h1>
@@ -125,5 +126,6 @@ $viewUrl = $item['status'] === 'published'
 <?php endif; ?>
 </section>
 </main>
+<?php require __DIR__ . '/layout-end.php'; ?>
 </body>
 </html>
