@@ -97,6 +97,7 @@ if (isset($_GET['changed'])) {
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/password.css') ?>">
 </head>
 <body>
+<?php $adminUser = $user; $activeSection = ''; $adminTitle = 'تغییر گذرواژه'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a>
 <section class="panel">
@@ -116,5 +117,6 @@ if (isset($_GET['changed'])) {
 </form>
 </section>
 </main>
+<?php require __DIR__ . '/layout-end.php'; ?>
 </body>
 </html>
