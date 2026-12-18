@@ -85,8 +85,8 @@ function content_studio_github_directory(string $path):array {
 function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));}
 function content_studio_create_order(int $quantity,string $contentType,string $notes):array {
     if($quantity<1||$quantity>100||!in_array($contentType,['website','social','both'],true)||strlen($notes)>4000||preg_match('//u',$notes)!==1)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
-    $id=content_studio_order_id();$order=['schema_version'=>1,'order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'notes'=>trim($notes),'delivery_file'=>'.content-studio/deliveries/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
-    content_studio_github_file_write('.content-studio/orders/'.$id.'.json',$order,'content-studio: create order '.$id);return$order;
+    $id=content_studio_order_id();$order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'notes'=>trim($notes),'delivery_file'=>'.kaveh/deliveries/content_studio/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
+    content_studio_github_file_write('.kaveh/orders/content-studio-'.$id.'.json',$order,'content-studio: create order '.$id);return$order;
 }
 function content_studio_import_delivery(array $delivery,string $orderId):void {
     if(($delivery['schema_version']??null)!==1||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??'')!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])>100)throw new InvalidArgumentException('بسته تحویل با قرارداد ماژول سازگار نیست.');
@@ -99,9 +99,9 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
     }
 }
 function content_studio_sync():array {
-    $orders=[];foreach(content_studio_github_directory('.content-studio/orders')as$f){$orders[]=content_studio_github_file_read((string)$f['path'])['data'];}
+    $orders=[];foreach(content_studio_github_directory('.kaveh/orders')as$f){$order=content_studio_github_file_read((string)$f['path'])['data'];if(($order['module']??'')==='content_studio')$orders[]=$order;}
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
-    $imported=[];foreach(content_studio_github_directory('.content-studio/deliveries')as$f){$d=content_studio_github_file_read((string)$f['path'])['data'];$id=(string)($d['order_id']??'');
+    $imported=[];foreach(content_studio_github_directory('.kaveh/deliveries/content_studio')as$f){$d=content_studio_github_file_read((string)$f['path'])['data'];$id=(string)($d['order_id']??'');
         if(($d['status']??'')!=='ready'||preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)!==1)continue;
         $existing=glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[];if($existing===[]){content_studio_import_delivery($d,$id);$imported[]=$id;}
     }
