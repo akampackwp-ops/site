@@ -35,7 +35,7 @@ $modules = [
     ['title' => 'برگه‌ها', 'icon' => 'files', 'description' => 'مدیریت مستقل برگه‌های سایت', 'permission' => 'content.manage', 'target' => 'pages'],
     ['title' => 'مقالات', 'icon' => 'newspaper', 'description' => 'مدیریت مستقل نوشته‌ها و مقالات', 'permission' => 'content.manage', 'target' => 'articles'],
     ['title' => 'رسانه', 'icon' => 'image', 'description' => 'کتابخانه فایل‌ها و تصاویر', 'permission' => 'media.manage'],
-    ['title' => 'فهرست‌ها', 'icon' => 'list', 'description' => 'ساخت و تنظیم فهرست‌های سایت', 'permission' => 'menus.manage'],
+    ['title' => 'منو', 'icon' => 'list', 'description' => 'ساخت و تنظیم منوی سایت', 'permission' => 'menus.manage'],
     ['title' => 'کاربران', 'icon' => 'users', 'description' => 'حساب‌ها و سطح دسترسی', 'permission' => 'users.manage'],
     ['title' => 'تنظیمات', 'icon' => 'settings', 'description' => 'پیکربندی عمومی سامانه', 'permission' => 'settings.manage'],
 ];
