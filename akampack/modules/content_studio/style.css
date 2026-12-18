@@ -44,3 +44,5 @@
 .content-studio .cs-channel-results span{white-space:nowrap}
 
 .content-studio .cs-test-connection{width:100%;margin-top:8px}
+
+.cs-delete-form{display:flex;justify-content:flex-start;margin:8px 0 0}.cs-delete-form button{border-color:#e4caca;color:#8b3e3e;background:#fffafa}.cs-delete-form button:hover{background:#fdf0f0}
