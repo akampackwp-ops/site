@@ -191,30 +191,63 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
+$allowedQueryKeys = ['updated', 'deleted', 'uploaded', 'failed', 'page', 'q', 'type'];
+if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
+    http_response_code(400);
+    exit('پارامترهای نشانی رسانه معتبر نیستند.');
+}
+foreach ($_GET as $queryValue) {
+    if (!is_string($queryValue)) {
+        http_response_code(400);
+        exit('مقدار پارامتر نشانی رسانه معتبر نیست.');
+    }
+}
 foreach (['updated' => 'متن تصویر ذخیره شد.', 'deleted' => 'رسانه حذف شد.'] as $key => $message) {
-    if (isset($_GET[$key]) && $_GET[$key] === '1') {
+    if (isset($_GET[$key])) {
+        if ($_GET[$key] !== '1') {
+            http_response_code(400);
+            exit('وضعیت عملیات رسانه معتبر نیست.');
+        }
         $notice = $message;
         break;
     }
 }
-$uploadedCount = filter_var($_GET['uploaded'] ?? 0, FILTER_VALIDATE_INT);
-$failedCount = filter_var($_GET['failed'] ?? 0, FILTER_VALIDATE_INT);
-if (is_int($uploadedCount) && $uploadedCount > 0) {
+$uploadedCount = 0;
+$failedCount = 0;
+foreach (['uploaded' => &$uploadedCount, 'failed' => &$failedCount] as $key => &$count) {
+    if (!isset($_GET[$key])) {
+        continue;
+    }
+    if (preg_match('/\\A(?:0|[1-9][0-9]?)\\z/D', $_GET[$key]) !== 1
+        || (int) $_GET[$key] > 20) {
+        http_response_code(400);
+        exit('تعداد فایل‌های عملیات رسانه معتبر نیست.');
+    }
+    $count = (int) $_GET[$key];
+}
+unset($count);
+if ($uploadedCount > 0) {
     $notice = number_format($uploadedCount) . ' فایل رسانه به کتابخانه اضافه شد.';
-    if (is_int($failedCount) && $failedCount > 0) {
+    if ($failedCount > 0) {
         $notice .= ' بارگذاری ' . number_format($failedCount) . ' فایل ناموفق بود.';
     }
 }
-$requestedPage = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
-$page = is_int($requestedPage) && $requestedPage > 0 ? min($requestedPage, 100000) : 1;
+$pageInput = $_GET['page'] ?? '1';
+if (preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $pageInput) !== 1) {
+    http_response_code(400);
+    exit('شماره صفحه رسانه معتبر نیست.');
+}
+$page = min((int) $pageInput, 100000);
 $search = $_GET['q'] ?? '';
 $mimeType = $_GET['type'] ?? '';
-if (!is_string($search) || preg_match('//u', $search) !== 1 || strlen($search) > 200
+if (preg_match('//u', $search) !== 1 || strlen($search) > 200
     || preg_match('/[\\x00-\\x1F\\x7F]/', $search) === 1) {
-    $search = '';
+    http_response_code(400);
+    exit('عبارت جست‌وجوی رسانه معتبر نیست.');
 }
-if (!is_string($mimeType) || !in_array($mimeType, ['', 'image', 'video'], true)) {
-    $mimeType = '';
+if (!in_array($mimeType, ['', 'image', 'video'], true)) {
+    http_response_code(400);
+    exit('نوع رسانه معتبر نیست.');
 }
 $filters = ['search' => trim($search), 'mime_type' => $mimeType];
 $totalItems = cms_media_repository_count($pdo, $filters);
