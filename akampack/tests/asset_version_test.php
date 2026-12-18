@@ -30,7 +30,7 @@ $adminPhpFiles = glob(dirname(__DIR__) . '/admin/*.php') ?: [];
 foreach ($adminPhpFiles as $adminPhpFile) {
     $source = file_get_contents($adminPhpFile);
     $assert(is_string($source)
-        && preg_match('/CMS_BASE_PATH\\s*\\.\\s*[\\'"][^\\'"]+\\.(?:css|js)/i', $source) !== 1,
+        && preg_match("~CMS_BASE_PATH\\s*\\.\\s*['\"][^'\"]+\\.(?:css|js)~i", $source) !== 1,
         'admin asset references use the central helper: ' . basename($adminPhpFile));
 }
 $cssFiles = array_merge(
