@@ -146,7 +146,7 @@
 
     document.querySelectorAll('[data-media-delete]').forEach(deleteForm => {
         deleteForm.addEventListener('submit', event => {
-            if (!window.confirm('این تصویر برای همیشه از کتابخانه حذف شود؟')) event.preventDefault();
+            if (!window.confirm('این فایل برای همیشه از کتابخانه رسانه حذف شود؟')) event.preventDefault();
         });
     });
 })();
