@@ -64,5 +64,5 @@
     "blog:previous_page"
   ],
   "admin_url": "/admin/translations.php",
-  "admin_section": "module-multilingual"
+  "admin_section": "translations"
 }
