@@ -201,6 +201,7 @@ foreach ($mappingQuery->fetchAll() as $mapping) {
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/roles.css') ?>">
 </head>
 <body>
+<?php $adminUser = $actor; $activeSection = 'users'; $adminTitle = 'نقش‌ها و مجوزها'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <header>
 <h1>مدیریت نقش‌ها و مجوزها</h1>
@@ -263,5 +264,6 @@ foreach ($mappingQuery->fetchAll() as $mapping) {
 </section>
 </div>
 </main>
+<?php require __DIR__ . '/layout-end.php'; ?>
 </body>
 </html>
