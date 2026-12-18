@@ -182,7 +182,7 @@ $items = cms_media_repository_list($pdo, 1, 48);
 <body>
 <?php $adminUser = $actor; $activeSection = 'media'; $adminTitle = 'رسانه'; require __DIR__ . '/layout-start.php'; ?>
 <main class="media-page">
-<header><div><p class="eyebrow">مدیریت فایل‌ها</p><h1>کتابخانه رسانه</h1></div><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a></header>
+<header><div><p class="eyebrow">مدیریت فایل‌ها</p><h1>کتابخانه رسانه</h1></div></header>
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 <?php if ($notice !== ''): ?><p class="notice success" role="status"><?= cms_escape($notice) ?></p><?php endif; ?>
 <section class="panel media-upload-panel">
