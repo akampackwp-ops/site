@@ -47,6 +47,10 @@ try{
     $file='20261218-121212-abcdef12-001.json';
     $draft=['title'=>'مقاله زمان‌بندی‌شده','slug'=>'scheduled-article','state'=>['website_image'=>['public_id'=>'media-test'],'cms_draft'=>['public_id'=>'content-test','source_hash'=>str_repeat('a',64),'actor_id'=>7,'content_type'=>'article']]];
     content_studio_json_write(content_studio_article_path($file),$draft);
+    $tombstonePath=content_studio_deleted_article_path($file);
+    content_studio_json_write($tombstonePath,['article_file'=>$file,'deleted_at'=>gmdate(DATE_ATOM)]);
+    $assert(content_studio_article_is_deleted($file),'deleted article tombstone is recognized');
+    $throws(static fn()=>content_studio_deleted_article_path('../escape.json'),'invalid deleted article filename rejected');
     $future=(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i');
     content_studio_schedule_save($draft,$file,$future,'website');
     $queueFile=content_studio_storage_root().'/queue/20261218-121212-abcdef12-001-website.json';
