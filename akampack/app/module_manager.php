@@ -308,6 +308,28 @@ function cms_module_deactivate(string $slug): void
     });
 }
 
+/**
+ * Disable a broken installed package without executing its unavailable or
+ * invalid lifecycle code. This is an emergency recovery action, not uninstall.
+ */
+function cms_module_force_deactivate(string $slug): void
+{
+    if (!cms_module_slug_valid($slug)) {
+        throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
+    }
+    cms_module_with_state_lock(static function () use ($slug): void {
+        $state = cms_module_state_read();
+        if (!isset($state[$slug]) || !is_array($state[$slug])) {
+            throw new RuntimeException('ماژول در وضعیت نصب‌شده ثبت نشده است.');
+        }
+        if (($state[$slug]['status'] ?? null) === 'inactive') return;
+        $state[$slug]['status'] = 'inactive';
+        $state[$slug]['updated_at'] = gmdate('c');
+        $state[$slug]['deactivated_without_lifecycle'] = true;
+        cms_module_state_write($state);
+    });
+}
+
 function cms_module_update(string $slug): void
 {
     cms_module_with_state_lock(static function () use ($slug): void {
