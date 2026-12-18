@@ -310,21 +310,19 @@ function content_studio_schedule_save(array $article,string $file,string $schedu
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل زمان‌بندی نیست.');
     if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل زمان‌بندی نیست؛ ابتدا آن را به بانک فعال بازگردانید.');
     if(!in_array($type,['website','social'],true))throw new InvalidArgumentException('نوع صف انتشار معتبر نیست.');
-    $scheduleSettings=content_studio_social_schedule_read();
-    $zone=new DateTimeZone((string)($scheduleSettings['timezone']??'Asia/Tehran'));
-    if($type==='social'&&trim($schedule)==='')$schedule=content_studio_social_schedule_next_slot();
-    if($type==='social'&&content_studio_social_enabled_channels()===[])throw new InvalidArgumentException('ابتدا حداقل یک شبکه اجتماعی را در تنظیمات اتصال فعال کنید.');
-    $date=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$schedule,$zone);$errors=DateTimeImmutable::getLastErrors();
-    if($date===false||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d\\TH:i')!==$schedule||$date<=new DateTimeImmutable('now',$zone))throw new InvalidArgumentException('زمان‌بندی باید در آینده و بر اساس منطقه زمانی انتخاب‌شده باشد.');
-    if($type==='social'&&$date->format('Y-m-d')<(string)($scheduleSettings['start_date']??'0000-00-00'))throw new InvalidArgumentException('تاریخ انتشار نمی‌تواند قبل از تاریخ شروع تعیین‌شده باشد.');
-    $imageKey=$type==='website'?'website_image':'social_image';
-    if(!is_array($article['state'][$imageKey]??null))throw new InvalidArgumentException('ابتدا تصویر مربوط به این صف را بارگذاری کنید.');
-    if($type==='website'&&!is_array($article['state']['cms_draft']??null))throw new InvalidArgumentException('ابتدا پیش‌نویس مقاله را در CMS بسازید.');
-    if($type==='website'&&($article['state']['cms_draft']['status']??'draft')!=='draft')throw new InvalidArgumentException('مقاله منتشرشده دوباره وارد صف انتشار نمی‌شود.');
     $lock=content_studio_queue_control_lock();
     try{
-        $queueName=str_replace('.json','',$file).'-'.$type.'.json';
-        $queue=content_studio_storage_root().'/queue/'.$queueName;
+        $scheduleSettings=content_studio_social_schedule_read();$zone=new DateTimeZone((string)($scheduleSettings['timezone']??'Asia/Tehran'));
+        if($type==='social'&&trim($schedule)==='')$schedule=content_studio_social_schedule_next_slot();
+        if($type==='social'&&content_studio_social_enabled_channels()===[])throw new InvalidArgumentException('ابتدا حداقل یک شبکه اجتماعی را در تنظیمات اتصال فعال کنید.');
+        $date=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$schedule,$zone);$errors=DateTimeImmutable::getLastErrors();
+        if($date===false||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d\\TH:i')!==$schedule||$date<=new DateTimeImmutable('now',$zone))throw new InvalidArgumentException('زمان‌بندی باید در آینده و بر اساس منطقه زمانی انتخاب‌شده باشد.');
+        if($type==='social'&&$date->format('Y-m-d')<(string)($scheduleSettings['start_date']??'0000-00-00'))throw new InvalidArgumentException('تاریخ انتشار نمی‌تواند قبل از تاریخ شروع تعیین‌شده باشد.');
+        $imageKey=$type==='website'?'website_image':'social_image';
+        if(!is_array($article['state'][$imageKey]??null))throw new InvalidArgumentException('ابتدا تصویر مربوط به این صف را بارگذاری کنید.');
+        if($type==='website'&&!is_array($article['state']['cms_draft']??null))throw new InvalidArgumentException('ابتدا پیش‌نویس مقاله را در CMS بسازید.');
+        if($type==='website'&&($article['state']['cms_draft']['status']??'draft')!=='draft')throw new InvalidArgumentException('مقاله منتشرشده دوباره وارد صف انتشار نمی‌شود.');
+        $queueName=str_replace('.json','',$file).'-'.$type.'.json';$queue=content_studio_storage_root().'/queue/'.$queueName;
         if(is_link($queue))throw new RuntimeException('فایل صف معتبر نیست.');
         if(is_file($queue)){$existingQueue=content_studio_json_read($queue);if(!in_array(($existingQueue['status']??''),['queued','cancelled'],true))throw new InvalidArgumentException('این صف قبلاً پردازش شده است؛ برای جلوگیری از انتشار تکراری، آن را دوباره زمان‌بندی نکنید.');}
         $channels=$type==='social'?content_studio_social_enabled_channels():[];
