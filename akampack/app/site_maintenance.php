@@ -326,7 +326,7 @@ function cms_maintenance_purge_all_revisions(PDO $pdo, int $actorId): array
         'SELECT id, public_id, content_type, source_hash FROM content_items ORDER BY id ASC'
     )->fetchAll(PDO::FETCH_ASSOC);
     $summary = ['processed' => 0, 'deleted_files' => 0, 'deleted_bytes' => 0, 'skipped' => 0, 'remaining' => 0, 'errors' => []];
-    foreach ($rows as $row) {
+    foreach ($rows as $rowIndex => $row) {
         $type = (string) $row['content_type'];
         $id = (string) $row['public_id'];
         try {
