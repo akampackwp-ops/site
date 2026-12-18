@@ -14,7 +14,6 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 $actor = cms_require_login();
 $canManageUsers = cms_user_has_permission((int) $actor['id'], 'users.manage');
-$canManageRoles = cms_user_has_permission((int) $actor['id'], 'roles.manage');
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('user_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
@@ -328,7 +327,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <body>
 <?php $adminUser = $actor; $activeSection = 'users'; $adminTitle = 'مدیریت کاربر'; require __DIR__ . '/layout-start.php'; ?>
 <main>
-<header><h1>مدیریت کاربر</h1><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>">بازگشت به کاربران</a></header>
+<header><h1>مدیریت کاربر</h1><?php if ($canManageUsers): ?><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>">بازگشت به کاربران</a><?php else: ?><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به نمای کلی</a><?php endif; ?></header>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($success !== ''): ?><div class="notice ok" role="status" aria-live="polite"><?= cms_escape($success) ?></div><?php endif; ?>
 <section class="panel">
