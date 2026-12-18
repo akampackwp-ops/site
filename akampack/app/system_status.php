@@ -39,9 +39,21 @@ function cms_system_status(PDO $pdo): array
     $fileUploads = (int) ini_get('max_file_uploads');
     $add('تعداد فایل در هر بارگذاری', (string) $fileUploads, $fileUploads >= 10 ? 'ok' : 'warning');
     $applicationRoot = dirname(__DIR__);
-    $codeWritable = is_writable($applicationRoot);
+    $codeDirectories = [
+        __DIR__,
+        $applicationRoot . DIRECTORY_SEPARATOR . 'admin',
+        $applicationRoot . DIRECTORY_SEPARATOR . 'install',
+        $applicationRoot . DIRECTORY_SEPARATOR . 'bin',
+    ];
+    $writableCodeDirectories = array_values(array_filter(
+        $codeDirectories,
+        static fn (string $path): bool => is_dir($path) && is_writable($path)
+    ));
+    $configWritable = is_file($applicationRoot . DIRECTORY_SEPARATOR . 'config.php')
+        && is_writable($applicationRoot . DIRECTORY_SEPARATOR . 'config.php');
+    $codeWritable = $writableCodeDirectories !== [] || $configWritable;
     $add('دسترسی نوشتن به کد سامانه', $codeWritable ? 'قابل نوشتن' : 'فقط خواندنی', $codeWritable ? 'warning' : 'ok',
-        $codeWritable ? 'PHP می‌تواند فایل‌های کد را تغییر دهد یا حذف کند؛ مجوز پوشه را محدود کنید.' : 'فایل‌های کد از دسترسی نوشتن PHP محافظت شده‌اند.');
+        $codeWritable ? 'PHP به پوشه‌های کد یا فایل تنظیمات دسترسی نوشتن دارد؛ امکان تغییر یا حذف فایل‌ها وجود دارد.' : 'پوشه‌های کد و فایل تنظیمات از دسترسی نوشتن PHP محافظت شده‌اند.');
     if (defined('CMS_PRIVATE_PATH')) {
         $writable = is_dir(CMS_PRIVATE_PATH) && is_writable(CMS_PRIVATE_PATH);
         $add('فضای خصوصی', $writable ? 'قابل نوشتن' : 'نیازمند بررسی', $writable ? 'ok' : 'error', 'ذخیره‌سازی خصوصی CMS');
