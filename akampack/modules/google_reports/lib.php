@@ -220,12 +220,21 @@ function google_reports_sync_deliveries(): array {
         $name=(string)($file['name']??'');if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
         $path='.kaveh/deliveries/google_reports/'.$name;
         $delivery=google_reports_github_read($path);
-        if(($delivery['schema_version']??null)!==1||($delivery['module']??'')!=='google_reports'||($delivery['package_type']??'')!=='analysis_delivery'||!is_string($delivery['request_id']??null)||!preg_match('/\\Agr-[a-zA-Z0-9-]+\\z/D',$delivery['request_id'])||$delivery['request_id'].'.json'!==$name||!is_array($delivery['analysis']??null)){ $ignored[]=$name;continue; }
+        if(($delivery['schema_version']??null)!==1||($delivery['module']??'')!=='google_reports'||($delivery['package_type']??'')!=='analysis_delivery'||!is_string($delivery['request_id']??null)||!preg_match('/\\Agr-[a-zA-Z0-9-]+\\z/D',$delivery['request_id'])||$delivery['request_id'].'.json'!==$name||!is_array($delivery['analysis']??null)||!is_string($delivery['analysis']['overview']??null)||!is_array($delivery['analysis']['findings']??null)||!array_is_list($delivery['analysis']['findings'])||!is_array($delivery['analysis']['actions']??null)||!array_is_list($delivery['analysis']['actions'])||!is_array($delivery['site']??null)||!is_array($delivery['period']??null)){ $ignored[]=$name;continue; }
         $requestPath=google_reports_root().'/requests/'.$delivery['request_id'].'.json';
         if(!is_file($requestPath)){$ignored[]=$name;continue;}
         $local=google_reports_json_read($requestPath);
+        if(($local['request_id']??'')!==$delivery['request_id']){$ignored[]=$name;continue;}
         if(!empty($local['imported']))continue;
-        $history=['schema_version'=>1,'request_id'=>$delivery['request_id'],'created_at'=>(string)($delivery['created_at']??gmdate(DATE_ATOM)),'received_at'=>gmdate(DATE_ATOM),'site'=>$delivery['site']??[],'period'=>$delivery['period']??[],'analysis'=>$delivery['analysis'],'evidence'=>$delivery['evidence']??[],'actions'=>$delivery['actions']??[],'source_file'=>$path];
+        $site=$delivery['site'];$period=$delivery['period'];
+        if(!empty($local['snapshot_id'])){
+            $snapshotId=(string)$local['snapshot_id'];
+            if(preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D',$snapshotId)!==1){$ignored[]=$name;continue;}
+            $snapshot=google_reports_json_read(google_reports_root().'/snapshots/'.$snapshotId.'.json');
+            if(($delivery['site']??null)!==($snapshot['site']??null)||($delivery['period']??null)!==($snapshot['period']??null)){$ignored[]=$name;continue;}
+            $site=$snapshot['site'];$period=$snapshot['period'];
+        }
+        $history=['schema_version'=>1,'request_id'=>$delivery['request_id'],'created_at'=>(string)($delivery['created_at']??gmdate(DATE_ATOM)),'received_at'=>gmdate(DATE_ATOM),'site'=>$site,'period'=>$period,'analysis'=>$delivery['analysis'],'evidence'=>is_array($delivery['evidence']??null)?$delivery['evidence']:[],'actions'=>is_array($delivery['actions']??null)?$delivery['actions']:[],'source_file'=>$path];
         google_reports_json_write(google_reports_root().'/history/'.$delivery['request_id'].'.json',$history);
         $local['imported']=true;$local['imported_at']=gmdate(DATE_ATOM);$local['delivery_path']=$path;google_reports_json_write($requestPath,$local);
         $imported[]=$delivery['request_id'];
