@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Google Reports Analysis Delivery",
+  "type": "object",
+  "required": ["schema_version", "module", "package_type", "request_id", "analysis"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "module": {"const": "google_reports"},
+    "package_type": {"const": "analysis_delivery"},
+    "request_id": {"type": "string", "pattern": "^gr-[a-zA-Z0-9-]+$"},
+    "created_at": {"type": "string"},
+    "site": {"type": "object"},
+    "period": {"type": "object"},
+    "analysis": {
+      "type": "object",
+      "required": ["overview", "findings", "actions"],
+      "properties": {
+        "overview": {"type": "string"},
+        "findings": {"type": "array", "items": {"type": "object"}},
+        "actions": {"type": "array", "items": {"type": "object"}}
+      },
+      "additionalProperties": true
+    },
+    "evidence": {"type": "array"},
+    "actions": {"type": "array"}
+  },
+  "additionalProperties": true
+}
