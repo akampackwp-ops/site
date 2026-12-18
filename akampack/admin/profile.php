@@ -35,7 +35,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $firstName = trim($firstNameInput);
         $lastName = trim($lastNameInput);
-        $nameLength = static fn (string $value): int => function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value);
+        $nameLength = static function (string $value): int {
+            $length = preg_match_all('/./us', $value);
+            return $length === false ? PHP_INT_MAX : $length;
+        };
         if ($firstName === '' || $lastName === ''
             || $nameLength($firstName) > 100 || $nameLength($lastName) > 100
             || strlen($firstName) > 400 || strlen($lastName) > 400
@@ -98,9 +101,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'id' => (int) $user['id'],
                             'auth_version' => (int) $lockedUser['auth_version'],
                         ]);
-                    }
-                    if ($update->rowCount() !== 1) {
-                        throw new RuntimeException('Profile update conflict.');
                     }
                     $pdo->commit();
 
