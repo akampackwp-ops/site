@@ -88,38 +88,44 @@ tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
 
 
 /* Full-bleed page editing surface with a compact, inset metadata rail. */
-body.page-editor{background:#fff}
-.page-editor main{width:100%;max-width:none;margin:0;padding:0}
-.page-editor .editor-header{min-height:54px;margin:0;padding:12px clamp(16px,3vw,48px);border-bottom:1px solid #e8edef;background:#fff}
-.page-editor .editor-header h1{font-size:17px;font-weight:650}
-.page-editor .page-editor-panel{margin:0;padding:0;border:0;border-radius:0;background:#fff}
-.page-editor form{margin:0}
-.page-editor .editor-meta{padding:14px clamp(16px,3vw,48px) 12px;border-bottom:1px solid #e7edef;background:#f8fafb}
-.page-editor .editor-sticky-actions{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:42px;margin:0 0 12px;padding:5px 0;background:rgba(248,250,251,.96);backdrop-filter:blur(8px)}
-.page-editor .editor-sticky-actions .primary,.page-editor .editor-sticky-actions .secondary{min-height:34px;padding:7px 13px;border:1px solid #dce5e9;border-radius:7px;background:#fff;color:#35586a;font-size:11px}
-.page-editor .editor-sticky-actions .primary{border-color:#294f63;background:#294f63;color:#fff}
-.page-editor .editor-status{display:flex;align-items:center;gap:7px;margin-left:auto;color:#607581;font-size:11px}
-.page-editor .editor-status select{min-height:32px;padding:5px 9px;border:1px solid #dce5e9;border-radius:7px;background:#fff;color:#294858;font-size:11px}
-.page-editor .page-fields{grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:12px;margin:0}
-.page-editor .page-fields .field{margin:0}
-.page-editor .page-fields .field input{min-height:39px;padding:8px 11px;font-size:12px}
-.page-editor .seo-fields{margin:10px 0 0;padding:0;border:0}
-.page-editor .seo-fields>h2{display:none}
-.page-editor .seo-fields .field{margin:0}
-.page-editor .seo-fields .field input,.page-editor .seo-fields .field textarea{min-height:36px;padding:7px 10px;font-size:11px}
-.page-editor .seo-fields .field textarea{min-height:54px}
-.page-editor .featured-image-field{display:grid;grid-template-columns:minmax(160px,1fr) minmax(130px,190px) auto;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1px solid #e2e9ed;border-radius:9px;background:#fff}
-.page-editor .featured-image-copy{display:grid;gap:4px;color:#405966;font-size:11px}
-.page-editor .featured-image-copy span{color:#82919a;font-size:10px;line-height:1.8}
-.page-editor .featured-image-preview{display:grid;place-items:center;min-height:66px;max-height:90px;overflow:hidden;border:1px dashed #d4dfe4;border-radius:7px;background:#f6f8f9;color:#91a0a8;font-size:10px}
-.page-editor .featured-image-preview img{display:block;width:100%;height:90px;object-fit:cover}
-.page-editor .featured-image-actions{display:flex;gap:6px;flex-wrap:wrap}
-.page-editor .featured-image-actions button{min-height:32px;padding:6px 10px;border:1px solid #dbe4e8;border-radius:7px;background:#fff;color:#3e6072;font-size:10px}
-.page-editor .builder{margin:0;padding:0;border:0;border-radius:0;background:#fff}
-.page-editor .builder-mode-switch,.page-editor .builder-status,.page-editor .builder-structure{margin-inline:clamp(16px,3vw,48px)}
-.page-editor .builder-mode-switch{margin-top:12px}
-.page-editor .builder-status{margin-bottom:8px}
-.page-editor .builder-structure{width:auto;max-width:380px}
-.page-editor .builder-canvas{gap:0}
-.page-editor .builder-section{border-radius:0;border-inline:0}
-@media(max-width:760px){.page-editor .editor-header{align-items:center;flex-direction:row}.page-editor .page-fields{grid-template-columns:1fr}.page-editor .featured-image-field{grid-template-columns:1fr 110px}.page-editor .featured-image-actions{grid-column:1/-1}.page-editor .editor-sticky-actions{flex-wrap:wrap}.page-editor .editor-status{width:100%;margin:0}.page-editor .builder-section{padding-inline:16px}}
+body:is(:is(.page-editor,.article-editor),.article-editor){background:#fff}
+:is(.page-editor,.article-editor) main{width:100%;max-width:none;margin:0;padding:0}
+:is(.page-editor,.article-editor) .editor-header{min-height:54px;margin:0;padding:12px clamp(16px,3vw,48px);border-bottom:1px solid #e8edef;background:#fff}
+:is(.page-editor,.article-editor) .editor-header h1{font-size:17px;font-weight:650}
+:is(.page-editor,.article-editor) .page-editor-panel{margin:0;padding:0;border:0;border-radius:0;background:#fff}
+:is(.page-editor,.article-editor) form{margin:0}
+:is(.page-editor,.article-editor) .editor-meta{padding:14px clamp(16px,3vw,48px) 12px;border-bottom:1px solid #e7edef;background:#f8fafb}
+:is(.page-editor,.article-editor) .editor-sticky-actions{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:42px;margin:0 0 12px;padding:5px 0;background:rgba(248,250,251,.96);backdrop-filter:blur(8px)}
+:is(.page-editor,.article-editor) .editor-sticky-actions .primary,:is(.page-editor,.article-editor) .editor-sticky-actions .secondary{min-height:34px;padding:7px 13px;border:1px solid #dce5e9;border-radius:7px;background:#fff;color:#35586a;font-size:11px}
+:is(.page-editor,.article-editor) .editor-sticky-actions .primary{border-color:#294f63;background:#294f63;color:#fff}
+:is(.page-editor,.article-editor) .editor-status{display:flex;align-items:center;gap:7px;margin-left:auto;color:#607581;font-size:11px}
+:is(.page-editor,.article-editor) .editor-status select{min-height:32px;padding:5px 9px;border:1px solid #dce5e9;border-radius:7px;background:#fff;color:#294858;font-size:11px}
+:is(.page-editor,.article-editor) .page-fields{grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:12px;margin:0}
+:is(.page-editor,.article-editor) .page-fields .field{margin:0}
+:is(.page-editor,.article-editor) .page-fields .field input{min-height:39px;padding:8px 11px;font-size:12px}
+:is(.page-editor,.article-editor) .seo-fields{margin:10px 0 0;padding:0;border:0}
+:is(.page-editor,.article-editor) .seo-fields>h2{display:none}
+:is(.page-editor,.article-editor) .seo-fields .field{margin:0}
+:is(.page-editor,.article-editor) .seo-fields .field input,:is(.page-editor,.article-editor) .seo-fields .field textarea{min-height:36px;padding:7px 10px;font-size:11px}
+:is(.page-editor,.article-editor) .seo-fields .field textarea{min-height:54px}
+:is(.page-editor,.article-editor) .featured-image-field{display:grid;grid-template-columns:minmax(160px,1fr) minmax(130px,190px) auto;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1px solid #e2e9ed;border-radius:9px;background:#fff}
+:is(.page-editor,.article-editor) .featured-image-copy{display:grid;gap:4px;color:#405966;font-size:11px}
+:is(.page-editor,.article-editor) .featured-image-copy span{color:#82919a;font-size:10px;line-height:1.8}
+:is(.page-editor,.article-editor) .featured-image-preview{display:grid;place-items:center;min-height:66px;max-height:90px;overflow:hidden;border:1px dashed #d4dfe4;border-radius:7px;background:#f6f8f9;color:#91a0a8;font-size:10px}
+:is(.page-editor,.article-editor) .featured-image-preview img{display:block;width:100%;height:90px;object-fit:cover}
+:is(.page-editor,.article-editor) .featured-image-actions{display:flex;gap:6px;flex-wrap:wrap}
+:is(.page-editor,.article-editor) .featured-image-actions button{min-height:32px;padding:6px 10px;border:1px solid #dbe4e8;border-radius:7px;background:#fff;color:#3e6072;font-size:10px}
+:is(.page-editor,.article-editor) .builder{margin:0;padding:0;border:0;border-radius:0;background:#fff}
+:is(.page-editor,.article-editor) .builder-mode-switch,:is(.page-editor,.article-editor) .builder-status,:is(.page-editor,.article-editor) .builder-structure{margin-inline:clamp(16px,3vw,48px)}
+:is(.page-editor,.article-editor) .builder-mode-switch{margin-top:12px}
+:is(.page-editor,.article-editor) .builder-status{margin-bottom:8px}
+:is(.page-editor,.article-editor) .builder-structure{width:auto;max-width:380px}
+:is(.page-editor,.article-editor) .builder-canvas{gap:0}
+:is(.page-editor,.article-editor) .builder-section{border-radius:0;border-inline:0}
+@media(max-width:760px){:is(.page-editor,.article-editor) .editor-header{align-items:center;flex-direction:row}:is(.page-editor,.article-editor) .page-fields{grid-template-columns:1fr}:is(.page-editor,.article-editor) .featured-image-field{grid-template-columns:1fr 110px}:is(.page-editor,.article-editor) .featured-image-actions{grid-column:1/-1}:is(.page-editor,.article-editor) .editor-sticky-actions{flex-wrap:wrap}:is(.page-editor,.article-editor) .editor-status{width:100%;margin:0}:is(.page-editor,.article-editor) .builder-section{padding-inline:16px}}
+
+/* Article editor uses the same full-bleed editing canvas as page editor. */
+.article-editor .panel{margin:0;padding:0;border:0;border-radius:0;background:#fff}
+.article-editor .editor-publication-date{display:flex;align-items:center;gap:8px;color:#607581;font-size:11px;white-space:nowrap}
+.article-editor .editor-publication-date input{width:180px;min-height:32px;padding:5px 8px;border:1px solid #dce5e9;border-radius:7px;background:#fff;color:#294858;font-size:11px}
+@media(max-width:760px){.article-editor .editor-publication-date{width:100%;flex-wrap:wrap}.article-editor .editor-publication-date input{flex:1;min-width:140px}}
