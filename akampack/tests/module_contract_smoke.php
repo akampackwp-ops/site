@@ -47,6 +47,8 @@ $router = (string) file_get_contents($root . '/admin/modules.php');
 $assert(strpos($router, '$user = cms_require_login();') < strpos($router, "isset(\$_GET['module'])"), 'module dispatch authenticates before loading a module');
 $assert(strpos($router, "\$user = cms_require_permission('settings.manage');") > strpos($router, "isset(\$_GET['module'])"), 'module catalog remains restricted to settings managers');
 $assert(str_contains($router, '$user = cms_require_permission($modulePermission);'), 'router enforces the manifest admin permission');
+$moduleManager = (string) file_get_contents($root . '/app/module_manager.php');
+$assert(str_contains($moduleManager, "!is_file(\$manifestPath)"), 'module discovery ignores unrelated directories without module.json');
 
 $contentLib = (string) file_get_contents($root . '/modules/content_studio/lib.php');
 $assert(str_contains($contentLib, '$deliveryName!==$id.\'.json\''), 'Content Studio verifies delivery filename against order ID');
