@@ -15,7 +15,7 @@
     "related_keywords": ["کلمه کلیدی مرتبط"],
     "categories": ["دسته‌بندی"],
     "tags": ["برچسب"],
-    "sections": [{"heading":"عنوان بخش","body":"متن کامل و پاراگراف‌بندی‌شده مقاله"}],
+    "sections": [{"level": 2, "heading":"عنوان بخش اصلی","body":"متن کامل و پاراگراف‌بندی‌شده مقاله"}, {"level": 3, "heading":"زیرعنوان","body":"توضیحات تکمیلی این زیرعنوان"}],
     "internal_links": [{"url":"/article/existing-slug/","anchor":"متن لینک","reason":"ارتباط موضوعی"}],
     "external_links": [{"url":"https://example.org/reference","anchor":"منبع معتبر","reason":"مرجع اطلاعاتی"}],
     "social": {
