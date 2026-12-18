@@ -18,7 +18,7 @@ const required = [
   "builder-html-preview",
   "contentEditable='true'",
   "mediaPicker(item=>",
-  "linkPicker(anchor,value=>",
+  "linkPicker(anchor,(value,textValue)=>",
   "افزودن پیوند به متن انتخاب‌شده",
   "range.extractContents()",
   "const safeLink=value=>",
@@ -54,6 +54,8 @@ assert.ok(source.includes("querySelector('section.hero')||doc?.querySelector('se
 assert.ok(source.includes("media.className='cms-section-background__media'") && source.includes("doc.createElement(isVideo?'video':'img')"), 'background media picker must consistently replace the background with either a dedicated image or video element');
 assert.ok(source.includes("media.src=url;target.prepend(media)") && source.includes("media.load()") && source.includes("media.play()"), 'background media must be attached, loaded and played after selection');
 assert.ok(source.includes("frame.setAttribute('allow','autoplay; fullscreen')"), 'HTML preview iframe must grant autoplay permission to background videos');
+assert.ok(source.includes('const backgroundOptions=[],backgroundMenu=el(\'div\',\'builder-background-menu\')') && source.includes('backgroundControl.append(backgroundToggle,backgroundMenu)'), 'background controls must initialize once in a stable order before adding their four choices');
+assert.ok(!source.includes("doc.defaultView.getComputedStyle(target).backgroundImage!=='none'"), 'theme default backgrounds must not falsely mark the media choice as selected');
 assert.ok(source.includes("cms-section-media-background>.cms-section-background__media") && source.includes("z-index:-2!important"), 'background media layering must keep hero overlay and text above the media');
 assert.ok(source.includes("syncBackgroundSelection") && source.includes("button.setAttribute('aria-pressed',String(active))") && source.includes("activeVariant===value"), 'background picker must expose the currently selected background preset or media option');
 assert.ok(source.includes("target.querySelectorAll(':scope > .cms-section-background__media,:scope > video.cms-video-background__media,:scope > .hero-media')"), 'switching to a color preset must remove previously selected background media');
