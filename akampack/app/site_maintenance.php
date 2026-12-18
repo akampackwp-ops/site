@@ -269,20 +269,25 @@ function cms_maintenance_database_optimize(PDO $pdo): array
             $results[] = ['table' => $name, 'status' => 'skipped', 'message' => 'موتور جدول پشتیبانی نمی‌شود.'];
             continue;
         }
-        $statement = $pdo->query('OPTIMIZE TABLE ' . cms_maintenance_quote_identifier($name));
-        $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
-        $status = 'error';
-        $message = 'بهینه‌سازی تأیید نشد.';
-        foreach ($rows as $row) {
-            if (($row['Msg_type'] ?? '') === 'status') {
-                $message = (string) ($row['Msg_text'] ?? '');
-                $status = strtolower($message) === 'ok' || str_contains(strtolower($message), 'already up to date')
-                    ? 'ok' : 'warning';
-            } elseif (($row['Msg_type'] ?? '') === 'error') {
-                $message = (string) ($row['Msg_text'] ?? '');
+        try {
+            $statement = $pdo->query('OPTIMIZE TABLE ' . cms_maintenance_quote_identifier($name));
+            $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+            $status = 'error';
+            $message = 'بهینه‌سازی تأیید نشد.';
+            foreach ($rows as $row) {
+                if (($row['Msg_type'] ?? '') === 'status') {
+                    $message = (string) ($row['Msg_text'] ?? '');
+                    $status = strtolower($message) === 'ok' || str_contains(strtolower($message), 'already up to date')
+                        ? 'ok' : 'warning';
+                } elseif (($row['Msg_type'] ?? '') === 'error') {
+                    $message = (string) ($row['Msg_text'] ?? '');
+                }
             }
+            $results[] = ['table' => $name, 'status' => $status, 'message' => $message];
+        } catch (Throwable $exception) {
+            $results[] = ['table' => $name, 'status' => 'error', 'message' => 'خطای اجرای بهینه‌سازی جدول.'];
+            error_log('CMS database optimize failed for ' . $name . ': ' . $exception->getMessage());
         }
-        $results[] = ['table' => $name, 'status' => $status, 'message' => $message];
     }
     return $results;
 }
