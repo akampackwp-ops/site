@@ -696,10 +696,6 @@ function cms_content_json_purge_history_locked(
     if ($files !== [] && $currentRevisionMatches !== 1) {
         throw new RuntimeException('The immutable copy of the current revision is not uniquely verifiable.');
     }
-    if ($files === [] && $document['revision'] > 1) {
-        throw new RuntimeException('Revision history is unexpectedly missing; cleanup stopped safely.');
-    }
-
     $deleted = 0;
     foreach ($files as $path) {
         if (!@unlink($path)) {
