@@ -336,6 +336,7 @@ if ($canServe) {
         $html = preg_replace('/<footer class="public-footer">.*?<\/footer>/s', $sharedFooter, $html, 1) ?? $html;
     }
     $canonicalBase = rtrim((string) ($seoSettings['site_url'] ?? ''), '/');
+    $quoteSet = '["' . chr(39) . ']';
     if ($canonicalBase !== '') {
         $localePrefix = '';
         if ($locale !== 'fa-IR') {
@@ -350,7 +351,6 @@ if ($canServe) {
             $canonicalPath = ($localePrefix !== '' ? '/' . $localePrefix : '') . '/' . $type . '/' . rawurlencode($slug);
         }
         $canonicalUrl = $canonicalBase . $canonicalPath;
-        $quoteSet = '["' . chr(39) . ']';
         $canonicalPattern = '~<link\b[^>]*rel=' . $quoteSet . 'canonical' . $quoteSet . '[^>]*>~i';
         $canonicalTag = '<link rel="canonical" href="' . htmlspecialchars($canonicalUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
         if (preg_match($canonicalPattern, $html) === 1) {
