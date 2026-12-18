@@ -75,3 +75,10 @@ body.admin-dashboard .welcome-logout:hover{border-color:#b9d8d3;background:#e9f4
 @media(max-width:850px){.system-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.system-status{padding:16px}.system-status-head{align-items:flex-start;flex-direction:column}.system-status-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.system-status *{scroll-behavior:auto!important}}
+
+
+/* Shared admin release identity */
+.system-version{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:13px 17px;border:1px solid #dfe9e8;border-radius:13px;background:#fff}
+.system-version span{color:#71858b;font-size:11px}
+.system-version strong{padding:5px 10px;border-radius:8px;background:#e4f2ef;color:#237b78;font-size:13px;direction:ltr}
+.system-version small{color:#87979c;font-size:10px}
