@@ -94,13 +94,18 @@ function google_reports_configure_sources(): void {
         if($propertyId==='')throw new RuntimeException('این حساب گوگل به هیچ Property در Google Analytics 4 دسترسی ندارد.');
         $sitesResponse=google_reports_http('https://www.googleapis.com/webmasters/v3/sites','GET',null,$access);
         $siteUrl='';
+        $enteredUrl=trim((string)($config['site_url']??''));
+        $propertyType=(string)($config['gsc_property_type']??'url-prefix');
+        if($enteredUrl==='') throw new RuntimeException('ابتدا آدرس سایت را در تنظیمات اتصال وارد و ذخیره کنید.');
+        $parts=parse_url($enteredUrl);
+        $host=strtolower((string)($parts['host']??''));
+        $target=$propertyType==='domain'?'sc-domain:'.preg_replace('/^www\\./i','',$host):$enteredUrl;
         foreach(($sitesResponse['siteEntry']??[]) as $entry) {
-            if(is_array($entry)&&in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser','siteRestrictedUser'],true)) {
-                $candidate=(string)($entry['siteUrl']??'');
-                if($candidate!==''){$siteUrl=$candidate;break;}
-            }
+            if(!is_array($entry)||!in_array($entry['permissionLevel']??'', ['siteOwner','siteFullUser','siteRestrictedUser'],true)) continue;
+            $candidate=(string)($entry['siteUrl']??'');
+            if($candidate===$target) {$siteUrl=$candidate;break;}
         }
-        if($siteUrl==='')throw new RuntimeException('این حساب گوگل به هیچ سایت در Search Console دسترسی ندارد.');
+        if($siteUrl==='') throw new RuntimeException('حساب گوگل به آدرس واردشده در Search Console دسترسی ندارد. شناسه باید دقیقاً با نوع مالکیت انتخاب‌شده مطابقت داشته باشد.');
         $config['selected_ga4_property']=$propertyId;
         $config['selected_gsc_site']=$siteUrl;
         unset($config['ga4_properties'],$config['gsc_sites'],$config['ga4_properties_error'],$config['gsc_sites_error'],$config['property_discovery_error'],$config['properties_checked_at']);
