@@ -36,8 +36,12 @@ function google_reports_token_request(array $fields): array {
     $resolve=google_reports_resolve('oauth2.googleapis.com');$raw='';$max=1048576;
     $ch=curl_init('https://oauth2.googleapis.com/token');
     curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($fields+['client_id'=>$client,'client_secret'=>$secret]),CURLOPT_RETURNTRANSFER=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_RESOLVE=>$resolve,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/x-www-form-urlencoded'],CURLOPT_MAXFILESIZE=>$max,CURLOPT_WRITEFUNCTION=>static function($ch,$chunk)use(&$raw,$max){if(strlen($raw)+strlen($chunk)>$max)return 0;$raw.=$chunk;return strlen($chunk);}]);
-    $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_close($ch);$data=$ok===true?json_decode($raw,true):null;
-    if($status!==200||!is_array($data)||empty($data['access_token']))throw new RuntimeException('دریافت یا تمدید مجوز گوگل ناموفق بود.');
+    $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$curlError=curl_error($ch);curl_close($ch);$data=$ok===true?json_decode($raw,true):null;
+    if($status!==200||!is_array($data)||empty($data['access_token'])){
+        $googleError=is_array($data)?(string)($data['error_description']??$data['error']??''):'';
+        $detail=$googleError!==''?'Google OAuth: '.$googleError:($curlError!==''?'خطای ارتباط امن با گوگل: '.$curlError:'پاسخ نامعتبر از گوگل (HTTP '.$status.').');
+        throw new RuntimeException('دریافت یا تمدید مجوز گوگل ناموفق بود. '.$detail);
+    }
     return $data;
 }
 function google_reports_store_tokens(array $tokens): void {
