@@ -221,7 +221,7 @@ function cms_current_user(): ?array
     }
 
     $statement = cms_auth_db()->prepare(
-        "SELECT id, username, status, auth_version FROM users WHERE id = :id LIMIT 1"
+        "SELECT id, username, first_name, last_name, status, auth_version FROM users WHERE id = :id LIMIT 1"
     );
     $statement->execute(['id' => $userId]);
     $user = $statement->fetch();
