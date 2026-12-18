@@ -183,8 +183,15 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
     $defaultTargets=is_array($order['translation_targets']??null)?$order['translation_targets']:[];
     $index=content_studio_topic_index_read();$known=is_array($index['items']??null)?$index['items']:[];$incoming=[];$articles=[];
     foreach($delivery['articles']as$i=>$a){
-        if(!is_array($a)||array_is_list($a)||!is_string($a['title']??null)||trim($a['title'])===''||strlen($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])>50||!is_array($a['social']??[])||array_is_list($a['social']??[]))throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
+        if(!is_array($a)||array_is_list($a)||!is_string($a['title']??null)||trim($a['title'])===''||strlen($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])<1||count($a['sections'])>50||!is_array($a['social']??[])||array_is_list($a['social']??[]))throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
         foreach($a['sections']as$s)if(!is_array($s)||!is_string($s['body']??null)||strlen($s['body'])>20000||!is_string($s['heading']??''))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
+        $requestedPlatforms=is_array($order['social_platforms']??null)?$order['social_platforms']:array_keys(content_studio_social_platforms());
+        foreach($requestedPlatforms as$platform){
+            if(!is_string($platform)||!isset(content_studio_social_platforms()[$platform]))throw new InvalidArgumentException('شبکه درخواستی سفارش معتبر نیست.');
+            $entry=$a['social'][$platform]??null;$caption=is_string($entry)?trim($entry):(is_array($entry)?trim((string)($entry['caption']??$entry['text']??$entry['content']??'')):'');
+            $max=$platform==='instagram'?2200:1024;$length=function_exists('mb_strlen')?mb_strlen($caption,'UTF-8'):strlen($caption);
+            if($caption===''||preg_match('//u',$caption)!==1||$length>$max)throw new InvalidArgumentException('محتوای اختصاصی شبکه '.$platform.' خالی یا بیش از حد مجاز است.');
+        }
         $targets=$a['translation_targets']??$defaultTargets;if(!is_array($targets)||!array_is_list($targets)||count($targets)>10)throw new InvalidArgumentException('زبان‌های ترجمه مقاله معتبر نیستند.');foreach($targets as$locale)if(!is_string($locale)||preg_match('/\A[a-z]{2,3}(?:-[A-Z]{2}|-[0-9]{3})?\z/D',$locale)!==1)throw new InvalidArgumentException('کد یکی از زبان‌های ترجمه معتبر نیست.');
         $sig=content_studio_topic_signature($a);$sig['order_id']=$orderId;$sig['article_number']=$i+1;
         $comparisons=array_merge(array_values(array_filter($known,static fn(array $item):bool=>(string)($item['order_id']??'')!==$orderId)),$incoming);
