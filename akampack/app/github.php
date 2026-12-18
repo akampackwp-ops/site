@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Core-owned GitHub connection shared by all installed modules.
  * Credentials are encrypted in private storage; modules only provide a
- * repository, branch and an allowlisted .kaveh content path.
+ * repository, branch and a namespace-scoped .kaveh content path.
  */
 
 function cms_github_storage_directory(): string
@@ -406,7 +406,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
         throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
     }
     if (!in_array($method, ['GET', 'PUT'], true)
-        || preg_match('#\\A\\.kaveh/(?:orders|deliveries)(?:/[a-zA-Z0-9_.-]+)*\\z#D', $path) !== 1) {
+        || preg_match('#\\A\\.kaveh/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*\\z#D', $path) !== 1) {
         throw new InvalidArgumentException('مسیر یا روش درخواست GitHub مجاز نیست.');
     }
     foreach (explode('/', $path) as $segment) {
