@@ -22,6 +22,17 @@ if (!in_array($method, ['GET', 'HEAD', 'POST'], true)) {
 }
 
 $actor = cms_require_permission('content.manage');
+$allowedQueryKeys = $method === 'POST' ? [] : ['id'];
+if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
+    http_response_code(400);
+    exit('پارامترهای نشانی پیش‌نمایش معتبر نیستند.');
+}
+foreach ($_GET as $queryValue) {
+    if (!is_string($queryValue)) {
+        http_response_code(400);
+        exit('مقدار پارامتر نشانی پیش‌نمایش معتبر نیست.');
+    }
+}
 header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'");
 
 $item = null;
