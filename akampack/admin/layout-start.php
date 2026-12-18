@@ -22,7 +22,11 @@ $adminNavigation = [
     ['key' => 'modules', 'label' => 'ماژول‌ها', 'icon' => 'blocks', 'permission' => 'settings.manage', 'url' => '/admin/modules.php'],
 ];
 if (function_exists('cms_module_state_read')) {
-    $adminModuleState = cms_module_state_read();
+    try {
+        $adminModuleState = cms_module_state_read();
+    } catch (Throwable $moduleStateException) {
+        $adminModuleState = [];
+    }
     if (($adminModuleState['multilingual']['status'] ?? null) === 'active') {
         $adminNavigation[] = ['key' => 'translations', 'label' => 'زبان‌ها و ترجمه‌ها', 'icon' => 'blocks', 'permission' => 'settings.manage', 'url' => '/admin/translations.php'];
     }
