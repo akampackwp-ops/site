@@ -13,9 +13,11 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     exit('روش درخواست مجاز نیست.');
 }
 
-$user = cms_require_permission('settings.manage');
+$user = cms_require_login();
 
 // Generic authenticated dispatcher: each module owns its page and assets.
+// Module entrypoints enforce their own capability (for example content.manage
+// or settings.manage); the module catalog below remains settings-only.
 if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) && isset($_GET['module'])) {
     $moduleSlug = $_GET['module'];
     if (!is_string($moduleSlug) || !cms_module_slug_valid($moduleSlug)) {
@@ -59,6 +61,7 @@ if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) &&
     }
 }
 
+$user = cms_require_permission('settings.manage');
 $error = '';
 $success = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
