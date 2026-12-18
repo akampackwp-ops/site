@@ -61,6 +61,19 @@ $viewUrl = $item['status'] === 'published'
     : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $allowedPostFields = [
+        'csrf', 'public_id', 'content_type', 'expected_hash', 'target_status',
+        'title', 'slug', 'seo_keyword', 'seo_title', 'seo_description', 'source_json',
+    ];
+    if ($item['content_type'] === 'article') {
+        $allowedPostFields[] = 'published_at';
+    }
+    if (array_diff(array_keys($_POST), $allowedPostFields) !== []
+        || !isset($_POST['content_type']) || !is_string($_POST['content_type'])
+        || $_POST['content_type'] !== $item['content_type']) {
+        http_response_code(400);
+        exit('نوع محتوا یا فیلدهای درخواست معتبر نیستند.');
+    }
     $postedStatus = $_POST['target_status'] ?? null;
     if (!is_string($postedStatus) || !in_array($postedStatus, ['draft', 'published'], true)) {
         $error = 'وضعیت انتخاب‌شده معتبر نیست.';
