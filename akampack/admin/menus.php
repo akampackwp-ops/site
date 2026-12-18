@@ -254,7 +254,7 @@ $publishedPages = cms_content_repository_list($pdo, 'page', 100, 0, '', 'publish
 <form method="post" class="menu-html-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_html"><input type="hidden" name="menu_id" value="<?= (int) $selected['id'] ?>">
 <textarea name="custom_html" data-menu-html dir="ltr" spellcheck="false" maxlength="524288"><?= cms_escape((string) ($selected['custom_html'] ?? '')) ?></textarea>
-<iframe title="پیش‌نمایش HTML منو" data-menu-html-preview sandbox="allow-same-origin" data-theme-base="<?= cms_escape(CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" data-theme-style="<?= cms_escape(CMS_BASE_PATH . '/assets/style.css') ?>" data-theme-rtl="<?= cms_escape(CMS_BASE_PATH . '/assets/rtl.css') ?>"></iframe>
+<iframe title="پیش‌نمایش HTML منو" data-menu-html-preview sandbox="allow-same-origin" data-theme-base="<?= cms_escape(CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/') ?>" data-theme-style="<?= cms_escape(CMS_BASE_PATH . '/assets/style.css') ?>" data-theme-rtl="<?= cms_escape(CMS_BASE_PATH . '/assets/rtl.css') ?>" data-theme-public="<?= cms_escape(CMS_BASE_PATH . '/assets/public.css') ?>"></iframe>
 <div class="dialog-actions"><button type="submit" class="primary">ذخیره HTML منو</button></div>
 </form>
 </section>
