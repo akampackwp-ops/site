@@ -120,6 +120,29 @@ try {
         fclose($historyLock);
     }
 
+    $unsafeHistoryId = cms_content_json_new_id();
+    $unsafeHistoryOne = cms_content_json_save('page', $unsafeHistoryId, ['title' => 'safe one']);
+    $unsafeHistoryTwo = cms_content_json_save('page', $unsafeHistoryId, ['title' => 'safe two'], $unsafeHistoryOne['hash']);
+    $unsafeHistoryPaths = cms_content_json_paths('page', $unsafeHistoryId);
+    $unsafeHistoryLock = cms_content_json_open_lock($unsafeHistoryPaths['lock']);
+    $assert(flock($unsafeHistoryLock, LOCK_EX | LOCK_NB), 'mismatch test obtains exclusive content lock');
+    try {
+        $throws(
+            static fn () => cms_content_json_purge_history_locked(
+                $unsafeHistoryPaths,
+                'page',
+                $unsafeHistoryId,
+                str_repeat('0', 64)
+            ),
+            'history purge rejects a SQL/current hash mismatch'
+        );
+        $assert(is_file($unsafeHistoryPaths['current']), 'hash mismatch preserves current source');
+        $assert(count(array_diff(scandir($unsafeHistoryPaths['revisions']) ?: [], ['.', '..'])) === 2, 'hash mismatch preserves all revision files');
+    } finally {
+        flock($unsafeHistoryLock, LOCK_UN);
+        fclose($unsafeHistoryLock);
+    }
+
     $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
     $heldLock = fopen($lockPath, 'c+b');
     $assert(is_resource($heldLock) && flock($heldLock, LOCK_EX | LOCK_NB), 'test writer lock acquired');
