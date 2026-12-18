@@ -306,6 +306,25 @@ function cms_menu_repository_delete(PDO $pdo, int $menuId): bool
 }
 
 
+/** Save a bounded, script-free custom HTML fragment for the selected menu. */
+function cms_menu_repository_update_html(PDO $pdo, int $menuId, mixed $html): bool
+{
+    if ($menuId < 1 || !is_string($html) || strlen($html) > 524288
+        || preg_match('//u', $html) !== 1
+        || preg_match('/<\s*(?:script|iframe|object|embed|form|input|button|base|meta)\b|\son[a-z]+\s*=|javascript\s*:/i', $html) === 1) {
+        throw new InvalidArgumentException('HTML منو معتبر نیست یا شامل محتوای اجرایی ناامن است.');
+    }
+    $statement = $pdo->prepare('UPDATE site_menus SET custom_html = :html WHERE id = :id');
+    $statement->execute(['html' => $html, 'id' => $menuId]);
+    if ($statement->rowCount() > 0) {
+        cms_menu_repository_notify_multilingual($pdo);
+        return true;
+    }
+    $exists = $pdo->prepare('SELECT 1 FROM site_menus WHERE id = :id');
+    $exists->execute(['id' => $menuId]);
+    return $exists->fetchColumn() !== false;
+}
+
 /** Load one published menu and only its active, already ordered navigation items. */
 function cms_menu_repository_find_published_by_slug(PDO $pdo, string $slug): ?array
 {
