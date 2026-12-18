@@ -1,5 +1,6 @@
 (() => {
 'use strict';
+// Background controls use a single media element and report the active section background explicitly.
 const root=document.querySelector('[data-content-builder]'),source=document.querySelector('[name="source_json"]'),titleInput=document.querySelector('[name="title"]');
 if(!root||!source||!source.form)return;
 const canvas=root.querySelector('[data-builder-canvas]'),outline=root.querySelector('[data-builder-outline]'),status=root.querySelector('[data-builder-status]'),htmlEditor=root.querySelector('[data-html-source]'),visualMode=root.querySelector('[data-mode-visual]'),codeMode=root.querySelector('[data-mode-code]');
@@ -339,8 +340,8 @@ const render=()=>{
    };
    const syncBackgroundSelection=()=>{
     const doc=frame.contentDocument,target=backgroundTarget(doc);if(!target)return;
-    const activeVariant=['background-dark','background-dark2','background-light'].find(name=>target.classList.contains(name));
     const hasMedia=!!target.querySelector(':scope > .cms-section-background__media,:scope > .hero-media,:scope > video.cms-video-background__media')||target.classList.contains('cms-video-background')||target.classList.contains('cms-image-background');
+    const activeVariant=hasMedia?null:['background-dark','background-dark2','background-light'].find(name=>target.classList.contains(name));
     backgroundOptions.forEach(({button,kind,value})=>{
      const active=kind==='palette'?activeVariant===value:!activeVariant&&hasMedia;
      button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));
