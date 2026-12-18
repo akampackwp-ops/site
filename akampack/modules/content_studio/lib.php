@@ -205,6 +205,44 @@ function content_studio_articles():array {
     $items=[];foreach(glob(content_studio_storage_root().'/articles/*.json')?:[]as$p){if(is_link($p)||!is_file($p))continue;$a=content_studio_json_read($p);$a['_file']=basename($p);$items[]=$a;}
     usort($items,static fn(array$a,array$b):int=>strcmp((string)($b['received_at']??''),(string)($a['received_at']??'')));return$items;
 }
+function content_studio_feedback_index_path():string{return content_studio_storage_root().'/feedback-index.json';}
+function content_studio_feedback_index_read():array {
+    return content_studio_json_read(content_studio_feedback_index_path(),['schema'=>1,'updated_at'=>gmdate(DATE_ATOM),'items'=>[]]);
+}
+function content_studio_feedback_index_publish(array $index):void {
+    $path='.kaveh/orders/content-studio-feedback-index.json';
+    try{$current=content_studio_github_file_read($path);if(json_encode($current['data']['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)===json_encode($index['items']??[],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES))return;content_studio_github_file_write($path,$index,'content-studio: publish editorial feedback index',$current['sha']);}
+    catch(RuntimeException $e){if(!str_contains($e->getMessage(),'پیدا نشد'))throw $e;content_studio_github_file_write($path,$index,'content-studio: create editorial feedback index');}
+}
+function content_studio_feedback_sync_article(array $article,string $file):void {
+    $index=content_studio_feedback_index_read();$items=is_array($index['items']??null)?$index['items']:[];
+    $entry=['article_file'=>$file,'order_id'=>(string)($article['order_id']??''),'title'=>(string)($article['title']??''),'slug'=>(string)($article['slug']??''),'rating'=>(string)($article['feedback']['rating']??'unrated'),'archived'=>(bool)($article['feedback']['archived']??false),'note'=>(string)($article['feedback']['note']??''),'updated_at'=>(string)($article['feedback']['updated_at']??$article['received_at']??gmdate(DATE_ATOM)),'history'=>array_slice(is_array($article['feedback']['history']??null)?$article['feedback']['history']:[],-12)];
+    $found=false;foreach($items as$i=>$item){if(is_array($item)&&($item['article_file']??'')===$file){$items[$i]=$entry;$found=true;break;}}
+    if(!$found)$items[]=$entry;
+    $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=array_values($items);
+    content_studio_json_write(content_studio_feedback_index_path(),$index);content_studio_feedback_index_publish($index);
+}
+function content_studio_article_feedback_action(string $file,string $action,string $note='',string $title=''):array {
+    if(!in_array($action,['like','dislike','edit_title','archive','restore'],true))throw new InvalidArgumentException('عملیات بازخورد معتبر نیست.');
+    if(strlen($note)>1200||preg_match('//u',$note)!==1)throw new InvalidArgumentException('توضیح بازخورد معتبر نیست.');
+    $path=content_studio_article_path($file);$article=content_studio_json_read($path);$feedback=is_array($article['feedback']??null)?$article['feedback']:['rating'=>'unrated','archived'=>false,'note'=>'','history'=>[]];
+    if($action==='edit_title'){
+        $title=trim($title);if($title===''||strlen($title)>360||preg_match('//u',$title)!==1)throw new InvalidArgumentException('عنوان باید بین ۱ تا ۳۶۰ نویسه باشد.');
+        $article['title']=$title;
+    }elseif($action==='like'||$action==='dislike'){$feedback['rating']=$action;}
+    elseif($action==='archive'){$feedback['archived']=true;}
+    elseif($action==='restore'){$feedback['archived']=false;}
+    if($note!=='')$feedback['note']=$note;
+    $event=['action'=>$action,'at'=>gmdate(DATE_ATOM)];if($note!=='')$event['note']=$note;if($action==='edit_title')$event['title']=$title;
+    $history=is_array($feedback['history']??null)?$feedback['history']:[];$history[]=$event;$feedback['history']=array_slice($history,-50);$feedback['updated_at']=$event['at'];
+    $article['feedback']=$feedback;content_studio_json_write($path,$article);
+    $topic=content_studio_topic_index_read();$items=is_array($topic['items']??null)?$topic['items']:[];$sig=content_studio_topic_signature($article);$sig['order_id']=(string)($article['order_id']??'');$sig['article_file']=$file;$sig['indexed_at']=gmdate(DATE_ATOM);
+    $replaced=false;foreach($items as$i=>$item){if(is_array($item)&&($item['article_file']??'')===$file){$items[$i]=$sig;$replaced=true;break;}}
+    if(!$replaced&&$sig['title']!=='')$items[]=$sig;
+    $topic['items']=array_values($items);$topic['updated_at']=gmdate(DATE_ATOM);content_studio_json_write(content_studio_topic_index_path(),$topic);content_studio_topic_index_publish($topic);
+    content_studio_feedback_sync_article($article,$file);
+    return $article;
+}
 function content_studio_schedule_save(array $article,string $file,string $schedule,string $type):void {
     if(!in_array($type,['website','social'],true))throw new InvalidArgumentException('نوع صف انتشار معتبر نیست.');
     $date=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$schedule);$errors=DateTimeImmutable::getLastErrors();
