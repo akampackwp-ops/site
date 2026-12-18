@@ -119,6 +119,8 @@ $audit = (string) file_get_contents($root . '/app/security_audit.php');
 $userEdit = (string) file_get_contents($root . '/admin/user-edit.php');
 $assert(str_contains($audit, "'profile_updated'"), 'successful profile updates are accepted by the security audit allowlist');
 $assert(str_contains($audit, "'profile_and_password_updated'"), 'successful profile and password updates are accepted by the security audit allowlist');
+$assert(str_contains($audit, "'backup_download_requested'"), 'backup download requests are accepted by the security audit allowlist');
+$assert(str_contains($settings, "cms_security_audit_log('backup_download_requested'"), 'private backup downloads emit a security audit event');
 foreach (['full_site_backup_created', 'database_tables_optimized', 'content_revision_history_purged'] as $maintenanceEvent) {
     $assert(str_contains($audit, "'" . $maintenanceEvent . "'"), $maintenanceEvent . ' is accepted by the security audit allowlist');
 }
