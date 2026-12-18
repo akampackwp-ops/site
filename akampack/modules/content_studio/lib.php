@@ -385,7 +385,10 @@ function content_studio_queue_retry(string $queueFile):array {
 }
 
 function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,string $file):array {
+    $lock=content_studio_queue_control_lock();
+    try{
     if(content_studio_article_is_deleted($file))throw new InvalidArgumentException('مقاله حذف‌شده قابل تبدیل به پیش‌نویس نیست.');
+    $article=content_studio_json_read(content_studio_article_path($file));
     if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('مقاله بایگانی‌شده قابل تبدیل به پیش‌نویس نیست؛ ابتدا آن را بازگردانید.');
     $state=$article['state']??[];if(!is_array($state['website_image']??null))throw new InvalidArgumentException('ابتدا تصویر مخصوص وب‌سایت را بارگذاری کنید.');
     if(is_array($state['cms_draft']??null))throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً ساخته شده است.');
@@ -416,4 +419,5 @@ function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,st
     $content=['title'=>$title,'sections'=>$sections,'translation_targets'=>is_array($article['translation_targets']??null)?$article['translation_targets']:[],'related_keywords'=>is_array($article['related_keywords']??null)?$article['related_keywords']:[],'featured_image'=>['id'=>$imgId,'url'=>$imageUrl,'alt_text'=>$imageAlt],'categories'=>is_array($article['categories']??null)?$article['categories']:[],'tags'=>is_array($article['tags']??null)?$article['tags']:[],'internal_links'=>is_array($article['internal_links']??null)?$article['internal_links']:[],'external_links'=>is_array($article['external_links']??null)?$article['external_links']:[],'social'=>is_array($article['social']??null)?$article['social']:[]];
     $created=cms_content_repository_create_draft($pdo,$actorId,$meta,$content);
     $article['state']['cms_draft']=['public_id'=>$created['public_id'],'source_hash'=>$created['source_hash'],'actor_id'=>$actorId,'content_type'=>'article','created_at'=>gmdate(DATE_ATOM),'status'=>'draft'];content_studio_json_write(content_studio_article_path($file),$article);return$created;
+    }finally{content_studio_queue_control_unlock($lock);}
 }
