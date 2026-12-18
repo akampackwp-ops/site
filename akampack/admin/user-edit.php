@@ -12,17 +12,14 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     http_response_code(405);
     exit('روش درخواست مجاز نیست.');
 }
-$actor = cms_require_permission('users.manage');
+$actor = cms_require_login();
+$canManageUsers = cms_user_has_permission((int) $actor['id'], 'users.manage');
 $canManageRoles = cms_user_has_permission((int) $actor['id'], 'roles.manage');
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
         cms_security_audit_log('user_management_csrf_rejected', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         http_response_code(403);
         exit('درخواست معتبر نیست.');
-    }
-    if (!$canManageRoles) {
-        http_response_code(403);
-        exit('اجازه تغییر نقش کاربران را ندارید.');
     }
 }
 $idSource = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? ($_POST['user_id'] ?? null) : ($_GET['id'] ?? null);
@@ -41,18 +38,36 @@ $actorSuperAdminQuery = $pdo->prepare(
 );
 $actorSuperAdminQuery->execute(['user_id' => (int) $actor['id']]);
 $canManageSuperAdmin = $actorSuperAdminQuery->fetchColumn() !== false;
-$userQuery = $pdo->prepare('SELECT id, username, status, created_at FROM users WHERE id = :id');
+$userQuery = $pdo->prepare('SELECT id, username, first_name, last_name, status, created_at FROM users WHERE id = :id');
 $userQuery->execute(['id' => $userId]);
 $target = $userQuery->fetch();
 if (!$target) {
     http_response_code(404);
     exit('کاربر پیدا نشد.');
 }
-$roles = $pdo->query(
-    $canManageSuperAdmin
-        ? 'SELECT id, name, slug FROM roles ORDER BY is_system DESC, name ASC'
-        : "SELECT id, name, slug FROM roles WHERE slug <> 'super_admin' ORDER BY is_system DESC, name ASC"
-)->fetchAll();
+$isSelf = (int) $actor['id'] === $userId;
+if (!$isSelf && !$canManageUsers) {
+    http_response_code(403);
+    exit('اجازه مشاهده یا مدیریت این حساب را ندارید.');
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $action = $_POST['action'] ?? '';
+    if ($action === 'roles' && !$canManageSuperAdmin) {
+        http_response_code(403);
+        exit('فقط مدیرکل می‌تواند نقش کاربران را تغییر دهد.');
+    }
+    if ($action === 'profile' && !$isSelf) {
+        http_response_code(403);
+        exit('ویرایش اطلاعات شخصی فقط برای صاحب حساب مجاز است.');
+    }
+    if (!in_array($action, ['roles', 'profile'], true)) {
+        http_response_code(400);
+        exit('نوع درخواست معتبر نیست.');
+    }
+}
+$roles = $canManageSuperAdmin
+    ? $pdo->query('SELECT id, name, slug FROM roles ORDER BY is_system DESC, name ASC')->fetchAll()
+    : [];
 $roleIds = array_map(static fn (array $role): int => (int) $role['id'], $roles);
 $assignedQuery = $pdo->prepare(
     'SELECT r.id, r.name, r.slug FROM user_roles ur
@@ -64,7 +79,82 @@ $assigned = $assignedQuery->fetchAll();
 $assignedIds = array_map(static fn (array $role): int => (int) $role['id'], $assigned);
 $error = '';
 $success = '';
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'profile') {
+    $firstName = trim((string) ($_POST['first_name'] ?? ''));
+    $lastName = trim((string) ($_POST['last_name'] ?? ''));
+    $currentPassword = $_POST['current_password'] ?? '';
+    $newPassword = $_POST['new_password'] ?? '';
+    $passwordConfirmation = $_POST['new_password_confirm'] ?? '';
+    $validName = static function (string $value): bool {
+        $length = preg_match_all('/./us', $value);
+        return $value !== '' && $length !== false && $length <= 100
+            && strlen($value) <= 400 && preg_match('/[\\x00-\\x1F\\x7F]/', $value) !== 1;
+    };
+    if (!$validName($firstName) || !$validName($lastName)) {
+        $error = 'نام و نام خانوادگی را به‌درستی وارد کنید؛ هرکدام حداکثر ۱۰۰ نویسه باشند.';
+    } elseif (!is_string($currentPassword) || !is_string($newPassword) || !is_string($passwordConfirmation)) {
+        $error = 'اطلاعات گذرواژه معتبر نیست.';
+    } else {
+        $changePassword = $currentPassword !== '' || $newPassword !== '' || $passwordConfirmation !== '';
+        if ($changePassword && ($currentPassword === '' || strlen($currentPassword) > 4096
+            || strlen($newPassword) < 14 || strlen($newPassword) > 4096
+            || !hash_equals($newPassword, $passwordConfirmation))) {
+            $error = 'برای تغییر گذرواژه، گذرواژه فعلی و گذرواژه جدید معتبر را همراه با تکرار یکسان وارد کنید.';
+        } else {
+            try {
+                $pdo->beginTransaction();
+                $lock = $pdo->prepare("SELECT password_hash, auth_version FROM users WHERE id = :id AND status = 'active' FOR UPDATE");
+                $lock->execute(['id' => $userId]);
+                $lockedUser = $lock->fetch(PDO::FETCH_ASSOC);
+                if (!is_array($lockedUser) || !is_string($lockedUser['password_hash'] ?? null)) {
+                    throw new RuntimeException('Active account is unavailable.');
+                }
+                $newHash = null;
+                if ($changePassword) {
+                    if (!password_verify($currentPassword, $lockedUser['password_hash'])) {
+                        throw new DomainException('گذرواژه فعلی صحیح نیست.');
+                    }
+                    if (password_verify($newPassword, $lockedUser['password_hash'])) {
+                        throw new DomainException('گذرواژه جدید باید با گذرواژه فعلی متفاوت باشد.');
+                    }
+                    $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+                    if (!is_string($newHash)) {
+                        throw new RuntimeException('Password hashing failed.');
+                    }
+                }
+                if ($changePassword) {
+                    $save = $pdo->prepare('UPDATE users SET first_name = :first_name, last_name = :last_name, password_hash = :password_hash, auth_version = auth_version + 1 WHERE id = :id AND auth_version = :auth_version');
+                    $save->execute(['first_name' => $firstName, 'last_name' => $lastName, 'password_hash' => $newHash, 'id' => $userId, 'auth_version' => (int) $lockedUser['auth_version']]);
+                } else {
+                    $save = $pdo->prepare('UPDATE users SET first_name = :first_name, last_name = :last_name WHERE id = :id AND auth_version = :auth_version');
+                    $save->execute(['first_name' => $firstName, 'last_name' => $lastName, 'id' => $userId, 'auth_version' => (int) $lockedUser['auth_version']]);
+                }
+                $pdo->commit();
+                if ($changePassword) {
+                    if (!session_regenerate_id(true)) {
+                        cms_auth_clear_session();
+                        http_response_code(503);
+                        exit('اطلاعات ذخیره شد، اما نوسازی نشست ناموفق بود؛ دوباره وارد شوید.');
+                    }
+                    $_SESSION['cms_auth_version'] = (int) $lockedUser['auth_version'] + 1;
+                    unset($_SESSION['cms_csrf']);
+                    $_SESSION['cms_session_rotated_at'] = time();
+                    $_SESSION['cms_last_activity'] = time();
+                }
+                cms_security_audit_log($changePassword ? 'profile_and_password_updated' : 'profile_updated', (string) $userId, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+                header('Location: ' . CMS_BASE_PATH . '/admin/user-edit.php?id=' . $userId . '&saved=1', true, 303);
+                exit;
+            } catch (DomainException $exception) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                $error = $exception->getMessage();
+            } catch (Throwable $exception) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                error_log('CMS user profile update failed: ' . $exception->getCode());
+                $error = 'ذخیره اطلاعات حساب انجام نشد؛ دوباره تلاش کنید.';
+            }
+        }
+    }
+} elseif (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $submitted = $_POST['role_ids'] ?? [];
     if (!is_array($submitted) || count($submitted) > count($roles)) {
         $error = 'فهرست نقش‌های انتخاب‌شده معتبر نیست.';
@@ -218,6 +308,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 
 if (isset($_GET['updated'])) { $success = 'نقش‌های کاربر با موفقیت به‌روزرسانی شدند.'; }
+if (isset($_GET['saved'])) { $success = 'اطلاعات حساب با موفقیت ذخیره شد.'; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
     $assignedQuery->execute(['user_id' => $userId]);
     $assigned = $assignedQuery->fetchAll();
@@ -241,12 +332,31 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
 <?php if ($success !== ''): ?><div class="notice ok" role="status" aria-live="polite"><?= cms_escape($success) ?></div><?php endif; ?>
 <section class="panel">
-<h2><?= cms_escape((string) $target['username']) ?></h2>
+<h2>اطلاعات حساب</h2>
+<p class="hint">نام کاربری: <strong><?= cms_escape((string) $target['username']) ?></strong></p>
 <p class="hint">وضعیت حساب: <?= $target['status'] === 'active' ? 'فعال' : 'غیرفعال' ?></p>
-<?php if ($canManageRoles): ?>
+<p class="hint">تاریخ ایجاد حساب: <?= cms_escape((string) $target['created_at']) ?></p>
+<?php if ($isSelf): ?>
+<form method="post" autocomplete="off" class="user-profile-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="user_id" value="<?= (int) $userId ?>">
+<input type="hidden" name="action" value="profile">
+<h3>اطلاعات شخصی</h3>
+<label>نام<input type="text" name="first_name" maxlength="100" required value="<?= cms_escape((string) ($target['first_name'] ?? '')) ?>"></label>
+<label>نام خانوادگی<input type="text" name="last_name" maxlength="100" required value="<?= cms_escape((string) ($target['last_name'] ?? '')) ?>"></label>
+<h3>تغییر گذرواژه</h3>
+<p class="hint">در صورت نیاز به تغییر گذرواژه، هر سه فیلد زیر را تکمیل کنید؛ گذرواژه جدید حداقل ۱۴ نویسه باشد.</p>
+<label>گذرواژه فعلی<input type="password" name="current_password" maxlength="4096" autocomplete="current-password"></label>
+<label>گذرواژه جدید<input type="password" name="new_password" minlength="14" maxlength="4096" autocomplete="new-password"></label>
+<label>تکرار گذرواژه جدید<input type="password" name="new_password_confirm" minlength="14" maxlength="4096" autocomplete="new-password"></label>
+<button class="primary" type="submit">ذخیره اطلاعات حساب</button>
+</form>
+<?php endif; ?>
+<?php if ($canManageSuperAdmin): ?>
 <form method="post"<?= $error !== '' ? ' aria-describedby="form-error"' : '' ?>>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="user_id" value="<?= (int) $userId ?>">
+<input type="hidden" name="action" value="roles">
 <h3>نقش‌های این کاربر</h3>
 <p class="hint">نقش‌ها را در همین صفحه انتخاب کنید. مجوزهای هر نقش از تنظیمات داخلی سامانه پیروی می‌کنند.</p>
 <div class="role-options">
@@ -258,7 +368,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 </form>
 <?php else: ?>
 <p>نقش‌های فعلی: <?= cms_escape(implode('، ', array_map(static fn (array $role): string => (string) $role['name'], $assigned)) ?: 'بدون نقش') ?></p>
-<p class="hint">برای تغییر نقش این حساب، مجوز مدیریت نقش‌ها لازم است.</p>
 <?php endif; ?>
 </section>
 </main>
