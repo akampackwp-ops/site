@@ -786,6 +786,15 @@ function cms_migration_menus_schema_state(PDO $pdo): string
             'created_at' => 'timestamp', 'updated_at' => 'timestamp',
         ],
     ];
+    // Migration 016 legitimately extends these tables. Migration 010 must
+    // validate its original columns while allowing only those reviewed additions.
+    $allowedLaterColumns = [
+        'site_menus' => ['custom_html' => 'mediumtext'],
+        'site_menu_items' => [
+            'link_type' => "enum('static','dynamic')",
+            'content_id' => 'bigint unsigned',
+        ],
+    ];
     $columns = $pdo->query(
         "SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE
          FROM information_schema.COLUMNS
@@ -799,11 +808,13 @@ function cms_migration_menus_schema_state(PDO $pdo): string
     foreach ($columns as $column) {
         $table = $column['TABLE_NAME'] ?? '';
         $name = $column['COLUMN_NAME'] ?? '';
-        if (!isset($expected[$table][$name])) {
+        $isOriginalColumn = isset($expected[$table][$name]);
+        $isReviewedLaterColumn = isset($allowedLaterColumns[$table][$name]);
+        if (!$isOriginalColumn && !$isReviewedLaterColumn) {
             return 'inconsistent';
         }
         $type = strtolower((string) ($column['COLUMN_TYPE'] ?? ''));
-        $wanted = $expected[$table][$name];
+        $wanted = $isOriginalColumn ? $expected[$table][$name] : $allowedLaterColumns[$table][$name];
         if ($type !== $wanted
             && !($wanted === 'bigint unsigned' && $type === 'bigint(20) unsigned')
             && !($wanted === 'int unsigned' && $type === 'int(10) unsigned')) {
