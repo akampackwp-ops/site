@@ -57,6 +57,6 @@ $assert(str_contains($googleAdmin, "cms_require_permission('settings.manage')"),
 $googleLib = (string) file_get_contents($root . '/modules/google_reports/lib.php');
 $assert(str_contains($googleLib, 'google_reports_sync_deliveries_unlocked'), 'Google Reports has a locked delivery import implementation');
 $assert(str_contains($googleLib, 'delivery-sync.lock'), 'Google Reports serializes concurrent delivery imports');
-$assert(str_contains($googleLib, '$local[\\'snapshot_id\\']'), 'Google Reports imports only analyses tied to a saved snapshot');
+$assert(str_contains($googleLib, "\$local['snapshot_id']"), 'Google Reports imports only analyses tied to a saved snapshot');
 
 echo "Module contract smoke checks passed: {$assertions} assertions.\n";
