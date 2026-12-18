@@ -13,6 +13,7 @@
     "meta_description": "توضیح متای مستقل",
     "focus_keyword": "کلمه کلیدی اصلی",
     "related_keywords": ["کلمه کلیدی مرتبط"],
+    "translation_targets": ["de", "en"],
     "categories": ["دسته‌بندی"],
     "tags": ["برچسب"],
     "sections": [{"level": 2, "heading":"عنوان بخش اصلی","body":"متن کامل و پاراگراف‌بندی‌شده مقاله"}, {"level": 3, "heading":"زیرعنوان","body":"توضیحات تکمیلی این زیرعنوان"}],
