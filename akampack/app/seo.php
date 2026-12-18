@@ -159,7 +159,7 @@ function cms_seo_settings_save(array $input): array
     if (is_link($directory) || is_link($path) || (file_exists($path) && !is_file($path))) {
         throw new RuntimeException('مسیر فایل تنظیمات سئو امن نیست.');
     }
-    $json = json_encode($settings, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\\n";
+    $json = json_encode($settings, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
     $temporary = $path . '.tmp.' . bin2hex(random_bytes(12));
     $handle = @fopen($temporary, 'x+b');
     if (!is_resource($handle)) {
@@ -256,17 +256,17 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings): string
         }
         $urls[] = ['loc' => cms_seo_canonical_url($settings, $type, $slug), 'lastmod' => $lastmod];
     }
-    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\\n";
-    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\\n";
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     foreach ($urls as $url) {
         if (!is_string($url['loc'] ?? null) || $url['loc'] === '') continue;
         $xml .= '<url><loc>' . htmlspecialchars($url['loc'], ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc>';
         if (is_string($url['lastmod'] ?? null)) {
             $xml .= '<lastmod>' . htmlspecialchars($url['lastmod'], ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</lastmod>';
         }
-        $xml .= '</url>' . "\\n";
+        $xml .= '</url>' . "\n";
     }
-    return $xml . '</urlset>' . "\\n";
+    return $xml . '</urlset>' . "\n";
 }
 
 function cms_seo_robots_text(array $settings): string
@@ -280,5 +280,5 @@ function cms_seo_robots_text(array $settings): string
     if (!empty($settings['sitemap_enabled']) && !empty($settings['site_url'])) {
         $lines[] = 'Sitemap: ' . rtrim((string) $settings['site_url'], '/') . '/sitemap.xml';
     }
-    return implode("\\n", $lines) . "\\n";
+    return implode("\n", $lines) . "\n";
 }
