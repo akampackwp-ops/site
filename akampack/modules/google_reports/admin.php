@@ -49,7 +49,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             exit;
         }elseif($action==='save_ga4_property'){
             $propertyId=$_POST['property_id']??'';
-            if(!is_string($propertyId)||!preg_match('/\\A[0-9]{5,20}\\z/D',$propertyId))throw new InvalidArgumentException('شناسه Property آنالیتیکس معتبر نیست.');
+            if(!is_string($propertyId)||!preg_match('/\A[0-9]{5,20}\z/D',$propertyId))throw new InvalidArgumentException('شناسه Property آنالیتیکس معتبر نیست.');
             $path=google_reports_config_path();$stored=google_reports_json_read($path,['schema'=>1]);
             $available=is_array($stored['ga4_properties']??null)?$stored['ga4_properties']:[];
             $valid=false;foreach($available as $item){if(is_array($item)&&($item['id']??'')===$propertyId){$valid=true;break;}}
