@@ -277,6 +277,10 @@ function cms_modules_catalog(): array
     foreach (new DirectoryIterator($root) as $entry) {
         if ($entry->isDot() || !$entry->isDir() || $entry->isLink()) continue;
         $slug = $entry->getFilename();
+        // Only directories carrying a module manifest are modules. Ignore
+        // unrelated/leftover folders (for example an empty "seo" directory).
+        $manifestPath = $entry->getPathname() . DIRECTORY_SEPARATOR . 'module.json';
+        if (is_link($manifestPath) || !is_file($manifestPath)) continue;
         try {
             $manifest = cms_module_manifest($slug);
             $record = $state[$slug] ?? null;
