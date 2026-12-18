@@ -6,6 +6,11 @@ require_once dirname(__DIR__) . '/app/module_manager.php';
 
 cms_admin_security_headers();
 cms_require_permission('settings.manage');
+if (array_diff(array_keys($_GET), ['mode']) !== []
+    || (isset($_GET['mode']) && (!is_string($_GET['mode']) || $_GET['mode'] !== 'ai'))) {
+    http_response_code(400);
+    exit('پارامترهای دریافت بسته ترجمه معتبر نیستند.');
+}
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     header('Allow: GET, HEAD');
     http_response_code(405);
