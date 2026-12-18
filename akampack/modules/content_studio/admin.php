@@ -47,11 +47,14 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   }elseif($action==='upload_image'){
    cms_require_permission('media.manage');$file=$_POST['article_file']??'';$slot=$_POST['image_slot']??'';$alt=$_POST['alt_text']??'';
    if(!is_string($file)||!is_string($slot)||!in_array($slot,['website_image','social_image'],true)||!is_string($alt))throw new InvalidArgumentException('اطلاعات تصویر معتبر نیست.');
-   $path=content_studio_article_path($file);$article=content_studio_json_read($path);if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('برای مقاله بایگانی‌شده نمی‌توان تصویر بارگذاری یا جایگزین کرد.');if($slot==='website_image'&&(is_array($article['state']['cms_draft']??null)||!empty($article['state']['website_schedule_at'])))throw new InvalidArgumentException('تصویر وب‌سایت پس از ساخت پیش‌نویس یا ورود به صف قابل‌جایگزینی نیست.');if($slot==='social_image'&&!empty($article['state']['social_schedule_at']))throw new InvalidArgumentException('تصویر شبکه اجتماعی پس از ورود به صف قابل‌جایگزینی نیست.');$upload=$_FILES['image']??null;
-   if(!is_array($upload)||($upload['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK)throw new InvalidArgumentException('تصویر به‌درستی دریافت نشد.');
-   $media=cms_media_repository_create(cms_auth_db(),(int)$actor['id'],$upload,$alt);
-   $article['state'][$slot]=['public_id'=>$media['public_id'],'url'=>CMS_BASE_PATH.'/media.php?id='.rawurlencode($media['public_id']),'alt_text'=>$alt,'mime_type'=>$media['mime_type'],'saved_at'=>gmdate(DATE_ATOM)];
-   content_studio_json_write($path,$article);$notice=$slot==='website_image'?'تصویر وب‌سایت ذخیره شد.':'تصویر شبکه اجتماعی ذخیره شد.';
+   $queueLock=content_studio_queue_control_lock();
+   try{
+    $path=content_studio_article_path($file);$article=content_studio_json_read($path);if(!empty($article['feedback']['archived']))throw new InvalidArgumentException('برای مقاله بایگانی‌شده نمی‌توان تصویر بارگذاری یا جایگزین کرد.');if($slot==='website_image'&&(is_array($article['state']['cms_draft']??null)||!empty($article['state']['website_schedule_at'])))throw new InvalidArgumentException('تصویر وب‌سایت پس از ساخت پیش‌نویس یا ورود به صف قابل‌جایگزینی نیست.');if($slot==='social_image'&&!empty($article['state']['social_schedule_at']))throw new InvalidArgumentException('تصویر شبکه اجتماعی پس از ورود به صف قابل‌جایگزینی نیست.');$upload=$_FILES['image']??null;
+    if(!is_array($upload)||($upload['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK)throw new InvalidArgumentException('تصویر به‌درستی دریافت نشد.');
+    $media=cms_media_repository_create(cms_auth_db(),(int)$actor['id'],$upload,$alt);
+    $article['state'][$slot]=['public_id'=>$media['public_id'],'url'=>CMS_BASE_PATH.'/media.php?id='.rawurlencode($media['public_id']),'alt_text'=>$alt,'mime_type'=>$media['mime_type'],'saved_at'=>gmdate(DATE_ATOM)];
+    content_studio_json_write($path,$article);$notice=$slot==='website_image'?'تصویر وب‌سایت ذخیره شد.':'تصویر شبکه اجتماعی ذخیره شد.';
+   }finally{content_studio_queue_control_unlock($queueLock);}
   }elseif($action==='create_draft'){
    $file=$_POST['article_file']??'';if(!is_string($file))throw new InvalidArgumentException('شناسه مقاله معتبر نیست.');
    $article=content_studio_json_read(content_studio_article_path($file));$created=content_studio_create_cms_draft(cms_auth_db(),(int)$actor['id'],$article,$file);
