@@ -142,8 +142,8 @@ function google_reports_collect_snapshot(string $trigger='manual'): array {
     $gscAllowed=array_column(is_array($c['gsc_sites']??null)?$c['gsc_sites']:[],'site_url');
     if($property!==''&&!in_array($property,$gaAllowed,true))throw new RuntimeException('Property انتخابی GA4 در فهرست مجاز حساب نیست؛ فهرست‌ها را تازه‌سازی کنید.');
     if($site!==''&&!in_array($site,$gscAllowed,true))throw new RuntimeException('Property انتخابی Search Console در فهرست مجاز حساب نیست؛ فهرست‌ها را تازه‌سازی کنید.');
-    $access=google_reports_access_token();$schedule=google_reports_schedule();$zone=new DateTimeZone((string)($schedule['timezone']??'Asia/Tehran'));$end=new DateTimeImmutable('yesterday',$zone);$start=$end->modify('-59 days');
-    $period=['start_date'=>$start->format('Y-m-d'),'end_date'=>$end->format('Y-m-d'),'days'=>60,'timezone'=>$zone->getName()];
+    $access=google_reports_access_token();$schedule=google_reports_schedule();$zone=new DateTimeZone((string)($schedule['timezone']??'Asia/Tehran'));$end=new DateTimeImmutable('yesterday',$zone);$reportDays=max(1,min(90,(int)($schedule['interval_days']??30)));$start=$end->modify('-'.($reportDays-1).' days');
+    $period=['start_date'=>$start->format('Y-m-d'),'end_date'=>$end->format('Y-m-d'),'days'=>$reportDays,'timezone'=>$zone->getName()];
     $data=['ga4'=>['status'=>'not_selected'],'gsc'=>['status'=>'not_selected']];$errors=[];
     if($property!==''){try{$data['ga4']=['status'=>'ok','property_id'=>$property,'reports'=>google_reports_run_ga4($property,$period['start_date'],$period['end_date'],$access)];}catch(Throwable $e){$data['ga4']=['status'=>'error','message'=>$e->getMessage()];$errors[]='GA4: '.$e->getMessage();}}
     if($site!==''){try{$data['gsc']=['status'=>'ok','property'=>$site,'reports'=>google_reports_run_gsc($site,$period['start_date'],$period['end_date'],$access)];}catch(Throwable $e){$data['gsc']=['status'=>'error','message'=>$e->getMessage()];$errors[]='Search Console: '.$e->getMessage();}}
