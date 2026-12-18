@@ -108,15 +108,21 @@ function content_studio_topic_index_publish(array $index):void {
 
 function content_studio_config_path():string{return content_studio_storage_root().'/connection.json';}
 function content_studio_config():array {
-    $config=content_studio_json_read(content_studio_config_path(),['schema'=>1,'repository'=>'','branch'=>'main','token'=>'']);
+    $config=content_studio_json_read(content_studio_config_path(),['schema'=>1,'repository'=>'','branch'=>'main','token'=>'','site_url'=>'']);
     $stored=$config['token']??'';
     $config['token']=is_array($stored)?content_studio_social_decrypt($stored):(is_string($stored)?$stored:'');
     return $config;
 }
-function content_studio_config_save(string $repository,string $branch,string $token):void {
+function content_studio_config_save(string $repository,string $branch,string $token,string $siteUrl=''):void {
     if(preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repository)!==1||preg_match('/\A[a-zA-Z0-9._\/-]{1,120}\z/D',$branch)!==1||str_contains($branch,'..')||($token!==''&&(strlen($token)<20||strlen($token)>500))) throw new InvalidArgumentException('اطلاعات اتصال GitHub معتبر نیست.');
+    $siteUrl=trim($siteUrl);
+    if($siteUrl!==''){
+        $parts=parse_url($siteUrl);
+        if(!is_array($parts)||strtolower((string)($parts['scheme']??''))!=='https'||empty($parts['host'])||isset($parts['user'])||isset($parts['pass'])||isset($parts['query'])||isset($parts['fragment'])||!in_array((string)($parts['path']??''),['','/'],true)||(int)($parts['port']??443)!==443||filter_var($siteUrl,FILTER_VALIDATE_URL)===false)throw new InvalidArgumentException('نشانی اصلی سایت باید یک دامنه HTTPS بدون مسیر اضافی باشد.');
+        $siteUrl='https://'.strtolower((string)$parts['host']);
+    }
     $old=content_studio_config();if($token==='')$token=(string)($old['token']??'');if($token==='')throw new InvalidArgumentException('توکن دسترسی GitHub را وارد کنید.');
-    content_studio_json_write(content_studio_config_path(),['schema'=>1,'repository'=>$repository,'branch'=>$branch,'token'=>content_studio_social_encrypt($token),'updated_at'=>gmdate(DATE_ATOM)]);
+    content_studio_json_write(content_studio_config_path(),['schema'=>1,'repository'=>$repository,'branch'=>$branch,'token'=>content_studio_social_encrypt($token),'site_url'=>$siteUrl,'updated_at'=>gmdate(DATE_ATOM)]);
 }
 function content_studio_github_request(string $method,string $path,?array $payload=null):array {
     $cfg=content_studio_config();$repo=(string)($cfg['repository']??'');$token=(string)($cfg['token']??'');$method=strtoupper($method);
