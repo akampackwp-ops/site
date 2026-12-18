@@ -162,6 +162,13 @@ $assert(str_contains($googleLib, '$redirect = google_reports_expected_redirect_u
 $assert(str_contains($googleLib, 'google_reports_sync_deliveries_unlocked'), 'Google Reports has a locked delivery import implementation');
 $assert(str_contains($googleLib, 'delivery-sync.lock'), 'Google Reports serializes concurrent delivery imports');
 $assert(str_contains($googleLib, "\$local['snapshot_id']"), 'Google Reports imports only analyses tied to a saved snapshot');
+$seoPage = (string) file_get_contents($root . '/admin/seo.php');
+$assert(str_contains($seoPage, "missing_keyword"), 'SEO overview displays the missing-keyword metric');
+$seoImport = (string) file_get_contents($root . '/admin/seo-import.php');
+$assert(str_contains($seoImport, "cms_authorization_lock_permission"), 'SEO import rechecks authority inside its write transaction');
+$assert(str_contains($seoImport, "InvalidArgumentException ? 400 : 500"), 'SEO import distinguishes invalid packages from server errors');
+$seoExport = (string) file_get_contents($root . '/admin/seo-export.php');
+$assert(str_contains($seoExport, "http_response_code(500)"), 'SEO export reports server-side failures with HTTP 500');
 $seoService = (string) file_get_contents($root . '/modules/seo/package_service.php');
 $assert(str_contains($seoService, "\$current['slug'] !== \$item['slug']"), 'SEO import rejects packages with changed slugs');
 $assert(str_contains($seoService, "\$current['title'] !== \$item['title']"), 'SEO import rejects packages with changed titles');
