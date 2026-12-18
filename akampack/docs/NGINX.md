@@ -65,6 +65,7 @@ server {
     location / {
         rewrite ^/robots\.txt$ /robots.php last;
         rewrite ^/sitemap\.xml$ /sitemap.php last;
+        rewrite ^/blog/?$ /static.php?locale=fa-IR&type=archive last;
         rewrite ^/$ /static.php?locale=fa-IR&type=home last;
         rewrite ^/page/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=fa-IR&type=page&slug=$1 last;
         rewrite ^/article/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ /static.php?locale=fa-IR&type=article&slug=$1 last;
@@ -89,6 +90,7 @@ server {
 
 - درخواست مستقیم به `/config.php`، `/installed.lock`، `/app/auth.php` و فایل‌های داخل `/docs/` باید رد شود.
 - فایل‌های dotfile، dump دیتابیس، log و backup نباید پاسخ محتوایی بدهند.
+- `/robots.txt` و `/sitemap.xml` باید از endpointهای مشخص‌شده پاسخ معتبر بگیرند؛ هیچ PHP دیگری نباید به‌صورت عمومی اجرا شود.
 - مسیرهای login، admin و logout باید فقط از endpointهای مشخص‌شده عبور کنند.
 - فایل PHP دلخواه در پوشه عمومی نباید اجرا شود.
 - نصب در ریشه دامنه و زیرمسیر، پس از تنظیم دقیق locationها، جداگانه آزموده شود.
