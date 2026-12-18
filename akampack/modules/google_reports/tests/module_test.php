@@ -25,6 +25,7 @@ try{
     $assert(google_reports_next_due($schedule)===false,'scheduled report waits until start date');
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'0','start_date'=>$start,'timezone'=>'UTC']),'zero-day interval rejected');
     $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'7','start_date'=>'2026-99-99','timezone'=>'UTC']),'invalid start date rejected');
+    $throws(static fn()=>google_reports_schedule_save(['enabled'=>'1','interval_days'=>'7','start_date'=>$start,'timezone'=>'EST']),'timezone abbreviations are rejected in favor of IANA identifiers');
     google_reports_config_save(['repository'=>'owner/repository','branch'=>'main','github_token'=>str_repeat('x',32)]);
     $assert((google_reports_config()['github_token']??'')===str_repeat('x',32),'GitHub token decrypts for module use');
     $storedConfig=google_reports_json_read(google_reports_config_path());
@@ -42,6 +43,8 @@ try{
     $assert(!google_reports_delivery_is_valid($delivery,'different-file.json'),'delivery filename must match request ID');
     $badDelivery=$delivery;$badDelivery['analysis']['actions'][0]['priority']='urgent';
     $assert(!google_reports_delivery_is_valid($badDelivery,'gr-20261218-121212-abcdef12.json'),'invalid action priority rejected');
+    $rawConfig=google_reports_json_read(google_reports_config_path());$rawConfig['selected_ga4_property']='123456789';google_reports_json_write(google_reports_config_path(),$rawConfig);
+    $throws(static fn()=>google_reports_collect_snapshot('manual'),'selected GA4 property must exist in the cached allowed list');
     $disabled=google_reports_schedule_save(['enabled'=>'','interval_days'=>'14','start_date'=>$start,'timezone'=>'Europe/Berlin']);
     $assert(google_reports_next_due($disabled)===false,'disabled schedule never becomes due');
     echo 'Google Reports module tests passed ('.$checks." assertions).\n";
