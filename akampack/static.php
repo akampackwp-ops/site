@@ -14,7 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' && ($_SERVER['REQUEST_METHOD
     exit('روش درخواست مجاز نیست.');
 }
 
-define('CMS_SKIP_MODULE_BOOT', true);
+if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
 require_once __DIR__ . '/app/bootstrap.php';
 require_once __DIR__ . '/app/assets.php';
 require_once __DIR__ . '/app/seo.php';
