@@ -39,14 +39,14 @@ function google_reports_json_write(string $path, array $value): void {
     $handle = @fopen($tmp, 'x+b');
     if (!is_resource($handle)) throw new RuntimeException('فایل موقت ساخته نشد.');
     try {
-        if (PHP_OS_FAMILY !== 'Windows') @chmod($tmp, 0600);
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($tmp,0600)) throw new RuntimeException('مجوز فایل موقت خصوصی تنظیم نشد.');
         if (fwrite($handle, $json) !== strlen($json) || !fflush($handle)) throw new RuntimeException('ذخیره فایل کامل نشد.');
     } catch (Throwable $e) {
         fclose($handle); @unlink($tmp); throw $e;
     }
     fclose($handle);
     if (!@rename($tmp, $path)) { @unlink($tmp); throw new RuntimeException('ذخیره اتمیک فایل ناموفق بود.'); }
-    if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
+    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($path,0600)) throw new RuntimeException('مجوز فایل JSON خصوصی تنظیم نشد.');
 }
 function google_reports_key(): string {
     $path=google_reports_root().'/secret.key';
