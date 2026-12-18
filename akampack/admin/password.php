@@ -99,7 +99,7 @@ if (isset($_GET['changed'])) {
 <body>
 <?php $adminUser = $user; $activeSection = ''; $adminTitle = 'تغییر گذرواژه'; require __DIR__ . '/layout-start.php'; ?>
 <main>
-<a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a>
+
 <section class="panel">
 <h1>تغییر گذرواژه</h1>
 <p>برای تغییر گذرواژه، ابتدا گذرواژه فعلی را وارد کنید. گذرواژه جدید باید حداقل ۱۴ نویسه داشته باشد.</p>
