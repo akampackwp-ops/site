@@ -89,12 +89,15 @@ function content_studio_worker_process(int $limit=10):array {
                             $result['channels'][$platform]=['ok'=>true,'message'=>$sent['message'],'url'=>$sent['url']??'','provider_id'=>$sent['provider_id']??'','provider_status'=>$sent['provider_status']??''];
                         }catch(Throwable $sendError){$result['channels'][$platform]=['ok'=>false,'message'=>(function_exists('mb_substr')?mb_substr($sendError->getMessage(),0,700,'UTF-8'):substr($sendError->getMessage(),0,700))];}
                     }
-                    $successes=count(array_filter($result['channels'],static fn(array $r):bool=>!empty($r['ok'])));
-                    $failures=count($result['channels'])-$successes;
-                    $result['status']=$successes>0&&$failures===0?'sent':($successes>0?'partial_failed':'failed');
+                    $prior=is_array($item['previous_results']??null)?$item['previous_results']:[];
+                    $combined=array_merge($prior,$result['channels']);
+                    $allChannels=is_array($item['all_channels']??null)?$item['all_channels']:$channels;
+                    $successes=0;foreach($allChannels as $channel)if(!empty($combined[$channel]['ok']))$successes++;
+                    $failures=max(0,count($allChannels)-$successes);
+                    $result['channels']=$combined;$result['status']=$successes>0&&$failures===0?'sent':($successes>0?'partial_failed':'failed');
                     $result['completed_at']=gmdate(DATE_ATOM);
-                    $item['status']=$result['status'];$item['results']=$result['channels'];$item['completed_at']=$result['completed_at'];
-                    if($failures>0)$item['last_error']='ارسال به همه شبکه‌های انتخاب‌شده موفق نبود؛ برای جلوگیری از ارسال تکراری، اجرای مجدد خودکار انجام نمی‌شود.';
+                    $item['all_channels']=$allChannels;$item['status']=$result['status'];$item['results']=$combined;$item['completed_at']=$result['completed_at'];unset($item['previous_results']);
+                    if($failures>0)$item['last_error']='ارسال به همه شبکه‌های انتخاب‌شده موفق نبود؛ شبکه‌های ناموفق را پس از بررسی می‌توان به‌صورت دستی دوباره در صف گذاشت.';else unset($item['last_error']);
                 }catch(Throwable $sendError){
                     $result['error']=(function_exists('mb_substr')?mb_substr($sendError->getMessage(),0,1000,'UTF-8'):substr($sendError->getMessage(),0,1000));$result['completed_at']=gmdate(DATE_ATOM);
                     $item['status']='failed';$item['last_error']=$result['error'];$item['completed_at']=$result['completed_at'];
