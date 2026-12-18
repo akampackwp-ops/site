@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
+if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
 require_once __DIR__ . '/app/bootstrap.php';
+require_once __DIR__ . '/app/module_manager.php';
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     http_response_code(503);
     exit('سامانه نصب نشده است.');
