@@ -55,11 +55,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         http_response_code(403);
         exit('فقط مدیرکل می‌تواند نقش کاربران را تغییر دهد.');
     }
-    if ($action === 'profile' && !$isSelf) {
+    if (in_array($action, ['profile', 'save'], true) && !$isSelf) {
         http_response_code(403);
         exit('ویرایش اطلاعات شخصی فقط برای صاحب حساب مجاز است.');
     }
-    if (!in_array($action, ['roles', 'profile'], true)) {
+    if (!in_array($action, ['roles', 'profile', 'save'], true)) {
         http_response_code(400);
         exit('نوع درخواست معتبر نیست.');
     }
@@ -78,7 +78,7 @@ $assigned = $assignedQuery->fetchAll();
 $assignedIds = array_map(static fn (array $role): int => (int) $role['id'], $assigned);
 $error = '';
 $success = '';
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'profile') {
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && in_array(($_POST['action'] ?? ''), ['profile', 'save'], true) && $isSelf) {
     $firstName = trim((string) ($_POST['first_name'] ?? ''));
     $lastName = trim((string) ($_POST['last_name'] ?? ''));
     $currentPassword = $_POST['current_password'] ?? '';
@@ -139,8 +139,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
                     $_SESSION['cms_last_activity'] = time();
                 }
                 cms_security_audit_log($changePassword ? 'profile_and_password_updated' : 'profile_updated', (string) $userId, filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-                header('Location: ' . CMS_BASE_PATH . '/admin/user-edit.php?id=' . $userId . '&saved=1', true, 303);
-                exit;
+                if (($_POST['action'] ?? '') !== 'save' || !$canManageSuperAdmin) {
+                    header('Location: ' . CMS_BASE_PATH . '/admin/user-edit.php?id=' . $userId . '&saved=1', true, 303);
+                    exit;
+                }
             } catch (DomainException $exception) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
                 $error = $exception->getMessage();
@@ -151,7 +153,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
             }
         }
     }
-} elseif (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && in_array(($_POST['action'] ?? ''), ['roles', 'save'], true)) {
     $submitted = $_POST['role_ids'] ?? [];
     if (!is_array($submitted) || count($submitted) > count($roles)) {
         $error = 'فهرست نقش‌های انتخاب‌شده معتبر نیست.';
@@ -337,7 +340,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <form method="post" autocomplete="off" class="user-profile-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="user_id" value="<?= (int) $userId ?>">
-<input type="hidden" name="action" value="profile">
+<input type="hidden" name="action" value="<?= $canManageSuperAdmin ? 'save' : 'profile' ?>">
 <h3>اطلاعات شخصی</h3>
 <label>نام<input type="text" name="first_name" maxlength="100" required value="<?= cms_escape((string) ($target['first_name'] ?? '')) ?>"></label>
 <label>نام خانوادگی<input type="text" name="last_name" maxlength="100" required value="<?= cms_escape((string) ($target['last_name'] ?? '')) ?>"></label>
@@ -346,14 +349,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <label>گذرواژه فعلی<input type="password" name="current_password" maxlength="4096" autocomplete="current-password"></label>
 <label>گذرواژه جدید<input type="password" name="new_password" minlength="14" maxlength="4096" autocomplete="new-password"></label>
  
-<button class="primary" type="submit">ذخیره تغییرات</button>
-</form>
+ 
 <?php endif; ?>
 <?php if ($canManageSuperAdmin): ?>
-<form method="post"<?= $error !== '' ? ' aria-describedby="form-error"' : '' ?>>
+<?php if (!$isSelf): ?><form method="post"><?php endif; ?>
+<?php if (!$isSelf): ?>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="user_id" value="<?= (int) $userId ?>">
 <input type="hidden" name="action" value="roles">
+<?php endif; ?>
 <h3>نقش‌های این کاربر</h3>
 <p class="hint">نقش‌ها را در همین صفحه انتخاب کنید. مجوزهای هر نقش از تنظیمات داخلی سامانه پیروی می‌کنند.</p>
 <div class="role-options">
@@ -361,8 +365,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <label class="role-option"><input type="checkbox" name="role_ids[]" value="<?= (int) $role['id'] ?>"<?= in_array((int) $role['id'], $assignedIds, true) ? ' checked' : '' ?>><span><?= cms_escape((string) $role['name']) ?></span></label>
 <?php endforeach; ?>
 </div>
- 
-</form>
+<?php if ($isSelf): ?><button class="primary" type="submit">ذخیره تغییرات</button><?php else: ?><button class="primary" type="submit">ذخیره نقش‌های کاربر</button><?php endif; ?>
+<?php if (!$isSelf): ?></form><?php endif; ?>
 <?php else: ?>
 <p>نقش‌های فعلی: <?= cms_escape(implode('، ', array_map(static fn (array $role): string => (string) $role['name'], $assigned)) ?: 'بدون نقش') ?></p>
 <?php endif; ?>
