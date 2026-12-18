@@ -32,6 +32,9 @@ Options -Indexes
   # Generated HTML is served only through the small static dispatcher.
   RewriteRule ^published(/|$) - [F,L,NC]
 
+  # Blog landing page uses its independently configured page, or the generated archive by default.
+  RewriteRule ^blog/?$ static.php?locale=fa-IR&type=archive [QSA,END]
+
   # Persian and target-locale routes use prebuilt HTML when the module is active.
   RewriteRule ^$ static.php?locale=fa-IR&type=home [QSA,END]
   RewriteRule ^page/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ static.php?locale=fa-IR&type=page&slug=$1 [QSA,END]
