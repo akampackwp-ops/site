@@ -11,7 +11,7 @@ function google_reports_root(): string {
 }
 function google_reports_storage_bootstrap(): void {
     $private=(string)CMS_PRIVATE_PATH;if(is_link($private)||!is_dir($private)||realpath($private)===false)throw new RuntimeException('مسیر فضای خصوصی CMS معتبر نیست.');
-    $privateReal=realpath($private);$documentRoot=realpath((string)($_SERVER['DOCUMENT_ROOT']??''));if($documentRoot!==false&&($privateReal===$documentRoot||str_starts_with($privateReal,$documentRoot.DIRECTORY_SEPARATOR)))throw new RuntimeException('فضای خصوصی ماژول باید خارج از DocumentRoot باشد.');
+    $privateReal=realpath($private);$documentRootRaw=(string)($_SERVER['DOCUMENT_ROOT']??'');$documentRoot=$documentRootRaw!==''?realpath($documentRootRaw):false;if($documentRoot!==false&&($privateReal===$documentRoot||str_starts_with($privateReal,$documentRoot.DIRECTORY_SEPARATOR)))throw new RuntimeException('فضای خصوصی ماژول باید خارج از DocumentRoot باشد.');
     $root = google_reports_root();
     foreach ([dirname($root), $root, $root.'/snapshots', $root.'/requests', $root.'/history', $root.'/queue'] as $dir) {
         if (is_link($dir)) throw new RuntimeException('مسیر ذخیره‌سازی ماژول امن نیست.');
