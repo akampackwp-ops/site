@@ -149,10 +149,22 @@ function cms_maintenance_backup_create(PDO $pdo): array
             throw new RuntimeException('فایل فشرده پشتیبان ایجاد نشد.');
         }
         $addTree = static function (ZipArchive $zip, string $source, string $prefix, ?string $excludeRoot = null): void {
-            $iterator = new RecursiveIteratorIterator(
-                new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
-                RecursiveIteratorIterator::SELF_FIRST
+            $directoryIterator = new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS);
+            $filtered = new RecursiveCallbackFilterIterator(
+                $directoryIterator,
+                static function (SplFileInfo $item) use ($excludeRoot): bool {
+                    $path = $item->getPathname();
+                    if ($excludeRoot !== null && !is_link($path)) {
+                        $resolved = realpath($path);
+                        if ($resolved !== false && ($resolved === $excludeRoot
+                            || cms_installation_path_is_within($resolved, $excludeRoot))) {
+                            return false;
+                        }
+                    }
+                    return true;
+                }
             );
+            $iterator = new RecursiveIteratorIterator($filtered, RecursiveIteratorIterator::SELF_FIRST);
             foreach ($iterator as $item) {
                 $path = $item->getPathname();
                 if (is_link($path)) {
