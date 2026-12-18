@@ -26,6 +26,18 @@ function content_studio_worker_process(int $limit=10):array {
         $settings=content_studio_social_schedule_read();
         if(empty($settings['enabled']))return['status'=>'schedule_disabled','processed'=>0,'items'=>[]];
         $zone=new DateTimeZone((string)($settings['timezone']??'Asia/Tehran'));$now=new DateTimeImmutable('now',$zone);
+        $staleBefore=$now->modify('-30 minutes');
+        foreach(content_studio_queue_items() as $stale){
+            if(($stale['queue_type']??'')!=='social'||($stale['status']??'')!=='processing')continue;
+            try{$started=new DateTimeImmutable((string)($stale['started_at']??''));}catch(Throwable $e){continue;}
+            if($started>=$staleBefore)continue;
+            $staleFile=(string)($stale['_file']??'');
+            if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-social\\.json\\z/D',$staleFile)!==1)continue;
+            $stale['status']='needs_review';
+            $stale['last_error']='اجرای قبلی worker ناتمام مانده است؛ نتیجه ارسال ممکن است نامشخص باشد. برای جلوگیری از انتشار تکراری، بررسی دستی لازم است.';
+            $stale['review_required_at']=gmdate(DATE_ATOM);
+            content_studio_json_write($queueDir.'/'.$staleFile,$stale);
+        }
         $start=DateTimeImmutable::createFromFormat('!Y-m-d',(string)($settings['start_date']??$now->format('Y-m-d')),$zone);
         if(!$start||$now<$start->setTime(0,0))return['status'=>'before_start_date','processed'=>0,'items'=>[]];
         global $pdo;if(!$pdo instanceof PDO)throw new RuntimeException('اتصال پایگاه داده برای خواندن رسانه‌ها برقرار نیست.');
