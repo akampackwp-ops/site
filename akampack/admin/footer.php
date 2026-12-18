@@ -50,6 +50,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                          ON DUPLICATE KEY UPDATE footer_html = VALUES(footer_html), updated_by = VALUES(updated_by)"
                     );
                     $save->execute(['site_name' => $initialSiteName, 'footer_html' => $clean, 'updated_by' => (int) $actor['id']]);
+                    if (function_exists('cms_multilingual_queue_shared_refresh')) {
+                        cms_multilingual_queue_shared_refresh($pdo);
+                    }
                     $pdo->commit();
                     $footerHtml = $clean;
                     cms_security_audit_log('footer_html_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
