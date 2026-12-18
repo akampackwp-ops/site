@@ -31,6 +31,8 @@ foreach ($modules as $slug => $requiredFiles) {
     $assert(($manifest['slug'] ?? null) === $slug, "{$slug}: manifest slug matches its directory");
     $assert(($manifest['api'] ?? null) === 1, "{$slug}: supported module API");
     $assert(($manifest['entry'] ?? null) === 'module.php', "{$slug}: valid entrypoint");
+    $expectedPermission = $slug === 'content_studio' ? 'content.manage' : 'settings.manage';
+    $assert(($manifest['admin_permission'] ?? null) === $expectedPermission, "{$slug}: declares its own admin permission");
     foreach (['routes', 'services', 'permissions', 'tables'] as $field) {
         $assert(isset($manifest[$field]) && is_array($manifest[$field]) && array_is_list($manifest[$field]), "{$slug}: {$field} is a list");
     }
@@ -43,7 +45,8 @@ foreach ($modules as $slug => $requiredFiles) {
 
 $router = (string) file_get_contents($root . '/admin/modules.php');
 $assert(strpos($router, '$user = cms_require_login();') < strpos($router, "isset(\$_GET['module'])"), 'module dispatch authenticates before loading a module');
-$assert(strpos($router, '$user = cms_require_permission(\'settings.manage\');') > strpos($router, "isset($_GET['module'])"), 'module catalog remains restricted to settings managers');
+$assert(strpos($router, '$user = cms_require_permission(\\'settings.manage\\');') > strpos($router, "isset(\$_GET['module'])"), 'module catalog remains restricted to settings managers');
+$assert(str_contains($router, '$user = cms_require_permission($modulePermission);'), 'router enforces the manifest admin permission');
 
 $contentLib = (string) file_get_contents($root . '/modules/content_studio/lib.php');
 $assert(str_contains($contentLib, '$deliveryName!==$id.\'.json\''), 'Content Studio verifies delivery filename against order ID');
