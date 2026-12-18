@@ -362,3 +362,6 @@
 
 
 - **تکمیل آزمون شناسه نویسنده ساخت پیش‌نویس — 2026-12-18:** یک assertion دیگر برای رد شناسه نویسنده صفر در cms_content_repository_create_draft() افزوده شد؛ شمارنده داخلی آزمون مخزن اکنون **۹۸ assertion** است. commit آزمون نهایی فعلی 53f7f07... و blob آن 61d3bc2... است. اجرای runtime همچنان به PHP 8.5 و pdo_sqlite نیاز دارد.
+
+
+- **اصلاح مرز وابستگی authorization در repository — 2026-12-18:** بازبینی مسیر عمومی نشان داد بارگذاری خودکار authorization.php از content_repository.php غیرضروری است و می‌تواند کد احراز هویت مدیریتی را وارد مسیرهای فقط‌خواندنی عمومی کند. require خودکار حذف شد؛ هر پنج API تغییردهنده اکنون در نبود cms_authorization_lock_permission() صریحاً fail closed می‌کنند. routeهای مدیریتی همچنان authorization.php را پیش از content_repository.php بارگذاری می‌کنند. آزمون منبعی نیز عدم بارگذاری خودکار و وجود fail-closed guard در هر پنج عملیات را کنترل می‌کند. commit اصلاح repository d7f05cf... و commit آزمون 32e9b0a...؛ blob آزمون 8584d1a...؛ شمارنده ۹۸ assertion باقی ماند.
