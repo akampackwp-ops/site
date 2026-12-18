@@ -20,17 +20,17 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 .admin-nav a:hover{background:rgba(255,255,255,.09);color:#fff}
 .admin-nav a.active{background:#e8f4f1;border-color:#e8f4f1;color:#174e50;font-weight:700}
 .admin-nav .icon{width:17px;height:17px;flex:0 0 17px}
-.admin-sidebar-foot{margin-top:auto;padding:13px;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:rgba(255,255,255,.05);color:#b6cbd0;font-size:10px;line-height:1.9}
+.admin-sidebar-account{display:grid;gap:8px;margin-top:auto;padding:13px;border:1px solid rgba(255,255,255,.13);border-radius:11px;background:rgba(255,255,255,.06);color:#eaf3f5;font-size:11px}
+.admin-sidebar-account>span{padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.12);font-weight:700}
+.admin-sidebar-account a{color:#c3d9dc;text-decoration:none}
+.admin-sidebar-account a:hover{color:#fff}
+.admin-sidebar-account form{margin:0}
+.admin-sidebar-account button{width:100%;min-height:34px;padding:7px 10px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.08);color:#fff;font:inherit;cursor:pointer}
+.admin-sidebar-account button:hover{background:rgba(255,255,255,.15)}
+.admin-sidebar-foot{margin-top:0;padding:13px;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:rgba(255,255,255,.05);color:#b6cbd0;font-size:10px;line-height:1.9}
 .admin-main{min-width:0}
-.admin-topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:70px;margin:0;padding:14px 30px;border:0;border-bottom:1px solid #e2e9ec;background:rgba(255,255,255,.96);backdrop-filter:blur(8px)}
-.admin-topbar>strong{color:#294451;font-size:13px}
-.admin-account{display:flex;align-items:center;gap:12px;color:#71838d;font-size:11px}
-.admin-account>span{padding:7px 10px;border:1px solid #e2e9ec;border-radius:8px;background:#f8fafb;color:#344f5b}
-.admin-account a{color:#48636e;text-decoration:none}
-.admin-account form{margin:0}
-.admin-account button{padding:7px 12px;border:1px solid #dce6e8;border-radius:8px;background:#fff;color:#405963;font:inherit;cursor:pointer}
 .admin-layout> .admin-main > main{width:min(1240px,100%);margin:0 auto;padding:34px 30px 60px}
 .admin-layout .back{color:#31566a}
 @media(max-width:1050px){.admin-layout{grid-template-columns:226px minmax(0,1fr)}.admin-layout> .admin-main > main{padding:30px 24px 50px}}
-@media(max-width:650px){.admin-layout{display:block}.admin-sidebar{position:static;height:auto;gap:14px;padding:17px 15px}.admin-brand{padding:4px 8px 14px}.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-sidebar-foot{display:none}.admin-topbar{position:static;min-height:60px;padding:12px 16px}.admin-account{flex-wrap:wrap;justify-content:flex-end;gap:7px}.admin-layout> .admin-main > main{padding:22px 16px 38px}}
+@media(max-width:650px){.admin-layout{display:block}.admin-sidebar{position:static;height:auto;gap:14px;padding:17px 15px}.admin-brand{padding:4px 8px 14px}.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-sidebar-foot{display:none}.admin-sidebar-account{grid-template-columns:1fr 1fr;align-items:center}.admin-sidebar-account>span{grid-column:1/-1}.admin-sidebar-account form{grid-column:1/-1}.admin-layout> .admin-main > main{padding:22px 16px 38px}}
 @media(prefers-reduced-motion:reduce){.admin-nav a{transition:none}}
