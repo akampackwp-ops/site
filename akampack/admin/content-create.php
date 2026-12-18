@@ -30,6 +30,10 @@ $typeSource = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
     ? ($_POST['content_type'] ?? 'page')
     : ($_GET['type'] ?? 'page');
 $typeIsValid = is_string($typeSource) && in_array($typeSource, ['page', 'article'], true);
+if (!$typeIsValid && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    http_response_code(400);
+    exit('نوع محتوای درخواستی معتبر نیست.');
+}
 $type = $typeIsValid ? $typeSource : 'page';
 $error = '';
 $values = ['title' => '', 'slug' => '', 'seo_keyword' => '', 'seo_title' => '', 'seo_description' => ''];
