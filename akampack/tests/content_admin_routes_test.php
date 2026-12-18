@@ -503,4 +503,10 @@ $assert(str_contains($list, "cms_ui_icon('archive')") && str_contains($list, "cm
 $assert(str_contains($icons, '<symbol id="rotate-ccw"') && str_contains($ui, "'rotate-ccw'"), 'restore icon is present in the shared sprite allowlist');
 $assert(!str_contains($edit, '<style>') && str_contains($contentCss, '.content-actions{'), 'content editor actions use the shared stylesheet instead of inline CSS');
 
-echo "Content admin route contract tests passed (398 assertions).\n";
+
+$assert(str_contains($edit, "if (\$item['content_type'] === 'article') {\\n        \$postedPublicationDate") && str_contains($edit, "if (\$item['content_type'] === 'article'):\\n"), 'Jalali publication date input and parsing are limited to article editing, not page editing');
+$assert(str_contains($edit, '<header class="editor-header">') && !str_contains(substr($edit, strpos($edit, '<header class="editor-header">'), 600), 'مشاهده صفحه'), 'editor header keeps only the back link because view action is in the sticky action bar');
+$assert(str_contains($builderCss, '.editor-header{position:sticky;top:0') && str_contains($builderCss, 'margin:0 0 16px') && !str_contains($builderCss, 'margin:0 -16px 16px'), 'editor header width follows the content panel instead of overflowing its edges');
+$assert(str_contains($builderCss, '.editor-sticky-actions .primary{margin-inline-start:auto') && str_contains($builderCss, 'flex:0 0 120px;width:120px') && str_contains($builderCss, '.editor-sticky-actions .secondary{background:#edf2f4;color:#345364;flex:0 0 120px;width:120px}'), 'save and view actions have equal fixed widths and are grouped on the left');
+
+echo "Content admin route contract tests passed (402 assertions).\n";
