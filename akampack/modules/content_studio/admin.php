@@ -47,7 +47,7 @@ $config=content_studio_config();$orders=[];$articles=[];$queue=[];
 try{
  $articles=content_studio_articles();
  if(($config['repository']??'')!==''){
-  foreach(content_studio_github_directory('.kaveh/orders')as$f){if(!str_starts_with((string)($f['name']??''),'content-studio-'))continue;try{$order=content_studio_github_file_read((string)$f['path'])['data'];if(($order['module']??'')==='content_studio')$orders[]=$order;}catch(Throwable $e){$orders[]=['order_id'=>(string)($f['name']??''),'status'=>'unreadable'];}}
+  foreach(content_studio_github_directory('.kaveh/orders')as$f){if(!str_starts_with((string)($f['name']??''),'content-studio-')||(string)($f['name']??'')==='content-studio-topic-index.json')continue;try{$order=content_studio_github_file_read((string)$f['path'])['data'];if(($order['module']??'')==='content_studio')$orders[]=$order;}catch(Throwable $e){$orders[]=['order_id'=>(string)($f['name']??''),'status'=>'unreadable'];}}
   usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
  }
 }catch(Throwable $e){$error=$error!==''?$error:'خواندن اطلاعات انجام نشد؛ اتصال GitHub یا فضای خصوصی را بررسی کنید.';}
