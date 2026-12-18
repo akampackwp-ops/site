@@ -42,3 +42,5 @@
 
 .content-studio .cs-channel-results{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;color:#526575}
 .content-studio .cs-channel-results span{white-space:nowrap}
+
+.content-studio .cs-test-connection{width:100%;margin-top:8px}
