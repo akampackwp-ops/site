@@ -59,9 +59,9 @@ $privatePath = !cms_installation_path_input_is_valid($config['private_path'])
     || cms_installation_path_has_symlink_component($config['private_path'])
     ? false
     : realpath($config['private_path']);
-$documentRoot = isset($_SERVER['DOCUMENT_ROOT'])
-    ? realpath((string) $_SERVER['DOCUMENT_ROOT'])
-    : false;
+$documentRoot = PHP_SAPI === 'cli'
+    ? false
+    : (isset($_SERVER['DOCUMENT_ROOT']) ? realpath((string) $_SERVER['DOCUMENT_ROOT']) : false);
 
 // A web request must prove that private storage is outside the actual
 // document root. CLI maintenance commands do not have a document root.
