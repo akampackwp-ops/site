@@ -823,8 +823,10 @@ function cms_migration_menus_schema_state(PDO $pdo): string
         $actual[$table][$name] = true;
     }
     foreach ($expected as $table => $fields) {
-        if (count($actual[$table] ?? []) !== count($fields)) {
-            return 'inconsistent';
+        foreach ($fields as $requiredColumn => $_definition) {
+            if (!isset($actual[$table][$requiredColumn])) {
+                return 'inconsistent';
+            }
         }
     }
 
