@@ -15,7 +15,7 @@ require_once __DIR__.'/lib.php';
 require_once __DIR__.'/publisher.php';
 
 function content_studio_worker_update_article(string $file,string $stateKey,array $result):void {
-    try{$path=content_studio_article_path($file);$article=content_studio_json_read($path);$article['state'][$stateKey]=$result;content_studio_json_write($path,$article);}
+    try{$path=content_studio_article_path($file);$article=content_studio_json_read($path);$article['state'][$stateKey]=$result;if($stateKey==='website_publish'&&($result['status']??'')==='published'&&is_array($article['state']['cms_draft']??null)){$article['state']['cms_draft']['status']='published';$article['state']['cms_draft']['published_at']=(string)($result['published_at']??gmdate(DATE_ATOM));}content_studio_json_write($path,$article);}
     catch(Throwable $e){error_log('[Content Studio worker] Article status update failed: '.get_class($e));}
 }
 function content_studio_worker_process(int $limit=10):array {
