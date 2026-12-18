@@ -15,6 +15,17 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 }
 
 $actor = cms_require_permission('content.manage');
+$allowedQueryKeys = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? [] : ['type'];
+if (array_diff(array_keys($_GET), $allowedQueryKeys) !== []) {
+    http_response_code(400);
+    exit('پارامترهای نشانی ایجاد محتوا معتبر نیستند.');
+}
+foreach ($_GET as $queryValue) {
+    if (!is_string($queryValue)) {
+        http_response_code(400);
+        exit('مقدار پارامتر نشانی ایجاد محتوا معتبر نیست.');
+    }
+}
 $typeSource = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
     ? ($_POST['content_type'] ?? 'page')
     : ($_GET['type'] ?? 'page');
