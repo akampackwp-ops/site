@@ -54,21 +54,29 @@
       ],
       "social": {
         "instagram": {
-          "caption": "متن اینستاگرام",
-          "hashtags": [
-            "#نمونه"
-          ],
-          "cta": "دعوت به اقدام"
-        },
-        "linkedin": {
-          "caption": "متن لینکدین",
+          "caption": "متن اختصاصی اینستاگرام",
           "hashtags": [
             "#نمونه"
           ],
           "cta": "دعوت به اقدام"
         },
         "telegram": {
-          "caption": "متن تلگرام",
+          "caption": "متن اختصاصی تلگرام",
+          "hashtags": [],
+          "cta": "دعوت به اقدام"
+        },
+        "eitaa": {
+          "caption": "متن اختصاصی ایتا",
+          "hashtags": [],
+          "cta": "دعوت به اقدام"
+        },
+        "bale": {
+          "caption": "متن اختصاصی بله",
+          "hashtags": [],
+          "cta": "دعوت به اقدام"
+        },
+        "rubika": {
+          "caption": "متن اختصاصی روبیکا",
           "hashtags": [],
           "cta": "دعوت به اقدام"
         }
