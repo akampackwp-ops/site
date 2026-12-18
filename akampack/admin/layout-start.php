@@ -4,6 +4,7 @@ declare(strict_types=1);
 /**
  * Shared admin shell. The caller must provide $adminUser, $activeSection and $adminTitle.
  */
+require_once dirname(__DIR__) . '/app/ui.php';
 $adminUser = is_array($adminUser ?? null) ? $adminUser : (is_array($actor ?? null) ? $actor : (is_array($user ?? null) ? $user : null));
 $activeSection = is_string($activeSection ?? null) ? $activeSection : '';
 $adminTitle = is_string($adminTitle ?? null) ? $adminTitle : 'مدیریت سامانه';
