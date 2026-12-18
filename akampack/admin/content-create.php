@@ -30,9 +30,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(403);
         exit('درخواست معتبر نیست.');
     }
-    if (!$typeIsValid) {
+    $allowedPostFields = [
+        'csrf', 'content_type', 'title', 'slug',
+        'seo_keyword', 'seo_title', 'seo_description', 'source_json',
+    ];
+    if (!$typeIsValid || array_diff(array_keys($_POST), $allowedPostFields) !== []
+        || !isset($_POST['content_type']) || !is_string($_POST['content_type'])) {
         http_response_code(400);
-        exit('نوع محتوا معتبر نیست.');
+        exit('نوع محتوا یا فیلدهای درخواست معتبر نیستند.');
     }
     foreach (array_keys($values) as $key) {
         $value = $_POST[$key] ?? '';
