@@ -104,8 +104,12 @@ function google_reports_redirect_uri_is_valid(string $redirectUri): bool {
     $host = strtolower((string)$parts['host']);
     if (filter_var($host, FILTER_VALIDATE_IP) !== false || !str_contains($host, '.') || $host === 'localhost' || str_ends_with($host, '.local')
         || preg_match('/\\A(?=.{1,253}\\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\z/D', $host) !== 1) return false;
+    $port = isset($parts['port']) ? (int)$parts['port'] : 443;
+    if ($port < 1 || $port > 65535) return false;
     parse_str((string)($parts['query'] ?? ''), $query);
-    return count($query) === 2 && ($query['module'] ?? null) === 'google_reports' && ($query['oauth_callback'] ?? null) === '1';
+    return is_array($query)
+        && ($query['module'] ?? null) === 'google_reports'
+        && ($query['oauth_callback'] ?? null) === '1';
 }
 function google_reports_expected_redirect_uri(string $siteUrl): string {
     $parts = parse_url($siteUrl);
