@@ -10,6 +10,8 @@ function google_reports_root(): string {
     return CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'google_reports';
 }
 function google_reports_storage_bootstrap(): void {
+    $private=(string)CMS_PRIVATE_PATH;if(is_link($private)||!is_dir($private)||realpath($private)===false)throw new RuntimeException('مسیر فضای خصوصی CMS معتبر نیست.');
+    $privateReal=realpath($private);$documentRoot=realpath((string)($_SERVER['DOCUMENT_ROOT']??''));if($documentRoot!==false&&($privateReal===$documentRoot||str_starts_with($privateReal,$documentRoot.DIRECTORY_SEPARATOR)))throw new RuntimeException('فضای خصوصی ماژول باید خارج از DocumentRoot باشد.');
     $root = google_reports_root();
     foreach ([dirname($root), $root, $root.'/snapshots', $root.'/requests', $root.'/history', $root.'/queue'] as $dir) {
         if (is_link($dir)) throw new RuntimeException('مسیر ذخیره‌سازی ماژول امن نیست.');
@@ -140,7 +142,7 @@ function google_reports_schedule_save(array $input): array {
 }
 function google_reports_github_request(string $method,string $path,array $payload=[]): array {
     $c=google_reports_config();$repo=(string)($c['repository']??'');$token=(string)($c['github_token']??'');$branch=(string)($c['branch']??'main');
-    if($repo===''||$token==='')throw new RuntimeException('اتصال GitHub در تنظیمات ماژول کامل نیست.');
+    if(!preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D',$repo)||$token===''||$branch===''||strlen($branch)>120||preg_match('/[\\x00-\\x20~^:?*\\\\]/',$branch))throw new RuntimeException('اتصال GitHub در تنظیمات ماژول کامل یا معتبر نیست.');
     if(!in_array($method,['GET','PUT'],true))throw new InvalidArgumentException('روش درخواست GitHub مجاز نیست.');
     if(!preg_match('#\A(?:\.kaveh/(?:orders|deliveries)/google_reports)(?:/[a-zA-Z0-9_.-]+)*\z#D',$path))throw new RuntimeException('مسیر فایل GitHub مجاز نیست.');
     foreach(explode('/',$path) as $segment)if($segment===''||$segment==='.'||$segment==='..')throw new RuntimeException('بخش مسیر GitHub معتبر نیست.');
