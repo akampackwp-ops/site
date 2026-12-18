@@ -98,6 +98,28 @@ try {
         flock($purgeLock, LOCK_UN);
         fclose($purgeLock);
     }
+    $historyId = cms_content_json_new_id();
+    $historyOne = cms_content_json_save('article', $historyId, ['title' => 'نسخه اول']);
+    $historyTwo = cms_content_json_save('article', $historyId, ['title' => 'نسخه دوم'], $historyOne['hash']);
+    $historyThree = cms_content_json_save('article', $historyId, ['title' => 'نسخه جاری'], $historyTwo['hash']);
+    $historyPaths = cms_content_json_paths('article', $historyId);
+    $historyLock = cms_content_json_open_lock($historyPaths['lock']);
+    $assert(flock($historyLock, LOCK_EX | LOCK_NB), 'history purge obtains exclusive content lock');
+    try {
+        $historyResult = cms_content_json_purge_history_locked($historyPaths, 'article', $historyId, $historyThree['hash']);
+        $assert($historyResult['deleted_files'] === 3, 'history purge removes every immutable revision');
+        $assert($historyResult['deleted_bytes'] > 0, 'history purge reports removed bytes');
+        $assert(is_file($historyPaths['current']), 'history purge preserves current source JSON');
+        $historyCurrent = cms_content_json_load('article', $historyId);
+        $assert($historyCurrent['hash'] === $historyThree['hash'], 'history purge preserves the SQL-bound current hash');
+        $assert(count(array_diff(scandir($historyPaths['revisions']) ?: [], ['.', '..'])) === 0, 'history purge leaves no immutable revision copies');
+        $historyRetry = cms_content_json_purge_history_locked($historyPaths, 'article', $historyId, $historyThree['hash']);
+        $assert($historyRetry['deleted_files'] === 0, 'history purge is safe to retry');
+    } finally {
+        flock($historyLock, LOCK_UN);
+        fclose($historyLock);
+    }
+
     $lockPath = $jsonRoot . '/locks/' . $id . '.lock';
     $heldLock = fopen($lockPath, 'c+b');
     $assert(is_resource($heldLock) && flock($heldLock, LOCK_EX | LOCK_NB), 'test writer lock acquired');
