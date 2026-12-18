@@ -10,7 +10,7 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 
 /* Shared admin application shell — used by all management screens. */
 .admin-layout{min-height:100vh;display:grid;grid-template-columns:264px minmax(0,1fr);background:#f2f6f7}
-.admin-sidebar{position:sticky;top:0;display:flex;flex-direction:column;gap:26px;height:100vh;padding:28px 19px;background:linear-gradient(165deg,#193c4b,#142f3d);color:#f5fbfc}
+.admin-sidebar{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:26px;height:100vh;min-height:100vh;padding:28px 19px;overflow:hidden;background:linear-gradient(165deg,#193c4b,#142f3d);color:#f5fbfc}
 .admin-brand{display:block;padding:7px 12px 22px;border-bottom:1px solid rgba(255,255,255,.13);color:#fff;font-size:18px;font-weight:700;text-decoration:none}
 .admin-brand small{display:block;margin-top:8px;color:#b4c9cf;font-size:11px;font-weight:400}
 .admin-nav{display:grid;gap:7px}
@@ -25,7 +25,7 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 .admin-sidebar-account form{margin:0}
 .admin-sidebar-account button{width:100%;min-height:34px;padding:7px 10px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.08);color:#fff;font:inherit;cursor:pointer}
 .admin-sidebar-account button:hover{background:rgba(255,255,255,.15)}
-.admin-sidebar-foot{margin-top:0;padding:13px;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:rgba(255,255,255,.05);color:#b6cbd0;font-size:10px;line-height:1.9}
+.admin-sidebar-foot{margin-top:auto;padding:13px 8px 4px;border:0;border-top:1px solid rgba(255,255,255,.13);border-radius:0;background:transparent;color:#b6cbd0;font-size:10px;line-height:1.9;text-align:center}.admin-sidebar-foot a{color:#e1f2ef;text-decoration:none;font-weight:700}.admin-sidebar-foot a:hover{text-decoration:underline}
 .admin-main{min-width:0}
 .admin-layout> .admin-main > main{width:min(1240px,100%);margin:0 auto;padding:34px 30px 60px}
 .admin-layout .back{color:#31566a}
