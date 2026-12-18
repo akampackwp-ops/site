@@ -13,6 +13,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' && ($_SERVER['REQUEST_METHOD
     exit('روش درخواست مجاز نیست.');
 }
 
+require_once __DIR__ . '/app/assets.php';
+
 $root = realpath(__DIR__);
 $published = __DIR__ . DIRECTORY_SEPARATOR . 'published';
 $marker = $published . DIRECTORY_SEPARATOR . '.multilingual-active';
@@ -282,6 +284,7 @@ if ($canServe) {
         }
         $html = preg_replace('/<footer class="public-footer">.*?<\/footer>/s', $sharedFooter, $html, 1) ?? $html;
     }
+    $html = cms_asset_version_html($html);
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('X-Frame-Options: SAMEORIGIN');
