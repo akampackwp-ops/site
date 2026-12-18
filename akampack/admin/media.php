@@ -214,7 +214,7 @@ foreach (['updated' => 'متن تصویر ذخیره شد.', 'deleted' => 'رس�
 }
 $uploadedCount = 0;
 $failedCount = 0;
-foreach (['uploaded' => &$uploadedCount, 'failed' => &$failedCount] as $key => &$count) {
+foreach (['uploaded', 'failed'] as $key) {
     if (!isset($_GET[$key])) {
         continue;
     }
@@ -223,9 +223,12 @@ foreach (['uploaded' => &$uploadedCount, 'failed' => &$failedCount] as $key => &
         http_response_code(400);
         exit('تعداد فایل‌های عملیات رسانه معتبر نیست.');
     }
-    $count = (int) $_GET[$key];
+    if ($key === 'uploaded') {
+        $uploadedCount = (int) $_GET[$key];
+    } else {
+        $failedCount = (int) $_GET[$key];
+    }
 }
-unset($count);
 if ($uploadedCount > 0) {
     $notice = number_format($uploadedCount) . ' فایل رسانه به کتابخانه اضافه شد.';
     if ($failedCount > 0) {
