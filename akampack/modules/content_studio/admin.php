@@ -5,6 +5,7 @@ require_once dirname(__DIR__,2).'/app/authorization.php';
 require_once dirname(__DIR__,2).'/app/content_repository.php';
 require_once dirname(__DIR__,2).'/app/media_repository.php';
 require_once __DIR__.'/lib.php';
+require_once __DIR__.'/publisher.php';
 
 cms_admin_security_headers();
 if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD','POST'],true)){header('Allow: GET, HEAD, POST');http_response_code(405);exit('روش درخواست مجاز نیست.');}
@@ -18,6 +19,9 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
    cms_require_permission('settings.manage');$repo=$_POST['repository']??'';$branch=$_POST['branch']??'main';$token=$_POST['token']??'';
    if(!is_string($repo)||!is_string($branch)||!is_string($token))throw new InvalidArgumentException('اطلاعات اتصال معتبر نیست.');
    content_studio_config_save(trim($repo),trim($branch),trim($token));$notice='اتصال GitHub ذخیره شد. توکن فقط در فضای خصوصی سرور نگهداری می‌شود.';
+  }elseif($action==='save_social_connections'&&isset($_POST['test_platform'])){
+   cms_require_permission('settings.manage');$platform=$_POST['test_platform'];if(!is_string($platform))throw new InvalidArgumentException('شبکه انتخاب‌شده معتبر نیست.');
+   content_studio_social_test_connection($platform);$notice='پیام آزمایشی با موفقیت ارسال شد؛ دریافت آن را در کانال بررسی کنید.';
   }elseif($action==='save_social_connections'){
    cms_require_permission('settings.manage');$channels=$_POST['channels']??[];if(!is_array($channels))throw new InvalidArgumentException('تنظیمات شبکه‌ها معتبر نیست.');
    content_studio_social_connections_save($channels);$notice='تنظیمات اتصال شبکه‌های اجتماعی به‌صورت امن ذخیره شد.';
@@ -86,7 +90,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 <div class="cs-social-grid"><?php foreach(content_studio_social_platforms() as $platform=>$meta):$saved=$socialConnections[$platform]??[];$instagram=$platform==='instagram';?>
 <div class="cs-social-card"><div class="cs-social-card-head"><strong><?=cms_escape($meta['label'])?></strong><label class="cs-toggle"><input type="checkbox" name="channels[<?=cms_escape($platform)?>][enabled]" value="1" <?=!empty($saved['enabled'])?'checked':''?>><span>فعال</span></label><small><?=!empty($saved['configured'])?'اطلاعات اتصال ذخیره شده':'هنوز متصل نشده'?></small></div>
 <label><?= $instagram?'شناسه حساب اینستاگرام':'شناسه یا آیدی کانال' ?><?php if($instagram&&!empty($saved['accounts'])):?><select name="channels[<?=cms_escape($platform)?>][account_id]"><option value="">انتخاب حساب اینستاگرام</option><?php foreach($saved['accounts'] as $account):?><option value="<?=cms_escape((string)$account['id'])?>" <?=((string)($saved['target']??''))===(string)$account['id']?'selected':''?>><?=cms_escape((string)($account['username']??$account['display_name']??$account['id']))?> · <?=cms_escape((string)$account['id'])?></option><?php endforeach;?></select><?php else:?><input name="channels[<?=cms_escape($platform)?>][<?= $instagram?'account_id':'channel_id' ?>]" dir="ltr" maxlength="512" value="<?=cms_escape((string)($saved['target']??''))?>" placeholder="<?= $instagram?'شناسه حساب از Chirpie':'شناسه کانال یا Chat ID' ?>"><?php endif;?></label>
-<label><?= $instagram?'کلید API سرویس Chirpie':'توکن ربات / سرویس' ?><input type="password" name="channels[<?=cms_escape($platform)?>][<?= $instagram?'api_key':'token' ?>]" dir="ltr" maxlength="4096" autocomplete="new-password" placeholder="<?=!empty($saved['configured'])?'کلید ذخیره شده؛ برای حفظ آن خالی بگذارید':'کلید اتصال را وارد کنید'?>"></label>
+<label><?= $instagram?'کلید API سرویس Chirpie':'توکن ربات / سرویس' ?><input type="password" name="channels[<?=cms_escape($platform)?>][<?= $instagram?'api_key':'token' ?>]" dir="ltr" maxlength="4096" autocomplete="new-password" placeholder="<?=!empty($saved['configured'])?'کلید ذخیره شده؛ برای حفظ آن خالی بگذارید':'کلید اتصال را وارد کنید'?>"></label><?php if(!$instagram):?><button class="cs-secondary cs-test-connection" type="submit" name="test_platform" value="<?=cms_escape($platform)?>">ارسال پیام آزمایشی</button><?php endif;?>
 </div><?php endforeach;?></div><button class="cs-secondary" type="submit">ذخیره اتصال شبکه‌ها</button></form><form method="post" class="cs-refresh-instagram"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="refresh_instagram_accounts"><button class="cs-secondary" type="submit">دریافت حساب‌های فعال اینستاگرام از Chirpie</button></form></section>
 <section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">اتصال مخزن مشترک</p><h2>تنظیمات GitHub</h2><p>توکن با مجوز Contents: Read and write لازم است و خارج از پوشه عمومی سایت ذخیره می‌شود.</p></div></div>
 <form method="post" class="cs-order-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_settings">
