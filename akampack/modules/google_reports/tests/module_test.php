@@ -32,6 +32,16 @@ try{
     $throws(static fn()=>google_reports_github_request('GET','.kaveh/orders/google_reports/../escape.json'),'GitHub path traversal rejected before network request');
     $throws(static fn()=>google_reports_github_request('DELETE','.kaveh/orders/google_reports/example.json'),'unsupported GitHub HTTP method rejected');
     $throws(static fn()=>google_reports_retry_analysis_package('../bad'),'invalid retry request identifier rejected');
+    google_reports_config_save(['oauth_client_id'=>'old-client.apps.googleusercontent.com','oauth_client_secret'=>'old-secret']);
+    $rawConfig=google_reports_json_read(google_reports_config_path());$rawConfig['refresh_token']=google_reports_encrypt('old-refresh');$rawConfig['access_token']=google_reports_encrypt('old-access');$rawConfig['selected_ga4_property']='123456789';google_reports_json_write(google_reports_config_path(),$rawConfig);
+    google_reports_config_save(['oauth_client_id'=>'new-client.apps.googleusercontent.com']);
+    $rotated=google_reports_json_read(google_reports_config_path());
+    $assert(empty($rotated['refresh_token'])&&empty($rotated['access_token'])&&empty($rotated['oauth_client_secret']),'changing OAuth client ID clears stale credentials and selections');
+    $delivery=['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_delivery','request_id'=>'gr-20261218-121212-abcdef12','site'=>[],'period'=>[],'analysis'=>['overview'=>'خلاصه معتبر','findings'=>[['title'=>'یافته','interpretation'=>'توضیح مبتنی بر داده']],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]]];
+    $assert(google_reports_delivery_is_valid($delivery,'gr-20261218-121212-abcdef12.json'),'valid analysis delivery accepted');
+    $assert(!google_reports_delivery_is_valid($delivery,'different-file.json'),'delivery filename must match request ID');
+    $badDelivery=$delivery;$badDelivery['analysis']['actions'][0]['priority']='urgent';
+    $assert(!google_reports_delivery_is_valid($badDelivery,'gr-20261218-121212-abcdef12.json'),'invalid action priority rejected');
     $disabled=google_reports_schedule_save(['enabled'=>'','interval_days'=>'14','start_date'=>$start,'timezone'=>'Europe/Berlin']);
     $assert(google_reports_next_due($disabled)===false,'disabled schedule never becomes due');
     echo 'Google Reports module tests passed ('.$checks." assertions).\n";
