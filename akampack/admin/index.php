@@ -26,11 +26,6 @@ $navigation = [
     ['label' => 'ماژول‌ها', 'icon' => 'blocks', 'permission' => 'settings.manage', 'target' => 'modules'],
 ];
 
-$moduleState = cms_module_state_read();
-if (($moduleState['multilingual']['status'] ?? null) === 'active') {
-    $navigation[] = ['label' => 'زبان‌ها و ترجمه‌ها', 'icon' => 'blocks', 'permission' => 'settings.manage', 'target' => 'translations'];
-}
-
 $visibleNavigation = array_values(array_filter(
     $navigation,
     static fn (array $item): bool => cms_user_has_permission((int) $user['id'], $item['permission'])
