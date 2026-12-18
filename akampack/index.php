@@ -40,6 +40,11 @@ try {
     $primaryMenu = $primaryMenuSlug !== ''
         ? cms_menu_repository_find_published_by_slug($pdo, $primaryMenuSlug)
         : null;
+    $customMenuHtml = is_array($primaryMenu) && is_string($primaryMenu['custom_html'] ?? null)
+        && trim($primaryMenu['custom_html']) !== ''
+        ? cms_content_render_sanitize_html($primaryMenu['custom_html']) : '';
+    $customFooterHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
+        ? cms_content_render_sanitize_html($settings['footer_html']) : '';
     $basePath = rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
     $themeBase = CMS_BASE_PATH === '' ? '/theme/' : rtrim(dirname(CMS_BASE_PATH), '/') . '/theme/';
     $pageSlug = $_GET['page'] ?? null;
@@ -144,7 +149,7 @@ try {
         return $html . '</ul>';
     };
     echo '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">فهرست سایت</button>';
-    echo '<nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">' . $renderMenuItems($menuItemsByParent['root'] ?? [], $menuItemsByParent) . '</nav>';
+    echo '<nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">' . ($customMenuHtml !== '' ? $customMenuHtml : $renderMenuItems($menuItemsByParent['root'] ?? [], $menuItemsByParent)) . '</nav>';
   ?>
   <?php endif; ?>
   <?php if ($tagline !== ''): ?><p><?= $escape($tagline) ?></p><?php endif; ?>
@@ -173,9 +178,9 @@ try {
   </section>
 <?php endif; ?>
 </main>
-<footer class="public-footer"><span><?= $escape($siteName) ?></span>
+<footer class="public-footer"><?php if ($customFooterHtml !== ''): ?><?= $customFooterHtml ?><?php else: ?><span><?= $escape($siteName) ?></span>
 <?php if ($contactEmail !== ''): ?><a href="mailto:<?= $escape($contactEmail) ?>"><?= $escape($contactEmail) ?></a><?php endif; ?>
-<?php if ($phoneLink !== ''): ?><a href="tel:<?= $escape($phoneLink) ?>"><?= $escape($contactPhone) ?></a><?php endif; ?>
+<?php if ($phoneLink !== ''): ?><a href="tel:<?= $escape($phoneLink) ?>"><?= $escape($contactPhone) ?></a><?php endif; ?><?php endif; ?>
 </footer>
 <script src="<?= $escape(CMS_BASE_PATH . '/assets/script.js') ?>" defer></script>
 <script src="<?= $escape(CMS_BASE_PATH . '/assets/public.js') ?>" defer></script>
