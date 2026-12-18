@@ -10,7 +10,8 @@
     "request_id",
     "site",
     "period",
-    "analysis"
+    "analysis",
+    "actions"
   ],
   "properties": {
     "schema_version": {
@@ -141,8 +142,34 @@
     },
     "actions": {
       "type": "array",
+      "maxItems": 100,
       "items": {
-        "type": "object"
+        "type": "object",
+        "required": [
+          "title",
+          "priority",
+          "reason"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "priority": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "additionalProperties": true
       }
     }
   },
