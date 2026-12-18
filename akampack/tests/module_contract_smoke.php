@@ -53,6 +53,7 @@ $preview = (string) file_get_contents($root . '/admin/content-preview.php');
 $assert(str_contains($preview, "style-src 'self' 'unsafe-inline'"), 'private previews allow sanitized inline section styles under CSP');
 $renderer = (string) file_get_contents($root . '/app/content_renderer.php');
 $assert(str_contains($renderer, 'cms_content_render_image_url_is_valid($value)'), 'HTML section HTTPS URLs use the strict URL validator');
+$assert(str_contains($renderer, "if (\$rel !== 'stylesheet' || !cms_content_render_image_url_is_valid(\$href))") && str_contains($renderer, 'A style element needs no HTML attributes'), 'custom HTML stylesheet and style elements cannot bypass attribute sanitization');
 $publicIndex = (string) file_get_contents($root . '/index.php');
 $assert(str_contains($publicIndex, "!empty($settings['homepage_page_id'])"), 'Public root resolves the configured homepage page');
 $assert(str_contains($publicIndex, "!is_array($item) && $pageSlug === null && $articleSlug === null"), 'Configured homepage does not override explicit content URLs');
