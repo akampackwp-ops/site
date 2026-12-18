@@ -132,7 +132,7 @@ function content_studio_schedule_save(array $article,string $file,string $schedu
     $queueName=str_replace('.json','',$file).'-'.$type.'.json';
     $queue=content_studio_storage_root().'/queue/'.$queueName;
     content_studio_json_write($queue,['schema_version'=>1,'queue_type'=>$type,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$date->format(DATE_ATOM),'status'=>'queued','channels'=>$type==='social'?($article['social']??[]):[],'image'=>$article['state'][$imageKey],'cms_draft'=>$article['state']['cms_draft']??null,'updated_at'=>gmdate(DATE_ATOM)]);
-    $article['state'][$type.'_schedule_at']=$date->format(DATE_ATOM);content_studio_json_write(content_studio_article_path($file),$article);
+    $article['state'][$type.'_schedule_at']=$date->format('Y-m-d\\TH:i');content_studio_json_write(content_studio_article_path($file),$article);
 }
 function content_studio_queue_items():array {
     $items=[];foreach(glob(content_studio_storage_root().'/queue/*.json')?:[]as$p){if(is_link($p)||!is_file($p))continue;$item=content_studio_json_read($p);$item['_file']=basename($p);$items[]=$item;}
