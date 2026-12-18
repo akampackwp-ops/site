@@ -46,8 +46,9 @@ function content_studio_social_connections_save(array $input): void {
     foreach(content_studio_social_platforms() as $platform=>$meta){
         $row=$input[$platform]??[];if(!is_array($row))throw new InvalidArgumentException('ساختار اتصال شبکه‌ها معتبر نیست.');
         $enabled=($row['enabled']??'')==='1';
-        $secret=trim((string)($row[$meta['secret']]??''));$target=trim((string)($row[$meta['target']]??''));
+        $secret=trim((string)($row[$meta['secret']]??''));
         $previous=is_array($saved[$platform]??null)?$saved[$platform]:[];
+        $target=trim((string)($row[$meta['target']]??''));if($target==='')$target=(string)($previous['target']??'');
         $encrypted=is_array($previous['secret']??null)?$previous['secret']:[];
         if($secret!==''){
             if(strlen($secret)>4096)throw new InvalidArgumentException('طول کلید اتصال '.$meta['label'].' بیش از حد مجاز است.');
@@ -57,7 +58,7 @@ function content_studio_social_connections_save(array $input): void {
         $hasSecret=!empty($encrypted['value']);
         if($enabled&&(!$hasSecret||$target===''))throw new InvalidArgumentException('برای فعال‌کردن '.$meta['label'].' باید کلید اتصال و شناسه مقصد را ثبت کنید.');
         if($platform==='instagram'&&$enabled&&!preg_match('/\A[a-zA-Z0-9_-]{3,160}\z/D',$target))throw new InvalidArgumentException('شناسه حساب اینستاگرام معتبر نیست.');
-        $saved[$platform]=['enabled'=>$enabled,'target'=>$target,'secret'=>$encrypted,'updated_at'=>gmdate(DATE_ATOM)];
+        $saved[$platform]=['enabled'=>$enabled,'target'=>$target,'secret'=>$encrypted,'accounts'=>is_array($previous['accounts']??null)?$previous['accounts']:[],'updated_at'=>gmdate(DATE_ATOM)];
     }
     content_studio_json_write(content_studio_social_connections_path(),['schema'=>1,'platforms'=>$saved,'updated_at'=>gmdate(DATE_ATOM)]);
 }
@@ -68,6 +69,43 @@ function content_studio_social_connections_summary(): array {
         $summary[$platform]=['label'=>$meta['label'],'enabled'=>!empty($row['enabled']),'configured'=>!empty($row['secret']['value'])&&trim((string)($row['target']??''))!=='','target'=>(string)($row['target']??'')];
     }
     return $summary;
+}
+function content_studio_social_chirpie_request(string $path,string $apiKey): array {
+    if(!function_exists('curl_init'))throw new RuntimeException('افزونه cURL در PHP فعال نیست.');
+    if(!str_starts_with($path,'/')||str_contains($path,'..'))throw new InvalidArgumentException('مسیر سرویس اینستاگرام معتبر نیست.');
+    $host='chirpie.ai';$records=@dns_get_record($host,DNS_A|DNS_AAAA);$resolve=[];
+    foreach(is_array($records)?$records:[] as$record){
+        $ip=(string)($record['ip']??$record['ipv6']??'');if($ip==='')continue;
+        $flags=(str_contains($ip,':')?FILTER_FLAG_IPV6:FILTER_FLAG_IPV4)|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE;
+        if(!filter_var($ip,FILTER_VALIDATE_IP,$flags))throw new RuntimeException('نشانی سرویس اینستاگرام امن نیست.');
+        $resolve[]=$host.':443:'.(str_contains($ip,':')?'['.$ip.']':$ip);
+    }
+    if($resolve===[])throw new RuntimeException('نشانی عمومی سرویس اینستاگرام قابل تأیید نیست.');
+    $raw='';$ch=curl_init('https://'.$host.'/api/v1'.$path);
+    curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>false,CURLOPT_CUSTOMREQUEST=>'GET',CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$apiKey,'Accept: application/json'],CURLOPT_RESOLVE=>array_values(array_unique($resolve)),CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>20,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_WRITEFUNCTION=>static function($curl,$chunk)use(&$raw){if(strlen($raw)+strlen($chunk)>2097152)return 0;$raw.=$chunk;return strlen($chunk);}]);
+    $ok=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$error=curl_error($ch);curl_close($ch);
+    if($ok!==true||$status<200||$status>=300)throw new RuntimeException('دریافت حساب‌های اینستاگرام ناموفق بود (HTTP '.$status.'). '.substr($error,0,120));
+    $data=json_decode($raw,true);if(!is_array($data))throw new RuntimeException('پاسخ Chirpie معتبر نیست.');
+    return $data;
+}
+function content_studio_social_refresh_instagram_accounts(): array {
+    $stored=content_studio_social_connections_read();$row=$stored['platforms']['instagram']??[];
+    $key=is_array($row['secret']??null)?content_studio_social_decrypt($row['secret']):'';
+    if($key==='')throw new RuntimeException('ابتدا کلید API سرویس Chirpie را ذخیره کنید.');
+    $response=content_studio_social_chirpie_request('/accounts',$key);$list=$response['data']['data']??$response['data']??[];
+    if(!is_array($list))throw new RuntimeException('ساختار فهرست حساب‌های اینستاگرام معتبر نیست.');
+    $accounts=[];
+    foreach($list as$item){
+        if(!is_array($item)||strtolower((string)($item['platform']??''))!=='instagram'||trim((string)($item['id']??''))==='')continue;
+        $accounts[]=['id'=>(string)$item['id'],'username'=>(string)($item['username']??''),'display_name'=>(string)($item['display_name']??''),'is_active'=>!empty($item['is_active'])];
+    }
+    $accounts=array_slice($accounts,0,100);if($accounts===[])throw new RuntimeException('هیچ حساب فعال اینستاگرامی در Chirpie پیدا نشد.');
+    $stored['platforms']['instagram']['accounts']=$accounts;
+    if(count(array_filter($accounts,static fn(array $a):bool=>$a['is_active']))===1){
+        foreach($accounts as$account)if($account['is_active'])$stored['platforms']['instagram']['target']=$account['id'];
+    }
+    $stored['updated_at']=gmdate(DATE_ATOM);content_studio_json_write(content_studio_social_connections_path(),$stored);
+    return $accounts;
 }
 function content_studio_social_enabled_channels(): array {
     $summary=content_studio_social_connections_summary();$enabled=[];
