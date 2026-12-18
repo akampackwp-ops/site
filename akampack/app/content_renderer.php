@@ -100,8 +100,24 @@ function cms_content_render_sanitize_html(string $source): string
                         if (strlen($css) > 65536 || preg_match('~@import|url\\s*\\(|expression\\s*\\(|behavior\\s*:|-moz-binding|javascript\\s*:|data\\s*:~i', $css) === 1) {
                             throw new InvalidArgumentException('HTML section contains unsupported or unsafe CSS.');
                         }
-                    } elseif ($tag === 'link' && ($node->getAttribute('rel') !== 'stylesheet' || !$node->hasAttribute('href'))) {
-                        $parent->removeChild($node);
+                        // A style element needs no HTML attributes; discard them
+                        // rather than letting event-like attributes bypass the normal filter.
+                        while ($node->attributes->length > 0) {
+                            $node->removeAttributeNode($node->attributes->item(0));
+                        }
+                    } elseif ($tag === 'link') {
+                        $href = trim($node->getAttribute('href'));
+                        $rel = strtolower(trim($node->getAttribute('rel')));
+                        if ($rel !== 'stylesheet' || !cms_content_render_image_url_is_valid($href)) {
+                            $parent->removeChild($node);
+                        } else {
+                            // Keep only the stylesheet URL and its presentation media.
+                            foreach (iterator_to_array($node->attributes) as $attribute) {
+                                if (!in_array(strtolower($attribute->name), ['href', 'rel', 'media'], true)) {
+                                    $node->removeAttribute($attribute->name);
+                                }
+                            }
+                        }
                     } else {
                         $remove = [];
                         foreach ($node->attributes as $attribute) {
