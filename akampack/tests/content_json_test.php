@@ -110,7 +110,7 @@ try {
         $assert($historyResult['deleted_files'] === 3, 'history purge removes every immutable revision');
         $assert($historyResult['deleted_bytes'] > 0, 'history purge reports removed bytes');
         $assert(is_file($historyPaths['current']), 'history purge preserves current source JSON');
-        $historyCurrent = cms_content_json_load('article', $historyId);
+        $historyCurrent = cms_content_json_read_path($historyPaths['current']);
         $assert($historyCurrent['hash'] === $historyThree['hash'], 'history purge preserves the SQL-bound current hash');
         $assert(count(array_diff(scandir($historyPaths['revisions']) ?: [], ['.', '..'])) === 0, 'history purge leaves no immutable revision copies');
         $historyRetry = cms_content_json_purge_history_locked($historyPaths, 'article', $historyId, $historyThree['hash']);
