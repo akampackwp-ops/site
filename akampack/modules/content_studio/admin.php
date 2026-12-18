@@ -65,7 +65,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=content_s
 <section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">ثبت درخواست جدید</p><h2>سفارش محتوا</h2></div></div>
 <form method="post" class="cs-order-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="create_order">
 <label>تعداد مقاله<input type="number" name="quantity" min="1" max="100" value="10" required></label>
-<label>نوع محتوا<select name="content_type"><option value="both">مقاله وب‌سایت + شبکه‌های اجتماعی</option><option value="website">فقط مقاله وب‌سایت</option><option value="social">فقط شبکه‌های اجتماعی</option></select></label>
+<input type="hidden" name="content_type" value="both"><div class="cs-order-kind"><strong>مقاله وب‌سایت + محتوای شبکه‌های اجتماعی</strong><small>برای هر مقاله دو تصویر مستقل ثبت خواهد شد.</small></div>
 <label>زبان‌های ترجمه<input name="translation_targets" dir="ltr" placeholder="de, en, ar"><small>کد زبان‌ها را با ویرگول جدا کنید؛ متن ترجمه در ماژول چندزبانه تولید می‌شود.</small></label>
 <label class="wide">توضیحات تکمیلی<textarea name="notes" rows="3" maxlength="4000" placeholder="موضوعات، اولویت‌ها یا نکات اختصاصی سفارش…"></textarea></label><button class="cs-primary" type="submit">ثبت سفارش در GitHub</button></form></section>
 <section class="cs-panel"><div class="cs-panel-head"><div><p class="eyebrow">اتصال مخزن مشترک</p><h2>تنظیمات GitHub</h2><p>توکن با مجوز Contents: Read and write لازم است و خارج از پوشه عمومی سایت ذخیره می‌شود.</p></div></div>
