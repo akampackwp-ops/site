@@ -157,9 +157,15 @@ dialog.translation-dialog::backdrop{background:#10233188}
 <?php if ($pendingChanges > 0): ?><?= (int) $pendingChanges ?> تغییر در انتظار دریافت<?php else: ?>در حال حاضر تغییری ثبت نشده<?php endif; ?>
 </p>
 <div class="translation-actions">
+<div class="translation-inline">
 <form method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-export.php') ?>">
 <button class="translation-main-button" type="submit">دریافت بسته ترجمه</button>
 </form>
+<form method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-export.php') ?>">
+<input type="hidden" name="mode" value="ai">
+<button class="translation-main-button" type="submit">دریافت AI</button>
+</form>
+</div>
 <form method="post" enctype="multipart/form-data" action="<?= cms_escape(CMS_BASE_PATH . '/admin/translation-import.php') ?>" class="translation-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <label>آپلود بسته ترجمه<input type="file" name="package" accept=".json,application/json" required></label>
