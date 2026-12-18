@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!input)return;
     const reveal=input.type==='password';
     input.type=reveal?'text':'password';
-    const label=input.name==='github_token'?'توکن دسترسی':'Client Secret';
+    const label=input.name==='github_token'?'توکن دسترسی':input.name==='oauth_client_id'?'Client ID':'Client Secret';
     toggle.setAttribute('aria-label',(reveal?'مخفی کردن ':'نمایش ')+label);
     toggle.title=(reveal?'مخفی کردن ':'نمایش ')+label;
   });
