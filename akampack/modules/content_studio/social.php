@@ -133,7 +133,7 @@ function content_studio_social_enabled_channels(): array {
 
 function content_studio_social_schedule_path(): string {return content_studio_storage_root().'/social-schedule.json';}
 function content_studio_social_schedule_read(): array {
-    return content_studio_json_read(content_studio_social_schedule_path(),['schema'=>1,'enabled'=>false,'start_date'=>date('Y-m-d'),'timezone'=>'Asia/Tehran','times'=>['09:00','13:00','18:00']]);
+    return content_studio_json_read(content_studio_social_schedule_path(),['schema'=>1,'enabled'=>false,'start_date'=>(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'),'timezone'=>'Asia/Tehran','times'=>['09:00','13:00','18:00']]);
 }
 function content_studio_social_schedule_save(array $input): array {
     $enabled=($input['enabled']??'')==='1';$start=trim((string)($input['start_date']??''));$zone=trim((string)($input['timezone']??'Asia/Tehran'));
