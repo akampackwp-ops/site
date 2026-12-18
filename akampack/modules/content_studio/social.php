@@ -66,7 +66,7 @@ function content_studio_social_connections_summary(): array {
     $stored=content_studio_social_connections_read();$summary=[];
     foreach(content_studio_social_platforms() as $platform=>$meta){
         $row=is_array($stored['platforms'][$platform]??null)?$stored['platforms'][$platform]:[];
-        $summary[$platform]=['label'=>$meta['label'],'enabled'=>!empty($row['enabled']),'configured'=>!empty($row['secret']['value'])&&trim((string)($row['target']??''))!=='','target'=>(string)($row['target']??'')];
+        $summary[$platform]=['label'=>$meta['label'],'enabled'=>!empty($row['enabled']),'configured'=>!empty($row['secret']['value'])&&trim((string)($row['target']??''))!=='','target'=>(string)($row['target']??''),'accounts'=>is_array($row['accounts']??null)?$row['accounts']:[]];
     }
     return $summary;
 }
@@ -96,7 +96,7 @@ function content_studio_social_refresh_instagram_accounts(): array {
     if(!is_array($list))throw new RuntimeException('ساختار فهرست حساب‌های اینستاگرام معتبر نیست.');
     $accounts=[];
     foreach($list as$item){
-        if(!is_array($item)||strtolower((string)($item['platform']??''))!=='instagram'||trim((string)($item['id']??''))==='')continue;
+        if(!is_array($item)||strtolower((string)($item['platform']??''))!=='instagram'||empty($item['is_active'])||trim((string)($item['id']??''))==='')continue;
         $accounts[]=['id'=>(string)$item['id'],'username'=>(string)($item['username']??''),'display_name'=>(string)($item['display_name']??''),'is_active'=>!empty($item['is_active'])];
     }
     $accounts=array_slice($accounts,0,100);if($accounts===[])throw new RuntimeException('هیچ حساب فعال اینستاگرامی در Chirpie پیدا نشد.');
