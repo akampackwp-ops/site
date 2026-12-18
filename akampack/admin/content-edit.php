@@ -100,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($formStatus === 'published') {
                 cms_content_render_document($document);
             }
-            $updated = cms_content_repository_update($pdo, $id, $postedHash, [
+            $updated = cms_content_repository_update($pdo, (int) $actor['id'], $id, $postedHash, [
                 'content_type' => $item['content_type'],
                 'title' => $values['title'],
                 'slug' => $values['slug'],
