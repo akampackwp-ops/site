@@ -336,7 +336,7 @@ function cms_module_force_deactivate(string $slug): void
         if (($state[$slug]['status'] ?? null) === 'inactive') return;
         $state[$slug]['status'] = 'inactive';
         $state[$slug]['updated_at'] = gmdate('c');
-        $state[$slug]['deactivated_without_lifecycle'] = true;
+        error_log('Broken module was emergency-deactivated without lifecycle code: ' . $slug);
         cms_module_state_write($state);
     });
 }
