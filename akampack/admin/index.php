@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/ui.php';
 require_once dirname(__DIR__) . '/app/system_status.php';
+require_once dirname(__DIR__) . '/app/version.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
@@ -102,6 +103,7 @@ $visibleModules = array_values(array_filter(
 <button class="welcome-logout" type="submit">خروج از حساب</button>
 </form>
 </div>
+<section class="system-version" aria-label="نسخه سامانه"><span>نسخه سامانه</span><strong><?= cms_escape(CMS_VERSION) ?></strong><small>کانال انتشار: <?= cms_escape(CMS_UPDATE_CHANNEL) ?> · به‌روزرسانی یکپارچه در نقشه راه</small></section>
 <section class="system-status" aria-labelledby="system-status-title">
 <div class="system-status-head"><div><p class="eyebrow">پایش فنی</p><h2 id="system-status-title">وضعیت سیستم</h2><p>وضعیت نسخه‌ها، محدودیت‌های PHP، دیتابیس و فضای ذخیره‌سازی</p></div>
 <span class="system-state system-state-<?php echo cms_escape($systemStatus['state']); ?>"><i></i><?php echo $systemStatus['state'] === 'ok' ? 'همه‌چیز عادی است' : ($systemStatus['state'] === 'warning' ? 'نیازمند توجه' : 'نیازمند بررسی فوری'); ?></span></div>
