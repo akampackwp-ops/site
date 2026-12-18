@@ -16,7 +16,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 $user = cms_require_permission('settings.manage');
 
 // Generic authenticated dispatcher: each module owns its page and assets.
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && isset($_GET['module'])) {
+if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) && isset($_GET['module'])) {
     $moduleSlug = $_GET['module'];
     if (!is_string($moduleSlug) || !cms_module_slug_valid($moduleSlug)) {
         http_response_code(404);
@@ -38,7 +38,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && isset($_GET['module'])) {
             exit('ماژول فعال نیست.');
         }
         $moduleDirectory = cms_module_root() . DIRECTORY_SEPARATOR . $moduleSlug;
-        $entryName = isset($_GET['module_asset']) ? 'asset.php' : 'admin.php';
+        if (isset($_GET['module_asset']) && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {\n            http_response_code(405);\n            header('Allow: GET');\n            exit;\n        }\n        $entryName = isset($_GET['module_asset']) ? 'asset.php' : 'admin.php';
         $entryPath = $moduleDirectory . DIRECTORY_SEPARATOR . $entryName;
         if (is_link($moduleDirectory) || is_link($entryPath) || !is_file($entryPath)
             || realpath(dirname($entryPath)) !== realpath($moduleDirectory)) {
