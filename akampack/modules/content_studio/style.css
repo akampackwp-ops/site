@@ -3,3 +3,5 @@
 .content-studio .cs-order-kind{display:flex;flex-direction:column;gap:6px;background:#f1f5f8;border:1px solid #e3e9ee;border-radius:8px;padding:12px;color:#31495a}.content-studio .cs-order-kind small{color:#71808d;font-size:12px}
 
 .content-studio .cs-image-preview{display:block;width:100%;max-height:180px;object-fit:contain;background:#fff;border-radius:8px;margin:6px 0}
+
+.content-studio .cs-duplicate-note{display:block;margin-top:5px;color:#a33b32;font-size:12px;line-height:1.7}
