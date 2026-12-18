@@ -1,0 +1,136 @@
+<?php
+declare(strict_types=1);
+
+const CONTENT_STUDIO_VERSION = 1;
+const CONTENT_STUDIO_MAX_JSON_BYTES = 8388608;
+
+function content_studio_storage_root(): string {
+    if (!defined('CMS_PRIVATE_PATH')) throw new RuntimeException('فضای ذخیره‌سازی خصوصی در دسترس نیست.');
+    return CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'content_studio';
+}
+function content_studio_storage_bootstrap(): void {
+    $root=content_studio_storage_root();
+    foreach ([dirname($root),$root,$root.'/articles',$root.'/queue'] as $dir) {
+        if (is_link($dir)) throw new RuntimeException('مسیر ذخیره‌سازی ماژول امن نیست.');
+        if (!is_dir($dir) && !@mkdir($dir,0700,true) && !is_dir($dir)) throw new RuntimeException('ساخت فضای خصوصی ماژول ممکن نشد.');
+        $real=realpath($dir);
+        if ($real===false || is_link($dir) || !is_dir($real) || !is_readable($real) || !is_writable($real)) throw new RuntimeException('فضای خصوصی ماژول معتبر نیست.');
+        if (PHP_OS_FAMILY!=='Windows' && !@chmod($dir,0700)) throw new RuntimeException('محدودکردن دسترسی فضای خصوصی ممکن نشد.');
+    }
+}
+function content_studio_json_read(string $path,array $default=[]):array {
+    if (is_link($path)) throw new RuntimeException('فایل JSON نمی‌تواند symlink باشد.');
+    if (!file_exists($path)) return $default;
+    if (!is_file($path)||!is_readable($path)||filesize($path)>CONTENT_STUDIO_MAX_JSON_BYTES) throw new RuntimeException('فایل JSON ماژول معتبر نیست.');
+    $raw=file_get_contents($path); $value=is_string($raw)?json_decode($raw,true,48,JSON_THROW_ON_ERROR):null;
+    if (!is_array($value)||array_is_list($value)) throw new RuntimeException('ساختار JSON ماژول معتبر نیست.');
+    return $value;
+}
+function content_studio_json_write(string $path,array $value):void {
+    $dir=dirname($path);
+    if(is_link($dir)||!is_dir($dir)||is_link($path)||(file_exists($path)&&!is_file($path))) throw new RuntimeException('مسیر مقصد JSON امن نیست.');
+    $json=json_encode($value,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";
+    if(strlen($json)>CONTENT_STUDIO_MAX_JSON_BYTES) throw new RuntimeException('حجم اطلاعات از حد مجاز بیشتر است.');
+    $tmp=$path.'.tmp.'.bin2hex(random_bytes(8)); $h=@fopen($tmp,'x+b');
+    if(!is_resource($h)) throw new RuntimeException('فایل موقت JSON ساخته نشد.');
+    try { if(PHP_OS_FAMILY!=='Windows'&&!@chmod($tmp,0600)) throw new RuntimeException('مجوز فایل خصوصی تنظیم نشد.'); $n=fwrite($h,$json); if($n!==strlen($json)||!fflush($h)) throw new RuntimeException('ذخیره JSON کامل نشد.'); }
+    catch(Throwable $e){fclose($h);@unlink($tmp);throw $e;}
+    fclose($h); if(!@rename($tmp,$path)){@unlink($tmp);throw new RuntimeException('ذخیره اتمیک JSON ناموفق بود.');}
+    if(PHP_OS_FAMILY!=='Windows') @chmod($path,0600);
+}
+function content_studio_config_path():string{return content_studio_storage_root().'/connection.json';}
+function content_studio_config():array{return content_studio_json_read(content_studio_config_path(),['schema'=>1,'repository'=>'','branch'=>'main','token'=>'']);}
+function content_studio_config_save(string $repository,string $branch,string $token):void {
+    if(preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repository)!==1||preg_match('/\A[a-zA-Z0-9._\/-]{1,120}\z/D',$branch)!==1||str_contains($branch,'..')||($token!==''&&(strlen($token)<20||strlen($token)>500))) throw new InvalidArgumentException('اطلاعات اتصال GitHub معتبر نیست.');
+    $old=content_studio_config(); if($token==='')$token=(string)($old['token']??''); if($token==='')throw new InvalidArgumentException('توکن دسترسی GitHub را وارد کنید.');
+    content_studio_json_write(content_studio_config_path(),['schema'=>1,'repository'=>$repository,'branch'=>$branch,'token'=>$token,'updated_at'=>gmdate(DATE_ATOM)]);
+}
+function content_studio_github_request(string $method,string $path,?array $payload=null):array {
+    $cfg=content_studio_config();$repo=(string)($cfg['repository']??'');$token=(string)($cfg['token']??'');
+    if($repo===''||$token==='')throw new RuntimeException('ابتدا اتصال GitHub را در تنظیمات ماژول ثبت کنید.');
+    if(preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repo)!==1||str_contains($path,'..')||str_starts_with($path,'/'))throw new InvalidArgumentException('مسیر GitHub معتبر نیست.');
+    $url='https://api.github.com/repos/'.$repo.'/contents/'.implode('/',array_map('rawurlencode',explode('/',$path)));
+    $headers=['Accept: application/vnd.github+json','Authorization: Bearer '.$token,'X-GitHub-Api-Version: 2022-11-28','User-Agent: Kaveh-Content-Studio'];
+    if(function_exists('curl_init')){
+        $ch=curl_init($url);if($payload!==null)$headers[]='Content-Type: application/json';
+        curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CUSTOMREQUEST=>strtoupper($method),CURLOPT_HTTPHEADER=>$headers,CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>25,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2]);
+        if($payload!==null)curl_setopt($ch,CURLOPT_POSTFIELDS,json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
+        $body=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$curlError=curl_error($ch);curl_close($ch);
+        if(!is_string($body))throw new RuntimeException('ارتباط امن با GitHub برقرار نشد: '.$curlError);
+    }else{
+        if($payload!==null)$headers[]='Content-Type: application/json';
+        $ctx=stream_context_create(['http'=>['method'=>strtoupper($method),'header'=>implode("\r\n",$headers),'content'=>$payload===null?'':json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),'timeout'=>25,'ignore_errors'=>true],'ssl'=>['verify_peer'=>true,'verify_peer_name'=>true]]);
+        $body=@file_get_contents($url,false,$ctx);$status=0;
+        foreach(($http_response_header??[])as$h)if(preg_match('/\AHTTP\/\S+\s+(\d{3})/',$h,$m))$status=(int)$m[1];
+        if(!is_string($body))throw new RuntimeException('ارتباط امن با GitHub برقرار نشد.');
+    }
+    $decoded=$body===''?[]:json_decode($body,true);
+    if($status<200||$status>=300){$msg=is_array($decoded)?(string)($decoded['message']??''):'';if($status===404)throw new RuntimeException('مسیر در GitHub پیدا نشد؛ پوشه هنوز ایجاد نشده است.');if($status===401||$status===403)throw new RuntimeException('دسترسی GitHub رد شد؛ اعتبار توکن و مجوز Contents را بررسی کنید.');if($status===409||$status===422)throw new RuntimeException('تداخل نسخه یا نام فایل در GitHub رخ داد؛ دوباره تلاش کنید.');throw new RuntimeException('درخواست GitHub ناموفق بود (HTTP '.$status.'). '.substr($msg,0,180));}
+    return is_array($decoded)?$decoded:[];
+}
+function content_studio_github_file_read(string $path):array {
+    $file=content_studio_github_request('GET',$path);if(($file['type']??'')!=='file'||!isset($file['content']))throw new RuntimeException('فایل JSON در GitHub معتبر نیست.');
+    $raw=base64_decode((string)$file['content'],true);if(!is_string($raw)||strlen($raw)>CONTENT_STUDIO_MAX_JSON_BYTES)throw new RuntimeException('محتوای فایل GitHub قابل‌خواندن نیست.');
+    $data=json_decode($raw,true,48,JSON_THROW_ON_ERROR);if(!is_array($data)||array_is_list($data))throw new RuntimeException('ساختار فایل GitHub معتبر نیست.');
+    return ['data'=>$data,'sha'=>(string)($file['sha']??'')];
+}
+function content_studio_github_file_write(string $path,array $data,string $message,?string $sha=null):array {
+    $cfg=content_studio_config();$payload=['message'=>$message,'content'=>base64_encode(json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n"),'branch'=>(string)($cfg['branch']??'main')];
+    if($sha!==null&&$sha!=='')$payload['sha']=$sha;return content_studio_github_request('PUT',$path,$payload);
+}
+function content_studio_github_directory(string $path):array {
+    try{$items=content_studio_github_request('GET',$path);}catch(RuntimeException $e){if(str_contains($e->getMessage(),'پیدا نشد'))return[];throw$e;}
+    if(!array_is_list($items))return[];return array_values(array_filter($items,static fn(array $i):bool=>($i['type']??'')==='file'&&str_ends_with((string)($i['name']??''),'.json')));
+}
+function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));}
+function content_studio_create_order(int $quantity,string $contentType,string $notes):array {
+    if($quantity<1||$quantity>100||!in_array($contentType,['website','social','both'],true)||strlen($notes)>4000||preg_match('//u',$notes)!==1)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
+    $id=content_studio_order_id();$order=['schema_version'=>1,'order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'notes'=>trim($notes),'delivery_file'=>'.content-studio/deliveries/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
+    content_studio_github_file_write('.content-studio/orders/'.$id.'.json',$order,'content-studio: create order '.$id);return$order;
+}
+function content_studio_import_delivery(array $delivery,string $orderId):void {
+    if(($delivery['schema_version']??null)!==1||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??'')!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])>100)throw new InvalidArgumentException('بسته تحویل با قرارداد ماژول سازگار نیست.');
+    foreach($delivery['articles']as$i=>$a){
+        if(!is_array($a)||array_is_list($a)||!is_string($a['title']??null)||trim($a['title'])===''||strlen($a['title'])>360||!is_string($a['slug']??null)||preg_match('/\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z/D',$a['slug'])!==1||!is_array($a['sections']??null)||!array_is_list($a['sections'])||count($a['sections'])>50||!is_array($a['social']??[])||array_is_list($a['social']??[]))throw new InvalidArgumentException('ساختار یکی از مقاله‌ها معتبر نیست.');
+        foreach($a['sections']as$s)if(!is_array($s)||!is_string($s['body']??null)||strlen($s['body'])>20000||!is_string($s['heading']??''))throw new InvalidArgumentException('ساختار بخش‌های مقاله معتبر نیست.');
+        $a['state']=['website_image'=>null,'social_image'=>null,'cms_draft'=>null,'social_schedule_at'=>''];$a['order_id']=$orderId;$a['article_number']=$i+1;$a['received_at']=gmdate(DATE_ATOM);
+        $name=$orderId.'-'.str_pad((string)($i+1),3,'0',STR_PAD_LEFT).'.json';$path=content_studio_storage_root().'/articles/'.$name;
+        if(!file_exists($path))content_studio_json_write($path,$a);
+    }
+}
+function content_studio_sync():array {
+    $orders=[];foreach(content_studio_github_directory('.content-studio/orders')as$f){$orders[]=content_studio_github_file_read((string)$f['path'])['data'];}
+    usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
+    $imported=[];foreach(content_studio_github_directory('.content-studio/deliveries')as$f){$d=content_studio_github_file_read((string)$f['path'])['data'];$id=(string)($d['order_id']??'');
+        if(($d['status']??'')!=='ready'||preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)!==1)continue;
+        $existing=glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[];if($existing===[]){content_studio_import_delivery($d,$id);$imported[]=$id;}
+    }
+    return['orders'=>$orders,'imported'=>$imported];
+}
+function content_studio_article_path(string $file):string {
+    if(preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}\.json\z/D',$file)!==1)throw new InvalidArgumentException('شناسه مقاله معتبر نیست.');
+    return content_studio_storage_root().'/articles/'.$file;
+}
+function content_studio_articles():array {
+    $items=[];foreach(glob(content_studio_storage_root().'/articles/*.json')?:[]as$p){if(is_link($p)||!is_file($p))continue;$a=content_studio_json_read($p);$a['_file']=basename($p);$items[]=$a;}
+    usort($items,static fn(array$a,array$b):int=>strcmp((string)($b['received_at']??''),(string)($a['received_at']??'')));return$items;
+}
+function content_studio_social_queue_save(array $article,string $file,string $schedule):void {
+    $date=DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$schedule);$errors=DateTimeImmutable::getLastErrors();
+    if($date===false||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d\TH:i')!==$schedule||$date<=new DateTimeImmutable())throw new InvalidArgumentException('زمان‌بندی باید در آینده باشد.');
+    if(!is_array($article['state']['social_image']??null))throw new InvalidArgumentException('ابتدا تصویر شبکه اجتماعی را بارگذاری کنید.');
+    $queue=content_studio_storage_root().'/queue/'.str_replace('.json','',$file).'.json';
+    content_studio_json_write($queue,['schema_version'=>1,'article_file'=>$file,'title'=>(string)$article['title'],'schedule_at'=>$date->format(DATE_ATOM),'status'=>'queued','channels'=>$article['social']??[],'social_image'=>$article['state']['social_image'],'updated_at'=>gmdate(DATE_ATOM)]);
+    $article['state']['social_schedule_at']=$date->format(DATE_ATOM);content_studio_json_write(content_studio_article_path($file),$article);
+}
+function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,string $file):array {
+    $state=$article['state']??[];if(!is_array($state['website_image']??null)||!is_array($state['social_image']??null))throw new InvalidArgumentException('ابتدا هر دو تصویر وب‌سایت و شبکه اجتماعی را بارگذاری کنید.');
+    if(is_array($state['cms_draft']??null))throw new InvalidArgumentException('پیش‌نویس این مقاله قبلاً ساخته شده است.');
+    $img=$state['website_image'];$imgId=(string)($img['public_id']??'');if(!function_exists('cms_media_public_id_is_valid')||!cms_media_public_id_is_valid($imgId))throw new InvalidArgumentException('تصویر وب‌سایت معتبر نیست.');
+    $sections=[];foreach(($article['sections']??[])as$s){$h=trim((string)($s['heading']??''));$b=trim((string)($s['body']??''));if($h!==''||$b!=='')$sections[]=['type'=>'text','heading'=>$h,'body'=>$b];}
+    if($sections===[])throw new InvalidArgumentException('متن کامل مقاله خالی است.');
+    $title=(string)$article['title'];$meta=['content_type'=>'article','title'=>$title,'slug'=>(string)$article['slug'],'excerpt'=>is_string($article['excerpt']??null)?$article['excerpt']:'','seo_keyword'=>is_string($article['focus_keyword']??null)?$article['focus_keyword']:'','seo_title'=>is_string($article['seo_title']??null)?$article['seo_title']:'','seo_description'=>is_string($article['meta_description']??null)?$article['meta_description']:''];
+    $content=['title'=>$title,'sections'=>$sections,'featured_image'=>['id'=>$imgId,'url'=>rtrim(CMS_BASE_PATH,'/').'/media.php?id='.rawurlencode($imgId),'alt_text'=>(string)($img['alt_text']??$title)],'categories'=>is_array($article['categories']??null)?$article['categories']:[],'tags'=>is_array($article['tags']??null)?$article['tags']:[],'internal_links'=>is_array($article['internal_links']??null)?$article['internal_links']:[],'external_links'=>is_array($article['external_links']??null)?$article['external_links']:[],'social'=>is_array($article['social']??null)?$article['social']:[]];
+    $created=cms_content_repository_create_draft($pdo,$actorId,$meta,$content);
+    $article['state']['cms_draft']=['public_id'=>$created['public_id'],'source_hash'=>$created['source_hash'],'created_at'=>gmdate(DATE_ATOM),'status'=>'draft'];content_studio_json_write(content_studio_article_path($file),$article);return$created;
+}
