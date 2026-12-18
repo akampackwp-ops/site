@@ -294,11 +294,19 @@ function cms_maintenance_database_optimize(PDO $pdo): array
             continue;
         }
         try {
-            $statement = $pdo->query('OPTIMIZE TABLE ' . cms_maintenance_quote_identifier($name));
-            $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+            $checkRows = $pdo->query('CHECK TABLE ' . cms_maintenance_quote_identifier($name))->fetchAll(PDO::FETCH_ASSOC);
+            $checkErrors = array_values(array_filter(
+                $checkRows,
+                static fn (array $row): bool => ($row['Msg_type'] ?? '') === 'error'
+            ));
+            if ($checkErrors !== []) {
+                $results[] = ['table' => $name, 'status' => 'error', 'message' => 'بررسی سلامت جدول خطا گزارش کرد؛ بهینه‌سازی این جدول رد شد.'];
+                continue;
+            }
+            $rows = $pdo->query('OPTIMIZE TABLE ' . cms_maintenance_quote_identifier($name))->fetchAll(PDO::FETCH_ASSOC);
             $status = 'error';
             $message = 'بهینه‌سازی تأیید نشد.';
-            foreach ($rows as $rowIndex => $row) {
+            foreach ($rows as $row) {
                 if (($row['Msg_type'] ?? '') === 'status') {
                     $message = (string) ($row['Msg_text'] ?? '');
                     $status = strtolower($message) === 'ok' || str_contains(strtolower($message), 'already up to date')
@@ -307,10 +315,10 @@ function cms_maintenance_database_optimize(PDO $pdo): array
                     $message = (string) ($row['Msg_text'] ?? '');
                 }
             }
-            $results[] = ['table' => $name, 'status' => $status, 'message' => $message];
+            $results[] = ['table' => $name, 'status' => $status, 'message' => 'بررسی سلامت انجام شد؛ ' . $message];
         } catch (Throwable $exception) {
-            $results[] = ['table' => $name, 'status' => 'error', 'message' => 'خطای اجرای بهینه‌سازی جدول.'];
-            error_log('CMS database optimize failed for ' . $name . ': ' . $exception->getMessage());
+            $results[] = ['table' => $name, 'status' => 'error', 'message' => 'خطای بررسی یا بهینه‌سازی جدول.'];
+            error_log('CMS database maintenance failed for ' . $name . ': ' . $exception->getMessage());
         }
     }
     return $results;
