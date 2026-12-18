@@ -208,7 +208,7 @@ function content_studio_create_order(int $quantity,string $contentType,string $n
 function content_studio_import_delivery(array $delivery,string $orderId):void {
     if(($delivery['schema_version']??null)!==1||($delivery['module']??null)!=='content_studio'||($delivery['contract']??'')!=='content-studio-delivery-v1'||($delivery['status']??'')!=='ready'||($delivery['order_id']??'')!==$orderId||!is_array($delivery['articles']??null)||!array_is_list($delivery['articles'])||count($delivery['articles'])<1||count($delivery['articles'])>100)throw new InvalidArgumentException('بسته تحویل با قرارداد ماژول سازگار نیست.');
     $orderPath='.kaveh/orders/content-studio-'.$orderId.'.json';$orderEntry=content_studio_github_file_read($orderPath);$order=$orderEntry['data'];
-    if(($order['module']??null)!=='content_studio'||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
+    if(($order['module']??null)!=='content_studio'||($order['order_id']??null)!==$orderId||($order['contract']??null)!=='content-studio-delivery-v1'||($order['delivery_file']??null)!=='.kaveh/deliveries/content_studio/'.$orderId.'.json'||(int)($order['quantity']??0)!==count($delivery['articles']))throw new InvalidArgumentException('هویت، قرارداد یا تعداد مقاله‌های تحویل با سفارش ثبت‌شده مطابقت ندارد.');
     $defaultTargets=is_array($order['translation_targets']??null)?$order['translation_targets']:[];
     $index=content_studio_topic_index_read();$known=is_array($index['items']??null)?$index['items']:[];$incoming=[];$articles=[];
     foreach($delivery['articles']as$i=>$a){
