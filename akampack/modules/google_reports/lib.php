@@ -173,12 +173,18 @@ function google_reports_config_save(array $input): array {
     $secret = trim((string)($input['oauth_client_secret']??''));
 
     if ($siteUrl!=='') {
-        // Normalize accidental or repeated scheme text to exactly one leading HTTPS scheme.
+        // Domain properties use a bare domain; URL-prefix properties use one HTTPS URL.
         $siteUrl = preg_replace('~https?://~i', '', $siteUrl) ?? $siteUrl;
-        $siteUrl = trim($siteUrl);
-        $siteUrl = 'https://' . $siteUrl;
-        $siteParts=parse_url($siteUrl);
-        if(!is_array($siteParts)||!in_array(strtolower((string)($siteParts['scheme']??'')),['http','https'],true)||empty($siteParts['host'])||isset($siteParts['user'])||isset($siteParts['pass'])||isset($siteParts['query'])||isset($siteParts['fragment'])||filter_var($siteUrl,FILTER_VALIDATE_URL)===false) throw new InvalidArgumentException('آدرس سایت معتبر نیست؛ نمونه: akampack.com یا https://akampack.com');
+        $siteUrl = trim($siteUrl, " \\t\\n\\r\\0\\x0B/");
+        if ($propertyType === 'domain') {
+            if (str_contains($siteUrl, '/') || str_contains($siteUrl, ':')) {
+                throw new InvalidArgumentException('برای مالکیت Domain فقط نام دامنه را وارد کنید؛ نمونه: akampack.com');
+            }
+        } else {
+            $siteUrl = 'https://' . $siteUrl;
+        }
+        $siteParts=parse_url($propertyType === 'domain' ? 'https://' . $siteUrl : $siteUrl);
+        if(!is_array($siteParts)||!in_array(strtolower((string)($siteParts['scheme']??'')),['http','https'],true)||empty($siteParts['host'])||isset($siteParts['user'])||isset($siteParts['pass'])||isset($siteParts['query'])||isset($siteParts['fragment'])||filter_var('https://'.(string)($siteParts['host']??''),FILTER_VALIDATE_URL)===false) throw new InvalidArgumentException('آدرس سایت معتبر نیست؛ نمونه: akampack.com');
     }
     if(!in_array($propertyType,['domain','url-prefix'],true)) throw new InvalidArgumentException('نوع مالکیت Search Console معتبر نیست.');
     if($siteUrl!==''&&$propertyType==='url-prefix'&&!str_ends_with($siteUrl,'/')) $siteUrl.='/';
