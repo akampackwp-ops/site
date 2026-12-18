@@ -37,7 +37,7 @@ try{
     google_reports_config_save(['oauth_client_id'=>'new-client.apps.googleusercontent.com']);
     $rotated=google_reports_json_read(google_reports_config_path());
     $assert(empty($rotated['refresh_token'])&&empty($rotated['access_token'])&&empty($rotated['oauth_client_secret']),'changing OAuth client ID clears stale credentials and selections');
-    $delivery=['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_delivery','request_id'=>'gr-20261218-121212-abcdef12','site'=>[],'period'=>[],'analysis'=>['overview'=>'خلاصه معتبر','findings'=>[['title'=>'یافته','interpretation'=>'توضیح مبتنی بر داده']],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]]];
+    $delivery=['schema_version'=>1,'module'=>'google_reports','package_type'=>'analysis_delivery','request_id'=>'gr-20261218-121212-abcdef12','site'=>[],'period'=>[],'analysis'=>['overview'=>'خلاصه معتبر','findings'=>[['title'=>'یافته','interpretation'=>'توضیح مبتنی بر داده']],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]],'actions'=>[['title'=>'اقدام','priority'=>'high','reason'=>'شاهد داده‌ای']]];
     $assert(google_reports_delivery_is_valid($delivery,'gr-20261218-121212-abcdef12.json'),'valid analysis delivery accepted');
     $assert(!google_reports_delivery_is_valid($delivery,'different-file.json'),'delivery filename must match request ID');
     $badDelivery=$delivery;$badDelivery['analysis']['actions'][0]['priority']='urgent';
