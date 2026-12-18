@@ -105,7 +105,7 @@ try {
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only explicitly reviewed migration paths through 016; another pending migration requires a separately reviewed upgrade path.'
+                'This runner supports only explicitly reviewed migration paths through 017; another pending migration requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -314,8 +314,6 @@ try {
                 if ($menuFooterBuilderState['status'] !== 'present') {
                     throw new RuntimeException('Migration 016 did not reach its complete verified schema; history was not recorded.');
                 }
-            }
-
             } elseif ($migration['version'] === $homepagePagesMigration) {
                 $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
                 $statements = is_array($statements)
