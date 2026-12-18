@@ -89,7 +89,7 @@ function cms_seo_import_package(PDO $pdo, array $package): int
     $seen = [];
     $validated = [];
     $lookup = $pdo->prepare(
-        'SELECT content_type, slug, title, source_hash FROM content_items WHERE public_id = :id LIMIT 1 FOR UPDATE'
+        'SELECT content_type, slug, title, excerpt, status, source_hash FROM content_items WHERE public_id = :id LIMIT 1 FOR UPDATE'
     );
     foreach ($package['items'] as $item) {
         if (!is_array($item) || !is_string($item['content_id'] ?? null)
@@ -115,6 +115,10 @@ function cms_seo_import_package(PDO $pdo, array $package): int
         $current = $lookup->fetch(PDO::FETCH_ASSOC);
         if (!is_array($current)
             || $current['content_type'] !== $item['content_type']
+            || !is_string($item['slug'] ?? null) || $current['slug'] !== $item['slug']
+            || !is_string($item['title'] ?? null) || $current['title'] !== $item['title']
+            || !is_string($item['excerpt'] ?? null) || (string) ($current['excerpt'] ?? '') !== $item['excerpt']
+            || !is_string($item['status'] ?? null) || $current['status'] !== $item['status']
             || !is_string($current['source_hash'])
             || !hash_equals((string) $current['source_hash'], $item['source_sha256'])) {
             throw new InvalidArgumentException('محتوا پس از دریافت بسته تغییر کرده است؛ بسته قدیمی است و قابل ورود نیست.');
