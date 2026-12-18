@@ -196,3 +196,13 @@
 .builder-background-option.is-media{background-color:#e9f0f4!important;font-weight:600}
 .builder-background-option.is-active{background-color:#294f63!important;border-color:#294f63!important;color:#fff!important;font-weight:700}
 .builder-background-option:focus-visible{outline:2px solid #315f75;outline-offset:2px}
+
+/* Keep every section-corner control fully opaque and readable, including disabled controls. */
+.builder-section-tools,.builder-section:hover>.builder-section-tools,.builder-section:focus-within>.builder-section-tools,.builder-section-tools:hover,.builder-section-tools:focus-within{opacity:1!important;pointer-events:auto!important}
+.builder-section-tools .builder-tool-button,.builder-section-tools .builder-tool-button:disabled,.builder-html-edit summary,.builder-background-toggle{opacity:1!important;background-color:#fff!important;border-color:#cbd8df!important;color:#345364!important;box-shadow:0 1px 3px rgba(20,40,50,.12)}
+.builder-section-tools .builder-tool-button:disabled{background-color:#edf1f3!important;color:#89969d!important;cursor:not-allowed}
+.builder-section-tools .builder-tool-button.is-danger{color:#a34848!important}
+.builder-background-toggle{background-image:linear-gradient(135deg,#17364f 0 33%,#0b2d4b 33% 66%,#f0f5f8 66%)!important}
+.builder-html-edit summary{background-color:#fff!important}
+.builder-section-tools .builder-tool-button:hover,.builder-html-edit summary:hover,.builder-background-toggle:hover{background-color:#eaf1f4!important;border-color:#8fa9b6!important}
+.builder-background-option,.builder-background-option:hover,.builder-background-option.is-media,.builder-background-option.is-active{opacity:1!important}
