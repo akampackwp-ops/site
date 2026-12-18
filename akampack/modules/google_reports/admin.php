@@ -97,14 +97,21 @@ $gscTable=static function(array $rows)use($formatReportNumber):string{
     }
     return $html.'</tbody></table></div>';
 };
-$ga4Table=static function(array $report)use($formatReportNumber):string{
+$ga4Labels=[
+    'landingPagePlusQueryString'=>'صفحه فرود','sessionDefaultChannelGroup'=>'کانال ورودی','sessionSourceMedium'=>'منبع / رسانه',
+    'city'=>'شهر','browser'=>'مرورگر','operatingSystem'=>'سیستم‌عامل','date'=>'تاریخ','eventName'=>'نام رویداد',
+    'totalUsers'=>'کل کاربران','activeUsers'=>'کاربران فعال','newUsers'=>'کاربران جدید','sessions'=>'جلسات',
+    'engagedSessions'=>'جلسات درگیر','engagementRate'=>'نرخ تعامل','bounceRate'=>'نرخ خروج','screenPageViews'=>'بازدید صفحات',
+    'eventCount'=>'تعداد رویداد','keyEvents'=>'رویدادهای کلیدی','averageSessionDuration'=>'میانگین مدت جلسه','totalRevenue'=>'درآمد'
+];
+$ga4Table=static function(array $report)use($formatReportNumber,$ga4Labels):string{
     $rows=is_array($report['rows']??null)?$report['rows']:[];
     if(!$rows)return '<p class="gr-empty">داده‌ای برای نمایش وجود ندارد.</p>';
     $dimensions=is_array($report['dimensionHeaders']??null)?$report['dimensionHeaders']:[];
     $metrics=is_array($report['metricHeaders']??null)?$report['metricHeaders']:[];
     $html='<div class="gr-table-wrap"><table class="gr-table"><thead><tr>';
-    foreach($dimensions as $header)$html.='<th>'.cms_escape((string)($header['name']??'شاخص')).'</th>';
-    foreach($metrics as $header)$html.='<th>'.cms_escape((string)($header['name']??'مقدار')).'</th>';
+    foreach($dimensions as $header){$name=(string)($header['name']??'شاخص');$html.='<th>'.cms_escape($ga4Labels[$name]??$name).'</th>';}
+    foreach($metrics as $header){$name=(string)($header['name']??'مقدار');$html.='<th>'.cms_escape($ga4Labels[$name]??$name).'</th>';}
     $html.='</tr></thead><tbody>';
     foreach(array_slice($rows,0,12) as $row){
         if(!is_array($row))continue;
@@ -145,7 +152,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <form method="post" class="gr-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_selection"><div class="gr-fields">
 <label>Property گوگل آنالیتیکس ۴<select name="selected_ga4_property"><option value="">انتخاب نشده</option><?php foreach(($c['ga4_properties']??[]) as $p):?><option value="<?=cms_escape((string)$p['property_id'])?>" <?=($c['selected_ga4_property']??'')===$p['property_id']?'selected':''?>><?=cms_escape((string)$p['name'].' — '.$p['property_id'])?></option><?php endforeach;?></select></label>
 <label>Property سرچ کنسول<select name="selected_gsc_site"><option value="">انتخاب نشده</option><?php foreach(($c['gsc_sites']??[]) as $p):?><option value="<?=cms_escape((string)$p['site_url'])?>" <?=($c['selected_gsc_site']??'')===$p['site_url']?'selected':''?>><?=cms_escape((string)$p['site_url'])?></option><?php endforeach;?></select></label>
-</div><div class="gr-actions"><button class="primary" type="submit">ذخیره منابع انتخاب‌شده</button></div></form></article>
+</div><?php if(!empty($c['ga4_properties_error'])):?><p class="gr-error-inline">خطای دریافت فهرست Analytics: <?=cms_escape((string)$c['ga4_properties_error'])?></p><?php endif;?><?php if(!empty($c['gsc_sites_error'])):?><p class="gr-error-inline">خطای دریافت فهرست Search Console: <?=cms_escape((string)$c['gsc_sites_error'])?></p><?php endif;?><div class="gr-actions"><button class="primary" type="submit">ذخیره منابع انتخاب‌شده</button></div></form></article>
 <article class="gr-card"><div class="gr-card-title"><div><span class="gr-step">04</span><h2>زمان‌بندی تحلیل</h2></div></div><p class="gr-muted">در زمان مقرر، آمار جمع‌آوری و بسته تحلیل برای ChatGPT در GitHub قرار می‌گیرد؛ تولید تحلیل خودکار از طریق API انجام نمی‌شود.</p>
 <form method="post" class="gr-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_schedule"><label class="gr-check"><input type="checkbox" name="enabled" value="1" <?=!empty($schedule['enabled'])?'checked':''?>> جمع‌آوری و ساخت بسته به‌صورت دوره‌ای فعال باشد</label><label>فاصله زمانی (روز)<input type="number" name="interval_days" min="1" max="90" value="<?=cms_escape((string)$schedule['interval_days'])?>"></label><label>تاریخ شروع<input type="date" name="start_date" value="<?=cms_escape((string)$schedule['start_date'])?>"></label><label>منطقه زمانی<input name="timezone" value="<?=cms_escape((string)$schedule['timezone'])?>" placeholder="Asia/Tehran" dir="ltr"></label><div class="gr-actions"><button type="submit">ذخیره زمان‌بندی</button></div></form><div class="gr-help">آخرین اجرا: <?=cms_escape((string)($schedule['last_run_at']?:'هنوز اجرا نشده'))?><br>اجرای بعدی: <?=cms_escape((string)($schedule['next_run_at']?:'پس از تنظیم زمان‌بندی'))?></div></article>
 
