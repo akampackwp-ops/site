@@ -352,8 +352,13 @@ function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,st
         $list=$article[$key]??[];if(!is_array($list)||!array_is_list($list))continue;
         $items='';foreach($list as$link){if(!is_array($link))continue;$url=trim((string)($link['url']??''));$anchor=trim((string)($link['anchor']??''));if($url===''||$anchor==='')continue;
             $parts=parse_url($url);$scheme=strtolower((string)($parts['scheme']??''));$host=strtolower((string)($parts['host']??''));
-            if(!filter_var($url,FILTER_VALIDATE_URL)||!in_array($scheme,['https','http'],true)||$host===''||isset($parts['user'])||isset($parts['pass'])||strlen($anchor)>300)throw new InvalidArgumentException('یکی از پیوندهای مقاله نشانی معتبر HTTP/HTTPS ندارد.');
-            if($key==='internal_links'){$site=parse_url((string)(content_studio_config()['site_url']??''));$siteHost=strtolower((string)($site['host']??''));if($siteHost===''||$host!==$siteHost)throw new InvalidArgumentException('پیوند داخلی باید به دامنه ثبت‌شده همین سایت اشاره کند. ابتدا آدرس سایت را در تنظیمات ماژول ثبت کنید.');}
+            if(strlen($anchor)>300||preg_match('/[\\x00-\\x20\\\\]/',$url))throw new InvalidArgumentException('یکی از پیوندهای مقاله معتبر نیست.');
+            if($key==='internal_links'){
+                $site=parse_url((string)(content_studio_config()['site_url']??''));$siteHost=strtolower((string)($site['host']??''));
+                $relative=str_starts_with($url,'/')&&!str_starts_with($url,'//')&&$host===''&&!isset($parts['scheme']);
+                $absolute=filter_var($url,FILTER_VALIDATE_URL)&&in_array($scheme,['https','http'],true)&&$host!==''&&!isset($parts['user'])&&!isset($parts['pass'])&&$siteHost!==''&&$host===$siteHost;
+                if(!$relative&&!$absolute)throw new InvalidArgumentException('پیوند داخلی باید مسیر نسبی امن یا نشانی کامل از دامنه ثبت‌شده همین سایت باشد.');
+            }elseif(!filter_var($url,FILTER_VALIDATE_URL)||!in_array($scheme,['https','http'],true)||$host===''||isset($parts['user'])||isset($parts['pass']))throw new InvalidArgumentException('پیوند خارجی باید نشانی معتبر HTTP/HTTPS داشته باشد.');
             $items.='<li><a href="'.htmlspecialchars($url,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'">'.htmlspecialchars($anchor,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'</a></li>';
         }
         if($items!=='')$links.='<h2>'.htmlspecialchars($heading,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'</h2><ul>'.$items.'</ul>';
