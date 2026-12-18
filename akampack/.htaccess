@@ -30,8 +30,8 @@ Options -Indexes
   RewriteEngine On
 
   # Public SEO endpoints are generated from the current published content.
-  RewriteRule ^robots\\.txt$ robots.php [END]
-  RewriteRule ^sitemap\\.xml$ sitemap.php [END]
+  RewriteRule ^robots\.txt$ robots.php [END]
+  RewriteRule ^sitemap\.xml$ sitemap.php [END]
 
   # Generated HTML is served only through the small static dispatcher.
   RewriteRule ^published(/|$) - [F,L,NC]
