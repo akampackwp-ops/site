@@ -96,16 +96,19 @@ function google_reports_redirect_uri_is_valid(string $redirectUri): bool {
     if ($redirectUri === '' || strlen($redirectUri) > 2048 || preg_match('/[\\x00-\\x20\\x7f]/', $redirectUri)) return false;
     $parts = parse_url($redirectUri);
     if (!is_array($parts)
-        || strtolower((string)($parts['scheme'] ?? '')) !== 'https'
         || !is_string($parts['host'] ?? null)
         || $parts['host'] === ''
         || isset($parts['user']) || isset($parts['pass'])
         || isset($parts['fragment'])
         || !in_array((string)($parts['path'] ?? ''), [CMS_BASE_PATH.'/admin/modules.php'], true)) return false;
+    $scheme = strtolower((string)($parts['scheme'] ?? ''));
     $host = strtolower((string)$parts['host']);
-    if (filter_var($host, FILTER_VALIDATE_IP) !== false || !str_contains($host, '.') || $host === 'localhost' || str_ends_with($host, '.local')
-        || preg_match('/\\A(?=.{1,253}\\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\z/D', $host) !== 1) return false;
-    $port = isset($parts['port']) ? (int)$parts['port'] : 443;
+    $isLocalhost = $host === 'localhost';
+    if (($isLocalhost && $scheme !== 'http' && $scheme !== 'https')
+        || (!$isLocalhost && $scheme !== 'https')) return false;
+    if (!$isLocalhost && (filter_var($host, FILTER_VALIDATE_IP) !== false || !str_contains($host, '.') || str_ends_with($host, '.local')
+        || preg_match('/\\A(?=.{1,253}\\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\z/D', $host) !== 1)) return false;
+    $port = isset($parts['port']) ? (int)$parts['port'] : ($scheme === 'https' ? 443 : 80);
     if ($port < 1 || $port > 65535) return false;
     parse_str((string)($parts['query'] ?? ''), $query);
     return is_array($query)
@@ -176,7 +179,7 @@ function google_reports_config_save(array $input): array {
         throw new InvalidArgumentException('شناسه OAuth گوگل معتبر نیست.');
     }
     if ($redirectUri!=='' && !google_reports_redirect_uri_is_valid($redirectUri)) {
-        throw new InvalidArgumentException('Authorized Redirect URI باید نشانی HTTPS معتبر همین مسیر بازگشت گوگل باشد.');
+        throw new InvalidArgumentException('Authorized Redirect URI باید نشانی معتبر همین مسیر بازگشت گوگل باشد؛ برای localhost استفاده از HTTP مجاز است.');
     }
     if (strlen($secret)>4096) {
         throw new InvalidArgumentException('یکی از کلیدهای محرمانه بیش از حد مجاز است.');
