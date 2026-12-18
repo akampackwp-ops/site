@@ -358,9 +358,9 @@ if ($canServe) {
         $canonicalPattern = '~<link\b[^>]*rel=' . $quoteSet . 'canonical' . $quoteSet . '[^>]*>~i';
         $canonicalTag = '<link rel="canonical" href="' . htmlspecialchars($canonicalUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
         if (preg_match($canonicalPattern, $html) === 1) {
-            $html = preg_replace($canonicalPattern, $canonicalTag, $html, 1) ?? $html;
+            $html = preg_replace_callback($canonicalPattern, static fn (): string => $canonicalTag, $html, 1) ?? $html;
         } else {
-            $html = preg_replace('~</head>~i', $canonicalTag . '</head>', $html, 1) ?? $html;
+            $html = preg_replace_callback('~</head>~i', static fn (): string => $canonicalTag . '</head>', $html, 1) ?? $html;
         }
     }
     $defaultDescription = trim((string) ($seoSettings['default_description'] ?? ''));
@@ -368,7 +368,7 @@ if ($canServe) {
         $descriptionPattern = '~<meta\\b[^>]*name=' . $quoteSet . 'description' . $quoteSet . '[^>]*>~i';
         if (preg_match($descriptionPattern, $html) !== 1) {
             $descriptionTag = '<meta name="description" content="' . htmlspecialchars($defaultDescription, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
-            $html = preg_replace('~</head>~i', $descriptionTag . '</head>', $html, 1) ?? $html;
+            $html = preg_replace_callback('~</head>~i', static fn (): string => $descriptionTag . '</head>', $html, 1) ?? $html;
         }
     }
     $robotsDirective = (string) ($seoSettings['robots'] ?? 'index,follow');
@@ -376,9 +376,9 @@ if ($canServe) {
     $robotsPattern = '~<meta\b[^>]*name=' . $quoteSet . 'robots' . $quoteSet . '[^>]*>~i';
     $robotsTag = '<meta name="robots" content="' . htmlspecialchars($robotsDirective, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
     if (preg_match($robotsPattern, $html) === 1) {
-        $html = preg_replace($robotsPattern, $robotsTag, $html, 1) ?? $html;
+        $html = preg_replace_callback($robotsPattern, static fn (): string => $robotsTag, $html, 1) ?? $html;
     } else {
-        $html = preg_replace('~</head>~i', $robotsTag . '</head>', $html, 1) ?? $html;
+        $html = preg_replace_callback('~</head>~i', static fn (): string => $robotsTag . '</head>', $html, 1) ?? $html;
     }
     if ($robotsDirective === 'noindex,nofollow') {
         header('X-Robots-Tag: noindex, nofollow', true);
