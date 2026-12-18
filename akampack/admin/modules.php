@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/app/assets.php';
+
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 
@@ -47,8 +49,8 @@ $catalog = cms_modules_catalog();
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مدیریت ماژول‌ها</title>
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin.css') ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin.css')) ?>">
 </head>
 <body>
 <?php $adminUser = $user; $activeSection = 'modules'; $adminTitle = 'ماژول‌ها'; require __DIR__ . '/layout-start.php'; ?>
