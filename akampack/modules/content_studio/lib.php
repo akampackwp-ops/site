@@ -172,9 +172,9 @@ function content_studio_github_directory(string $path):array {
 function content_studio_site_content_index_path():string{return content_studio_storage_root().'/content-index.json';}
 function content_studio_site_content_index_seed(PDO $pdo):array {
     if(!defined('CMS_BASE_PATH'))throw new RuntimeException('مسیر پایه سایت برای ساخت فهرست پیوندها در دسترس نیست.');
-    $config=content_studio_config();$siteUrl=rtrim((string)($config['site_url']??''),'/');$basePath=rtrim((string)CMS_BASE_PATH,'/');$items=[];$limit=1000;$truncated=false;
+    $config=content_studio_config();$siteUrl=rtrim((string)($config['site_url']??''),'/');$basePath=rtrim((string)CMS_BASE_PATH,'/');$items=[];$limit=1000;$totals=['article'=>cms_content_repository_count($pdo,'article','','published'),'page'=>cms_content_repository_count($pdo,'page','','published')];$truncated=array_sum($totals)>$limit;
     foreach(['article','page']as$type){
-        $total=cms_content_repository_count($pdo,$type,'','published');
+        $total=$totals[$type];
         for($offset=0;$offset<$total;$offset+=100){
             if(count($items)>=$limit){$truncated=true;break 2;}
             $rows=cms_content_repository_list($pdo,$type,min(100,$limit-count($items)),$offset,'','published');
@@ -182,7 +182,7 @@ function content_studio_site_content_index_seed(PDO $pdo):array {
                 $slug=(string)($row['slug']??'');if(preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D',$slug)!==1)continue;
                 $path=$basePath.'/'.$type.'/'.rawurlencode($slug);if($path==='/')$path='';
                 $items[]=['content_type'=>$type,'title'=>(string)($row['title']??''),'slug'=>$slug,'status'=>'published','path'=>$path,'url'=>$siteUrl!==''?$siteUrl.$path:$path,'updated_at'=>(string)($row['updated_at']??$row['published_at']??'')];
-                if(count($items)>=$limit){if($offset+count($rows)<$total)$truncated=true;break 2;}
+                if(count($items)>=$limit){break 2;}
             }
         }
     }
@@ -426,7 +426,7 @@ function content_studio_internal_link_target(string $url):array {
     $scheme=strtolower((string)($parts['scheme']??''));$host=strtolower((string)($parts['host']??''));$path=(string)($parts['path']??'');
     if($host!==''){
         $site=parse_url((string)(content_studio_config()['site_url']??''));$siteHost=strtolower((string)($site['host']??''));
-        if(!filter_var($url,FILTER_VALIDATE_URL)||$scheme!=='https'||$siteHost===''||$host!==$siteHost||isset($parts['user'])||isset($parts['pass']))throw new InvalidArgumentException('پیوند داخلی مطلق باید از دامنه HTTPS ثبت‌شده همین سایت باشد.');
+        if(!filter_var($url,FILTER_VALIDATE_URL)||$scheme!=='https'||(int)($parts['port']??443)!==443||$siteHost===''||$host!==$siteHost||isset($parts['user'])||isset($parts['pass']))throw new InvalidArgumentException('پیوند داخلی مطلق باید از دامنه HTTPS ثبت‌شده همین سایت باشد.');
     }elseif($scheme!==''||isset($parts['user'])||isset($parts['pass'])||!str_starts_with($path,'/')||str_starts_with($path,'//'))throw new InvalidArgumentException('پیوند داخلی باید مسیر نسبی ریشه‌ای امن یا URL دامنه همین سایت باشد.');
     $base=rtrim((string)(defined('CMS_BASE_PATH')?CMS_BASE_PATH:''),'/');
     if($base!==''){if(!str_starts_with($path,$base.'/'))throw new InvalidArgumentException('مسیر پیوند داخلی خارج از مسیر نصب سایت است.');$path=substr($path,strlen($base));}
