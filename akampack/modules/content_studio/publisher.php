@@ -29,9 +29,20 @@ function content_studio_social_http(string $url,array $options=[],int $timeout=6
     if($tooLarge)$error='حجم پاسخ سرویس بیش از حد مجاز است.';elseif($ok!==true&&$error==='')$error='ارتباط با سرویس انتشار ناموفق بود.';
     return['raw'=>$raw,'status'=>$status,'error'=>$error];
 }
+class ContentStudioDeliveryUncertainException extends RuntimeException {}
+
 function content_studio_social_decode(array $response):array {
     $data=json_decode((string)$response['raw'],true);
-    if($response['error']!==''||$response['status']<200||$response['status']>=300||!is_array($data))throw new RuntimeException($response['error']!==''?$response['error']:'پاسخ سرویس انتشار معتبر نیست (HTTP '.$response['status'].').');
+    if($response['error']!==''||$response['status']<200||$response['status']>=300||!is_array($data)){
+        $message=$response['error']!==''?$response['error']:'پاسخ سرویس انتشار معتبر نیست (HTTP '.$response['status'].').';
+        // A timeout/no HTTP response, server-side error, or malformed success
+        // response can happen after the provider accepted a post. Never offer
+        // an ordinary retry for these ambiguous outcomes.
+        if((int)$response['status']===0||(int)$response['status']>=500||((int)$response['status']>=200&&(int)$response['status']<300&&!is_array($data))){
+            throw new ContentStudioDeliveryUncertainException($message);
+        }
+        throw new RuntimeException($message);
+    }
     return$data;
 }
 function content_studio_social_caption(array $social,string $platform):string {
