@@ -26,6 +26,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '012_add_primary_menu_setting',
         '013_add_content_seo_keyword',
         '014_remove_media_visibility',
+        '015_add_user_profile_names',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
