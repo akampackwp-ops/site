@@ -180,6 +180,7 @@ $items = cms_media_repository_list($pdo, 1, 48);
 <script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/media.js?v=alt-save-route-2') ?>" defer></script>
 </head>
 <body>
+<?php $adminUser = $actor; $activeSection = 'media'; $adminTitle = 'رسانه'; require __DIR__ . '/layout-start.php'; ?>
 <main class="media-page">
 <header><div><p class="eyebrow">مدیریت فایل‌ها</p><h1>کتابخانه رسانه</h1></div><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>">بازگشت به داشبورد</a></header>
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
@@ -227,5 +228,6 @@ $items = cms_media_repository_list($pdo, 1, 48);
 
 </section>
 </main>
+<?php require __DIR__ . '/layout-end.php'; ?>
 </body>
 </html>
