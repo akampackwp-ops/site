@@ -83,7 +83,7 @@ foreach (array_keys($uniqueIds) as $id) {
         }
 
         if ($action === 'delete') {
-            cms_content_repository_delete($pdo, $id, $type, $hashes[$id]);
+            cms_content_repository_delete($pdo, (int) $actor['id'], $id, $type, $hashes[$id]);
             cms_security_audit_log('content_deleted', (string) $actor['username'], $remoteIp);
         } elseif ($action === 'publish') {
             if ($item['status'] !== 'draft') {
