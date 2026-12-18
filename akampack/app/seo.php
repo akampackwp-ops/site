@@ -273,14 +273,9 @@ function cms_seo_robots_text(array $settings): string
 {
     $basePath = (string) (parse_url((string) ($settings['site_url'] ?? ''), PHP_URL_PATH) ?: '');
     $basePath = rtrim($basePath, '/');
-    $prefix = $basePath;
     $lines = ['User-agent: *'];
-    if (($settings['robots'] ?? 'index,follow') === 'noindex,nofollow') {
-        $lines[] = 'Disallow: ' . ($prefix !== '' ? $prefix . '/' : '/');
-    } else {
-        foreach (['admin/', 'app/', 'storage/', 'private/', 'modules/', 'install/'] as $path) {
-            $lines[] = 'Disallow: ' . $prefix . '/' . $path;
-        }
+    foreach (['admin/', 'app/', 'storage/', 'private/', 'modules/', 'install/'] as $path) {
+        $lines[] = 'Disallow: ' . $basePath . '/' . $path;
     }
     if (!empty($settings['sitemap_enabled']) && !empty($settings['site_url'])) {
         $lines[] = 'Sitemap: ' . rtrim((string) $settings['site_url'], '/') . '/sitemap.xml';
