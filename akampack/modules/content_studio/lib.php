@@ -333,36 +333,52 @@ function content_studio_queue_items():array {
     $items=[];foreach(glob(content_studio_storage_root().'/queue/*.json')?:[]as$p){if(is_link($p)||!is_file($p))continue;$item=content_studio_json_read($p);$item['_file']=basename($p);$items[]=$item;}
     usort($items,static fn(array$a,array$b):int=>strcmp((string)($a['schedule_at']??''),(string)($b['schedule_at']??'')));return$items;
 }
+function content_studio_queue_control_lock() {
+    $path=content_studio_storage_root().'/queue/.queue-worker.lock';if(is_link($path))throw new RuntimeException('قفل صف انتشار معتبر نیست.');
+    $handle=@fopen($path,'c+b');if(!$handle)throw new RuntimeException('دسترسی به قفل صف انتشار ممکن نیست.');
+    if(PHP_OS_FAMILY!=='Windows')@chmod($path,0600);
+    if(!flock($handle,LOCK_EX|LOCK_NB)){fclose($handle);throw new RuntimeException('Worker در حال پردازش صف است؛ چند لحظه بعد دوباره تلاش کنید.');}
+    return $handle;
+}
+function content_studio_queue_control_unlock($handle):void {
+    if(is_resource($handle)){flock($handle,LOCK_UN);fclose($handle);}
+}
 function content_studio_queue_cancel(string $queueFile):array {
-    if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف معتبر نیست.');
-    $path=content_studio_storage_root().'/queue/'.$queueFile;if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
-    $item=content_studio_json_read($path);if(($item['status']??'')!=='queued')throw new InvalidArgumentException('فقط موردی که هنوز پردازش نشده است قابل لغو است.');
-    $articleFile=(string)($item['article_file']??'');$articlePath=content_studio_article_path($articleFile);
-    $item['status']='cancelled';$item['cancelled_at']=gmdate(DATE_ATOM);$item['updated_at']=$item['cancelled_at'];content_studio_json_write($path,$item);
-    if(is_file($articlePath)&&!is_link($articlePath)){
-        $article=content_studio_json_read($articlePath);$type=(string)($item['queue_type']??'');
-        if(in_array($type,['website','social'],true)){$article['state'][$type.'_schedule_at']='';content_studio_json_write($articlePath,$article);}
-    }
-    return ['file'=>$queueFile,'title'=>(string)($item['title']??''),'cancelled'=>true];
+    $lock=content_studio_queue_control_lock();
+    try{
+        if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-(?:social|website)\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف معتبر نیست.');
+        $path=content_studio_storage_root().'/queue/'.$queueFile;if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
+        $item=content_studio_json_read($path);if(($item['status']??'')!=='queued')throw new InvalidArgumentException('فقط موردی که هنوز پردازش نشده است قابل لغو است.');
+        $articleFile=(string)($item['article_file']??'');$articlePath=content_studio_article_path($articleFile);
+        $item['status']='cancelled';$item['cancelled_at']=gmdate(DATE_ATOM);$item['updated_at']=$item['cancelled_at'];content_studio_json_write($path,$item);
+        if(is_file($articlePath)&&!is_link($articlePath)){
+            $article=content_studio_json_read($articlePath);$type=(string)($item['queue_type']??'');
+            if(in_array($type,['website','social'],true)){$article['state'][$type.'_schedule_at']='';content_studio_json_write($articlePath,$article);}
+        }
+        return ['file'=>$queueFile,'title'=>(string)($item['title']??''),'cancelled'=>true];
+    }finally{content_studio_queue_control_unlock($lock);}
 }
 
 function content_studio_queue_retry(string $queueFile):array {
-    if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-social\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف اجتماعی معتبر نیست.');
-    $settings=content_studio_social_schedule_read();if(empty($settings['enabled']))throw new RuntimeException('برای اجرای ارسال مجدد، زمان‌بندی شبکه‌های اجتماعی را فعال کنید.');
-    $path=content_studio_storage_root().'/queue/'.$queueFile;if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
-    $item=content_studio_json_read($path);
-    if(($item['queue_type']??'')!=='social'||!in_array(($item['status']??''),['failed','partial_failed'],true))throw new InvalidArgumentException('فقط ارسال اجتماعی ناموفق یا ناقص قابل تلاش مجدد است.');
-    $retryCount=(int)($item['retry_count']??0);if($retryCount>=3)throw new RuntimeException('حداکثر سه تلاش مجدد دستی برای این ارسال انجام شده است.');
-    $all=is_array($item['all_channels']??null)?$item['all_channels']:(is_array($item['channels']??null)?$item['channels']:[]);
-    $results=is_array($item['results']??null)?$item['results']:[];
-    $failed=[];foreach($all as$channel){if(!is_string($channel)||!isset(content_studio_social_platforms()[$channel]))continue;if(empty($results[$channel]['ok']))$failed[]=$channel;}
-    $failed=array_values(array_unique($failed));if($failed===[])throw new RuntimeException('شبکه ناموفقی برای ارسال مجدد باقی نمانده است.');
-    $history=is_array($item['retry_history']??null)?$item['retry_history']:[];$history[]=['at'=>gmdate(DATE_ATOM),'status'=>(string)$item['status'],'results'=>$results];$item['retry_history']=array_slice($history,-5);
-    $item['all_channels']=$all;$item['channels']=$failed;$item['previous_results']=$results;$item['retry_count']=$retryCount+1;$item['status']='queued';
-    $zone=new DateTimeZone((string)($settings['timezone']??'Asia/Tehran'));$item['schedule_at']=(new DateTimeImmutable('now',$zone))->modify('+2 minutes')->format(DATE_ATOM);
-    unset($item['started_at'],$item['completed_at'],$item['last_error'],$item['review_required_at']);
-    $item['manual_retry_at']=gmdate(DATE_ATOM);content_studio_json_write($path,$item);
-    return ['file'=>$queueFile,'channels'=>$failed,'retry_count'=>$item['retry_count'],'schedule_at'=>$item['schedule_at']];
+    $lock=content_studio_queue_control_lock();
+    try{
+        if(preg_match('/\\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}-[0-9]{3}-social\\.json\\z/D',$queueFile)!==1)throw new InvalidArgumentException('شناسه صف اجتماعی معتبر نیست.');
+        $settings=content_studio_social_schedule_read();if(empty($settings['enabled']))throw new RuntimeException('برای اجرای ارسال مجدد، زمان‌بندی شبکه‌های اجتماعی را فعال کنید.');
+        $path=content_studio_storage_root().'/queue/'.$queueFile;if(is_link($path)||!is_file($path))throw new InvalidArgumentException('مورد صف پیدا نشد.');
+        $item=content_studio_json_read($path);
+        if(($item['queue_type']??'')!=='social'||!in_array(($item['status']??''),['failed','partial_failed'],true))throw new InvalidArgumentException('فقط ارسال اجتماعی ناموفق یا ناقص قابل تلاش مجدد است.');
+        $retryCount=(int)($item['retry_count']??0);if($retryCount>=3)throw new RuntimeException('حداکثر سه تلاش مجدد دستی برای این ارسال انجام شده است.');
+        $all=is_array($item['all_channels']??null)?$item['all_channels']:(is_array($item['channels']??null)?$item['channels']:[]);
+        $results=is_array($item['results']??null)?$item['results']:[];
+        $failed=[];foreach($all as$channel){if(!is_string($channel)||!isset(content_studio_social_platforms()[$channel]))continue;if(empty($results[$channel]['ok']))$failed[]=$channel;}
+        $failed=array_values(array_unique($failed));if($failed===[])throw new RuntimeException('شبکه ناموفقی برای ارسال مجدد باقی نمانده است.');
+        $history=is_array($item['retry_history']??null)?$item['retry_history']:[];$history[]=['at'=>gmdate(DATE_ATOM),'status'=>(string)$item['status'],'results'=>$results];$item['retry_history']=array_slice($history,-5);
+        $item['all_channels']=$all;$item['channels']=$failed;$item['previous_results']=$results;$item['retry_count']=$retryCount+1;$item['status']='queued';
+        $zone=new DateTimeZone((string)($settings['timezone']??'Asia/Tehran'));$item['schedule_at']=(new DateTimeImmutable('now',$zone))->modify('+2 minutes')->format(DATE_ATOM);
+        unset($item['started_at'],$item['completed_at'],$item['last_error'],$item['review_required_at']);
+        $item['manual_retry_at']=gmdate(DATE_ATOM);content_studio_json_write($path,$item);
+        return ['file'=>$queueFile,'channels'=>$failed,'retry_count'=>$item['retry_count'],'schedule_at'=>$item['schedule_at']];
+    }finally{content_studio_queue_control_unlock($lock);}
 }
 
 function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,string $file):array {
