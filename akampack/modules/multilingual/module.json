@@ -62,5 +62,7 @@
     "blog:no_results",
     "blog:next_page",
     "blog:previous_page"
-  ]
+  ],
+  "admin_url": "/admin/translations.php",
+  "admin_section": "module-multilingual"
 }
