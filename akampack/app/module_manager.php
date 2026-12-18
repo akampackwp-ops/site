@@ -318,6 +318,17 @@ function cms_module_force_deactivate(string $slug): void
         throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
     }
     cms_module_with_state_lock(static function () use ($slug): void {
+        $packageBroken = false;
+        try {
+            cms_module_manifest($slug);
+        } catch (Throwable) {
+            $packageBroken = true;
+        }
+        $bootErrors = $GLOBALS['cms_module_boot_errors'] ?? [];
+        $hasBootError = is_array($bootErrors) && isset($bootErrors[$slug]);
+        if (!$packageBroken && !$hasBootError) {
+            throw new RuntimeException('غیرفعال‌سازی اضطراری فقط برای ماژول خراب یا دارای خطای راه‌اندازی مجاز است.');
+        }
         $state = cms_module_state_read();
         if (!isset($state[$slug]) || !is_array($state[$slug])) {
             throw new RuntimeException('ماژول در وضعیت نصب‌شده ثبت نشده است.');
