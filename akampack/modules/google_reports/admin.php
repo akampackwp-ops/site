@@ -10,7 +10,7 @@ cms_admin_security_headers();
 if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD','POST'],true)){header('Allow: GET, HEAD, POST');http_response_code(405);exit('روش درخواست مجاز نیست.');}
 $actor=cms_require_permission('settings.manage');
 google_reports_storage_bootstrap();
-$notice=(string)($_SESSION['google_reports_notice']??'');unset($_SESSION['google_reports_notice']);$error='';$latestSnapshot=null;
+$notice=(string)($_SESSION['google_reports_notice']??'');unset($_SESSION['google_reports_notice']);$error='';$latestSnapshot=null;$diagnosticStage='آماده‌سازی صفحه';
 if(isset($_GET['oauth_callback'])){
     try{
         if(($_SERVER['REQUEST_METHOD']??'GET')!=='GET')throw new RuntimeException('درخواست بازگشت گوگل معتبر نیست.');
@@ -27,30 +27,35 @@ if(isset($_GET['oauth_callback'])){
     header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports');exit;
 }
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
-    if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست.');}
+    $diagnosticStage='درخواست POST به ماژول رسید';
+    $postedOperation=$_POST['operation']??$_POST['action']??'';
+    if(!cms_csrf_valid($_POST['csrf']??null)){http_response_code(403);exit('درخواست معتبر نیست؛ اعتبارسنجی CSRF رد شد.');}
+    $diagnosticStage='اعتبارسنجی امنیتی درخواست موفق بود';
     try{
-        $action=$_POST['operation']??$_POST['action']??'';
+        $action=$postedOperation;
         if($action==='save_settings'){
             google_reports_config_save($_POST);$notice='تنظیمات ماژول در فضای خصوصی ذخیره شد.';
         }elseif($action==='connect_google'){
+            $diagnosticStage='ذخیره اطلاعات اتصال';
             // Save the connection details from this same form before starting OAuth.
             google_reports_config_save($_POST);
+            $diagnosticStage='اطلاعات اتصال ذخیره شد؛ بررسی تنظیمات OAuth';
             $c=google_reports_config();
             $redirect=(string)($c['redirect_uri']??'');
-            if(($c['oauth_client_id']??'')===''||($c['oauth_client_secret']??'')===''||!google_reports_redirect_uri_is_valid($redirect))throw new RuntimeException('ابتدا Client ID، Client Secret و Authorized Redirect URI معتبر را ذخیره کنید.');
+            if(($c['oauth_client_id']??'')===''||($c['oauth_client_secret']??'')===''||!google_reports_redirect_uri_is_valid($redirect))throw new RuntimeException('Client ID یا Client Secret ثبت نشده، یا Authorized Redirect URI با مسیر بازگشت این ماژول مطابقت ندارد. آدرس ثبت‌شده: '.$redirect);
+            $diagnosticStage='Client ID، Client Secret و Redirect URI معتبر هستند؛ آماده‌سازی مجوز گوگل';
             $state=bin2hex(random_bytes(32));$verifier=rtrim(strtr(base64_encode(random_bytes(48)),'+/','-_'),'=');
             $_SESSION['google_reports_oauth_state']=$state;$_SESSION['google_reports_oauth_verifier']=$verifier;$_SESSION['google_reports_oauth_owner']=(int)$actor['id'];
             $challenge=rtrim(strtr(base64_encode(hash('sha256',$verifier,true)),'+/','-_'),'=');
             $query=http_build_query(['client_id'=>$c['oauth_client_id'],'redirect_uri'=>$c['redirect_uri'],'response_type'=>'code','scope'=>'https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly','access_type'=>'offline','prompt'=>'consent','include_granted_scopes'=>'true','state'=>$state,'code_challenge'=>$challenge,'code_challenge_method'=>'S256'],'','&',PHP_QUERY_RFC3986);
             $authorizationUrl='https://accounts.google.com/o/oauth2/v2/auth?'.$query;
+            $diagnosticStage='آدرس مجوز گوگل ساخته شد؛ بررسی امکان انتقال مرورگر';
             if(!headers_sent()){
                 header('Location: '.$authorizationUrl,true,303);
                 exit;
             }
-            error_log('Google Reports OAuth redirect fallback used because response headers were already sent.');
-            $safeAuthorizationUrl=cms_escape($authorizationUrl);
-            echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='.$safeAuthorizationUrl.'"><title>اتصال حساب گوگل</title><p>برای ادامه اتصال، روی پیوند زیر بزنید:</p><p><a href="'.$safeAuthorizationUrl.'">ورود به صفحه مجوز گوگل</a></p></html>';
-            exit;
+            $outputFile='نامشخص';$outputLine=0;headers_sent($outputFile,$outputLine);
+            throw new RuntimeException('آدرس مجوز گوگل ساخته شد، اما PHP نتوانست مرورگر را به گوگل هدایت کند؛ خروجی زودهنگام در فایل '.$outputFile.' و خط '.$outputLine.' ارسال شده است.');
         }elseif($action==='save_ga4_property'){
             $propertyId=$_POST['property_id']??'';
             if(!is_string($propertyId)||!preg_match('/\A[0-9]{5,20}\z/D',$propertyId))throw new InvalidArgumentException('شناسه Property آنالیتیکس معتبر نیست.');
@@ -74,7 +79,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             if(($_POST['enabled']??'')==='1'){$cfg=google_reports_config();if(empty($cfg['refresh_token']['value'])||empty($cfg['repository'])||empty(cms_github_connection_status()['connected'])||empty($cfg['selected_ga4_property'])||empty($cfg['selected_gsc_site']))throw new RuntimeException('برای فعال‌کردن زمان‌بندی، اتصال گوگل، دسترسی هر دو منبع آماری و اتصال مرکزی GitHub را کامل کنید.');}
             google_reports_schedule_save($_POST);$notice='تنظیمات تحلیل دوره‌ای ذخیره شد.';
         }else throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
-    }catch(Throwable $e){$diagnosticId='GR-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));error_log('Google Reports action failed ['.$diagnosticId.']: '.get_class($e).' / '.$e->getMessage());$detail=trim($e->getMessage());$error='خطای اتصال ('.$diagnosticId.'): '.($detail!==''?$detail:'خطای نامشخص از نوع '.get_class($e));}
+    }catch(Throwable $e){$diagnosticId='GR-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));error_log('Google Reports action failed ['.$diagnosticId.'] at stage ['.$diagnosticStage.']: '.get_class($e).' / '.$e->getMessage());$detail=trim($e->getMessage());$error='مرحله توقف: '.$diagnosticStage.' | شناسه: '.$diagnosticId.' | علت: '.($detail!==''?$detail:'خطای نامشخص از نوع '.get_class($e));}
 }
 if($latestSnapshot===null){
     $snapshotFiles=glob(google_reports_root().'/snapshots/*.json')?:[];
