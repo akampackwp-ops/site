@@ -16,12 +16,12 @@ $adminNavigation = [
     ['key' => 'articles', 'label' => 'مقالات', 'icon' => 'newspaper', 'permission' => 'content.manage', 'url' => '/admin/articles.php'],
     ['key' => 'media', 'label' => 'رسانه', 'icon' => 'image', 'permission' => 'media.manage', 'url' => '/admin/media.php'],
     ['key' => 'menus', 'label' => 'منو', 'icon' => 'list', 'permission' => 'menus.manage', 'url' => '/admin/menus.php'],
-    ['key' => 'footer', 'label' => 'فوتر', 'icon' => 'panel-bottom', 'permission' => 'menus.manage', 'url' => '/admin/footer.php'],
+    ['key' => 'footer', 'label' => 'فوتر', 'icon' => 'archive', 'permission' => 'menus.manage', 'url' => '/admin/footer.php'],
     ['key' => 'users', 'label' => 'کاربران', 'icon' => 'users', 'permission' => 'users.manage', 'url' => '/admin/users.php'],
     ['key' => 'audit', 'label' => 'گزارش امنیتی', 'icon' => 'shield-check', 'permission' => 'roles.manage', 'url' => '/admin/audit.php'],
-    ['key' => 'seo', 'label' => 'سئو', 'icon' => 'search-check', 'permission' => 'settings.manage', 'url' => '/admin/seo.php'],
+    ['key' => 'seo', 'label' => 'سئو', 'icon' => 'search', 'permission' => 'settings.manage', 'url' => '/admin/seo.php'],
     ['key' => 'settings', 'label' => 'تنظیمات', 'icon' => 'settings', 'permission' => 'settings.manage', 'url' => '/admin/settings.php'],
-    ['key' => 'modules', 'label' => 'ماژول‌ها', 'icon' => 'blocks', 'permission' => 'settings.manage', 'url' => '/admin/modules.php'],
+    ['key' => 'modules', 'label' => 'ماژول‌ها', 'icon' => 'menu', 'permission' => 'settings.manage', 'url' => '/admin/modules.php'],
 ];
 ?>
 <div class="admin-layout">
