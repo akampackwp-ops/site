@@ -36,6 +36,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($error !== '') {
             // The request exceeded the PHP POST body limit; keep the upload form visible.
         } else {
+        if (!is_string($action) || !in_array($action, ['upload', 'update_alt', 'delete'], true)) {
+            throw new InvalidArgumentException('عملیات رسانه معتبر نیست.');
+        }
+        $allowedPostFields = match ($action) {
+            'upload' => ['csrf', 'action'],
+            'update_alt' => ['csrf', 'action', 'public_id', 'alt_text'],
+            'delete' => ['csrf', 'action', 'public_id'],
+        };
+        $allowedFileFields = $action === 'upload' ? ['media_files'] : [];
+        if (array_diff(array_keys($_POST), $allowedPostFields) !== []
+            || array_diff(array_keys($_FILES), $allowedFileFields) !== []) {
+            throw new InvalidArgumentException('فیلدهای درخواست رسانه معتبر نیستند.');
+        }
         if ($action === 'upload') {
             $files = $_FILES['media_files'] ?? null;
             if (!is_array($files) || !is_array($files['name'] ?? null)
@@ -116,7 +129,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new InvalidArgumentException('رسانه پیدا نشد یا متن جایگزین تغییر نکرد.');
             }
             $pdo->commit();
-            cms_security_audit_log('media_alt_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            cms_security_audit_log(
+                'media_alt_updated',
+                (string) $actor['username'],
+                filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null,
+                'media:' . $id
+            );
             if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest'
                 && str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
                 header('Content-Type: application/json; charset=utf-8');
@@ -133,7 +151,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 || !cms_media_repository_delete($pdo, (int) $actor['id'], $id)) {
                 throw new InvalidArgumentException('رسانه پیدا نشد یا حذف نشد.');
             }
-            cms_security_audit_log('media_deleted', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            cms_security_audit_log(
+                'media_deleted',
+                (string) $actor['username'],
+                filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null,
+                'media:' . $id
+            );
             header('Location: ' . CMS_BASE_PATH . '/admin/media.php?deleted=1', true, 303);
             exit;
         }
