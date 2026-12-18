@@ -71,6 +71,24 @@ function content_studio_topic_index_read():array {
     content_studio_json_write($path,$index);
     return $index;
 }
+function content_studio_topic_index_seed_cms(PDO $pdo):array {
+    $index=content_studio_topic_index_read();$items=is_array($index['items']??null)?$index['items']:[];$known=[];
+    foreach($items as$item)if(is_array($item)&&isset($item['article_file']))$known[(string)$item['article_file']]=true;
+    $total=cms_content_repository_count($pdo,'article','','all');
+    for($offset=0;$offset<$total;$offset+=100){
+        foreach(cms_content_repository_list($pdo,'article',100,$offset,'','all')as$row){
+            $publicId=(string)($row['public_id']??'');if($publicId===''||isset($known['cms:'.$publicId]))continue;
+            $full=cms_content_repository_find($pdo,$publicId);if(!is_array($full)||!is_array($full['source_document']??null))continue;
+            $doc=$full['source_document'];$article=['title'=>(string)($full['title']??$doc['title']??''),'slug'=>(string)($full['slug']??''),'focus_keyword'=>(string)($full['seo_keyword']??''),'related_keywords'=>is_array($doc['related_keywords']??null)?$doc['related_keywords']:[],'sections'=>[]];
+            foreach(($doc['sections']??[])as$section){if(!is_array($section))continue;$article['sections'][]=['heading'=>(string)($section['heading']??''),'body'=>(string)($section['body']??strip_tags((string)($section['html']??'')))];}
+            $sig=content_studio_topic_signature($article);if($sig['title']==='')continue;
+            $sig['order_id']='cms-existing';$sig['article_file']='cms:'.$publicId;$sig['indexed_at']=gmdate(DATE_ATOM);$items[]=$sig;$known['cms:'.$publicId]=true;
+        }
+    }
+    $index['schema']=1;$index['updated_at']=gmdate(DATE_ATOM);$index['items']=$items;
+    content_studio_json_write(content_studio_topic_index_path(),$index);
+    return $index;
+}
 function content_studio_topic_match(array $candidate,array $existing):?array {
     if(($candidate['title']??'')!==''&&($candidate['title']??'')===($existing['title']??''))return ['kind'=>'exact_title','score'=>1.0];
     if(($candidate['slug']??'')!==''&&($candidate['slug']??'')===($existing['slug']??''))return ['kind'=>'exact_slug','score'=>1.0];
@@ -135,7 +153,7 @@ function content_studio_order_id():string{return gmdate('Ymd-His').'-'.bin2hex(r
 function content_studio_create_order(int $quantity,string $contentType,string $notes,array $translationTargets=[]):array {
     if($quantity<1||$quantity>100||$contentType!=='both'||strlen($notes)>4000||preg_match('//u',$notes)!==1||count($translationTargets)>10)throw new InvalidArgumentException('مشخصات سفارش معتبر نیست.');
     $translationTargets=array_values(array_unique(array_filter($translationTargets,static fn($locale):bool=>is_string($locale)&&preg_match('/\A[a-z]{2,3}(?:-[A-Z]{2}|-[0-9]{3})?\z/D',$locale)===1)));
-    $index=content_studio_topic_index_read();content_studio_topic_index_publish($index);
+    $index=content_studio_topic_index_seed_cms(cms_auth_db());content_studio_topic_index_publish($index);
     $id=content_studio_order_id();$order=['schema_version'=>1,'module'=>'content_studio','order_id'=>$id,'status'=>'open','created_at'=>gmdate(DATE_ATOM),'quantity'=>$quantity,'content_type'=>$contentType,'translation_targets'=>$translationTargets,'duplicate_index_file'=>'.kaveh/orders/content-studio-topic-index.json','duplicate_policy'=>['exact'=>'reject identical title, slug or full text','similarity'=>'reject topic-token Jaccard similarity >= 0.72','instruction'=>'Read duplicate_index_file before drafting. Do not create topics matching or substantially overlapping indexed articles; choose a clearly distinct search intent and angle.'],'notes'=>trim($notes),'delivery_file'=>'.kaveh/deliveries/content_studio/'.$id.'.json','contract'=>'content-studio-delivery-v1'];
     content_studio_github_file_write('.kaveh/orders/content-studio-'.$id.'.json',$order,'content-studio: create order '.$id);return$order;
 }
