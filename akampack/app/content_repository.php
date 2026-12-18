@@ -482,7 +482,8 @@ function cms_content_repository_delete(
 
         $pdo->beginTransaction();
         try {
-            if (!cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
+            if (!function_exists('cms_authorization_lock_permission')
+                || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
                 throw new RuntimeException('Content-management permission was revoked.');
             }
             $select = $pdo->prepare(
