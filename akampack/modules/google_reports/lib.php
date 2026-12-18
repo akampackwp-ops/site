@@ -156,7 +156,7 @@ function google_reports_config(): array {
 }
 function google_reports_config_save(array $input): array {
     google_reports_config(); // Import and remove any legacy module-owned GitHub credential.
-    foreach (['repository','branch','oauth_client_id','redirect_uri','oauth_client_secret'] as $field) {
+    foreach (['repository','branch','oauth_client_id','redirect_uri','oauth_client_secret','site_url'] as $field) {
         if (array_key_exists($field,$input) && !is_string($input[$field])) {
             throw new InvalidArgumentException('یکی از مقادیر تنظیمات معتبر نیست.');
         }
@@ -173,8 +173,10 @@ function google_reports_config_save(array $input): array {
     $secret = trim((string)($input['oauth_client_secret']??''));
 
     if ($siteUrl!=='') {
-        // Accept a bare domain in the admin field and default it to HTTPS.
-        if (!preg_match('~\\Ahttps?://~i', $siteUrl)) $siteUrl = 'https://' . $siteUrl;
+        // Normalize accidental or repeated scheme text to exactly one leading HTTPS scheme.
+        $siteUrl = preg_replace('~https?://~i', '', $siteUrl) ?? $siteUrl;
+        $siteUrl = trim($siteUrl);
+        $siteUrl = 'https://' . $siteUrl;
         $siteParts=parse_url($siteUrl);
         if(!is_array($siteParts)||!in_array(strtolower((string)($siteParts['scheme']??'')),['http','https'],true)||empty($siteParts['host'])||isset($siteParts['user'])||isset($siteParts['pass'])||isset($siteParts['query'])||isset($siteParts['fragment'])||filter_var($siteUrl,FILTER_VALIDATE_URL)===false) throw new InvalidArgumentException('آدرس سایت معتبر نیست؛ نمونه: akampack.com یا https://akampack.com');
     }
