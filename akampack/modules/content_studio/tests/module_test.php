@@ -53,6 +53,8 @@ try{
     $queue=content_studio_json_read($queueFile);
     $assert(($queue['queue_type']??'')==='website','website queue item created');
     $assert((int)($queue['cms_draft']['actor_id']??0)===7,'website queue carries author identity for permission re-check');
+    $queue['status']='published';content_studio_json_write($queueFile,$queue);
+    $throws(static fn()=>content_studio_schedule_save($draft,$file,$future,'website'),'processed website queue cannot be overwritten for duplicate publication');
     $throws(static fn()=>content_studio_schedule_save($draft,$file,(new DateTimeImmutable('-1 day'))->format('Y-m-d\\TH:i'),'website'),'past website schedule rejected');
     $tombstonePath=content_studio_deleted_article_path($file);
     content_studio_json_write($tombstonePath,['article_file'=>$file,'deleted_at'=>gmdate(DATE_ATOM)]);
