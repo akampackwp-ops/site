@@ -1,0 +1,51 @@
+<?php
+declare(strict_types=1);
+
+$root=sys_get_temp_dir().DIRECTORY_SEPARATOR.'content-studio-module-'.bin2hex(random_bytes(8));
+if(!mkdir($root,0700))throw new RuntimeException('Cannot create Content Studio test root.');
+define('CMS_PRIVATE_PATH',$root);
+require_once dirname(__DIR__).'/lib.php';
+$checks=0;
+$assert=static function(bool $ok,string $label)use(&$checks):void{$checks++;if(!$ok)throw new RuntimeException('Content Studio test failed: '.$label);};
+$throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
+$remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
+try{
+    content_studio_storage_bootstrap();
+    $sample=['schema'=>1,'value'=>'مقدار فارسی','items'=>[1,2,3]];
+    $path=content_studio_storage_root().'/tests/roundtrip.json';
+    if(!is_dir(dirname($path)))mkdir(dirname($path),0700,true);
+    content_studio_json_write($path,$sample);
+    $assert(content_studio_json_read($path)===$sample,'private JSON round trip');
+    $secret='module-secret-'.bin2hex(random_bytes(8));
+    $box=content_studio_social_encrypt($secret);
+    $assert(($box['algorithm']??'')==='aes-256-gcm','AES-GCM algorithm marker');
+    $assert(content_studio_social_decrypt($box)===$secret,'encrypted social secret round trip');
+    $articleA=['title'=>'راهنمای خرید فیلم استرچ صنعتی','slug'=>'stretch-film-buying-guide','focus_keyword'=>'فیلم استرچ','related_keywords'=>['بسته بندی صنعتی'],'sections'=>[['heading'=>'انتخاب فیلم استرچ','body'=>'ضخامت و کشش فیلم را با نوع بار مقایسه کنید.']]];
+    $articleB=$articleA;
+    $sigA=content_studio_topic_signature($articleA);$sigB=content_studio_topic_signature($articleB);
+    $match=content_studio_topic_match($sigA,$sigB);
+    $assert(is_array($match)&&($match['kind']??'')==='exact_title','duplicate title is detected');
+    $articleC=['title'=>'راهنمای نگهداری تجهیزات انبار','slug'=>'warehouse-equipment-care','focus_keyword'=>'فیلم استرچ','sections'=>[['heading'=>'بازرسی تجهیزات','body'=>'تجهیزات انبار را به صورت دوره‌ای بررسی کنید.']]];
+    $assert(content_studio_topic_match(content_studio_topic_signature($articleC),$sigA)===null,'shared focus keyword alone does not reject distinct topics');
+    $start=(new DateTimeImmutable('now'))->format('Y-m-d');
+    $settings=content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Europe/Berlin','times'=>'09:00, 13:30, 09:00']);
+    $assert($settings['posts_per_day']===2,'duplicate schedule times are normalized');
+    $assert($settings['timezone']==='Europe/Berlin','IANA timezone is retained');
+    $next=content_studio_social_schedule_next_slot();
+    $zone=new DateTimeZone('Europe/Berlin');
+    $nextDate=DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i',$next,$zone);
+    $assert($nextDate instanceof DateTimeImmutable&&$nextDate>new DateTimeImmutable('now',$zone),'next social slot is in the future');
+    $throws(static fn()=>content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'Not/AZone','times'=>'09:00']),'invalid timezone rejected');
+    $throws(static fn()=>content_studio_social_schedule_save(['enabled'=>'1','start_date'=>$start,'timezone'=>'UTC','times'=>'25:99']),'invalid schedule time rejected');
+    $file='20261218-121212-abcdef12-001.json';
+    $draft=['title'=>'مقاله زمان‌بندی‌شده','slug'=>'scheduled-article','state'=>['website_image'=>['public_id'=>'media-test'],'cms_draft'=>['public_id'=>'content-test','source_hash'=>str_repeat('a',64),'actor_id'=>7,'content_type'=>'article']]];
+    content_studio_json_write(content_studio_article_path($file),$draft);
+    $future=(new DateTimeImmutable('+2 days'))->format('Y-m-d\\TH:i');
+    content_studio_schedule_save($draft,$file,$future,'website');
+    $queueFile=content_studio_storage_root().'/queue/20261218-121212-abcdef12-001-website.json';
+    $queue=content_studio_json_read($queueFile);
+    $assert(($queue['queue_type']??'')==='website','website queue item created');
+    $assert((int)($queue['cms_draft']['actor_id']??0)===7,'website queue carries author identity for permission re-check');
+    $throws(static fn()=>content_studio_schedule_save($draft,$file,(new DateTimeImmutable('-1 day'))->format('Y-m-d\\TH:i'),'website'),'past website schedule rejected');
+    echo 'Content Studio module tests passed ('.$checks." assertions).\n";
+}finally{$remove($root);}
