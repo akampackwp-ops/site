@@ -1,10 +1,13 @@
 <?php
 declare(strict_types=1);
 
+$contentPermissionAllowed = true;
+
 if (!function_exists('cms_authorization_lock_permission')) {
     function cms_authorization_lock_permission(PDO $pdo, int $userId, string $permission): bool
     {
-        return $pdo->inTransaction() && $userId > 0 && $permission === 'content.manage';
+        global $contentPermissionAllowed;
+        return $pdo->inTransaction() && $userId > 0 && $permission === 'content.manage' && $contentPermissionAllowed;
     }
 }
 
@@ -31,6 +34,26 @@ if (!is_string($repositorySource)) {
 $assert(str_contains($repositorySource, "ORDER BY published_at DESC, id DESC")
     && str_contains($repositorySource, "ORDER BY updated_at DESC, id DESC"),
     'published lists sort by publication date while other lists sort by last update');
+
+$createStart = strpos($repositorySource, 'function cms_content_repository_create_draft(');
+$updateStart = strpos($repositorySource, 'function cms_content_repository_update(');
+$deleteStart = strpos($repositorySource, 'function cms_content_repository_delete(');
+$archiveStartForGuard = strpos($repositorySource, 'function cms_content_repository_set_archive_state(');
+$createSource = is_int($createStart) && is_int($updateStart) ? substr($repositorySource, $createStart, $updateStart - $createStart) : '';
+$updateSource = is_int($updateStart) && is_int($deleteStart) ? substr($repositorySource, $updateStart, $deleteStart - $updateStart) : '';
+$deleteSource = is_int($deleteStart) && is_int($archiveStartForGuard) ? substr($repositorySource, $deleteStart, $archiveStartForGuard - $deleteStart) : '';
+$assert($createSource !== '' && $updateSource !== '' && $deleteSource !== ''
+    && strpos($createSource, '$pdo->beginTransaction();') < strpos($createSource, 'cms_authorization_lock_permission($pdo, $authorId, \'content.manage\')')
+    && strpos($createSource, 'cms_authorization_lock_permission($pdo, $authorId, \'content.manage\')') < strpos($createSource, 'cms_content_json_save(')
+    && strpos($updateSource, '$pdo->beginTransaction();') < strpos($updateSource, 'cms_authorization_lock_permission($pdo, $actorId, \'content.manage\')')
+    && strpos($updateSource, 'cms_authorization_lock_permission($pdo, $actorId, \'content.manage\')') < strpos($updateSource, 'cms_content_json_save(')
+    && strpos($deleteSource, '$pdo->beginTransaction();') < strpos($deleteSource, 'cms_authorization_lock_permission($pdo, $actorId, \'content.manage\')')
+    && strpos($deleteSource, 'cms_authorization_lock_permission($pdo, $actorId, \'content.manage\')') < strpos($deleteSource, '$pdo->prepare(')
+    && str_contains($createSource, '$pdo->rollBack();')
+    && str_contains($updateSource, '$pdo->rollBack();')
+    && str_contains($deleteSource, '$pdo->rollBack();'),
+    'create, update and delete revalidate content permission inside their mutation transactions before changing SQL or JSON');
+$tests = 1;
 
 $tests = 0;
 $valid = cms_content_metadata_validate([
@@ -126,17 +149,37 @@ try {
     $assert($created['content_type'] === 'page', 'created type returned');
     $tests += 3;
 
+    $contentPermissionAllowed = false;
+    $throws(static fn () => cms_content_repository_create_draft($pdo, 7, [
+        'content_type' => 'page', 'title' => 'غیرمجاز', 'slug' => 'denied-create',
+    ], ['title' => 'نباید ذخیره شود']), 'draft creation rejects revoked content permission');
+    $contentPermissionAllowed = true;
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM content_items')->fetchColumn() === 1,
+        'denied draft creation does not insert SQL metadata');
+    $assert(count(glob($jsonRoot . '/pages/*.json') ?: []) === 1,
+        'denied draft creation does not write private JSON');
+    $tests += 3;
+
     $row = cms_content_repository_find($pdo, $created['public_id']);
     $assert(is_array($row), 'find returns row');
     $assert($row['source_document']['content']['title'] === 'محتوای فارسی', 'find loads private Persian source');
     $assert($row['source_hash'] === $created['source_hash'], 'SQL and file hashes match');
+    $contentPermissionAllowed = false;
+    $throws(static fn () => cms_content_repository_update($pdo, 7, $created['public_id'], $created['source_hash'], [
+        'title' => 'ویرایش غیرمجاز', 'slug' => 'denied-update',
+    ], ['title' => 'نباید ذخیره شود']), 'content update rejects revoked content permission');
+    $contentPermissionAllowed = true;
+    $unchangedAfterDeniedUpdate = cms_content_repository_find($pdo, $created['public_id']);
+    $assert($unchangedAfterDeniedUpdate['source_hash'] === $created['source_hash'],
+        'denied content update leaves SQL and JSON source hash unchanged');
+    $tests += 2;
     $tamper = $pdo->prepare('UPDATE content_items SET source_hash = :hash WHERE public_id = :id');
     $tamper->execute(['hash' => str_repeat('0', 64), 'id' => $created['public_id']]);
     $throws(static fn () => cms_content_repository_find($pdo, $created['public_id']), 'SQL and JSON hash divergence rejected');
     $tamper->execute(['hash' => $created['source_hash'], 'id' => $created['public_id']]);
     $tests += 4;
 
-    $throws(static fn () => cms_content_repository_update($pdo, $created['public_id'], $created['source_hash'], [
+    $throws(static fn () => cms_content_repository_update($pdo, 7, $created['public_id'], $created['source_hash'], [
         'content_type' => 'article', 'title' => 'نوع نادرست', 'slug' => 'wrong-type',
     ], ['title' => 'نباید ذخیره شود']), 'content type mutation rejected');
     $tests++;
@@ -216,6 +259,13 @@ try {
     $second = cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page', 'title' => 'درباره', 'slug' => 'about',
     ], ['title' => 'درباره ما']);
+    $contentPermissionAllowed = false;
+    $throws(static fn () => cms_content_repository_delete($pdo, 7, $second['public_id'], 'page', $second['source_hash']),
+        'content deletion rejects revoked content permission');
+    $contentPermissionAllowed = true;
+    $assert(cms_content_repository_find($pdo, $second['public_id']) !== null,
+        'denied content deletion retains SQL metadata and private source');
+    $tests += 2;
     $throws(static fn () => cms_content_repository_update($pdo, $created['public_id'], $updated['source_hash'], [
         'title' => 'عنوان تکراری', 'slug' => 'about',
     ], ['title' => 'محتوای ناسازگار']), 'duplicate slug update rejected and compensated');
