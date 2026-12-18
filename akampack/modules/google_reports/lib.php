@@ -169,8 +169,7 @@ function google_reports_config_save(array $input): array {
         throw new InvalidArgumentException('یکی از کلیدهای محرمانه بیش از حد مجاز است.');
     }
 
-    // Preserve all existing module state. Saving one settings card must never
-    // erase OAuth tokens, selected properties, schedules, or discovery state.
+    // Preserve OAuth tokens, selected sources, and schedule state when saving settings.
     $saved = $old;
     $saved['schema'] = 1;
     $saved['repository'] = $repo;
@@ -186,7 +185,7 @@ function google_reports_config_save(array $input): array {
     $credentialsChanged = $clientId !== $oldClientId || ($secret !== '' && !hash_equals($oldSecret,$secret));
 
     if ($credentialsChanged || $clientId === '') {
-        foreach (['access_token','refresh_token','token_expires_at','google_connected_at','ga4_properties','gsc_sites','properties_checked_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties_error','gsc_sites_error'] as $key) {
+        foreach (['access_token','refresh_token','token_expires_at','google_connected_at','selected_ga4_property','selected_gsc_site','property_discovery_error'] as $key) {
             unset($saved[$key]);
         }
         if ($clientId === '' || $secret === '') {
@@ -201,6 +200,7 @@ function google_reports_config_save(array $input): array {
         $saved['github_token'] = google_reports_encrypt($github);
     }
 
+    unset($saved['ga4_properties'],$saved['gsc_sites'],$saved['ga4_properties_error'],$saved['gsc_sites_error'],$saved['properties_checked_at']);
     $saved['updated_at'] = gmdate(DATE_ATOM);
     google_reports_json_write(google_reports_config_path(),$saved);
     return google_reports_config();
