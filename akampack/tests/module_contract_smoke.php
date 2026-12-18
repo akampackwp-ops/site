@@ -52,6 +52,10 @@ $assert(str_contains($moduleManager, "!is_file(\$manifestPath)"), 'module discov
 $assert(str_contains($moduleManager, "\$GLOBALS['cms_module_boot_errors']"), 'module boot failures are isolated and recorded');
 $assert(str_contains($moduleManager, 'CMS module state could not be loaded'), 'corrupt module state does not abort CMS bootstrap');
 $assert(str_contains($moduleManager, 'genuine broken installation'), 'missing installed packages remain visible to administrators');
+$assert(str_contains($moduleManager, "'boot_error' =>"), 'module catalog exposes isolated boot failures');
+$moduleAdmin = (string) file_get_contents($root . '/admin/modules.php');
+$assert(str_contains($moduleAdmin, 'ماژول نصب شده اما هنگام راه‌اندازی خطا داشته است'), 'module management explains how to deactivate a failed module');
+$assert(str_contains($moduleAdmin, "$item['boot_error']"), 'module management displays boot failure state');
 $assert(str_contains($moduleManager, 'Publish a module\'s registrations only after all of its entries'), 'module registries are published atomically per module');
 $assert(str_contains($moduleManager, 'function cms_module_with_state_lock'), 'module lifecycle operations have a shared state lock');
 foreach (['cms_module_install', 'cms_module_activate', 'cms_module_deactivate', 'cms_module_update'] as $lifecycleFunction) {
