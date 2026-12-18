@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__,2).'/app/content_admin.php';
+
 const GOOGLE_REPORTS_VERSION = 1;
 const GOOGLE_REPORTS_MAX_JSON_BYTES = 12582912;
 const GOOGLE_REPORTS_GITHUB_API = 'https://api.github.com';
@@ -203,22 +205,38 @@ function google_reports_config_save(array $input): array {
     google_reports_json_write(google_reports_config_path(),$saved);
     return google_reports_config();
 }
+function google_reports_jalali_date_from_gregorian(mixed $value): string {
+    if (!is_string($value) || preg_match('/\\A([0-9]{4})-([0-9]{2})-([0-9]{2})\\z/D', $value, $matches) !== 1) return '';
+    try {
+        [$year, $month, $day] = cms_content_admin_gregorian_to_jalali((int)$matches[1], (int)$matches[2], (int)$matches[3]);
+        return strtr(sprintf('%04d/%02d/%02d', $year, $month, $day), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
+    } catch (Throwable) { return ''; }
+}
+function google_reports_jalali_date_to_gregorian(mixed $value): string {
+    if (!is_string($value) || strlen($value) > 40 || preg_match('//u', $value) !== 1) throw new InvalidArgumentException('تاریخ شروع شمسی معتبر نیست.');
+    $digits = strtr(trim($value), ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9']);
+    if (preg_match('/\\A([0-9]{4})\\/([0-9]{2})\\/([0-9]{2})\\z/D', $digits, $matches) !== 1) throw new InvalidArgumentException('تاریخ شروع را به شکل سال/ماه/روز شمسی وارد کنید.');
+    [$year, $month, $day] = cms_content_admin_jalali_to_gregorian((int)$matches[1], (int)$matches[2], (int)$matches[3]);
+    return sprintf('%04d-%02d-%02d', $year, $month, $day);
+}
 function google_reports_schedule_path(): string { return google_reports_root().'/schedule.json'; }
 function google_reports_schedule(): array {
-    return google_reports_json_read(google_reports_schedule_path(), ['schema'=>1,'enabled'=>false,'interval_days'=>30,'start_date'=>date('Y-m-d'),'timezone'=>'Asia/Tehran','last_run_at'=>'','next_run_at'=>'']);
+    $schedule = google_reports_json_read(google_reports_schedule_path(), ['schema'=>1,'enabled'=>false,'interval_days'=>30,'start_date'=>date('Y-m-d'),'last_run_at'=>'','next_run_at'=>'']);
+    unset($schedule['timezone']);
+    return $schedule;
 }
 function google_reports_schedule_save(array $input): array {
-    foreach (['interval_days','start_date','timezone','enabled'] as $field) if (array_key_exists($field,$input) && !is_string($input[$field])) throw new InvalidArgumentException('یکی از مقادیر زمان‌بندی معتبر نیست.');
+    foreach (['interval_days','start_date','enabled'] as $field) if (array_key_exists($field,$input) && !is_string($input[$field])) throw new InvalidArgumentException('یکی از مقادیر زمان‌بندی معتبر نیست.');
     $enabledRaw=$input['enabled']??'';if(!in_array($enabledRaw,['','1'],true))throw new InvalidArgumentException('وضعیت زمان‌بندی معتبر نیست.');$enabled=$enabledRaw==='1';
     $interval=filter_var($input['interval_days']??30,FILTER_VALIDATE_INT);
-    $start=(string)($input['start_date']??'');$timezone=(string)($input['timezone']??'Asia/Tehran');
+    $start=google_reports_jalali_date_to_gregorian($input['start_date']??'');
     if(!is_int($interval)||$interval<1||$interval>90) throw new InvalidArgumentException('فاصله تحلیل باید بین ۱ تا ۹۰ روز باشد.');
-    $zone=timezone_open($timezone);$validZones=DateTimeZone::listIdentifiers();if(!$zone||(!in_array($timezone,$validZones,true)&&$timezone!=='UTC'))throw new InvalidArgumentException('منطقه زمانی باید یک شناسه معتبر IANA باشد.');
+    $zone=new DateTimeZone('Asia/Tehran');
     $date=DateTimeImmutable::createFromFormat('!Y-m-d',$start,$zone);$errors=DateTimeImmutable::getLastErrors();
     if(!$date||($errors!==false&&($errors['warning_count']||$errors['error_count']))||$date->format('Y-m-d')!==$start)throw new InvalidArgumentException('تاریخ شروع معتبر نیست.');
     $old=google_reports_schedule();$next=(string)($old['next_run_at']??'');
-    if($next===''||$enabled!==!empty($old['enabled'])||$interval!==(int)($old['interval_days']??7)||$start!==(string)($old['start_date']??'')||$zone->getName()!==(string)($old['timezone']??'Asia/Tehran'))$next=$date->setTime(8,0)->format(DATE_ATOM);
-    $saved=['schema'=>1,'enabled'=>$enabled,'interval_days'=>$interval,'start_date'=>$start,'timezone'=>$zone->getName(),'last_run_at'=>(string)($old['last_run_at']??''),'next_run_at'=>$next,'updated_at'=>gmdate(DATE_ATOM)];
+    if($next===''||$enabled!==!empty($old['enabled'])||$interval!==(int)($old['interval_days']??7)||$start!==(string)($old['start_date']??''))$next=$date->setTime(8,0)->format(DATE_ATOM);
+    $saved=['schema'=>1,'enabled'=>$enabled,'interval_days'=>$interval,'start_date'=>$start,'last_run_at'=>(string)($old['last_run_at']??''),'next_run_at'=>$next,'updated_at'=>gmdate(DATE_ATOM)];
     google_reports_json_write(google_reports_schedule_path(),$saved);return $saved;
 }
 function google_reports_github_request(string $method,string $path,array $payload=[]): array {
@@ -353,7 +371,7 @@ function google_reports_sync_deliveries(): array {
 }
 function google_reports_next_due(array $schedule): bool {
     if(empty($schedule['enabled']))return false;
-    $zone=new DateTimeZone((string)($schedule['timezone']??'Asia/Tehran'));
+    $zone=new DateTimeZone('Asia/Tehran');
     $now=new DateTimeImmutable('now',$zone);$start=new DateTimeImmutable((string)($schedule['start_date']??'today'),$zone);
     if($now<$start->setTime(0,0))return false;
     $next=(string)($schedule['next_run_at']??'');
