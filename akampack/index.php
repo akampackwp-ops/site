@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/app/bootstrap.php';
+require_once __DIR__ . '/app/assets.php';
 
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -115,10 +116,10 @@ try {
 <?php if ($description !== ''): ?><meta property="og:description" content="<?= $escape($description) ?>"><?php endif; ?>
 <meta name="twitter:card" content="summary">
 <base href="<?= $escape($themeBase) ?>">
-<link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/style.css?v=background-picker-2') ?>">
-<link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/rtl.css') ?>">
-<link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/content-renderer.css?v=video-3') ?>">
-<link rel="stylesheet" href="<?= $escape(CMS_BASE_PATH . '/assets/public.css') ?>">
+<link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/style.css?v=background-picker-2')) ?>">
+<link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/rtl.css')) ?>">
+<link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
+<link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/public.css')) ?>">
 
 </head>
 <body class="public-site">
@@ -182,7 +183,7 @@ try {
 <?php if ($contactEmail !== ''): ?><a href="mailto:<?= $escape($contactEmail) ?>"><?= $escape($contactEmail) ?></a><?php endif; ?>
 <?php if ($phoneLink !== ''): ?><a href="tel:<?= $escape($phoneLink) ?>"><?= $escape($contactPhone) ?></a><?php endif; ?><?php endif; ?>
 </footer>
-<script src="<?= $escape(CMS_BASE_PATH . '/assets/script.js') ?>" defer></script>
-<script src="<?= $escape(CMS_BASE_PATH . '/assets/public.js') ?>" defer></script>
+<script src="<?= $escape(cms_asset_url('/assets/script.js')) ?>" defer></script>
+<script src="<?= $escape(cms_asset_url('/assets/public.js')) ?>" defer></script>
 </body>
 </html>
