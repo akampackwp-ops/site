@@ -63,11 +63,13 @@ return [
                     pending_source_hash CHAR(64) NULL,
                     pending_seo_title VARCHAR(360) NULL,
                     pending_seo_description VARCHAR(500) NULL,
+                    pending_seo_keyword VARCHAR(255) NULL,
                     html_hash CHAR(64) NULL,
                     source_revision INT UNSIGNED NOT NULL,
                     source_hash CHAR(64) NOT NULL,
                     seo_title VARCHAR(360) NULL,
                     seo_description VARCHAR(500) NULL,
+                    seo_keyword VARCHAR(255) NULL,
                     equivalence_verified TINYINT(1) NOT NULL DEFAULT 0,
                     verified_by BIGINT UNSIGNED NULL,
                     verified_at TIMESTAMP NULL DEFAULT NULL,
@@ -273,6 +275,8 @@ return [
                 'pending_source_hash' => 'CHAR(64) NULL',
                 'pending_seo_title' => 'VARCHAR(360) NULL',
                 'pending_seo_description' => 'VARCHAR(500) NULL',
+                'pending_seo_keyword' => 'VARCHAR(255) NULL',
+                'seo_keyword' => 'VARCHAR(255) NULL',
             ];
             foreach ($pendingColumns as $column => $definition) {
                 if (!in_array($column, $columns, true)) {
