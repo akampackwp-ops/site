@@ -46,6 +46,8 @@ foreach ($modules as $slug => $requiredFiles) {
 $static = (string) file_get_contents($root . '/static.php');
 $assert(str_contains($static, 'Content-Security-Policy:'), 'prebuilt multilingual pages receive a content security policy');
 $assert(str_contains($static, 'Permissions-Policy:'), 'prebuilt multilingual pages receive a restrictive permissions policy');
+$preview = (string) file_get_contents($root . '/admin/content-preview.php');
+$assert(str_contains($preview, "style-src 'self' 'unsafe-inline'"), 'private previews allow sanitized inline section styles under CSP');
 
 $router = (string) file_get_contents($root . '/admin/modules.php');
 $assert(strpos($router, '$user = cms_require_login();') < strpos($router, "isset(\$_GET['module'])"), 'module dispatch authenticates before loading a module');
