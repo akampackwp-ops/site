@@ -26,6 +26,46 @@ if(isset($_GET['oauth_callback'])){
     }catch(Throwable $e){$diagnosticId='GRC-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));error_log('Google Reports OAuth callback failed ['.$diagnosticId.']: '.get_class($e).' / '.$e->getMessage());$_SESSION['google_reports_notice']='اتصال گوگل ناموفق بود ('.$diagnosticId.'): '.($e instanceof RuntimeException?$e->getMessage():'خطای داخلی؛ شناسه را برای بررسی نگه دارید.');}
     header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports');exit;
 }
+if(isset($_GET['oauth_start'])){
+    try{
+        if(($_SERVER['REQUEST_METHOD']??'GET')!=='GET')throw new RuntimeException('درخواست شروع اتصال معتبر نیست.');
+        $c=google_reports_config();
+        $redirect=(string)($c['redirect_uri']??'');
+        if(($c['oauth_client_id']??'')===''||($c['oauth_client_secret']??'')===''||!google_reports_redirect_uri_is_valid($redirect))throw new RuntimeException('Client ID یا Client Secret ثبت نشده، یا Authorized Redirect URI با مسیر بازگشت این ماژول مطابقت ندارد. آدرس ثبت‌شده: '.$redirect);
+        $state=bin2hex(random_bytes(32));
+        $verifier=rtrim(strtr(base64_encode(random_bytes(48)),'+/','-_'),'=');
+        $_SESSION['google_reports_oauth_state']=$state;
+        $_SESSION['google_reports_oauth_verifier']=$verifier;
+        $_SESSION['google_reports_oauth_owner']=(int)$actor['id'];
+        $challenge=rtrim(strtr(base64_encode(hash('sha256',$verifier,true)),'+/','-_'),'=');
+        $query=http_build_query([
+            'client_id'=>$c['oauth_client_id'],
+            'redirect_uri'=>$redirect,
+            'response_type'=>'code',
+            'scope'=>'https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly',
+            'access_type'=>'offline',
+            'prompt'=>'consent',
+            'include_granted_scopes'=>'true',
+            'state'=>$state,
+            'code_challenge'=>$challenge,
+            'code_challenge_method'=>'S256'
+        ],'','&',PHP_QUERY_RFC3986);
+        $authorizationUrl='https://accounts.google.com/o/oauth2/v2/auth?'.$query;
+        if(!headers_sent()){
+            header('Location: '.$authorizationUrl,true,303);
+            exit;
+        }
+        $safeAuthorizationUrl=json_encode($authorizationUrl,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT);
+        echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>انتقال به گوگل</title><body style="font-family:sans-serif;padding:32px;text-align:center"><h2>در حال انتقال به صفحه ورود گوگل…</h2><p><a href="'.htmlspecialchars($authorizationUrl,ENT_QUOTES,'UTF-8').'">ورود و تأیید دسترسی در گوگل</a></p><script>window.location.replace('.$safeAuthorizationUrl.');</script></body></html>';
+        exit;
+    }catch(Throwable $e){
+        $diagnosticId='GRO-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));
+        error_log('Google Reports OAuth start failed ['.$diagnosticId.']: '.get_class($e).' / '.$e->getMessage());
+        $_SESSION['google_reports_notice']='شروع اتصال گوگل ناموفق بود ('.$diagnosticId.'): '.($e instanceof RuntimeException?$e->getMessage():'خطای داخلی؛ شناسه را برای بررسی نگه دارید.');
+        header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports',true,303);
+        exit;
+    }
+}
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     $diagnosticStage='درخواست POST به ماژول رسید';
     $postedOperation=$_POST['operation']??$_POST['action']??'';
@@ -36,28 +76,11 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
         if($action==='save_settings'){
             google_reports_config_save($_POST);$notice='تنظیمات ماژول در فضای خصوصی ذخیره شد.';
         }elseif($action==='connect_google'){
+            // Save credentials first, then start OAuth on a clean GET request.
+            // This avoids losing the browser redirect in a POST response.
             $diagnosticStage='ذخیره اطلاعات اتصال';
-            // Save the connection details from this same form before starting OAuth.
             google_reports_config_save($_POST);
-            $diagnosticStage='اطلاعات اتصال ذخیره شد؛ بررسی تنظیمات OAuth';
-            $c=google_reports_config();
-            $redirect=(string)($c['redirect_uri']??'');
-            if(($c['oauth_client_id']??'')===''||($c['oauth_client_secret']??'')===''||!google_reports_redirect_uri_is_valid($redirect))throw new RuntimeException('Client ID یا Client Secret ثبت نشده، یا Authorized Redirect URI با مسیر بازگشت این ماژول مطابقت ندارد. آدرس ثبت‌شده: '.$redirect);
-            $diagnosticStage='Client ID، Client Secret و Redirect URI معتبر هستند؛ آماده‌سازی مجوز گوگل';
-            $state=bin2hex(random_bytes(32));$verifier=rtrim(strtr(base64_encode(random_bytes(48)),'+/','-_'),'=');
-            $_SESSION['google_reports_oauth_state']=$state;$_SESSION['google_reports_oauth_verifier']=$verifier;$_SESSION['google_reports_oauth_owner']=(int)$actor['id'];
-            $challenge=rtrim(strtr(base64_encode(hash('sha256',$verifier,true)),'+/','-_'),'=');
-            $query=http_build_query(['client_id'=>$c['oauth_client_id'],'redirect_uri'=>$c['redirect_uri'],'response_type'=>'code','scope'=>'https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly','access_type'=>'offline','prompt'=>'consent','include_granted_scopes'=>'true','state'=>$state,'code_challenge'=>$challenge,'code_challenge_method'=>'S256'],'','&',PHP_QUERY_RFC3986);
-            $authorizationUrl='https://accounts.google.com/o/oauth2/v2/auth?'.$query;
-            $diagnosticStage='آدرس مجوز گوگل ساخته شد؛ بررسی امکان انتقال مرورگر';
-            if(!headers_sent()){
-                header('Location: '.$authorizationUrl,true,303);
-                exit;
-            }
-            $outputFile='نامشخص';$outputLine=0;headers_sent($outputFile,$outputLine);
-            error_log('Google Reports OAuth redirect fallback ['.$outputFile.':'.$outputLine.']');
-            $safeAuthorizationUrl=json_encode($authorizationUrl,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT);
-            echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>انتقال به گوگل</title><body style="font-family:sans-serif;padding:32px;text-align:center"><h2>در حال انتقال به صفحه ورود گوگل…</h2><p>اگر انتقال خودکار انجام نشد، لینک زیر را انتخاب کنید.</p><p><a id="google-oauth-link" href="'.htmlspecialchars($authorizationUrl,ENT_QUOTES,'UTF-8').'">ورود و تأیید دسترسی در گوگل</a></p><script>window.location.replace('.$safeAuthorizationUrl.');</script></body></html>';
+            header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports&oauth_start=1',true,303);
             exit;
         }elseif($action==='save_ga4_property'){
             $propertyId=$_POST['property_id']??'';
