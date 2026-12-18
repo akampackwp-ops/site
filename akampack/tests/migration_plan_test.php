@@ -37,7 +37,9 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, 'cms_migration_settings_schema_state')
     || !str_contains($runnerSource, 'cms_migration_primary_menu_setting_schema_state')
     || !str_contains($runnerSource, '$userProfileNamesMigration')
-    || !str_contains($runnerSource, 'cms_migration_user_profile_names_database_state($pdo)')) {
+    || !str_contains($runnerSource, 'cms_migration_user_profile_names_database_state($pdo)')
+    || !str_contains($runnerSource, 'cms_migration_menu_footer_builder_database_state($pdo)')
+    || !str_contains($runnerSource, '$menuFooterBuilderMigration')) {
     throw new RuntimeException('Migration runner must safely apply the reviewed content and media schema upgrades.');
 }
 
@@ -175,6 +177,27 @@ $profileNameCases = [
 foreach ($profileNameCases as [$label, $firstName, $lastName, $expected]) {
     if (cms_migration_user_profile_names_state($firstName, $lastName) !== $expected) {
         throw new RuntimeException('Profile-name migration state test failed: ' . $label);
+    }
+}
+
+$optionalColumnCases = [
+    ['missing optional column', null, 'mediumtext', 'missing'],
+    ['exact nullable mediumtext', [
+        'COLUMN_TYPE' => 'mediumtext', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'mediumtext', 'present'],
+    ['wrong optional type', [
+        'COLUMN_TYPE' => 'text', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'mediumtext', 'inconsistent'],
+    ['non-null optional column', [
+        'COLUMN_TYPE' => 'mediumtext', 'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => '', 'EXTRA' => '',
+    ], 'mediumtext', 'inconsistent'],
+];
+foreach ($optionalColumnCases as [$label, $column, $type, $expected]) {
+    if (cms_migration_optional_column_state($column, $type) !== $expected) {
+        throw new RuntimeException('Optional migration column test failed: ' . $label);
     }
 }
 
@@ -324,4 +347,4 @@ if (!cms_migration_default_matches('NULL', null)
     throw new RuntimeException('MariaDB SQL NULL default compatibility test failed.');
 }
 
-echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + 7) . " cases).\n";
+echo 'Migration plan tests passed (' . (count($validCases) + count($invalidCases) + count($columnStateCases) + count($profileNameCases) + count($optionalColumnCases) + count($contentSchemaCases) + count($mediaSchemaCases) + count($mediaConstraintCases) + 7) . " cases).\n";
