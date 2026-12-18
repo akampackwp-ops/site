@@ -197,6 +197,47 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
     }
 }
 
+// Resolve the two administrator-selected landing pages before serving generated home/archive files.
+if ($type === 'home' || $type === 'archive') {
+    try {
+        require_once __DIR__ . '/app/bootstrap.php';
+        require_once __DIR__ . '/app/settings_repository.php';
+        if (defined('CMS_INSTALLED') && CMS_INSTALLED === true) {
+            $landingSettings = cms_settings_repository_get(cms_db($config));
+            $landingId = $type === 'home'
+                ? ($landingSettings['homepage_page_id'] ?? null)
+                : ($landingSettings['blog_homepage_page_id'] ?? null);
+            if ($landingId !== null && ctype_digit((string) $landingId) && (int) $landingId > 0) {
+                $landingPdo = cms_db($config);
+                $landingQuery = $landingPdo->prepare(
+                    "SELECT slug FROM content_items
+                     WHERE id = :id AND content_type = 'page' AND status = 'published' LIMIT 1"
+                );
+                $landingQuery->execute(['id' => (int) $landingId]);
+                $landingSlug = $landingQuery->fetchColumn();
+                if (is_string($landingSlug)
+                    && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $landingSlug) === 1) {
+                    $basePath = str_replace('\\\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
+                    $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
+                    $prefix = '';
+                    if ($locale !== 'fa-IR') {
+                        foreach ($localePrefixMap as $candidatePrefix => $candidateLocale) {
+                            if ($candidateLocale === $locale) { $prefix = (string) $candidatePrefix; break; }
+                        }
+                    }
+                    $target = $basePath . '/' . ($prefix !== '' ? $prefix . '/' : '') . 'page/' . rawurlencode($landingSlug) . '/';
+                    header('Location: ' . $target, true, 302);
+                    exit;
+                }
+            }
+        }
+    } catch (Throwable $exception) {
+        error_log('Landing page resolution failed: ' . $exception->getMessage());
+        http_response_code(503);
+        exit('صفحه ورودی سایت در دسترس نیست.');
+    }
+}
+
 $segments = ['published', $locale];
 if ($type === 'archive') {
     $segments[] = 'articles';
