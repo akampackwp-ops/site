@@ -35,6 +35,10 @@ if(isset($_GET['oauth_start'])){
         $state=bin2hex(random_bytes(32));
         $verifier=rtrim(strtr(base64_encode(random_bytes(48)),'+/','-_'),'=');
         google_reports_oauth_transaction_store($state,$verifier,(int)$actor['id']);
+        $_SESSION['google_reports_oauth_state']=$state;
+        $_SESSION['google_reports_oauth_verifier']=$verifier;
+        $_SESSION['google_reports_oauth_owner']=(int)$actor['id'];
+        $_SESSION['google_reports_oauth_created_at']=time();
         $challenge=rtrim(strtr(base64_encode(hash('sha256',$verifier,true)),'+/','-_'),'=');
         $query=http_build_query([
             'client_id'=>$c['oauth_client_id'],
