@@ -52,6 +52,10 @@ foreach ($files as $filename) {
         fwrite(STDOUT, $filename . ": already at " . CMS_VERSION . "\n");
         continue;
     }
+    if (!$apply) {
+        fwrite(STDOUT, $filename . ": would update to " . CMS_VERSION . "\n");
+        continue;
+    }
 
     $temporary = $resolved . '.' . bin2hex(random_bytes(12)) . '.tmp';
     $handle = @fopen($temporary, 'x+b');
@@ -94,4 +98,4 @@ foreach ($files as $filename) {
     fwrite(STDOUT, $filename . ": updated to " . CMS_VERSION . "\n");
 }
 
-fwrite(STDOUT, "Static theme assets synchronized. Updated documents: " . $changed . "\n");
+fwrite(STDOUT, $apply ? "Static theme assets synchronized. Updated documents: " . $changed . "\n" : "Dry run only. Use --apply to write changes.\n");
