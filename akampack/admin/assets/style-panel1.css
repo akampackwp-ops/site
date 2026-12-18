@@ -46,3 +46,10 @@ body.admin-dashboard .sidebar-account form{margin:0}
 body.admin-dashboard .sidebar-account button{width:100%;min-height:34px;padding:7px 10px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.08);color:#fff;font:inherit;cursor:pointer}
 body.admin-dashboard .sidebar-account button:hover{background:rgba(255,255,255,.15)}
 @media(max-width:650px){body.admin-dashboard .sidebar-account{grid-template-columns:1fr 1fr;align-items:center}body.admin-dashboard .sidebar-account>span,body.admin-dashboard .sidebar-account form{grid-column:1/-1}}
+
+/* Dashboard welcome card with a clear, compact sign-out action. */
+body.admin-dashboard .welcome-box{display:flex;align-items:center;justify-content:space-between;gap:22px}
+body.admin-dashboard .welcome-box form{flex:0 0 auto;margin:0}
+body.admin-dashboard .welcome-logout{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 17px;border:1px solid #dce8e7;border-radius:10px;background:#fff;color:#3b6667;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+body.admin-dashboard .welcome-logout:hover{border-color:#b9d8d3;background:#e9f4f1;color:#1c6561}
+@media(max-width:650px){body.admin-dashboard .welcome-box{align-items:flex-start;flex-direction:column;gap:16px}body.admin-dashboard .welcome-logout{width:100%}}
