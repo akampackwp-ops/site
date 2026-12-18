@@ -231,6 +231,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/users.css') ?>">
 </head>
 <body>
+<?php $adminUser = $actor; $activeSection = 'users'; $adminTitle = 'مدیریت کاربر'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <header><h1>مدیریت کاربر</h1><a class="back" href="<?= cms_escape(CMS_BASE_PATH . '/admin/users.php') ?>">بازگشت به کاربران</a></header>
 <?php if ($error !== ''): ?><div class="notice" id="form-error" role="alert" aria-live="assertive"><?= cms_escape($error) ?></div><?php endif; ?>
@@ -257,5 +258,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $error === '') {
 <?php endif; ?>
 </section>
 </main>
+<?php require __DIR__ . '/layout-end.php'; ?>
 </body>
 </html>
