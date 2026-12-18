@@ -120,31 +120,69 @@ function google_reports_config(): array {
     return $c;
 }
 function google_reports_config_save(array $input): array {
-    foreach (['repository','branch','oauth_client_id','redirect_uri','site_url','oauth_client_secret','github_token'] as $field) if (array_key_exists($field,$input) && !is_string($input[$field])) throw new InvalidArgumentException('یکی از مقادیر تنظیمات معتبر نیست.');
+    foreach (['repository','branch','oauth_client_id','redirect_uri','site_url','oauth_client_secret','github_token'] as $field) {
+        if (array_key_exists($field,$input) && !is_string($input[$field])) {
+            throw new InvalidArgumentException('یکی از مقادیر تنظیمات معتبر نیست.');
+        }
+    }
+
     $old = google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
     $repo = trim((string)(array_key_exists('repository',$input)?$input['repository']:($old['repository']??'')));
-    if($repo!==''&&array_intersect(explode('/',$repo),['.','..']))throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
     $branch = trim((string)(array_key_exists('branch',$input)?$input['branch']:($old['branch']??'main')));
     $clientId = trim((string)(array_key_exists('oauth_client_id',$input)?$input['oauth_client_id']:($old['oauth_client_id']??'')));
     $siteUrl = trim((string)(array_key_exists('site_url',$input)?$input['site_url']:($old['site_url']??'')));
-    // Never trust a browser-supplied callback URL. Derive it from the saved
-    // site's HTTPS origin and the CMS-owned callback route on every save.
-    $redirect = google_reports_expected_redirect_uri($siteUrl);
     $secret = trim((string)($input['oauth_client_secret']??''));
     $github = trim((string)($input['github_token']??''));
-    if ($repo!=='' && !preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repo)) throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
-    if ($branch==='' || strlen($branch)>120 || preg_match('/[\x00-\x20~^:?*\\\\]/',$branch)) throw new InvalidArgumentException('شاخه GitHub معتبر نیست.');
-    if ($clientId!=='' && (strlen($clientId)>512 || !str_contains($clientId,'.apps.googleusercontent.com'))) throw new InvalidArgumentException('شناسه OAuth گوگل معتبر نیست.');
-    if ($siteUrl!=='' && (!filter_var($siteUrl,FILTER_VALIDATE_URL) || !in_array(parse_url($siteUrl,PHP_URL_SCHEME),['http','https'],true))) throw new InvalidArgumentException('نشانی سایت معتبر نیست.');
-    $saved = ['schema'=>1,'repository'=>$repo,'branch'=>$branch,'oauth_client_id'=>$clientId,'redirect_uri'=>$redirect,'site_url'=>rtrim($siteUrl,'/'),'oauth_client_secret'=>is_array($old['oauth_client_secret']??null)?$old['oauth_client_secret']:[],'github_token'=>is_array($old['github_token']??null)?$old['github_token']:[],'updated_at'=>gmdate(DATE_ATOM)];
-    if($clientId!==((string)($old['oauth_client_id']??''))||$clientId===''){
-        $saved['oauth_client_secret']=[];foreach(['access_token','refresh_token','token_expires_at','google_connected_at','ga4_properties','gsc_sites','properties_checked_at','selected_ga4_property','selected_gsc_site']as$key)unset($saved[$key]);
+
+    if ($repo!=='' && (!preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D',$repo) || array_intersect(explode('/',$repo),['.','..']))) {
+        throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
     }
-    if ($secret!=='') { if(strlen($secret)>4096) throw new InvalidArgumentException('کلید OAuth بیش از حد مجاز است.'); $saved['oauth_client_secret']=google_reports_encrypt($secret); }
-    if ($github!=='') { if(strlen($github)>4096) throw new InvalidArgumentException('توکن GitHub بیش از حد مجاز است.'); $saved['github_token']=google_reports_encrypt($github); }
-    if ($clientId==='' || $secret==='' && empty($saved['oauth_client_secret']['value'])) {
-        if ($clientId==='') $saved['oauth_client_secret']=[];
+    if ($branch==='' || strlen($branch)>120 || preg_match('/[\\x00-\\x20~^:?*\\\\\\\\]/',$branch)) {
+        throw new InvalidArgumentException('شاخه GitHub معتبر نیست.');
     }
+    if ($clientId!=='' && (strlen($clientId)>512 || !preg_match('/\\A[0-9]+-[a-zA-Z0-9-]+\\.apps\\.googleusercontent\\.com\\z/D',$clientId))) {
+        throw new InvalidArgumentException('شناسه OAuth گوگل معتبر نیست.');
+    }
+    if ($siteUrl!=='' && (!filter_var($siteUrl,FILTER_VALIDATE_URL) || strtolower((string)parse_url($siteUrl,PHP_URL_SCHEME))!=='https')) {
+        throw new InvalidArgumentException('نشانی سایت باید یک آدرس HTTPS معتبر باشد.');
+    }
+    if (strlen($secret)>4096 || strlen($github)>4096) {
+        throw new InvalidArgumentException('یکی از کلیدهای محرمانه بیش از حد مجاز است.');
+    }
+
+    // Preserve all existing module state. Saving one settings card must never
+    // erase OAuth tokens, selected properties, schedules, or discovery state.
+    $saved = $old;
+    $saved['schema'] = 1;
+    $saved['repository'] = $repo;
+    $saved['branch'] = $branch;
+    $saved['oauth_client_id'] = $clientId;
+    $saved['site_url'] = rtrim($siteUrl,'/');
+    $saved['redirect_uri'] = google_reports_expected_redirect_uri($siteUrl);
+    $saved['oauth_client_secret'] = is_array($old['oauth_client_secret']??null) ? $old['oauth_client_secret'] : [];
+    $saved['github_token'] = is_array($old['github_token']??null) ? $old['github_token'] : [];
+
+    $oldClientId = (string)($old['oauth_client_id']??'');
+    $oldSecret = google_reports_decrypt($saved['oauth_client_secret']);
+    $credentialsChanged = $clientId !== $oldClientId || ($secret !== '' && !hash_equals($oldSecret,$secret));
+
+    if ($credentialsChanged || $clientId === '') {
+        foreach (['access_token','refresh_token','token_expires_at','google_connected_at','ga4_properties','gsc_sites','properties_checked_at','selected_ga4_property','selected_gsc_site','property_discovery_error','ga4_properties_error','gsc_sites_error'] as $key) {
+            unset($saved[$key]);
+        }
+        if ($clientId === '' || $secret === '') {
+            $saved['oauth_client_secret'] = [];
+        }
+    }
+
+    if ($secret !== '') {
+        $saved['oauth_client_secret'] = google_reports_encrypt($secret);
+    }
+    if ($github !== '') {
+        $saved['github_token'] = google_reports_encrypt($github);
+    }
+
+    $saved['updated_at'] = gmdate(DATE_ATOM);
     google_reports_json_write(google_reports_config_path(),$saved);
     return google_reports_config();
 }
