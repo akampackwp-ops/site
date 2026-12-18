@@ -22,8 +22,19 @@ if (!is_callable($service)) {
     exit('سرویس بسته یکپارچه ترجمه در دسترس نیست.');
 }
 try {
+    $aiReady = ($_GET['mode'] ?? '') === 'ai';
     $package = $service(cms_auth_db());
-    $filename = 'kaveh-translation-bundle-' . gmdate('Ymd-His') . '.json';
+    if ($aiReady) {
+        $package['ai_ready'] = true;
+        $package['ai_instructions'] = [
+            'Complete every included translation package and shared segment.',
+            'Preserve the exact JSON structure, format, schema, identifiers, locale values, paths, source text and source hashes.',
+            'Translate naturally for the target locale; do not translate identifiers, URLs, hashes or technical keys.',
+            'Return one valid UTF-8 JSON file with the same bundle structure, ready for import.',
+            'Do not add content that is not present in the source package.',
+        ];
+    }
+    $filename = 'kaveh-translation-' . ($aiReady ? 'ai-' : 'bundle-') . gmdate('Ymd-His') . '.json';
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('X-Content-Type-Options: nosniff');
