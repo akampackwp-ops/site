@@ -95,9 +95,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 </section>
 <section>
 <h2>ناوبری عمومی</h2>
-<p class="hint">فهرستی که در هدر سایت نمایش داده می‌شود را انتخاب کنید. فقط فهرست‌های منتشرشده قابل انتخاب هستند.</p>
+<p class="hint">منویی که در هدر سایت نمایش داده می‌شود را انتخاب کنید. فقط منوهای منتشرشده قابل انتخاب هستند.</p>
 <div class="fields">
-<label>فهرست اصلی سایت<select name="primary_menu_slug"><option value="">بدون فهرست</option><?php foreach ($publishedMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>"<?= ($settings['primary_menu_slug'] ?? null) === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></label>
+<label>منوی اصلی سایت<select name="primary_menu_slug"><option value="">بدون فهرست</option><?php foreach ($publishedMenus as $menu): ?><option value="<?= cms_escape((string) $menu['slug']) ?>"<?= ($settings['primary_menu_slug'] ?? null) === $menu['slug'] ? ' selected' : '' ?>><?= cms_escape((string) $menu['name']) ?></option><?php endforeach; ?></select></label>
 </div>
 </section>
 <section>
