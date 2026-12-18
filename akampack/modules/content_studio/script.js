@@ -28,13 +28,13 @@
   const search=document.querySelector('[data-cs-search]');
   const filter=document.querySelector('[data-cs-filter]');
   const query=(search?.value||'').trim().toLocaleLowerCase();
-  const mode=filter?.value||'all';
+  const mode=filter?.value||'active';
   document.querySelectorAll('.cs-article').forEach((card)=>{
    const text=(card.textContent||'').toLocaleLowerCase();
    const rating=card.dataset.rating||'unrated';
    const archived=card.dataset.archived==='1';
    const matchText=!query||text.includes(query);
-   const matchMode=mode==='all'||(mode==='archived'?archived:(!archived&&rating===mode));
+   const matchMode=mode==='all'||(mode==='active'?!archived:(mode==='archived'?archived:(!archived&&rating===mode)));
    card.hidden=!(matchText&&matchMode);
   });
  }
