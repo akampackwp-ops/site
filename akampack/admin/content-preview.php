@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/content_renderer.php';
+require_once dirname(__DIR__) . '/app/assets.php';
 
 cms_admin_security_headers();
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -179,10 +180,10 @@ $backUrl = $id !== null
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= cms_escape($seoTitle !== '' ? $seoTitle : $title) ?> — پیش‌نمایش خصوصی</title>
 <?php if ($seoDescription !== ''): ?><meta name="description" content="<?= cms_escape($seoDescription) ?>"><?php endif; ?>
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/style.css?v=background-picker-2') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/rtl.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/assets/content-renderer.css?v=video-3') ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/style.css?v=background-picker-2')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/rtl.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
 </head><body class="content-preview">
 <div class="content-preview__notice">این پیش‌نمایش خصوصی است؛ تغییرات فرم هنوز ذخیره یا منتشر نشده‌اند.
 <a href="<?= cms_escape($backUrl) ?>">بازگشت به ویرایش</a></div>
-<main><?= $body ?></main><script src="<?= cms_escape(CMS_BASE_PATH . '/assets/script.js') ?>" defer></script></body></html>
+<main><?= $body ?></main><script src="<?= cms_escape(cms_asset_url('/assets/script.js')) ?>" defer></script></body></html>
