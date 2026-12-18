@@ -1,0 +1,429 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Core-owned GitHub connection shared by all installed modules.
+ * Credentials are encrypted in private storage; modules only provide a
+ * repository, branch and an allowlisted .kaveh content path.
+ */
+
+function cms_github_storage_directory(): string
+{
+    if (!defined('CMS_PRIVATE_PATH')) {
+        throw new RuntimeException('فضای خصوصی سامانه در دسترس نیست.');
+    }
+    $private = CMS_PRIVATE_PATH;
+    if (is_link($private) || !is_dir($private) || realpath($private) === false) {
+        throw new RuntimeException('مسیر فضای خصوصی سامانه معتبر نیست.');
+    }
+    $directory = $private . DIRECTORY_SEPARATOR . 'integrations';
+    if (is_link($directory)) {
+        throw new RuntimeException('مسیر اتصالات سامانه امن نیست.');
+    }
+    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+        throw new RuntimeException('ساخت فضای خصوصی اتصالات ممکن نشد.');
+    }
+    $real = realpath($directory);
+    if ($real === false || is_link($directory) || !is_dir($real) || !is_readable($real) || !is_writable($real)) {
+        throw new RuntimeException('فضای خصوصی اتصالات قابل دسترسی نیست.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($directory, 0700)) {
+        throw new RuntimeException('محدودکردن دسترسی فضای خصوصی اتصالات ممکن نشد.');
+    }
+    $documentRootRaw = (string) ($_SERVER['DOCUMENT_ROOT'] ?? '');
+    $documentRoot = $documentRootRaw !== '' ? realpath($documentRootRaw) : false;
+    if ($documentRoot !== false) {
+        $base = rtrim(str_replace('\\\\', '/', $documentRoot), '/');
+        $path = str_replace('\\\\', '/', $real);
+        if (PHP_OS_FAMILY === 'Windows') {
+            $base = strtolower($base);
+            $path = strtolower($path);
+        }
+        if ($path === $base || str_starts_with($path, $base . '/')) {
+            throw new RuntimeException('اطلاعات اتصال باید خارج از DocumentRoot ذخیره شوند.');
+        }
+    }
+    return $real;
+}
+
+function cms_github_key(): string
+{
+    $path = cms_github_storage_directory() . DIRECTORY_SEPARATOR . 'github.key';
+    if (is_link($path)) {
+        throw new RuntimeException('کلید رمزنگاری اتصال GitHub معتبر نیست.');
+    }
+    if (!file_exists($path)) {
+        $handle = @fopen($path, 'x+b');
+        if (is_resource($handle)) {
+            $key = random_bytes(32);
+            try {
+                if (PHP_OS_FAMILY !== 'Windows' && !@chmod($path, 0600)) {
+                    throw new RuntimeException('مجوز کلید GitHub تنظیم نشد.');
+                }
+                if (fwrite($handle, $key) !== 32 || !fflush($handle)) {
+                    throw new RuntimeException('ذخیره کلید GitHub ناموفق بود.');
+                }
+                if (function_exists('fsync') && !@fsync($handle)) {
+                    throw new RuntimeException('همگام‌سازی کلید GitHub ناموفق بود.');
+                }
+            } catch (Throwable $exception) {
+                fclose($handle);
+                @unlink($path);
+                throw $exception;
+            }
+            fclose($handle);
+            return $key;
+        }
+        clearstatcache(true, $path);
+        if (!is_file($path) || is_link($path)) {
+            throw new RuntimeException('ساخت کلید رمزنگاری GitHub ناموفق بود.');
+        }
+    }
+
+    $handle = @fopen($path, 'rb');
+    if (!is_resource($handle)) {
+        throw new RuntimeException('خواندن کلید GitHub ناموفق بود.');
+    }
+    try {
+        $opened = @fstat($handle);
+        $entry = @lstat($path);
+        if (!is_array($opened) || !is_array($entry)
+            || (($opened['mode'] & 0170000) !== 0100000)
+            || (int) $opened['size'] !== 32
+            || (int) $opened['dev'] !== (int) $entry['dev']
+            || (int) $opened['ino'] !== (int) $entry['ino']) {
+            throw new RuntimeException('ساختار کلید رمزنگاری GitHub معتبر نیست.');
+        }
+        $key = stream_get_contents($handle, 33);
+        $after = @fstat($handle);
+        $entryAfter = @lstat($path);
+        if (!is_string($key) || strlen($key) !== 32
+            || !is_array($after) || !is_array($entryAfter)
+            || (int) $after['ino'] !== (int) $opened['ino']
+            || (int) $entryAfter['ino'] !== (int) $opened['ino']
+            || is_link($path)) {
+            throw new RuntimeException('کلید GitHub هنگام خواندن تغییر کرده است.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($path, 0600)) {
+            throw new RuntimeException('مجوز کلید GitHub معتبر نیست.');
+        }
+        return $key;
+    } finally {
+        fclose($handle);
+    }
+}
+
+function cms_github_encrypt_token(string $token): array
+{
+    if ($token === '') {
+        return [];
+    }
+    $iv = random_bytes(12);
+    $tag = '';
+    $cipher = openssl_encrypt($token, 'aes-256-gcm', cms_github_key(), OPENSSL_RAW_DATA, $iv, $tag, 'kaveh-github-v1', 16);
+    if (!is_string($cipher)) {
+        throw new RuntimeException('رمزنگاری توکن GitHub ناموفق بود.');
+    }
+    return ['iv' => base64_encode($iv), 'tag' => base64_encode($tag), 'value' => base64_encode($cipher)];
+}
+
+function cms_github_decrypt_token(array $box): string
+{
+    if (empty($box['value'])) {
+        return '';
+    }
+    $iv = base64_decode((string) ($box['iv'] ?? ''), true);
+    $tag = base64_decode((string) ($box['tag'] ?? ''), true);
+    $cipher = base64_decode((string) $box['value'], true);
+    if (!is_string($iv) || strlen($iv) !== 12 || !is_string($tag) || strlen($tag) !== 16 || !is_string($cipher)) {
+        throw new RuntimeException('اطلاعات رمزنگاری‌شده GitHub معتبر نیست.');
+    }
+    $plain = openssl_decrypt($cipher, 'aes-256-gcm', cms_github_key(), OPENSSL_RAW_DATA, $iv, $tag, 'kaveh-github-v1');
+    if (!is_string($plain)) {
+        throw new RuntimeException('رمزگشایی توکن GitHub ناموفق بود.');
+    }
+    return $plain;
+}
+
+function cms_github_config_path(): string
+{
+    return cms_github_storage_directory() . DIRECTORY_SEPARATOR . 'github.json';
+}
+
+function cms_github_config_read(): array
+{
+    $path = cms_github_config_path();
+    if (is_link($path)) {
+        throw new RuntimeException('فایل اتصال GitHub معتبر نیست.');
+    }
+    if (!is_file($path)) {
+        return ['schema' => 1, 'token' => [], 'account' => '', 'updated_at' => null];
+    }
+    $size = @filesize($path);
+    if (!is_int($size) || $size < 2 || $size > 16384 || !is_readable($path)) {
+        throw new RuntimeException('حجم یا دسترسی تنظیمات GitHub معتبر نیست.');
+    }
+    $raw = file_get_contents($path);
+    $config = is_string($raw) ? json_decode($raw, true, 16) : null;
+    if (!is_array($config) || array_is_list($config) || (int) ($config['schema'] ?? 0) !== 1) {
+        throw new RuntimeException('ساختار تنظیمات GitHub معتبر نیست.');
+    }
+    return $config + ['token' => [], 'account' => '', 'updated_at' => null];
+}
+
+function cms_github_config_write(array $config): void
+{
+    $path = cms_github_config_path();
+    $directory = dirname($path);
+    if (is_link($directory) || !is_dir($directory) || is_link($path) || (file_exists($path) && !is_file($path))) {
+        throw new RuntimeException('مسیر ذخیره اتصال GitHub معتبر نیست.');
+    }
+    $json = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\\n";
+    if (strlen($json) > 16384) {
+        throw new RuntimeException('تنظیمات GitHub بیش از حد مجاز است.');
+    }
+    $temporary = $path . '.tmp.' . bin2hex(random_bytes(12));
+    $handle = @fopen($temporary, 'x+b');
+    if (!is_resource($handle)) {
+        throw new RuntimeException('فایل موقت تنظیمات GitHub ساخته نشد.');
+    }
+    try {
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0600)) {
+            throw new RuntimeException('مجوز فایل موقت GitHub تنظیم نشد.');
+        }
+        $length = strlen($json);
+        $offset = 0;
+        while ($offset < $length) {
+            $written = fwrite($handle, substr($json, $offset));
+            if (!is_int($written) || $written < 1) {
+                throw new RuntimeException('نوشتن تنظیمات GitHub کامل نشد.');
+            }
+            $offset += $written;
+        }
+        if (!fflush($handle) || (function_exists('fsync') && !@fsync($handle))) {
+            throw new RuntimeException('همگام‌سازی تنظیمات GitHub ناموفق بود.');
+        }
+        $opened = @fstat($handle);
+        if (!is_array($opened) || (int) $opened['size'] !== $length) {
+            throw new RuntimeException('تأیید فایل تنظیمات GitHub ناموفق بود.');
+        }
+    } catch (Throwable $exception) {
+        fclose($handle);
+        @unlink($temporary);
+        throw $exception;
+    }
+    fclose($handle);
+    if (!@rename($temporary, $path)) {
+        @unlink($temporary);
+        throw new RuntimeException('انتشار اتمیک تنظیمات GitHub ناموفق بود.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($path, 0600)) {
+        throw new RuntimeException('مجوز فایل تنظیمات GitHub تنظیم نشد.');
+    }
+}
+
+function cms_github_token(): string
+{
+    $config = cms_github_config_read();
+    return cms_github_decrypt_token(is_array($config['token'] ?? null) ? $config['token'] : []);
+}
+
+function cms_github_connection_status(): array
+{
+    $config = cms_github_config_read();
+    $token = cms_github_decrypt_token(is_array($config['token'] ?? null) ? $config['token'] : []);
+    return [
+        'connected' => $token !== '',
+        'account' => is_string($config['account'] ?? null) ? (string) $config['account'] : '',
+        'updated_at' => is_string($config['updated_at'] ?? null) ? (string) $config['updated_at'] : '',
+    ];
+}
+
+function cms_github_http_request(string $method, string $url, string $token, array $payload = [], int $maxBytes = 12582912): array
+{
+    if (!function_exists('curl_init')) {
+        throw new RuntimeException('برای اتصال امن GitHub افزونه cURL در PHP باید فعال باشد.');
+    }
+    if ($token === '' || strlen($token) > 4096 || !in_array($method, ['GET', 'PUT'], true)) {
+        throw new InvalidArgumentException('درخواست GitHub معتبر نیست.');
+    }
+    $records = @dns_get_record('api.github.com', DNS_A | DNS_AAAA);
+    $resolve = [];
+    foreach (is_array($records) ? $records : [] as $record) {
+        $ip = (string) ($record['ip'] ?? $record['ipv6'] ?? '');
+        if ($ip === '') {
+            continue;
+        }
+        $flags = (str_contains($ip, ':') ? FILTER_FLAG_IPV6 : FILTER_FLAG_IPV4)
+            | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE;
+        if (filter_var($ip, FILTER_VALIDATE_IP, $flags)) {
+            $resolve[] = 'api.github.com:443:' . (str_contains($ip, ':') ? '[' . $ip . ']' : $ip);
+        }
+    }
+    if ($resolve === []) {
+        throw new RuntimeException('نشانی عمومی GitHub قابل تأیید نیست.');
+    }
+
+    $headers = [
+        'Accept: application/vnd.github+json',
+        'Authorization: Bearer ' . $token,
+        'X-GitHub-Api-Version: 2022-11-28',
+        'User-Agent: Kaveh-CMS',
+    ];
+    $raw = '';
+    $tooLarge = false;
+    $options = [
+        CURLOPT_RETURNTRANSFER => false,
+        CURLOPT_CUSTOMREQUEST => $method,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_RESOLVE => array_values(array_unique($resolve)),
+        CURLOPT_WRITEFUNCTION => static function ($curl, string $chunk) use (&$raw, &$tooLarge, $maxBytes): int {
+            $length = strlen($chunk);
+            if (strlen($raw) + $length > $maxBytes) {
+                $tooLarge = true;
+                return 0;
+            }
+            $raw .= $chunk;
+            return $length;
+        },
+    ];
+    if ($payload !== []) {
+        $headers[] = 'Content-Type: application/json';
+        $options[CURLOPT_HTTPHEADER] = $headers;
+        $options[CURLOPT_POSTFIELDS] = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    }
+    $handle = curl_init($url);
+    if ($handle === false) {
+        throw new RuntimeException('ساخت درخواست GitHub ناموفق بود.');
+    }
+    curl_setopt_array($handle, $options);
+    $ok = curl_exec($handle);
+    $status = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    $curlError = curl_error($handle);
+    curl_close($handle);
+    if ($tooLarge || $ok !== true) {
+        throw new RuntimeException($tooLarge ? 'پاسخ GitHub از حد حجم مجاز بیشتر است.' : 'ارتباط امن با GitHub برقرار نشد: ' . substr($curlError, 0, 160));
+    }
+    $decoded = $raw === '' ? [] : json_decode($raw, true);
+    if ($status < 200 || $status >= 300 || !is_array($decoded)) {
+        $message = is_array($decoded) ? (string) ($decoded['message'] ?? '') : '';
+        if ($status === 401 || $status === 403) {
+            throw new RuntimeException('دسترسی GitHub رد شد؛ اعتبار توکن و مجوز مخزن را بررسی کنید.');
+        }
+        if ($status === 404) {
+            throw new RuntimeException('منبع در GitHub پیدا نشد.');
+        }
+        throw new RuntimeException('درخواست GitHub ناموفق بود (HTTP ' . $status . '). ' . substr($message, 0, 160));
+    }
+    return $decoded;
+}
+
+function cms_github_connection_test_token(string $token): array
+{
+    $user = cms_github_http_request('GET', 'https://api.github.com/user', $token, [], 65536);
+    $login = $user['login'] ?? null;
+    if (!is_string($login) || preg_match('/\\A[a-zA-Z0-9-]{1,39}\\z/D', $login) !== 1) {
+        throw new RuntimeException('پاسخ حساب GitHub معتبر نیست.');
+    }
+    return ['login' => $login];
+}
+
+function cms_github_connection_save(string $token): array
+{
+    $token = trim($token);
+    if (strlen($token) < 20 || strlen($token) > 4096 || preg_match('/[\\x00-\\x20\\x7f]/', $token)) {
+        throw new InvalidArgumentException('توکن GitHub معتبر نیست.');
+    }
+    $account = cms_github_connection_test_token($token);
+    $config = cms_github_config_read();
+    $config['schema'] = 1;
+    $config['token'] = cms_github_encrypt_token($token);
+    $config['account'] = $account['login'];
+    $config['updated_at'] = gmdate(DATE_ATOM);
+    cms_github_config_write($config);
+    return ['connected' => true, 'account' => $account['login']];
+}
+
+function cms_github_connection_test(): array
+{
+    $token = cms_github_token();
+    if ($token === '') {
+        throw new RuntimeException('ابتدا اتصال GitHub را در بخش اتصالات ذخیره کنید.');
+    }
+    return cms_github_connection_test_token($token);
+}
+
+function cms_github_connection_disconnect(): void
+{
+    $config = cms_github_config_read();
+    $config['schema'] = 1;
+    $config['token'] = [];
+    $config['account'] = '';
+    $config['updated_at'] = gmdate(DATE_ATOM);
+    cms_github_config_write($config);
+}
+
+function cms_github_import_legacy_token(string $token): bool
+{
+    $token = trim($token);
+    if ($token === '' || strlen($token) < 20 || strlen($token) > 4096 || preg_match('/[\\x00-\\x20\\x7f]/', $token)) {
+        return false;
+    }
+    if (cms_github_token() !== '') {
+        return false;
+    }
+    $config = cms_github_config_read();
+    $config['schema'] = 1;
+    $config['token'] = cms_github_encrypt_token($token);
+    $config['account'] = '';
+    $config['updated_at'] = gmdate(DATE_ATOM);
+    cms_github_config_write($config);
+    return true;
+}
+
+function cms_github_api_request(string $repository, string $branch, string $method, string $path, array $payload = []): array
+{
+    $repository = trim($repository);
+    $branch = trim($branch);
+    $method = strtoupper($method);
+    if (preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D', $repository) !== 1
+        || array_intersect(explode('/', $repository), ['.', '..'])
+        || $branch === '' || strlen($branch) > 120
+        || preg_match('/[\\x00-\\x20~^:?*\\\\]/', $branch)) {
+        throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
+    }
+    if (!in_array($method, ['GET', 'PUT'], true)
+        || preg_match('#\\A\\.kaveh/(?:orders|deliveries)(?:/[a-zA-Z0-9_.-]+)*\\z#D', $path) !== 1) {
+        throw new InvalidArgumentException('مسیر یا روش درخواست GitHub مجاز نیست.');
+    }
+    foreach (explode('/', $path) as $segment) {
+        if ($segment === '' || $segment === '.' || $segment === '..') {
+            throw new InvalidArgumentException('بخش مسیر GitHub معتبر نیست.');
+        }
+    }
+    $token = cms_github_token();
+    if ($token === '') {
+        throw new RuntimeException('ابتدا اتصال مرکزی GitHub را در بخش اتصالات ذخیره کنید.');
+    }
+    $url = 'https://api.github.com/repos/' . $repository . '/contents/'
+        . implode('/', array_map('rawurlencode', explode('/', $path)));
+    if ($method === 'GET') {
+        $url .= '?ref=' . rawurlencode($branch);
+    } elseif (!isset($payload['branch'])) {
+        $payload['branch'] = $branch;
+    }
+    try {
+        return cms_github_http_request($method, $url, $token, $payload);
+    } catch (RuntimeException $exception) {
+        if ($method === 'GET' && str_contains($exception->getMessage(), 'منبع در GitHub پیدا نشد')) {
+            return [];
+        }
+        throw $exception;
+    }
+}
