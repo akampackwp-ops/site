@@ -61,8 +61,54 @@ foreach (['cms_module_install', 'cms_module_activate', 'cms_module_deactivate', 
     $assert(str_contains($functionBody, 'cms_module_with_state_lock('), $lifecycleFunction . ' serializes module state changes');
 }
 
+if (!defined('CMS_PRIVATE_PATH')) {
+    $lockRoot = sys_get_temp_dir() . '/cms-module-lock-' . bin2hex(random_bytes(8));
+    if (!mkdir($lockRoot, 0700) || !mkdir($lockRoot . '/security', 0700)) {
+        throw new RuntimeException('Could not create isolated module-lock test directory.');
+    }
+    define('CMS_PRIVATE_PATH', $lockRoot);
+    require_once $root . '/app/module_manager.php';
+    $assert(cms_module_with_state_lock(static fn (): string => 'locked') === 'locked', 'module state lock executes its protected operation');
+    $lockPath = cms_module_state_path() . '.lock';
+    $blocker = fopen($lockPath, 'c+b');
+    if (!is_resource($blocker) || !flock($blocker, LOCK_EX | LOCK_NB)) {
+        throw new RuntimeException('Could not acquire module-lock test blocker.');
+    }
+    $blocked = false;
+    try {
+        cms_module_with_state_lock(static fn (): bool => true);
+    } catch (RuntimeException $exception) {
+        $blocked = true;
+    } finally {
+        flock($blocker, LOCK_UN);
+        fclose($blocker);
+    }
+    $assert($blocked, 'concurrent module lifecycle operations are rejected while the state lock is held');
+    @unlink($lockPath);
+    @rmdir($lockRoot . '/security');
+    @rmdir($lockRoot);
+}
+
 $publisher = (string) file_get_contents($root . '/modules/content_studio/publisher.php');
 $worker = (string) file_get_contents($root . '/modules/content_studio/worker.php');
+require_once $root . '/modules/content_studio/publisher.php';
+$uncertainCaught = false;
+try {
+    content_studio_social_decode(['raw' => '', 'status' => 0, 'error' => 'timeout']);
+} catch (ContentStudioDeliveryUncertainException $exception) {
+    $uncertainCaught = true;
+}
+$assert($uncertainCaught, 'social delivery timeout is classified as uncertain');
+$definiteFailureCaught = false;
+try {
+    content_studio_social_decode(['raw' => '{"error":"bad request"}', 'status' => 400, 'error' => '']);
+} catch (ContentStudioDeliveryUncertainException $exception) {
+    $definiteFailureCaught = false;
+} catch (RuntimeException $exception) {
+    $definiteFailureCaught = true;
+}
+$assert($definiteFailureCaught, 'definite client errors remain eligible for deliberate manual retry');
+
 $assert(str_contains($publisher, 'class ContentStudioDeliveryUncertainException'), 'ambiguous social API responses have a distinct error type');
 $assert(str_contains($publisher, '(int)$response[\'status\']===0||(int)$response[\'status\']>=500'), 'timeouts and server errors are treated as uncertain delivery outcomes');
 $assert(str_contains($worker, "\$result['status']=\$uncertainOutcome?'needs_review'"), 'uncertain social posts require manual review instead of retry');
