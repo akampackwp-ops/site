@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/app/assets.php';
+
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/audit_record.php';
 
@@ -212,8 +214,8 @@ $records = array_slice(array_reverse($records), 0, 100);
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>گزارش امنیتی</title>
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/admin-common.css') ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/audit.css') ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/audit.css')) ?>">
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'audit'; $adminTitle = 'گزارش امنیتی'; require __DIR__ . '/layout-start.php'; ?>
