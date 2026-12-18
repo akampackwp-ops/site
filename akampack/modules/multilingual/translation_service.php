@@ -1348,6 +1348,9 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
                 $label = cms_multilingual_shared_value($pdo, $locale, $key, (string) $item['title']);
                 // URLs are identifiers/destinations, not translatable text; preserve the source value exactly.
                 $url = (string) $item['url'];
+                if (($item['link_type'] ?? 'static') === 'dynamic' && str_starts_with($url, '/')) {
+                    $url = rtrim($basePath, '/') . '/' . ($urlPrefix !== '' ? $urlPrefix . '/' : '') . ltrim($url, '/');
+                }
                 $target = $item['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
                 $html .= '<li><a href="' . cms_content_render_escape($url) . '"' . $target . '>'
                     . cms_content_render_escape($label) . '</a>';
