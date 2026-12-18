@@ -359,6 +359,14 @@ if ($canServe) {
             $html = preg_replace('~</head>~i', $canonicalTag . '</head>', $html, 1) ?? $html;
         }
     }
+    $defaultDescription = trim((string) ($seoSettings['default_description'] ?? ''));
+    if ($defaultDescription !== '') {
+        $descriptionPattern = '~<meta\\b[^>]*name=' . $quoteSet . 'description' . $quoteSet . '[^>]*>~i';
+        if (preg_match($descriptionPattern, $html) !== 1) {
+            $descriptionTag = '<meta name="description" content="' . htmlspecialchars($defaultDescription, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
+            $html = preg_replace('~</head>~i', $descriptionTag . '</head>', $html, 1) ?? $html;
+        }
+    }
     $robotsDirective = (string) ($seoSettings['robots'] ?? 'index,follow');
     $quoteSet = '["' . chr(39) . ']';
     $robotsPattern = '~<meta\b[^>]*name=' . $quoteSet . 'robots' . $quoteSet . '[^>]*>~i';
