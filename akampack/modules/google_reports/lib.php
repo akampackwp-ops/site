@@ -14,8 +14,9 @@ function google_reports_storage_bootstrap(): void {
     foreach ([dirname($root), $root, $root.'/snapshots', $root.'/requests', $root.'/history', $root.'/queue'] as $dir) {
         if (is_link($dir)) throw new RuntimeException('مسیر ذخیره‌سازی ماژول امن نیست.');
         if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) throw new RuntimeException('ساخت فضای خصوصی ماژول ممکن نشد.');
-        if (realpath($dir) === false || !is_readable($dir) || !is_writable($dir)) throw new RuntimeException('فضای خصوصی ماژول قابل دسترسی نیست.');
-        if (PHP_OS_FAMILY !== 'Windows') @chmod($dir, 0700);
+        $real=realpath($dir);
+        if ($real===false || is_link($dir) || !is_dir($real) || !is_readable($real) || !is_writable($real)) throw new RuntimeException('فضای خصوصی ماژول قابل دسترسی نیست.');
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($dir,0700)) throw new RuntimeException('محدودکردن دسترسی فضای خصوصی ممکن نشد.');
     }
 }
 function google_reports_json_read(string $path, array $default = []): array {
@@ -46,23 +47,29 @@ function google_reports_json_write(string $path, array $value): void {
     if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
 }
 function google_reports_key(): string {
-    $path = google_reports_root().'/secret.key';
-    if (is_link($path)) throw new RuntimeException('کلید رمزنگاری معتبر نیست.');
-    if (!is_file($path)) {
-        $key = random_bytes(32);
-        $h = @fopen($path, 'x+b');
-        if (!is_resource($h)) {
-            if (!is_file($path) || is_link($path)) throw new RuntimeException('ساخت کلید رمزنگاری ناموفق بود.');
-        } else {
-            if (PHP_OS_FAMILY !== 'Windows') @chmod($path, 0600);
-            if (fwrite($h, $key) !== 32 || !fflush($h)) { fclose($h); @unlink($path); throw new RuntimeException('ذخیره کلید رمزنگاری ناموفق بود.'); }
-            fclose($h);
-            return $key;
+    $path=google_reports_root().'/secret.key';
+    if(is_link($path))throw new RuntimeException('کلید رمزنگاری معتبر نیست.');
+    if(!file_exists($path)){
+        $handle=@fopen($path,'x+b');
+        if($handle){
+            $key=random_bytes(32);
+            try{
+                if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز کلید خصوصی تنظیم نشد.');
+                if(fwrite($handle,$key)!==32||!fflush($handle))throw new RuntimeException('ذخیره کلید رمزنگاری ناموفق بود.');
+            }catch(Throwable $e){fclose($handle);@unlink($path);throw $e;}
+            fclose($handle);return $key;
         }
+        if(!is_file($path)||is_link($path))throw new RuntimeException('ساخت کلید رمزنگاری ناموفق بود.');
     }
-    $key = file_get_contents($path);
-    if (!is_string($key) || strlen($key) !== 32) throw new RuntimeException('کلید رمزنگاری ماژول معتبر نیست.');
-    return $key;
+    $handle=@fopen($path,'rb');if(!$handle)throw new RuntimeException('خواندن کلید رمزنگاری ناموفق بود.');
+    try{
+        $before=@fstat($handle);$pathStat=@lstat($path);
+        if(!is_array($before)||!is_array($pathStat)||is_link($path)||(($before['mode']&0170000)!==0100000)||(int)$before['size']!==32||(int)$before['dev']!==(int)$pathStat['dev']||(int)$before['ino']!==(int)$pathStat['ino'])throw new RuntimeException('فایل کلید رمزنگاری معتبر نیست.');
+        $key=stream_get_contents($handle,33);$after=@fstat($handle);$pathAfter=@lstat($path);
+        if(!is_string($key)||strlen($key)!==32||!is_array($after)||!is_array($pathAfter)||(int)$after['ino']!==(int)$before['ino']||(int)$pathAfter['ino']!==(int)$before['ino']||is_link($path))throw new RuntimeException('فایل کلید هنگام خواندن تغییر کرد.');
+        if(PHP_OS_FAMILY!=='Windows'&&!@chmod($path,0600))throw new RuntimeException('مجوز کلید خصوصی معتبر نیست.');
+        return $key;
+    }finally{fclose($handle);}
 }
 function google_reports_encrypt(string $plain): array {
     if ($plain === '') return [];
