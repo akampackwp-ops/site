@@ -234,7 +234,7 @@ function google_reports_delivery_is_valid(array $delivery,string $filename):bool
     foreach($delivery['actions'] as $action)if(!is_array($action)||!is_string($action['title']??null)||trim($action['title'])===''||!in_array($action['priority']??'', ['high','medium','low'],true)||!is_string($action['reason']??null)||trim($action['reason'])===''||strlen($action['title'])>1000||strlen($action['reason'])>4000)return false;
     return true;
 }
-function google_reports_sync_deliveries(): array {
+function google_reports_sync_deliveries_unlocked(): array {
     $files=google_reports_github_list('.kaveh/deliveries/google_reports');$imported=[];$ignored=[];
     foreach($files as $file){
         $name=(string)($file['name']??'');if(!preg_match('/\Agr-[a-zA-Z0-9-]+\.json\z/D',$name))continue;
@@ -260,6 +260,16 @@ function google_reports_sync_deliveries(): array {
         $imported[]=$delivery['request_id'];
     }
     return ['imported'=>$imported,'ignored'=>$ignored];
+}
+function google_reports_sync_deliveries(): array {
+    $lockPath=google_reports_root().'/delivery-sync.lock';
+    if(is_link($lockPath))throw new RuntimeException('قفل همگام‌سازی تحویل‌ها معتبر نیست.');
+    $lock=@fopen($lockPath,'c+b');
+    if(!$lock)throw new RuntimeException('قفل همگام‌سازی تحویل‌ها ساخته نشد.');
+    if(PHP_OS_FAMILY!=='Windows')@chmod($lockPath,0600);
+    if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('همگام‌سازی تحویل‌ها در حال اجراست؛ کمی بعد دوباره تلاش کنید.');}
+    try{return google_reports_sync_deliveries_unlocked();}
+    finally{flock($lock,LOCK_UN);fclose($lock);}
 }
 function google_reports_next_due(array $schedule): bool {
     if(empty($schedule['enabled']))return false;
