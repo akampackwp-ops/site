@@ -10,7 +10,7 @@
     "contract": {"const": "content-studio-delivery-v1"},
     "module": {"const": "content_studio"},
     "order_id": {"type": "string", "pattern": "^[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"},
-    "status": {"const": "ready"},
+    "status": {"enum": ["ready", "duplicate_rejected"]},
     "created_at": {"type": "string", "format": "date-time"},
     "articles": {
       "type": "array",
