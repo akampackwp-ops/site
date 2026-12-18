@@ -216,6 +216,7 @@ $records = array_slice(array_reverse($records), 0, 100);
 <link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/audit.css') ?>">
 </head>
 <body>
+<?php $adminUser = $actor; $activeSection = 'audit'; $adminTitle = 'گزارش امنیتی'; require __DIR__ . '/layout-start.php'; ?>
 <main>
 <header>
 <h1>گزارش رویدادهای امنیتی</h1>
@@ -259,5 +260,6 @@ $records = array_slice(array_reverse($records), 0, 100);
 <?php endif; ?>
 </section>
 </main>
+<?php require __DIR__ . '/layout-end.php'; ?>
 </body>
 </html>
