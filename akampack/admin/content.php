@@ -56,8 +56,8 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content.css') ?>">
-<script src="<?= cms_escape(CMS_BASE_PATH . '/admin/assets/content-list.js') ?>" defer></script>
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-list.js')) ?>" defer></script>
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = $type === 'page' ? 'pages' : 'articles'; $adminTitle = $type === 'page' ? 'برگه‌ها' : 'مقالات'; require __DIR__ . '/layout-start.php'; ?>
