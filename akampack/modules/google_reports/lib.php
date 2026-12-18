@@ -83,6 +83,7 @@ function google_reports_config(): array {
     return $c;
 }
 function google_reports_config_save(array $input): array {
+    foreach (['repository','branch','oauth_client_id','redirect_uri','site_url','oauth_client_secret','github_token'] as $field) if (array_key_exists($field,$input) && !is_string($input[$field])) throw new InvalidArgumentException('یکی از مقادیر تنظیمات معتبر نیست.');
     $old = google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
     $repo = trim((string)(array_key_exists('repository',$input)?$input['repository']:($old['repository']??'')));
     $branch = trim((string)(array_key_exists('branch',$input)?$input['branch']:($old['branch']??'main')));
@@ -110,6 +111,7 @@ function google_reports_schedule(): array {
     return google_reports_json_read(google_reports_schedule_path(), ['schema'=>1,'enabled'=>false,'interval_days'=>7,'start_date'=>date('Y-m-d'),'timezone'=>'Asia/Tehran','last_run_at'=>'','next_run_at'=>'']);
 }
 function google_reports_schedule_save(array $input): array {
+    foreach (['interval_days','start_date','timezone','enabled'] as $field) if (array_key_exists($field,$input) && !is_string($input[$field])) throw new InvalidArgumentException('یکی از مقادیر زمان‌بندی معتبر نیست.');
     $enabled=($input['enabled']??'')==='1';
     $interval=filter_var($input['interval_days']??7,FILTER_VALIDATE_INT);
     $start=(string)($input['start_date']??'');$timezone=(string)($input['timezone']??'Asia/Tehran');
