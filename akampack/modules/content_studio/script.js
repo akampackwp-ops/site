@@ -38,6 +38,12 @@
    card.hidden=!(matchText&&matchMode);
   });
  }
+ document.addEventListener('input',(event)=>{
+  if(!(event.target instanceof HTMLInputElement)||!event.target.matches('[data-cs-times]'))return;
+  const times=Array.from(new Set((event.target.value||'').split(/[,;\\s]+/).map(value=>value.trim()).filter(Boolean)));
+  const counter=document.querySelector('[data-cs-count]');
+  if(counter)counter.textContent=String(times.length);
+ });
  filterArticles();
 
 })();
