@@ -35,7 +35,9 @@ if (!is_string($runnerSource)
     || !str_contains($runnerSource, '$mediaVisibilityRemovalMigration')
     || !str_contains($runnerSource, 'cms_migration_menus_schema_state')
     || !str_contains($runnerSource, 'cms_migration_settings_schema_state')
-    || !str_contains($runnerSource, 'cms_migration_primary_menu_setting_schema_state')) {
+    || !str_contains($runnerSource, 'cms_migration_primary_menu_setting_schema_state')
+    || !str_contains($runnerSource, '$userProfileNamesMigration')
+    || !str_contains($runnerSource, 'cms_migration_user_profile_names_database_state($pdo)')) {
     throw new RuntimeException('Migration runner must safely apply the reviewed content and media schema upgrades.');
 }
 
@@ -141,6 +143,40 @@ foreach ($columnStateCases as [$label, $column, $expected]) {
     }
 }
 
+
+$profileNameCases = [
+    ['both columns absent', null, null, 'missing'],
+    ['both exact nullable columns', [
+        'COLUMN_TYPE' => 'varchar(100)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], [
+        'COLUMN_TYPE' => 'varchar(100)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => 'NULL', 'EXTRA' => '',
+    ], 'present'],
+    ['first name missing', null, [
+        'COLUMN_TYPE' => 'varchar(100)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'inconsistent'],
+    ['wrong column length', [
+        'COLUMN_TYPE' => 'varchar(80)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], [
+        'COLUMN_TYPE' => 'varchar(100)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'inconsistent'],
+    ['not nullable', [
+        'COLUMN_TYPE' => 'varchar(100)', 'IS_NULLABLE' => 'NO',
+        'COLUMN_DEFAULT' => '', 'EXTRA' => '',
+    ], [
+        'COLUMN_TYPE' => 'varchar(100)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'inconsistent'],
+];
+foreach ($profileNameCases as [$label, $firstName, $lastName, $expected]) {
+    if (cms_migration_user_profile_names_state($firstName, $lastName) !== $expected) {
+        throw new RuntimeException('Profile-name migration state test failed: ' . $label);
+    }
+}
 
 $expectedContentColumns = [
     ['id', 'bigint unsigned', 'NO', null, 'auto_increment'],
