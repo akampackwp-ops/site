@@ -15,21 +15,43 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 
 $user = cms_require_permission('settings.manage');
 
-// Module pages and their assets are dispatched through the authenticated admin
-// entry point. Executable files and static assets remain inside the module folder.
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
-    && ($_GET['module'] ?? '') === 'content_studio') {
-    $moduleState = cms_module_state_read();
-    if (($moduleState['content_studio']['status'] ?? null) !== 'active') {
+// Generic authenticated dispatcher: each module owns its page and assets.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && isset($_GET['module'])) {
+    $moduleSlug = $_GET['module'];
+    if (!is_string($moduleSlug) || !cms_module_slug_valid($moduleSlug)) {
         http_response_code(404);
-        exit('ماژول استودیو محتوا فعال نیست.');
+        exit('ماژول پیدا نشد.');
     }
-    if (isset($_GET['module_asset'])) {
-        require dirname(__DIR__) . '/modules/content_studio/asset.php';
+    try {
+        $moduleManifest = cms_module_manifest($moduleSlug);
+        $route = parse_url((string) ($moduleManifest['admin_url'] ?? ''));
+        $routeQuery = [];
+        if (is_array($route) && isset($route['query'])) parse_str($route['query'], $routeQuery);
+        if (!is_array($route) || ($route['path'] ?? '') !== '/admin/modules.php'
+            || ($routeQuery['module'] ?? null) !== $moduleSlug) {
+            http_response_code(404);
+            exit('مسیر مدیریتی این ماژول تعریف نشده است.');
+        }
+        $moduleState = cms_module_state_read();
+        if (($moduleState[$moduleSlug]['status'] ?? null) !== 'active') {
+            http_response_code(404);
+            exit('ماژول فعال نیست.');
+        }
+        $moduleDirectory = cms_module_root() . DIRECTORY_SEPARATOR . $moduleSlug;
+        $entryName = isset($_GET['module_asset']) ? 'asset.php' : 'admin.php';
+        $entryPath = $moduleDirectory . DIRECTORY_SEPARATOR . $entryName;
+        if (is_link($moduleDirectory) || is_link($entryPath) || !is_file($entryPath)
+            || realpath(dirname($entryPath)) !== realpath($moduleDirectory)) {
+            http_response_code(404);
+            exit('فایل این بخش در دسترس نیست.');
+        }
+        require $entryPath;
         exit;
+    } catch (Throwable $exception) {
+        error_log('Module admin dispatch failed: ' . get_class($exception));
+        http_response_code(404);
+        exit('بخش درخواستی در دسترس نیست.');
     }
-    require dirname(__DIR__) . '/modules/content_studio/admin.php';
-    exit;
 }
 
 $error = '';
