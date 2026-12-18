@@ -173,8 +173,10 @@ function google_reports_config_save(array $input): array {
     $secret = trim((string)($input['oauth_client_secret']??''));
 
     if ($siteUrl!=='') {
+        // Accept a bare domain in the admin field and default it to HTTPS.
+        if (!preg_match('~\\Ahttps?://~i', $siteUrl)) $siteUrl = 'https://' . $siteUrl;
         $siteParts=parse_url($siteUrl);
-        if(!is_array($siteParts)||!in_array(strtolower((string)($siteParts['scheme']??'')),['http','https'],true)||empty($siteParts['host'])||isset($siteParts['user'])||isset($siteParts['pass'])||isset($siteParts['query'])||isset($siteParts['fragment'])||filter_var($siteUrl,FILTER_VALIDATE_URL)===false) throw new InvalidArgumentException('آدرس سایت معتبر نیست؛ نمونه: https://www.example.com/');
+        if(!is_array($siteParts)||!in_array(strtolower((string)($siteParts['scheme']??'')),['http','https'],true)||empty($siteParts['host'])||isset($siteParts['user'])||isset($siteParts['pass'])||isset($siteParts['query'])||isset($siteParts['fragment'])||filter_var($siteUrl,FILTER_VALIDATE_URL)===false) throw new InvalidArgumentException('آدرس سایت معتبر نیست؛ نمونه: akampack.com یا https://akampack.com');
     }
     if(!in_array($propertyType,['domain','url-prefix'],true)) throw new InvalidArgumentException('نوع مالکیت Search Console معتبر نیست.');
     if($siteUrl!==''&&$propertyType==='url-prefix'&&!str_ends_with($siteUrl,'/')) $siteUrl.='/';
