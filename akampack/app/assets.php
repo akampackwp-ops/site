@@ -39,7 +39,7 @@ function cms_asset_url(string $path): string
 function cms_asset_version_html(string $html): string
 {
     $result = preg_replace_callback(
-        '~(?P<prefix>\\b(?:href|src)\\s*=\\s*)(?P<quote>["\\'])(?P<url>(?:\\.\\./)*(?:akampack/)?assets/[A-Za-z0-9._/-]+\\.(?:css|js)(?:\\?[^"\\']*)?)(?P=quote)~i',
+        '~(?P<prefix>\\b(?:href|src)\\s*=\\s*)(?P<quote>["\'])(?P<url>(?:\\.\\./)*(?:akampack/)?assets/[A-Za-z0-9._/-]+\\.(?:css|js)(?:\\?[^"\']*)?)(?P=quote)~i',
         static function (array $matches): string {
             $parts = parse_url($matches['url']);
             $assetMarker = is_array($parts) && isset($parts['path']) ? strpos($parts['path'], 'assets/') : false;
