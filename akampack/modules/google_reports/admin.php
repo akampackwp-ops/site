@@ -14,12 +14,16 @@ $notice=(string)($_SESSION['google_reports_notice']??'');unset($_SESSION['google
 if(isset($_GET['oauth_callback'])){
     try{
         if(($_SERVER['REQUEST_METHOD']??'GET')!=='GET')throw new RuntimeException('درخواست بازگشت گوگل معتبر نیست.');
-        if(isset($_GET['error']))throw new RuntimeException('اتصال گوگل لغو شد.');
+        if(isset($_GET['error'])){
+            $googleError=is_string($_GET['error'])?substr(preg_replace('/[\\x00-\\x1F\\x7F]/u','',(string)$_GET['error'])??'',0,120):'unknown_error';
+            $googleDescription=is_string($_GET['error_description']??null)?substr(preg_replace('/[\\x00-\\x1F\\x7F]/u','',(string)$_GET['error_description'])??'',0,500):'';
+            throw new RuntimeException('گوگل درخواست مجوز را رد کرد: '.$googleError.($googleDescription!==''?' — '.$googleDescription:''));
+        }
         $code=$_GET['code']??'';$state=$_GET['state']??'';
         if(!is_string($code)||!is_string($state))throw new RuntimeException('پاسخ گوگل معتبر نیست.');
         google_reports_oauth_callback($code,$state,(int)$actor['id']);
         $_SESSION['google_reports_notice']='اتصال گوگل انجام شد؛ حالا Property آنالیتیکس مربوط به همین سایت را انتخاب و ذخیره کن.';
-    }catch(Throwable $e){error_log('Google Reports OAuth callback: '.get_class($e));$_SESSION['google_reports_notice']=$e instanceof RuntimeException?$e->getMessage():'اتصال گوگل انجام نشد.';}
+    }catch(Throwable $e){$diagnosticId='GRC-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));error_log('Google Reports OAuth callback failed ['.$diagnosticId.']: '.get_class($e).' / '.$e->getMessage());$_SESSION['google_reports_notice']='اتصال گوگل ناموفق بود ('.$diagnosticId.'): '.($e instanceof RuntimeException?$e->getMessage():'خطای داخلی؛ شناسه را برای بررسی نگه دارید.');}
     header('Location: '.CMS_BASE_PATH.'/admin/modules.php?module=google_reports');exit;
 }
 if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
