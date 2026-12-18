@@ -97,3 +97,6 @@ assert.ok(editForm.includes('body class="<?= $item[\'content_type\'] === \'page\
 assert.ok(editForm.includes('data-featured-image') && editForm.includes('data-featured-image-choose') && editForm.includes('data-featured-image-remove'), 'page editor must expose featured image selection and removal controls');
 assert.ok(source.includes('featured_image:featuredImage') && source.includes('data.featured_image={id:item.id,url,alt_text:') && source.includes('data.featured_image=null'), 'featured image metadata must be validated, serialized with the page source and removable');
 assert.ok(editForm.includes("$item['content_type'] === 'article' ? cms_content_admin_tehran_datetime_input") && editForm.includes("if ($item['content_type'] === 'article')"), 'page editor must not render or require article publication date controls');
+
+assert.ok(editForm.includes('builder.js?v=page-editor-featured-1') && editForm.includes('content.css?v=page-editor-featured-1'), 'page editor must refresh its JavaScript and layout stylesheet after the full-width redesign');
+assert.ok(adminSource.includes("array_diff(array_keys($featured), ['id', 'url', 'alt_text'])") && adminSource.includes("$featured['url'] !== $expectedUrl"), 'server-side source validation must bind featured image URLs to their internal media identifier');
