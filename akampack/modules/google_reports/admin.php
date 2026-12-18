@@ -70,6 +70,7 @@ if($latestSnapshot===null){
     }
 }
 $c=google_reports_config();$schedule=google_reports_schedule();$history=google_reports_history();$requests=google_reports_requests();
+$activeTab=in_array((string)($_POST['action']??''),['collect_and_send','retry_request','receive_analysis'],true)?'reports':'connections';
 $connected=!empty($c['refresh_token']['value']);$githubReady=!empty($c['repository'])&&!empty($c['github_token']);$sourceReady=!empty($c['selected_ga4_property'])||!empty($c['selected_gsc_site']);
 $redirectDefault=google_reports_expected_redirect_uri((string)($c['site_url']??''));
 $redirectConfigured=$redirectDefault!==''&&hash_equals($redirectDefault,(string)($c['redirect_uri']??''));
@@ -126,8 +127,8 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 <main class="google-reports">
 <header class="gr-head"><div><p class="eyebrow">گزارش‌های واقعی از سرویس‌های گوگل</p><h1>گزارش و تحلیل گوگل</h1><p>اتصال یکپارچه به Google Search Console و Google Analytics 4 و ارسال بسته آمار برای تحلیل ChatGPT.</p></div><div class="gr-head-actions"><span class="gr-status <?= $connected?'is-on':'is-off' ?>"><?= $connected?'حساب گوگل متصل':'گوگل متصل نیست' ?></span><span class="gr-status <?= $gscReady?'is-on':'is-off' ?>"><?= $gscReady?'Search Console آماده':'Search Console انتخاب نشده' ?></span><span class="gr-status <?= $ga4Ready?'is-on':'is-off' ?>"><?= $ga4Ready?'Analytics آماده':'Analytics انتخاب نشده' ?></span></div></header>
 <?php if($notice!==''):?><div class="gr-notice"><?=cms_escape($notice)?></div><?php endif;?><?php if($error!==''):?><div class="gr-error"><?=cms_escape($error)?></div><?php endif;?>
-<nav class="gr-tabs" role="tablist" aria-label="بخش‌های گزارش گوگل"><button type="button" class="gr-tab is-active" id="gr-tab-connections" role="tab" aria-selected="true" aria-controls="gr-connections-panel">اتصالات</button><button type="button" class="gr-tab" id="gr-tab-reports" role="tab" aria-selected="false" aria-controls="gr-reports-panel">گزارش‌گیری</button></nav>
-<section class="gr-panel" id="gr-connections-panel" role="tabpanel" aria-labelledby="gr-tab-connections">
+<nav class="gr-tabs" role="tablist" aria-label="بخش‌های گزارش گوگل" data-active-tab="<?=cms_escape($activeTab)?>"><button type="button" class="gr-tab <?= $activeTab==='connections'?'is-active':'' ?>" id="gr-tab-connections" role="tab" aria-selected="<?= $activeTab==='connections'?'true':'false' ?>" aria-controls="gr-connections-panel">اتصالات</button><button type="button" class="gr-tab <?= $activeTab==='reports'?'is-active':'' ?>" id="gr-tab-reports" role="tab" aria-selected="<?= $activeTab==='reports'?'true':'false' ?>" aria-controls="gr-reports-panel">گزارش‌گیری</button></nav>
+<section class="gr-panel" id="gr-connections-panel" role="tabpanel" aria-labelledby="gr-tab-connections" <?= $activeTab==='connections' ? '' : 'hidden' ?>>
 <section class="gr-grid">
 <article class="gr-card gr-wide"><div class="gr-card-title"><div><span class="gr-step">01</span><h2>اتصال و دسترسی گوگل</h2></div></div>
 <p class="gr-muted">یک اتصال OAuth با دسترسی فقط‌خواندنی برای GA4 و Search Console.</p>
@@ -150,7 +151,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/modules.php?module=google_re
 
 </section>
 </section>
-<section class="gr-panel" id="gr-reports-panel" role="tabpanel" aria-labelledby="gr-tab-reports" hidden>
+<section class="gr-panel" id="gr-reports-panel" role="tabpanel" aria-labelledby="gr-tab-reports" <?= $activeTab==='reports' ? '' : 'hidden' ?>>
 <article class="gr-card"><div class="gr-card-title"><div><span class="gr-step">05</span><h2>تبادل بسته تحلیل</h2></div></div><p class="gr-muted">ابتدا آمار را دریافت و برای ChatGPT ارسال کنید؛ پس از ثبت فایل تحویل در GitHub، تحلیل را به پنل وارد کنید.</p>
 <div class="gr-actions gr-stack"><form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="collect_and_send"><button class="primary" type="submit" <?=(!$connected||!$githubReady||!$sourceReady)?'disabled':''?>>جمع‌آوری آمار و ارسال بسته</button></form><form method="post"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="receive_analysis"><button type="submit" <?=!$githubReady?'disabled':''?>>دریافت تحلیل‌های آماده</button></form></div><div class="gr-help">بازه پیش‌فرض گزارش: ۶۰ روز کامل تا روز گذشته. هیچ کلید یا توکن گوگل داخل بسته ارسالی قرار نمی‌گیرد.</div></article>
 <section class="gr-card gr-history gr-snapshot"><div class="gr-card-title"><div><h2>گزارش آخر دریافت‌شده</h2></div><?php if($latestSnapshot):?><span class="gr-count"><?=cms_escape((string)($latestSnapshot['created_at']??''))?></span><?php endif;?></div>
