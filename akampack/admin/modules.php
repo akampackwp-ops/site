@@ -26,6 +26,8 @@ if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true) &&
     }
     try {
         $moduleManifest = cms_module_manifest($moduleSlug);
+        $modulePermission = (string) ($moduleManifest['admin_permission'] ?? 'settings.manage');
+        $user = cms_require_permission($modulePermission);
         $route = parse_url((string) ($moduleManifest['admin_url'] ?? ''));
         $routeQuery = [];
         if (is_array($route) && isset($route['query'])) parse_str($route['query'], $routeQuery);
