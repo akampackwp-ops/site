@@ -49,4 +49,10 @@ assert.ok(createForm.includes('data-html-source') && editForm.includes('data-htm
 assert.ok(!createForm.includes('name="excerpt"') && !editForm.includes('name="excerpt"'), 'excerpt field is removed from the content editor');
 assert.ok(createForm.includes('name="seo_keyword"') && editForm.includes('name="seo_keyword"'), 'both forms expose SEO keyword metadata');
 
+
+assert.ok(source.includes("const existingHeroMedia=target.querySelector(':scope > .hero-media')") && source.includes("video.src=url") && source.includes("image.src=url"), 'background media picker must replace existing hero video or image with either media type');
+assert.ok(source.includes("syncBackgroundSelection") && source.includes("button.setAttribute('aria-pressed',String(active))") && source.includes("activeVariant===value"), 'background picker must expose the currently selected background preset or media option');
+assert.ok(source.includes("target.querySelectorAll(':scope > video.cms-video-background__media,:scope > .hero-media')"), 'switching to a color preset must remove the previously selected hero media');
+assert.ok(styles.includes('.builder-background-option{display:block;width:100%') && styles.includes('background-color:#edf2f5!important') && styles.includes('.builder-background-option.is-active{background-color:#294f63!important'), 'all four background controls must have opaque backgrounds and a distinct active state');
+
 console.log('OK: visual section library, insertion points, HTML mode and metadata fields');
