@@ -1,0 +1,13 @@
+{
+  "slug": "google_reports",
+  "name": "گزارش و تحلیل گوگل",
+  "version": "0.1.0",
+  "api": 1,
+  "entry": "module.php",
+  "routes": [],
+  "services": [],
+  "permissions": [],
+  "tables": [],
+  "admin_url": "/admin/modules.php?module=google_reports",
+  "admin_section": "module-google_reports"
+}
