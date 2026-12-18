@@ -71,3 +71,15 @@ td[dir=ltr]{max-width:330px;overflow-wrap:anywhere}
 .dialog-delete{padding:0 23px 20px;text-align:left}
 .dialog-delete button{padding:8px 13px;border:1px solid #efd6d3;border-radius:7px;background:#fff1f0;color:#933f39;font:inherit;font-size:11px;cursor:pointer}
 @media(max-width:700px){.menu-item-card{grid-template-columns:minmax(0,1fr) auto}.menu-item-card code{grid-column:1/-1;grid-row:2}.dialog-grid{grid-template-columns:1fr}.dialog-form{padding:17px}}
+
+.menu-html-editor{margin:24px 0;padding-top:20px;border-top:1px solid #e8edef}
+.menu-html-tabs{display:flex;gap:4px;padding:4px;border:1px solid #dfe7ea;border-radius:8px;background:#fff}
+.menu-html-tabs button{padding:7px 12px;border:0;border-radius:6px;background:transparent;color:#60737d;font:inherit;font-size:10px;cursor:pointer}
+.menu-html-tabs button[aria-pressed=true]{background:#e5f0ee;color:#236d70}
+.menu-html-form{display:grid;gap:12px}
+.menu-html-form textarea{display:none;width:100%;min-height:320px;padding:16px;border:1px solid #dce5e9;border-radius:9px;background:#172b36;color:#dcebf0;font:12px/1.9 Consolas,monospace;text-align:left;resize:vertical}
+.menu-html-form iframe{display:block;width:100%;height:280px;border:1px solid #e1e8ec;border-radius:9px;background:#fff}
+.menu-html-form:has(textarea:not([hidden])) textarea{display:block}
+.menu-html-form:has(textarea:not([hidden])) iframe{display:none}
+.menu-html-form .primary{justify-self:end;padding:10px 16px;border:0;border-radius:8px;background:#236d70;color:#fff;font:inherit;font-size:11px;cursor:pointer}
+@media(max-width:700px){.items-heading{align-items:flex-start;flex-direction:column}.menu-html-tabs{width:100%}.menu-html-tabs button{flex:1}}
