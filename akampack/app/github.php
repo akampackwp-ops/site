@@ -356,7 +356,12 @@ function cms_github_connection_test(): array
     if ($token === '') {
         throw new RuntimeException('ابتدا اتصال GitHub را در بخش اتصالات ذخیره کنید.');
     }
-    return cms_github_connection_test_token($token);
+    $account = cms_github_connection_test_token($token);
+    $config = cms_github_config_read();
+    $config['account'] = $account['login'];
+    $config['updated_at'] = gmdate(DATE_ATOM);
+    cms_github_config_write($config);
+    return $account;
 }
 
 function cms_github_connection_disconnect(): void
