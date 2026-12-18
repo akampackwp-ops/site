@@ -202,7 +202,7 @@ function content_studio_import_delivery(array $delivery,string $orderId):void {
     content_studio_json_write(content_studio_topic_index_path(),$index);content_studio_topic_index_publish($index);
 }
 function content_studio_sync():array {
-    $orders=[];foreach(content_studio_github_directory('.kaveh/orders')as$f){if(!str_starts_with((string)($f['name']??''),'content-studio-')||(string)($f['name']??'')==='content-studio-topic-index.json')continue;$order=content_studio_github_file_read((string)$f['path'])['data'];if(($order['module']??'')==='content_studio')$orders[]=$order;}
+    $orders=[];foreach(content_studio_github_directory('.kaveh/orders')as$f){if(!str_starts_with((string)($f['name']??''),'content-studio-')||in_array((string)($f['name']??''),['content-studio-topic-index.json','content-studio-feedback-index.json'],true))continue;$order=content_studio_github_file_read((string)$f['path'])['data'];if(($order['module']??'')==='content_studio')$orders[]=$order;}
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     $imported=[];foreach(content_studio_github_directory('.kaveh/deliveries/content_studio')as$f){$d=content_studio_github_file_read((string)$f['path'])['data'];$id=(string)($d['order_id']??'');
         if(($d['schema_version']??null)!==1||($d['module']??null)!=='content_studio'||($d['contract']??'')!=='content-studio-delivery-v1'||($d['status']??'')!=='ready'||!is_array($d['articles']??null)||!array_is_list($d['articles'])||count($d['articles'])<1||count($d['articles'])>100||preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)!==1)continue;
