@@ -75,6 +75,9 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false): array
 /** Validate every item against the current content before changing any SEO field. */
 function cms_seo_import_package(PDO $pdo, array $package): int
 {
+    if (!$pdo->inTransaction()) {
+        throw new LogicException('ورود بسته سئو باید داخل تراکنش انجام شود.');
+    }
     if (($package['format'] ?? null) !== 'kaveh-seo-package'
         || ($package['schema'] ?? null) !== 1
         || !is_array($package['items'] ?? null)
@@ -86,7 +89,7 @@ function cms_seo_import_package(PDO $pdo, array $package): int
     $seen = [];
     $validated = [];
     $lookup = $pdo->prepare(
-        'SELECT content_type, slug, title, source_hash FROM content_items WHERE public_id = :id LIMIT 1'
+        'SELECT content_type, slug, title, source_hash FROM content_items WHERE public_id = :id LIMIT 1 FOR UPDATE'
     );
     foreach ($package['items'] as $item) {
         if (!is_array($item) || !is_string($item['content_id'] ?? null)
