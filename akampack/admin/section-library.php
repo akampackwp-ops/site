@@ -10,6 +10,15 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     exit;
 }
 cms_require_permission('content.manage');
+if ($_GET !== []) {
+    http_response_code(400);
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Content-Length: ' . strlen('پارامترهای درخواست معتبر نیستند.'));
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'HEAD') {
+        echo 'پارامترهای درخواست معتبر نیستند.';
+    }
+    exit;
+}
 
 $themeRoot = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'theme';
 $sectionsDirectory = $themeRoot . DIRECTORY_SEPARATOR . 'sections';
