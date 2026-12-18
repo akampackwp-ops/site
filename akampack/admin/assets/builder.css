@@ -206,3 +206,8 @@
 .builder-html-edit summary{background-color:#fff!important}
 .builder-section-tools .builder-tool-button:hover,.builder-html-edit summary:hover,.builder-background-toggle:hover{background-color:#eaf1f4!important;border-color:#8fa9b6!important}
 .builder-background-option,.builder-background-option:hover,.builder-background-option.is-media,.builder-background-option.is-active{opacity:1!important}
+
+
+/* The pointer explains which visual elements can be replaced or edited. */
+.builder-image-choose,.builder-image-choose img,.builder-image-placeholder{cursor:pointer!important}
+.builder-heading[contenteditable="true"],.builder-copy[contenteditable="true"]{cursor:text!important}
