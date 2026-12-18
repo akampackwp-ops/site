@@ -106,7 +106,7 @@ function content_studio_sync():array {
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     $imported=[];foreach(content_studio_github_directory('.kaveh/deliveries/content_studio')as$f){$d=content_studio_github_file_read((string)$f['path'])['data'];$id=(string)($d['order_id']??'');
         if(($d['status']??'')!=='ready'||preg_match('/\A[0-9]{8}-[0-9]{6}-[a-f0-9]{8}\z/D',$id)!==1)continue;
-        $existing=glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[];$expected=is_array($d['articles']??null)?count($d['articles']):0;if(count($existing)<$expected){content_studio_import_delivery($d,$id);$imported[]=$id;}
+        $existing=glob(content_studio_storage_root().'/articles/'.$id.'-*.json')?:[];$expected=is_array($d['articles']??null)?count($d['articles']):0;if(count($existing)<$expected){content_studio_import_delivery($d,$id);$imported[]=$id;}$orderPath='.kaveh/orders/content-studio-'.$id.'.json';$orderEntry=content_studio_github_file_read($orderPath);if(($orderEntry['data']['status']??'')!=='received'){$orderData=$orderEntry['data'];$orderData['status']='received';$orderData['received_at']=gmdate(DATE_ATOM);content_studio_github_file_write($orderPath,$orderData,'content-studio: mark received '.$id,$orderEntry['sha']);}
     }
     return['orders'=>$orders,'imported'=>$imported];
 }
