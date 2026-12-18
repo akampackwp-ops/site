@@ -420,6 +420,20 @@ function content_studio_queue_retry(string $queueFile):array {
     }finally{content_studio_queue_control_unlock($lock);}
 }
 
+function content_studio_internal_link_target(string $url):array {
+    if($url===''||preg_match('/[\\x00-\\x20\\\\]/',$url))throw new InvalidArgumentException('پیوند داخلی معتبر نیست.');
+    $parts=parse_url($url);if(!is_array($parts))throw new InvalidArgumentException('ساختار پیوند داخلی معتبر نیست.');
+    $scheme=strtolower((string)($parts['scheme']??''));$host=strtolower((string)($parts['host']??''));$path=(string)($parts['path']??'');
+    if($host!==''){
+        $site=parse_url((string)(content_studio_config()['site_url']??''));$siteHost=strtolower((string)($site['host']??''));
+        if(!filter_var($url,FILTER_VALIDATE_URL)||$scheme!=='https'||$siteHost===''||$host!==$siteHost||isset($parts['user'])||isset($parts['pass']))throw new InvalidArgumentException('پیوند داخلی مطلق باید از دامنه HTTPS ثبت‌شده همین سایت باشد.');
+    }elseif($scheme!==''||isset($parts['user'])||isset($parts['pass'])||!str_starts_with($path,'/')||str_starts_with($path,'//'))throw new InvalidArgumentException('پیوند داخلی باید مسیر نسبی ریشه‌ای امن یا URL دامنه همین سایت باشد.');
+    $base=rtrim((string)(defined('CMS_BASE_PATH')?CMS_BASE_PATH:''),'/');
+    if($base!==''){if(!str_starts_with($path,$base.'/'))throw new InvalidArgumentException('مسیر پیوند داخلی خارج از مسیر نصب سایت است.');$path=substr($path,strlen($base));}
+    $segments=explode('/',trim($path,'/'));if(count($segments)!==2||!in_array($segments[0],['article','page'],true))throw new InvalidArgumentException('پیوند داخلی باید به مسیر یک مقاله یا برگه عمومی اشاره کند.');
+    $slug=rawurldecode($segments[1]);if(preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D',$slug)!==1)throw new InvalidArgumentException('شناسه محتوای پیوند داخلی معتبر نیست.');
+    return ['content_type'=>$segments[0],'slug'=>$slug,'path'=>$path];
+}
 function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,string $file):array {
     $lock=content_studio_queue_control_lock();
     try{
@@ -437,10 +451,9 @@ function content_studio_create_cms_draft(PDO $pdo,int $actorId,array $article,st
             $parts=parse_url($url);$scheme=strtolower((string)($parts['scheme']??''));$host=strtolower((string)($parts['host']??''));
             if(strlen($anchor)>300||preg_match('/[\\x00-\\x20\\\\]/',$url))throw new InvalidArgumentException('یکی از پیوندهای مقاله معتبر نیست.');
             if($key==='internal_links'){
-                $site=parse_url((string)(content_studio_config()['site_url']??''));$siteHost=strtolower((string)($site['host']??''));
-                $relative=str_starts_with($url,'/')&&!str_starts_with($url,'//')&&$host===''&&!isset($parts['scheme']);
-                $absolute=filter_var($url,FILTER_VALIDATE_URL)&&in_array($scheme,['https','http'],true)&&$host!==''&&!isset($parts['user'])&&!isset($parts['pass'])&&$siteHost!==''&&$host===$siteHost;
-                if(!$relative&&!$absolute)throw new InvalidArgumentException('پیوند داخلی باید مسیر نسبی امن یا نشانی کامل از دامنه ثبت‌شده همین سایت باشد.');
+                $target=content_studio_internal_link_target($url);
+                $existing=cms_content_repository_find_published_by_slug($pdo,$target['content_type'],$target['slug']);
+                if(!is_array($existing))throw new InvalidArgumentException('پیوند داخلی به مقاله یا برگه منتشرشده موجود اشاره نمی‌کند.');
             }elseif(!filter_var($url,FILTER_VALIDATE_URL)||!in_array($scheme,['https','http'],true)||$host===''||isset($parts['user'])||isset($parts['pass']))throw new InvalidArgumentException('پیوند خارجی باید نشانی معتبر HTTP/HTTPS داشته باشد.');
             $items.='<li><a href="'.htmlspecialchars($url,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'">'.htmlspecialchars($anchor,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'</a></li>';
         }
