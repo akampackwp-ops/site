@@ -24,4 +24,12 @@ try {
 }
 $assert($rejected, 'external asset URLs are rejected');
 
+
+$versionedHtml = cms_asset_version_html(
+    '<link rel="stylesheet" href="assets/public.css"><script src="../akampack/assets/public.js?v=old"></script>'
+);
+$assert(str_contains($versionedHtml, 'href="assets/public.css?v=' . CMS_VERSION . '"'), 'generated HTML CSS uses the central release version');
+$assert(str_contains($versionedHtml, 'src="../akampack/assets/public.js?v=' . CMS_VERSION . '"'), 'generated HTML JavaScript replaces its old version');
+$assert(!str_contains($versionedHtml, 'v=old'), 'generated HTML does not retain per-file versions');
+
 echo 'Asset version tests passed (' . $checks . " assertions).\n";
