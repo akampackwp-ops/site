@@ -85,15 +85,19 @@ foreach (array_keys($uniqueIds) as $id) {
 
 $returnSearch = $_POST['return_q'] ?? '';
 $returnStatus = $_POST['return_status'] ?? 'all';
-$returnPage = filter_var($_POST['return_page'] ?? 1, FILTER_VALIDATE_INT);
+$returnPageValue = $_POST['return_page'] ?? '1';
 if (!is_string($returnSearch) || preg_match('//u', $returnSearch) !== 1
     || (function_exists('mb_strlen') ? mb_strlen($returnSearch, 'UTF-8') : strlen($returnSearch)) > 120
+    || preg_match('/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/', $returnSearch) === 1
     || !is_string($returnStatus) || !in_array($returnStatus, ['all', 'draft', 'published', 'archived'], true)
-    || $returnPage === false || $returnPage < 1 || $returnPage > 33334) {
+    || !is_string($returnPageValue)
+    || preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $returnPageValue) !== 1
+    || (int) $returnPageValue > 33334) {
     http_response_code(400);
     exit('فیلتر بازگشت به فهرست معتبر نیست.');
 }
 $returnSearch = trim($returnSearch);
+$returnPage = (int) $returnPageValue;
 
 $pdo = cms_auth_db();
 $completed = 0;
