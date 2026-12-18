@@ -146,6 +146,11 @@ try {
     $pdo->rollBack();
     $tests++;
 
+    $throws(static fn () => cms_content_repository_create_draft($pdo, 0, [
+        'content_type' => 'page', 'title' => 'عامل نامعتبر', 'slug' => 'invalid-author',
+    ], ['title' => 'نباید ذخیره شود']), 'draft creation rejects an invalid author ID');
+    $tests++;
+
     $created = cms_content_repository_create_draft($pdo, 7, [
         'content_type' => 'page',
         'title' => 'صفحه نخست',
