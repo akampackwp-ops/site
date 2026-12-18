@@ -88,6 +88,27 @@ function google_reports_decrypt(array $box): string {
     if (!is_string($plain)) throw new RuntimeException('رمزگشایی اطلاعات محرمانه ناموفق بود.');
     return $plain;
 }
+function google_reports_expected_redirect_uri(string $siteUrl): string {
+    $parts = parse_url($siteUrl);
+    if (!is_array($parts)
+        || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+        || !is_string($parts['host'] ?? null)
+        || $parts['host'] === ''
+        || isset($parts['user']) || isset($parts['pass'])
+        || isset($parts['query']) || isset($parts['fragment'])
+        || !in_array((string) ($parts['path'] ?? ''), ['', '/'], true)) {
+        return '';
+    }
+    $host = strtolower((string) $parts['host']);
+    if (filter_var($host, FILTER_VALIDATE_IP) === false
+        && (preg_match('/\\A(?=.{1,253}\\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\z/D', $host) !== 1)) {
+        return '';
+    }
+    $port = isset($parts['port']) ? (int) $parts['port'] : 443;
+    if ($port < 1 || $port > 65535) return '';
+    $origin = 'https://' . $host . ($port !== 443 ? ':' . $port : '');
+    return $origin . CMS_BASE_PATH . '/admin/modules.php?module=google_reports&oauth_callback=1';
+}
 function google_reports_config_path(): string { return google_reports_root().'/config.json'; }
 function google_reports_config(): array {
     $c = google_reports_json_read(google_reports_config_path(), ['schema'=>1]);
@@ -108,7 +129,12 @@ function google_reports_config_save(array $input): array {
     if ($repo!=='' && !preg_match('/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/D',$repo)) throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
     if ($branch==='' || strlen($branch)>120 || preg_match('/[\x00-\x20~^:?*\\\\]/',$branch)) throw new InvalidArgumentException('شاخه GitHub معتبر نیست.');
     if ($clientId!=='' && (strlen($clientId)>512 || !str_contains($clientId,'.apps.googleusercontent.com'))) throw new InvalidArgumentException('شناسه OAuth گوگل معتبر نیست.');
-    if ($redirect!=='' && (!filter_var($redirect,FILTER_VALIDATE_URL) || parse_url($redirect,PHP_URL_SCHEME)!=='https')) throw new InvalidArgumentException('نشانی بازگشت OAuth باید HTTPS باشد.');
+    if ($redirect !== '') {
+        $expectedRedirect = google_reports_expected_redirect_uri($siteUrl);
+        if ($expectedRedirect === '' || !hash_equals($expectedRedirect, $redirect)) {
+            throw new InvalidArgumentException('نشانی بازگشت OAuth باید دقیقاً روی دامنه HTTPS سایت و مسیر بازگشت همین ماژول باشد.');
+        }
+    }
     if ($siteUrl!=='' && (!filter_var($siteUrl,FILTER_VALIDATE_URL) || !in_array(parse_url($siteUrl,PHP_URL_SCHEME),['http','https'],true))) throw new InvalidArgumentException('نشانی سایت معتبر نیست.');
     $saved = ['schema'=>1,'repository'=>$repo,'branch'=>$branch,'oauth_client_id'=>$clientId,'redirect_uri'=>$redirect,'site_url'=>rtrim($siteUrl,'/'),'oauth_client_secret'=>is_array($old['oauth_client_secret']??null)?$old['oauth_client_secret']:[],'github_token'=>is_array($old['github_token']??null)?$old['github_token']:[],'updated_at'=>gmdate(DATE_ATOM)];
     if($clientId!==((string)($old['oauth_client_id']??''))||$clientId===''){
