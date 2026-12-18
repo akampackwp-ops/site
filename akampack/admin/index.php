@@ -89,17 +89,6 @@ $visibleModules = array_values(array_filter(
 <div class="sidebar-note">بخش‌های مدیریتی به‌تدریج و بر اساس مجوزهای حساب شما فعال می‌شوند.</div>
 </aside>
 <div class="main">
-<header class="topbar">
-<strong>نمای کلی</strong>
-<div class="account">
-<span><?= cms_escape((string) $user['username']) ?></span>
-<a class="account-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/password.php') ?>">تغییر گذرواژه</a>
-<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/logout.php') ?>">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<button class="logout" type="submit">خروج امن</button>
-</form>
-</div>
-</header>
 <main class="content">
 <div class="heading">
 <div>
