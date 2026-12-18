@@ -51,13 +51,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         if ($action === 'upload') {
             $files = $_FILES['media_files'] ?? null;
-            if (!is_array($files) || !is_array($files['name'] ?? null)
-                || !is_array($files['tmp_name'] ?? null) || !is_array($files['error'] ?? null)
-                || !is_array($files['size'] ?? null) || count($files['name']) < 1
-                || count($files['name']) > 20
+            $fileFieldNames = ['name', 'type', 'tmp_name', 'error', 'size'];
+            if (!is_array($files)
+                || array_diff(array_keys($files), [...$fileFieldNames, 'full_path']) !== []
+                || array_diff($fileFieldNames, array_keys($files)) !== []
+                || !is_array($files['name']) || !array_is_list($files['name'])
+                || !is_array($files['type']) || !array_is_list($files['type'])
+                || !is_array($files['tmp_name']) || !array_is_list($files['tmp_name'])
+                || !is_array($files['error']) || !array_is_list($files['error'])
+                || !is_array($files['size']) || !array_is_list($files['size'])
+                || count($files['name']) < 1 || count($files['name']) > 20
                 || count($files['tmp_name']) !== count($files['name'])
+                || count($files['type']) !== count($files['name'])
                 || count($files['error']) !== count($files['name'])
-                || count($files['size']) !== count($files['name'])) {
+                || count($files['size']) !== count($files['name'])
+                || (isset($files['full_path']) && (!is_array($files['full_path'])
+                    || !array_is_list($files['full_path'])
+                    || count($files['full_path']) !== count($files['name'])))) {
                 throw new InvalidArgumentException('یک تا ۲۰ فایل برای بارگذاری انتخاب کنید.');
             }
             $batchBytes = 0;
